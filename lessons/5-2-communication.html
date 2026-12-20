@@ -65,6 +65,113 @@ phd:{research:'Community-engaged and school-based research must communicate find
 report:'APA JARS-Quant expects effect sizes and CIs for all main results, a complete account of all outcomes, and figures that represent the data honestly. Many journals also require a plain-language summary.',
 reviewers:'"Does your language match your design?" Overstated causal claims and "trending toward significance" are among the most common critiques.',
 readings:['Appelbaum, M., et al. (2018). JARS-Quant. <i>American Psychologist, 73</i>(1), 3–25.','Weissgerber et al. (2015), <i>PLOS Biology</i>, on presenting data.']},
+r2:{title:'Communicating the CRMHL results: a figure, a table and plain language', data:'school_survey.csv', pkgs:['dplyr','tidyr','ggplot2'],
+intro:`<p>Results only matter if people understand them. You'll produce three things a paper or a school-board briefing needs: a publication-quality figure of pre/post stigma by condition with confidence intervals, an APA-style results table, and plain-language statements of the help-seeking effect in absolute terms, relative terms and as a "number needed to treat".</p>`,
+code2:String.raw`
+library(dplyr, warn.conflicts = FALSE)
+library(tidyr)
+library(ggplot2)
+survey <- read.csv("school_survey.csv") |>
+  mutate(condition = factor(condition, levels = c("control", "CRMHL")))
+
+# 1. A figure: means and 95% CIs at pre and post, by condition
+long <- survey |>
+  filter(!is.na(stigma_post)) |>
+  pivot_longer(c(stigma_pre, stigma_post), names_to = "time", values_to = "stigma") |>
+  mutate(time = factor(time, labels = c("Pre", "Post")))
+fig <- long |> group_by(condition, time) |>
+  summarise(M = mean(stigma), se = sd(stigma) / sqrt(n()), .groups = "drop") |>
+  mutate(lo = M - 1.96 * se, hi = M + 1.96 * se)
+ggplot(fig, aes(x = time, y = M, colour = condition, group = condition)) +
+  geom_line(linewidth = 1, position = position_dodge(0.1)) +
+  geom_pointrange(aes(ymin = lo, ymax = hi), position = position_dodge(0.1)) +
+  scale_colour_manual(values = c(control = "grey45", CRMHL = "#c2185b")) +
+  coord_cartesian(ylim = c(2, 3.5)) +
+  labs(x = NULL, y = "Mental health stigma (1-5, higher = more stigma)", colour = NULL,
+       title = "Stigma fell more in CRMHL schools",
+       caption = "Means with 95% confidence intervals; n = 564 students in 20 schools.") +
+  theme_minimal(base_size = 13) + theme(legend.position = "top")
+
+# 2. An APA-style descriptive table
+survey |>
+  group_by(condition) |>
+  summarise(across(c(stigma_pre, stigma_post, mhl_post, help_intent),
+                   ~ sprintf("%.2f (%.2f)", mean(.x, na.rm = TRUE), sd(.x, na.rm = TRUE)))) |>
+  pivot_longer(-condition, names_to = "Measure") |>
+  pivot_wider(names_from = condition, values_from = value)
+
+# 3. Help-seeking: absolute difference, relative risk, NNT
+h <- survey |> filter(!is.na(sought_help)) |> group_by(condition) |>
+  summarise(n = n(), p = mean(sought_help))
+p_c <- h$p[h$condition == "control"]; p_t <- h$p[h$condition == "CRMHL"]
+round(c(control = p_c, CRMHL = p_t,
+        risk_difference = p_t - p_c, relative_risk = p_t / p_c,
+        NNT = 1 / (p_t - p_c)), 2)
+
+# 4. Plain-language sentences generated from the numbers
+sprintf("In CRMHL schools, %.0f of every 100 students sought help, compared with %.0f of every 100 in comparison schools.",
+        100 * p_t, 100 * p_c)
+sprintf("For about every %.0f students who took part, one more student sought help than would have otherwise.",
+        1 / (p_t - p_c))
+`, expected2:"# A tibble: 4 \u00d7 3\n  Measure     control      CRMHL       \n  <chr>       <chr>        <chr>       \n1 stigma_pre  2.94 (0.70)  2.82 (0.75) \n2 stigma_post 2.86 (0.69)  2.44 (0.69) \n3 mhl_post    10.17 (3.59) 12.38 (3.40)\n4 help_intent 4.47 (1.29)  5.06 (1.23) \n        control           CRMHL risk_difference   relative_risk             NNT \n           0.25            0.39            0.14            1.58            6.99 \n[1] \"In CRMHL schools, 39 of every 100 students sought help, compared with 25 of every 100 in comparison schools.\"\n[1] \"For about every 7 students who took part, one more student sought help than would have otherwise.\"\n", plots:["../assets/plots/5-2-communication-1.png"],
+task:'Change the figure so it shows <code>mhl_post</code> and <code>mhl_pre</code> instead of stigma, with a y-axis label and title that a school principal would understand without reading the paper.'},
+practice(R,S){
+ const t=R.int(0,3);
+ if(t===0){const pc=R.int(10,40),pt=pc+R.int(3,20);return{q:`<p>${pt}% of program students and ${pc}% of comparison students sought help. What is the <b>relative risk</b> (program ÷ comparison)? Give two decimals.</p>`,a:+(pt/pc).toFixed(2),hint:'two decimals',tol:0.011,sol:`<b>${(pt/pc).toFixed(2)}.</b> ${pt}/${pc} = ${(pt/pc).toFixed(2)}: program students were ${(pt/pc).toFixed(2)} times as likely to seek help, a ${Math.round(100*(pt/pc-1))}% relative increase. The absolute difference is only ${pt-pc} percentage points; report both.`}}
+ if(t===1){const pc=R.int(10,40),pt=pc+R.int(3,20),nnt=100/(pt-pc);return{q:`<p>${pt}% of program students and ${pc}% of comparison students sought help. What is the <b>number needed to treat</b> (NNT)? Give one decimal.</p>`,a:+nnt.toFixed(1),hint:'one decimal',tol:0.051,sol:`<b>${nnt.toFixed(1)}.</b> NNT = 1/(risk difference) = 1/(${(pt/100).toFixed(2)} − ${(pc/100).toFixed(2)}) = 1/${((pt-pc)/100).toFixed(2)} = ${nnt.toFixed(1)}. About ${Math.ceil(nnt)} students need the program for one additional student to seek help.`}}
+ if(t===2){const a=R.int(2,30),b=a+R.pick([1,2,3,4,5]);return{q:`<p>A rate rises from ${a}% to ${b}%. By how many <b>percent</b> (relative change) did it rise? Give one decimal.</p>`,a:+(100*(b-a)/a).toFixed(1),hint:'one decimal',tol:0.051,sol:`<b>${(100*(b-a)/a).toFixed(1)}%.</b> (${b} − ${a})/${a} × 100 = ${(100*(b-a)/a).toFixed(1)}%. The rise is ${b-a} percentage <i>points</i>, but ${(100*(b-a)/a).toFixed(1)} <i>percent</i>. Mixing these up is one of the most common errors in reporting.`}}
+ const sc=R.int(0,2),txt=['"The program had no effect on help-seeking (p = .12)."','"The program cut stigma by 40%!" (stigma fell from 2.5 to 2.4 on a 1–5 scale)','"Students in CRMHL schools reported stigma 0.42 points lower, 95% CI [0.31, 0.54], on a 1–5 scale."'],ans=[1,1,0];return{q:`<p>Is this a fair way to report the result?</p><p>${txt[sc]}</p>`,choices:['Fair','Misleading'],a:ans[sc],sol:`<b>${['Misleading','Misleading','Fair'][sc]}.</b> ${['p = .12 means the data are inconclusive, not that there is no effect. Report the estimate and its CI.','A 0.1-point drop on a 1–5 scale is a 4% change, and an invented-looking percentage on an interval scale misleads. Report the change in scale points with context.','It gives the estimate, its uncertainty and the scale, so readers can judge the size themselves.'][sc]}`};
+},
+chapterTitle:'Communicating statistics honestly and clearly',
+chapter:`<p>Analysis isn't finished until someone else understands it. A statistically sound result described badly can mislead a school board as surely as a flawed analysis. Good statistical communication is a skill with principles: lead with the estimate and its uncertainty, choose the scale that reveals rather than flatters, design figures that show the data, and translate numbers into terms your audience can use. This chapter covers each, for both academic readers and the practitioners, families and policymakers who act on research.</p>
+
+<h3>Lead with estimates, not verdicts</h3>
+<p>"The program significantly reduced stigma (p &lt; .001)" tells readers almost nothing: not how much, not how precisely, not on what scale. A better sentence gives the <b>estimate</b>, its <b>uncertainty</b> and its <b>units</b>: "Students in CRMHL schools reported stigma 0.42 points lower on a 1-to-5 scale (95% CI [0.31, 0.54]), about 0.6 standard deviations." The p-value can follow. This order, sometimes called estimation thinking, keeps attention on what matters: the size of the effect and how sure we are.</p>
+
+<h3>Absolute and relative effects</h3>
+<p>For yes/no outcomes such as help-seeking, the same result can be described in several ways, and the choice changes how impressive it sounds:</p>
+<ul class="steps">
+<li>The <b>risk difference</b> (absolute difference): 38.9% − 24.6% = 14.3 percentage points.</li>
+<li>The <b>relative risk</b>: 38.9/24.6 = 1.58, so program students were 58% more likely to seek help.</li>
+<li>The <b>odds ratio</b>: 1.95 (Chapter 6.1). Often reported, often misread as a relative risk; they're close only when the outcome is rare.</li>
+<li>The <b>number needed to treat</b> (NNT) = 1/risk difference ≈ 7: for every 7 students who receive the program, one more seeks help than otherwise would.</li>
+</ul>
+<p>Relative measures sound bigger when baseline rates are low: an increase from 1% to 2% is "a 100% increase" but only one percentage point. Research on risk communication (Gigerenzer and colleagues) shows that people understand <b>absolute risks</b> and <b>natural frequencies</b> ("39 of every 100 students") far better than relative risks or probabilities. Report the absolute difference always, and the relative measure alongside it.</p>
+<div class="warn"><b>Common mistake</b>Confusing percentage points with percent. A rise from 24.6% to 38.9% is 14.3 percentage points, or a 58% relative increase. Writing "help-seeking increased by 14%" is ambiguous at best and wrong at worst.</div>
+
+<h3>Communicating uncertainty</h3>
+<p>Readers tend to treat point estimates as exact. Help them by giving intervals and words that match them. "Between 7 and 22 more students out of every 100 sought help" conveys both the effect and its uncertainty in plain language. When results are inconclusive, say so: "The data are consistent with anything from a small decrease to a moderate increase in counselor visits; this study can't tell us which." Avoid both overclaiming ("the program works") and the opposite error, treating a non-significant result as proof of no effect. Hedging words should be calibrated: "suggests", "is consistent with" and "shows" mean different things to readers.</p>
+
+<h3>Principles for figures</h3>
+<ul class="steps">
+<li><b>Show the data, or at least its spread.</b> Bar charts of means hide the distribution and the sample size. Points with intervals, box plots, or individual data points behind the means are more honest.</li>
+<li><b>Always say what error bars mean.</b> SD, SE and 95% CI bars differ greatly in length; an unlabelled error bar is uninterpretable. CIs are usually the most useful.</li>
+<li><b>Choose axes deliberately.</b> Bars must start at zero, because their length encodes the value. Points and lines needn't, but a truncated axis exaggerates differences, so show the scale's meaningful range and state it.</li>
+<li><b>Make the comparison of interest easy.</b> Put the groups being compared next to each other, use color for the key contrast, label lines directly instead of relying on a legend.</li>
+<li><b>Use accessible colors</b> that work for color-blind readers and in grayscale; avoid red–green contrasts.</li>
+<li><b>Write a title that states the finding</b> ("Stigma fell more in CRMHL schools") and a caption with what's plotted and the sample size.</li>
+</ul>
+<div class="example"><b>Worked example</b>The R lab's figure plots mean stigma at pre and post for each condition with 95% CIs. The y-axis runs from 2 to 3.5 on a 1-to-5 scale, which is stated in the label, so the visible change isn't exaggerated relative to the scale. A reader sees at a glance that both groups started between 2.8 and 2.9, that control schools barely changed, and that CRMHL schools fell by about 0.4 points, with intervals that don't overlap at post-test.</div>
+
+<h3>Tables</h3>
+<p>Tables suit exact values that readers will look up. APA style recommends a descriptive table (means, SDs, n by group), a correlation table, and model tables with coefficients, standard errors, confidence intervals and p-values. Keep decimals consistent (usually two), align numbers, label units, and explain abbreviations in a note. Don't repeat the same numbers in a table, a figure and the text: choose the best format for each result.</p>
+
+<h3>Writing for different audiences</h3>
+<p>The same result needs different framing for different readers. A journal article needs full statistical detail and limitations. A one-page brief for a school district needs the bottom line, the size of the effect in concrete terms (students, points, days), the uncertainty in plain words, what it would cost, and what it means for decisions. Families and students need even simpler language and respect for their concerns. In all cases, avoid jargon such as "statistically significant", which readers often hear as "important". "We're fairly confident the difference is real" is clearer.</p>
+
+<h3>Reporting standards</h3>
+<p>Reporting guidelines exist so readers can evaluate and reproduce work: <b>CONSORT</b> for randomized trials (including its extension for cluster trials), <b>STROBE</b> for observational studies, the <b>APA JARS</b> standards for quantitative research, and <b>TREND</b> for nonrandomized evaluations. They require details people commonly omit: how the sample size was determined, how missing data were handled, every outcome measured, and deviations from the preregistered plan.</p>
+
+<div class="research"><b>In research</b>A CRMHL results section might lead with a CONSORT flow diagram, then a figure like the one in the R lab, then the primary multilevel model with the adjusted effect and its CI, then secondary outcomes. A companion brief for district partners might say: "In schools that used the program, about 39 of every 100 students reached out for help during the year, compared with about 25 of every 100 in other schools." Presenting results back to the schools and communities that took part, in their languages, is part of ethical, equity-focused research.</div>
+
+<div class="summary"><b>Summary</b><ul>
+<li>Lead with the estimate, its units and its uncertainty; the p-value comes after.</li>
+<li>Report absolute differences always, relative measures alongside them, and the NNT where useful.</li>
+<li>Percentage points and percent are different; natural frequencies are easiest to understand.</li>
+<li>Match words to the evidence: neither overclaim nor treat inconclusive results as null.</li>
+<li>Figures should show spread, label error bars, use honest axes and accessible colors.</li>
+<li>Tables are for exact values; don't duplicate results across formats.</li>
+<li>Follow reporting guidelines (CONSORT, STROBE, APA JARS) and tailor framing to the audience.</li></ul></div>`,
 quiz:[
  {q:'Why should bar charts usually start at zero?',o:['It looks cleaner','Bar length represents quantity, so a cut axis distorts comparisons','Software requires it'],a:1,w:'Readers judge bars by length. Starting at 46% makes 52 look twice as large as 48.'},
  {q:'A non-significant result with a wide CI should be described as:',o:['Proof of no effect','Inconclusive: compatible with no effect and with meaningful effects','A failed study'],a:1,w:'Say what the interval includes. Absence of evidence isn\'t evidence of absence.'},
