@@ -101,6 +101,52 @@ phd:{research:'Packages change over time, and an analysis that ran last year may
 report:'Cite the packages central to your analysis (for example, <code>lme4</code> or <code>lavaan</code>) with their versions. <code>citation("lme4")</code> gives the reference, and <code>sessionInfo()</code> lists every version.',
 reviewers:'"Which software and estimation method did you use?" Default settings differ across programs (for example, REML vs. ML in multilevel models), so name them.',
 readings:['Wickham, Çetinkaya-Rundel, &amp; Grolemund (2023), <i>R for Data Science</i>, "Workflow: getting help".','The <code>renv</code> package documentation, for recording package versions per project.']},
+chapterTitle:'When R says no: errors, help and packages',
+chapter:`<p>Every R user, from first-year student to package author, spends a large share of their time reading error messages. The difference between a beginner and an expert isn't that experts see fewer errors; it's that they read them calmly, know where to look for answers, and know how R's add-on system works. This chapter teaches that routine.</p>
+
+<h3>Errors, warnings and messages</h3>
+<p>R talks back in three ways, and they mean different things:</p>
+<table><tr><th>Kind</th><th>What happens</th><th>What to do</th></tr>
+<tr><td><b>Error</b></td><td>R stops; nothing is computed</td><td>Must fix before continuing</td></tr>
+<tr><td><b>Warning</b></td><td>R finishes, but flags a possible problem</td><td>Read it and decide whether the result is affected</td></tr>
+<tr><td><b>Message</b></td><td>Information, such as a package loading</td><td>Usually fine to note and move on</td></tr></table>
+<p>Warnings deserve more respect than they get. "NAs introduced by coercion" means some values couldn't be converted to numbers and silently became missing. Ignoring it can quietly drop participants from an analysis.</p>
+
+<h3>Reading an error message</h3>
+<p>Most error messages have the same structure: where the problem occurred, then what went wrong. Take <code>Error in mean(Sleep) : object 'Sleep' not found</code>. The part before the colon names the function call; the part after names the problem. R looked for an object called <code>Sleep</code> and found none, which almost always means a typo, a capital letter, or a line that created the object hasn't been run yet.</p>
+<p>A handful of messages cover most beginner problems:</p>
+<ul><li><b>object '…' not found</b>: a misspelled name, wrong capitalization, or an unrun line.</li>
+<li><b>could not find function "…"</b>: the package providing the function isn't loaded, or the function name is misspelled.</li>
+<li><b>unexpected ')' (or ',' or symbol)</b>: a syntax problem, such as unbalanced parentheses or a missing comma or quote.</li>
+<li><b>there is no package called '…'</b>: the package isn't installed on this computer.</li>
+<li><b>cannot open file '…'</b>: the file isn't in R's working directory, or its name is misspelled.</li>
+<li><b>argument is not numeric or logical</b>: the input isn't the type the function expects, often because a column is text, or <code>$</code> was given a column name that doesn't exist.</li></ul>
+<div class="example"><b>A debugging routine</b>(1) Read the whole message and find the name it mentions. (2) Check the obvious: spelling, capitals, quotes, commas and parentheses. (3) Check the object with <code>str()</code> or <code>class()</code>. (4) Run the code piece by piece to find the first line that fails. (5) Only then search online, pasting the exact message in quotes.</div>
+<div class="warn"><b>A sneaky one: masked functions</b>When two packages define a function with the same name, the most recently loaded one wins, and R prints a "masked" message. <code>filter()</code> exists in both base R's <code>stats</code> package and <code>dplyr</code>. Without <code>library(dplyr)</code>, <code>filter(survey, grade == 8)</code> calls the wrong function and fails with a confusing error. You can always be explicit: <code>dplyr::filter()</code>.</div>
+
+<h3>Getting help</h3>
+<p>Every function has a help page, opened with <code>?mean</code> (or <code>help(mean)</code>). Help pages follow a standard structure. <b>Usage</b> shows the arguments and their defaults; <b>Arguments</b> explains each one; <b>Value</b> says what the function returns; and <b>Examples</b>, at the bottom, contains runnable code. Most experienced users jump straight to the examples. <code>??regression</code> searches across all help pages when you don't know a function's name.</p>
+<p>Beyond R's built-in help, package <b>vignettes</b> are tutorials written by package authors (<code>vignette(package = "dplyr")</code> lists them). AI assistants can also explain errors well, if you paste the code and the full message and ask for an explanation rather than just a fix, so you learn the pattern.</p>
+
+<h3>Packages: installing and loading</h3>
+<p>Base R handles core statistics, but most modern work relies on <b>packages</b>: bundles of functions, data and documentation written by the community and published on CRAN, the Comprehensive R Archive Network. Using a package takes two steps that beginners often confuse:</p>
+<ol><li><code>install.packages("lme4")</code> downloads the package to your computer. Do this <b>once</b> per computer, and again after upgrading R.</li>
+<li><code>library(lme4)</code> loads it into the current session. Do this <b>every session</b>, at the top of every script that uses it.</li></ol>
+<p>A helpful analogy: installing is buying a book and putting it on your shelf; loading is taking it off the shelf to read. Never put <code>install.packages()</code> inside an analysis script that others will run; it reinstalls the package every time.</p>
+<p>Packages you'll meet in this course include <code>dplyr</code>, <code>tidyr</code> and <code>ggplot2</code> (data and graphics), <code>lme4</code> (multilevel models), <code>mice</code> (multiple imputation) and <code>lavaan</code> (factor analysis and SEM).</p>
+
+<h3>Versions and reproducibility</h3>
+<p>Packages change. A function's default may change between versions, occasionally changing results. For work that spans years, such as a dissertation, record the versions you used. <code>sessionInfo()</code> lists R's version and every loaded package, and the <code>renv</code> package can store versions per project so the analysis can be restored exactly.</p>
+
+<div class="research"><b>In research</b>Methods sections should name the software, version and key packages, and cite them. <code>citation()</code> prints the reference for R itself, and <code>citation("lavaan")</code> prints a package's. Package authors are researchers too, and citing their software is part of scholarly practice.</div>
+
+<div class="summary"><b>Summary</b><ul>
+<li>Errors stop R, warnings flag possible problems, and messages inform. Read all three.</li>
+<li>Error messages name the call and the problem; most beginner errors are spelling, capitals, syntax, unloaded packages or file locations.</li>
+<li>Debug systematically: read, check the obvious, inspect objects, isolate the failing line, then search.</li>
+<li><code>?function</code> opens help; the Examples section is the most useful part.</li>
+<li>Install a package once (<code>install.packages</code>); load it each session (<code>library</code>).</li>
+<li>Record package versions and cite your software.</li></ul></div>`,
 quiz:[
  {q:'How often do you need to run <code>install.packages("mice")</code>?',o:['Every time you open R','Once per computer (and after updating R)','Before every line that uses it'],a:1,w:'Install once; load with library(mice) each session.'},
  {q:'R shows a warning but produces output. You should:',o:['Ignore it','Read it and check whether the result is affected','Restart R'],a:1,w:'Warnings often flag data problems, like values silently turned into NA.'},

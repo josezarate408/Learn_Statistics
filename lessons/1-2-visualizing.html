@@ -103,6 +103,59 @@ phd:{research:'Plot every variable before modeling. Distributions reveal skew, f
 report:'APA figures need a numbered title, labeled axes with units, a note explaining abbreviations and error bars, and no decorative elements. Prefer showing individual data points over bars of means when samples are small.',
 reviewers:'"Show me the distribution." Bar charts of means are increasingly challenged because very different data can produce identical bars.',
 readings:['Weissgerber, T. L., et al. (2015). Beyond bar and line graphs: Time for a new data presentation paradigm. <i>PLOS Biology, 13</i>(4), e1002128.','Wickham et al. (2023), <i>R for Data Science</i>, the visualization chapters (ggplot2).']},
+chapterTitle:'Seeing data: graphs that tell the truth',
+chapter:`<p>A good graph often reveals in one glance what tables of numbers hide: two subgroups, an impossible value, a ceiling effect, a relationship that curves. Visualization is not decoration added at the end of an analysis; it's one of the first things you should do with any dataset, and one of the most persuasive ways to communicate results. This chapter covers what to plot, how to read it and how not to mislead.</p>
+
+<h3>Why summaries aren't enough</h3>
+<p>In 1973, the statistician Francis Anscombe published four small datasets, now known as Anscombe's quartet. Each has the same mean of x (9), the same mean of y (7.5), nearly the same correlation (0.816) and the same best-fitting line (y = 3 + 0.5x). Yet plotted, they look completely different: one is a clean linear trend, one is a curve, one is a straight line with a single outlier, and one is a vertical stack of points with one extreme value that creates the whole correlation. Identical summaries, different stories. The lesson is simple: always plot your data before trusting a statistic.</p>
+
+<h3>The shape of a distribution</h3>
+<p>The <b>distribution</b> of a variable describes which values occur and how often. When you look at one, check four features:</p>
+<ul><li><b>Center:</b> where the typical values lie.</li>
+<li><b>Spread:</b> how widely values vary.</li>
+<li><b>Shape:</b> symmetric, <b>right-skewed</b> (a long tail toward high values, as in counselor visits or income), <b>left-skewed</b> (a long tail toward low values, as in scores on an easy test), <b>bimodal</b> (two peaks, often two subgroups) or uniform (flat).</li>
+<li><b>Unusual values:</b> outliers, impossible values, gaps, and piles at the minimum or maximum (floor and ceiling effects).</li></ul>
+<div class="note"><b>Floor and ceiling effects</b>If many students score the maximum on a knowledge test before an intervention, the test can't show improvement, because there's no room to go up. Spotting a pile-up at the top of a histogram before analysis can explain an otherwise puzzling null result.</div>
+
+<h3>Histograms and bin width</h3>
+<p>A <b>histogram</b> divides the range of a numeric variable into equal-width intervals, called bins, and draws a bar for the count in each. Its appearance depends heavily on the <b>bin width</b>, as you saw in the experiment. Bins that are too wide merge distinct features into one lump; bins that are too narrow turn random noise into spiky false structure.</p>
+<p>Rules of thumb give a starting point. R's default, <b>Sturges' rule</b>, uses \\(k = \\lceil \\log_2 n \\rceil + 1\\) bins, which suits roughly normal data of moderate size but often gives too few bins for large or unusual datasets. The practical approach is to try several widths and trust features that persist across reasonable choices. <b>Density plots</b> are smoothed histograms with the same sensitivity, now to a smoothing "bandwidth."</p>
+
+<h3>Box plots</h3>
+<p>A <b>box plot</b> summarizes a distribution with five numbers. The box runs from the first quartile (Q1) to the third quartile (Q3), so it contains the middle 50% of the data; the line inside is the median. The whiskers extend to the most extreme values within 1.5 IQRs of the box, and points beyond are drawn individually as potential outliers. These are Tukey's fences, the same rule as in Module 2.3.</p>
+<p>Box plots excel at comparing groups side by side, but they hide shape: a bimodal distribution and a flat one can produce identical boxes. <b>Violin plots</b> add a mirrored density curve to show shape, and overlaying the individual data points (jittered slightly so they don't overlap) shows everything at once. For small and moderate samples, showing the points is increasingly considered best practice.</p>
+
+<h3>Choosing the right graph</h3>
+<table><tr><th>Question</th><th>Graph</th></tr>
+<tr><td>Shape of one numeric variable</td><td>Histogram or density plot</td></tr>
+<tr><td>Counts of a categorical variable</td><td>Bar chart, sorted by frequency</td></tr>
+<tr><td>Comparing a numeric variable across groups</td><td>Box, violin or dot plot with points</td></tr>
+<tr><td>Relationship between two numeric variables</td><td>Scatterplot, perhaps with a fitted line</td></tr>
+<tr><td>Change over time</td><td>Line plot with points</td></tr>
+<tr><td>The same graph for several subgroups</td><td>Small multiples (facets)</td></tr></table>
+
+<h3>Honest graphs</h3>
+<p>Graphs persuade, so they carry ethical weight. Several common practices mislead:</p>
+<ul><li><b>Truncated bar axes:</b> a bar's length represents a quantity, so starting the axis above zero exaggerates differences (Module 5.2). Dot plots and line plots can use narrower axes, because position, not length, carries the value.</li>
+<li><b>Bars of means without the data:</b> a bar hides the spread and the sample size. Very different datasets can produce identical bars.</li>
+<li><b>Missing uncertainty:</b> means compared without error bars invite overconfident readings. State whether error bars show SDs, standard errors or confidence intervals, since they mean very different things.</li>
+<li><b>Unlabeled or mismatched axes:</b> every axis needs a label with units, and panels being compared should share a scale.</li></ul>
+<div class="warn"><b>Common mistake: chart junk</b>Three-dimensional bars, heavy gridlines, decorative colors and legends that could be direct labels all slow readers down. APA style favors clean, two-dimensional figures where every element carries information.</div>
+
+<h3>The grammar of graphics</h3>
+<p>The <code>ggplot2</code> package, used in this lesson's case study, builds graphs from layers. You start with data, map variables to <b>aesthetics</b> (x position, y position, color, fill), add <b>geoms</b> (points, bars, lines, boxes), and optionally add <b>facets</b> (small multiples), scales, labels and a theme. Because every graph is described in the same grammar, switching from a box plot to a violin plot or adding a panel per grade is a one-line change. That flexibility encourages trying several views of the same data, which is exactly what good exploration needs.</p>
+
+<div class="example"><b>Worked example: what the case-study plots show</b>The histogram of pre-program literacy scores is roughly symmetric and centered near 10, with no ceiling effect, so there's room to improve. The violin plot of change scores shows CRMHL students gained about two points more than control students, with substantial overlap between the groups: many control students improved too, and some CRMHL students didn't. The faceted sleep histograms show lower sleep in higher grades. Each pattern sets up an analysis in a later level.</div>
+
+<div class="research"><b>In research</b>Plot every variable during cleaning, and plot every key result for your readers. In manuscripts, a well-designed figure of the main effect, with individual points or distributions and confidence intervals, often communicates more than the accompanying table. Reviewers increasingly ask to see the data behind summary statistics.</div>
+
+<div class="summary"><b>Summary</b><ul>
+<li>Identical summary statistics can hide very different data (Anscombe's quartet), so plot first.</li>
+<li>Describe distributions by center, spread, shape and unusual values, including floor and ceiling effects.</li>
+<li>Histogram bin width is a choice; trust features that persist across several widths.</li>
+<li>Box plots compare groups but hide shape; violins and raw points restore it.</li>
+<li>Match the graph to the question, and avoid truncated bars, hidden data and chart junk.</li>
+<li><code>ggplot2</code> builds graphs from data, aesthetics, geoms and facets.</li></ul></div>`,
 quiz:[
  {q:'You want to compare the number of students in each grade level. Which plot fits?',o:['Histogram','Bar plot','Scatterplot'],a:1,w:'Grade levels are categories, so bars of counts fit. Histograms are for numeric variables split into ranges.'},
  {q:'Using Sturges\' rule, how many bins for n = 64 values?',o:['6','7','8'],a:1,w:'log₂ 64 = 6 exactly, so k = 6 + 1 = 7.'},

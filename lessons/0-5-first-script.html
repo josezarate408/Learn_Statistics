@@ -116,6 +116,55 @@ phd:{research:'A dissertation analysis is a pipeline: import, clean, describe, m
 report:'Many journals ask for a data availability and code availability statement. A clean script that runs top to bottom on a fresh R session is the code you share.',
 reviewers:'"If we gave you corrected data, how long would it take to rerun everything?" With a reproducible script, the answer is minutes.',
 readings:['Wilson, G., et al. (2017). Good enough practices in scientific computing. <i>PLOS Computational Biology, 13</i>(6), e1005510.','The Quarto guide at <a href="https://quarto.org">quarto.org</a>.']},
+chapterTitle:'From lines to a reproducible analysis',
+chapter:`<p>So far you've run R one line at a time. Research needs something sturdier: a complete, ordered record of every step from raw data to reported result, which anyone (including you, months later) can rerun and get identical numbers. That record is an analysis <b>script</b>. This chapter explains how to structure one, why order matters, and the habits that separate a reproducible analysis from a fragile one.</p>
+
+<h3>Scripts run from top to bottom</h3>
+<p>R executes a script line by line, in order. Each line can only use objects and functions that already exist, which means objects created by lines above it, or packages loaded above it. That's why the scrambled script in this lesson's experiment failed when <code>summary(fit)</code> came before the line that created <code>fit</code>: at that moment, <code>fit</code> didn't exist.</p>
+<p>This simple rule produces a natural structure that almost every analysis follows:</p>
+<ol><li><b>Setup:</b> load packages and set options or a random seed.</li>
+<li><b>Import:</b> read the raw data.</li>
+<li><b>Clean:</b> recode, fix types, handle missing codes, compute scale scores.</li>
+<li><b>Describe:</b> descriptive statistics and plots.</li>
+<li><b>Analyze:</b> fit models and run tests.</li>
+<li><b>Report:</b> produce tables, figures and sentences.</li></ol>
+<p>Mark the sections with comments such as <code># ---- Clean ----</code>. In RStudio, comments ending in four or more dashes become entries in a clickable outline, so long scripts stay navigable.</p>
+
+<h3>The hidden danger: the environment</h3>
+<p>While you work interactively, objects pile up in R's memory. You might create a variable in the console, forget about it, and later write script code that depends on it. The script works today, because the object is sitting in memory, but fails for anyone else, or for you tomorrow. This is the most common way an analysis becomes irreproducible.</p>
+<div class="warn"><b>The fix: restart and run all</b>Before trusting any result, restart R (Session → Restart R in RStudio) and run the whole script from the top (Source). If it runs cleanly from an empty environment, it's reproducible. If not, the error tells you exactly which missing step to add. Many researchers also set RStudio to never save the workspace on exit (Tools → Global Options → General), so every session starts clean.</div>
+
+<h3>Never edit raw data</h3>
+<p>The raw data file is evidence. Every change you make (fixing a typo, recoding an item, excluding a case) should happen in code, never by editing the file. Keep the raw file read-only, clean it in the script, and if you need a cleaned file, write it under a new name with <code>write.csv(dat, "survey_clean.csv", row.names = FALSE)</code>. Then the raw file plus the script fully document how you got from data to results, and any decision can be revisited.</p>
+
+<h3>Projects and file paths</h3>
+<p>R reads and writes files relative to its <b>working directory</b>. Hard-coding a path like <code>"C:/Users/JZ/Desktop/survey.csv"</code> breaks the moment the project moves or someone else runs it. An <b>RStudio Project</b> (File → New Project) solves this: opening the project sets the working directory to its folder, so short relative paths like <code>"data/survey.csv"</code> work everywhere. A common layout is a project folder containing <code>data/</code>, <code>scripts/</code> and <code>output/</code> subfolders.</p>
+
+<h3>Randomness and seeds</h3>
+<p>Any step involving random numbers, such as simulation, bootstrapping, multiple imputation or random assignment, gives different results each run unless you fix the random number generator's starting point with <code>set.seed()</code>. Put it in the setup section and report it. With a seed, your "random" results are exactly reproducible.</p>
+
+<h3>Readable code is correct code</h3>
+<p>Reviewers and collaborators read your code, and so does future you. A few habits pay off enormously:</p>
+<ul><li><b>Meaningful names:</b> <code>stigma_change</code>, not <code>x3</code>.</li>
+<li><b>Comments that explain decisions:</b> "exclude students with fewer than 3 of 4 items (preregistered rule)".</li>
+<li><b>One step per line</b>, and pipes for sequences of steps.</li>
+<li><b>No copy and paste:</b> if you repeat code three times, write a function (Lesson 0.1).</li>
+<li><b>Numbers in text come from code:</b> build results sentences with <code>sprintf()</code> or inline code, as in the case study, rather than typing numbers by hand.</li></ul>
+
+<h3>From scripts to reports: Quarto</h3>
+<p>A <b>Quarto</b> document (<code>.qmd</code>) mixes writing and R code. When you render it, R runs the code and inserts the results, tables and figures into a Word, PDF or HTML document. Your results section then updates automatically when data or analyses change, which eliminates transcription errors, one of the most common mistakes in published research. Many dissertations and manuscripts are now written this way.</p>
+
+<div class="example"><b>Worked example: the case-study pipeline</b>The case-study code in this lesson follows the full structure. It loads <code>dplyr</code> and <code>ggplot2</code>, imports <code>school_survey.csv</code>, sets condition as a factor with control as the reference, computes n, M and SD by condition, draws a box plot, and builds an APA-style sentence from the computed values. If the data changed, rerunning the script would update every number in the sentence.</div>
+
+<div class="research"><b>In research</b>Open science practices, such as preregistration, shared code and shared data, are increasingly expected by journals and funders. A clean, commented, top-to-bottom script is the foundation of all three. Writing one from your first analysis onward is far easier than reconstructing it at the end of a dissertation.</div>
+
+<div class="summary"><b>Summary</b><ul>
+<li>Scripts run top to bottom; each line can only use what's been created above it.</li>
+<li>Structure analyses as setup, import, clean, describe, analyze and report.</li>
+<li>Restart R and run everything before trusting results; never depend on leftover objects.</li>
+<li>Never edit raw data; clean in code and save cleaned data separately.</li>
+<li>Use RStudio Projects and relative paths, and set seeds for anything random.</li>
+<li>Generate numbers in text from code, and consider Quarto for reproducible reports.</li></ul></div>`,
 quiz:[
  {q:'Where should library() calls go?',o:['Right before the line that needs them','At the top of the script','In a separate file'],a:1,w:'Packages at the top make dependencies obvious and ensure they\'re loaded before use.'},
  {q:'Your script works, but only after you ran some lines in the console that aren\'t in the script. It is:',o:['Reproducible','Not reproducible','Faster'],a:1,w:'Restart R and run the script top to bottom. If it fails, the missing steps need to be in the script.'},

@@ -98,6 +98,67 @@ phd:{research:'Everything you report in a dissertation should be reproducible fr
 report:'In a methods section, name the software and version and the key packages, for example: "Analyses were conducted in R (version 4.3.3; R Core Team, 2024)." Run <code>R.version.string</code> and <code>citation()</code> to get the exact text.',
 reviewers:'"Can your results be reproduced?" Be ready to share a cleaned script and a codebook, or post them on OSF or GitHub with your manuscript.',
 readings:['Wickham, H., Çetinkaya-Rundel, M., &amp; Grolemund, G. (2023). <i>R for Data Science</i> (2nd ed.). O\'Reilly. Free at <a href="https://r4ds.hadley.nz">r4ds.hadley.nz</a>.','Wilson, G., et al. (2017). Good enough practices in scientific computing. <i>PLOS Computational Biology, 13</i>(6), e1005510.']},
+chapterTitle:'Talking to R: values, objects and functions',
+chapter:`<p>Learning R is less like learning software and more like learning a small language. You type a sentence, R answers. If the sentence is grammatical, you get a result; if not, R tells you, sometimes cryptically, what it couldn't understand. This chapter teaches the grammar you need for every later lesson: values, objects that store them, and functions that act on them.</p>
+
+<h3>Why a programming language?</h3>
+<p>Many researchers learned statistics with point-and-click software such as SPSS. Menus are fine for a single analysis, but they leave no record of what you clicked. Months later, when a committee member asks how you computed a scale score or which cases you excluded, the honest answer is often "I'm not sure." In R, every step is a line of text. The text <i>is</i> the record. Rerun it and you get the same result, which is the core of reproducible research.</p>
+<p>R is also free, runs on every operating system, and has over 20,000 add-on packages written by statisticians, including the authors of many methods you'll use, such as multilevel models, structural equation models and multiple imputation. When a new method is published, an R implementation often appears first.</p>
+
+<h3>The console: R as a calculator</h3>
+<p>The simplest conversation with R is arithmetic. Type <code>2 + 3</code> in the console, press Enter, and R replies <code>[1] 5</code>. The <code>[1]</code> isn't part of the answer; it's R numbering the first element of its output, which becomes useful later when output runs across several lines.</p>
+<p>R follows the order of operations you learned in school: parentheses first, then powers (<code>^</code>), then multiplication and division, then addition and subtraction.</p>
+<div class="example"><b>Worked example</b><code>2 + 3 * 4</code> gives 14, because R multiplies first (3 × 4 = 12) and then adds 2. <code>(2 + 3) * 4</code> gives 20, because the parentheses force the addition first. <code>2^3</code> gives 8, and <code>10 / 4</code> gives 2.5.</div>
+<p>When an expression is long, add parentheses even when they aren't strictly needed. Code is read far more often than it's written, and clarity prevents mistakes.</p>
+
+<h3>Objects: giving names to values</h3>
+<p>Computing a number and losing it immediately isn't very useful. To keep a result, you <b>assign</b> it to a name with the arrow <code>&lt;-</code>, typed as a less-than sign followed by a hyphen:</p>
+<pre>n_students &lt;- 600
+n_schools  &lt;- 20
+n_students / n_schools</pre>
+<p>The first two lines print nothing; they quietly store values. The third uses the stored values and prints 30. The named thing is called an <b>object</b>, and RStudio lists every object you've created in its Environment pane.</p>
+<p>A useful mental model is a label attached to a value. When you write <code>y &lt;- x</code>, R looks up the value currently labeled <code>x</code> and attaches the label <code>y</code> to that value. If you later write <code>x &lt;- 10</code>, the label <code>x</code> moves to a new value, but <code>y</code> keeps pointing at the old one. That's why, in this lesson's experiment, <code>y</code> stayed 5. Objects in R hold values, not live links to other objects.</p>
+<div class="warn"><b>Common mistake: expecting objects to update</b>Spreadsheet users often expect R to behave like a spreadsheet, where changing one cell recalculates every formula that depends on it. R doesn't. If you change your data, you must rerun the lines that use it. This is one reason to keep your work in a script you can rerun from top to bottom.</div>
+
+<h4>Naming objects well</h4>
+<p>Names must start with a letter and can contain letters, numbers, dots and underscores. They're <b>case-sensitive</b>: <code>Stigma</code>, <code>stigma</code> and <code>STIGMA</code> are three different objects. A common, readable convention is lowercase words joined by underscores, called snake case: <code>stigma_post</code>, <code>mean_sleep</code>, <code>n_schools</code>. Choose names that say what the object holds. <code>x2</code> means nothing to a reader in six months; <code>stigma_change</code> explains itself.</p>
+<p>You'll also see <code>=</code> used for assignment (<code>x = 5</code>). It usually works, but the R community uses <code>&lt;-</code>, and keeping <code>=</code> for naming function arguments avoids confusion. Never confuse either with <code>==</code>, which asks a question: "are these equal?"</p>
+
+<h3>Types of values</h3>
+<p>Every value in R has a type, and the type decides what you can do with it. Three types cover most of what you'll meet early on:</p>
+<table><tr><th>Type</th><th>Examples</th><th>Typical use</th></tr>
+<tr><td>Numeric</td><td><code>7</code>, <code>6.5</code>, <code>-99</code></td><td>Scores, counts, hours</td></tr>
+<tr><td>Character (text)</td><td><code>"Spanish"</code>, <code>"S01"</code></td><td>Names, labels, categories</td></tr>
+<tr><td>Logical</td><td><code>TRUE</code>, <code>FALSE</code></td><td>Yes/no answers and comparisons</td></tr></table>
+<p>Text always goes in quotes. Without quotes, R thinks <code>Spanish</code> is the name of an object and complains that it can't find it. The function <code>class()</code> tells you an object's type, and it's the first thing to check when something behaves strangely.</p>
+<p>Logical values have a hidden talent: in arithmetic, <code>TRUE</code> counts as 1 and <code>FALSE</code> as 0. You'll use this constantly. Adding up a set of TRUE/FALSE answers counts the TRUEs, and averaging them gives a proportion.</p>
+
+<h3>Functions: verbs that act on values</h3>
+<p>A <b>function</b> takes inputs, does something, and returns a result. You call it by name followed by parentheses: <code>sqrt(16)</code> returns 4. The inputs are called <b>arguments</b>. Many functions take several:</p>
+<pre>round(3.14159, digits = 2)   # 3.14</pre>
+<p>Here <code>3.14159</code> is matched to the first argument by position, and <code>digits = 2</code> is matched by name. Named arguments make code self-explanatory, and they let you skip arguments you don't need, because most arguments have <b>defaults</b>. <code>round(3.14159)</code> works too; <code>digits</code> defaults to 0, giving 3.</p>
+<p>Functions can be nested, and R evaluates them from the inside out. <code>round(sqrt(10), 2)</code> first computes the square root (3.162...) and then rounds it (3.16). Deep nesting becomes hard to read, which is why Lesson 0.2 introduces the pipe, a way to write the same steps left to right.</p>
+<h4>Writing your own functions</h4>
+<p>You can also create functions. If you often compute a percentage rounded to one decimal, write it once:</p>
+<pre>pct &lt;- function(x) {
+  round(100 * mean(x, na.rm = TRUE), 1)
+}
+pct(c(TRUE, FALSE, TRUE, TRUE))   # 75</pre>
+<p>The function's body runs whenever you call it, with <code>x</code> replaced by whatever you pass in. Writing small functions for repeated tasks reduces copy-and-paste errors, which are a major source of mistakes in research code.</p>
+
+<h3>Comments and scripts</h3>
+<p>Anything after a <code>#</code> is a <b>comment</b>: R ignores it, but people read it. Good comments explain <i>why</i>, not what. <code># reverse-code item 2 because it's negatively worded</code> is useful; <code># subtract from 6</code> repeats the code.</p>
+<p>Type in the console to experiment, but put anything you want to keep in a <b>script</b> (File → New File → R Script in RStudio). Run the current line with Ctrl+Enter (Cmd+Enter on a Mac). By the end of Level 0, you'll write a full analysis script that runs from raw data to an APA-style sentence.</p>
+
+<div class="research"><b>In research</b>An analysis is a chain of named objects: the raw data, the cleaned data, a model, its results, a table. Naming each step clearly (<code>survey_raw</code>, <code>survey_clean</code>, <code>fit_stigma</code>) turns your script into readable documentation of your methods, which is exactly what a committee or reviewer needs to evaluate your work.</div>
+
+<div class="summary"><b>Summary</b><ul>
+<li>R is a language: you type expressions and R evaluates them, following the usual order of operations.</li>
+<li><code>&lt;-</code> stores a value in a named object. Objects hold values, not links, so changing one object doesn't update others.</li>
+<li>Names are case-sensitive. Use clear snake_case names.</li>
+<li>Values have types (numeric, character, logical); text needs quotes, and <code>class()</code> reveals the type.</li>
+<li>Functions take arguments by position or name, often with defaults, and you can write your own.</li>
+<li>Keep work in a commented script so it can be rerun and checked.</li></ul></div>`,
 quiz:[
  {q:'What does <code>&lt;-</code> do?',o:['Compares two values','Stores a value under a name','Prints a value'],a:1,w:'It\'s the assignment operator: the name on the left now holds the value on the right.'},
  {q:'You created <code>score</code> but typed <code>Score</code>. What happens?',o:['R uses score','R says the object isn\'t found','R creates a new object'],a:1,w:'Names are case-sensitive, so Score is a different, nonexistent object.'},

@@ -101,6 +101,45 @@ phd:{research:'Counts like counselor visits or days absent are usually right-ske
 report:'Report M and SD for roughly symmetric variables, and Mdn and IQR (or both) for skewed ones. State the scale range for every measure, for example "stigma (1–5)".',
 reviewers:'"Why did you summarize this skewed variable with a mean?" Be ready to justify the choice, or show robust alternatives like trimmed means.',
 readings:['Wilcox, R. R. (2017). <i>Introduction to Robust Estimation and Hypothesis Testing</i> (4th ed.). Academic Press.']},
+chapterTitle:'The center of a distribution',
+chapter:`<p>When someone asks "how much do students sleep?" or "how stigmatizing are attitudes in this school?", they want one number that represents the group. Statistics offers several, and they can disagree sharply. Choosing among them isn't a technicality: the mean, median and mode answer different questions, and reporting the wrong one can misrepresent your data. This chapter explains what each measures, why they behave differently, and how to choose.</p>
+
+<h3>Three measures of center</h3>
+<p>The <b>mean</b> (arithmetic average) adds all values and divides by how many there are: \\(\\bar{x} = \\frac{1}{n}\\sum x_i\\). The <b>median</b> is the middle value once the data are sorted; with an even number of values, it's the average of the two middle values. The <b>mode</b> is the most frequent value, and the only one of the three that works for nominal data such as home language.</p>
+<div class="example"><b>Worked example</b>Seven students report sleeping 4, 5, 6, 6, 7, 7 and 8 hours. The mean is 43 ÷ 7 ≈ 6.14 hours. Sorted, the fourth value is the median: 6 hours. The mode is a tie between 6 and 7. Now suppose the last student reports 20 hours. The mean jumps to 55 ÷ 7 ≈ 7.86, while the median stays at 6.</div>
+
+<h3>Why the mean and median behave differently</h3>
+<p>The difference comes from what each measure optimizes. The mean is the single number that makes the total <i>squared</i> distance to all data points as small as possible; the median makes the total <i>absolute</i> distance as small as possible. (The derivation section proves both.)</p>
+<p>Squaring makes far-away points enormously influential: a point 10 units away contributes 100 to the squared total, a point 1 unit away contributes 1. So the mean is pulled toward extreme values. The absolute-distance criterion only cares how many points lie on each side, not how far, so the median doesn't move when an extreme value gets more extreme. Statisticians call the median <b>robust</b>.</p>
+<p>A useful physical picture: the mean is the <b>balance point</b> of the data. Imagine the values as weights on a seesaw. A single heavy weight far out on one end shifts the balance point toward it. The median is the point with half the weights on each side, regardless of how far out they sit.</p>
+
+<h3>Skew and the order of the three measures</h3>
+<p>In a symmetric distribution, the mean and median coincide. In a <b>right-skewed</b> distribution, with a long tail of high values, the tail pulls the mean above the median. In a left-skewed one, the mean falls below. That gives a quick diagnostic: if the mean is noticeably larger than the median, suspect right skew.</p>
+<p>Many variables in social and health research are right-skewed: income, reaction times, number of counselor visits, days absent, symptom counts. For these, the mean can describe almost nobody. In the case study, 54% of students never visited the counselor, so the median is 0, while a few students with many visits pull the mean above 1.</p>
+<div class="warn"><b>Common mistake: assuming "average" means mean</b>Everyday language uses "average" loosely. In research writing, say which measure you mean. "The typical student visited the counselor 0 times (median), though the mean was 1.37 because a small group visited frequently" is far more informative than "students averaged 1.37 visits."</div>
+
+<h3>Which measure answers your question?</h3>
+<p>Choosing is about the question, not just the shape of the data:</p>
+<ul><li>Use the <b>median</b> to describe the typical individual in skewed data ("the typical student").</li>
+<li>Use the <b>mean</b> when totals matter. A district planning counselor staffing needs the expected number of visits per student, because total demand equals the mean times the number of students. The median of 0 would wrongly suggest no demand at all.</li>
+<li>Use the <b>mode</b> for categories, or to describe the most common response on a rating item.</li></ul>
+<p>Reporting both the mean and the median is often the most honest choice for skewed data.</p>
+
+<h3>Robust alternatives</h3>
+<p>Between the mean and median lies the <b>trimmed mean</b>, which removes a fixed percentage of the most extreme values at each end before averaging. A 10% trimmed mean drops the lowest 10% and the highest 10%. It keeps more information than the median while resisting outliers, and it underlies several robust statistical tests. In R: <code>mean(x, trim = 0.1)</code>.</p>
+<p>A related idea is the <b>weighted mean</b>, where values count unequally. If one class of 20 averages 70 and another class of 30 averages 80, the combined mean isn't (70 + 80) ÷ 2 = 75. Each student counts once, so it's (20 × 70 + 30 × 80) ÷ 50 = 76. Forgetting to weight by group size is a common error when combining group summaries.</p>
+
+<h3>Center is only half the story</h3>
+<p>Two classes can share a mean of 75 while one has every student between 70 and 80 and the other ranges from 40 to 100. A measure of center is always incomplete without a measure of spread, which is the subject of Lesson 1.4. Statistics usually travel in pairs: the mean with the standard deviation, the median with the interquartile range.</p>
+
+<div class="research"><b>In research</b>Many standard methods, including t-tests, ANOVA and linear regression, are built on means. They remain useful with skewed outcomes when samples are large (thanks to the central limit theorem, Module 2.5), but heavy skew and outliers can distort them in small samples. For count outcomes like counselor visits, Poisson or negative binomial models (Module 6.1) are usually a better fit than a linear model on the mean.</div>
+
+<div class="summary"><b>Summary</b><ul>
+<li>The mean minimizes squared distances and is pulled by extreme values; the median minimizes absolute distances and is robust.</li>
+<li>In right-skewed data, the mean exceeds the median, and the gap is a quick skew check.</li>
+<li>Choose by question: median for the typical case, mean when totals matter, mode for categories.</li>
+<li>Trimmed means offer a robust compromise; weighted means correctly combine groups of different sizes.</li>
+<li>Always pair a measure of center with a measure of spread.</li></ul></div>`,
 quiz:[
  {q:'Five incomes: 30k, 32k, 35k, 38k and 900k. Which best describes a typical income?',o:['The mean','The median','They\'re equally good'],a:1,w:'The 900k value pulls the mean far above what most people earn. The median (35k) sits with the typical values.'},
  {q:'You change the smallest value in a dataset of 9 values from 10 to 1. What happens?',o:['Only the mean changes','Only the median changes','Both change'],a:0,w:'The value stays in the first position, so the middle value doesn\'t move. The sum drops, so the mean does.'},

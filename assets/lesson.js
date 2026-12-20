@@ -72,7 +72,7 @@
 <div class="hero">
 ${L.intro}
 ${L.terms ? `<details class="terms" open><summary>Key terms for this lesson</summary><dl>${L.terms.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl></details>` : ''}
-<p class="path"><span class="badge core">Core</span> Predict → Math → R → Practice → Quiz. ${L.derive || L.phd ? '<span class="badge phd">PhD depth</span> Derivation, case study, defend your choices and the PhD lens. Do the core path first, then come back.' : ''}</p>
+<p class="path"><span class="badge core">Core</span> Predict → ${L.chapter ? 'Read the chapter → ' : ''}Math → R → Practice → Quiz. ${L.derive || L.phd ? '<span class="badge phd">PhD depth</span> Derivation, case study, defend your choices and the PhD lens. Do the core path first, then come back.' : ''}</p>
 <div class="card">
 <p style="font-weight:500;margin-bottom:4px">Predict first: ${L.predict.q}</p>
 <div class="choices" id="pred">${L.predict.options.map((o, i) => `<button data-i="${i}" aria-pressed="false">${o}</button>`).join('')}</div>
@@ -81,6 +81,7 @@ ${L.terms ? `<details class="terms" open><summary>Key terms for this lesson</sum
 </div>
 ${L.sample === false ? '' : '<p class="small mute" style="margin-top:8px">Data in the experiment are simulated for this lesson.</p>'}
 </div>
+${L.chapter ? `<section id="chapter"><p class="mute small"><span class="badge core">Core</span> Read the chapter · about ${Math.max(5, Math.round(L.chapter.replace(/<[^>]+>/g, ' ').split(/\s+/).length / 200))} minutes</p><h2>${L.chapterTitle || 'The chapter'}</h2><div class="book">${L.chapter}</div></section>` : ''}
 <section id="math-sec"><p class="mute small"><span class="badge core">Core</span> The math, now that you've seen it</p><h2>${L.mathTitle}</h2><div id="math">${L.math}</div></section>
 ${L.derive ? `<section id="derive"><p class="mute small"><span class="badge phd">PhD depth</span> Why it works</p><h2>The derivation</h2><p class="mute">Try to predict each step before you read it. These are the arguments examiners ask for.</p>${L.derive}</section>` : ''}
 <section id="r-sec"><p class="mute small"><span class="badge core">Core</span> Do it in R</p><h2>${L.rTitle || 'Same idea, in code'}</h2>
@@ -119,7 +120,7 @@ ${L.next ? `<p>Next: <a href="${L.next[1]}">${L.next[0]}</a></p>` : ''}
 <button id="restart">Reset my progress</button></section>
 </main>`);
 
-    const secs = [['top', 'Predict and experiment'], ['math-sec', 'The math']].concat(L.derive ? [['derive', 'The derivation']] : [], [['r-sec', 'Do it in R']], L.practice ? [['practice', 'Practice']] : [], L.r2 ? [['case', 'Case study in R']] : [], [['quiz-sec', 'Check yourself']], L.defend ? [['defend', 'Defend your choices']] : [], L.phd ? [['phd', 'The PhD lens']] : [], [['explain-sec', 'Explain it back']]);
+    const secs = [['top', 'Predict and experiment']].concat(L.chapter ? [['chapter', 'Read the chapter']] : [], [['math-sec', 'The math']]).concat(L.derive ? [['derive', 'The derivation']] : [], [['r-sec', 'Do it in R']], L.practice ? [['practice', 'Practice']] : [], L.r2 ? [['case', 'Case study in R']] : [], [['quiz-sec', 'Check yourself']], L.defend ? [['defend', 'Defend your choices']] : [], L.phd ? [['phd', 'The PhD lens']] : [], [['explain-sec', 'Explain it back']]);
     const sh = document.createElement('script'); sh.src = '../assets/shell.js'; sh.onload = () => window.Shell({ prefix: '../', current: L.id, title: `${L.id} ${L.title}`, sections: secs }); document.head.appendChild(sh);
     const $ = id => document.getElementById(id), lab = $('lab'), fb = $('fb');
     const prog = () => { const tot = 2 + L.quiz.length, done = (st.pick !== null) + st.lab + st.ans.filter(a => a !== null).length, p = Math.round(done / tot * 100); $('pct').textContent = p + '% complete'; $('progbar').style.width = p + '%'; };

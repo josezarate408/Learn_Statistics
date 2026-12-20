@@ -108,6 +108,45 @@ phd:{research:'Spread matters as much as the mean. An intervention that lowers a
 report:'"Table 1" of most quantitative dissertations reports n, M, SD (or Mdn, IQR), range and missing data for every study variable, often with correlations among them.',
 reviewers:'"Did groups differ in variance?" Unequal variances affect which test is appropriate (Welch\'s t, Module 3.3) and may themselves be a finding.',
 readings:['Cohen (2023), <i>Modern Statistics</i>, Chapter 4.','Wilcox (2017), on robust measures of spread such as the MAD.']},
+chapterTitle:'Spread: how much individuals differ',
+chapter:`<p>Knowing that the average stigma score is 2.6 tells you little until you know whether nearly everyone scored around 2.6, or whether scores ranged from 1 to 5. <b>Spread</b> (also called dispersion or variability) describes how much individuals differ from each other and from the center. It's central to everything that follows: standard errors, test statistics, effect sizes and confidence intervals are all built from measures of spread.</p>
+
+<h3>The simplest measure: the range</h3>
+<p>The <b>range</b> is the maximum minus the minimum. It's easy to compute and explain, but it depends on just two values, the most extreme ones, so a single unusual observation determines it. It also tends to grow with sample size, because larger samples are more likely to include extreme cases. Report the minimum and maximum (they're useful for spotting impossible values), but rarely rely on the range as your main measure of spread.</p>
+
+<h3>Deviations and the variance</h3>
+<p>A better idea is to measure how far each value lies from the mean. These distances are <b>deviations</b>, \\(x_i - \\bar{x}\\). We can't simply average them, because they always sum to zero; positive and negative deviations cancel exactly. The solution is to square them first, which makes every deviation positive and gives the <b>variance</b>:</p>
+<p>\\(s^2 = \\frac{1}{n-1}\\sum (x_i - \\bar{x})^2\\)</p>
+<div class="example"><b>Worked example</b>Take the scores 2, 4, 4, 4, 5, 5, 7 and 9. Their mean is 40 ÷ 8 = 5. The deviations are −3, −1, −1, −1, 0, 0, 2 and 4, and the squared deviations are 9, 1, 1, 1, 0, 0, 4 and 16, summing to 32. Dividing by n − 1 = 7 gives a variance of about 4.57, and the standard deviation is √4.57 ≈ 2.14.</div>
+
+<h3>Why divide by n − 1?</h3>
+<p>Dividing by n would give the average squared deviation, 32 ÷ 8 = 4 in the example, so why use 7? Because the deviations are measured from the <i>sample</i> mean, which is calculated from these same data. The sample mean sits, by construction, as close as possible to the data (it minimizes squared distances), so deviations from it are systematically a bit smaller than deviations from the true population mean would be. Dividing by n − 1 instead of n corrects this, making \\(s^2\\) an <b>unbiased</b> estimate of the population variance. The derivation section gives the full proof.</p>
+<p>Another way to see it: once you know the mean and n − 1 of the deviations, the last deviation is determined, because they must sum to zero. Only n − 1 deviations are free to vary, so the sample has n − 1 <b>degrees of freedom</b> for estimating spread. Degrees of freedom reappear in nearly every test you'll learn.</p>
+
+<h3>The standard deviation</h3>
+<p>The variance is in squared units (squared hours, squared points), which are hard to interpret. Taking the square root gives the <b>standard deviation</b> (SD), back in the original units. Roughly, the SD is a typical distance of values from the mean. For bell-shaped data, about 68% of values fall within one SD of the mean and about 95% within two, a pattern formalized in Module 2.2.</p>
+<p>Because it squares deviations, the SD inherits the mean's sensitivity to extreme values. In the experiment, adding a single score of 0 to a class of 30 raised the SD by about half, from about 12 to 18 points, while the IQR barely moved.</p>
+
+<h3>Quartiles and the interquartile range</h3>
+<p>The <b>quartiles</b> divide sorted data into four equal parts: Q1 (the 25th percentile), the median (50th) and Q3 (75th). The <b>interquartile range</b>, IQR = Q3 − Q1, is the width of the middle half of the data. It ignores the tails entirely, which makes it robust in the same way the median is robust. That's why the median and IQR are the natural pair for skewed data, and why box plots are built from them.</p>
+<div class="note"><b>Software can disagree on quartiles</b>With small samples, there are several reasonable ways to locate the 25th percentile between two data points. R alone offers nine (the <code>type</code> argument of <code>quantile()</code>), and SPSS and Excel use different defaults. Differences are small and shrink as n grows, but they explain why hand calculations sometimes don't match software exactly.</div>
+<p>Another robust measure is the <b>median absolute deviation</b> (MAD): the median of the distances from the median. R's <code>mad()</code> rescales it so that, for normal data, it estimates the SD.</p>
+
+<h3>Comparing spread across variables</h3>
+<p>An SD of 1.2 hours of sleep and an SD of 2.4 counselor visits can't be compared directly, because the units differ. The <b>coefficient of variation</b>, SD ÷ mean, expresses spread relative to the mean, making it unit-free. It only makes sense for ratio-scale variables with a true zero; it's meaningless for interval scales or variables that can be negative.</p>
+
+<h3>Why spread matters for inference</h3>
+<p>Spread is the noise against which every signal is judged. A 2-point difference between groups is impressive if students within each group vary by only 1 point, and unremarkable if they vary by 15. That intuition becomes the structure of nearly every test statistic in Level 3: a difference divided by a measure of variability. Effect sizes such as Cohen's d also express differences in SD units. Understanding spread is understanding the denominator of statistics.</p>
+
+<div class="research"><b>In research</b>Spread can be a finding in itself. If a program lowers average stigma but makes students' responses more variable, it may work well for some groups and poorly for others. Comparing SDs across conditions, and examining who benefits, is part of studying the heterogeneity of intervention effects, an active area in prevention science and especially important for equity-focused research.</div>
+
+<div class="summary"><b>Summary</b><ul>
+<li>The range depends on two extreme values and grows with n; report min and max, but don't rely on the range.</li>
+<li>The variance averages squared deviations from the mean, dividing by n − 1 to be unbiased.</li>
+<li>The SD is the square root of the variance, in original units, and is sensitive to extreme values.</li>
+<li>The IQR (Q3 − Q1) and MAD are robust; pair them with the median for skewed data.</li>
+<li>The coefficient of variation compares spread across ratio-scale variables.</li>
+<li>Spread is the denominator of statistical inference: signals are always judged against noise.</li></ul></div>`,
 quiz:[
  {q:'Class A has SD = 4 and Class B has SD = 15, with the same mean. What does that tell you?',o:['Class B scored higher','Class B\'s scores are more spread out','Class B is larger'],a:1,w:'SD measures spread around the mean. It says nothing about the mean itself or sample size.'},
  {q:'Which measure is least affected by one extreme value?',o:['Variance','Standard deviation','IQR'],a:2,w:'The IQR only uses the 25th and 75th percentiles, so extreme values in the tails don\'t change it.'},

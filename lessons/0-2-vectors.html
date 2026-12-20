@@ -101,6 +101,57 @@ phd:{research:'Survey items, scale scores and outcomes all live in vectors. Logi
 report:'Report how many cases met each inclusion criterion and how many values were missing per variable. Code like <code>sum(is.na(x))</code> and <code>mean(x &gt; cutoff)</code> produces exactly those numbers.',
 reviewers:'"How many participants were excluded, and why?" Keep exclusions in code, never by deleting rows in a spreadsheet, so the count is traceable.',
 readings:['Wickham, Çetinkaya-Rundel, &amp; Grolemund (2023), <i>R for Data Science</i>, the chapters on logical vectors, numbers and missing values.']},
+chapterTitle:'Vectors: thinking in whole columns',
+chapter:`<p>A single number is rarely interesting in research. What matters is a whole set of numbers: every student's sleep, every response to an item, every school's mean. R's basic container for a set of values is the <b>vector</b>, and much of R's power comes from doing things to entire vectors at once. Once you think in vectors, a lot of statistics becomes a single line of code.</p>
+
+<h3>Creating vectors</h3>
+<p>The function <code>c()</code>, short for "combine", builds a vector from values:</p>
+<pre>sleep &lt;- c(7, 5, 8, 6, 9, 4)</pre>
+<p>Now <code>sleep</code> holds six numbers in a fixed order. Other ways to make vectors include sequences, <code>1:10</code> (the integers 1 to 10) and <code>seq(0, 1, by = 0.25)</code> (0, 0.25, 0.5, 0.75, 1), and repetition, <code>rep("control", 3)</code>. When you import a dataset, each column arrives as a vector, so everything in this chapter applies directly to real data.</p>
+<p>A vector holds values of <b>one type</b>. If you mix types, R converts everything to the most flexible type, usually text. <code>c(7, "8 hrs")</code> becomes <code>"7" "8 hrs"</code>, two character strings, and you can no longer average it. This silent conversion is why one typo in a spreadsheet column can turn a whole numeric variable into text, a problem Lesson 2.6 teaches you to fix.</p>
+
+<h3>Indexing: picking out values</h3>
+<p>Square brackets select elements. R counts positions starting at 1, unlike many programming languages that start at 0.</p>
+<table><tr><th>Code</th><th>Result</th><th>Meaning</th></tr>
+<tr><td><code>sleep[2]</code></td><td>5</td><td>The second value</td></tr>
+<tr><td><code>sleep[c(1, 3)]</code></td><td>7 8</td><td>Positions 1 and 3</td></tr>
+<tr><td><code>sleep[2:4]</code></td><td>5 8 6</td><td>Positions 2 through 4</td></tr>
+<tr><td><code>sleep[-1]</code></td><td>5 8 6 9 4</td><td>Everything except position 1</td></tr></table>
+<p>Selecting by position is useful, but selecting by <b>condition</b> is what you'll use most.</p>
+
+<h3>Logical vectors and conditional selection</h3>
+<p>A comparison applied to a vector returns one TRUE or FALSE per element:</p>
+<pre>sleep &gt; 6
+# [1]  TRUE FALSE  TRUE FALSE  TRUE FALSE</pre>
+<p>Put that logical vector inside the brackets and R keeps the elements where it's TRUE: <code>sleep[sleep &gt; 6]</code> returns 7, 8 and 9. Read it aloud as "the values of sleep where sleep is greater than 6."</p>
+<p>Comparisons use <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code>, <code>==</code> (equal) and <code>!=</code> (not equal). Combine conditions with <code>&amp;</code> (and) and <code>|</code> (or): <code>sleep &gt;= 6 &amp; sleep &lt;= 8</code> is TRUE for values from 6 to 8. The exclamation mark negates: <code>!is_grade8</code> means "not in grade 8."</p>
+<div class="example"><b>Worked example: counting and proportions</b>Because TRUE counts as 1 and FALSE as 0, <code>sum(sleep &gt; 6)</code> counts the students sleeping more than 6 hours (3), and <code>mean(sleep &gt; 6)</code> gives their proportion (3/6 = 0.5). These two idioms answer a huge number of descriptive questions: how many students sought help, what share are first-generation, what percentage scored above a clinical cutoff.</div>
+
+<h3>Vectorized arithmetic</h3>
+<p>Arithmetic on a vector applies to every element. <code>sleep * 60</code> converts every value to minutes in one step. Two vectors of the same length combine element by element: if <code>pre</code> and <code>post</code> hold each student's scores at two times, <code>post - pre</code> gives every student's change score at once. This is called <b>vectorization</b>, and it's why R code for statistics is usually short: there's no need to write a loop that visits each student.</p>
+<p>Summary functions do the reverse, taking a whole vector and returning one number: <code>mean()</code>, <code>median()</code>, <code>sd()</code>, <code>min()</code>, <code>max()</code>, <code>sum()</code>, <code>length()</code>. <code>summary()</code> gives several at once, and <code>table()</code> counts how often each value appears, which is ideal for categorical variables.</p>
+
+<h3>Missing values</h3>
+<p>Real data have holes. R represents a missing value as <code>NA</code> ("not available"), and it treats <code>NA</code> as contagious: <code>mean(c(7, NA, 8))</code> is <code>NA</code>, because the mean of a set containing an unknown value is unknown. To compute on the observed values only, add <code>na.rm = TRUE</code> ("remove NAs"): <code>mean(c(7, NA, 8), na.rm = TRUE)</code> gives 7.5.</p>
+<p>That behavior is a feature. R refuses to quietly ignore missing data, so you're forced to notice it and decide what to do. <code>is.na(x)</code> returns TRUE for each missing value, so <code>sum(is.na(x))</code> counts them, a number you should report for every variable.</p>
+<div class="warn"><b>Common mistake: testing for NA with ==</b><code>x == NA</code> doesn't work; it returns NA for every element, because comparing anything with an unknown value gives an unknown result. Always use <code>is.na(x)</code>.</div>
+
+<h3>Recoding and the pipe</h3>
+<p>Two functions turn numbers into categories. <code>ifelse(condition, yes, no)</code> applies a two-way rule to every element: <code>ifelse(sleep &lt; 8, "short", "enough")</code>. <code>cut()</code> splits a numeric vector into ranges, such as sleep bands, and returns a factor (R's type for categorical data). Recoding is common in research, for example turning a symptom score into "above" or "below" a screening cutoff. Remember that cutting a continuous variable throws away information, so keep the original for analysis.</p>
+<p>Finally, the <b>pipe</b>, <code>|&gt;</code>, passes the result on its left as the first argument of the function on its right. These two lines are equivalent:</p>
+<pre>round(mean(sleep), 2)
+sleep |&gt; mean() |&gt; round(2)</pre>
+<p>The second reads left to right as a sequence of steps: "take sleep, then compute the mean, then round to 2." With longer chains, pipes make data-analysis code far easier to read, and Lesson 0.3 relies on them.</p>
+
+<div class="research"><b>In research</b>Inclusion criteria, subgroup analyses and cutoffs are all logical conditions on vectors. "Students in grades 6–8 with complete post-program data" becomes <code>grade %in% 6:8 &amp; !is.na(stigma_post)</code>. Writing criteria as code makes them exact and auditable, and it makes it easy to report how many cases each one removed.</div>
+
+<div class="summary"><b>Summary</b><ul>
+<li>A vector is an ordered set of values of one type; mixing types silently converts to text.</li>
+<li>Brackets select by position (<code>x[2]</code>, <code>x[-1]</code>) or by condition (<code>x[x &gt; 6]</code>).</li>
+<li>Comparisons return logical vectors; <code>sum()</code> counts TRUEs and <code>mean()</code> gives their proportion.</li>
+<li>Arithmetic is vectorized, so it applies to every element at once.</li>
+<li><code>NA</code> marks missing values; use <code>is.na()</code> and <code>na.rm = TRUE</code> deliberately.</li>
+<li>The pipe <code>|&gt;</code> chains steps from left to right.</li></ul></div>`,
 quiz:[
  {q:'<code>x &lt;- c(10, 20, 30, 40)</code>. What is <code>x[-2]</code>?',o:['20','10 30 40','10 20 30'],a:1,w:'A negative index drops that position.'},
  {q:'<code>mean(c(2, 4, NA))</code> returns:',o:['3','NA','An error'],a:1,w:'Any NA makes the result NA unless you add na.rm = TRUE.'},
