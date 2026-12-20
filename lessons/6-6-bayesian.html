@@ -71,6 +71,120 @@ phd:{research:'Bayesian methods suit small samples, complex multilevel models an
 report:'Report priors with justification, the software and sampler (e.g., <code>brms</code>/Stan), convergence diagnostics (R-hat, effective sample size), posterior summaries with credible intervals, and a prior sensitivity analysis.',
 reviewers:'"How did you choose your priors, and do results depend on them?" and "How do your conclusions compare with a frequentist analysis?"',
 readings:['McElreath, R. (2020). <i>Statistical Rethinking</i> (2nd ed.). CRC Press.','Kruschke, J. K. (2015). <i>Doing Bayesian Data Analysis</i> (2nd ed.). Academic Press.']},
+r2:{title:'A Bayesian look at the CRMHL effects', data:'school_survey.csv', pkgs:['dplyr','ggplot2'],
+intro:`<p>You'll analyze help-seeking with a beta-binomial model, get the posterior probability that CRMHL students seek help more than control students, and see how much the conclusion depends on the prior. Then you'll update a skeptical prior about the stigma effect with the trial's data using the normal–normal model, the Bayesian version of the estimate ± SE you've used all course.</p>`,
+code2:String.raw`
+library(dplyr, warn.conflicts = FALSE)
+library(ggplot2)
+set.seed(408)
+survey <- read.csv("school_survey.csv")
+h <- survey |> filter(!is.na(sought_help)) |> group_by(condition) |>
+  summarise(k = sum(sought_help), n = n())
+h
+
+# 1. Beta-binomial: a flat Beta(1, 1) prior for each group's help-seeking rate
+post <- h |> mutate(a = 1 + k, b = 1 + n - k,
+                    mean = a / (a + b),
+                    lo = qbeta(.025, a, b), hi = qbeta(.975, a, b))
+post |> mutate(across(mean:hi, ~ round(.x, 3)))
+
+# 2. The difference, by simulating from both posteriors
+draws_c <- rbeta(20000, post$a[post$condition == "CRMHL"],   post$b[post$condition == "CRMHL"])
+draws_k <- rbeta(20000, post$a[post$condition == "control"], post$b[post$condition == "control"])
+diff <- draws_c - draws_k
+round(c(mean = mean(diff), quantile(diff, c(.025, .975)),
+        P_CRMHL_higher = mean(diff > 0), P_diff_over_10pts = mean(diff > 0.10)), 3)
+
+# 3. Prior sensitivity: a strong prior centered on 25% for BOTH groups ("no effect"),
+#    worth 200 students each: Beta(50, 150)
+diff_strong <- rbeta(20000, 50 + h$k[1], 150 + h$n[1] - h$k[1]) -
+               rbeta(20000, 50 + h$k[2], 150 + h$n[2] - h$k[2])
+round(c(mean = mean(diff_strong), quantile(diff_strong, c(.025, .975)),
+        P_CRMHL_higher = mean(diff_strong > 0)), 3)
+
+# 4. Normal-normal model for the stigma effect
+est <- -0.424; se <- 0.092                 # multilevel estimate and SE (Chapter 6.2)
+prior_mean <- 0; prior_sd <- 0.15          # skeptical prior: most programs do little
+w_data <- 1 / se^2; w_prior <- 1 / prior_sd^2
+post_mean <- (w_data * est + w_prior * prior_mean) / (w_data + w_prior)
+post_sd   <- sqrt(1 / (w_data + w_prior))
+round(c(post_mean = post_mean, post_sd = post_sd,
+        lo = post_mean - 1.96 * post_sd, hi = post_mean + 1.96 * post_sd,
+        P_effect_below_minus_0.2 = pnorm(-0.2, post_mean, post_sd)), 3)
+
+# 5. Prior, likelihood and posterior in one picture
+x <- seq(-0.9, 0.4, length.out = 400)
+curves <- data.frame(effect = rep(x, 3),
+                     density = c(dnorm(x, prior_mean, prior_sd), dnorm(x, est, se),
+                                 dnorm(x, post_mean, post_sd)),
+                     curve = rep(c("prior", "likelihood", "posterior"), each = 400))
+ggplot(curves, aes(x = effect, y = density, colour = curve)) +
+  geom_line(linewidth = 1.1) +
+  scale_colour_manual(values = c(prior = "grey55", likelihood = "#2f6fe0", posterior = "#c2185b")) +
+  labs(x = "Program effect on stigma (scale points)", y = "Density", colour = NULL,
+       title = "A skeptical prior pulls the estimate toward 0; the data still carry it") +
+  theme_minimal()
+`, expected2:"# A tibble: 2 \u00d7 3\n  condition     k     n\n  <chr>     <int> <int>\n1 CRMHL       110   283\n2 control      69   281\n# A tibble: 2 \u00d7 8\n  condition     k     n     a     b  mean    lo    hi\n  <chr>     <int> <int> <dbl> <dbl> <dbl> <dbl> <dbl>\n1 CRMHL       110   283   111   174 0.389 0.334 0.447\n2 control      69   281    70   213 0.247 0.199 0.299\n             mean              2.5%             97.5%    P_CRMHL_higher \n            0.142             0.066             0.217             1.000 \nP_diff_over_10pts \n            0.864 \n          mean           2.5%          97.5% P_CRMHL_higher \n         0.084          0.027          0.141          0.998 \n               post_mean                  post_sd                       lo \n                  -0.308                    0.078                   -0.462 \n                      hi P_effect_below_minus_0.2 \n                  -0.154                    0.916 \n", plots:["../assets/plots/6-6-bayesian-1.png"],
+task:'Make the stigma prior even more skeptical (<code>prior_sd &lt;- 0.05</code>), then very vague (<code>prior_sd &lt;- 10</code>). How do the posterior mean and the probability that the effect is below −0.2 change?'},
+practice(R,S){
+ const t=R.int(0,3);
+ if(t===0){const a=R.int(1,10),b=R.int(1,10),n=R.int(10,40),k=R.int(0,n);return{q:`<p>Prior: Beta(${a}, ${b}). Data: ${k} of ${n} students sought help. What is the <b>posterior mean</b> help-seeking rate? Give three decimals.</p>`,a:+((a+k)/(a+b+n)).toFixed(3),hint:'three decimals',tol:0.0011,sol:`<b>${((a+k)/(a+b+n)).toFixed(3)}.</b> The posterior is Beta(${a} + ${k}, ${b} + ${n-k}) = Beta(${a+k}, ${b+n-k}); its mean is ${a+k}/(${a+k} + ${b+n-k}) = ${((a+k)/(a+b+n)).toFixed(3)}. The prior acts like ${a+b} extra students, ${a} of whom sought help.`}}
+ if(t===1){const m0=0,s0=R.pick([0.1,0.2,0.3]),est=+(R.pick([-1,1])*R.int(20,60)/100).toFixed(2),se=R.pick([0.1,0.15,0.2]),w1=1/(se*se),w0=1/(s0*s0),pm=(w1*est+w0*m0)/(w1+w0);return{q:`<p>Prior: Normal(0, SD = ${s0}). Data: estimate ${est}, SE ${se}. What is the posterior mean? Give three decimals.</p>`,a:+pm.toFixed(3),hint:'three decimals',tol:0.0011,sol:`<b>${pm.toFixed(3)}.</b> Precisions: prior 1/${s0}² = ${w0.toFixed(2)}, data 1/${se}² = ${w1.toFixed(2)}. Posterior mean = (${w1.toFixed(2)} × ${est} + ${w0.toFixed(2)} × 0)/(${(w1+w0).toFixed(2)}) = ${pm.toFixed(3)}: a precision-weighted average.`}}
+ if(t===2){const s0=R.pick([0.1,0.2,0.5]),se=R.pick([0.1,0.15,0.2]),ps=Math.sqrt(1/(1/(s0*s0)+1/(se*se)));return{q:`<p>Prior SD ${s0}, data SE ${se} (normal–normal model). What is the posterior SD? Give three decimals.</p>`,a:+ps.toFixed(3),hint:'three decimals',tol:0.0011,sol:`<b>${ps.toFixed(3)}.</b> Precisions add: 1/${s0}² + 1/${se}² = ${(1/(s0*s0)+1/(se*se)).toFixed(2)}, so the posterior SD is \\(1/\\sqrt{${(1/(s0*s0)+1/(se*se)).toFixed(2)}} = ${ps.toFixed(3)}\\), smaller than either source alone.`}}
+ const k=R.int(0,3),st=['There is a 95% probability that the parameter lies in this interval, given the model and prior.','95% of intervals constructed this way would contain the parameter.','The parameter is 95% likely to be the posterior mean.','95% of the data lie in this interval.'];const r=R.int(0,3),ch=[0,1,2,3].slice(r).concat([0,1,2,3].slice(0,r));return{q:`<p>Which is the correct interpretation of a 95% Bayesian <b>credible</b> interval?</p>`,choices:ch.map(i=>st[i]),a:ch.indexOf(0),sol:`<b>${st[0]}</b> A credible interval is a direct probability statement about the parameter, conditional on the model and prior. The long-run "95% of intervals" statement describes a frequentist confidence interval.`};
+},
+chapterTitle:'Bayesian inference: updating beliefs with data',
+chapter:`<p>Everything so far has used <b>frequentist</b> inference: probabilities describe long-run frequencies of data under hypothetical repetitions, parameters are fixed unknowns, and we ask how surprising the data would be if a hypothesis were true. <b>Bayesian</b> inference takes a different view. Probability describes uncertainty about anything, including parameters, and the data update that uncertainty. It answers the question researchers usually want answered, "given these data, how likely is it that the program works?", at the price of stating prior beliefs explicitly. Bayesian methods are now widely used in education, psychology and clinical trials, and you'll increasingly meet them in the literature.</p>
+
+<h3>Bayes' theorem for parameters</h3>
+<p>Chapter 2.4 used Bayes' theorem for events. Applied to a parameter θ and data y, it becomes</p>
+<p>\\(p(\\theta \\mid y) = \\dfrac{p(y \\mid \\theta)\\,p(\\theta)}{p(y)} \\propto p(y \\mid \\theta)\\,p(\\theta)\\)</p>
+<p>In words, <b>posterior ∝ likelihood × prior</b>:</p>
+<ul class="steps">
+<li>The <b>prior</b> \\(p(\\theta)\\) describes what is known or believed about θ before seeing the data.</li>
+<li>The <b>likelihood</b> \\(p(y \\mid \\theta)\\) describes how probable the observed data are for each possible value of θ. It's the same likelihood used in maximum likelihood estimation.</li>
+<li>The <b>posterior</b> \\(p(\\theta \\mid y)\\) combines the two: the updated distribution of plausible values for θ.</li>
+</ul>
+<p>The denominator p(y) just makes the posterior integrate to 1. The posterior is the complete answer: every summary (a best estimate, an interval, the probability that the effect exceeds a meaningful threshold) comes from it.</p>
+
+<h3>A worked model: the beta-binomial</h3>
+<p>For a proportion, such as the rate of help-seeking, a convenient prior is the <b>beta distribution</b>, Beta(a, b), with mean a/(a + b). It acts like a + b imaginary prior observations, a of them "successes". With k successes in n trials, the posterior is also a beta distribution:</p>
+<p>\\(\\text{Beta}(a, b) \\;\\longrightarrow\\; \\text{Beta}(a + k,\\; b + n - k)\\)</p>
+<p>When prior and posterior belong to the same family, the prior is called <b>conjugate</b>. With a flat Beta(1, 1) prior and 110 of 283 CRMHL students seeking help, the posterior is Beta(111, 174), with mean .389 and a 95% <b>credible interval</b> of about [.33, .45].</p>
+<div class="example"><b>Worked example</b>Drawing 20,000 values from each condition's posterior and subtracting gives the posterior distribution of the difference in help-seeking rates: a mean of about 14 percentage points, a 95% credible interval of about [7, 22] points, and a posterior probability of essentially 1 that CRMHL students seek help more often. The probability that the difference exceeds 10 points, a threshold a district might care about, is about 86%. That last number is the kind of direct, decision-relevant statement a p-value can't give.</div>
+
+<h3>Credible intervals versus confidence intervals</h3>
+<p>A 95% <b>credible interval</b> contains the parameter with 95% probability, given the model and prior. That's the interpretation people often wrongly give to confidence intervals (Chapter 3.5). With flat priors and moderate samples, the two intervals are often numerically similar, but they answer different questions: the confidence interval describes a procedure's long-run performance; the credible interval describes current uncertainty about this parameter.</p>
+
+<h3>The normal–normal model</h3>
+<p>For a mean or an effect estimate with a roughly normal likelihood (estimate \\(\\hat{\\theta}\\), standard error SE) and a normal prior (mean \\(\\mu_0\\), SD \\(\\sigma_0\\)), the posterior is normal with</p>
+<p>\\(\\mu_{\\text{post}} = \\dfrac{\\hat{\\theta}/SE^2 + \\mu_0/\\sigma_0^2}{1/SE^2 + 1/\\sigma_0^2}, \\qquad \\sigma_{\\text{post}} = \\left(\\dfrac{1}{SE^2} + \\dfrac{1}{\\sigma_0^2}\\right)^{-1/2}\\)</p>
+<p>The inverse of a variance is called <b>precision</b>. The posterior mean is a precision-weighted average of the data and the prior, and the posterior precision is the sum of the two precisions. Precise data dominate a vague prior; a strong prior dominates noisy data. This is the same logic as shrinkage in multilevel models (Chapter 6.2), which are, in fact, a kind of Bayesian model.</p>
+
+<h3>Choosing priors</h3>
+<p>Priors are the most debated part of Bayesian analysis. Common choices:</p>
+<ul class="steps">
+<li><b>Vague or flat priors</b> express little prior information and give results close to frequentist ones.</li>
+<li><b>Weakly informative priors</b> rule out implausible values (an effect of 3 SDs from a classroom program) while letting the data speak. They're the default recommendation in modern practice (Gelman et al., 2013).</li>
+<li><b>Informative priors</b> encode real evidence, such as a meta-analysis of earlier school-based programs.</li>
+<li><b>Skeptical priors</b>, centered on no effect, show how strong the evidence must be to convince a doubter. In the R lab, a skeptical prior with SD 0.15 pulls the stigma effect from −0.42 to about −0.31, yet the posterior probability that the program lowers stigma by more than 0.2 points is still about 92%.</li>
+</ul>
+<p>Priors must be chosen and justified before seeing the data, and a <b>sensitivity analysis</b> should show how conclusions change under reasonable alternatives. If they change a lot, the data aren't strong enough to settle the question, which is worth knowing.</p>
+<div class="warn"><b>Common mistake</b>Thinking Bayesian analysis is "subjective" and frequentist analysis "objective". Both make assumptions: frequentist analysis chooses a model, a test, α and stopping rules. Bayesian analysis makes its prior assumptions visible and testable through sensitivity analysis.</div>
+
+<h3>Computation and model comparison</h3>
+<p>Conjugate models have formulas, but most real models (multilevel logistic models, SEMs) don't. Modern Bayesian analysis uses <b>Markov chain Monte Carlo</b> (MCMC), which draws thousands of samples from the posterior. In R, the <b>brms</b> and <b>rstanarm</b> packages fit Bayesian versions of <code>lm()</code>, <code>glmer()</code> and more with familiar formula syntax, using the Stan engine. Check that chains have converged (R-hat close to 1, enough effective samples). For comparing hypotheses, <b>Bayes factors</b> give the ratio of how well two models predict the data, and the posterior probability of a <b>region of practical equivalence</b> (ROPE) asks whether an effect is too small to matter.</p>
+
+<div class="research"><b>In research</b>Bayesian methods suit school mental health research well. With few schools, multilevel variance estimates are unstable, and weakly informative priors stabilize them. Informative priors from earlier CRMHL studies let evidence accumulate across studies. And posterior probabilities answer stakeholders' real questions: "How likely is it that this program raises help-seeking by at least 5 points?" Report the prior, its justification, a sensitivity analysis, convergence diagnostics, and posterior summaries with credible intervals.</div>
+
+<div class="summary"><b>Summary</b><ul>
+<li>Bayesian inference treats parameters as uncertain: posterior ∝ likelihood × prior.</li>
+<li>Beta priors for proportions are conjugate: Beta(a, b) becomes Beta(a + k, b + n − k).</li>
+<li>Credible intervals are direct probability statements about parameters, given the model and prior.</li>
+<li>In the normal–normal model the posterior mean is a precision-weighted average of data and prior.</li>
+<li>Prefer weakly informative or evidence-based priors, justify them in advance, and test sensitivity.</li>
+<li>MCMC (brms, rstanarm) fits complex Bayesian models; check convergence.</li>
+<li>Posterior probabilities answer decision-relevant questions that p-values can't.</li></ul></div>`,
 quiz:[
  {q:'Prior Beta(2, 8), then 3 successes in 10 trials. The posterior is:',o:['Beta(5, 15)','Beta(3, 7)','Beta(5, 18)'],a:0,w:'Add successes to a and failures to b: Beta(2 + 3, 8 + 7) = Beta(5, 15).'},
  {q:'As the amount of new data grows, the posterior is dominated by:',o:['The prior','The data','Neither'],a:1,w:'The data\'s weight, n / (a + b + n), approaches 1.'},

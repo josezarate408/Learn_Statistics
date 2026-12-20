@@ -70,6 +70,119 @@ phd:{research:'Much school mental health research is observational. Causal infer
 report:'Present your DAG or causal assumptions, the estimand (e.g., average treatment effect), the adjustment set and method, and a sensitivity analysis for unmeasured confounding (e.g., E-values).',
 reviewers:'"Can you make a causal claim?" "Why did you adjust for these variables and not others?" and "How strong would an unmeasured confounder need to be?"',
 readings:['Hernán, M. A., &amp; Robins, J. M. (2020). <i>Causal Inference: What If</i>. Chapman &amp; Hall/CRC.','Pearl, J., Glymour, M., &amp; Jewell, N. P. (2016). <i>Causal Inference in Statistics: A Primer</i>. Wiley.','Rohrer (2018), <i>AMPPS</i>, on DAGs for psychologists.']},
+r2:{title:'Randomized versus self-selected: estimating a causal effect in the CRMHL data', data:'school_survey.csv', pkgs:['dplyr','ggplot2'],
+intro:`<p>Randomization makes the CRMHL comparison causal. But what about questions you can't randomize? You'll add a simulated optional after-school workshop to the real survey, with a <i>known</i> effect of +0.50 on help-seeking intention, that students choose to attend based on their baseline stigma and family support. Then you'll compare the naive estimate with regression adjustment, propensity-score weighting, and a "bad control" that introduces bias.</p>`,
+code2:String.raw`
+library(dplyr, warn.conflicts = FALSE)
+library(ggplot2)
+set.seed(5)
+d <- read.csv("school_survey.csv") |>
+  filter(!is.na(help_intent)) |>
+  mutate(crmhl = as.integer(condition == "CRMHL"))
+
+# 1. Randomization balances baseline covariates
+d |> group_by(condition) |>
+  summarise(across(c(stigma_pre, mhl_pre, family_support), ~ round(mean(.x), 2)))
+# ...so adjusting barely changes the randomized estimate
+round(c(unadjusted = coef(lm(help_intent ~ crmhl, d))[["crmhl"]],
+        adjusted   = coef(lm(help_intent ~ crmhl + stigma_pre + mhl_pre + family_support, d))[["crmhl"]]), 3)
+
+# 2. A self-selected workshop with a KNOWN effect of +0.50
+d <- d |>
+  mutate(p_attend = plogis(-0.5 - 1.6 * (stigma_pre - 3) + 1.2 * (family_support - 3.5)),
+         workshop = rbinom(n(), 1, p_attend),
+         intent_w = help_intent + 0.50 * workshop)          # the truth: +0.50
+d |> group_by(workshop) |>
+  summarise(n = n(), stigma_pre = round(mean(stigma_pre), 2),
+            family_support = round(mean(family_support), 2))   # attendees differ!
+
+# 3. Four estimates of the workshop effect
+naive    <- coef(lm(intent_w ~ workshop, d))[["workshop"]]
+adjusted <- coef(lm(intent_w ~ workshop + stigma_pre + family_support, d))[["workshop"]]
+
+# Propensity scores and inverse probability weighting
+ps <- fitted(glm(workshop ~ stigma_pre + family_support, family = binomial, data = d))
+w  <- ifelse(d$workshop == 1, 1 / ps, 1 / (1 - ps))
+ipw <- coef(lm(intent_w ~ workshop, data = d, weights = w))[["workshop"]]
+
+# A "bad control": a counselor referral caused by BOTH the workshop and intentions (a collider)
+d <- d |> mutate(referred = rbinom(n(), 1, plogis(-1 + 1.5 * workshop + 1.2 * (intent_w - 5))))
+bad <- coef(lm(intent_w ~ workshop + stigma_pre + family_support + referred, d))[["workshop"]]
+
+round(c(truth = 0.50, naive = naive, regression = adjusted, IPW = ipw, bad_control = bad), 3)
+# (Each estimate also has sampling error of roughly +/- 0.1; rerun with other seeds to see it.)
+
+# 4. Check overlap of propensity scores
+ggplot(data.frame(ps = ps, workshop = factor(d$workshop, labels = c("did not attend", "attended"))),
+       aes(x = ps, fill = workshop)) +
+  geom_histogram(bins = 30, alpha = 0.6, position = "identity") +
+  labs(x = "Propensity score: estimated probability of attending", y = "Students", fill = NULL,
+       title = "Overlap: attendees and non-attendees share a range of propensity") +
+  theme_minimal()
+`, expected2:"# A tibble: 2 \u00d7 4\n  condition stigma_pre mhl_pre family_support\n  <chr>          <dbl>   <dbl>          <dbl>\n1 CRMHL           2.84    9.73           3.61\n2 control         2.92    9.85           3.51\nunadjusted   adjusted \n     0.594      0.573 \n# A tibble: 2 \u00d7 4\n  workshop     n stigma_pre family_support\n     <int> <int>      <dbl>          <dbl>\n1        0   297       3.17           3.29\n2        1   238       2.52           3.89\n      truth       naive  regression         IPW bad_control \n      0.500       0.776       0.467       0.491       0.002 \n", plots:["../assets/plots/6-5-causal-1.png"],
+task:'Leave <code>family_support</code> out of both the regression adjustment and the propensity model, as if it were unmeasured. How far from 0.50 do the estimates move? This is omitted-variable (unmeasured confounding) bias.'},
+practice(R,S){
+ const t=R.int(0,3);
+ if(t===0){const y1=[R.int(4,7),R.int(4,7),R.int(4,7),R.int(4,7)],y0=y1.map(v=>v-R.int(-1,3));const ate=S.mean(y1.map((v,i)=>v-y0[i]));return{q:`<p>Imagine we could see both potential outcomes for four students (help-seeking intention with and without the program). What is the <b>average treatment effect</b>?</p><pre class="out">student  Y(1)  Y(0)\n${y1.map((v,i)=>`  ${i+1}       ${v}     ${y0[i]}`).join('\n')}</pre>`,a:+ate.toFixed(2),hint:'two decimals',tol:0.011,sol:`<b>${ate.toFixed(2)}.</b> Individual effects: ${y1.map((v,i)=>v-y0[i]).join(', ')}. Their mean is ${ate.toFixed(2)}. In reality we only ever see one of the two columns for each student: the fundamental problem of causal inference.`}}
+ if(t===1){const p=+(R.int(10,90)/100).toFixed(2),tr=R.int(0,1);return{q:`<p>A ${tr?'treated':'untreated'} student has propensity score ${p}. What is their inverse-probability weight? Give two decimals.</p>`,a:+(tr?1/p:1/(1-p)).toFixed(2),hint:'two decimals',tol:0.011,sol:`<b>${(tr?1/p:1/(1-p)).toFixed(2)}.</b> ${tr?`Treated students get 1/e = 1/${p}`:`Untreated students get 1/(1 − e) = 1/${(1-p).toFixed(2)}`} = ${(tr?1/p:1/(1-p)).toFixed(2)}. Students who received the treatment they were unlikely to receive count more, because they represent many similar students in the other group.`}}
+ if(t===2){const sc=R.int(0,3),txt=['Family support affects both attending counseling and wellbeing.','Counseling improves coping skills, which improve wellbeing.','Both counseling use and wellbeing affect whether a student is referred to a specialist.','Grade level affects wellbeing but has nothing to do with counseling use.'],ans=[0,1,2,3];const lab=['Confounder','Mediator','Collider','Outcome predictor only'];return{q:`<p>We want the total effect of counseling on wellbeing. What role does the third variable play?</p><p>${txt[sc]}</p>`,choices:lab,a:ans[sc],sol:`<b>${lab[sc]}.</b> ${['Adjust for it: it opens a backdoor path counseling ← support → wellbeing.','Don\'t adjust for it when estimating the total effect; that would remove part of the effect you want to measure.','Never adjust for it: conditioning on a common effect opens a spurious path between its causes.','Adjusting is optional; it doesn\'t bias the estimate and can improve precision.'][sc]}`}}
+ const pt=+(R.int(30,60)/100).toFixed(2),pc=+(R.int(10,30)/100).toFixed(2),c=R.pick([0.5,0.6,0.7,0.8,0.9]),late=(pt-pc)/c;return{q:`<p>In a trial, ${(c*100).toFixed(0)}% of students offered a program actually attended (no control students could attend). The help-seeking rate was ${pt} in the offered group and ${pc} in the control group. What is the effect among those who attended (the complier average causal effect)? Give three decimals.</p>`,a:+late.toFixed(3),hint:'three decimals',tol:0.0011,sol:`<b>${late.toFixed(3)}.</b> The intention-to-treat effect is ${pt} − ${pc} = ${(pt-pc).toFixed(2)}. Dividing by the compliance rate gives ${(pt-pc).toFixed(2)}/${c} = ${late.toFixed(3)} (the Wald/IV estimator, assuming offering the program only matters through attending).`};
+},
+chapterTitle:'Causal inference: from association to effect',
+chapter:`<p>Most research questions are causal at heart. Does CRMHL reduce stigma? Does seeing a counselor improve wellbeing? Would expanding mental health literacy classes increase help-seeking? Statistics alone can't answer causal questions: the same correlation can arise from causation, confounding or selection. <b>Causal inference</b> is the framework that makes causal questions precise and spells out the assumptions under which data can answer them. It has transformed methods across the social and health sciences over the past three decades.</p>
+
+<h3>Potential outcomes</h3>
+<p>The <b>potential outcomes</b> framework (Neyman, Rubin) defines a causal effect as a comparison of what would happen to the same person under different conditions. For each student, \\(Y_i(1)\\) is the outcome if they receive the program and \\(Y_i(0)\\) the outcome if they don't. The individual causal effect is \\(Y_i(1) - Y_i(0)\\), and the <b>average treatment effect</b> (ATE) is its population mean:</p>
+<p>\\(\\text{ATE} = E[Y(1) - Y(0)]\\)</p>
+<p>The <b>fundamental problem of causal inference</b> (Holland, 1986) is that we only ever observe one potential outcome per person. The other is a <b>counterfactual</b>. Causal inference is therefore a missing-data problem: we must estimate the missing potential outcomes from other people, and the question is when that comparison is fair.</p>
+
+<h3>Why randomization works</h3>
+<p>Comparing treated and untreated groups estimates the ATE only if the groups would have had the same outcomes without treatment. In general,</p>
+<p>\\(E[Y \\mid T=1] - E[Y \\mid T=0] = \\text{ATT} + \\underbrace{\\left(E[Y(0) \\mid T=1] - E[Y(0) \\mid T=0]\\right)}_{\\text{selection bias}}\\)</p>
+<p>where ATT is the effect on the treated. Randomization makes treatment independent of the potential outcomes, so the selection-bias term is zero on average, and the simple difference in means is unbiased. That's why randomized trials like CRMHL are the strongest design: their causal claims don't depend on measuring every confounder. The R lab confirms that randomization balanced baseline covariates, and adjusting for them hardly changes the estimate.</p>
+
+<h3>Causal diagrams</h3>
+<p>When treatment isn't randomized, we need assumptions about how variables cause each other. <b>Directed acyclic graphs</b> (DAGs), developed by Judea Pearl, draw them: each arrow is a direct causal effect. DAGs show which variables to adjust for, using three building blocks:</p>
+<ul class="steps">
+<li><b>Confounder</b> (fork): A ← C → B. C causes both treatment and outcome, creating a non-causal association. Adjusting for C blocks this <b>backdoor path</b>.</li>
+<li><b>Mediator</b> (chain): A → M → B. M carries part of the effect. Adjusting for M removes that part, which is wrong if you want the total effect.</li>
+<li><b>Collider</b>: A → K ← B. K is caused by both. The path is blocked naturally, but adjusting for K (or selecting on it) <i>opens</i> it, creating a spurious association. This is <b>collider bias</b>, and it's behind many paradoxes, such as associations that appear only among hospitalized patients or admitted students.</li>
+</ul>
+<p>The <b>backdoor criterion</b> says: to estimate the effect of A on B, adjust for a set of variables that blocks every backdoor path from A to B and contains no descendants of A. "Control for everything" is wrong; control for the right things.</p>
+<div class="warn"><b>Common mistake</b>Adjusting for variables measured after the treatment, such as post-program literacy when estimating the program's total effect on help-seeking, or "controlling for" a variable that's a consequence of both treatment and outcome. These <b>bad controls</b> can introduce bias where there was none.</div>
+
+<h3>Methods for observational data</h3>
+<p>If all confounders are measured (the assumption of <b>no unmeasured confounding</b>, also called conditional exchangeability or ignorability) and treated and untreated students overlap in their characteristics (<b>positivity</b>), several methods estimate causal effects:</p>
+<ul class="steps">
+<li><b>Regression adjustment:</b> include the confounders as covariates. Works if the outcome model is correctly specified.</li>
+<li><b>Propensity scores:</b> the <b>propensity score</b> \\(e(x) = P(T = 1 \\mid X = x)\\) is each student's probability of treatment given their covariates (Rosenbaum &amp; Rubin, 1983). Students with the same propensity score are, on average, balanced on the covariates used to estimate it. You can <b>match</b> treated and untreated students with similar scores, or <b>weight</b> them by inverse probability: \\(1/e\\) for treated and \\(1/(1-e)\\) for untreated students, creating a pseudo-population in which treatment is unrelated to the confounders.</li>
+<li><b>Doubly robust methods</b> combine an outcome model and a propensity model and are consistent if either is correct.</li>
+</ul>
+<div class="example"><b>Worked example</b>In the R lab, a simulated workshop raises help-seeking intention by exactly 0.50, but students with low stigma and supportive families are more likely to attend. Because those students already had higher intentions, the naive comparison overstates the effect (0.78). Adjusting for the two confounders brings the estimate back close to the truth: 0.47 by regression and 0.49 by inverse probability weighting. Adding a "bad control", a referral caused by both the workshop and intentions, drags the estimate to about 0, hiding a real effect.</div>
+<p>All these methods share one fatal weakness: they can't adjust for confounders that weren't measured. <b>Sensitivity analyses</b>, such as the E-value (VanderWeele &amp; Ding, 2017), quantify how strong an unmeasured confounder would have to be to explain away an observed effect.</p>
+
+<h3>Quasi-experimental designs</h3>
+<p>Some designs approach randomization's strength without it, by exploiting features of how treatment was assigned:</p>
+<ul class="steps">
+<li><b>Difference-in-differences:</b> compare the change over time in schools that adopted a program with the change in schools that didn't. Assumes parallel trends without the program.</li>
+<li><b>Regression discontinuity:</b> when treatment is assigned by a cutoff (students scoring above 15 on a screener get services), compare students just above and just below it.</li>
+<li><b>Instrumental variables:</b> use a variable that affects treatment but affects the outcome only through treatment. Random assignment is the classic instrument: in a trial where not everyone offered the program attends, dividing the intention-to-treat effect by the attendance rate estimates the effect among those who attend because they were offered it (the complier average causal effect).</li>
+<li><b>Interrupted time series</b> and <b>synthetic control</b> methods compare trends before and after a policy change.</li>
+</ul>
+
+<h3>Effects in randomized trials</h3>
+<p>Even trials need care. The <b>intention-to-treat</b> (ITT) effect compares groups as randomized, whatever students actually received; it's unbiased and answers "what happens if we offer the program?" Analyzing only students who completed the program (per-protocol) reintroduces selection bias. Mediation analysis in trials (Chapter 6.4) is observational in its mediator–outcome part, because the mediator isn't randomized.</p>
+
+<div class="research"><b>In research</b>A CRMHL paper should state the causal estimand plainly ("the effect of offering CRMHL to a school on students' post-program stigma, compared with usual practice"), report the ITT effect as primary, and draw a DAG to justify covariates in any observational secondary analyses, such as the effect of the number of sessions attended. Questions about why the program works, and for whom, are causal questions too, and they need the same explicit assumptions.</div>
+
+<div class="summary"><b>Summary</b><ul>
+<li>A causal effect compares potential outcomes, Y(1) − Y(0); only one is ever observed.</li>
+<li>Randomization removes selection bias, making the difference in means unbiased.</li>
+<li>DAGs show confounders (adjust), mediators (don't, for total effects) and colliders (never).</li>
+<li>Observational methods (regression, propensity scores, doubly robust) need no unmeasured confounding and overlap.</li>
+<li>Sensitivity analyses quantify how strong unmeasured confounding would need to be.</li>
+<li>Quasi-experiments (difference-in-differences, regression discontinuity, IV) exploit assignment rules.</li>
+<li>In trials, intention-to-treat is primary; per-protocol analyses reintroduce selection.</li></ul></div>`,
 quiz:[
  {q:'Neighborhood income affects both tutoring use and test scores. Neighborhood income is a:',o:['Mediator','Confounder','Collider'],a:1,w:'It causes both the exposure and the outcome, opening a backdoor path.'},
  {q:'You study only students who were referred to the counselor, and referral depends on both stress and grades. This risks:',o:['Confounding','Collider bias','Measurement error'],a:1,w:'Selecting on a common effect induces a spurious association between its causes.'},
