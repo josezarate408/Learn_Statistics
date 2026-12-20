@@ -69,6 +69,116 @@ phd:{research:'Data-quality decisions are researcher degrees of freedom: choices
 report:'Preregister or prespecify outlier and exclusion rules, report how many cases each rule affected, and present a sensitivity analysis with and without them. Describe missing data by variable and the method used to handle it.',
 reviewers:'"Were your exclusion rules decided before you saw the results?" and "Is your missing data mechanism plausibly MAR?" are standard committee questions.',
 readings:['Leys, C., et al. (2013). Detecting outliers: Do not use standard deviation around the mean, use absolute deviation around the median. <i>Journal of Experimental Social Psychology, 49</i>(4), 764–766.','Enders, C. K. (2022). <i>Applied Missing Data Analysis</i> (2nd ed.). Guilford.']},
+r2:{title:'Screening the survey for outliers and missing data', data:'school_survey.csv', pkgs:['dplyr','tidyr'],
+intro:`<p>Before testing the program effect, you'll screen the data the way a careful analyst would: flag outliers with two rules, count missing values, and check whether students with missing post-test data differ from students without it. That last check decides how much you can trust a complete-case analysis.</p>`,
+code2:String.raw`
+library(dplyr, warn.conflicts = FALSE)
+library(tidyr)
+survey <- read.csv("school_survey.csv")
+
+# 1. Range checks: are all values possible?
+survey |>
+  summarise(across(c(stigma_pre, stigma_post, mhl_pre, sleep_hrs, counselor_visits),
+                   list(min = ~ min(.x, na.rm = TRUE), max = ~ max(.x, na.rm = TRUE))))
+
+# 2. Two outlier rules for sleep
+sleep <- survey$sleep_hrs
+z <- (sleep - mean(sleep)) / sd(sleep)
+sum(abs(z) > 3)                                    # z-score rule
+q <- quantile(sleep, c(.25, .75)); iqr <- IQR(sleep)
+fences <- c(lower = q[[1]] - 1.5 * iqr, upper = q[[2]] + 1.5 * iqr)
+round(fences, 2)
+sum(sleep < fences["lower"] | sleep > fences["upper"])   # IQR rule
+
+# Skewed counts: the IQR rule flags many "outliers" that are real
+v <- survey$counselor_visits
+quantile(v, c(.25, .5, .75))
+sum(v > quantile(v, .75) + 1.5 * IQR(v))
+
+# 3. How much is missing, and where?
+survey |>
+  summarise(across(everything(), ~ sum(is.na(.x)))) |>
+  pivot_longer(everything(), names_to = "variable", values_to = "n_missing") |>
+  filter(n_missing > 0) |>
+  mutate(pct = round(100 * n_missing / nrow(survey), 1))
+
+# 4. Is attrition related to condition or baseline scores?
+survey <- survey |> mutate(missing_post = is.na(stigma_post))
+survey |>
+  group_by(condition) |>
+  summarise(pct_missing = round(100 * mean(missing_post), 1))
+survey |>
+  group_by(missing_post) |>
+  summarise(n = n(),
+            stigma_pre = round(mean(stigma_pre), 2),
+            mhl_pre    = round(mean(mhl_pre), 2),
+            pct_first_gen = round(100 * mean(first_gen), 1))
+t.test(stigma_pre ~ missing_post, data = survey)$p.value |> round(3)
+
+# 5. Listwise deletion: how many students survive a typical model?
+nrow(survey)
+survey |> drop_na(stigma_post, help_intent, family_support) |> nrow()
+`, expected2:"  stigma_pre_min stigma_pre_max stigma_post_min stigma_post_max mhl_pre_min\n1              1           4.75               1               5           1\n  mhl_pre_max sleep_hrs_min sleep_hrs_max counselor_visits_min\n1          20           4.5            12                    0\n  counselor_visits_max\n1                   20\n[1] 2\nlower upper \n 4.55 11.35 \n[1] 3\n25% 50% 75% \n  0   0   2 \n[1] 36\n# A tibble: 8 \u00d7 3\n  variable    n_missing   pct\n  <chr>           <int> <dbl>\n1 stig1              36   6  \n2 stig2              36   6  \n3 stig3              36   6  \n4 stig4              36   6  \n5 stigma_post        36   6  \n6 mhl_post           36   6  \n7 help_intent        65  10.8\n8 sought_help        36   6  \n# A tibble: 2 \u00d7 2\n  condition pct_missing\n  <chr>           <dbl>\n1 CRMHL             5.7\n2 control           6.3\n# A tibble: 2 \u00d7 5\n  missing_post     n stigma_pre mhl_pre pct_first_gen\n  <lgl>        <int>      <dbl>   <dbl>         <dbl>\n1 FALSE          564       2.88    9.83          56  \n2 TRUE            36       2.97    9.56          33.3\n[1] 0.505\n[1] 600\n[1] 535\n", plots:[],
+task:'Repeat step 4 for <code>help_intent</code>, which has more missing values. Do students missing <code>help_intent</code> differ on baseline literacy (<code>mhl_pre</code>)?'},
+practice(R,S){
+ const t=R.int(0,3);
+ if(t===0){const v=R.ints(7,10,30).sort((a,b)=>a-b);const q1=S.quantile(v,.25),q3=S.quantile(v,.75),iq=q3-q1,u=q3+1.5*iq;return{q:`<p>For the data below, Q1 = ${+q1.toFixed(2)} and Q3 = ${+q3.toFixed(2)}. Using Tukey's rule, what is the <b>upper fence</b>? Give two decimals.</p><pre class="out">${v.join(', ')}</pre>`,a:+u.toFixed(2),hint:'two decimals',tol:0.011,sol:`<b>${u.toFixed(2)}.</b> IQR = Q3 − Q1 = ${+q3.toFixed(2)} − ${+q1.toFixed(2)} = ${+iq.toFixed(2)}. Upper fence = Q3 + 1.5 × IQR = ${+q3.toFixed(2)} + ${+(1.5*iq).toFixed(3)} = ${u.toFixed(2)}. Values above it would be flagged.`}}
+ if(t===1){const m=R.int(400,600),s=R.int(40,90),x=m+R.pick([-1,1])*R.int(1,4)*s+R.int(-20,20),z=(x-m)/s;return{q:`<p>Reaction times have mean ${m} ms and SD ${s} ms. A participant has ${x} ms. Is this an outlier by the |z| &gt; 3 rule?</p>`,choices:['Yes','No'],a:Math.abs(z)>3?0:1,sol:`<b>${Math.abs(z)>3?'Yes':'No'}.</b> z = (${x} − ${m})/${s} = ${z.toFixed(2)}, so |z| ${Math.abs(z)>3?'&gt;':'≤'} 3. Remember that one extreme value inflates the SD, which can hide it from the z rule; the IQR rule is more robust.`}}
+ if(t===2){const n=R.pick([200,300,400,500,600]),m=R.int(5,25)*Math.round(n/100);return{q:`<p>A study enrolled ${n} students, and ${m} have no post-test score. What percentage of post-test data is missing? Give one decimal.</p>`,a:+(100*m/n).toFixed(1),hint:'one decimal',tol:0.051,sol:`<b>${(100*m/n).toFixed(1)}%.</b> ${m}/${n} × 100 = ${(100*m/n).toFixed(1)}%. Report this by condition too: attrition that differs between groups threatens a trial's validity.`}}
+ const sc=R.pick([0,1,2]);const txt=['Students with high stigma skip the post-test <i>because</i> of their high stigma, even after accounting for their baseline scores.','A random computer glitch deleted some post-test responses.','Students who switched schools missed the post-test, and switching is fully explained by variables you measured, such as grade and first-generation status.'];return{q:`<p>Which missing-data mechanism does this describe?</p><p>${txt[sc]}</p>`,choices:['MCAR','MAR','MNAR'],a:[2,0,1][sc],sol:`<b>${['MNAR','MCAR','MAR'][sc]}.</b> ${['Missingness depends on the unobserved value itself, so it is missing not at random. No method can fully fix this without extra assumptions; sensitivity analyses are needed.','Missingness is unrelated to any variable, observed or not, so it is missing completely at random. Complete-case analysis is unbiased but loses power.','Missingness depends only on observed variables, so it is missing at random. Multiple imputation or full-information maximum likelihood can handle it (Chapter 6.3).'][sc]}`};
+},
+chapterTitle:'Data quality: outliers, errors and missing values',
+chapter:`<p>Every analysis rests on an unspoken assumption: that the numbers are correct. Real datasets contain typing errors, impossible values, unusual but genuine cases, and gaps where responses are missing. None of these announce themselves. A careful analyst <b>screens</b> the data before running any test, because a single error or an unexamined pattern of missing data can change the conclusion of an entire study.</p>
+
+<h3>Three kinds of unusual values</h3>
+<p>It helps to separate three situations that are often lumped together as "outliers":</p>
+<ul class="steps">
+<li><b>Errors</b> are values that can't be true: a sleep duration of 25 hours a day, an age of 3 in a middle-school sample, a 7 on a 1-to-5 scale. They come from typos, coding mistakes or merged files. Errors should be corrected if the true value can be recovered, and otherwise set to missing.</li>
+<li><b>Legitimate extreme values</b> are real but unusual: a student who visited the counselor 20 times. They belong in the data. Deleting them would misrepresent the population.</li>
+<li><b>Values from a different population</b>: a participant who didn't understand the instructions, or a teacher's response mixed into a student file. These can be excluded, but only with a documented reason that would apply regardless of the result.</li>
+</ul>
+<p>Statistical rules can <i>flag</i> unusual values. They can't tell you which of these three situations you're in. That takes judgment and knowledge of how the data were collected.</p>
+
+<h3>Range checks come first</h3>
+<p>The simplest and most useful screen is a <b>range check</b>: compare each variable's minimum and maximum with what is possible. Scales have fixed limits, hours have a maximum of 24, counts can't be negative. <code>summary()</code> or a table of min and max values catches most errors in seconds. Missing-value codes such as −99 or 999 are a frequent culprit; if R treats them as numbers, a mean can be wildly wrong.</p>
+
+<h3>Flagging outliers: the z-score rule</h3>
+<p>One rule flags any value more than three SDs from the mean, \\(|z| \\gt 3\\). For normally distributed data, only about 0.3% of values fall that far out by chance. The rule has a serious weakness: the mean and SD are themselves pulled toward extreme values. A large outlier inflates the SD, which shrinks its own z-score. In fact, in a sample of n values no z-score can exceed \\((n-1)/\\sqrt{n}\\), so in a sample of 10 no value can ever have |z| &gt; 3 (the maximum is about 2.85), however extreme it is. The rule also assumes normality, so it flags many genuine values in skewed data.</p>
+
+<h3>Flagging outliers: Tukey's fences</h3>
+<p>A more robust rule uses quartiles, which extreme values barely affect. Compute the interquartile range, IQR = Q3 − Q1, and flag values beyond the <b>fences</b>:</p>
+<p>\\(\\text{lower} = Q_1 - 1.5 \\times \\text{IQR}, \\qquad \\text{upper} = Q_3 + 1.5 \\times \\text{IQR}\\)</p>
+<p>These are the points a box plot draws individually. Because the fences don't depend on the extreme values themselves, an outlier can't hide itself. But the rule still assumes roughly symmetric data. In the case study, counselor visits have a median of 0 and Q3 of 2, so the upper fence is 5, and dozens of students with real, plausible visit counts are flagged. For skewed variables, a flag means "look at this", not "remove this".</p>
+<div class="example"><b>Worked example</b>Reaction times of 410 to 560 ms, plus 880 and 1,650 ms. Q1 is 466 and Q3 is 522.5, so IQR = 56.5 and the upper fence is about 607. Both 880 and 1,650 are flagged. The mean is about 564 and the SD about 273, so the z-score of 1,650 is only about 4.0 and that of 880 is about 1.2; the z rule misses 880 entirely, because the 1,650 has inflated the SD.</div>
+
+<h3>What to do with flagged values</h3>
+<p>Investigate first: check the original records, the data-entry process, notes from data collection. Then choose and document a decision. Options include correcting errors, setting impossible values to missing, keeping legitimate values and using robust methods (medians, trimmed means, rank-based tests), or <b>winsorizing</b> (replacing extreme values with the fence value). The most defensible approach is a <b>sensitivity analysis</b>: run the analysis with and without the flagged cases and report both. If the conclusion holds either way, outliers aren't driving it.</p>
+<div class="warn"><b>Common mistake</b>Deciding which outliers to remove after seeing which choice gives a significant result. This is one of the most common forms of p-hacking. Write your outlier rules before analyzing outcomes, ideally in a preregistration, and apply them blind to condition.</div>
+
+<h3>Missing data: why it matters</h3>
+<p>Missing values are nearly universal in school research: students are absent on test day, skip questions, or move schools. Missing data cause two problems. They reduce the sample size, which costs power. More seriously, if the students with missing data differ from those without, the remaining sample is no longer representative, and estimates are <b>biased</b>.</p>
+<p>Rubin (1976) described three <b>missing-data mechanisms</b>, which describe why values are missing:</p>
+<ul class="steps">
+<li><b>MCAR (missing completely at random):</b> missingness has nothing to do with any variable, measured or not. A random glitch deleting responses is MCAR. Analyzing only complete cases is then unbiased, just less precise.</li>
+<li><b>MAR (missing at random):</b> missingness depends only on variables you have measured. If younger students miss the post-test more often, and grade is in your data, the data are MAR. Methods such as multiple imputation and full-information maximum likelihood give unbiased results under MAR.</li>
+<li><b>MNAR (missing not at random):</b> missingness depends on the missing value itself, even after accounting for measured variables. If students with the highest post-program stigma avoid the stigma survey <i>because</i> of their stigma, the data are MNAR. No standard method fully fixes this; researchers use sensitivity analyses to see how conclusions change under different assumptions.</li>
+</ul>
+<p>You can never prove from the data alone that missingness is MAR rather than MNAR, because the evidence would be in the values you don't have. But you can test whether it's plausibly MCAR: compare students with and without missing data on baseline variables. If they differ, the data aren't MCAR, and a complete-case analysis may be biased.</p>
+
+<h3>Listwise deletion and its cost</h3>
+<p>R's default in most model functions is <b>listwise deletion</b> (complete-case analysis): any row missing any variable in the model is dropped. With several variables each missing a few percent, the losses add up quickly. In the case study, 36 students (6%) lack post-test stigma and 65 (11%) lack help-seeking intention; a model using both keeps only about 535 of 600 students. Always report how many cases each analysis uses and why cases were excluded. Chapter 6.3 covers modern alternatives.</p>
+<div class="note"><b>Attrition in trials</b>In an intervention study, missing outcome data is called <b>attrition</b>. Two numbers matter: overall attrition and <b>differential attrition</b>, the difference between conditions. The What Works Clearinghouse, which reviews education research, sets standards for acceptable combinations of the two. High differential attrition is a red flag, because the program may have changed who stayed in the study.</div>
+
+<div class="research"><b>In research</b>For a CRMHL evaluation, report a flow of participants (enrolled, assigned, completed the post-test, analyzed) for each condition, often as a CONSORT diagram. Compare completers and non-completers on baseline stigma, literacy and demographics. If first-generation or multilingual students drop out more often, that's both a threat to validity and an equity finding: the program may be reaching some students less well.</div>
+
+<div class="summary"><b>Summary</b><ul>
+<li>Separate errors, legitimate extreme values and values from another population; rules flag, judgment decides.</li>
+<li>Range checks catch impossible values and missing-value codes.</li>
+<li>The |z| &gt; 3 rule is weakened by the outliers it looks for; Tukey's fences are more robust.</li>
+<li>Decide outlier rules in advance and report sensitivity analyses.</li>
+<li>MCAR, MAR and MNAR describe why data are missing, and determine which methods give unbiased results.</li>
+<li>Compare cases with and without missing data on baseline variables.</li>
+<li>Report the number of cases in every analysis, and overall and differential attrition in trials.</li></ul></div>`,
 quiz:[
  {q:'Why can the z > 3 rule miss real outliers?',o:['It only works on small samples','Outliers inflate the SD, shrinking all z-scores','It ignores the mean'],a:1,w:'Extreme values increase the standard deviation, so even unusual points end up with modest z-scores. This is masking.'},
  {q:'Q1 = 20, Q3 = 30. Where is the upper Tukey fence?',o:['35','45','60'],a:1,w:'IQR = 10, so the upper fence is 30 + 1.5 × 10 = 45.'},

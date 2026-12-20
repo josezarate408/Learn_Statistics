@@ -59,6 +59,107 @@ phd:{research:'The CLT is why most inferential methods work with non-normal data
 report:'When relying on large-sample approximations with skewed outcomes, say so and support the choice with a robustness check, such as bootstrap confidence intervals.',
 reviewers:'"Your outcome is skewed. Why is a t-test or linear model appropriate?" Answer with the CLT, your sample size and a robustness check.',
 readings:['Cohen (2023), <i>Modern Statistics</i>, Chapter 9.','Wilcox (2017), <i>Introduction to Robust Estimation and Hypothesis Testing</i>, on when normal approximations fail.']},
+r2:{title:'Sampling distributions from the CRMHL population', data:'school_survey.csv', pkgs:['dplyr','ggplot2'],
+intro:`<p>Here's a trick for seeing sampling distributions: treat the 600 students as an entire population, so you know the true values. You'll draw thousands of random samples, watch the standard error shrink as n grows, and see the central limit theorem turn the heavily skewed counselor-visit counts into a bell-shaped distribution of means.</p>`,
+code2:String.raw`
+library(dplyr, warn.conflicts = FALSE)
+library(ggplot2)
+set.seed(408)
+pop <- read.csv("school_survey.csv")
+
+# Treat the 600 students as the whole population
+mu    <- mean(pop$counselor_visits)
+sigma <- sqrt(mean((pop$counselor_visits - mu)^2))   # population SD (divide by N)
+round(c(mu = mu, sigma = sigma), 3)
+
+# 1. Sampling distribution of the mean at three sample sizes
+draw_means <- function(n, reps = 2000) {
+  replicate(reps, mean(sample(pop$counselor_visits, n)))
+}
+sims <- data.frame(n = rep(c(5, 30, 100), each = 2000),
+                   xbar = c(draw_means(5), draw_means(30), draw_means(100)))
+
+# 2. Observed SE vs the formula sigma / sqrt(n)
+#    (observed is slightly smaller: we sample without replacement from only 600)
+skew <- function(x) mean((x - mean(x))^3) / sd(x)^3
+sims |>
+  group_by(n) |>
+  summarise(mean_of_means = round(mean(xbar), 3),
+            observed_SE   = round(sd(xbar), 3),
+            formula_SE    = round(sigma / sqrt(first(n)), 3),
+            skew          = round(skew(xbar), 2))
+
+# 3. The CLT in a picture: skewed data, increasingly normal means
+ggplot(sims, aes(x = xbar)) +
+  geom_histogram(bins = 40, fill = "#7a5af0", colour = "white") +
+  facet_wrap(~ n, scales = "free", labeller = label_both) +
+  labs(x = "Sample mean of counselor visits", y = "Number of samples",
+       title = "Sampling distribution of the mean at n = 5, 30 and 100") +
+  theme_minimal()
+
+# 4. In real research you have ONE sample: estimate the SE from it
+one <- sample(pop$counselor_visits, 100)
+round(c(xbar = mean(one), est_SE = sd(one) / sqrt(100)), 3)
+
+# 5. The bootstrap: resample your one sample to approximate the SE
+boot_means <- replicate(2000, mean(sample(one, replace = TRUE)))
+round(sd(boot_means), 3)
+`, expected2:"   mu sigma \n1.367 2.440 \n# A tibble: 3 \u00d7 5\n      n mean_of_means observed_SE formula_SE  skew\n  <dbl>         <dbl>       <dbl>      <dbl> <dbl>\n1     5          1.32       1.05       1.09   1.34\n2    30          1.36       0.424      0.445  0.47\n3   100          1.36       0.218      0.244  0.21\n  xbar est_SE \n 1.150  0.174 \n[1] 0.17\n", plots:["../assets/plots/2-5-sampling-clt-1.png"],
+task:'Change the sample sizes to 10, 50 and 200. For which n does the skew of the means drop below 0.2?'},
+practice(R,S){
+ const t=R.int(0,3);
+ if(t===0){const sg=R.pick([5,8,10,12,15,20,0.7,2.4]),n=R.pick([16,25,36,49,64,100,144]),se=sg/Math.sqrt(n);return{q:`<p>The population SD is σ = ${sg}. What is the <b>standard error of the mean</b> for samples of n = ${n}? Give three decimals.</p>`,a:+se.toFixed(3),hint:'three decimals',tol:0.0011,sol:`<b>${se.toFixed(3)}.</b> \\(SE = \\sigma/\\sqrt{n} = ${sg}/\\sqrt{${n}} = ${sg}/${Math.sqrt(n)} = ${se.toFixed(3)}\\).`}}
+ if(t===1){const sg=R.pick([10,12,15,20]),e=R.pick([1,1.5,2,2.5,3]),n=Math.pow(sg/e,2);return{q:`<p>σ = ${sg}. How large must n be for the standard error of the mean to be ${e}?</p>`,a:+n.toFixed(2),hint:'a number',tol:0.51,sol:`<b>${+n.toFixed(2)}.</b> Solve \\(${e} = ${sg}/\\sqrt{n}\\): \\(\\sqrt{n} = ${sg}/${e} = ${+(sg/e).toFixed(3)}\\), so \\(n = ${+(sg/e).toFixed(3)}^2 = ${+n.toFixed(2)}\\). In practice you'd round up.`}}
+ if(t===2){const mu=R.int(50,80),sg=R.pick([10,12,15]),n=R.pick([25,36,100]),se=sg/Math.sqrt(n),k=R.pick([1,2]),hi=+(mu+k*se).toFixed(2);return{q:`<p>A population has mean ${mu} and SD ${sg}. For random samples of n = ${n}, about what percentage of sample means fall <b>above ${hi}</b>? Use the CLT; give a whole number.</p>`,a:k===1?16:2.3,hint:'percent',tol:k===1?1.01:0.81,sol:`<b>About ${k===1?'16':'2.3'}%.</b> SE = ${sg}/√${n} = ${+se.toFixed(3)}, so ${hi} is ${k} SE above the mean. In a normal distribution about ${k===1?'16% lies above z = 1 (half of the 32% outside ±1)':'2.3% lies above z = 2'}.`}}
+ const f=R.pick([2,3,4,9]);return{q:`<p>You multiply the sample size by ${f}. By what factor does the standard error of the mean change? Give three decimals (for example, 0.500 means "halves").</p>`,a:+(1/Math.sqrt(f)).toFixed(3),hint:'three decimals',tol:0.0011,sol:`<b>${(1/Math.sqrt(f)).toFixed(3)}.</b> SE is proportional to \\(1/\\sqrt{n}\\), so multiplying n by ${f} multiplies the SE by \\(1/\\sqrt{${f}} = ${(1/Math.sqrt(f)).toFixed(3)}\\). Precision improves with the square root of n, which is why each extra gain costs more data.`};
+},
+chapterTitle:'Sampling distributions and the central limit theorem',
+chapter:`<p>You surveyed 600 students and found an average stigma score of 2.88. If another research team surveyed a different 600 students from the same population, they'd get a slightly different number. How different? This chapter answers that question. The answer, the <b>standard error</b>, is the bridge from describing a sample to making claims about a population, and it underlies every confidence interval and p-value you'll ever compute.</p>
+
+<h3>Populations, samples and the sampling distribution</h3>
+<p>A <b>population</b> is the whole group you want to learn about: all middle-school students in a district, say. A <b>sample</b> is the subset you actually measure. A population has fixed but unknown parameters, such as its mean μ and SD σ. Each sample gives statistics, such as \\(\\bar{x}\\) and s, that estimate those parameters and vary from sample to sample.</p>
+<p>Imagine drawing every possible sample of size n from the population and computing the mean of each. The distribution of all those means is the <b>sampling distribution</b> of the mean. It isn't the distribution of the data; it's the distribution of a <i>statistic</i>. You never see it in real research, because you have only one sample. But you can reason about its shape, center and spread mathematically, and you can see it directly in a simulation, as the R lab does by treating the 600 case-study students as a population.</p>
+
+<h3>The center: unbiasedness</h3>
+<p>The sampling distribution of \\(\\bar{x}\\) is centered on μ: on average across samples, the sample mean equals the population mean. An estimator with this property is <b>unbiased</b>. Unbiased doesn't mean any one sample is right, only that there's no systematic tendency to over- or underestimate. Random sampling is what guarantees it. A biased sampling method, such as surveying only students who stay after school, produces estimates centered on the wrong value, and no sample size fixes that.</p>
+
+<h3>The spread: the standard error</h3>
+<p>The SD of the sampling distribution is called the <b>standard error</b> (SE). For the mean of n independent observations,</p>
+<p>\\(SE(\\bar{x}) = \\dfrac{\\sigma}{\\sqrt{n}}\\)</p>
+<p>The derivation is short. The variance of a sum of independent values is the sum of their variances, so \\(\\text{Var}(x_1 + \\dots + x_n) = n\\sigma^2\\). Dividing the sum by n divides the variance by \\(n^2\\), giving \\(\\text{Var}(\\bar{x}) = \\sigma^2/n\\), and the square root gives σ/√n.</p>
+<p>Two features of this formula drive research design. First, the SE grows with σ: noisy outcomes make imprecise estimates. Second, it shrinks with the <i>square root</i> of n. Quadrupling the sample size only halves the SE. Going from 100 to 400 students buys the same precision gain as going from 25 to 100.</p>
+<p>In practice σ is unknown, so we estimate the SE with the sample SD: \\(\\widehat{SE} = s/\\sqrt{n}\\). This substitution adds a little extra uncertainty, which is why t distributions replace the normal distribution in small samples (Chapter 3.3).</p>
+<div class="note"><b>SD or SE?</b>The SD describes how much <i>individuals</i> vary. The SE describes how much an <i>estimate</i> varies across samples. In a descriptive table, report the SD; when describing the precision of an estimate, report the SE or, better, a confidence interval. A common error in published papers is reporting "M ± SE" where readers expect the SD, making the data look far less variable than they are.</div>
+
+<h3>The law of large numbers</h3>
+<p>As n grows, the SE shrinks toward 0, so \\(\\bar{x}\\) gets ever closer to μ. This is the <b>law of large numbers</b>. It's why large samples give stable estimates and small samples give erratic ones. Small samples aren't just less precise; they produce more extreme results, which is why the smallest studies in a literature often report the largest effects.</p>
+
+<h3>The shape: the central limit theorem</h3>
+<p>The third property is the most surprising. The <b>central limit theorem</b> (CLT) says that for large enough n, the sampling distribution of the mean is approximately <i>normal</i>, whatever the shape of the population, as long as observations are independent and the population SD is finite:</p>
+<p>\\(\\bar{x} \\;\\dot\\sim\\; N\\!\\left(\\mu, \\dfrac{\\sigma^2}{n}\\right)\\)</p>
+<p>The dotted tilde means "is approximately distributed as". The CLT is why normal-based methods work for so many kinds of data. Means of 0/1 outcomes, of skewed counts and of Likert items all become approximately normal with enough observations.</p>
+<div class="example"><b>Worked example</b>Counselor visits in the case study are extremely skewed: more than half the students have zero visits, the mean is 1.37 and the SD is 2.44. Treat the 600 students as a population and draw samples. With n = 5, the sample means are still clearly right-skewed. With n = 30 they are much closer to symmetric, and with n = 100 the histogram looks like a bell curve centered at 1.37 with an SD of about 0.22. The formula gives 2.44/√100 ≈ 0.24; the simulated value is a little smaller because each sample of 100 is drawn without replacement from only 600 students, which removes some variability (the finite population correction, \\(\\sqrt{(N-n)/(N-1)} \\approx 0.91\\)). With a large population the two would match.</div>
+
+<h3>How large is "large enough"?</h3>
+<p>The often-quoted rule of n ≥ 30 is a rough guide, not a law. For symmetric populations the approximation is good with very small samples. For heavily skewed populations, like counselor visits, it can take 100 or more. Outliers and heavy tails slow the convergence further. When in doubt, simulate, or use a method that doesn't depend on the approximation, such as the bootstrap.</p>
+<div class="warn"><b>Common mistake</b>Thinking the CLT makes the <i>data</i> normal. It doesn't: a large sample from a skewed population is still skewed. The CLT is about the distribution of the sample mean (and of other statistics built from sums, such as regression coefficients).</div>
+
+<h3>The bootstrap</h3>
+<p>What if you want the SE of a statistic without a formula, such as a median or a ratio of two means? The <b>bootstrap</b> (Efron, 1979) uses your one sample as a stand-in for the population. You draw many resamples of size n <i>with replacement</i> from your data, compute the statistic in each, and use the SD of those values as the SE. It works because, if the sample is representative, sampling from it mimics sampling from the population. The bootstrap is used everywhere: confidence intervals for indirect effects in mediation, for medians, and for any statistic without a simple formula.</p>
+
+<h3>When the formula fails: clustered data</h3>
+<p>The SE formula assumes independent observations. Students in the same school are more similar than students in different schools, so 600 students in 20 schools carry less information than 600 independent students. The real SE is larger than σ/√n by a factor related to the <b>design effect</b>, \\(1 + (m - 1)\\rho\\), where m is the average cluster size and ρ is the intraclass correlation. With 30 students per school and ρ = .05, the design effect is 2.45, so the effective sample size is about 600/2.45 ≈ 245. Ignoring clustering makes SEs too small and p-values too optimistic. Chapter 6.2 covers multilevel models, which handle this properly.</p>
+
+<div class="research"><b>In research</b>When you report a mean, its SE or confidence interval tells readers how much to trust it. In CRMHL trials, the design effect from randomizing schools rather than students is often the single largest influence on power, more important than the number of students. Reviewers will ask how your analysis accounts for clustering; the answer starts with understanding why σ/√n is too optimistic for nested data.</div>
+
+<div class="summary"><b>Summary</b><ul>
+<li>The sampling distribution is the distribution of a statistic across all possible samples.</li>
+<li>With random sampling, \\(\\bar{x}\\) is unbiased: its sampling distribution is centered on μ.</li>
+<li>The standard error σ/√n measures the precision of the mean; it shrinks with the square root of n.</li>
+<li>The SD describes individuals; the SE describes an estimate.</li>
+<li>The CLT says sample means are approximately normal for large n, whatever the population's shape.</li>
+<li>Skewed populations need larger samples for the approximation to hold; the bootstrap is an alternative.</li>
+<li>Clustered observations inflate the true SE by the design effect.</li></ul></div>`,
 quiz:[
  {q:'σ = 10, n = 25. What is the standard error of the mean?',o:['0.4','2','10'],a:1,w:'SE = 10 / √25 = 10 / 5 = 2.'},
  {q:'The central limit theorem says that, for large n:',o:['The data become normal','The sample means are approximately normal','The SD shrinks to 0'],a:1,w:'The CLT is about the distribution of the sample mean, not the raw data.'},

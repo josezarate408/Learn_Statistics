@@ -277,7 +277,7 @@ ${defs.map((d, k) => `<section id="${d.id}"><h2><span class="secno">${L.id}.${k 
 
     const celebrate = () => {
       const box = document.createElement('div'); box.className = 'done-banner'; box.setAttribute('role', 'status');
-      box.innerHTML = `<b>Module ${L.id} complete.</b> ${L.next ? `<a href="${L.next[1]}">Next: ${L.next[0]} →</a>` : 'You finished the course!'}`;
+      box.innerHTML = `<b>Chapter ${L.id} complete.</b> ${L.next ? `<a href="${L.next[1]}">Next: ${L.next[0]} →</a>` : 'You finished the course!'}`;
       $('score').after(box);
       if (document.documentElement.hasAttribute('data-reduce-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const cols = ['#e8643c', '#7a5af0', '#2f6fe0', '#1d7a4c', '#c27400', '#0f8f7e'];
