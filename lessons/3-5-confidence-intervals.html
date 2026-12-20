@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Confidence intervals</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'3.5', level:3, topic:'Confidence intervals', title:'Confidence intervals',
+question:'What range of values is plausible?',
+intro:`<p>A study reports that a sample of students sleeps an average of 6.8 hours, with a 95% confidence interval of 6.4 to 7.2 hours. Here you'll repeat a study many times from a population with a known true mean of 50, building a 95% interval each time.</p>`,
+predict:{q:'which statement about a 95% confidence interval is correct?', options:['There\'s a 95% chance the true mean is inside this particular interval','95% of intervals built this way will capture the true mean'], answer:1,
+ go:'Tap "Run 50 studies" a few times. Red intervals missed the true mean. Then change the confidence level.',
+ reveal:'The true mean is fixed; each interval either contains it or not. The 95% describes the method: over many studies, about 95% of intervals capture the truth. You never know whether yours is one of the misses.'},
+lab(el,A){
+ const st=A.state; st.n=st.n||20; st.cl=st.cl||95; let seed=1, tot=0, hit=0, cis=[];
+ const svg=A.svg(el,330,'Confidence intervals from 50 simulated studies');
+ const set=A.stats(el,[{id:'cov',label:'Intervals capturing 50',color:'var(--g)'},{id:'w',label:'Average width'}]);
+ const draw=w=>{const x=A.D.scale(38,62,24,w-16);let h=A.D.axis(x,38,62,4,312,w,'')+A.D.vline(x(50),6,312,'var(--ink)','',true);
+  cis.forEach(([lo,hi,m],i)=>{const y=10+i*6,miss=lo>50||hi<50;h+=`<line x1="${x(Math.max(38,lo))}" y1="${y}" x2="${x(Math.min(62,hi))}" y2="${y}" stroke="${miss?'var(--bad)':'var(--b)'}" stroke-width="${miss?3:2}"/><circle cx="${x(m)}" cy="${y}" r="2" fill="var(--ink)"/>`});svg.innerHTML=h;};
+ const re=A.resize(svg,draw);
+ const run=()=>{const r=A.S.rng(seed++*313),tc=A.S.qt(1-(1-st.cl/100)/2,st.n-1);cis=[];
+  for(let i=0;i<50;i++){const s=A.S.rnorms(r,st.n,50,10),m=A.S.mean(s),e=tc*A.S.sd(s)/Math.sqrt(st.n);cis.push([m-e,m+e,m])}
+  tot+=50;hit+=cis.filter(c=>c[0]<=50&&c[1]>=50).length;set('cov',`${hit} of ${tot} (${(100*hit/tot).toFixed(0)}%)`);set('w',A.S.mean(cis.map(c=>c[1]-c[0])).toFixed(2));re();
+  if(tot>=150)A.done();};
+ const reset=()=>{tot=0;hit=0;run()};
+ A.slider(el,{id:'n',label:'n per study',min:5,max:200,step:5,value:st.n,on:v=>{st.n=v;A.save();reset()}});
+ A.slider(el,{id:'cl',label:'Confidence level',min:50,max:99,value:st.cl,fmt:v=>v+'%',on:v=>{st.cl=v;A.save();reset()}});
+ const b=A.div(el,'btns');A.button(b,'Run 50 studies',run,'primary');run();
+},
+mathTitle:'Building a confidence interval',
+math:`<p>A confidence interval for a mean is the estimate plus or minus a margin of error:</p>
+<div class="math-box">$$\\bar{x} \\pm t^{*}_{df}\\,\\frac{s}{\\sqrt{n}}$$</div>
+<p>\\(t^{*}\\) is the critical value that leaves the right share in the tails, with \\(df = n - 1\\). For 95% and \\(n = 20\\), \\(t^{*} = 2.09\\). (For large samples it approaches 1.96.)</p>
+<p>Worked example: \\(\\bar{x} = 6.8\\) hours, \\(s = 0.85\\), \\(n = 20\\). The margin is \\(2.09 \\times 0.85/\\sqrt{20} = 0.40\\), so the interval is 6.4 to 7.2 hours.</p>
+<p>Three things make intervals narrower: larger \\(n\\), less variability, or a lower confidence level (which means more misses).</p>
+<h3>Intervals and tests</h3>
+<p>A 95% CI for a difference that excludes 0 corresponds to \\(p < 0.05\\) for that difference. Intervals carry more information: they show both whether an effect is detectable and the range of sizes the data are compatible with.</p>
+<h3>Empirical intervals</h3>
+<p>The <b>bootstrap</b> resamples your data with replacement many times and takes the middle 95% of the recomputed statistic. It works for medians, correlations and other statistics with no simple formula.</p>
+<p class="mute">A CI is not the range where 95% of individual students fall. That's a much wider range, about \\(\\bar{x} \\pm 2s\\).</p>`,
+r:{code:String.raw`
+set.seed(14)
+sleep <- rnorm(20, mean = 6.8, sd = 0.85)
+
+# By hand
+m  <- mean(sleep)
+se <- sd(sleep) / sqrt(20)
+tc <- qt(0.975, df = 19)
+round(c(lower = m - tc * se, upper = m + tc * se), 2)
+
+# The same interval from t.test()
+round(t.test(sleep)$conf.int, 2)
+
+# Bootstrap interval for the median
+boot_medians <- replicate(5000, median(sample(sleep, replace = TRUE)))
+round(quantile(boot_medians, c(0.025, 0.975)), 2)
+`, expected:"lower upper \n 7.06  7.73 \n[1] 7.06 7.73\nattr(,\"conf.level\")\n[1] 0.95\n 2.5% 97.5% \n 6.84  7.79 \n"},
+task:'Change <code>0.975</code> to <code>0.995</code> to make a 99% interval. How much wider does it get?',
+quiz:[
+ {q:'Doubling n (with everything else equal) makes a CI:',o:['Half as wide','About 71% as wide','Twice as wide'],a:1,w:'Width depends on 1/√n, and 1/√2 ≈ 0.71.'},
+ {q:'A 95% CI for a group difference is [−1.2, 4.5]. At α = 0.05, the difference is:',o:['Significant','Not significant','Impossible to tell'],a:1,w:'The interval includes 0, so 0 is a plausible value for the difference.'},
+ {q:'Moving from a 95% to a 99% interval:',o:['Makes it narrower','Makes it wider','Doesn\'t change it'],a:1,w:'More confidence requires a wider net.'}],
+read:'Cohen, <i>Modern Statistics</i>, Chapter 13, Sections 13.1–13.5 (analytical and empirical confidence intervals).',
+next:['4.1 ANOVA','4-1-anova.html']
+});
+</script>
+</body></html>

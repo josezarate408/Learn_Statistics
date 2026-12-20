@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Correlation</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'3.4', level:3, topic:'Correlation', title:'Correlation',
+question:'Do these two things move together, and why?',
+intro:`<p>Across a district, students who had more counseling sessions report <i>higher</i> wellbeing. A tempting conclusion: more counseling, more wellbeing. But students come from three schools with very different resources.</p>`,
+predict:{q:'the overall correlation is positive. Could the relationship be negative inside every single school?', options:['Yes, that\'s possible','No, the direction must match'], answer:0,
+ go:'First drag the correlation slider to see what r looks like. Then tap "Color by school."',
+ reveal:'Within each school, students who need more support get more sessions and report lower wellbeing, so r is negative. Better-resourced schools offer more sessions and also have higher wellbeing overall, which creates a positive correlation across schools. This reversal is called Simpson\'s paradox.'},
+lab(el,A){
+ const st=A.state; st.r=st.r??0.5; st.col=!!st.col;
+ const r1=A.S.rng(4), z1=A.S.rnorms(r1,60), z2=A.S.rnorms(r1,60);
+ const svg1=A.svg(el,200,'Scatterplot with adjustable correlation');
+ const draw1=w=>{const x=A.D.scale(-3,3,24,w-16),y=A.D.scale(-3,3,180,10);let h='';
+  const ys=z1.map((a,i)=>st.r*a+Math.sqrt(1-st.r*st.r)*z2[i]);z1.forEach((a,i)=>{h+=`<circle cx="${x(a)}" cy="${y(Math.max(-3,Math.min(3,ys[i])))}" r="4.5" fill="var(--b)" opacity=".7"/>`});
+  h+=`<text x="24" y="14" font-size="13" fill="var(--mute)">sample r = ${A.S.cor(z1,ys).toFixed(2)}</text>`;svg1.innerHTML=h;};
+ const re1=A.resize(svg1,draw1);
+ A.slider(el,{id:'r',label:'Target correlation',min:-0.95,max:0.95,step:0.05,value:st.r,fmt:v=>v.toFixed(2),on:v=>{st.r=v;A.save();re1()}});
+ el.insertAdjacentHTML('beforeend','<h3 style="margin-top:1rem">Counseling sessions and wellbeing, three schools</h3>');
+ const r2=A.S.rng(12),pts=[];[[2,40],[6,55],[10,70]].forEach(([cx,cy],k)=>{for(let i=0;i<20;i++){const xx=cx+A.S.rnorm(r2,0,1.6);pts.push([xx,cy-2.2*(xx-cx)+A.S.rnorm(r2,0,3),k])}});
+ const svg2=A.svg(el,230,'Scatterplot of sessions and wellbeing');
+ const set=A.stats(el,[{id:'all',label:'r, all students'},{id:'w',label:'r within each school',color:'var(--c)'}]);
+ const cols=['var(--a)','var(--b)','var(--c)'];
+ const draw2=w=>{const x=A.D.scale(-2,15,24,w-16),y=A.D.scale(20,90,190,10);let h=A.D.axis(x,0,14,2,190,w,'counseling sessions');
+  pts.forEach(([a,b,k])=>{h+=`<circle cx="${x(a)}" cy="${y(b)}" r="5" fill="${st.col?cols[k]:'var(--mute)'}"/>`});
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),f=A.S.lm(xs,ys);h+=`<line x1="${x(-1)}" y1="${y(f.a-f.b)}" x2="${x(14)}" y2="${y(f.a+14*f.b)}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4"/>`;
+  if(st.col)[0,1,2].forEach(k=>{const g=pts.filter(p=>p[2]===k),gx=g.map(p=>p[0]),gy=g.map(p=>p[1]),ff=A.S.lm(gx,gy),lo=Math.min(...gx),hi=Math.max(...gx);h+=`<line x1="${x(lo)}" y1="${y(ff.a+ff.b*lo)}" x2="${x(hi)}" y2="${y(ff.a+ff.b*hi)}" stroke="${cols[k]}" stroke-width="3"/>`});
+  h+=`<text x="${w-16}" y="16" text-anchor="end" font-size="12" fill="var(--mute)">wellbeing ↑</text>`;svg2.innerHTML=h;
+  set('all',A.S.cor(xs,ys).toFixed(2));set('w',[0,1,2].map(k=>{const g=pts.filter(p=>p[2]===k);return A.S.cor(g.map(p=>p[0]),g.map(p=>p[1])).toFixed(2)}).join(', '));};
+ const re2=A.resize(svg2,draw2);
+ const b=A.div(el,'btns');const bt=A.button(b,st.col?'Hide schools':'Color by school',()=>{st.col=!st.col;A.save();bt.textContent=st.col?'Hide schools':'Color by school';re2();if(st.col)A.done()},'primary');
+ el.insertAdjacentHTML('beforeend','<p class="small mute">Illustrative data constructed to show the paradox.</p>');
+},
+mathTitle:'Covariance, correlation and its traps',
+math:`<p><b>Covariance</b> measures whether two variables move together:</p>
+<div class="math-box">$$\\text{cov}(x, y) = \\frac{1}{n-1}\\sum_{i=1}^{n}(x_i - \\bar{x})(y_i - \\bar{y})$$</div>
+<p>Each term is positive when a student is above (or below) average on both variables. But covariance depends on units. <b>Pearson's correlation</b> rescales it to run from −1 to 1:</p>
+<div class="math-box">$$r = \\frac{\\text{cov}(x, y)}{s_x\\, s_y}$$</div>
+<p>\\(r^2\\) is the share of variance in one variable that's linearly associated with the other. An \\(r\\) of 0.3 means \\(r^2 = 0.09\\), or 9%.</p>
+<p>To test \\(H_0: \\rho = 0\\):</p>
+<div class="math-box">$$t = \\frac{r\\sqrt{n-2}}{\\sqrt{1-r^2}}, \\qquad df = n-2$$</div>
+<h3>Traps</h3>
+<ul class="steps"><li><b>Correlation is not causation.</b> A third variable (here, school resources) can drive both.</li>
+<li><b>Simpson's paradox.</b> Pooling groups can reverse a relationship. Always ask what groups are hiding in your data.</li>
+<li><b>Only linear.</b> A perfect U-shaped relationship can have \\(r = 0\\). Always plot first.</li>
+<li><b>Outliers.</b> One extreme point can create or destroy a correlation. Spearman's rank correlation is more robust.</li></ul>`,
+r:{code:String.raw`
+set.seed(12)
+school   <- rep(c("A", "B", "C"), each = 20)
+center_x <- c(A = 2, B = 6, C = 10)[school]
+center_y <- c(A = 40, B = 55, C = 70)[school]
+sessions  <- center_x + rnorm(60, 0, 1.6)
+wellbeing <- center_y - 2.2 * (sessions - center_x) + rnorm(60, 0, 3)
+
+cor(sessions, wellbeing)                     # all students: positive
+sapply(split(data.frame(sessions, wellbeing), school),
+       function(d) round(cor(d$sessions, d$wellbeing), 2))  # each school: negative
+
+cor.test(sessions, wellbeing)$p.value
+cor(sessions, wellbeing, method = "spearman")
+`, expected:"[1] 0.7823343\n    A     B     C \n-0.74 -0.88 -0.66 \n[1] 1.567045e-13\n[1] 0.7570992\n"},
+task:'Fit <code>lm(wellbeing ~ sessions + school)</code>. Is the coefficient for sessions positive or negative once school is in the model? This previews Module 4.2.',
+quiz:[
+ {q:'r = −0.6 between screen time and sleep. This means:',o:['Screen time causes less sleep','Students with more screen time tend to sleep less','60% of students sleep less'],a:1,w:'r describes an association. Causation needs a design that rules out other explanations.'},
+ {q:'r = 0.5. What share of variance is shared?',o:['5%','25%','50%'],a:1,w:'r² = 0.5² = 0.25, or 25%.'},
+ {q:'A scatterplot shows a clear U shape, and r ≈ 0. The right conclusion is:',o:['The variables are unrelated','There\'s a strong nonlinear relationship r can\'t capture','The data contain errors'],a:1,w:'Pearson\'s r only measures straight-line association.'}],
+read:'Cohen, <i>Modern Statistics</i>, Chapter 12, Sections 12.1–12.9, including 12.9 on the subgroups correlation paradox.',
+next:['3.5 Confidence intervals','3-5-confidence-intervals.html']
+});
+</script>
+</body></html>

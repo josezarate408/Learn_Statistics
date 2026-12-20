@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Missing data and multiple imputation</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'6.3', level:6, topic:'Missing data and multiple imputation', title:'Missing data and multiple imputation',
+question:'When does dropping incomplete cases bias my results?',
+intro:`<p>Two hundred students answered a stress survey, but some skipped the stress items. Whether dropping those students is harmless depends on <i>why</i> the answers are missing. You can choose the reason below, because in a simulation you know the true answers.</p>`,
+predict:{q:'students with the highest stress are the ones who skip the stress items. The average of the students who answered will be:', options:['About right','Too low','Too high'], answer:1,
+ go:'Try each missingness mechanism and compare the complete-case mean with the true mean.',
+ reveal:'When missingness depends on the missing value itself (MNAR), the students left in the data are systematically less stressed, so the complete-case mean is too low. Under MCAR it\'s unbiased, and under MAR it\'s biased but fixable if you use the variable that predicts missingness.'},
+lab(el,A){
+ const st=A.state; st.m=st.m||'MCAR'; st.f=st.f??30; st.tried=st.tried||{};
+ const r=A.S.rng(63), N=200, gpa=A.S.rnorms(r,N), stress=gpa.map(g=>50-6*g+A.S.rnorm(r,0,8)), u=Array.from({length:N},()=>r());
+ const svg=A.svg(el,220,'Observed vs. missing stress scores');
+ const set=A.stats(el,[{id:'t',label:'True mean (all 200)'},{id:'cc',label:'Complete-case mean',color:'var(--a)'},{id:'bias',label:'Bias',color:'var(--bad)'}]);
+ const miss=()=>{const f=st.f/100,rank=v=>{const s=A.S.sorted(v);return v.map(x=>s.indexOf(x)/(N-1))};
+  if(st.m==='MCAR')return u.map(x=>x<f);
+  const key=st.m==='MAR'?rank(gpa.map(g=>-g)):rank(stress);return key.map((k,i)=>u[i]<Math.min(1,2*f*k*0.9+0.1*f));};
+ const draw=w=>{const ms=miss(),h=A.D.hist(stress,{lo:10,hi:90,bins:32,w,h:220,color:'var(--mute)',op:.3}),o=A.D.hist(stress.filter((v,i)=>!ms[i]),{lo:10,hi:90,bins:32,w,h:220,color:'var(--b)',ymax:Math.max(...h.counts)});
+  const tm=A.S.mean(stress),cm=A.S.mean(stress.filter((v,i)=>!ms[i]));
+  svg.innerHTML=h.svg+o.svg+A.D.axis(h.x,10,90,10,h.base,w,'stress score')+A.D.vline(h.x(tm),18,h.base,'var(--ink)','true',true,14)+A.D.vline(h.x(cm),34,h.base,'var(--a)','observed',false,30);
+  set('t',tm.toFixed(1));set('cc',cm.toFixed(1));set('bias',(cm-tm).toFixed(1));};
+ const re=A.resize(svg,draw);
+ el.insertAdjacentHTML('beforeend','<p class="small mute">Gray: everyone. Blue: students whose answers you have.</p>');
+ const b=A.div(el,'btns'),bs={};
+ const lab={MCAR:'MCAR: random',MAR:'MAR: low GPA skips',MNAR:'MNAR: high stress skips'};
+ Object.keys(lab).forEach(k=>{bs[k]=A.button(b,lab[k],()=>{st.m=k;st.tried[k]=1;A.save();Object.entries(bs).forEach(([kk,v])=>v.setAttribute('aria-pressed',kk===k));re();if(st.tried.MNAR&&Object.keys(st.tried).length>=2)A.done();else A.say('Try another mechanism, including MNAR.')})});
+ Object.entries(bs).forEach(([kk,v])=>v.setAttribute('aria-pressed',kk===st.m));
+ A.slider(el,{id:'f',label:'Share missing',min:5,max:60,step:5,value:st.f,fmt:v=>v+'%',on:v=>{st.f=v;A.save();re()}});
+},
+mathTitle:'Three mechanisms, and multiple imputation',
+math:`<p>Let \\(R\\) indicate whether a value is missing. The three mechanisms (Rubin's classification) differ in what \\(R\\) depends on:</p>
+<ul class="steps"><li><b>MCAR</b> (missing completely at random): \\(P(R)\\) depends on nothing. Complete-case analysis is unbiased, just less precise.</li>
+<li><b>MAR</b> (missing at random): \\(P(R)\\) depends only on <i>observed</i> variables, such as GPA. Methods that use those variables can remove the bias.</li>
+<li><b>MNAR</b> (missing not at random): \\(P(R)\\) depends on the missing value itself. No method fully fixes this without assumptions you can't test; use sensitivity analyses.</li></ul>
+<h3>Multiple imputation</h3>
+<ol class="steps"><li>Fill in each missing value \\(m\\) times (say 20) with plausible draws from a model that predicts it from other variables, including random noise.</li>
+<li>Analyze each completed dataset the usual way.</li>
+<li>Pool the results with <b>Rubin's rules</b>:
+<div class="math-box">$$\\bar{Q} = \\frac{1}{m}\\sum_{k=1}^{m}\\hat{Q}_k, \\qquad T = \\bar{U} + \\left(1 + \\frac{1}{m}\\right)B$$</div>
+where \\(\\bar{U}\\) is the average within-imputation variance and \\(B\\) is the variance of the estimates across imputations. The \\(B\\) term carries your uncertainty about the missing values.</li></ol>
+<p>Single mean imputation (replacing NA with the average) shrinks variance and distorts relationships. Avoid it.</p>`,
+r:{code:String.raw`
+library(mice)
+set.seed(63)
+n <- 200
+gpa    <- rnorm(n)
+stress <- 50 - 6 * gpa + rnorm(n, 0, 8)
+true_mean <- mean(stress)
+
+# MAR: students with lower GPA are more likely to skip the stress items
+stress_obs <- ifelse(runif(n) < plogis(-1 - 1.5 * gpa), NA, stress)
+mean(is.na(stress_obs))                       # share missing
+
+dat <- data.frame(gpa, stress = stress_obs)
+imp <- mice(dat, m = 20, method = "norm", printFlag = FALSE)
+fit <- with(imp, lm(stress ~ 1))
+
+round(c(truth         = true_mean,
+        complete_case = mean(stress_obs, na.rm = TRUE),
+        imputed       = summary(pool(fit))$estimate), 2)
+`, pkgs:['mice'], expected:"[1] 0.385\n        truth complete_case       imputed \n        50.17         47.70         50.04 \n"},
+rIntro:'This lesson uses the <code>mice</code> package. On the website, the first run installs it, which can take a minute.',
+task:'Change the missingness to depend on <code>stress</code> itself (MNAR): replace <code>-1.5 * gpa</code> with <code>0.1 * (stress - 50)</code>. Can imputation using GPA fully recover the truth?',
+quiz:[
+ {q:'A server error randomly deleted 10% of responses. This is:',o:['MCAR','MAR','MNAR'],a:0,w:'Missingness unrelated to any variable is MCAR.'},
+ {q:'Under MAR, complete-case analysis is:',o:['Always unbiased','Potentially biased, but fixable using the observed predictors of missingness','Impossible to correct'],a:1,w:'Multiple imputation or full-information maximum likelihood can use observed variables to correct MAR bias.'},
+ {q:'Why is replacing missing values with the mean a poor choice?',o:['It\'s too slow','It understates variability and weakens relationships','It changes the mean'],a:1,w:'Every imputed value sits exactly at the mean, which shrinks the SD and correlations.'}],
+read:'van Buuren, <a href="https://stefvanbuuren.name/fimd/">Flexible Imputation of Missing Data</a>, Chapters 1–2. Cohen, <i>Modern Statistics</i>, Section 7.8 introduces missing data.',
+next:['6.4 Measurement, CFA and SEM','6-4-measurement-sem.html']
+});
+</script>
+</body></html>

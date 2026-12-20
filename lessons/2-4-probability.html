@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Probability and base rates</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'2.4', level:2, topic:'Probability', title:'Probability and base rates',
+question:'How likely is this, really?',
+intro:`<p>A school uses a depression screening questionnaire. It correctly flags 90% of students who have depression (sensitivity) and correctly clears 90% of students who don't (specificity). About 5% of students in the school have depression.</p>`,
+predict:{q:'a student screens positive. What is the chance they actually have depression?', options:['About 90%','About 50%','About 32%'], answer:2,
+ go:'Each square is one of 1,000 students. Move the sliders and watch how the share of true positives changes.',
+ reveal:'Only about 32% of positive screens are true cases. Because 95% of students don\'t have depression, even a 10% false-positive rate produces 95 false alarms, compared with 45 true cases. The base rate matters as much as the test\'s accuracy.'},
+lab(el,A){
+ const st=A.state; st.p=st.p||5; st.se=st.se||90; st.sp=st.sp||90;
+ const svg=A.svg(el,190,'Icon array of 1000 students');
+ const set=A.stats(el,[{id:'tp',label:'True positives',color:'var(--a)'},{id:'fp',label:'False positives',color:'var(--b)'},{id:'ppv',label:'P(depression | positive)',color:'var(--a)'}]);
+ const draw=w=>{const N=1000,d=Math.round(N*st.p/100),tp=Math.round(d*st.se/100),fp=Math.round((N-d)*(1-st.sp/100));
+  const cols=40,sz=(w-8)/cols;let h='';
+  for(let i=0;i<N;i++){const r=Math.floor(i/cols),c=i%cols;let col='var(--line)';
+   if(i<tp)col='var(--a)';else if(i<d)col='color-mix(in srgb,var(--a) 35%,transparent)';else if(i<d+fp)col='var(--b)';
+   h+=`<rect x="${4+c*sz}" y="${r*sz*1.05}" width="${sz*.82}" height="${sz*.82}" rx="1" fill="${col}"/>`}
+  svg.style.height=(25*sz*1.05+4)+'px';svg.innerHTML=h;set('tp',tp);set('fp',fp);set('ppv',(tp+fp?100*tp/(tp+fp):0).toFixed(0)+'%');};
+ const re=A.resize(svg,draw);
+ el.insertAdjacentHTML('beforeend','<p class="small mute">Orange: depression, screened positive. Pale orange: depression, missed. Blue: no depression, false alarm. Gray: no depression, cleared.</p>');
+ const on=k=>v=>{st[k]=v;A.save();re();A.done()};
+ A.slider(el,{id:'p',label:'Base rate',min:1,max:40,value:st.p,fmt:v=>v+'%',on:on('p')});
+ A.slider(el,{id:'se',label:'Sensitivity',min:50,max:99,value:st.se,fmt:v=>v+'%',on:on('se')});
+ A.slider(el,{id:'sp',label:'Specificity',min:50,max:99,value:st.sp,fmt:v=>v+'%',on:on('sp')});
+},
+mathTitle:'Conditional probability and Bayes\' theorem',
+math:`<p>\\(P(A \\mid B)\\) means "the probability of A, given that B happened." The key insight is that \\(P(\\text{positive} \\mid \\text{depression})\\) and \\(P(\\text{depression} \\mid \\text{positive})\\) are different numbers. Confusing them is the most common probability mistake in research and clinical practice.</p>
+<p><b>Bayes' theorem</b> connects them:</p>
+<div class="math-box">$$P(D \\mid +) = \\frac{P(+ \\mid D)\\,P(D)}{P(+ \\mid D)\\,P(D) + P(+ \\mid \\text{not } D)\\,P(\\text{not } D)}$$</div>
+<p>With these numbers:</p>
+<div class="math-box">$$P(D \\mid +) = \\frac{0.90 \\times 0.05}{0.90 \\times 0.05 + 0.10 \\times 0.95} = \\frac{0.045}{0.140} \\approx 0.32$$</div>
+<p>Counting people is often easier than the formula: of 1,000 students, 50 have depression and 45 of them screen positive; 950 don't, and 95 of them screen positive anyway. So 45 of 140 positives are real.</p>
+<h3>Basic rules</h3>
+<ul class="steps"><li>Probabilities run from 0 to 1, and all possible outcomes sum to 1.</li><li>Independent events: \\(P(A \\text{ and } B) = P(A)\\,P(B)\\).</li><li>Either of two events: \\(P(A \\text{ or } B) = P(A) + P(B) - P(A \\text{ and } B)\\).</li></ul>`,
+r:{code:String.raw`
+prev <- 0.05; sens <- 0.90; spec <- 0.90
+
+# Bayes' theorem
+ppv <- (sens * prev) / (sens * prev + (1 - spec) * (1 - prev))
+round(ppv, 3)
+
+# Check it by simulating 100,000 students
+set.seed(1)
+n <- 100000
+has_dep  <- runif(n) < prev
+positive <- ifelse(has_dep, runif(n) < sens, runif(n) > spec)
+round(mean(has_dep[positive]), 3)   # share of positives who truly have depression
+`, expected:"[1] 0.321\n[1] 0.325\n"},
+task:'Screen only students a teacher has already referred, where the base rate is 30%. Change <code>prev</code> and rerun. How much does a positive screen mean now?',
+quiz:[
+ {q:'P(positive test | disease) is called the test\'s:',o:['Sensitivity','Specificity','Positive predictive value'],a:0,w:'Sensitivity is how often the test catches true cases. Positive predictive value is P(disease | positive).'},
+ {q:'Holding the test the same, raising the base rate makes a positive result:',o:['Less trustworthy','More trustworthy','No different'],a:1,w:'With more true cases in the group, a larger share of positives are real.'},
+ {q:'Two independent events each have probability 0.5. The chance both happen is:',o:['0.25','0.5','1'],a:0,w:'For independent events, multiply: 0.5 × 0.5 = 0.25.'}],
+read:'Cohen, <i>Modern Statistics</i>, Chapter 8 (probability theory).',
+next:['2.5 Sampling and the central limit theorem','2-5-sampling-clt.html']
+});
+</script>
+</body></html>

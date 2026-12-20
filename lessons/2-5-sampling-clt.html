@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sampling and the central limit theorem</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'2.5', level:2, topic:'Sampling and the central limit theorem', title:'Sampling and the central limit theorem',
+question:'Why do bigger samples give steadier answers?',
+intro:`<p>Weekly hours that students spend on homework are very skewed: most do a few hours, and a few do a lot. The population below has a mean of 3 hours and a standard deviation of 3 hours. You'll draw many samples and look at the distribution of their means.</p>`,
+predict:{q:'with samples of 30 students, what shape will the distribution of sample means have?', options:['Skewed, like the population','Roughly bell-shaped'], answer:1,
+ go:'Set n, then tap "Draw 2,000 samples." Start with n = 1, then try 5 and 30.',
+ reveal:'Even though each student\'s hours are skewed, averages of 30 students form a nearly normal, bell-shaped distribution centered on the true mean. That is the central limit theorem, and it\'s why so many tests can assume normality.'},
+lab(el,A){
+ const st=A.state; st.n=st.n||1; let seed=3;
+ const svg=A.svg(el,260,'Population and sampling distribution');
+ const set=A.stats(el,[{id:'mm',label:'Mean of sample means'},{id:'se',label:'SD of sample means (observed SE)',color:'var(--c)'},{id:'th',label:'σ / √n (predicted SE)',color:'var(--a)'}]);
+ let means=null;
+ const expo=r=>-3*Math.log(1-r());
+ const pop=(()=>{const r=A.S.rng(99);return Array.from({length:4000},()=>expo(r))})();
+ const draw=w=>{const top=A.D.hist(pop,{lo:0,hi:15,bins:30,w,h:110,top:16,color:'var(--mute)',op:.6});
+  let h=top.svg+`<text x="24" y="12" font-size="12" fill="var(--mute)">Population: hours of homework per student</text>`+`<line x1="${top.x(0)}" y1="${top.base}" x2="${top.x(15)}" y2="${top.base}" stroke="var(--line)"/>`;
+  if(means){const b=A.D.hist(means,{lo:0,hi:15,bins:60,w,h:260,top:140,color:'var(--c)'});h+=b.svg+A.D.axis(b.x,0,15,1,b.base,w,'hours')+`<text x="24" y="136" font-size="12" fill="var(--c)">Means of 2,000 samples, n = ${st.n}</text>`}
+  svg.innerHTML=h;};
+ const re=A.resize(svg,draw);
+ A.slider(el,{id:'n',label:'Sample size n',min:1,max:100,value:st.n,on:v=>{st.n=v;A.save()}});
+ const b=A.div(el,'btns');
+ A.button(b,'Draw 2,000 samples',()=>{const r=A.S.rng(seed++*131);means=Array.from({length:2000},()=>{let s=0;for(let i=0;i<st.n;i++)s+=expo(r);return s/st.n});
+  set('mm',A.S.mean(means).toFixed(2));set('se',A.S.sd(means).toFixed(2));set('th',(3/Math.sqrt(st.n)).toFixed(2));re();
+  if(st.n>=30)A.done();else A.say(st.n<5?'With n = '+st.n+', the means are as skewed as the population. Try n = 30.':'Getting more symmetric. Push n to 30 or more.');},'primary');
+},
+mathTitle:'Standard error, the law of large numbers and the CLT',
+math:`<p>The distribution of a statistic across many possible samples is its <b>sampling distribution</b>. Its standard deviation is called the <b>standard error</b> (SE). For the mean:</p>
+<div class="math-box">$$SE_{\\bar{x}} = \\frac{\\sigma}{\\sqrt{n}} \\approx \\frac{s}{\\sqrt{n}}$$</div>
+<p>With \\(\\sigma = 3\\) and \\(n = 36\\): \\(SE = 3/6 = 0.5\\) hours. To halve the standard error you need four times as many people, because of the square root.</p>
+<p><b>Law of large numbers:</b> as \\(n\\) grows, \\(\\bar{x}\\) gets closer to \\(\\mu\\).</p>
+<p><b>Central limit theorem:</b> for large enough \\(n\\), the sampling distribution of the mean is approximately normal, whatever the shape of the population (as long as its variance is finite):</p>
+<div class="math-box">$$\\bar{x} \\;\\dot\\sim\\; N\\!\\left(\\mu,\\; \\frac{\\sigma^2}{n}\\right)$$</div>
+<p>"Large enough" depends on skew: about 30 is a common rule of thumb, but very skewed populations need more.</p>
+<p><b>Random vs. representative sampling:</b> the SE only describes chance error. If your sample is biased (only students who return consent forms, say), a large \\(n\\) gives you a precise estimate of the wrong number.</p>`,
+r:{code:String.raw`
+set.seed(5)
+# Population: skewed hours of homework, mean 3, SD 3
+means_n1  <- replicate(2000, mean(rexp(1,  rate = 1/3)))
+means_n30 <- replicate(2000, mean(rexp(30, rate = 1/3)))
+
+# Observed SE vs. the formula sigma / sqrt(n)
+round(c(observed = sd(means_n30), predicted = 3 / sqrt(30)), 3)
+
+# Skew shrinks toward 0 (symmetric) as n grows
+skew <- function(x) mean((x - mean(x))^3) / sd(x)^3
+round(c(n1 = skew(means_n1), n30 = skew(means_n30)), 2)
+`, expected:" observed predicted \n    0.544     0.548 \n  n1  n30 \n2.06 0.31 \n"},
+task:'Change 30 to 120. Does the observed SE drop by half, as the formula predicts?',
+quiz:[
+ {q:'σ = 10, n = 25. What is the standard error of the mean?',o:['0.4','2','10'],a:1,w:'SE = 10 / √25 = 10 / 5 = 2.'},
+ {q:'The central limit theorem says that, for large n:',o:['The data become normal','The sample means are approximately normal','The SD shrinks to 0'],a:1,w:'The CLT is about the distribution of the sample mean, not the raw data.'},
+ {q:'A survey only reaches students whose parents answer email. Doubling the sample size will:',o:['Fix the bias','Make the biased estimate more precise','Make the estimate less precise'],a:1,w:'More data reduces random error, not systematic bias. You get a sharper estimate of the wrong population.'}],
+read:'Cohen, <i>Modern Statistics</i>, Chapter 9, Sections 9.1–9.6 (sampling, standard error, the law of large numbers and the CLT).',
+next:['3.1 Hypotheses and p-values','3-1-p-values.html']
+});
+</script>
+</body></html>

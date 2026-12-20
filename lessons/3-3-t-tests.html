@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>t-tests and effect size</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'3.3', level:3, topic:'t-tests and effect size', title:'t-tests and effect size',
+question:'Is this group difference real, and does it matter?',
+intro:`<p>Students in a peer-mentoring program score slightly higher on a school-belonging scale than students without mentors. You control three things: the size of the true gap, how spread out students are, and how many students are in each group.</p>`,
+predict:{q:'keep the gap at 2 points and the SD at 10. As the sample grows to 200 per group, what happens?', options:['p shrinks, and the effect size stays the same','p shrinks, and the effect size grows','Nothing changes'], answer:0,
+ go:'Move the sliders. Push n per group to 150 or more while keeping the gap small.',
+ reveal:'With enough students, even a tiny gap becomes statistically significant, but Cohen\'s d stays at 0.2, a small effect. Significance tells you whether a difference is detectable; effect size tells you how big it is.'},
+lab(el,A){
+ const st=A.state; st.g=st.g??2; st.s=st.s||10; st.n=st.n||20;
+ const r=A.S.rng(33), za=A.S.rnorms(r,400), zb=A.S.rnorms(r,400);
+ const std=z=>{const m=A.S.mean(z),s=A.S.sd(z);return z.map(v=>(v-m)/s)};
+ const svg=A.svg(el,200,'Two groups of scores');
+ const set=A.stats(el,[{id:'t',label:'t'},{id:'p',label:'p-value',color:'var(--a)'},{id:'d',label:'Cohen\'s d',color:'var(--c)'}]);
+ const draw=w=>{const a=std(za.slice(0,st.n)).map(v=>50+st.g+st.s*v),b=std(zb.slice(0,st.n)).map(v=>50+st.s*v);
+  const x=A.D.scale(0,100,24,w-16);let h=A.D.axis(x,0,100,10,170,w,'belonging score');
+  const row=(v,y,c)=>{v.slice(0,150).forEach((s,i)=>{h+=`<circle cx="${x(Math.max(0,Math.min(100,s)))}" cy="${y+((i*37)%30)-15}" r="3.5" fill="${c}" opacity=".55"/>`})};
+  row(a,50,'var(--c)');row(b,125,'var(--mute)');
+  h+=A.D.vline(x(50+st.g),20,80,'var(--c)','mentored',false,16)+A.D.vline(x(50),95,155,'var(--ink)','not mentored',false,91);
+  svg.innerHTML=h;const t=A.S.welch(a,b);set('t',t.t.toFixed(2));set('p',A.S.fp(t.p));set('d',(st.g/st.s).toFixed(2));};
+ const re=A.resize(svg,draw);
+ const chk=()=>{if(st.n>=150&&st.g<=3)A.done()};
+ A.slider(el,{id:'g',label:'True gap',min:0,max:15,step:0.5,value:st.g,fmt:v=>v+' pts',on:v=>{st.g=v;A.save();re();chk()}});
+ A.slider(el,{id:'s',label:'Spread (SD)',min:2,max:25,value:st.s,on:v=>{st.s=v;A.save();re();chk()}});
+ A.slider(el,{id:'n',label:'n per group',min:5,max:400,step:5,value:st.n,on:v=>{st.n=v;A.save();re();chk()}});
+ el.insertAdjacentHTML('beforeend','<p class="small mute">Dots show up to 150 students per group.</p>');
+},
+mathTitle:'The t-test family',
+math:`<p>Every t statistic has the same shape: <b>signal divided by noise</b>.</p>
+<div class="math-box">$$t = \\frac{\\text{difference}}{\\text{standard error of the difference}}$$</div>
+<p><b>One-sample t-test:</b> is a mean different from a fixed value \\(\\mu_0\\)?</p>
+<div class="math-box">$$t = \\frac{\\bar{x} - \\mu_0}{s/\\sqrt{n}}, \\qquad df = n - 1$$</div>
+<p><b>Paired t-test:</b> the same students measured twice. Compute each student's difference, then run a one-sample t-test on the differences against 0.</p>
+<p><b>Two-sample (Welch) t-test:</b> two independent groups, without assuming equal variances. This is R's default:</p>
+<div class="math-box">$$t = \\frac{\\bar{x}_1 - \\bar{x}_2}{\\sqrt{s_1^2/n_1 + s_2^2/n_2}}$$</div>
+<p>Three ways to make t larger: a bigger difference, less noise (smaller SD), or more data (larger n). Only the first is about the effect itself.</p>
+<h3>Effect size: Cohen's d</h3>
+<div class="math-box">$$d = \\frac{\\bar{x}_1 - \\bar{x}_2}{s_{\\text{pooled}}}, \\qquad s_{\\text{pooled}} = \\sqrt{\\frac{(n_1-1)s_1^2 + (n_2-1)s_2^2}{n_1+n_2-2}}$$</div>
+<p>d is the gap in standard-deviation units and doesn't depend on n. Cohen's rough benchmarks: 0.2 small, 0.5 medium, 0.8 large. Judge size in context: a d of 0.2 on suicide-prevention outcomes can matter a great deal.</p>
+<h3>When assumptions fail</h3>
+<p>For skewed data or small samples, the <b>Wilcoxon</b> (Mann–Whitney) test compares ranks instead of means.</p>`,
+rTitle:'t-tests in R',
+r:{code:String.raw`
+set.seed(8)
+mentored <- rnorm(200, mean = 52, sd = 10)
+control  <- rnorm(200, mean = 50, sd = 10)
+
+t.test(mentored, control)        # Welch two-sample t-test
+
+# Cohen's d by hand
+sp <- sqrt(((200 - 1) * var(mentored) + (200 - 1) * var(control)) / (200 + 200 - 2))
+d  <- (mean(mentored) - mean(control)) / sp
+round(d, 2)
+
+# Paired t-test: same students before and after
+before <- c(40, 45, 38, 50, 42, 47, 39, 44)
+after  <- c(44, 46, 41, 53, 41, 50, 43, 47)
+t.test(after, before, paired = TRUE)$p.value
+
+# Nonparametric alternative
+wilcox.test(mentored, control)$p.value
+`, expected:"\n\tWelch Two Sample t-test\n\ndata:  mentored and control\nt = 2.3109, df = 394.59, p-value = 0.02135\nalternative hypothesis: true difference in means is not equal to 0\n95 percent confidence interval:\n 0.3536144 4.3849436\nsample estimates:\nmean of x mean of y \n 51.51614  49.14686 \n\n[1] 0.23\n[1] 0.004120279\n[1] 0.01439064\n"},
+task:'Change both sample sizes from 200 to 20 (in <code>rnorm</code> and in the formula for <code>sp</code>). Is the gap still significant? Did d change much?',
+quiz:[
+ {q:'Means differ by 3 points and the pooled SD is 12. Cohen\'s d is:',o:['0.25','0.36','4'],a:0,w:'d = 3 / 12 = 0.25, a small effect.'},
+ {q:'You measure the same students before and after a program. Which test fits?',o:['Two-sample t-test','Paired t-test','One-sample t-test against 0 on the raw scores'],a:1,w:'Repeated measures on the same people call for a paired test on each person\'s difference.'},
+ {q:'A study of 50,000 students finds p < 0.001 with d = 0.03. The best summary is:',o:['A large, important effect','A reliably detected but tiny effect','A false positive'],a:1,w:'Huge samples make tiny effects significant. d = 0.03 is about three hundredths of a standard deviation.'}],
+read:'Cohen, <i>Modern Statistics</i>, Chapter 11, Sections 11.1–11.6 (one- and two-sample t-tests, effect size, nonparametric alternatives).',
+next:['3.4 Correlation','3-4-correlation.html']
+});
+</script>
+</body></html>

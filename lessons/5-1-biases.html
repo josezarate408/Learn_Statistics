@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Biases</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'5.1', level:5, topic:'Biases', title:'Biases',
+question:'Where could this study\'s answer have gone wrong before any analysis?',
+intro:`<p>A district newsletter reports: <i>"Students who used our new wellness app had 30% fewer absences than students who didn't."</i> Students chose whether to download the app. Before asking whether the result is statistically significant, ask whether the comparison is fair.</p>`,
+predict:{q:'what can you conclude about the app from this comparison?', options:['The app reduces absences','Self-selection could explain the gap, so you can\'t tell yet'], answer:1,
+ go:'In this simulation the app has <b>no effect at all</b>. Raise "how much motivation drives app use" and watch the apparent effect appear.',
+ reveal:'Motivated students are more likely to download the app and also miss fewer days anyway. Even with a true effect of zero, comparing users with non-users shows a sizable gap. Random assignment, or a design that accounts for motivation, is needed to separate the two.'},
+lab(el,A){
+ const st=A.state; st.k=st.k??0;
+ const r=A.S.rng(51), N=2000, mot=A.S.rnorms(r,N), u=Array.from({length:N},()=>r()), e=A.S.rnorms(r,N);
+ const abs=mot.map((m,i)=>Math.max(0,8-2.2*m+2.5*e[i]));
+ const svg=A.svg(el,170,'Average absences for app users and non-users');
+ const set=A.stats(el,[{id:'u',label:'App users: mean absences',color:'var(--c)'},{id:'n',label:'Non-users: mean absences'},{id:'gap',label:'Apparent reduction',color:'var(--a)'}]);
+ const draw=w=>{const use=mot.map((m,i)=>u[i]<1/(1+Math.exp(-st.k*2*m))),a=abs.filter((v,i)=>use[i]),b=abs.filter((v,i)=>!use[i]),ma=A.S.mean(a),mb=A.S.mean(b),x=A.D.scale(0,12,110,w-16);
+  let h=A.D.axis(x,0,12,2,140,w,'mean days absent');
+  h+=`<text x="4" y="45" font-size="13" fill="var(--c)">App users</text><rect x="${x(0)}" y="28" width="${x(ma)-x(0)}" height="26" rx="4" fill="var(--c)"/>`;
+  h+=`<text x="4" y="105" font-size="13" fill="var(--mute)">Non-users</text><rect x="${x(0)}" y="88" width="${x(mb)-x(0)}" height="26" rx="4" fill="var(--mute)"/>`;
+  svg.innerHTML=h;set('u',ma.toFixed(1));set('n',mb.toFixed(1));set('gap',(100*(1-ma/mb)).toFixed(0)+'%');};
+ const re=A.resize(svg,draw);
+ A.slider(el,{id:'k',label:'How much motivation drives app use',min:0,max:2,step:0.1,value:st.k,fmt:v=>v.toFixed(1),on:v=>{st.k=v;A.save();re();if(v>=1)A.done()}});
+ el.insertAdjacentHTML('beforeend','<p class="small mute">True effect of the app in this simulation: zero.</p>');
+},
+mathTitle:'A repeatable checklist for auditing a claim',
+math:`<p>Bias is systematic error: it pushes estimates in one direction and doesn't shrink with more data. Here's the checklist this course uses for any study, dashboard or news claim.</p>
+<ol class="steps">
+<li><b>Who was studied?</b> Selection bias arises when who ends up in the data (volunteers, students with consent forms, survivors) relates to the outcome.</li>
+<li><b>Compared with whom?</b> A fair comparison group differs only in the thing being studied. Random assignment is the gold standard.</li>
+<li><b>What else differs?</b> Confounders cause both the exposure and the outcome (motivation, family support, school resources).</li>
+<li><b>How was it measured?</b> Measurement bias: self-report under social pressure, instruments not validated for this population, or assessors who know who got the program.</li>
+<li><b>What was left out?</b> Missing data, dropouts and unreported outcomes (Module 6.3; multiple comparisons in Module 3.2).</li>
+<li><b>How big and how sure?</b> Effect size with a confidence interval, not just "significant."</li>
+<li><b>Who funded and reported it?</b> Publication bias: positive results get published more often, so the literature overstates effects.</li></ol>
+<p>In the simulation, the observed gap combines two things:</p>
+<div class="math-box">$$\\text{observed difference} = \\text{true effect} + \\text{selection bias}$$</div>
+<p>Randomization makes the selection term zero on average, because a coin flip can't be related to motivation.</p>
+<p class="mute">For culturally responsive research, add a step: were measures and comparison groups meaningful for the communities studied?</p>`,
+r:{code:String.raw`
+set.seed(51)
+n <- 2000
+motivation <- rnorm(n)
+absences   <- pmax(0, 8 - 2.2 * motivation + rnorm(n, 0, 2.5))   # app has NO effect
+
+# Self-selection: motivated students download the app
+uses_app <- runif(n) < plogis(2 * motivation)
+round(tapply(absences, uses_app, mean), 1)
+
+# Randomized assignment: the comparison becomes fair
+assigned <- sample(c(TRUE, FALSE), n, replace = TRUE)
+round(tapply(absences, assigned, mean), 1)
+
+# Adjusting for the measured confounder
+round(coef(lm(absences ~ uses_app + motivation))["uses_appTRUE"], 2)
+`, expected:"FALSE  TRUE \n  9.5   6.7 \nFALSE  TRUE \n  8.1   8.0 \nuses_appTRUE \n       -0.04 \n"},
+task:'Give the app a real effect: subtract <code>2 * uses_app</code> from absences after defining <code>uses_app</code>. Which comparison recovers the true effect of −2?',
+quiz:[
+ {q:'Survey responses come only from students who returned consent forms. The main risk is:',o:['Measurement bias','Selection bias','Type I error'],a:1,w:'Who returns forms may relate to the outcome (family engagement, wellbeing), so the sample isn\'t representative.'},
+ {q:'Why does random assignment remove confounding on average?',o:['It increases sample size','Group membership can\'t be related to any pre-existing trait','It makes measurements more accurate'],a:1,w:'A coin flip is independent of motivation, family support and everything else, measured or not.'},
+ {q:'Doubling the sample size in a study with selection bias will:',o:['Remove the bias','Leave the bias in place and narrow the CI around the wrong value','Double the bias'],a:1,w:'Bias is systematic, so more data makes you more confident in a biased answer.'}],
+read:'Cohen, <i>Modern Statistics</i>, Chapter 18, Sections 18.1–18.2 (sources of biases).',
+next:['5.2 Data communication','5-2-communication.html']
+});
+</script>
+</body></html>

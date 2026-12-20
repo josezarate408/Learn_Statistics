@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Regression</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'4.2', level:4, topic:'Regression', title:'Regression',
+question:'How much does each predictor matter, holding the others constant?',
+intro:`<p>Thirty students report their hours of sleep and complete an attention task. You want a line that predicts attention from sleep. Try fitting it yourself first.</p>`,
+predict:{q:'the "best" line in ordinary regression is the one that minimizes:', options:['The sum of the vertical distances to the points','The sum of the squared vertical distances','The perpendicular distances to the points'], answer:1,
+ go:'Adjust the intercept and slope to make the total squared error as small as you can. Then compare with the least-squares line.',
+ reveal:'Least squares minimizes the sum of squared residuals, the vertical gaps between each point and the line. Squaring stops positive and negative errors from cancelling and penalizes big misses more.'},
+lab(el,A){
+ const st=A.state; st.a=st.a??40; st.b=st.b??2; st.show=!!st.show;
+ const r=A.S.rng(52), xs=Array.from({length:30},()=>4+r()*5), ys=xs.map(v=>20+5*v+A.S.rnorm(r,0,6));
+ const fit=A.S.lm(xs,ys), sse=(a,b)=>A.S.sum(xs.map((v,i)=>(ys[i]-a-b*v)**2)), best=sse(fit.a,fit.b);
+ const svg=A.svg(el,240,'Scatterplot with your line');
+ const set=A.stats(el,[{id:'you',label:'Your squared error',color:'var(--c)'},{id:'best',label:'Least-squares error',color:'var(--a)'},{id:'eq',label:'Least-squares line'}]);
+ const draw=w=>{const x=A.D.scale(3,10,36,w-16),y=A.D.scale(20,90,210,10);let h=A.D.axis(x,3,10,1,210,w,'hours of sleep');
+  xs.forEach((v,i)=>{const p=st.a+st.b*v;h+=`<line x1="${x(v)}" y1="${y(ys[i])}" x2="${x(v)}" y2="${y(p)}" stroke="var(--c)" stroke-width="1.5" opacity=".6"/><circle cx="${x(v)}" cy="${y(ys[i])}" r="4.5" fill="var(--ink)" opacity=".75"/>`});
+  h+=`<line x1="${x(3)}" y1="${y(st.a+3*st.b)}" x2="${x(10)}" y2="${y(st.a+10*st.b)}" stroke="var(--c)" stroke-width="3"/>`;
+  if(st.show)h+=`<line x1="${x(3)}" y1="${y(fit.a+3*fit.b)}" x2="${x(10)}" y2="${y(fit.a+10*fit.b)}" stroke="var(--a)" stroke-width="3" stroke-dasharray="7 5"/>`;
+  h+=`<text x="36" y="14" font-size="12" fill="var(--mute)">attention score ↑</text>`;svg.innerHTML=h;
+  const e=sse(st.a,st.b);set('you',e.toFixed(0));set('best',st.show?best.toFixed(0):'hidden');set('eq',st.show?`ŷ = ${fit.a.toFixed(1)} + ${fit.b.toFixed(2)}x`:'hidden');
+  if(e<=best*1.05&&!st.show)A.done('You got within 5% of the minimum by hand.');};
+ const re=A.resize(svg,draw);
+ A.slider(el,{id:'a',label:'Intercept',min:0,max:80,step:0.5,value:st.a,on:v=>{st.a=v;A.save();re()}});
+ A.slider(el,{id:'b',label:'Slope',min:-4,max:10,step:0.1,value:st.b,fmt:v=>v.toFixed(1),on:v=>{st.b=v;A.save();re()}});
+ const b=A.div(el,'btns');A.button(b,'Show least-squares line',()=>{st.show=true;A.save();re();A.done()},'primary');
+},
+mathTitle:'The general linear model',
+math:`<p>Simple linear regression models an outcome \\(y\\) as a straight-line function of a predictor \\(x\\), plus error:</p>
+<div class="math-box">$$y_i = \\beta_0 + \\beta_1 x_i + \\varepsilon_i$$</div>
+<p>Least squares chooses \\(\\hat{\\beta}_0, \\hat{\\beta}_1\\) to minimize \\(\\sum (y_i - \\hat{y}_i)^2\\). The solution is:</p>
+<div class="math-box">$$\\hat{\\beta}_1 = \\frac{\\sum (x_i - \\bar{x})(y_i - \\bar{y})}{\\sum (x_i - \\bar{x})^2} = r\\,\\frac{s_y}{s_x}, \\qquad \\hat{\\beta}_0 = \\bar{y} - \\hat{\\beta}_1 \\bar{x}$$</div>
+<p><b>Reading the slope:</b> each extra hour of sleep goes with \\(\\hat{\\beta}_1\\) more attention points, on average.</p>
+<p><b>\\(R^2\\)</b> is the share of variance in \\(y\\) explained by the model: \\(R^2 = 1 - SS_{\\text{residual}}/SS_{\\text{total}}\\).</p>
+<h3>Multiple regression</h3>
+<div class="math-box">$$y = \\beta_0 + \\beta_1 x_1 + \\beta_2 x_2 + \\dots + \\varepsilon$$</div>
+<p>Each \\(\\beta\\) is the expected change in \\(y\\) for a one-unit change in that predictor, <b>holding the other predictors constant</b>. That's how regression adjusts for confounders. In matrix form, \\(\\hat{\\boldsymbol\\beta} = (X^\\top X)^{-1}X^\\top y\\).</p>
+<p>t-tests, ANOVA and correlation are all special cases of this one model.</p>
+<h3>Assumptions</h3>
+<p>Linearity, independent errors, constant error variance and roughly normal residuals. Check them by plotting residuals against fitted values.</p>`,
+r:{code:String.raw`
+set.seed(52)
+sleep     <- runif(30, 4, 9)
+attention <- 20 + 5 * sleep + rnorm(30, 0, 6)
+
+fit <- lm(attention ~ sleep)
+round(coef(fit), 2)
+round(summary(fit)$r.squared, 2)
+
+# Slope by hand
+round(cor(sleep, attention) * sd(attention) / sd(sleep), 2)
+
+# Multiple regression: adding a second predictor
+screen <- 10 - 0.8 * sleep + rnorm(30, 0, 1)        # screen time relates to sleep
+attention2 <- attention - 1.5 * screen               # true effects: sleep +5, screen -1.5
+round(coef(lm(attention2 ~ sleep)), 2)              # sleep alone
+round(coef(lm(attention2 ~ sleep + screen)), 2)     # holding screen time constant
+`, expected:"(Intercept)       sleep \n      18.72        5.28 \n[1] 0.79\n[1] 5.28\n(Intercept)       sleep \n       2.66        6.68 \n(Intercept)       sleep      screen \n      14.03        5.69       -1.06 \n"},
+task:'Run <code>plot(fit, which = 1)</code> in RStudio to see residuals against fitted values. Is there any curve or funnel shape?',
+quiz:[
+ {q:'ŷ = 20 + 5x. Predict y when x = 7.',o:['27','55','140'],a:1,w:'20 + 5 × 7 = 55.'},
+ {q:'In a multiple regression, the coefficient for sleep means:',o:['The correlation between sleep and attention','The change in attention per hour of sleep, holding other predictors constant','The share of variance sleep explains'],a:1,w:'Each coefficient is a partial effect, with the other predictors held fixed.'},
+ {q:'R² = 0.36 means:',o:['36% of points are on the line','The model explains 36% of the variance in y','r = 0.36'],a:1,w:'R² is the share of outcome variance explained. In simple regression, r = ±0.6 here.'}],
+read:'Cohen, <i>Modern Statistics</i>, Chapter 15, Sections 15.1–15.12 (the GLM, evaluating models, standardized coefficients, assumptions).',
+next:['4.3 Permutation tests and bootstrapping','4-3-permutation.html']
+});
+</script>
+</body></html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bayesian thinking</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'6.6', level:6, topic:'Bayesian thinking', title:'Bayesian thinking',
+question:'How should new data update what I already believe?',
+intro:`<p>Across past schools, about 30% of students who struggled sought help. A new school pilots a program, and 6 of the first 10 students who struggled sought help. Bayesian analysis combines what you knew before (the prior) with the new data to give an updated belief (the posterior).</p>`,
+predict:{q:'your prior is strong, worth about 100 students\' worth of past data. After seeing 6 of 10, the posterior mean will be near:', options:['30–35%','About 45%','About 60%'], answer:0,
+ go:'Move the sliders. Weaken the prior, then increase the new data (keeping 60% success) to 200 or more students.',
+ reveal:'With a strong prior and only 10 new students, the posterior barely moves from 30%, to about 33%. As data accumulate, they outweigh the prior and the posterior moves toward 60%. A weak prior lets even small samples move your belief a lot.'},
+lab(el,A){
+ const st=A.state; st.s=st.s??100; st.n=st.n??10;
+ const lb=(x,a,b)=>(a-1)*Math.log(x)+(b-1)*Math.log(1-x)-(A.S.lgamma(a)+A.S.lgamma(b)-A.S.lgamma(a+b));
+ const qb=(p,a,b)=>{let lo=0,hi=1;for(let i=0;i<60;i++){const m=(lo+hi)/2;A.S.ibeta(m,a,b)<p?lo=m:hi=m}return(lo+hi)/2};
+ const svg=A.svg(el,230,'Prior, likelihood and posterior');
+ const set=A.stats(el,[{id:'pm',label:'Posterior mean',color:'var(--c)'},{id:'ci',label:'95% credible interval'}]);
+ const draw=w=>{const a=0.3*st.s,b=0.7*st.s,k=Math.round(0.6*st.n),pa=a+k,pb=b+st.n-k,x=A.D.scale(0,1,24,w-16);
+  const curve=(f,c,dash)=>{const pts=[];for(let i=1;i<200;i++){const v=i/200;pts.push([v,f(v)])}const m=Math.max(...pts.map(p=>p[1]));return`<path d="${pts.map(([v,d],i)=>`${i?'L':'M'}${x(v)},${190-170*d/m}`).join('')}" fill="none" stroke="${c}" stroke-width="3"${dash?' stroke-dasharray="7 5"':''}/>`};
+  let h=A.D.axis(x,0,1,0.1,190,w,'share of students who seek help',v=>Math.round(v*100)+'%');
+  h+=curve(v=>Math.exp(lb(v,a,b)),'var(--mute)',true)+curve(v=>Math.exp(lb(v,k+1,st.n-k+1)),'var(--b)',true)+curve(v=>Math.exp(lb(v,pa,pb)),'var(--c)',false);
+  h+=`<text x="${w-16}" y="14" text-anchor="end" font-size="12"><tspan fill="var(--mute)">prior</tspan> · <tspan fill="var(--b)">data</tspan> · <tspan fill="var(--c)">posterior</tspan></text>`;
+  svg.innerHTML=h;set('pm',(100*pa/(pa+pb)).toFixed(1)+'%');set('ci',`${(100*qb(.025,pa,pb)).toFixed(0)}% – ${(100*qb(.975,pa,pb)).toFixed(0)}%`);};
+ const re=A.resize(svg,draw);
+ A.slider(el,{id:'s',label:'Prior strength (students)',min:2,max:200,step:2,value:st.s,on:v=>{st.s=v;A.save();re()}});
+ A.slider(el,{id:'n',label:'New students observed',min:10,max:500,step:10,value:st.n,fmt:v=>`${Math.round(0.6*v)} of ${v}`,on:v=>{st.n=v;A.save();re();if(v>=200)A.done()}});
+ el.insertAdjacentHTML('beforeend','<p class="small mute">Prior mean fixed at 30%. New data always show 60% seeking help. Curves are scaled to the same height.</p>');
+},
+mathTitle:'Bayes\' theorem for parameters',
+math:`<p>Module 2.4 used Bayes' theorem for events. Bayesian statistics applies it to an unknown quantity \\(\\theta\\), here the true share of students who seek help:</p>
+<div class="math-box">$$\\underbrace{p(\\theta \\mid \\text{data})}_{\\text{posterior}} \\;\\propto\\; \\underbrace{p(\\text{data} \\mid \\theta)}_{\\text{likelihood}} \\times \\underbrace{p(\\theta)}_{\\text{prior}}$$</div>
+<p>For a proportion, a <b>Beta</b> prior is convenient. A prior of \\(\\text{Beta}(a, b)\\) acts like \\(a\\) past successes and \\(b\\) past failures. After \\(k\\) successes in \\(n\\) new trials:</p>
+<div class="math-box">$$\\theta \\mid \\text{data} \\sim \\text{Beta}(a + k,\\; b + n - k)$$</div>
+<p>With prior \\(\\text{Beta}(30, 70)\\) and 6 of 10: posterior \\(\\text{Beta}(36, 74)\\), with mean \\(36/110 \\approx 0.33\\).</p>
+<p>The posterior mean is a weighted average of the prior mean and the data, weighted by their "sample sizes":</p>
+<div class="math-box">$$E[\\theta \\mid \\text{data}] = \\frac{a + b}{a + b + n}\\cdot\\frac{a}{a+b} + \\frac{n}{a + b + n}\\cdot\\frac{k}{n}$$</div>
+<h3>Credible vs. confidence intervals</h3>
+<p>A 95% <b>credible interval</b> means: given the model and prior, there's a 95% probability \\(\\theta\\) lies in it. That's the statement people often wrongly make about confidence intervals (Module 3.5).</p>
+<p class="mute">Priors should be justified and reported, and checked with a sensitivity analysis. With lots of data, reasonable priors lead to similar posteriors.</p>`,
+r:{code:String.raw`
+# Prior: Beta(30, 70), mean 30%, worth about 100 students
+a <- 30; b <- 70
+k <- 6; n <- 10              # new data: 6 of 10 sought help
+
+post_a <- a + k; post_b <- b + n - k
+round(post_a / (post_a + post_b), 3)                  # posterior mean
+round(qbeta(c(0.025, 0.975), post_a, post_b), 3)     # 95% credible interval
+
+# Same model by grid approximation (works for any prior)
+theta <- seq(0.001, 0.999, length.out = 999)
+posterior <- dbeta(theta, a, b) * dbinom(k, n, theta)
+posterior <- posterior / sum(posterior)
+round(sum(theta * posterior), 3)
+
+# Probability the new school's rate is above the old 30%
+round(1 - pbeta(0.30, post_a, post_b), 3)
+`, expected:"[1] 0.327\n[1] 0.243 0.417\n[1] 0.327\n[1] 0.724\n"},
+task:'Use a weak prior, <code>a &lt;- 1; b &lt;- 1</code> (flat). How do the posterior mean and interval change?',
+quiz:[
+ {q:'Prior Beta(2, 8), then 3 successes in 10 trials. The posterior is:',o:['Beta(5, 15)','Beta(3, 7)','Beta(5, 18)'],a:0,w:'Add successes to a and failures to b: Beta(2 + 3, 8 + 7) = Beta(5, 15).'},
+ {q:'As the amount of new data grows, the posterior is dominated by:',o:['The prior','The data','Neither'],a:1,w:'The data\'s weight, n / (a + b + n), approaches 1.'},
+ {q:'A 95% credible interval for θ is [0.25, 0.41]. A correct reading is:',o:['95% of intervals built this way contain θ','Given the model and prior, θ is between 0.25 and 0.41 with 95% probability','95% of students are in this range'],a:1,w:'Credible intervals make a direct probability statement about the parameter.'}],
+read:'McElreath, <a href="https://github.com/rmcelreath/stat_rethinking_2025">Statistical Rethinking</a> (free lecture course), early chapters on Bayesian updating. Cohen, <i>Modern Statistics</i>, Chapter 8 covers the probability foundations.',
+next:null
+});
+</script>
+</body></html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Data quality, outliers and missing data</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'2.3', level:2, topic:'Data quality', title:'Data quality, outliers and missing data',
+question:'Can I trust these numbers before I analyze them?',
+intro:`<p>Twenty students did a reaction-time task. Most responded in about half a second. Two values look strange: one student took 880 ms, and another took 1650 ms (maybe they looked away). You need a rule for what counts as an outlier, written down before you see the results.</p>`,
+predict:{q:'will the "z-score above 3" rule and the "1.5 × IQR" rule flag the same values?', options:['Yes, both rules agree','No, they flag different values'], answer:1,
+ go:'Try each rule and watch which points turn red, and what happens to the mean.',
+ reveal:'The IQR rule flags both 880 and 1650. The z-score rule flags only 1650, because the outliers themselves inflate the standard deviation and hide the 880 value. This is called masking.'},
+lab(el,A){
+ const rt=[410,432,445,451,460,468,470,475,480,488,492,500,505,515,520,530,548,560,880,1650];
+ const st=A.state; st.rule=st.rule||'none'; st.tried=st.tried||{};
+ const svg=A.svg(el,140,'Dot plot of reaction times');
+ const set=A.stats(el,[{id:'f',label:'Values flagged',color:'var(--bad)'},{id:'m',label:'Mean of kept values'},{id:'md',label:'Median of kept values'}]);
+ const flags=()=>{if(st.rule==='z'){const m=A.S.mean(rt),s=A.S.sd(rt);return rt.map(v=>Math.abs((v-m)/s)>3)}
+  if(st.rule==='iqr'){const q1=A.S.quantile(rt,.25),q3=A.S.quantile(rt,.75),i=q3-q1;return rt.map(v=>v<q1-1.5*i||v>q3+1.5*i)}return rt.map(()=>false)};
+ const draw=w=>{const f=flags(),x=A.D.scale(300,1700,24,w-16);let h=A.D.axis(x,300,1700,200,100,w,'reaction time (ms)');const c={};
+  rt.forEach((v,i)=>{const k=Math.round(v/40);c[k]=(c[k]||0)+1;h+=`<circle cx="${x(v)}" cy="${100-c[k]*12}" r="5.5" fill="${f[i]?'var(--bad)':'var(--b)'}"/>`});
+  if(st.rule==='iqr'){const q3=A.S.quantile(rt,.75),i=q3-A.S.quantile(rt,.25);h+=A.D.vline(x(q3+1.5*i),10,100,'var(--mute)','upper fence',true,8)}
+  if(st.rule==='z'){const m=A.S.mean(rt),s=A.S.sd(rt);h+=A.D.vline(x(m+3*s),10,100,'var(--mute)','z = 3',true,8)}
+  svg.innerHTML=h;const kept=rt.filter((v,i)=>!f[i]);set('f',f.filter(Boolean).length);set('m',A.S.mean(kept).toFixed(0)+' ms');set('md',A.S.median(kept).toFixed(0)+' ms');};
+ const re=A.resize(svg,draw);
+ const b=A.div(el,'btns');const bs={};
+ const pick=r=>{st.rule=r;st.tried[r]=1;A.save();Object.entries(bs).forEach(([k,v])=>v.setAttribute('aria-pressed',k===r));re();
+  if(st.tried.z&&st.tried.iqr)A.done();else if(r!=='none')A.say('Now try the other rule.');};
+ [['none','Keep everything'],['z','Flag z > 3'],['iqr','Flag 1.5 × IQR']].forEach(([k,l])=>{bs[k]=A.button(b,l,()=>pick(k))});
+ Object.entries(bs).forEach(([k,v])=>v.setAttribute('aria-pressed',k===st.rule));
+},
+mathTitle:'Two outlier rules, and the problem of missing data',
+math:`<p><b>The z-score rule</b> flags values more than 3 standard deviations from the mean:</p>
+<div class="math-box">$$|z_i| = \\left|\\frac{x_i - \\bar{x}}{s}\\right| > 3$$</div>
+<p>Its weakness: outliers inflate \\(s\\), which shrinks every z-score. With these data, \\(s \\approx 273\\) ms, so 880 ms gets only \\(z \\approx 1.2\\).</p>
+<p><b>The IQR rule (Tukey's fences)</b> uses the quartiles, which outliers barely affect:</p>
+<div class="math-box">$$\\text{flag if } x < Q_1 - 1.5\\,\\text{IQR} \\quad\\text{or}\\quad x > Q_3 + 1.5\\,\\text{IQR}$$</div>
+<p>Here \\(Q_1 = 466\\), \\(Q_3 = 522.5\\) and IQR = 56.5, so the upper fence is \\(522.5 + 1.5 \\times 56.5 \\approx 607\\) ms, and both 880 and 1650 are flagged. These are the same fences a box plot uses to draw its whiskers.</p>
+<p><b>Good practice:</b> decide your rule before seeing results, report how many values you removed, and check whether conclusions change with and without them. An outlier can be an error or a real, important observation.</p>
+<h3>Missing data</h3>
+<p>Missing values are only harmless when they are <b>missing completely at random</b> (MCAR). If students with high stress skip the stress items, simply deleting incomplete cases biases your results. Module 6.3 covers this in depth.</p>`,
+r:{code:String.raw`
+rt <- c(410, 432, 445, 451, 460, 468, 470, 475, 480, 488,
+        492, 500, 505, 515, 520, 530, 548, 560, 880, 1650)
+
+# z-score rule
+z <- (rt - mean(rt)) / sd(rt)
+rt[abs(z) > 3]
+
+# IQR rule (Tukey's fences)
+q <- quantile(rt, c(0.25, 0.75))
+iqr <- IQR(rt)
+fences <- c(q[1] - 1.5 * iqr, q[2] + 1.5 * iqr)
+fences
+rt[rt < fences[1] | rt > fences[2]]
+
+# Missing values: R makes you decide what to do
+x <- c(4, 7, NA, 5)
+mean(x)               # NA: R won't guess
+mean(x, na.rm = TRUE) # drops the missing value
+`, expected:"[1] 1650\n   25%    75% \n381.25 607.25 \n[1]  880 1650\n[1] NA\n[1] 5.333333\n"},
+task:'Use <code>boxplot.stats(rt)$out</code> to see which points a box plot would mark. Does it match the IQR rule?',
+quiz:[
+ {q:'Why can the z > 3 rule miss real outliers?',o:['It only works on small samples','Outliers inflate the SD, shrinking all z-scores','It ignores the mean'],a:1,w:'Extreme values increase the standard deviation, so even unusual points end up with modest z-scores. This is masking.'},
+ {q:'Q1 = 20, Q3 = 30. Where is the upper Tukey fence?',o:['35','45','60'],a:1,w:'IQR = 10, so the upper fence is 30 + 1.5 × 10 = 45.'},
+ {q:'Students with the highest anxiety skip the anxiety questions. Deleting incomplete cases will likely:',o:['Have no effect','Underestimate average anxiety','Overestimate average anxiety'],a:1,w:'The missing answers are disproportionately high, so the students left look less anxious than the full group.'}],
+read:'Cohen, <i>Modern Statistics</i>, Chapter 7, Sections 7.5–7.8 (outliers and missing data).',
+next:['2.4 Probability','2-4-probability.html']
+});
+</script>
+</body></html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Data communication</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'5.2', level:5, topic:'Data communication', title:'Data communication',
+question:'How do I tell an accurate story with these results?',
+intro:`<p>A program evaluation found that 52% of program students sought help when they needed it, compared with 48% of comparison students (200 students per group). The first draft of the report includes the chart below.</p>`,
+predict:{q:'the chart\'s y-axis starts at 46%. How does the gap look?', options:['About right','Exaggerated'], answer:1,
+ go:'Fix the chart: start the axis at 0 and add 95% confidence intervals. Then choose the best sentence to describe the result.',
+ reveal:'With the axis at 46%, a 4-point gap looks like the program doubled help-seeking. Starting at 0 shows the real proportion, and the error bars show the intervals overlap heavily: the data are compatible with no difference or a modest one.'},
+lab(el,A){
+ const st=A.state; st.zero=!!st.zero; st.err=!!st.err; st.s=st.s??null;
+ const p1=0.52,p2=0.48,n=200,ci=p=>1.96*Math.sqrt(p*(1-p)/n);
+ const svg=A.svg(el,230,'Bar chart of help-seeking rates');
+ const draw=w=>{const lo=st.zero?0:0.46,hi=st.zero?0.7:0.56,y=A.D.scale(lo,hi,200,14),bw=Math.min(110,(w-120)/3);let h='';
+  const ticks=st.zero?[0,.1,.2,.3,.4,.5,.6,.7]:[.46,.48,.5,.52,.54,.56];ticks.forEach(t=>{h+=`<line x1="50" y1="${y(t)}" x2="${w-10}" y2="${y(t)}" stroke="var(--line)"/><text x="44" y="${y(t)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${Math.round(t*100)}%</text>`});
+  [[p1,'Program','var(--b)'],[p2,'Comparison','var(--mute)']].forEach(([p,l,c],i)=>{const x0=70+i*(bw+40);h+=`<rect x="${x0}" y="${y(p)}" width="${bw}" height="${200-y(p)}" fill="${c}" rx="3"/><text x="${x0+bw/2}" y="220" text-anchor="middle" font-size="13" fill="var(--ink)">${l}</text>`;
+   if(st.err){const e=ci(p),cx=x0+bw/2;h+=`<line x1="${cx}" y1="${y(Math.min(hi,p+e))}" x2="${cx}" y2="${y(Math.max(lo,p-e))}" stroke="var(--ink)" stroke-width="2"/><line x1="${cx-8}" y1="${y(Math.min(hi,p+e))}" x2="${cx+8}" y2="${y(Math.min(hi,p+e))}" stroke="var(--ink)" stroke-width="2"/><line x1="${cx-8}" y1="${y(Math.max(lo,p-e))}" x2="${cx+8}" y2="${y(Math.max(lo,p-e))}" stroke="var(--ink)" stroke-width="2"/>`}});
+  svg.innerHTML=h;};
+ const re=A.resize(svg,draw);
+ const b=A.div(el,'btns');
+ const z=A.button(b,'Start axis at 0',()=>{st.zero=!st.zero;z.setAttribute('aria-pressed',st.zero);A.save();re();chk()});z.setAttribute('aria-pressed',st.zero);
+ const e=A.button(b,'Show 95% CIs',()=>{st.err=!st.err;e.setAttribute('aria-pressed',st.err);A.save();re();chk()});e.setAttribute('aria-pressed',st.err);
+ const opts=['The program dramatically increased help-seeking.','Program students sought help somewhat more often (52% vs. 48%), but the difference was small and not statistically reliable (95% CI for the difference: −6 to 14 points).','The program had no effect on help-seeking.'];
+ el.insertAdjacentHTML('beforeend','<p style="font-weight:500;margin:14px 0 6px">Which sentence describes the result best?</p>');
+ const box=A.div(el,'opts');
+ const rs=()=>{box.innerHTML=opts.map((o,i)=>`<button data-i="${i}" class="${st.s===null?'':i===1?'right':st.s===i?'wrong':''}">${o}</button>`).join('')};
+ box.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;st.s=+t.dataset.i;A.save();rs();chk()});rs();
+ function chk(){if(st.zero&&st.err&&st.s!==null)A.done(st.s===1?'':'The middle sentence is the most accurate: it gives the size, the uncertainty, and avoids claiming "no effect."');}
+},
+mathTitle:'Reporting uncertainty in plain language',
+math:`<p>For a difference between two proportions, the standard error and a 95% CI are:</p>
+<div class="math-box">$$SE = \\sqrt{\\frac{p_1(1-p_1)}{n_1} + \\frac{p_2(1-p_2)}{n_2}} = \\sqrt{\\frac{.52 \\times .48}{200} + \\frac{.48 \\times .52}{200}} \\approx 0.050$$</div>
+<div class="math-box">$$(0.52 - 0.48) \\pm 1.96 \\times 0.050 = 0.04 \\pm 0.098 \\;\\Rightarrow\\; [-0.06,\\ 0.14]$$</div>
+<p>That interval includes 0 and also effects as large as 14 points. The honest summary: the study can't tell a modest benefit from none.</p>
+<h3>Principles</h3>
+<ul class="steps"><li><b>Lead with the finding</b>, in a sentence a principal or parent can act on.</li>
+<li><b>Report size and uncertainty together:</b> estimate, CI, then p-value if needed.</li>
+<li><b>Bars start at zero.</b> Bar length encodes quantity, so a cut axis distorts it. Dot plots can use a narrower axis.</li>
+<li><b>Show the data</b> when you can: individual points, not just means.</li>
+<li><b>Match words to evidence:</b> "associated with" for observational data, "caused" only with a design that supports it, and never "proved."</li>
+<li><b>Know your audience:</b> community partners may need different framing and language than a journal, but the same numbers.</li></ul>`,
+r:{code:String.raw`
+# 104 of 200 program students vs. 96 of 200 comparison students
+test <- prop.test(x = c(104, 96), n = c(200, 200), correct = FALSE)
+round(test$estimate, 2)
+round(test$conf.int, 3)
+round(test$p.value, 2)
+
+# Turn the result into a plain-language sentence
+ci <- round(100 * test$conf.int)
+sprintf("Program students sought help more often (52%% vs. 48%%), but the difference was uncertain (95%% CI: %d to %d points).",
+        ci[1], ci[2])
+`, expected:"prop 1 prop 2 \n  0.52   0.48 \n[1] -0.058  0.138\nattr(,\"conf.level\")\n[1] 0.95\n[1] 0.42\n[1] \"Program students sought help more often (52% vs. 48%), but the difference was uncertain (95% CI: -6 to 14 points).\"\n"},
+task:'In RStudio, make the honest version of the chart: <code>barplot(c(52, 48), ylim = c(0, 100), names.arg = c("Program", "Comparison"))</code>.',
+quiz:[
+ {q:'Why should bar charts usually start at zero?',o:['It looks cleaner','Bar length represents quantity, so a cut axis distorts comparisons','Software requires it'],a:1,w:'Readers judge bars by length. Starting at 46% makes 52 look twice as large as 48.'},
+ {q:'A non-significant result with a wide CI should be described as:',o:['Proof of no effect','Inconclusive: compatible with no effect and with meaningful effects','A failed study'],a:1,w:'Say what the interval includes. Absence of evidence isn\'t evidence of absence.'},
+ {q:'For a correlational survey finding, which verb fits?',o:['Caused','Associated with','Proved'],a:1,w:'Observational data support association. Causal language needs a causal design (Module 6.5).'}],
+read:'Cohen, <i>Modern Statistics</i>, Chapter 19, Sections 19.1–19.4 (data narratives and tips), plus Chapter 3 on visualization.',
+next:['6.1 Logistic regression and GLMs','6-1-logistic.html']
+});
+</script>
+</body></html>

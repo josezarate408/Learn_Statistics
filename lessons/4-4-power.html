@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Power and sample size</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'4.4', level:4, topic:'Power and sample size', title:'Power and sample size',
+question:'How many participants do I need?',
+intro:`<p>You're planning a study of a school-based program. Past work suggests a small effect, around d = 0.2. Before recruiting, you want to know: with a given number of students, how likely am I to detect the effect if it's real?</p>`,
+predict:{q:'to detect d = 0.2 with 80% power (two groups, α = 0.05), roughly how many students do you need per group?', options:['About 50','About 100','About 400'], answer:2,
+ go:'Set d to 0.2, then raise n per group until power reaches 80%.',
+ reveal:'You need about 394 students per group. Small effects require large samples, because the standard error shrinks only with the square root of n. Many underpowered studies miss real effects, and the ones that do reach significance tend to overestimate them.'},
+lab(el,A){
+ const st=A.state; st.d=st.d??0.5; st.n=st.n||30; st.al=st.al||0.05;
+ const svg=A.svg(el,220,'Null and alternative sampling distributions');
+ const set=A.stats(el,[{id:'pw',label:'Power (approx.)',color:'var(--g)'},{id:'b',label:'Type II error rate β',color:'var(--bad)'}]);
+ const pw=()=>{const zc=A.S.qnorm(1-st.al/2),dl=st.d*Math.sqrt(st.n/2);return 1-A.S.pnorm(zc-dl)+A.S.pnorm(-zc-dl)};
+ const draw=w=>{const dl=st.d*Math.sqrt(st.n/2),zc=A.S.qnorm(1-st.al/2),hi=Math.max(6,dl+4),x=A.D.scale(-4,hi,24,w-16),y=v=>190-v*350;
+  let h=A.D.axis(x,-4,Math.floor(hi),1,190,w,'test statistic (z)');
+  let p0='',p1='',sh='';for(let i=0;i<=200;i++){const v=-4+i*(hi+4)/200;p0+=`${i?'L':'M'}${x(v)},${y(A.S.dnorm(v))}`;p1+=`${i?'L':'M'}${x(v)},${y(A.S.dnorm(v,dl))}`;if(v>=zc)sh+=`L${x(v)},${y(A.S.dnorm(v,dl))}`}
+  h+=`<path d="M${x(zc)},190${sh}L${x(hi)},190Z" fill="color-mix(in srgb,var(--g) 30%,transparent)"/>`;
+  h+=`<path d="${p0}" fill="none" stroke="var(--mute)" stroke-width="2.5"/><path d="${p1}" fill="none" stroke="var(--g)" stroke-width="2.5"/>`+A.D.vline(x(zc),20,190,'var(--a)','',true)+`<text x="${x(zc)+5}" y="16" font-size="12" font-weight="600" fill="var(--a)">critical value</text>`;
+  const near=dl<3;h+=`<text x="${x(0)-(near?6:0)}" y="${y(0.4)-6}" text-anchor="${near?'end':'middle'}" font-size="12" fill="var(--mute)">if H₀ true</text><text x="${x(dl)+(near?6:0)}" y="${y(0.4)-6}" text-anchor="${near?'start':'middle'}" font-size="12" fill="var(--g)">if effect real</text>`;
+  svg.innerHTML=h;const p=pw();set('pw',(100*p).toFixed(0)+'%');set('b',(100*(1-p)).toFixed(0)+'%');
+  if(p>=0.8&&st.d<=0.3)A.done();};
+ const re=A.resize(svg,draw);
+ A.slider(el,{id:'d',label:'Effect size d',min:0.1,max:1.2,step:0.05,value:st.d,fmt:v=>v.toFixed(2),on:v=>{st.d=v;A.save();re()}});
+ A.slider(el,{id:'n',label:'n per group',min:5,max:600,step:5,value:st.n,on:v=>{st.n=v;A.save();re()}});
+ A.slider(el,{id:'al',label:'α',min:0.01,max:0.10,step:0.01,value:st.al,fmt:v=>v.toFixed(2),on:v=>{st.al=v;A.save();re()}});
+ el.insertAdjacentHTML('beforeend','<p class="small mute">This uses a normal approximation. R\'s power.t.test() uses the exact t distribution and gives slightly larger sample sizes.</p>');
+},
+mathTitle:'What determines power',
+math:`<p><b>Power</b> is the probability of rejecting \\(H_0\\) when a real effect of a given size exists: \\(1 - \\beta\\). Four quantities are linked, so fixing any three determines the fourth:</p>
+<ul class="steps"><li>Effect size (\\(d\\))</li><li>Sample size (\\(n\\))</li><li>Significance level (\\(\\alpha\\))</li><li>Power (\\(1-\\beta\\))</li></ul>
+<p>For two groups of \\(n\\), the test statistic is centered at about \\(d\\sqrt{n/2}\\) when the effect is real. Power is the share of that distribution beyond the critical value:</p>
+<div class="math-box">$$1 - \\beta \\approx \\Phi\\!\\left(d\\sqrt{n/2} - z_{1-\\alpha/2}\\right)$$</div>
+<p>Solving for \\(n\\) gives a planning formula:</p>
+<div class="math-box">$$n \\approx \\frac{2\\,(z_{1-\\alpha/2} + z_{1-\\beta})^2}{d^2} = \\frac{2\\,(1.96 + 0.84)^2}{0.2^2} \\approx 392$$</div>
+<p>Because \\(n\\) depends on \\(1/d^2\\), halving the effect size quadruples the sample you need.</p>
+<h3>Practice</h3>
+<ul class="steps"><li>Run power analyses <b>before</b> collecting data (a priori). "Post-hoc power" computed from your own observed effect adds nothing beyond the p-value.</li>
+<li>Base \\(d\\) on prior studies or the smallest effect that would matter in practice, and be skeptical of large effects from small pilot studies.</li>
+<li>For complex designs (clustered students, multilevel models), simulate: generate fake data under your assumptions many times and count how often your analysis detects the effect.</li></ul>`,
+r:{code:String.raw`
+# Exact sample size for d = 0.2, 80% power, alpha = 0.05
+power.t.test(delta = 0.2, sd = 1, power = 0.80, sig.level = 0.05)
+
+# Power for a fixed sample of 50 per group
+power.t.test(n = 50, delta = 0.2, sd = 1)$power
+
+# Power by simulation (the method that works for any design)
+set.seed(44)
+detected <- replicate(2000, t.test(rnorm(394, 0.2, 1), rnorm(394, 0, 1))$p.value < 0.05)
+mean(detected)
+`, expected:"\n     Two-sample t test power calculation \n\n              n = 393.4067\n          delta = 0.2\n             sd = 1\n      sig.level = 0.05\n          power = 0.8\n    alternative = two.sided\n\nNOTE: n is number in *each* group\n\n[1] 0.1660879\n[1] 0.8055\n"},
+task:'Find the n per group needed for d = 0.5 with 90% power. Then try d = 0.8.',
+quiz:[
+ {q:'Power is the probability of:',o:['Rejecting H₀ when it\'s true','Detecting an effect that really exists','Getting p < 0.05 in any study'],a:1,w:'Power = 1 − β, the chance of a true positive for a given effect size.'},
+ {q:'If the effect size is halved, the sample needed for the same power is about:',o:['Twice as large','Four times as large','The same'],a:1,w:'n scales with 1/d², so halving d multiplies n by 4.'},
+ {q:'A study with 20 per group reports d = 1.1 with p = 0.01. A reasonable concern is:',o:['The effect is probably larger','The effect size is probably overestimated','Nothing, it\'s significant'],a:1,w:'In small samples, only large estimates reach significance, so published effects from small studies tend to be inflated.'}],
+read:'Cohen, <i>Modern Statistics</i>, Chapter 17, Sections 17.1–17.7 (estimating power and sample size, a priori vs. post-hoc power).',
+next:['5.1 Biases','5-1-biases.html']
+});
+</script>
+</body></html>

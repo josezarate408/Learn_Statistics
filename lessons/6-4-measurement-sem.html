@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Measurement, CFA and SEM</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'6.4', level:6, topic:'Measurement, CFA and SEM', title:'Measurement, CFA and SEM',
+question:'Does my scale measure the construct I think it does?',
+intro:`<p>You're developing a 4-item scale for mental health stigma. Each item is meant to reflect one underlying construct you can't observe directly. A <b>factor loading</b> says how strongly an item reflects it (0 = not at all, 1 = perfectly). Item 4 is new and you're not sure it belongs.</p>`,
+predict:{q:'adding an item that barely reflects the construct (loading 0.1) does what to reliability?', options:['Raises it, because more items are always better','Lowers it'], answer:1,
+ go:'Lower item 4\'s loading to 0.2 or below and watch reliability. Then raise the loadings of the other items.',
+ reveal:'An item that barely reflects the construct adds mostly noise. Reliability drops, and the factor model flags the item with a low loading. More items only help when they measure the same thing.'},
+lab(el,A){
+ const st=A.state; st.l=st.l??0.7; st.l4=st.l4??0.7;
+ const svg=A.svg(el,200,'Factor model path diagram');
+ const set=A.stats(el,[{id:'a',label:'Cronbach\'s α (4 items)',color:'var(--c)'},{id:'a3',label:'α without item 4'},{id:'w',label:'McDonald\'s ω (4 items)',color:'var(--a)'}]);
+ const draw=w=>{const L=[st.l,st.l,st.l,st.l4],cx=w/2;let h=`<ellipse cx="${cx}" cy="40" rx="78" ry="26" fill="color-mix(in srgb,var(--c) 15%,transparent)" stroke="var(--c)" stroke-width="2"/><text x="${cx}" y="45" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">Stigma</text>`;
+  L.forEach((l,i)=>{const x=w*(i+0.5)/4;h+=`<line x1="${cx}" y1="66" x2="${x}" y2="140" stroke="var(--c)" stroke-width="${1+l*9}" opacity="${0.25+0.75*l}"/><rect x="${x-34}" y="140" width="68" height="34" rx="6" fill="var(--soft)" stroke="var(--line)"/><text x="${x}" y="162" text-anchor="middle" font-size="13" fill="var(--ink)">Item ${i+1}</text><text x="${cx+(x-cx)*0.8}" y="128" paint-order="stroke" stroke="var(--soft)" stroke-width="4" text-anchor="middle" font-size="12" font-weight="600" fill="var(--c)">${l.toFixed(2)}</text>`});
+  svg.innerHTML=h;
+  const alpha=Ls=>{const k=Ls.length;let s=0,c=0;for(let i=0;i<k;i++)for(let j=i+1;j<k;j++){s+=Ls[i]*Ls[j];c++}const rb=s/c;return k*rb/(1+(k-1)*rb)};
+  const om=A.S.sum(L)**2/(A.S.sum(L)**2+A.S.sum(L.map(l=>1-l*l)));
+  set('a',alpha(L).toFixed(2));set('a3',alpha(L.slice(0,3)).toFixed(2));set('w',om.toFixed(2));};
+ const re=A.resize(svg,draw);
+ A.slider(el,{id:'l',label:'Loadings, items 1–3',min:0.3,max:0.95,step:0.05,value:st.l,fmt:v=>v.toFixed(2),on:v=>{st.l=v;A.save();re()}});
+ A.slider(el,{id:'l4',label:'Loading, item 4',min:0,max:0.95,step:0.05,value:st.l4,fmt:v=>v.toFixed(2),on:v=>{st.l4=v;A.save();re();if(v<=0.2)A.done()}});
+ el.insertAdjacentHTML('beforeend','<p class="small mute">Reliability here is computed from standardized loadings (items with unit variance).</p>');
+},
+mathTitle:'Factor models, reliability and SEM',
+math:`<p>A one-factor model says each item is part construct, part noise:</p>
+<div class="math-box">$$x_i = \\lambda_i\\,\\eta + \\varepsilon_i$$</div>
+<p>\\(\\eta\\) is the latent construct (stigma), \\(\\lambda_i\\) is item \\(i\\)'s loading, and \\(\\varepsilon_i\\) is item-specific error. With standardized items, two items correlate at \\(\\lambda_i\\lambda_j\\).</p>
+<p><b>Cronbach's α</b> (standardized form) uses the average inter-item correlation \\(\\bar{r}\\) across \\(k\\) items:</p>
+<div class="math-box">$$\\alpha = \\frac{k\\,\\bar{r}}{1 + (k-1)\\,\\bar{r}}$$</div>
+<p><b>McDonald's ω</b> uses the loadings directly and doesn't assume all items are equally good:</p>
+<div class="math-box">$$\\omega = \\frac{\\left(\\sum \\lambda_i\\right)^2}{\\left(\\sum \\lambda_i\\right)^2 + \\sum (1 - \\lambda_i^2)}$$</div>
+<p>Values around 0.70 or higher are common targets, but reliability isn't validity: a scale can be consistent and still measure the wrong thing.</p>
+<h3>CFA and SEM</h3>
+<p><b>Confirmatory factor analysis</b> tests whether a specified structure fits the data, using fit indices such as CFI (above ~0.95 is good) and RMSEA (below ~0.06). <b>Structural equation modeling</b> adds regressions among latent variables, such as stigma predicting help-seeking intentions, with measurement error accounted for.</p>
+<p><b>Measurement invariance</b> asks whether a scale works the same way across groups (languages, cultures, genders). Without it, group differences in scores may reflect the instrument rather than the construct, a central concern for culturally relevant research.</p>`,
+r:{code:String.raw`
+library(lavaan)
+set.seed(64)
+n <- 300
+stigma <- rnorm(n)
+items <- data.frame(
+  item1 = 0.7 * stigma + rnorm(n, 0, sqrt(1 - 0.7^2)),
+  item2 = 0.7 * stigma + rnorm(n, 0, sqrt(1 - 0.7^2)),
+  item3 = 0.7 * stigma + rnorm(n, 0, sqrt(1 - 0.7^2)),
+  item4 = 0.1 * stigma + rnorm(n, 0, sqrt(1 - 0.1^2))   # a weak item
+)
+
+# Cronbach's alpha by hand
+alpha <- function(d) { k <- ncol(d); k / (k - 1) * (1 - sum(apply(d, 2, var)) / var(rowSums(d))) }
+round(c(with_item4 = alpha(items), without = alpha(items[, 1:3])), 2)
+
+# Confirmatory factor analysis
+fit <- cfa("stigma =~ item1 + item2 + item3 + item4", data = items, std.lv = TRUE)
+round(standardizedSolution(fit)[1:4, c("lhs", "rhs", "est.std")][, 3], 2)
+round(fitMeasures(fit, c("cfi", "rmsea")), 3)
+`, pkgs:['lavaan'], expected:"with_item4    without \n      0.69       0.81 \n[1] 0.76 0.77 0.77 0.18\n  cfi rmsea \n0.991 0.069 \n"},
+rIntro:'This lesson uses the <code>lavaan</code> package. On the website, the first run installs it, which can take a minute.',
+task:'Change item 4\'s loading from 0.1 to 0.8 (in both places). How do α and the CFA loadings change?',
+quiz:[
+ {q:'With 4 items and an average inter-item correlation of 0.5, standardized α is:',o:['0.50','0.80','0.95'],a:1,w:'α = 4(0.5) / (1 + 3 × 0.5) = 2 / 2.5 = 0.80.'},
+ {q:'An item has a standardized loading of 0.15. The best action is usually to:',o:['Keep it, since more items raise reliability','Review whether it measures the construct, and consider revising or dropping it','Double its weight'],a:1,w:'A low loading means the item mostly reflects something else.'},
+ {q:'Measurement invariance testing asks whether:',o:['Scores are normally distributed','A scale measures the construct the same way across groups','Items have equal means'],a:1,w:'Without invariance, comparing group means can mislead.'}],
+read:'Rosseel, <a href="https://lavaan.ugent.be/tutorial/">the lavaan tutorial</a>, especially the CFA and SEM examples.',
+next:['6.5 Causal inference','6-5-causal.html']
+});
+</script>
+</body></html>

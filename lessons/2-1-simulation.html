@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Simulating data</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'2.1', level:2, topic:'Simulating data', title:'Simulating data',
+question:'What would the data look like if I knew the truth?',
+intro:`<p>In real research you never see the whole population. In a simulation you invent the population yourself, so you know the true answer. Then you can watch how well samples recover it. Here, a reading test has a true population mean of 100 and a standard deviation of 15.</p>`,
+predict:{q:'you draw two random samples of 10 students from this same population. Will their means match?', options:['Yes, almost exactly','No, they will differ noticeably'], answer:1,
+ go:'Tap "Draw a sample" a few times with n = 10. Then try a larger n.',
+ reveal:'Each sample of 10 gives a different mean, sometimes several points off the true 100. That wobble is sampling variability. It shrinks as n grows, but it never fully disappears.'},
+lab(el,A){
+ const st=A.state; st.n=st.n||10; let seed=st.seed||1, draws=[];
+ const svg=A.svg(el,220,'Histogram of the current sample');
+ const set=A.stats(el,[{id:'m',label:'This sample\'s mean',color:'var(--c)'},{id:'t',label:'True mean'}]);
+ const log=A.div(el,'small mute');
+ let cur=[];
+ const draw=w=>{if(!cur.length)return;const h=A.D.hist(cur,{lo:40,hi:160,bins:24,w,h:220,color:'var(--c)'});
+  svg.innerHTML=h.svg+A.D.axis(h.x,40,160,20,h.base,w,'test score')+A.D.vline(h.x(100),18,h.base,'var(--mute)','true mean 100',true,12)+A.D.vline(h.x(A.S.mean(cur)),34,h.base,'var(--a)','sample mean',false,30);};
+ const re=A.resize(svg,draw);
+ const go=()=>{const r=A.S.rng(seed++*7919);st.seed=seed;A.save();cur=A.S.rnorms(r,st.n,100,15);const m=A.S.mean(cur);draws.push([st.n,m]);
+  set('m',m.toFixed(1));set('t','100');re();
+  log.textContent='Sample means so far: '+draws.slice(-8).map(([n,m])=>`${m.toFixed(1)} (n=${n})`).join(', ');
+  if(draws.length>=3&&draws.some(d=>d[0]>=100))A.done();else if(draws.length>=3)A.say('See how much the means jump around? Now slide n to 100 or more and draw again.');};
+ A.slider(el,{id:'n',label:'Sample size n',min:5,max:400,step:5,value:st.n,on:v=>{st.n=v;A.save()}});
+ const b=A.div(el,'btns');A.button(b,'Draw a sample',go,'primary');
+ go();
+},
+mathTitle:'Random numbers with a known truth',
+math:`<p>A simulation has three ingredients:</p>
+<ol class="steps"><li><b>A population model.</b> Here, scores follow a normal distribution with \\(\\mu = 100\\) and \\(\\sigma = 15\\), written \\(X \\sim N(100, 15^2)\\).</li>
+<li><b>A sampling step.</b> Draw \\(n\\) values at random from that model.</li>
+<li><b>Repetition.</b> Do it many times to see the range of results chance alone produces.</li></ol>
+<p>Computers produce <b>pseudorandom</b> numbers: they look random but come from a formula with a starting value, the <b>seed</b>. Setting the seed makes a simulation reproducible, so you and a reader get the same numbers.</p>
+<p>The payoff: when you later run a test on real data, you can ask "how often would chance alone give a result like mine?" Simulation answers that question directly.</p>`,
+r:{code:String.raw`
+set.seed(2024)          # same seed = same "random" numbers every run
+sample1 <- rnorm(10, mean = 100, sd = 15)
+sample2 <- rnorm(10, mean = 100, sd = 15)
+round(c(mean(sample1), mean(sample2)), 1)
+
+# Repeat the experiment 1000 times with n = 10, then with n = 100
+means10  <- replicate(1000, mean(rnorm(10,  100, 15)))
+means100 <- replicate(1000, mean(rnorm(100, 100, 15)))
+round(range(means10), 1)   # smallest and largest mean seen
+round(range(means100), 1)
+
+# Random draws from a set, like assigning students to groups
+sample(c("treatment", "control"), size = 6, replace = TRUE)
+`, expected:"[1] 102.5  88.6\n[1]  84.3 115.9\n[1]  94.5 104.3\n[1] \"control\"   \"control\"   \"treatment\" \"control\"   \"control\"   \"treatment\"\n"},
+task:'Remove the <code>set.seed()</code> line and run the code twice. What changes and why?',
+quiz:[
+ {q:'Why set a seed before simulating?',o:['It makes the numbers more random','It makes results reproducible','It makes the sample larger'],a:1,w:'The seed fixes the starting point of the random number generator, so the same code gives the same numbers.'},
+ {q:'You simulate 1000 samples of n = 10 and 1000 samples of n = 100. Which set of means varies more?',o:['n = 10','n = 100','They vary equally'],a:0,w:'Smaller samples give noisier estimates, so their means spread out more around the true value.'},
+ {q:'The main advantage of simulated data for learning statistics is that:',o:['It is more realistic than real data','You know the true answer','It never has outliers'],a:1,w:'Because you chose the population, you can check whether a method recovers the truth.'}],
+read:'Cohen, <i>Modern Statistics</i>, Chapter 5, especially Sections 5.2 (random data from distributions), 5.5 (reproducing randomness) and 5.6.',
+next:['2.2 Transformations','2-2-transformations.html']
+});
+</script>
+</body></html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Transformations and z-scores</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'2.2', level:2, topic:'Transformations', title:'Transformations and z-scores',
+question:'How do I compare scores on different scales?',
+intro:`<p>Ana scored 82 on Test A, where the class averaged 70 with a standard deviation of 6. Ben scored 90 on Test B, where the class averaged 80 with a standard deviation of 10. Ben's number is higher, but the tests are different.</p>`,
+predict:{q:'who did better relative to their own class?', options:['Ana','Ben','They did equally well'], answer:0,
+ go:'Tap "Show as z-scores" to put both tests on the same scale. Then move the sliders to change Ben\'s situation.',
+ reveal:'Ana is 2 standard deviations above her class mean (z = 2). Ben is 1 standard deviation above his (z = 1). Relative to their classmates, Ana did better.'},
+lab(el,A){
+ const st=A.state; st.b=st.b||90; st.sd=st.sd||10; st.z=!!st.z;
+ const svg=A.svg(el,230,'Two test distributions');
+ const set=A.stats(el,[{id:'za',label:'Ana\'s z-score',color:'var(--a)'},{id:'zb',label:'Ben\'s z-score',color:'var(--b)'}]);
+ const draw=w=>{const za=(82-70)/6,zb=(st.b-80)/st.sd;set('za',za.toFixed(2));set('zb',zb.toFixed(2));
+  let h='';const curve=(m,s,c,y0,x)=>{let p='';for(let i=0;i<=120;i++){const v=m-4*s+i*8*s/120,d=A.S.dnorm(v,m,s)*s;p+=`${i?'L':'M'}${x(v)},${y0-d*170}`}return`<path d="${p}" fill="none" stroke="${c}" stroke-width="2.5"/>`};
+  if(!st.z){const x=A.D.scale(30,130,24,w-16);h+=A.D.axis(x,30,130,10,190,w,'raw score');h+=curve(70,6,'var(--a)',190,x)+curve(80,st.sd,'var(--b)',190,x);
+   h+=A.D.vline(x(82),40,190,'var(--a)','Ana 82',false,34)+A.D.vline(x(st.b),70,190,'var(--b)','Ben '+st.b,false,64);}
+  else{const x=A.D.scale(-4,4,24,w-16);h+=A.D.axis(x,-4,4,1,190,w,'z-score (SDs from the mean)');h+=curve(0,1,'var(--mute)',190,x);
+   h+=A.D.vline(x(Math.max(-4,Math.min(4,za))),40,190,'var(--a)','Ana',false,34)+A.D.vline(x(Math.max(-4,Math.min(4,zb))),70,190,'var(--b)','Ben',false,64);}
+  svg.innerHTML=h;};
+ const re=A.resize(svg,draw);
+ const b=A.div(el,'btns');const bt=A.button(b,st.z?'Show raw scores':'Show as z-scores',()=>{st.z=!st.z;A.save();bt.textContent=st.z?'Show raw scores':'Show as z-scores';re();if(st.z)A.done()},'primary');
+ A.slider(el,{id:'b',label:'Ben\'s score',min:60,max:110,value:st.b,on:v=>{st.b=v;A.save();re()}});
+ A.slider(el,{id:'sd',label:'Test B\'s SD',min:2,max:20,value:st.sd,on:v=>{st.sd=v;A.save();re()}});
+},
+mathTitle:'The z-score: distance in standard deviations',
+math:`<p>A z-score re-expresses a value as how many standard deviations it sits from the mean:</p>
+<div class="math-box">$$z = \\frac{x - \\bar{x}}{s}$$</div>
+<p>Ana: \\(z = (82 - 70)/6 = 2\\). Ben: \\(z = (90 - 80)/10 = 1\\).</p>
+<p>After z-scoring, any variable has mean 0 and standard deviation 1. The shape of the distribution does not change; only the units do. That's why z-scores let you compare apples and oranges, as long as both are measured relative to a sensible group.</p>
+<p>In a normal distribution, about 68% of values fall within \\(z = \\pm 1\\), about 95% within \\(\\pm 1.96\\), and about 99.7% within \\(\\pm 3\\).</p>
+<h3>Other transformations</h3>
+<p>A <b>log transform</b>, \\(\\log(x)\\), pulls in a long right tail (income, reaction times) and turns multiplicative differences into additive ones. A <b>rank transform</b> replaces values with their order, which underlies many nonparametric tests.</p>`,
+r:{code:String.raw`
+# z-scores by hand
+(82 - 70) / 6    # Ana
+(90 - 80) / 10   # Ben
+
+# z-scores for a whole variable with scale()
+scores <- c(55, 62, 70, 71, 78, 84, 90)
+z <- as.vector(scale(scores))
+round(z, 2)
+round(c(mean(z), sd(z)), 2)   # always 0 and 1
+
+# Proportion of a normal distribution within 1.96 SDs
+pnorm(1.96) - pnorm(-1.96)
+`, expected:"[1] 2\n[1] 1\n[1] -1.46 -0.89 -0.23 -0.15  0.42  0.91  1.41\n[1] 0 1\n[1] 0.9500042\n"},
+task:'Ben\'s class standard deviation was 4 instead of 10. Compute his new z-score. Who did better now?',
+quiz:[
+ {q:'A student scores 65 on a test with mean 75 and SD 5. Their z-score is:',o:['−2','−0.5','2'],a:0,w:'(65 − 75) / 5 = −2. Negative means below the mean.'},
+ {q:'After converting a skewed variable to z-scores, the distribution is:',o:['Normal','Still skewed, with mean 0 and SD 1','Uniform'],a:1,w:'A z-transform shifts and rescales values. It can\'t change the shape.'},
+ {q:'In a normal distribution, roughly what share of values fall within 1 SD of the mean?',o:['50%','68%','95%'],a:1,w:'About 68% fall within ±1 SD, and about 95% within ±1.96 SD.'}],
+read:'Cohen, <i>Modern Statistics</i>, Chapter 6, Sections 6.1 and 6.2 (z-score standardization).',
+next:['2.3 Data quality, outliers and missing data','2-3-data-quality.html']
+});
+</script>
+</body></html>

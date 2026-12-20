@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Multilevel models</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'6.2', level:6, topic:'Multilevel models', title:'Multilevel models',
+question:'What changes when students are nested in classrooms and schools?',
+intro:`<p>You survey 30 students in each of 10 schools about their sense of belonging. Students in the same school share teachers, climate and neighborhood, so their answers resemble each other. Ordinary regression assumes every student is independent.</p>`,
+predict:{q:'if students in the same school are similar, treating all 300 as independent makes the standard error:', options:['Too small','Too large','About right'], answer:0,
+ go:'Raise the between-school differences and compare the naive SE with the corrected one.',
+ reveal:'When schools differ, 30 students from one school carry less independent information than 30 students from 30 schools. The naive SE treats you as having 300 independent people, so it\'s too small, and p-values come out too optimistic. Multilevel models account for the clustering.'},
+lab(el,A){
+ const st=A.state; st.tau=st.tau??2;
+ const r=A.S.rng(62), u=A.S.rnorms(r,10), e=Array.from({length:10},()=>A.S.rnorms(r,30)), sig=8;
+ const svg=A.svg(el,250,'Belonging scores by school');
+ const set=A.stats(el,[{id:'icc',label:'ICC',color:'var(--c)'},{id:'naive',label:'Naive SE of the mean'},{id:'ml',label:'Clustered SE',color:'var(--a)'},{id:'neff',label:'Effective sample size'}]);
+ const draw=w=>{const x=A.D.scale(20,80,60,w-16);let h=A.D.axis(x,20,80,10,230,w,'belonging score');
+  const all=[];e.forEach((ee,j)=>{const y=14+j*21,mu=50+st.tau*u[j];h+=`<text x="4" y="${y+4}" font-size="11" fill="var(--mute)">School ${j+1}</text>`;
+   ee.forEach((z,i)=>{const v=mu+sig*z;all.push(v);h+=`<circle cx="${x(Math.max(20,Math.min(80,v)))}" cy="${y}" r="3.5" fill="var(--b)" opacity=".35"/>`});h+=`<line x1="${x(mu)}" y1="${y-8}" x2="${x(mu)}" y2="${y+8}" stroke="var(--c)" stroke-width="3"/>`});
+  svg.innerHTML=h;const icc=st.tau**2/(st.tau**2+sig**2),de=1+29*icc,se=A.S.sd(all)/Math.sqrt(300);
+  set('icc',icc.toFixed(2));set('naive',se.toFixed(2));set('ml',(se*Math.sqrt(de)).toFixed(2));set('neff',Math.round(300/de));};
+ const re=A.resize(svg,draw);
+ A.slider(el,{id:'tau',label:'Between-school SD',min:0,max:10,step:0.5,value:st.tau,on:v=>{st.tau=v;A.save();re();if(v>=4)A.done()}});
+ el.insertAdjacentHTML('beforeend','<p class="small mute">Within-school SD is fixed at 8. Purple bars mark each school\'s true mean.</p>');
+},
+mathTitle:'Random intercepts and the ICC',
+math:`<p>A <b>random-intercept model</b> lets each school have its own baseline. For student \\(i\\) in school \\(j\\):</p>
+<div class="math-box">$$y_{ij} = \\gamma_{00} + u_{0j} + \\varepsilon_{ij}, \\qquad u_{0j} \\sim N(0, \\tau^2), \\quad \\varepsilon_{ij} \\sim N(0, \\sigma^2)$$</div>
+<p>\\(\\gamma_{00}\\) is the overall mean, \\(u_{0j}\\) is school \\(j\\)'s deviation from it, and \\(\\varepsilon_{ij}\\) is the student's deviation from their school's mean.</p>
+<p>The <b>intraclass correlation</b> is the share of variance that lies between schools:</p>
+<div class="math-box">$$\\text{ICC} = \\frac{\\tau^2}{\\tau^2 + \\sigma^2}$$</div>
+<p>With \\(m\\) students per school, the <b>design effect</b> tells you how much clustering inflates the variance of the mean:</p>
+<div class="math-box">$$\\text{DEFF} = 1 + (m - 1)\\,\\text{ICC}, \\qquad n_{\\text{eff}} = \\frac{n}{\\text{DEFF}}$$</div>
+<p>Even a small ICC matters: with ICC = 0.05 and 30 students per school, DEFF = 2.45, so 300 students carry the information of about 122 independent ones.</p>
+<h3>Adding predictors</h3>
+<p>Predictors can sit at either level: student (individual stigma score) or school (whether the school has an on-site counselor). <b>Random slopes</b> let a student-level effect vary by school, for example if a curriculum works better in some schools than others.</p>
+<p class="mute">Planning a cluster-randomized trial? Power depends far more on the number of schools than on students per school.</p>`,
+r:{code:String.raw`
+library(lme4)
+set.seed(62)
+school    <- factor(rep(1:10, each = 30))
+school_fx <- rnorm(10, 0, 4)                     # between-school SD = 4
+belonging <- 50 + school_fx[school] + rnorm(300, 0, 8)
+
+# Naive model: ignores schools
+round(coef(summary(lm(belonging ~ 1))), 3)
+
+# Random-intercept model
+fit <- lmer(belonging ~ 1 + (1 | school))
+round(coef(summary(fit)), 3)
+
+# ICC from the variance components
+vc <- as.data.frame(VarCorr(fit))$vcov
+round(vc[1] / sum(vc), 2)
+`, pkgs:['lme4'], expected:"            Estimate Std. Error t value Pr(>|t|)\n(Intercept)   50.359      0.536  93.939        0\n            Estimate Std. Error t value\n(Intercept)   50.359      1.502  33.532\n[1] 0.23\n"},
+rIntro:'This lesson uses the <code>lme4</code> package. On the website, the first run installs it, which can take a minute.',
+task:'Compare the standard errors of the intercept in the two models. Then set the between-school SD to 0 and rerun. What happens to the difference?',
+quiz:[
+ {q:'τ² = 4 and σ² = 36. The ICC is:',o:['0.10','0.11','0.25'],a:0,w:'ICC = 4 / (4 + 36) = 0.10.'},
+ {q:'ICC = 0.10 with 21 students per school. The design effect is:',o:['1.1','3.0','21'],a:1,w:'DEFF = 1 + (21 − 1) × 0.10 = 3.0.'},
+ {q:'In a cluster-randomized trial, which usually increases power most?',o:['More students per school','More schools','A smaller α'],a:1,w:'Clustering limits the information each school adds, so adding schools helps much more than adding students within them.'}],
+read:'Roback & Legler, <a href="https://bookdown.org/roback/bookdown-BeyondMLR/index.html">Beyond Multiple Linear Regression</a>, the multilevel model chapters (Chapters 8–10).',
+next:['6.3 Missing data and multiple imputation','6-3-missing-data.html']
+});
+</script>
+</body></html>

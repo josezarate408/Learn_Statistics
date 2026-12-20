@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>What data are</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'1.1', level:1, topic:'What data are', title:'What data are',
+question:'Can this dataset answer my question at all?',
+intro:`<p>A school counselor shares a spreadsheet from a student wellbeing survey. Before any analysis, you need to know what kind of information each column holds. The type of a variable decides which summaries and tests make sense.</p>`,
+predict:{q:'one column is "School ID" with values like 101, 102 and 205. Is it numeric data you can average?',
+ options:['Yes, they are numbers','No, they are labels'], answer:1,
+ go:'Now classify each survey column below. Tap the type you think fits.',
+ reveal:'School IDs are written with digits, but they only name categories. An "average school ID" of 136 means nothing. What matters is what the values represent, not how they look.'},
+lab(el,A){
+ const types=['Nominal','Ordinal','Discrete','Continuous'];
+ const items=[
+  ['School ID (101, 102, 205…)',0,'Numbers used as names. No order, no arithmetic.'],
+  ['Home language (Spanish, English, Tagalog…)',0,'Categories with no natural order.'],
+  ['"I would talk to a counselor" (strongly disagree → strongly agree)',1,'Ordered categories, but the gaps between them are not guaranteed equal.'],
+  ['Grade level (6th, 7th, 8th)',1,'Ordered. You can say 8th is above 6th, so treat it as ordinal or as a count of years.'],
+  ['Number of counseling visits this year',2,'Whole-number counts: 0, 1, 2…'],
+  ['Hours of sleep last night',3,'Can take any value in a range, like 6.75 hours.'],
+  ['Reaction time on a memory task (ms)',3,'A measured quantity on a continuous scale.']];
+ const st=A.state; st.c=st.c||{};
+ const box=A.div(el);
+ const draw=()=>{
+  box.innerHTML=items.map(([n,t,w],i)=>`<div style="margin:12px 0"><div style="font-weight:500">${n}</div><div class="chips">${types.map((ty,j)=>`<button data-i="${i}" data-j="${j}" class="${st.c[i]===undefined?'':j===t?'ok':st.c[i]===j?'no':''}">${ty}</button>`).join('')}</div>${st.c[i]===undefined?'':`<div class="small mute">${st.c[i]===t?'Yes. ':'It\'s '+types[t].toLowerCase()+'. '}${w}</div>`}</div>`).join('');
+  const n=Object.keys(st.c).length, ok=items.filter((it,i)=>st.c[i]===it[1]).length;
+  if(n===items.length) A.done(`You classified ${ok} of ${items.length} on the first try.`);
+  else if(n) A.say(`${n} of ${items.length} classified.`);
+ };
+ box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(st.c[i]!==undefined)return;st.c[i]=+b.dataset.j;A.save();draw()});
+ draw();
+},
+mathTitle:'Types of data decide what math is allowed',
+math:`<p>Statisticians sort variables by what operations make sense on them:</p>
+<ul class="steps">
+<li><b>Nominal:</b> categories with no order. You can count them and find the most common one (the mode).</li>
+<li><b>Ordinal:</b> ordered categories. You can also find a median, but differences between levels are not guaranteed equal.</li>
+<li><b>Discrete numeric:</b> countable values. Means and differences make sense.</li>
+<li><b>Continuous numeric:</b> any value in a range, limited only by how precisely you measure.</li></ul>
+<h3>Samples and populations</h3>
+<p>The <b>population</b> is everyone you want to draw conclusions about (all middle schoolers in a district). The <b>sample</b> is who you actually measured. Notation keeps them apart:</p>
+<div class="math-box">$$\\text{population: } N,\\ \\mu,\\ \\sigma \\qquad \\text{sample: } n,\\ \\bar{x},\\ s$$</div>
+<p>Greek letters describe the population, which you usually can't see. Roman letters describe your sample, which you use to estimate it. Most of statistics is about how good that estimate is.</p>`,
+r:{code:String.raw`
+# A tiny survey dataset
+survey <- data.frame(
+  school_id  = factor(c(101, 102, 205, 101, 102)),
+  language   = factor(c("Spanish", "English", "Tagalog", "English", "Spanish")),
+  talk_to_counselor = factor(c("agree", "neutral", "strongly agree", "disagree", "agree"),
+      levels = c("strongly disagree", "disagree", "neutral", "agree", "strongly agree"),
+      ordered = TRUE),
+  visits     = c(0L, 2L, 1L, 0L, 3L),
+  sleep_hrs  = c(7.5, 6.25, 8, 5.75, 7)
+)
+str(survey)
+
+table(survey$language)        # counts: fine for nominal data
+median(as.integer(survey$talk_to_counselor))  # median level: fine for ordinal
+mean(survey$sleep_hrs)        # mean: fine for numeric data
+`, expected:"'data.frame':\t5 obs. of  5 variables:\n $ school_id        : Factor w/ 3 levels \"101\",\"102\",\"205\": 1 2 3 1 2\n $ language         : Factor w/ 3 levels \"English\",\"Spanish\",..: 2 1 3 1 2\n $ talk_to_counselor: Ord.factor w/ 5 levels \"strongly disagree\"<..: 4 3 5 2 4\n $ visits           : int  0 2 1 0 3\n $ sleep_hrs        : num  7.5 6.25 8 5.75 7\n\nEnglish Spanish Tagalog \n      2       2       1 \n[1] 4\n[1] 6.9\n"},
+rIntro:'In R, the type you give a column controls what R will let you do with it. <code>factor()</code> marks categories, and <code>ordered = TRUE</code> marks ordinal ones.',
+task:'Try <code>mean(survey$school_id)</code>. R refuses and returns <code>NA</code> with a warning. That warning is R protecting you from averaging labels.',
+quiz:[
+ {q:'Likert responses (strongly disagree to strongly agree) are best described as:',o:['Nominal','Ordinal','Continuous'],a:1,w:'They have a clear order, but the distance between "agree" and "strongly agree" isn\'t guaranteed to equal the distance between other levels.'},
+ {q:'You survey 300 students from one district to learn about all middle schoolers in California. The 300 students are the:',o:['Population','Sample','Parameter'],a:1,w:'The sample is who you measured. The population is the larger group you want to generalize to.'},
+ {q:'Which symbol stands for a population mean?',o:['x̄','μ','s'],a:1,w:'Greek μ (mu) is the population mean. x̄ is the sample mean you compute from your data.'}],
+read:'Cohen, <i>Modern Statistics</i>, Chapter 2, especially Sections 2.6 (data types) and 2.7 (from anecdotes to populations).',
+next:['1.2 Visualizing data','1-2-visualizing.html']
+});
+</script>
+</body></html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Permutation tests and bootstrapping</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'4.3', level:4, topic:'Permutation tests and bootstrapping', title:'Permutation tests and bootstrapping',
+question:'What if my data break the usual assumptions?',
+intro:`<p>Eight students in an attendance program and eight comparison students. Days absent this term are small, skewed counts, not the bell-shaped data a t-test assumes. A permutation test builds its own null distribution directly from your data.</p>
+<p class="small mute">Program: 1, 0, 2, 1, 3, 0, 1, 2 &nbsp;·&nbsp; Comparison: 3, 5, 2, 8, 4, 1, 6, 3</p>`,
+predict:{q:'randomly shuffling the "program" and "comparison" labels simulates which world?', options:['A world where the program works','A world where group membership makes no difference (H₀)'], answer:1,
+ go:'Tap "Shuffle once" to see one relabeling. Then tap "Shuffle 2,000 times" to build the null distribution.',
+ reveal:'If the program made no difference, the labels would be arbitrary, so any shuffle is as likely as the real assignment. The share of shuffles with a gap at least as large as the observed −2.75 days is the p-value.'},
+lab(el,A){
+ const prog=[1,0,2,1,3,0,1,2], comp=[3,5,2,8,4,1,6,3], all=[...prog,...comp], obs=A.S.mean(prog)-A.S.mean(comp);
+ let seed=5, diffs=[], last=null;
+ const svg=A.svg(el,230,'Permutation null distribution');
+ const set=A.stats(el,[{id:'obs',label:'Observed gap (days)',color:'var(--a)'},{id:'n',label:'Shuffles so far'},{id:'p',label:'Permutation p-value',color:'var(--a)'}]);
+ const show=A.div(el,'small mute');
+ const draw=w=>{const h=A.D.hist(diffs.length?diffs:[0],{lo:-4.5,hi:4.5,bins:36,w,h:230,color:'var(--mute)',op:diffs.length?.7:0});
+  let s=h.svg+A.D.axis(h.x,-4,4,1,h.base,w,'gap in mean days absent (program − comparison)')+A.D.vline(h.x(obs),16,h.base,'var(--a)','observed −2.75',false,12)+A.D.vline(h.x(-obs),30,h.base,'var(--a)','',true);
+  if(last!==null)s+=A.D.vline(h.x(last),40,h.base,'var(--b)','last shuffle',false,36);svg.innerHTML=s;
+  set('obs',obs.toFixed(2));set('n',diffs.length);set('p',diffs.length?(diffs.filter(d=>Math.abs(d)>=Math.abs(obs)-1e-9).length/diffs.length).toFixed(3):'–');};
+ const re=A.resize(svg,draw);
+ const one=r=>{const s=A.S.shuffle(r,all);return A.S.mean(s.slice(0,8))-A.S.mean(s.slice(8))};
+ const b=A.div(el,'btns');
+ A.button(b,'Shuffle once',()=>{const r=A.S.rng(seed++*61),s=A.S.shuffle(r,all);last=A.S.mean(s.slice(0,8))-A.S.mean(s.slice(8));diffs.push(last);
+  show.textContent=`"Program": ${s.slice(0,8).join(', ')} · "Comparison": ${s.slice(8).join(', ')} → gap ${last.toFixed(2)}`;re();});
+ A.button(b,'Shuffle 2,000 times',()=>{const r=A.S.rng(seed++*61);for(let i=0;i<2000;i++)diffs.push(one(r));last=null;show.textContent='';re();A.done()},'primary');
+ re();
+},
+mathTitle:'Permutation tests and the bootstrap',
+math:`<p><b>Permutation test</b> recipe:</p>
+<ol class="steps"><li>Compute the observed statistic: \\(\\bar{x}_{\\text{prog}} - \\bar{x}_{\\text{comp}} = 1.25 - 4.00 = -2.75\\) days.</li>
+<li>Shuffle the group labels and recompute the statistic. Repeat thousands of times.</li>
+<li>The two-sided p-value is the share of shuffled statistics at least as extreme as the observed one:
+<div class="math-box">$$p = \\frac{\\#\\{|d^{*}| \\ge |d_{\\text{obs}}|\\}}{B}$$</div></li></ol>
+<p>It assumes only that labels are <b>exchangeable</b> under \\(H_0\\), not normality. The same recipe works for medians, correlations or any statistic you can compute. With 16 students there are \\(\\binom{16}{8} = 12{,}870\\) possible relabelings, so a few thousand random shuffles approximate the exact answer well.</p>
+<h3>Bootstrap</h3>
+<p>The bootstrap answers a different question: how precise is my estimate? Resample your data <b>with replacement</b>, recompute the statistic, and repeat. The spread of those values estimates the standard error, and their middle 95% gives a confidence interval.</p>
+<p><b>Permutation</b> shuffles labels to test \\(H_0\\). <b>Bootstrap</b> resamples values to measure uncertainty.</p>`,
+r:{code:String.raw`
+program    <- c(1, 0, 2, 1, 3, 0, 1, 2)
+comparison <- c(3, 5, 2, 8, 4, 1, 6, 3)
+observed <- mean(program) - mean(comparison)
+observed
+
+set.seed(43)
+all_days <- c(program, comparison)
+perm_diffs <- replicate(10000, {
+  shuffled <- sample(all_days)
+  mean(shuffled[1:8]) - mean(shuffled[9:16])
+})
+mean(abs(perm_diffs) >= abs(observed))   # permutation p-value
+
+# Compare with a t-test
+t.test(program, comparison)$p.value
+
+# Bootstrap 95% CI for the program group's mean
+boot_means <- replicate(10000, mean(sample(program, replace = TRUE)))
+quantile(boot_means, c(0.025, 0.975))
+`, expected:"[1] -2.75\n[1] 0.0077\n[1] 0.01113607\n 2.5% 97.5% \n0.625 2.000 \n"},
+task:'Change the statistic to the difference in <b>medians</b> inside <code>replicate()</code>. Does the p-value change?',
+quiz:[
+ {q:'A permutation test mainly avoids assuming:',o:['Random sampling','Normally distributed data','Independent observations'],a:1,w:'It builds the null distribution from the data, so normality isn\'t needed. Independence and exchangeability still are.'},
+ {q:'In 5,000 shuffles, 40 have a gap at least as extreme as observed. p ≈',o:['0.008','0.04','0.4'],a:0,w:'40 / 5,000 = 0.008.'},
+ {q:'Bootstrapping resamples:',o:['Group labels, without replacement','Data values, with replacement','New participants from the population'],a:1,w:'The bootstrap treats your sample as a stand-in for the population and resamples it with replacement.'}],
+read:'Cohen, <i>Modern Statistics</i>, Chapter 16, Sections 16.1–16.9 (permutation testing, and permutation vs. bootstrapping in 16.8).',
+next:['4.4 Power and sample size','4-4-power.html']
+});
+</script>
+</body></html>

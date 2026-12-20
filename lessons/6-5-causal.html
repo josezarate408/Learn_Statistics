@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Causal inference</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'6.5', level:6, topic:'Causal inference', title:'Causal inference',
+question:'When can a correlation in observational data support a causal claim?',
+intro:`<p>You want to know whether school counseling improves student wellbeing, but you can't randomize. Students with less family support tend to use counseling more, and family support also affects wellbeing directly. A causal diagram makes those assumptions explicit.</p>`,
+predict:{q:'without adjusting for family support, the estimated effect of counseling on wellbeing will be:', options:['About right','Biased'], answer:1,
+ go:'Set a true effect, then compare the three analyses. Watch what each one estimates.',
+ reveal:'Family support is a confounder: it opens a "backdoor" path from counseling to wellbeing. Ignoring it makes counseling look worse than it is, even harmful. Adjusting for it closes the path and recovers the true effect. But adjusting for a collider (a variable caused by both) opens a new, spurious path.'},
+lab(el,A){
+ const st=A.state; st.b=st.b??0.3; st.adj=st.adj||'none';
+ const r=A.S.rng(65), N=2000, C=A.S.rnorms(r,N), ex=A.S.rnorms(r,N), ey=A.S.rnorms(r,N), es=A.S.rnorms(r,N);
+ const X=C.map((c,i)=>-0.7*c+0.7*ex[i]);
+ const ols2=(y,x1,x2)=>{const m=a=>A.S.mean(a),c=(a,b)=>{const ma=m(a),mb=m(b);return A.S.sum(a.map((v,i)=>(v-ma)*(b[i]-mb)))};const s11=c(x1,x1),s22=c(x2,x2),s12=c(x1,x2),s1y=c(x1,y),s2y=c(x2,y);return(s1y*s22-s2y*s12)/(s11*s22-s12*s12)};
+ const svg=A.svg(el,170,'Causal diagram');
+ const set=A.stats(el,[{id:'t',label:'True effect'},{id:'e',label:'Estimated effect',color:'var(--a)'}]);
+ const draw=w=>{const Y=X.map((x,i)=>st.b*x+1.0*C[i]+0.7*ey[i]),S=X.map((x,i)=>x+Y[i]+0.5*es[i]);
+  const est=st.adj==='C'?ols2(Y,X,C):st.adj==='S'?ols2(Y,X,S):A.S.lm(X,Y).b;set('t',st.b.toFixed(2));set('e',est.toFixed(2));
+  const P={C:[w/2,26],X:[Math.max(66,w*0.18),100],Y:[Math.min(w-66,w*0.82),100],S:[w/2,150]};
+  const node=(k,l,on)=>`<rect x="${P[k][0]-62}" y="${P[k][1]-15}" width="124" height="30" rx="15" fill="${on?'color-mix(in srgb,var(--a) 20%,var(--bg))':'var(--bg)'}" stroke="${on?'var(--a)':'var(--line)'}" stroke-width="2"/><text x="${P[k][0]}" y="${P[k][1]+5}" text-anchor="middle" font-size="12" fill="var(--ink)">${l}</text>`;
+  const arr=(a,b,c)=>{const[x1,y1]=P[a],[x2,y2]=P[b],dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,sx=x1+ux*40,sy=y1+uy*16,ex2=x2-ux*64,ey2=y2-uy*16;return`<line x1="${sx}" y1="${sy}" x2="${ex2}" y2="${ey2}" stroke="${c}" stroke-width="2.5" marker-end="url(#ah)"/>`};
+  svg.innerHTML=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--mute)"/></marker></defs>`+arr('C','X','var(--mute)')+arr('C','Y','var(--mute)')+arr('X','Y','var(--b)')+arr('X','S','var(--line)')+arr('Y','S','var(--line)')
+   +node('C','Family support',st.adj==='C')+node('X','Counseling',false)+node('Y','Wellbeing',false)+node('S','Referred (collider)',st.adj==='S');};
+ const re=A.resize(svg,draw);
+ A.slider(el,{id:'b',label:'True effect of counseling',min:-0.5,max:0.8,step:0.05,value:st.b,fmt:v=>v.toFixed(2),on:v=>{st.b=v;A.save();re()}});
+ const bb=A.div(el,'btns'),bs={};
+ [['none','No adjustment'],['C','Adjust for family support'],['S','Adjust for referral']].forEach(([k,l])=>{bs[k]=A.button(bb,l,()=>{st.adj=k;A.save();Object.entries(bs).forEach(([kk,v])=>v.setAttribute('aria-pressed',kk===k));re();if(k==='C')A.done()})});
+ Object.entries(bs).forEach(([kk,v])=>v.setAttribute('aria-pressed',kk===st.adj));
+},
+mathTitle:'Potential outcomes and causal diagrams',
+math:`<p>The <b>causal effect</b> of counseling for student \\(i\\) compares two potential outcomes: wellbeing with counseling, \\(Y_i(1)\\), and without it, \\(Y_i(0)\\). We only ever see one of them. The <b>average causal effect</b> is:</p>
+<div class="math-box">$$\\text{ACE} = E[Y(1)] - E[Y(0)]$$</div>
+<p>A simple comparison of users and non-users estimates it only if the groups are <b>exchangeable</b>: they would have had the same outcomes had they made the same choice. Randomization guarantees that. In observational data, you have to argue for it.</p>
+<h3>Reading a causal diagram (DAG)</h3>
+<ul class="steps"><li><b>Confounder</b> (family support): causes both exposure and outcome. Adjust for it to close the backdoor path.</li>
+<li><b>Mediator</b> (on the path from exposure to outcome): don't adjust if you want the total effect.</li>
+<li><b>Collider</b> (caused by both, like referral): adjusting for it <i>creates</i> bias. Studying only referred students is a hidden form of collider adjustment.</li></ul>
+<p>In the simulation, the naive slope mixes the causal path with the backdoor path:</p>
+<div class="math-box">$$\\hat{\\beta}_{\\text{naive}} = \\beta_{X \\to Y} + \\frac{\\text{cov}(X, C)}{\\text{var}(X)}\\,\\beta_{C \\to Y}$$</div>
+<p>With \\(\\text{cov}(X,C) = -0.7\\), \\(\\text{var}(X) = 0.98\\) and \\(\\beta_{C \\to Y} = 1\\), the bias is about \\(-0.71\\).</p>
+<p class="mute">Adjustment only works for confounders you measured. Sensitivity analyses ask how strong an unmeasured confounder would need to be to explain away your result.</p>`,
+r:{code:String.raw`
+set.seed(65)
+n <- 2000
+support    <- rnorm(n)                                      # confounder
+counseling <- -0.7 * support + rnorm(n, 0, 0.7)
+wellbeing  <- 0.3 * counseling + 1.0 * support + rnorm(n, 0, 0.7)   # true effect = 0.3
+referred   <- counseling + wellbeing + rnorm(n, 0, 0.5)    # collider
+
+round(coef(lm(wellbeing ~ counseling))["counseling"], 2)             # biased
+round(coef(lm(wellbeing ~ counseling + support))["counseling"], 2)   # adjusted
+round(coef(lm(wellbeing ~ counseling + referred))["counseling"], 2)  # collider bias
+`, expected:"counseling \n     -0.43 \ncounseling \n      0.27 \ncounseling \n     -0.89 \n"},
+task:'Set the true effect to 0 (change <code>0.3</code> to <code>0</code>). Which analysis would wrongly suggest that counseling harms wellbeing?',
+quiz:[
+ {q:'Neighborhood income affects both tutoring use and test scores. Neighborhood income is a:',o:['Mediator','Confounder','Collider'],a:1,w:'It causes both the exposure and the outcome, opening a backdoor path.'},
+ {q:'You study only students who were referred to the counselor, and referral depends on both stress and grades. This risks:',o:['Confounding','Collider bias','Measurement error'],a:1,w:'Selecting on a common effect induces a spurious association between its causes.'},
+ {q:'Why does randomization support causal claims?',o:['It increases n','It makes treatment independent of all potential outcomes','It removes measurement error'],a:1,w:'Random assignment makes the groups exchangeable, measured traits and unmeasured ones alike.'}],
+read:'Hernán & Robins, <a href="https://miguelhernan.org/whatifbook">Causal Inference: What If</a>, Part I (Chapters 1–10).',
+next:['6.6 Bayesian thinking','6-6-bayesian.html']
+});
+</script>
+</body></html>
