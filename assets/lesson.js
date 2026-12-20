@@ -65,62 +65,58 @@
     document.documentElement.style.setProperty('--lv', LV[L.level] || LV[1]);
     try { localStorage.setItem('ls-last', JSON.stringify({ id: L.id, title: L.title, href: location.pathname.split('/').pop() })); const d = new Date(), k = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`, days = JSON.parse(localStorage.getItem('ls-days') || '[]'); if (!days.includes(k)) { days.push(k); localStorage.setItem('ls-days', JSON.stringify(days.slice(-400))); } } catch (e) { }
     const body = document.body;
-    body.insertAdjacentHTML('afterbegin', `
-<header class="lhead"><div class="prog"><i id="progbar"></i></div><div class="bar"><span>Module ${L.id}</span><span id="pct">0% complete</span></div></header>
-<div class="band" id="top"><div class="band-in"><p class="kicker">Level ${L.level} · ${LN[L.level] || ''} · Module ${L.id}</p><h1>${L.question}</h1><p class="topic">${S.esc(L.title)}</p></div></div>
-<main>
-<div class="hero">
-${L.intro}
-${L.terms ? `<details class="terms" open><summary>Key terms for this lesson</summary><dl>${L.terms.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl></details>` : ''}
-<p class="path"><span class="badge core">Core</span> Predict → ${L.chapter ? 'Read the chapter → ' : ''}Math → R → Practice → Quiz. ${L.derive || L.phd ? '<span class="badge phd">PhD depth</span> Derivation, case study, defend your choices and the PhD lens. Do the core path first, then come back.' : ''}</p>
-<div class="card">
+    const defs = [];
+    const add = (id, title, html) => defs.push({ id, title, html });
+    const mins = L.chapter ? Math.max(5, Math.round(L.chapter.replace(/<[^>]+>/g, ' ').split(/\s+/).length / 200)) : 0;
+    add('sim', 'Simulation: try it before you read', `<p>Make a prediction, then test it in the simulation. Seeing the idea in action first makes the chapter that follows much easier to understand.</p>
+<div class="card sim"><p class="simlabel">Simulation ${L.id}</p>
 <p style="font-weight:500;margin-bottom:4px">Predict first: ${L.predict.q}</p>
 <div class="choices" id="pred">${L.predict.options.map((o, i) => `<button data-i="${i}" aria-pressed="false">${o}</button>`).join('')}</div>
 <div class="lab locked" id="lab" aria-hidden="true"></div>
-<p class="fb" id="fb" aria-live="polite" aria-atomic="true">Pick an answer to unlock the experiment.</p>
-</div>
-${L.sample === false ? '' : '<p class="small mute" style="margin-top:8px">Data in the experiment are simulated for this lesson.</p>'}
-</div>
-${L.chapter ? `<section id="chapter"><p class="mute small"><span class="badge core">Core</span> Read the chapter · about ${Math.max(5, Math.round(L.chapter.replace(/<[^>]+>/g, ' ').split(/\s+/).length / 200))} minutes</p><h2>${L.chapterTitle || 'The chapter'}</h2><div class="book">${L.chapter}</div></section>` : ''}
-<section id="math-sec"><p class="mute small"><span class="badge core">Core</span> The math, now that you've seen it</p><h2>${L.mathTitle}</h2><div id="math">${L.math}</div></section>
-${L.derive ? `<section id="derive"><p class="mute small"><span class="badge phd">PhD depth</span> Why it works</p><h2>The derivation</h2><p class="mute">Try to predict each step before you read it. These are the arguments examiners ask for.</p>${L.derive}</section>` : ''}
-<section id="r-sec"><p class="mute small"><span class="badge core">Core</span> Do it in R</p><h2>${L.rTitle || 'Same idea, in code'}</h2>
-${L.rIntro ? `<p>${L.rIntro}</p>` : '<p>Run the code, change a number, and run it again.</p>'}
+<p class="fb" id="fb" aria-live="polite" aria-atomic="true">Pick an answer to unlock the simulation.</p>
+</div>${L.sample === false ? '' : '<p class="small mute" style="margin-top:8px">Data in the simulation are simulated for this lesson.</p>'}`);
+    if (L.chapter) add('chapter', L.chapterTitle || 'The chapter', `<p class="mute small">About ${mins} minutes of reading</p><div class="book">${L.chapter}</div>`);
+    add('math-sec', 'The formulas: ' + L.mathTitle.charAt(0).toLowerCase() + L.mathTitle.slice(1), `<div id="math">${L.math}</div>`);
+    if (L.derive) add('derive', 'Why it works: the derivation', `<p class="mute">Try to predict each step before you read it.</p>${L.derive}`);
+    if (L.practice) add('practice', 'Practice problems', `<p>Every problem has fresh numbers. Work it out on paper first, then check your answer. Aim for a streak of five.</p>
+<div class="card pr"><div id="pq"></div><div id="pa"></div><div class="btns" id="pbtn"></div><p class="fb" id="pfb" aria-live="polite" aria-atomic="true">Answer the problem, then tap Check.</p><div id="psol"></div>
+<div class="stats"><div class="stat"><span>Current streak</span><b id="pstreak">0</b></div><div class="stat"><span>Solved</span><b id="psolved">0</b></div></div></div>`);
+    add('r-sec', 'R lab: ' + (L.rTitle ? L.rTitle.charAt(0).toLowerCase() + L.rTitle.slice(1) : 'the idea in code'), `${L.rIntro ? `<p>${L.rIntro}</p>` : '<p>Run the code, change a number, and run it again.</p>'}
 <label for="rcode" class="small mute">R code (editable)</label>
 <textarea class="r" id="rcode" spellcheck="false"></textarea>
 <div class="btns"><button class="primary" id="run">Run R code</button><button id="copy">Copy code</button><button id="reset">Reset</button></div>
 <div class="out" id="rout" aria-live="polite">Output appears here.</div>
 <details class="exp"><summary>Show expected output</summary><pre class="out" id="rexp"></pre></details>
-<p class="task"><b>Your turn:</b> ${L.task}</p>
-</section>
-${L.practice ? `<section id="practice"><p class="mute small"><span class="badge core">Core</span> Learn by doing · unlimited problems</p><h2>Practice</h2><p>Every problem has fresh numbers. Work it out on paper first, then check. Aim for a streak of five.</p>
-<div class="card pr"><div id="pq"></div><div id="pa"></div><div class="btns" id="pbtn"></div><p class="fb" id="pfb" aria-live="polite" aria-atomic="true">Answer the problem, then tap Check.</p><div id="psol"></div>
-<div class="stats"><div class="stat"><span>Current streak</span><b id="pstreak">0</b></div><div class="stat"><span>Solved</span><b id="psolved">0</b></div></div></div></section>` : ''}
-${L.r2 ? `<section id="case"><p class="mute small"><span class="badge phd">PhD depth</span> Case study in R · the CRMHL school study</p><h2>${L.r2.title}</h2>${L.r2.intro}
+<p class="task"><b>Your turn:</b> ${L.task}</p>`);
+    if (L.r2) add('case', 'R lab with the CRMHL dataset: ' + L.r2.title.charAt(0).toLowerCase() + L.r2.title.slice(1), `${L.r2.intro}
 <p class="small mute">Data: <a href="../case-study.html">about the study and codebook</a> · <a href="../data/${L.r2.data}" download>download ${L.r2.data}</a> for RStudio (save it in your project folder).</p>
 <label for="rcode2" class="small mute">R code (editable)</label>
 <textarea class="r" id="rcode2" spellcheck="false" style="min-height:320px"></textarea>
 <div class="btns"><button class="primary" id="run2">Run R code</button><button id="copy2">Copy code</button><button id="reset2">Reset</button></div>
 <div class="out" id="rout2" aria-live="polite">Output appears here. The first run installs ${(L.r2.pkgs || []).join(', ') || 'packages'}, which can take a minute or two.</div>
 <details class="exp"><summary>Show expected output</summary><pre class="out" id="rexp2"></pre>${(L.r2.plots || []).map(pl => `<img src="${pl}" alt="Expected plot" style="max-width:100%;border-radius:12px;border:1px solid var(--line);margin:0 0 10px">`).join('')}</details>
-${L.r2.task ? `<p class="task"><b>Your turn:</b> ${L.r2.task}</p>` : ''}</section>` : ''}
-<section id="quiz-sec"><p class="mute small"><span class="badge core">Core</span> Check yourself</p><h2>${L.quiz.length} quick questions</h2><div id="qs"></div>
-<p id="score" class="fb" aria-live="polite" aria-atomic="true"></p></section>
-${L.defend ? `<section id="defend"><p class="mute small"><span class="badge phd">PhD depth</span> Exam and committee practice</p><h2>Defend your choices</h2><p>Answer each question out loud or on paper first, then open the model answer.</p>${L.defend.map((d, i) => `<div class="q"><p>${i + 1}. ${d.q}</p><details class="exp"><summary>Show a model answer</summary><div class="why" style="margin:0 0 8px">${d.a}</div></details></div>`).join('')}</section>` : ''}
-${L.phd ? `<section id="phd"><p class="mute small"><span class="badge phd">PhD depth</span> For your dissertation and manuscripts</p><h2>The PhD lens</h2>
-<h3>In your research</h3><p>${L.phd.research}</p><h3>How to report it</h3><p>${L.phd.report}</p><h3>What reviewers and committees ask</h3><p>${L.phd.reviewers}</p><h3>Key readings</h3><ul class="steps">${L.phd.readings.map(r => `<li>${r}</li>`).join('')}</ul></section>` : ''}
-<section id="explain-sec"><p class="mute small"><span class="badge core">Core</span> Make it stick</p><h2>Explain it back</h2>
-<p>Explain the key idea of this lesson in your own words, as if to a student or an examiner. Then copy it with a feedback prompt and paste it into a Claude chat for a critique.</p>
+${L.r2.task ? `<p class="task"><b>Your turn:</b> ${L.r2.task}</p>` : ''}`);
+    add('quiz-sec', 'Review questions', `<div id="qs"></div><p id="score" class="fb" aria-live="polite" aria-atomic="true"></p>`);
+    if (L.defend) add('defend', 'Exam questions: defend your choices', `<p>Answer each question out loud or on paper first, then open the model answer.</p>${L.defend.map((d, i) => `<div class="q"><p>${i + 1}. ${d.q}</p><details class="exp"><summary>Show a model answer</summary><div class="why" style="margin:0 0 8px">${d.a}</div></details></div>`).join('')}`);
+    add('explain-sec', 'Explain it back', `<p>Explain the key idea of this chapter in your own words, as if to a student or an examiner. Then copy it with a feedback prompt and paste it into a Claude chat for a critique.</p>
 <label for="explain" class="small mute">Your explanation (saved in this browser)</label>
 <textarea id="explain" style="width:100%;min-height:140px;font:16px/1.5 Inter,sans-serif;border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);color:var(--ink)"></textarea>
 <div class="btns"><button id="copyex">Copy with feedback prompt</button></div>
-<p class="small mute" id="exmsg" aria-live="polite"></p></section>
-<section><p class="mute small">Go deeper</p><h2>Check it against the source</h2><p>${L.read}</p>
-${L.next ? `<p>Next: <a href="${L.next[1]}">${L.next[0]}</a></p>` : ''}
-<button id="restart">Reset my progress</button></section>
+<p class="small mute" id="exmsg" aria-live="polite"></p>`);
+    add('read-sec', 'Further reading', `<p>${L.read}</p>${L.next ? `<p>Next chapter: <a href="${L.next[1]}">${L.next[0]}</a></p>` : ''}<button id="restart">Reset my progress</button>`);
+
+    body.insertAdjacentHTML('afterbegin', `
+<header class="lhead"><div class="prog"><i id="progbar"></i></div><div class="bar"><span>Chapter ${L.id}</span><span id="pct">0% complete</span></div></header>
+<div class="ctitle" id="top"><p class="kicker">Level ${L.level} · ${LN[L.level] || ''}</p><h1><span class="cno">Chapter ${L.id}</span>${S.esc(L.title)}</h1><p class="dq">${L.question}</p></div>
+<main>
+<div class="hero">${L.intro}
+${L.terms ? `<details class="terms" open><summary>Before you begin: key terms</summary><dl>${L.terms.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl></details>` : ''}
+<nav class="incontents" aria-label="In this chapter"><p class="small mute" style="margin:0 0 6px">In this chapter</p><ol>${defs.map((d, k) => `<li><a href="#${d.id}"><span class="secno">${L.id}.${k + 1}</span> ${d.title}</a></li>`).join('')}</ol></nav>
+</div>
+${defs.map((d, k) => `<section id="${d.id}"><h2><span class="secno">${L.id}.${k + 1}</span> ${d.title}</h2>${d.html}</section>`).join('\n')}
 </main>`);
 
-    const secs = [['top', 'Predict and experiment']].concat(L.chapter ? [['chapter', 'Read the chapter']] : [], [['math-sec', 'The math']]).concat(L.derive ? [['derive', 'The derivation']] : [], [['r-sec', 'Do it in R']], L.practice ? [['practice', 'Practice']] : [], L.r2 ? [['case', 'Case study in R']] : [], [['quiz-sec', 'Check yourself']], L.defend ? [['defend', 'Defend your choices']] : [], L.phd ? [['phd', 'The PhD lens']] : [], [['explain-sec', 'Explain it back']]);
+    const secs = [['top', 'Introduction']].concat(defs.map((d, k) => [d.id, `${L.id}.${k + 1} ${d.title}`]));
     const sh = document.createElement('script'); sh.src = '../assets/shell.js'; sh.onload = () => window.Shell({ prefix: '../', current: L.id, title: `${L.id} ${L.title}`, sections: secs }); document.head.appendChild(sh);
     const $ = id => document.getElementById(id), lab = $('lab'), fb = $('fb');
     const prog = () => { const tot = 2 + L.quiz.length, done = (st.pick !== null) + st.lab + st.ans.filter(a => a !== null).length, p = Math.round(done / tot * 100); $('pct').textContent = p + '% complete'; $('progbar').style.width = p + '%'; };
