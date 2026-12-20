@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mean vs. median</title>
+<meta name="claude:search" content="An interactive statistics lesson on mean versus median. The learner predicts which summary moves when one value becomes extreme, drags a point on a dot plot to test it, then sees the formulas, R code and a short quiz. Learn-by-doing style lesson, like a hands-on statistics course module.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111318);--soft:light-dark(#f3f4f7,#1b1e25);--ink:light-dark(#15171c,#eceef2);--mute:light-dark(#5b6070,#a2a8b6);--line:light-dark(#dfe2e8,#2c313b);--mean:#e8643c;--med:light-dark(#2f6fe0,#6d9cff);--pt:light-dark(#7a5af0,#a48cff);--ok:light-dark(#1d7a4c,#5fd39a);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Newsreader,Georgia,serif;font-weight:600;line-height:1.08;margin:0 0 .5rem}
+h1{font-size:clamp(34px,7vw,52px)}h2{font-size:clamp(26px,4.5vw,34px)}
+main{max-width:760px;margin:0 auto;padding:0 18px 80px}
+section{padding:40px 0;border-top:1px solid var(--line)}
+p{margin:0 0 1rem}.mute{color:var(--mute)}.small{font-size:14px}
+button{font:inherit;min-height:44px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--med);outline-offset:2px}
+button[aria-pressed=true]{border-color:var(--med);background:color-mix(in srgb,var(--med) 12%,transparent)}
+pre,.scroll{overflow-x:auto}code{font-family:"JetBrains Mono",monospace;font-size:14px;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--soft);border-bottom:1px solid var(--line)}
+.bar{max-width:760px;margin:0 auto;padding:14px 18px;display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--mute)}
+.prog{height:6px;background:var(--line);border-radius:3px;max-width:760px;margin:0 auto 0}
+.prog i{display:block;height:6px;width:0;background:var(--med);border-radius:3px;transition:width .4s}
+.hero{padding:36px 0 8px}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:20px}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+#plot{width:100%;height:190px;display:block;touch-action:none}
+.ctl{display:flex;align-items:center;gap:12px;margin:8px 0 14px}
+.ctl input{flex:1;accent-color:var(--pt);height:44px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--bg);border-radius:12px;padding:10px 14px}
+.stat b{display:block;font:600 30px/1.1 Newsreader,serif}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--bg);font-size:15px}
+</style>
+<header>
+<div class="bar"><span><a href="../index.html" style="color:inherit">All lessons</a> · Level 1 · Module 1.3</span><span id="pct">0% complete</span></div>
+<div class="prog"><i id="progbar"></i></div>
+</header>
+<main>
+<div class="hero">
+<p class="mute small">Driving question</p>
+<h1>What is a "typical" value here?</h1>
+<p>Seven students report how many hours they slept last night. Six give ordinary answers. The seventh pulled an all-nighter, then slept most of the next day, and reports a very large number.</p>
+<div class="card" id="explore">
+<p style="font-weight:500;margin-bottom:4px">Predict first: as the seventh student's hours climb, which summary moves more?</p>
+<div class="choices" id="pred">
+<button data-a="mean" aria-pressed="false">The mean</button>
+<button data-a="median" aria-pressed="false">The median</button>
+</div>
+<div id="lab" aria-hidden="true" style="opacity:.35;pointer-events:none;transition:opacity .3s">
+<svg id="plot" role="img" aria-label="Dot plot of hours slept"></svg>
+<div class="ctl"><label for="x" class="small mute">Student 7</label><input type="range" id="x" min="4" max="24" step="1" value="8"><b id="xv" style="min-width:3.2em;text-align:right">8 h</b></div>
+<div class="stats">
+<div class="stat"><span class="small mute">Mean</span><b id="mv" style="color:var(--mean)">6.14</b></div>
+<div class="stat"><span class="small mute">Median</span><b id="dv" style="color:var(--med)">6</b></div>
+</div>
+</div>
+<p class="fb" id="fb" aria-live="polite" aria-atomic="true">Pick an answer to unlock the plot.</p>
+</div>
+<p class="small mute" style="margin-top:8px">Sample data, made up for this lesson.</p>
+</div>
+
+<style>
+.formula{font-family:Newsreader,serif;font-size:22px;text-align:center;padding:16px;background:var(--soft);border-radius:14px;margin:0 0 1rem}
+.steps{display:grid;gap:8px;margin:0 0 1rem;padding:0;list-style:none}
+.steps li{display:flex;gap:10px;align-items:baseline}
+.steps li span{flex:none;width:26px;height:26px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:13px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.row em{font-style:normal;min-width:40px;text-align:center;padding:6px 8px;border-radius:8px;background:var(--soft);font-weight:500}
+.row em.mid{background:color-mix(in srgb,var(--med) 20%,transparent);color:var(--med)}
+.row em.big{background:color-mix(in srgb,var(--pt) 18%,transparent);color:var(--pt)}
+</style>
+<section id="math">
+<p class="mute small">The math, now that you've seen it</p>
+<h2>Why one value pulls the mean but not the median</h2>
+<p><b style="color:var(--mean)">The mean</b> adds every value and divides by how many there are. Every value gets a vote weighted by its size, so one huge value drags the total up.</p>
+<div class="formula">x̄ = (x₁ + x₂ + … + xₙ) ÷ n</div>
+<p>x̄ ("x-bar") is the sample mean, each x is one value, and n is how many values you have. With student 7 at 8 hours: (4 + 5 + 6 + 6 + 7 + 7 + 8) ÷ 7 = 43 ÷ 7 ≈ 6.14. Change 8 to 20 and the total jumps to 55, so the mean becomes 55 ÷ 7 ≈ 7.86.</p>
+<p><b style="color:var(--med)">The median</b> sorts the values and takes the middle one. It cares about position, not distance.</p>
+<ol class="steps">
+<li><span>1</span>Sort the values from smallest to largest.</li>
+<li><span>2</span>With an odd n, take the value in position (n + 1) ÷ 2. Here that's position 4.</li>
+<li><span>3</span>With an even n, average the two middle values.</li>
+</ol>
+<div class="row" aria-label="Sorted values with the middle value marked"><em>4</em><em>5</em><em>6</em><em class="mid">6</em><em>7</em><em>7</em><em class="big">20</em></div>
+<p>Student 7 can report 8, 20 or 200 hours. They're still in the last position, so the middle value stays 6.</p>
+<p class="mute">Rule of thumb: when data are skewed or have extreme values (income, response times, hours of sleep after an all-nighter), report the median, or both.</p>
+</section>
+
+<style>
+.code{position:relative;background:#15171c;color:#e6e8ee;border-radius:14px;padding:16px;margin:0 0 10px}
+.code pre{margin:0}.code code{color:inherit}
+.code .cm{color:#8b93a5}
+.out{background:var(--soft);border-radius:12px;padding:12px 14px;margin:0 0 1rem;white-space:pre-wrap;font-family:"JetBrains Mono",monospace;font-size:14px;min-height:44px}
+textarea{width:100%;min-height:170px;font:15px/1.5 "JetBrains Mono",monospace;background:#15171c;color:#e6e8ee;border:0;border-radius:14px;padding:16px;resize:vertical}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 10px}
+.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<section id="r">
+<p class="mute small">Do it in R</p>
+<h2>Same idea, in code</h2>
+<p>R has built-in functions for both. Run the code, then change the last value and run it again.</p>
+<label for="rcode" class="small mute">R code (editable)</label>
+<textarea id="rcode" spellcheck="false"># Hours slept by seven students
+sleep <- c(4, 5, 6, 6, 7, 7, 8)
+mean(sleep)
+median(sleep)
+
+# Student 7 reports 20 hours instead
+sleep[7] <- 20
+mean(sleep)
+median(sleep)</textarea>
+<div class="btns"><button class="primary" id="run">Run R code</button><button id="copy">Copy code</button><button id="reset">Reset</button></div>
+<div class="out" id="rout" aria-live="polite">Output appears here.</div>
+<p class="small mute" id="rnote">Expected output: <code>[1] 6.142857</code>, <code>[1] 6</code>, then <code>[1] 7.857143</code>, <code>[1] 6</code>. The <code>[1]</code> is R's way of numbering the first value it prints.</p>
+<p><b>Your turn:</b> make a vector of your own with one extreme value. Predict the mean and median before you run it.</p>
+</section>
+
+<style>
+.q{margin:0 0 22px}.q p{font-weight:500}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;padding:10px 14px;height:auto}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.why{font-size:15px;margin-top:8px}
+</style>
+<section id="quiz">
+<p class="mute small">Check yourself</p>
+<h2>Three quick questions</h2>
+<div id="qs"></div>
+<p id="score" class="fb" aria-live="polite" aria-atomic="true">Answer all three to finish the module.</p>
+</section>
+
+<section id="next">
+<p class="mute small">Go deeper</p>
+<h2>Check it against the book</h2>
+<p>Read Cohen, <i>Modern Statistics</i>, Chapter 4, Section 4.3 (Central tendency), then try the Chapter 4 exercises in R. Next up is Module 1.4, Spread: why two classes can share a mean but feel completely different.</p>
+<p class="small mute">Lesson text written for this site; formulas and definitions follow standard usage and Cohen (2023), Ch. 4.</p>
+<button id="restart">Reset my progress</button>
+</section>
+</main>
+
+<script>
+{
+const base=[4,5,6,6,7,7];
+const $=id=>document.getElementById(id);
+const svg=$('plot'),xs=$('x'),lab=$('lab'),fb=$('fb');
+const qs=[
+ {q:'A class\'s incomes are 30k, 32k, 35k, 38k and 900k. Which best describes a typical income?',o:['The mean','The median','They\'re equally good'],a:1,w:'The 900k value pulls the mean far above what most people earn. The median (35k) sits with the typical values.'},
+ {q:'You change the smallest value in a dataset from 10 to 1. What happens?',o:['Only the mean changes','Only the median changes','Both change'],a:0,w:'The value stays in the first position, so the middle value doesn\'t move. The sum drops, so the mean does.'},
+ {q:'A dataset has 6 values: 2, 3, 5, 8, 9, 12. What is the median?',o:['5','6.5','8'],a:1,w:'With an even count, average the two middle values: (5 + 8) ÷ 2 = 6.5.'}
+];
+let st={pick:null,x:8,moved:false,ans:[null,null,null]};
+try{const s=JSON.parse(localStorage.getItem('m13')||'null');if(s)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('m13',JSON.stringify(st))}catch(e){}};
+const X=(v,w)=>24+(v-2)*(w-48)/23;
+function draw(){
+ const w=svg.clientWidth||600,x=st.x,d=[...base,x].sort((a,b)=>a-b);
+ const mean=d.reduce((a,b)=>a+b,0)/7,med=d[3];
+ let h=`<line x1="20" y1="130" x2="${w-20}" y2="130" stroke="var(--line)" stroke-width="2"/>`;
+ for(let v=2;v<=24;v+=2)h+=`<text x="${X(v,w)}" y="152" text-anchor="middle" font-size="13" fill="var(--mute)">${v}</text>`;
+ h+=`<text x="${w-20}" y="174" text-anchor="end" font-size="13" fill="var(--mute)">hours slept</text>`;
+ const c={};base.forEach(v=>{c[v]=(c[v]||0)+1;h+=`<circle cx="${X(v,w)}" cy="${130-c[v]*16+2}" r="7" fill="var(--mute)"/>`});
+ c[x]=(c[x]||0)+1;const py=130-c[x]*16+2;
+ h+=`<line x1="${X(mean,w)}" y1="22" x2="${X(mean,w)}" y2="130" stroke="var(--mean)" stroke-width="3"/><text x="${X(mean,w)}" y="16" text-anchor="middle" font-size="13" font-weight="600" fill="var(--mean)">mean</text>`;
+ h+=`<line x1="${X(med,w)}" y1="40" x2="${X(med,w)}" y2="130" stroke="var(--med)" stroke-width="3" stroke-dasharray="5 4"/><text x="${X(med,w)}" y="${X(mean,w)-X(med,w)<44?34:34}" text-anchor="${mean-med<1.5?'end':'middle'}" dx="${mean-med<1.5?-6:0}" font-size="13" font-weight="600" fill="var(--med)">median</text>`;
+ h+=`<circle id="drag" cx="${X(x,w)}" cy="${py}" r="11" fill="var(--pt)" style="cursor:grab"/>`;
+ svg.innerHTML=h;
+ svg.setAttribute('aria-label',`Dot plot: student 7 slept ${x} hours. Mean ${mean.toFixed(2)}, median ${med}.`);
+ xs.value=x;$('xv').textContent=x+' h';$('mv').textContent=mean.toFixed(2);$('dv').textContent=med;
+ if(st.pick&&st.moved&&x>=14){fb.style.color=st.pick==='mean'?'var(--ok)':'var(--ink)';fb.textContent=(st.pick==='mean'?'Good reasoning. ':'Look again. ')+'The mean chased the extreme value, but the median stayed at 6. Keep scrolling to see why.'}
+ prog();
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+let dragging=false;
+svg.addEventListener('pointerdown',e=>{if(!st.pick)return;dragging=true;svg.setPointerCapture(e.pointerId);move(e)});
+svg.addEventListener('pointermove',e=>{if(dragging)move(e)});
+svg.addEventListener('pointerup',()=>dragging=false);
+function move(e){const r=svg.getBoundingClientRect(),w=r.width;let v=Math.round(2+(e.clientX-r.left-24)*23/(w-48));v=Math.max(4,Math.min(24,v));if(v!==st.x){st.x=v;st.moved=true;save();draw()}}
+xs.addEventListener('input',()=>{st.x=+xs.value;st.moved=true;save();draw()});
+function unlock(){lab.style.opacity=1;lab.style.pointerEvents='auto';lab.removeAttribute('aria-hidden');document.querySelectorAll('#pred button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===st.pick))}
+document.querySelectorAll('#pred button').forEach(b=>b.addEventListener('click',()=>{st.pick=b.dataset.a;save();unlock();fb.style.color='var(--ink)';fb.textContent='Now drag the purple dot (or the slider) toward 20 hours and watch both lines.';prog()}));
+if(st.pick){unlock();fb.textContent='Drag the purple dot (or the slider) toward 20 hours and watch both lines.'}
+
+function renderQ(){
+ $('qs').innerHTML=qs.map((q,i)=>`<div class="q"><p>${i+1}. ${q.q}</p><div class="opts">${q.o.map((o,j)=>`<button data-q="${i}" data-o="${j}" class="${st.ans[i]===null?'':j===q.a?'right':st.ans[i]===j?'wrong':''}">${o}</button>`).join('')}</div>${st.ans[i]===null?'':`<p class="why"><b>${st.ans[i]===q.a?'Right.':'Not quite.'}</b> ${q.w}</p>`}</div>`).join('');
+ const done=st.ans.filter(a=>a!==null).length,right=st.ans.filter((a,i)=>a===qs[i].a).length;
+ $('score').textContent=done<3?'Answer all three to finish the module.':`You got ${right} of 3. ${right===3?'Module complete.':'Reread the math section, then try Reset my progress to retake it.'}`;
+ prog();
+}
+$('qs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.q;if(st.ans[i]!==null)return;st.ans[i]=+b.dataset.o;save();renderQ()});
+function prog(){const p=Math.round(((st.pick?1:0)+(st.moved?1:0)+st.ans.filter(a=>a!==null).length)/5*100);$('pct').textContent=p+'% complete';$('progbar').style.width=p+'%'}
+renderQ();
+$('restart').addEventListener('click',()=>{st={pick:null,x:8,moved:false,ans:[null,null,null]};save();location.reload()});
+
+const code0=$('rcode').value,out=$('rout');
+$('reset').addEventListener('click',()=>{$('rcode').value=code0});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('rcode').value);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Select and copy'}setTimeout(()=>$('copy').textContent='Copy code',1500)});
+let webR=null,loading=null;
+async function getR(){if(webR)return webR;if(!loading)loading=(async()=>{const m=await import('https://webr.r-wasm.org/latest/webr.mjs');const r=new m.WebR();await r.init();webR=r;return r})();return loading}
+$('run').addEventListener('click',async()=>{
+ out.textContent='Starting R in your browser (the first run takes 10–20 seconds)…';
+ try{
+  const r=await Promise.race([getR(),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),45000))]);
+  const sh=await new r.Shelter();
+  const res=await sh.captureR($('rcode').value,{withAutoprint:true,captureStreams:true,captureConditions:false});
+  out.textContent=res.output.map(o=>o.data).join('\n')||'(no output)';
+  sh.purge();
+ }catch(e){out.textContent='Live R could not start here. It runs once this lesson is on your GitHub Pages site. For now, copy the code into RStudio, or compare with the expected output below.'}
+});
+}
+</script>
+</body>
+</html>
