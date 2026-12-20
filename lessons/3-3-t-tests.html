@@ -76,6 +76,109 @@ phd:{research:'In a pre-post program evaluation, the paired design and the compa
 report:'Report means and SDs for each group, the test used (state Welch if so), t, df, exact p, and Cohen\'s d with a 95% CI, specifying which d formula you used.',
 reviewers:'"Why Welch?" "Which standardizer did you use for d?" and "Is the effect practically meaningful in schools?"',
 readings:['Delacre, M., Lakens, D., &amp; Leys, C. (2017). Why psychologists should by default use Welch\'s t-test instead of Student\'s t-test. <i>International Review of Social Psychology, 30</i>(1), 92–101.','Lakens, D. (2013). Calculating and reporting effect sizes to facilitate cumulative science. <i>Frontiers in Psychology, 4</i>, 863.']},
+r2:{title:'All three t-tests on the CRMHL data, with effect sizes and an APA write-up', data:'school_survey.csv', pkgs:['dplyr','ggplot2'],
+intro:`<p>You'll run each member of the t-test family on a real question: did stigma fall from pre to post (paired), is the CRMHL group's post-test stigma different from control (independent, Welch and Student), and is the average sleep different from the recommended 9 hours (one-sample)? Each comes with Cohen's d computed by hand and an APA-style sentence.</p>`,
+code2:String.raw`
+library(dplyr, warn.conflicts = FALSE)
+library(ggplot2)
+survey <- read.csv("school_survey.csv")
+d <- survey |> filter(!is.na(stigma_post))
+
+# 1. One-sample t-test: do students sleep 9 hours on average?
+t.test(survey$sleep_hrs, mu = 9)
+
+# 2. Paired t-test: did literacy change from pre to post within students?
+pt <- t.test(d$mhl_post, d$mhl_pre, paired = TRUE)
+pt
+change <- d$mhl_post - d$mhl_pre
+round(c(d_z = mean(change) / sd(change)), 2)   # effect size for paired data
+
+# 3. Independent t-tests: CRMHL vs control on post-program stigma
+welch   <- t.test(stigma_post ~ condition, data = d)                     # default
+student <- t.test(stigma_post ~ condition, data = d, var.equal = TRUE)
+signif(rbind(welch   = c(t = unname(welch$statistic),   df = unname(welch$parameter),   p = welch$p.value),
+             student = c(t = unname(student$statistic), df = unname(student$parameter), p = student$p.value)), 4)
+
+# Cohen's d by hand, with the pooled SD
+stats <- d |> group_by(condition) |>
+  summarise(n = n(), M = mean(stigma_post), SD = sd(stigma_post))
+stats
+sp <- with(stats, sqrt(sum((n - 1) * SD^2) / (sum(n) - 2)))
+cohen_d <- (stats$M[stats$condition == "CRMHL"] - stats$M[stats$condition == "control"]) / sp
+hedges_g <- cohen_d * (1 - 3 / (4 * sum(stats$n) - 9))   # small-sample correction
+round(c(pooled_SD = sp, d = cohen_d, g = hedges_g), 3)
+
+# 4. Plot means with 95% confidence intervals
+stats |>
+  mutate(se = SD / sqrt(n), lo = M - qt(.975, n - 1) * se, hi = M + qt(.975, n - 1) * se) |>
+  ggplot(aes(x = condition, y = M)) +
+  geom_jitter(data = d, aes(y = stigma_post), width = 0.15, height = 0.05, alpha = 0.15) +
+  geom_pointrange(aes(ymin = lo, ymax = hi), colour = "#e8643c", size = 0.8) +
+  labs(x = NULL, y = "Post-program stigma (1-5)",
+       title = "Means and 95% CIs, with individual students behind them") +
+  theme_minimal()
+
+# 5. APA-style sentence
+sprintf("Post-program stigma was lower in CRMHL schools (M = %.2f, SD = %.2f) than in control schools (M = %.2f, SD = %.2f), t(%.1f) = %.2f, p %s, d = %.2f.",
+        stats$M[1], stats$SD[1], stats$M[2], stats$SD[2],
+        welch$parameter, welch$statistic,
+        ifelse(welch$p.value < .001, "< .001", sprintf("= %.3f", welch$p.value)), cohen_d)
+`, expected2:"\n\tOne Sample t-test\n\ndata:  survey$sleep_hrs\nt = -22.447, df = 599, p-value < 2.2e-16\nalternative hypothesis: true mean is not equal to 9\n95 percent confidence interval:\n 7.818802 8.008865\nsample estimates:\nmean of x \n 7.913833 \n\n\n\tPaired t-test\n\ndata:  d$mhl_post and d$mhl_pre\nt = 14.741, df = 563, p-value < 2.2e-16\nalternative hypothesis: true mean difference is not equal to 0\n95 percent confidence interval:\n 1.252491 1.637580\nsample estimates:\nmean difference \n       1.445035 \n\n d_z \n0.62 \n             t  df         p\nwelch   -7.239 562 1.492e-12\nstudent -7.239 562 1.492e-12\n# A tibble: 2 \u00d7 4\n  condition     n     M    SD\n  <chr>     <int> <dbl> <dbl>\n1 CRMHL       283  2.44 0.693\n2 control     281  2.86 0.692\npooled_SD         d         g \n    0.693    -0.610    -0.609 \n[1] \"Post-program stigma was lower in CRMHL schools (M = 2.44, SD = 0.69) than in control schools (M = 2.86, SD = 0.69), t(562.0) = -7.24, p < .001, d = -0.61.\"\n", plots:["../assets/plots/3-3-t-tests-1.png"],
+task:'Run a Welch t-test comparing <code>help_intent</code> between conditions, compute Cohen\'s d with the same code, and write the APA sentence. Is the effect on help-seeking intention larger or smaller than the effect on stigma?'},
+practice(R,S){
+ const t=R.int(0,3);
+ if(t===0){const n=R.pick([16,25,36,49,64]),m=R.int(48,60),s=R.int(6,14),mu=50,tv=(m-mu)/(s/Math.sqrt(n));return{q:`<p>A sample of n = ${n} has mean ${m} and SD ${s}. Compute the one-sample t statistic for H₀: μ = ${mu}. Give two decimals.</p>`,a:+tv.toFixed(2),hint:'two decimals',tol:0.011,sol:`<b>${tv.toFixed(2)}.</b> SE = s/√n = ${s}/${Math.sqrt(n)} = ${+(s/Math.sqrt(n)).toFixed(3)}. t = (${m} − ${mu})/${+(s/Math.sqrt(n)).toFixed(3)} = ${tv.toFixed(2)}, with df = ${n-1}.`}}
+ if(t===1){const m1=+(R.int(20,40)/10).toFixed(1),m2=+(m1+R.pick([-1,1])*R.int(2,9)/10).toFixed(1),s=R.pick([0.5,0.6,0.7,0.8,1.0]);const dd=(m1-m2)/s;return{q:`<p>Group 1 has mean ${m1}, group 2 has mean ${m2}, and the pooled SD is ${s}. What is Cohen's d (group 1 minus group 2)? Give two decimals.</p>`,a:+dd.toFixed(2),hint:'two decimals',tol:0.011,sol:`<b>${dd.toFixed(2)}.</b> \\(d = (\\bar{x}_1 - \\bar{x}_2)/s_p = (${m1} - ${m2})/${s} = ${dd.toFixed(2)}\\). By Cohen's rough benchmarks, |d| ≈ 0.2 is small, 0.5 medium and 0.8 large.`}}
+ if(t===2){const n1=R.int(10,40),n2=R.int(10,40),s1=+(R.int(5,15)/10).toFixed(1),s2=+(R.int(5,15)/10).toFixed(1),sp=Math.sqrt(((n1-1)*s1*s1+(n2-1)*s2*s2)/(n1+n2-2));return{q:`<p>Group 1: n = ${n1}, SD = ${s1}. Group 2: n = ${n2}, SD = ${s2}. What is the <b>pooled SD</b>? Give three decimals.</p>`,a:+sp.toFixed(3),hint:'three decimals',tol:0.0011,sol:`<b>${sp.toFixed(3)}.</b> \\(s_p = \\sqrt{\\dfrac{(${n1}-1)(${s1})^2 + (${n2}-1)(${s2})^2}{${n1}+${n2}-2}} = \\sqrt{\\dfrac{${+((n1-1)*s1*s1).toFixed(3)} + ${+((n2-1)*s2*s2).toFixed(3)}}{${n1+n2-2}}} = ${sp.toFixed(3)}\\).`}}
+ const sc=R.int(0,2),txt=['The same 40 students complete a stigma survey before and after the program.','Stigma scores of 40 students in CRMHL schools are compared with 40 different students in control schools.','The average sleep of 40 students is compared with the recommended 9 hours.'];return{q:`<p>Which t-test fits this design?</p><p>${txt[sc]}</p>`,choices:['Paired t-test','Independent-samples t-test','One-sample t-test'],a:sc,sol:`<b>${['Paired','Independent-samples','One-sample'][sc]} t-test.</b> ${['Each student contributes two linked scores, so you analyze the within-student differences.','The two groups contain different students, so their scores are independent. Use Welch\'s version by default.','One group is compared with a fixed reference value, not with another group.'][sc]}`};
+},
+chapterTitle:'Comparing means: the t-test family',
+chapter:`<p>"Is the average different?" is the most common question in applied research. Did stigma fall after the program? Do CRMHL students score lower than control students? Do students sleep less than the recommended amount? The t-test family answers all three. This chapter explains where the t distribution comes from, how the three versions differ, which assumptions matter, and why a t-test should always be reported with an effect size.</p>
+
+<h3>From z to t</h3>
+<p>Chapter 2.5 showed that the sample mean has a standard error of σ/√n. If you knew σ, the statistic \\(z = (\\bar{x} - \\mu_0)/(\\sigma/\\sqrt{n})\\) would follow a standard normal distribution under H₀. But σ is almost never known, so it's replaced by the sample SD s:</p>
+<p>\\(t = \\dfrac{\\bar{x} - \\mu_0}{s/\\sqrt{n}}\\)</p>
+<p>Because s is itself an estimate that varies from sample to sample, t varies more than z. William Gosset, a statistician at the Guinness brewery who published under the name "Student" in 1908, worked out its exact distribution: the <b>t distribution</b>. It's bell-shaped and centered on zero, like the normal, but with heavier tails, reflecting the extra uncertainty. Its shape depends on the <b>degrees of freedom</b> (df), here n − 1. With few df the tails are noticeably heavier, so larger t values are needed for significance; with df above about 30 it's close to normal, and the critical value for a two-sided test at α = .05 approaches 1.96 (it's 2.23 with 10 df, 2.04 with 30 and 1.98 with 100).</p>
+<div class="note"><b>Degrees of freedom</b>Degrees of freedom count the independent pieces of information left for estimating variability after estimating the means. With n values and one estimated mean, the deviations must sum to zero, so only n − 1 are free to vary (Chapter 1.4).</div>
+
+<h3>One-sample t-test</h3>
+<p>The simplest version compares one mean with a fixed value μ₀. In the case study, students average about 7.9 hours of sleep. Is that different from the recommended 9 hours? The one-sample t-test divides the difference by its standard error, with df = n − 1. It's used less often than the other two, but it's the building block for both.</p>
+
+<h3>Paired t-test</h3>
+<p>When each person is measured twice, as in pre/post designs, the two sets of scores are linked. The paired t-test works on the <b>differences</b>: compute \\(d_i = \\text{post}_i - \\text{pre}_i\\) for each student, then run a one-sample t-test of whether the mean difference is zero:</p>
+<p>\\(t = \\dfrac{\\bar{d}}{s_d/\\sqrt{n}}, \\qquad df = n - 1\\)</p>
+<p>Pairing is powerful because each student serves as their own control. Stable differences between students (some always score high, some low) cancel out, so \\(s_d\\) is usually much smaller than the SD of either set of scores. In the case study, literacy rose by an average of 1.45 points from pre to post, t(563) = 14.74.</p>
+<div class="warn"><b>Common mistake</b>A significant pre-post change doesn't show the program caused it. Students also mature, learn from other sources, and get used to the survey. That's why CRMHL has a control group: the causal question is answered by comparing <i>changes</i> or post-scores between conditions, not by a pre-post test in the program group alone.</div>
+
+<h3>Independent-samples t-test</h3>
+<p>To compare two separate groups, the statistic divides the difference in means by the standard error of that difference. The classic <b>Student's t-test</b> assumes both groups have the same population variance and pools them:</p>
+<p>\\(s_p = \\sqrt{\\dfrac{(n_1 - 1)s_1^2 + (n_2 - 1)s_2^2}{n_1 + n_2 - 2}}, \\qquad t = \\dfrac{\\bar{x}_1 - \\bar{x}_2}{s_p\\sqrt{1/n_1 + 1/n_2}}, \\qquad df = n_1 + n_2 - 2\\)</p>
+<p><b>Welch's t-test</b> drops the equal-variance assumption. It uses each group's own variance, \\(SE = \\sqrt{s_1^2/n_1 + s_2^2/n_2}\\), and an adjusted df that is usually not a whole number. When variances and group sizes are similar, the two tests give nearly identical results; when they differ, Student's test can give badly wrong p-values while Welch's stays accurate. That's why Welch's test is R's default and is now widely recommended as the standard choice (Delacre et al., 2017).</p>
+<div class="example"><b>Worked example</b>Post-program stigma averaged 2.44 (SD = 0.69, n = 283) in CRMHL schools and 2.86 (SD = 0.69, n = 281) in control schools. The difference is −0.42 and its standard error is about 0.058, so Welch's t(562.0) = −7.24, p &lt; .001. Student's test gives the same t to two decimals, because the SDs and group sizes are almost equal.</div>
+
+<h3>Effect size: Cohen's d</h3>
+<p>The t statistic grows with sample size, so it can't tell you how big an effect is. <b>Cohen's d</b> expresses the difference in SD units:</p>
+<p>\\(d = \\dfrac{\\bar{x}_1 - \\bar{x}_2}{s_p}\\)</p>
+<p>For the CRMHL comparison, d = −0.42/0.69 ≈ −0.61: CRMHL students' stigma was about six-tenths of a standard deviation lower. Cohen's rough benchmarks call 0.2 small, 0.5 medium and 0.8 large, but he intended them only as a last resort. In school-based prevention research, effects of 0.2 to 0.3 are typical and can be meaningful at scale, so compare your effect with similar interventions rather than with generic labels. In small samples d is slightly biased upward; <b>Hedges' g</b> multiplies it by a correction factor close to 1. For paired designs, \\(d_z = \\bar{d}/s_d\\) is common, but because it depends on the pre-post correlation it isn't directly comparable with between-group d, so say which one you report.</p>
+
+<h3>Assumptions, and which ones matter</h3>
+<ul class="steps">
+<li><b>Independence</b> is the most important assumption and the one no test can check from the data alone. Students clustered in schools violate it, making standard errors too small. With randomization by school, the correct analysis is multilevel (Chapter 6.2).</li>
+<li><b>Normality</b> of the sampling distribution of the mean. Thanks to the CLT, this holds approximately with moderate samples even if scores aren't normal. Very small samples with strong skew or outliers are the danger zone; consider a rank-based test (Wilcoxon) or a permutation test (Chapter 4.3).</li>
+<li><b>Equal variances</b> for Student's test only. Use Welch's test and you don't need it.</li>
+</ul>
+<p>Testing assumptions with significance tests (such as a normality test, then choosing the t-test based on its p-value) is discouraged: such tests have little power in small samples, where violations matter, and flag trivial deviations in large ones. Look at the data with plots instead, and choose robust methods in advance.</p>
+
+<div class="research"><b>In research</b>The independent t-test is the right first look at a two-arm trial, and the paired test describes change within groups. But for a cluster-randomized CRMHL trial, the analysis you'd publish is a multilevel model with baseline stigma as a covariate (an ANCOVA-type model, Chapter 4.2), which is more powerful and accounts for schools. The t-test results remain useful as a transparent, easy-to-understand check that should broadly agree.</div>
+
+<div class="summary"><b>Summary</b><ul>
+<li>Replacing σ with s turns z into t, which follows a heavier-tailed t distribution with n − 1 df.</li>
+<li>One-sample: compare a mean with a fixed value.</li>
+<li>Paired: test the mean of within-person differences; each person is their own control.</li>
+<li>Independent: compare two separate groups; use Welch's test by default.</li>
+<li>Always report an effect size: Cohen's d (or Hedges' g) expresses the difference in SD units.</li>
+<li>Independence matters most; the CLT protects against non-normality in moderate samples.</li>
+<li>Choose robust methods in advance rather than testing assumptions with significance tests.</li></ul></div>`,
 quiz:[
  {q:'Means differ by 3 points and the pooled SD is 12. Cohen\'s d is:',o:['0.25','0.36','4'],a:0,w:'d = 3 / 12 = 0.25, a small effect.'},
  {q:'You measure the same students before and after a program. Which test fits?',o:['Two-sample t-test','Paired t-test','One-sample t-test against 0 on the raw scores'],a:1,w:'Repeated measures on the same people call for a paired test on each person\'s difference.'},

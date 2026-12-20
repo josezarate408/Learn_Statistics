@@ -60,6 +60,108 @@ phd:{research:'The "estimation" approach, reporting effects with intervals and i
 report:'Report a 95% CI for every key estimate (means, differences, effect sizes, coefficients) in brackets after the estimate: d = 0.35, 95% CI [0.12, 0.58].',
 reviewers:'"Interpret your confidence interval." The precise frequentist interpretation is a common exam question, as is how it differs from a Bayesian credible interval.',
 readings:['Cumming, G. (2014). The new statistics: Why and how. <i>Psychological Science, 25</i>(1), 7–29.','Greenland et al. (2016), on common misinterpretations of confidence intervals.']},
+r2:{title:'Confidence intervals for the CRMHL effects, and what 95% really means', data:'school_survey.csv', pkgs:['dplyr','ggplot2'],
+intro:`<p>You'll build 95% confidence intervals for the program's effect on stigma (a difference in means) and on actual help-seeking (a difference in proportions), draw a forest plot of the 20 school means, and then test the meaning of "95%" directly: draw 100 samples from the 600 students and count how many intervals capture the true mean.</p>`,
+code2:String.raw`
+library(dplyr, warn.conflicts = FALSE)
+library(ggplot2)
+set.seed(408)
+survey <- read.csv("school_survey.csv")
+
+# 1. CI for a difference in means, by hand and with t.test()
+d <- survey |> filter(!is.na(stigma_post))
+g <- d |> group_by(condition) |> summarise(n = n(), M = mean(stigma_post), V = var(stigma_post))
+diff <- g$M[g$condition == "CRMHL"] - g$M[g$condition == "control"]
+se   <- sqrt(sum(g$V / g$n))
+round(c(diff = diff, se = se, lower = diff - 1.96 * se, upper = diff + 1.96 * se), 3)
+round(t.test(stigma_post ~ condition, data = d)$conf.int, 3)
+
+# 2. CI for a difference in proportions: actual help-seeking
+h <- survey |> filter(!is.na(sought_help)) |> group_by(condition) |>
+  summarise(n = n(), p = mean(sought_help))
+h
+pd <- h$p[1] - h$p[2]
+se_p <- sqrt(sum(h$p * (1 - h$p) / h$n))
+round(c(diff = pd, lower = pd - 1.96 * se_p, upper = pd + 1.96 * se_p), 3)
+
+# 3. A forest plot of school means with 95% CIs
+school_ci <- d |> group_by(school_id, condition) |>
+  summarise(n = n(), M = mean(stigma_post), se = sd(stigma_post) / sqrt(n),
+            lo = M - qt(.975, n - 1) * se, hi = M + qt(.975, n - 1) * se, .groups = "drop")
+ggplot(school_ci, aes(x = M, y = reorder(school_id, M), colour = condition)) +
+  geom_pointrange(aes(xmin = lo, xmax = hi)) +
+  labs(x = "Post-program stigma, mean and 95% CI", y = "School",
+       title = "School means: wide intervals for ~28 students each") +
+  theme_minimal()
+
+# 4. What "95%" means: coverage across 100 samples of 40 students
+true_mean <- mean(survey$stigma_pre)     # treat the 600 as the population
+cis <- t(replicate(100, {
+  x <- sample(survey$stigma_pre, 40)
+  t.test(x)$conf.int
+}))
+covers <- cis[, 1] <= true_mean & cis[, 2] >= true_mean
+round(true_mean, 3)
+sum(covers)                    # how many of the 100 intervals contain the truth?
+round(colMeans(cis), 3)        # intervals vary; the truth doesn't
+`, expected2:"  diff     se  lower  upper \n-0.422  0.058 -0.536 -0.308 \n[1] -0.537 -0.308\nattr(,\"conf.level\")\n[1] 0.95\n# A tibble: 2 \u00d7 3\n  condition     n     p\n  <chr>     <int> <dbl>\n1 CRMHL       283 0.389\n2 control     281 0.246\n diff lower upper \n0.143 0.067 0.219 \n[1] 2.884\n[1] 96\n[1] 2.659 3.124\n", plots:["../assets/plots/3-5-confidence-intervals-1.png"],
+task:'In step 4, change the sample size from 40 to 10 and then to 160. Does the coverage stay near 95? What happens to the average width of the intervals (<code>mean(cis[, 2] - cis[, 1])</code>)?'},
+practice(R,S){
+ const t=R.int(0,3);
+ if(t===0){const n=R.pick([16,25,36,49,64,100]),m=+(R.int(200,400)/100).toFixed(2),s=+(R.int(50,120)/100).toFixed(2),se=s/Math.sqrt(n),tc=S.qt(0.975,n-1),w=R.int(0,1),v=w?m+tc*se:m-tc*se;return{q:`<p>n = ${n}, mean = ${m}, SD = ${s}. The critical value is \\(t_{.975,${n-1}} = ${tc.toFixed(3)}\\). What is the <b>${w?'upper':'lower'}</b> limit of the 95% CI? Give two decimals.</p>`,a:+v.toFixed(2),hint:'two decimals',tol:0.011,sol:`<b>${v.toFixed(2)}.</b> SE = ${s}/√${n} = ${se.toFixed(4)}; margin = ${tc.toFixed(3)} × ${se.toFixed(4)} = ${(tc*se).toFixed(3)}; ${m} ${w?'+':'−'} ${(tc*se).toFixed(3)} = ${v.toFixed(2)}.`}}
+ if(t===1){const p=R.pick([0.2,0.25,0.3,0.4,0.5]),n=R.pick([100,200,400,600]),me=1.96*Math.sqrt(p*(1-p)/n);return{q:`<p>In a sample of ${n} students, a proportion of ${p} sought help. What is the margin of error of the 95% CI (1.96 × SE)? Give three decimals.</p>`,a:+me.toFixed(3),hint:'three decimals',tol:0.0011,sol:`<b>${me.toFixed(3)}.</b> \\(SE = \\sqrt{p(1-p)/n} = \\sqrt{${p} \\times ${+(1-p).toFixed(2)}/${n}} = ${Math.sqrt(p*(1-p)/n).toFixed(4)}\\); margin = 1.96 × ${Math.sqrt(p*(1-p)/n).toFixed(4)} = ${me.toFixed(3)}. The CI is ${p} ± ${me.toFixed(3)}.`}}
+ if(t===2){const lo=+(R.pick([-1,1])*R.int(1,60)/100).toFixed(2),wd=+(R.int(20,80)/100).toFixed(2),hi=+(lo+wd).toFixed(2);return{q:`<p>A 95% CI for a difference in means is [${lo}, ${hi}]. At α = .05 (two-sided), is the difference statistically significant?</p>`,choices:['Yes','No'],a:(lo>0||hi<0)?0:1,sol:`<b>${(lo>0||hi<0)?'Yes':'No'}.</b> ${(lo>0||hi<0)?'The interval excludes 0, so p < .05.':'The interval includes 0, so p ≥ .05. It also includes meaningful effects, so the data are inconclusive rather than showing no effect.'} A 95% CI and a two-sided test at α = .05 always agree in this way.`}}
+ const f=R.pick([2,3,4]);return{q:`<p>To make a 95% confidence interval ${f} times narrower, by what factor must the sample size grow?</p>`,a:f*f,hint:'a whole number',sol:`<b>${f*f}.</b> Width is proportional to \\(1/\\sqrt{n}\\), so dividing the width by ${f} requires multiplying n by ${f}² = ${f*f}.`};
+},
+chapterTitle:'Confidence intervals: estimating with honest uncertainty',
+chapter:`<p>A p-value answers a yes-or-no question: is there evidence of an effect? Researchers usually care more about "how big is it?" and "how precisely do we know?" A <b>confidence interval</b> (CI) answers both. It gives a range of plausible values for a population parameter, and its width shows how much the data actually tell you. Many methodologists now argue that estimates with confidence intervals, not p-values alone, should be the main way results are reported (Cumming, 2014), and APA style requires them.</p>
+
+<h3>The basic recipe</h3>
+<p>Nearly every confidence interval has the same structure:</p>
+<p>\\(\\text{estimate} \\pm \\text{critical value} \\times \\text{standard error}\\)</p>
+<p>The estimate is your best single guess (a mean, a difference, a proportion, a regression slope). The standard error measures how much it would vary across samples (Chapter 2.5). The critical value sets the confidence level: for 95% with a normal sampling distribution, it's 1.96, because 95% of a normal distribution lies within 1.96 standard errors of its center. The product, critical value × SE, is the <b>margin of error</b>.</p>
+<p>For a mean with unknown σ, use the t distribution:</p>
+<p>\\(\\bar{x} \\pm t_{.975,\\,n-1} \\dfrac{s}{\\sqrt{n}}\\)</p>
+<div class="example"><b>Worked example</b>The CRMHL effect on stigma is a difference of −0.42 points with a standard error of 0.058. The 95% CI is −0.42 ± 1.96 × 0.058, or [−0.54, −0.31]. The data are consistent with effects as small as a third of a point and as large as about half a point, all in the direction of lower stigma. For actual help-seeking, 38.9% of CRMHL students and 24.6% of control students sought help, a difference of 14.3 percentage points, 95% CI [6.7, 21.9].</div>
+
+<h3>What "95% confidence" means</h3>
+<p>This is the subtle part. The population parameter is fixed; it's the interval that varies from sample to sample. "95% confidence" describes the <b>procedure</b>: if you repeated the study many times and built an interval each time, about 95% of those intervals would contain the true value. That long-run success rate is called the interval's <b>coverage</b>. The R lab checks it directly: of 100 intervals, each from a different random sample of 40 students, close to 95 contain the true mean of the 600.</p>
+<p>For any single interval, such as [−0.54, −0.31], the true value is either inside or not; we don't know which. Strictly, it's incorrect in the frequentist framework to say "there's a 95% probability the true effect is between −0.54 and −0.31." In practice, many statisticians accept the informal reading "we're 95% confident the effect lies in this range," as long as you understand that the confidence refers to the method's reliability. Bayesian credible intervals (Chapter 6.6) do support direct probability statements, given a prior.</p>
+<div class="warn"><b>Common mistake</b>Thinking a 95% CI contains 95% of the data, or that a new study's estimate will fall in it 95% of the time. The CI is about the population parameter, not individual scores. A range containing most individuals is a different quantity (a prediction or reference interval) and is much wider.</div>
+
+<h3>Width, sample size and confidence level</h3>
+<p>Three things control how wide an interval is:</p>
+<ul class="steps">
+<li><b>Variability.</b> Noisier outcomes give wider intervals. Better measurement narrows them.</li>
+<li><b>Sample size.</b> Width shrinks with \\(1/\\sqrt{n}\\). Halving the width requires four times the data. This is the basis of planning for precision: choose n so the CI will be narrow enough to be useful (an alternative to power analysis).</li>
+<li><b>Confidence level.</b> A 99% interval uses a larger critical value (2.58) and is wider; a 90% interval is narrower. Higher confidence costs precision.</li>
+</ul>
+
+<h3>CIs and significance tests</h3>
+<p>A 95% CI and a two-sided test at α = .05 always agree: the test is significant exactly when the interval excludes the H₀ value (usually 0). But the interval says much more. Compare three studies with p &gt; .05: one with CI [−0.05, 0.04] shows the effect is near zero; one with [−0.80, 0.70] shows the study learned almost nothing; one with [−0.02, 0.60] suggests a possibly meaningful effect that needs a larger study. A p-value treats all three the same. Likewise, a "significant" CI of [0.01, 0.03] may describe an effect too small to matter.</p>
+
+<h3>Intervals for other quantities</h3>
+<ul class="steps">
+<li><b>Proportions:</b> \\(\\hat{p} \\pm 1.96\\sqrt{\\hat{p}(1-\\hat{p})/n}\\) (the Wald interval) works for moderate n and proportions not near 0 or 1. For small samples or extreme proportions, the Wilson interval (<code>prop.test()</code>) is more accurate.</li>
+<li><b>Differences between groups:</b> the SE of a difference combines both groups' SEs: \\(\\sqrt{SE_1^2 + SE_2^2}\\).</li>
+<li><b>Correlations:</b> use Fisher's z (Chapter 3.4).</li>
+<li><b>Anything else</b>, such as a median or an indirect effect: the bootstrap. Resample the data with replacement thousands of times and take the 2.5th and 97.5th percentiles of the estimates (the <b>percentile bootstrap</b>).</li>
+</ul>
+
+<h3>Reading overlapping intervals</h3>
+<p>A forest plot, like the one of 20 school means in the R lab, shows many CIs at once. It's tempting to conclude that two groups don't differ significantly if their intervals overlap. That's wrong: two 95% CIs can overlap by up to about a quarter of their length and the difference can still be significant at p &lt; .05 (Cumming &amp; Finch, 2005). To compare two estimates, compute the CI for their difference.</p>
+<div class="note"><b>Notation</b>APA style reports intervals in square brackets after the estimate, with the confidence level stated once: "The program lowered stigma by 0.42 points, 95% CI [0.31, 0.54]." Use the same units and decimals as the estimate.</div>
+
+<div class="research"><b>In research</b>For a CRMHL trial, the most useful single sentence is often the effect estimate with its CI, on both the raw scale (points on the stigma measure) and a standardized scale (d with its CI). Funders and policy makers care whether the plausible range includes effects big enough to justify the program's cost. Remember that intervals computed as if students were independent are too narrow for a cluster-randomized design; the multilevel model in Chapter 6.2 gives wider, honest intervals.</div>
+
+<div class="summary"><b>Summary</b><ul>
+<li>A CI is estimate ± critical value × SE; the second part is the margin of error.</li>
+<li>95% describes the procedure: about 95% of intervals from repeated studies contain the true value.</li>
+<li>Width depends on variability, sample size (1/√n) and the confidence level.</li>
+<li>A 95% CI excludes 0 exactly when a two-sided test gives p &lt; .05, but says much more.</li>
+<li>Use Wilson intervals for proportions, Fisher's z for correlations, and the bootstrap for anything without a formula.</li>
+<li>Overlapping intervals don't show that two estimates are similar; compute the CI of the difference.</li>
+<li>Clustered data need methods that widen the intervals appropriately.</li></ul></div>`,
 quiz:[
  {q:'Doubling n (with everything else equal) makes a CI:',o:['Half as wide','About 71% as wide','Twice as wide'],a:1,w:'Width depends on 1/√n, and 1/√2 ≈ 0.71.'},
  {q:'A 95% CI for a group difference is [−1.2, 4.5]. At α = 0.05, the difference is:',o:['Significant','Not significant','Impossible to tell'],a:1,w:'The interval includes 0, so 0 is a plausible value for the difference.'},

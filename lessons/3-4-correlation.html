@@ -72,6 +72,106 @@ phd:{research:'With students nested in schools, the within-school and between-sc
 report:'Present a correlation table of study variables with Ns (or pairwise Ns when missing data differ), and use 95% CIs for key correlations. Use associational language ("was associated with") for observational data.',
 reviewers:'"Could a third variable explain this?" and "Is the relationship the same within and across schools?"',
 readings:['Rohrer, J. M. (2018). Thinking clearly about correlations and causation: Graphical causal models for observational data. <i>Advances in Methods and Practices in Psychological Science, 1</i>(1), 27–42.']},
+r2:{title:'Correlations in the CRMHL survey: literacy, stigma and help-seeking', data:'school_survey.csv', pkgs:['dplyr','ggplot2'],
+intro:`<p>Is mental health literacy related to help-seeking intention? You'll build a correlation matrix, test one correlation with a confidence interval (and check it by hand with Fisher's z), compare Pearson and Spearman, and see two traps in action: restriction of range and the difference between student-level and school-level correlations.</p>`,
+code2:String.raw`
+library(dplyr, warn.conflicts = FALSE)
+library(ggplot2)
+survey <- read.csv("school_survey.csv")
+
+# 1. A correlation matrix (pairwise complete cases)
+vars <- c("family_support", "stigma_pre", "mhl_pre", "mhl_post", "help_intent")
+round(cor(survey[vars], use = "pairwise.complete.obs"), 2)
+
+# 2. Test one correlation
+ct <- cor.test(survey$mhl_post, survey$help_intent)
+ct
+round(c(r = unname(ct$estimate), r_squared = unname(ct$estimate)^2), 3)
+
+# The CI by hand, with Fisher's z transformation
+r <- unname(ct$estimate); n <- sum(complete.cases(survey$mhl_post, survey$help_intent))
+z <- atanh(r); se <- 1 / sqrt(n - 3)
+round(tanh(z + c(-1, 1) * qnorm(.975) * se), 3)
+
+# 3. Pearson vs Spearman (ranks)
+round(c(pearson  = cor(survey$mhl_post, survey$help_intent, use = "complete.obs"),
+        spearman = cor(survey$mhl_post, survey$help_intent, use = "complete.obs",
+                       method = "spearman")), 3)
+
+# 4. Always plot it
+ggplot(filter(survey, !is.na(help_intent)), aes(x = mhl_post, y = help_intent)) +
+  geom_jitter(width = 0.25, height = 0.25, alpha = 0.3) +
+  geom_smooth(method = "lm", formula = y ~ x, colour = "#2f6fe0") +
+  labs(x = "Mental health literacy (post)", y = "Help-seeking intention (1-7)",
+       title = sprintf("r = %.2f", r)) +
+  theme_minimal()
+
+# 5. Restriction of range: only students with high literacy
+high <- survey |> filter(mhl_post >= 12)
+round(c(full_range = r,
+        restricted = cor(high$mhl_post, high$help_intent, use = "complete.obs")), 3)
+
+# 6. Student-level vs school-level correlation of family support and stigma
+schools <- survey |> group_by(school_id) |>
+  summarise(family_support = mean(family_support), stigma_pre = mean(stigma_pre))
+round(c(students = cor(survey$family_support, survey$stigma_pre),
+        schools  = cor(schools$family_support, schools$stigma_pre)), 3)
+`, expected2:"               family_support stigma_pre mhl_pre mhl_post help_intent\nfamily_support           1.00      -0.20   -0.02    -0.01        0.12\nstigma_pre              -0.20       1.00    0.02     0.00       -0.20\nmhl_pre                 -0.02       0.02    1.00     0.77        0.33\nmhl_post                -0.01       0.00    0.77     1.00        0.43\nhelp_intent              0.12      -0.20    0.33     0.43        1.00\n\n\tPearson's product-moment correlation\n\ndata:  survey$mhl_post and survey$help_intent\nt = 11.073, df = 533, p-value < 2.2e-16\nalternative hypothesis: true correlation is not equal to 0\n95 percent confidence interval:\n 0.3609128 0.4989337\nsample estimates:\n      cor \n0.4324532 \n\n        r r_squared \n    0.432     0.187 \n[1] 0.361 0.499\n pearson spearman \n   0.432    0.423 \nfull_range restricted \n     0.432      0.271 \nstudents  schools \n  -0.200   -0.083 \n", plots:["../assets/plots/3-4-correlation-1.png"],
+task:'Compute the correlation between <code>stigma_post</code> and <code>help_intent</code> separately for each condition (use <code>group_by(condition) |&gt; summarise(r = cor(stigma_post, help_intent, use = "complete.obs"))</code>). Is the relationship similar in both groups?'},
+practice(R,S){
+ const t=R.int(0,3);
+ if(t===0){const sx=+(R.int(5,30)/10).toFixed(1),sy=+(R.int(5,30)/10).toFixed(1),r=+(R.int(-80,80)/100).toFixed(2),cv=+(r*sx*sy).toFixed(3);return{q:`<p>The covariance of X and Y is ${cv}. The SD of X is ${sx} and the SD of Y is ${sy}. What is the correlation r? Give two decimals.</p>`,a:+(cv/(sx*sy)).toFixed(2),hint:'two decimals',tol:0.011,sol:`<b>${(cv/(sx*sy)).toFixed(2)}.</b> \\(r = \\dfrac{\\text{cov}(X,Y)}{s_X s_Y} = \\dfrac{${cv}}{${sx} \\times ${sy}} = ${(cv/(sx*sy)).toFixed(2)}\\). Dividing by the SDs removes the units, which is why r always lies between −1 and 1.`}}
+ if(t===1){const r=+(R.pick([-1,1])*R.int(10,90)/100).toFixed(2);return{q:`<p>r = ${r}. What proportion of the variance in Y is shared with X (r²)? Give three decimals.</p>`,a:+(r*r).toFixed(3),hint:'three decimals',tol:0.0011,sol:`<b>${(r*r).toFixed(3)}.</b> r² = (${r})² = ${(r*r).toFixed(3)}, so ${(100*r*r).toFixed(1)}% of the variance is shared. The sign doesn't matter for r²: r = ${r} and r = ${-r} share the same amount.`}}
+ if(t===2){const r=+(R.int(10,60)/100).toFixed(2),n=R.pick([20,30,50,80,100,200]),tv=r*Math.sqrt(n-2)/Math.sqrt(1-r*r);return{q:`<p>In a sample of n = ${n}, r = ${r}. What is the t statistic for testing H₀: ρ = 0? Give two decimals.</p>`,a:+tv.toFixed(2),hint:'two decimals',tol:0.011,sol:`<b>${tv.toFixed(2)}.</b> \\(t = \\dfrac{r\\sqrt{n-2}}{\\sqrt{1-r^2}} = \\dfrac{${r}\\sqrt{${n-2}}}{\\sqrt{1-${+(r*r).toFixed(4)}}} = ${tv.toFixed(2)}\\), with df = ${n-2}. Two-sided p = ${(2*(1-S.pt(tv,n-2))).toFixed(4)}.`}}
+ const r=+(R.int(10,80)/100).toFixed(2),z=Math.atanh(r);return{q:`<p>Fisher's z transformation: what is \\(z = \\tanh^{-1}(r) = \\tfrac{1}{2}\\ln\\dfrac{1+r}{1-r}\\) for r = ${r}? Give three decimals.</p>`,a:+z.toFixed(3),hint:'three decimals',tol:0.0011,sol:`<b>${z.toFixed(3)}.</b> \\(\\tfrac{1}{2}\\ln(${+(1+r).toFixed(2)}/${+(1-r).toFixed(2)}) = \\tfrac{1}{2}\\ln(${((1+r)/(1-r)).toFixed(4)}) = ${z.toFixed(3)}\\). In R: <code>atanh(${r})</code>. On the z scale the SE is \\(1/\\sqrt{n-3}\\), which makes confidence intervals for r easy.`};
+},
+chapterTitle:'Correlation: measuring how two variables move together',
+chapter:`<p>Do students with more mental health knowledge also say they're more willing to seek help? Questions about whether two variables are related, and how strongly, are among the most common in social science. The <b>correlation coefficient</b> answers them with a single number between −1 and 1. It's simple to compute and easy to misread, so this chapter covers both what it measures and the traps that catch even experienced researchers.</p>
+
+<h3>Seeing a relationship</h3>
+<p>Always start with a <b>scatterplot</b>: one variable on each axis, one point per student. Look for the <b>direction</b> (do points rise or fall from left to right?), the <b>form</b> (a straight line, a curve, clusters?), the <b>strength</b> (how tightly do points follow the pattern?) and <b>unusual points</b>. A correlation summarizes only the first and third of these, and only for straight-line patterns. Anscombe's quartet (Chapter 1.2) showed four very different scatterplots with the same correlation of .82.</p>
+
+<h3>Covariance: the raw ingredient</h3>
+<p>For each student, take the deviation of X from its mean and the deviation of Y from its mean, and multiply them. If a student is above average on both, or below average on both, the product is positive. If they're above on one and below on the other, it's negative. Averaging these products gives the <b>covariance</b>:</p>
+<p>\\(\\text{cov}(X, Y) = \\dfrac{1}{n-1}\\sum (x_i - \\bar{x})(y_i - \\bar{y})\\)</p>
+<p>A positive covariance means the variables tend to move together; a negative one means they move in opposite directions. But its size depends on the units: measure literacy on a 0-to-100 scale instead of 0-to-20 and the covariance becomes five times larger, though nothing about the relationship has changed.</p>
+
+<h3>Pearson's correlation</h3>
+<p>Dividing the covariance by both SDs removes the units:</p>
+<p>\\(r = \\dfrac{\\text{cov}(X, Y)}{s_X\\, s_Y} = \\dfrac{1}{n-1}\\sum z_{x_i} z_{y_i}\\)</p>
+<p>The second form shows that r is the average product of z-scores (Chapter 2.2). <b>Pearson's r</b> always lies between −1 and 1. A value of 1 means all points lie exactly on a rising straight line, −1 means a falling straight line, and 0 means no <i>linear</i> relationship. The square, r², is the proportion of variance in one variable that is shared with the other: with r = .43, the two variables share about 19% of their variance.</p>
+<div class="example"><b>Worked example</b>In the case study, post-program literacy and help-seeking intention correlate at r = .43, 95% CI [.36, .50], t(533) = 11.07, p &lt; .001, using the 535 students with both scores. Students who know more about mental health say they're more willing to seek help. The relationship is moderate: r² ≈ .19, so literacy accounts for about a fifth of the variation in intentions, and many other factors matter.</div>
+<p>Cohen's rough benchmarks call r = .10 small, .30 medium and .50 large. In practice, correlations of .10 to .30 are typical in psychology and education, and Funder and Ozer (2019) argue that even r = .10 can matter when its effects accumulate across many people or over time.</p>
+
+<h3>Testing and estimating a correlation</h3>
+<p>To test H₀: ρ = 0 (ρ, the Greek rho, is the population correlation), convert r to a t statistic with n − 2 df:</p>
+<p>\\(t = \\dfrac{r\\sqrt{n - 2}}{\\sqrt{1 - r^2}}\\)</p>
+<p>A confidence interval is more informative, but the sampling distribution of r is skewed when ρ is far from 0, because r can't exceed 1. <b>Fisher's z transformation</b>, \\(z = \\tanh^{-1}(r)\\), makes it approximately normal with standard error \\(1/\\sqrt{n - 3}\\). Build the interval on the z scale and transform the ends back with tanh. That's exactly what <code>cor.test()</code> does, and the R lab reproduces it by hand.</p>
+
+<h3>Spearman's rank correlation</h3>
+<p><b>Spearman's ρ</b> (written \\(r_s\\)) is Pearson's r computed on the ranks of the data instead of the values. It measures whether the relationship is <b>monotonic</b>, consistently rising or falling, even if not a straight line, and it's much less sensitive to outliers. It suits ordinal data such as Likert items and skewed variables. If Pearson and Spearman correlations differ a lot, look at the scatterplot: outliers or a curved pattern are likely.</p>
+
+<h3>Traps</h3>
+<ul class="steps">
+<li><b>Correlation is not causation.</b> Literacy and help-seeking may both be caused by a third variable, such as a supportive family or a mental health class. Or the direction may be reversed: students who've sought help learn more about mental health. Only design, especially randomization, can separate these (Chapter 6.5).</li>
+<li><b>r measures only linear relationships.</b> A perfect U-shaped relationship can have r = 0. Plot first.</li>
+<li><b>Outliers can create or destroy a correlation.</b> One extreme point can turn r = .05 into r = .60. Check influence by recomputing without it, and compare with Spearman.</li>
+<li><b>Restriction of range weakens correlations.</b> If you study only students with high literacy, there's less variation in literacy, and its correlation with anything shrinks. In the R lab, restricting to students scoring 12 or more cuts the correlation substantially. This is why admissions tests correlate weakly with performance among admitted students.</li>
+<li><b>Aggregation changes correlations.</b> A correlation computed across school averages (an <b>ecological correlation</b>) can differ in size and even sign from the correlation across students. Inferring individual relationships from group data is the <b>ecological fallacy</b>.</li>
+<li><b>Unreliable measures attenuate correlations.</b> Measurement error in either variable pulls r toward 0. Spearman's correction estimates the correlation between true scores by dividing r by the square root of the product of the two reliabilities (Chapter 6.4).</li>
+</ul>
+<div class="warn"><b>Common mistake</b>Saying "the correlation is not significant, so the variables are unrelated." With n = 30, a correlation needs to be about .36 to reach p &lt; .05, so modest real correlations are routinely missed. Report r with its confidence interval: [−.05, .62] says "we don't know much", which is honest.</div>
+
+<div class="research"><b>In research</b>Correlation tables are a standard part of the results section: means, SDs and correlations among all study variables, often with reliabilities on the diagonal. In the CRMHL framework, correlations among literacy, stigma and help-seeking support the theory linking them, but because they're observational, the causal claims rest on the randomized comparison. Checking whether correlations differ across language groups is a simple first look at whether the theory holds equally for all students.</div>
+
+<div class="summary"><b>Summary</b><ul>
+<li>Plot first: direction, form, strength and unusual points.</li>
+<li>Covariance averages products of deviations; it depends on units.</li>
+<li>Pearson's r = cov/(s_X s_Y), the average product of z-scores, ranges from −1 to 1.</li>
+<li>r² is the proportion of shared variance.</li>
+<li>Test r with t on n − 2 df; build CIs with Fisher's z.</li>
+<li>Spearman's correlation uses ranks: robust and suited to monotonic or ordinal data.</li>
+<li>Beware causation claims, nonlinearity, outliers, restricted range, aggregation and unreliability.</li></ul></div>`,
 quiz:[
  {q:'r = −0.6 between screen time and sleep. This means:',o:['Screen time causes less sleep','Students with more screen time tend to sleep less','60% of students sleep less'],a:1,w:'r describes an association. Causation needs a design that rules out other explanations.'},
  {q:'r = 0.5. What share of variance is shared?',o:['5%','25%','50%'],a:1,w:'r² = 0.5² = 0.25, or 25%.'},
