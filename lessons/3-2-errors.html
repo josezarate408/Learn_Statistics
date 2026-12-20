@@ -60,6 +60,16 @@ quiz:[
  {q:'A Type I error is:',o:['Missing a real effect','Finding an effect that isn\'t there','Using the wrong test'],a:1,w:'Type I is a false positive. Type II is a false negative.'},
  {q:'You run 10 tests. The Bonferroni threshold for each is:',o:['0.05','0.01','0.005'],a:2,w:'0.05 / 10 = 0.005.'},
  {q:'Five independent tests at α = 0.05 when all nulls are true. Chance of at least one false positive?',o:['About 5%','About 23%','About 50%'],a:1,w:'1 − 0.95⁵ ≈ 0.23.'}],
+derive:`<p><b>The familywise error rate for independent tests.</b> If each of \\(m\\) independent tests has a false-positive probability \\(\\alpha\\) when its null is true, the probability that a test is <i>not</i> a false positive is \\(1 - \\alpha\\). By independence, multiply:</p>
+<div class="math-box">$$P(\\text{no false positives}) = (1 - \\alpha)^m \\;\\Rightarrow\\; \\text{FWER} = 1 - (1 - \\alpha)^m$$</div>
+<p><b>Why Bonferroni works, even without independence.</b> Let \\(A_i\\) be the event "test \\(i\\) is a false positive." The probability that at least one happens is the probability of their union, and a union can never be more likely than the sum of its parts (Boole's inequality):</p>
+<div class="math-box">$$P\\left(\\bigcup_{i=1}^{m} A_i\\right) \\le \\sum_{i=1}^{m} P(A_i) = m \\cdot \\frac{\\alpha}{m} = \\alpha$$</div>
+<p>So testing each hypothesis at \\(\\alpha/m\\) keeps the FWER at or below \\(\\alpha\\) whatever the correlation between tests. The bound is conservative when tests are positively correlated, which is why Bonferroni can cost power.</p>
+<p><b>Holm's improvement:</b> sort p-values from smallest to largest, \\(p_{(1)} \\le \\dots \\le p_{(m)}\\). Compare \\(p_{(1)}\\) with \\(\\alpha/m\\), \\(p_{(2)}\\) with \\(\\alpha/(m-1)\\), and so on, stopping at the first non-rejection. It controls the same FWER and always rejects at least as many hypotheses as Bonferroni.</p>`,
+defend:[
+{q:`Why did you correct (or not correct) for multiple comparisons?`,a:`I corrected because I tested several outcomes as a family and a false positive on any of them would lead to the same claim ("the program works"). I'd not correct for a single preregistered primary outcome, and I'd label secondary analyses as exploratory. The choice should be specified before seeing results.`},
+{q:`Why Holm or Benjamini–Hochberg rather than Bonferroni?`,a:`Holm controls the familywise error rate like Bonferroni but is uniformly more powerful. Benjamini–Hochberg controls the false discovery rate, the expected share of false positives among discoveries, which suits exploratory work with many tests where some false positives are acceptable.`},
+{q:`Prove that Bonferroni controls the familywise error rate.`,a:`By Boole's inequality, P(at least one false positive) ≤ Σ P(each false positive) = m × α/m = α. No independence assumption is needed.`}],
 read:'Cohen, <i>Modern Statistics</i>, Chapter 10, Sections 10.8–10.11 (Type I and II errors, multiple comparisons, degrees of freedom).',
 next:['3.3 t-tests and effect size','3-3-t-tests.html']
 });

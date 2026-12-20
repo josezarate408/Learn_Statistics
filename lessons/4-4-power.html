@@ -58,6 +58,19 @@ quiz:[
  {q:'Power is the probability of:',o:['Rejecting H₀ when it\'s true','Detecting an effect that really exists','Getting p < 0.05 in any study'],a:1,w:'Power = 1 − β, the chance of a true positive for a given effect size.'},
  {q:'If the effect size is halved, the sample needed for the same power is about:',o:['Twice as large','Four times as large','The same'],a:1,w:'n scales with 1/d², so halving d multiplies n by 4.'},
  {q:'A study with 20 per group reports d = 1.1 with p = 0.01. A reasonable concern is:',o:['The effect is probably larger','The effect size is probably overestimated','Nothing, it\'s significant'],a:1,w:'In small samples, only large estimates reach significance, so published effects from small studies tend to be inflated.'}],
+derive:`<p><b>Deriving the sample-size formula.</b> Take two groups of \\(n\\), known \\(\\sigma\\), and a true difference \\(\\delta\\). The test statistic is</p>
+<div class="math-box">$$Z = \\frac{\\bar{x}_1 - \\bar{x}_2}{\\sigma\\sqrt{2/n}}$$</div>
+<p>Under \\(H_0\\) it's \\(N(0,1)\\). Under the alternative, its mean shifts to</p>
+<div class="math-box">$$\\frac{\\delta}{\\sigma\\sqrt{2/n}} = d\\sqrt{\\frac{n}{2}}, \\qquad d = \\frac{\\delta}{\\sigma}$$</div>
+<p>so \\(Z \\sim N(d\\sqrt{n/2},\\, 1)\\). We reject when \\(|Z| > z_{1-\\alpha/2}\\). Ignoring the negligible chance of rejecting in the wrong tail, power is</p>
+<div class="math-box">$$1 - \\beta = P\\left(Z > z_{1-\\alpha/2}\\right) = \\Phi\\left(d\\sqrt{\\frac{n}{2}} - z_{1-\\alpha/2}\\right)$$</div>
+<p>Set power equal to \\(1 - \\beta\\). Since \\(\\Phi^{-1}(1 - \\beta) = z_{1-\\beta}\\):</p>
+<div class="math-box">$$d\\sqrt{\\frac{n}{2}} - z_{1-\\alpha/2} = z_{1-\\beta} \\;\\Rightarrow\\; n = \\frac{2\\,(z_{1-\\alpha/2} + z_{1-\\beta})^2}{d^2}$$</div>
+<p>With \\(\\alpha = 0.05\\) and 80% power, \\(z\\)-values 1.96 and 0.84 give \\(n \\approx 15.7/d^2\\) per group: about 392 for \\(d = 0.2\\), 63 for \\(d = 0.5\\) and 25 for \\(d = 0.8\\). The exact t-based answer (power.t.test) is slightly larger because \\(\\sigma\\) must be estimated.</p>`,
+defend:[
+{q:`How did you determine your sample size?`,a:`With an a priori power analysis: I set α = 0.05, power at 80% (or 90%), and an effect size based on prior studies or the smallest effect that would matter in practice, then computed the required n, with clustering or attrition adjustments where relevant. I'd report all these inputs so readers can judge them.`},
+{q:`Your study wasn't significant. Why not just compute observed power?`,a:`Post-hoc ("observed") power is a direct function of the p-value, so it adds no information: a non-significant result always has low observed power. To interpret a null result, I report the confidence interval, which shows which effect sizes the data rule out.`},
+{q:`Why does halving the effect size quadruple the sample size?`,a:`From n = 2(z₁₋α/₂ + z₁₋β)²/d², n is proportional to 1/d². Halving d multiplies 1/d² by 4.`}],
 read:'Cohen, <i>Modern Statistics</i>, Chapter 17, Sections 17.1–17.7 (estimating power and sample size, a priori vs. post-hoc power).',
 next:['5.1 Biases','5-1-biases.html']
 });

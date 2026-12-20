@@ -57,6 +57,19 @@ quiz:[
  {q:'Five incomes: 30k, 32k, 35k, 38k and 900k. Which best describes a typical income?',o:['The mean','The median','They\'re equally good'],a:1,w:'The 900k value pulls the mean far above what most people earn. The median (35k) sits with the typical values.'},
  {q:'You change the smallest value in a dataset of 9 values from 10 to 1. What happens?',o:['Only the mean changes','Only the median changes','Both change'],a:0,w:'The value stays in the first position, so the middle value doesn\'t move. The sum drops, so the mean does.'},
  {q:'Six values: 2, 3, 5, 8, 9, 12. What is the median?',o:['5','6.5','8'],a:1,w:'With an even count, average the two middle values: (5 + 8) ÷ 2 = 6.5.'}],
+derive:`<p><b>The mean is the value that minimizes squared distances.</b> Find the number \\(c\\) that makes the total squared distance to all data points as small as possible:</p>
+<div class="math-box">$$f(c) = \\sum_{i=1}^{n}(x_i - c)^2$$</div>
+<p>Take the derivative with respect to \\(c\\) and set it to zero:</p>
+<div class="math-box">$$f'(c) = -2\\sum_{i=1}^{n}(x_i - c) = 0 \\;\\Rightarrow\\; \\sum x_i = nc \\;\\Rightarrow\\; c = \\frac{1}{n}\\sum x_i = \\bar{x}$$</div>
+<p>The second derivative is \\(f''(c) = 2n > 0\\), so this is a minimum. A by-product: deviations from the mean always sum to zero, \\(\\sum (x_i - \\bar{x}) = 0\\).</p>
+<p><b>The median minimizes absolute distances.</b> Now minimize \\(g(c) = \\sum |x_i - c|\\). Moving \\(c\\) up by a tiny amount increases the distance to every point below \\(c\\) and decreases the distance to every point above it, so</p>
+<div class="math-box">$$g'(c) = \\#\\{x_i < c\\} - \\#\\{x_i > c\\}$$</div>
+<p>This is zero when as many points sit below \\(c\\) as above it, which is the definition of the median.</p>
+<p><b>Why this explains robustness.</b> Squaring makes a far-away point's pull grow with its distance squared, so one extreme value moves the mean a lot. The absolute-value criterion only counts how many points are on each side, not how far, so the median doesn't move.</p>`,
+defend:[
+{q:`Why did you report the median rather than the mean for this variable?`,a:`The distribution was skewed (or had extreme values), and the mean minimizes squared error, so it's pulled toward the tail and no longer represents a typical case. The median minimizes absolute error and depends only on order, so it's robust. I can report both so readers see the skew.`},
+{q:`If the mean is so sensitive, why do t-tests and regression use it?`,a:`For roughly symmetric data the mean is the most efficient estimator: it uses every value and has the smallest standard error. Its sampling distribution is also well understood (it's approximately normal by the central limit theorem), which is what makes t-tests and confidence intervals work. With heavy skew or outliers, robust or rank-based methods are the better choice.`},
+{q:`Prove that deviations from the mean sum to zero.`,a:`\\(\\sum (x_i - \\bar{x}) = \\sum x_i - n\\bar{x} = n\\bar{x} - n\\bar{x} = 0\\). This is the same condition you get from setting the derivative of the squared-error criterion to zero.`}],
 read:'Cohen, <i>Modern Statistics</i>, Chapter 4, Section 4.3 (central tendency).',
 next:['1.4 Spread','1-4-spread.html']
 });

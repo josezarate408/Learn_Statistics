@@ -69,6 +69,18 @@ quiz:[
  {q:'Means differ by 3 points and the pooled SD is 12. Cohen\'s d is:',o:['0.25','0.36','4'],a:0,w:'d = 3 / 12 = 0.25, a small effect.'},
  {q:'You measure the same students before and after a program. Which test fits?',o:['Two-sample t-test','Paired t-test','One-sample t-test against 0 on the raw scores'],a:1,w:'Repeated measures on the same people call for a paired test on each person\'s difference.'},
  {q:'A study of 50,000 students finds p < 0.001 with d = 0.03. The best summary is:',o:['A large, important effect','A reliably detected but tiny effect','A false positive'],a:1,w:'Huge samples make tiny effects significant. d = 0.03 is about three hundredths of a standard deviation.'}],
+derive:`<p><b>The standard error of a difference.</b> For two independent groups, the variance of a difference is the <i>sum</i> of the variances (covariance is zero):</p>
+<div class="math-box">$$\\text{Var}(\\bar{x}_1 - \\bar{x}_2) = \\text{Var}(\\bar{x}_1) + \\text{Var}(\\bar{x}_2) = \\frac{\\sigma_1^2}{n_1} + \\frac{\\sigma_2^2}{n_2}$$</div>
+<p>using \\(\\text{Var}(\\bar{x}) = \\sigma^2/n\\) from Module 2.5. Plugging in sample variances gives the Welch denominator. Welch's degrees of freedom come from the Satterthwaite approximation, which matches the variance of that estimated SE to a chi-square distribution:</p>
+<div class="math-box">$$df \\approx \\frac{\\left(\\frac{s_1^2}{n_1} + \\frac{s_2^2}{n_2}\\right)^2}{\\frac{(s_1^2/n_1)^2}{n_1 - 1} + \\frac{(s_2^2/n_2)^2}{n_2 - 1}}$$</div>
+<p><b>Student's version</b> assumes \\(\\sigma_1 = \\sigma_2\\) and estimates that common variance with the pooled variance, a weighted average of \\(s_1^2\\) and \\(s_2^2\\) weighted by their degrees of freedom, with \\(df = n_1 + n_2 - 2\\).</p>
+<p><b>Why pairing helps.</b> With paired data, analyze differences \\(d_i = x_{i,\\text{after}} - x_{i,\\text{before}}\\). Their variance is</p>
+<div class="math-box">$$\\text{Var}(d) = \\sigma_1^2 + \\sigma_2^2 - 2\\,\\text{Cov}(x_1, x_2)$$</div>
+<p>When the same students' scores are positively correlated, the covariance term shrinks the variance, so the paired test is more powerful than treating the two time points as independent groups. Ignoring the pairing would also be wrong, because the independence assumption is violated.</p>`,
+defend:[
+{q:`Why did you use Welch's t-test instead of Student's?`,a:`Welch's test doesn't assume equal population variances. When variances are equal it loses almost nothing, and when they differ (especially with unequal group sizes) Student's test can have a badly wrong false-positive rate. Testing for equal variances first and then choosing isn't recommended, so Welch is a sensible default (and R's).`},
+{q:`Why did you report Cohen's d as well as the p-value?`,a:`The p-value depends on sample size: a trivial difference becomes significant with a large n. Cohen's d expresses the difference in standard-deviation units, independent of n, so readers can judge practical importance and compare with other studies.`},
+{q:`Why a paired test for your pre-post data?`,a:`The same students were measured twice, so the scores are correlated. Analyzing within-student differences removes stable between-student variation, since Var(d) = σ₁² + σ₂² − 2Cov, which increases power. An independent-groups test would also violate the independence assumption.`}],
 read:'Cohen, <i>Modern Statistics</i>, Chapter 11, Sections 11.1–11.6 (one- and two-sample t-tests, effect size, nonparametric alternatives).',
 next:['3.4 Correlation','3-4-correlation.html']
 });

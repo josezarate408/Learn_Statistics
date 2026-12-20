@@ -77,6 +77,7 @@ ${L.intro}
 ${L.sample === false ? '' : '<p class="small mute" style="margin-top:8px">Data in the experiment are simulated for this lesson.</p>'}
 </div>
 <section><p class="mute small">The math, now that you've seen it</p><h2>${L.mathTitle}</h2><div id="math">${L.math}</div></section>
+${L.derive ? `<section id="derive"><p class="mute small">Why it works</p><h2>The derivation</h2><p class="mute">Try to predict each step before you read it. These are the arguments examiners ask for.</p>${L.derive}</section>` : ''}
 <section><p class="mute small">Do it in R</p><h2>${L.rTitle || 'Same idea, in code'}</h2>
 ${L.rIntro ? `<p>${L.rIntro}</p>` : '<p>Run the code, change a number, and run it again.</p>'}
 <label for="rcode" class="small mute">R code (editable)</label>
@@ -88,6 +89,13 @@ ${L.rIntro ? `<p>${L.rIntro}</p>` : '<p>Run the code, change a number, and run i
 </section>
 <section><p class="mute small">Check yourself</p><h2>${L.quiz.length} quick questions</h2><div id="qs"></div>
 <p id="score" class="fb" aria-live="polite" aria-atomic="true"></p></section>
+${L.defend ? `<section id="defend"><p class="mute small">Exam and committee practice</p><h2>Defend your choices</h2><p>Answer each question out loud or on paper first, then open the model answer.</p>${L.defend.map((d, i) => `<div class="q"><p>${i + 1}. ${d.q}</p><details class="exp"><summary>Show a model answer</summary><div class="why" style="margin:0 0 8px">${d.a}</div></details></div>`).join('')}</section>` : ''}
+<section><p class="mute small">Make it stick</p><h2>Explain it back</h2>
+<p>Explain the key idea of this lesson in your own words, as if to a student or an examiner. Then copy it with a feedback prompt and paste it into a Claude chat for a critique.</p>
+<label for="explain" class="small mute">Your explanation (saved in this browser)</label>
+<textarea id="explain" style="width:100%;min-height:140px;font:16px/1.5 Inter,sans-serif;border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);color:var(--ink)"></textarea>
+<div class="btns"><button id="copyex">Copy with feedback prompt</button></div>
+<p class="small mute" id="exmsg" aria-live="polite"></p></section>
 <section><p class="mute small">Go deeper</p><h2>Check it against the source</h2><p>${L.read}</p>
 ${L.next ? `<p>Next: <a href="${L.next[1]}">${L.next[0]}</a></p>` : ''}
 <button id="restart">Reset my progress</button></section>
@@ -123,7 +131,7 @@ ${L.next ? `<p>Next: <a href="${L.next[1]}">${L.next[0]}</a></p>` : ''}
     if (st.pick !== null) { unlock(); if (st.lab) api.done(); else say(L.predict.go); }
 
     // math
-    const km = () => { if (window.renderMathInElement) renderMathInElement($('math'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false }); };
+    const km = () => { if (window.renderMathInElement) renderMathInElement(document.querySelector('main'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false }); };
     const ld = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
     ld('https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js').then(() => ld('https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js')).then(km).catch(() => { });
 
@@ -142,6 +150,15 @@ ${L.next ? `<p>Next: <a href="${L.next[1]}">${L.next[0]}</a></p>` : ''}
         const res = await sh.captureR($('rcode').value, { withAutoprint: true, captureStreams: true, captureConditions: false });
         out.textContent = res.output.map(o => o.data).join('\n') || '(no output)'; sh.purge();
       } catch (e) { out.textContent = 'Live R could not start here (it runs on the GitHub Pages site). Copy the code into RStudio, or open "Show expected output" below.'; }
+    });
+
+    // explain it back
+    const ex = $('explain'); try { ex.value = localStorage.getItem(key + '-explain') || ''; } catch (e) { }
+    ex.addEventListener('input', () => { try { localStorage.setItem(key + '-explain', ex.value); } catch (e) { } });
+    $('copyex').addEventListener('click', async () => {
+      const t = ex.value.trim(); if (!t) { $('exmsg').textContent = 'Write your explanation first.'; return; }
+      const prompt = `I'm studying "${L.title}" (driving question: ${L.question.replace(/<[^>]+>/g, '')}). Here is my explanation. Critique it like a demanding exam examiner: point out anything inaccurate, vague or missing, show where I'd lose marks, then ask me one follow-up question.\n\n${t}`;
+      try { await navigator.clipboard.writeText(prompt); $('exmsg').textContent = 'Copied. Paste it into a Claude chat.'; } catch (e) { $('exmsg').textContent = 'Copy was blocked here. Select your text and copy it manually.'; }
     });
 
     // quiz

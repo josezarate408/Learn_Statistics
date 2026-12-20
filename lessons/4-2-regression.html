@@ -64,6 +64,21 @@ quiz:[
  {q:'ŷ = 20 + 5x. Predict y when x = 7.',o:['27','55','140'],a:1,w:'20 + 5 × 7 = 55.'},
  {q:'In a multiple regression, the coefficient for sleep means:',o:['The correlation between sleep and attention','The change in attention per hour of sleep, holding other predictors constant','The share of variance sleep explains'],a:1,w:'Each coefficient is a partial effect, with the other predictors held fixed.'},
  {q:'R² = 0.36 means:',o:['36% of points are on the line','The model explains 36% of the variance in y','r = 0.36'],a:1,w:'R² is the share of outcome variance explained. In simple regression, r = ±0.6 here.'}],
+derive:`<p><b>Deriving the least-squares estimates with calculus.</b> Minimize the sum of squared residuals:</p>
+<div class="math-box">$$S(b_0, b_1) = \\sum_{i=1}^{n}(y_i - b_0 - b_1 x_i)^2$$</div>
+<p>Set the partial derivative with respect to \\(b_0\\) to zero:</p>
+<div class="math-box">$$\\frac{\\partial S}{\\partial b_0} = -2\\sum (y_i - b_0 - b_1 x_i) = 0 \\;\\Rightarrow\\; b_0 = \\bar{y} - b_1\\bar{x}$$</div>
+<p>So the line always passes through \\((\\bar{x}, \\bar{y})\\). Now the derivative with respect to \\(b_1\\), substituting \\(b_0\\):</p>
+<div class="math-box">$$\\frac{\\partial S}{\\partial b_1} = -2\\sum x_i\\big[(y_i - \\bar{y}) - b_1(x_i - \\bar{x})\\big] = 0 \\;\\Rightarrow\\; b_1 = \\frac{\\sum x_i(y_i - \\bar{y})}{\\sum x_i(x_i - \\bar{x})}$$</div>
+<p>Because \\(\\sum \\bar{x}(y_i - \\bar{y}) = 0\\) and \\(\\sum \\bar{x}(x_i - \\bar{x}) = 0\\), you can replace \\(x_i\\) with \\(x_i - \\bar{x}\\) in both sums:</p>
+<div class="math-box">$$b_1 = \\frac{\\sum (x_i - \\bar{x})(y_i - \\bar{y})}{\\sum (x_i - \\bar{x})^2} = \\frac{\\text{cov}(x, y)}{s_x^2} = r\\frac{s_y}{s_x}$$</div>
+<p><b>Consequences you can quote:</b> the two "normal equations" above say the residuals sum to zero and are uncorrelated with \\(x\\). In matrix form, for any number of predictors, the same conditions are \\(X^\\top(y - Xb) = 0\\), giving</p>
+<div class="math-box">$$X^\\top X\\, b = X^\\top y \\;\\Rightarrow\\; \\hat{\\beta} = (X^\\top X)^{-1} X^\\top y$$</div>
+<p>In simple regression, \\(R^2 = r^2\\).</p>`,
+defend:[
+{q:`Why did you include those covariates in your regression?`,a:`To estimate the association between my predictor and the outcome holding them constant. I chose covariates on substantive grounds, as plausible confounders that affect both predictor and outcome, specified in advance, not because they were significant. I avoided adjusting for variables that are consequences of the predictor (mediators or colliders).`},
+{q:`How did you check the model's assumptions?`,a:`I plotted residuals against fitted values (for nonlinearity and unequal variance), checked a Q-Q plot of residuals, looked for influential points with Cook's distance, and considered whether observations were independent. Where variance was unequal I'd use robust standard errors; for clustered data, a multilevel model.`},
+{q:`Derive the least-squares slope.`,a:`Minimize Σ(yᵢ − b₀ − b₁xᵢ)². Setting ∂/∂b₀ = 0 gives b₀ = ȳ − b₁x̄; setting ∂/∂b₁ = 0 and substituting gives b₁ = Σ(xᵢ − x̄)(yᵢ − ȳ) / Σ(xᵢ − x̄)², which equals r·s_y/s_x.`}],
 read:'Cohen, <i>Modern Statistics</i>, Chapter 15, Sections 15.1–15.12 (the GLM, evaluating models, standardized coefficients, assumptions).',
 next:['4.3 Permutation tests and bootstrapping','4-3-permutation.html']
 });

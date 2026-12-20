@@ -68,6 +68,16 @@ quiz:[
  {q:'A server error randomly deleted 10% of responses. This is:',o:['MCAR','MAR','MNAR'],a:0,w:'Missingness unrelated to any variable is MCAR.'},
  {q:'Under MAR, complete-case analysis is:',o:['Always unbiased','Potentially biased, but fixable using the observed predictors of missingness','Impossible to correct'],a:1,w:'Multiple imputation or full-information maximum likelihood can use observed variables to correct MAR bias.'},
  {q:'Why is replacing missing values with the mean a poor choice?',o:['It\'s too slow','It understates variability and weakens relationships','It changes the mean'],a:1,w:'Every imputed value sits exactly at the mean, which shrinks the SD and correlations.'}],
+derive:`<p><b>Where Rubin's rules come from.</b> The <b>law of total variance</b> splits the uncertainty in an estimate \\(Q\\) into two parts, conditioning on the missing values \\(Y_{\\text{mis}}\\):</p>
+<div class="math-box">$$\\text{Var}(Q) = \\underbrace{E\\big[\\text{Var}(Q \\mid Y_{\\text{mis}})\\big]}_{\\text{ordinary sampling variance}} + \\underbrace{\\text{Var}\\big(E[Q \\mid Y_{\\text{mis}}]\\big)}_{\\text{uncertainty about the missing values}}$$</div>
+<p>With \\(m\\) imputed datasets, the first term is estimated by the average within-imputation variance \\(\\bar{U}\\), and the second by the between-imputation variance \\(B\\) of the \\(m\\) estimates. Because \\(B\\) is computed from only \\(m\\) draws, it's inflated by \\((1 + 1/m)\\):</p>
+<div class="math-box">$$T = \\bar{U} + \\left(1 + \\frac{1}{m}\\right)B$$</div>
+<p>Single imputation drops the \\(B\\) term entirely, which is why it gives standard errors that are too small.</p>
+<p><b>Why complete cases are unbiased under MCAR.</b> If missingness is independent of all data, the students with complete data are a simple random subsample of the full sample, so any estimate from them is unbiased, just based on a smaller n. Under MAR or MNAR, the complete cases are a selected subsample.</p>`,
+defend:[
+{q:`How did you handle missing data, and why that method?`,a:`I described the amount and pattern of missingness, then used multiple imputation (or full-information maximum likelihood) including variables that predict missingness and the outcome, which gives unbiased estimates under MAR and correct standard errors via Rubin's rules. I didn't use mean imputation, which shrinks variance, or listwise deletion, which is biased unless data are MCAR.`},
+{q:`How do you know your data are missing at random?`,a:`I can't know it from the data alone: MAR versus MNAR isn't testable. I can show that missingness relates to observed variables, which makes MAR more plausible once they're included, and I run a sensitivity analysis (for example, shifting imputed values by a plausible amount) to see whether conclusions hold under MNAR departures.`},
+{q:`How many imputations did you use?`,a:`Enough that results are stable across runs. A common rule is at least as many imputations as the percentage of incomplete cases (for example, 30 for 30% incomplete), and more for precise p-values or standard errors.`}],
 read:'van Buuren, <a href="https://stefvanbuuren.name/fimd/">Flexible Imputation of Missing Data</a>, Chapters 1–2. Cohen, <i>Modern Statistics</i>, Section 7.8 introduces missing data.',
 next:['6.4 Measurement, CFA and SEM','6-4-measurement-sem.html']
 });

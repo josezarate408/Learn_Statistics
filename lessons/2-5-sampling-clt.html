@@ -55,6 +55,16 @@ quiz:[
  {q:'σ = 10, n = 25. What is the standard error of the mean?',o:['0.4','2','10'],a:1,w:'SE = 10 / √25 = 10 / 5 = 2.'},
  {q:'The central limit theorem says that, for large n:',o:['The data become normal','The sample means are approximately normal','The SD shrinks to 0'],a:1,w:'The CLT is about the distribution of the sample mean, not the raw data.'},
  {q:'A survey only reaches students whose parents answer email. Doubling the sample size will:',o:['Fix the bias','Make the biased estimate more precise','Make the estimate less precise'],a:1,w:'More data reduces random error, not systematic bias. You get a sharper estimate of the wrong population.'}],
+derive:`<p><b>Deriving the standard error of the mean.</b> Let \\(x_1, \\dots, x_n\\) be independent draws, each with mean \\(\\mu\\) and variance \\(\\sigma^2\\). First, the mean of \\(\\bar{x}\\):</p>
+<div class="math-box">$$E[\\bar{x}] = E\\left[\\frac{1}{n}\\sum x_i\\right] = \\frac{1}{n}\\sum E[x_i] = \\frac{1}{n}\\cdot n\\mu = \\mu$$</div>
+<p>So \\(\\bar{x}\\) is unbiased. Now its variance, using two rules: constants come out squared, \\(\\text{Var}(cX) = c^2\\text{Var}(X)\\), and variances of <i>independent</i> variables add:</p>
+<div class="math-box">$$\\text{Var}(\\bar{x}) = \\frac{1}{n^2}\\,\\text{Var}\\left(\\sum x_i\\right) = \\frac{1}{n^2}\\sum \\text{Var}(x_i) = \\frac{1}{n^2}\\cdot n\\sigma^2 = \\frac{\\sigma^2}{n}$$</div>
+<p>Taking the square root gives the standard error, \\(\\sigma/\\sqrt{n}\\). Independence is doing real work here: if observations are correlated (students in the same school), the covariance terms don't vanish and the variance is larger. That's the design effect in Module 6.2.</p>
+<p><b>The central limit theorem</b> goes further: it says the <i>shape</i> of the distribution of \\((\\bar{x} - \\mu)/(\\sigma/\\sqrt{n})\\) approaches the standard normal as \\(n\\) grows, for any population with finite variance. Its proof uses characteristic (or moment-generating) functions and belongs to a mathematical statistics course; what you should be able to state precisely is its conditions: independent, identically distributed observations with finite variance.</p>`,
+defend:[
+{q:`Your outcome is skewed. Why is a t-test still reasonable?`,a:`The t-test is about the sampling distribution of the mean, not the raw data. By the central limit theorem that distribution is approximately normal for large enough n. With moderate skew and n of 30 or more per group, the approximation is usually good; with heavy skew or small samples I'd check with a permutation test or bootstrap.`},
+{q:`Derive the standard error of the mean.`,a:`For independent observations with variance σ², Var(x̄) = Var(Σxᵢ)/n² = nσ²/n² = σ²/n, so SE = σ/√n. The key assumption is independence; correlated observations make the true SE larger.`},
+{q:`Why doesn't a larger sample fix a biased sample?`,a:`The standard error shrinks with √n, which reduces random error. Bias is systematic: a non-representative sample estimates the wrong quantity, and more data just makes that wrong estimate more precise.`}],
 read:'Cohen, <i>Modern Statistics</i>, Chapter 9, Sections 9.1–9.6 (sampling, standard error, the law of large numbers and the CLT).',
 next:['2.6 Cleaning data in R','2-6-cleaning-in-r.html']
 });

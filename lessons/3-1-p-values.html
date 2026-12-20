@@ -52,6 +52,19 @@ quiz:[
  {q:'p = 0.20 in a small study. The best conclusion is:',o:['The program has no effect','The data are not strong enough to rule out no effect','There\'s a 20% chance the program works'],a:1,w:'A non-significant result means the data are compatible with no effect, not that no effect is proven.'},
  {q:'The null hypothesis in a two-group study usually states that:',o:['The groups differ','The population means are equal','The sample means are equal'],a:1,w:'Hypotheses are about populations. Sample means almost never match exactly.'},
  {q:'A p-value is computed assuming:',o:['The alternative is true','The null hypothesis is true','The sample is large'],a:1,w:'Everything about a p-value is calculated in the hypothetical world where H₀ is true.'}],
+derive:`<p><b>Why we use the t distribution instead of the normal.</b> If data are normal with known \\(\\sigma\\), the standardized mean is exactly standard normal:</p>
+<div class="math-box">$$Z = \\frac{\\bar{x} - \\mu}{\\sigma/\\sqrt{n}} \\sim N(0, 1)$$</div>
+<p>But \\(\\sigma\\) is unknown, so we plug in \\(s\\). Rewrite the result as a ratio:</p>
+<div class="math-box">$$T = \\frac{\\bar{x} - \\mu}{s/\\sqrt{n}} = \\frac{(\\bar{x} - \\mu)/(\\sigma/\\sqrt{n})}{\\sqrt{s^2/\\sigma^2}} = \\frac{Z}{\\sqrt{V/(n-1)}}, \\qquad V = \\frac{(n-1)s^2}{\\sigma^2}$$</div>
+<p>For normal data, two facts hold: \\(V\\) follows a chi-square distribution with \\(n - 1\\) degrees of freedom, and \\(V\\) is independent of \\(\\bar{x}\\). A standard normal divided by the square root of an independent chi-square over its degrees of freedom is, by definition, a <b>t distribution with \\(n - 1\\) df</b>.</p>
+<p>The extra uncertainty from estimating \\(\\sigma\\) gives the t distribution heavier tails than the normal, so critical values are larger (2.09 instead of 1.96 for 19 df). As \\(n\\) grows, \\(s\\) becomes a precise estimate of \\(\\sigma\\) and \\(t_{n-1}\\) approaches \\(N(0,1)\\).</p>
+<p><b>The p-value, formally:</b> with a two-sided test and observed statistic \\(t_{\\text{obs}}\\),</p>
+<div class="math-box">$$p = P\\big(|T| \\ge |t_{\\text{obs}}| \\;\\big|\\; H_0\\big) = 2\\,\\big[1 - F_{t,\\,df}(|t_{\\text{obs}}|)\\big]$$</div>
+<p>where \\(F_{t,df}\\) is the t distribution's cumulative distribution function. When \\(H_0\\) is true (and assumptions hold), p-values are uniformly distributed between 0 and 1, which is exactly why rejecting when \\(p < 0.05\\) gives a 5% false-positive rate.</p>`,
+defend:[
+{q:`Define a p-value precisely.`,a:`The probability, computed assuming the null hypothesis and the model's assumptions are true, of obtaining a test statistic at least as extreme as the one observed. It is not the probability that the null hypothesis is true, and it doesn't measure effect size.`},
+{q:`Why did you use a two-sided test?`,a:`Before seeing the data, I had no basis to rule out an effect in the unexpected direction, and a harmful effect would matter. A one-sided test is only justified when the opposite direction is impossible or genuinely irrelevant, and it must be specified in advance.`},
+{q:`Your result was p = 0.08. Does that show the program doesn't work?`,a:`No. It means the data aren't strong enough to rule out no effect at α = 0.05. The confidence interval tells me what effect sizes remain plausible; if it includes meaningful benefits, the study was inconclusive rather than negative, possibly because it was underpowered.`}],
 read:'Cohen, <i>Modern Statistics</i>, Chapter 10, Sections 10.1–10.7 (hypotheses and p-values, including common misinterpretations in 10.6).',
 next:['3.2 Errors and multiple comparisons','3-2-errors.html']
 });

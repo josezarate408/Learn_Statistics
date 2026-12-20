@@ -64,6 +64,16 @@ quiz:[
  {q:'Why can the z > 3 rule miss real outliers?',o:['It only works on small samples','Outliers inflate the SD, shrinking all z-scores','It ignores the mean'],a:1,w:'Extreme values increase the standard deviation, so even unusual points end up with modest z-scores. This is masking.'},
  {q:'Q1 = 20, Q3 = 30. Where is the upper Tukey fence?',o:['35','45','60'],a:1,w:'IQR = 10, so the upper fence is 30 + 1.5 × 10 = 45.'},
  {q:'Students with the highest anxiety skip the anxiety questions. Deleting incomplete cases will likely:',o:['Have no effect','Underestimate average anxiety','Overestimate average anxiety'],a:1,w:'The missing answers are disproportionately high, so the students left look less anxious than the full group.'}],
+derive:`<p><b>Why the z > 3 rule can fail in small samples.</b> How large can a z-score get? Consider the most extreme case: \\(n - 1\\) values are identical (say 0) and one value is \\(a\\). Then the mean is \\(a/n\\), and the extreme value's deviation is \\(a - a/n = a(n-1)/n\\). The sample variance is</p>
+<div class="math-box">$$s^2 = \\frac{1}{n-1}\\left[(n-1)\\left(\\frac{a}{n}\\right)^2 + \\left(\\frac{a(n-1)}{n}\\right)^2\\right] = \\frac{a^2}{n^2}\\cdot\\frac{(n-1) + (n-1)^2}{n-1} = \\frac{a^2}{n}$$</div>
+<p>so \\(s = a/\\sqrt{n}\\) and the extreme value's z-score is</p>
+<div class="math-box">$$z_{\\max} = \\frac{a(n-1)/n}{a/\\sqrt{n}} = \\frac{n-1}{\\sqrt{n}}$$</div>
+<p>This configuration gives the largest z-score possible in a sample of size \\(n\\) (Shiffler, 1988). For \\(n = 10\\), \\(z_{\\max} = 9/\\sqrt{10} \\approx 2.85\\): the "|z| > 3" rule <i>cannot</i> flag anything in a sample of 10, however wild the value. For \\(n = 20\\), the ceiling is about 4.25. The outlier inflates \\(s\\) and caps its own z-score, which is the masking you saw.</p>
+<p>The quartiles used by Tukey's fences don't have this problem, because a single extreme value barely moves them.</p>`,
+defend:[
+{q:`Why did you remove (or keep) those outliers?`,a:`I set the rule before seeing results (for example, Tukey's fences, or values outside the possible range), applied it consistently, reported how many values it flagged, and showed results with and without them. I removed values only when they were impossible or clearly errors; unusual but plausible values I kept, or handled with robust methods.`},
+{q:`Why the IQR rule rather than a z-score cutoff?`,a:`Z-scores depend on the mean and SD, which outliers inflate, so outliers can mask each other. In small samples a |z| > 3 rule may be mathematically unable to flag anything (the maximum possible z is (n − 1)/√n). Quartiles are robust, so the IQR rule isn't distorted by the values it's trying to detect.`},
+{q:`How did you handle missing data, and why?`,a:`I first examined how much was missing and whether missingness related to other variables. Deleting incomplete cases is only unbiased if data are missing completely at random; otherwise I'd use multiple imputation or maximum likelihood under a missing-at-random assumption, and run a sensitivity analysis for missing-not-at-random (Module 6.3).`}],
 read:'Cohen, <i>Modern Statistics</i>, Chapter 7, Sections 7.5–7.8 (outliers and missing data).',
 next:['2.4 Probability','2-4-probability.html']
 });

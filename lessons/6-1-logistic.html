@@ -60,6 +60,20 @@ quiz:[
  {q:'A probability of 0.75 corresponds to odds of:',o:['0.75','3','4'],a:1,w:'0.75 / 0.25 = 3, or 3 to 1.'},
  {q:'β₁ = 0.69 for a predictor. The odds ratio is about:',o:['0.69','1.69','2'],a:2,w:'e^0.69 ≈ 2, so each unit doubles the odds.'},
  {q:'Which GLM fits the number of counseling visits per student?',o:['Logistic','Poisson','Linear with a normal outcome'],a:1,w:'Counts are non-negative integers, which suits a Poisson (or negative binomial) model.'}],
+derive:`<p><b>From log-odds to the S-curve.</b> Write \\(\\eta = \\beta_0 + \\beta_1 x\\) and solve \\(\\log\\big(p/(1-p)\\big) = \\eta\\) for \\(p\\):</p>
+<div class="math-box">$$\\frac{p}{1-p} = e^{\\eta} \\;\\Rightarrow\\; p = e^{\\eta}(1 - p) \\;\\Rightarrow\\; p\\,(1 + e^{\\eta}) = e^{\\eta} \\;\\Rightarrow\\; p = \\frac{e^{\\eta}}{1 + e^{\\eta}} = \\frac{1}{1 + e^{-\\eta}}$$</div>
+<p><b>Why \\(e^{\\beta_1}\\) is an odds ratio.</b> Compare the odds at \\(x + 1\\) and at \\(x\\):</p>
+<div class="math-box">$$\\frac{\\text{odds}(x+1)}{\\text{odds}(x)} = \\frac{e^{\\beta_0 + \\beta_1(x+1)}}{e^{\\beta_0 + \\beta_1 x}} = e^{\\beta_1}$$</div>
+<p>It doesn't depend on \\(x\\), so a one-unit change multiplies the odds by the same factor everywhere, even though the change in probability varies along the curve.</p>
+<p><b>Maximum likelihood.</b> Each student contributes \\(p_i\\) if \\(y_i = 1\\) and \\(1 - p_i\\) if \\(y_i = 0\\), so the log-likelihood is</p>
+<div class="math-box">$$\\ell(\\beta) = \\sum_{i=1}^{n}\\big[y_i \\log p_i + (1 - y_i)\\log(1 - p_i)\\big]$$</div>
+<p>Using \\(dp/d\\eta = p(1-p)\\), the derivative with respect to \\(\\beta_1\\) simplifies to</p>
+<div class="math-box">$$\\frac{\\partial \\ell}{\\partial \\beta_1} = \\sum_{i=1}^{n}(y_i - p_i)\\,x_i$$</div>
+<p>Setting this (and the \\(\\beta_0\\) version, \\(\\sum (y_i - p_i) = 0\\)) to zero has no closed-form solution, so software iterates: Newton–Raphson, called iteratively reweighted least squares for GLMs. The "Fit" button in the experiment ran exactly this.</p>`,
+defend:[
+{q:`Why logistic regression instead of ordinary regression on the 0/1 outcome?`,a:`A linear model can predict probabilities below 0 or above 1, assumes constant error variance (impossible for a binary outcome, whose variance is p(1 − p)), and assumes the effect on probability is the same everywhere. Logistic regression keeps predictions between 0 and 1 and models a constant effect on the log-odds.`},
+{q:`Interpret an odds ratio of 0.66 for stigma.`,a:`Each one-point increase in stigma multiplies the odds of seeking help by 0.66, a 34% reduction in the odds, holding other predictors constant. Because odds aren't probabilities, I'd also report predicted probabilities at meaningful stigma values.`},
+{q:`Why can an odds ratio be misleading when the outcome is common?`,a:`When the outcome is common (say over 10–20%), the odds ratio is further from 1 than the risk ratio, so reading it as "times as likely" overstates the effect. Reporting predicted probabilities or risk differences avoids that.`}],
 read:'Gelman, Hill & Vehtari, <a href="https://avehtari.github.io/ROS-Examples">Regression and Other Stories</a>, Chapters 13–15. Cohen, <i>Modern Statistics</i>, Section 15.12 gives a brief overview of other regression models.',
 next:['6.2 Multilevel models','6-2-multilevel.html']
 });

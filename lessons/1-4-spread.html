@@ -59,6 +59,22 @@ quiz:[
  {q:'Class A has SD = 4 and Class B has SD = 15, with the same mean. What does that tell you?',o:['Class B scored higher','Class B\'s scores are more spread out','Class B is larger'],a:1,w:'SD measures spread around the mean. It says nothing about the mean itself or sample size.'},
  {q:'Which measure is least affected by one extreme value?',o:['Variance','Standard deviation','IQR'],a:2,w:'The IQR only uses the 25th and 75th percentiles, so extreme values in the tails don\'t change it.'},
  {q:'Scores of 4, 6 and 8 have a mean of 6. What is the sample variance?',o:['2.67','4','8'],a:1,w:'Squared deviations: 4 + 0 + 4 = 8. Divide by n − 1 = 2 to get 4.'}],
+derive:`<p><b>Why divide by \\(n - 1\\)?</b> We want an estimator whose average value, across all possible samples, equals the population variance \\(\\sigma^2\\). Start by splitting each deviation from the sample mean into two parts, using the population mean \\(\\mu\\):</p>
+<div class="math-box">$$x_i - \\bar{x} = (x_i - \\mu) - (\\bar{x} - \\mu)$$</div>
+<p>Square and sum over all \\(n\\) values:</p>
+<div class="math-box">$$\\sum (x_i - \\bar{x})^2 = \\sum (x_i - \\mu)^2 - 2(\\bar{x} - \\mu)\\sum (x_i - \\mu) + n(\\bar{x} - \\mu)^2$$</div>
+<p>Because \\(\\sum (x_i - \\mu) = n(\\bar{x} - \\mu)\\), the middle term equals \\(-2n(\\bar{x}-\\mu)^2\\), so</p>
+<div class="math-box">$$\\sum (x_i - \\bar{x})^2 = \\sum (x_i - \\mu)^2 - n(\\bar{x} - \\mu)^2$$</div>
+<p>Now take expectations. Each \\(E[(x_i - \\mu)^2] = \\sigma^2\\), and \\(E[(\\bar{x} - \\mu)^2] = \\text{Var}(\\bar{x}) = \\sigma^2/n\\) (derived in Module 2.5). So</p>
+<div class="math-box">$$E\\left[\\sum (x_i - \\bar{x})^2\\right] = n\\sigma^2 - n\\cdot\\frac{\\sigma^2}{n} = (n - 1)\\,\\sigma^2$$</div>
+<p>Dividing by \\(n - 1\\) gives an estimator whose expected value is exactly \\(\\sigma^2\\):</p>
+<div class="math-box">$$E[s^2] = E\\left[\\frac{1}{n-1}\\sum (x_i - \\bar{x})^2\\right] = \\sigma^2$$</div>
+<p><b>Intuition:</b> the sample mean is fitted to the data, so the data sit closer to \\(\\bar{x}\\) than to \\(\\mu\\). The deviations are also constrained to sum to zero, so only \\(n - 1\\) of them are free to vary: one degree of freedom was used up estimating the mean.</p>
+<p class="mute">A subtle exam point: \\(s^2\\) is unbiased for \\(\\sigma^2\\), but \\(s\\) is slightly biased low for \\(\\sigma\\), because the square root is a concave function (Jensen's inequality). The bias is small and usually ignored.</p>`,
+defend:[
+{q:`Why does the sample variance divide by n − 1 instead of n?`,a:`Because deviations are measured from the sample mean, which is fitted to the data, the sum of squared deviations is on average \\((n-1)\\sigma^2\\), not \\(n\\sigma^2\\). Dividing by \\(n - 1\\) makes \\(s^2\\) an unbiased estimator of \\(\\sigma^2\\). Equivalently, one degree of freedom is spent estimating the mean.`},
+{q:`Why report the SD rather than the variance?`,a:`The SD is in the original units (points, hours), so readers can interpret it directly. The variance is in squared units, which is useful for the math (variances of independent quantities add) but hard to interpret.`},
+{q:`When would you report the IQR instead of the SD?`,a:`When the data are skewed or have outliers. The SD squares deviations, so extreme values dominate it; the IQR uses only the quartiles and describes the middle half of the data. I'd pair the IQR with the median.`}],
 read:'Cohen, <i>Modern Statistics</i>, Chapter 4, Section 4.4 (measures of dispersion).',
 next:['2.1 Simulating data','2-1-simulation.html']
 });
