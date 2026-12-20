@@ -52,6 +52,44 @@ table(cut(scores, breaks = seq(20, 110, by = 10)))
 `, expected:"[1] 9\n\n(43.7,70.8]   (70.8,98] \n         93         107 \n\n  (20,30]   (30,40]   (40,50]   (50,60]   (60,70]   (70,80]   (80,90]  (90,100] \n        0         0         9        47        37        29        59        19 \n(100,110] \n        0 \n"},
 rIntro:'Plots show up in RStudio. In the box below, R prints the bin counts instead, so you can see the same effect as numbers.',
 task:'Change <code>breaks = 2</code> to <code>breaks = 3</code>, then <code>6</code>. How many bins do you need before the two groups separate?',
+r2:{title:'Visualizing the study with ggplot2', data:'school_survey.csv', pkgs:['ggplot2'],
+intro:`<p>Four graphs every researcher needs: a histogram (one variable's shape), a violin-and-box plot (comparing groups), small multiples (the same graph for each subgroup) and a sorted bar chart (categories). APA figures need clear axis labels with units, no chart junk, and a caption that states what the figure shows.</p>`,
+code2:String.raw`
+library(ggplot2)
+survey <- read.csv("school_survey.csv")
+
+# 1. Histogram: binwidth is your choice (try 0.5, 1 and 3)
+ggplot(survey, aes(x = mhl_pre)) +
+  geom_histogram(binwidth = 1, fill = "#e8643c", colour = "white") +
+  labs(x = "Mental health literacy before the program (0-20)", y = "Number of students") +
+  theme_minimal()
+
+# 2. Compare groups: change in literacy by condition
+ggplot(subset(survey, !is.na(mhl_post)), aes(x = condition, y = mhl_post - mhl_pre, fill = condition)) +
+  geom_violin(alpha = 0.5) +
+  geom_boxplot(width = 0.15, outlier.shape = NA) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  labs(x = NULL, y = "Change in literacy score (post - pre)") +
+  theme_minimal() + theme(legend.position = "none")
+
+# 3. Small multiples: sleep in each grade
+ggplot(survey, aes(x = sleep_hrs)) +
+  geom_histogram(binwidth = 0.5, fill = "#2f6fe0", colour = "white") +
+  facet_wrap(~ grade, ncol = 1, labeller = label_both) +
+  labs(x = "Hours of sleep", y = "Students") +
+  theme_minimal()
+
+# 4. Sorted bar chart for a categorical variable
+ggplot(survey, aes(y = reorder(home_language, home_language, length))) +
+  geom_bar(fill = "#7a5af0") +
+  labs(x = "Students", y = "Language spoken at home") +
+  theme_minimal()
+`, expected2:"", plots:["../assets/plots/1-2-visualizing-1.png", "../assets/plots/1-2-visualizing-2.png", "../assets/plots/1-2-visualizing-3.png", "../assets/plots/1-2-visualizing-4.png"],
+task:'In plot 1, change <code>binwidth</code> to 3, then 0.5. Which setting hides the shape, and which shows noise? Then add <code>facet_wrap(~ condition)</code> to plot 1.'},
+practice(R,S){
+ if(R.r()<.5){const n=R.pick([16,32,50,64,100,128,200,256,500,1000,2000]),k=Math.ceil(Math.log2(n))+1;return{q:`<p>Using Sturges' rule, how many bins should a histogram of <b>n = ${n}</b> values have?</p>`,a:k,sol:`<b>${k}.</b> \\(\\log_2 ${n} \\approx ${Math.log2(n).toFixed(2)}\\); round up to ${Math.ceil(Math.log2(n))}, then add 1.`}}
+ const lo=R.int(0,40),hi=lo+R.int(20,80),k=R.pick([4,5,8,10,16,20]),h=(hi-lo)/k;return{q:`<p>Scores range from <b>${lo}</b> to <b>${hi}</b>. With <b>${k}</b> equal-width bins, how wide is each bin? Give two decimals if needed.</p>`,a:+h.toFixed(2),hint:'two decimals',sol:`<b>${+h.toFixed(2)}.</b> \\(h = (\\max - \\min)/k = (${hi} - ${lo})/${k} = ${h.toFixed(2)}\\).`};
+},
 quiz:[
  {q:'You want to compare the number of students in each grade level. Which plot fits?',o:['Histogram','Bar plot','Scatterplot'],a:1,w:'Grade levels are categories, so bars of counts fit. Histograms are for numeric variables split into ranges.'},
  {q:'Using Sturges\' rule, how many bins for n = 64 values?',o:['6','7','8'],a:1,w:'log₂ 64 = 6 exactly, so k = 6 + 1 = 7.'},

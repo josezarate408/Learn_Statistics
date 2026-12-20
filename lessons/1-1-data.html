@@ -62,6 +62,40 @@ mean(survey$sleep_hrs)        # mean: fine for numeric data
 `, expected:"'data.frame':\t5 obs. of  5 variables:\n $ school_id        : Factor w/ 3 levels \"101\",\"102\",\"205\": 1 2 3 1 2\n $ language         : Factor w/ 3 levels \"English\",\"Spanish\",..: 2 1 3 1 2\n $ talk_to_counselor: Ord.factor w/ 5 levels \"strongly disagree\"<..: 4 3 5 2 4\n $ visits           : int  0 2 1 0 3\n $ sleep_hrs        : num  7.5 6.25 8 5.75 7\n\nEnglish Spanish Tagalog \n      2       2       1 \n[1] 4\n[1] 6.9\n"},
 rIntro:'In R, the type you give a column controls what R will let you do with it. <code>factor()</code> marks categories, and <code>ordered = TRUE</code> marks ordinal ones.',
 task:'Try <code>mean(survey$school_id)</code>. R refuses and returns <code>NA</code> with a warning. That warning is R protecting you from averaging labels.',
+r2:{title:'Variable types and describing your sample', data:'school_survey.csv', pkgs:['dplyr'],
+intro:`<p>Before any analysis, tell R what each variable is: categories become factors, ordered categories become ordered factors, and 0/1 codes get labels. Then you'll describe the sample the way a methods section does, and generate an APA-style participants sentence directly from the data.</p>`,
+code2:String.raw`
+library(dplyr, warn.conflicts = FALSE)
+survey <- read.csv("school_survey.csv")
+
+# Give each variable the right type
+survey <- survey |>
+  mutate(across(c(school_id, condition, gender, home_language), factor),
+         grade = factor(grade, levels = 6:8, ordered = TRUE),
+         sought_help = factor(sought_help, levels = 0:1, labels = c("no", "yes")))
+str(survey[, c("school_id", "grade", "gender", "home_language", "sought_help", "stigma_post")])
+
+# Sample size at each level of the design
+c(students = nrow(survey), schools = nlevels(survey$school_id))
+
+# Counts and percentages for categorical variables
+survey |> count(gender) |> mutate(pct = round(100 * n / sum(n), 1))
+survey |> count(home_language, sort = TRUE) |> mutate(pct = round(100 * n / sum(n), 1))
+survey |> count(grade)
+
+# An APA-style participants sentence built from the data
+pct <- function(x, level) 100 * mean(x == level)
+sprintf("The sample included %d students in %d schools (%.1f%% girls, %.1f%% boys, %.1f%% nonbinary); %.1f%% were first-generation students.",
+  nrow(survey), nlevels(survey$school_id),
+  pct(survey$gender, "girl"), pct(survey$gender, "boy"), pct(survey$gender, "nonbinary"),
+  100 * mean(survey$first_gen))
+`, expected2:"'data.frame':\t600 obs. of  6 variables:\n $ school_id    : Factor w/ 20 levels \"S01\",\"S02\",\"S03\",..: 1 1 1 1 1 1 1 1 1 1 ...\n $ grade        : Ord.factor w/ 3 levels \"6\"<\"7\"<\"8\": 1 3 3 2 1 1 3 2 3 1 ...\n $ gender       : Factor w/ 3 levels \"boy\",\"girl\",\"nonbinary\": 2 2 1 2 2 2 2 1 2 1 ...\n $ home_language: Factor w/ 5 levels \"English\",\"Other\",..: 3 1 1 4 1 1 1 2 4 3 ...\n $ sought_help  : Factor w/ 2 levels \"no\",\"yes\": 1 2 NA 1 1 NA 1 2 1 NA ...\n $ stigma_post  : num  2.75 4 NA 2 2.75 NA 2.25 2.5 3.5 NA ...\nstudents  schools \n     600       20 \n     gender   n  pct\n1       boy 276 46.0\n2      girl 302 50.3\n3 nonbinary  22  3.7\n  home_language   n  pct\n1       English 210 35.0\n2       Spanish 195 32.5\n3       Tagalog  66 11.0\n4    Vietnamese  65 10.8\n5         Other  64 10.7\n  grade   n\n1     6 177\n2     7 205\n3     8 218\n[1] \"The sample included 600 students in 20 schools (50.3% girls, 46.0% boys, 3.7% nonbinary); 54.7% were first-generation students.\"\n", plots:[],
+task:'Add the percentage of students speaking Spanish at home to the participants sentence. Then try <code>median(as.integer(survey$grade))</code>: why does that work for an ordered factor?'},
+practice(R,S){
+ const T=['Nominal','Ordinal','Discrete numeric','Continuous numeric'];
+ const V=[['Student\'s favorite subject (math, art, science…)',0,'Categories with no natural order.'],['Classroom number painted on the door (101, 214…)',0,'Numbers used as labels.'],['Race or ethnicity category',0,'Categories with no inherent order.'],['Self-rated stress: low, medium, high',1,'Ordered, but the gaps aren\'t guaranteed equal.'],['Class rank (1st, 2nd, 3rd…)',1,'Ordered positions; the distance between ranks varies.'],['Likert item: strongly disagree → strongly agree',1,'Ordered categories.'],['Number of siblings',2,'Whole-number counts.'],['Number of school absences this term',2,'Counts of events.'],['Number of counselor visits',2,'Counts.'],['Time to finish a reading task (seconds)',3,'A measured quantity that can take any value in a range.'],['Body temperature (°C)',3,'Measured on a continuous scale.'],['Hours of sleep last night',3,'Can be 7.25, 7.3… any value in a range.'],['Distance from home to school (km)',3,'A continuous measurement.']];
+ const v=R.pick(V);return{q:`<p>What type of variable is this?</p><p style="font-size:18px;font-weight:500">${v[0]}</p>`,choices:T,a:v[1],sol:`<b>${T[v[1]]}.</b> ${v[2]}`};
+},
 quiz:[
  {q:'Likert responses (strongly disagree to strongly agree) are best described as:',o:['Nominal','Ordinal','Continuous'],a:1,w:'They have a clear order, but the distance between "agree" and "strongly agree" isn\'t guaranteed to equal the distance between other levels.'},
  {q:'You survey 300 students from one district to learn about all middle schoolers in California. The 300 students are the:',o:['Population','Sample','Parameter'],a:1,w:'The sample is who you measured. The population is the larger group you want to generalize to.'},

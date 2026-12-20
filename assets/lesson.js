@@ -60,13 +60,16 @@
     document.title = L.title;
     const kt = document.createElement('link'); kt.rel = 'stylesheet'; kt.href = 'https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css'; document.head.appendChild(kt);
 
+    const LV = ['#0f8f7e', '#e8643c', '#7a5af0', '#2f6fe0', '#1d7a4c', '#c27400', '#c2185b'];
+    const LN = ['Getting started with R', 'Foundations', 'Uncertainty and data quality', 'Inference', 'Modeling', 'Research practice', 'Advanced methods'];
+    document.documentElement.style.setProperty('--lv', LV[L.level] || LV[1]);
+    try { localStorage.setItem('ls-last', JSON.stringify({ id: L.id, title: L.title, href: location.pathname.split('/').pop() })); const d = new Date(), k = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`, days = JSON.parse(localStorage.getItem('ls-days') || '[]'); if (!days.includes(k)) { days.push(k); localStorage.setItem('ls-days', JSON.stringify(days.slice(-400))); } } catch (e) { }
     const body = document.body;
     body.insertAdjacentHTML('afterbegin', `
-<header><div class="bar"><span><a href="../index.html">All lessons</a> · Level ${L.level} · Module ${L.id}</span><span id="pct">0% complete</span></div><div class="prog"><i id="progbar"></i></div></header>
+<header class="lhead"><div class="prog"><i id="progbar"></i></div><div class="bar"><span>Module ${L.id}</span><span id="pct">0% complete</span></div></header>
+<div class="band" id="top"><div class="band-in"><p class="kicker">Level ${L.level} · ${LN[L.level] || ''} · Module ${L.id}</p><h1>${L.question}</h1><p class="topic">${S.esc(L.title)}</p></div></div>
 <main>
 <div class="hero">
-<p class="mute small">${S.esc(L.topic)} · driving question</p>
-<h1>${L.question}</h1>
 ${L.intro}
 <div class="card">
 <p style="font-weight:500;margin-bottom:4px">Predict first: ${L.predict.q}</p>
@@ -76,9 +79,9 @@ ${L.intro}
 </div>
 ${L.sample === false ? '' : '<p class="small mute" style="margin-top:8px">Data in the experiment are simulated for this lesson.</p>'}
 </div>
-<section><p class="mute small">The math, now that you've seen it</p><h2>${L.mathTitle}</h2><div id="math">${L.math}</div></section>
+<section id="math-sec"><p class="mute small">The math, now that you've seen it</p><h2>${L.mathTitle}</h2><div id="math">${L.math}</div></section>
 ${L.derive ? `<section id="derive"><p class="mute small">Why it works</p><h2>The derivation</h2><p class="mute">Try to predict each step before you read it. These are the arguments examiners ask for.</p>${L.derive}</section>` : ''}
-<section><p class="mute small">Do it in R</p><h2>${L.rTitle || 'Same idea, in code'}</h2>
+<section id="r-sec"><p class="mute small">Do it in R</p><h2>${L.rTitle || 'Same idea, in code'}</h2>
 ${L.rIntro ? `<p>${L.rIntro}</p>` : '<p>Run the code, change a number, and run it again.</p>'}
 <label for="rcode" class="small mute">R code (editable)</label>
 <textarea class="r" id="rcode" spellcheck="false"></textarea>
@@ -87,10 +90,21 @@ ${L.rIntro ? `<p>${L.rIntro}</p>` : '<p>Run the code, change a number, and run i
 <details class="exp"><summary>Show expected output</summary><pre class="out" id="rexp"></pre></details>
 <p class="task"><b>Your turn:</b> ${L.task}</p>
 </section>
-<section><p class="mute small">Check yourself</p><h2>${L.quiz.length} quick questions</h2><div id="qs"></div>
+${L.practice ? `<section id="practice"><p class="mute small">Learn by doing · unlimited problems</p><h2>Practice</h2><p>Every problem has fresh numbers. Work it out on paper first, then check. Aim for a streak of five.</p>
+<div class="card pr"><div id="pq"></div><div id="pa"></div><div class="btns" id="pbtn"></div><p class="fb" id="pfb" aria-live="polite" aria-atomic="true">Answer the problem, then tap Check.</p><div id="psol"></div>
+<div class="stats"><div class="stat"><span>Current streak</span><b id="pstreak">0</b></div><div class="stat"><span>Solved</span><b id="psolved">0</b></div></div></div></section>` : ''}
+${L.r2 ? `<section id="case"><p class="mute small">Case study in R · the CRMHL school study</p><h2>${L.r2.title}</h2>${L.r2.intro}
+<p class="small mute">Data: <a href="../case-study.html">about the study and codebook</a> · <a href="../data/${L.r2.data}" download>download ${L.r2.data}</a> for RStudio (save it in your project folder).</p>
+<label for="rcode2" class="small mute">R code (editable)</label>
+<textarea class="r" id="rcode2" spellcheck="false" style="min-height:320px"></textarea>
+<div class="btns"><button class="primary" id="run2">Run R code</button><button id="copy2">Copy code</button><button id="reset2">Reset</button></div>
+<div class="out" id="rout2" aria-live="polite">Output appears here. The first run installs ${(L.r2.pkgs || []).join(', ') || 'packages'}, which can take a minute or two.</div>
+<details class="exp"><summary>Show expected output</summary><pre class="out" id="rexp2"></pre>${(L.r2.plots || []).map(pl => `<img src="${pl}" alt="Expected plot" style="max-width:100%;border-radius:12px;border:1px solid var(--line);margin:0 0 10px">`).join('')}</details>
+${L.r2.task ? `<p class="task"><b>Your turn:</b> ${L.r2.task}</p>` : ''}</section>` : ''}
+<section id="quiz-sec"><p class="mute small">Check yourself</p><h2>${L.quiz.length} quick questions</h2><div id="qs"></div>
 <p id="score" class="fb" aria-live="polite" aria-atomic="true"></p></section>
 ${L.defend ? `<section id="defend"><p class="mute small">Exam and committee practice</p><h2>Defend your choices</h2><p>Answer each question out loud or on paper first, then open the model answer.</p>${L.defend.map((d, i) => `<div class="q"><p>${i + 1}. ${d.q}</p><details class="exp"><summary>Show a model answer</summary><div class="why" style="margin:0 0 8px">${d.a}</div></details></div>`).join('')}</section>` : ''}
-<section><p class="mute small">Make it stick</p><h2>Explain it back</h2>
+<section id="explain-sec"><p class="mute small">Make it stick</p><h2>Explain it back</h2>
 <p>Explain the key idea of this lesson in your own words, as if to a student or an examiner. Then copy it with a feedback prompt and paste it into a Claude chat for a critique.</p>
 <label for="explain" class="small mute">Your explanation (saved in this browser)</label>
 <textarea id="explain" style="width:100%;min-height:140px;font:16px/1.5 Inter,sans-serif;border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);color:var(--ink)"></textarea>
@@ -101,6 +115,8 @@ ${L.next ? `<p>Next: <a href="${L.next[1]}">${L.next[0]}</a></p>` : ''}
 <button id="restart">Reset my progress</button></section>
 </main>`);
 
+    const secs = [['top', 'Predict and experiment'], ['math-sec', 'The math']].concat(L.derive ? [['derive', 'The derivation']] : [], [['r-sec', 'Do it in R']], L.practice ? [['practice', 'Practice']] : [], L.r2 ? [['case', 'Case study in R']] : [], [['quiz-sec', 'Check yourself']], L.defend ? [['defend', 'Defend your choices']] : [], [['explain-sec', 'Explain it back']]);
+    const sh = document.createElement('script'); sh.src = '../assets/shell.js'; sh.onload = () => window.Shell({ prefix: '../', current: L.id, title: `${L.id} ${L.title}`, sections: secs }); document.head.appendChild(sh);
     const $ = id => document.getElementById(id), lab = $('lab'), fb = $('fb');
     const prog = () => { const tot = 2 + L.quiz.length, done = (st.pick !== null) + st.lab + st.ans.filter(a => a !== null).length, p = Math.round(done / tot * 100); $('pct').textContent = p + '% complete'; $('progbar').style.width = p + '%'; };
     const say = t => { fb.style.color = 'var(--ink)'; fb.innerHTML = t; };
@@ -136,21 +152,33 @@ ${L.next ? `<p>Next: <a href="${L.next[1]}">${L.next[0]}</a></p>` : ''}
     ld('https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js').then(() => ld('https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js')).then(km).catch(() => { });
 
     // R
-    const code0 = L.r.code.trim(); $('rcode').value = code0; $('rexp').textContent = L.r.expected.trim();
-    $('reset').addEventListener('click', () => { $('rcode').value = code0; });
-    $('copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('rcode').value); $('copy').textContent = 'Copied'; } catch (e) { $('copy').textContent = 'Select and copy'; } setTimeout(() => $('copy').textContent = 'Copy code', 1500); });
-    const out = $('rout');
-    $('run').addEventListener('click', async () => {
-      out.textContent = 'Starting R in your browser (the first run takes 10–30 seconds)…';
-      try {
-        if (!window.__webR) window.__webR = (async () => { const m = await import('https://webr.r-wasm.org/latest/webr.mjs'); const r = new m.WebR(); await r.init(); return r; })();
-        const r = await Promise.race([window.__webR, new Promise((_, j) => setTimeout(() => j(new Error('timeout')), 60000))]);
-        if (L.r.pkgs && !window.__pk) { out.textContent = 'Installing R packages (' + L.r.pkgs.join(', ') + '), this can take a minute…'; await r.installPackages(L.r.pkgs, { quiet: true }); window.__pk = 1; }
-        const sh = await new r.Shelter();
-        const res = await sh.captureR($('rcode').value, { withAutoprint: true, captureStreams: true, captureConditions: false });
-        out.textContent = res.output.map(o => o.data).join('\n') || '(no output)'; sh.purge();
-      } catch (e) { out.textContent = 'Live R could not start here (it runs on the GitHub Pages site). Copy the code into RStudio, or open "Show expected output" below.'; }
-    });
+    const getR = async (out) => {
+      if (!window.__webR) window.__webR = (async () => { const m = await import('https://webr.r-wasm.org/latest/webr.mjs'); const r = new m.WebR(); await r.init(); return r; })();
+      return Promise.race([window.__webR, new Promise((_, j) => setTimeout(() => j(new Error('timeout')), 60000))]);
+    };
+    window.__pk = window.__pk || {};
+    const rbox = (sfx, spec, codeKey, expKey) => {
+      const ta = $('rcode' + sfx), out = $('rout' + sfx), code0 = spec[codeKey].trim();
+      ta.value = code0; $('rexp' + sfx).textContent = (spec[expKey] || '').trim();
+      $('reset' + sfx).addEventListener('click', () => { ta.value = code0; });
+      $('copy' + sfx).addEventListener('click', async () => { const b = $('copy' + sfx); try { await navigator.clipboard.writeText(ta.value); b.textContent = 'Copied'; } catch (e) { b.textContent = 'Select and copy'; } setTimeout(() => b.textContent = 'Copy code', 1500); });
+      $('run' + sfx).addEventListener('click', async () => {
+        out.textContent = 'Starting R in your browser (the first run takes 10–30 seconds)…';
+        try {
+          const r = await getR();
+          const need = (spec.pkgs || []).filter(p => !window.__pk[p]);
+          if (need.length) { out.textContent = 'Installing R packages (' + need.join(', ') + '). This can take a minute or two the first time…'; await r.installPackages(need, { quiet: true }); need.forEach(p => window.__pk[p] = 1); }
+          if (spec.data && !window.__pk['data:' + spec.data]) { const t = await (await fetch('../data/' + spec.data)).text(); await r.FS.writeFile('/home/web_user/' + spec.data, new TextEncoder().encode(t)); window.__pk['data:' + spec.data] = 1; }
+          const sh = await new r.Shelter();
+          const res = await sh.captureR(ta.value, { withAutoprint: true, captureStreams: true, captureConditions: false, captureGraphics: { width: 640, height: 440 } });
+          out.textContent = res.output.map(o => o.data).join('\n') || (res.images && res.images.length ? '' : '(no output)');
+          (res.images || []).forEach(img => { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.style.cssText = 'max-width:100%;display:block;margin-top:10px;border-radius:10px;background:#fff'; c.getContext('2d').drawImage(img, 0, 0); out.appendChild(c); });
+          sh.purge();
+        } catch (e) { out.textContent = 'Live R could not start here (it runs on the GitHub Pages site). Copy the code into RStudio, or open "Show expected output" below.'; }
+      });
+    };
+    rbox('', L.r, 'code', 'expected');
+    if (L.r2) rbox('2', L.r2, 'code2', 'expected2');
 
     // explain it back
     const ex = $('explain'); try { ex.value = localStorage.getItem(key + '-explain') || ''; } catch (e) { }
@@ -161,10 +189,40 @@ ${L.next ? `<p>Next: <a href="${L.next[1]}">${L.next[0]}</a></p>` : ''}
       try { await navigator.clipboard.writeText(prompt); $('exmsg').textContent = 'Copied. Paste it into a Claude chat.'; } catch (e) { $('exmsg').textContent = 'Copy was blocked here. Select your text and copy it manually.'; }
     });
 
+    const A2 = api, km2 = () => { if (window.renderMathInElement) renderMathInElement($('practice'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false }); };
+    // practice generator
+    if (L.practice) {
+      let ps = { streak: 0, solved: 0 }; try { ps = Object.assign(ps, JSON.parse(localStorage.getItem(key + '-practice') || '{}')); } catch (e) { }
+      let seed = Date.now() % 100000, cur = null, answered = false;
+      const R = (() => { const r = S.rng(seed); return { r, int: (a, b) => a + Math.floor(r() * (b - a + 1)), pick: a => a[Math.floor(r() * a.length)], ints: (n, a, b) => Array.from({ length: n }, () => a + Math.floor(r() * (b - a + 1))) }; })();
+      const show = () => { $('pstreak').textContent = ps.streak; $('psolved').textContent = ps.solved; try { localStorage.setItem(key + '-practice', JSON.stringify(ps)); } catch (e) { } };
+      const fresh = () => {
+        cur = L.practice(R, S); answered = false; $('pq').innerHTML = cur.q; $('psol').innerHTML = ''; $('pfb').style.color = 'var(--ink)'; $('pfb').textContent = 'Answer the problem, then tap Check.';
+        if (cur.choices) { $('pa').innerHTML = `<div class="opts">${cur.choices.map((c, i) => `<button data-i="${i}">${c}</button>`).join('')}</div>`; $('pbtn').innerHTML = ''; }
+        else { $('pa').innerHTML = `<label for="pin" class="small mute">Your answer${cur.hint ? ' (' + cur.hint + ')' : ''}</label><input id="pin" inputmode="decimal" autocomplete="off" style="display:block;width:100%;min-height:48px;font:18px 'JetBrains Mono',monospace;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg);color:var(--ink);margin:4px 0">`; $('pbtn').innerHTML = ''; A2.button($('pbtn'), 'Check', check, 'primary'); $('pin').addEventListener('keydown', e => { if (e.key === 'Enter') check(); }); $('pin').addEventListener('input', () => { if ($('pfb').dataset.err) { $('pfb').textContent = ''; delete $('pfb').dataset.err; } }); }
+        A2.button($('pbtn'), 'New problem', fresh); A2.button($('pbtn'), 'Show solution', () => { $('psol').innerHTML = `<div class="why" style="margin-top:10px">${cur.sol}</div>`; if (!answered) { answered = true; ps.streak = 0; show(); } km2(); });
+        km2();
+      };
+      const grade = ok => { answered = true; if (ok) { ps.streak++; ps.solved++; } else ps.streak = 0; show(); $('pfb').style.color = ok ? 'var(--g)' : 'var(--bad)'; $('pfb').innerHTML = ok ? `<b>Correct.</b> ${ps.streak >= 5 && ps.streak % 5 === 0 ? 'Five in a row! ' : ''}Tap New problem for another.` : `<b>Not quite.</b> Check the solution below, then try a new problem.`; $('psol').innerHTML = `<div class="why" style="margin-top:10px">${cur.sol}</div>`; km2(); };
+      function check() { if (answered) return; const v = $('pin').value.trim().replace(',', '.'); if (v === '' || isNaN(+v)) { $('pfb').style.color = 'var(--bad)'; $('pfb').textContent = 'Enter a number first.'; $('pfb').dataset.err = 1; return; } grade(Math.abs(+v - cur.a) <= (cur.tol ?? 0.011)); }
+      $('pa').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || answered) return; const ok = +b.dataset.i === cur.a; b.classList.add(ok ? 'right' : 'wrong'); if (!ok) $('pa').querySelectorAll('button')[cur.a].classList.add('right'); grade(ok); });
+      fresh(); show();
+    }
+
+    const celebrate = () => {
+      const box = document.createElement('div'); box.className = 'done-banner'; box.setAttribute('role', 'status');
+      box.innerHTML = `<b>Module ${L.id} complete.</b> ${L.next ? `<a href="${L.next[1]}">Next: ${L.next[0]} →</a>` : 'You finished the course!'}`;
+      $('score').after(box);
+      if (document.documentElement.hasAttribute('data-reduce-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const cols = ['#e8643c', '#7a5af0', '#2f6fe0', '#1d7a4c', '#c27400', '#0f8f7e'];
+      for (let i = 0; i < 70; i++) { const c = document.createElement('i'); c.className = 'confetti'; c.style.left = Math.random() * 100 + 'vw'; c.style.background = cols[i % cols.length]; c.style.animationDelay = Math.random() * 0.6 + 's'; c.style.transform = `rotate(${Math.random() * 360}deg)`; document.body.appendChild(c); setTimeout(() => c.remove(), 3200); }
+    };
+
     // quiz
     const renderQ = () => {
       $('qs').innerHTML = L.quiz.map((q, i) => `<div class="q"><p>${i + 1}. ${q.q}</p><div class="opts">${q.o.map((o, j) => `<button data-q="${i}" data-o="${j}" class="${st.ans[i] === null ? '' : j === q.a ? 'right' : st.ans[i] === j ? 'wrong' : ''}">${o}</button>`).join('')}</div>${st.ans[i] === null ? '' : `<p class="why"><b>${st.ans[i] === q.a ? 'Right.' : 'Not quite.'}</b> ${q.w}</p>`}</div>`).join('');
       const d = st.ans.filter(a => a !== null).length, r = st.ans.filter((a, i) => a === L.quiz[i].a).length;
+      if (d === L.quiz.length && st.lab && !st.celebrated) { st.celebrated = true; save(); celebrate(); }
       $('score').textContent = d < L.quiz.length ? `Answer all ${L.quiz.length} to finish the module.` : `You got ${r} of ${L.quiz.length}. ${r === L.quiz.length ? 'Module complete.' : 'Reread the math section, then reset your progress to try again.'}`;
       prog();
     };

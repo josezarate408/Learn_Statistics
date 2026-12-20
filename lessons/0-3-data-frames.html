@@ -52,6 +52,61 @@ tapply(dat$sleep, dat$grade, mean)    # mean sleep by grade
 table(dat$language)
 `, expected:"'data.frame':\t5 obs. of  4 variables:\n $ id      : int  1 2 3 4 5\n $ grade   : num  6 7 8 6 8\n $ sleep   : num  7 5.5 8 6 9\n $ language: chr  \"spanish\" \"english\" \"tagalog\" \"spanish\" ...\n   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n    5.5     6.0     7.0     7.1     8.0     9.0 \n  id grade sleep language\n3  3     8     8  tagalog\n5  5     8     9  english\n  id grade sleep language minutes\n1  1     6   7.0  spanish     420\n2  2     7   5.5  english     330\n3  3     8   8.0  tagalog     480\n  6   7   8 \n6.5 5.5 8.5 \n\nenglish spanish tagalog \n      2       2       1 \n"},
 task:'Add a column <code>short_sleep</code> that is <code>TRUE</code> when sleep is under 7 hours. Then use <code>table()</code> on it.',
+r2:{title:'dplyr and tidyr: the grammar of data', data:'school_survey.csv', pkgs:['dplyr','tidyr'],
+intro:`<p>The <code>dplyr</code> package gives you five verbs that cover most data work: <code>filter()</code> rows, <code>select()</code> columns, <code>mutate()</code> new columns, <code>arrange()</code> rows and <code>summarise()</code> by group. <code>tidyr</code> reshapes data, for example from one column per time point to one row per measurement.</p>`,
+code2:String.raw`
+library(dplyr, warn.conflicts = FALSE)
+library(tidyr)
+survey <- read.csv("school_survey.csv")
+
+glimpse(survey)
+
+# filter rows, select columns, arrange
+survey |>
+  filter(grade == 8, condition == "CRMHL") |>
+  select(student_id, school_id, stigma_pre, stigma_post) |>
+  arrange(desc(stigma_post)) |>
+  head(5)
+
+# mutate: create change scores
+survey <- survey |>
+  mutate(stigma_change = stigma_post - stigma_pre,
+         mhl_gain      = mhl_post - mhl_pre)
+
+# group_by + summarise: one row per group
+survey |>
+  group_by(condition) |>
+  summarise(n = n(),
+            stigma_change = mean(stigma_change, na.rm = TRUE),
+            mhl_gain      = mean(mhl_gain, na.rm = TRUE))
+
+survey |> count(home_language, sort = TRUE)
+
+# One row per school (you'll need this for multilevel models)
+schools <- survey |>
+  group_by(school_id, condition) |>
+  summarise(n = n(), stigma_post = mean(stigma_post, na.rm = TRUE), .groups = "drop")
+head(schools, 4)
+
+# Reshape wide to long: one row per student per time point
+long <- survey |>
+  select(student_id, condition, stigma_pre, stigma_post) |>
+  pivot_longer(c(stigma_pre, stigma_post), names_to = "time",
+               names_prefix = "stigma_", values_to = "stigma")
+head(long, 4)
+long |>
+  group_by(condition, time) |>
+  summarise(stigma = mean(stigma, na.rm = TRUE), .groups = "drop")
+`, expected2:"Rows: 600\nColumns: 20\n$ student_id       <chr> \"ID001\", \"ID002\", \"ID003\", \"ID004\", \"ID005\", \"ID006\",\u2026\n$ school_id        <chr> \"S01\", \"S01\", \"S01\", \"S01\", \"S01\", \"S01\", \"S01\", \"S01\u2026\n$ condition        <chr> \"control\", \"control\", \"control\", \"control\", \"control\"\u2026\n$ grade            <int> 6, 8, 8, 7, 6, 6, 8, 7, 8, 6, 6, 6, 8, 6, 6, 6, 6, 6,\u2026\n$ gender           <chr> \"girl\", \"girl\", \"boy\", \"girl\", \"girl\", \"girl\", \"girl\"\u2026\n$ home_language    <chr> \"Spanish\", \"English\", \"English\", \"Tagalog\", \"English\"\u2026\n$ first_gen        <lgl> TRUE, FALSE, FALSE, TRUE, FALSE, FALSE, TRUE, FALSE, \u2026\n$ family_support   <dbl> 4.3, 2.4, 4.3, 2.9, 4.5, 4.0, 4.2, 4.5, 2.4, 3.8, 3.6\u2026\n$ stigma_pre       <dbl> 3.00, 4.25, 2.25, 2.25, 3.50, 3.25, 4.00, 2.00, 3.25,\u2026\n$ mhl_pre          <int> 8, 11, 7, 15, 11, 3, 15, 12, 11, 9, 7, 10, 7, 6, 12, \u2026\n$ stig1            <int> 3, 4, NA, 2, 2, NA, 2, 3, 3, NA, 2, 3, 3, 4, 4, 3, 3,\u2026\n$ stig2            <int> 2, 5, NA, 2, 3, NA, 2, 2, 3, NA, 2, 3, 1, 4, 4, 2, 2,\u2026\n$ stig3            <int> 3, 4, NA, 2, 3, NA, 3, 1, 4, NA, 1, 2, 2, 3, 3, 1, 2,\u2026\n$ stig4            <int> 3, 3, NA, 2, 3, NA, 2, 4, 4, NA, 3, 3, 2, 4, 4, 2, 1,\u2026\n$ stigma_post      <dbl> 2.75, 4.00, NA, 2.00, 2.75, NA, 2.25, 2.50, 3.50, NA,\u2026\n$ mhl_post         <int> 7, 9, NA, 13, 10, NA, 13, 11, 12, NA, 8, 10, 3, 4, 8,\u2026\n$ help_intent      <int> 4, 5, NA, 4, 5, NA, 4, 6, 4, NA, 5, 5, 1, 2, 2, 5, 4,\u2026\n$ sought_help      <int> 0, 1, NA, 0, 0, NA, 0, 1, 0, NA, 0, 0, 0, 0, 0, 0, 1,\u2026\n$ sleep_hrs        <dbl> 6.4, 8.5, 10.0, 8.9, 9.2, 10.1, 7.5, 6.6, 9.2, 6.2, 8\u2026\n$ counselor_visits <int> 0, 0, 7, 0, 5, 6, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 3, 1\u2026\n  student_id school_id stigma_pre stigma_post\n1      ID304       S11       4.25        4.50\n2      ID279       S10       2.25        4.00\n3      ID323       S11       3.50        4.00\n4      ID185       S07       2.50        3.75\n5      ID443       S15       4.75        3.75\n# A tibble: 2 \u00d7 4\n  condition     n stigma_change mhl_gain\n  <chr>     <int>         <dbl>    <dbl>\n1 CRMHL       300       -0.395     2.60 \n2 control     300       -0.0578    0.285\n  home_language   n\n1       English 210\n2       Spanish 195\n3       Tagalog  66\n4    Vietnamese  65\n5         Other  64\n# A tibble: 4 \u00d7 4\n  school_id condition     n stigma_post\n  <chr>     <chr>     <int>       <dbl>\n1 S01       control      30        2.62\n2 S02       control      30        3.09\n3 S03       CRMHL        30        2.13\n4 S04       control      30        3.03\n# A tibble: 4 \u00d7 4\n  student_id condition time  stigma\n  <chr>      <chr>     <chr>  <dbl>\n1 ID001      control   pre     3   \n2 ID001      control   post    2.75\n3 ID002      control   pre     4.25\n4 ID002      control   post    4   \n# A tibble: 4 \u00d7 3\n  condition time  stigma\n  <chr>     <chr>  <dbl>\n1 CRMHL     post    2.44\n2 CRMHL     pre     2.82\n3 control   post    2.86\n4 control   pre     2.94\n", plots:[],
+task:'Use <code>group_by(grade)</code> and <code>summarise()</code> to find mean sleep and the share who sought help in each grade.'},
+practice(R,S){
+ const g=R.ints(5,6,8),sc=R.ints(5,60,95),pr=`  id grade score\n${g.map((x,i)=>`${i+1}  ${i+1}     ${x}    ${sc[i]}`).join('\n')}`,t=R.int(0,3);
+ const head=`<p>Here is <code>dat</code>:</p><pre class="out">${pr}</pre>`;
+ if(t===0){const gg=R.pick(g),n=g.filter(x=>x===gg).length;return{q:head+`<p>What does R print?</p><pre class="out">nrow(dat[dat$grade == ${gg}, ])</pre>`,a:n,sol:`<b>${n}.</b> The condition picks rows where grade is ${gg} (rows ${g.map((x,i)=>x===gg?i+1:null).filter(Boolean).join(', ')}), and nrow() counts them.`}}
+ if(t===1){const r=R.int(1,5);return{q:head+`<p>What does R print?</p><pre class="out">dat[${r}, "score"]</pre>`,a:sc[r-1],sol:`<b>${sc[r-1]}.</b> Brackets are [row, column]: row ${r}, the score column.`}}
+ if(t===2){const m=S.mean(sc);return{q:head+`<p>What does R print? Give two decimals.</p><pre class="out">round(mean(dat$score), 2)</pre>`,a:+m.toFixed(2),hint:'two decimals',sol:`<b>${m.toFixed(2)}.</b> dat$score is the vector ${sc.join(', ')}; its sum is ${S.sum(sc)}, divided by 5.`}}
+ const th=R.int(70,85),n=sc.filter(x=>x>th).length;return{q:head+`<p>What does R print?</p><pre class="out">sum(dat$score &gt; ${th})</pre>`,a:n,sol:`<b>${n}.</b> Scores above ${th}: ${sc.filter(x=>x>th).join(', ')||'none'}.`};
+},
 quiz:[
  {q:'<code>dat[3, ]</code> returns:',o:['Column 3','Row 3, all columns','The value in row 3, column 3'],a:1,w:'Brackets are [rows, columns]; a blank column slot means all columns.'},
  {q:'Which shows each column\'s type?',o:['head(dat)','str(dat)','nrow(dat)'],a:1,w:'str() shows the structure: each column\'s name, type and first values.'},

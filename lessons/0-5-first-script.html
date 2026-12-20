@@ -67,6 +67,50 @@ fit <- aov(sleep ~ grade, data = dat)
 summary(fit)
 `, expected:"   6    7    8 \n7.84 7.52 7.03 \ngrade sleep \n    0     2 \n            Df Sum Sq Mean Sq F value Pr(>F)  \ngrade        2   6.47   3.233   3.076 0.0541 .\nResiduals   55  57.80   1.051                 \n---\nSignif. codes:  0 \u2018***\u2019 0.001 \u2018**\u2019 0.01 \u2018*\u2019 0.05 \u2018.\u2019 0.1 \u2018 \u2019 1\n2 observations deleted due to missingness\n"},
 task:'Add a section that saves the cleaned data with <code>write.csv(dat, "survey_clean.csv", row.names = FALSE)</code>. In RStudio, check that the file appears in your project folder.',
+r2:{title:'A complete, reproducible analysis with an APA write-up', data:'school_survey.csv', pkgs:['dplyr','ggplot2'],
+intro:`<p>This is the whole workflow on the real study, in script order: setup, import, clean, describe, visualize and report. The last step writes an APA-style results sentence straight from the numbers, so it updates automatically if the data change.</p>`,
+code2:String.raw`
+# CRMHL study: post-program stigma by condition
+# ---- Setup ----
+library(dplyr, warn.conflicts = FALSE)
+library(ggplot2)
+
+# ---- Import ----
+survey <- read.csv("school_survey.csv")
+
+# ---- Clean ----
+survey <- survey |>
+  mutate(condition = factor(condition, levels = c("control", "CRMHL")))
+
+# ---- Describe ----
+desc <- survey |>
+  group_by(condition) |>
+  summarise(n  = sum(!is.na(stigma_post)),
+            M  = mean(stigma_post, na.rm = TRUE),
+            SD = sd(stigma_post, na.rm = TRUE))
+desc
+
+# ---- Visualize ----
+ggplot(filter(survey, !is.na(stigma_post)), aes(x = condition, y = stigma_post, fill = condition)) +
+  geom_boxplot(alpha = 0.7, outlier.shape = NA, width = 0.5) +
+  geom_jitter(width = 0.15, alpha = 0.25, size = 1) +
+  scale_fill_manual(values = c(control = "grey70", CRMHL = "#0f8f7e")) +
+  labs(x = NULL, y = "Stigma after the program (1-5)") +
+  theme_minimal() + theme(legend.position = "none")
+
+# ---- Report (APA style) ----
+f2 <- function(x) formatC(x, format = "f", digits = 2)
+sprintf("Students in CRMHL schools reported lower stigma after the program (M = %s, SD = %s, n = %d) than students in control schools (M = %s, SD = %s, n = %d).",
+        f2(desc$M[2]), f2(desc$SD[2]), desc$n[2], f2(desc$M[1]), f2(desc$SD[1]), desc$n[1])
+`, expected2:"# A tibble: 2 \u00d7 4\n  condition     n     M    SD\n  <fct>     <int> <dbl> <dbl>\n1 control     281  2.86 0.692\n2 CRMHL       283  2.44 0.693\n[1] \"Students in CRMHL schools reported lower stigma after the program (M = 2.44, SD = 0.69, n = 283) than students in control schools (M = 2.86, SD = 0.69, n = 281).\"\n", plots:["../assets/plots/0-5-first-script-1.png"],
+task:'Copy the whole script into a new RStudio file, save it as <code>stigma_analysis.R</code>, restart R and run it top to bottom. Then add the same description and sentence for <code>mhl_post</code>.'},
+practice(R,S){
+ const L=['library(dplyr)','survey &lt;- read.csv("school_survey.csv")','survey &lt;- mutate(survey, change = post - pre)','summary(survey$change)','fit &lt;- lm(change ~ condition, data = survey)','summary(fit)'];
+ const why=['mutate() comes from dplyr, so the package must be loaded before it (and everything built on it) can run.','The data must be imported before anything can use survey.','The change column must be created before it is summarized or modeled.','','The model must be fitted before you can summarize it.',''];
+ const [i,j]=R.pick([[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,3],[2,4],[2,5],[4,5]]);
+ const ch=S.shuffle(R.r,[L[i],L[j]]);
+ return{q:`<p>Which of these two lines must come first in the script?</p>`,choices:ch.map(c=>`<code>${c}</code>`),a:ch.indexOf(L[i]),sol:`<b><code>${L[i]}</code></b> comes first. ${why[i]||'Each line can only use objects created above it.'} R runs scripts strictly from top to bottom.`};
+},
 quiz:[
  {q:'Where should library() calls go?',o:['Right before the line that needs them','At the top of the script','In a separate file'],a:1,w:'Packages at the top make dependencies obvious and ensure they\'re loaded before use.'},
  {q:'Your script works, but only after you ran some lines in the console that aren\'t in the script. It is:',o:['Reproducible','Not reproducible','Faster'],a:1,w:'Restart R and run the script top to bottom. If it fails, the missing steps need to be in the script.'},

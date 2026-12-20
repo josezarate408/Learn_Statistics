@@ -53,6 +53,43 @@ mean(sleep)
 median(sleep)
 `, expected:"[1] 6.142857\n[1] 6\n[1] 7.857143\n[1] 6\n"},
 task:'Make a vector of your own with one extreme value. Predict the mean and median before you run it.',
+r2:{title:'Central tendency in the study', data:'school_survey.csv', pkgs:['dplyr'],
+intro:`<p>Counselor visits are a classic skewed variable: most students have none, and a few have many. Here you'll compare the mean, median, trimmed mean and mode, check several variables for skew at once, and write the APA sentence a skewed variable calls for.</p>`,
+code2:String.raw`
+library(dplyr, warn.conflicts = FALSE)
+survey <- read.csv("school_survey.csv")
+v <- survey$counselor_visits
+
+table(v)
+c(mean = mean(v), median = median(v))
+mean(v, trim = 0.1)        # trimmed mean: drops the top and bottom 10% first
+
+# R has no built-in mode function, so write one
+mode_of <- function(x) { tab <- table(x); names(tab)[tab == max(tab)] }
+mode_of(v)
+mode_of(survey$home_language)
+
+# Group summaries
+survey |>
+  group_by(condition) |>
+  summarise(mean_visits = mean(counselor_visits), median_visits = median(counselor_visits),
+            mean_stigma = mean(stigma_post, na.rm = TRUE), median_stigma = median(stigma_post, na.rm = TRUE))
+
+# Mean minus median: a quick skew check (positive suggests a long right tail)
+gap <- function(x) round(mean(x, na.rm = TRUE) - median(x, na.rm = TRUE), 2)
+sapply(survey[, c("counselor_visits", "sleep_hrs", "stigma_post", "mhl_pre")], gap)
+
+# APA style: median and IQR for skewed variables, M and SD otherwise
+sprintf("The median number of counselor visits was %g (IQR = %g; M = %.2f), reflecting a right-skewed distribution.",
+        median(v), IQR(v), mean(v))
+`, expected2:"v\n  0   1   2   3   4   5   6   7   8   9  10  11  12  13  15  17  20 \n326 105  58  35  30  10   9   7   5   2   5   1   2   2   1   1   1 \n    mean   median \n1.366667 0.000000 \n[1] 0.8125\n[1] \"0\"\n[1] \"English\"\n# A tibble: 2 \u00d7 5\n  condition mean_visits median_visits mean_stigma median_stigma\n  <chr>           <dbl>         <dbl>       <dbl>         <dbl>\n1 CRMHL            1.45             0        2.44          2.5 \n2 control          1.28             0        2.86          2.75\ncounselor_visits        sleep_hrs      stigma_post          mhl_pre \n            1.37             0.01            -0.10            -0.18 \n[1] \"The median number of counselor visits was 0 (IQR = 2; M = 1.37), reflecting a right-skewed distribution.\"\n", plots:[],
+task:'Compute the mean and median of <code>counselor_visits</code> separately for students who did and didn\'t seek help (<code>sought_help</code>). Which summary would you report, and why?'},
+practice(R,S){
+ const n=R.int(5,8),v=R.ints(n,1,20);if(R.r()<.4)v[R.int(0,n-1)]=R.int(40,90);
+ const s=S.sorted(v),med=S.median(v),m=S.mean(v);
+ if(R.r()<.5)return{q:`<p>Find the <b>mean</b>. Give two decimals.</p><pre class="out">${v.join(', ')}</pre>`,a:+m.toFixed(2),hint:'two decimals',sol:`<b>${m.toFixed(2)}.</b> Sum = ${S.sum(v)}; divide by n = ${n}: ${S.sum(v)}/${n} = ${m.toFixed(2)}.${Math.abs(m-med)>3?` Compare with the median (${med}): the gap shows how an extreme value pulls the mean.`:''}`};
+ return{q:`<p>Find the <b>median</b>.</p><pre class="out">${v.join(', ')}</pre>`,a:med,sol:`<b>${med}.</b> Sorted: ${s.join(', ')}. ${n%2?`With n = ${n} (odd), take position ${(n+1)/2}.`:`With n = ${n} (even), average positions ${n/2} and ${n/2+1}: (${s[n/2-1]} + ${s[n/2]})/2.`}`};
+},
 quiz:[
  {q:'Five incomes: 30k, 32k, 35k, 38k and 900k. Which best describes a typical income?',o:['The mean','The median','They\'re equally good'],a:1,w:'The 900k value pulls the mean far above what most people earn. The median (35k) sits with the typical values.'},
  {q:'You change the smallest value in a dataset of 9 values from 10 to 1. What happens?',o:['Only the mean changes','Only the median changes','Both change'],a:0,w:'The value stays in the first position, so the middle value doesn\'t move. The sum drops, so the mean does.'},

@@ -62,6 +62,40 @@ search()[1:3]
 # example(mean)
 `, expected:"[1] \"object 'Sleep' not found\"\n[1]  7 NA  6\nWarning message:\nNAs introduced by coercion \n[1] \"numeric\"\n num [1:3] 7 6 8\n[1] \".GlobalEnv\"       \"package:stats\"    \"package:graphics\"\n"},
 task:'Run <code>?round</code> in RStudio (or read <code>args(round)</code> here). What is the default number of digits?',
+r2:{title:'Packages in action: your first ggplot', data:'school_survey.csv', pkgs:['dplyr','ggplot2'],
+intro:`<p><code>ggplot2</code> builds graphs in layers: data, then <b>aesthetics</b> (which variable goes on which axis), then <b>geoms</b> (points, lines, bars). This code also shows two messages you'll see all the time, and one sneaky error caused by two packages using the same function name.</p>`,
+code2:String.raw`
+library(ggplot2)
+survey <- read.csv("school_survey.csv")
+
+# 1. data  2. aesthetics  3. geoms  4. labels and theme
+ggplot(survey, aes(x = stigma_post, y = help_intent)) +
+  geom_jitter(width = 0.05, height = 0.2, alpha = 0.35, colour = "#0f8f7e") +
+  geom_smooth(method = "lm", formula = y ~ x, colour = "black") +
+  labs(x = "Stigma after the program (1-5)",
+       y = "Help-seeking intention (1-7)",
+       title = "Students reporting more stigma intend to seek help less") +
+  theme_minimal()
+# The warning about "removed rows" means some students had missing values.
+# Read it: does the number match what you expect?
+
+# A sneaky error: without library(dplyr), filter() means stats::filter()
+tryCatch(filter(survey, grade == 8), error = function(e) conditionMessage(e))
+
+library(dplyr)    # now filter() is dplyr's version
+nrow(filter(survey, grade == 8))
+`, expected2:"Warning messages:\n1: Removed 65 rows containing non-finite values (`stat_smooth()`). \n2: Removed 65 rows containing missing values (`geom_point()`). \n[1] \"object 'grade' not found\"\n\nAttaching package: \u2018dplyr\u2019\n\nThe following objects are masked from \u2018package:stats\u2019:\n\n    filter, lag\n\nThe following objects are masked from \u2018package:base\u2019:\n\n    intersect, setdiff, setequal, union\n\n[1] 218\n", plots:["../assets/plots/0-4-errors-help-packages-1.png"],
+task:'Change <code>help_intent</code> to <code>mhl_post</code> and update the labels. Is the relationship with stigma positive or negative?'},
+practice(R,S){
+ const t=R.int(0,2);
+ if(t===0){const a=R.int(1,20),b=R.int(1,20);return{q:`<p>What does R print?</p><pre class="out">sum(c(${a}, NA, ${b}), na.rm = TRUE)</pre>`,a:a+b,sol:`<b>${a+b}.</b> na.rm = TRUE drops the NA, so R adds ${a} + ${b}. Without it, the result would be NA.`}}
+ if(t===1){const pool=['"3"','"7 hrs"','"5"','"x"','"8.5"','"NA"','"12"','"six"','" 4"'],k=R.int(4,6),items=[];while(items.length<k){const p=R.pick(pool);if(!items.includes(p))items.push(p)}
+  const bad=items.filter(s=>isNaN(Number(s.slice(1,-1).trim()))||s==='"NA"');
+  return{q:`<p>How many <code>NA</code> values does this produce?</p><pre class="out">as.numeric(c(${items.join(', ')}))</pre>`,a:bad.length,sol:`<b>${bad.length}.</b> Values R can't read as numbers become NA: ${bad.join(', ')||'none'}. R also prints the warning "NAs introduced by coercion"${bad.length?'':' (not here, since none failed)'}. Leading spaces are fine; units and words are not.`}}
+ const M=[['Error: object \'Score\' not found','A typo or wrong capitalization in a name'],['there is no package called \'lavaan\'','The package isn\'t installed yet'],['Error: unexpected \')\' in "mean(x))"','An extra closing parenthesis'],['cannot open file \'data.csv\': No such file or directory','The file isn\'t in the working directory'],['could not find function "ggplot"','The package wasn\'t loaded with library()']];
+ const m=R.pick(M);const all=M.map(x=>x[1]);const ch=[m[1]];while(ch.length<3){const c=R.pick(all);if(!ch.includes(c))ch.push(c)}const sh=S.shuffle(R.r,ch);
+ return{q:`<p>R says:</p><pre class="out" style="color:var(--bad)">${m[0]}</pre><p>What's the most likely cause?</p>`,choices:sh,a:sh.indexOf(m[1]),sol:`<b>${m[1]}.</b> The message names the problem: read it before changing anything else.`};
+},
 quiz:[
  {q:'How often do you need to run <code>install.packages("mice")</code>?',o:['Every time you open R','Once per computer (and after updating R)','Before every line that uses it'],a:1,w:'Install once; load with library(mice) each session.'},
  {q:'R shows a warning but produces output. You should:',o:['Ignore it','Read it and check whether the result is affected','Restart R'],a:1,w:'Warnings often flag data problems, like values silently turned into NA.'},

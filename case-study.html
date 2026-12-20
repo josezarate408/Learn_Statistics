@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The CRMHL case study</title>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600&family=Inter:wght@400;500;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111318);--soft:light-dark(#f3f4f7,#1b1e25);--ink:light-dark(#15171c,#eceef2);--mute:light-dark(#5b6070,#a2a8b6);--line:light-dark(#dfe2e8,#2c313b);--c:#0f8f7e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Newsreader,Georgia,serif;font-weight:600;line-height:1.08;margin:0 0 .5rem}
+h1{font-size:clamp(34px,7vw,52px)}h2{font-size:28px;margin-top:2rem}
+a{color:var(--c)}
+.band{background:var(--c);color:#fff}.band div{max-width:860px;margin:0 auto;padding:34px 18px}
+.band a{color:#fff}.band p{opacity:.92;max-width:60ch}
+main{max-width:860px;margin:0 auto;padding:10px 18px 80px}
+code{font-family:"JetBrains Mono",monospace;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 16px;border-radius:12px;background:var(--c);color:#fff;text-decoration:none;font-weight:600;margin:6px 8px 6px 0}
+.btn.alt{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.design{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.design div{background:var(--soft);border-radius:14px;padding:14px}
+.design b{display:block;font:600 26px/1.1 Newsreader,serif}.design span{font-size:13px;color:var(--mute)}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td:first-child{font-weight:600}}
+</style>
+</head>
+<body>
+<div class="band"><div><h1>The CRMHL school study</h1><p>A simulated cluster-randomized trial you'll analyze throughout the course: does a culturally relevant mental health literacy (CRMHL) curriculum reduce stigma and increase help-seeking among middle school students?</p></div></div>
+<main>
+<p class="mute" style="color:var(--mute);font-size:14px">All data are simulated for teaching. Effects, missingness and messiness were built in on purpose so each method has something real to find.</p>
+<div class="design"><div><b>20</b><span>schools, randomized 10 to CRMHL and 10 to control</span></div><div><b>600</b><span>students in grades 6–8, 30 per school</span></div><div><b>2</b><span>time points: before and after the program</span></div><div><b>~6–11%</b><span>missing on post-program measures</span></div></div>
+<a class="btn" href="data/school_survey.csv" download>Download clean data (CSV)</a><a class="btn alt" href="data/school_survey_raw.csv" download>Download messy raw export</a><a class="btn alt" href="data/make_data.R">See the R script that generated it</a>
+
+<h2>Design</h2>
+<p>Schools, not students, were assigned to conditions, so students are nested in schools: a multilevel design (Module 6.2). Stigma and mental health literacy were measured before and after the program. Help-seeking intention, actual help-seeking and counselor visits were measured afterward. About 6% of students dropped out before the post-program survey, and students with less family support skipped the help-seeking items more often, so the data are not missing completely at random (Module 6.3).</p>
+
+<h2>Codebook</h2>
+<table class="stack">
+<thead><tr><th>Variable</th><th>Description</th><th>Values</th><th>Missing</th></tr></thead>
+<tbody>
+<tr><td><code>student_id</code></td><td>Student identifier</td><td>ID001–ID600</td><td>0</td></tr>
+<tr><td><code>school_id</code></td><td>School identifier (cluster)</td><td>S01–S20</td><td>0</td></tr>
+<tr><td><code>condition</code></td><td>Assigned condition (school level)</td><td>CRMHL, control</td><td>0</td></tr>
+<tr><td><code>grade</code></td><td>Grade level</td><td>6, 7, 8</td><td>0</td></tr>
+<tr><td><code>gender</code></td><td>Self-reported gender</td><td>girl, boy, nonbinary</td><td>0</td></tr>
+<tr><td><code>home_language</code></td><td>Main language spoken at home</td><td>English, Spanish, Tagalog, Vietnamese, Other</td><td>0</td></tr>
+<tr><td><code>first_gen</code></td><td>No parent attended college</td><td>TRUE, FALSE</td><td>0</td></tr>
+<tr><td><code>family_support</code></td><td>Perceived family support scale</td><td>1–5 (higher = more support)</td><td>0</td></tr>
+<tr><td><code>stigma_pre</code></td><td>Mental health stigma before the program (mean of 4 items)</td><td>1–5 (higher = more stigma)</td><td>0</td></tr>
+<tr><td><code>mhl_pre</code></td><td>Mental health literacy knowledge test before the program</td><td>0–20 correct</td><td>0</td></tr>
+<tr><td><code>stig1</code>–<code>stig4</code></td><td>The four post-program stigma items</td><td>1–5 each</td><td>36</td></tr>
+<tr><td><code>stigma_post</code></td><td>Stigma after the program (mean of stig1–stig4)</td><td>1–5</td><td>36</td></tr>
+<tr><td><code>mhl_post</code></td><td>Mental health literacy after the program</td><td>0–20</td><td>36</td></tr>
+<tr><td><code>help_intent</code></td><td>Intention to seek help if struggling</td><td>1–7 (higher = more likely)</td><td>65</td></tr>
+<tr><td><code>sought_help</code></td><td>Sought help from an adult or counselor during follow-up</td><td>0 = no, 1 = yes</td><td>36</td></tr>
+<tr><td><code>sleep_hrs</code></td><td>Typical hours of sleep on school nights</td><td>hours</td><td>0</td></tr>
+<tr><td><code>counselor_visits</code></td><td>School counselor visits during follow-up</td><td>count (0–20)</td><td>0</td></tr>
+</tbody></table>
+
+<h2>The messy raw export</h2>
+<p><code>school_survey_raw.csv</code> is the same data as it might arrive from survey software: missing values coded as −99, inconsistent capitalization and stray spaces in <code>home_language</code>, units typed into <code>sleep_hrs</code> ("8.1 hrs"), three impossible sleep values and six duplicated rows. It's for practicing the cleaning workflow from Module 2.6.</p>
+
+<h2>Using it in RStudio</h2>
+<p>Create an RStudio Project, save the CSV in the project folder, then run <code>survey &lt;- read.csv("school_survey.csv")</code>. On this site, every lesson's case-study box loads the file for you automatically.</p>
+</main>
+<script src="assets/shell.js"></script><script>Shell({prefix:"",current:"case",pager:false,title:"The CRMHL case study"})</script>
+</body>
+</html>

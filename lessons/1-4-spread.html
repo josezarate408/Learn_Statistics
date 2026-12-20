@@ -55,6 +55,54 @@ sd(class_b0)    # jumps a lot
 IQR(class_b0)   # barely moves
 `, expected:"[1] 25\n[1] 5\n[1] 8.638061\n[1] 9.75\n[1] 15.33125\n[1] 10.5\n"},
 task:'Compute the standard deviation of <code>c(2, 4, 4, 4, 5, 5, 7, 9)</code> by hand with the formula, then check it with <code>sd()</code>.',
+r2:{title:'Spread and your first descriptive statistics table', data:'school_survey.csv', pkgs:['dplyr','tidyr'],
+intro:`<p>Nearly every paper has a "Table 1" of descriptive statistics. You'll build one for the main study variables in a single pipeline, compare spread across conditions with three different measures, and check the variance formula against <code>var()</code>.</p>`,
+code2:String.raw`
+library(dplyr, warn.conflicts = FALSE)
+library(tidyr)
+survey <- read.csv("school_survey.csv")
+vars <- c("stigma_pre", "stigma_post", "mhl_pre", "mhl_post", "help_intent", "sleep_hrs")
+
+# Table 1: descriptive statistics for the main variables
+desc_table <- survey |>
+  select(all_of(vars)) |>
+  pivot_longer(everything(), names_to = "variable") |>
+  group_by(variable) |>
+  summarise(n = sum(!is.na(value)),
+            M = mean(value, na.rm = TRUE), SD = sd(value, na.rm = TRUE),
+            Mdn = median(value, na.rm = TRUE), IQR = IQR(value, na.rm = TRUE),
+            Min = min(value, na.rm = TRUE), Max = max(value, na.rm = TRUE)) |>
+  mutate(across(M:Max, ~ round(.x, 2)))
+desc_table
+
+# Three measures of spread, by condition
+survey |>
+  group_by(condition) |>
+  summarise(SD  = sd(stigma_post, na.rm = TRUE),
+            IQR = IQR(stigma_post, na.rm = TRUE),
+            MAD = mad(stigma_post, na.rm = TRUE))
+
+# Coefficient of variation: SD relative to the mean (ratio-scale variables only)
+cv <- function(x) sd(x, na.rm = TRUE) / mean(x, na.rm = TRUE)
+round(c(sleep = cv(survey$sleep_hrs), visits = cv(survey$counselor_visits)), 2)
+
+# The variance formula by hand matches var()
+x <- survey$sleep_hrs
+c(by_hand = sum((x - mean(x))^2) / (length(x) - 1), var = var(x))
+
+# APA style
+s <- survey$stigma_post
+sprintf("Post-program stigma averaged %.2f (SD = %.2f) on a 1-5 scale.",
+        mean(s, na.rm = TRUE), sd(s, na.rm = TRUE))
+`, expected2:"# A tibble: 6 \u00d7 8\n  variable        n     M    SD   Mdn   IQR   Min   Max\n  <chr>       <int> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>\n1 help_intent   535  4.76  1.29  5      2     1    7   \n2 mhl_post      564 11.3   3.67 11      5     0   20   \n3 mhl_pre       600  9.82  2.91 10      4     1   20   \n4 sleep_hrs     600  7.91  1.19  7.9    1.7   4.5 12   \n5 stigma_post   564  2.65  0.72  2.75   1     1    5   \n6 stigma_pre    600  2.88  0.73  3      1     1    4.75\n# A tibble: 2 \u00d7 4\n  condition    SD   IQR   MAD\n  <chr>     <dbl> <dbl> <dbl>\n1 CRMHL     0.693  1    0.741\n2 control   0.692  0.75 0.741\n sleep visits \n  0.15   1.79 \n by_hand      var \n1.404867 1.404867 \n[1] \"Post-program stigma averaged 2.65 (SD = 0.72) on a 1-5 scale.\"\n", plots:[],
+task:'Add <code>"counselor_visits"</code> to <code>vars</code>. Looking at the table, which variables would you describe with M and SD, and which with Mdn and IQR?'},
+practice(R,S){
+ const n=R.int(4,5),v=R.ints(n,1,12),m=S.mean(v),d=v.map(x=>x-m),ss=S.sum(d.map(x=>x*x)),va=ss/(n-1),sd=Math.sqrt(va),t=R.int(0,2);
+ const steps=`Mean = ${S.sum(v)}/${n} = ${+m.toFixed(3)}. Deviations: ${d.map(x=>+x.toFixed(2)).join(', ')}. Squared deviations sum to ${+ss.toFixed(3)}.`;
+ if(t===0)return{q:`<p>Find the <b>sample variance</b> \\(s^2\\). Give two decimals.</p><pre class="out">${v.join(', ')}</pre>`,a:+va.toFixed(2),hint:'two decimals',sol:`<b>${va.toFixed(2)}.</b> ${steps} Divide by n − 1 = ${n-1}: ${+ss.toFixed(3)}/${n-1} = ${va.toFixed(2)}.`};
+ if(t===1)return{q:`<p>Find the <b>sample standard deviation</b> \\(s\\). Give two decimals.</p><pre class="out">${v.join(', ')}</pre>`,a:+sd.toFixed(2),hint:'two decimals',sol:`<b>${sd.toFixed(2)}.</b> ${steps} Variance = ${+ss.toFixed(3)}/${n-1} = ${va.toFixed(3)}; SD = √${va.toFixed(3)} = ${sd.toFixed(2)}.`};
+ const z=R.pick(v);return{q:`<p>The values below have mean ${+m.toFixed(2)} and SD ${sd.toFixed(2)}. What is the <b>z-score</b> of ${z}? Give two decimals.</p><pre class="out">${v.join(', ')}</pre>`,a:+((z-m)/sd).toFixed(2),hint:'two decimals',tol:0.021,sol:`<b>${((z-m)/sd).toFixed(2)}.</b> \\(z = (${z} - ${+m.toFixed(2)})/${sd.toFixed(2)}\\). (z-scores are covered fully in Module 2.2.)`};
+},
 quiz:[
  {q:'Class A has SD = 4 and Class B has SD = 15, with the same mean. What does that tell you?',o:['Class B scored higher','Class B\'s scores are more spread out','Class B is larger'],a:1,w:'SD measures spread around the mean. It says nothing about the mean itself or sample size.'},
  {q:'Which measure is least affected by one extreme value?',o:['Variance','Standard deviation','IQR'],a:2,w:'The IQR only uses the 25th and 75th percentiles, so extreme values in the tails don\'t change it.'},
