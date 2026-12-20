@@ -28,7 +28,7 @@ lab(el,A){
 },
 mathTitle:'The z-score: distance in standard deviations',
 math:`<p>A z-score re-expresses a value as how many standard deviations it sits from the mean:</p>
-<div class="math-box">$$z = \\frac{x - \\bar{x}}{s}$$</div>
+<div class="math-box" data-say="A z-score is a value's distance from the mean, measured in standard deviations.">$$z = \\frac{x - \\bar{x}}{s}$$</div>
 <p>Ana: \\(z = (82 - 70)/6 = 2\\). Ben: \\(z = (90 - 80)/10 = 1\\).</p>
 <p>After z-scoring, any variable has mean 0 and standard deviation 1. The shape of the distribution does not change; only the units do. That's why z-scores let you compare apples and oranges, as long as both are measured relative to a sensible group.</p>
 <p>In a normal distribution, about 68% of values fall within \\(z = \\pm 1\\), about 95% within \\(\\pm 1.96\\), and about 99.7% within \\(\\pm 3\\).</p>
@@ -49,16 +49,21 @@ round(c(mean(z), sd(z)), 2)   # always 0 and 1
 pnorm(1.96) - pnorm(-1.96)
 `, expected:"[1] 2\n[1] 1\n[1] -1.46 -0.89 -0.23 -0.15  0.42  0.91  1.41\n[1] 0 1\n[1] 0.9500042\n"},
 task:'Ben\'s class standard deviation was 4 instead of 10. Compute his new z-score. Who did better now?',
+symbols:[
+[/(?<![A-Za-z\\])a(?![A-Za-z])/,'a','a: a constant added to every value (a shift)'],
+[/(?<![A-Za-z\\])b(?![A-Za-z])/,'b','b: a constant every value is multiplied by (a stretch)'],
+[/\\bar\{z\}/,'\\bar{z}','z-bar: the mean of the z-scores'],
+],
 quiz:[
  {q:'A student scores 65 on a test with mean 75 and SD 5. Their z-score is:',o:['−2','−0.5','2'],a:0,w:'(65 − 75) / 5 = −2. Negative means below the mean.'},
  {q:'After converting a skewed variable to z-scores, the distribution is:',o:['Normal','Still skewed, with mean 0 and SD 1','Uniform'],a:1,w:'A z-transform shifts and rescales values. It can\'t change the shape.'},
  {q:'In a normal distribution, roughly what share of values fall within 1 SD of the mean?',o:['50%','68%','95%'],a:1,w:'About 68% fall within ±1 SD, and about 95% within ±1.96 SD.'}],
 derive:`<p><b>Why z-scores always have mean 0 and SD 1.</b> Define \\(z_i = (x_i - \\bar{x})/s\\). The mean of the z-scores is</p>
-<div class="math-box">$$\\bar{z} = \\frac{1}{n}\\sum \\frac{x_i - \\bar{x}}{s} = \\frac{1}{ns}\\sum (x_i - \\bar{x}) = 0$$</div>
+<div class="math-box" data-say="The mean of the z-scores is zero, because deviations from the mean always sum to zero.">$$\\bar{z} = \\frac{1}{n}\\sum \\frac{x_i - \\bar{x}}{s} = \\frac{1}{ns}\\sum (x_i - \\bar{x}) = 0$$</div>
 <p>because deviations from the mean sum to zero (Module 1.3). Their variance is</p>
-<div class="math-box">$$s_z^2 = \\frac{1}{n-1}\\sum (z_i - 0)^2 = \\frac{1}{s^2}\\cdot\\frac{1}{n-1}\\sum (x_i - \\bar{x})^2 = \\frac{s^2}{s^2} = 1$$</div>
+<div class="math-box" data-say="The variance of the z-scores is one, because dividing every deviation by s divides the variance by s-squared.">$$s_z^2 = \\frac{1}{n-1}\\sum (z_i - 0)^2 = \\frac{1}{s^2}\\cdot\\frac{1}{n-1}\\sum (x_i - \\bar{x})^2 = \\frac{s^2}{s^2} = 1$$</div>
 <p><b>The general rule for linear transformations.</b> For any constants \\(a\\) and \\(b\\), if \\(y = a + bx\\):</p>
-<div class="math-box">$$\\bar{y} = a + b\\bar{x}, \\qquad s_y = |b|\\,s_x$$</div>
+<div class="math-box" data-say="If you transform x into a + b·x, the new mean is a + b times the old mean, and the new SD is the absolute value of b times the old SD.">$$\\bar{y} = a + b\\bar{x}, \\qquad s_y = |b|\\,s_x$$</div>
 <p>Adding a constant shifts the center but not the spread; multiplying stretches both. The z-score is the special case \\(a = -\\bar{x}/s\\), \\(b = 1/s\\). Because the transformation is linear, it cannot change the shape of the distribution.</p>`,
 defend:[
 {q:`Why did you standardize your predictors?`,a:`To put variables measured in different units on a common scale, so coefficients represent the change in the outcome per one-SD change in each predictor. That makes them comparable, and it can also help numerical stability. Standardizing doesn't change significance tests or the model's fit.`},

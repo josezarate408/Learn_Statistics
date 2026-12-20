@@ -30,11 +30,11 @@ lab(el,A){
 },
 mathTitle:'Standard error, the law of large numbers and the CLT',
 math:`<p>The distribution of a statistic across many possible samples is its <b>sampling distribution</b>. Its standard deviation is called the <b>standard error</b> (SE). For the mean:</p>
-<div class="math-box">$$SE_{\\bar{x}} = \\frac{\\sigma}{\\sqrt{n}} \\approx \\frac{s}{\\sqrt{n}}$$</div>
+<div class="math-box" data-say="The standard error of the mean is the population SD divided by the square root of n. In practice, you plug in the sample SD.">$$SE_{\\bar{x}} = \\frac{\\sigma}{\\sqrt{n}} \\approx \\frac{s}{\\sqrt{n}}$$</div>
 <p>With \\(\\sigma = 3\\) and \\(n = 36\\): \\(SE = 3/6 = 0.5\\) hours. To halve the standard error you need four times as many people, because of the square root.</p>
 <p><b>Law of large numbers:</b> as \\(n\\) grows, \\(\\bar{x}\\) gets closer to \\(\\mu\\).</p>
 <p><b>Central limit theorem:</b> for large enough \\(n\\), the sampling distribution of the mean is approximately normal, whatever the shape of the population (as long as its variance is finite):</p>
-<div class="math-box">$$\\bar{x} \\;\\dot\\sim\\; N\\!\\left(\\mu,\\; \\frac{\\sigma^2}{n}\\right)$$</div>
+<div class="math-box" data-say="For large n, the sample mean is approximately normally distributed, centered on mu, with variance sigma-squared over n.">$$\\bar{x} \\;\\dot\\sim\\; N\\!\\left(\\mu,\\; \\frac{\\sigma^2}{n}\\right)$$</div>
 <p>"Large enough" depends on skew: about 30 is a common rule of thumb, but very skewed populations need more.</p>
 <p><b>Random vs. representative sampling:</b> the SE only describes chance error. If your sample is biased (only students who return consent forms, say), a large \\(n\\) gives you a precise estimate of the wrong number.</p>`,
 r:{code:String.raw`
@@ -51,14 +51,17 @@ skew <- function(x) mean((x - mean(x))^3) / sd(x)^3
 round(c(n1 = skew(means_n1), n30 = skew(means_n30)), 2)
 `, expected:" observed predicted \n    0.544     0.548 \n  n1  n30 \n2.06 0.31 \n"},
 task:'Change 30 to 120. Does the observed SE drop by half, as the formula predicts?',
+symbols:[
+[/\\text\{Var\}/,'\\text{Var}(\\cdot)','variance of what\'s in the parentheses; for independent values, variances add',1],
+],
 quiz:[
  {q:'σ = 10, n = 25. What is the standard error of the mean?',o:['0.4','2','10'],a:1,w:'SE = 10 / √25 = 10 / 5 = 2.'},
  {q:'The central limit theorem says that, for large n:',o:['The data become normal','The sample means are approximately normal','The SD shrinks to 0'],a:1,w:'The CLT is about the distribution of the sample mean, not the raw data.'},
  {q:'A survey only reaches students whose parents answer email. Doubling the sample size will:',o:['Fix the bias','Make the biased estimate more precise','Make the estimate less precise'],a:1,w:'More data reduces random error, not systematic bias. You get a sharper estimate of the wrong population.'}],
 derive:`<p><b>Deriving the standard error of the mean.</b> Let \\(x_1, \\dots, x_n\\) be independent draws, each with mean \\(\\mu\\) and variance \\(\\sigma^2\\). First, the mean of \\(\\bar{x}\\):</p>
-<div class="math-box">$$E[\\bar{x}] = E\\left[\\frac{1}{n}\\sum x_i\\right] = \\frac{1}{n}\\sum E[x_i] = \\frac{1}{n}\\cdot n\\mu = \\mu$$</div>
+<div class="math-box" data-say="The expected value of the sample mean is the population mean: x-bar is unbiased.">$$E[\\bar{x}] = E\\left[\\frac{1}{n}\\sum x_i\\right] = \\frac{1}{n}\\sum E[x_i] = \\frac{1}{n}\\cdot n\\mu = \\mu$$</div>
 <p>So \\(\\bar{x}\\) is unbiased. Now its variance, using two rules: constants come out squared, \\(\\text{Var}(cX) = c^2\\text{Var}(X)\\), and variances of <i>independent</i> variables add:</p>
-<div class="math-box">$$\\text{Var}(\\bar{x}) = \\frac{1}{n^2}\\,\\text{Var}\\left(\\sum x_i\\right) = \\frac{1}{n^2}\\sum \\text{Var}(x_i) = \\frac{1}{n^2}\\cdot n\\sigma^2 = \\frac{\\sigma^2}{n}$$</div>
+<div class="math-box" data-say="The variance of the sample mean is the population variance divided by n, when observations are independent.">$$\\text{Var}(\\bar{x}) = \\frac{1}{n^2}\\,\\text{Var}\\left(\\sum x_i\\right) = \\frac{1}{n^2}\\sum \\text{Var}(x_i) = \\frac{1}{n^2}\\cdot n\\sigma^2 = \\frac{\\sigma^2}{n}$$</div>
 <p>Taking the square root gives the standard error, \\(\\sigma/\\sqrt{n}\\). Independence is doing real work here: if observations are correlated (students in the same school), the covariance terms don't vanish and the variance is larger. That's the design effect in Module 6.2.</p>
 <p><b>The central limit theorem</b> goes further: it says the <i>shape</i> of the distribution of \\((\\bar{x} - \\mu)/(\\sigma/\\sqrt{n})\\) approaches the standard normal as \\(n\\) grows, for any population with finite variance. Its proof uses characteristic (or moment-generating) functions and belongs to a mathematical statistics course; what you should be able to state precisely is its conditions: independent, identically distributed observations with finite variance.</p>`,
 defend:[

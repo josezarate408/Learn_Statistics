@@ -31,15 +31,15 @@ lab(el,A){
 },
 mathTitle:'The t-test family',
 math:`<p>Every t statistic has the same shape: <b>signal divided by noise</b>.</p>
-<div class="math-box">$$t = \\frac{\\text{difference}}{\\text{standard error of the difference}}$$</div>
+<div class="math-box" data-say="Every t statistic is a signal-to-noise ratio: the difference divided by its standard error.">$$t = \\frac{\\text{difference}}{\\text{standard error of the difference}}$$</div>
 <p><b>One-sample t-test:</b> is a mean different from a fixed value \\(\\mu_0\\)?</p>
-<div class="math-box">$$t = \\frac{\\bar{x} - \\mu_0}{s/\\sqrt{n}}, \\qquad df = n - 1$$</div>
+<div class="math-box" data-say="One-sample t: how many standard errors the sample mean is from the hypothesized value mu-zero, with n − 1 degrees of freedom.">$$t = \\frac{\\bar{x} - \\mu_0}{s/\\sqrt{n}}, \\qquad df = n - 1$$</div>
 <p><b>Paired t-test:</b> the same students measured twice. Compute each student's difference, then run a one-sample t-test on the differences against 0.</p>
 <p><b>Two-sample (Welch) t-test:</b> two independent groups, without assuming equal variances. This is R's default:</p>
-<div class="math-box">$$t = \\frac{\\bar{x}_1 - \\bar{x}_2}{\\sqrt{s_1^2/n_1 + s_2^2/n_2}}$$</div>
+<div class="math-box" data-say="Welch's t: the difference between two group means divided by the standard error of that difference, using each group's own variance.">$$t = \\frac{\\bar{x}_1 - \\bar{x}_2}{\\sqrt{s_1^2/n_1 + s_2^2/n_2}}$$</div>
 <p>Three ways to make t larger: a bigger difference, less noise (smaller SD), or more data (larger n). Only the first is about the effect itself.</p>
 <h3>Effect size: Cohen's d</h3>
-<div class="math-box">$$d = \\frac{\\bar{x}_1 - \\bar{x}_2}{s_{\\text{pooled}}}, \\qquad s_{\\text{pooled}} = \\sqrt{\\frac{(n_1-1)s_1^2 + (n_2-1)s_2^2}{n_1+n_2-2}}$$</div>
+<div class="math-box" data-say="Cohen's d is the difference in means divided by the pooled SD; the pooled SD is a weighted average of the two group variances.">$$d = \\frac{\\bar{x}_1 - \\bar{x}_2}{s_{\\text{pooled}}}, \\qquad s_{\\text{pooled}} = \\sqrt{\\frac{(n_1-1)s_1^2 + (n_2-1)s_2^2}{n_1+n_2-2}}$$</div>
 <p>d is the gap in standard-deviation units and doesn't depend on n. Cohen's rough benchmarks: 0.2 small, 0.5 medium, 0.8 large. Judge size in context: a d of 0.2 on suicide-prevention outcomes can matter a great deal.</p>
 <h3>When assumptions fail</h3>
 <p>For skewed data or small samples, the <b>Wilcoxon</b> (Mann–Whitney) test compares ranks instead of means.</p>`,
@@ -65,17 +65,23 @@ t.test(after, before, paired = TRUE)$p.value
 wilcox.test(mentored, control)$p.value
 `, expected:"\n\tWelch Two Sample t-test\n\ndata:  mentored and control\nt = 2.3109, df = 394.59, p-value = 0.02135\nalternative hypothesis: true difference in means is not equal to 0\n95 percent confidence interval:\n 0.3536144 4.3849436\nsample estimates:\nmean of x mean of y \n 51.51614  49.14686 \n\n[1] 0.23\n[1] 0.004120279\n[1] 0.01439064\n"},
 task:'Change both sample sizes from 200 to 20 (in <code>rnorm</code> and in the formula for <code>sp</code>). Is the gap still significant? Did d change much?',
+symbols:[
+[/\(x_1, x_2\)/,'x_1,\\ x_2','a student\'s scores at the two time points (before and after)'],
+[/\(x_1, x_2\)/,'x_i',null],
+[/(?<![A-Za-z\\])d(?![A-Za-z])/,'d','d: Cohen\'s d, a difference in SD units; in Var(d), d is each student\'s paired difference'],
+[/\\text\{pooled\}/,'s_{\\text{pooled}}','pooled SD: one SD combining both groups, weighted by their degrees of freedom',1],
+],
 quiz:[
  {q:'Means differ by 3 points and the pooled SD is 12. Cohen\'s d is:',o:['0.25','0.36','4'],a:0,w:'d = 3 / 12 = 0.25, a small effect.'},
  {q:'You measure the same students before and after a program. Which test fits?',o:['Two-sample t-test','Paired t-test','One-sample t-test against 0 on the raw scores'],a:1,w:'Repeated measures on the same people call for a paired test on each person\'s difference.'},
  {q:'A study of 50,000 students finds p < 0.001 with d = 0.03. The best summary is:',o:['A large, important effect','A reliably detected but tiny effect','A false positive'],a:1,w:'Huge samples make tiny effects significant. d = 0.03 is about three hundredths of a standard deviation.'}],
 derive:`<p><b>The standard error of a difference.</b> For two independent groups, the variance of a difference is the <i>sum</i> of the variances (covariance is zero):</p>
-<div class="math-box">$$\\text{Var}(\\bar{x}_1 - \\bar{x}_2) = \\text{Var}(\\bar{x}_1) + \\text{Var}(\\bar{x}_2) = \\frac{\\sigma_1^2}{n_1} + \\frac{\\sigma_2^2}{n_2}$$</div>
+<div class="math-box" data-say="The variance of a difference between independent means is the sum of their variances.">$$\\text{Var}(\\bar{x}_1 - \\bar{x}_2) = \\text{Var}(\\bar{x}_1) + \\text{Var}(\\bar{x}_2) = \\frac{\\sigma_1^2}{n_1} + \\frac{\\sigma_2^2}{n_2}$$</div>
 <p>using \\(\\text{Var}(\\bar{x}) = \\sigma^2/n\\) from Module 2.5. Plugging in sample variances gives the Welch denominator. Welch's degrees of freedom come from the Satterthwaite approximation, which matches the variance of that estimated SE to a chi-square distribution:</p>
-<div class="math-box">$$df \\approx \\frac{\\left(\\frac{s_1^2}{n_1} + \\frac{s_2^2}{n_2}\\right)^2}{\\frac{(s_1^2/n_1)^2}{n_1 - 1} + \\frac{(s_2^2/n_2)^2}{n_2 - 1}}$$</div>
+<div class="math-box" data-say="The Satterthwaite formula approximates the degrees of freedom for Welch's test from each group's variance and size.">$$df \\approx \\frac{\\left(\\frac{s_1^2}{n_1} + \\frac{s_2^2}{n_2}\\right)^2}{\\frac{(s_1^2/n_1)^2}{n_1 - 1} + \\frac{(s_2^2/n_2)^2}{n_2 - 1}}$$</div>
 <p><b>Student's version</b> assumes \\(\\sigma_1 = \\sigma_2\\) and estimates that common variance with the pooled variance, a weighted average of \\(s_1^2\\) and \\(s_2^2\\) weighted by their degrees of freedom, with \\(df = n_1 + n_2 - 2\\).</p>
 <p><b>Why pairing helps.</b> With paired data, analyze differences \\(d_i = x_{i,\\text{after}} - x_{i,\\text{before}}\\). Their variance is</p>
-<div class="math-box">$$\\text{Var}(d) = \\sigma_1^2 + \\sigma_2^2 - 2\\,\\text{Cov}(x_1, x_2)$$</div>
+<div class="math-box" data-say="The variance of paired differences is the sum of the two variances minus twice their covariance, so correlated scores shrink it.">$$\\text{Var}(d) = \\sigma_1^2 + \\sigma_2^2 - 2\\,\\text{Cov}(x_1, x_2)$$</div>
 <p>When the same students' scores are positively correlated, the covariance term shrinks the variance, so the paired test is more powerful than treating the two time points as independent groups. Ignoring the pairing would also be wrong, because the independence assumption is violated.</p>`,
 defend:[
 {q:`Why did you use Welch's t-test instead of Student's?`,a:`Welch's test doesn't assume equal population variances. When variances are equal it loses almost nothing, and when they differ (especially with unequal group sizes) Student's test can have a badly wrong false-positive rate. Testing for equal variances first and then choosing isn't recommended, so Welch is a sensible default (and R's).`},

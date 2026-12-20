@@ -31,10 +31,10 @@ lab(el,A){
 },
 mathTitle:'Two outlier rules, and the problem of missing data',
 math:`<p><b>The z-score rule</b> flags values more than 3 standard deviations from the mean:</p>
-<div class="math-box">$$|z_i| = \\left|\\frac{x_i - \\bar{x}}{s}\\right| > 3$$</div>
+<div class="math-box" data-say="Flag a value when its z-score, ignoring the sign, is larger than 3.">$$|z_i| = \\left|\\frac{x_i - \\bar{x}}{s}\\right| > 3$$</div>
 <p>Its weakness: outliers inflate \\(s\\), which shrinks every z-score. With these data, \\(s \\approx 273\\) ms, so 880 ms gets only \\(z \\approx 1.2\\).</p>
 <p><b>The IQR rule (Tukey's fences)</b> uses the quartiles, which outliers barely affect:</p>
-<div class="math-box">$$\\text{flag if } x < Q_1 - 1.5\\,\\text{IQR} \\quad\\text{or}\\quad x > Q_3 + 1.5\\,\\text{IQR}$$</div>
+<div class="math-box" data-say="Flag a value if it falls more than 1.5 IQRs below the first quartile or more than 1.5 IQRs above the third quartile.">$$\\text{flag if } x < Q_1 - 1.5\\,\\text{IQR} \\quad\\text{or}\\quad x > Q_3 + 1.5\\,\\text{IQR}$$</div>
 <p>Here \\(Q_1 = 466\\), \\(Q_3 = 522.5\\) and IQR = 56.5, so the upper fence is \\(522.5 + 1.5 \\times 56.5 \\approx 607\\) ms, and both 880 and 1650 are flagged. These are the same fences a box plot uses to draw its whiskers.</p>
 <p><b>Good practice:</b> decide your rule before seeing results, report how many values you removed, and check whether conclusions change with and without them. An outlier can be an error or a real, important observation.</p>
 <h3>Missing data</h3>
@@ -60,14 +60,18 @@ mean(x)               # NA: R won't guess
 mean(x, na.rm = TRUE) # drops the missing value
 `, expected:"[1] 1650\n   25%    75% \n381.25 607.25 \n[1]  880 1650\n[1] NA\n[1] 5.333333\n"},
 task:'Use <code>boxplot.stats(rt)$out</code> to see which points a box plot would mark. Does it match the IQR rule?',
+symbols:[
+[/(?<![A-Za-z\\])a(?![A-Za-z])/,'a','a: the one extreme value in the worst-case sample (all others are 0)'],
+[/z_\{\\max\}/,'z_{\\max}','z-max: the largest z-score possible in a sample of size n'],
+],
 quiz:[
  {q:'Why can the z > 3 rule miss real outliers?',o:['It only works on small samples','Outliers inflate the SD, shrinking all z-scores','It ignores the mean'],a:1,w:'Extreme values increase the standard deviation, so even unusual points end up with modest z-scores. This is masking.'},
  {q:'Q1 = 20, Q3 = 30. Where is the upper Tukey fence?',o:['35','45','60'],a:1,w:'IQR = 10, so the upper fence is 30 + 1.5 × 10 = 45.'},
  {q:'Students with the highest anxiety skip the anxiety questions. Deleting incomplete cases will likely:',o:['Have no effect','Underestimate average anxiety','Overestimate average anxiety'],a:1,w:'The missing answers are disproportionately high, so the students left look less anxious than the full group.'}],
 derive:`<p><b>Why the z > 3 rule can fail in small samples.</b> How large can a z-score get? Consider the most extreme case: \\(n - 1\\) values are identical (say 0) and one value is \\(a\\). Then the mean is \\(a/n\\), and the extreme value's deviation is \\(a - a/n = a(n-1)/n\\). The sample variance is</p>
-<div class="math-box">$$s^2 = \\frac{1}{n-1}\\left[(n-1)\\left(\\frac{a}{n}\\right)^2 + \\left(\\frac{a(n-1)}{n}\\right)^2\\right] = \\frac{a^2}{n^2}\\cdot\\frac{(n-1) + (n-1)^2}{n-1} = \\frac{a^2}{n}$$</div>
+<div class="math-box" data-say="When n − 1 values are 0 and one value is a, the sample variance works out to a-squared over n.">$$s^2 = \\frac{1}{n-1}\\left[(n-1)\\left(\\frac{a}{n}\\right)^2 + \\left(\\frac{a(n-1)}{n}\\right)^2\\right] = \\frac{a^2}{n^2}\\cdot\\frac{(n-1) + (n-1)^2}{n-1} = \\frac{a^2}{n}$$</div>
 <p>so \\(s = a/\\sqrt{n}\\) and the extreme value's z-score is</p>
-<div class="math-box">$$z_{\\max} = \\frac{a(n-1)/n}{a/\\sqrt{n}} = \\frac{n-1}{\\sqrt{n}}$$</div>
+<div class="math-box" data-say="In that extreme case the largest possible z-score is n minus 1 divided by the square root of n.">$$z_{\\max} = \\frac{a(n-1)/n}{a/\\sqrt{n}} = \\frac{n-1}{\\sqrt{n}}$$</div>
 <p>This configuration gives the largest z-score possible in a sample of size \\(n\\) (Shiffler, 1988). For \\(n = 10\\), \\(z_{\\max} = 9/\\sqrt{10} \\approx 2.85\\): the "|z| > 3" rule <i>cannot</i> flag anything in a sample of 10, however wild the value. For \\(n = 20\\), the ceiling is about 4.25. The outlier inflates \\(s\\) and caps its own z-score, which is the masking you saw.</p>
 <p>The quartiles used by Tukey's fences don't have this problem, because a single extreme value barely moves them.</p>`,
 defend:[

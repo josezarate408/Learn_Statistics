@@ -29,9 +29,9 @@ lab(el,A){
 },
 mathTitle:'Odds, log-odds and the logistic model',
 math:`<p>If the probability of seeking help is \\(p\\), the <b>odds</b> are \\(p/(1-p)\\). A probability of 0.8 is odds of 4 (4 to 1). The <b>log-odds</b> (logit) can be any number, so it can be modeled with a straight line:</p>
-<div class="math-box">$$\\log\\!\\left(\\frac{p}{1-p}\\right) = \\beta_0 + \\beta_1 x$$</div>
+<div class="math-box" data-say="The log of the odds of the outcome is a straight-line function of x.">$$\\log\\!\\left(\\frac{p}{1-p}\\right) = \\beta_0 + \\beta_1 x$$</div>
 <p>Solving for \\(p\\) gives the S-shaped logistic function:</p>
-<div class="math-box">$$p = \\frac{1}{1 + e^{-(\\beta_0 + \\beta_1 x)}}$$</div>
+<div class="math-box" data-say="The predicted probability is 1 divided by 1 plus e to the minus linear predictor: an S-shaped curve between 0 and 1.">$$p = \\frac{1}{1 + e^{-(\\beta_0 + \\beta_1 x)}}$$</div>
 <p><b>Interpreting \\(\\beta_1\\):</b> each one-unit increase in \\(x\\) adds \\(\\beta_1\\) to the log-odds, which multiplies the odds by \\(e^{\\beta_1}\\), the <b>odds ratio</b>. With \\(\\beta_1 = -0.5\\), the odds ratio is \\(e^{-0.5} \\approx 0.61\\): each stigma point cuts the odds of seeking help by about 39%.</p>
 <p>The coefficients are found by <b>maximum likelihood</b>: the values that make the observed yes/no answers most probable. There's no closed-form solution, so software iterates.</p>
 <h3>Generalized linear models</h3>
@@ -56,19 +56,27 @@ visits <- rpois(200, exp(1.2 - 0.1 * stigma))
 round(exp(coef(glm(visits ~ stigma, family = poisson))), 2)
 `, expected:"            Estimate Std. Error z value Pr(>|z|)\n(Intercept)    1.428      0.312   4.583        0\nstigma        -0.416      0.064  -6.445        0\n(Intercept)      stigma \n       4.17        0.66 \n            2.5 % 97.5 %\n(Intercept)  2.26   7.68\nstigma       0.58   0.75\n   1    2 \n0.65 0.13 \n(Intercept)      stigma \n       4.14        0.87 \n"},
 task:'Add a second predictor, such as <code>grade &lt;- sample(6:8, 200, replace = TRUE)</code>, to the model. Interpret its odds ratio.',
+symbols:[
+[/(?<![A-Za-z\\])p(?![A-Za-z])|p_i/,'p','p: the probability of the outcome (seeking help); pᵢ is student i\'s predicted probability'],
+[/\\eta/,'\\eta','eta: the linear predictor, β₀ + β₁x'],
+[/\\ell/,'\\ell','the log-likelihood: how probable the observed 0/1 answers are under the model (larger is better)'],
+[/\\partial/,'\\partial','partial derivative'],
+[/y_i/,'y_i','yᵢ: student i\'s outcome, 1 = sought help, 0 = did not'],
+[/\\text\{odds\}/,'\\text{odds}','odds: p/(1 − p), the probability of yes over the probability of no',1],
+],
 quiz:[
  {q:'A probability of 0.75 corresponds to odds of:',o:['0.75','3','4'],a:1,w:'0.75 / 0.25 = 3, or 3 to 1.'},
  {q:'β₁ = 0.69 for a predictor. The odds ratio is about:',o:['0.69','1.69','2'],a:2,w:'e^0.69 ≈ 2, so each unit doubles the odds.'},
  {q:'Which GLM fits the number of counseling visits per student?',o:['Logistic','Poisson','Linear with a normal outcome'],a:1,w:'Counts are non-negative integers, which suits a Poisson (or negative binomial) model.'}],
 derive:`<p><b>From log-odds to the S-curve.</b> Write \\(\\eta = \\beta_0 + \\beta_1 x\\) and solve \\(\\log\\big(p/(1-p)\\big) = \\eta\\) for \\(p\\):</p>
-<div class="math-box">$$\\frac{p}{1-p} = e^{\\eta} \\;\\Rightarrow\\; p = e^{\\eta}(1 - p) \\;\\Rightarrow\\; p\\,(1 + e^{\\eta}) = e^{\\eta} \\;\\Rightarrow\\; p = \\frac{e^{\\eta}}{1 + e^{\\eta}} = \\frac{1}{1 + e^{-\\eta}}$$</div>
+<div class="math-box" data-say="Solving the log-odds equation for p, step by step, gives the logistic function.">$$\\frac{p}{1-p} = e^{\\eta} \\;\\Rightarrow\\; p = e^{\\eta}(1 - p) \\;\\Rightarrow\\; p\\,(1 + e^{\\eta}) = e^{\\eta} \\;\\Rightarrow\\; p = \\frac{e^{\\eta}}{1 + e^{\\eta}} = \\frac{1}{1 + e^{-\\eta}}$$</div>
 <p><b>Why \\(e^{\\beta_1}\\) is an odds ratio.</b> Compare the odds at \\(x + 1\\) and at \\(x\\):</p>
-<div class="math-box">$$\\frac{\\text{odds}(x+1)}{\\text{odds}(x)} = \\frac{e^{\\beta_0 + \\beta_1(x+1)}}{e^{\\beta_0 + \\beta_1 x}} = e^{\\beta_1}$$</div>
+<div class="math-box" data-say="The ratio of the odds at x + 1 to the odds at x equals e to the beta-one: the odds ratio.">$$\\frac{\\text{odds}(x+1)}{\\text{odds}(x)} = \\frac{e^{\\beta_0 + \\beta_1(x+1)}}{e^{\\beta_0 + \\beta_1 x}} = e^{\\beta_1}$$</div>
 <p>It doesn't depend on \\(x\\), so a one-unit change multiplies the odds by the same factor everywhere, even though the change in probability varies along the curve.</p>
 <p><b>Maximum likelihood.</b> Each student contributes \\(p_i\\) if \\(y_i = 1\\) and \\(1 - p_i\\) if \\(y_i = 0\\), so the log-likelihood is</p>
-<div class="math-box">$$\\ell(\\beta) = \\sum_{i=1}^{n}\\big[y_i \\log p_i + (1 - y_i)\\log(1 - p_i)\\big]$$</div>
+<div class="math-box" data-say="The log-likelihood adds log p for each yes and log(1 − p) for each no; maximum likelihood finds the betas that make it largest.">$$\\ell(\\beta) = \\sum_{i=1}^{n}\\big[y_i \\log p_i + (1 - y_i)\\log(1 - p_i)\\big]$$</div>
 <p>Using \\(dp/d\\eta = p(1-p)\\), the derivative with respect to \\(\\beta_1\\) simplifies to</p>
-<div class="math-box">$$\\frac{\\partial \\ell}{\\partial \\beta_1} = \\sum_{i=1}^{n}(y_i - p_i)\\,x_i$$</div>
+<div class="math-box" data-say="The slope of the log-likelihood with respect to beta-one is the sum of each residual (y minus p) times x.">$$\\frac{\\partial \\ell}{\\partial \\beta_1} = \\sum_{i=1}^{n}(y_i - p_i)\\,x_i$$</div>
 <p>Setting this (and the \\(\\beta_0\\) version, \\(\\sum (y_i - p_i) = 0\\)) to zero has no closed-form solution, so software iterates: Newton–Raphson, called iteratively reweighted least squares for GLMs. The "Fit" button in the experiment ran exactly this.</p>`,
 defend:[
 {q:`Why logistic regression instead of ordinary regression on the 0/1 outcome?`,a:`A linear model can predict probabilities below 0 or above 1, assumes constant error variance (impossible for a binary outcome, whose variance is p(1 − p)), and assumes the effect on probability is the same everywhere. Logistic regression keeps predictions between 0 and 1 and models a constant effect on the log-odds.`},

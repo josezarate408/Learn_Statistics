@@ -34,7 +34,7 @@ lab(el,A){
 },
 mathTitle:'Why one value pulls the mean but not the median',
 math:`<p><b style="color:var(--a)">The mean</b> adds every value and divides by how many there are:</p>
-<div class="math-box">$$\\bar{x} = \\frac{1}{n}\\sum_{i=1}^{n} x_i = \\frac{x_1 + x_2 + \\dots + x_n}{n}$$</div>
+<div class="math-box" data-say="The mean x-bar is one over n times the sum of all the values: add every value, then divide by how many there are.">$$\\bar{x} = \\frac{1}{n}\\sum_{i=1}^{n} x_i = \\frac{x_1 + x_2 + \\dots + x_n}{n}$$</div>
 <p>Every value gets a vote weighted by its size. With student 7 at 8 hours: \\((4+5+6+6+7+7+8)/7 = 43/7 \\approx 6.14\\). Change 8 to 20 and the sum becomes 55, so the mean is \\(55/7 \\approx 7.86\\).</p>
 <p><b style="color:var(--b)">The median</b> sorts the values and takes the middle one:</p>
 <ol class="steps"><li>Sort from smallest to largest.</li><li>Odd \\(n\\): take the value at position \\((n+1)/2\\). Here, position 4.</li><li>Even \\(n\\): average the two middle values.</li></ol>
@@ -90,17 +90,23 @@ practice(R,S){
  if(R.r()<.5)return{q:`<p>Find the <b>mean</b>. Give two decimals.</p><pre class="out">${v.join(', ')}</pre>`,a:+m.toFixed(2),hint:'two decimals',sol:`<b>${m.toFixed(2)}.</b> Sum = ${S.sum(v)}; divide by n = ${n}: ${S.sum(v)}/${n} = ${m.toFixed(2)}.${Math.abs(m-med)>3?` Compare with the median (${med}): the gap shows how an extreme value pulls the mean.`:''}`};
  return{q:`<p>Find the <b>median</b>.</p><pre class="out">${v.join(', ')}</pre>`,a:med,sol:`<b>${med}.</b> Sorted: ${s.join(', ')}. ${n%2?`With n = ${n} (odd), take position ${(n+1)/2}.`:`With n = ${n} (even), average positions ${n/2} and ${n/2+1}: (${s[n/2-1]} + ${s[n/2]})/2.`}`};
 },
+symbols:[
+[/(?<![A-Za-z\\])c(?![A-Za-z])/,'c','c: any candidate value for the center of the data'],
+[/f\(c\)|f'\(c\)/,'f(c),\\ f\'(c)','f(c): the total squared distance from c to all points; f′(c) is its slope (derivative)'],
+[/g'\(c\)/,'g\'(c)','g′(c): the slope of the total absolute distance from c'],
+[/\\#/,'\\#\\{\\cdot\\}','"the number of": counts the values that satisfy the condition inside the braces'],
+],
 quiz:[
  {q:'Five incomes: 30k, 32k, 35k, 38k and 900k. Which best describes a typical income?',o:['The mean','The median','They\'re equally good'],a:1,w:'The 900k value pulls the mean far above what most people earn. The median (35k) sits with the typical values.'},
  {q:'You change the smallest value in a dataset of 9 values from 10 to 1. What happens?',o:['Only the mean changes','Only the median changes','Both change'],a:0,w:'The value stays in the first position, so the middle value doesn\'t move. The sum drops, so the mean does.'},
  {q:'Six values: 2, 3, 5, 8, 9, 12. What is the median?',o:['5','6.5','8'],a:1,w:'With an even count, average the two middle values: (5 + 8) ÷ 2 = 6.5.'}],
 derive:`<p><b>The mean is the value that minimizes squared distances.</b> Find the number \\(c\\) that makes the total squared distance to all data points as small as possible:</p>
-<div class="math-box">$$f(c) = \\sum_{i=1}^{n}(x_i - c)^2$$</div>
+<div class="math-box" data-say="f of c is the total squared distance from a candidate center c to every data point.">$$f(c) = \\sum_{i=1}^{n}(x_i - c)^2$$</div>
 <p>Take the derivative with respect to \\(c\\) and set it to zero:</p>
-<div class="math-box">$$f'(c) = -2\\sum_{i=1}^{n}(x_i - c) = 0 \\;\\Rightarrow\\; \\sum x_i = nc \\;\\Rightarrow\\; c = \\frac{1}{n}\\sum x_i = \\bar{x}$$</div>
+<div class="math-box" data-say="The derivative of f is zero exactly when the deviations from c sum to zero, which happens only when c equals the mean.">$$f'(c) = -2\\sum_{i=1}^{n}(x_i - c) = 0 \\;\\Rightarrow\\; \\sum x_i = nc \\;\\Rightarrow\\; c = \\frac{1}{n}\\sum x_i = \\bar{x}$$</div>
 <p>The second derivative is \\(f''(c) = 2n > 0\\), so this is a minimum. A by-product: deviations from the mean always sum to zero, \\(\\sum (x_i - \\bar{x}) = 0\\).</p>
 <p><b>The median minimizes absolute distances.</b> Now minimize \\(g(c) = \\sum |x_i - c|\\). Moving \\(c\\) up by a tiny amount increases the distance to every point below \\(c\\) and decreases the distance to every point above it, so</p>
-<div class="math-box">$$g'(c) = \\#\\{x_i < c\\} - \\#\\{x_i > c\\}$$</div>
+<div class="math-box" data-say="The slope of the total absolute distance equals the number of points below c minus the number above c, so it is zero at the median.">$$g'(c) = \\#\\{x_i < c\\} - \\#\\{x_i > c\\}$$</div>
 <p>This is zero when as many points sit below \\(c\\) as above it, which is the definition of the median.</p>
 <p><b>Why this explains robustness.</b> Squaring makes a far-away point's pull grow with its distance squared, so one extreme value moves the mean a lot. The absolute-value criterion only counts how many points are on each side, not how far, so the median doesn't move.</p>`,
 defend:[

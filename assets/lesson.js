@@ -146,6 +146,71 @@ ${L.next ? `<p>Next: <a href="${L.next[1]}">${L.next[0]}</a></p>` : ''}
     try { L.lab(lab, api); } catch (e) { lab.textContent = 'The experiment could not load: ' + e.message; }
     if (st.pick !== null) { unlock(); if (st.lab) api.done(); else say(L.predict.go); }
 
+    // ---- formula decoder: global symbol glossary (lessons can override by display key; meaning null hides a symbol) ----
+    const G = [
+      [/\\text\{IQR\}/, '\\text{IQR}', 'interquartile range: Q₃ − Q₁, the width of the middle 50% of the data', 1],
+      [/\\text\{Var\}|\\text\{var\}/, '\\text{Var}(\\cdot)', 'variance of whatever is inside the parentheses: how much it varies, in squared units', 1],
+      [/\\text\{Cov\}|\\text\{cov\}/, '\\text{Cov}(\\cdot,\\cdot)', 'covariance: whether two quantities move together (positive) or in opposite directions (negative)', 1],
+      [/SE_|SE =/, 'SE', 'standard error: the standard deviation of an estimate across repeated samples', 1],
+      [/\\text\{FWER\}/, '\\text{FWER}', 'familywise error rate: the chance of at least one false positive across a set of tests', 1],
+      [/\\text\{obs\}/, '_{\\text{obs}}', 'subscript "obs": the value actually observed in your data', 1],
+      [/\\bar\{x\}_(j|1|2|\{)/, '\\bar{x}_j', 'x-bar with a subscript: the mean of one particular group (group j, group 1 or group 2)'],
+      [/\\bar\{x\}/, '\\bar{x}', 'x-bar: the sample mean, the average of your data'],
+      [/\\bar\{y\}/, '\\bar{y}', 'y-bar: the sample mean of y'],
+      [/\\mu_0/, '\\mu_0', 'mu-zero: the population mean claimed by the null hypothesis'],
+      [/\\mu(?![_A-Za-z])/, '\\mu', 'mu: the population mean, the true average you usually can\'t see'],
+      [/\\sigma_[12]/, '\\sigma_1, \\sigma_2', 'sigma-one, sigma-two: the population standard deviations of groups 1 and 2'],
+      [/\\sigma(?![_A-Za-z])/, '\\sigma', 'sigma: the population standard deviation (σ² is the population variance)'],
+      [/(?<![A-Za-z\\])s(?![A-Za-z])/, 's', 's: the sample standard deviation (s² is the sample variance); a subscript says which group or variable'],
+      [/(?<![A-Za-z\\])n(?![A-Za-z])/, 'n', 'n: the sample size, how many observations; a subscript gives a group\'s size'],
+      [/\\sum/, '\\sum', 'sigma (summation sign): add up the expression for every observation; i = 1 to n means from the first to the last'],
+      [/x_i|x_\{ij\}|x_1|x_2|x_n/, 'x_i', 'x-sub-i: the value for observation i (i runs from 1 to n)'],
+      [/y_i(?![j])|y_\{ij\}/, 'y_i', 'y-sub-i: the outcome value for observation i'],
+      [/\\sqrt/, '\\sqrt{\\;}', 'square root'],
+      [/\\pm/, '\\pm', 'plus or minus: gives the lower and upper ends of an interval'],
+      [/\\approx/, '\\approx', 'approximately equal to'],
+      [/\\propto/, '\\propto', 'proportional to: equal up to a constant multiplier'],
+      [/\\dot\\sim/, '\\dot\\sim', 'is approximately distributed as'],
+      [/(?<!dot)\\sim(?!eq)/, '\\sim', 'is distributed as (follows the distribution on the right)'],
+      [/\\Rightarrow/, '\\Rightarrow', 'which implies: the next step follows from the previous one'],
+      [/\\le(?![a-z])|\\ge(?![a-z])/, '\\le,\\ \\ge', 'less than or equal to, greater than or equal to'],
+      [/E\[|E\\left\[|E\\big\[/, 'E[\\cdot]', 'expected value: the long-run average over all possible samples'],
+      [/P\(|P\\left\(|P\\big\(/, 'P(\\cdot)', 'probability of the event inside the parentheses'],
+      [/\\mid/, '\\mid', 'read as "given": the probability or average assuming what follows is true'],
+      [/\\cap/, '\\cap', 'intersection: both events happen'],
+      [/\\bigcup/, '\\bigcup', 'union: at least one of the events happens'],
+      [/\\neg/, '\\neg', 'not: the event does not happen'],
+      [/H_0/, 'H_0', 'H-zero: the null hypothesis, usually "no effect" or "no difference"'],
+      [/(?<![A-Za-z\\])df(?![A-Za-z])/, 'df', 'degrees of freedom: how many values are free to vary after estimating what the formula needs'],
+      [/\\alpha/, '\\alpha', 'alpha: the significance level, the false-positive rate you accept (often 0.05)'],
+      [/\\beta/, '\\beta', 'beta: a regression coefficient, the effect of a predictor on the outcome; subscript 0 is the intercept'],
+      [/\\varepsilon/, '\\varepsilon', 'epsilon: the error term, everything the model doesn\'t explain'],
+      [/Q_1|Q_3/, 'Q_1,\\ Q_3', 'first and third quartiles: the values below which 25% and 75% of the data fall'],
+      [/(?<![A-Za-z\\])r(?![A-Za-z])/, 'r', 'r: Pearson\'s correlation coefficient, from −1 to 1'],
+      [/t\^\{\*\}/, 't^{*}', 't-star: the critical t value that cuts off the outer tails (about 2 for 95% with moderate n)'],
+      [/(?<![A-Za-z\\])t(?![A-Za-z^])/, 't', 't: the t statistic, a difference measured in standard errors'],
+      [/(?<![A-Za-z\\])z(?![A-Za-z]|_\{1-|_\{\\max)/, 'z', 'z: a z-score, distance from the mean in standard deviations'],
+      [/(?<![A-Za-z\\])Z(?![A-Za-z])/, 'Z', 'Z: a test statistic that follows the standard normal distribution (mean 0, SD 1)'],
+      [/(?<![A-Za-z\\])p(?![A-Za-z])/, 'p', 'p: the p-value'],
+      [/e\^/, 'e', 'e: Euler\'s number, about 2.718, the base of natural logarithms'],
+      [/\\log(?!_)/, '\\log', 'natural logarithm (log base e)'],
+      [/\\Phi/, '\\Phi', 'Phi: the standard normal cumulative probability, the area to the left of a z value'],
+      [/(?<![A-Za-z\\])F(?![A-Za-z_])/, 'F', 'F: the F statistic, a ratio of two variance estimates'],
+      [/N\\!\\left\(|N\(/, 'N(\\mu, \\sigma^2)', 'a normal (bell-shaped) distribution with the given mean and variance']
+    ];
+    const decode = () => {
+      document.querySelectorAll('main .math-box').forEach(box => {
+        const tex = box.textContent.trim().replace(/^\$\$|\$\$$/g, ''), str = tex.replace(/\\text\{[^}]*\}/g, ' ');
+        const seen = new Set(), rows = [];
+        (L.symbols || []).concat(G).forEach(([re, disp, mean, raw]) => { if (seen.has(disp) || !re.test(raw ? tex : str)) return; seen.add(disp); if (mean) rows.push([disp, mean]); });
+        const say = box.dataset.say; if (!say && !rows.length) return;
+        const d = document.createElement('details'); d.className = 'decode';
+        d.innerHTML = `<summary>Decode this formula</summary>${say ? `<p><b>In words:</b> ${say}</p>` : ''}${rows.length ? `<p class="small mute" style="margin:8px 0 4px">What each symbol means</p><dl>${rows.map(([a, b]) => `<div><dt>\\(${a}\\)</dt><dd>${b}</dd></div>`).join('')}</dl>` : ''}`;
+        box.after(d);
+      });
+    };
+    decode();
+
     // math
     const km = () => { if (window.renderMathInElement) renderMathInElement(document.querySelector('main'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false }); };
     const ld = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });

@@ -34,7 +34,7 @@ math:`<p><b>Permutation test</b> recipe:</p>
 <ol class="steps"><li>Compute the observed statistic: \\(\\bar{x}_{\\text{prog}} - \\bar{x}_{\\text{comp}} = 1.25 - 4.00 = -2.75\\) days.</li>
 <li>Shuffle the group labels and recompute the statistic. Repeat thousands of times.</li>
 <li>The two-sided p-value is the share of shuffled statistics at least as extreme as the observed one:
-<div class="math-box">$$p = \\frac{\\#\\{|d^{*}| \\ge |d_{\\text{obs}}|\\}}{B}$$</div></li></ol>
+<div class="math-box" data-say="The permutation p-value is the share of shuffled differences that are at least as extreme as the observed one.">$$p = \\frac{\\#\\{|d^{*}| \\ge |d_{\\text{obs}}|\\}}{B}$$</div></li></ol>
 <p>It assumes only that labels are <b>exchangeable</b> under \\(H_0\\), not normality. The same recipe works for medians, correlations or any statistic you can compute. With 16 students there are \\(\\binom{16}{8} = 12{,}870\\) possible relabelings, so a few thousand random shuffles approximate the exact answer well.</p>
 <h3>Bootstrap</h3>
 <p>The bootstrap answers a different question: how precise is my estimate? Resample your data <b>with replacement</b>, recompute the statistic, and repeat. The spread of those values estimates the standard error, and their middle 95% gives a confidence interval.</p>
@@ -61,16 +61,23 @@ boot_means <- replicate(10000, mean(sample(program, replace = TRUE)))
 quantile(boot_means, c(0.025, 0.975))
 `, expected:"[1] -2.75\n[1] 0.0077\n[1] 0.01113607\n 2.5% 97.5% \n0.625 2.000 \n"},
 task:'Change the statistic to the difference in <b>medians</b> inside <code>replicate()</code>. Does the p-value change?',
+symbols:[
+[/d\^\{\*\}/,'d^{*}','d-star: the group difference after a random shuffle of the labels'],
+[/d_\{\\text/,'d_{\\text{obs}}','the observed group difference',1],
+[/(?<![A-Za-z\\])B(?![A-Za-z])/,'B','B: the number of random shuffles'],
+[/(?<![A-Za-z\\])b(?![A-Za-z])/,'b','b: how many shuffles were at least as extreme as observed'],
+[/\\hat\{p\}/,'\\hat{p}','p-hat: the estimated p-value'],
+],
 quiz:[
  {q:'A permutation test mainly avoids assuming:',o:['Random sampling','Normally distributed data','Independent observations'],a:1,w:'It builds the null distribution from the data, so normality isn\'t needed. Independence and exchangeability still are.'},
  {q:'In 5,000 shuffles, 40 have a gap at least as extreme as observed. p ≈',o:['0.008','0.04','0.4'],a:0,w:'40 / 5,000 = 0.008.'},
  {q:'Bootstrapping resamples:',o:['Group labels, without replacement','Data values, with replacement','New participants from the population'],a:1,w:'The bootstrap treats your sample as a stand-in for the population and resamples it with replacement.'}],
 derive:`<p><b>Why the permutation p-value is valid.</b> Under the sharp null hypothesis that the program has no effect on anyone, each student's outcome would have been the same whichever group they were in. The group labels are then <b>exchangeable</b>: every one of the \\(\\binom{16}{8} = 12{,}870\\) ways to assign 8 students to the program was equally likely to produce the observed data.</p>
 <p>So the observed statistic is just one draw from the set of all relabeled statistics, and the exact p-value is the proportion of that set at least as extreme:</p>
-<div class="math-box">$$p_{\\text{exact}} = \\frac{\\#\\{\\text{relabelings with } |d^{*}| \\ge |d_{\\text{obs}}|\\}}{12{,}870}$$</div>
+<div class="math-box" data-say="The exact p-value counts how many of the 12,870 possible relabelings are at least as extreme, divided by 12,870.">$$p_{\\text{exact}} = \\frac{\\#\\{\\text{relabelings with } |d^{*}| \\ge |d_{\\text{obs}}|\\}}{12{,}870}$$</div>
 <p>The validity comes from the randomization or exchangeability itself, not from any distributional assumption. That's why it works for skewed counts.</p>
 <p><b>Monte Carlo version.</b> With \\(B\\) random shuffles, count \\(b\\) at least as extreme. The recommended estimate includes the observed labeling as one of the possibilities (Phipson &amp; Smyth, 2010):</p>
-<div class="math-box">$$\\hat{p} = \\frac{b + 1}{B + 1}$$</div>
+<div class="math-box" data-say="The Monte Carlo estimate adds one to the count and to the number of shuffles, so it is never exactly zero.">$$\\hat{p} = \\frac{b + 1}{B + 1}$$</div>
 <p>This can never be exactly zero, which matches reality: the observed labeling itself is always one possible permutation.</p>
 <p><b>Bootstrap logic.</b> The bootstrap uses the <b>plug-in principle</b>: the sample's empirical distribution stands in for the unknown population, so resampling from it mimics drawing new samples. It works well for smooth statistics with moderate n, and poorly with very small samples or for extremes like the maximum.</p>`,
 defend:[

@@ -36,7 +36,7 @@ math:`<p>Bias is systematic error: it pushes estimates in one direction and does
 <li><b>How big and how sure?</b> Effect size with a confidence interval, not just "significant."</li>
 <li><b>Who funded and reported it?</b> Publication bias: positive results get published more often, so the literature overstates effects.</li></ol>
 <p>In the simulation, the observed gap combines two things:</p>
-<div class="math-box">$$\\text{observed difference} = \\text{true effect} + \\text{selection bias}$$</div>
+<div class="math-box" data-say="A naive comparison mixes the true effect with selection bias.">$$\\text{observed difference} = \\text{true effect} + \\text{selection bias}$$</div>
 <p>Randomization makes the selection term zero on average, because a coin flip can't be related to motivation.</p>
 <p class="mute">For culturally responsive research, add a step: were measures and comparison groups meaningful for the communities studied?</p>`,
 r:{code:String.raw`
@@ -57,12 +57,16 @@ round(tapply(absences, assigned, mean), 1)
 round(coef(lm(absences ~ uses_app + motivation))["uses_appTRUE"], 2)
 `, expected:"FALSE  TRUE \n  9.5   6.7 \nFALSE  TRUE \n  8.1   8.0 \nuses_appTRUE \n       -0.04 \n"},
 task:'Give the app a real effect: subtract <code>2 * uses_app</code> from absences after defining <code>uses_app</code>. Which comparison recovers the true effect of −2?',
+symbols:[
+[/Y\(1\)|Y\(0\)/,'Y(1),\\ Y(0)','potential outcomes: a student\'s absences with the app and without it'],
+[/(?<![A-Za-z\\])T(?![A-Za-z])/,'T','T: 1 if the student used the app, 0 if not'],
+],
 quiz:[
  {q:'Survey responses come only from students who returned consent forms. The main risk is:',o:['Measurement bias','Selection bias','Type I error'],a:1,w:'Who returns forms may relate to the outcome (family engagement, wellbeing), so the sample isn\'t representative.'},
  {q:'Why does random assignment remove confounding on average?',o:['It increases sample size','Group membership can\'t be related to any pre-existing trait','It makes measurements more accurate'],a:1,w:'A coin flip is independent of motivation, family support and everything else, measured or not.'},
  {q:'Doubling the sample size in a study with selection bias will:',o:['Remove the bias','Leave the bias in place and narrow the CI around the wrong value','Double the bias'],a:1,w:'Bias is systematic, so more data makes you more confident in a biased answer.'}],
 derive:`<p><b>Decomposing a naive comparison.</b> Use potential outcomes (Module 6.5): \\(Y(1)\\) is a student's absences if they use the app, \\(Y(0)\\) if they don't, and \\(T = 1\\) for app users. The naive comparison of users with non-users is \\(E[Y \\mid T=1] - E[Y \\mid T=0]\\). Add and subtract \\(E[Y(0) \\mid T=1]\\), what users' absences would have been without the app:</p>
-<div class="math-box">$$\\underbrace{E[Y(1) \\mid T=1] - E[Y(0) \\mid T=1]}_{\\text{effect on users}} \\;+\\; \\underbrace{E[Y(0) \\mid T=1] - E[Y(0) \\mid T=0]}_{\\text{selection bias}}$$</div>
+<div class="math-box" data-say="The naive difference equals the effect on users plus how much users and non-users would have differed even without the app.">$$\\underbrace{E[Y(1) \\mid T=1] - E[Y(0) \\mid T=1]}_{\\text{effect on users}} \\;+\\; \\underbrace{E[Y(0) \\mid T=1] - E[Y(0) \\mid T=0]}_{\\text{selection bias}}$$</div>
 <p>The second term asks: would users and non-users have differed even without the app? If motivated students choose the app, the answer is yes, and that difference is mixed into the comparison. In the simulation, the first term was zero, so the whole gap was selection bias.</p>
 <p><b>Why randomization removes it.</b> If \\(T\\) is assigned by coin flip, it's independent of \\(Y(0)\\), so \\(E[Y(0) \\mid T=1] = E[Y(0) \\mid T=0]\\) and the selection-bias term is zero in expectation.</p>`,
 defend:[

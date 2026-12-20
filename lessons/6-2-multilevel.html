@@ -26,12 +26,12 @@ lab(el,A){
 },
 mathTitle:'Random intercepts and the ICC',
 math:`<p>A <b>random-intercept model</b> lets each school have its own baseline. For student \\(i\\) in school \\(j\\):</p>
-<div class="math-box">$$y_{ij} = \\gamma_{00} + u_{0j} + \\varepsilon_{ij}, \\qquad u_{0j} \\sim N(0, \\tau^2), \\quad \\varepsilon_{ij} \\sim N(0, \\sigma^2)$$</div>
+<div class="math-box" data-say="Each student's score equals the overall mean, plus their school's deviation, plus their own deviation. School deviations vary with variance tau-squared; student deviations with sigma-squared.">$$y_{ij} = \\gamma_{00} + u_{0j} + \\varepsilon_{ij}, \\qquad u_{0j} \\sim N(0, \\tau^2), \\quad \\varepsilon_{ij} \\sim N(0, \\sigma^2)$$</div>
 <p>\\(\\gamma_{00}\\) is the overall mean, \\(u_{0j}\\) is school \\(j\\)'s deviation from it, and \\(\\varepsilon_{ij}\\) is the student's deviation from their school's mean.</p>
 <p>The <b>intraclass correlation</b> is the share of variance that lies between schools:</p>
-<div class="math-box">$$\\text{ICC} = \\frac{\\tau^2}{\\tau^2 + \\sigma^2}$$</div>
+<div class="math-box" data-say="The intraclass correlation is the share of total variance that lies between schools.">$$\\text{ICC} = \\frac{\\tau^2}{\\tau^2 + \\sigma^2}$$</div>
 <p>With \\(m\\) students per school, the <b>design effect</b> tells you how much clustering inflates the variance of the mean:</p>
-<div class="math-box">$$\\text{DEFF} = 1 + (m - 1)\\,\\text{ICC}, \\qquad n_{\\text{eff}} = \\frac{n}{\\text{DEFF}}$$</div>
+<div class="math-box" data-say="The design effect is 1 plus (students per school minus 1) times the ICC; effective sample size is n divided by the design effect.">$$\\text{DEFF} = 1 + (m - 1)\\,\\text{ICC}, \\qquad n_{\\text{eff}} = \\frac{n}{\\text{DEFF}}$$</div>
 <p>Even a small ICC matters: with ICC = 0.05 and 30 students per school, DEFF = 2.45, so 300 students carry the information of about 122 independent ones.</p>
 <h3>Adding predictors</h3>
 <p>Predictors can sit at either level: student (individual stigma score) or school (whether the school has an on-site counselor). <b>Random slopes</b> let a student-level effect vary by school, for example if a curriculum works better in some schools than others.</p>
@@ -56,17 +56,32 @@ round(vc[1] / sum(vc), 2)
 `, pkgs:['lme4'], expected:"            Estimate Std. Error t value Pr(>|t|)\n(Intercept)   50.359      0.536  93.939        0\n            Estimate Std. Error t value\n(Intercept)   50.359      1.502  33.532\n[1] 0.23\n"},
 rIntro:'This lesson uses the <code>lme4</code> package. On the website, the first run installs it, which can take a minute.',
 task:'Compare the standard errors of the intercept in the two models. Then set the between-school SD to 0 and rerun. What happens to the difference?',
+symbols:[
+[/./,'\\sigma',null],
+[/./,'y_i',null],
+[/./,'\\bar{y}',null],
+[/y_\{ij\}/,'y_{ij}','the score of student i in school j'],
+[/\\gamma_\{00\}/,'\\gamma_{00}','gamma-zero-zero: the overall mean across all schools'],
+[/u_\{0j\}/,'u_{0j}','school j\'s deviation from the overall mean'],
+[/\\tau/,'\\tau^2','tau-squared: the variance between schools'],
+[/\\sigma/,'\\sigma^2','sigma-squared: the variance between students within a school'],
+[/(?<![A-Za-z\\])m(?![A-Za-z])/,'m','m: the number of students per school'],
+[/\\bar\{y\}_j/,'\\bar{y}_j','the mean score of school j'],
+[/\\text\{ICC\}/,'\\text{ICC}','intraclass correlation: the share of variance between schools',1],
+[/\\text\{DEFF\}/,'\\text{DEFF}','design effect: how much clustering inflates the variance compared with independent students',1],
+[/\\text\{eff\}/,'n_{\\text{eff}}','effective sample size: how many independent students the clustered sample is worth',1],
+],
 quiz:[
  {q:'τ² = 4 and σ² = 36. The ICC is:',o:['0.10','0.11','0.25'],a:0,w:'ICC = 4 / (4 + 36) = 0.10.'},
  {q:'ICC = 0.10 with 21 students per school. The design effect is:',o:['1.1','3.0','21'],a:1,w:'DEFF = 1 + (21 − 1) × 0.10 = 3.0.'},
  {q:'In a cluster-randomized trial, which usually increases power most?',o:['More students per school','More schools','A smaller α'],a:1,w:'Clustering limits the information each school adds, so adding schools helps much more than adding students within them.'}],
 derive:`<p><b>Why the ICC is a correlation.</b> In the random-intercept model, two students \\(i\\) and \\(i'\\) in the same school share \\(u_{0j}\\). Their covariance and variances are</p>
-<div class="math-box">$$\\text{Cov}(y_{ij}, y_{i'j}) = \\text{Var}(u_{0j}) = \\tau^2, \\qquad \\text{Var}(y_{ij}) = \\tau^2 + \\sigma^2$$</div>
+<div class="math-box" data-say="Two students in the same school share the school effect, so their covariance is tau-squared; each student's total variance is tau-squared plus sigma-squared.">$$\\text{Cov}(y_{ij}, y_{i'j}) = \\text{Var}(u_{0j}) = \\tau^2, \\qquad \\text{Var}(y_{ij}) = \\tau^2 + \\sigma^2$$</div>
 <p>so their correlation is \\(\\tau^2/(\\tau^2 + \\sigma^2)\\), the ICC.</p>
 <p><b>Deriving the design effect.</b> The mean of \\(m\\) students in one school is \\(\\bar{y}_j = \\gamma_{00} + u_{0j} + \\bar{\\varepsilon}_j\\), so</p>
-<div class="math-box">$$\\text{Var}(\\bar{y}_j) = \\tau^2 + \\frac{\\sigma^2}{m}$$</div>
+<div class="math-box" data-say="A school's mean varies by tau-squared plus sigma-squared over m: averaging more students can't remove the school-level variance.">$$\\text{Var}(\\bar{y}_j) = \\tau^2 + \\frac{\\sigma^2}{m}$$</div>
 <p>If those \\(m\\) students were independent, the variance would be \\((\\tau^2 + \\sigma^2)/m\\). The ratio is the design effect:</p>
-<div class="math-box">$$\\text{DEFF} = \\frac{\\tau^2 + \\sigma^2/m}{(\\tau^2 + \\sigma^2)/m} = \\frac{m\\tau^2 + \\sigma^2}{\\tau^2 + \\sigma^2} = 1 + (m-1)\\frac{\\tau^2}{\\tau^2 + \\sigma^2} = 1 + (m-1)\\,\\text{ICC}$$</div>
+<div class="math-box" data-say="Dividing the clustered variance by the independent-sample variance simplifies to 1 plus (m − 1) times the ICC.">$$\\text{DEFF} = \\frac{\\tau^2 + \\sigma^2/m}{(\\tau^2 + \\sigma^2)/m} = \\frac{m\\tau^2 + \\sigma^2}{\\tau^2 + \\sigma^2} = 1 + (m-1)\\frac{\\tau^2}{\\tau^2 + \\sigma^2} = 1 + (m-1)\\,\\text{ICC}$$</div>
 <p>As \\(m\\) grows with \\(\\tau^2 > 0\\), \\(\\text{Var}(\\bar{y}_j)\\) never drops below \\(\\tau^2\\): adding students to a school can't remove between-school uncertainty. That's the algebra behind "more schools beats more students per school."</p>`,
 defend:[
 {q:`Why did you use a multilevel model instead of ordinary regression?`,a:`Students were nested in schools, so observations within a school are correlated (ICC > 0). Ordinary regression assumes independence and underestimates standard errors by about √DEFF, inflating false positives. A multilevel model represents that structure, gives correct standard errors and separates within- from between-school variation.`},

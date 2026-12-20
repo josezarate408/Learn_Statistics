@@ -30,9 +30,9 @@ mathTitle:'Type I and Type II errors, and corrections',
 math:`<p>Every test can go wrong in two ways:</p>
 <ul class="steps"><li><b>Type I error</b> (false positive): rejecting \\(H_0\\) when it's true. Its rate is \\(\\alpha\\).</li><li><b>Type II error</b> (false negative): missing a real effect. Its rate is \\(\\beta\\), and <b>power</b> is \\(1 - \\beta\\) (Module 4.4).</li></ul>
 <p>With \\(m\\) independent tests, each at level \\(\\alpha\\), the <b>familywise error rate</b> is:</p>
-<div class="math-box">$$\\text{FWER} = 1 - (1 - \\alpha)^m = 1 - 0.95^{20} \\approx 0.64$$</div>
+<div class="math-box" data-say="The familywise error rate is 1 minus the chance that none of the m tests is a false positive. For 20 tests at 0.05, that is about 64%.">$$\\text{FWER} = 1 - (1 - \\alpha)^m = 1 - 0.95^{20} \\approx 0.64$$</div>
 <p>The <b>Bonferroni correction</b> tests each outcome at \\(\\alpha / m\\), which keeps the familywise rate at or below \\(\\alpha\\):</p>
-<div class="math-box">$$\\alpha_{\\text{per test}} = \\frac{0.05}{20} = 0.0025$$</div>
+<div class="math-box" data-say="Bonferroni: divide alpha by the number of tests. 0.05 over 20 gives 0.0025 per test.">$$\\alpha_{\\text{per test}} = \\frac{0.05}{20} = 0.0025$$</div>
 <p>Bonferroni is simple but strict. The <b>Holm</b> method is uniformly more powerful, and <b>false discovery rate</b> methods (Benjamini–Hochberg) control the share of false positives among your discoveries instead.</p>
 <h3>Degrees of freedom</h3>
 <p>Degrees of freedom count how many values are free to vary after you've estimated something. With \\(n\\) values and their mean fixed, only \\(n - 1\\) can vary, which is the same \\(n - 1\\) in the sample variance.</p>
@@ -56,14 +56,18 @@ p.adjust(p, method = "holm")
 p.adjust(p, method = "BH")
 `, expected:"[1] 0.6415141\n[1] 0.619\n[1] 0.005 0.060 0.150 0.205 1.000\n[1] 0.005 0.048 0.090 0.090 0.200\n[1] 0.00500 0.03000 0.05000 0.05125 0.20000\n"},
 task:'Change <code>any(p &lt; 0.05)</code> to <code>any(p &lt; 0.05 / 20)</code>. What is the familywise error rate now?',
+symbols:[
+[/(?<![A-Za-z\\])m(?![A-Za-z])/,'m','m: the number of tests'],
+[/A_i/,'A_i','A-sub-i: the event "test i is a false positive"'],
+],
 quiz:[
  {q:'A Type I error is:',o:['Missing a real effect','Finding an effect that isn\'t there','Using the wrong test'],a:1,w:'Type I is a false positive. Type II is a false negative.'},
  {q:'You run 10 tests. The Bonferroni threshold for each is:',o:['0.05','0.01','0.005'],a:2,w:'0.05 / 10 = 0.005.'},
  {q:'Five independent tests at α = 0.05 when all nulls are true. Chance of at least one false positive?',o:['About 5%','About 23%','About 50%'],a:1,w:'1 − 0.95⁵ ≈ 0.23.'}],
 derive:`<p><b>The familywise error rate for independent tests.</b> If each of \\(m\\) independent tests has a false-positive probability \\(\\alpha\\) when its null is true, the probability that a test is <i>not</i> a false positive is \\(1 - \\alpha\\). By independence, multiply:</p>
-<div class="math-box">$$P(\\text{no false positives}) = (1 - \\alpha)^m \\;\\Rightarrow\\; \\text{FWER} = 1 - (1 - \\alpha)^m$$</div>
+<div class="math-box" data-say="If each test avoids a false positive with probability 1 minus alpha, all m independent tests do so with probability (1 − alpha) to the power m.">$$P(\\text{no false positives}) = (1 - \\alpha)^m \\;\\Rightarrow\\; \\text{FWER} = 1 - (1 - \\alpha)^m$$</div>
 <p><b>Why Bonferroni works, even without independence.</b> Let \\(A_i\\) be the event "test \\(i\\) is a false positive." The probability that at least one happens is the probability of their union, and a union can never be more likely than the sum of its parts (Boole's inequality):</p>
-<div class="math-box">$$P\\left(\\bigcup_{i=1}^{m} A_i\\right) \\le \\sum_{i=1}^{m} P(A_i) = m \\cdot \\frac{\\alpha}{m} = \\alpha$$</div>
+<div class="math-box" data-say="The chance that at least one false positive happens is at most the sum of the individual chances, which Bonferroni makes equal to alpha.">$$P\\left(\\bigcup_{i=1}^{m} A_i\\right) \\le \\sum_{i=1}^{m} P(A_i) = m \\cdot \\frac{\\alpha}{m} = \\alpha$$</div>
 <p>So testing each hypothesis at \\(\\alpha/m\\) keeps the FWER at or below \\(\\alpha\\) whatever the correlation between tests. The bound is conservative when tests are positively correlated, which is why Bonferroni can cost power.</p>
 <p><b>Holm's improvement:</b> sort p-values from smallest to largest, \\(p_{(1)} \\le \\dots \\le p_{(m)}\\). Compare \\(p_{(1)}\\) with \\(\\alpha/m\\), \\(p_{(2)}\\) with \\(\\alpha/(m-1)\\), and so on, stopping at the first non-rejection. It controls the same FWER and always rejects at least as many hypotheses as Bonferroni.</p>`,
 defend:[

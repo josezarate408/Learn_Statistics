@@ -30,13 +30,13 @@ lab(el,A){
 },
 mathTitle:'The general linear model',
 math:`<p>Simple linear regression models an outcome \\(y\\) as a straight-line function of a predictor \\(x\\), plus error:</p>
-<div class="math-box">$$y_i = \\beta_0 + \\beta_1 x_i + \\varepsilon_i$$</div>
+<div class="math-box" data-say="Each outcome equals an intercept, plus a slope times the predictor, plus an error.">$$y_i = \\beta_0 + \\beta_1 x_i + \\varepsilon_i$$</div>
 <p>Least squares chooses \\(\\hat{\\beta}_0, \\hat{\\beta}_1\\) to minimize \\(\\sum (y_i - \\hat{y}_i)^2\\). The solution is:</p>
-<div class="math-box">$$\\hat{\\beta}_1 = \\frac{\\sum (x_i - \\bar{x})(y_i - \\bar{y})}{\\sum (x_i - \\bar{x})^2} = r\\,\\frac{s_y}{s_x}, \\qquad \\hat{\\beta}_0 = \\bar{y} - \\hat{\\beta}_1 \\bar{x}$$</div>
+<div class="math-box" data-say="The estimated slope is the sum of cross-products divided by the sum of squared x deviations, which equals r times the ratio of SDs. The intercept makes the line pass through the two means.">$$\\hat{\\beta}_1 = \\frac{\\sum (x_i - \\bar{x})(y_i - \\bar{y})}{\\sum (x_i - \\bar{x})^2} = r\\,\\frac{s_y}{s_x}, \\qquad \\hat{\\beta}_0 = \\bar{y} - \\hat{\\beta}_1 \\bar{x}$$</div>
 <p><b>Reading the slope:</b> each extra hour of sleep goes with \\(\\hat{\\beta}_1\\) more attention points, on average.</p>
 <p><b>\\(R^2\\)</b> is the share of variance in \\(y\\) explained by the model: \\(R^2 = 1 - SS_{\\text{residual}}/SS_{\\text{total}}\\).</p>
 <h3>Multiple regression</h3>
-<div class="math-box">$$y = \\beta_0 + \\beta_1 x_1 + \\beta_2 x_2 + \\dots + \\varepsilon$$</div>
+<div class="math-box" data-say="Multiple regression: the outcome equals an intercept plus a coefficient times each predictor, plus error.">$$y = \\beta_0 + \\beta_1 x_1 + \\beta_2 x_2 + \\dots + \\varepsilon$$</div>
 <p>Each \\(\\beta\\) is the expected change in \\(y\\) for a one-unit change in that predictor, <b>holding the other predictors constant</b>. That's how regression adjusts for confounders. In matrix form, \\(\\hat{\\boldsymbol\\beta} = (X^\\top X)^{-1}X^\\top y\\).</p>
 <p>t-tests, ANOVA and correlation are all special cases of this one model.</p>
 <h3>Assumptions</h3>
@@ -60,20 +60,27 @@ round(coef(lm(attention2 ~ sleep)), 2)              # sleep alone
 round(coef(lm(attention2 ~ sleep + screen)), 2)     # holding screen time constant
 `, expected:"(Intercept)       sleep \n      18.72        5.28 \n[1] 0.79\n[1] 5.28\n(Intercept)       sleep \n       2.66        6.68 \n(Intercept)       sleep      screen \n      14.03        5.69       -1.06 \n"},
 task:'Run <code>plot(fit, which = 1)</code> in RStudio to see residuals against fitted values. Is there any curve or funnel shape?',
+symbols:[
+[/\\hat\{\\beta\}/,'\\hat{\\beta}','beta-hat: an estimated coefficient (the hat means "estimated from data")'],
+[/b_0|b_1/,'b_0,\\ b_1','candidate intercept and slope while searching for the best line'],
+[/(?<![A-Za-z\\])S\(/,'S(b_0, b_1)','S: the sum of squared residuals for a given intercept and slope'],
+[/\\partial/,'\\partial','partial derivative: the slope with respect to one quantity, holding the others fixed'],
+[/X\^\\top/,'X,\\ X^{\\top}','X: the matrix of predictor values (one row per person); ⊤ means transpose, rows become columns; ⁻¹ means matrix inverse'],
+],
 quiz:[
  {q:'ŷ = 20 + 5x. Predict y when x = 7.',o:['27','55','140'],a:1,w:'20 + 5 × 7 = 55.'},
  {q:'In a multiple regression, the coefficient for sleep means:',o:['The correlation between sleep and attention','The change in attention per hour of sleep, holding other predictors constant','The share of variance sleep explains'],a:1,w:'Each coefficient is a partial effect, with the other predictors held fixed.'},
  {q:'R² = 0.36 means:',o:['36% of points are on the line','The model explains 36% of the variance in y','r = 0.36'],a:1,w:'R² is the share of outcome variance explained. In simple regression, r = ±0.6 here.'}],
 derive:`<p><b>Deriving the least-squares estimates with calculus.</b> Minimize the sum of squared residuals:</p>
-<div class="math-box">$$S(b_0, b_1) = \\sum_{i=1}^{n}(y_i - b_0 - b_1 x_i)^2$$</div>
+<div class="math-box" data-say="S is the sum of squared residuals for a candidate intercept and slope.">$$S(b_0, b_1) = \\sum_{i=1}^{n}(y_i - b_0 - b_1 x_i)^2$$</div>
 <p>Set the partial derivative with respect to \\(b_0\\) to zero:</p>
-<div class="math-box">$$\\frac{\\partial S}{\\partial b_0} = -2\\sum (y_i - b_0 - b_1 x_i) = 0 \\;\\Rightarrow\\; b_0 = \\bar{y} - b_1\\bar{x}$$</div>
+<div class="math-box" data-say="Setting the derivative with respect to the intercept to zero gives b-zero equals y-bar minus b-one times x-bar.">$$\\frac{\\partial S}{\\partial b_0} = -2\\sum (y_i - b_0 - b_1 x_i) = 0 \\;\\Rightarrow\\; b_0 = \\bar{y} - b_1\\bar{x}$$</div>
 <p>So the line always passes through \\((\\bar{x}, \\bar{y})\\). Now the derivative with respect to \\(b_1\\), substituting \\(b_0\\):</p>
-<div class="math-box">$$\\frac{\\partial S}{\\partial b_1} = -2\\sum x_i\\big[(y_i - \\bar{y}) - b_1(x_i - \\bar{x})\\big] = 0 \\;\\Rightarrow\\; b_1 = \\frac{\\sum x_i(y_i - \\bar{y})}{\\sum x_i(x_i - \\bar{x})}$$</div>
+<div class="math-box" data-say="Setting the derivative with respect to the slope to zero and substituting gives b-one as a ratio of sums.">$$\\frac{\\partial S}{\\partial b_1} = -2\\sum x_i\\big[(y_i - \\bar{y}) - b_1(x_i - \\bar{x})\\big] = 0 \\;\\Rightarrow\\; b_1 = \\frac{\\sum x_i(y_i - \\bar{y})}{\\sum x_i(x_i - \\bar{x})}$$</div>
 <p>Because \\(\\sum \\bar{x}(y_i - \\bar{y}) = 0\\) and \\(\\sum \\bar{x}(x_i - \\bar{x}) = 0\\), you can replace \\(x_i\\) with \\(x_i - \\bar{x}\\) in both sums:</p>
-<div class="math-box">$$b_1 = \\frac{\\sum (x_i - \\bar{x})(y_i - \\bar{y})}{\\sum (x_i - \\bar{x})^2} = \\frac{\\text{cov}(x, y)}{s_x^2} = r\\frac{s_y}{s_x}$$</div>
+<div class="math-box" data-say="Centering the sums gives the familiar formula: slope equals covariance over the variance of x, or r times s-y over s-x.">$$b_1 = \\frac{\\sum (x_i - \\bar{x})(y_i - \\bar{y})}{\\sum (x_i - \\bar{x})^2} = \\frac{\\text{cov}(x, y)}{s_x^2} = r\\frac{s_y}{s_x}$$</div>
 <p><b>Consequences you can quote:</b> the two "normal equations" above say the residuals sum to zero and are uncorrelated with \\(x\\). In matrix form, for any number of predictors, the same conditions are \\(X^\\top(y - Xb) = 0\\), giving</p>
-<div class="math-box">$$X^\\top X\\, b = X^\\top y \\;\\Rightarrow\\; \\hat{\\beta} = (X^\\top X)^{-1} X^\\top y$$</div>
+<div class="math-box" data-say="In matrix form, the normal equations X-transpose-X times b equal X-transpose-y, so beta-hat equals (X-transpose-X) inverse times X-transpose-y.">$$X^\\top X\\, b = X^\\top y \\;\\Rightarrow\\; \\hat{\\beta} = (X^\\top X)^{-1} X^\\top y$$</div>
 <p>In simple regression, \\(R^2 = r^2\\).</p>`,
 defend:[
 {q:`Why did you include those covariates in your regression?`,a:`To estimate the association between my predictor and the outcome holding them constant. I chose covariates on substantive grounds, as plausible confounders that affect both predictor and outcome, specified in advance, not because they were significant. I avoided adjusting for variables that are consequences of the predictor (mediators or colliders).`},

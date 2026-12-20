@@ -36,12 +36,12 @@ lab(el,A){
 },
 mathTitle:'Covariance, correlation and its traps',
 math:`<p><b>Covariance</b> measures whether two variables move together:</p>
-<div class="math-box">$$\\text{cov}(x, y) = \\frac{1}{n-1}\\sum_{i=1}^{n}(x_i - \\bar{x})(y_i - \\bar{y})$$</div>
+<div class="math-box" data-say="Covariance averages the products of each person's deviations from the mean of x and the mean of y.">$$\\text{cov}(x, y) = \\frac{1}{n-1}\\sum_{i=1}^{n}(x_i - \\bar{x})(y_i - \\bar{y})$$</div>
 <p>Each term is positive when a student is above (or below) average on both variables. But covariance depends on units. <b>Pearson's correlation</b> rescales it to run from −1 to 1:</p>
-<div class="math-box">$$r = \\frac{\\text{cov}(x, y)}{s_x\\, s_y}$$</div>
+<div class="math-box" data-say="Pearson's r is the covariance divided by the product of the two standard deviations, so it runs from −1 to 1.">$$r = \\frac{\\text{cov}(x, y)}{s_x\\, s_y}$$</div>
 <p>\\(r^2\\) is the share of variance in one variable that's linearly associated with the other. An \\(r\\) of 0.3 means \\(r^2 = 0.09\\), or 9%.</p>
 <p>To test \\(H_0: \\rho = 0\\):</p>
-<div class="math-box">$$t = \\frac{r\\sqrt{n-2}}{\\sqrt{1-r^2}}, \\qquad df = n-2$$</div>
+<div class="math-box" data-say="To test whether r differs from zero, convert it to a t statistic with n − 2 degrees of freedom.">$$t = \\frac{r\\sqrt{n-2}}{\\sqrt{1-r^2}}, \\qquad df = n-2$$</div>
 <h3>Traps</h3>
 <ul class="steps"><li><b>Correlation is not causation.</b> A third variable (here, school resources) can drive both.</li>
 <li><b>Simpson's paradox.</b> Pooling groups can reverse a relationship. Always ask what groups are hiding in your data.</li>
@@ -63,15 +63,19 @@ cor.test(sessions, wellbeing)$p.value
 cor(sessions, wellbeing, method = "spearman")
 `, expected:"[1] 0.7823343\n    A     B     C \n-0.74 -0.88 -0.66 \n[1] 1.567045e-13\n[1] 0.7570992\n"},
 task:'Fit <code>lm(wellbeing ~ sessions + school)</code>. Is the coefficient for sessions positive or negative once school is in the model? This previews Module 4.2.',
+symbols:[
+[/a_i|b_i/,'a_i,\\ b_i','each person\'s deviation from the mean of x and of y'],
+[/z_\{x/,'z_{x,i},\\ z_{y,i}','person i\'s z-score on x and on y'],
+],
 quiz:[
  {q:'r = −0.6 between screen time and sleep. This means:',o:['Screen time causes less sleep','Students with more screen time tend to sleep less','60% of students sleep less'],a:1,w:'r describes an association. Causation needs a design that rules out other explanations.'},
  {q:'r = 0.5. What share of variance is shared?',o:['5%','25%','50%'],a:1,w:'r² = 0.5² = 0.25, or 25%.'},
  {q:'A scatterplot shows a clear U shape, and r ≈ 0. The right conclusion is:',o:['The variables are unrelated','There\'s a strong nonlinear relationship r can\'t capture','The data contain errors'],a:1,w:'Pearson\'s r only measures straight-line association.'}],
 derive:`<p><b>Correlation is the average product of z-scores.</b> Substitute the definitions of covariance and SD:</p>
-<div class="math-box">$$r = \\frac{\\frac{1}{n-1}\\sum (x_i - \\bar{x})(y_i - \\bar{y})}{s_x s_y} = \\frac{1}{n-1}\\sum \\left(\\frac{x_i - \\bar{x}}{s_x}\\right)\\left(\\frac{y_i - \\bar{y}}{s_y}\\right) = \\frac{1}{n-1}\\sum z_{x,i}\\, z_{y,i}$$</div>
+<div class="math-box" data-say="r is the average product of each person's z-score on x and z-score on y.">$$r = \\frac{\\frac{1}{n-1}\\sum (x_i - \\bar{x})(y_i - \\bar{y})}{s_x s_y} = \\frac{1}{n-1}\\sum \\left(\\frac{x_i - \\bar{x}}{s_x}\\right)\\left(\\frac{y_i - \\bar{y}}{s_y}\\right) = \\frac{1}{n-1}\\sum z_{x,i}\\, z_{y,i}$$</div>
 <p>A student above average on both (or below on both) contributes a positive product; mixed cases contribute negative products.</p>
 <p><b>Why r is always between −1 and 1.</b> Let \\(a_i = x_i - \\bar{x}\\) and \\(b_i = y_i - \\bar{y}\\). The <b>Cauchy–Schwarz inequality</b> says</p>
-<div class="math-box">$$\\left|\\sum a_i b_i\\right| \\le \\sqrt{\\sum a_i^2}\\,\\sqrt{\\sum b_i^2}$$</div>
+<div class="math-box" data-say="The Cauchy–Schwarz inequality: the absolute value of a sum of products is never larger than the product of the square roots of the sums of squares. That is why r stays between −1 and 1.">$$\\left|\\sum a_i b_i\\right| \\le \\sqrt{\\sum a_i^2}\\,\\sqrt{\\sum b_i^2}$$</div>
 <p>and \\(r\\) is exactly the left side divided by the right side, so \\(|r| \\le 1\\). Equality holds only when \\(b_i = c\\,a_i\\) for some constant \\(c\\): all points on a straight line.</p>
 <p><b>Link to regression:</b> the least-squares slope is \\(b_1 = r\\,s_y/s_x\\) (Module 4.2). With standardized variables, the slope <i>is</i> \\(r\\), which explains "regression to the mean": a student 2 SD above average on x is predicted to be only \\(2r\\) SD above average on y.</p>`,
 defend:[

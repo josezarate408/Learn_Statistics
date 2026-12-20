@@ -32,8 +32,8 @@ lab(el,A){
 },
 mathTitle:'Reporting uncertainty in plain language',
 math:`<p>For a difference between two proportions, the standard error and a 95% CI are:</p>
-<div class="math-box">$$SE = \\sqrt{\\frac{p_1(1-p_1)}{n_1} + \\frac{p_2(1-p_2)}{n_2}} = \\sqrt{\\frac{.52 \\times .48}{200} + \\frac{.48 \\times .52}{200}} \\approx 0.050$$</div>
-<div class="math-box">$$(0.52 - 0.48) \\pm 1.96 \\times 0.050 = 0.04 \\pm 0.098 \\;\\Rightarrow\\; [-0.06,\\ 0.14]$$</div>
+<div class="math-box" data-say="The standard error of a difference in proportions combines each group's p times 1 minus p, divided by its n, under one square root.">$$SE = \\sqrt{\\frac{p_1(1-p_1)}{n_1} + \\frac{p_2(1-p_2)}{n_2}} = \\sqrt{\\frac{.52 \\times .48}{200} + \\frac{.48 \\times .52}{200}} \\approx 0.050$$</div>
+<div class="math-box" data-say="The 95% interval is the difference plus or minus 1.96 standard errors: from about −6 to +14 percentage points.">$$(0.52 - 0.48) \\pm 1.96 \\times 0.050 = 0.04 \\pm 0.098 \\;\\Rightarrow\\; [-0.06,\\ 0.14]$$</div>
 <p>That interval includes 0 and also effects as large as 14 points. The honest summary: the study can't tell a modest benefit from none.</p>
 <h3>Principles</h3>
 <ul class="steps"><li><b>Lead with the finding</b>, in a sentence a principal or parent can act on.</li>
@@ -55,14 +55,19 @@ sprintf("Program students sought help more often (52%% vs. 48%%), but the differ
         ci[1], ci[2])
 `, expected:"prop 1 prop 2 \n  0.52   0.48 \n[1] -0.058  0.138\nattr(,\"conf.level\")\n[1] 0.95\n[1] 0.42\n[1] \"Program students sought help more often (52% vs. 48%), but the difference was uncertain (95% CI: -6 to 14 points).\"\n"},
 task:'In RStudio, make the honest version of the chart: <code>barplot(c(52, 48), ylim = c(0, 100), names.arg = c("Program", "Comparison"))</code>.',
+symbols:[
+[/(?<![A-Za-z\\])p(?![A-Za-z])|p_1|p_2/,'p','p: a proportion (here, the share who sought help); subscripts give the group'],
+[/\\hat\{p\}/,'\\hat{p}','p-hat: the proportion observed in the sample'],
+[/(?<![A-Za-z\\])X(?![A-Za-z])/,'X','X: a 0/1 variable (1 = sought help)'],
+],
 quiz:[
  {q:'Why should bar charts usually start at zero?',o:['It looks cleaner','Bar length represents quantity, so a cut axis distorts comparisons','Software requires it'],a:1,w:'Readers judge bars by length. Starting at 46% makes 52 look twice as large as 48.'},
  {q:'A non-significant result with a wide CI should be described as:',o:['Proof of no effect','Inconclusive: compatible with no effect and with meaningful effects','A failed study'],a:1,w:'Say what the interval includes. Absence of evidence isn\'t evidence of absence.'},
  {q:'For a correlational survey finding, which verb fits?',o:['Caused','Associated with','Proved'],a:1,w:'Observational data support association. Causal language needs a causal design (Module 6.5).'}],
 derive:`<p><b>Where the standard error of a proportion comes from.</b> Code each student 1 if they sought help and 0 if not. A 0/1 variable with \\(P(1) = p\\) has mean \\(p\\) and variance</p>
-<div class="math-box">$$E[X^2] - (E[X])^2 = p - p^2 = p(1 - p)$$</div>
+<div class="math-box" data-say="A 0/1 variable has variance p minus p-squared, which is p times 1 minus p.">$$E[X^2] - (E[X])^2 = p - p^2 = p(1 - p)$$</div>
 <p>since \\(X^2 = X\\) for 0/1 values. The sample proportion \\(\\hat{p}\\) is just the mean of these values, so by Module 2.5,</p>
-<div class="math-box">$$\\text{Var}(\\hat{p}) = \\frac{p(1-p)}{n}$$</div>
+<div class="math-box" data-say="The variance of a sample proportion is p times 1 minus p, divided by n.">$$\\text{Var}(\\hat{p}) = \\frac{p(1-p)}{n}$$</div>
 <p>For a difference between two independent groups, variances add (Module 3.3), giving the SE in the math section. Notice the variance is largest at \\(p = 0.5\\): proportions near 50% are the hardest to pin down, which is why the 52% vs. 48% comparison is so uncertain with 200 per group.</p>`,
 defend:[
 {q:`Why didn't you conclude that the program has no effect?`,a:`A non-significant result means the data are compatible with no effect, not that they demonstrate it. The 95% CI for the difference ran from about −6 to 14 points, which includes meaningful benefits. The accurate conclusion is that the study is inconclusive at this sample size.`},

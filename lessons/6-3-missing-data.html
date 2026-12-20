@@ -39,7 +39,7 @@ math:`<p>Let \\(R\\) indicate whether a value is missing. The three mechanisms (
 <ol class="steps"><li>Fill in each missing value \\(m\\) times (say 20) with plausible draws from a model that predicts it from other variables, including random noise.</li>
 <li>Analyze each completed dataset the usual way.</li>
 <li>Pool the results with <b>Rubin's rules</b>:
-<div class="math-box">$$\\bar{Q} = \\frac{1}{m}\\sum_{k=1}^{m}\\hat{Q}_k, \\qquad T = \\bar{U} + \\left(1 + \\frac{1}{m}\\right)B$$</div>
+<div class="math-box" data-say="Rubin's rules: the pooled estimate is the average of the m imputed estimates; the total variance is the average within-imputation variance plus (1 + 1/m) times the between-imputation variance.">$$\\bar{Q} = \\frac{1}{m}\\sum_{k=1}^{m}\\hat{Q}_k, \\qquad T = \\bar{U} + \\left(1 + \\frac{1}{m}\\right)B$$</div>
 where \\(\\bar{U}\\) is the average within-imputation variance and \\(B\\) is the variance of the estimates across imputations. The \\(B\\) term carries your uncertainty about the missing values.</li></ol>
 <p>Single mean imputation (replacing NA with the average) shrinks variance and distorts relationships. Avoid it.</p>`,
 r:{code:String.raw`
@@ -64,14 +64,24 @@ round(c(truth         = true_mean,
 `, pkgs:['mice'], expected:"[1] 0.385\n        truth complete_case       imputed \n        50.17         47.70         50.04 \n"},
 rIntro:'This lesson uses the <code>mice</code> package. On the website, the first run installs it, which can take a minute.',
 task:'Change the missingness to depend on <code>stress</code> itself (MNAR): replace <code>-1.5 * gpa</code> with <code>0.1 * (stress - 50)</code>. Can imputation using GPA fully recover the truth?',
+symbols:[
+[/(?<![A-Za-z\\])m(?![A-Za-z])/,'m','m: the number of imputed datasets'],
+[/\\hat\{Q\}/,'\\hat{Q}_k','the estimate from imputed dataset k'],
+[/\\bar\{Q\}/,'\\bar{Q}','the pooled estimate (average across imputations)'],
+[/\\bar\{U\}/,'\\bar{U}','the average within-imputation variance (ordinary sampling variance)'],
+[/(?<![A-Za-z\\])B(?![A-Za-z])/,'B','B: the between-imputation variance, how much estimates differ across imputations'],
+[/(?<![A-Za-z\\])T(?![A-Za-z])/,'T','T: the total variance of the pooled estimate'],
+[/Y_\{/,'Y_{\\text{mis}}','the missing values',1],
+[/(?<![A-Za-z\\])Q(?![A-Za-z])/,'Q','Q: the quantity you\'re estimating (a mean, a coefficient)'],
+],
 quiz:[
  {q:'A server error randomly deleted 10% of responses. This is:',o:['MCAR','MAR','MNAR'],a:0,w:'Missingness unrelated to any variable is MCAR.'},
  {q:'Under MAR, complete-case analysis is:',o:['Always unbiased','Potentially biased, but fixable using the observed predictors of missingness','Impossible to correct'],a:1,w:'Multiple imputation or full-information maximum likelihood can use observed variables to correct MAR bias.'},
  {q:'Why is replacing missing values with the mean a poor choice?',o:['It\'s too slow','It understates variability and weakens relationships','It changes the mean'],a:1,w:'Every imputed value sits exactly at the mean, which shrinks the SD and correlations.'}],
 derive:`<p><b>Where Rubin's rules come from.</b> The <b>law of total variance</b> splits the uncertainty in an estimate \\(Q\\) into two parts, conditioning on the missing values \\(Y_{\\text{mis}}\\):</p>
-<div class="math-box">$$\\text{Var}(Q) = \\underbrace{E\\big[\\text{Var}(Q \\mid Y_{\\text{mis}})\\big]}_{\\text{ordinary sampling variance}} + \\underbrace{\\text{Var}\\big(E[Q \\mid Y_{\\text{mis}}]\\big)}_{\\text{uncertainty about the missing values}}$$</div>
+<div class="math-box" data-say="The law of total variance: total uncertainty equals ordinary sampling variance plus extra variance from not knowing the missing values.">$$\\text{Var}(Q) = \\underbrace{E\\big[\\text{Var}(Q \\mid Y_{\\text{mis}})\\big]}_{\\text{ordinary sampling variance}} + \\underbrace{\\text{Var}\\big(E[Q \\mid Y_{\\text{mis}}]\\big)}_{\\text{uncertainty about the missing values}}$$</div>
 <p>With \\(m\\) imputed datasets, the first term is estimated by the average within-imputation variance \\(\\bar{U}\\), and the second by the between-imputation variance \\(B\\) of the \\(m\\) estimates. Because \\(B\\) is computed from only \\(m\\) draws, it's inflated by \\((1 + 1/m)\\):</p>
-<div class="math-box">$$T = \\bar{U} + \\left(1 + \\frac{1}{m}\\right)B$$</div>
+<div class="math-box" data-say="Total variance equals the average within-imputation variance plus the between-imputation variance, inflated by 1 + 1/m.">$$T = \\bar{U} + \\left(1 + \\frac{1}{m}\\right)B$$</div>
 <p>Single imputation drops the \\(B\\) term entirely, which is why it gives standard errors that are too small.</p>
 <p><b>Why complete cases are unbiased under MCAR.</b> If missingness is independent of all data, the students with complete data are a simple random subsample of the full sample, so any estimate from them is unbiased, just based on a smaller n. Under MAR or MNAR, the complete cases are a selected subsample.</p>`,
 defend:[

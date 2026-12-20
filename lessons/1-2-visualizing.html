@@ -28,9 +28,9 @@ lab(el,A){
 },
 mathTitle:'Bin width is a choice, so choose it on purpose',
 math:`<p>A histogram splits the range of your data into \\(k\\) equal bins and counts how many values fall in each. The bin width is</p>
-<div class="math-box">$$h = \\frac{\\max(x) - \\min(x)}{k}$$</div>
+<div class="math-box" data-say="The bin width h equals the full range of the data (largest minus smallest) divided by the number of bins k.">$$h = \\frac{\\max(x) - \\min(x)}{k}$$</div>
 <p>Small \\(k\\) (wide bins) smooths away detail. Large \\(k\\) (narrow bins) shows noise. Software uses rules of thumb as a starting point. R's default is <b>Sturges' rule</b>:</p>
-<div class="math-box">$$k = \\lceil \\log_2 n \\rceil + 1$$</div>
+<div class="math-box" data-say="Sturges' rule: take log base 2 of the sample size, round it up, and add one to get the number of bins k.">$$k = \\lceil \\log_2 n \\rceil + 1$$</div>
 <p>For \\(n = 200\\): \\(\\log_2 200 \\approx 7.64\\), so \\(k = 8 + 1 = 9\\) bins. Treat this as a first guess, then try a few values to see which features hold up.</p>
 <h3>Choosing a plot</h3>
 <ul class="steps"><li><b>Bar plot:</b> counts of categories.</li><li><b>Histogram:</b> the shape of one numeric variable.</li><li><b>Box plot:</b> median, quartiles and outliers, good for comparing groups.</li><li><b>Violin plot:</b> a box plot with the distribution's shape added.</li></ul>`,
@@ -90,16 +90,24 @@ practice(R,S){
  if(R.r()<.5){const n=R.pick([16,32,50,64,100,128,200,256,500,1000,2000]),k=Math.ceil(Math.log2(n))+1;return{q:`<p>Using Sturges' rule, how many bins should a histogram of <b>n = ${n}</b> values have?</p>`,a:k,sol:`<b>${k}.</b> \\(\\log_2 ${n} \\approx ${Math.log2(n).toFixed(2)}\\); round up to ${Math.ceil(Math.log2(n))}, then add 1.`}}
  const lo=R.int(0,40),hi=lo+R.int(20,80),k=R.pick([4,5,8,10,16,20]),h=(hi-lo)/k;return{q:`<p>Scores range from <b>${lo}</b> to <b>${hi}</b>. With <b>${k}</b> equal-width bins, how wide is each bin? Give two decimals if needed.</p>`,a:+h.toFixed(2),hint:'two decimals',sol:`<b>${+h.toFixed(2)}.</b> \\(h = (\\max - \\min)/k = (${hi} - ${lo})/${k} = ${h.toFixed(2)}\\).`};
 },
+symbols:[
+[/(?<![A-Za-z\\])h(?![A-Za-z])/,'h','h: the width of each histogram bin'],
+[/(?<![A-Za-z\\])k(?![A-Za-z])/,'k','k: the number of bins'],
+[/\\binom/,'\\binom{a}{b}','"a choose b": the number of ways to pick b items from a'],
+[/\\lceil/,'\\lceil\\;\\rceil','ceiling: round up to the next whole number'],
+[/\\log_2/,'\\log_2','log base 2: how many times you double 1 to reach the number (log₂ 64 = 6)'],
+[/(?<![A-Za-z\\])i(?![A-Za-z])/,'i','i: a counter that runs through each bin'],
+],
 quiz:[
  {q:'You want to compare the number of students in each grade level. Which plot fits?',o:['Histogram','Bar plot','Scatterplot'],a:1,w:'Grade levels are categories, so bars of counts fit. Histograms are for numeric variables split into ranges.'},
  {q:'Using Sturges\' rule, how many bins for n = 64 values?',o:['6','7','8'],a:1,w:'log₂ 64 = 6 exactly, so k = 6 + 1 = 7.'},
  {q:'A histogram with 100 bins of 50 values looks jagged with many tiny peaks. The best reading is:',o:['The data have many subgroups','The bins are too narrow, so noise looks like structure','The data are not normal'],a:1,w:'With very few values per bin, random variation creates bumps that would vanish with wider bins.'}],
 derive:`<p><b>Where Sturges' rule comes from.</b> Sturges imagined an ideal histogram whose bar heights follow the binomial coefficients, which approximate a bell shape. With \\(k\\) bins, the counts would be</p>
-<div class="math-box">$$\\binom{k-1}{0},\\ \\binom{k-1}{1},\\ \\dots,\\ \\binom{k-1}{k-1}$$</div>
+<div class="math-box" data-say="An ideal bell-shaped histogram has bar heights equal to the binomial coefficients 'k − 1 choose 0', 'k − 1 choose 1', and so on up to 'k − 1 choose k − 1'.">$$\\binom{k-1}{0},\\ \\binom{k-1}{1},\\ \\dots,\\ \\binom{k-1}{k-1}$$</div>
 <p>By the binomial theorem, these counts add up to</p>
-<div class="math-box">$$\\sum_{i=0}^{k-1}\\binom{k-1}{i} = 2^{k-1}$$</div>
+<div class="math-box" data-say="Adding up all those binomial coefficients gives exactly 2 to the power k − 1.">$$\\sum_{i=0}^{k-1}\\binom{k-1}{i} = 2^{k-1}$$</div>
 <p>Setting that total equal to the sample size and solving for \\(k\\):</p>
-<div class="math-box">$$n = 2^{k-1} \\;\\Rightarrow\\; k = 1 + \\log_2 n$$</div>
+<div class="math-box" data-say="Setting that total equal to the sample size n and solving for k gives Sturges' rule: k equals 1 plus log base 2 of n.">$$n = 2^{k-1} \\;\\Rightarrow\\; k = 1 + \\log_2 n$$</div>
 <p>The derivation shows the rule's weakness: it assumes roughly normal data. For skewed or two-peaked data like the quiz scores, it often gives too few bins, which is why you should always try a few widths.</p>`,
 defend:[
 {q:`Why did you choose that bin width for your histogram?`,a:`I started with a rule of thumb (Sturges' rule in R's default) and then compared several widths to see which features were stable. Features that appear across reasonable widths are real; features that come and go are noise or artifacts. I report the width I used.`},

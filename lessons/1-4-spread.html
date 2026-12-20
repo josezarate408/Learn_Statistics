@@ -30,14 +30,14 @@ lab(el,A){
 },
 mathTitle:'Variance, standard deviation and IQR',
 math:`<p>The <b>variance</b> averages the squared distance of each value from the mean:</p>
-<div class="math-box">$$s^2 = \\frac{1}{n-1}\\sum_{i=1}^{n}(x_i - \\bar{x})^2$$</div>
+<div class="math-box" data-say="The sample variance s-squared is the sum of squared deviations from the mean, divided by n minus 1.">$$s^2 = \\frac{1}{n-1}\\sum_{i=1}^{n}(x_i - \\bar{x})^2$$</div>
 <p>The <b>standard deviation</b> is its square root, which puts spread back in the original units (points, hours):</p>
-<div class="math-box">$$s = \\sqrt{s^2}$$</div>
+<div class="math-box" data-say="The standard deviation s is the square root of the variance, which puts spread back in the original units.">$$s = \\sqrt{s^2}$$</div>
 <p>Worked example with scores 70, 75, 80: the mean is 75, the deviations are −5, 0 and 5, and the squared deviations sum to 50. So \\(s^2 = 50/2 = 25\\) and \\(s = 5\\).</p>
 <p><b>Why \\(n - 1\\)?</b> Your sample's values sit closer to their own mean than to the true population mean, so dividing by \\(n\\) would underestimate spread. Dividing by \\(n-1\\) corrects that bias.</p>
 <p>Squaring is why one far-away value matters so much: a value 75 points from the mean adds \\(75^2 = 5625\\) to the sum.</p>
 <p>The <b>interquartile range</b> is the distance between the 75th and 25th percentiles:</p>
-<div class="math-box">$$\\text{IQR} = Q_3 - Q_1$$</div>
+<div class="math-box" data-say="The interquartile range is the third quartile minus the first quartile: the width of the middle half of the data.">$$\\text{IQR} = Q_3 - Q_1$$</div>
 <p>It describes the middle half of the data and ignores the tails, which makes it robust, like the median.</p>`,
 r:{code:String.raw`
 scores <- c(70, 75, 80)
@@ -108,15 +108,15 @@ quiz:[
  {q:'Which measure is least affected by one extreme value?',o:['Variance','Standard deviation','IQR'],a:2,w:'The IQR only uses the 25th and 75th percentiles, so extreme values in the tails don\'t change it.'},
  {q:'Scores of 4, 6 and 8 have a mean of 6. What is the sample variance?',o:['2.67','4','8'],a:1,w:'Squared deviations: 4 + 0 + 4 = 8. Divide by n − 1 = 2 to get 4.'}],
 derive:`<p><b>Why divide by \\(n - 1\\)?</b> We want an estimator whose average value, across all possible samples, equals the population variance \\(\\sigma^2\\). Start by splitting each deviation from the sample mean into two parts, using the population mean \\(\\mu\\):</p>
-<div class="math-box">$$x_i - \\bar{x} = (x_i - \\mu) - (\\bar{x} - \\mu)$$</div>
+<div class="math-box" data-say="Each deviation from the sample mean equals the deviation from the true mean, minus how far the sample mean itself is from the true mean.">$$x_i - \\bar{x} = (x_i - \\mu) - (\\bar{x} - \\mu)$$</div>
 <p>Square and sum over all \\(n\\) values:</p>
-<div class="math-box">$$\\sum (x_i - \\bar{x})^2 = \\sum (x_i - \\mu)^2 - 2(\\bar{x} - \\mu)\\sum (x_i - \\mu) + n(\\bar{x} - \\mu)^2$$</div>
+<div class="math-box" data-say="Squaring and summing that split gives three pieces: squared distances to the true mean, a cross term, and n times the squared error of the sample mean.">$$\\sum (x_i - \\bar{x})^2 = \\sum (x_i - \\mu)^2 - 2(\\bar{x} - \\mu)\\sum (x_i - \\mu) + n(\\bar{x} - \\mu)^2$$</div>
 <p>Because \\(\\sum (x_i - \\mu) = n(\\bar{x} - \\mu)\\), the middle term equals \\(-2n(\\bar{x}-\\mu)^2\\), so</p>
-<div class="math-box">$$\\sum (x_i - \\bar{x})^2 = \\sum (x_i - \\mu)^2 - n(\\bar{x} - \\mu)^2$$</div>
+<div class="math-box" data-say="After simplifying the cross term, the sum of squares around x-bar equals the sum of squares around mu minus n times the squared error of x-bar.">$$\\sum (x_i - \\bar{x})^2 = \\sum (x_i - \\mu)^2 - n(\\bar{x} - \\mu)^2$$</div>
 <p>Now take expectations. Each \\(E[(x_i - \\mu)^2] = \\sigma^2\\), and \\(E[(\\bar{x} - \\mu)^2] = \\text{Var}(\\bar{x}) = \\sigma^2/n\\) (derived in Module 2.5). So</p>
-<div class="math-box">$$E\\left[\\sum (x_i - \\bar{x})^2\\right] = n\\sigma^2 - n\\cdot\\frac{\\sigma^2}{n} = (n - 1)\\,\\sigma^2$$</div>
+<div class="math-box" data-say="On average across samples, the sum of squared deviations from x-bar equals n minus 1 times the population variance.">$$E\\left[\\sum (x_i - \\bar{x})^2\\right] = n\\sigma^2 - n\\cdot\\frac{\\sigma^2}{n} = (n - 1)\\,\\sigma^2$$</div>
 <p>Dividing by \\(n - 1\\) gives an estimator whose expected value is exactly \\(\\sigma^2\\):</p>
-<div class="math-box">$$E[s^2] = E\\left[\\frac{1}{n-1}\\sum (x_i - \\bar{x})^2\\right] = \\sigma^2$$</div>
+<div class="math-box" data-say="So dividing by n minus 1 makes the sample variance equal the population variance on average: it is unbiased.">$$E[s^2] = E\\left[\\frac{1}{n-1}\\sum (x_i - \\bar{x})^2\\right] = \\sigma^2$$</div>
 <p><b>Intuition:</b> the sample mean is fitted to the data, so the data sit closer to \\(\\bar{x}\\) than to \\(\\mu\\). The deviations are also constrained to sum to zero, so only \\(n - 1\\) of them are free to vary: one degree of freedom was used up estimating the mean.</p>
 <p class="mute">A subtle exam point: \\(s^2\\) is unbiased for \\(\\sigma^2\\), but \\(s\\) is slightly biased low for \\(\\sigma\\), because the square root is a concave function (Jensen's inequality). The bias is small and usually ignored.</p>`,
 defend:[

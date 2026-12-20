@@ -29,12 +29,12 @@ lab(el,A){
 },
 mathTitle:'Bayes\' theorem for parameters',
 math:`<p>Module 2.4 used Bayes' theorem for events. Bayesian statistics applies it to an unknown quantity \\(\\theta\\), here the true share of students who seek help:</p>
-<div class="math-box">$$\\underbrace{p(\\theta \\mid \\text{data})}_{\\text{posterior}} \\;\\propto\\; \\underbrace{p(\\text{data} \\mid \\theta)}_{\\text{likelihood}} \\times \\underbrace{p(\\theta)}_{\\text{prior}}$$</div>
+<div class="math-box" data-say="The posterior is proportional to the likelihood times the prior.">$$\\underbrace{p(\\theta \\mid \\text{data})}_{\\text{posterior}} \\;\\propto\\; \\underbrace{p(\\text{data} \\mid \\theta)}_{\\text{likelihood}} \\times \\underbrace{p(\\theta)}_{\\text{prior}}$$</div>
 <p>For a proportion, a <b>Beta</b> prior is convenient. A prior of \\(\\text{Beta}(a, b)\\) acts like \\(a\\) past successes and \\(b\\) past failures. After \\(k\\) successes in \\(n\\) new trials:</p>
-<div class="math-box">$$\\theta \\mid \\text{data} \\sim \\text{Beta}(a + k,\\; b + n - k)$$</div>
+<div class="math-box" data-say="After seeing the data, theta follows a Beta distribution with a + k and b + n − k.">$$\\theta \\mid \\text{data} \\sim \\text{Beta}(a + k,\\; b + n - k)$$</div>
 <p>With prior \\(\\text{Beta}(30, 70)\\) and 6 of 10: posterior \\(\\text{Beta}(36, 74)\\), with mean \\(36/110 \\approx 0.33\\).</p>
 <p>The posterior mean is a weighted average of the prior mean and the data, weighted by their "sample sizes":</p>
-<div class="math-box">$$E[\\theta \\mid \\text{data}] = \\frac{a + b}{a + b + n}\\cdot\\frac{a}{a+b} + \\frac{n}{a + b + n}\\cdot\\frac{k}{n}$$</div>
+<div class="math-box" data-say="The posterior mean is a weighted average of the prior mean and the observed proportion.">$$E[\\theta \\mid \\text{data}] = \\frac{a + b}{a + b + n}\\cdot\\frac{a}{a+b} + \\frac{n}{a + b + n}\\cdot\\frac{k}{n}$$</div>
 <h3>Credible vs. confidence intervals</h3>
 <p>A 95% <b>credible interval</b> means: given the model and prior, there's a 95% probability \\(\\theta\\) lies in it. That's the statement people often wrongly make about confidence intervals (Module 3.5).</p>
 <p class="mute">Priors should be justified and reported, and checked with a sensitivity analysis. With lots of data, reasonable priors lead to similar posteriors.</p>`,
@@ -57,15 +57,24 @@ round(sum(theta * posterior), 3)
 round(1 - pbeta(0.30, post_a, post_b), 3)
 `, expected:"[1] 0.327\n[1] 0.243 0.417\n[1] 0.327\n[1] 0.724\n"},
 task:'Use a weak prior, <code>a &lt;- 1; b &lt;- 1</code> (flat). How do the posterior mean and interval change?',
+symbols:[
+[/\\theta/,'\\theta','theta: the unknown share of students who seek help'],
+[/p\(/,'p(\\cdot)','a probability density: how plausible each value of θ is'],
+[/./,'p',null],
+[/(?<![A-Za-z\\])a(?![A-Za-z])/,'a,\\ b','a and b: the prior\'s parameters, like a earlier successes and b earlier failures'],
+[/(?<![A-Za-z\\])k(?![A-Za-z])/,'k','k: the number of new students who sought help'],
+[/(?<![A-Za-z\\])n(?![A-Za-z])/,'n','n: the number of new students observed'],
+[/\\text\{Beta\}/,'\\text{Beta}(\\cdot,\\cdot)','the Beta distribution, a distribution for proportions between 0 and 1',1],
+],
 quiz:[
  {q:'Prior Beta(2, 8), then 3 successes in 10 trials. The posterior is:',o:['Beta(5, 15)','Beta(3, 7)','Beta(5, 18)'],a:0,w:'Add successes to a and failures to b: Beta(2 + 3, 8 + 7) = Beta(5, 15).'},
  {q:'As the amount of new data grows, the posterior is dominated by:',o:['The prior','The data','Neither'],a:1,w:'The data\'s weight, n / (a + b + n), approaches 1.'},
  {q:'A 95% credible interval for θ is [0.25, 0.41]. A correct reading is:',o:['95% of intervals built this way contain θ','Given the model and prior, θ is between 0.25 and 0.41 with 95% probability','95% of students are in this range'],a:1,w:'Credible intervals make a direct probability statement about the parameter.'}],
 derive:`<p><b>Why a Beta prior gives a Beta posterior.</b> The Beta(\\(a, b\\)) density is proportional to \\(\\theta^{a-1}(1-\\theta)^{b-1}\\), and the binomial likelihood of \\(k\\) successes in \\(n\\) trials is proportional to \\(\\theta^k(1-\\theta)^{n-k}\\). Multiply them, as Bayes' theorem says:</p>
-<div class="math-box">$$p(\\theta \\mid k) \\propto \\theta^{k}(1-\\theta)^{n-k}\\cdot\\theta^{a-1}(1-\\theta)^{b-1} = \\theta^{(a+k)-1}(1-\\theta)^{(b+n-k)-1}$$</div>
+<div class="math-box" data-say="Multiplying the binomial likelihood by the Beta prior adds the exponents, which gives the kernel of a new Beta distribution.">$$p(\\theta \\mid k) \\propto \\theta^{k}(1-\\theta)^{n-k}\\cdot\\theta^{a-1}(1-\\theta)^{b-1} = \\theta^{(a+k)-1}(1-\\theta)^{(b+n-k)-1}$$</div>
 <p>That is the kernel of a Beta(\\(a + k,\\ b + n - k\\)) density. Because the posterior is in the same family as the prior, the Beta is called <b>conjugate</b> to the binomial.</p>
 <p><b>The posterior mean as a weighted average.</b> The mean of Beta(\\(\\alpha, \\beta\\)) is \\(\\alpha/(\\alpha + \\beta)\\), so</p>
-<div class="math-box">$$E[\\theta \\mid k] = \\frac{a + k}{a + b + n} = \\underbrace{\\frac{a + b}{a + b + n}}_{\\text{prior weight}}\\cdot\\frac{a}{a + b} + \\underbrace{\\frac{n}{a + b + n}}_{\\text{data weight}}\\cdot\\frac{k}{n}$$</div>
+<div class="math-box" data-say="The posterior mean a + k over a + b + n gives the prior weight (a + b) over (a + b + n) and the data weight n over (a + b + n).">$$E[\\theta \\mid k] = \\frac{a + k}{a + b + n} = \\underbrace{\\frac{a + b}{a + b + n}}_{\\text{prior weight}}\\cdot\\frac{a}{a + b} + \\underbrace{\\frac{n}{a + b + n}}_{\\text{data weight}}\\cdot\\frac{k}{n}$$</div>
 <p>The prior acts like \\(a + b\\) earlier observations. With Beta(30, 70) and 10 new students, the data get weight 10/110 ≈ 0.09, which is why the posterior barely moved. With 500 students, the data weight is about 0.83.</p>`,
 defend:[
 {q:`How did you choose your prior, and how sensitive are your results to it?`,a:`I based it on previous studies (or used a weakly informative prior if little was known), stated it explicitly and explained what it implies in terms of equivalent prior observations. I then reran the analysis with alternative reasonable priors; if conclusions changed, I report that the data alone aren't decisive.`},

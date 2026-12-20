@@ -27,9 +27,9 @@ lab(el,A){
 },
 mathTitle:'Partitioning variance',
 math:`<p>ANOVA splits the total variation into a between-group part and a within-group part:</p>
-<div class="math-box">$$\\underbrace{\\sum_{i,j}(x_{ij} - \\bar{x})^2}_{SS_{\\text{total}}} = \\underbrace{\\sum_j n_j(\\bar{x}_j - \\bar{x})^2}_{SS_{\\text{between}}} + \\underbrace{\\sum_{i,j}(x_{ij} - \\bar{x}_j)^2}_{SS_{\\text{within}}}$$</div>
+<div class="math-box" data-say="Total variation splits into variation between group means plus variation within groups.">$$\\underbrace{\\sum_{i,j}(x_{ij} - \\bar{x})^2}_{SS_{\\text{total}}} = \\underbrace{\\sum_j n_j(\\bar{x}_j - \\bar{x})^2}_{SS_{\\text{between}}} + \\underbrace{\\sum_{i,j}(x_{ij} - \\bar{x}_j)^2}_{SS_{\\text{within}}}$$</div>
 <p>Dividing each by its degrees of freedom gives mean squares. With \\(k\\) groups and \\(N\\) people:</p>
-<div class="math-box">$$F = \\frac{MS_{\\text{between}}}{MS_{\\text{within}}} = \\frac{SS_{\\text{between}}/(k-1)}{SS_{\\text{within}}/(N-k)}$$</div>
+<div class="math-box" data-say="F is the between-groups mean square divided by the within-groups mean square: each sum of squares divided by its degrees of freedom.">$$F = \\frac{MS_{\\text{between}}}{MS_{\\text{within}}} = \\frac{SS_{\\text{between}}/(k-1)}{SS_{\\text{within}}/(N-k)}$$</div>
 <p>Here \\(k = 3\\) and \\(N = 45\\), so \\(F\\) has \\(df = (2, 42)\\). If \\(H_0\\) (all population means equal) is true, \\(F\\) hovers around 1.</p>
 <p><b>Effect size:</b> \\(\\eta^2 = SS_{\\text{between}}/SS_{\\text{total}}\\), the share of variance explained by group.</p>
 <h3>After a significant F</h3>
@@ -58,19 +58,31 @@ TukeyHSD(fit)
 kruskal.test(score ~ group, data = dat)$p.value
 `, expected:"            Df Sum Sq Mean Sq F value Pr(>F)  \ngroup        2  382.1   191.0   4.506 0.0169 *\nResiduals   42 1780.8    42.4                 \n---\nSignif. codes:  0 \u2018***\u2019 0.001 \u2018**\u2019 0.01 \u2018*\u2019 0.05 \u2018.\u2019 0.1 \u2018 \u2019 1\n[1] 0.18\n  Tukey multiple comparisons of means\n    95% family-wise confidence level\n\nFit: aov(formula = score ~ group, data = dat)\n\n$group\n                      diff        lwr       upr     p adj\nLecture-Adapted  -7.125423 -12.901988 -1.348859 0.0124307\nPeer-led-Adapted -3.922345  -9.698909  1.854220 0.2365535\nPeer-led-Lecture  3.203079  -2.573486  8.979643 0.3776197\n\n[1] 0.02398704\n"},
 task:'Change the within-group SD from 6 to 15 in all three <code>rnorm()</code> calls. Is the ANOVA still significant?',
+symbols:[
+[/./,'x_i',null],
+[/x_\{ij\}/,'x_{ij}','the score of person i in group j'],
+[/n_j/,'n_j','the number of people in group j'],
+[/(?<![A-Za-z\\])k(?![A-Za-z])/,'k','k: the number of groups'],
+[/(?<![A-Za-z\\])N(?![A-Za-z])/,'N','N: the total number of people across all groups'],
+[/SS_/,'SS','sum of squares: a total of squared deviations',1],
+[/MS_/,'MS','mean square: a sum of squares divided by its degrees of freedom (a variance estimate)',1],
+[/\\mu_j/,'\\mu_j','the true population mean of group j'],
+[/\\bar\{\\mu\}/,'\\bar{\\mu}','the average of the true group means'],
+[/(?<![A-Za-z\\])i(?![A-Za-z])|_\{i/,'i,\\ j','i indexes people and j indexes groups'],
+],
 quiz:[
  {q:'SS between = 120 and SS within = 480. What is η²?',o:['0.20','0.25','4.0'],a:0,w:'η² = 120 / (120 + 480) = 0.20.'},
  {q:'An ANOVA with 4 groups and 40 people has df =',o:['(3, 36)','(4, 40)','(3, 39)'],a:0,w:'Between df = k − 1 = 3; within df = N − k = 36.'},
  {q:'F is significant. What should you do to learn which groups differ?',o:['Run a t-test on every pair at α = 0.05','Use a post-hoc test such as Tukey\'s HSD','Report the largest mean'],a:1,w:'Post-hoc tests compare pairs while controlling the familywise error rate.'}],
 derive:`<p><b>Proving the sum-of-squares partition.</b> Write each student's deviation from the grand mean as two pieces: deviation from their group mean, plus the group mean's deviation from the grand mean.</p>
-<div class="math-box">$$x_{ij} - \\bar{x} = (x_{ij} - \\bar{x}_j) + (\\bar{x}_j - \\bar{x})$$</div>
+<div class="math-box" data-say="Each person's deviation from the grand mean equals their deviation from their group's mean plus their group mean's deviation from the grand mean.">$$x_{ij} - \\bar{x} = (x_{ij} - \\bar{x}_j) + (\\bar{x}_j - \\bar{x})$$</div>
 <p>Square both sides and sum over everyone:</p>
-<div class="math-box">$$\\sum_{j}\\sum_{i}(x_{ij} - \\bar{x})^2 = \\sum_j\\sum_i (x_{ij} - \\bar{x}_j)^2 + \\sum_j n_j(\\bar{x}_j - \\bar{x})^2 + 2\\sum_j (\\bar{x}_j - \\bar{x})\\sum_i (x_{ij} - \\bar{x}_j)$$</div>
+<div class="math-box" data-say="Squaring and summing gives the within part, the between part, and a cross term that equals zero.">$$\\sum_{j}\\sum_{i}(x_{ij} - \\bar{x})^2 = \\sum_j\\sum_i (x_{ij} - \\bar{x}_j)^2 + \\sum_j n_j(\\bar{x}_j - \\bar{x})^2 + 2\\sum_j (\\bar{x}_j - \\bar{x})\\sum_i (x_{ij} - \\bar{x}_j)$$</div>
 <p>The cross term vanishes because deviations from a group's own mean sum to zero, \\(\\sum_i (x_{ij} - \\bar{x}_j) = 0\\). That leaves \\(SS_{\\text{total}} = SS_{\\text{within}} + SS_{\\text{between}}\\).</p>
 <p><b>Why F is near 1 under the null.</b> With \\(k\\) groups of equal size \\(n\\) and common variance \\(\\sigma^2\\):</p>
 <ul class="steps"><li>\\(MS_{\\text{within}}\\) pools the group variances, so \\(E[MS_{\\text{within}}] = \\sigma^2\\) whether or not \\(H_0\\) is true.</li>
 <li>Each group mean has variance \\(\\sigma^2/n\\), so \\(n\\) times the variance of the group means also estimates \\(\\sigma^2\\) when the population means are equal. In general,
-<div class="math-box">$$E[MS_{\\text{between}}] = \\sigma^2 + \\frac{n\\sum_j(\\mu_j - \\bar{\\mu})^2}{k-1}$$</div></li></ul>
+<div class="math-box" data-say="On average, the between-groups mean square equals sigma-squared plus a term that grows with true differences between group means.">$$E[MS_{\\text{between}}] = \\sigma^2 + \\frac{n\\sum_j(\\mu_j - \\bar{\\mu})^2}{k-1}$$</div></li></ul>
 <p>Under \\(H_0\\) both mean squares estimate \\(\\sigma^2\\), so F hovers around 1. Real differences add the second term to the numerator only, pushing F above 1.</p>
 <p><b>Connection:</b> with two groups, \\(F = t^2\\) from Student's t-test, and the p-values are identical.</p>`,
 defend:[

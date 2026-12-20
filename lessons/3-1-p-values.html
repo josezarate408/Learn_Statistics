@@ -26,9 +26,9 @@ lab(el,A){
 mathTitle:'The logic of a significance test',
 math:`<ol class="steps"><li>State a <b>null hypothesis</b> \\(H_0\\): the program has no effect, \\(\\mu_{\\text{program}} - \\mu_{\\text{control}} = 0\\). The <b>alternative</b> \\(H_A\\): the difference is not 0.</li>
 <li>Pick a <b>test statistic</b> that measures how far the data are from \\(H_0\\), in units of noise. For two means:
-<div class="math-box">$$t = \\frac{\\bar{x}_1 - \\bar{x}_2}{\\sqrt{s_1^2/n_1 + s_2^2/n_2}} = \\frac{5}{\\sqrt{100/20 + 100/20}} = \\frac{5}{3.16} \\approx 1.58$$</div></li>
+<div class="math-box" data-say="The t statistic is the difference between two group means divided by the standard error of that difference. Here, 5 points divided by 3.16 gives about 1.58.">$$t = \\frac{\\bar{x}_1 - \\bar{x}_2}{\\sqrt{s_1^2/n_1 + s_2^2/n_2}} = \\frac{5}{\\sqrt{100/20 + 100/20}} = \\frac{5}{3.16} \\approx 1.58$$</div></li>
 <li>Find the <b>p-value</b>: the probability, if \\(H_0\\) were true, of a statistic at least this extreme:
-<div class="math-box">$$p = P(|T| \\ge |t_{\\text{obs}}| \\mid H_0)$$</div>
+<div class="math-box" data-say="The p-value is the probability, if the null hypothesis is true, of a t statistic at least as far from zero as the one observed.">$$p = P(|T| \\ge |t_{\\text{obs}}| \\mid H_0)$$</div>
 Here \\(p \\approx 0.12\\), so a 5-point gap is not unusual in a world with no effect.</li>
 <li>Compare with a threshold \\(\\alpha\\) chosen in advance (often 0.05). If \\(p < \\alpha\\), call the result "statistically significant."</li></ol>
 <h3>What a p-value is not</h3>
@@ -48,18 +48,24 @@ mean(abs(null_diffs) >= abs(observed))   # simulated two-sided p-value
 # instead of using the true SD of 10.
 `, expected:"\n\tWelch Two Sample t-test\n\ndata:  program and control\nt = -2.7252, df = 37.416, p-value = 0.009716\nalternative hypothesis: true difference in means is not equal to 0\n95 percent confidence interval:\n -12.563503  -1.850699\nsample estimates:\nmean of x mean of y \n  43.3281   50.5352 \n\n[1] 0.0214\n"},
 task:'Change the sample sizes from 20 to 80 and rerun. With the same true effect, what happens to the p-value?',
+symbols:[
+[/(?<![A-Za-z\\])T(?![A-Za-z])/,'T','T: the t statistic thought of as a random quantity that changes from sample to sample'],
+[/(?<![A-Za-z\\])V(?![A-Za-z])/,'V','V: a scaled version of s² that follows a chi-square distribution with n − 1 df'],
+[/F_\{t/,'F_{t,df}','the cumulative distribution function of the t distribution: the area to the left of a value'],
+[/./,'F',null],
+],
 quiz:[
  {q:'p = 0.20 in a small study. The best conclusion is:',o:['The program has no effect','The data are not strong enough to rule out no effect','There\'s a 20% chance the program works'],a:1,w:'A non-significant result means the data are compatible with no effect, not that no effect is proven.'},
  {q:'The null hypothesis in a two-group study usually states that:',o:['The groups differ','The population means are equal','The sample means are equal'],a:1,w:'Hypotheses are about populations. Sample means almost never match exactly.'},
  {q:'A p-value is computed assuming:',o:['The alternative is true','The null hypothesis is true','The sample is large'],a:1,w:'Everything about a p-value is calculated in the hypothetical world where H₀ is true.'}],
 derive:`<p><b>Why we use the t distribution instead of the normal.</b> If data are normal with known \\(\\sigma\\), the standardized mean is exactly standard normal:</p>
-<div class="math-box">$$Z = \\frac{\\bar{x} - \\mu}{\\sigma/\\sqrt{n}} \\sim N(0, 1)$$</div>
+<div class="math-box" data-say="If sigma were known, the standardized sample mean would follow a standard normal distribution, with mean 0 and SD 1.">$$Z = \\frac{\\bar{x} - \\mu}{\\sigma/\\sqrt{n}} \\sim N(0, 1)$$</div>
 <p>But \\(\\sigma\\) is unknown, so we plug in \\(s\\). Rewrite the result as a ratio:</p>
-<div class="math-box">$$T = \\frac{\\bar{x} - \\mu}{s/\\sqrt{n}} = \\frac{(\\bar{x} - \\mu)/(\\sigma/\\sqrt{n})}{\\sqrt{s^2/\\sigma^2}} = \\frac{Z}{\\sqrt{V/(n-1)}}, \\qquad V = \\frac{(n-1)s^2}{\\sigma^2}$$</div>
+<div class="math-box" data-say="Replacing sigma with s turns the statistic into a standard normal divided by the square root of a chi-square over its degrees of freedom, which is the definition of a t distribution.">$$T = \\frac{\\bar{x} - \\mu}{s/\\sqrt{n}} = \\frac{(\\bar{x} - \\mu)/(\\sigma/\\sqrt{n})}{\\sqrt{s^2/\\sigma^2}} = \\frac{Z}{\\sqrt{V/(n-1)}}, \\qquad V = \\frac{(n-1)s^2}{\\sigma^2}$$</div>
 <p>For normal data, two facts hold: \\(V\\) follows a chi-square distribution with \\(n - 1\\) degrees of freedom, and \\(V\\) is independent of \\(\\bar{x}\\). A standard normal divided by the square root of an independent chi-square over its degrees of freedom is, by definition, a <b>t distribution with \\(n - 1\\) df</b>.</p>
 <p>The extra uncertainty from estimating \\(\\sigma\\) gives the t distribution heavier tails than the normal, so critical values are larger (2.09 instead of 1.96 for 19 df). As \\(n\\) grows, \\(s\\) becomes a precise estimate of \\(\\sigma\\) and \\(t_{n-1}\\) approaches \\(N(0,1)\\).</p>
 <p><b>The p-value, formally:</b> with a two-sided test and observed statistic \\(t_{\\text{obs}}\\),</p>
-<div class="math-box">$$p = P\\big(|T| \\ge |t_{\\text{obs}}| \\;\\big|\\; H_0\\big) = 2\\,\\big[1 - F_{t,\\,df}(|t_{\\text{obs}}|)\\big]$$</div>
+<div class="math-box" data-say="The two-sided p-value is twice the area in the t distribution's tail beyond the observed value.">$$p = P\\big(|T| \\ge |t_{\\text{obs}}| \\;\\big|\\; H_0\\big) = 2\\,\\big[1 - F_{t,\\,df}(|t_{\\text{obs}}|)\\big]$$</div>
 <p>where \\(F_{t,df}\\) is the t distribution's cumulative distribution function. When \\(H_0\\) is true (and assumptions hold), p-values are uniformly distributed between 0 and 1, which is exactly why rejecting when \\(p < 0.05\\) gives a 5% false-positive rate.</p>`,
 defend:[
 {q:`Define a p-value precisely.`,a:`The probability, computed assuming the null hypothesis and the model's assumptions are true, of obtaining a test statistic at least as extreme as the one observed. It is not the probability that the null hypothesis is true, and it doesn't measure effect size.`},
