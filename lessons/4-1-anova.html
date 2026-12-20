@@ -75,6 +75,123 @@ phd:{research:'ANOVA is a special case of regression, and most PhD programs now 
 report:'Report F with both degrees of freedom, exact p and an effect size (partial η² or ω² with CIs), plus descriptive statistics per group. Name the post-hoc procedure and report adjusted p-values.',
 reviewers:'"Did you check homogeneity of variance and sphericity?" and "Why ANOVA rather than a mixed model for your repeated measures?"',
 readings:['Maxwell, S. E., Delaney, H. D., &amp; Kelley, K. (2018). <i>Designing Experiments and Analyzing Data</i> (3rd ed.). Routledge.']},
+r2:{title:'One-way and two-way ANOVA on help-seeking intention', data:'school_survey.csv', pkgs:['dplyr','ggplot2'],
+intro:`<p>Does help-seeking intention differ across four groups formed by condition and first-generation status? You'll run a one-way ANOVA, compute the sums of squares by hand, follow up with Tukey comparisons, and then reframe the same data as a 2 × 2 factorial ANOVA that separates the program effect, the first-generation effect and their interaction.</p>`,
+code2:String.raw`
+library(dplyr, warn.conflicts = FALSE)
+library(ggplot2)
+survey <- read.csv("school_survey.csv")
+d <- survey |>
+  filter(!is.na(help_intent)) |>
+  mutate(condition = factor(condition, levels = c("control", "CRMHL")),
+         first_gen = factor(first_gen, labels = c("continuing-gen", "first-gen")),
+         group = interaction(condition, first_gen, sep = " / "))
+
+# 1. Descriptives for the four groups
+d |> group_by(group) |>
+  summarise(n = n(), M = round(mean(help_intent), 2), SD = round(sd(help_intent), 2))
+
+# 2. One-way ANOVA
+fit1 <- aov(help_intent ~ group, data = d)
+summary(fit1)
+
+# 3. The sums of squares by hand
+grand <- mean(d$help_intent)
+ss_between <- d |> group_by(group) |>
+  summarise(n = n(), m = mean(help_intent)) |>
+  with(sum(n * (m - grand)^2))
+ss_within <- d |> group_by(group) |>
+  summarise(ss = sum((help_intent - mean(help_intent))^2)) |>
+  with(sum(ss))
+k <- 4; N <- nrow(d)
+F_val <- (ss_between / (k - 1)) / (ss_within / (N - k))
+round(c(SS_between = ss_between, SS_within = ss_within, F = F_val,
+        eta_sq = ss_between / (ss_between + ss_within)), 3)
+
+# 4. Which groups differ? Tukey's HSD controls the familywise error rate
+TukeyHSD(fit1)$group |> round(3)
+
+# 5. The same data as a 2 x 2 factorial design
+fit2 <- aov(help_intent ~ condition * first_gen, data = d)
+summary(fit2)
+
+# 6. An interaction plot: parallel lines = no interaction
+d |> group_by(condition, first_gen) |>
+  summarise(M = mean(help_intent), se = sd(help_intent) / sqrt(n()), .groups = "drop") |>
+  ggplot(aes(x = condition, y = M, colour = first_gen, group = first_gen)) +
+  geom_point(size = 3) + geom_line(linewidth = 1) +
+  geom_errorbar(aes(ymin = M - se, ymax = M + se), width = 0.08) +
+  labs(x = NULL, y = "Help-seeking intention (mean ± SE)", colour = NULL,
+       title = "Program effect for first-gen and continuing-gen students") +
+  theme_minimal()
+`, expected2:"# A tibble: 4 \u00d7 4\n  group                        n     M    SD\n  <fct>                    <int> <dbl> <dbl>\n1 control / continuing-gen   132  4.33  1.27\n2 CRMHL / continuing-gen     105  5     1.28\n3 control / first-gen        140  4.6   1.3 \n4 CRMHL / first-gen          158  5.11  1.2 \n             Df Sum Sq Mean Sq F value   Pr(>F)    \ngroup         3   52.7  17.583   11.09 4.54e-07 ***\nResiduals   531  842.1   1.586                     \n---\nSignif. codes:  0 \u2018***\u2019 0.001 \u2018**\u2019 0.01 \u2018*\u2019 0.05 \u2018.\u2019 0.1 \u2018 \u2019 1\nSS_between  SS_within          F     eta_sq \n    52.748    842.104     11.087      0.059 \n                                                  diff    lwr   upr p adj\nCRMHL / continuing-gen-control / continuing-gen  0.667  0.242 1.091 0.000\ncontrol / first-gen-control / continuing-gen     0.267 -0.127 0.660 0.301\nCRMHL / first-gen-control / continuing-gen       0.774  0.392 1.157 0.000\ncontrol / first-gen-CRMHL / continuing-gen      -0.400 -0.819 0.019 0.067\nCRMHL / first-gen-CRMHL / continuing-gen         0.108 -0.301 0.516 0.905\nCRMHL / first-gen-control / first-gen            0.508  0.131 0.884 0.003\n                     Df Sum Sq Mean Sq F value   Pr(>F)    \ncondition             1   47.2   47.19  29.754 7.53e-08 ***\nfirst_gen             1    4.7    4.73   2.985   0.0846 .  \ncondition:first_gen   1    0.8    0.83   0.522   0.4703    \nResiduals           531  842.1    1.59                     \n---\nSignif. codes:  0 \u2018***\u2019 0.001 \u2018**\u2019 0.01 \u2018*\u2019 0.05 \u2018.\u2019 0.1 \u2018 \u2019 1\n", plots:["../assets/plots/4-1-anova-1.png"],
+task:'Run a one-way ANOVA of <code>stigma_post</code> by <code>home_language</code>. It is not significant. Look at the five group means: does that mean the program works equally for all language groups? What analysis would answer that question?'},
+practice(R,S){
+ const t=R.int(0,3);
+ if(t===0){const k=R.int(3,5),n=R.pick([10,12,15,20]),N=k*n,ssb=+(R.int(40,300)/2).toFixed(1),ssw=+(R.int(400,1500)).toFixed(1),F=(ssb/(k-1))/(ssw/(N-k));return{q:`<p>A one-way ANOVA has ${k} groups of ${n} (N = ${N}). SS<sub>between</sub> = ${ssb} and SS<sub>within</sub> = ${ssw}. What is F? Give two decimals.</p>`,a:+F.toFixed(2),hint:'two decimals',tol:0.011,sol:`<b>${F.toFixed(2)}.</b> MS<sub>between</sub> = ${ssb}/(${k} − 1) = ${(ssb/(k-1)).toFixed(3)}. MS<sub>within</sub> = ${ssw}/(${N} − ${k}) = ${(ssw/(N-k)).toFixed(3)}. F = ${(ssb/(k-1)).toFixed(3)}/${(ssw/(N-k)).toFixed(3)} = ${F.toFixed(2)}, on (${k-1}, ${N-k}) df.`}}
+ if(t===1){const ssb=R.int(20,120),ssw=R.int(150,600);return{q:`<p>SS<sub>between</sub> = ${ssb} and SS<sub>within</sub> = ${ssw}. What is η² (eta squared)? Give three decimals.</p>`,a:+(ssb/(ssb+ssw)).toFixed(3),hint:'three decimals',tol:0.0011,sol:`<b>${(ssb/(ssb+ssw)).toFixed(3)}.</b> η² = SS<sub>between</sub>/SS<sub>total</sub> = ${ssb}/(${ssb} + ${ssw}) = ${ssb}/${ssb+ssw} = ${(ssb/(ssb+ssw)).toFixed(3)}: ${(100*ssb/(ssb+ssw)).toFixed(1)}% of the variance is between groups.`}}
+ if(t===2){const g=[R.int(2,6),R.int(2,6),R.int(2,6)],n=R.pick([5,10,20]),gm=S.mean(g),ssb=n*S.sum(g.map(x=>(x-gm)**2));return{q:`<p>Three groups of n = ${n} each have means ${g.join(', ')}. What is SS<sub>between</sub>? Give two decimals.</p>`,a:+ssb.toFixed(2),hint:'two decimals',tol:0.011,sol:`<b>${ssb.toFixed(2)}.</b> The grand mean is ${+gm.toFixed(4)}. SS<sub>between</sub> = Σ n(\\(\\bar{x}_j - \\bar{x}\\))² = ${n} × [${g.map(x=>`(${x} − ${+gm.toFixed(3)})²`).join(' + ')}] = ${ssb.toFixed(2)}.`}}
+ const k=R.int(3,6),c=k*(k-1)/2;return{q:`<p>An ANOVA compares ${k} groups. How many pairwise comparisons are possible?</p>`,a:c,hint:'a whole number',sol:`<b>${c}.</b> k(k − 1)/2 = ${k} × ${k-1}/2 = ${c}. Testing all of them at α = .05 would inflate the familywise error rate, which is why post-hoc procedures such as Tukey's HSD adjust for the number of comparisons.`};
+},
+chapterTitle:'Analysis of variance: comparing several means',
+chapter:`<p>A t-test compares two means. What if you have more? A CRMHL evaluation might compare three versions of a program, five language groups, or four groups formed by crossing condition with first-generation status. Running a t-test for every pair inflates the false-positive rate (Chapter 3.2). <b>Analysis of variance</b> (ANOVA) tests all the groups at once, and its central idea, splitting variability into parts, runs through all of regression and multilevel modeling.</p>
+
+<h3>The question ANOVA asks</h3>
+<p>The null hypothesis of a one-way ANOVA is that all k population means are equal: \\(H_0: \\mu_1 = \\mu_2 = \\dots = \\mu_k\\). The alternative is that at least one differs. Despite its name, ANOVA tests means; it gets there by comparing two estimates of variance.</p>
+
+<h3>Partitioning the variability</h3>
+<p>Each student's score differs from the grand mean of all students. ANOVA splits that difference into two parts: the distance from the grand mean to the student's group mean (explained by group membership) and the distance from the group mean to the student (unexplained, within-group variation):</p>
+<p>\\(y_{ij} - \\bar{y} = (\\bar{y}_j - \\bar{y}) + (y_{ij} - \\bar{y}_j)\\)</p>
+<p>Squaring and summing over all students gives the fundamental identity, because the cross-product terms sum to zero:</p>
+<p>\\(SS_{\\text{total}} = SS_{\\text{between}} + SS_{\\text{within}}\\)</p>
+<ul class="steps">
+<li>\\(SS_{\\text{between}} = \\sum_j n_j(\\bar{y}_j - \\bar{y})^2\\): how far the group means spread around the grand mean, weighted by group size.</li>
+<li>\\(SS_{\\text{within}} = \\sum_j \\sum_i (y_{ij} - \\bar{y}_j)^2\\): how much students vary inside their own groups. This is the noise.</li>
+</ul>
+
+<h3>The F ratio</h3>
+<p>Each sum of squares is divided by its degrees of freedom to give a <b>mean square</b>: \\(MS_{\\text{between}} = SS_{\\text{between}}/(k-1)\\) and \\(MS_{\\text{within}} = SS_{\\text{within}}/(N-k)\\). The test statistic is their ratio:</p>
+<p>\\(F = \\dfrac{MS_{\\text{between}}}{MS_{\\text{within}}}\\)</p>
+<p>The logic is elegant. \\(MS_{\\text{within}}\\) estimates the population variance σ² whether or not H₀ is true. \\(MS_{\\text{between}}\\) also estimates σ² if H₀ is true, because group means then differ only by chance; if the means really differ, it's inflated. So F should be about 1 under H₀, and much larger than 1 when group means differ. Under H₀, F follows an <b>F distribution</b> with (k − 1, N − k) degrees of freedom, and the p-value is the area to its right.</p>
+<div class="example"><b>Worked example</b>Help-seeking intention in four groups: control continuing-gen (M = 4.33), control first-gen (4.60), CRMHL continuing-gen (5.00) and CRMHL first-gen (5.11), N = 535. SS<sub>between</sub> = 52.7 on 3 df and SS<sub>within</sub> = 842.1 on 531 df, so F = (52.7/3)/(842.1/531) = 17.58/1.59 = 11.09, p &lt; .001. At least one group mean differs.</div>
+<div class="note"><b>Two groups</b>With k = 2, a one-way ANOVA is exactly Student's t-test: F = t². ANOVA is the generalization, not a different idea.</div>
+
+<h3>Effect size</h3>
+<p><b>Eta squared</b>, \\(\\eta^2 = SS_{\\text{between}}/SS_{\\text{total}}\\), is the proportion of variance explained by group membership; in the example it's 52.7/894.8 ≈ .06. It's the ANOVA version of R². Because it's slightly biased upward in samples, <b>omega squared</b> (ω²) is sometimes reported instead. In factorial designs, <b>partial η²</b> gives each effect's share of variance after removing the other effects; it's what many programs print, but it isn't comparable across designs.</p>
+
+<h3>After a significant F: which groups differ?</h3>
+<p>F says some means differ, not which. Two strategies follow:</p>
+<ul class="steps">
+<li><b>Planned contrasts</b>, specified before seeing the data, test specific hypotheses, such as "CRMHL groups versus control groups". They're more powerful because they test only what you care about.</li>
+<li><b>Post-hoc comparisons</b> test all pairs while controlling the familywise error rate. <b>Tukey's HSD</b> (honestly significant difference) is the standard for all pairwise comparisons. With k groups there are k(k − 1)/2 pairs: 6 for four groups, 10 for five.</li>
+</ul>
+
+<h3>Factorial ANOVA and interactions</h3>
+<p>The four groups in the example come from crossing two factors: condition (control, CRMHL) and generation status (continuing, first). A <b>two-way factorial ANOVA</b> splits SS<sub>between</sub> into three parts:</p>
+<ul class="steps">
+<li>the <b>main effect</b> of condition (averaged over generation status);</li>
+<li>the main effect of generation status (averaged over condition);</li>
+<li>the <b>interaction</b>: whether the effect of condition depends on generation status.</li>
+</ul>
+<p>An interaction is often the most important result. If CRMHL raised help-seeking more for first-generation students, the program would narrow a gap; if less, it would widen one. An <b>interaction plot</b> shows group means as lines: parallel lines mean no interaction, non-parallel or crossing lines suggest one. In the case study, the program effect is about 0.67 points for continuing-generation students and 0.51 for first-generation students, and the interaction is far from significant: the program appears to help both groups similarly. When an interaction is present, interpret main effects with caution, since an "average" effect may describe no actual group.</p>
+<div class="warn"><b>Common mistake</b>Testing for equity by checking whether the program effect is significant in each subgroup separately. With smaller subgroups, one test will often be non-significant by chance. The right test of "does the effect differ?" is the interaction term.</div>
+
+<h3>Assumptions</h3>
+<p>ANOVA shares the t-test's assumptions: independent observations (again, clustering in schools violates this), approximately normal residuals (the CLT helps with moderate n), and equal variances across groups. ANOVA is fairly robust to unequal variances when group sizes are equal, but not when they differ. <b>Welch's ANOVA</b> (<code>oneway.test()</code>) drops the equal-variance assumption, and the <b>Kruskal–Wallis test</b> is a rank-based alternative for ordinal or very skewed outcomes.</p>
+
+<h3>ANOVA is regression</h3>
+<p>Everything in this chapter can be done with <code>lm()</code>: an ANOVA is a regression with categorical predictors coded as dummy variables, and F tests compare models with and without each term. Chapter 4.2 develops this <b>general linear model</b>, which is why many methodologists now teach ANOVA as a special case of regression.</p>
+
+<div class="research"><b>In research</b>Factorial designs are central to equity questions in CRMHL work: does the program work for first-generation students, for multilingual students, for each grade? Plan these interaction tests in advance, report the interaction with its effect size and confidence interval, and plot the cell means. Because interactions typically need about four times the sample size of main effects to detect, a non-significant interaction is weak evidence that effects are equal; say so.</div>
+
+<div class="summary"><b>Summary</b><ul>
+<li>ANOVA tests whether k means are equal in one test, avoiding inflated error rates.</li>
+<li>SS<sub>total</sub> = SS<sub>between</sub> + SS<sub>within</sub>.</li>
+<li>F = MS<sub>between</sub>/MS<sub>within</sub> is about 1 under H₀; with two groups F = t².</li>
+<li>η² is the proportion of variance explained by groups.</li>
+<li>Use planned contrasts or Tukey's HSD to find which groups differ.</li>
+<li>Factorial ANOVA separates main effects from interactions; test equity questions with interactions.</li>
+<li>Welch's ANOVA and Kruskal–Wallis relax assumptions; ANOVA is a special case of regression.</li></ul></div>`,
 quiz:[
  {q:'SS between = 120 and SS within = 480. What is η²?',o:['0.20','0.25','4.0'],a:0,w:'η² = 120 / (120 + 480) = 0.20.'},
  {q:'An ANOVA with 4 groups and 40 people has df =',o:['(3, 36)','(4, 40)','(3, 39)'],a:0,w:'Between df = k − 1 = 3; within df = N − k = 36.'},

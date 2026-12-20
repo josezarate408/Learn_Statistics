@@ -65,6 +65,113 @@ phd:{research:'Power analysis is required in grant proposals and dissertation pr
 report:'Report the inputs: effect size and its justification, α, target power, test, and design adjustments (clustering, attrition), along with the software used, such as G*Power, PowerUp! or simulation.',
 reviewers:'"Where did your effect size come from?" Effects from small pilot studies are often inflated, so justify it with meta-analyses or the smallest effect of practical importance.',
 readings:['Cohen, J. (1988). <i>Statistical Power Analysis for the Behavioral Sciences</i> (2nd ed.). Erlbaum.','Button, K. S., et al. (2013). Power failure: Why small sample size undermines the reliability of neuroscience. <i>Nature Reviews Neuroscience, 14</i>(5), 365–376.']},
+r2:{title:'Planning the next CRMHL trial: power for students and for schools', data:'school_survey.csv', pkgs:['dplyr','ggplot2'],
+intro:`<p>Suppose you're planning a new CRMHL trial. You'll compute power and sample size with <code>power.t.test()</code>, draw a power curve, estimate the intraclass correlation from the case-study data, and then simulate a school-randomized trial to see how much clustering reduces power compared with randomizing students.</p>`,
+code2:String.raw`
+library(dplyr, warn.conflicts = FALSE)
+library(ggplot2)
+set.seed(408)
+survey <- read.csv("school_survey.csv")
+
+# 1. Classic calculations (students randomized individually)
+power.t.test(delta = 0.3, sd = 1, power = 0.80)$n |> ceiling()   # n per group for d = 0.3
+power.t.test(delta = 0.6, sd = 1, power = 0.80)$n |> ceiling()   # d = 0.6
+power.t.test(n = 50, delta = 0.3, sd = 1)$power |> round(3)        # power with 50 per group
+
+# 2. A power curve
+curve_df <- expand.grid(n = seq(10, 400, by = 10), d = c(0.2, 0.3, 0.5)) |>
+  rowwise() |>
+  mutate(power = power.t.test(n = n, delta = d, sd = 1)$power) |>
+  ungroup()
+ggplot(curve_df, aes(x = n, y = power, colour = factor(d))) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = 0.8, linetype = "dashed") +
+  labs(x = "Students per group", y = "Power", colour = "Effect size d",
+       title = "Power rises with n, and much faster for larger effects") +
+  theme_minimal()
+
+# 3. How alike are students in the same school? The ICC of baseline stigma
+a <- anova(lm(stigma_pre ~ school_id, data = survey))
+m <- nrow(survey) / n_distinct(survey$school_id)                 # students per school
+icc <- (a[["Mean Sq"]][1] - a[["Mean Sq"]][2]) / (a[["Mean Sq"]][1] + (m - 1) * a[["Mean Sq"]][2])
+icc <- max(icc, 0)
+round(c(students_per_school = m, ICC = icc, design_effect_if_ICC_.05 = 1 + (m - 1) * 0.05), 3)
+
+# 4. Simulate a school-randomized trial and analyze school means
+sim_cluster <- function(schools = 20, m = 30, d = 0.3, icc = 0.05) {
+  school_effect <- rnorm(schools, 0, sqrt(icc))
+  arm <- rep(0:1, each = schools / 2)
+  school_means <- sapply(1:schools, function(j)
+    mean(school_effect[j] + d * arm[j] + rnorm(m, 0, sqrt(1 - icc))))
+  t.test(school_means ~ arm)$p.value < 0.05
+}
+sim_individual <- function(n = 300, d = 0.3) t.test(rnorm(n, d), rnorm(n, 0))$p.value < 0.05
+
+round(c(individual_600 = mean(replicate(1000, sim_individual())),
+        schools_20_icc05 = mean(replicate(1000, sim_cluster())),
+        schools_40_icc05 = mean(replicate(1000, sim_cluster(schools = 40, m = 15))),
+        schools_20_icc15 = mean(replicate(1000, sim_cluster(icc = 0.15)))), 3)
+`, expected2:"[1] 176\n[1] 45\n[1] 0.318\n     students_per_school                      ICC design_effect_if_ICC_.05 \n                  30.000                    0.145                    2.450 \n  individual_600 schools_20_icc05 schools_40_icc05 schools_20_icc15 \n           0.950            0.598            0.791            0.301 \n", plots:["../assets/plots/4-4-power-1.png"],
+task:'With 600 students in total, compare 10 schools of 60, 20 schools of 30 and 60 schools of 10 (ICC = .05, d = 0.3). Which design has the most power, and why?'},
+practice(R,S){
+ const t=R.int(0,3);
+ if(t===0){const m=R.pick([10,20,25,30,40,50]),icc=R.pick([0.02,0.05,0.1,0.15,0.2]),de=1+(m-1)*icc;return{q:`<p>Schools have ${m} students each and the ICC is ${icc}. What is the design effect? Give two decimals.</p>`,a:+de.toFixed(2),hint:'two decimals',tol:0.011,sol:`<b>${de.toFixed(2)}.</b> DEFF = 1 + (m − 1) × ICC = 1 + ${m-1} × ${icc} = ${de.toFixed(2)}. A clustered sample needs about ${de.toFixed(2)} times as many students as an individually randomized one for the same precision.`}}
+ if(t===1){const N=R.pick([400,600,800,1000,1200]),m=R.pick([20,25,40]),icc=R.pick([0.05,0.1]),de=1+(m-1)*icc;return{q:`<p>A trial has ${N} students in schools of ${m}, with ICC = ${icc}. What is the <b>effective sample size</b>? Give a whole number.</p>`,a:Math.round(N/de),hint:'whole number',tol:1.01,sol:`<b>${Math.round(N/de)}.</b> DEFF = 1 + ${m-1} × ${icc} = ${de.toFixed(2)}, so N<sub>eff</sub> = ${N}/${de.toFixed(2)} ≈ ${Math.round(N/de)}.`}}
+ if(t===2){const d=R.pick([0.2,0.25,0.3,0.4,0.5,0.6,0.8]),n=Math.ceil(2*Math.pow((1.96+0.8416)/d,2));return{q:`<p>Using the normal approximation \\(n \\approx 2(z_{1-\\alpha/2} + z_{1-\\beta})^2/d^2\\) with α = .05 (1.96) and 80% power (0.8416), about how many students per group are needed to detect d = ${d}? Round up.</p>`,a:n,hint:'whole number; within 2',tol:2.01,sol:`<b>${n}.</b> 2 × (1.96 + 0.8416)² / ${d}² = 2 × ${(Math.pow(2.8016,2)).toFixed(3)} / ${(d*d).toFixed(4)} = ${(2*Math.pow(2.8016,2)/(d*d)).toFixed(1)}, rounded up to ${n}. The exact t-based answer (<code>power.t.test</code>) is one or two higher.`}}
+ const f=R.pick([0.5,2]);return{q:`<p>A study needs n = 200 per group to detect d = 0.4. Roughly how many per group would it need to detect an effect ${f===0.5?'half as large (d = 0.2)':'twice as large (d = 0.8)'}?</p>`,a:f===0.5?800:50,hint:'whole number',tol:f===0.5?20:3,sol:`<b>About ${f===0.5?800:50}.</b> Required n is proportional to \\(1/d^2\\). ${f===0.5?'Halving d multiplies n by 4: 200 × 4 = 800.':'Doubling d divides n by 4: 200 / 4 = 50.'}`};
+},
+chapterTitle:'Statistical power and planning a study',
+chapter:`<p>Before collecting data, every researcher faces the question: how many participants do I need? Too few, and a real effect will probably be missed, wasting time, money and participants' goodwill. Far too many, and resources are spent that could have gone elsewhere. <b>Power analysis</b> answers the question by connecting sample size to the effect you hope to detect. Funders and ethics boards require it, and it's one of the most practical skills a researcher can have.</p>
+
+<h3>What power is</h3>
+<p><b>Statistical power</b> is the probability that a study detects an effect of a given size when that effect truly exists: the probability of rejecting H₀ when it's false, 1 − β (Chapter 3.2). A study with 80% power for d = 0.3 will produce a significant result in 80% of replications if the true effect is 0.3, and will miss it in 20%. Power is a property of a design and an assumed effect, not of a result: once a study is done, its "observed power" adds nothing to the p-value.</p>
+
+<h3>The four linked quantities</h3>
+<p>For a given test, four quantities are linked so that fixing any three determines the fourth:</p>
+<ul class="steps">
+<li><b>Effect size</b> (such as d): larger effects are easier to detect.</li>
+<li><b>Sample size</b> n: more data, more power.</li>
+<li><b>Significance level</b> α: a stricter α (.01) lowers power.</li>
+<li><b>Power</b> 1 − β: conventionally at least .80, increasingly .90.</li>
+</ul>
+<p>A useful approximation for comparing two means shows how they fit together:</p>
+<p>\\(n \\text{ per group} \\approx \\dfrac{2\\,(z_{1-\\alpha/2} + z_{1-\\beta})^2}{d^2}\\)</p>
+<p>With α = .05 (z = 1.96) and 80% power (z = 0.84), the numerator is about 15.7. For d = 0.5 that gives about 63 per group; for d = 0.3, 175; for d = 0.2, 393. Because n depends on \\(1/d^2\\), halving the effect size quadruples the required sample. This is the most important fact in study planning: small effects are expensive.</p>
+<div class="example"><b>Worked example</b>A team expects the CRMHL program to lower stigma by d = 0.3. <code>power.t.test(delta = 0.3, sd = 1, power = 0.80)</code> gives 176 students per group if students were randomized individually. With only 50 per group, power would be about 32%: the study would more likely miss a real effect than find it.</div>
+
+<h3>Choosing the effect size</h3>
+<p>The hardest and most important input is the effect size, and it's often chosen badly. Options, from best to worst:</p>
+<ul class="steps">
+<li><b>The smallest effect of interest:</b> the smallest effect that would matter practically, such as the effect that would justify the program's cost. Powering for it ensures you won't miss anything worth finding.</li>
+<li><b>Meta-analytic estimates</b> from similar interventions, ideally adjusted for publication bias, which inflates published effects.</li>
+<li><b>A pilot study:</b> tempting, but pilot effect sizes are very imprecise and, if only promising pilots proceed, biased upward. Use pilots to check feasibility and estimate variances, not effect sizes.</li>
+<li><b>Cohen's benchmarks</b> (0.2, 0.5, 0.8): a last resort, since they have no connection to your field.</li>
+</ul>
+
+<h3>Why underpowered studies are a problem</h3>
+<p>Low power doesn't only mean missed effects. When an underpowered study does reach significance, its estimate is likely to be exaggerated, because only the lucky overestimates cross the threshold. Gelman and Carlin (2014) call this a Type M (magnitude) error, and with very low power even the sign can be wrong (Type S). Fields full of small studies therefore report inflated effects that later fail to replicate (Chapter 5.1). Button et al. (2013) estimated the median power of neuroscience studies at about 20%.</p>
+
+<h3>Power for clustered designs</h3>
+<p>When schools rather than students are randomized, students in the same school resemble each other. The <b>intraclass correlation</b> (ICC, ρ) is the proportion of outcome variance that lies between schools. Even a small ICC matters, because it multiplies by the cluster size in the <b>design effect</b>:</p>
+<p>\\(\\text{DEFF} = 1 + (m - 1)\\rho\\)</p>
+<p>where m is the number of students per school. The <b>effective sample size</b> is N/DEFF. With 30 students per school and ρ = .05, DEFF = 2.45, so 600 students carry the information of about 245 independent students. With ρ = .15, DEFF = 5.35 and the effective size falls to about 112.</p>
+<p>Two consequences shape cluster trial design. First, the number of schools matters far more than the number of students per school: adding students to existing schools quickly stops helping, while adding schools always does. Second, ICCs for school-based outcomes are typically between .01 and .20, so a realistic estimate, from earlier studies or published ICC compilations, is essential. In the case-study data, baseline stigma has an estimated ICC of about .15, at the high end of that range: with 20 schools, the simulated power for d = 0.3 drops to about 30%. In the R lab, the simulated trial with 20 schools has far less power than 600 individually randomized students, and doubling the number of schools (keeping 600 students) recovers much of it.</p>
+<div class="note"><b>Covariates boost power</b>Adjusting for a baseline measure that correlates r with the outcome reduces the residual variance by a factor of \\(1 - r^2\\), which is like multiplying the sample size by \\(1/(1 - r^2)\\). In the case study, pre- and post-program stigma correlate at about .55, so adjusting for baseline is worth about 43% more students. In cluster trials, school-level baseline means can reduce the between-school variance too.</div>
+
+<h3>Power by simulation</h3>
+<p>Formulas exist for simple designs. For anything else (multilevel models, attrition, unequal clusters, interactions, mediation), the most flexible approach is <b>simulation</b>, as in Chapter 2.1: write down a data-generating process with your assumed effect, ICC and sample sizes; simulate a thousand datasets; analyze each exactly as you plan to analyze the real data; and count how often the result is significant. That proportion is the power. Simulation also forces you to make every assumption explicit, which reviewers appreciate.</p>
+<div class="warn"><b>Common mistake</b>Computing power for an individually randomized design when schools will be randomized. This can overstate power several-fold. For cluster trials, use the design effect, specialized software (such as the PowerUpR package or Optimal Design), or simulation.</div>
+
+<div class="research"><b>In research</b>A grant proposal for a CRMHL trial needs a power paragraph like: "With 40 schools (20 per arm), an average of 25 students per school, an ICC of .05, a baseline covariate explaining 30% of outcome variance, and α = .05, the study has 80% power to detect an effect of d = 0.25 (minimum detectable effect size)." The <b>minimum detectable effect size</b> (MDES) framing, common in education research, states the smallest effect the design can reliably detect.</div>
+
+<div class="summary"><b>Summary</b><ul>
+<li>Power is the probability of detecting a true effect of a given size, 1 − β.</li>
+<li>Effect size, n, α and power are linked; required n is proportional to 1/d².</li>
+<li>Base the effect size on the smallest effect of interest or bias-adjusted meta-analyses, not pilots.</li>
+<li>Underpowered studies miss effects and exaggerate the ones they find.</li>
+<li>Clustering inflates variance by DEFF = 1 + (m − 1)ρ; the number of clusters matters most.</li>
+<li>Baseline covariates increase power substantially.</li>
+<li>Simulation gives power for any design you can describe.</li></ul></div>`,
 quiz:[
  {q:'Power is the probability of:',o:['Rejecting H₀ when it\'s true','Detecting an effect that really exists','Getting p < 0.05 in any study'],a:1,w:'Power = 1 − β, the chance of a true positive for a given effect size.'},
  {q:'If the effect size is halved, the sample needed for the same power is about:',o:['Twice as large','Four times as large','The same'],a:1,w:'n scales with 1/d², so halving d multiplies n by 4.'},

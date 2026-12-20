@@ -73,6 +73,120 @@ phd:{research:'Resampling methods are valuable for small samples, skewed outcome
 report:'Name the method, the statistic, the number of resamples and the seed; for bootstrap CIs, name the type (percentile, BCa).',
 reviewers:'"Did your permutation respect the design?" Shuffling students when schools were randomized gives invalid p-values.',
 readings:['Efron, B., &amp; Tibshirani, R. J. (1993). <i>An Introduction to the Bootstrap</i>. Chapman &amp; Hall.','Good, P. I. (2005). <i>Permutation, Parametric, and Bootstrap Tests of Hypotheses</i> (3rd ed.). Springer.']},
+r2:{title:'Resampling the CRMHL data: permutation tests and bootstrap intervals', data:'school_survey.csv', pkgs:['dplyr','ggplot2'],
+intro:`<p>Counselor visits are badly behaved: most students have none and a few have many. That's where resampling shines. You'll test the program's effect on visits with a permutation test, compare it with a t-test and a Wilcoxon test, and build bootstrap confidence intervals for a difference in means, a difference in medians, and Cohen's d for stigma.</p>`,
+code2:String.raw`
+library(dplyr, warn.conflicts = FALSE)
+library(ggplot2)
+set.seed(408)
+survey <- read.csv("school_survey.csv")
+v_c <- survey$counselor_visits[survey$condition == "CRMHL"]
+v_k <- survey$counselor_visits[survey$condition == "control"]
+
+# 1. The data are skewed and zero-heavy
+rbind(CRMHL   = c(mean = mean(v_c), median = median(v_c), pct_zero = mean(v_c == 0)),
+      control = c(mean = mean(v_k), median = median(v_k), pct_zero = mean(v_k == 0))) |> round(3)
+
+# 2. Permutation test for the difference in means
+obs <- mean(v_c) - mean(v_k)
+all_v <- c(v_c, v_k); n1 <- length(v_c)
+perm <- replicate(10000, {
+  idx <- sample(length(all_v), n1)
+  mean(all_v[idx]) - mean(all_v[-idx])
+})
+round(c(observed = obs, perm_p = mean(abs(perm) >= abs(obs))), 3)
+
+# 3. Compare with a t-test and the rank-based Wilcoxon test
+round(c(t_test = t.test(v_c, v_k)$p.value,
+        wilcoxon = wilcox.test(v_c, v_k, exact = FALSE)$p.value), 3)
+
+# 4. Bootstrap: resample each group with replacement
+boot <- replicate(5000, {
+  bc <- sample(v_c, replace = TRUE); bk <- sample(v_k, replace = TRUE)
+  c(mean_diff = mean(bc) - mean(bk), median_diff = median(bc) - median(bk))
+})
+round(apply(boot, 1, quantile, probs = c(.025, .975)), 3)   # percentile 95% CIs
+
+ggplot(data.frame(diff = boot["mean_diff", ]), aes(x = diff)) +
+  geom_histogram(bins = 50, fill = "#1d7a4c", colour = "white") +
+  geom_vline(xintercept = quantile(boot["mean_diff", ], c(.025, .975)), linetype = "dashed") +
+  labs(x = "Bootstrap difference in mean visits (CRMHL - control)", y = "Resamples",
+       title = "The bootstrap distribution and its 95% percentile interval") +
+  theme_minimal()
+
+# 5. A bootstrap CI for Cohen's d on post-program stigma
+d <- survey |> filter(!is.na(stigma_post))
+cohen <- function(x, g) {
+  a <- x[g == "CRMHL"]; b <- x[g == "control"]
+  sp <- sqrt(((length(a) - 1) * var(a) + (length(b) - 1) * var(b)) / (length(x) - 2))
+  (mean(a) - mean(b)) / sp
+}
+boot_d <- replicate(3000, {
+  i <- c(sample(which(d$condition == "CRMHL"), replace = TRUE),
+         sample(which(d$condition == "control"), replace = TRUE))
+  cohen(d$stigma_post[i], d$condition[i])
+})
+round(c(d = cohen(d$stigma_post, d$condition), quantile(boot_d, c(.025, .975))), 3)
+`, expected2:"         mean median pct_zero\nCRMHL   1.453      0    0.537\ncontrol 1.280      0    0.550\nobserved   perm_p \n   0.173    0.397 \n  t_test wilcoxon \n   0.385    0.595 \n      mean_diff median_diff\n2.5%     -0.210          -1\n97.5%     0.583           1\n     d   2.5%  97.5% \n-0.610 -0.783 -0.439 \n", plots:["../assets/plots/4-3-permutation-1.png"],
+task:'Rerun the permutation test (step 2) for <code>help_intent</code> (drop missing values first). How does the permutation p-value compare with <code>t.test()</code> for this better-behaved outcome?'},
+practice(R,S){
+ const t=R.int(0,3);
+ if(t===0){const N=R.int(6,12),k=Math.floor(N/2);let c=1;for(let i=0;i<k;i++)c=c*(N-i)/(i+1);c=Math.round(c);return{q:`<p>${N} students are split into two groups of ${k}. How many different ways can the condition labels be assigned (the number of possible permutations for an exact test)?</p>`,a:c,hint:'a whole number',sol:`<b>${c}.</b> \\(\\binom{${N}}{${k}} = \\dfrac{${N}!}{${k}!\\,${N-k}!} = ${c}\\). For small studies you can enumerate every one (an exact test); for larger ones, a random sample of shuffles approximates it. In R: <code>choose(${N}, ${k})</code>.`}}
+ if(t===1){const B=R.pick([1000,2000,5000,10000]),x=R.int(1,Math.round(B*0.12));return{q:`<p>In ${B} random shuffles, ${x} gave a difference at least as extreme as the observed one. What is the permutation p-value? Give four decimals.</p>`,a:+(x/B).toFixed(4),hint:'four decimals',tol:0.00006,sol:`<b>${(x/B).toFixed(4)}.</b> p = ${x}/${B} = ${(x/B).toFixed(4)}. Some analysts use (x + 1)/(B + 1) = ${((x+1)/(B+1)).toFixed(4)}, which counts the observed arrangement itself and can never give p = 0.`}}
+ if(t===2){const v=R.ints(20,10,99).sort((a,b)=>a-b);return{q:`<p>You have 20 sorted bootstrap estimates. Using the simple percentile method, which value is the lower limit of a 90% interval (the 5th percentile, taking the 1st of the 20 sorted values to represent 0–5%)?</p><pre class="out">${v.join(', ')}</pre>`,a:v[0],hint:'one of the values',sol:`<b>${v[0]}.</b> A 90% percentile interval cuts 5% from each tail. With 20 values, 5% is 1 value, so the limits are the 1st and 20th sorted values here (${v[0]} and ${v[19]}). Real bootstraps use thousands of resamples so the tails are estimated precisely.`}}
+ const n=R.pick([5,10,20,50,100]),p=Math.pow(1-1/n,n);return{q:`<p>A bootstrap resample draws n = ${n} values with replacement from n = ${n} observations. What is the probability that a particular observation is <b>not</b> selected at all? Give three decimals.</p>`,a:+p.toFixed(3),hint:'three decimals',tol:0.0011,sol:`<b>${p.toFixed(3)}.</b> Each draw misses it with probability 1 − 1/${n}, so all ${n} draws miss it with probability \\((1 - 1/${n})^{${n}} = ${p.toFixed(3)}\\). As n grows this approaches \\(e^{-1} \\approx 0.368\\): each resample contains about 63% of the distinct original observations.`};
+},
+chapterTitle:'Resampling: permutation tests and the bootstrap',
+chapter:`<p>Classical tests rely on formulas that hold when certain assumptions are met: normal sampling distributions, known standard-error formulas, large enough samples. <b>Resampling methods</b> replace those formulas with computation. They reuse the data you have, shuffling or redrawing it thousands of times, to see directly how a statistic behaves. They're intuitive, they work for almost any statistic, and they make the logic of inference visible. Efron and Tibshirani's work in the 1980s and 1990s, made practical by fast computers, turned them from curiosities into standard tools.</p>
+
+<h3>Permutation tests</h3>
+<p>Chapter 3.1 introduced the idea. In a randomized study, if the null hypothesis that the program has no effect on anyone is true, each student's outcome would have been the same whichever condition they were assigned to. The labels are then arbitrary, and every way of reassigning them was equally likely. A <b>permutation test</b> follows directly:</p>
+<ol class="steps">
+<li>Compute the observed statistic, such as the difference in means.</li>
+<li>Shuffle the condition labels at random, keeping the group sizes, and recompute the statistic.</li>
+<li>Repeat many times (often 10,000) to build the null distribution.</li>
+<li>The p-value is the proportion of shuffled statistics at least as extreme as the observed one.</li>
+</ol>
+<p>With small samples you can enumerate every possible relabeling, which gives an <b>exact test</b>. Eight students split 4 and 4 have only \\(\\binom{8}{4} = 70\\) possible arrangements; 600 students have astronomically many, so a random sample of shuffles approximates the exact p-value with a small Monte Carlo error.</p>
+<p>The test's validity comes from the randomization itself, not from distributional assumptions. That makes permutation tests attractive for skewed outcomes, small samples, and unusual statistics (a difference in medians, a ratio, a correlation). Their key requirement is <b>exchangeability</b>: under H₀, the labels could be swapped without changing the distribution. With students randomized by school, you'd need to shuffle the school labels, not the student labels, which is exactly how cluster-randomized trials are analyzed with randomization inference.</p>
+<div class="example"><b>Worked example</b>Counselor visits average 1.45 in CRMHL schools and 1.28 in control schools, a difference of 0.17 visits. Both medians are 0, and more than half of students have no visits. Across 10,000 shuffles of the labels, about 40% produce a difference at least this large in either direction, so p ≈ .40. The bootstrap 95% CI for the difference, [−0.21, 0.58] visits, includes 0 comfortably. The program doesn't appear to change how often students visit counselors, at least within a school year.</div>
+
+<h3>The bootstrap</h3>
+<p>A permutation test answers "is there an effect?" The <b>bootstrap</b> (Efron, 1979) answers "how precise is my estimate?" The idea is that the sample is our best picture of the population, so we can mimic drawing new samples from the population by drawing new samples from the sample, <i>with replacement</i>:</p>
+<ol class="steps">
+<li>Draw n observations from the data with replacement (some appear several times, some not at all; each resample includes about 63% of the distinct observations).</li>
+<li>Compute the statistic.</li>
+<li>Repeat B times (1,000 for SEs, 5,000–10,000 for confidence intervals).</li>
+<li>The SD of the B statistics estimates the standard error; their 2.5th and 97.5th percentiles give a 95% <b>percentile interval</b>.</li>
+</ol>
+<p>In a two-group study, resample within each group separately, preserving the design. For clustered data, resample whole schools (the <b>cluster bootstrap</b>), because the school, not the student, is the independent unit.</p>
+
+<h3>What the bootstrap is good for</h3>
+<p>The bootstrap is most useful when no simple standard-error formula exists or the formula's assumptions are doubtful: medians and other percentiles, trimmed means, ratios, correlations in small samples, effect sizes such as Cohen's d, and especially <b>indirect effects</b> in mediation analysis, whose sampling distributions are skewed. It's the standard way to test whether CRMHL lowers stigma <i>through</i> increased literacy.</p>
+<div class="note"><b>Better bootstrap intervals</b>The percentile interval is simple but can be inaccurate when the bootstrap distribution is skewed or the estimate is biased. The <b>BCa</b> (bias-corrected and accelerated) interval adjusts for both and is the default in the <code>boot</code> package (<code>boot.ci(type = "bca")</code>). For published work, BCa is usually the better choice.</div>
+
+<h3>Limits</h3>
+<ul class="steps">
+<li><b>Small samples.</b> The bootstrap treats the sample as the population. With n = 10, the sample may poorly represent the population's tails, and bootstrap intervals tend to be too narrow.</li>
+<li><b>Statistics at the edges.</b> The bootstrap fails for the maximum or minimum, and works poorly for statistics at a boundary.</li>
+<li><b>Dependence.</b> Resampling individuals assumes they're independent. Clustered, repeated or time-series data need specialized schemes.</li>
+<li><b>It doesn't fix bias.</b> If the sample is biased (only motivated students responded), every resample inherits the bias.</li>
+</ul>
+
+<h3>Rank-based tests</h3>
+<p>A related family of classic methods replaces values with ranks. The <b>Wilcoxon rank-sum test</b> (also called Mann–Whitney) compares two groups' ranks, the <b>signed-rank test</b> handles paired data, and <b>Kruskal–Wallis</b> generalizes to several groups. They're robust to outliers and skew, but they test a slightly different hypothesis: whether values in one group tend to be larger than in the other, not whether the means differ. With many ties, as with counselor visits, they lose some of their appeal.</p>
+<div class="warn"><b>Common mistake</b>Choosing among a t-test, a permutation test and a Wilcoxon test after seeing which gives the smallest p-value. Choose the method from the data's properties and the question, in advance. Reporting a second method as a robustness check is good practice; picking the best-looking one is not.</div>
+
+<div class="research"><b>In research</b>In CRMHL analyses, the bootstrap is the standard way to get confidence intervals for indirect effects (does the program lower stigma by raising literacy?) and for effect sizes. Permutation tests at the school level, shuffling which schools received the program, give a valid test even with as few as 20 schools, where large-sample formulas may be unreliable. Report the number of resamples, the seed and the interval method.</div>
+
+<div class="summary"><b>Summary</b><ul>
+<li>Permutation tests shuffle labels to build the null distribution; validity comes from randomization.</li>
+<li>Exchangeability is required: shuffle at the level at which randomization happened.</li>
+<li>The bootstrap resamples with replacement to estimate standard errors and confidence intervals.</li>
+<li>It's most valuable for statistics without formulas: medians, effect sizes, indirect effects.</li>
+<li>Use BCa intervals for published work, and resample clusters when data are clustered.</li>
+<li>Small samples, extreme statistics, dependence and biased samples limit the bootstrap.</li>
+<li>Rank-based tests are robust alternatives that test a slightly different hypothesis.</li></ul></div>`,
 quiz:[
  {q:'A permutation test mainly avoids assuming:',o:['Random sampling','Normally distributed data','Independent observations'],a:1,w:'It builds the null distribution from the data, so normality isn\'t needed. Independence and exchangeability still are.'},
  {q:'In 5,000 shuffles, 40 have a gap at least as extreme as observed. p ≈',o:['0.008','0.04','0.4'],a:0,w:'40 / 5,000 = 0.008.'},
