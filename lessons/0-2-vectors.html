@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>R basics: vectors</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'0.2', level:0, topic:'Getting started with R', title:'R basics: vectors',
+question:'How does R handle a whole column of numbers at once?',
+intro:`<p>A <b>vector</b> is R's basic container: an ordered list of values of the same type, like all students' sleep hours. Most R functions work on a whole vector at once, which is why R is fast to write.</p>
+<p><code>sleep &lt;- c(7, 5, 8, 6, 9, 4)</code></p>`,
+predict:{q:'what does <code>sleep[2]</code> return?', options:['7','5','8'], answer:1,
+ go:'Tap an expression to see which values it selects. Try all of them.',
+ reveal:'R counts from 1, not 0, so <code>sleep[2]</code> is the second value, 5. Square brackets pick values by position, by exclusion with a minus sign, or by a TRUE/FALSE condition.'},
+lab(el,A){
+ const v=[7,5,8,6,9,4];
+ const ex=[['sleep[2]',[1],'[1] 5','The second value.'],['sleep[c(1, 3)]',[0,2],'[1] 7 8','Positions 1 and 3.'],['sleep[2:4]',[1,2,3],'[1] 5 8 6','2:4 means 2, 3, 4.'],['sleep[-1]',[1,2,3,4,5],'[1] 5 8 6 9 4','A minus sign drops position 1.'],['sleep > 6',null,'[1]  TRUE FALSE  TRUE FALSE  TRUE FALSE','A comparison gives one TRUE/FALSE per value.'],['sleep[sleep > 6]',[0,2,4],'[1] 7 8 9','Keeps values where the condition is TRUE.'],['sleep * 60',null,'[1] 420 300 480 360 540 240','Math applies to every value (minutes).'],['length(sleep)',null,'[1] 6','How many values.']];
+ const st=A.state; st.seen=st.seen||{};let cur=st.cur??0;
+ const vis=A.div(el),out=A.div(el,'out'),b=A.div(el,'chips');
+ const draw=()=>{const [e,sel,o,w]=ex[cur];
+  vis.innerHTML=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${v.map((x,i)=>{const on=sel?sel.includes(i):false,c=e==='sleep > 6'?(x>6?'var(--g)':'var(--bad)'):null;return`<div style="text-align:center"><div style="width:46px;height:46px;border-radius:10px;display:grid;place-items:center;font:600 18px 'JetBrains Mono',monospace;border:2px solid ${c||(on?'var(--c)':'var(--line)')};background:${on?'color-mix(in srgb,var(--c) 18%,transparent)':'var(--bg)'}">${e==='sleep * 60'?x*60:x}</div><div class="small mute">${i+1}</div></div>`}).join('')}</div>`;
+  out.textContent=`> ${e}\n${o}\n# ${w}`;
+  b.innerHTML=ex.map(([e],i)=>`<button data-i="${i}" aria-pressed="${i===cur}" style="font-family:'JetBrains Mono',monospace">${A.S.esc(e)}</button>`).join('');
+  if(Object.keys(st.seen).length>=ex.length)A.done();else if(Object.keys(st.seen).length>1)A.say(`${Object.keys(st.seen).length} of ${ex.length} expressions tried.`);};
+ b.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;cur=+t.dataset.i;st.cur=cur;st.seen[cur]=1;A.save();draw()});
+ st.seen[cur]=1;draw();
+},
+mathTitle:'Vectors, indexing and vectorized math',
+math:`<ul class="steps"><li><b>Create:</b> <code>c(7, 5, 8)</code> combines values. <code>1:10</code> makes a sequence. <code>seq(0, 1, by = 0.25)</code> and <code>rep("A", 3)</code> make patterns.</li>
+<li><b>Index by position:</b> <code>x[3]</code>, <code>x[c(1, 4)]</code>, <code>x[-2]</code> (all but the 2nd).</li>
+<li><b>Index by condition:</b> <code>x[x &gt; 6]</code>. Combine conditions with <code>&amp;</code> (and) and <code>|</code> (or).</li>
+<li><b>Vectorized math:</b> <code>x * 60</code> multiplies every element. Two vectors of the same length combine element by element.</li>
+<li><b>One type per vector:</b> mixing numbers and text turns everything into text, which is why a single "7 hrs" breaks a numeric column (Module 2.6).</li>
+<li><b>Missing values:</b> <code>NA</code>. Most summaries need <code>na.rm = TRUE</code> to skip them.</li></ul>
+<p>The summary functions you'll use constantly all take a vector: <code>mean()</code>, <code>median()</code>, <code>sd()</code>, <code>min()</code>, <code>max()</code>, <code>sum()</code>, <code>length()</code>, <code>table()</code>.</p>
+<p>A neat trick: <code>TRUE</code> counts as 1 and <code>FALSE</code> as 0, so <code>sum(x &gt; 6)</code> counts values above 6 and <code>mean(x &gt; 6)</code> gives their proportion.</p>`,
+r:{code:String.raw`
+sleep <- c(7, 5, 8, 6, 9, 4)
+
+sleep[2]
+sleep[sleep > 6]
+sleep * 60
+
+# Summaries
+mean(sleep)
+range(sleep)
+sum(sleep > 6)     # how many slept more than 6 hours
+mean(sleep > 6)    # what proportion
+
+# One type per vector
+mixed <- c(7, "8 hrs")
+class(mixed)
+
+# Missing values
+with_na <- c(7, NA, 8)
+mean(with_na)
+mean(with_na, na.rm = TRUE)
+`, expected:"[1] 5\n[1] 7 8 9\n[1] 420 300 480 360 540 240\n[1] 6.5\n[1] 4 9\n[1] 3\n[1] 0.5\n[1] \"character\"\n[1] NA\n[1] 7.5\n"},
+task:'Make a vector of five quiz scores. Use one line to find the scores below 70, and another to find what proportion of scores are below 70.',
+quiz:[
+ {q:'<code>x &lt;- c(10, 20, 30, 40)</code>. What is <code>x[-2]</code>?',o:['20','10 30 40','10 20 30'],a:1,w:'A negative index drops that position.'},
+ {q:'<code>mean(c(2, 4, NA))</code> returns:',o:['3','NA','An error'],a:1,w:'Any NA makes the result NA unless you add na.rm = TRUE.'},
+ {q:'<code>sum(c(3, 8, 9) &gt; 5)</code> returns:',o:['2','17','TRUE'],a:0,w:'The comparison gives FALSE, TRUE, TRUE, and summing counts the TRUEs.'}],
+read:'Cohen, <i>Modern Statistics</i>, Chapter 1, Section 1.7 and the R code for Chapter 2. Also <a href="https://r4ds.hadley.nz">R for Data Science</a>, the "Logical vectors" and "Numbers" chapters.',
+next:['0.3 Data frames','0-3-data-frames.html']
+});
+</script>
+</body></html>

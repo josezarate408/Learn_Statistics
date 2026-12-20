@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>R basics: objects and assignment</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'0.1', level:0, topic:'Getting started with R', title:'R basics: objects and assignment',
+question:'How does R remember things?',
+intro:`<p>R is a language you talk to one line at a time. Each line either computes something and shows it, or stores a result under a name so you can use it later. That stored thing is called an <b>object</b>.</p><p>You don't need to install anything to start: every lesson on this site has a live R box. When you're ready to install R on your computer, the setup steps are in the "How it works" section below.</p>`,
+predict:{q:'R runs these three lines in order: <code>x &lt;- 5</code>, then <code>y &lt;- x</code>, then <code>x &lt;- 10</code>. What is <code>y</code> now?', options:['5','10','An error'], answer:0,
+ go:'Step through the code one line at a time and watch R\'s memory (the environment) change.',
+ reveal:'<code>y &lt;- x</code> copies the value 5 into y at that moment. Changing x afterward doesn\'t reach back and change y. Objects hold values, not links to other objects.'},
+lab(el,A){
+ const lines=[['x <- 5','x',5,null],['y <- x','y',5,null],['x <- 10','x',10,null],['x + y',null,null,'[1] 15'],['sleep_hours <- c(7, 6.5, 8)','sleep_hours','7  6.5  8',null],['mean(sleep_hours)',null,null,'[1] 7.166667']];
+ const st=A.state; st.i=st.i??0;
+ const code=A.div(el),env=A.div(el),out=A.div(el,'out');
+ const draw=()=>{const mem={};let o='';for(let k=0;k<st.i;k++){const[,n,v,p]=lines[k];if(n)mem[n]=v;if(p)o=p}
+  code.innerHTML=`<pre class="out" style="margin:8px 0">${lines.map((l,k)=>`<span style="${k===st.i-1?'background:color-mix(in srgb,var(--c) 22%,transparent);':''}${k>=st.i?'opacity:.45':''}">&gt; ${A.S.esc(l[0])}</span>`).join('\n')}</pre>`;
+  env.innerHTML=`<p class="small mute" style="margin:6px 0">Environment (R's memory)</p><div class="chips">${Object.keys(mem).length?Object.entries(mem).map(([n,v])=>`<span style="border:1.5px solid var(--c);border-radius:10px;padding:6px 10px;font:14px 'JetBrains Mono',monospace"><b>${n}</b> = ${v}</span>`).join(''):'<span class="small mute">empty</span>'}</div>`;
+  out.textContent=o?'Console output: '+o:'Console output appears here.';
+  if(st.i>=3&&st.i<lines.length)A.say('Notice y is still 5. Keep stepping.');if(st.i===lines.length)A.done();};
+ const b=A.div(el,'btns');A.button(b,'Run next line',()=>{if(st.i<lines.length){st.i++;A.save();draw()}},'primary');A.button(b,'Start over',()=>{st.i=0;A.save();draw()});
+ draw();
+},
+mathTitle:'How R works, and how to set it up',
+math:`<h3>The essentials</h3>
+<ul class="steps"><li><b>Assignment:</b> <code>&lt;-</code> stores a value under a name: <code>age &lt;- 14</code>. (You'll also see <code>=</code>; <code>&lt;-</code> is the R convention.)</li>
+<li><b>Names</b> can contain letters, numbers, dots and underscores, and must start with a letter. They're case-sensitive: <code>Sleep</code> and <code>sleep</code> are different objects.</li>
+<li><b>Functions</b> do things: <code>mean(x)</code>, <code>sqrt(16)</code>, <code>round(3.14159, 2)</code>. The values inside the parentheses are <b>arguments</b>.</li>
+<li><b>Comments</b> start with <code>#</code>. R ignores them, but future you won't.</li>
+<li><b>Basic types:</b> numbers (<code>7.5</code>), text in quotes (<code>"Spanish"</code>) and logicals (<code>TRUE</code>, <code>FALSE</code>).</li></ul>
+<p>R follows normal math order: \\(2 + 3 \\times 4 = 14\\), and \\((2 + 3) \\times 4 = 20\\). Powers use <code>^</code>: <code>2^3</code> is 8.</p>
+<h3>Install R and RStudio on your computer</h3>
+<ol class="steps"><li>Install <b>R</b> from <a href="https://cran.r-project.org">CRAN</a>: choose your operating system and download the latest release.</li>
+<li>Install <b>RStudio Desktop</b> from <a href="https://posit.co/download/rstudio-desktop/">Posit</a> (free). RStudio is the workspace; R is the engine underneath.</li>
+<li>Open RStudio. You'll see the <b>Console</b> (where R runs), the <b>Source</b> pane (scripts you save), the <b>Environment</b> (objects in memory, like the boxes above) and a <b>Files/Plots/Help</b> pane.</li>
+<li>Go to File → New File → R Script, type <code>2 + 2</code>, and press Ctrl+Enter (Cmd+Enter on a Mac) to run that line.</li></ol>`,
+rTitle:'Your first R code',
+r:{code:String.raw`
+# R as a calculator
+2 + 3 * 4
+(2 + 3) * 4
+sqrt(16)
+
+# Storing values in objects
+x <- 5
+y <- x
+x <- 10
+y            # still 5
+
+# Text and logical values
+language <- "Spanish"
+is_teen  <- TRUE
+class(language)
+class(is_teen)
+
+# A function with two arguments
+round(3.14159, digits = 2)
+`, expected:"[1] 14\n[1] 20\n[1] 4\n[1] 5\n[1] \"character\"\n[1] \"logical\"\n[1] 3.14\n"},
+task:'Make an object called <code>my_sleep</code> with how many hours you slept last night. Then compute how many minutes that is.',
+quiz:[
+ {q:'What does <code>&lt;-</code> do?',o:['Compares two values','Stores a value under a name','Prints a value'],a:1,w:'It\'s the assignment operator: the name on the left now holds the value on the right.'},
+ {q:'You created <code>score</code> but typed <code>Score</code>. What happens?',o:['R uses score','R says the object isn\'t found','R creates a new object'],a:1,w:'Names are case-sensitive, so Score is a different, nonexistent object.'},
+ {q:'What does <code>(1 + 2)^2</code> return?',o:['5','6','9'],a:2,w:'Parentheses first: 3, then squared: 9.'}],
+read:'Cohen, <i>Modern Statistics</i>, Chapter 1, Section 1.7 (using the code). For a free beginner book, see Wickham, Çetinkaya-Rundel & Grolemund, <a href="https://r4ds.hadley.nz">R for Data Science</a>, the "Workflow: basics" chapter.',
+next:['0.2 Vectors','0-2-vectors.html']
+});
+</script>
+</body></html>

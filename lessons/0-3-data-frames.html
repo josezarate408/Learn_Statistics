@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>R basics: data frames</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'0.3', level:0, topic:'Getting started with R', title:'R basics: data frames',
+question:'How does R hold a whole spreadsheet?',
+intro:`<p>A <b>data frame</b> is R's version of a spreadsheet: each column is a vector, and each row is one observation (here, one student). Every dataset you analyze in this course will be a data frame.</p>`,
+predict:{q:'in <code>dat[2, 3]</code>, which number picks the row?', options:['The first number, 2','The second number, 3'], answer:0,
+ go:'Tap an expression to see which cells it selects and what R prints.',
+ reveal:'Inside square brackets, it\'s always <b>[rows, columns]</b>. Leave one side blank to keep everything: <code>dat[2, ]</code> is all of row 2, and <code>dat[, 3]</code> is all of column 3.'},
+lab(el,A){
+ const cols=['id','grade','sleep','language'],rows=[[1,6,7,'spanish'],[2,7,5.5,'english'],[3,8,8,'tagalog'],[4,6,6,'spanish'],[5,8,9,'english']];
+ const ex=[['dat$sleep',(r,c)=>c===2,'[1] 7.0 5.5 8.0 6.0 9.0','$ pulls out one column as a vector.'],['dat[2, 3]',(r,c)=>r===1&&c===2,'[1] 5.5','Row 2, column 3.'],['dat[2, ]',(r,c)=>r===1,'  id grade sleep language\n2  2     7   5.5  english','All of row 2.'],['dat[, "language"]',(r,c)=>c===3,'[1] "spanish" "english" "tagalog" "spanish" "english"','A column by name.'],['dat[dat$grade == 8, ]',(r,c)=>rows[r][1]===8,'  id grade sleep language\n3  3     8     8  tagalog\n5  5     8     9  english','Rows where the condition is TRUE. Note the comma: the condition goes in the row slot.'],['nrow(dat)',()=>false,'[1] 5','Number of rows (students).'],['mean(dat$sleep)',(r,c)=>c===2,'[1] 7.1','Any vector function works on a column.']];
+ const st=A.state; st.seen=st.seen||{};let cur=st.cur??0;
+ const vis=A.div(el);vis.style.overflowX='auto';const out=A.div(el,'out'),b=A.div(el,'chips');
+ const draw=()=>{const[e,f,o,w]=ex[cur];
+  vis.innerHTML=`<table style="border-collapse:collapse;font:14px 'JetBrains Mono',monospace;margin:8px 0;width:100%"><tr><th></th>${cols.map((c,j)=>`<th style="text-align:left;padding:6px;color:var(--mute);font-weight:500">${c}<div style="font:11px Inter,sans-serif">col ${j+1}</div></th>`).join('')}</tr>${rows.map((r,i)=>`<tr><td class="small mute" style="padding:6px">row ${i+1}</td>${r.map((v,j)=>`<td style="padding:6px;border:1px solid var(--line);${f(i,j)?'background:color-mix(in srgb,var(--c) 22%,transparent);font-weight:600':''}">${v}</td>`).join('')}</tr>`).join('')}</table>`;
+  out.textContent=`> ${e}\n${o}\n# ${w}`;
+  b.innerHTML=ex.map(([e],i)=>`<button data-i="${i}" aria-pressed="${i===cur}" style="font-family:'JetBrains Mono',monospace">${A.S.esc(e)}</button>`).join('');
+  const k=Object.keys(st.seen).length;if(k>=ex.length)A.done();else if(k>1)A.say(`${k} of ${ex.length} expressions tried.`);};
+ b.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;cur=+t.dataset.i;st.cur=cur;st.seen[cur]=1;A.save();draw()});
+ st.seen[cur]=1;draw();
+},
+mathTitle:'Working with data frames',
+math:`<ul class="steps"><li><b>Create:</b> <code>data.frame(id = 1:3, sleep = c(7, 6, 8))</code>. Every column must have the same length.</li>
+<li><b>Import:</b> <code>read.csv("survey.csv")</code> reads a CSV file. Export a spreadsheet as CSV first, or use the <code>readxl</code> package for Excel files.</li>
+<li><b>Inspect:</b> <code>head(dat)</code> (first rows), <code>str(dat)</code> (column types), <code>summary(dat)</code> (quick statistics), <code>nrow()</code>, <code>ncol()</code>, <code>names()</code>.</li>
+<li><b>Select:</b> <code>dat$col</code> or <code>dat[rows, columns]</code>, using positions, names or conditions.</li>
+<li><b>Add a column:</b> <code>dat$minutes &lt;- dat$sleep * 60</code>.</li>
+<li><b>Group summaries:</b> <code>tapply(dat$sleep, dat$grade, mean)</code> gives the mean sleep for each grade, and <code>aggregate(sleep ~ grade, data = dat, FUN = mean)</code> returns it as a data frame.</li>
+<li><b>Factors:</b> categorical columns (language, grade) are often stored as factors, which have fixed levels. <code>table()</code> counts them.</li></ul>
+<h3>Working directory</h3>
+<p>R looks for files in its <b>working directory</b>. In RStudio, the easiest way to keep this straight is a <b>Project</b> (File → New Project): it sets the working directory to the project folder, so <code>read.csv("survey.csv")</code> just works.</p>`,
+r:{code:String.raw`
+dat <- data.frame(
+  id       = 1:5,
+  grade    = c(6, 7, 8, 6, 8),
+  sleep    = c(7, 5.5, 8, 6, 9),
+  language = c("spanish", "english", "tagalog", "spanish", "english")
+)
+
+str(dat)
+summary(dat$sleep)
+
+dat[dat$grade == 8, ]                 # rows for 8th graders
+dat$minutes <- dat$sleep * 60         # add a column
+head(dat, 3)
+
+tapply(dat$sleep, dat$grade, mean)    # mean sleep by grade
+table(dat$language)
+`, expected:"'data.frame':\t5 obs. of  4 variables:\n $ id      : int  1 2 3 4 5\n $ grade   : num  6 7 8 6 8\n $ sleep   : num  7 5.5 8 6 9\n $ language: chr  \"spanish\" \"english\" \"tagalog\" \"spanish\" ...\n   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. \n    5.5     6.0     7.0     7.1     8.0     9.0 \n  id grade sleep language\n3  3     8     8  tagalog\n5  5     8     9  english\n  id grade sleep language minutes\n1  1     6   7.0  spanish     420\n2  2     7   5.5  english     330\n3  3     8   8.0  tagalog     480\n  6   7   8 \n6.5 5.5 8.5 \n\nenglish spanish tagalog \n      2       2       1 \n"},
+task:'Add a column <code>short_sleep</code> that is <code>TRUE</code> when sleep is under 7 hours. Then use <code>table()</code> on it.',
+quiz:[
+ {q:'<code>dat[3, ]</code> returns:',o:['Column 3','Row 3, all columns','The value in row 3, column 3'],a:1,w:'Brackets are [rows, columns]; a blank column slot means all columns.'},
+ {q:'Which shows each column\'s type?',o:['head(dat)','str(dat)','nrow(dat)'],a:1,w:'str() shows the structure: each column\'s name, type and first values.'},
+ {q:'To keep only rows where sleep is above 8:',o:['dat[, dat$sleep &gt; 8]','dat[dat$sleep &gt; 8, ]','dat$sleep &gt; 8'],a:1,w:'The condition picks rows, so it goes before the comma.'}],
+read:'Cohen, <i>Modern Statistics</i>, the R code for Chapters 2–4, which builds and summarizes data frames. Also <a href="https://r4ds.hadley.nz">R for Data Science</a>, the "Data import" chapter.',
+next:['0.4 Errors, help and packages','0-4-errors-help-packages.html']
+});
+</script>
+</body></html>

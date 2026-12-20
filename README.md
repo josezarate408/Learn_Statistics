@@ -1,6 +1,6 @@
 # Learn Statistics by Doing
 
-A personal, hands-on statistics course from basics to advanced: 27 lessons in six levels. Each lesson follows the same loop: a real question, your prediction, an interactive experiment, then the math and R code.
+A personal, hands-on statistics course from basics to advanced: 32 lessons: an R starter level plus six statistics levels. Each lesson follows the same loop: a real question, your prediction, an interactive experiment, then the math and R code.
 
 - Home page: `index.html`
 - Lessons: `lessons/` (each loads the shared engine in `assets/lesson.js` and `assets/lesson.css`)

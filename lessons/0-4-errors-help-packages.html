@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>R basics: errors, help and packages</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'0.4', level:0, topic:'Getting started with R', title:'R basics: errors, help and packages',
+question:'What do I do when R says no?',
+intro:`<p>Every R user, beginner or expert, sees error messages every day. They look intimidating but usually say exactly what's wrong. Reading them calmly is the most important beginner skill.</p>
+<p>You ran <code>sleep &lt;- c(7, 6, 8)</code>, then <code>mean(Sleep)</code>. R replied: <code>Error: object 'Sleep' not found</code>.</p>`,
+predict:{q:'what\'s the problem?', options:['The data are missing','R is case-sensitive, and Sleep doesn\'t exist','mean() can\'t handle vectors'], answer:1,
+ go:'Match each error message to its most likely fix. Tap the fix you think is right.',
+ reveal:'"Object not found" almost always means a typo, a capital letter, or a line you haven\'t run yet. The message names the culprit, so read it before changing anything.'},
+lab(el,A){
+ const items=[
+  ['Error: object \'Sleep\' not found',['Reinstall R','Check spelling and capitals, and that you ran the line creating it','Add na.rm = TRUE'],1,'Names are case-sensitive, and objects only exist after their line runs.'],
+  ['Error in library(lme4) : there is no package called \'lme4\'',['Run install.packages("lme4") once, then library(lme4)','Restart the computer','Rename the package'],0,'Install a package once per computer; load it with library() in each session.'],
+  ['Error: unexpected \')\' in "mean(c(7, 6, 8)))"',['The data have an outlier','There\'s an extra closing parenthesis','mean() is broken'],1,'Count parentheses: every ( needs exactly one ). RStudio highlights matching pairs.'],
+  ['Warning: NAs introduced by coercion',['Ignore it, warnings never matter','Some text couldn\'t be converted to a number; check which values became NA','R has crashed'],1,'Warnings don\'t stop R, but they flag possible data problems (Module 2.6).'],
+  ['Error in read.csv("survey.csv") : cannot open file \'survey.csv\'',['The file isn\'t in the working directory, or the name is misspelled','The CSV is too big','R can\'t read CSV files'],0,'Check getwd(), or open an RStudio Project in the folder containing the file.'],
+  ['Error in mean(dat$Sleep) : ... argument is not numeric or logical: returning NA',['The column name is wrong, so dat$Sleep is NULL','The data need sorting','Add more data'],0,'$ with a misspelled column name quietly returns NULL. Check names(dat).']];
+ const st=A.state; st.a=st.a||{};
+ const box=A.div(el);
+ const draw=()=>{box.innerHTML=items.map(([m,o,a,w],i)=>`<div style="margin:12px 0"><pre class="out" style="margin:0 0 6px;color:var(--bad)">${A.S.esc(m)}</pre><div class="opts">${o.map((t,j)=>`<button data-i="${i}" data-j="${j}" class="${st.a[i]===undefined?'':j===a?'right':st.a[i]===j?'wrong':''}">${t}</button>`).join('')}</div>${st.a[i]===undefined?'':`<p class="small mute" style="margin:6px 0 0">${w}</p>`}</div>`).join('');
+  const k=Object.keys(st.a).length;if(k===items.length)A.done(`You matched ${items.filter((it,i)=>st.a[i]===it[2]).length} of ${items.length} on the first try.`);else if(k)A.say(`${k} of ${items.length} answered.`);};
+ box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(st.a[i]!==undefined)return;st.a[i]=+b.dataset.j;A.save();draw()});
+ draw();
+},
+mathTitle:'Getting unstuck: errors, help and packages',
+math:`<h3>A debugging routine</h3>
+<ol class="steps"><li><b>Read the message</b> and find the name or symbol it mentions.</li>
+<li><b>Check the obvious:</b> spelling, capitals, quotes, commas and matching parentheses.</li>
+<li><b>Check the object:</b> run <code>str(x)</code> or <code>class(x)</code>. Is it the type you think?</li>
+<li><b>Run line by line</b> to find the first line that fails.</li>
+<li><b>Search the exact message</b> online, or paste the code and error to an AI assistant and ask it to explain, not just fix.</li></ol>
+<p><b>Errors</b> stop the code. <b>Warnings</b> let it continue but flag something worth checking. <b>Messages</b> are just information.</p>
+<h3>Help pages</h3>
+<p><code>?mean</code> opens the help page for <code>mean()</code>. Read the <b>Usage</b> (arguments and defaults), <b>Arguments</b> (what each one means) and, most useful, the <b>Examples</b> at the bottom, which you can copy and run. <code>??regression</code> searches all help pages.</p>
+<h3>Packages</h3>
+<p>Packages add functions written by others. There are over 20,000 on CRAN.</p>
+<ul class="steps"><li><code>install.packages("lme4")</code>: download once per computer.</li>
+<li><code>library(lme4)</code>: load it at the top of every script that uses it.</li></ul>
+<p>Packages you'll meet in this course: <code>lme4</code> (multilevel models), <code>mice</code> (missing data), <code>lavaan</code> (SEM) and the <code>tidyverse</code> family for data wrangling.</p>`,
+r:{code:String.raw`
+sleep <- c(7, 6, 8)
+
+# Catching an error so you can read it without stopping the script
+tryCatch(mean(Sleep), error = function(e) conditionMessage(e))
+
+# A warning: text that can't become a number turns into NA
+as.numeric(c("7", "8 hrs", "6"))
+
+# Inspecting objects when something looks wrong
+class(sleep)
+str(sleep)
+
+# Which packages are loaded right now?
+search()[1:3]
+
+# Help: run these in RStudio to open the help pages
+# ?mean
+# example(mean)
+`, expected:"[1] \"object 'Sleep' not found\"\n[1]  7 NA  6\nWarning message:\nNAs introduced by coercion \n[1] \"numeric\"\n num [1:3] 7 6 8\n[1] \".GlobalEnv\"       \"package:stats\"    \"package:graphics\"\n"},
+task:'Run <code>?round</code> in RStudio (or read <code>args(round)</code> here). What is the default number of digits?',
+quiz:[
+ {q:'How often do you need to run <code>install.packages("mice")</code>?',o:['Every time you open R','Once per computer (and after updating R)','Before every line that uses it'],a:1,w:'Install once; load with library(mice) each session.'},
+ {q:'R shows a warning but produces output. You should:',o:['Ignore it','Read it and check whether the result is affected','Restart R'],a:1,w:'Warnings often flag data problems, like values silently turned into NA.'},
+ {q:'Where on a help page are the most copyable examples?',o:['Description','Examples, at the bottom','See Also'],a:1,w:'The Examples section has working code you can run and adapt.'}],
+read:'Cohen, <i>Modern Statistics</i>, Chapter 1, Section 1.7 on using and modifying the book\'s code. Also <a href="https://r4ds.hadley.nz">R for Data Science</a>, the "Workflow: getting help" chapter.',
+next:['0.5 Your first analysis script','0-5-first-script.html']
+});
+</script>
+</body></html>

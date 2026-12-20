@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>R basics: your first analysis script</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'0.5', level:0, topic:'Getting started with R', title:'R basics: your first analysis script',
+question:'How do the pieces fit together into an analysis?',
+intro:`<p>A <b>script</b> is a saved file of R code that runs from top to bottom. A good script can rebuild your entire analysis from the raw data in seconds, which is what makes research reproducible. The lines below are scrambled.</p>`,
+predict:{q:'could <code>mean(dat$sleep)</code> work if it comes before <code>dat &lt;- read.csv("survey.csv")</code>?', options:['Yes, R reads the whole script first','No, dat doesn\'t exist yet when that line runs'], answer:1,
+ go:'Tap the lines in the order they should run. If a line needs something that doesn\'t exist yet, R will tell you.',
+ reveal:'R runs scripts strictly top to bottom. Each line can only use objects and packages created by lines above it, so the order is: load packages, import data, clean, analyze, then report.'},
+lab(el,A){
+ const L=[['library(stats)','Load packages',[],['pkg']],['dat <- read.csv("survey.csv")','Import',[],['dat']],['dat$sleep[dat$sleep == -99] <- NA','Clean',['dat'],[]],['dat$grade <- factor(dat$grade)','Clean',['dat'],[]],['summary(dat$sleep)','Describe',['dat'],[]],['fit <- aov(sleep ~ grade, data = dat)','Analyze',['dat'],['fit']],['summary(fit)','Report',['fit'],[]]];
+ const order=[4,0,6,2,5,1,3];
+ const st=A.state; st.seq=st.seq||[];
+ const scr=A.div(el),pool=A.div(el,'opts'),msg=A.div(el,'out');
+ const draw=()=>{const have=new Set();let err='';st.seq.forEach(i=>{const[c,,need,make]=L[i];const miss=need.filter(n=>!have.has(n));if(miss.length&&!err)err=`Error: object '${miss[0]}' not found  (line: ${c})`;make.forEach(m=>have.add(m))});
+  scr.innerHTML=`<p class="small mute" style="margin:6px 0">survey_analysis.R</p><pre class="out" style="margin:0 0 10px;min-height:120px">${st.seq.map((i,k)=>`<span class="mute">${k+1}</span>  ${A.S.esc(L[i][0])}  <span class="mute"># ${L[i][1]}</span>`).join('\n')||'<span class="mute"># tap lines below to build the script</span>'}</pre>`;
+  pool.innerHTML=order.filter(i=>!st.seq.includes(i)).map(i=>`<button data-i="${i}" style="font-family:'JetBrains Mono',monospace;font-size:14px">${A.S.esc(L[i][0])}</button>`).join('');
+  msg.style.color=err?'var(--bad)':'var(--ink)';msg.textContent=err||(st.seq.length===L.length?'Script runs from top to bottom without errors.':'No errors so far.');
+  const ok=!err&&st.seq.length===L.length&&st.seq[0]===0&&st.seq[1]===1;
+  if(ok)A.done();else if(st.seq.length===L.length)A.say('All lines placed, but something is out of order. Tap "Start over" and try again.');};
+ pool.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.seq.push(+b.dataset.i);A.save();draw()});
+ const b=A.div(el,'btns');A.button(b,'Undo last line',()=>{st.seq.pop();A.save();draw()});A.button(b,'Start over',()=>{st.seq=[];A.save();draw()});
+ draw();
+},
+mathTitle:'Habits of a good analysis script',
+math:`<ol class="steps"><li><b>Header comment:</b> what the script does, the data source and the date.</li>
+<li><b>Packages first:</b> all <code>library()</code> calls at the top, so anyone can see what's needed.</li>
+<li><b>Import raw data, never edit it:</b> clean in code and save a separate clean file.</li>
+<li><b>Sections:</b> mark them with comments like <code># ---- Clean ----</code>. In RStudio, these become a clickable outline.</li>
+<li><b>Set a seed</b> before anything random: <code>set.seed(2024)</code>.</li>
+<li><b>Restart and run all</b> (Session → Restart R, then Source the script) before trusting results. If it only works with objects left over in memory, it isn't reproducible.</li>
+<li><b>Name things clearly:</b> <code>sleep_hours</code>, not <code>x2</code>.</li></ol>
+<p><b>Quarto</b> documents (<code>.qmd</code>) mix text and R code and render to Word, PDF or HTML, so your report updates automatically when the data change. It's a natural next step once scripts feel comfortable.</p>
+<h3>Where to go next</h3>
+<p>You now know enough R for Level 1. Each lesson's R box builds on these basics, and the "Your turn" tasks are your practice. When a line confuses you, run pieces of it on their own and inspect the results with <code>str()</code>.</p>`,
+rTitle:'A complete mini analysis',
+rIntro:'This script follows the same order: create (in place of importing) the data, clean, describe, analyze and report. Run it, then change a value and run it again.',
+r:{code:String.raw`
+# Survey analysis: sleep by grade level
+# Data: simulated for this lesson
+
+# ---- Setup ----
+set.seed(2024)
+
+# ---- Import (simulated here; normally read.csv("survey.csv")) ----
+dat <- data.frame(
+  grade = rep(c(6, 7, 8), each = 20),
+  sleep = round(c(rnorm(20, 8.2, 1), rnorm(20, 7.6, 1), rnorm(20, 7.0, 1)), 1)
+)
+dat$sleep[c(5, 33)] <- -99          # two missing-value codes
+
+# ---- Clean ----
+dat$sleep[dat$sleep == -99] <- NA
+dat$grade <- factor(dat$grade)
+
+# ---- Describe ----
+round(tapply(dat$sleep, dat$grade, mean, na.rm = TRUE), 2)
+colSums(is.na(dat))
+
+# ---- Analyze ----
+fit <- aov(sleep ~ grade, data = dat)
+
+# ---- Report ----
+summary(fit)
+`, expected:"   6    7    8 \n7.84 7.52 7.03 \ngrade sleep \n    0     2 \n            Df Sum Sq Mean Sq F value Pr(>F)  \ngrade        2   6.47   3.233   3.076 0.0541 .\nResiduals   55  57.80   1.051                 \n---\nSignif. codes:  0 \u2018***\u2019 0.001 \u2018**\u2019 0.01 \u2018*\u2019 0.05 \u2018.\u2019 0.1 \u2018 \u2019 1\n2 observations deleted due to missingness\n"},
+task:'Add a section that saves the cleaned data with <code>write.csv(dat, "survey_clean.csv", row.names = FALSE)</code>. In RStudio, check that the file appears in your project folder.',
+quiz:[
+ {q:'Where should library() calls go?',o:['Right before the line that needs them','At the top of the script','In a separate file'],a:1,w:'Packages at the top make dependencies obvious and ensure they\'re loaded before use.'},
+ {q:'Your script works, but only after you ran some lines in the console that aren\'t in the script. It is:',o:['Reproducible','Not reproducible','Faster'],a:1,w:'Restart R and run the script top to bottom. If it fails, the missing steps need to be in the script.'},
+ {q:'Why keep the raw data file unedited?',o:['To save disk space','So every cleaning decision is recorded in code and can be redone or checked','R can\'t overwrite files'],a:1,w:'The raw file plus the script fully documents how you got from data to results.'}],
+read:'Cohen, <i>Modern Statistics</i>, Chapter 1, Section 1.7, and the book\'s online code for Chapters 2–4 as models of well-organized scripts. Also <a href="https://r4ds.hadley.nz">R for Data Science</a>, the "Workflow: scripts and projects" chapter.',
+next:['1.1 What data are','1-1-data.html']
+});
+</script>
+</body></html>
