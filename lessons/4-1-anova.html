@@ -54,9 +54,17 @@ round(ss[1] / sum(ss), 2)
 # Which pairs differ?
 TukeyHSD(fit)
 
+# Checking equal variances: Levene's test (Brown-Forsythe version, built from base R):
+# an ANOVA on each score's absolute distance from its group median
+dat$dev <- abs(dat$score - ave(dat$score, dat$group, FUN = median))
+summary(aov(dev ~ group, data = dat))[[1]][1, "Pr(>F)"]
+
+# Welch's ANOVA: no equal-variance assumption
+oneway.test(score ~ group, data = dat)
+
 # Rank-based alternative
 kruskal.test(score ~ group, data = dat)$p.value
-`, expected:"            Df Sum Sq Mean Sq F value Pr(>F)  \ngroup        2  382.1   191.0   4.506 0.0169 *\nResiduals   42 1780.8    42.4                 \n---\nSignif. codes:  0 \u2018***\u2019 0.001 \u2018**\u2019 0.01 \u2018*\u2019 0.05 \u2018.\u2019 0.1 \u2018 \u2019 1\n[1] 0.18\n  Tukey multiple comparisons of means\n    95% family-wise confidence level\n\nFit: aov(formula = score ~ group, data = dat)\n\n$group\n                      diff        lwr       upr     p adj\nLecture-Adapted  -7.125423 -12.901988 -1.348859 0.0124307\nPeer-led-Adapted -3.922345  -9.698909  1.854220 0.2365535\nPeer-led-Lecture  3.203079  -2.573486  8.979643 0.3776197\n\n[1] 0.02398704\n"},
+`, expected:"            Df Sum Sq Mean Sq F value Pr(>F)  \ngroup        2  382.1   191.0   4.506 0.0169 *\nResiduals   42 1780.8    42.4                 \n---\nSignif. codes:  0 \u2018***\u2019 0.001 \u2018**\u2019 0.01 \u2018*\u2019 0.05 \u2018.\u2019 0.1 \u2018 \u2019 1\n[1] 0.18\n  Tukey multiple comparisons of means\n    95% family-wise confidence level\n\nFit: aov(formula = score ~ group, data = dat)\n\n$group\n                      diff        lwr       upr     p adj\nLecture-Adapted  -7.125423 -12.901988 -1.348859 0.0124307\nPeer-led-Adapted -3.922345  -9.698909  1.854220 0.2365535\nPeer-led-Lecture  3.203079  -2.573486  8.979643 0.3776197\n\n[1] 0.6004679\n\n\tOne-way analysis of means (not assuming equal variances)\n\ndata:  score and group\nF = 5.2579, num df = 2.000, denom df = 27.697, p-value = 0.0116\n\n[1] 0.02398704\n"},
 task:'Change the within-group SD from 6 to 15 in all three <code>rnorm()</code> calls. Is the ANOVA still significant?',
 symbols:[
 [/./,'x_i',null],
@@ -177,7 +185,7 @@ chapter:`<p>A t-test compares two means. What if you have more? A CRMHL evaluati
 <div class="warn"><b>Common mistake</b>Testing for equity by checking whether the program effect is significant in each subgroup separately. With smaller subgroups, one test will often be non-significant by chance. The right test of "does the effect differ?" is the interaction term.</div>
 
 <h3>Assumptions</h3>
-<p>ANOVA shares the t-test's assumptions: independent observations (again, clustering in schools violates this), approximately normal residuals (the CLT helps with moderate n), and equal variances across groups. ANOVA is fairly robust to unequal variances when group sizes are equal, but not when they differ. <b>Welch's ANOVA</b> (<code>oneway.test()</code>) drops the equal-variance assumption, and the <b>Kruskal–Wallis test</b> is a rank-based alternative for ordinal or very skewed outcomes.</p>
+<p>ANOVA shares the t-test's assumptions: independent observations (again, clustering in schools violates this), approximately normal residuals (the CLT helps with moderate n), and equal variances across groups. ANOVA is fairly robust to unequal variances when group sizes are equal, but not when they differ. <b>Levene's test</b> (an ANOVA on each score's absolute deviation from its group mean or median) checks the equal-variance assumption, though, like other assumption tests, it's better used alongside a look at the group SDs than as a gatekeeper. <b>Welch's ANOVA</b> (<code>oneway.test()</code>) drops the equal-variance assumption, and the <b>Kruskal–Wallis test</b> is a rank-based alternative for ordinal or very skewed outcomes.</p>
 
 <h3>ANOVA is regression</h3>
 <p>Everything in this chapter can be done with <code>lm()</code>: an ANOVA is a regression with categorical predictors coded as dummy variables, and F tests compare models with and without each term. Chapter 4.2 develops this <b>general linear model</b>, which is why many methodologists now teach ANOVA as a special case of regression.</p>

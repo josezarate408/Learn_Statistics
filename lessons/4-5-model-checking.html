@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Model checking and model selection</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'4.5', level:4, topic:'Regression diagnostics and model selection', title:'Model checking and model selection',
+question:'Can I trust this regression, and which predictors belong in it?',
+intro:`<p>Fitting a regression is easy; trusting it takes checking. Single points can pull a line around, predictors can be so correlated that their coefficients become unstable, and choosing predictors by trial and error can produce models that look good and mean little. Here you'll move one student's data point around and watch how much it changes the fitted line.</p>`,
+predict:{q:'one student has an extreme value on x (far to the right of everyone else), but their y value sits exactly where the line predicts. How much does that point change the slope?', options:['A lot, because it\'s so far from the others','Hardly at all, because it lies on the line','It always makes the slope steeper'], answer:1,
+ go:'Use the sliders to move the orange point. Watch leverage, the residual and Cook\'s distance, and compare the line with (orange) and without (grey) the point.',
+ reveal:'A point far out on x has high <b>leverage</b>: it has the potential to move the line. It only becomes <b>influential</b> when it also sits far from the line (a large residual). Cook\'s distance combines the two. A high-leverage point that follows the trend actually makes the slope more precise.'},
+lab(el,A){
+ const st=A.state; st.px=st.px??9; st.py=st.py??0; const seen=st.seen||(st.seen={});
+ const r=A.S.rng(42),xs=[],ys=[];for(let i=0;i<30;i++){const x=1+r()*5;xs.push(x);ys.push(2+0.6*x+A.S.rnorm(r,0,0.7))}
+ const base=A.S.lm(xs,ys);
+ const svg=A.svg(el,300,'Scatterplot with a movable point');
+ const set=A.stats(el,[{id:'lev',label:'Leverage h'},{id:'res',label:'Residual'},{id:'cd',label:'Cook\'s distance',color:'var(--a)'},{id:'sl',label:'Slope with / without',color:'var(--b)'}]);
+ const fit=()=>{const X=[...xs,st.px],yhat0=base.a+base.b*st.px,Y=[...ys,yhat0+st.py],f=A.S.lm(X,Y),n=X.length,mx=A.S.mean(X),sxx=A.S.sum(X.map(v=>(v-mx)**2)),h=1/n+(st.px-mx)**2/sxx;
+  const res=Y.map((v,i)=>v-(f.a+f.b*X[i])),s2=A.S.sum(res.map(e=>e*e))/(n-2),e=res[n-1],cd=e*e/(2*s2)*h/((1-h)**2);return{X,Y,f,h,e,cd}};
+ const draw=w=>{const o=fit(),x=A.D.scale(0,12,36,w-16),y=A.D.scale(-1,14,280,10);let s='';
+  s+=`<line x1="${x(0)}" y1="${y(base.a)}" x2="${x(12)}" y2="${y(base.a+12*base.b)}" stroke="var(--mute)" stroke-width="2" stroke-dasharray="6 4"/>`;
+  s+=`<line x1="${x(0)}" y1="${y(o.f.a)}" x2="${x(12)}" y2="${y(o.f.a+12*o.f.b)}" stroke="var(--a)" stroke-width="3"/>`;
+  xs.forEach((v,i)=>{s+=`<circle cx="${x(v)}" cy="${y(ys[i])}" r="5" fill="var(--b)" opacity=".7"/>`});
+  s+=`<circle cx="${x(st.px)}" cy="${y(o.Y[o.Y.length-1])}" r="8" fill="var(--a)"/>`+A.D.axis(x,0,12,2,284,w,'x');
+  svg.innerHTML=s;set('lev',o.h.toFixed(3));set('res',o.e.toFixed(2));set('cd',o.cd.toFixed(2));set('sl',o.f.b.toFixed(2)+' / '+base.b.toFixed(2));};
+ const re=A.resize(svg,draw);
+ const chk=()=>{const o=fit();if(o.h>0.3&&Math.abs(st.py)<0.6)seen.lev=1;if(o.cd>1)seen.inf=1;A.save();if(seen.lev&&seen.inf)A.done();else A.say(seen.lev?'Now make the point influential: move it far from the line.':'First keep the point on the line and move it far to the right.')};
+ A.slider(el,{id:'px',label:'Point\'s x value',min:0,max:12,step:0.5,value:st.px,on:v=>{st.px=v;A.save();re();chk()}});
+ A.slider(el,{id:'py',label:'Distance above/below the line',min:-6,max:6,step:0.5,value:st.py,on:v=>{st.py=v;A.save();re();chk()}});
+ re();
+},
+mathTitle:'Diagnostics and comparing models',
+math:`<h3>Three kinds of unusual points</h3>
+<ul class="steps"><li><b>Outliers</b> have large residuals. Studentized residuals beyond about ±3 deserve a look.</li>
+<li><b>High-leverage points</b> have unusual predictor values. Leverage \\(h_i\\) ranges from 1/n to 1 and averages \\((p+1)/n\\); values above about twice that average are high.</li>
+<li><b>Influential points</b> change the results when removed. <b>Cook's distance</b> combines residual and leverage:</li></ul>
+<div class="math-box" data-say="Cook's distance equals the squared residual divided by p plus 1 times the residual variance, times leverage over 1 minus leverage squared.">$$D_i = \\frac{e_i^2}{(p+1)\\,s^2}\\cdot\\frac{h_i}{(1-h_i)^2}$$</div>
+<p>Here \\(e_i\\) is the residual, \\(s^2\\) the residual variance and p the number of predictors. Common flags are \\(D_i > 1\\) or \\(D_i > 4/n\\).</p>
+<h3>Multicollinearity</h3>
+<p>When predictors are highly correlated, their individual coefficients become unstable. The <b>variance inflation factor</b> for predictor j is</p>
+<div class="math-box" data-say="The variance inflation factor for predictor j is 1 over 1 minus R squared j, where R squared j comes from regressing predictor j on the other predictors.">$$\\text{VIF}_j = \\frac{1}{1 - R_j^2}$$</div>
+<p>where \\(R_j^2\\) comes from regressing predictor j on the others. It says how many times larger the coefficient's variance is because of overlap; values above 5–10 are a concern.</p>
+<h3>Comparing nested models</h3>
+<p>In <b>hierarchical regression</b>, predictors enter in planned blocks. The F test for the change in \\(R^2\\) when adding q predictors to a model with \\(p_1\\) predictors is</p>
+<div class="math-box" data-say="The F for the change is the change in R squared over q, divided by 1 minus the larger model's R squared over n minus p 2 minus 1.">$$F = \\frac{(R^2_2 - R^2_1)/q}{(1 - R^2_2)/(n - p_2 - 1)}$$</div>
+<h3>Information criteria</h3>
+<p>For comparing any models fitted to the same data, smaller is better:</p>
+<div class="math-box" data-say="AIC equals 2 k minus 2 log likelihood. BIC equals k times log n minus 2 log likelihood.">$$\\text{AIC} = 2k - 2\\ln L, \\qquad \\text{BIC} = k\\ln n - 2\\ln L$$</div>
+<p>where k is the number of estimated parameters and L the maximized likelihood. Both reward fit and penalize complexity; BIC penalizes complexity more in samples above about 8.</p>`,
+r:{code:String.raw`
+set.seed(42)
+x <- runif(30, 1, 6); y <- 2 + 0.6 * x + rnorm(30, 0, 0.7)
+x <- c(x, 10); y <- c(y, 2)              # add one high-leverage point far below the line
+
+fit <- lm(y ~ x)
+fit_without <- lm(y ~ x, subset = -31)
+round(c(slope_with = coef(fit)[[2]], slope_without = coef(fit_without)[[2]]), 3)
+
+# Diagnostics for the added point (observation 31)
+round(c(leverage = hatvalues(fit)[[31]], average_leverage = 2 / 31,
+        studentized_residual = rstudent(fit)[[31]], cooks_d = cooks.distance(fit)[[31]]), 3)
+
+# The four standard diagnostic plots (draw them in RStudio):
+# par(mfrow = c(2, 2)); plot(fit)
+
+# Multicollinearity: VIF by hand
+set.seed(1)
+a <- rnorm(100); b <- a + rnorm(100, 0, 0.3); c <- rnorm(100)
+vif <- function(v, others) 1 / (1 - summary(lm(v ~ ., data = others))$r.squared)
+round(c(a = vif(a, data.frame(b, c)), b = vif(b, data.frame(a, c)), c = vif(c, data.frame(a, b))), 2)
+
+# Nested models: R-squared change and AIC
+yy <- 1 + 0.5 * a + 0.4 * c + rnorm(100)
+m1 <- lm(yy ~ a); m2 <- lm(yy ~ a + c)
+anova(m1, m2)
+round(c(AIC_m1 = AIC(m1), AIC_m2 = AIC(m2), BIC_m1 = BIC(m1), BIC_m2 = BIC(m2)), 1)
+`, expected:"   slope_with slope_without \n        0.211         0.531 \n            leverage     average_leverage studentized_residual \n               0.375                0.065               -5.113 \n             cooks_d \n               4.209 \n    a     b     c \n10.79 10.79  1.00 \nAnalysis of Variance Table\n\nModel 1: yy ~ a\nModel 2: yy ~ a + c\n  Res.Df     RSS Df Sum of Sq      F    Pr(>F)    \n1     98 123.123                                  \n2     97  95.896  1    27.228 27.541 9.047e-07 ***\n---\nSignif. codes:  0 \u2018***\u2019 0.001 \u2018**\u2019 0.01 \u2018*\u2019 0.05 \u2018.\u2019 0.1 \u2018 \u2019 1\nAIC_m1 AIC_m2 BIC_m1 BIC_m2 \n 310.6  287.6  318.4  298.0 \n"},
+task:'Move the added point onto the line by changing <code>y &lt;- c(y, 2)</code> to <code>y &lt;- c(y, 8)</code>. What happens to Cook\'s distance and to the slope?',
+terms:[['Residual','The difference between an observed value and the model\'s prediction.'],['Leverage','How unusual a case\'s predictor values are; high leverage gives a point the potential to move the line.'],['Influence','How much a case changes the results when it\'s removed.'],['Cook\'s distance','A measure of influence combining a case\'s residual and leverage.'],['Multicollinearity','Strong correlation among predictors, which makes individual coefficients unstable.'],['VIF','Variance inflation factor: how many times a coefficient\'s variance is inflated by overlap with other predictors.'],['Hierarchical regression','Entering predictors in planned blocks and testing what each block adds.'],['AIC / BIC','Information criteria that balance fit against complexity; lower is better.']],
+r2:{title:'Building and checking a model of help-seeking intention', data:'school_survey.csv', pkgs:['dplyr','ggplot2'],
+intro:`<p>You'll build a hierarchical regression of help-seeking intention in planned blocks (demographics, baseline measures, condition, post-program mediators), test what each block adds, compare models with AIC and BIC, check multicollinearity and influential cases, and see how automatic stepwise selection can throw away the very effect a trial was designed to test.</p>`,
+code2:String.raw`
+library(dplyr, warn.conflicts = FALSE)
+library(ggplot2)
+survey <- read.csv("school_survey.csv") |>
+  mutate(condition = factor(condition, levels = c("control", "CRMHL")), grade = factor(grade))
+d <- survey |> select(help_intent, grade, gender, first_gen, stigma_pre, mhl_pre,
+                      family_support, condition, stigma_post, mhl_post) |> na.omit()
+nrow(d)        # use the same cases for every model, or comparisons are invalid
+
+# 1. Hierarchical regression in planned blocks
+m1 <- lm(help_intent ~ grade + gender + first_gen, data = d)
+m2 <- update(m1, . ~ . + stigma_pre + mhl_pre + family_support)
+m3 <- update(m2, . ~ . + condition)
+m4 <- update(m3, . ~ . + stigma_post + mhl_post)
+fits <- list(demographics = m1, baseline = m2, condition = m3, mediators = m4)
+round(t(sapply(fits, function(m) c(R2 = summary(m)$r.squared, adj_R2 = summary(m)$adj.r.squared,
+                                   AIC = AIC(m), BIC = BIC(m)))), 3)
+anova(m1, m2, m3, m4)                          # F test for each block's R-squared change
+
+# 2. Multicollinearity: VIF for the continuous predictors in the full model
+X <- d |> select(stigma_pre, mhl_pre, family_support, stigma_post, mhl_post)
+round(sapply(names(X), function(v)
+  1 / (1 - summary(lm(reformulate(setdiff(names(X), v), v), data = X))$r.squared)), 2)
+
+# 3. Influence: leverage, studentized residuals and Cook's distance
+diag <- data.frame(fitted = fitted(m4), stud = rstudent(m4),
+                   lev = hatvalues(m4), cook = cooks.distance(m4))
+round(c(max_cook = max(diag$cook), n_cook_over_4_over_n = sum(diag$cook > 4 / nrow(d)),
+        n_high_leverage = sum(diag$lev > 2 * mean(diag$lev)), n_abs_stud_over_3 = sum(abs(diag$stud) > 3)), 3)
+ggplot(diag, aes(x = lev, y = stud, size = cook)) +
+  geom_point(alpha = 0.4, colour = "#1d7a4c") +
+  geom_hline(yintercept = c(-3, 3), linetype = "dashed") +
+  geom_vline(xintercept = 2 * mean(diag$lev), linetype = "dashed") +
+  labs(x = "Leverage", y = "Studentized residual", size = "Cook's D",
+       title = "Influence plot: no single student dominates the model") +
+  theme_minimal(base_size = 14)
+
+# 4. Does dropping the most influential cases change the condition effect?
+keep <- diag$cook <= 4 / nrow(d)
+round(c(all_cases = coef(m3)[["conditionCRMHL"]],
+        without_influential = coef(update(m3, data = d[keep, ]))[["conditionCRMHL"]]), 3)
+
+# 5. Automatic stepwise selection, and what it does to the trial's question
+step_model <- step(lm(help_intent ~ ., data = d), trace = 0)
+formula(step_model)     # condition is gone: its effect runs through the post-test mediators
+`, expected2:"[1] 535\n                R2 adj_R2      AIC      BIC\ndemographics 0.015  0.006 1799.317 1829.293\nbaseline     0.167  0.154 1715.632 1758.455\ncondition    0.213  0.199 1687.401 1734.506\nmediators    0.361  0.347 1579.947 1635.616\nAnalysis of Variance Table\n\nModel 1: help_intent ~ grade + gender + first_gen\nModel 2: help_intent ~ grade + gender + first_gen + stigma_pre + mhl_pre + \n    family_support\nModel 3: help_intent ~ grade + gender + first_gen + stigma_pre + mhl_pre + \n    family_support + condition\nModel 4: help_intent ~ grade + gender + first_gen + stigma_pre + mhl_pre + \n    family_support + condition + stigma_post + mhl_post\n  Res.Df    RSS Df Sum of Sq      F    Pr(>F)    \n1    529 881.33                                  \n2    526 745.31  3   136.023 41.464 < 2.2e-16 ***\n3    525 704.36  1    40.947 37.446 1.844e-09 ***\n4    523 571.90  2   132.460 60.567 < 2.2e-16 ***\n---\nSignif. codes:  0 \u2018***\u2019 0.001 \u2018**\u2019 0.01 \u2018*\u2019 0.05 \u2018.\u2019 0.1 \u2018 \u2019 1\n    stigma_pre        mhl_pre family_support    stigma_post       mhl_post \n          1.45           2.50           1.04           1.44           2.52 \n            max_cook n_cook_over_4_over_n      n_high_leverage \n               0.019               16.000               19.000 \n   n_abs_stud_over_3 \n               1.000 \n          all_cases without_influential \n              0.560               0.576 \nhelp_intent ~ family_support + stigma_post + mhl_post\n", plots:["../assets/plots/4-5-model-checking-1.png"],
+task:'Fit <code>m3</code> with and without <code>family_support</code>. Does the condition coefficient change? Explain why it shouldn\'t change much in a randomized trial.'},
+practice(R,S){
+ const t=R.int(0,4);
+ if(t===0){const r2=+(R.int(10,95)/100).toFixed(2),v=1/(1-r2);return{q:`<p>Regressing predictor j on the other predictors gives R² = ${r2}. What is its VIF? Give two decimals.</p>`,a:+v.toFixed(2),hint:'two decimals',tol:0.011,sol:`<b>${v.toFixed(2)}.</b> VIF = 1/(1 − ${r2}) = 1/${(1-r2).toFixed(2)} = ${v.toFixed(2)}. ${v>5?'Above 5: this predictor overlaps heavily with the others.':'Below 5: overlap is modest.'} Its SE is inflated by √VIF = ${Math.sqrt(v).toFixed(2)}.`}}
+ if(t===1){const n=R.pick([100,150,200,300]),p1=R.int(2,4),q=R.int(1,3),r1=+(R.int(5,30)/100).toFixed(2),r2=+(r1+R.int(2,12)/100).toFixed(2),p2=p1+q,F=((r2-r1)/q)/((1-r2)/(n-p2-1));return{q:`<p>A model with ${p1} predictors has R² = ${r1}. Adding ${q} predictor${q>1?'s':''} raises R² to ${r2} (n = ${n}). What is the F statistic for the change? Give two decimals.</p>`,a:+F.toFixed(2),hint:'two decimals',tol:0.011,sol:`<b>${F.toFixed(2)}.</b> \\(F = \\dfrac{(${r2} - ${r1})/${q}}{(1 - ${r2})/(${n} - ${p2} - 1)} = \\dfrac{${((r2-r1)/q).toFixed(4)}}{${((1-r2)/(n-p2-1)).toFixed(5)}} = ${F.toFixed(2)}\\), on (${q}, ${n-p2-1}) df.`}}
+ if(t===2){const n=R.pick([50,100,200,400]),p=R.int(1,5),avg=(p+1)/n;return{q:`<p>A regression has n = ${n} cases and ${p} predictor${p>1?'s':''}. What is the average leverage, (p + 1)/n? Give four decimals.</p>`,a:+avg.toFixed(4),hint:'four decimals',tol:0.00006,sol:`<b>${avg.toFixed(4)}.</b> (${p} + 1)/${n} = ${avg.toFixed(4)}. Leverage above about twice this, ${(2*avg).toFixed(4)}, is considered high.`}}
+ if(t===3){const k1=R.int(3,6),k2=k1+R.int(1,3),ll1=-R.int(800,900),ll2=ll1+R.pick([1,2,3,6,10,15]),a1=2*k1-2*ll1,a2=2*k2-2*ll2;return{q:`<p>Model A has ${k1} parameters and log-likelihood ${ll1}. Model B has ${k2} parameters and log-likelihood ${ll2}. Which has the lower AIC?</p>`,choices:['Model A','Model B','They are equal'],a:a1<a2?0:a1>a2?1:2,sol:`<b>${a1<a2?'Model A':a1>a2?'Model B':'Equal'}.</b> AIC = 2k − 2 ln L: A = ${a1}, B = ${a2}. ${a2<a1?'B\'s better fit outweighs its extra parameters.':'B\'s improvement in fit doesn\'t justify its extra parameters.'}`}}
+ const e=+(R.pick([-1,1])*R.int(5,30)/10).toFixed(1),h=+(R.int(2,40)/100).toFixed(2),s2=+(R.int(5,20)/10).toFixed(1),p=1,D=e*e/((p+1)*s2)*h/((1-h)**2);return{q:`<p>In a simple regression (p = 1), a case has residual ${e}, leverage ${h}, and the residual variance is ${s2}. What is its Cook's distance? Give three decimals.</p>`,a:+D.toFixed(3),hint:'three decimals',tol:0.0011,sol:`<b>${D.toFixed(3)}.</b> \\(D = \\dfrac{${e}^2}{2 \\times ${s2}}\\cdot\\dfrac{${h}}{(1-${h})^2} = ${(e*e/(2*s2)).toFixed(4)} \\times ${(h/((1-h)**2)).toFixed(4)} = ${D.toFixed(3)}\\).`};
+},
+chapterTitle:'Checking and choosing regression models',
+chapter:`<p>Chapter 4.2 showed how to fit a regression and interpret its coefficients. This chapter is about the two questions that come next. First, <b>can I trust this model?</b> A regression summarizes hundreds of cases with a few numbers, and those numbers can be distorted by a handful of unusual cases, by overlapping predictors, or by a relationship that isn't linear. Second, <b>which predictors belong in the model?</b> That question is more subtle than it looks, and the answer depends on whether your goal is to test a theory, estimate a causal effect, or predict.</p>
+
+<h3>Residual plots: checking the model's shape</h3>
+<p>The assumptions of linear regression (Chapter 4.2) are about the residuals, so check them with residual plots. In R, <code>plot(model)</code> draws four:</p>
+<ul class="steps">
+<li><b>Residuals vs fitted values</b> should show a structureless band around zero. A curve means a nonlinear relationship you haven't modeled; a funnel (spread growing with the fitted value) means heteroscedasticity.</li>
+<li><b>Normal Q-Q plot</b> of residuals checks their distribution (Chapter 3.7).</li>
+<li><b>Scale-location</b> plots the square root of absolute residuals against fitted values, making unequal variance easier to see.</li>
+<li><b>Residuals vs leverage</b>, with Cook's distance contours, shows influential cases.</li>
+</ul>
+<p>Plotting residuals against each predictor, including ones not yet in the model, can also reveal curvature or a missing variable.</p>
+
+<h3>Outliers, leverage and influence</h3>
+<p>Three ideas are easily confused. An <b>outlier</b> in regression is a case with a large residual: the model predicts it badly. <b>Studentized residuals</b>, each residual divided by an estimate of its SD computed without that case, put residuals on a common scale; values beyond about ±3 are unusual. <b>Leverage</b> measures how unusual a case's predictor values are. In simple regression, \\(h_i = 1/n + (x_i - \\bar{x})^2/\\sum(x_j - \\bar{x})^2\\): a case far from the mean of x has high leverage. Leverage averages (p + 1)/n, and values above about twice the average are high.</p>
+<p>A case is <b>influential</b> if removing it changes the results noticeably. Influence requires both: a large residual alone in the middle of the x range barely moves the line, and high leverage alone, on the line, barely moves it either, as the simulation shows. <b>Cook's distance</b> combines them: it's proportional to the squared residual times a leverage factor \\(h/(1-h)^2\\). It measures how much all the fitted values would change if the case were dropped.</p>
+<div class="example"><b>Worked example</b>In the R lab, the full model of help-seeking intention (535 students, 12 coefficients) has a largest Cook's distance of about 0.02, far below the common flag of 1. Sixteen students exceed the stricter 4/n guideline, but refitting without them changes the CRMHL coefficient only slightly. No single student drives the conclusions.</div>
+<p>What should you do with an influential case? The same as with any outlier (Chapter 2.3): check it for errors first, never delete it just because it's influential, and report results with and without it. Influence is information: a case that changes the conclusion tells you the conclusion is fragile.</p>
+
+<h3>Multicollinearity</h3>
+<p>When predictors are strongly correlated with each other, the model struggles to separate their effects: many combinations of coefficients fit almost equally well. Coefficients then have large standard errors, can change sign when a predictor is added or removed, and may be non-significant individually even when the predictors are jointly important. The <b>variance inflation factor</b>, \\(\\text{VIF}_j = 1/(1 - R_j^2)\\), measures this for each predictor; \\(\\sqrt{\\text{VIF}}\\) is the factor by which its standard error is inflated. A VIF of 4 doubles the SE. Values above 5 or 10 are common flags. In the case study, pre- and post-program literacy overlap enough to give VIFs around 2.5, a modest amount.</p>
+<p>Multicollinearity isn't a violation of an assumption: estimates remain unbiased, and predictions are fine. It only makes individual coefficients imprecise. Remedies depend on the goal: combine highly overlapping predictors into one scale, drop a redundant one if theory allows, or accept wide intervals and interpret the predictors jointly. Interaction and polynomial terms create collinearity with their components; centering the predictors (Chapter 2.2) reduces it without changing the model's fit.</p>
+
+<h3>Choosing predictors: start from the goal</h3>
+<p>Which predictors belong in a model depends on why you're fitting it:</p>
+<ul class="steps">
+<li><b>Testing a theory or estimating an effect:</b> the model is specified in advance from theory and design. For a causal effect, include confounders and exclude mediators and colliders (Chapter 6.5). Statistical significance is not a criterion for inclusion.</li>
+<li><b>Describing how much a set of variables adds:</b> use <b>hierarchical regression</b>, entering predictors in planned blocks and testing each block's \\(R^2\\) change.</li>
+<li><b>Prediction:</b> choose the model that predicts new cases best, judged by cross-validation or information criteria.</li>
+</ul>
+
+<h3>Hierarchical regression</h3>
+<p>In hierarchical (sequential) regression, the researcher decides the order of entry. Each step adds a block of predictors, and the F test for the change in \\(R^2\\) asks whether the block explains variance beyond what's already in the model. Models must be <b>nested</b> (each contains the previous one) and fitted to the <b>same cases</b>; if a later block has more missing data, the comparison is invalid unless you restrict all models to the complete cases first.</p>
+<p>In the case study, demographics alone explain about 1.5% of the variance in help-seeking intention. Baseline stigma, literacy and family support add about 15 percentage points, condition adds 4.6 more, F(1, 525) = 37.4, and post-program stigma and literacy add another 15. The order expresses a logic: what does the program add beyond who the students were at baseline?</p>
+<div class="warn"><b>Common mistake</b>Confusing hierarchical regression with hierarchical (multilevel) models. They share a word and nothing else. Hierarchical regression is about the order predictors enter one ordinary regression; multilevel models are about nested data (Chapter 6.2).</div>
+
+<h3>Information criteria</h3>
+<p>Adding a predictor never lowers \\(R^2\\), so \\(R^2\\) can't choose between models. <b>AIC</b> (Akaike information criterion) and <b>BIC</b> (Bayesian information criterion) balance fit against complexity, using the model's likelihood and number of parameters; lower values are better. AIC aims for the best predictions; BIC, which penalizes extra parameters more heavily, tends to favor smaller models. Differences matter more than absolute values: a difference of less than about 2 means the models are similarly supported, and differences above 10 are strong evidence for the lower one. Unlike F tests, information criteria can compare models that aren't nested, as long as they use the same outcome and the same cases.</p>
+
+<h3>Why automatic selection is risky</h3>
+<p><b>Stepwise selection</b> adds or removes predictors automatically based on p-values or AIC. It's widely criticized (Harrell, 2015). The selected model capitalizes on chance: its coefficients are biased away from zero, its standard errors and p-values are too small because they ignore the selection process, and the chosen predictors often change from sample to sample. Most importantly, it knows nothing about your research question. In the R lab, stepwise selection drops condition entirely, because once post-program stigma and literacy are in the model, they carry the program's effect. A researcher who trusted the algorithm would conclude that the randomized program doesn't matter, when the opposite is true: it works <i>through</i> those variables. For prediction, penalized methods such as the lasso and cross-validation are much better tools; for explanation, specify the model from theory.</p>
+
+<div class="research"><b>In research</b>For a CRMHL paper, report the diagnostics briefly but explicitly: "Residual plots showed no nonlinearity or heteroscedasticity; VIFs were below 3; no case had Cook's distance above 0.05, and excluding the 16 cases above 4/n did not change the conclusions." Use hierarchical regression to show what the program adds beyond baseline characteristics, and keep mediators out of the model that estimates the total program effect.</div>
+
+<div class="summary"><b>Summary</b><ul>
+<li>Check residual plots for nonlinearity, unequal variance and non-normality.</li>
+<li>Outliers have large residuals; high-leverage cases have unusual predictor values; influential cases change results.</li>
+<li>Cook's distance combines residual and leverage; report results with and without influential cases.</li>
+<li>VIF = 1/(1 − R²ⱼ) measures multicollinearity, which inflates standard errors but not bias.</li>
+<li>Choose predictors from the goal: theory and design for explanation, prediction accuracy for prediction.</li>
+<li>Hierarchical regression tests planned blocks with the R² change F test on the same cases.</li>
+<li>AIC and BIC compare models by fit and complexity; lower is better.</li>
+<li>Stepwise selection overfits, distorts inference and can discard the effect you care about.</li></ul></div>`,
+quiz:[
+ {q:'A case has very high leverage but lies right on the regression line. Its Cook\'s distance will be:',o:['Large','Small','Exactly 1'],a:1,w:'Cook\'s distance needs a large residual as well as leverage. On the line, the residual is near zero.'},
+ {q:'A predictor has VIF = 9. Its standard error is inflated by a factor of about:',o:['3','9','81'],a:0,w:'The SE is inflated by √VIF = 3.'},
+ {q:'Model A has AIC 1715.6 and model B has AIC 1687.4. Which is preferred?',o:['A','B','Can\'t tell without p-values'],a:1,w:'Lower AIC is better, and a difference of 28 is large.'},
+ {q:'Why is stepwise selection risky for testing a program\'s effect?',o:['It\'s too slow','It ignores the research question and can drop the effect of interest, with distorted p-values','It always includes too many predictors'],a:1,w:'Selection by p-values capitalizes on chance and knows nothing about causal structure.'}],
+derive:`<p><b>Leverage in simple regression.</b> The fitted value is \\(\\hat{y}_i = \\bar{y} + b_1(x_i - \\bar{x})\\) with \\(b_1 = \\sum_j (x_j - \\bar{x})y_j / S_{xx}\\), where \\(S_{xx} = \\sum (x_j - \\bar{x})^2\\). The coefficient on \\(y_i\\) in \\(\\hat{y}_i\\) is its leverage:</p>
+<div class="math-box" data-say="Leverage h i equals 1 over n plus x i minus x bar, squared, divided by S x x.">$$h_i = \\frac{\\partial \\hat{y}_i}{\\partial y_i} = \\frac{1}{n} + \\frac{(x_i - \\bar{x})^2}{S_{xx}}$$</div>
+<p>So leverage literally measures how much a case's own y value pulls its fitted value, and it grows with the case's distance from \\(\\bar{x}\\). Summing over cases gives \\(\\sum h_i = 1 + 1 = 2 = p + 1\\), so the average is \\((p+1)/n\\).</p>
+<p><b>Why VIF is 1/(1 − R²ⱼ).</b> In multiple regression, the sampling variance of coefficient \\(b_j\\) is</p>
+<div class="math-box" data-say="The variance of b j equals sigma squared over n minus 1 times the variance of x j, times 1 over 1 minus R squared j.">$$\\text{Var}(b_j) = \\frac{\\sigma^2}{(n-1)\\,s_{x_j}^2}\\cdot\\frac{1}{1 - R_j^2}$$</div>
+<p>The first factor is the variance the coefficient would have if \\(x_j\\) were uncorrelated with the other predictors. The second is the VIF: only the part of \\(x_j\\) not explained by the others, a fraction \\(1 - R_j^2\\) of its variance, carries information about its unique effect.</p>
+<p><b>The R² change F test.</b> With residual sums of squares \\(RSS_1\\) and \\(RSS_2\\), \\(F = \\frac{(RSS_1 - RSS_2)/q}{RSS_2/(n - p_2 - 1)}\\). Dividing numerator and denominator by the total sum of squares and using \\(R^2 = 1 - RSS/SS_{\\text{total}}\\) gives the R² form in the formulas section.</p>`,
+defend:[
+{q:`How did you check your regression model?`,a:`I inspected residuals against fitted values for nonlinearity and unequal variance, a Q-Q plot of residuals, and influence diagnostics: leverage, studentized residuals and Cook's distance. No case had a Cook's distance near 1, and refitting without cases above 4/n didn't change the conclusions. VIFs were below 3, so multicollinearity wasn't a concern.`},
+{q:`Why didn't you use stepwise selection to choose predictors?`,a:`My goal was to estimate the program effect, which requires a model specified from the design and causal reasoning: condition plus baseline covariates, without post-treatment mediators. Stepwise selection capitalizes on chance, gives biased coefficients and invalid p-values, and in these data it even drops condition because its effect runs through the mediators.`},
+{q:`Why did you enter predictors in blocks?`,a:`Hierarchical entry answers a planned question: does condition explain help-seeking intention beyond students' demographics and baseline scores? Testing the R² change for each block, on the same cases, shows what each set of variables adds in the order my theory specifies.`},
+{q:`One student was highly influential. What did you do?`,a:`I checked the record for errors, kept the case because the values were plausible, and reported the main result with and without it. If the conclusion had depended on one student, I'd have said so, since that would mean the finding is fragile.`}],
+read:'Navarro, Foxcroft &amp; Faulkenberry, <i>Learning Statistics with JASP</i>, Chapter 11, Sections 11.9–11.11. Harrell, F. E. (2015). <i>Regression Modeling Strategies</i> (2nd ed.). Springer. Fox, J. (2016). <i>Applied Regression Analysis and Generalized Linear Models</i> (3rd ed.). Sage.',
+next:['4.6 Repeated-measures ANOVA','4-6-repeated-measures.html']
+});
+</script>
+</body></html>
