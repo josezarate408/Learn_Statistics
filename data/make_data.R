@@ -47,13 +47,4 @@ dat$help_intent[skip] <- NA
 
 write.csv(dat, "school_survey.csv", row.names = FALSE, na = "")
 
-# A messy "raw export" version for data-cleaning practice
-raw <- dat
-raw[is.na(raw)] <- -99
-mess <- sample(n, 40); raw$home_language[mess] <- toupper(raw$home_language[mess])
-pad <- sample(n, 25); raw$home_language[pad] <- paste0(" ", raw$home_language[pad], " ")
-raw$sleep_hrs <- as.character(raw$sleep_hrs)
-hrs <- sample(n, 12); raw$sleep_hrs[hrs] <- paste(raw$sleep_hrs[hrs], "hrs")
-raw$sleep_hrs[sample(n, 3)] <- c("25", "0.8", "71")
-raw <- rbind(raw, raw[sample(n, 6), ])
-write.csv(raw, "school_survey_raw.csv", row.names = FALSE)
+# The messy raw export files for Chapter 2.6 are built from this clean file by make_raw.R

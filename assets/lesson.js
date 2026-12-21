@@ -89,7 +89,7 @@
 <details class="exp"><summary>Show expected output</summary><pre class="out" id="rexp"></pre></details>
 <p class="task"><b>Your turn:</b> ${L.task}</p>`);
     if (L.r2) add('case', 'R lab with the CRMHL dataset: ' + L.r2.title.charAt(0).toLowerCase() + L.r2.title.slice(1), `${L.r2.intro}
-<p class="small mute">Data: <a href="../case-study.html">about the study and codebook</a> · <a href="../data/${L.r2.data}" download>download ${L.r2.data}</a> for RStudio (save it in your project folder).</p>
+<p class="small mute">Data: <a href="../case-study.html">about the study and codebook</a> · ${[].concat(L.r2.data, L.r2.extra || []).map(f => `<a href="../data/${f}" download>download ${f}</a>`).join(' · ')} for RStudio (save ${L.r2.extra ? 'them' : 'it'} in your project folder).</p>
 <label for="rcode2" class="small mute">R code (editable)</label>
 <textarea class="r" id="rcode2" spellcheck="false" style="min-height:320px"></textarea>
 <div class="btns"><button class="primary" id="run2">Run R code</button><button id="copy2">Copy code</button><button id="reset2">Reset</button></div>
@@ -234,7 +234,7 @@ ${defs.map((d, k) => `<section id="${d.id}"><h2><span class="secno">${L.id}.${k 
           const r = await getR();
           const need = (spec.pkgs || []).filter(p => !window.__pk[p]);
           if (need.length) { out.textContent = 'Installing R packages (' + need.join(', ') + '). This can take a minute or two the first time…'; await r.installPackages(need, { quiet: true }); need.forEach(p => window.__pk[p] = 1); }
-          if (spec.data && !window.__pk['data:' + spec.data]) { const t = await (await fetch('../data/' + spec.data)).text(); await r.FS.writeFile('/home/web_user/' + spec.data, new TextEncoder().encode(t)); window.__pk['data:' + spec.data] = 1; }
+          for (const f of [].concat(spec.data || [], spec.extra || [])) { if (!window.__pk['data:' + f]) { const t = await (await fetch('../data/' + f)).text(); await r.FS.writeFile('/home/web_user/' + f, new TextEncoder().encode(t)); window.__pk['data:' + f] = 1; } }
           const sh = await new r.Shelter();
           const res = await sh.captureR(ta.value, { withAutoprint: true, captureStreams: true, captureConditions: false, captureGraphics: { width: 640, height: 440 } });
           out.textContent = res.output.map(o => o.data).join('\n') || (res.images && res.images.length ? '' : '(no output)');
