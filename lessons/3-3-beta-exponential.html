@@ -141,6 +141,63 @@ chapter:`<p>The binomial and Poisson describe counts, which jump from one whole 
 <h3>Applying it to the CRMHL sample</h3>
 <p>In the R lab, each condition's help-seeking counts produce a beta curve of plausible rates. The CRMHL curve sits to the right of the control curve with little overlap, and draws from the two curves put the CRMHL rate higher almost every time. That's the same question Module 6 answers with a hypothesis test, approached from a different direction.</p>
 <div class="summary"><b>Key points</b><ul><li>For continuous variables, probabilities are areas under a density curve.</li><li>The beta distribution describes plausible rates after α successes and β failures; more data make it narrower.</li><li>The likelihood is highest at the sample proportion (maximum likelihood).</li><li>The exponential models waiting times between events at rate λ; mean wait 1/λ.</li></ul></div>`,
+//@@story
+story:{title:'Episode 10: Seven out of ten', panels:[
+ {bg:'meeting', board:'Pilot: 7 of 10 said it helped', chars:[{who:'santos', x:85, mood:'excited', pose:'point', say:'The vendor says 90% of students benefit!'},{who:'rivera', x:240, mood:'think', flip:true}]},
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'think', pose:'chin', say:'We only asked ten students. Which rates are plausible from that?'},{who:'linh', x:240, mood:'excited', pose:'clipboard', flip:true, say:'A beta curve!'}]},
+ {bg:'class', board:'Beta(7, 3): 40% to 93%', chars:[{who:'mateo', x:85, mood:'surprised', say:'So it could be anywhere from 40% to 93%?!'},{who:'linh', x:240, mood:'smile', flip:true, say:'Ten students can\'t pin it down.'}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'happy', pose:'wave', say:'For smooth curves, probability is AREA, not height.'}]}
+]},
+pictures:[
+ {at:'Probability is area</h3>', svg:'<svg viewBox="0 0 320 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A smooth curve with the area between two points shaded."><rect width="320" height="170" fill="#f3f7ff"/><path d="M20,150 C70,150 90,30 160,30 C230,30 250,150 300,150" fill="none" stroke="#7a5af0" stroke-width="4"/><path d="M120,150 L120,58 C135,40 150,30 160,30 C175,30 190,38 205,56 L205,150 Z" fill="#7a5af0" opacity=".3"/><line x1="15" y1="150" x2="305" y2="150" stroke="#333" stroke-width="2"/><text x="162" y="110" text-anchor="middle" font-size="16" font-weight="700" fill="#4b2fb0">area = probability</text><text x="160" y="20" text-anchor="middle" font-size="11" fill="#555">height is NOT a probability</text></svg>', caption:'Shade between two values; the shaded area is the chance of landing there.'},
+ {at:'The exponential distribution: time between events</h3>', tip:'Poisson counts walk-ins per afternoon. Exponential times the gaps between them. Same process, two views.'}
+],
+challenges:[
+ {title:'How plausible is 90%?', who:'santos', mood:'think', ask:'Given 7 successes and 3 failures, what\'s the chance the true rate is above 0.90?',
+  task:'<p><code>pbeta(x, a, b)</code> gives the area to the left of x. The area to the right is 1 minus that.</p>',
+  starter:String.raw`
+p_above_90 <- 1 - pbeta(___, 7, 3)
+round(p_above_90, 3)
+`, solution:String.raw`
+p_above_90 <- 1 - pbeta(0.90, 7, 3)
+round(p_above_90, 3)
+`, check:String.raw`
+if (!exists("p_above_90") || abs(p_above_90 - (1 - pbeta(0.9, 7, 3))) > 1e-9) "Use 0.90 as the cutoff." else TRUE
+`, hint:'The cutoff is 90%, written as a proportion.', win:'About 0.05. Possible, but the vendor\'s claim isn\'t well supported by ten students.'},
+ {title:'More data, narrower curve', who:'linh', mood:'excited', ask:'What if we had 70 successes and 30 failures instead?',
+  task:'<p><code>qbeta()</code> finds the values that cut off 2.5% and 97.5%: the middle 95% of plausible rates. Compare 7/3 with 70/30.</p>',
+  starter:String.raw`
+small <- qbeta(c(0.025, 0.975), 7, 3)
+big   <- qbeta(c(0.025, 0.975), ___, 30)
+round(rbind(small, big), 3)
+`, solution:String.raw`
+small <- qbeta(c(0.025, 0.975), 7, 3)
+big   <- qbeta(c(0.025, 0.975), 70, 30)
+round(rbind(small, big), 3)
+`, check:String.raw`
+if (!exists("big") || abs(big[1] - qbeta(0.025, 70, 30)) > 1e-9) "Use 70 successes." else TRUE
+`, hint:'Successes come first: 70.', win:'Same 70% rate, but the plausible range shrinks from about 0.40–0.93 to 0.61–0.78.'},
+ {title:'Waiting for a walk-in', who:'rivera', mood:'smile', ask:'Walk-ins average 0.5 per hour. How often do I wait more than 2 hours?',
+  task:'<p><code>pexp(t, rate)</code> is the chance the wait is at most t. Then simulate 10,000 waits with <code>rexp()</code> to check.</p>',
+  starter:String.raw`
+p_long <- 1 - pexp(2, rate = ___)
+round(p_long, 3)
+set.seed(8)
+waits <- rexp(10000, rate = 0.5)
+hist(waits, breaks = 40, col = "#2a9d8f", main = "Hours until the next walk-in", xlab = "Hours")
+mean(waits > 2)
+`, solution:String.raw`
+p_long <- 1 - pexp(2, rate = 0.5)
+round(p_long, 3)
+set.seed(8)
+waits <- rexp(10000, rate = 0.5)
+hist(waits, breaks = 40, col = "#2a9d8f", main = "Hours until the next walk-in", xlab = "Hours")
+mean(waits > 2)
+`, check:String.raw`
+if (!exists("p_long") || abs(p_long - exp(-1)) > 1e-9) "The rate is 0.5 walk-ins per hour." else TRUE
+`, hint:'Rate = 0.5.', win:'e⁻¹ ≈ 0.37, and the simulation agrees. Most gaps are short; a few are long.'}
+],
+//@@end
 quiz:[
  {q:'For a continuous variable, a probability is:',o:['The height of the density curve','An area under the density curve','Always 0'],a:1,w:'Heights are densities; areas over ranges are probabilities.'},
  {q:'Beta curves for 7/3 and 70/30 successes/failures both center near 0.7. The 70/30 curve is:',o:['Wider','Narrower','The same'],a:1,w:'More data make the plausible range of rates narrower.'},

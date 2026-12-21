@@ -171,6 +171,73 @@ chapter:`<p>Statistics is reasoning under uncertainty, and probability is its la
 <li>Independence means P(A and B) = P(A)P(B); clustered data often violate it.</li>
 <li>Bayes' theorem converts sensitivity and specificity into predictive value.</li>
 <li>When a condition is rare, most positive screens are false positives; count with natural frequencies.</li></ul></div>`,
+//@@story
+story:{title:'Episode 8: The screening alarm', panels:[
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'smile', pose:'clipboard', say:'Our new screening questionnaire catches 80% of students who are struggling.'},{who:'santos', x:240, mood:'happy', flip:true}]},
+ {bg:'office', chars:[{who:'santos', x:85, mood:'worried', pose:'point', say:'Then if a student is flagged, they\'re 80% likely to be struggling, right?'},{who:'rivera', x:240, mood:'think', flip:true, say:'Not so fast.'}]},
+ {bg:'class', board:'P(A | B) ≠ P(B | A)', chars:[{who:'linh', x:85, mood:'excited', pose:'point', say:'Most students AREN\'T struggling. Even a few false alarms add up!'},{who:'mateo', x:240, mood:'surprised', flip:true}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'think', say:'Always ask: out of how many? Base rates change everything.'}]}
+]},
+pictures:[
+ {at:'The order matters</h3>', panel:{bg:'#eef3f8', alt:'A grid of 100 students: 10 struggling, 8 of them flagged, plus 9 false alarms among the 90 others.', prop:'<g>'+Array.from({length:100},function(_,i){var x=150+(i%10)*16,y=24+Math.floor(i/10)*17,c=i<8?"#e8643c":i<10?"#f4a261":i<19?"#7a5af0":"#cfd8dc";return '<circle cx="'+x+'" cy="'+y+'" r="6" fill="'+c+'"/>'}).join('')+'</g><text x="150" y="200" font-size="10" fill="#e8643c">● struggling &amp; flagged (8)</text><text x="150" y="214" font-size="10" fill="#7a5af0">● false alarm (9)</text><text x="150" y="228" font-size="10" fill="#f4a261">● struggling, missed (2)</text>', chars:[{who:'rivera', x:62, mood:'think', say:'17 flagged. Only 8 really struggling.', bx:72}]}, caption:'Natural frequencies: with 10 in 100 struggling, a flag means only about 47% chance of struggling.'},
+ {at:'Independence</h3>', tip:'Read the bar in P(A | B) as "given." P(flagged | struggling) and P(struggling | flagged) are different questions.'}
+],
+challenges:[
+ {title:'A conditional probability from data', who:'linh', mood:'excited', ask:'What\'s P(sought help | CRMHL school)?',
+  task:'<p>"Given CRMHL" means: keep only CRMHL students, then take the share who sought help.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+p_help_crmhl <- mean(survey$sought_help[survey$condition == ___], na.rm = TRUE)
+p_help_ctrl  <- mean(survey$sought_help[survey$condition == "control"], na.rm = TRUE)
+round(c(CRMHL = p_help_crmhl, control = p_help_ctrl), 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+p_help_crmhl <- mean(survey$sought_help[survey$condition == "CRMHL"], na.rm = TRUE)
+p_help_ctrl  <- mean(survey$sought_help[survey$condition == "control"], na.rm = TRUE)
+round(c(CRMHL = p_help_crmhl, control = p_help_ctrl), 3)
+`, check:String.raw`
+if (!exists("p_help_crmhl") || is.na(p_help_crmhl) || abs(p_help_crmhl - 110/283) > 1e-6) "Condition on condition == \"CRMHL\" (with quotes)." else TRUE
+`, hint:'The condition labels are text: <code>"CRMHL"</code>.', win:'0.389 vs. 0.246: conditioning on the program changes the probability.'},
+ {title:'Bayes and the screening flag', who:'santos', mood:'worried', ask:'So what IS the chance a flagged student is struggling?',
+  task:'<p>10% of students are struggling. The screener flags 80% of them (sensitivity) and wrongly flags 10% of everyone else. Fill in Bayes\' theorem.</p>',
+  starter:String.raw`
+prev <- 0.10        # P(struggling)
+sens <- 0.80        # P(flag | struggling)
+false_alarm <- 0.10 # P(flag | not struggling)
+p_flag <- sens * prev + false_alarm * (1 - prev)
+p_struggle_given_flag <- (sens * ___) / p_flag
+round(p_struggle_given_flag, 3)
+`, solution:String.raw`
+prev <- 0.10        # P(struggling)
+sens <- 0.80        # P(flag | struggling)
+false_alarm <- 0.10 # P(flag | not struggling)
+p_flag <- sens * prev + false_alarm * (1 - prev)
+p_struggle_given_flag <- (sens * prev) / p_flag
+round(p_struggle_given_flag, 3)
+`, check:String.raw`
+if (!exists("p_struggle_given_flag") || abs(p_struggle_given_flag - 0.08/0.17) > 1e-9) "The numerator is P(flag | struggling) times P(struggling)." else TRUE
+`, hint:'Bayes: P(B | A) × P(A) on top. P(A) here is the prevalence, <code>prev</code>.', win:'About 0.47. A flag is a reason to talk, not a diagnosis.'},
+ {title:'Check Bayes by simulation', who:'mateo', mood:'think', ask:'I believe it when I see it. Simulate 100,000 students!',
+  task:'<p>Simulate who is struggling and who gets flagged, then take the share struggling <i>among the flagged</i>.</p>',
+  starter:String.raw`
+set.seed(31)
+n <- 100000
+struggling <- runif(n) < 0.10
+flagged <- ifelse(struggling, runif(n) < 0.80, runif(n) < 0.10)
+sim_answer <- mean(struggling[___])
+round(sim_answer, 3)
+`, solution:String.raw`
+set.seed(31)
+n <- 100000
+struggling <- runif(n) < 0.10
+flagged <- ifelse(struggling, runif(n) < 0.80, runif(n) < 0.10)
+sim_answer <- mean(struggling[flagged])
+round(sim_answer, 3)
+`, check:String.raw`
+if (!exists("sim_answer") || abs(sim_answer - 0.47) > 0.02) "Keep only the flagged students: index struggling by flagged." else TRUE
+`, hint:'Square brackets keep the elements where the condition is TRUE: <code>struggling[flagged]</code>.', win:'The simulation lands right on Bayes\' 0.47.'}
+],
+//@@end
 quiz:[
  {q:'P(positive test | disease) is called the test\'s:',o:['Sensitivity','Specificity','Positive predictive value'],a:0,w:'Sensitivity is how often the test catches true cases. Positive predictive value is P(disease | positive).'},
  {q:'Holding the test the same, raising the base rate makes a positive result:',o:['Less trustworthy','More trustworthy','No different'],a:1,w:'With more true cases in the group, a larger share of positives are real.'},

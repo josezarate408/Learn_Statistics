@@ -123,6 +123,65 @@ chapter:`<p>A mean and a standard deviation are two numbers, but with the right 
 <ul><li>Bell-shaped data (check the histogram or Q-Q plot): the empirical rule.</li><li>Unknown or clearly non-normal shape: Chebyshev's bound.</li><li>You have the data itself: just count! Rules are for quick reasoning and for situations where you only have summary numbers.</li></ul>
 <p>Both rules use the sample's \\(\\bar{x}\\) and \\(s\\), so they describe your data and, approximately, the population it represents. And there's a twist coming: even when individual values aren't normal, <i>averages</i> of samples are close to normal. That's the central limit theorem in Chapter 4.3, and it's why the normal distribution matters even for skewed data.</p>
 <div class="summary"><b>Key points</b><ul><li>Empirical rule (normal data): about 68%, 95% and 99.7% within 1, 2 and 3 SDs.</li><li>Chebyshev (any data, k > 1): at least 1 − 1/k² within k SDs: 75% at k = 2, 88.9% at k = 3.</li><li>Skewed data break the empirical rule; Chebyshev always holds.</li><li>With the data in hand, counting beats any rule.</li></ul></div>`,
+//@@story
+story:{title:'Episode 13: A rule of thumb', panels:[
+ {bg:'meeting', board:'mean 7.9 h, SD 1.2 h', chars:[{who:'santos', x:85, mood:'think', say:'All I have is a mean and an SD. What can I say about individual students?'},{who:'linh', x:240, mood:'excited', pose:'clipboard', flip:true}]},
+ {bg:'class', board:'68 – 95 – 99.7', chars:[{who:'linh', x:85, mood:'happy', pose:'point', say:'For a bell: 68% within 1 SD, 95% within 2, 99.7% within 3.'},{who:'mateo', x:240, mood:'think', flip:true, say:'And for counselor visits? Not a bell.'}]},
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'smile', say:'Then use Chebyshev. It works for ANY shape.'},{who:'mateo', x:240, mood:'surprised', flip:true}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'think', say:'Empirical rule: precise, but bells only. Chebyshev: always true, but only a minimum.'}]}
+]},
+pictures:[
+ {at:'The empirical rule</h3>', svg:'<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A bell curve with bands at 1, 2 and 3 standard deviations labeled 68, 95 and 99.7 percent."><rect width="320" height="180" fill="#f3f7ff"/><path d="M40,150 C100,150 110,30 160,30 C210,30 220,150 280,150 Z" fill="#5b6ee1" opacity=".12"/><path d="M127,150 L127,62 C140,38 150,30 160,30 C170,30 180,38 193,62 L193,150 Z" fill="#5b6ee1" opacity=".35"/><path d="M40,150 C100,150 110,30 160,30 C210,30 220,150 280,150" fill="none" stroke="#5b6ee1" stroke-width="3"/><line x1="20" y1="150" x2="300" y2="150" stroke="#333" stroke-width="2"/>'+[[127,193,'68%',112],[94,226,'95%',134],[61,259,'99.7%',158]].map(function(b){return '<line x1="'+b[0]+'" y1="'+(b[3]-6)+'" x2="'+b[1]+'" y2="'+(b[3]-6)+'" stroke="#e8643c" stroke-width="2"/><text x="160" y="'+(b[3]-10)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#e8643c">'+b[2]+'</text>'}).join('')+'<text x="160" y="172" text-anchor="middle" font-size="11">x̄</text><text x="127" y="172" text-anchor="middle" font-size="10">−1s</text><text x="193" y="172" text-anchor="middle" font-size="10">+1s</text></svg>', caption:'The 68–95–99.7 rule: bands of 1, 2 and 3 SDs around the mean of a bell-shaped variable.'},
+ {at:'Which to use</h3>', tip:'Got the actual data? Just count. Rules of thumb are for when you only have the summary numbers.'}
+],
+challenges:[
+ {title:'Within 2 SDs, for real', who:'linh', mood:'excited', ask:'Does the 95% rule hold for our sleep data?',
+  task:'<p>Count the share of students whose distance from the mean is at most k SDs.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+x <- survey$sleep_hrs
+k <- ___
+within_k <- mean(abs(x - mean(x)) <= k * sd(x))
+round(within_k, 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+x <- survey$sleep_hrs
+k <- 2
+within_k <- mean(abs(x - mean(x)) <= k * sd(x))
+round(within_k, 3)
+`, check:String.raw`
+if (!exists("k") || k != 2) "Use k = 2 for the 95% band." else TRUE
+`, hint:'The 95% band is 2 SDs wide on each side.', win:'95.8%, right on the empirical rule. Try k = 1 and k = 3.'},
+ {title:'Chebyshev\'s guarantee', who:'rivera', mood:'smile', ask:'What does Chebyshev promise for k = 1.5, 2 and 3?',
+  task:'<p>Compute 1 − 1/k² for several k at once (R does math on whole vectors).</p>',
+  starter:String.raw`
+k <- c(1.5, 2, 3)
+cheb <- 1 - 1 / k^___
+round(cheb, 3)
+`, solution:String.raw`
+k <- c(1.5, 2, 3)
+cheb <- 1 - 1 / k^2
+round(cheb, 3)
+`, check:String.raw`
+if (!exists("cheb") || length(cheb) != 3 || any(abs(cheb - (1 - 1 / c(1.5, 2, 3)^2)) > 1e-9)) "Square k: k^2." else TRUE
+`, hint:'The formula squares k.', win:'At least 55.6%, 75% and 88.9%, for any data at all.'},
+ {title:'Counselor visits break the bell', who:'mateo', mood:'surprised', ask:'Does the 99.7% rule work for counselor visits?',
+  task:'<p>Same counting, now for the skewed variable at k = 3. Compare with 99.7% and with Chebyshev\'s 88.9%.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+v <- survey$___
+within3 <- mean(abs(v - mean(v)) <= 3 * sd(v))
+round(c(actual = within3, empirical_rule = 0.997, chebyshev_min = 1 - 1/9), 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+v <- survey$counselor_visits
+within3 <- mean(abs(v - mean(v)) <= 3 * sd(v))
+round(c(actual = within3, empirical_rule = 0.997, chebyshev_min = 1 - 1/9), 3)
+`, check:String.raw`
+if (!exists("within3") || abs(within3 - 0.975) > 0.001) "Use the counselor_visits column." else TRUE
+`, hint:'The column is <code>counselor_visits</code>.', win:'97.5%: below the bell\'s 99.7%, above Chebyshev\'s 88.9%. Chebyshev never breaks.'}
+],
+//@@end
 quiz:[
  {q:'Chebyshev guarantees at least what share within 2 SDs?',o:['50%','75%','95%'],a:1,w:'1 − 1/2² = 0.75.'},
  {q:'For bell-shaped data, the share more than 2 SDs above the mean is about:',o:['2.5%','5%','16%'],a:0,w:'5% lie outside ±2 SD, half in each tail.'},

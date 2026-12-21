@@ -130,6 +130,67 @@ chapter:`<p>The <b>normal distribution</b> is the most famous curve in statistic
 <p>The normal is a model, not a law. Counselor visits are piled up at zero with a long right tail. A normal curve with their mean (1.37) and SD (2.44) predicts that 29% of students made <i>fewer than zero</i> visits, which is impossible. Always look at the histogram and a <b>Q-Q plot</b> (the sample's percentiles against the normal's; a straight line means a good fit) before trusting a normal model. Chapter 4.2 gives a tool for non-normal data, and Chapter 4.4 shows how a log transformation can make skewed data bell-shaped.</p>
 <div class="note"><b>Samples, not populations.</b> The curve is drawn with the sample's \\(\\bar{x}\\) and \\(s\\). A different sample would give a slightly different curve. So every answer the model gives is an estimate; Module 5 shows how to put error bars on estimates like these.</div>
 <div class="summary"><b>Key points</b><ul><li>The normal is symmetric and bell-shaped, set by its mean and SD (estimated by x̄ and s).</li><li>Sums of many small independent influences tend to be normal.</li><li>Areas under the curve are probabilities: use pnorm() for areas and qnorm() for percentiles.</li><li>Check the fit with a histogram and Q-Q plot; skewed variables need other tools.</li></ul></div>`,
+//@@story
+story:{title:'Episode 12: The bell in the data', panels:[
+ {bg:'class', board:'Hours of sleep', chars:[{who:'linh', x:85, mood:'excited', pose:'point', say:'Look! Sleep makes a bell shape. Most kids near 8, fewer at the edges.'},{who:'amara', x:240, mood:'smile', flip:true}]},
+ {bg:'office', chars:[{who:'santos', x:85, mood:'worried', say:'How many students sleep under 6 hours? I need a number for the parents\' night.'},{who:'rivera', x:240, mood:'think', flip:true}]},
+ {bg:'class', board:'pnorm(6, 7.91, 1.19) = 0.053', chars:[{who:'linh', x:85, mood:'happy', pose:'clipboard', say:'The normal curve says about 5%.'},{who:'mateo', x:240, mood:'think', flip:true, say:'And the real sample?'}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'happy', pose:'wave', say:'About 4%. Close! A good model matches the data it describes.'}]}
+]},
+pictures:[
+ {at:'Where it comes from</h3>', svg:'<svg viewBox="0 0 320 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A Galton board: balls bounce off pegs and pile into a bell shape."><rect width="320" height="210" fill="#f3f7ff"/>'+Array.from({length:6},function(_,r){return Array.from({length:r+1},function(_,k){return '<circle cx="'+(160-r*16+k*32)+'" cy="'+(22+r*18)+'" r="4" fill="#5b6ee1"/>'}).join('')}).join('')+[1,4,9,13,9,4,1].map(function(h,i){return Array.from({length:h},function(_,j){return '<circle cx="'+(64+i*32)+'" cy="'+(196-j*7)+'" r="3.4" fill="#e8643c"/>'}).join('')}).join('')+'<line x1="40" y1="200" x2="280" y2="200" stroke="#333" stroke-width="2"/><text x="250" y="40" font-size="11" fill="#333">each peg:</text><text x="250" y="54" font-size="11" fill="#333">left or right</text></svg>', caption:'Each peg nudges a ball left or right. Many small random nudges add up to a bell.'},
+ {at:'When the normal model fails</h3>', tip:'Before trusting a normal curve, look: a histogram and a Q-Q plot. Points hugging the line mean the bell fits.'}
+],
+challenges:[
+ {title:'Under 6 hours, by the normal model', who:'santos', mood:'worried', ask:'Give me the normal model\'s answer and the real share.',
+  task:'<p>Use the sample\'s own mean and SD inside <code>pnorm()</code>.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+m <- mean(survey$sleep_hrs); s <- sd(survey$sleep_hrs)
+model_share  <- pnorm(___, mean = m, sd = s)
+sample_share <- mean(survey$sleep_hrs < 6)
+round(c(model = model_share, sample = sample_share), 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+m <- mean(survey$sleep_hrs); s <- sd(survey$sleep_hrs)
+model_share  <- pnorm(6, mean = m, sd = s)
+sample_share <- mean(survey$sleep_hrs < 6)
+round(c(model = model_share, sample = sample_share), 3)
+`, check:String.raw`
+s0 <- read.csv("school_survey.csv")$sleep_hrs
+if (!exists("model_share") || abs(model_share - pnorm(6, mean(s0), sd(s0))) > 1e-9) "Ask pnorm() about 6 hours." else TRUE
+`, hint:'The cutoff is 6 hours.', win:'Model 5.3%, sample 3.8%: close enough to trust the curve for this variable.'},
+ {title:'The model\'s 90th percentile', who:'amara', mood:'smile', ask:'How many hours puts me in the top 10%?',
+  task:'<p><code>qnorm()</code> runs <code>pnorm()</code> backwards: give it an area, get a value.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+m <- mean(survey$sleep_hrs); s <- sd(survey$sleep_hrs)
+top10 <- qnorm(___, mean = m, sd = s)
+round(c(model = top10, sample = unname(quantile(survey$sleep_hrs, 0.9))), 2)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+m <- mean(survey$sleep_hrs); s <- sd(survey$sleep_hrs)
+top10 <- qnorm(0.90, mean = m, sd = s)
+round(c(model = top10, sample = unname(quantile(survey$sleep_hrs, 0.9))), 2)
+`, check:String.raw`
+s0 <- read.csv("school_survey.csv")$sleep_hrs
+if (!exists("top10") || abs(top10 - qnorm(0.9, mean(s0), sd(s0))) > 1e-9) "The top 10% starts at the 90th percentile: 0.90." else TRUE
+`, hint:'Top 10% means 90% of the area is to the left.', win:'About 9.4 hours, by both the model and the sample.'},
+ {title:'A Q-Q plot: does the bell fit?', who:'linh', mood:'think', ask:'Let\'s test the fit with a picture, for sleep AND counselor visits.',
+  task:'<p>Draw a Q-Q plot for one variable, then switch to <code>counselor_visits</code> and compare.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+q <- qqnorm(survey$___, main = "Q-Q plot")
+qqline(survey$sleep_hrs, col = "red", lwd = 2)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+q <- qqnorm(survey$sleep_hrs, main = "Q-Q plot")
+qqline(survey$sleep_hrs, col = "red", lwd = 2)
+`, check:String.raw`
+if (!exists("q") || length(q$y) != 600) "Draw the Q-Q plot of a survey column, such as sleep_hrs." else TRUE
+`, hint:'Start with <code>sleep_hrs</code>. Later, change both lines to <code>counselor_visits</code>.', win:'Sleep hugs the line. Counselor visits bend away sharply: not normal.'}
+],
+//@@end
 quiz:[
  {q:'In a normal distribution, the mean and median are:',o:['Equal','Different, the mean is larger','Unrelated'],a:0,w:'Symmetry puts the mean, median and mode at the same point.'},
  {q:'pnorm(8, 7.9, 1.2) returns:',o:['The height of the curve at 8','The share of the model below 8','The 8th percentile'],a:1,w:'pnorm gives the area to the left.'},

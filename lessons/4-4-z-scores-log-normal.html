@@ -176,6 +176,72 @@ chapter:`<p>A middle-school student scores 4.0 on a 1-to-5 stigma scale and 15 o
 <li>Centering makes 0 meaningful; grand-mean and group-mean centering answer different questions.</li>
 <li>Logs pull in right tails and turn ratios into differences, but change the scale of interpretation.</li>
 <li>Keep originals, transform for a reason, and report exactly what you did.</li></ul></div>`,
+//@@story
+story:{title:'Episode 15: Apples and oranges', panels:[
+ {bg:'class', board:'stigma 1–5   literacy 0–20', chars:[{who:'amara', x:85, mood:'think', say:'I scored 2 on stigma and 14 on literacy. Which is more unusual?'},{who:'mateo', x:240, mood:'surprised', flip:true, say:'Different scales! You can\'t compare them.'}]},
+ {bg:'class', board:'z = (x − x̄) / s', chars:[{who:'linh', x:85, mood:'excited', pose:'point', say:'Yes you can: count how many SDs from the mean!'},{who:'amara', x:240, mood:'happy', flip:true}]},
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'think', say:'And counselor visits? Take the log first. Skewed counts get tamer.'},{who:'linh', x:240, mood:'smile', flip:true, pose:'clipboard'}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'happy', say:'z-scores are a universal unit: "how unusual," on any scale.'}]}
+]},
+pictures:[
+ {at:'z-scores: the universal unit</h3>', tip:'A z of +2 means two standard deviations above the mean, whether you measured hours, points or dollars.'},
+ {at:'The log-normal distribution</h3>', panel:{bg:'class', board:'log(visits + 1)', chars:[{who:'mateo', x:85, mood:'surprised', say:'The log squished the long tail!'},{who:'linh', x:240, mood:'excited', flip:true, pose:'clipboard', say:'Multiplying turns into adding.'}]}, caption:'Logs pull in long right tails, which often makes skewed data look more like a bell.'}
+],
+challenges:[
+ {title:'Amara\'s z-scores', who:'amara', mood:'think', ask:'Is my stigma of 2 or my literacy of 14 more unusual?',
+  task:'<p>z = (value − mean) / SD. Compute both using the pre-program columns.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+z_stigma <- (2 - mean(survey$stigma_pre)) / sd(survey$stigma_pre)
+z_mhl    <- (14 - mean(survey$mhl_pre)) / ___(survey$mhl_pre)
+round(c(stigma = z_stigma, literacy = z_mhl), 2)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+z_stigma <- (2 - mean(survey$stigma_pre)) / sd(survey$stigma_pre)
+z_mhl    <- (14 - mean(survey$mhl_pre)) / sd(survey$mhl_pre)
+round(c(stigma = z_stigma, literacy = z_mhl), 2)
+`, check:String.raw`
+s0 <- read.csv("school_survey.csv")
+if (!exists("z_mhl") || abs(z_mhl - (14 - mean(s0$mhl_pre)) / sd(s0$mhl_pre)) > 1e-9) "Divide by the SD of mhl_pre." else TRUE
+`, hint:'Divide by the standard deviation.', win:'Now both are on the same scale: the larger absolute z is the more unusual score.'},
+ {title:'Standardize a whole column', who:'linh', mood:'excited', ask:'Can R do that for every student at once?',
+  task:'<p><code>scale()</code> turns a column into z-scores. Check that the result has mean 0 and SD 1.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+z_sleep <- as.numeric(___(survey$sleep_hrs))
+round(c(mean = mean(z_sleep), sd = sd(z_sleep)), 3)
+range(z_sleep)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+z_sleep <- as.numeric(scale(survey$sleep_hrs))
+round(c(mean = mean(z_sleep), sd = sd(z_sleep)), 3)
+range(z_sleep)
+`, check:String.raw`
+if (!exists("z_sleep") || abs(mean(z_sleep)) > 1e-9 || abs(sd(z_sleep) - 1) > 1e-9) "Use scale() to standardize." else TRUE
+`, hint:'The function is <code>scale()</code>.', win:'Mean 0, SD 1. The shortest sleeper is about 2.9 SDs below average.'},
+ {title:'Tame the tail with a log', who:'rivera', mood:'think', ask:'Show me counselor visits before and after a log.',
+  task:'<p>Visits include zeros, and log(0) is −Inf, so add 1 first. Draw both histograms side by side.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+v <- survey$counselor_visits
+log_v <- log(v + ___)
+par(mfrow = c(1, 2))
+hist(v, breaks = 20, col = "#e8643c", main = "Visits", xlab = "visits")
+hist(log_v, breaks = 20, col = "#5b6ee1", main = "log(visits + 1)", xlab = "log scale")
+par(mfrow = c(1, 1))
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+v <- survey$counselor_visits
+log_v <- log(v + 1)
+par(mfrow = c(1, 2))
+hist(v, breaks = 20, col = "#e8643c", main = "Visits", xlab = "visits")
+hist(log_v, breaks = 20, col = "#5b6ee1", main = "log(visits + 1)", xlab = "log scale")
+par(mfrow = c(1, 1))
+`, check:String.raw`
+if (!exists("log_v") || any(!is.finite(log_v)) || abs(max(log_v) - log(21)) > 1e-9) "Add 1 before taking the log." else TRUE
+`, hint:'Add 1 so that zero visits becomes log(1) = 0.', win:'The tail is pulled in. Still piled at zero, though: a log helps, but it can\'t fix everything.'}
+],
+//@@end
 quiz:[
  {q:'A student scores 65 on a test with mean 75 and SD 5. Their z-score is:',o:['−2','−0.5','2'],a:0,w:'(65 − 75) / 5 = −2. Negative means below the mean.'},
  {q:'After converting a skewed variable to z-scores, the distribution is:',o:['Normal','Still skewed, with mean 0 and SD 1','Uniform'],a:1,w:'A z-transform shifts and rescales values. It can\'t change the shape.'},

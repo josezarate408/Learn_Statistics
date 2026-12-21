@@ -150,6 +150,59 @@ chapter:`<p>Chapter 3.1 found probabilities for single events. A <b>probability 
 <li><code>q</code>: the value at a given cumulative probability (the inverse of <code>p</code>)</li>
 <li><code>r</code>: random draws, for simulation: <code>rbinom(1000, 10, 0.32)</code></li></ul>
 <div class="summary"><b>Key points</b><ul><li>A distribution gives the probability of every outcome; discrete distributions are bars that sum to 1.</li><li>Bernoulli: one trial, mean p. Binomial: successes in n trials, mean np, variance np(1 − p).</li><li>Poisson: events in an interval, mean = variance = λ.</li><li>Check a model against the sample; extra spread (overdispersion) means the simple model's assumptions fail.</li></ul></div>`,
+//@@story
+story:{title:'Episode 9: Six hands in the air', panels:[
+ {bg:'class', board:'Who talked to a counselor this year?', chars:[{who:'amara', x:85, mood:'surprised', say:'Six of the ten kids in my advisory raised their hands!'},{who:'mateo', x:240, mood:'surprised', flip:true}]},
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'think', say:'If each student has a 32% chance, is six out of ten unusual?'},{who:'linh', x:240, mood:'excited', pose:'clipboard', flip:true, say:'That\'s a binomial question!'}]},
+ {bg:'class', board:'P(X ≥ 6) = 0.064', chars:[{who:'linh', x:85, mood:'happy', pose:'point', say:'It happens in only about 1 class in 16.'},{who:'amara', x:240, mood:'excited', flip:true, say:'So my advisory might be special!'}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'happy', say:'d gives one bar, p adds up bars, q goes backwards, r simulates.'}]}
+]},
+pictures:[
+ {at:'The Poisson distribution: events in an interval</h3>', tip:'Bernoulli: one coin. Binomial: count heads in n coins. Poisson: count events in a stretch of time.'},
+ {at:'Distributions in R</h3>', panel:{bg:'office', alt:'Ms. Rivera\'s calendar with walk-in counts per afternoon.', prop:'<rect x="150" y="30" width="150" height="120" rx="6" fill="#fff" stroke="#999" stroke-width="2"/><rect x="150" y="30" width="150" height="22" rx="6" fill="#e8643c"/><text x="225" y="46" text-anchor="middle" font-size="12" fill="#fff" font-weight="700">Walk-ins</text><text x="225" y="82" text-anchor="middle" font-size="16">2  0  1  3  1</text><text x="225" y="112" text-anchor="middle" font-size="16">1  2  0  1  2</text><text x="225" y="140" text-anchor="middle" font-size="11" fill="#666">average 1.3 per afternoon</text>', chars:[{who:'rivera', x:70, mood:'smile', say:'Walk-ins per afternoon: a Poisson count.', bx:100}]}, caption:'Counts of events in equal time windows are the Poisson\'s home turf.'}
+],
+challenges:[
+ {title:'Exactly 3 out of 10', who:'linh', mood:'excited', ask:'What\'s the chance exactly 3 of 10 students sought help?',
+  task:'<p><code>dbinom(k, size, prob)</code> gives the probability of exactly k successes.</p>',
+  starter:String.raw`
+p3 <- dbinom(___, size = 10, prob = 0.32)
+round(p3, 3)
+`, solution:String.raw`
+p3 <- dbinom(3, size = 10, prob = 0.32)
+round(p3, 3)
+`, check:String.raw`
+if (!exists("p3") || abs(p3 - dbinom(3, 10, 0.32)) > 1e-12) "Ask dbinom() for k = 3." else TRUE
+`, hint:'k is the number of successes you want: 3.', win:'About 0.26, the most likely single count.'},
+ {title:'Six or more', who:'amara', mood:'surprised', ask:'And six or more, like my advisory?',
+  task:'<p><code>pbinom(q, size, prob)</code> adds up bars from 0 to q. Six or more is everything <i>above</i> 5.</p>',
+  starter:String.raw`
+p6plus <- 1 - pbinom(___, size = 10, prob = 0.32)
+round(p6plus, 3)
+`, solution:String.raw`
+p6plus <- 1 - pbinom(5, size = 10, prob = 0.32)
+round(p6plus, 3)
+`, check:String.raw`
+if (!exists("p6plus") || abs(p6plus - (1 - pbinom(5, 10, 0.32))) > 1e-12) "1 minus P(X ≤ 5) gives P(X ≥ 6)." else TRUE
+`, hint:'P(X ≥ 6) = 1 − P(X ≤ 5).', win:'0.064: about 1 advisory in 16.'},
+ {title:'Simulate 10,000 advisories', who:'mateo', mood:'think', ask:'Show me a picture of all the possible classes.',
+  task:'<p>Simulate 10,000 classes of 10 with <code>rbinom()</code>, draw the bar chart, and check the share with 6 or more.</p>',
+  starter:String.raw`
+set.seed(3)
+classes <- rbinom(10000, size = 10, prob = ___)
+barplot(table(classes), col = "#7a5af0", main = "10,000 simulated advisories",
+        xlab = "Students who sought help")
+mean(classes >= 6)
+`, solution:String.raw`
+set.seed(3)
+classes <- rbinom(10000, size = 10, prob = 0.32)
+barplot(table(classes), col = "#7a5af0", main = "10,000 simulated advisories",
+        xlab = "Students who sought help")
+mean(classes >= 6)
+`, check:String.raw`
+if (!exists("classes") || length(classes) != 10000 || abs(mean(classes) - 3.2) > 0.1) "Use prob = 0.32." else TRUE
+`, hint:'Each student\'s chance is 0.32.', win:'The simulated share of 6+ is close to 0.064. Simulation and formula agree.'}
+],
+//@@end
 quiz:[
  {q:'Which distribution describes the number of students, out of 25, who return a consent form?',o:['Bernoulli','Binomial','Poisson'],a:1,w:'A fixed number of yes/no trials.'},
  {q:'A Poisson distribution has mean 4. Its variance is:',o:['2','4','16'],a:1,w:'For a Poisson, variance equals the mean.'},

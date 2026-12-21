@@ -191,6 +191,81 @@ chapter:`<p>In real research you never know the truth. You collect one sample, c
 <li>Monte Carlo repetition approximates a statistic's sampling distribution.</li>
 <li>Larger samples give estimates that cluster more tightly around the truth.</li>
 <li>Simulation results are only as relevant as the data-generating process behind them.</li></ul></div>`,
+//@@story
+story:{title:'Episode 11: Too tangled for a formula', panels:[
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'worried', say:'Students wait outside my door during drop-in hours. How long, worst case?'},{who:'santos', x:240, mood:'think', flip:true}]},
+ {bg:'class', board:'arrive? busy? wait?', chars:[{who:'linh', x:85, mood:'think', pose:'chin', say:'Arrivals are random, visit lengths are random… no formula for that.'},{who:'mateo', x:240, mood:'excited', flip:true, say:'So let\'s FAKE 5,000 afternoons!'}]},
+ {bg:'office', chars:[{who:'linh', x:85, mood:'excited', pose:'clipboard', say:'In 2 of 5 afternoons, someone waits over 30 minutes.'},{who:'rivera', x:240, mood:'surprised', flip:true, say:'I need a second counselor!'}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'happy', pose:'wave', say:'Can\'t solve it? Simulate it, repeat it, count it.'}]}
+]},
+pictures:[
+ {at:'Pseudo-random numbers and seeds</h3>', tip:'<code>set.seed()</code> makes "random" results repeatable. Same seed, same numbers, every time.'},
+ {at:'A Monte Carlo model of a real process</h3>', panel:{bg:'hall', alt:'Students waiting in a line outside the counselor\'s door.', prop:'<rect x="230" y="60" width="70" height="140" rx="4" fill="#bc6c25"/><circle cx="288" cy="132" r="4" fill="#ffd166"/><rect x="238" y="70" width="54" height="22" rx="3" fill="#fff"/><text x="265" y="85" text-anchor="middle" font-size="9">COUNSELOR</text>', chars:[{who:'amara', x:60, mood:'worried', scale:0.8},{who:'mateo', x:130, mood:'think', scale:0.8, think:'How long will this take?'},{who:'linh', x:195, mood:'smile', scale:0.8}]}, caption:'Each simulated afternoon builds a timeline like this, one random arrival and visit at a time.'}
+],
+challenges:[
+ {title:'Roll a die 10,000 times', who:'mateo', mood:'excited', ask:'Is a 6 really 1 in 6?',
+  task:'<p><code>sample()</code> draws from a set of values. With <code>replace = TRUE</code> a value can be drawn again.</p>',
+  starter:String.raw`
+set.seed(1)
+rolls <- sample(1:6, 10000, replace = ___)
+share_six <- mean(rolls == 6)
+round(c(simulated = share_six, exact = 1/6), 4)
+`, solution:String.raw`
+set.seed(1)
+rolls <- sample(1:6, 10000, replace = TRUE)
+share_six <- mean(rolls == 6)
+round(c(simulated = share_six, exact = 1/6), 4)
+`, check:String.raw`
+if (!exists("rolls") || length(rolls) != 10000) "Draw 10,000 rolls with replacement." else TRUE
+`, hint:'A die can land on 6 more than once, so values must be replaceable.', win:'Close to 0.1667. More rolls, closer answer.'},
+ {title:'How much do sample means wobble?', who:'linh', mood:'think', ask:'If we surveyed 30 random students, how far off could their average sleep be?',
+  task:'<p>Draw 30 students from the survey 1,000 times, store each mean, and draw the histogram.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+set.seed(4)
+means <- replicate(1000, mean(sample(survey$sleep_hrs, ___)))
+hist(means, breaks = 30, col = "#7a5af0", main = "1,000 sample means (n = 30)", xlab = "Mean sleep")
+round(c(center = mean(means), spread = sd(means)), 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+set.seed(4)
+means <- replicate(1000, mean(sample(survey$sleep_hrs, 30)))
+hist(means, breaks = 30, col = "#7a5af0", main = "1,000 sample means (n = 30)", xlab = "Mean sleep")
+round(c(center = mean(means), spread = sd(means)), 3)
+`, check:String.raw`
+if (!exists("means") || length(means) != 1000 || sd(means) < 0.15 || sd(means) > 0.28) "Each sample should have 30 students." else TRUE
+`, hint:'The sample size is 30.', win:'The means cluster near 7.9 with a spread of about 0.2 hours. Try 300 instead of 30.'},
+ {title:'Simulate the drop-in afternoon', who:'rivera', mood:'worried', ask:'What if a second counselor halved the visit time to 10 minutes?',
+  task:'<p>The simulation from the R lab, compacted. Change the average visit length from 20 to 10 minutes and compare the chance of a 30-minute wait.</p>',
+  starter:String.raw`
+set.seed(2024)
+visit_minutes <- ___
+one_afternoon <- function() {
+  arrivals <- cumsum(rexp(30, rate = 0.03)); arrivals <- arrivals[arrivals < 180]
+  free_at <- 0; waits <- 0
+  for (t in arrivals) { start <- max(t, free_at); waits <- c(waits, start - t); free_at <- start + rexp(1, 1 / visit_minutes) }
+  max(waits)
+}
+longest <- replicate(3000, one_afternoon())
+p_long_wait <- mean(longest > 30)
+round(p_long_wait, 3)
+`, solution:String.raw`
+set.seed(2024)
+visit_minutes <- 10
+one_afternoon <- function() {
+  arrivals <- cumsum(rexp(30, rate = 0.03)); arrivals <- arrivals[arrivals < 180]
+  free_at <- 0; waits <- 0
+  for (t in arrivals) { start <- max(t, free_at); waits <- c(waits, start - t); free_at <- start + rexp(1, 1 / visit_minutes) }
+  max(waits)
+}
+longest <- replicate(3000, one_afternoon())
+p_long_wait <- mean(longest > 30)
+round(p_long_wait, 3)
+`, check:String.raw`
+if (!exists("visit_minutes") || visit_minutes != 10) "Set visit_minutes to 10." else if (!exists("p_long_wait") || p_long_wait > 0.2) "Something is off: shorter visits should make long waits rare." else TRUE
+`, hint:'Put 10 in the blank.', win:'The chance of a 30-minute wait drops from about 2 in 5 to about 1 in 11. Simulation lets you test a staffing idea before trying it on real students.'}
+],
+//@@end
 quiz:[
  {q:'Why set a seed before simulating?',o:['It makes the numbers more random','It makes results reproducible','It makes the sample larger'],a:1,w:'The seed fixes the starting point of the random number generator, so the same code gives the same numbers.'},
  {q:'You simulate 1000 samples of n = 10 and 1000 samples of n = 100. Which set of means varies more?',o:['n = 10','n = 100','They vary equally'],a:0,w:'Smaller samples give noisier estimates, so their means spread out more around the true value.'},

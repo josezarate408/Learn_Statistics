@@ -166,6 +166,75 @@ chapter:`<p>You surveyed 600 students and found an average stigma score of 2.88.
 <li>The CLT says sample means are approximately normal for large n, whatever the population's shape.</li>
 <li>Skewed populations need larger samples for the approximation to hold; the bootstrap is an alternative.</li>
 <li>Clustered observations inflate the true SE by the design effect.</li></ul></div>`,
+//@@story
+story:{title:'Episode 14: The magic of averages', panels:[
+ {bg:'class', board:'counselor visits: very skewed', chars:[{who:'mateo', x:85, mood:'worried', say:'Counselor visits are totally lopsided. Can we even use bell-curve math?'},{who:'linh', x:240, mood:'think', flip:true}]},
+ {bg:'class', board:'mean of 50 students, 1,000 times', chars:[{who:'linh', x:85, mood:'excited', pose:'point', say:'Watch: average 50 students, repeat 1,000 times…'},{who:'amara', x:240, mood:'surprised', flip:true, say:'The AVERAGES make a bell!'}]},
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'smile', say:'That\'s the central limit theorem. Averages are well-behaved even when people aren\'t.'},{who:'santos', x:240, mood:'happy', flip:true}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'happy', pose:'wave', say:'Standard error = s / √n. Four times the students, half the wobble.'}]}
+]},
+pictures:[
+ {at:'The spread: the standard error</h3>', tip:'The SD describes students. The standard error describes <i>sample means</i>: how much your average would wobble from sample to sample.'},
+ {at:'The shape: the central limit theorem</h3>', svg:'<svg viewBox="0 0 320 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Left: a skewed histogram of counselor visits. Right: a bell-shaped histogram of sample means."><rect width="320" height="170" fill="#f3f7ff"/>'+[110,36,20,12,10,4,3,2,2,1].map(function(h,i){return '<rect x="'+(14+i*13)+'" y="'+(140-h)+'" width="11" height="'+h+'" fill="#e8643c"/>'}).join('')+[3,9,22,44,70,84,70,44,22,9,3].map(function(h,i){return '<rect x="'+(180+i*12)+'" y="'+(140-h)+'" width="10" height="'+h+'" fill="#5b6ee1"/>'}).join('')+'<text x="78" y="160" text-anchor="middle" font-size="11">students: skewed</text><text x="246" y="160" text-anchor="middle" font-size="11">means of 50: bell</text><path d="M150,80 L172,80" stroke="#333" stroke-width="2"/><path d="M168,75 L174,80 L168,85" fill="none" stroke="#333" stroke-width="2"/></svg>', caption:'Individual values can be lopsided; their averages still pile up in a bell.'}
+],
+challenges:[
+ {title:'Averages of a skewed variable', who:'linh', mood:'excited', ask:'Let\'s watch the bell appear from counselor visits.',
+  task:'<p>Take 1,000 samples of n students, store each mean, and draw them. Try n = 2, then n = 50.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+set.seed(5)
+n <- ___
+means <- replicate(1000, mean(sample(survey$counselor_visits, n)))
+hist(means, breaks = 30, col = "#5b6ee1", main = paste("Means of", n, "students"), xlab = "Mean visits")
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+set.seed(5)
+n <- 50
+means <- replicate(1000, mean(sample(survey$counselor_visits, n)))
+hist(means, breaks = 30, col = "#5b6ee1", main = paste("Means of", n, "students"), xlab = "Mean visits")
+`, check:String.raw`
+if (!exists("means") || length(means) != 1000 || !exists("n") || n < 2) "Pick a sample size n of 2 or more." else TRUE
+`, hint:'Any whole number works. Compare 2 with 50.', win:'Small n: still skewed. n = 50: a bell. That is the central limit theorem in action.'},
+ {title:'The standard error formula vs. reality', who:'mateo', mood:'think', ask:'Does s / √n really predict the wobble?',
+  task:'<p>Compare the SD of 1,000 simulated means of 50 students with the formula <code>sd(x) / sqrt(n)</code>.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+x <- survey$counselor_visits
+set.seed(6)
+means <- replicate(1000, mean(sample(x, 50)))
+se_formula <- sd(x) / sqrt(___)
+round(c(simulated = sd(means), formula = se_formula), 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+x <- survey$counselor_visits
+set.seed(6)
+means <- replicate(1000, mean(sample(x, 50)))
+se_formula <- sd(x) / sqrt(50)
+round(c(simulated = sd(means), formula = se_formula), 3)
+`, check:String.raw`
+if (!exists("se_formula") || abs(se_formula - sd(read.csv("school_survey.csv")$counselor_visits) / sqrt(50)) > 1e-9) "n is 50." else TRUE
+`, hint:'The square root of the sample size, 50.', win:'Almost identical. (Slightly smaller in the simulation, because we sample from a finite group of 600.)'},
+ {title:'The law of large numbers', who:'amara', mood:'smile', ask:'Does the running average settle down as we add students?',
+  task:'<p>Shuffle the sleep values, then compute the running mean after 1, 2, 3, … students and plot it.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+set.seed(7)
+x <- sample(survey$sleep_hrs)
+running <- cumsum(x) / seq_along(___)
+plot(running, type = "l", col = "#5b6ee1", lwd = 2, xlab = "Students so far", ylab = "Running mean")
+abline(h = mean(x), lty = 2)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+set.seed(7)
+x <- sample(survey$sleep_hrs)
+running <- cumsum(x) / seq_along(x)
+plot(running, type = "l", col = "#5b6ee1", lwd = 2, xlab = "Students so far", ylab = "Running mean")
+abline(h = mean(x), lty = 2)
+`, check:String.raw`
+if (!exists("running") || length(running) != 600 || abs(running[600] - mean(read.csv("school_survey.csv")$sleep_hrs)) > 1e-9) "Divide the running sum by 1, 2, 3, ... using seq_along(x)." else TRUE
+`, hint:'<code>seq_along(x)</code> gives 1, 2, 3, … up to the length of <code>x</code>.', win:'Wild at first, then it settles: more data, more stable averages.'}
+],
+//@@end
 quiz:[
  {q:'Your sample has s = 10 and n = 25. What is the estimated standard error of the mean?',o:['0.4','2','10'],a:1,w:'SE = s / √n = 10 / √25 = 10 / 5 = 2.'},
  {q:'The central limit theorem says that, for large n:',o:['The data become normal','The sample means are approximately normal','The SD shrinks to 0'],a:1,w:'The CLT is about the distribution of the sample mean, not the raw data.'},
