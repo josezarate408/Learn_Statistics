@@ -214,6 +214,75 @@ chapter:`<p>Chapter 7.2 showed how to fit a regression and interpret its coeffic
 <li>Hierarchical regression tests planned blocks with the R² change F test on the same cases.</li>
 <li>AIC and BIC compare models by fit and complexity; lower is better.</li>
 <li>Stepwise selection overfits, distorts inference and can discard the effect you care about.</li></ul></div>`,
+//@@story
+story:{title:'Episode 26: Is the model any good?', panels:[
+ {bg:'meeting', board:'R² = 0.09', chars:[{who:'santos', x:85, mood:'worried', say:'Nine percent explained? Is that terrible?'},{who:'rivera', x:240, mood:'think', flip:true}]},
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'smile', say:'For human behavior, that\'s normal. What matters is how big the typical miss is.'},{who:'linh', x:240, mood:'excited', flip:true, pose:'clipboard', say:'About 1.2 points!'}]},
+ {bg:'class', board:'residuals vs fitted', chars:[{who:'mateo', x:85, mood:'think', pose:'point', say:'And no weird pattern in the leftovers?'},{who:'linh', x:240, mood:'happy', flip:true, say:'A shapeless cloud. Good sign!'}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'think', say:'Predicting ONE student? Use a prediction interval. It\'s much wider.'}]}
+]},
+pictures:[
+ {at:'Testing on data the model hasn', tip:'Train on part of the data, test on the rest. Good on training but bad on test = overfitting.'},
+ {at:'Residual plots: checking the model', svg:'<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two residual plots: a shapeless cloud labeled good, and a curved funnel labeled problem."><rect width="320" height="140" fill="#f3f7ff"/><rect x="12" y="10" width="140" height="100" fill="#fff" stroke="#ccc"/><line x1="12" y1="60" x2="152" y2="60" stroke="#999" stroke-dasharray="4 3"/>'+Array.from({length:26},function(_,i){return '<circle cx="'+(20+(i*29)%126)+'" cy="'+(60+((i*41)%50-25))+'" r="3" fill="#1d7a4c"/>'}).join('')+'<rect x="168" y="10" width="140" height="100" fill="#fff" stroke="#ccc"/><line x1="168" y1="60" x2="308" y2="60" stroke="#999" stroke-dasharray="4 3"/>'+Array.from({length:26},function(_,i){var x=i/25;return '<circle cx="'+(176+x*126)+'" cy="'+(60-60*(x-0.5)*(x-0.5)*3+30+((i*37)%9-4)*x*3)+'" r="3" fill="#b3261e"/>'}).join('')+'<text x="82" y="128" text-anchor="middle" font-size="12" font-weight="700" fill="#1d7a4c">good: no pattern</text><text x="238" y="128" text-anchor="middle" font-size="12" font-weight="700" fill="#b3261e">problem: a curve</text></svg>', caption:'Residuals should look like noise. A curve or funnel means the model is missing something.'}
+],
+challenges:[
+ {title:'R² and the typical miss', who:'santos', mood:'worried', ask:'Give me R² and the residual standard error.',
+  task:'<p><code>summary(fit)</code> stores both: <code>$r.squared</code> and <code>$sigma</code>.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+fit <- lm(help_intent ~ family_support + stigma_pre + condition, data = survey)
+s <- summary(fit)
+miss <- s$___
+round(c(R2 = s$r.squared, typical_miss = miss), 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+fit <- lm(help_intent ~ family_support + stigma_pre + condition, data = survey)
+s <- summary(fit)
+miss <- s$sigma
+round(c(R2 = s$r.squared, typical_miss = miss), 3)
+`, check:String.raw`
+if (!exists("miss") || !exists("fit") || !is.numeric(miss) || abs(miss - summary(fit)$sigma) > 1e-12) "Pull out sigma from the summary." else TRUE
+`, hint:'The residual standard error is called <code>sigma</code>.', win:'R² ≈ 0.09 and a typical miss of about 1.2 points on a 1–7 scale.'},
+ {title:'Residual plot', who:'mateo', mood:'think', ask:'Do the leftovers have a pattern?',
+  task:'<p>Plot residuals against fitted values. You want a shapeless cloud around zero.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+fit <- lm(help_intent ~ family_support + stigma_pre + condition, data = survey)
+r <- ___(fit)
+plot(fitted(fit), r, pch = 16, col = "#1d7a4c66",
+     xlab = "Fitted values", ylab = "Residuals")
+abline(h = 0, lty = 2)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+fit <- lm(help_intent ~ family_support + stigma_pre + condition, data = survey)
+r <- resid(fit)
+plot(fitted(fit), r, pch = 16, col = "#1d7a4c66",
+     xlab = "Fitted values", ylab = "Residuals")
+abline(h = 0, lty = 2)
+`, check:String.raw`
+if (!exists("r") || !exists("fit") || !isTRUE(all.equal(r, resid(fit)))) "Use resid() to get the residuals." else TRUE
+`, hint:'The function for residuals is <code>resid()</code>.', win:'Diagonal stripes come from the 1–7 scale\'s whole numbers; otherwise no clear curve.'},
+ {title:'Confidence vs. prediction interval', who:'linh', mood:'excited', ask:'For a new CRMHL student with support 4 and stigma 3: how sure are we?',
+  task:'<p>Compare <code>interval = "confidence"</code> (the average student like this) with <code>"prediction"</code> (one student).</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+fit <- lm(help_intent ~ family_support + stigma_pre + condition, data = survey)
+new <- data.frame(family_support = 4, stigma_pre = 3, condition = "CRMHL")
+ci <- predict(fit, new, interval = "confidence")
+pi <- predict(fit, new, interval = "___")
+round(rbind(confidence = ci, prediction = pi), 2)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+fit <- lm(help_intent ~ family_support + stigma_pre + condition, data = survey)
+new <- data.frame(family_support = 4, stigma_pre = 3, condition = "CRMHL")
+ci <- predict(fit, new, interval = "confidence")
+pi <- predict(fit, new, interval = "prediction")
+round(rbind(confidence = ci, prediction = pi), 2)
+`, check:String.raw`
+if (!exists("pi") || !is.matrix(pi) || (pi[1, "upr"] - pi[1, "lwr"]) < 3) "Ask for interval = \"prediction\"." else TRUE
+`, hint:'The word is <code>"prediction"</code>.', win:'The average is pinned down to a few tenths; one student could land anywhere in a range almost 5 points wide.'}
+],
+//@@end
 quiz:[
  {q:'A case has very high leverage but lies right on the regression line. Its Cook\'s distance will be:',o:['Large','Small','Exactly 1'],a:1,w:'Cook\'s distance needs a large residual as well as leverage. On the line, the residual is near zero.'},
  {q:'A predictor has VIF = 9. Its standard error is inflated by a factor of about:',o:['3','9','81'],a:0,w:'The SE is inflated by √VIF = 3.'},

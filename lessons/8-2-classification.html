@@ -147,6 +147,87 @@ chapter:`<p>Chapter 8.1 fit a logistic regression that gives each student a prob
 <p>Any model can memorize its training data. What matters is performance on new students. That's why the R lab uses a <b>train/test split</b>: fit on one part, evaluate on the rest. <b>Cross-validation</b> repeats this with different held-out folds and averages the results. Machine learning practitioners rely on these checks because they work for any model, however complicated; statisticians use them alongside the coefficient interpretations of Chapter 8.1.</p>
 <div class="note"><b>Fairness check.</b> A model can be accurate overall and still miss one group far more often, for example students from a language group underrepresented in the training data. Before using any model for decisions about people, compare recall and false-positive rates across groups.</div>
 <div class="summary"><b>Key points</b><ul><li>False positives (false alarms) and false negatives (missed alarms) usually have different costs.</li><li>Accuracy can look high while the model is useless; compare it with the always-majority baseline.</li><li>Precision and recall trade off as the threshold moves; choose it from the costs.</li><li>ROC curves and AUC summarize ranking quality across all thresholds.</li><li>Always evaluate on held-out data: train/test splits or cross-validation.</li></ul></div>`,
+//@@story
+story:{title:'Episode 28: The early-warning model', panels:[
+ {bg:'meeting', board:'Model accuracy: 70%', chars:[{who:'santos', x:85, mood:'excited', pose:'point', say:'Seventy percent accurate! Let\'s use it to flag students.'},{who:'linh', x:240, mood:'think', flip:true}]},
+ {bg:'class', board:'always say "no": 68% accurate', chars:[{who:'linh', x:85, mood:'surprised', pose:'point', say:'A model that ALWAYS says "no" gets 68%!'},{who:'mateo', x:240, mood:'surprised', flip:true}]},
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'think', say:'Missing a struggling student is worse than an extra check-in. Let\'s lower the threshold.'},{who:'amara', x:240, mood:'smile', flip:true}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'think', say:'Accuracy hides two kinds of mistakes. Look at the whole confusion matrix.'}]}
+]},
+pictures:[
+ {at:'Two ways to be wrong</h3>', panel:{bg:'#eaf4e4', alt:'A sheep field with a wolf alarm that rings when there is no wolf, and stays quiet when there is one.', prop:'<rect x="200" y="60" width="40" height="70" rx="6" fill="#adb5bd"/><circle cx="220" cy="80" r="12" fill="#e63946"/><path d="M200,70 q-14,10 0,20 M240,70 q14,10 0,20" stroke="#e63946" stroke-width="3" fill="none"/><ellipse cx="270" cy="190" rx="22" ry="14" fill="#fff" stroke="#999"/><circle cx="290" cy="182" r="7" fill="#555"/><ellipse cx="200" cy="200" rx="20" ry="13" fill="#fff" stroke="#999"/><circle cx="182" cy="193" r="6" fill="#555"/>', chars:[{who:'mateo', x:70, mood:'surprised', say:'It rang, but there\'s no wolf! A false positive.', bx:110}]}, caption:'False alarms (false positives) and missed alarms (false negatives) rarely cost the same.'},
+ {at:'Thresholds and trade-offs</h3>', tip:'Lower the threshold: catch more real cases (recall up), but raise more false alarms (precision down).'}
+],
+challenges:[
+ {title:'Build a confusion matrix', who:'linh', mood:'excited', ask:'Fit the model and cross-tabulate predictions with reality.',
+  task:'<p>Predict "yes" when the probability is at least 0.3, then make the table.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+d <- na.omit(survey[, c("sought_help", "condition", "stigma_pre", "family_support")])
+fit <- glm(sought_help ~ condition + stigma_pre + family_support, family = binomial, data = d)
+p <- predict(fit, type = "response")
+pred <- as.integer(p >= ___)
+cm <- table(observed = d$sought_help, predicted = pred)
+cm
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+d <- na.omit(survey[, c("sought_help", "condition", "stigma_pre", "family_support")])
+fit <- glm(sought_help ~ condition + stigma_pre + family_support, family = binomial, data = d)
+p <- predict(fit, type = "response")
+pred <- as.integer(p >= 0.3)
+cm <- table(observed = d$sought_help, predicted = pred)
+cm
+`, check:String.raw`
+if (!exists("pred") || !exists("p") || !identical(pred, as.integer(p >= 0.3))) "Use a threshold of 0.3." else TRUE
+`, hint:'The threshold is 0.3.', win:'Rows are reality, columns are predictions. The off-diagonal cells are the mistakes.'},
+ {title:'Precision and recall', who:'rivera', mood:'think', ask:'Of the students we flag, how many really seek help? And how many do we catch?',
+  task:'<p>Precision = TP / (TP + FP). Recall = TP / (TP + FN). Fill in the recall denominator.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+d <- na.omit(survey[, c("sought_help", "condition", "stigma_pre", "family_support")])
+fit <- glm(sought_help ~ condition + stigma_pre + family_support, family = binomial, data = d)
+pred <- as.integer(predict(fit, type = "response") >= 0.3)
+TP <- sum(pred == 1 & d$sought_help == 1); FP <- sum(pred == 1 & d$sought_help == 0)
+FN <- sum(pred == 0 & d$sought_help == 1)
+precision <- TP / (TP + FP)
+recall <- TP / (TP + ___)
+round(c(precision = precision, recall = recall), 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+d <- na.omit(survey[, c("sought_help", "condition", "stigma_pre", "family_support")])
+fit <- glm(sought_help ~ condition + stigma_pre + family_support, family = binomial, data = d)
+pred <- as.integer(predict(fit, type = "response") >= 0.3)
+TP <- sum(pred == 1 & d$sought_help == 1); FP <- sum(pred == 1 & d$sought_help == 0)
+FN <- sum(pred == 0 & d$sought_help == 1)
+precision <- TP / (TP + FP)
+recall <- TP / (TP + FN)
+round(c(precision = precision, recall = recall), 3)
+`, check:String.raw`
+if (!exists("recall") || length(recall) != 1 || abs(recall - TP / (TP + FN)) > 1e-12) "Recall divides by everyone who truly sought help: TP + FN." else TRUE
+`, hint:'Everyone who really sought help: caught (TP) plus missed (FN).', win:'Now you can see both kinds of performance instead of one blurry accuracy number.'},
+ {title:'Move the threshold', who:'mateo', mood:'think', ask:'What happens to recall as the threshold drops?',
+  task:'<p>Compute recall for thresholds 0.5, 0.4, 0.3 and 0.2 in one go with <code>sapply()</code>.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+d <- na.omit(survey[, c("sought_help", "condition", "stigma_pre", "family_support")])
+fit <- glm(sought_help ~ condition + stigma_pre + family_support, family = binomial, data = d)
+p <- predict(fit, type = "response")
+ths <- c(0.5, 0.4, 0.3, ___)
+recalls <- sapply(ths, function(t) mean(p[d$sought_help == 1] >= t))
+round(rbind(threshold = ths, recall = recalls), 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+d <- na.omit(survey[, c("sought_help", "condition", "stigma_pre", "family_support")])
+fit <- glm(sought_help ~ condition + stigma_pre + family_support, family = binomial, data = d)
+p <- predict(fit, type = "response")
+ths <- c(0.5, 0.4, 0.3, 0.2)
+recalls <- sapply(ths, function(t) mean(p[d$sought_help == 1] >= t))
+round(rbind(threshold = ths, recall = recalls), 3)
+`, check:String.raw`
+if (!exists("recalls") || length(recalls) != 4 || is.unsorted(recalls)) "Add 0.2 as the fourth threshold." else TRUE
+`, hint:'The missing threshold is 0.2.', win:'Recall climbs as the threshold drops. The price is more false alarms.'}
+],
+//@@end
 quiz:[
  {q:'Lowering the threshold usually:',o:['Raises recall and lowers precision','Raises both','Lowers both'],a:0,w:'More students are flagged: more true and more false positives.'},
  {q:'An AUC of 0.5 means:',o:['Perfect ranking','No better than random ranking','50% accuracy'],a:1,w:'The model is as likely to rank a negative above a positive as the reverse.'},

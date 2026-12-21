@@ -181,6 +181,65 @@ chapter:`<p>Many of the outcomes that matter most in school mental health are bi
 <li>Predicted probabilities and average marginal effects communicate results best.</li>
 <li>Assess calibration and discrimination (AUC) rather than R² or classification tables.</li>
 <li>Logistic regression is part of the generalized linear model family, alongside Poisson and ordinal models.</li></ul></div>`,
+//@@story
+story:{title:'Episode 27: Yes or no?', panels:[
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'think', say:'Help-seeking is yes or no. A straight line could predict 130%!'},{who:'linh', x:240, mood:'surprised', flip:true}]},
+ {bg:'class', board:'S-curve: 0 to 1', chars:[{who:'linh', x:85, mood:'excited', pose:'point', say:'Logistic regression bends the line into an S that stays between 0 and 1.'},{who:'mateo', x:240, mood:'think', flip:true}]},
+ {bg:'meeting', board:'odds ratio = 0.51', chars:[{who:'santos', x:85, mood:'think', say:'Control students have about HALF the odds of seeking help?'},{who:'rivera', x:240, mood:'smile', flip:true, say:'Odds, not probability. Careful!'}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'happy', pose:'wave', say:'Coefficients are log-odds. exp() turns them into odds ratios.'}]}
+]},
+pictures:[
+ {at:'The logistic model</h3>', svg:'<svg viewBox="0 0 320 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="An S-shaped logistic curve rising from 0 to 1, with a straight line that overshoots."><rect width="320" height="170" fill="#f3f7ff"/><line x1="30" y1="140" x2="300" y2="140" stroke="#333"/><line x1="30" y1="30" x2="300" y2="30" stroke="#999" stroke-dasharray="4 3"/><text x="22" y="144" text-anchor="end" font-size="10">0</text><text x="22" y="34" text-anchor="end" font-size="10">1</text><path d="'+Array.from({length:61},function(_,i){var x=i/60,y=1/(1+Math.exp(-(x-0.5)*12));return (i?'L':'M')+(30+x*270)+','+(140-y*110)}).join(' ')+'" fill="none" stroke="#5f8a1f" stroke-width="3.5"/><line x1="30" y1="170" x2="300" y2="0" stroke="#b3261e" stroke-width="2" stroke-dasharray="6 4"/><text x="250" y="14" font-size="10" fill="#b3261e">straight line overshoots</text><text x="200" y="70" font-size="11" fill="#5f8a1f">logistic S-curve</text></svg>', caption:'Probabilities live between 0 and 1. The S-curve respects that; a straight line doesn\'t.'},
+ {at:'Odds ratios are not risk ratios</h3>', tip:'Odds = p / (1 − p). A probability of 0.25 is odds of 1 to 3, about 0.33.'}
+],
+challenges:[
+ {title:'Fit a logistic regression', who:'linh', mood:'excited', ask:'Model help-seeking by condition.',
+  task:'<p><code>glm()</code> with <code>family = binomial</code> fits logistic regression.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+fit <- glm(sought_help ~ condition, family = ___, data = survey)
+round(coef(fit), 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+fit <- glm(sought_help ~ condition, family = binomial, data = survey)
+round(coef(fit), 3)
+`, check:String.raw`
+if (!exists("fit") || !inherits(fit, "glm") || fit$family$family != "binomial") "Use family = binomial." else TRUE
+`, hint:'The family for yes/no outcomes is <code>binomial</code>.', win:'The control coefficient is −0.67 on the log-odds scale.'},
+ {title:'Turn it into an odds ratio', who:'santos', mood:'think', ask:'Say it in odds, please.',
+  task:'<p><code>exp()</code> undoes the log.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+fit <- glm(sought_help ~ condition, family = binomial, data = survey)
+or <- ___(coef(fit))
+round(or, 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+fit <- glm(sought_help ~ condition, family = binomial, data = survey)
+or <- exp(coef(fit))
+round(or, 3)
+`, check:String.raw`
+if (!exists("or") || abs(or[["conditioncontrol"]] - 0.5119) > 0.001) "Exponentiate the coefficients with exp()." else TRUE
+`, hint:'The inverse of the natural log is <code>exp()</code>.', win:'Control students have about 0.51 times the odds of seeking help.'},
+ {title:'Back to probabilities', who:'amara', mood:'smile', ask:'What is the predicted chance of seeking help in each condition?',
+  task:'<p><code>predict(..., type = "response")</code> returns probabilities. Compare with the raw shares.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+fit <- glm(sought_help ~ condition, family = binomial, data = survey)
+probs <- predict(fit, newdata = data.frame(condition = c("CRMHL", "control")), type = "___")
+round(probs, 3)
+round(tapply(survey$sought_help, survey$condition, mean, na.rm = TRUE), 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+fit <- glm(sought_help ~ condition, family = binomial, data = survey)
+probs <- predict(fit, newdata = data.frame(condition = c("CRMHL", "control")), type = "response")
+round(probs, 3)
+round(tapply(survey$sought_help, survey$condition, mean, na.rm = TRUE), 3)
+`, check:String.raw`
+if (!exists("probs") || abs(probs[1] - 110/283) > 1e-4) "Use type = \"response\"." else TRUE
+`, hint:'The probability scale is called <code>"response"</code>.', win:'0.389 and 0.246, matching the raw shares exactly for a single-predictor model.'}
+],
+//@@end
 quiz:[
  {q:'A probability of 0.75 corresponds to odds of:',o:['0.75','3','4'],a:1,w:'0.75 / 0.25 = 3, or 3 to 1.'},
  {q:'β₁ = 0.69 for a predictor. The odds ratio is about:',o:['0.69','1.69','2'],a:2,w:'e^0.69 ≈ 2, so each unit doubles the odds.'},

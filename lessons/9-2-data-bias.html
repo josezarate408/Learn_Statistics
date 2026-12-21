@@ -140,6 +140,73 @@ chapter:`<p>Chapter 2.2 introduced sampling bias. This chapter widens the lens: 
 <p>One more trap hides in before-and-after data. Any score mixes a stable part with day-to-day noise. Students chosen because they scored extremely high at baseline were partly unlucky on that day, so on average they score lower next time, even with no intervention. In the CRMHL control group, students in the highest-stigma quarter "improved" while the lowest quarter "worsened." Comparing against a randomized control group, which regresses by the same amount, is the fix.</p>
 <div class="example"><b>Worked example</b>A counselor enrolls the 10% of students with the highest stress scores in a support group. Next term their average drops from 78 to 70. Is the group working? With a test–retest correlation of 0.6 and a school mean of 58, regression to the mean alone predicts \\(58 + 0.6 \\times (78 - 58) = 70\\). The entire "improvement" could be chance. Only a comparison group of similar high scorers who didn't join can tell.</div>
 <div class="summary"><b>Key points</b><ul><li>Bias is systematic error; more data doesn't reduce it (MSE = bias² + variance).</li><li>Watch for selection, survivorship and recall bias in the data, and anchoring and confirmation bias in yourself.</li><li>Models are trustworthy only inside their operating domain; extrapolation and data drift break them.</li><li>Extreme scores regress toward the mean; judge change against a control group.</li></ul></div>`,
+//@@story
+story:{title:'Episode 30: The success stories', panels:[
+ {bg:'meeting', board:'Newsletter: our 3 star schools!', chars:[{who:'santos', x:85, mood:'excited', pose:'point', say:'Our three best schools cut stigma by 0.59! Put it in the newsletter!'},{who:'rivera', x:240, mood:'worried', flip:true}]},
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'think', say:'All ten CRMHL schools averaged 0.39. Showing only the winners is survivorship bias.'},{who:'santos', x:240, mood:'surprised', flip:true}]},
+ {bg:'class', board:'trained on control schools', chars:[{who:'linh', x:85, mood:'worried', pose:'clipboard', say:'And my prediction model breaks now that schools use the program.'},{who:'mateo', x:240, mood:'think', flip:true, say:'The world changed under it. Data drift!'}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'think', say:'Bias is a systematic miss. More of the same data won\'t fix it.'}]}
+]},
+pictures:[
+ {at:'Biases in the analyst</h3>', tip:'Decide your analysis before you see the outcome. It\'s the best protection against confirmation bias.'},
+ {at:'Regression to the mean</h3>', panel:{bg:'class', board:'top stress scorers: 78 → 70', chars:[{who:'amara', x:85, mood:'excited', say:'The support group worked! Their stress dropped!'},{who:'linh', x:240, mood:'think', flip:true, pose:'chin', say:'Extreme scores drift back toward average on their own…'}]}, caption:'Students picked for extreme scores tend to look less extreme next time, with or without help.'}
+],
+challenges:[
+ {title:'Survivorship in the newsletter', who:'rivera', mood:'think', ask:'Compute the "featured three" average and the fair average.',
+  task:'<p>Get each CRMHL school\'s mean change, sort them, and average the three biggest drops.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+d <- survey[!is.na(survey$stigma_post) & survey$condition == "CRMHL", ]
+change <- tapply(d$stigma_post - d$stigma_pre, d$school_id, mean)
+featured <- mean(sort(change)[1:___])
+round(c(featured_three = featured, all_crmhl = mean(change)), 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+d <- survey[!is.na(survey$stigma_post) & survey$condition == "CRMHL", ]
+change <- tapply(d$stigma_post - d$stigma_pre, d$school_id, mean)
+featured <- mean(sort(change)[1:3])
+round(c(featured_three = featured, all_crmhl = mean(change)), 3)
+`, check:String.raw`
+if (!exists("featured") || abs(featured - (-0.5875)) > 0.002) "Average the three most negative changes: [1:3]." else TRUE
+`, hint:'Three schools: <code>1:3</code>.', win:'−0.59 vs. −0.39. The newsletter would overstate the program by half.'},
+ {title:'Drift: a model meets a changed world', who:'linh', mood:'worried', ask:'Fit on control schools, then predict CRMHL students.',
+  task:'<p>The average error on the new students shows whether the model is biased for them.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+h <- survey[!is.na(survey$help_intent), ]
+fit <- lm(help_intent ~ stigma_pre + mhl_pre + family_support, data = h[h$condition == "control", ])
+new <- h[h$condition == ___, ]
+avg_error <- mean(new$help_intent - predict(fit, new))
+round(avg_error, 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+h <- survey[!is.na(survey$help_intent), ]
+fit <- lm(help_intent ~ stigma_pre + mhl_pre + family_support, data = h[h$condition == "control", ])
+new <- h[h$condition == "CRMHL", ]
+avg_error <- mean(new$help_intent - predict(fit, new))
+round(avg_error, 3)
+`, check:String.raw`
+if (!exists("avg_error") || is.na(avg_error) || avg_error < 0.4) "Predict the \"CRMHL\" students." else TRUE
+`, hint:'The new group is <code>"CRMHL"</code>.', win:'The model underpredicts by more than half a point: it learned a world without the program.'},
+ {title:'Regression to the mean, with no program', who:'mateo', mood:'surprised', ask:'Do the highest-stigma CONTROL students "improve" anyway?',
+  task:'<p>Among control students, compare the change for the top quarter of baseline stigma with everyone else.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+ctrl <- survey[survey$condition == "control" & !is.na(survey$stigma_post), ]
+top <- ctrl$stigma_pre >= quantile(ctrl$stigma_pre, ___)
+change <- ctrl$stigma_post - ctrl$stigma_pre
+round(c(top_quarter = mean(change[top]), everyone_else = mean(change[!top])), 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+ctrl <- survey[survey$condition == "control" & !is.na(survey$stigma_post), ]
+top <- ctrl$stigma_pre >= quantile(ctrl$stigma_pre, 0.75)
+change <- ctrl$stigma_post - ctrl$stigma_pre
+round(c(top_quarter = mean(change[top]), everyone_else = mean(change[!top])), 3)
+`, check:String.raw`
+if (!exists("top") || mean(top) < 0.3 || mean(top) > 0.45) "The top quarter starts at the 0.75 quantile." else TRUE
+`, hint:'The top 25% starts at the 75th percentile: 0.75.', win:'The top scorers drop with no program at all. Always compare with a control group.'}
+],
+//@@end
 quiz:[
  {q:'A newsletter features the five schools with the best results. Averaging them overstates the program because of:',o:['Recall bias','Survivorship bias','Regression to the mean only'],a:1,w:'Only the cases that passed a "success" filter are shown.'},
  {q:'Doubling a biased sample:',o:['Halves the bias','Leaves the bias and shrinks the random error','Removes all error'],a:1,w:'MSE = bias² + variance; only the variance shrinks.'},

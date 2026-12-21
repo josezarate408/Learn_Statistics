@@ -121,6 +121,93 @@ chapter:`<p>Imagine someone fires a rifle at the side of a barn without aiming, 
 <li><b>Replicate.</b> A real effect shows up again in new data; a chance one usually doesn't.</li>
 <li><b>Watch yourself.</b> The best defense is noticing when you're hunting for a result you want, stepping back, and being willing to abandon an approach.</li></ul>
 <div class="summary"><b>Key points</b><ul><li>Unlikely things happen by chance; finding one after the fact isn't evidence.</li><li>Each extra outcome, subgroup, exclusion or peek raises the false-positive rate: 1 − 0.95ᵏ for k independent tests.</li><li>Preregistration, holdout data, multiple-testing corrections and replication keep analyses honest.</li><li>Report everything you tried, and label exploratory findings as exploratory.</li></ul></div>`,
+//@@story
+story:{title:'Episode 31: The sharpshooter', panels:[
+ {bg:'#eaf4e4', prop:'<rect x="170" y="40" width="130" height="150" fill="#b5651d"/><circle cx="235" cy="110" r="36" fill="#fff"/><circle cx="235" cy="110" r="24" fill="#e63946"/><circle cx="235" cy="110" r="12" fill="#fff"/><circle cx="235" cy="110" r="4" fill="#222"/>', chars:[{who:'mateo', x:85, mood:'excited', say:'Bullseye! Every single shot!'}], alt:'Mateo proudly shows a barn with a bullseye painted around a bullet hole.'},
+ {bg:'#eaf4e4', prop:'<rect x="170" y="40" width="130" height="150" fill="#b5651d"/><circle cx="235" cy="110" r="4" fill="#222"/><path d="M235,70 v-20" stroke="#e63946" stroke-width="6"/><rect x="226" y="20" width="18" height="34" rx="3" fill="#888"/>', chars:[{who:'amara', x:85, mood:'surprised', say:'Wait… you painted the target AFTER you shot?!'}], alt:'Amara catches Mateo painting the target after shooting.'},
+ {bg:'office', board:'', chars:[{who:'rivera', x:85, mood:'think', say:'Testing outcome after outcome until one "works" is the same trick.'},{who:'linh', x:240, mood:'excited', flip:true, pose:'clipboard', say:'P-hacking!'}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'happy', pose:'wave', say:'Paint the target first: preregister your plan.'}]}
+]},
+pictures:[
+ {at:'The forms it takes</h3>', svg:'<svg viewBox="0 0 320 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A path splitting into many forks, with one lucky path ending at p less than 0.05."><rect width="320" height="160" fill="#f3f7ff"/><path d="M20,80 L80,80 M80,80 L130,40 M80,80 L130,80 M80,80 L130,120 M130,40 L180,25 M130,40 L180,55 M130,80 L180,70 M130,80 L180,95 M130,120 L180,110 M130,120 L180,140" stroke="#999" stroke-width="3" fill="none"/><path d="M180,55 L240,50" stroke="#c27400" stroke-width="4"/><circle cx="252" cy="50" r="14" fill="#c27400"/><text x="252" y="54" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">p&lt;.05</text><text x="80" y="72" text-anchor="middle" font-size="9">outcome?</text><text x="130" y="32" text-anchor="middle" font-size="9">subgroup?</text><text x="180" y="18" text-anchor="middle" font-size="9">outliers?</text><text x="300" y="100" text-anchor="end" font-size="11" fill="#555">only this path</text><text x="300" y="114" text-anchor="end" font-size="11" fill="#555">gets reported</text></svg>', caption:'The garden of forking paths: each choice looks reasonable, and together they let chance through.'},
+ {at:'Defenses</h3>', tip:'Report everything you tried. If you explored, say so, and test the finding on new data.'}
+],
+challenges:[
+ {title:'Go fishing with a fake treatment', who:'mateo', mood:'excited', ask:'Assign a fake treatment by coin flip and go looking for effects.',
+  task:'<p>There is nothing to find. Test 8 outcomes overall and within each grade (32 tests), and count how many come out "significant" anyway.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+set.seed(5)
+fake <- sample(rep(c("A", "B"), 10))
+names(fake) <- sprintf("S%02d", 1:20)
+survey$fake_tx <- fake[survey$school_id]
+outcomes <- c("stigma_post", "mhl_post", "help_intent", "sleep_hrs",
+              "counselor_visits", "family_support", "stig1", "stig2")
+tests <- expand.grid(outcome = outcomes, grade = c("all", "6", "7", "8"), stringsAsFactors = FALSE)
+tests$p <- mapply(function(o, g) {
+  s <- if (g == "all") survey else survey[survey$grade == as.integer(g), ]
+  t.test(s[[o]] ~ s$fake_tx)$p.value }, tests$outcome, tests$grade)
+nrow(tests)
+n_found <- sum(tests$p < ___)
+n_found
+tests[tests$p < 0.05, ]
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+set.seed(5)
+fake <- sample(rep(c("A", "B"), 10))
+names(fake) <- sprintf("S%02d", 1:20)
+survey$fake_tx <- fake[survey$school_id]
+outcomes <- c("stigma_post", "mhl_post", "help_intent", "sleep_hrs",
+              "counselor_visits", "family_support", "stig1", "stig2")
+tests <- expand.grid(outcome = outcomes, grade = c("all", "6", "7", "8"), stringsAsFactors = FALSE)
+tests$p <- mapply(function(o, g) {
+  s <- if (g == "all") survey else survey[survey$grade == as.integer(g), ]
+  t.test(s[[o]] ~ s$fake_tx)$p.value }, tests$outcome, tests$grade)
+nrow(tests)
+n_found <- sum(tests$p < 0.05)
+n_found
+tests[tests$p < 0.05, ]
+`, check:String.raw`
+if (!exists("n_found") || !exists("tests") || n_found != sum(tests$p < 0.05) || n_found == 0) "Count p-values below 0.05." else TRUE
+`, hint:'The cutoff: 0.05.', win:'Two "discoveries" from a treatment that does nothing. Change the seed and rerun: they keep popping up.'},
+ {title:'The familywise rate', who:'linh', mood:'think', ask:'With k independent tests of nothing, what is the chance of at least one false alarm?',
+  task:'<p>1 − 0.95ᵏ for k = 1, 5, 10, 20.</p>',
+  starter:String.raw`
+k <- c(1, 5, 10, 20)
+fwer <- 1 - 0.95^___
+round(rbind(k = k, chance_of_a_false_alarm = fwer), 3)
+`, solution:String.raw`
+k <- c(1, 5, 10, 20)
+fwer <- 1 - 0.95^k
+round(rbind(k = k, chance_of_a_false_alarm = fwer), 3)
+`, check:String.raw`
+if (!exists("fwer") || length(fwer) != 4 || abs(fwer[4] - (1 - 0.95^20)) > 1e-12) "Raise 0.95 to the power k." else TRUE
+`, hint:'The exponent is <code>k</code>.', win:'At 20 tests, a 64% chance of at least one false alarm.'},
+ {title:'Optional stopping', who:'rivera', mood:'worried', ask:'What if a researcher keeps adding students until p < 0.05?',
+  task:'<p>Simulate studies of NO effect that check after every 10 students per group, up to 100, and stop at the first p &lt; 0.05.</p>',
+  starter:String.raw`
+set.seed(12)
+peek_study <- function() {
+  a <- rnorm(100); b <- rnorm(100)
+  for (n in seq(10, 100, by = ___)) if (t.test(a[1:n], b[1:n])$p.value < 0.05) return(TRUE)
+  FALSE
+}
+false_pos <- mean(replicate(2000, peek_study()))
+round(false_pos, 3)
+`, solution:String.raw`
+set.seed(12)
+peek_study <- function() {
+  a <- rnorm(100); b <- rnorm(100)
+  for (n in seq(10, 100, by = 10)) if (t.test(a[1:n], b[1:n])$p.value < 0.05) return(TRUE)
+  FALSE
+}
+false_pos <- mean(replicate(2000, peek_study()))
+round(false_pos, 3)
+`, check:String.raw`
+if (!exists("false_pos") || false_pos < 0.1 || false_pos > 0.3) "Check every 10 students: by = 10." else TRUE
+`, hint:'Peek every 10 students.', win:'About 1 in 5 null studies "succeeds": four times the promised 5%.'}
+],
+//@@end
 quiz:[
  {q:'10 independent tests, no real effects. The chance of at least one p < 0.05 is about:',o:['5%','40%','95%'],a:1,w:'1 − 0.95¹⁰ ≈ 0.40.'},
  {q:'Which practice best protects against p-hacking?',o:['Collecting data until p < 0.05','Preregistering the analysis plan','Reporting only significant outcomes'],a:1,w:'Deciding in advance removes the forks.'},

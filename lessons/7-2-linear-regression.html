@@ -180,6 +180,63 @@ chapter:`<p>If you learn one statistical method deeply, make it regression. The 
 <li>Adjusting for baseline (ANCOVA) gives more precise trial estimates.</li>
 <li>Product terms test whether effects differ across groups.</li>
 <li>Check linearity, independence, normality and equal variance with residual plots.</li></ul></div>`,
+//@@story
+story:{title:'Episode 25: Drawing the best line', panels:[
+ {bg:'meeting', board:'intention = ? + ? × support', chars:[{who:'santos', x:85, mood:'think', say:'If a student\'s family support goes up one point, how much does intention change?'},{who:'linh', x:240, mood:'excited', flip:true, pose:'clipboard'}]},
+ {bg:'class', board:'ŷ = 4.00 + 0.21 x', chars:[{who:'linh', x:85, mood:'happy', pose:'point', say:'The slope says: about 0.21 points more per point of support.'},{who:'amara', x:240, mood:'smile', flip:true}]},
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'smile', say:'Add the program and baseline stigma, and we compare like with like.'},{who:'mateo', x:240, mood:'think', flip:true, say:'Holding the others constant!'}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'happy', pose:'wave', say:'Least squares picks the line with the smallest total squared miss.'}]}
+]},
+pictures:[
+ {at:'Least squares</h3>', svg:'<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Points around a fitted line with vertical residual lines drawn from each point to the line."><rect width="320" height="180" fill="#f3f7ff"/><line x1="20" y1="150" x2="300" y2="40" stroke="#1d7a4c" stroke-width="3"/>'+[[40,120],[70,140],[100,95],[130,120],[160,70],[190,100],[220,60],[250,80],[280,35]].map(function(p){var ly=150-(p[0]-20)*110/280;return '<line x1="'+p[0]+'" y1="'+p[1]+'" x2="'+p[0]+'" y2="'+ly+'" stroke="#e8643c" stroke-width="2"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="#2f6fe0"/>'}).join('')+'<text x="300" y="170" text-anchor="end" font-size="11" fill="#e8643c">residuals: the misses</text></svg>', caption:'The best line makes the sum of the squared orange misses as small as possible.'},
+ {at:'Multiple regression: holding other variables constant</h3>', tip:'Each coefficient in a multiple regression is the effect of that variable <i>for students who are the same on the other predictors</i>.'}
+],
+challenges:[
+ {title:'Fit the line', who:'linh', mood:'excited', ask:'Fit intention on family support and read the slope.',
+  task:'<p><code>lm(outcome ~ predictor, data)</code>, then <code>coef()</code>.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+fit <- lm(help_intent ~ ___, data = survey)
+round(coef(fit), 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+fit <- lm(help_intent ~ family_support, data = survey)
+round(coef(fit), 3)
+`, check:String.raw`
+if (!exists("fit") || !("family_support" %in% names(coef(fit)))) "Use family_support as the predictor." else TRUE
+`, hint:'The predictor goes after the <code>~</code>.', win:'Intercept 4.00, slope 0.21.'},
+ {title:'Predict a student', who:'amara', mood:'smile', ask:'What does the model predict for a student with support = 5?',
+  task:'<p><code>predict()</code> needs a data frame with the predictor column.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+fit <- lm(help_intent ~ family_support, data = survey)
+pred5 <- predict(fit, newdata = data.frame(family_support = ___))
+round(pred5, 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+fit <- lm(help_intent ~ family_support, data = survey)
+pred5 <- predict(fit, newdata = data.frame(family_support = 5))
+round(pred5, 3)
+`, check:String.raw`
+if (!exists("pred5") || abs(pred5 - (4.00102 + 5 * 0.213999)) > 0.001) "Predict for family_support = 5." else TRUE
+`, hint:'Put 5 in the blank.', win:'About 5.07: 4.00 + 5 × 0.21.'},
+ {title:'Holding things constant', who:'rivera', mood:'think', ask:'Add the program and baseline stigma. What happens to the support slope?',
+  task:'<p>Add predictors with <code>+</code>. Compare the family_support coefficient with Challenge 1.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+fit2 <- lm(help_intent ~ family_support + stigma_pre + ___, data = survey)
+round(coef(fit2), 3)
+round(summary(fit2)$r.squared, 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+fit2 <- lm(help_intent ~ family_support + stigma_pre + condition, data = survey)
+round(coef(fit2), 3)
+round(summary(fit2)$r.squared, 3)
+`, check:String.raw`
+if (!exists("fit2") || !("conditioncontrol" %in% names(coef(fit2)))) "Add condition as the third predictor." else TRUE
+`, hint:'The program variable is <code>condition</code>.', win:'The support slope drops to 0.12, and R² rises from 0.01 to 0.09. Control schools score 0.56 lower, holding the rest constant.'}
+],
+//@@end
 quiz:[
  {q:'ŷ = 20 + 5x. Predict y when x = 7.',o:['27','55','140'],a:1,w:'20 + 5 × 7 = 55.'},
  {q:'In a multiple regression, the coefficient for sleep means:',o:['The correlation between sleep and attention','The change in attention per hour of sleep, holding other predictors constant','The share of variance sleep explains'],a:1,w:'Each coefficient is a partial effect, with the other predictors held fixed.'},

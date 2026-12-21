@@ -153,6 +153,73 @@ chapter:`<p>Textbook problems arrive with a clean dataset and a clear question. 
 <li>Keep a record of everything you ran (Chapter 9.3). If you're ever asked to report only the convenient part, that record and a calm explanation of the consequences are your strongest tools.</li></ul>
 <div class="example"><b>Worked example</b>A district wants a one-line summary of the CRMHL evaluation for parents. A misleading version: "The program doubled help-seeking!" An honest version: "In schools that used the program, about 39 of every 100 students sought help during the year, compared with about 25 of every 100 in other schools. Because schools were assigned at random, this difference is likely due to the program, though the exact size is uncertain: somewhere between 7 and 22 more students per 100."</div>
 <div class="summary"><b>Key points</b><ul><li>Real statistical work is mostly framing, data preparation and communication.</li><li>Start from the decision and the question, not the data or the tool.</li><li>Report estimates, intervals, absolute and relative effects, and honest graphs.</li><li>Expect pressure toward convenient answers; plan in advance, keep records and explain what the data can and can't show.</li></ul></div>`,
+//@@story
+story:{title:'Episode 32: The board meeting', panels:[
+ {bg:'meeting', board:'CRMHL results', chars:[{who:'santos', x:85, mood:'excited', pose:'point', say:'Can I tell parents the program DOUBLED help-seeking?'},{who:'rivera', x:240, mood:'think', flip:true}]},
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'smile', say:'Let\'s say it honestly: 39 of every 100 students versus 25 of every 100.'},{who:'santos', x:240, mood:'think', flip:true, say:'That\'s still a great story.'}]},
+ {bg:'class', board:'axis starts at 0!', chars:[{who:'linh', x:85, mood:'excited', pose:'point', say:'And our chart starts at zero, so the bars don\'t lie.'},{who:'amara', x:240, mood:'happy', flip:true}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'happy', pose:'wave', say:'Estimate, uncertainty, honest picture. That\'s how statistics earns trust.'}]}
+]},
+pictures:[
+ {at:'Communicating results honestly</h3>', svg:'<svg viewBox="0 0 320 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two bar charts of the same data: a truncated axis that exaggerates the gap, and a zero-based axis that shows it honestly."><rect width="320" height="170" fill="#f3f7ff"/><text x="80" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#b3261e">axis starts at 46%</text><rect x="40" y="120" width="30" height="20" fill="#2f6fe0"/><rect x="90" y="40" width="30" height="100" fill="#e8643c"/><line x1="30" y1="140" x2="130" y2="140" stroke="#333"/><text x="240" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="#1d7a4c">axis starts at 0</text><rect x="200" y="54" width="30" height="86" fill="#2f6fe0"/><rect x="250" y="47" width="30" height="93" fill="#e8643c"/><line x1="190" y1="140" x2="290" y2="140" stroke="#333"/><text x="80" y="158" text-anchor="middle" font-size="10">looks like 5×</text><text x="240" y="158" text-anchor="middle" font-size="10">really +4 points</text></svg>', caption:'Same numbers, two pictures. A truncated axis can turn a small gap into a dramatic one.'},
+ {at:'Incentives, politics and ethics</h3>', tip:'Offer alternatives, not just "no": "The data can\'t show X, but here\'s what they do show, and how we could find out about X."'}
+],
+challenges:[
+ {title:'Absolute and relative effects', who:'santos', mood:'think', ask:'Give me both ways of saying the help-seeking result.',
+  task:'<p>Compute the difference in percentage points and the ratio of the two rates.</p>',
+  starter:String.raw`
+p_crmhl <- 110 / 283
+p_ctrl  <- 69 / 281
+absolute <- (p_crmhl - p_ctrl) * 100
+relative <- p_crmhl / ___
+round(c(points_higher = absolute, times_as_likely = relative), 2)
+`, solution:String.raw`
+p_crmhl <- 110 / 283
+p_ctrl  <- 69 / 281
+absolute <- (p_crmhl - p_ctrl) * 100
+relative <- p_crmhl / p_ctrl
+round(c(points_higher = absolute, times_as_likely = relative), 2)
+`, check:String.raw`
+if (!exists("relative") || abs(relative - (110/283) / (69/281)) > 1e-9) "Divide the CRMHL rate by the control rate." else TRUE
+`, hint:'Divide by <code>p_ctrl</code>.', win:'14.3 points higher, or 1.58 times as likely. Report both.'},
+ {title:'An honest bar chart', who:'linh', mood:'excited', ask:'Draw the help-seeking rates with error bars and a zero baseline.',
+  task:'<p>Bars plus 95% Wilson intervals. Make sure the y-axis starts at 0.</p>',
+  starter:String.raw`
+rates <- c(CRMHL = 110 / 283, control = 69 / 281)
+ci <- rbind(prop.test(110, 283, correct = FALSE)$conf.int, prop.test(69, 281, correct = FALSE)$conf.int)
+mid <- barplot(rates, ylim = c(___, 0.5), col = c("#e8643c", "#2f6fe0"),
+               ylab = "Share who sought help", main = "Help-seeking by condition")
+arrows(mid, ci[, 1], mid, ci[, 2], angle = 90, code = 3, length = 0.08, lwd = 2)
+`, solution:String.raw`
+rates <- c(CRMHL = 110 / 283, control = 69 / 281)
+ci <- rbind(prop.test(110, 283, correct = FALSE)$conf.int, prop.test(69, 281, correct = FALSE)$conf.int)
+mid <- barplot(rates, ylim = c(0, 0.5), col = c("#e8643c", "#2f6fe0"),
+               ylab = "Share who sought help", main = "Help-seeking by condition")
+arrows(mid, ci[, 1], mid, ci[, 2], angle = 90, code = 3, length = 0.08, lwd = 2)
+`, check:String.raw`
+if (!exists("mid") || !exists("ci")) "Run the whole block with ylim starting at 0." else TRUE
+`, hint:'The y-axis should start at 0.', win:'An honest picture: the gap is real, and the error bars show how sure we are.'},
+ {title:'Write the sentence', who:'rivera', mood:'smile', ask:'Have R write the result sentence for the report.',
+  task:'<p><code>sprintf()</code> fills numbers into a template. <code>%.1f</code> means one decimal place.</p>',
+  starter:String.raw`
+res <- prop.test(c(110, 69), c(283, 281), correct = FALSE)
+gap <- (110/283 - 69/281) * 100
+ci <- res$conf.int * 100
+sentence <- sprintf("Help-seeking was %.1f points higher in CRMHL schools (95%% CI %.1f to %.1f, p = %.4f).",
+                    gap, ci[1], ci[2], res$___)
+sentence
+`, solution:String.raw`
+res <- prop.test(c(110, 69), c(283, 281), correct = FALSE)
+gap <- (110/283 - 69/281) * 100
+ci <- res$conf.int * 100
+sentence <- sprintf("Help-seeking was %.1f points higher in CRMHL schools (95%% CI %.1f to %.1f, p = %.4f).",
+                    gap, ci[1], ci[2], res$p.value)
+sentence
+`, check:String.raw`
+if (!exists("sentence") || !grepl("14.3 points", sentence) || !grepl("p = 0.000", sentence)) "Fill in p.value." else TRUE
+`, hint:'The p-value lives in <code>res$p.value</code>.', win:'A reproducible results sentence: rerun the analysis and the numbers update themselves.'}
+],
+//@@end
 quiz:[
  {q:'Why should bar charts usually start at zero?',o:['It looks cleaner','Bar length represents quantity, so a cut axis distorts comparisons','Software requires it'],a:1,w:'Readers judge bars by length. Starting at 46% makes 52 look twice as large as 48.'},
  {q:'A non-significant result with a wide CI should be described as:',o:['Proof of no effect','Inconclusive: compatible with no effect and with meaningful effects','A failed study'],a:1,w:'Say what the interval includes. Absence of evidence isn\'t evidence of absence.'},

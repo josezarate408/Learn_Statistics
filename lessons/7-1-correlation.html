@@ -170,6 +170,65 @@ chapter:`<p>Do students with more mental health knowledge also say they're more 
 <li>Test r with t on n − 2 df; build CIs with Fisher's z.</li>
 <li>Spearman's correlation uses ranks: robust and suited to monotonic or ordinal data.</li>
 <li>Beware causation claims, nonlinearity, outliers, restricted range, aggregation and unreliability.</li></ul></div>`,
+//@@story
+story:{title:'Episode 24: Do they move together?', panels:[
+ {bg:'class', board:'family support vs. intention', chars:[{who:'amara', x:85, mood:'think', say:'Do kids with more family support plan to seek help more?'},{who:'linh', x:240, mood:'excited', flip:true, pose:'clipboard'}]},
+ {bg:'class', board:'r = 0.12', chars:[{who:'linh', x:85, mood:'happy', pose:'point', say:'A little. The correlation is 0.12: weak, but real.'},{who:'mateo', x:240, mood:'surprised', flip:true, say:'So support CAUSES help-seeking?'}]},
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'think', say:'Correlation alone can\'t tell us that. Something else might drive both.'},{who:'mateo', x:240, mood:'think', flip:true}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'happy', pose:'wave', say:'Always plot first. One number can hide curves, clusters and outliers.'}]}
+]},
+pictures:[
+ {at:'Pearson', svg:'<svg viewBox="0 0 320 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three small scatter plots showing r near minus 0.8, near 0, and near plus 0.8."><rect width="320" height="120" fill="#f3f7ff"/>'+[[-0.8,15],[0,115],[0.8,215]].map(function(c){var s='<rect x="'+c[1]+'" y="10" width="90" height="80" fill="#fff" stroke="#ccc"/>';for(var i=0;i<22;i++){var x=(i*37%90)/90,n=((i*53)%17)/17-0.5,y=0.5+c[0]*(x-0.5)+n*(1-Math.abs(c[0]))*0.9;s+='<circle cx="'+(c[1]+6+x*78)+'" cy="'+(86-Math.max(0.05,Math.min(0.95,y))*72)+'" r="3" fill="#1d7a4c"/>'}return s+'<text x="'+(c[1]+45)+'" y="108" text-anchor="middle" font-size="12" font-weight="700">r ≈ '+c[0]+'</text>'}).join('')+'</svg>', caption:'Negative, none, positive. The closer the dots hug a line, the closer r is to ±1.'},
+ {at:'Traps</h3>', tip:'Correlation measures straight-line togetherness. A perfect U-shape can have r = 0.'}
+],
+challenges:[
+ {title:'Compute r', who:'linh', mood:'excited', ask:'What\'s the correlation between family support and help-seeking intention?',
+  task:'<p><code>cor(x, y)</code>. Some intentions are missing, so add <code>use = "complete.obs"</code>.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+r <- cor(survey$family_support, survey$___, use = "complete.obs")
+round(r, 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+r <- cor(survey$family_support, survey$help_intent, use = "complete.obs")
+round(r, 3)
+`, check:String.raw`
+if (!exists("r") || abs(r - 0.1173) > 0.001) "Correlate family_support with help_intent." else TRUE
+`, hint:'The intention column is <code>help_intent</code>.', win:'r = 0.12: positive but weak.'},
+ {title:'Is it more than noise?', who:'mateo', mood:'think', ask:'Could r = 0.12 be chance?',
+  task:'<p><code>cor.test()</code> gives a p-value and a 95% CI for r.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+ct <- ___(survey$family_support, survey$help_intent)
+round(c(r = unname(ct$estimate), p = ct$p.value), 4)
+round(ct$conf.int, 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+ct <- cor.test(survey$family_support, survey$help_intent)
+round(c(r = unname(ct$estimate), p = ct$p.value), 4)
+round(ct$conf.int, 3)
+`, check:String.raw`
+if (!exists("ct") || !inherits(ct, "htest")) "Use cor.test()." else TRUE
+`, hint:'Same name as cor, plus <code>.test</code>.', win:'p ≈ 0.007, CI about 0.03 to 0.20: real, and small.'},
+ {title:'Plot it', who:'amara', mood:'smile', ask:'Show me the cloud of dots!',
+  task:'<p>Scatter plot with a little jitter (the scales have only a few values), plus the fitted line.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+plot(jitter(survey$family_support), jitter(survey$___), pch = 16, col = "#1d7a4c55",
+     xlab = "Family support", ylab = "Help-seeking intention")
+fit <- lm(help_intent ~ family_support, data = survey)
+abline(fit, col = "red", lwd = 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+plot(jitter(survey$family_support), jitter(survey$help_intent), pch = 16, col = "#1d7a4c55",
+     xlab = "Family support", ylab = "Help-seeking intention")
+fit <- lm(help_intent ~ family_support, data = survey)
+abline(fit, col = "red", lwd = 3)
+`, check:String.raw`
+if (!exists("fit") || !inherits(fit, "lm")) "Run all the lines, including the lm() fit." else TRUE
+`, hint:'The y-axis is <code>help_intent</code>.', win:'A gentle upward tilt in a big cloud: that is what r = 0.12 looks like.'}
+],
+//@@end
 quiz:[
  {q:'r = −0.6 between screen time and sleep. This means:',o:['Screen time causes less sleep','Students with more screen time tend to sleep less','60% of students sleep less'],a:1,w:'r describes an association. Causation needs a design that rules out other explanations.'},
  {q:'r = 0.5. What share of variance is shared?',o:['5%','25%','50%'],a:1,w:'r² = 0.5² = 0.25, or 25%.'},
