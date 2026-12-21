@@ -84,7 +84,7 @@
     const add = (id, title, html) => defs.push({ id, title, html });
     const mins = L.chapter ? Math.max(5, Math.round(L.chapter.replace(/<[^>]+>/g, ' ').split(/\s+/).length / 200)) : 0;
     const MANGA = !!(L.comic && window.Cast);
-    if (MANGA) { const story = (L.story ? L.story.panels : []).map((p, i) => Object.assign({}, p, { w: p.w || 1, boardText: p.board, board: undefined, chars: (p.chars || []).map(c => Object.assign({}, c, { x: (p.chars.length === 1 ? 160 : c.x < 160 ? 100 : 220) })) })); const pics = L.pictures || []; const panels = story.concat(L.comic.map(p => { if (p.pic === undefined) return p; const pc = pics[p.pic] || {}; if (pc.tip) return Object.assign({ w: 2, bg: '#fff', chars: [{ who: 'sigma', x: 60, mood: pc.mood || 'happy', say: pc.tip }] }, p); if (pc.panel) return Object.assign({ w: 2 }, pc.panel, { boardText: pc.panel.board, board: undefined, cap: p.cap || pc.caption }, p, { pic: undefined }); return Object.assign({ w: 2, svg: pc.svg, cap: p.cap || pc.caption }, p); })); add('comic', 'The story', window.Cast.story(panels, { id: L.id, chapter: L.title, title: (L.story && L.story.title) || '' })); }
+    if (MANGA) { const story = (L.story ? L.story.panels : []).map((p, i) => Object.assign({}, p, { w: p.w || 1, boardText: p.board, board: undefined, chars: (p.chars || []).map(c => Object.assign({}, c, { x: (p.chars.length === 1 ? 160 : c.x < 160 ? 100 : 220) })) })); const pics = L.pictures || []; const panels = story.concat(L.comic.map(p => { if (p.pic === undefined) return p; const pc = pics[p.pic] || {}; if (pc.tip) return Object.assign({ w: 2, bg: '#fff', chars: [{ who: 'sigma', x: 60, mood: pc.mood || 'happy', say: pc.tip }] }, p); if (pc.panel) return Object.assign({ w: 2 }, pc.panel, { boardText: pc.panel.board, board: undefined, cap: p.cap || pc.caption }, p, { pic: undefined }); return Object.assign({ w: 2, svg: pc.svg, cap: p.cap || pc.caption }, p); })); if (false) add('comic', 'The story', window.Cast.story(panels, { id: L.id, chapter: L.title, title: (L.story && L.story.title) || '' })); }
     if (!MANGA) add('sim', 'Simulation: try it before you read', `<p>Make a prediction, then test it in the simulation. Seeing the idea in action first makes the chapter that follows much easier to understand.</p>
 <div class="card sim"><p class="simlabel">Simulation ${L.id}</p>
 <p style="font-weight:500;margin-bottom:4px">Predict first: ${L.predict.q}</p>
@@ -94,9 +94,9 @@
 </div>${L.sample === false ? '' : '<p class="small mute" style="margin-top:8px">Data in the simulation are simulated for this lesson.</p>'}`);
     const chap = (() => { if (!L.chapter) return ''; if (!figs.length) return L.chapter; const f = figHTML(figs[0], 0); const i = L.chapter.indexOf('<div class="example">'); if (i >= 0) { const j = L.chapter.indexOf('</div>', i) + 6; return L.chapter.slice(0, j) + f + L.chapter.slice(j); } const k = L.chapter.indexOf('<div class="summary">'); return k >= 0 ? L.chapter.slice(0, k) + f + L.chapter.slice(k) : L.chapter + f; })();
     const decorate = h => { if (!window.Cast) return h; (L.pictures || []).forEach(pc => { const html = pc.tip ? window.Cast.tip(pc.tip, pc.mood) : `<figure class="cartoon">${pc.panel ? window.Cast.panel(pc.panel) : pc.svg}${pc.caption ? `<figcaption>${pc.caption}</figcaption>` : ''}</figure>`; let i = pc.at ? h.indexOf(pc.at) : -1; if (i >= 0) { const j = h.indexOf('</p>', i); i = j >= 0 ? j + 4 : -1; } if (i < 0) { const k = h.indexOf('<div class="summary">'); i = k >= 0 ? k : h.length; } h = h.slice(0, i) + html + h.slice(i); }); return h.replace('<div class="summary">', `<div class="summary chalk"><div class="chalk-owl">${window.Cast.owl('happy', 'wave', 84)}</div>`); };
-    if (L.chapter && !MANGA) add('chapter', L.chapterTitle || 'The chapter', `<p class="mute small">About ${mins} minutes of reading</p><div class="book">${decorate(chap)}</div>`);
-    if (!MANGA) add('math-sec', 'The formulas: ' + L.mathTitle.charAt(0).toLowerCase() + L.mathTitle.slice(1), `<div id="math">${L.math}</div>`);
-    if (L.derive && !MANGA) add('derive', 'Why it works: the derivation', `<p class="mute">Try to predict each step before you read it.</p>${L.derive}`);
+    if (L.chapter) add('chapter', L.chapterTitle || 'The chapter', `<p class="mute small">About ${mins} minutes of reading</p><div class="book">${decorate(chap)}</div>`);
+    add('math-sec', 'The formulas: ' + L.mathTitle.charAt(0).toLowerCase() + L.mathTitle.slice(1), `<div id="math">${L.math}</div>`);
+    if (L.derive) add('derive', 'Why it works: the derivation', `<p class="mute">Try to predict each step before you read it.</p>${L.derive}`);
     if (L.practice && !MANGA) add('practice', 'Practice problems', `<p>Every problem has fresh numbers. Work it out on paper first, then check your answer. Aim for a streak of five.</p>
 <div class="card pr"><div id="pq"></div><div id="pa"></div><div class="btns" id="pbtn"></div><p class="fb" id="pfb" aria-live="polite" aria-atomic="true">Answer the problem, then tap Check.</p><div id="psol"></div>
 <div class="stats"><div class="stat"><span>Current streak</span><b id="pstreak">0</b></div><div class="stat"><span>Solved</span><b id="psolved">0</b></div></div></div>`);
@@ -127,7 +127,7 @@ ${L.r2.task ? `<p class="task"><b>Your turn:</b> ${L.r2.task}</p>` : ''}`);
     add('read-sec', 'Further reading', `<p>${L.read}</p>${L.next ? `<p>Next chapter: <a href="${L.next[1]}">${L.next[0]}</a></p>` : ''}<button id="restart">Reset my progress</button>`);
 
     if (MANGA) {
-      const keep = { 'comic': 'The story', 'quiz-sec': 'Test yourself', 'r-sec': 'Try it in R', 'case': 'Try it in R with the CRMHL data', 'code-sec': 'Code it yourself' };
+      const keep = { 'chapter': L.chapterTitle || 'The chapter', 'math-sec': 'The formulas', 'derive': 'Why the formulas work', 'quiz-sec': 'Test yourself', 'r-sec': 'Try it in R', 'case': 'Try it in R with the CRMHL data', 'code-sec': 'Code it yourself' };
       const ord = Object.keys(keep);
       const kept = defs.filter(d => keep[d.id]).sort((a, b) => ord.indexOf(a.id) - ord.indexOf(b.id));
       kept.forEach(d => { d.title = keep[d.id]; });
@@ -137,9 +137,9 @@ ${L.r2.task ? `<p class="task"><b>Your turn:</b> ${L.r2.task}</p>` : ''}`);
     }
     body.insertAdjacentHTML('afterbegin', `
 <header class="lhead"><div class="prog"><i id="progbar"></i></div><div class="bar"><span>Chapter ${L.id}</span><span id="pct">0% complete</span></div></header>
-<div class="ctitle" id="top"><p class="kicker">Module ${L.level} · ${LN[L.level] || ''}</p><h1><span class="cno">Chapter ${L.id}</span>${S.esc(L.title)}</h1>${MANGA ? '' : `<p class="dq">${L.question}</p>`}</div>
+<div class="ctitle" id="top"><p class="kicker">Module ${L.level} · ${LN[L.level] || ''}</p><h1><span class="cno">Chapter ${L.id}</span>${S.esc(L.title)}</h1><p class="dq">${L.question}</p></div>
 <main>
-${MANGA ? '' : `<div class="hero">${L.story && window.Cast && !L.comic ? window.Cast.strip(L.story) : ''}${L.intro}
+${`<div class="hero">${L.story && window.Cast && !L.comic ? window.Cast.strip(L.story) : ''}${L.intro}
 ${L.terms ? `<details class="terms" open><summary>Before you begin: key terms</summary><dl>${L.terms.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl></details>` : ''}
 <nav class="incontents" aria-label="In this chapter"><p class="small mute" style="margin:0 0 6px">In this chapter</p><ol>${defs.map((d, k) => `<li><a href="#${d.id}"><span class="secno">${L.id}.${k + 1}</span> ${d.title}</a></li>`).join('')}</ol></nav>
 </div>`}
