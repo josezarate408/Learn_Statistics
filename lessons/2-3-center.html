@@ -143,6 +143,71 @@ chapter:`<p>A spreadsheet with 600 rows is too much to take in. <b>Descriptive s
 <ul><li>Roughly symmetric numeric data: the mean (with the SD from Chapter 2.4).</li><li>Skewed data or extreme values: the median (with the quartiles), or both.</li><li>Categories: the mode and percentages.</li></ul>
 <p>When the mean and median disagree a lot, that gap is itself information: it signals skew.</p>
 <div class="summary"><b>Key points</b><ul><li>The mean balances the data and uses every value, so extreme values pull it.</li><li>A weighted mean gives some values more influence, such as larger schools.</li><li>The median and other percentiles depend on order, not size, so they resist outliers.</li><li>The mode is the most frequent value and the only center for nominal data.</li></ul></div>`,
+//@@story
+story:{title:'Episode 5: The newsletter number', panels:[
+ {bg:'hall', chars:[{who:'amara', x:85, mood:'smile', pose:'phone', say:'The newsletter says students visit the counselor 1.4 times a year on average.'},{who:'mateo', x:240, mood:'surprised', flip:true, say:'I\'ve never been once!'}]},
+ {bg:'office', chars:[{who:'linh', x:85, mood:'think', pose:'clipboard', say:'Most of us have 0 visits. A few students went 10 or even 20 times.'},{who:'rivera', x:240, mood:'smile', flip:true}]},
+ {bg:'class', board:'mean = 1.37   median = 0', chars:[{who:'rivera', x:85, mood:'smile', pose:'point', say:'Both numbers are true. They answer different questions.'},{who:'mateo', x:240, mood:'think', flip:true}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'happy', pose:'wave', say:'When data are skewed, report the median too!'}]}
+]},
+pictures:[
+ {at:'The mean adds the values and divides by how many there are.', svg:'<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A seesaw with blocks at 4, 5, 6, 6, 7, 7 and 20 balancing on a triangle at the mean, 7.9."><rect width="320" height="200" fill="#f3f7ff"/><line x1="20" y1="120" x2="300" y2="120" stroke="#6b4f3a" stroke-width="8" stroke-linecap="round"/><path d="M123,124 L111,170 L135,170 Z" fill="#e8643c"/><text x="123" y="188" text-anchor="middle" font-size="12" font-weight="700" fill="#e8643c">mean ≈ 7.9</text><g fill="#2f6fe0"><rect x="70" y="100" width="12" height="16" rx="2"/><rect x="83" y="100" width="12" height="16" rx="2"/><rect x="96" y="100" width="12" height="16" rx="2"/><rect x="96" y="83" width="12" height="16" rx="2"/><rect x="109" y="100" width="12" height="16" rx="2"/><rect x="109" y="83" width="12" height="16" rx="2"/><rect x="278" y="100" width="12" height="16" rx="2"/></g><text x="102" y="76" text-anchor="middle" font-size="11" fill="#333">students at 4–7 h</text><text x="284" y="92" text-anchor="middle" font-size="11" fill="#333">20 h!</text><text x="160" y="30" text-anchor="middle" font-size="14" font-weight="700" fill="#15171c">One far-away value moves the balance point</text></svg>', caption:'The mean is the seesaw\'s balance point. A single student far out on the plank pulls it toward them.'},
+ {at:'The median is one <b>percentile</b>', tip:'Mean and median far apart? That gap is a clue: your data are skewed.'}
+],
+challenges:[
+ {title:'Mean vs. median of counselor visits', who:'linh', mood:'excited', ask:'Compute both and see why the newsletter and Mateo disagree.',
+  task:'<p>Fill in the two functions. Predict first: which will be bigger?</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+v <- survey$counselor_visits
+visit_mean <- ___(v)
+visit_median <- ___(v)
+c(mean = visit_mean, median = visit_median)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+v <- survey$counselor_visits
+visit_mean <- mean(v)
+visit_median <- median(v)
+c(mean = visit_mean, median = visit_median)
+`, check:String.raw`
+v0 <- read.csv("school_survey.csv")$counselor_visits
+if (!exists("visit_mean") || abs(visit_mean - mean(v0)) > 1e-9) "visit_mean should use mean()." else if (!exists("visit_median") || visit_median != median(v0)) "visit_median should use median()." else TRUE
+`, hint:'The functions are named exactly like the statistics.', win:'Mean 1.37, median 0. A few frequent visitors pull the mean up; the typical student never went.'},
+ {title:'Break the mean with one value', who:'mateo', mood:'think', ask:'What if one student said they slept 200 hours?',
+  task:'<p>Change the last value to 200 and compare. Which statistic barely moves?</p>',
+  starter:String.raw`
+x <- c(4, 5, 6, 6, 7, 7, 8)
+c(mean = mean(x), median = median(x))
+x[7] <- ___
+c(mean = mean(x), median = median(x))
+`, solution:String.raw`
+x <- c(4, 5, 6, 6, 7, 7, 8)
+c(mean = mean(x), median = median(x))
+x[7] <- 200
+c(mean = mean(x), median = median(x))
+`, check:String.raw`
+if (!exists("x") || length(x) != 7 || x[7] < 50) "Set the 7th value to something huge, like 200." else TRUE
+`, hint:'<code>x[7]</code> is the seventh value. Put 200 there.', win:'The mean jumps from 6.1 to over 33; the median stays 6. That is what "robust" means.'},
+ {title:'Where does 9.2 hours stand?', who:'amara', mood:'smile', ask:'I sleep 9.2 hours. What percentile is that?',
+  task:'<p>The share of students at or below a value is its percentile rank. Also find the 90th percentile with <code>quantile()</code>.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+pct_rank <- mean(survey$sleep_hrs <= ___)
+round(pct_rank, 3)
+q90 <- quantile(survey$sleep_hrs, 0.90)
+q90
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+pct_rank <- mean(survey$sleep_hrs <= 9.2)
+round(pct_rank, 3)
+q90 <- quantile(survey$sleep_hrs, 0.90)
+q90
+`, check:String.raw`
+s0 <- read.csv("school_survey.csv")$sleep_hrs
+if (!exists("pct_rank") || abs(pct_rank - mean(s0 <= 9.2)) > 1e-9) "Compare sleep_hrs with 9.2." else TRUE
+`, hint:'Put Amara\'s 9.2 in the blank.', win:'About 87% of students sleep 9.2 hours or less: Amara is near the 87th percentile.'}
+],
+//@@end
 quiz:[
  {q:'Five incomes: 30k, 32k, 35k, 38k and 900k. Which best describes a typical income?',o:['The mean','The median','They\'re equally good'],a:1,w:'The 900k value pulls the mean far above what most people earn. The median (35k) sits with the typical values.'},
  {q:'You change the smallest value in a dataset of 9 values from 10 to 1. What happens?',o:['Only the mean changes','Only the median changes','Both change'],a:0,w:'The value stays in the first position, so the middle value doesn\'t move. The sum drops, so the mean does.'},

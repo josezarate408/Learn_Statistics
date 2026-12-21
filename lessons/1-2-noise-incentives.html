@@ -112,6 +112,81 @@ chapter:`<p>One month a headline says eggs harm your heart; a few weeks later an
 </ul>
 <p>Both views matter. Black-box models that performed well in testing have still discriminated against groups underrepresented in their training data. And some problems, such as recognizing images or language, have too many variables for classical statistics. Even then, statistics is how you check the outputs. Modules 7 and 8 use both mindsets: interpreting coefficients like a statistician and testing predictions on held-out data like a machine learning practitioner.</p>
 <div class="summary"><b>Key points</b><ul><li>Look at how a study was done, not just what it claims; ask who benefits from the result.</li><li>Publishing only significant results inflates effects, especially with small samples (the winner's curse).</li><li>Searching many subgroups or analyses will find impressive results by chance.</li><li>Statistics emphasizes explanation and uncertainty; machine learning emphasizes prediction. Good analysts use both.</li></ul></div>`,
+//@@story
+story:{title:'Episode 2: Too good to be true?', panels:[
+ {bg:'office', chars:[{who:'santos', x:85, mood:'excited', pose:'point', say:'A vendor study says programs like ours cut stigma IN HALF!'},{who:'rivera', x:245, mood:'think', flip:true}]},
+ {bg:'office', chars:[{who:'rivera', x:90, mood:'think', pose:'chin', say:'Who paid for that study? And how many studies found nothing?'},{who:'santos', x:240, mood:'surprised', flip:true}]},
+ {bg:'hall', chars:[{who:'mateo', x:85, mood:'surprised', say:'Wait, studies can just disappear?'},{who:'linh', x:240, mood:'worried', flip:true, say:'Into the file drawer. Nobody publishes "it didn\'t work."'}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'think', say:'If you only read the winners, every program looks like a winner.'}]}
+]},
+pictures:[
+ {at:'and their estimates are much too big.', panel:{bg:'office', alt:'A filing cabinet overflowing with unpublished studies labeled p > .05.', prop:'<rect x="170" y="80" width="110" height="130" rx="6" fill="#8d99ae"/><rect x="180" y="95" width="90" height="34" rx="3" fill="#adb5bd"/><rect x="180" y="137" width="90" height="34" rx="3" fill="#adb5bd"/><rect x="215" y="108" width="20" height="6" rx="3" fill="#495057"/><rect x="215" y="150" width="20" height="6" rx="3" fill="#495057"/><path d="M185,95 l10,-30 l20,4 l-8,26 Z M205,95 l18,-34 l18,8 l-12,26 Z M230,95 l8,-26 l20,0 l-4,26 Z" fill="#fff" stroke="#999"/><text x="225" y="122" text-anchor="middle" font-size="12" font-weight="700" fill="#343a40">p &gt; .05</text>', chars:[{who:'amara', x:80, mood:'surprised', say:'So the drawer is full of "no effect" studies?', bx:110}]}, caption:'The file drawer: results that never see daylight make the published record look rosier than reality.'},
+ {at:'Machine learning</b> aims to', tip:'Statistics asks <i>why</i> and <i>how sure</i>. Machine learning asks <i>how well can I predict</i>. You need both.'}
+],
+challenges:[
+ {title:'Odds into probability', who:'santos', mood:'smile', ask:'The vendor says the odds are 4 to 1 that it works. What probability is that?',
+  task:'<p>Probability = odds / (1 + odds). Fill in the blank.</p>',
+  starter:String.raw`
+odds <- 4
+p <- odds / (___ + odds)
+p
+`, solution:String.raw`
+odds <- 4
+p <- odds / (1 + odds)
+p
+`, check:String.raw`
+if (!exists("p") || abs(p - 0.8) > 1e-9) "p should be 4 / (1 + 4)." else TRUE
+`, hint:'The formula is in the task: odds divided by one plus the odds.', win:'0.8. Now change odds to 1 (even odds). What probability do you get?'},
+ {title:'Run 2,000 small studies', who:'linh', mood:'excited', ask:'Let\'s simulate studies of a program with a small real effect and see how many "succeed."',
+  task:'<p>Each study compares two groups of 20 students; the true effect is 0.2. Count the share of studies with a p-value below 0.05.</p>',
+  starter:String.raw`
+set.seed(2)
+one_study <- function() {
+  a <- rnorm(20, 0.2, 1); b <- rnorm(20, 0, 1)
+  c(est = mean(a) - mean(b), p = t.test(a, b)$p.value)
+}
+studies <- t(replicate(2000, one_study()))
+share_sig <- mean(studies[, "p"] < ___)
+share_sig
+`, solution:String.raw`
+set.seed(2)
+one_study <- function() {
+  a <- rnorm(20, 0.2, 1); b <- rnorm(20, 0, 1)
+  c(est = mean(a) - mean(b), p = t.test(a, b)$p.value)
+}
+studies <- t(replicate(2000, one_study()))
+share_sig <- mean(studies[, "p"] < 0.05)
+share_sig
+`, check:String.raw`
+if (!exists("share_sig") || share_sig < 0.03 || share_sig > 0.2) "share_sig should be the share of p-values below 0.05 (about 0.1)." else TRUE
+`, hint:'The usual significance cutoff is 0.05.', win:'Only about 1 study in 10 reaches significance, even though the program really works a little.'},
+ {title:'What the journals print', who:'mateo', mood:'think', ask:'So if only the significant ones get published, what effect does a reader see?',
+  task:'<p>The same 2,000 studies again. Average the estimates of the studies that were significant <i>and</i> positive, then compare with the true 0.2.</p>',
+  starter:String.raw`
+set.seed(2)
+one_study <- function() {
+  a <- rnorm(20, 0.2, 1); b <- rnorm(20, 0, 1)
+  c(est = mean(a) - mean(b), p = t.test(a, b)$p.value)
+}
+studies <- t(replicate(2000, one_study()))
+published <- studies[studies[, "p"] < 0.05 & studies[, "est"] > 0, ]
+published_avg <- mean(published[, "___"])
+round(c(truth = 0.2, all_studies = mean(studies[, "est"]), published = published_avg), 3)
+`, solution:String.raw`
+set.seed(2)
+one_study <- function() {
+  a <- rnorm(20, 0.2, 1); b <- rnorm(20, 0, 1)
+  c(est = mean(a) - mean(b), p = t.test(a, b)$p.value)
+}
+studies <- t(replicate(2000, one_study()))
+published <- studies[studies[, "p"] < 0.05 & studies[, "est"] > 0, ]
+published_avg <- mean(published[, "est"])
+round(c(truth = 0.2, all_studies = mean(studies[, "est"]), published = published_avg), 3)
+`, check:String.raw`
+if (!exists("studies")) "Run Challenge 2 first so studies exists." else if (!exists("published_avg") || is.na(published_avg) || published_avg < 0.4) "Average the est column of the published studies." else TRUE
+`, hint:'The estimates are stored in the column named <code>"est"</code>.', win:'The published average is more than three times the truth: the winner\'s curse.'}
+],
+//@@end
 quiz:[
  {q:'Small studies that reach significance tend to:',o:['Underestimate the true effect','Overestimate the true effect','Estimate it exactly'],a:1,w:'Only lucky, inflated estimates cross the threshold.'},
  {q:'Odds of 3 to 1 correspond to a probability of:',o:['0.33','0.67','0.75'],a:2,w:'3/(1+3) = 0.75.'},

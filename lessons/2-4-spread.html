@@ -156,6 +156,68 @@ chapter:`<p>Knowing that the average stigma score is 2.6 tells you little until 
 <li>The IQR (Q3 − Q1) and MAD are robust; pair them with the median for skewed data.</li>
 <li>The coefficient of variation compares spread across ratio-scale variables.</li>
 <li>Spread is the denominator of statistical inference: signals are always judged against noise.</li></ul></div>`,
+//@@story
+story:{title:'Episode 6: Same average, different schools', panels:[
+ {bg:'hall', chars:[{who:'amara', x:85, mood:'smile', say:'Two schools both average about 8 hours of sleep. Same thing, right?'},{who:'linh', x:240, mood:'think', flip:true, pose:'clipboard'}]},
+ {bg:'class', board:'School A: 7–9 h   School B: 4–12 h', chars:[{who:'linh', x:85, mood:'surprised', pose:'point', say:'Look how spread out School B is!'},{who:'mateo', x:240, mood:'surprised', flip:true}]},
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'smile', say:'The average hides the spread. School B has students who badly need sleep.'},{who:'santos', x:240, mood:'worried', flip:true}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'happy', say:'Always report a spread with a center. And for a sample, divide by n − 1!'}]}
+]},
+pictures:[
+ {at:'Why divide by n − 1?</h3>', tip:'Why n − 1? Your sample mean sits a little too close to your own data, so squared distances from it come out a little too small. Dividing by n − 1 makes up for it.'},
+ {at:'The standard deviation</h3>', svg:'<svg viewBox="0 0 320 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two dot strips with the same center: school A tightly clustered, school B widely spread."><rect width="320" height="170" fill="#f3f7ff"/><text x="12" y="48" font-size="13" font-weight="700">A</text><text x="12" y="118" font-size="13" font-weight="700">B</text><line x1="30" y1="60" x2="305" y2="60" stroke="#ccc"/><line x1="30" y1="130" x2="305" y2="130" stroke="#ccc"/><line x1="168" y1="20" x2="168" y2="150" stroke="#e8643c" stroke-dasharray="4 3"/><g fill="#2f6fe0">'+[150,158,162,166,168,170,172,176,180,186].map(function(x,i){return '<circle cx="'+x+'" cy="'+(48-(i%2)*10)+'" r="5"/>'}).join('')+'</g><g fill="#7a5af0">'+[50,80,110,140,165,172,200,230,260,295].map(function(x,i){return '<circle cx="'+x+'" cy="'+(118-(i%2)*10)+'" r="5"/>'}).join('')+'</g><text x="168" y="164" text-anchor="middle" font-size="11" fill="#e8643c">same mean</text><text x="300" y="24" text-anchor="end" font-size="11">SD small</text><text x="300" y="96" text-anchor="end" font-size="11">SD large</text></svg>', caption:'Same mean, very different stories. The standard deviation measures the typical distance from the mean.'}
+],
+challenges:[
+ {title:'SD and variance of sleep', who:'linh', mood:'excited', ask:'How spread out is sleep in our sample?',
+  task:'<p>Compute the standard deviation, then check that squaring it gives the variance.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+s <- ___(survey$sleep_hrs)
+v <- var(survey$sleep_hrs)
+c(sd = s, sd_squared = s^2, var = v)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+s <- sd(survey$sleep_hrs)
+v <- var(survey$sleep_hrs)
+c(sd = s, sd_squared = s^2, var = v)
+`, check:String.raw`
+if (!exists("s") || abs(s - sd(read.csv("school_survey.csv")$sleep_hrs)) > 1e-9) "s should be the standard deviation of sleep_hrs." else TRUE
+`, hint:'The function is two letters: standard deviation.', win:'About 1.19 hours. Most students sleep within about 1.2 hours of the 7.9-hour average.'},
+ {title:'Build the SD by hand', who:'mateo', mood:'think', ask:'I don\'t trust black boxes. Can we compute it step by step?',
+  task:'<p>Deviations from the mean, squared, summed, divided by n − 1, square-rooted. Fill in the divisor.</p>',
+  starter:String.raw`
+x <- c(6.5, 7.0, 7.5, 8.0, 9.0, 10.5)
+dev <- x - mean(x)
+s_hand <- sqrt(sum(dev^2) / (length(x) - ___))
+c(by_hand = s_hand, sd_function = sd(x))
+`, solution:String.raw`
+x <- c(6.5, 7.0, 7.5, 8.0, 9.0, 10.5)
+dev <- x - mean(x)
+s_hand <- sqrt(sum(dev^2) / (length(x) - 1))
+c(by_hand = s_hand, sd_function = sd(x))
+`, check:String.raw`
+if (!exists("s_hand") || abs(s_hand - sd(c(6.5, 7.0, 7.5, 8.0, 9.0, 10.5))) > 1e-9) "Divide by n minus 1." else TRUE
+`, hint:'For a sample, subtract one from n.', win:'Your hand-built SD matches sd() exactly. Try changing the 1 to 0 and see the answer shrink.'},
+ {title:'Which school is most spread out?', who:'rivera', mood:'think', ask:'Find the school whose students\' sleep varies the most.',
+  task:'<p><code>tapply()</code> applies a function within each group. Use it to get every school\'s SD, then find the largest.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+sds <- tapply(survey$sleep_hrs, survey$school_id, ___)
+round(sort(sds, decreasing = TRUE), 2)
+most_spread <- names(which.max(sds))
+most_spread
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+sds <- tapply(survey$sleep_hrs, survey$school_id, sd)
+round(sort(sds, decreasing = TRUE), 2)
+most_spread <- names(which.max(sds))
+most_spread
+`, check:String.raw`
+s0 <- read.csv("school_survey.csv")
+if (!exists("most_spread") || most_spread != names(which.max(tapply(s0$sleep_hrs, s0$school_id, sd)))) "Use sd inside tapply()." else TRUE
+`, hint:'The third argument is the function to apply in each school: the one from Challenge 1.', win:'Now Ms. Rivera knows which school to visit first.'}
+],
+//@@end
 quiz:[
  {q:'Class A has SD = 4 and Class B has SD = 15, with the same mean. What does that tell you?',o:['Class B scored higher','Class B\'s scores are more spread out','Class B is larger'],a:1,w:'SD measures spread around the mean. It says nothing about the mean itself or sample size.'},
  {q:'Which measure is least affected by one extreme value?',o:['Variance','Standard deviation','IQR'],a:2,w:'The IQR only uses the 25th and 75th percentiles, so extreme values in the tails don\'t change it.'},

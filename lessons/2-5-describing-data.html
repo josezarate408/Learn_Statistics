@@ -144,6 +144,59 @@ chapter:`<p>Real data arrive as a table with many columns, not a single list of 
 <h3>Honest graphs</h3>
 <p>Graphs persuade, so they can mislead: truncated axes that exaggerate differences, bar charts of means that hide the spread, inconsistent scales across panels. Show the data where you can, label axes with units, and start bar charts at zero.</p>
 <div class="summary"><b>Key points</b><ul><li>Describe a dataset column by column: type, center, spread, shape, missingness.</li><li>Use min and max to catch errors; compare mean and median to detect skew.</li><li>Histograms show shape, but bin width changes the picture; try several.</li><li>Box plots, violins and raw points compare groups.</li></ul></div>`,
+//@@story
+story:{title:'Episode 7: Five minutes before the board meeting', panels:[
+ {bg:'meeting', board:'Board meeting 4:00', chars:[{who:'santos', x:85, mood:'worried', pose:'point', say:'I have five minutes. Summarize the whole survey for me.'},{who:'linh', x:240, mood:'excited', pose:'clipboard', flip:true}]},
+ {bg:'office', chars:[{who:'linh', x:85, mood:'happy', pose:'clipboard', say:'One row per variable: min, max, mean, median, SD.'},{who:'rivera', x:240, mood:'smile', flip:true, say:'And check the min and max for mistakes.'}]},
+ {bg:'class', board:'max visits = 20', chars:[{who:'mateo', x:85, mood:'surprised', pose:'point', say:'Someone went to the counselor 20 times?!'},{who:'amara', x:240, mood:'think', flip:true, say:'That\'s the long tail.'}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'happy', pose:'wave', say:'Numbers give the center and spread. Pictures show the shape.'}]}
+]},
+pictures:[
+ {at:'Step 3: look at the shape</h3>', tip:'Always try at least two bin widths. Very wide bins can hide two groups; very narrow bins invent bumps.'},
+ {at:'Step 4: compare groups</h3>', panel:{bg:'class', board:'mean > median → right skew', chars:[{who:'linh', x:85, mood:'excited', pose:'point', say:'Long tail to the right? The mean gets dragged right too!'},{who:'mateo', x:240, mood:'happy', flip:true, say:'So counselor visits are right-skewed.'}]}, caption:'The direction of the tail is the direction of the skew.'}
+],
+challenges:[
+ {title:'Summarize a column in one line', who:'santos', mood:'worried', ask:'Give me counselor visits in one line.',
+  task:'<p><code>summary()</code> prints the minimum, quartiles, median, mean and maximum at once.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+vis_summary <- ___(survey$counselor_visits)
+vis_summary
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+vis_summary <- summary(survey$counselor_visits)
+vis_summary
+`, check:String.raw`
+if (!exists("vis_summary") || !isTRUE(all.equal(as.numeric(vis_summary), as.numeric(summary(read.csv("school_survey.csv")$counselor_visits))))) "Use summary() on counselor_visits." else TRUE
+`, hint:'The function is literally called <code>summary</code>.', win:'Median 0, mean 1.37, max 20: three numbers that already tell you the shape is skewed.'},
+ {title:'Draw the shape', who:'amara', mood:'smile', ask:'Can I SEE how sleep is distributed?',
+  task:'<p>Draw a histogram of sleep. Then change <code>breaks</code> to 5 and to 60 and watch the shape change.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+h <- hist(survey$___, breaks = 20, col = "skyblue",
+          main = "Hours of sleep", xlab = "Hours")
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+h <- hist(survey$sleep_hrs, breaks = 20, col = "skyblue",
+          main = "Hours of sleep", xlab = "Hours")
+`, check:String.raw`
+if (!exists("h") || !inherits(h, "histogram") || sum(h$counts) != 600 || min(h$breaks) > 5) "Draw the histogram of sleep_hrs." else TRUE
+`, hint:'The sleep column is <code>sleep_hrs</code>.', win:'A roughly symmetric bell. Now try breaks = 5 and breaks = 60.'},
+ {title:'Compare the two conditions', who:'rivera', mood:'think', ask:'Show me post-program stigma side by side for the two conditions.',
+  task:'<p>A box plot with a formula: <code>outcome ~ group</code>.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+b <- boxplot(stigma_post ~ ___, data = survey, col = c("#e8643c", "#2f6fe0"),
+             ylab = "Post-program stigma (1-5)")
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+b <- boxplot(stigma_post ~ condition, data = survey, col = c("#e8643c", "#2f6fe0"),
+             ylab = "Post-program stigma (1-5)")
+`, check:String.raw`
+if (!exists("b") || !identical(b$names, c("CRMHL", "control"))) "Group by the condition column." else TRUE
+`, hint:'The grouping column is <code>condition</code>.', win:'The CRMHL box sits lower: less stigma after the program. Module 6 tests whether that gap is bigger than chance.'}
+],
+//@@end
 quiz:[
  {q:'You want to compare the number of students in each grade level. Which plot fits?',o:['Histogram','Bar plot','Scatterplot'],a:1,w:'Grade levels are categories, so bars of counts fit. Histograms are for numeric variables split into ranges.'},
  {q:'Using Sturges\' rule, how many bins for n = 64 values?',o:['6','7','8'],a:1,w:'log₂ 64 = 6 exactly, so k = 6 + 1 = 7.'},

@@ -120,6 +120,67 @@ chapter:`<p>Whenever you look at data, ask: <b>what larger thing does this repre
 <p>Bias can never be eliminated entirely. Even attempts to correct it, such as deliberately sampling more of an underrepresented group, involve the analyst's own choices. What you can do is sample as randomly as possible, describe exactly how the sample was obtained, check it against anything you do know about the population (like enrollment records), and limit your conclusions to the population the sample represents.</p>
 <p>In the CRMHL R lab, the sample's language mix differs from the district's records, and you'll check whether the 36 students missing a post-test looked different at pre-test.</p>
 <div class="summary"><b>Key points</b><ul><li>Define the population with clear boundaries; treat any dataset as a sample of it.</li><li>Random sampling is the main protection against bias.</li><li>Self-selection, convenience sampling and attrition create bias.</li><li>More data reduces random error but leaves bias untouched.</li></ul></div>`,
+//@@story
+story:{title:'Episode 4: The midnight survey', panels:[
+ {bg:'hall', chars:[{who:'mateo', x:85, mood:'excited', pose:'phone', say:'I posted a sleep survey on the school app. 400 kids answered!'},{who:'linh', x:240, mood:'think', flip:true}]},
+ {bg:'night', chars:[{who:'linh', x:85, mood:'think', pose:'chin', say:'Who answers a sleep survey at midnight?'},{who:'mateo', x:240, mood:'surprised', flip:true, say:'…Oh.'}]},
+ {bg:'office', board:'', chars:[{who:'rivera', x:85, mood:'smile', say:'A big sample can still be biased. Who chose to answer?'},{who:'amara', x:240, mood:'think', flip:true, say:'The proud sleepers.'}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'think', say:'More data shrinks random noise. It does nothing to bias.'}]}
+]},
+pictures:[
+ {at:'A big sample doesn',tip:'Treat every dataset as a sample, even "everyone in my school this year." Your conclusions are about students you haven\'t met yet.'},
+ {at:'give a precise wrong answer.', panel:{bg:'#eef3f8', alt:'A scale tilted to one side, labeled volunteers, with more weight on the good sleepers side.', prop:'<path d="M200,200 L230,140 L260,200 Z" fill="#6c757d"/><g transform="rotate(-12 230 140)"><rect x="140" y="134" width="180" height="10" rx="4" fill="#495057"/><rect x="150" y="104" width="44" height="30" rx="4" fill="#2a9d8f"/><text x="172" y="124" text-anchor="middle" font-size="10" fill="#fff">8+ h</text><rect x="268" y="114" width="38" height="20" rx="4" fill="#e9c46a"/><text x="287" y="128" text-anchor="middle" font-size="10">5 h</text></g>', chars:[{who:'mateo', x:70, mood:'worried', say:'My 400 volunteers tipped the scale.', bx:110}]}, caption:'Self-selection tilts the sample. Adding more volunteers only tilts it more confidently.'}
+],
+challenges:[
+ {title:'Draw a random sample', who:'rivera', mood:'smile', ask:'Let\'s do it right: pick 50 students completely at random.',
+  task:'<p><code>sample(nrow(survey), k)</code> picks k random row numbers. Draw 50 and compute their mean sleep. Run it a few times: the answer wobbles around the full-sample mean of 7.91.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+rows <- sample(nrow(survey), ___)
+my_sample <- survey[rows, ]
+nrow(my_sample)
+mean(my_sample$sleep_hrs)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+rows <- sample(nrow(survey), 50)
+my_sample <- survey[rows, ]
+nrow(my_sample)
+mean(my_sample$sleep_hrs)
+`, check:String.raw`
+if (!exists("my_sample") || nrow(my_sample) != 50) "my_sample should have 50 rows." else TRUE
+`, hint:'The blank is the number of students you want.', win:'Run it again: each random sample gives a slightly different mean. That wobble is random error, not bias.'},
+ {title:'A biased "sample"', who:'mateo', mood:'worried', ask:'What if only students with lots of family support answered?',
+  task:'<p>Keep only students with <code>family_support</code> of 4 or more, then compare their mean help-seeking intention with everyone\'s.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+supported <- survey[survey$family_support >= ___, ]
+c(everyone = mean(survey$help_intent, na.rm = TRUE),
+  supported_only = mean(supported$help_intent, na.rm = TRUE))
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+supported <- survey[survey$family_support >= 4, ]
+c(everyone = mean(survey$help_intent, na.rm = TRUE),
+  supported_only = mean(supported$help_intent, na.rm = TRUE))
+`, check:String.raw`
+if (!exists("supported") || nrow(supported) == 0 || min(supported$family_support) < 4 || min(supported$family_support) >= 5) "Keep students with family_support of 4 or more." else TRUE
+`, hint:'The cutoff is 4.', win:'The supported students report stronger intentions. A survey that reached only them would overstate help-seeking for everyone.'},
+ {title:'Who dropped out?', who:'linh', mood:'think', ask:'36 students have no post-test. Were they different at the start?',
+  task:'<p>Flag students with a missing <code>stigma_post</code>, then compare their pre-test stigma with everyone else\'s.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+survey$dropped <- is.na(survey$___)
+sum(survey$dropped)
+tapply(survey$stigma_pre, survey$dropped, mean)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+survey$dropped <- is.na(survey$stigma_post)
+sum(survey$dropped)
+tapply(survey$stigma_pre, survey$dropped, mean)
+`, check:String.raw`
+if (!exists("survey") || is.null(survey$dropped) || sum(survey$dropped) != 36) "dropped should be TRUE for the 36 students missing stigma_post." else TRUE
+`, hint:'The post-test stigma column is <code>stigma_post</code>.', win:'If the TRUE and FALSE means differ a lot, the students left at post-test are no longer a fair picture of everyone.'}
+],
+//@@end
 quiz:[
  {q:'You double the size of a volunteer sample. Its bias:',o:['Halves','Stays about the same','Doubles'],a:1,w:'Bias comes from who gets in, not how many.'},
  {q:'Which is the best protection against sampling bias?',o:['A very large sample','Random selection from the whole population','Asking people to volunteer'],a:1,w:'Randomization gives everyone the same chance of being included.'},

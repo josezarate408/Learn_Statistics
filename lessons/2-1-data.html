@@ -139,6 +139,65 @@ chapter:`<p>Everyone talks about data, but few people stop to ask what data actu
 <div class="example"><b>Worked example</b>In the CRMHL survey, <code>home_language</code> is nominal (210 English, 195 Spanish, 66 Tagalog, 65 Vietnamese, 64 other), <code>grade</code> is ordinal, <code>counselor_visits</code> is a discrete count, <code>sleep_hrs</code> is continuous, and <code>sought_help</code> is a Boolean stored as 0/1. Its mean, 0.32, is the proportion who sought help.</div>
 <p>That last point is a handy trick: the mean of a 0/1 variable is the proportion of 1s. You'll use it constantly in Modules 5, 6 and 8.</p>
 <div class="summary"><b>Key points</b><ul><li>Data are recorded snapshots, not the full truth; ask how they were created and what they miss.</li><li>A focused question makes data collection feasible and findings trustworthy.</li><li>Data come from sensors, software, people or simulation, each with blind spots.</li><li>Know each variable's type (nominal, ordinal, discrete, continuous; count, integer, real, Boolean) before summarizing it.</li></ul></div>`,
+//@@story
+story:{title:'Episode 3: Opening the spreadsheet', panels:[
+ {bg:'office', chars:[{who:'linh', x:85, mood:'worried', pose:'clipboard', say:'600 rows and 20 columns. Where do I even start?'},{who:'rivera', x:240, mood:'smile', flip:true, say:'Start with one question.'}]},
+ {bg:'meeting', board:'school_survey.csv', chars:[{who:'santos', x:85, mood:'excited', say:'Tell me EVERYTHING about our students!'},{who:'rivera', x:240, mood:'think', flip:true, say:'Data are snapshots. Let\'s pick a question they can answer.'}]},
+ {bg:'class', board:'school_id: S01, S02, S03 …', chars:[{who:'mateo', x:85, mood:'think', say:'Can I average the school IDs?'},{who:'amara', x:240, mood:'happy', flip:true, say:'They\'re labels, not numbers!'}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'happy', pose:'wave', say:'Know what kind of variable each column is before you do math on it.'}]}
+]},
+pictures:[
+ {at:'Context matters.', panel:{bg:'#f6f1ea', alt:'A family photo on a couch, with a question mark: one snapshot cannot tell a whole life story.', prop:'<rect x="150" y="30" width="150" height="110" rx="4" fill="#fff" stroke="#a1785c" stroke-width="8"/><rect x="164" y="98" width="122" height="26" rx="6" fill="#bc6c25"/><circle cx="190" cy="84" r="10" fill="#c99068"/><circle cx="222" cy="80" r="11" fill="#7a4d2f"/><circle cx="256" cy="86" r="9" fill="#f2cda8"/><rect x="182" y="94" width="16" height="16" fill="#2a9d8f"/><rect x="213" y="91" width="18" height="18" fill="#e76f51"/><rect x="249" y="95" width="14" height="14" fill="#7a5af0"/><text x="300" y="60" font-size="34" font-weight="700" fill="#e76f51">?</text>', chars:[{who:'linh', x:75, mood:'think', pose:'chin', say:'One photo can\'t tell their whole story. But can it tell me if Dad plays golf?', bx:120}]}, caption:'A focused question turns a few snapshots into an answer.'},
+ {at:'the mean of a 0/1 variable is the proportion of 1s', tip:'Code yes/no answers as 1/0, and <code>mean()</code> gives you the percentage of yeses for free.'}
+],
+challenges:[
+ {title:'What type is each column?', who:'linh', mood:'think', ask:'R says home_language is "character." Should it be?',
+  task:'<p>Turn <code>home_language</code> into a <b>factor</b> (R\'s type for categories), then look at its levels.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+class(survey$home_language)
+survey$home_language <- ___(survey$home_language)
+levels(survey$home_language)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+class(survey$home_language)
+survey$home_language <- factor(survey$home_language)
+levels(survey$home_language)
+`, check:String.raw`
+if (!exists("survey") || !is.factor(survey$home_language)) "home_language should be a factor." else TRUE
+`, hint:'The function has the same name as the type: <code>f_____()</code>.', win:'Now R knows it is a category with five levels, not free text.'},
+ {title:'The most common language', who:'amara', mood:'smile', ask:'Which home language is most common in our sample?',
+  task:'<p>Count each category with <code>table()</code>, then pull out the name of the biggest count.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+tab <- ___(survey$home_language)
+tab
+top <- names(which.max(tab))
+top
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+tab <- table(survey$home_language)
+tab
+top <- names(which.max(tab))
+top
+`, check:String.raw`
+if (!exists("top") || !identical(top, "English")) "top should be the name of the most frequent language." else TRUE
+`, hint:'<code>table()</code> counts how many times each value appears.', win:'English, with Spanish close behind. The mode is the right summary for a nominal variable.'},
+ {title:'A proportion from 0s and 1s', who:'mateo', mood:'surprised', ask:'How can the AVERAGE of yes/no answers mean anything?',
+  task:'<p><code>sought_help</code> is 1 for yes and 0 for no. Take its mean, skipping missing values, and read it as a share of students.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+share_help <- mean(survey$___, na.rm = TRUE)
+round(share_help, 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+share_help <- mean(survey$sought_help, na.rm = TRUE)
+round(share_help, 3)
+`, check:String.raw`
+if (!exists("share_help") || abs(share_help - 179/564) > 1e-6) "Take the mean of the sought_help column." else TRUE
+`, hint:'The column is called <code>sought_help</code>.', win:'0.317: about 32% of students sought help. The mean of 0/1 data is a proportion.'}
+],
+//@@end
 quiz:[
  {q:'Likert responses (strongly disagree to strongly agree) are best described as:',o:['Nominal','Ordinal','Continuous'],a:1,w:'They have a clear order, but the distance between "agree" and "strongly agree" isn\'t guaranteed to equal the distance between other levels.'},
  {q:'The number of times a student visited the counselor is:',o:['A natural number (count)','A real number','Nominal'],a:0,w:'Counts are whole numbers that can\'t be negative.'},
