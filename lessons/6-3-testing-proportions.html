@@ -121,6 +121,63 @@ chapter:`<p>Many of the most important outcomes are yes/no. Did the student seek
 <h3>Proportions and chi-square</h3>
 <p>R's <code>prop.test()</code> reports "X-squared" instead of z. For two groups, \\(\\chi^2 = z^2\\) and the p-values match exactly. The chi-square version generalizes to more than two groups or outcomes (Chapter 11.1).</p>
 <div class="summary"><b>Key points</b><ul><li>One proportion: z = (p̂ − p₀)/√(p₀(1 − p₀)/n).</li><li>Two proportions: pool the groups under H₀ and divide the gap by the pooled SE.</li><li>Use exact tests when successes or failures are few.</li><li>For two groups, prop.test()'s χ² is z²; same test, same p-value.</li><li>Clustered designs make simple tests overconfident.</li></ul></div>`,
+//@@story
+story:{title:'Episode 21: Did more students reach out?', panels:[
+ {bg:'office', board:'', chars:[{who:'rivera', x:85, mood:'excited', pose:'clipboard', say:'39% of CRMHL students sought help, versus 25% in control schools.'},{who:'santos', x:240, mood:'happy', flip:true}]},
+ {bg:'class', board:'110/283 vs 69/281', chars:[{who:'mateo', x:85, mood:'think', say:'Could a 14-point gap happen by chance?'},{who:'linh', x:240, mood:'excited', flip:true, pose:'point', say:'Two-proportion test!'}]},
+ {bg:'class', board:'z = 3.65, p = 0.0003', chars:[{who:'linh', x:85, mood:'happy', say:'Almost never, if the program did nothing.'},{who:'amara', x:240, mood:'excited', flip:true}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'think', say:'Under H₀ both groups share one rate, so pool them for the standard error.'}]}
+]},
+pictures:[
+ {at:'Comparing two groups</h3>', svg:'<svg viewBox="0 0 320 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two groups of 20 stick figures: about 8 highlighted in the CRMHL group, about 5 in the control group."><rect width="320" height="170" fill="#f3f7ff"/>'+[0,1].map(function(g){return Array.from({length:20},function(_,i){var x=(g?175:20)+(i%5)*26,y=30+Math.floor(i/5)*30,on=i<(g?5:8);return '<circle cx="'+x+'" cy="'+y+'" r="7" fill="'+(on?(g?'#2f6fe0':'#e8643c'):'#cfd8dc')+'"/><rect x="'+(x-6)+'" y="'+(y+8)+'" width="12" height="12" rx="3" fill="'+(on?(g?'#2f6fe0':'#e8643c'):'#cfd8dc')+'"/>'}).join('')}).join('')+'<text x="72" y="160" text-anchor="middle" font-size="12" font-weight="700" fill="#e8643c">CRMHL: 39%</text><text x="227" y="160" text-anchor="middle" font-size="12" font-weight="700" fill="#2f6fe0">control: 25%</text></svg>', caption:'About 8 in 20 CRMHL students sought help, versus about 5 in 20 in control schools.'},
+ {at:'Small samples</h3>', tip:'Fewer than about 10 yeses or 10 noes in a group? Switch to an exact test: binom.test() or fisher.test().'}
+],
+challenges:[
+ {title:'Two-proportion test', who:'linh', mood:'excited', ask:'Run the test for the program effect on help-seeking.',
+  task:'<p><code>prop.test()</code> takes the counts of yeses and the group sizes.</p>',
+  starter:String.raw`
+res <- prop.test(x = c(110, 69), n = c(283, ___), correct = FALSE)
+res
+p_two <- res$p.value
+`, solution:String.raw`
+res <- prop.test(x = c(110, 69), n = c(283, 281), correct = FALSE)
+res
+p_two <- res$p.value
+`, check:String.raw`
+if (!exists("p_two") || abs(p_two - prop.test(c(110, 69), c(283, 281), correct = FALSE)$p.value) > 1e-12) "The control group had 281 students." else TRUE
+`, hint:'281 control students answered.', win:'p ≈ 0.0003, with a 95% CI for the gap of about 7 to 22 points.'},
+ {title:'The pooled z by hand', who:'mateo', mood:'think', ask:'Where does that number come from?',
+  task:'<p>Pool the groups for the SE, then divide the gap by it. Check that z² matches X-squared.</p>',
+  starter:String.raw`
+x1 <- 110; n1 <- 283; x2 <- 69; n2 <- 281
+pool <- (x1 + x2) / (n1 + ___)
+se <- sqrt(pool * (1 - pool) * (1 / n1 + 1 / n2))
+z <- (x1 / n1 - x2 / n2) / se
+round(c(z = z, z_squared = z^2), 3)
+`, solution:String.raw`
+x1 <- 110; n1 <- 283; x2 <- 69; n2 <- 281
+pool <- (x1 + x2) / (n1 + n2)
+se <- sqrt(pool * (1 - pool) * (1 / n1 + 1 / n2))
+z <- (x1 / n1 - x2 / n2) / se
+round(c(z = z, z_squared = z^2), 3)
+`, check:String.raw`
+if (!exists("pool") || abs(pool - 179/564) > 1e-12) "Pool: all successes over all students, n1 + n2." else TRUE
+`, hint:'All students: <code>n1 + n2</code>.', win:'z = 3.65 and z² = 13.3, the same X-squared prop.test reported.'},
+ {title:'Against the 25% benchmark', who:'santos', mood:'think', ask:'Is our overall 32% higher than the old 25% district rate?',
+  task:'<p><code>binom.test()</code> gives an exact test of one proportion against a target.</p>',
+  starter:String.raw`
+res <- binom.test(179, 564, p = ___)
+round(c(p_hat = unname(res$estimate), p_value = res$p.value), 4)
+round(res$conf.int, 3)
+`, solution:String.raw`
+res <- binom.test(179, 564, p = 0.25)
+round(c(p_hat = unname(res$estimate), p_value = res$p.value), 4)
+round(res$conf.int, 3)
+`, check:String.raw`
+if (!exists("res") || res$null.value != 0.25) "Test against p = 0.25." else TRUE
+`, hint:'25% as a proportion.', win:'p < 0.001: this sample\'s rate is clearly above 25%.'}
+],
+//@@end
 quiz:[
  {q:'Under H₀: p₁ = p₂, the standard error uses:',o:['Each group\'s own p̂','The pooled proportion','0.5'],a:1,w:'If the null is true, both groups share one rate, best estimated by pooling.'},
  {q:'A two-proportion z-test gives z = 2. prop.test() reports X-squared =',o:['2','4','1.41'],a:1,w:'χ² = z².'},

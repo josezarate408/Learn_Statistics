@@ -167,6 +167,83 @@ chapter:`<p>In the case study, students in CRMHL schools ended the year with sti
 <li>α is the false-positive rate you accept; when H₀ is true, 5% of p-values fall below .05.</li>
 <li>A p-value is not P(H₀ is true), not an effect size, and p &gt; .05 is not evidence of no effect.</li>
 <li>p-values depend on assumptions such as independence.</li></ul></div>`,
+//@@story
+story:{title:'Episode 19: Could it be luck?', panels:[
+ {bg:'meeting', board:'Stigma: CRMHL 2.44 vs control 2.86', chars:[{who:'santos', x:85, mood:'excited', pose:'point', say:'The CRMHL schools are lower. The program works!'},{who:'mateo', x:240, mood:'think', flip:true, say:'Or they just got lucky?'}]},
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'think', pose:'chin', say:'Pretend the program does nothing. How often would we see a gap this big?'},{who:'linh', x:240, mood:'excited', flip:true, pose:'clipboard', say:'Let\'s shuffle the labels and see!'}]},
+ {bg:'class', board:'shuffled gaps: never as big', chars:[{who:'linh', x:85, mood:'happy', pose:'point', say:'In 1,000 shuffles, not one gap was as large as ours.'},{who:'santos', x:240, mood:'happy', flip:true}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'think', say:'A p-value asks: IF nothing were going on, how surprising is this? It is not the chance the program works.'}]}
+]},
+pictures:[
+ {at:'The logic: proof by surprise</h3>', panel:{bg:'class', board:'H₀: the program does nothing', chars:[{who:'amara', x:85, mood:'think', say:'So we assume the boring answer first…'},{who:'linh', x:240, mood:'excited', flip:true, say:'…and see if the data embarrass it!'}]}, caption:'Hypothesis testing is proof by surprise: assume nothing is happening, then measure how surprising your data would be.'},
+ {at:'What a p-value is not</h3>', tip:'p = 0.03 does NOT mean a 3% chance the null is true. It means data this extreme would show up 3% of the time if the null were true.'}
+],
+challenges:[
+ {title:'Signal over noise', who:'linh', mood:'excited', ask:'Compute the t statistic for the stigma gap by hand.',
+  task:'<p>t = (difference in means) / (standard error of the difference). Fill in the CRMHL group\'s SE piece.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+d <- survey[!is.na(survey$stigma_post), ]
+a <- d$stigma_post[d$condition == "CRMHL"]
+b <- d$stigma_post[d$condition == "control"]
+se_diff <- sqrt(var(a) / length(___) + var(b) / length(b))
+t_stat <- (mean(a) - mean(b)) / se_diff
+round(c(diff = mean(a) - mean(b), se = se_diff, t = t_stat), 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+d <- survey[!is.na(survey$stigma_post), ]
+a <- d$stigma_post[d$condition == "CRMHL"]
+b <- d$stigma_post[d$condition == "control"]
+se_diff <- sqrt(var(a) / length(a) + var(b) / length(b))
+t_stat <- (mean(a) - mean(b)) / se_diff
+round(c(diff = mean(a) - mean(b), se = se_diff, t = t_stat), 3)
+`, check:String.raw`
+if (!exists("t_stat") || abs(t_stat - (-7.2391)) > 0.001) "Each group's variance is divided by its own size: length(a) for the CRMHL group." else TRUE
+`, hint:'The CRMHL group is called <code>a</code>.', win:'t = −7.24: the gap is more than seven standard errors from zero. That\'s a lot of signal.'},
+ {title:'Get the p-value', who:'santos', mood:'worried', ask:'Just tell me the p-value.',
+  task:'<p><code>t.test(outcome ~ group, data)</code> runs Welch\'s t-test. Pull out <code>$p.value</code>.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+res <- t.test(stigma_post ~ condition, data = survey)
+p <- res$___
+p
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+res <- t.test(stigma_post ~ condition, data = survey)
+p <- res$p.value
+p
+`, check:String.raw`
+if (!exists("p") || !is.numeric(p) || p > 1e-10) "Extract p.value from the test result." else TRUE
+`, hint:'It is called <code>p.value</code>.', win:'About 1.5 × 10⁻¹²: essentially impossible if the program did nothing.'},
+ {title:'Shuffle the labels', who:'mateo', mood:'think', ask:'I want to SEE the "nothing is happening" world.',
+  task:'<p>Shuffle the condition labels 1,000 times, record each fake gap, and compare with the real one.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+d <- survey[!is.na(survey$stigma_post), ]
+gap <- function(lab) mean(d$stigma_post[lab == "CRMHL"]) - mean(d$stigma_post[lab == "control"])
+obs <- gap(d$condition)
+set.seed(11)
+null_gaps <- replicate(1000, gap(sample(d$___)))
+hist(null_gaps, xlim = range(c(null_gaps, obs)), col = "grey80", main = "Gaps when labels are shuffled")
+abline(v = obs, col = "red", lwd = 3)
+p_perm <- mean(abs(null_gaps) >= abs(obs))
+p_perm
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+d <- survey[!is.na(survey$stigma_post), ]
+gap <- function(lab) mean(d$stigma_post[lab == "CRMHL"]) - mean(d$stigma_post[lab == "control"])
+obs <- gap(d$condition)
+set.seed(11)
+null_gaps <- replicate(1000, gap(sample(d$condition)))
+hist(null_gaps, xlim = range(c(null_gaps, obs)), col = "grey80", main = "Gaps when labels are shuffled")
+abline(v = obs, col = "red", lwd = 3)
+p_perm <- mean(abs(null_gaps) >= abs(obs))
+p_perm
+`, check:String.raw`
+if (!exists("null_gaps") || length(null_gaps) != 1000 || sd(null_gaps) > 0.2) "Shuffle the condition column." else TRUE
+`, hint:'Shuffle <code>condition</code>, the group labels.', win:'The red line is far outside every shuffled gap. That picture IS the p-value.'}
+],
+//@@end
 quiz:[
  {q:'p = 0.20 in a small study. The best conclusion is:',o:['The program has no effect','The data are not strong enough to rule out no effect','There\'s a 20% chance the program works'],a:1,w:'A non-significant result means the data are compatible with no effect, not that no effect is proven.'},
  {q:'The null hypothesis in a two-group study usually states that:',o:['The groups differ','The population means are equal','The sample means are equal'],a:1,w:'Hypotheses are about populations. Sample means almost never match exactly.'},

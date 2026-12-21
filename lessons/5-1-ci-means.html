@@ -164,6 +164,77 @@ chapter:`<p>A p-value answers a yes-or-no question: is there evidence of an effe
 <li>Use Wilson intervals for proportions, Fisher's z for correlations, and the bootstrap for anything without a formula.</li>
 <li>Overlapping intervals don't show that two estimates are similar; compute the CI of the difference.</li>
 <li>Clustered data need methods that widen the intervals appropriately.</li></ul></div>`,
+//@@story
+story:{title:'Episode 16: One number or a range?', panels:[
+ {bg:'meeting', board:'Post-program stigma', chars:[{who:'santos', x:85, mood:'excited', pose:'point', say:'Just give me THE average stigma score for CRMHL schools.'},{who:'rivera', x:240, mood:'think', flip:true}]},
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'smile', say:'Our sample says 2.44. Another sample would say something a bit different.'},{who:'santos', x:240, mood:'worried', flip:true, say:'So which is true?'}]},
+ {bg:'class', board:'2.44 [2.36, 2.52]', chars:[{who:'linh', x:85, mood:'excited', pose:'point', say:'A confidence interval: the range of values our sample supports.'},{who:'amara', x:240, mood:'happy', flip:true}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'happy', pose:'wave', say:'Estimate ± (multiplier × standard error). Every interval has that shape.'}]}
+]},
+pictures:[
+ {at:'What "95% confidence" means</h3>', svg:'<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Twenty confidence intervals stacked vertically; most cross the true value line, one misses."><rect width="320" height="200" fill="#f3f7ff"/><line x1="160" y1="10" x2="160" y2="190" stroke="#e8643c" stroke-width="2" stroke-dasharray="5 4"/><text x="166" y="20" font-size="11" fill="#e8643c">truth (unknown in real life)</text>'+[-12,8,-3,15,-20,4,-8,22,-5,10,-15,2,48,-9,6,-2,13,-18,7,-6].map(function(c,i){var miss=Math.abs(c)>40,x=160+c,y=28+i*8;return '<line x1="'+(x-34)+'" y1="'+y+'" x2="'+(x+34)+'" y2="'+y+'" stroke="'+(miss?'#b3261e':'#2f6fe0')+'" stroke-width="3"/><circle cx="'+x+'" cy="'+y+'" r="3" fill="'+(miss?'#b3261e':'#2f6fe0')+'"/>'}).join('')+'</svg>', caption:'Twenty samples, twenty intervals. About 19 of 20 catch the truth; the red one missed. You never know which kind yours is.'},
+ {at:'Width, sample size and confidence level</h3>', tip:'Want a narrower interval? Collect more students. Four times the sample halves the width.'}
+],
+challenges:[
+ {title:'Build a 95% CI by hand', who:'linh', mood:'excited', ask:'Let\'s compute the CRMHL stigma interval step by step.',
+  task:'<p>Mean, standard error, t multiplier, then mean ± margin. Fill in the degrees of freedom.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+x <- survey$stigma_post[survey$condition == "CRMHL" & !is.na(survey$stigma_post)]
+n <- length(x)
+se <- sd(x) / sqrt(n)
+t_star <- qt(0.975, df = ___)
+ci <- mean(x) + c(-1, 1) * t_star * se
+round(c(mean = mean(x), lower = ci[1], upper = ci[2]), 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+x <- survey$stigma_post[survey$condition == "CRMHL" & !is.na(survey$stigma_post)]
+n <- length(x)
+se <- sd(x) / sqrt(n)
+t_star <- qt(0.975, df = n - 1)
+ci <- mean(x) + c(-1, 1) * t_star * se
+round(c(mean = mean(x), lower = ci[1], upper = ci[2]), 3)
+`, check:String.raw`
+if (!exists("t_star") || abs(t_star - qt(0.975, 282)) > 1e-9) "For one mean, df = n - 1." else TRUE
+`, hint:'Degrees of freedom for one mean: <code>n - 1</code>.', win:'2.44, 95% CI [2.36, 2.52]. Students like these average somewhere in that range.'},
+ {title:'Let R do it', who:'mateo', mood:'think', ask:'Is there a shortcut?',
+  task:'<p><code>t.test()</code> computes the same interval. Pull it out with <code>$conf.int</code>.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+x <- survey$stigma_post[survey$condition == "CRMHL" & !is.na(survey$stigma_post)]
+ci_r <- t.test(x)$___
+round(ci_r, 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+x <- survey$stigma_post[survey$condition == "CRMHL" & !is.na(survey$stigma_post)]
+ci_r <- t.test(x)$conf.int
+round(ci_r, 3)
+`, check:String.raw`
+if (!exists("ci_r") || length(ci_r) != 2 || abs(ci_r[1] - 2.3606) > 0.001) "Extract conf.int from the t.test result." else TRUE
+`, hint:'The piece is called <code>conf.int</code>.', win:'Same numbers as your hand calculation.'},
+ {title:'What a smaller sample costs', who:'santos', mood:'worried', ask:'What if we had surveyed only 25 CRMHL students?',
+  task:'<p>Draw 25 of them at random and compare the interval\'s width with the full sample\'s.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+x <- survey$stigma_post[survey$condition == "CRMHL" & !is.na(survey$stigma_post)]
+set.seed(9)
+small <- sample(x, ___)
+w_small <- diff(t.test(small)$conf.int)
+w_full  <- diff(t.test(x)$conf.int)
+round(c(width_25 = w_small, width_283 = w_full), 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+x <- survey$stigma_post[survey$condition == "CRMHL" & !is.na(survey$stigma_post)]
+set.seed(9)
+small <- sample(x, 25)
+w_small <- diff(t.test(small)$conf.int)
+w_full  <- diff(t.test(x)$conf.int)
+round(c(width_25 = w_small, width_283 = w_full), 3)
+`, check:String.raw`
+if (!exists("small") || length(small) != 25) "Draw 25 students." else TRUE
+`, hint:'The sample size is 25.', win:'The 25-student interval is about three times as wide. Precision costs students.'}
+],
+//@@end
 quiz:[
  {q:'Doubling n (with everything else equal) makes a CI:',o:['Half as wide','About 71% as wide','Twice as wide'],a:1,w:'Width depends on 1/√n, and 1/√2 ≈ 0.71.'},
  {q:'A 95% CI for a group difference is [−1.2, 4.5]. At α = 0.05, the difference is:',o:['Significant','Not significant','Impossible to tell'],a:1,w:'The interval includes 0, so 0 is a plausible value for the difference.'},

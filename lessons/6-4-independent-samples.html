@@ -178,6 +178,67 @@ chapter:`<p>"Is the average different?" is the most common question in applied r
 <li>Always report an effect size: Cohen's d (or Hedges' g) expresses the difference in SD units.</li>
 <li>Independence matters most; the CLT protects against non-normality in moderate samples.</li>
 <li>Choose robust methods in advance rather than testing assumptions with significance tests.</li></ul></div>`,
+//@@story
+story:{title:'Episode 22: Two kinds of comparison', panels:[
+ {bg:'class', board:'CRMHL vs control', chars:[{who:'linh', x:85, mood:'excited', pose:'point', say:'Different students in each group: an independent-samples test.'},{who:'amara', x:240, mood:'smile', flip:true}]},
+ {bg:'class', board:'before → after', chars:[{who:'mateo', x:85, mood:'think', say:'But literacy before and after is the SAME students…'},{who:'linh', x:240, mood:'happy', flip:true, say:'Then it\'s paired!'}]},
+ {bg:'meeting', board:'d = 0.47', chars:[{who:'santos', x:85, mood:'think', say:'Significant, fine. But is it BIG?'},{who:'rivera', x:240, mood:'smile', flip:true, say:'Cohen\'s d: about half a standard deviation.'}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'happy', pose:'wave', say:'p-values say "is there a difference?" Effect sizes say "how much?"'}]}
+]},
+pictures:[
+ {at:'Paired t-test</h3>', tip:'Paired data: compute each student\'s change score first. Then it\'s just a one-sample test of the changes against zero.'},
+ {at:'Effect size: Cohen', svg:'<svg viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two overlapping bell curves separated by about half a standard deviation."><rect width="320" height="150" fill="#f3f7ff"/><path d="M20,120 C70,120 85,30 130,30 C175,30 190,120 240,120" fill="#2f6fe0" opacity=".25" stroke="#2f6fe0" stroke-width="2.5"/><path d="M70,120 C120,120 135,30 180,30 C225,30 240,120 290,120" fill="#e8643c" opacity=".25" stroke="#e8643c" stroke-width="2.5"/><line x1="130" y1="26" x2="180" y2="26" stroke="#333" stroke-width="2"/><text x="155" y="20" text-anchor="middle" font-size="12" font-weight="700">d ≈ 0.5</text><text x="90" y="140" font-size="11" fill="#2f6fe0">control</text><text x="205" y="140" font-size="11" fill="#e8643c">CRMHL</text></svg>', caption:'A medium effect: the groups shift apart by about half an SD but still overlap a lot.'}
+],
+challenges:[
+ {title:'Welch\'s t-test for intention', who:'linh', mood:'excited', ask:'Did the program raise help-seeking intention?',
+  task:'<p>Formula interface: <code>outcome ~ group</code>.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+res <- t.test(help_intent ~ ___, data = survey)
+res
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+res <- t.test(help_intent ~ condition, data = survey)
+res
+`, check:String.raw`
+if (!exists("res") || !grepl("condition", res$data.name)) "Group by condition." else TRUE
+`, hint:'The grouping column is <code>condition</code>.', win:'About 0.6 points higher in CRMHL schools, p < 0.001.'},
+ {title:'Paired: did literacy grow?', who:'mateo', mood:'think', ask:'Same students, before and after. How much did literacy change?',
+  task:'<p>Add <code>paired = TRUE</code> so R compares each student with themselves.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+res <- t.test(survey$mhl_post, survey$mhl_pre, paired = ___)
+round(c(mean_change = unname(res$estimate), t = unname(res$statistic)), 3)
+round(res$conf.int, 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+res <- t.test(survey$mhl_post, survey$mhl_pre, paired = TRUE)
+round(c(mean_change = unname(res$estimate), t = unname(res$statistic)), 3)
+round(res$conf.int, 3)
+`, check:String.raw`
+if (!exists("res") || !grepl("Paired", res$method)) "Set paired = TRUE." else TRUE
+`, hint:'paired needs a logical value.', win:'An average gain of about 1.4 points, a very large t, because each student serves as their own control.'},
+ {title:'Cohen\'s d', who:'santos', mood:'think', ask:'How big is the intention effect, in plain terms?',
+  task:'<p>d = (mean difference) / pooled SD. Fill in the pooled SD\'s denominator: n₁ + n₂ − 2.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+a <- na.omit(survey$help_intent[survey$condition == "CRMHL"])
+b <- na.omit(survey$help_intent[survey$condition == "control"])
+sp <- sqrt(((length(a) - 1) * var(a) + (length(b) - 1) * var(b)) / (length(a) + length(b) - ___))
+d <- (mean(a) - mean(b)) / sp
+round(d, 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+a <- na.omit(survey$help_intent[survey$condition == "CRMHL"])
+b <- na.omit(survey$help_intent[survey$condition == "control"])
+sp <- sqrt(((length(a) - 1) * var(a) + (length(b) - 1) * var(b)) / (length(a) + length(b) - 2))
+d <- (mean(a) - mean(b)) / sp
+round(d, 3)
+`, check:String.raw`
+if (!exists("d") || abs(d - 0.471) > 0.001) "Subtract 2: one degree of freedom per group mean." else TRUE
+`, hint:'Two groups, two means estimated: subtract 2.', win:'d ≈ 0.47: a medium effect, about half a standard deviation.'}
+],
+//@@end
 quiz:[
  {q:'Means differ by 3 points and the pooled SD is 12. Cohen\'s d is:',o:['0.25','0.36','4'],a:0,w:'d = 3 / 12 = 0.25, a small effect.'},
  {q:'You measure the same students before and after a program. Which test fits?',o:['Two-sample t-test','Paired t-test','One-sample t-test against 0 on the raw scores'],a:1,w:'Repeated measures on the same people call for a paired test on each person\'s difference.'},

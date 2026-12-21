@@ -117,6 +117,69 @@ chapter:`<p>A yes/no outcome looks nothing like a bell curve: every student is e
 <h3>How many students do you need?</h3>
 <p>Because the margin of error is \\(1.96\\sqrt{p(1-p)/n}\\), you can solve for \\(n\\) before collecting data: \\(n = 1.96^2 p(1-p)/m^2\\) for a desired margin \\(m\\). Not knowing \\(p\\), use 0.5, which gives the largest (safest) answer: a ±3-point margin needs 1,068 respondents, which is why national polls often survey about a thousand people. Halving the margin requires four times the sample: precision gets expensive.</p>
 <div class="summary"><b>Key points</b><ul><li>A proportion is the mean of 0/1 data, so the central limit theorem applies.</li><li>SE(p̂) = √(p̂(1 − p̂)/n); the Wald interval is p̂ ± 1.96 × SE.</li><li>For small samples or rates near 0 or 1, use the Wilson interval (prop.test()).</li><li>Required sample size: n = 1.96² p(1 − p)/m²; halving the margin quadruples n.</li></ul></div>`,
+//@@story
+story:{title:'Episode 18: The poll', panels:[
+ {bg:'hall', chars:[{who:'amara', x:85, mood:'excited', pose:'phone', say:'Student council poll: 32% of us sought help this year!'},{who:'mateo', x:240, mood:'think', flip:true, say:'Give or take how much?'}]},
+ {bg:'class', board:'p̂ = 179 / 564', chars:[{who:'linh', x:85, mood:'happy', pose:'point', say:'A proportion is just the mean of 0s and 1s, so the CLT works here too.'},{who:'amara', x:240, mood:'smile', flip:true}]},
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'smile', say:'28% to 36%. That\'s our honest range.'},{who:'santos', x:240, mood:'think', flip:true, say:'How many students for ±3 points?'}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'happy', pose:'wave', say:'Small samples or rates near 0 or 1? Use the Wilson interval: prop.test().'}]}
+]},
+pictures:[
+ {at:'The sampling distribution of p̂</h3>', tip:'Code yes as 1 and no as 0. The proportion is the average, so its standard error is √(p̂(1 − p̂)/n).'},
+ {at:'How many students do you need?</h3>', panel:{bg:'meeting', board:'±3 points → 1,068 people', chars:[{who:'santos', x:85, mood:'surprised', say:'So THAT\'S why national polls ask about a thousand people!'},{who:'linh', x:240, mood:'happy', flip:true, pose:'clipboard'}]}, caption:'Halving the margin of error takes four times the sample.'}
+],
+challenges:[
+ {title:'The Wald interval by hand', who:'linh', mood:'excited', ask:'Compute the 95% interval for the help-seeking rate.',
+  task:'<p>p̂ ± 1.96 × √(p̂(1 − p̂)/n). Fill in the standard error formula.</p>',
+  starter:String.raw`
+x <- 179; n <- 564
+p_hat <- x / n
+se <- sqrt(p_hat * (1 - p_hat) / ___)
+wald <- p_hat + c(-1, 1) * 1.96 * se
+round(wald, 3)
+`, solution:String.raw`
+x <- 179; n <- 564
+p_hat <- x / n
+se <- sqrt(p_hat * (1 - p_hat) / n)
+wald <- p_hat + c(-1, 1) * 1.96 * se
+round(wald, 3)
+`, check:String.raw`
+if (!exists("se") || abs(se - sqrt((179/564) * (1 - 179/564) / 564)) > 1e-12) "Divide by n inside the square root." else TRUE
+`, hint:'Divide by the sample size.', win:'[0.279, 0.356]: about 28% to 36%.'},
+ {title:'Wilson: the safer interval', who:'mateo', mood:'surprised', ask:'What about a tiny club: 2 of 20 sought help?',
+  task:'<p>Compare the Wald interval (it goes below zero!) with <code>prop.test()</code>\'s Wilson interval.</p>',
+  starter:String.raw`
+x <- 2; n <- 20
+p_hat <- x / n
+wald <- p_hat + c(-1, 1) * 1.96 * sqrt(p_hat * (1 - p_hat) / n)
+wilson <- prop.test(x, n, correct = FALSE)$___
+round(rbind(wald = wald, wilson = as.numeric(wilson)), 3)
+`, solution:String.raw`
+x <- 2; n <- 20
+p_hat <- x / n
+wald <- p_hat + c(-1, 1) * 1.96 * sqrt(p_hat * (1 - p_hat) / n)
+wilson <- prop.test(x, n, correct = FALSE)$conf.int
+round(rbind(wald = wald, wilson = as.numeric(wilson)), 3)
+`, check:String.raw`
+if (!exists("wilson") || length(wilson) != 2 || min(wilson) < 0) "Extract conf.int from prop.test()." else TRUE
+`, hint:'Same name as for t.test: <code>conf.int</code>.', win:'Wald says −3% to 23% (impossible!). Wilson says 3% to 30%.'},
+ {title:'Plan the next survey', who:'santos', mood:'think', ask:'How many students do we need for a margin of ±3 points?',
+  task:'<p>n = 1.96² × p(1 − p) / m². Use p = 0.5 for the safest answer, and round up.</p>',
+  starter:String.raw`
+m <- ___
+p <- 0.5
+n_needed <- ceiling(1.96^2 * p * (1 - p) / m^2)
+n_needed
+`, solution:String.raw`
+m <- 0.03
+p <- 0.5
+n_needed <- ceiling(1.96^2 * p * (1 - p) / m^2)
+n_needed
+`, check:String.raw`
+if (!exists("n_needed") || n_needed != 1068) "The margin is 3 points: 0.03." else TRUE
+`, hint:'3 percentage points as a proportion is 0.03.', win:'1,068 students. Try m = 0.05 and m = 0.015.'}
+],
+//@@end
 quiz:[
  {q:'Why does a proportion\'s interval use 1.96 rather than t*?',o:['Proportions are always large','Its SD is determined by p̂ itself, so there is no separate SD to estimate','t cannot be used with 0/1 data'],a:1,w:'The spread √(p(1 − p)) depends only on p.'},
  {q:'With 0 successes in 15 students, the Wald interval is:',o:['Reasonable','Collapsed to the single point 0','Too wide'],a:1,w:'p̂ = 0 makes the estimated SE 0. Use Wilson.'},

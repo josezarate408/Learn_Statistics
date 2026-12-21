@@ -175,6 +175,67 @@ chapter:`<p>A significance test makes a decision under uncertainty, so it can be
 <li>Benjamini–Hochberg controls the false discovery rate, suited to exploratory work.</li>
 <li>Preregistered primary outcomes and interaction tests beat post-hoc subgroup fishing.</li>
 <li>Low power and selective publication fill literatures with false positives.</li></ul></div>`,
+//@@story
+story:{title:'Episode 23: Twenty tests', panels:[
+ {bg:'office', chars:[{who:'mateo', x:85, mood:'excited', pose:'clipboard', say:'I tested the program on 20 different outcomes. One was significant!'},{who:'rivera', x:240, mood:'think', flip:true}]},
+ {bg:'class', board:'20 tests × 5% = 1 false alarm', chars:[{who:'linh', x:85, mood:'think', pose:'point', say:'With 20 tests, you EXPECT about one false alarm.'},{who:'mateo', x:240, mood:'surprised', flip:true}]},
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'smile', say:'Correct for multiple tests, or say in advance which one is primary.'},{who:'amara', x:240, mood:'smile', flip:true}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'think', say:'Type I: crying wolf. Type II: missing the wolf. Every test risks both.'}]}
+]},
+pictures:[
+ {at:'Four possible outcomes</h3>', svg:'<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A 2 by 2 table: correct decisions, Type I error (false alarm) and Type II error (missed effect)."><rect width="320" height="180" fill="#f3f7ff"/><text x="200" y="20" text-anchor="middle" font-size="12" font-weight="700">The truth</text><text x="150" y="38" text-anchor="middle" font-size="11">no effect</text><text x="260" y="38" text-anchor="middle" font-size="11">real effect</text><text x="40" y="80" font-size="11">Reject H₀</text><text x="40" y="140" font-size="11">Don\'t reject</text><rect x="100" y="48" width="100" height="56" rx="8" fill="#fde2dc"/><text x="150" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#b3261e">Type I</text><text x="150" y="90" text-anchor="middle" font-size="10">false alarm (α)</text><rect x="210" y="48" width="100" height="56" rx="8" fill="#dcf3e6"/><text x="260" y="80" text-anchor="middle" font-size="12" fill="#1d7a4c">correct ✓</text><rect x="100" y="112" width="100" height="56" rx="8" fill="#dcf3e6"/><text x="150" y="144" text-anchor="middle" font-size="12" fill="#1d7a4c">correct ✓</text><rect x="210" y="112" width="100" height="56" rx="8" fill="#fff1cc"/><text x="260" y="136" text-anchor="middle" font-size="12" font-weight="700" fill="#a26b00">Type II</text><text x="260" y="154" text-anchor="middle" font-size="10">missed effect (β)</text></svg>', caption:'Two ways to be right, two ways to be wrong.'},
+ {at:'Better than correcting: planning</h3>', tip:'Name ONE primary outcome before you collect data. Everything else is exploratory.'}
+],
+challenges:[
+ {title:'20 tests of nothing', who:'mateo', mood:'surprised', ask:'How many false alarms do 20 null tests give?',
+  task:'<p>Run 20 t-tests where both groups come from the same distribution, and count p &lt; 0.05. Rerun with different seeds.</p>',
+  starter:String.raw`
+set.seed(23)
+p <- replicate(20, t.test(rnorm(30), rnorm(30))$p.value)
+n_sig <- sum(p < ___)
+round(sort(p), 3)
+n_sig
+`, solution:String.raw`
+set.seed(23)
+p <- replicate(20, t.test(rnorm(30), rnorm(30))$p.value)
+n_sig <- sum(p < 0.05)
+round(sort(p), 3)
+n_sig
+`, check:String.raw`
+if (!exists("n_sig") || !exists("p") || n_sig != sum(p < 0.05)) "Count p-values below 0.05." else TRUE
+`, hint:'The usual cutoff: 0.05.', win:'Change the seed a few times: you\'ll often get one or two "discoveries" out of pure noise.'},
+ {title:'Correct with Holm', who:'rivera', mood:'smile', ask:'Adjust those 20 p-values so the whole family stays at 5%.',
+  task:'<p><code>p.adjust(p, method = "holm")</code> controls the familywise error rate.</p>',
+  starter:String.raw`
+set.seed(23)
+p <- replicate(20, t.test(rnorm(30), rnorm(30))$p.value)
+p_holm <- p.adjust(p, method = "___")
+c(raw_sig = sum(p < 0.05), holm_sig = sum(p_holm < 0.05))
+`, solution:String.raw`
+set.seed(23)
+p <- replicate(20, t.test(rnorm(30), rnorm(30))$p.value)
+p_holm <- p.adjust(p, method = "holm")
+c(raw_sig = sum(p < 0.05), holm_sig = sum(p_holm < 0.05))
+`, check:String.raw`
+if (!exists("p_holm") || !isTRUE(all.equal(p_holm, p.adjust(p, "holm")))) "Use method = \"holm\"." else TRUE
+`, hint:'The method name is <code>"holm"</code>.', win:'After Holm, the false alarms disappear.'},
+ {title:'Missing a real effect', who:'linh', mood:'think', ask:'If the effect is real but small, how often do we miss it with 20 per group?',
+  task:'<p>Simulate 2,000 studies with a true effect of 0.3 and count how often the test is NOT significant: the Type II error rate.</p>',
+  starter:String.raw`
+set.seed(5)
+p <- replicate(2000, t.test(rnorm(20, 0.3), rnorm(20, 0))$p.value)
+type2 <- mean(p >= ___)
+round(c(type_II = type2, power = 1 - type2), 3)
+`, solution:String.raw`
+set.seed(5)
+p <- replicate(2000, t.test(rnorm(20, 0.3), rnorm(20, 0))$p.value)
+type2 <- mean(p >= 0.05)
+round(c(type_II = type2, power = 1 - type2), 3)
+`, check:String.raw`
+if (!exists("type2") || type2 < 0.7 || type2 > 0.9) "A miss is p of 0.05 or more." else TRUE
+`, hint:'Not significant means p ≥ 0.05.', win:'We miss the real effect about 85% of the time: tiny studies have little power (Chapter 11.7).'}
+],
+//@@end
 quiz:[
  {q:'A Type I error is:',o:['Missing a real effect','Finding an effect that isn\'t there','Using the wrong test'],a:1,w:'Type I is a false positive. Type II is a false negative.'},
  {q:'You run 10 tests. The Bonferroni threshold for each is:',o:['0.05','0.01','0.005'],a:2,w:'0.05 / 10 = 0.005.'},

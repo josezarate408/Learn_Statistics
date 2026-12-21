@@ -134,6 +134,69 @@ chapter:`<p>A hypothesis is a claim you can test: "this soda can holds 305 mL," 
 <h3>Smaller samples</h3>
 <p>The same test works for small samples, with two cautions. First, the t-distribution's heavier tails demand a bigger t to reach significance (2.20 for a two-tailed test with 11 df, versus 1.96 for large samples). Second, small samples have little <b>power</b>: they often miss real differences. In the R lab, school means range from 7.2 to 8.5 hours, yet only 4 of the 20 schools differ significantly from 8; with 30 students each, differences of a quarter of an hour mostly go undetected. "Not significant" in a sample of 30 usually means "can't tell," not "no difference."</p>
 <div class="summary"><b>Key points</b><ul><li>The one-sample t-test compares a sample mean with a target value: t = (x̄ − μ₀)/(s/√n).</li><li>Two-tailed tests split α across both tails and detect differences in either direction; use them by default.</li><li>One-tailed tests put all of α in one tail; the p-value halves, but only for the pre-specified direction.</li><li>Choosing the tail after seeing the data doubles the false-positive rate.</li><li>Small samples need larger t values and often can't detect real differences.</li></ul></div>`,
+//@@story
+story:{title:'Episode 20: The 8-hour goal', panels:[
+ {bg:'meeting', board:'District goal: 8 h of sleep', chars:[{who:'santos', x:85, mood:'worried', say:'Our students average 7.91 hours. Are we below the goal?'},{who:'linh', x:240, mood:'think', flip:true, pose:'clipboard'}]},
+ {bg:'class', board:'two-tailed p = 0.075', chars:[{who:'linh', x:85, mood:'think', say:'Two-tailed test: not significant.'},{who:'mateo', x:240, mood:'excited', flip:true, say:'Just do a one-tailed test! Then p = 0.038!'}]},
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'angry', say:'Choosing the tail AFTER seeing the data doubles our false alarms.'},{who:'mateo', x:240, mood:'worried', flip:true, say:'Oops.'}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'think', say:'Pick the direction BEFORE you look. Default to two tails.'}]}
+]},
+pictures:[
+ {at:'Two-tailed tests</h3>', svg:'<svg viewBox="0 0 320 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two bell curves: one with both tails shaded at 2.5 percent, one with a single tail shaded at 5 percent."><rect width="320" height="160" fill="#f3f7ff"/><g><path d="M10,120 C45,120 55,40 80,40 C105,40 115,120 150,120" fill="none" stroke="#0b7fab" stroke-width="3"/><path d="M10,120 C20,120 24,114 30,108 L30,120Z M130,108 C136,114 140,120 150,120 L130,120Z" fill="#e8643c"/><text x="80" y="140" text-anchor="middle" font-size="11">two-tailed</text><text x="80" y="154" text-anchor="middle" font-size="10" fill="#e8643c">2.5% + 2.5%</text></g><g transform="translate(160,0)"><path d="M10,120 C45,120 55,40 80,40 C105,40 115,120 150,120" fill="none" stroke="#0b7fab" stroke-width="3"/><path d="M10,120 C20,120 28,110 38,98 L38,120Z" fill="#e8643c"/><text x="80" y="140" text-anchor="middle" font-size="11">one-tailed (less than)</text><text x="80" y="154" text-anchor="middle" font-size="10" fill="#e8643c">all 5% on one side</text></g></svg>', caption:'Same 5% of surprise, spent differently.'},
+ {at:'Smaller samples</h3>', tip:'"Not significant" in a small sample usually means "can\'t tell," not "no difference."'}
+],
+challenges:[
+ {title:'Two-tailed test against 8 hours', who:'santos', mood:'worried', ask:'Is average sleep different from 8 hours?',
+  task:'<p><code>t.test(x, mu = target)</code> tests a mean against a target value.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+res <- t.test(survey$sleep_hrs, mu = ___)
+round(c(t = unname(res$statistic), p = res$p.value), 4)
+round(res$conf.int, 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+res <- t.test(survey$sleep_hrs, mu = 8)
+round(c(t = unname(res$statistic), p = res$p.value), 4)
+round(res$conf.int, 3)
+`, check:String.raw`
+if (!exists("res") || res$null.value != 8) "Test against mu = 8." else TRUE
+`, hint:'The district goal is 8 hours.', win:'t = −1.78, p = 0.075, and the 95% CI [7.82, 8.01] includes 8. Can\'t tell.'},
+ {title:'The pre-registered one-tailed test', who:'rivera', mood:'smile', ask:'Suppose we had planned, in advance, to test only "less than 8."',
+  task:'<p>Add <code>alternative = "less"</code>. Compare with the two-tailed p.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+p_two  <- t.test(survey$sleep_hrs, mu = 8)$p.value
+p_less <- t.test(survey$sleep_hrs, mu = 8, alternative = "___")$p.value
+round(c(two_tailed = p_two, one_tailed = p_less, ratio = p_two / p_less), 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+p_two  <- t.test(survey$sleep_hrs, mu = 8)$p.value
+p_less <- t.test(survey$sleep_hrs, mu = 8, alternative = "less")$p.value
+round(c(two_tailed = p_two, one_tailed = p_less, ratio = p_two / p_less), 3)
+`, check:String.raw`
+if (!exists("p_less") || abs(p_less - p_two / 2) > 1e-9) "Use alternative = \"less\"." else TRUE
+`, hint:'The direction you care about is "less" than 8.', win:'Exactly half. Legitimate only if you chose "less" before seeing the data.'},
+ {title:'One school, small sample', who:'amara', mood:'think', ask:'My school, S05, seems to sleep less. Can we tell with 30 students?',
+  task:'<p>Run the two-tailed test for S05 alone.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+s05 <- survey$sleep_hrs[survey$school_id == ___]
+length(s05)
+mean(s05)
+p_s05 <- t.test(s05, mu = 8)$p.value
+round(p_s05, 4)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+s05 <- survey$sleep_hrs[survey$school_id == "S05"]
+length(s05)
+mean(s05)
+p_s05 <- t.test(s05, mu = 8)$p.value
+round(p_s05, 4)
+`, check:String.raw`
+if (!exists("s05") || length(s05) != 30) "Select school \"S05\" (with quotes)." else TRUE
+`, hint:'School IDs are text: <code>"S05"</code>.', win:'p ≈ 0.019: this school does fall short. Try other schools: most can\'t be told apart from 8 with only 30 students.'}
+],
+//@@end
 quiz:[
  {q:'Two-tailed p = 0.08, data in the predicted direction. The one-tailed p is:',o:['0.04','0.08','0.16'],a:0,w:'One tail is half of the two-tailed p.'},
  {q:'Switching to a one-tailed test after seeing the data makes the real false-positive rate:',o:['5%','10%','2.5%'],a:1,w:'You can reject in either tail at the one-sided cutoff: 5% + 5%.'},

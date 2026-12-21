@@ -119,6 +119,73 @@ chapter:`<p>In Chapter 5.1 you built confidence intervals as \\(\\bar{x} \\pm t^
 <h3>Assumptions</h3>
 <p>The t interval assumes the observations are independent and, for small samples, that the variable is roughly normal. For larger samples, the central limit theorem makes the mean's distribution close to normal even when individual values are skewed, so the t interval works well. For small, strongly skewed samples, consider a bootstrap interval (Chapter 11.6) or a transformation (Chapter 4.4).</p>
 <div class="summary"><b>Key points</b><ul><li>Using s instead of the unknown σ adds uncertainty, most of all in small samples.</li><li>The t-distribution has heavier tails; its multiplier t* depends on df = n − 1.</li><li>t* shrinks toward 1.96 as n grows, but t is always the correct choice when s comes from the sample.</li><li>With tiny samples, check for strong skew or outliers before trusting a t interval.</li></ul></div>`,
+//@@story
+story:{title:'Episode 17: Just five students', panels:[
+ {bg:'hall', chars:[{who:'mateo', x:85, mood:'excited', pose:'clipboard', say:'I surveyed five students at my lunch table. Average stigma: 1.85!'},{who:'linh', x:240, mood:'think', flip:true}]},
+ {bg:'class', board:'s from 5 students?', chars:[{who:'linh', x:85, mood:'think', pose:'chin', say:'With five people, even your SD is a guess.'},{who:'mateo', x:240, mood:'worried', flip:true}]},
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'smile', say:'A brewer named Gosset solved this in 1908. The t-distribution: wider for small samples.'},{who:'amara', x:240, mood:'surprised', flip:true, say:'Statistics from beer?!'}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'think', say:'Your SD always comes from your sample, so use t for means. Always.'}]}
+]},
+pictures:[
+ {at:'The fix: a curve with heavier tails</h3>', svg:'<svg viewBox="0 0 320 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A normal curve and a t curve with heavier tails."><rect width="320" height="170" fill="#f3f7ff"/><path d="M20,150 C95,150 110,22 160,22 C210,22 225,150 300,150" fill="none" stroke="#b3261e" stroke-width="3" stroke-dasharray="6 4"/><path d="M20,146 C80,140 115,40 160,40 C205,40 240,140 300,146" fill="none" stroke="#1d7a4c" stroke-width="3.5"/><line x1="15" y1="150" x2="305" y2="150" stroke="#333" stroke-width="2"/><text x="250" y="60" font-size="11" fill="#b3261e">normal</text><text x="250" y="76" font-size="11" fill="#1d7a4c">t, df = 4</text><text x="40" y="132" font-size="10" fill="#1d7a4c">fatter tail</text><text x="250" y="132" font-size="10" fill="#1d7a4c">fatter tail</text></svg>', caption:'The t curve keeps more area in its tails, so its 95% cutoff sits farther out.'},
+ {at:'"Use z when n ≥ 30"? Not here</h3>', tip:'There\'s no magic sample size. t* just keeps creeping toward 1.96 as n grows.'}
+],
+challenges:[
+ {title:'How big is t*?', who:'linh', mood:'excited', ask:'Compare t* for 5, 30 and 100 students with 1.96.',
+  task:'<p><code>qt(0.975, df)</code> gives the 95% two-sided multiplier. df = n − 1.</p>',
+  starter:String.raw`
+n <- c(5, 30, 100)
+t_star <- qt(0.975, df = n - ___)
+round(rbind(n = n, t_star = t_star, z = 1.96), 3)
+`, solution:String.raw`
+n <- c(5, 30, 100)
+t_star <- qt(0.975, df = n - 1)
+round(rbind(n = n, t_star = t_star, z = 1.96), 3)
+`, check:String.raw`
+if (!exists("t_star") || length(t_star) != 3 || any(abs(t_star - qt(0.975, c(4, 29, 99))) > 1e-9)) "df is n - 1." else TRUE
+`, hint:'Subtract 1.', win:'2.78, 2.05, 1.98: shrinking toward 1.96 but never quite there.'},
+ {title:'Mateo\'s five students', who:'mateo', mood:'worried', ask:'What\'s the honest interval for my lunch table?',
+  task:'<p>Build the t interval and the (too narrow) z interval for the five scores.</p>',
+  starter:String.raw`
+x <- c(1.25, 2.25, 2.00, 2.25, 1.50)
+se <- sd(x) / sqrt(5)
+ci_t <- mean(x) + c(-1, 1) * qt(0.975, ___) * se
+ci_z <- mean(x) + c(-1, 1) * 1.96 * se
+round(rbind(t_interval = ci_t, z_interval = ci_z), 2)
+`, solution:String.raw`
+x <- c(1.25, 2.25, 2.00, 2.25, 1.50)
+se <- sd(x) / sqrt(5)
+ci_t <- mean(x) + c(-1, 1) * qt(0.975, 4) * se
+ci_z <- mean(x) + c(-1, 1) * 1.96 * se
+round(rbind(t_interval = ci_t, z_interval = ci_z), 2)
+`, check:String.raw`
+if (!exists("ci_t") || abs(ci_t[1] - (1.85 - qt(0.975, 4) * sd(c(1.25, 2.25, 2.00, 2.25, 1.50)) / sqrt(5))) > 1e-9) "Five students means 4 degrees of freedom." else TRUE
+`, hint:'n = 5, so df = 4.', win:'[1.29, 2.41] with t, versus an overconfident [1.45, 2.25] with z.'},
+ {title:'Does 1.96 really fail with n = 5?', who:'amara', mood:'think', ask:'Prove it with 10,000 fake studies.',
+  task:'<p>Draw samples of 5 from a known normal (mean 50), and count how often each interval captures 50.</p>',
+  starter:String.raw`
+set.seed(7)
+covers <- replicate(10000, {
+  s <- rnorm(5, 50, 10); se <- sd(s) / sqrt(5)
+  c(z = abs(mean(s) - 50) <= 1.96 * se,
+    t = abs(mean(s) - 50) <= qt(0.975, ___) * se)
+})
+coverage <- rowMeans(covers)
+round(coverage, 3)
+`, solution:String.raw`
+set.seed(7)
+covers <- replicate(10000, {
+  s <- rnorm(5, 50, 10); se <- sd(s) / sqrt(5)
+  c(z = abs(mean(s) - 50) <= 1.96 * se,
+    t = abs(mean(s) - 50) <= qt(0.975, 4) * se)
+})
+coverage <- rowMeans(covers)
+round(coverage, 3)
+`, check:String.raw`
+if (!exists("coverage") || length(coverage) != 2 || abs(coverage[["t"]] - 0.95) > 0.01) "Use df = 4 for the t interval." else TRUE
+`, hint:'Again: n − 1 = 4.', win:'z covers only about 88%; t delivers its promised 95%.'}
+],
+//@@end
 quiz:[
  {q:'Compared with the normal curve, the t-distribution has:',o:['Thinner tails','Heavier tails','A different center'],a:1,w:'Extra uncertainty from estimating the SD fattens the tails.'},
  {q:'As the sample size grows, t* for 95%:',o:['Grows','Shrinks toward 1.96','Stays at 2'],a:1,w:'With more df, t approaches the normal.'},
