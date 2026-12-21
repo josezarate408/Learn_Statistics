@@ -303,6 +303,49 @@
     const splash = `<section class="kpage splash"><div class="kno">${esc(meta.id || '')}</div><div class="ktitle">Chapter ${esc(meta.id || '')}</div><h3 class="ksub">${esc(meta.chapter || '')}</h3>${meta.title ? `<p class="kep">${esc(meta.title)}</p>` : ''}<div class="ksplash">${scene(cast, 'class', '0 60 320 200', false)}<div class="kowl">${owlSVG('happy', 'wave', 70)}</div></div></section>`;
     return `<div class="kbook">${splash}${pages.map((pg, i) => `<section class="kpage">${pg.map(rowHTML).join('')}<div class="kfoot"><span>${i + 1}</span><span>Chapter ${esc(meta.id || '')} · ${esc(meta.chapter || '')}</span></div></section>`).join('')}<div class="kend">To be continued in the next chapter…</div></div>`;
   }
+  /* ---------- Story mode: the comic scripts told as prose ---------- */
+  const PRON = { rivera: 'she', linh: 'she', amara: 'she', mateo: 'he', santos: 'he' };
+  const ACT = {
+    think: ['frowned, thinking it over', 'tapped a pencil on the desk', 'looked at the numbers for a long moment'],
+    surprised: ['stared at the screen', 'nearly dropped the printout', 'blinked'],
+    excited: ['grinned', 'leaned forward', 'could barely sit still'],
+    worried: ['frowned', 'bit a lip', 'looked uneasy'],
+    angry: ['crossed both arms'],
+    happy: ['smiled', 'laughed', 'nodded'],
+  };
+  const POSE = { point: 'pointed at the whiteboard', clipboard: 'flipped through the clipboard', phone: 'held up a phone', chin: 'rubbed a chin', wave: 'waved everyone over' };
+  function story(panels, meta) {
+    let n = 0, out = '', lastWho = '', lastAct = -9; const used = {};
+    const say = (c, t) => {
+      n++;
+      const nm = nameOf(c), plain = txt(t).trim(), q = /\?\s*$/.test(plain), ex = /!\s*$/.test(plain);
+      if (c.who === 'sigma') return `<aside class="s-tip"><b>Sigma's tip</b> ${t}</aside>`;
+      if (c.think) return `<p>${esc(nm)} wondered: <i>${t}</i></p>`;
+      t = String(t).split(/(<[^>]*>)/).map(x => x.startsWith('<') ? x : x.replace(/"([^"]*)"/g, '‘$1’')).join('');
+      const pool = (c.pose && POSE[c.pose] && !used[POSE[c.pose]] ? [POSE[c.pose]] : []).concat((ACT[c.mood] || []).filter(a => !used[a]));
+      const act = (n - lastAct >= 3 && pool.length) ? pool[n % pool.length] : '';
+      if (act) { used[act] = true; lastAct = n; }
+      const verb = q ? 'asked' : ex ? 'said' : plain.length > 110 ? ['explained', 'said', 'added'][n % 3] : ['said', 'replied', 'said'][n % 3];
+      const quote = `“${t}”`;
+      const same = lastWho === c.who; lastWho = c.who;
+      if (act && !same) return `<p>${esc(nm)} ${act}. ${quote}</p>`;
+      if (same) return `<p>${quote}</p>`;
+      return `<p>“${/[^.]\.\s*$/.test(String(t)) ? String(t).replace(/\.\s*$/, ',') : t}” ${verb} ${esc(nm)}.</p>`;
+    };
+    panels.forEach(p => {
+      const speakers = (p.chars || []).filter(c => c.say || c.think);
+      if (p.board) {
+        speakers.forEach(c => { out += say(c, c.say || c.think); });
+        out += `<div class="s-board">${p.cap ? `<p class="s-boardh">${p.cap}</p>` : ''}${splitMath(p.board)}</div>`;
+        lastWho = '';
+        return;
+      }
+      if (p.svg) { out += `<figure class="s-fig">${p.svg}${p.cap ? `<figcaption>${p.cap}</figcaption>` : ''}</figure>`; speakers.forEach(c => { out += say(c, c.say || c.think); }); return; }
+      if (p.cap) { out += `<p class="s-narr">${p.cap}</p>`; lastWho = ''; }
+      speakers.forEach(c => { out += say(c, c.say || c.think); });
+    });
+    return `<div class="s-story">${meta && meta.title ? `<p class="s-ep">${esc(meta.title)}</p>` : ''}${out}<p class="s-end">— End of Chapter ${esc((meta && meta.id) || '')} —</p></div>`;
+  }
 
-  window.Cast = { people: P, panel, strip, owl: owlSVG, tip, portrait, page, mpanel, book };
+  window.Cast = { people: P, panel, strip, owl: owlSVG, tip, portrait, page, mpanel, book, story };
 })();
