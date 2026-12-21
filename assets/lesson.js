@@ -84,7 +84,7 @@
     const add = (id, title, html) => defs.push({ id, title, html });
     const mins = L.chapter ? Math.max(5, Math.round(L.chapter.replace(/<[^>]+>/g, ' ').split(/\s+/).length / 200)) : 0;
     const MANGA = !!(L.comic && window.Cast);
-    if (MANGA) { const story = (L.story ? L.story.panels : []).map((p, i) => Object.assign({}, p, { w: p.w || 1, boardText: p.board, board: undefined, chars: (p.chars || []).map(c => Object.assign({}, c, { x: (p.chars.length === 1 ? 160 : c.x < 160 ? 100 : 220) })) })); const pics = L.pictures || []; const panels = story.concat(L.comic.map(p => { if (p.pic === undefined) return p; const pc = pics[p.pic] || {}; if (pc.tip) return Object.assign({ w: 2, bg: '#fff', chars: [{ who: 'sigma', x: 60, mood: pc.mood || 'happy', say: pc.tip }] }, p); if (pc.panel) return Object.assign({ w: 2 }, pc.panel, { boardText: pc.panel.board, board: undefined, cap: p.cap || pc.caption }, p, { pic: undefined }); return Object.assign({ w: 2, svg: pc.svg, cap: p.cap || pc.caption }, p); })); add('comic', 'The comic: ' + (L.chapterTitle || L.title).replace(/^./, c => c.toLowerCase()), window.Cast.page(panels, (L.story && L.story.title) || L.title)); }
+    if (MANGA) { const story = (L.story ? L.story.panels : []).map((p, i) => Object.assign({}, p, { w: p.w || 1, boardText: p.board, board: undefined, chars: (p.chars || []).map(c => Object.assign({}, c, { x: (p.chars.length === 1 ? 160 : c.x < 160 ? 100 : 220) })) })); const pics = L.pictures || []; const panels = story.concat(L.comic.map(p => { if (p.pic === undefined) return p; const pc = pics[p.pic] || {}; if (pc.tip) return Object.assign({ w: 2, bg: '#fff', chars: [{ who: 'sigma', x: 60, mood: pc.mood || 'happy', say: pc.tip }] }, p); if (pc.panel) return Object.assign({ w: 2 }, pc.panel, { boardText: pc.panel.board, board: undefined, cap: p.cap || pc.caption }, p, { pic: undefined }); return Object.assign({ w: 2, svg: pc.svg, cap: p.cap || pc.caption }, p); })); add('comic', 'The comic', window.Cast.book(panels, { id: L.id, chapter: L.title, title: (L.story && L.story.title) || '' })); }
     if (!MANGA) add('sim', 'Simulation: try it before you read', `<p>Make a prediction, then test it in the simulation. Seeing the idea in action first makes the chapter that follows much easier to understand.</p>
 <div class="card sim"><p class="simlabel">Simulation ${L.id}</p>
 <p style="font-weight:500;margin-bottom:4px">Predict first: ${L.predict.q}</p>
@@ -126,14 +126,23 @@ ${L.r2.task ? `<p class="task"><b>Your turn:</b> ${L.r2.task}</p>` : ''}`);
 <p class="small mute" id="exmsg" aria-live="polite"></p>`);
     add('read-sec', 'Further reading', `<p>${L.read}</p>${L.next ? `<p>Next chapter: <a href="${L.next[1]}">${L.next[0]}</a></p>` : ''}<button id="restart">Reset my progress</button>`);
 
+    if (MANGA) {
+      const keep = { 'comic': 'The comic', 'quiz-sec': 'Test yourself', 'r-sec': 'Try it in R', 'case': 'Try it in R with the CRMHL data', 'code-sec': 'Code it yourself' };
+      const ord = Object.keys(keep);
+      const kept = defs.filter(d => keep[d.id]).sort((a, b) => ord.indexOf(a.id) - ord.indexOf(b.id));
+      kept.forEach(d => { d.title = keep[d.id]; });
+      const last = kept[kept.length - 1];
+      last.html += `<div class="kfooter">${L.next ? `<a class="knext" href="${L.next[1]}">Next chapter: ${L.next[0]} →</a>` : ''}<button id="restart">Reset my progress</button></div>`;
+      defs.length = 0; kept.forEach(d => defs.push(d));
+    }
     body.insertAdjacentHTML('afterbegin', `
 <header class="lhead"><div class="prog"><i id="progbar"></i></div><div class="bar"><span>Chapter ${L.id}</span><span id="pct">0% complete</span></div></header>
-<div class="ctitle" id="top"><p class="kicker">Module ${L.level} · ${LN[L.level] || ''}</p><h1><span class="cno">Chapter ${L.id}</span>${S.esc(L.title)}</h1><p class="dq">${L.question}</p></div>
+<div class="ctitle" id="top"><p class="kicker">Module ${L.level} · ${LN[L.level] || ''}</p><h1><span class="cno">Chapter ${L.id}</span>${S.esc(L.title)}</h1>${MANGA ? '' : `<p class="dq">${L.question}</p>`}</div>
 <main>
-<div class="hero">${L.story && window.Cast && !L.comic ? window.Cast.strip(L.story) : ''}${L.intro}
+${MANGA ? '' : `<div class="hero">${L.story && window.Cast && !L.comic ? window.Cast.strip(L.story) : ''}${L.intro}
 ${L.terms ? `<details class="terms" open><summary>Before you begin: key terms</summary><dl>${L.terms.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl></details>` : ''}
 <nav class="incontents" aria-label="In this chapter"><p class="small mute" style="margin:0 0 6px">In this chapter</p><ol>${defs.map((d, k) => `<li><a href="#${d.id}"><span class="secno">${L.id}.${k + 1}</span> ${d.title}</a></li>`).join('')}</ol></nav>
-</div>
+</div>`}
 ${defs.map((d, k) => `<section id="${d.id}"><h2><span class="secno">${L.id}.${k + 1}</span> ${d.title}</h2>${d.html}</section>`).join('\n')}
 </main>`);
 
@@ -306,13 +315,13 @@ ${defs.map((d, k) => `<section id="${d.id}"><h2><span class="secno">${L.id}.${k 
     }
 
     // explain it back
-    const ex = $('explain'); try { ex.value = localStorage.getItem(key + '-explain') || ''; } catch (e) { }
+    const ex = $('explain'); if (ex) { try { ex.value = localStorage.getItem(key + '-explain') || ''; } catch (e) { }
     ex.addEventListener('input', () => { try { localStorage.setItem(key + '-explain', ex.value); } catch (e) { } });
     $('copyex').addEventListener('click', async () => {
       const t = ex.value.trim(); if (!t) { $('exmsg').textContent = 'Write your explanation first.'; return; }
       const prompt = `I'm studying "${L.title}" (driving question: ${L.question.replace(/<[^>]+>/g, '')}). Here is my explanation. Critique it like a demanding exam examiner: point out anything inaccurate, vague or missing, show where I'd lose marks, then ask me one follow-up question.\n\n${t}`;
       try { await navigator.clipboard.writeText(prompt); $('exmsg').textContent = 'Copied. Paste it into a Claude chat.'; } catch (e) { $('exmsg').textContent = 'Copy was blocked here. Select your text and copy it manually.'; }
-    });
+    }); }
 
     const A2 = api, km2 = () => { if (window.renderMathInElement) renderMathInElement($('practice'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false }); };
     // practice generator

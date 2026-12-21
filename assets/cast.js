@@ -30,7 +30,7 @@
     const ey = -88;
     if (mood === 'surprised') s += `<circle cx="-9" cy="${ey}" r="4.5" fill="#fff" stroke="#222" stroke-width="1.5"/><circle cx="9" cy="${ey}" r="4.5" fill="#fff" stroke="#222" stroke-width="1.5"/><circle cx="-9" cy="${ey}" r="2" fill="#222"/><circle cx="9" cy="${ey}" r="2" fill="#222"/>`;
     else if (mood === 'happy' || mood === 'excited') s += `<path d="M-13,${ey + 1} Q-9,${ey - 4} -5,${ey + 1}" stroke="#222" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M5,${ey + 1} Q9,${ey - 4} 13,${ey + 1}" stroke="#222" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
-    else s += `<ellipse cx="-9" cy="${ey}" rx="2.6" ry="3.2" fill="#222"/><ellipse cx="9" cy="${ey}" rx="2.6" ry="3.2" fill="#222"/>`;
+    else s += `<ellipse cx="-9" cy="${ey}" rx="3.2" ry="4" fill="#222"/><ellipse cx="9" cy="${ey}" rx="3.2" ry="4" fill="#222"/><circle cx="-8" cy="${ey - 1.5}" r="1.2" fill="#fff" opacity="1"/><circle cx="10" cy="${ey - 1.5}" r="1.2" fill="#fff" opacity="1"/>`;
     const brow = { worried: [`M-14,${ey - 9} L-5,${ey - 6}`, `M14,${ey - 9} L5,${ey - 6}`], think: [`M-14,${ey - 8} L-5,${ey - 9}`, `M5,${ey - 11} L14,${ey - 8}`], surprised: [`M-14,${ey - 11} Q-9,${ey - 14} -5,${ey - 11}`, `M5,${ey - 11} Q9,${ey - 14} 14,${ey - 11}`], angry: [`M-14,${ey - 10} L-5,${ey - 7}`, `M14,${ey - 10} L5,${ey - 7}`] }[mood];
     if (brow) s += brow.map(d => `<path d="${d}" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/>`).join('');
     if (c.glasses) s += `<circle cx="-9" cy="${ey}" r="7.5" fill="none" stroke="#333" stroke-width="1.6"/><circle cx="9" cy="${ey}" r="7.5" fill="none" stroke="#333" stroke-width="1.6"/><line x1="-1.5" y1="${ey}" x2="1.5" y2="${ey}" stroke="#333" stroke-width="1.6"/>`;
@@ -180,5 +180,129 @@
   function page(panels, title) {
     return `<div class="manga">${title ? `<div class="manga-title">${esc(title)}</div>` : ''}<div class="mgrid">${panels.map(mpanel).join('')}</div></div>`;
   }
-  window.Cast = { people: P, panel, strip, owl: owlSVG, tip, portrait, page, mpanel };
+  /* ---------- Comic book: pages of panels, close-ups, lettered bubbles ---------- */
+  const txt = t => String(t || '').replace(/<[^>]+>/g, '');
+  const ink = g => g.replace(/<(ellipse|circle|rect|path)\b([^>]*?)(\/?)>/g, (m, t, a, sl) => (/stroke=|opacity=/.test(a) || !/fill="(?!none)/.test(a)) ? m : `<${t}${a} stroke="#111" stroke-width="1.6"${sl}>`);
+  function splitText(t, max) {
+    if (txt(t).length <= max * 1.2) return [t];
+    const parts = String(t).replace(/([.!?])\s+(?=[A-Z"“(¿])/g, '$1\u0001').split('\u0001');
+    const out = []; let cur = '';
+    parts.forEach(s => { if (cur && txt(cur + ' ' + s).length > max) { out.push(cur); cur = s; } else cur = cur ? cur + ' ' + s : s; });
+    if (cur) out.push(cur);
+    return out;
+  }
+  function beats(panels) {
+    const out = [];
+    panels.forEach(p => {
+      if (p.svg || p.board) { out.push({ kind: 'full', p }); return; }
+      const chars = p.chars || [];
+      const sp = chars.filter(c => c.say || c.think);
+      if (!sp.length) { out.push({ kind: 'scene', p, chars, speak: [], cap: p.cap, sfx: p.sfx }); return; }
+      const lens = sp.map(c => txt(c.say || c.think).length), tot = lens.reduce((a, b) => a + b, 0);
+      const S = (c, t) => ({ c, t, think: !!c.think, shout: !!c.shout });
+      if (tot <= 120 && lens.every(l => l <= 85)) { out.push({ kind: chars.length > 1 ? 'two' : 'close', p, chars, focus: sp[0], speak: sp.map(c => S(c, c.say || c.think)), cap: p.cap, sfx: p.sfx }); return; }
+      let first = true;
+      sp.forEach(c => splitText(c.say || c.think, 105).forEach(t => {
+        const two = first && chars.length > 1;
+        out.push({ kind: two ? 'two' : 'close', p, chars: two ? chars : [c], focus: c, speak: [S(c, t)], cap: first ? p.cap : '', sfx: first ? p.sfx : '' });
+        first = false;
+      }));
+    });
+    return out;
+  }
+  function focusLines(cx, cy) {
+    let s = '';
+    for (let i = 0; i < 72; i++) {
+      const a = i / 72 * 2 * Math.PI, r1 = 92 + (i * 37 % 46), w = 0.5 + (i * 53 % 9) / 4;
+      const x1 = cx + Math.cos(a) * r1, y1 = cy + Math.sin(a) * r1 * 0.85, x2 = cx + Math.cos(a) * 420, y2 = cy + Math.sin(a) * 420;
+      s += `<path d="M${x1.toFixed(1)},${y1.toFixed(1)} L${x2.toFixed(1)},${y2.toFixed(1)}" stroke="#111" stroke-width="${w.toFixed(2)}"/>`;
+    }
+    return s;
+  }
+  const DRAMA = ['surprised', 'angry'];
+  function scene(chars, bgk, vb, drama, fx, fy) {
+    let s = drama ? `<rect x="-200" y="-200" width="720" height="640" fill="#fff"/>${focusLines(fx, fy)}` : bg(bgk);
+    chars.forEach(ch => {
+      const g = ch.who === 'sigma' ? owl(ch.mood, ch.pose) : person(P[ch.who], ch.mood || 'smile', ch.pose);
+      s += `<g transform="translate(${ch.x},${ch.y}) scale(${ch.flip ? -ch.scale : ch.scale},${ch.scale})">${ink(g)}</g>`;
+    });
+    return `<svg viewBox="${vb}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${s}</svg>`;
+  }
+  const nameOf = c => c.who === 'sigma' ? 'Sigma' : (P[c.who] ? P[c.who].name : '');
+  function bub(s, align) { return `<div class="kb ${align}${s.think ? ' think' : ''}${s.shout ? ' shout' : ''}"><span class="vh">${esc(nameOf(s.c))}: </span>${s.t}</div>`; }
+  function artPanel(b, shape, k) {
+    const p = b.p, solo = b.kind === 'close' || (b.kind === 'scene' && b.chars.length === 1), drama = !!b.sfx || (solo && (b.speak || []).some(s => s.shout || DRAMA.includes(s.c.mood)));
+    let svg, bubs = '', side = 'top';
+    if (b.kind === 'close' || (b.kind === 'scene' && b.chars.length === 1)) {
+      const c = b.focus || b.chars[0], owlc = c.who === 'sigma';
+      const x = shape === 'wide' ? (c.x > 160 ? 236 : 84) : 160;
+      const ch = Object.assign({}, c, { x, y: owlc ? 252 : 262, scale: shape === 'wide' ? (owlc ? 1.6 : 1.85) : (owlc ? 1.35 : 1.5), flip: shape === 'wide' ? x > 160 : !!c.flip });
+      svg = scene([ch], p.bg, shape === 'wide' ? '0 40 320 210' : '0 0 320 252', drama, x, owlc ? 160 : 140);
+      side = shape === 'wide' ? (x > 160 ? 'sl' : 'sr') : 'top';
+      bubs = (b.speak || []).map(s => bub(s, side === 'top' ? 'tc' : side === 'sl' ? 'tr' : 'tl')).join('');
+    } else {
+      const chars = (b.chars || []).map(c => Object.assign({}, c, { y: c.who === 'sigma' ? 252 : 262, scale: c.who === 'sigma' ? 1 : 1.12 }));
+      svg = scene(chars, p.bg, '0 30 320 232', drama, 160, 150);
+      bubs = (b.speak || []).map(s => bub(s, s.c.x < 150 ? 'tl' : s.c.x > 170 ? 'tr' : 'tc')).join('');
+    }
+    const cap = b.cap ? `<div class="kcap">${b.cap}</div>` : '';
+    const sfx = b.sfx ? `<div class="ksfx">${esc(b.sfx)}</div>` : '';
+    return `<div class="kp ${shape}" style="flex:${b.flex || 1}"><div class="kart">${svg}</div>${sfx}<div class="kbs ${side}">${cap}${bubs}</div></div>`;
+  }
+  function headIcon(c) {
+    const g = c.who === 'sigma' ? owl(c.mood || 'happy') : person(P[c.who], c.mood || 'smile', '');
+    return `<svg class="khead" viewBox="${c.who === 'sigma' ? '-40 -112 80 80' : '-38 -128 76 76'}" aria-hidden="true">${ink(g)}</svg>`;
+  }
+  function splitMath(h) {
+    return String(h).replace(/\$\$([\s\S]*?)\$\$/g, (m, f) => {
+      const parts = []; let d = 0, cur = '', i = 0;
+      while (i < f.length) {
+        const ch = f[i];
+        if (ch === '{') d++; else if (ch === '}') d--;
+        if (d === 0 && f.startsWith('\\qquad', i)) { parts.push(cur); cur = ''; i += 6; continue; }
+        cur += ch; i++;
+      }
+      parts.push(cur);
+      return parts.filter(x => x.trim()).map(x => '$$' + x.trim().replace(/^,\s*/, '') + '$$').join('');
+    });
+  }
+  function fullPanel(b) {
+    const p = b.p;
+    const cap = p.cap ? `<div class="kcap">${p.cap}</div>` : '';
+    const talk = (p.chars || []).filter(c => c.say || c.think).map(c => `<div class="ktalk">${headIcon(c)}${bub({ c, t: c.say || c.think, think: !!c.think }, 'tl')}</div>`).join('');
+    if (p.svg) return `<div class="kp full fig">${cap}<div class="kfig">${p.svg}</div>${talk}</div>`;
+    return `<div class="kp full">${cap}${talk}<div class="kboard">${splitMath(p.board)}</div></div>`;
+  }
+  function estH(row) {
+    const b = row[0];
+    if (b.kind === 'full') { const t = txt(b.p.board || ''); return 90 + t.length / 34 * 22 + ((b.p.board || '').split('$$').length - 1) / 2 * 50 + (b.p.svg ? 220 : 0); }
+    return row.length === 2 || b.kind === 'two' ? 250 : 210;
+  }
+  function layout(bs) {
+    const R = []; let q = [];
+    const flush = () => { if (q.length) R.push(q); q = []; };
+    bs.forEach(b => {
+      const L = (b.speak || []).reduce((a, s) => a + txt(s.t).length, 0);
+      if (b.kind === 'full' || (b.kind === 'two' && (b.speak.length > 1 || L > 60)) || L > 95 || (b.kind === 'scene' && b.chars.length !== 1)) { flush(); R.push([b]); return; }
+      q.push(b); if (q.length === 2) flush();
+    });
+    flush();
+    let flip = false;
+    R.forEach(r => { if (r.length === 2) { const a = txt(r[0].speak.map(s => s.t).join(' ')).length + 20, c = txt(r[1].speak.map(s => s.t).join(' ')).length + 20; let f = Math.min(0.62, Math.max(0.38, a / (a + c))); if (Math.abs(f - 0.5) < 0.05) f = flip ? 0.42 : 0.58; flip = !flip; r[0].flex = f.toFixed(2); r[1].flex = (1 - f).toFixed(2); } });
+    return R;
+  }
+  function book(panels, meta) {
+    meta = meta || {};
+    const rows = layout(beats(panels));
+    const pages = []; let cur = [], h = 0;
+    rows.forEach(r => { const e = estH(r); if (cur.length && h + e > 1150) { pages.push(cur); cur = []; h = 0; } cur.push(r); h += e; });
+    if (cur.length) pages.push(cur);
+    let k = 0;
+    const rowHTML = r => r[0].kind === 'full' ? fullPanel(r[0]) : `<div class="krow${r.length === 1 ? ' one' : ''}${r.length === 1 && r[0].kind === 'two' ? ' two' : ''}">${r.map(b => artPanel(b, r.length === 1 ? 'wide' : 'half', k++)).join('')}</div>`;
+    const cast = [{ who: 'linh', x: 52, mood: 'happy', pose: 'clipboard' }, { who: 'mateo', x: 118, mood: 'smile' }, { who: 'rivera', x: 188, mood: 'smile', pose: 'wave', flip: true }, { who: 'amara', x: 258, mood: 'excited', flip: true }].map(c => Object.assign(c, { y: 262, scale: 0.92 }));
+    const splash = `<section class="kpage splash"><div class="kno">${esc(meta.id || '')}</div><div class="ktitle">Chapter ${esc(meta.id || '')}</div><h3 class="ksub">${esc(meta.chapter || '')}</h3>${meta.title ? `<p class="kep">${esc(meta.title)}</p>` : ''}<div class="ksplash">${scene(cast, 'class', '0 60 320 200', false)}<div class="kowl">${owlSVG('happy', 'wave', 70)}</div></div></section>`;
+    return `<div class="kbook">${splash}${pages.map((pg, i) => `<section class="kpage">${pg.map(rowHTML).join('')}<div class="kfoot"><span>${i + 1}</span><span>Chapter ${esc(meta.id || '')} · ${esc(meta.chapter || '')}</span></div></section>`).join('')}<div class="kend">To be continued in the next chapter…</div></div>`;
+  }
+
+  window.Cast = { people: P, panel, strip, owl: owlSVG, tip, portrait, page, mpanel, book };
 })();
