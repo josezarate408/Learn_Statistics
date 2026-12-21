@@ -155,6 +155,59 @@ sleep |&gt; mean() |&gt; round(2)</pre>
 <li>Arithmetic is vectorized, so it applies to every element at once.</li>
 <li><code>NA</code> marks missing values; use <code>is.na()</code> and <code>na.rm = TRUE</code> deliberately.</li>
 <li>The pipe <code>|&gt;</code> chains steps from left to right.</li></ul></div>`,
+//@@story
+story:{title:'Prologue 2: A whole column at once', panels:[
+ {bg:'class', board:'c(7.5, 8, 6.5, 9)', chars:[{who:'linh', x:85, mood:'excited', pose:'point', say:'A vector holds many values: like a whole column of sleep hours.'},{who:'mateo', x:240, mood:'think', flip:true}]},
+ {bg:'class', board:'sleep * 60', chars:[{who:'mateo', x:85, mood:'surprised', say:'Wait, it converted EVERY value to minutes at once?'},{who:'amara', x:240, mood:'happy', flip:true, say:'Vectorized!'}]},
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'think', say:'And one missing value makes the mean NA. R is being honest.'},{who:'linh', x:240, mood:'smile', flip:true, say:'na.rm = TRUE!'}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'happy', say:'Square brackets pick values: x[2] is the second, x[x > 8] are the big ones.'}]}
+]},
+pictures:[
+ {at:'Indexing: picking out values</h3>', svg:'<svg viewBox="0 0 320 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A vector of five sleep values in boxes, numbered 1 to 5, with the second highlighted."><rect width="320" height="120" fill="#f3f7ff"/>'+[7.5,8,6.5,9,7].map(function(v,i){var x=20+i*58;return '<rect x="'+x+'" y="40" width="50" height="40" rx="6" fill="'+(i===1?'#e8643c':'#fff')+'" stroke="#0f8f7e" stroke-width="2.5"/><text x="'+(x+25)+'" y="66" text-anchor="middle" font-size="16" font-weight="700" fill="'+(i===1?'#fff':'#15171c')+'">'+v+'</text><text x="'+(x+25)+'" y="98" text-anchor="middle" font-size="12" fill="#666">['+(i+1)+']</text>'}).join('')+'<text x="160" y="24" text-anchor="middle" font-size="13" font-family="monospace">sleep[2] → 8</text></svg>', caption:'Every value in a vector has a position. Square brackets pick by position or by a TRUE/FALSE rule.'},
+ {at:'Missing values</h3>', tip:'NA means "unknown." Any math with an unknown is unknown, so tell R to skip NAs on purpose: <code>na.rm = TRUE</code>.'}
+],
+challenges:[
+ {title:'Build a vector', who:'linh', mood:'excited', ask:'Make a vector of five students\' sleep and get its mean.',
+  task:'<p><code>c()</code> combines values. Add a fifth value, 7.</p>',
+  starter:String.raw`
+sleep <- c(7.5, 8, 6.5, 9, ___)
+length(sleep)
+mean(sleep)
+`, solution:String.raw`
+sleep <- c(7.5, 8, 6.5, 9, 7)
+length(sleep)
+mean(sleep)
+`, check:String.raw`
+if (!exists("sleep") || length(sleep) != 5 || sleep[5] != 7) "The fifth value should be 7." else TRUE
+`, hint:'Replace the blank with 7.', win:'Five values, mean 7.6.', data:false},
+ {title:'Pick values with a rule', who:'mateo', mood:'think', ask:'Which students sleep more than 8 hours?',
+  task:'<p>A comparison gives TRUE/FALSE for each value; put it in brackets to keep the TRUE ones.</p>',
+  starter:String.raw`
+sleep <- c(7.5, 8, 6.5, 9, 7, 10, 8.5)
+long <- sleep[sleep ___ 8]
+long
+`, solution:String.raw`
+sleep <- c(7.5, 8, 6.5, 9, 7, 10, 8.5)
+long <- sleep[sleep > 8]
+long
+`, check:String.raw`
+if (!exists("long") || !identical(long, c(9, 10, 8.5))) "Use the greater-than sign: >" else TRUE
+`, hint:'"More than" is <code>&gt;</code>.', win:'9, 10 and 8.5. Logical indexing is how you filter data.', data:false},
+ {title:'Handle a missing value', who:'rivera', mood:'think', ask:'One student skipped the question. Get the mean anyway.',
+  task:'<p>Run it once with the blank removed to see the NA, then fill it in.</p>',
+  starter:String.raw`
+stigma <- c(2.5, 3, NA, 2, 3.5)
+avg <- mean(stigma, na.rm = ___)
+avg
+`, solution:String.raw`
+stigma <- c(2.5, 3, NA, 2, 3.5)
+avg <- mean(stigma, na.rm = TRUE)
+avg
+`, check:String.raw`
+if (!exists("avg") || is.na(avg) || avg != 2.75) "Set na.rm = TRUE." else TRUE
+`, hint:'<code>TRUE</code> tells R to remove the NA.', win:'2.75, the mean of the four known values.', data:false}
+],
+//@@end
 quiz:[
  {q:'<code>x &lt;- c(10, 20, 30, 40)</code>. What is <code>x[-2]</code>?',o:['20','10 30 40','10 20 30'],a:1,w:'A negative index drops that position.'},
  {q:'<code>mean(c(2, 4, NA))</code> returns:',o:['3','NA','An error'],a:1,w:'Any NA makes the result NA unless you add na.rm = TRUE.'},

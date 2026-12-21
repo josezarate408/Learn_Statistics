@@ -186,6 +186,61 @@ chapter:`<p>A research dataset is a table: one row per participant, one column p
 <li><code>dplyr</code> verbs (filter, select, mutate, arrange, summarise) chain with the pipe and read like sentences.</li>
 <li><code>group_by()</code> plus <code>summarise()</code> produces grouped descriptive tables.</li>
 <li>Tidy data can be wide or long; reshape with <code>pivot_longer()</code> and <code>pivot_wider()</code>, and always know your unit of analysis.</li></ul></div>`,
+//@@story
+story:{title:'Prologue 3: The whole table', panels:[
+ {bg:'office', chars:[{who:'linh', x:85, mood:'excited', pose:'clipboard', say:'A data frame is a stack of vectors side by side: one row per student.'},{who:'amara', x:240, mood:'smile', flip:true}]},
+ {bg:'class', board:'head(survey)', chars:[{who:'mateo', x:85, mood:'think', say:'Before anything else: look at it!'},{who:'linh', x:240, mood:'happy', flip:true, say:'head(), str(), summary().'}]},
+ {bg:'class', board:'filter → group_by → summarise', chars:[{who:'amara', x:85, mood:'excited', pose:'point', say:'Then filter rows, pick columns, and summarize by group.'},{who:'mateo', x:240, mood:'surprised', flip:true}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'think', say:'survey$sleep_hrs: the dollar sign grabs one column from the table.'}]}
+]},
+pictures:[
+ {at:'What a data frame is</h3>', svg:'<svg viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A small table with columns student_id, school_id, condition and sleep_hrs, one row per student."><rect width="320" height="150" fill="#f3f7ff"/><g font-size="11" font-family="monospace">'+['student_id','school_id','condition','sleep_hrs'].map(function(h,i){return '<rect x="'+(10+i*76)+'" y="16" width="74" height="22" fill="#0f8f7e"/><text x="'+(47+i*76)+'" y="31" text-anchor="middle" fill="#fff">'+h+'</text>'}).join('')+[['1','S01','CRMHL','7.6'],['2','S01','CRMHL','8.4'],['3','S02','control','6.9'],['4','S02','control','9.1']].map(function(r,j){return r.map(function(v,i){return '<rect x="'+(10+i*76)+'" y="'+(40+j*24)+'" width="74" height="22" fill="#fff" stroke="#ddd"/><text x="'+(47+i*76)+'" y="'+(55+j*24)+'" text-anchor="middle">'+v+'</text>'}).join('')}).join('')+'</g></svg>', caption:'Rows are students (cases); columns are variables.'},
+ {at:'Grouped summaries</h3>', tip:'Read pipes (<code>|&gt;</code>) as "and then": take the survey, and then group by school, and then summarize.'}
+],
+challenges:[
+ {title:'Load and look', who:'linh', mood:'excited', ask:'Load the survey and peek at the first rows.',
+  task:'<p><code>head()</code> shows the first six rows; <code>ncol()</code> counts columns.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+___(survey)
+n_cols <- ncol(survey)
+n_cols
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+head(survey)
+n_cols <- ncol(survey)
+n_cols
+`, check:String.raw`
+if (!exists("n_cols") || n_cols != ncol(read.csv("school_survey.csv"))) "Run the whole block." else TRUE
+`, hint:'The function for the first rows is <code>head</code>.', win:'Now you know what every column looks like before analyzing anything.'},
+ {title:'Filter rows', who:'amara', mood:'smile', ask:'Keep only 8th graders. How many are there?',
+  task:'<p>Inside the brackets, a rule picks rows; the blank after the comma means "all columns."</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+eighth <- survey[survey$grade == ___, ]
+nrow(eighth)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+eighth <- survey[survey$grade == 8, ]
+nrow(eighth)
+`, check:String.raw`
+if (!exists("eighth") || nrow(eighth) == 0 || any(eighth$grade != 8)) "Keep grade == 8." else TRUE
+`, hint:'Grade is a number: 8.', win:'You just filtered a data frame.'},
+ {title:'Summarize by group', who:'rivera', mood:'smile', ask:'Average post-program stigma in each condition, please.',
+  task:'<p><code>aggregate(outcome ~ group, data, FUN)</code> makes a grouped summary in base R.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+by_cond <- aggregate(stigma_post ~ condition, data = survey, FUN = ___)
+by_cond
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+by_cond <- aggregate(stigma_post ~ condition, data = survey, FUN = mean)
+by_cond
+`, check:String.raw`
+if (!exists("by_cond") || abs(by_cond$stigma_post[by_cond$condition == "CRMHL"] - 2.4417) > 0.001) "Use FUN = mean." else TRUE
+`, hint:'You want the average: <code>mean</code>.', win:'2.44 in CRMHL schools vs. 2.86 in control schools.'}
+],
+//@@end
 quiz:[
  {q:'<code>dat[3, ]</code> returns:',o:['Column 3','Row 3, all columns','The value in row 3, column 3'],a:1,w:'Brackets are [rows, columns]; a blank column slot means all columns.'},
  {q:'Which shows each column\'s type?',o:['head(dat)','str(dat)','nrow(dat)'],a:1,w:'str() shows the structure: each column\'s name, type and first values.'},

@@ -185,6 +185,76 @@ chapter:`<p>Every analysis rests on an unspoken assumption: that the numbers are
 <li>MCAR, MAR and MNAR describe why data are missing, and determine which methods give unbiased results.</li>
 <li>Compare cases with and without missing data on baseline variables.</li>
 <li>Report the number of cases in every analysis, and overall and differential attrition in trials.</li></ul></div>`,
+//@@story
+story:{title:'Prologue 7: Too good to be true', panels:[
+ {bg:'office', chars:[{who:'mateo', x:85, mood:'surprised', pose:'clipboard', say:'Someone sleeps 0.8 hours? And one kid visited the counselor 20 times?'},{who:'linh', x:240, mood:'think', flip:true}]},
+ {bg:'class', board:'impossible? or just unusual?', chars:[{who:'linh', x:85, mood:'think', pose:'point', say:'0.8 hours is probably a typo. 20 visits could be real.'},{who:'amara', x:240, mood:'smile', flip:true}]},
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'smile', say:'Flag first. Decide with a reason. Write the reason down.'},{who:'mateo', x:240, mood:'happy', flip:true}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'think', say:'Never delete a value just because it is inconvenient. Unusual is not the same as wrong.'}]}
+]},
+pictures:[
+ {at:'Tukey', svg:'<svg viewBox="0 0 320 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A box plot with whiskers and two outlier points beyond the fences."><rect width="320" height="120" fill="#f3f7ff"/><line x1="20" y1="80" x2="300" y2="80" stroke="#ccc"/><line x1="60" y1="60" x2="60" y2="100" stroke="#333" stroke-width="2"/><line x1="60" y1="80" x2="110" y2="80" stroke="#333" stroke-width="2"/><rect x="110" y="60" width="80" height="40" fill="#0f8f7e" opacity=".3" stroke="#0f8f7e" stroke-width="2"/><line x1="150" y1="60" x2="150" y2="100" stroke="#0f8f7e" stroke-width="3"/><line x1="190" y1="80" x2="235" y2="80" stroke="#333" stroke-width="2"/><line x1="235" y1="60" x2="235" y2="100" stroke="#333" stroke-width="2"/><circle cx="270" cy="80" r="6" fill="#b3261e"/><circle cx="290" cy="80" r="6" fill="#b3261e"/><text x="150" y="50" text-anchor="middle" font-size="11">Q1 · median · Q3</text><text x="235" y="114" text-anchor="middle" font-size="10">Q3 + 1.5 IQR</text><text x="280" y="62" text-anchor="middle" font-size="11" fill="#b3261e">flag</text></svg>', caption:'Tukey\'s fences: anything beyond 1.5 IQRs outside the box gets a closer look.'},
+ {at:'Missing data: why it matters</h3>', tip:'Before dropping rows with missing values, ask WHO is missing. If they differ from everyone else, dropping them biases the results.'}
+],
+challenges:[
+ {title:'Range check on the raw file', who:'linh', mood:'think', ask:'Are any sleep values impossible in the RAW survey file?',
+  task:'<p>Convert the raw sleep text to numbers (text like "10.1 hrs" becomes NA for now), then count values below 3 or above 14 hours.</p>',
+  starter:String.raw`
+raw <- read.csv("school_survey_raw.csv", colClasses = "character", check.names = FALSE)
+raw <- raw[-(1:2), ]
+sleep <- suppressWarnings(as.numeric(raw$Sleep))
+range(sleep, na.rm = TRUE)
+n_bad <- ___(sleep < 3 | sleep > 14, na.rm = TRUE)
+n_bad
+sleep[which(sleep < 3 | sleep > 14)]
+`, solution:String.raw`
+raw <- read.csv("school_survey_raw.csv", colClasses = "character", check.names = FALSE)
+raw <- raw[-(1:2), ]
+sleep <- suppressWarnings(as.numeric(raw$Sleep))
+range(sleep, na.rm = TRUE)
+n_bad <- sum(sleep < 3 | sleep > 14, na.rm = TRUE)
+n_bad
+sleep[which(sleep < 3 | sleep > 14)]
+`, check:String.raw`
+if (!exists("n_bad") || !exists("sleep") || n_bad != sum(sleep < 3 | sleep > 14, na.rm = TRUE) || n_bad == 0) "Count the TRUEs with sum()." else TRUE
+`, hint:'Adding up TRUEs counts them: <code>sum()</code>.', win:'A few impossible values, like 0.8 hours. Range checks catch typos before they reach your analysis.', data:'school_survey_raw.csv'},
+ {title:'Tukey\'s fences for counselor visits', who:'mateo', mood:'surprised', ask:'Which visit counts are unusually high?',
+  task:'<p>Upper fence = Q3 + 1.5 × IQR. Count the students above it.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+v <- survey$counselor_visits
+q <- quantile(v, c(0.25, 0.75))
+upper <- q[2] + 1.5 * (q[2] - q[___])
+n_flag <- sum(v > upper)
+c(upper_fence = unname(upper), flagged = n_flag)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+v <- survey$counselor_visits
+q <- quantile(v, c(0.25, 0.75))
+upper <- q[2] + 1.5 * (q[2] - q[1])
+n_flag <- sum(v > upper)
+c(upper_fence = unname(upper), flagged = n_flag)
+`, check:String.raw`
+v0 <- read.csv("school_survey.csv")$counselor_visits; q0 <- quantile(v0, c(.25, .75))
+if (!exists("n_flag") || n_flag != sum(v0 > q0[2] + 1.5 * diff(q0))) "IQR = Q3 - Q1, so subtract q[1]." else TRUE
+`, hint:'Q1 is the first element: <code>q[1]</code>.', win:'Several students are flagged. They\'re unusual, not wrong: keep them and note it.'},
+ {title:'Who is missing?', who:'rivera', mood:'think', ask:'Are students missing help_intent different at baseline?',
+  task:'<p>Compare baseline stigma for students with and without a <code>help_intent</code> answer.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+miss <- is.na(survey$___)
+sum(miss)
+round(tapply(survey$stigma_pre, miss, mean), 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+miss <- is.na(survey$help_intent)
+sum(miss)
+round(tapply(survey$stigma_pre, miss, mean), 3)
+`, check:String.raw`
+if (!exists("miss") || sum(miss) != sum(is.na(read.csv("school_survey.csv")$help_intent))) "Flag missing help_intent." else TRUE
+`, hint:'The column is <code>help_intent</code>.', win:'If the two means differ, the missing students aren\'t a random subset. Chapter 12.2 shows what to do.'}
+],
+//@@end
 quiz:[
  {q:'Why can the z > 3 rule miss real outliers?',o:['It only works on small samples','Outliers inflate the SD, shrinking all z-scores','It ignores the mean'],a:1,w:'Extreme values increase the standard deviation, so even unusual points end up with modest z-scores. This is masking.'},
  {q:'Q1 = 20, Q3 = 30. Where is the upper Tukey fence?',o:['35','45','60'],a:1,w:'IQR = 10, so the upper fence is 30 + 1.5 × 10 = 45.'},

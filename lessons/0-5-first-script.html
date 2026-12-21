@@ -163,6 +163,75 @@ chapter:`<p>So far you've run R one line at a time. Research needs something stu
 <li>Never edit raw data; clean in code and save cleaned data separately.</li>
 <li>Use RStudio Projects and relative paths, and set seeds for anything random.</li>
 <li>Generate numbers in text from code, and consider Quarto for reproducible reports.</li></ul></div>`,
+//@@story
+story:{title:'Prologue 5: Rerun from scratch', panels:[
+ {bg:'office', chars:[{who:'linh', x:85, mood:'happy', pose:'clipboard', say:'My analysis works! …on my laptop. In the order I clicked things.'},{who:'rivera', x:240, mood:'think', flip:true}]},
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'smile', say:'Can you clear everything and run the script top to bottom?'},{who:'linh', x:240, mood:'surprised', flip:true, say:'…It broke.'}]},
+ {bg:'class', board:'set.seed(2024)', chars:[{who:'amara', x:85, mood:'smile', say:'And random results should come out the same every run.'},{who:'mateo', x:240, mood:'think', flip:true}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'think', say:'A good script runs from top to bottom on a clean start, and never edits the raw file.'}]}
+]},
+pictures:[
+ {at:'Never edit raw data</h3>', tip:'Raw data are read-only. Your script reads them, cleans a copy, and saves the result under a new name.'}
+],
+challenges:[
+ {title:'A seed makes randomness repeatable', who:'amara', mood:'smile', ask:'Make two random draws come out identical.',
+  task:'<p>Use the same seed before each draw, then check they match.</p>',
+  starter:String.raw`
+set.seed(2024)
+a <- sample(1:100, 5)
+set.seed(___)
+b <- sample(1:100, 5)
+identical(a, b)
+`, solution:String.raw`
+set.seed(2024)
+a <- sample(1:100, 5)
+set.seed(2024)
+b <- sample(1:100, 5)
+identical(a, b)
+`, check:String.raw`
+if (!exists("a") || !exists("b") || !identical(a, b)) "Use the same seed, 2024, both times." else TRUE
+`, hint:'Same seed, same numbers.', win:'TRUE: anyone rerunning your script gets the same "random" sample.', data:false},
+ {title:'A tiny complete script', who:'linh', mood:'excited', ask:'Load, compute, and report, all in one run.',
+  task:'<p>Finish the script so it reports the mean sleep in each condition, rounded to 2 decimals.</p>',
+  starter:String.raw`
+# 1. Load
+survey <- read.csv("school_survey.csv")
+# 2. Compute
+sleep_by_cond <- tapply(survey$sleep_hrs, survey$condition, mean)
+# 3. Report
+report <- round(sleep_by_cond, ___)
+report
+`, solution:String.raw`
+# 1. Load
+survey <- read.csv("school_survey.csv")
+# 2. Compute
+sleep_by_cond <- tapply(survey$sleep_hrs, survey$condition, mean)
+# 3. Report
+report <- round(sleep_by_cond, 2)
+report
+`, check:String.raw`
+s0 <- read.csv("school_survey.csv")
+if (!exists("report") || !isTRUE(all.equal(report, round(tapply(s0$sleep_hrs, s0$condition, mean), 2)))) "Round to 2 decimals." else TRUE
+`, hint:'Two decimal places: 2.', win:'A script with clear sections: load, compute, report.'},
+ {title:'Save a cleaned copy', who:'rivera', mood:'smile', ask:'Never overwrite the raw file. Save the analysis file under a new name.',
+  task:'<p><code>write.csv()</code> saves a data frame. Give the new file a different name, then read it back to check.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+survey$sleep_min <- survey$sleep_hrs * 60
+write.csv(survey, "___", row.names = FALSE)
+check <- read.csv("survey_analysis.csv")
+ncol(check)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+survey$sleep_min <- survey$sleep_hrs * 60
+write.csv(survey, "survey_analysis.csv", row.names = FALSE)
+check <- read.csv("survey_analysis.csv")
+ncol(check)
+`, check:String.raw`
+if (!file.exists("survey_analysis.csv")) "Save to \"survey_analysis.csv\"." else if (!("sleep_min" %in% names(read.csv("survey_analysis.csv")))) "The saved file should include sleep_min." else TRUE
+`, hint:'The new file name is used on the next line: <code>survey_analysis.csv</code>.', win:'The raw file is untouched; your new column lives in a separate file.'}
+],
+//@@end
 quiz:[
  {q:'Where should library() calls go?',o:['Right before the line that needs them','At the top of the script','In a separate file'],a:1,w:'Packages at the top make dependencies obvious and ensure they\'re loaded before use.'},
  {q:'Your script works, but only after you ran some lines in the console that aren\'t in the script. It is:',o:['Reproducible','Not reproducible','Faster'],a:1,w:'Restart R and run the script top to bottom. If it fails, the missing steps need to be in the script.'},

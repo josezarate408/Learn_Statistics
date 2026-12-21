@@ -255,7 +255,9 @@ ${defs.map((d, k) => `<section id="${d.id}"><h2><span class="secno">${L.id}.${k 
           if (need.length) { out.textContent = 'Installing R packages (' + need.join(', ') + '). This can take a minute or two the first time…'; await r.installPackages(need, { quiet: true }); need.forEach(p => window.__pk[p] = 1); }
           for (const f of [].concat(spec.data || [], spec.extra || [])) { if (!window.__pk['data:' + f]) { const t = await (await fetch('../data/' + f)).text(); await r.FS.writeFile('/home/web_user/' + f, new TextEncoder().encode(t)); window.__pk['data:' + f] = 1; } }
           const sh = await new r.Shelter();
-          const res = await sh.captureR(ta.value, { withAutoprint: true, captureStreams: true, captureConditions: false, captureGraphics: { width: 640, height: 440 } });
+          let res;
+          try { res = await sh.captureR(ta.value, { withAutoprint: true, captureStreams: true, captureConditions: false, captureGraphics: { width: 640, height: 440 } }); }
+          catch (err) { sh.purge(); out.textContent = 'R stopped with an error:\n' + String(err.message || err).replace(/^Error:\s*/, '') + '\n\nRead the message, fix the line it points to, and run again.'; return; }
           out.textContent = res.output.map(o => o.data).join('\n') || (res.images && res.images.length ? '' : '(no output)');
           (res.images || []).forEach(img => { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.style.cssText = 'max-width:100%;display:block;margin-top:10px;border-radius:10px;background:#fff'; c.getContext('2d').drawImage(img, 0, 0); out.appendChild(c); });
           sh.purge();
@@ -282,7 +284,9 @@ ${defs.map((d, k) => `<section id="${d.id}"><h2><span class="secno">${L.id}.${k 
           if (need.length) { out.textContent = 'Installing ' + need.join(', ') + '…'; await r.installPackages(need, { quiet: true }); need.forEach(p => window.__pk[p] = 1); }
           for (const fl of [].concat(c.data === false ? [] : (c.data || 'school_survey.csv'))) { if (!window.__pk['data:' + fl]) { const t = await (await fetch('../data/' + fl)).text(); await r.FS.writeFile('/home/web_user/' + fl, new TextEncoder().encode(t)); window.__pk['data:' + fl] = 1; } }
           const sh = await new r.Shelter();
-          const res = await sh.captureR(ta.value, { withAutoprint: true, captureStreams: true, captureConditions: false, captureGraphics: { width: 640, height: 440 } });
+          let res;
+          try { res = await sh.captureR(ta.value, { withAutoprint: true, captureStreams: true, captureConditions: false, captureGraphics: { width: 640, height: 440 } }); }
+          catch (err) { sh.purge(); out.textContent = 'R stopped with an error:\n' + String(err.message || err).replace(/^Error:\s*/, '') + '\n\nRead the message, fix the line it points to, and run again.'; f.style.color = 'var(--bad)'; f.textContent = 'Your code stopped with an error. Read the output box, fix it, and try again.'; return; }
           out.textContent = res.output.map(o => o.data).join('\n') || (res.images && res.images.length ? '' : '(no output)');
           (res.images || []).forEach(img => { const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; cv.style.cssText = 'max-width:100%;display:block;margin-top:10px;border-radius:10px;background:#fff'; cv.getContext('2d').drawImage(img, 0, 0); out.appendChild(cv); });
           const errs = res.output.filter(o => o.type === 'stderr' && /Error/.test(o.data));

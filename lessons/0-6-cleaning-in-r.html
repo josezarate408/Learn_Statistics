@@ -396,6 +396,81 @@ chapter:`<p>Data cleaning is where a dataset is either made trustworthy or quiet
 <li>Reverse-code, score scales with a missing-item rule, and flag careless responding without silently deleting.</li>
 <li>Check every join's row count and unmatched cases; reshape as the analysis requires.</li>
 <li>Validate against written rules, save under a new name, and document with a codebook and cleaning log.</li></ul></div>`,
+//@@story
+story:{title:'Prologue 6: The file from Qualtrics', panels:[
+ {bg:'office', chars:[{who:'linh', x:85, mood:'surprised', pose:'clipboard', say:'618 rows for a 600-student study?! And "Girl," "girl," "F" and "female"?'},{who:'rivera', x:240, mood:'smile', flip:true}]},
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'smile', say:'Welcome to real data. Previews, duplicates, typos, -99 codes…'},{who:'mateo', x:240, mood:'worried', flip:true, say:'Can we just fix it in Excel?'}]},
+ {bg:'class', board:'raw → clean.R → clean.csv', chars:[{who:'linh', x:85, mood:'excited', pose:'point', say:'No! A cleaning script, so every fix is written down and repeatable.'},{who:'amara', x:240, mood:'happy', flip:true}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'think', say:'Clean in stages, check after every step, and never touch the raw file.'}]}
+]},
+pictures:[
+ {at:'Stage 4: Normalize and standardize</h3>', panel:{bg:'class', board:'Girl  girl  F  female', chars:[{who:'amara', x:85, mood:'think', say:'Four spellings, one category.'},{who:'linh', x:240, mood:'excited', flip:true, pose:'clipboard', say:'Lowercase first, then a lookup table!'}]}, caption:'Normalizing text: make spellings consistent before you count anything.'},
+ {at:'Principles to keep</h3>', tip:'After every cleaning step, print a check: how many rows, how many NAs, which values remain. Surprises caught early are cheap.'}
+],
+challenges:[
+ {title:'Drop the extra header rows', who:'linh', mood:'surprised', ask:'Qualtrics added two label rows under the header. Remove them.',
+  task:'<p>Negative indexing drops rows: <code>raw[-(1:2), ]</code> removes rows 1 and 2.</p>',
+  starter:String.raw`
+raw <- read.csv("school_survey_raw.csv", colClasses = "character",
+                check.names = FALSE, na.strings = character(0))
+raw[1:2, 1:3]
+raw <- raw[-(___), ]
+nrow(raw)
+`, solution:String.raw`
+raw <- read.csv("school_survey_raw.csv", colClasses = "character",
+                check.names = FALSE, na.strings = character(0))
+raw[1:2, 1:3]
+raw <- raw[-(1:2), ]
+nrow(raw)
+`, check:String.raw`
+if (!exists("raw") || nrow(raw) != 618) "Remove exactly rows 1 and 2: -(1:2)." else TRUE
+`, hint:'Rows 1 through 2: <code>1:2</code>.', win:'618 real responses, still more than 600: previews, non-consents and duplicates are next.', data:'school_survey_raw.csv'},
+ {title:'Keep real, consenting responses', who:'rivera', mood:'think', ask:'Drop the survey previews and anyone who didn\'t consent.',
+  task:'<p>Keep rows where <code>Status</code> is <code>"IP Address"</code> and <code>Consent</code> is <code>"Yes"</code>.</p>',
+  starter:String.raw`
+raw <- read.csv("school_survey_raw.csv", colClasses = "character",
+                check.names = FALSE, na.strings = character(0))
+raw <- raw[-(1:2), ]
+kept <- raw[raw$Status == "IP Address" & raw$Consent == "___", ]
+nrow(kept)
+`, solution:String.raw`
+raw <- read.csv("school_survey_raw.csv", colClasses = "character",
+                check.names = FALSE, na.strings = character(0))
+raw <- raw[-(1:2), ]
+kept <- raw[raw$Status == "IP Address" & raw$Consent == "Yes", ]
+nrow(kept)
+`, check:String.raw`
+if (!exists("kept") || nrow(kept) == 0 || any(kept$Consent != "Yes") || any(kept$Status != "IP Address")) "Keep Consent == \"Yes\"." else TRUE
+`, hint:'Consent is recorded as <code>"Yes"</code> or <code>"No"</code>.', win:'Previews and non-consents are gone. Duplicated student IDs are the next thing to check.', data:'school_survey_raw.csv'},
+ {title:'Normalize gender spellings', who:'amara', mood:'think', ask:'Collapse all the gender spellings into girl, boy and nonbinary.',
+  task:'<p>Lowercase and trim first, then map every spelling with a lookup vector.</p>',
+  starter:String.raw`
+raw <- read.csv("school_survey_raw.csv", colClasses = "character",
+                check.names = FALSE, na.strings = character(0))
+raw <- raw[-(1:2), ]
+g <- trimws(___(raw$Gender))
+table(g)
+lookup <- c(girl = "girl", f = "girl", female = "girl",
+            boy = "boy", m = "boy", male = "boy",
+            "non-binary" = "nonbinary", nonbinary = "nonbinary")
+gender_clean <- unname(lookup[g])
+table(gender_clean, useNA = "ifany")
+`, solution:String.raw`
+raw <- read.csv("school_survey_raw.csv", colClasses = "character",
+                check.names = FALSE, na.strings = character(0))
+raw <- raw[-(1:2), ]
+g <- trimws(tolower(raw$Gender))
+table(g)
+lookup <- c(girl = "girl", f = "girl", female = "girl",
+            boy = "boy", m = "boy", male = "boy",
+            "non-binary" = "nonbinary", nonbinary = "nonbinary")
+gender_clean <- unname(lookup[g])
+table(gender_clean, useNA = "ifany")
+`, check:String.raw`
+if (!exists("gender_clean") || sum(gender_clean == "girl", na.rm = TRUE) < 300) "Lowercase with tolower() before the lookup." else TRUE
+`, hint:'The function that lowercases text is <code>tolower()</code>.', win:'Three clean categories, plus NA for the blanks. Now counting by gender means something.', data:'school_survey_raw.csv'}
+],
+//@@end
 quiz:[
  {q:'A Qualtrics CSV reads into R with every column as text. The most likely cause is:',o:['The data have too many missing values','The extra header rows under the column names','R can\'t read Qualtrics files'],a:1,w:'The question-text and ImportId rows sit in the first data rows, so every column contains text. Remove them, then convert types on purpose.'},
  {q:'After a left_join() of 600 students to a school file, the result has 630 rows. What happened?',o:['30 students had no school','A key is duplicated in the school file, so some students were copied','left_join() always adds rows'],a:1,w:'A left join keeps every row of the first table once per match. Extra rows mean a key appears more than once in the second table.'},

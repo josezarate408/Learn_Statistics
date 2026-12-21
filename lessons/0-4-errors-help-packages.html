@@ -145,6 +145,61 @@ chapter:`<p>Every R user, from first-year student to package author, spends a la
 <li><code>?function</code> opens help; the Examples section is the most useful part.</li>
 <li>Install a package once (<code>install.packages</code>); load it each session (<code>library</code>).</li>
 <li>Record package versions and cite your software.</li></ul></div>`,
+//@@story
+story:{title:'Prologue 4: The red text', panels:[
+ {bg:'office', chars:[{who:'mateo', x:85, mood:'worried', say:'Red text! "object \'surveys\' not found." I broke it!'},{who:'linh', x:240, mood:'smile', flip:true}]},
+ {bg:'class', board:'surveys vs survey', chars:[{who:'linh', x:85, mood:'happy', pose:'point', say:'Read it slowly. You typed "surveys." The object is "survey."'},{who:'mateo', x:240, mood:'surprised', flip:true, say:'One letter!'}]},
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'smile', say:'Errors are R telling you exactly what confused it.'},{who:'amara', x:240, mood:'smile', flip:true, say:'And ?mean opens the help page.'}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'happy', pose:'wave', say:'Every expert has seen thousands of error messages. Read, fix, rerun.'}]}
+]},
+pictures:[
+ {at:'Reading an error message</h3>', tip:'Read the last line of the error first. Then look for typos, missing commas, unmatched parentheses and quotes.'}
+],
+challenges:[
+ {title:'Fix the typo', who:'mateo', mood:'worried', ask:'This code errors. Can you fix it?',
+  task:'<p>Run it first to see the error. Then replace <code>___</code> with the correct object name.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+nrow(surveys)
+n <- nrow(___)
+n
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+n <- nrow(survey)
+n
+`, check:String.raw`
+if (!exists("n") || n != 600) "The object is called survey (no s). Also delete the broken line." else TRUE
+`, hint:'Delete the <code>nrow(surveys)</code> line and use <code>survey</code>.', win:'Fixed! Most errors are one character away from working.'},
+ {title:'Fix the missing parenthesis', who:'linh', mood:'think', ask:'R says "unexpected end of input." What\'s missing?',
+  task:'<p>Count the opening and closing parentheses.</p>',
+  starter:String.raw`
+x <- c(2, 4, 6, 8)
+avg <- round(mean(x), 1___
+avg
+`, solution:String.raw`
+x <- c(2, 4, 6, 8)
+avg <- round(mean(x), 1)
+avg
+`, check:String.raw`
+if (!exists("avg") || avg != 5) "Close the round( parenthesis." else TRUE
+`, hint:'There are two <code>(</code> but only one <code>)</code>.', win:'5. Every opening parenthesis needs its partner.', data:false},
+ {title:'Load a package', who:'amara', mood:'smile', ask:'Use a function from the dplyr package.',
+  task:'<p><code>library()</code> loads an installed package. (Here, the site installs it for you the first time.)</p>',
+  starter:String.raw`
+___(dplyr, warn.conflicts = FALSE)
+survey <- read.csv("school_survey.csv")
+counts <- count(survey, condition)
+counts
+`, solution:String.raw`
+library(dplyr, warn.conflicts = FALSE)
+survey <- read.csv("school_survey.csv")
+counts <- count(survey, condition)
+counts
+`, check:String.raw`
+if (!exists("counts") || sum(counts$n) != 600) "Load dplyr with library()." else TRUE
+`, hint:'The function is <code>library</code>.', win:'300 students per condition. Packages add new verbs to R.', pkgs:['dplyr']}
+],
+//@@end
 quiz:[
  {q:'How often do you need to run <code>install.packages("mice")</code>?',o:['Every time you open R','Once per computer (and after updating R)','Before every line that uses it'],a:1,w:'Install once; load with library(mice) each session.'},
  {q:'R shows a warning but produces output. You should:',o:['Ignore it','Read it and check whether the result is affected','Restart R'],a:1,w:'Warnings often flag data problems, like values silently turned into NA.'},

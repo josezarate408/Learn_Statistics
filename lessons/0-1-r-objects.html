@@ -161,6 +161,61 @@ pct(c(TRUE, FALSE, TRUE, TRUE))   # 75</pre>
 <li>Values have types (numeric, character, logical); text needs quotes, and <code>class()</code> reveals the type.</li>
 <li>Functions take arguments by position or name, often with defaults, and you can write your own.</li>
 <li>Keep work in a commented script so it can be rerun and checked.</li></ul></div>`,
+//@@story
+story:{title:'Prologue: Meet R', panels:[
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'happy', pose:'wave', say:'Our survey data are ready. This year we analyze it ourselves, in R!'},{who:'mateo', x:240, mood:'worried', flip:true, say:'Code? I\'m not a programmer.'}]},
+ {bg:'class', board:'> 2 + 2', chars:[{who:'linh', x:85, mood:'excited', pose:'point', say:'Start with R as a calculator. Type 2 + 2, press run.'},{who:'mateo', x:240, mood:'surprised', flip:true, say:'It said 4!'}]},
+ {bg:'class', board:'students <- 600', chars:[{who:'amara', x:85, mood:'smile', say:'And the arrow saves a value under a name.'},{who:'mateo', x:240, mood:'happy', flip:true, say:'Okay. I can do this.'}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'happy', pose:'wave', say:'Hoot! I\'m Sigma. Every coding challenge on this site is a chance to try, break and fix things. Breaking things is learning.'}]}
+]},
+pictures:[
+ {at:'Objects: giving names to values</h3>', svg:'<svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A labeled box named n_students holding the value 600, with an arrow showing assignment."><rect width="320" height="140" fill="#f3f7ff"/><rect x="170" y="40" width="120" height="70" rx="10" fill="#fff" stroke="#0f8f7e" stroke-width="3"/><rect x="170" y="24" width="120" height="24" rx="8" fill="#0f8f7e"/><text x="230" y="41" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">n_students</text><text x="230" y="88" text-anchor="middle" font-size="26" font-weight="700" fill="#15171c">600</text><text x="40" y="82" font-size="22" font-family="monospace" fill="#15171c">600</text><path d="M88,76 L160,76" stroke="#e8643c" stroke-width="4"/><path d="M150,68 L162,76 L150,84" fill="none" stroke="#e8643c" stroke-width="4"/><text x="124" y="104" text-anchor="middle" font-size="16" font-family="monospace" fill="#e8643c">&lt;-</text></svg>', caption:'An object is a labeled box. <code>n_students &lt;- 600</code> puts 600 in a box named n_students.'},
+ {at:'Functions: verbs that act on values</h3>', tip:'Functions are verbs: <code>mean()</code>, <code>round()</code>, <code>sqrt()</code>. What goes in the parentheses is what they act on.'}
+],
+challenges:[
+ {title:'R as a calculator', who:'mateo', mood:'worried', ask:'How many students per school, if 600 students are in 20 schools?',
+  task:'<p>Divide and store the answer in <code>per_school</code>.</p>',
+  starter:String.raw`
+per_school <- 600 ___ 20
+per_school
+`, solution:String.raw`
+per_school <- 600 / 20
+per_school
+`, check:String.raw`
+if (!exists("per_school") || per_school != 30) "Use the division operator: /" else TRUE
+`, hint:'Division in R is a forward slash.', win:'30. Mateo just wrote his first line of R.', data:false},
+ {title:'Make an object, use it', who:'linh', mood:'excited', ask:'Store how many students sought help, then turn it into a percentage.',
+  task:'<p>179 of 564 students sought help. Store 179 in <code>helped</code>, then compute the percentage and round it.</p>',
+  starter:String.raw`
+helped <- ___
+answered <- 564
+pct <- round(helped / answered * 100, 1)
+pct
+`, solution:String.raw`
+helped <- 179
+answered <- 564
+pct <- round(helped / answered * 100, 1)
+pct
+`, check:String.raw`
+if (!exists("pct") || pct != 31.7) "helped should be 179." else TRUE
+`, hint:'Put the number 179 after the arrow.', win:'31.7%. You used objects inside a calculation and a function.', data:false},
+ {title:'Types of values', who:'amara', mood:'think', ask:'What type is each of these?',
+  task:'<p><code>class()</code> tells you an object\'s type. Make <code>my_name</code> a character string with your name in quotes.</p>',
+  starter:String.raw`
+my_name <- ___
+class(my_name)
+class(600)
+class(TRUE)
+`, solution:String.raw`
+my_name <- "JZ"
+class(my_name)
+class(600)
+class(TRUE)
+`, check:String.raw`
+if (!exists("my_name") || !is.character(my_name)) "Put your name in quotes, like \"JZ\"." else TRUE
+`, hint:'Text needs quotation marks.', win:'character, numeric, logical: the three types you\'ll use most.', data:false}
+],
+//@@end
 quiz:[
  {q:'What does <code>&lt;-</code> do?',o:['Compares two values','Stores a value under a name','Prints a value'],a:1,w:'It\'s the assignment operator: the name on the left now holds the value on the right.'},
  {q:'You created <code>score</code> but typed <code>Score</code>. What happens?',o:['R uses score','R says the object isn\'t found','R creates a new object'],a:1,w:'Names are case-sensitive, so Score is a different, nonexistent object.'},
