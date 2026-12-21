@@ -91,7 +91,8 @@
 <p class="fb" id="fb" aria-live="polite" aria-atomic="true">Pick an answer to unlock the simulation.</p>
 </div>${L.sample === false ? '' : '<p class="small mute" style="margin-top:8px">Data in the simulation are simulated for this lesson.</p>'}`);
     const chap = (() => { if (!L.chapter) return ''; if (!figs.length) return L.chapter; const f = figHTML(figs[0], 0); const i = L.chapter.indexOf('<div class="example">'); if (i >= 0) { const j = L.chapter.indexOf('</div>', i) + 6; return L.chapter.slice(0, j) + f + L.chapter.slice(j); } const k = L.chapter.indexOf('<div class="summary">'); return k >= 0 ? L.chapter.slice(0, k) + f + L.chapter.slice(k) : L.chapter + f; })();
-    if (L.chapter) add('chapter', L.chapterTitle || 'The chapter', `<p class="mute small">About ${mins} minutes of reading</p><div class="book">${chap}</div>`);
+    const decorate = h => { if (!window.Cast) return h; (L.pictures || []).forEach(pc => { const html = pc.tip ? window.Cast.tip(pc.tip, pc.mood) : `<figure class="cartoon">${pc.panel ? window.Cast.panel(pc.panel) : pc.svg}${pc.caption ? `<figcaption>${pc.caption}</figcaption>` : ''}</figure>`; let i = pc.at ? h.indexOf(pc.at) : -1; if (i >= 0) { const j = h.indexOf('</p>', i); i = j >= 0 ? j + 4 : -1; } if (i < 0) { const k = h.indexOf('<div class="summary">'); i = k >= 0 ? k : h.length; } h = h.slice(0, i) + html + h.slice(i); }); return h.replace('<div class="summary">', `<div class="summary chalk"><div class="chalk-owl">${window.Cast.owl('happy', 'wave', 84)}</div>`); };
+    if (L.chapter) add('chapter', L.chapterTitle || 'The chapter', `<p class="mute small">About ${mins} minutes of reading</p><div class="book">${decorate(chap)}</div>`);
     add('math-sec', 'The formulas: ' + L.mathTitle.charAt(0).toLowerCase() + L.mathTitle.slice(1), `<div id="math">${L.math}</div>`);
     if (L.derive) add('derive', 'Why it works: the derivation', `<p class="mute">Try to predict each step before you read it.</p>${L.derive}`);
     if (L.practice) add('practice', 'Practice problems', `<p>Every problem has fresh numbers. Work it out on paper first, then check your answer. Aim for a streak of five.</p>
@@ -113,6 +114,7 @@
 <details class="exp"><summary>Show expected output</summary><pre class="out" id="rexp2"></pre></details>
 ${figs.map((f, k) => figHTML(f, k)).join('')}
 ${L.r2.task ? `<p class="task"><b>Your turn:</b> ${L.r2.task}</p>` : ''}`);
+    if (L.challenges && L.challenges.length) add('code-sec', 'Code it yourself', `<p>Your turn to write R. Each challenge comes from someone in the story. Fill in every <code>___</code>, tap <b>Run and check</b>, and see what happens. Stuck? Take a hint, or peek at the solution.</p><p class="small mute" id="cx-count"></p>${L.challenges.map((c, k) => `<div class="card cx" id="cx${k}"><div class="cx-head">${window.Cast && c.who ? `<div class="cx-who">${window.Cast.portrait(c.who, c.mood)}</div>` : ''}<div><p class="cx-title"><span class="cx-badge" id="cxb${k}"></span>Challenge ${k + 1}: ${c.title}</p>${c.ask ? `<p class="cx-ask">${window.Cast && window.Cast.people[c.who] ? `<b>${window.Cast.people[c.who].name}:</b> ` : ''}“${c.ask}”</p>` : ''}</div></div><div class="cx-task">${c.task}</div><label class="small mute" for="cxc${k}">Your R code</label><textarea class="r" id="cxc${k}" spellcheck="false" style="min-height:${Math.max(120, c.starter.trim().split('\n').length * 22 + 30)}px"></textarea><div class="btns"><button class="primary" data-cx="run" data-k="${k}">Run and check</button><button data-cx="hint" data-k="${k}">Hint</button><button data-cx="sol" data-k="${k}">Show solution</button><button data-cx="reset" data-k="${k}">Reset</button></div><p class="fb" id="cxf${k}" aria-live="polite"></p><div class="out" id="cxo${k}">Output appears here.</div><div id="cxh${k}"></div></div>`).join('')}`);
     add('quiz-sec', 'Review questions', `<div id="qs"></div><p id="score" class="fb" aria-live="polite" aria-atomic="true"></p>`);
     if (L.defend) add('defend', 'Exam questions: defend your choices', `<p>Answer each question out loud or on paper first, then open the model answer.</p>${L.defend.map((d, i) => `<div class="q"><p>${i + 1}. ${d.q}</p><details class="exp"><summary>Show a model answer</summary><div class="why" style="margin:0 0 8px">${d.a}</div></details></div>`).join('')}`);
     add('explain-sec', 'Explain it back', `<p>Explain the key idea of this chapter in your own words, as if to a student or an examiner. Then copy it with a feedback prompt and paste it into a Claude chat for a critique.</p>
@@ -126,7 +128,7 @@ ${L.r2.task ? `<p class="task"><b>Your turn:</b> ${L.r2.task}</p>` : ''}`);
 <header class="lhead"><div class="prog"><i id="progbar"></i></div><div class="bar"><span>Chapter ${L.id}</span><span id="pct">0% complete</span></div></header>
 <div class="ctitle" id="top"><p class="kicker">Module ${L.level} · ${LN[L.level] || ''}</p><h1><span class="cno">Chapter ${L.id}</span>${S.esc(L.title)}</h1><p class="dq">${L.question}</p></div>
 <main>
-<div class="hero">${L.intro}
+<div class="hero">${L.story && window.Cast ? window.Cast.strip(L.story) : ''}${L.intro}
 ${L.terms ? `<details class="terms" open><summary>Before you begin: key terms</summary><dl>${L.terms.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl></details>` : ''}
 <nav class="incontents" aria-label="In this chapter"><p class="small mute" style="margin:0 0 6px">In this chapter</p><ol>${defs.map((d, k) => `<li><a href="#${d.id}"><span class="secno">${L.id}.${k + 1}</span> ${d.title}</a></li>`).join('')}</ol></nav>
 </div>
@@ -262,6 +264,36 @@ ${defs.map((d, k) => `<section id="${d.id}"><h2><span class="secno">${L.id}.${k 
     };
     rbox('', L.r, 'code', 'expected');
     if (L.r2) rbox('2', L.r2, 'code2', 'expected2');
+    if (L.challenges && L.challenges.length) {
+      const ck = key + '-code'; let solved = {}; try { solved = JSON.parse(localStorage.getItem(ck) || '{}'); } catch (e) { }
+      const count = () => { const n = Object.keys(solved).length; $('cx-count').textContent = `${n} of ${L.challenges.length} challenges solved` + (n === L.challenges.length ? ' — all done!' : ''); L.challenges.forEach((c, k) => { $('cxb' + k).textContent = solved[k] ? '✓ ' : ''; $('cx' + k).classList.toggle('solved', !!solved[k]); }); };
+      L.challenges.forEach((c, k) => { const ta = $('cxc' + k); let saved = null; try { saved = localStorage.getItem(ck + k); } catch (e) { } ta.value = saved || c.starter.trim(); ta.addEventListener('input', () => { try { localStorage.setItem(ck + k, ta.value); } catch (e) { } }); });
+      count();
+      document.querySelectorAll('[data-cx]').forEach(b => b.addEventListener('click', async () => {
+        const k = +b.dataset.k, c = L.challenges[k], ta = $('cxc' + k), out = $('cxo' + k), f = $('cxf' + k), h = $('cxh' + k);
+        if (b.dataset.cx === 'reset') { ta.value = c.starter.trim(); try { localStorage.removeItem(ck + k); } catch (e) { } f.textContent = ''; return; }
+        if (b.dataset.cx === 'hint') { h.innerHTML = `<div class="cx-hint"><b>Hint:</b> ${c.hint}</div>`; return; }
+        if (b.dataset.cx === 'sol') { h.innerHTML = `<div class="cx-hint"><b>One solution</b> (tap Run and check after copying it in):<pre class="out">${S.esc(c.solution.trim())}</pre><button class="cx-use">Put it in the editor</button></div>`; h.querySelector('.cx-use').onclick = () => { ta.value = c.solution.trim(); }; return; }
+        if (/___/.test(ta.value)) { f.style.color = 'var(--bad)'; f.textContent = 'Fill in every ___ first.'; return; }
+        f.style.color = 'var(--ink)'; f.textContent = 'Running…'; out.textContent = 'Starting R in your browser (the first run takes 10–30 seconds)…';
+        try {
+          const r = await getR();
+          const need = (c.pkgs || []).filter(p => !window.__pk[p]);
+          if (need.length) { out.textContent = 'Installing ' + need.join(', ') + '…'; await r.installPackages(need, { quiet: true }); need.forEach(p => window.__pk[p] = 1); }
+          for (const fl of [].concat(c.data === false ? [] : (c.data || 'school_survey.csv'))) { if (!window.__pk['data:' + fl]) { const t = await (await fetch('../data/' + fl)).text(); await r.FS.writeFile('/home/web_user/' + fl, new TextEncoder().encode(t)); window.__pk['data:' + fl] = 1; } }
+          const sh = await new r.Shelter();
+          const res = await sh.captureR(ta.value, { withAutoprint: true, captureStreams: true, captureConditions: false, captureGraphics: { width: 640, height: 440 } });
+          out.textContent = res.output.map(o => o.data).join('\n') || (res.images && res.images.length ? '' : '(no output)');
+          (res.images || []).forEach(img => { const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; cv.style.cssText = 'max-width:100%;display:block;margin-top:10px;border-radius:10px;background:#fff'; cv.getContext('2d').drawImage(img, 0, 0); out.appendChild(cv); });
+          const errs = res.output.filter(o => o.type === 'stderr' && /Error/.test(o.data));
+          const chk = await sh.captureR(`.ck <- tryCatch({${c.check}}, error = function(e) paste("Something in your code didn't run:", conditionMessage(e))); if (isTRUE(.ck)) cat("__PASS__") else cat(paste(.ck, collapse = " "))`, { captureStreams: true, captureConditions: false });
+          const msg = chk.output.map(o => o.data).join('').trim();
+          sh.purge();
+          if (msg === '__PASS__') { f.style.color = 'var(--g)'; f.innerHTML = '✓ ' + (c.win || 'Correct! Look at the output and make sure it makes sense to you.'); solved[k] = 1; try { localStorage.setItem(ck, JSON.stringify(solved)); } catch (e) { } count(); }
+          else { f.style.color = 'var(--bad)'; f.textContent = (errs.length ? 'R reported an error; read the output above. ' : '') + (msg && msg !== 'FALSE' ? msg : 'Not quite yet. Check your code, or take a hint.'); }
+        } catch (e) { out.textContent = 'Live R could not start here (it runs on the GitHub Pages site). Copy the code into RStudio, or compare with the solution.'; f.textContent = ''; }
+      }));
+    }
 
     // explain it back
     const ex = $('explain'); try { ex.value = localStorage.getItem(key + '-explain') || ''; } catch (e) { }

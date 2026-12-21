@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>What statistics does</title><link rel="stylesheet" href="../assets/lesson.css"></head>
 <body>
 <script src="../assets/toc.js"></script>
+<script src="../assets/cast.js"></script>
 <script src="../assets/lesson.js"></script>
 <script>
 Lesson({
@@ -136,6 +137,93 @@ chapter:`<p>A school counselor wants to know whether a new mental health literac
 <h3>What to expect from these modules</h3>
 <p>Modules 1–10 follow the arc of a friendly introductory course: meet your data and describe it (Module 2), reason about chance (Module 3), use the normal distribution and the central limit theorem (Module 4), build confidence intervals (Module 5), test hypotheses (Module 6), fit linear and logistic regression (Modules 7–8), and learn how statistics gets misused (Modules 9–10). Modules 11–12 go further. Every module uses R and the same CRMHL survey.</p>
 <div class="summary"><b>Key points</b><ul><li>Statistics describes samples and infers, with stated uncertainty, about populations.</li><li>You work with sample statistics (\\(\\bar{x}, s, \\hat{p}\\)); the population parameters (\\(\\mu, \\sigma, p\\)) stay unknown.</li><li>Studies run through four stages: hypothesize, gather, fit, test.</li><li>A model always looks better on its own sample; testing on new data shows how well it generalizes.</li></ul></div>`,
+//@@story
+story:{title:'Episode 1: The question that started it all', panels:[
+ {bg:'office', chars:[{who:'santos', x:85, mood:'worried', pose:'point', say:'The district paid for the CRMHL program. Does it work for ALL our middle schoolers?'},{who:'rivera', x:245, mood:'think', flip:true}]},
+ {bg:'office', chars:[{who:'rivera', x:90, mood:'smile', say:'We can\'t survey every student. But we can survey 600 students in 20 schools.'},{who:'linh', x:240, mood:'excited', pose:'clipboard', flip:true, say:'So we study a sample!'}]},
+ {bg:'class', board:'Hypothesize → Gather → Fit → Test', chars:[{who:'mateo', x:90, mood:'think', pose:'chin', say:'How can 600 kids tell you anything about thousands?'},{who:'amara', x:240, mood:'smile', flip:true}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:90, mood:'happy', pose:'wave', say:'Hoot! That is exactly what statistics is for. Let\'s find out how.'},{who:'mateo', x:240, mood:'surprised', flip:true}], caption:'Meet the cast: Ms. Rivera (counselor), Principal Santos, Linh, Mateo, Amara, and Sigma the owl.'}
+]},
+pictures:[
+ {at:'is the heart of statistics.', panel:{bg:'#fdf0e0', alt:'Ms. Rivera tastes one spoonful of soup from a big pot to decide if the whole pot needs salt.', prop:'<ellipse cx="215" cy="170" rx="70" ry="14" fill="#555"/><path d="M145,170 L155,232 L275,232 L285,170 Z" fill="#6b6b6b"/><ellipse cx="215" cy="170" rx="66" ry="11" fill="#e9a24a"/><path d="M190,150 q6,-14 0,-26 M215,146 q6,-14 0,-26 M240,150 q6,-14 0,-26" stroke="#bbb" stroke-width="3" fill="none"/><path d="M120,132 L200,166" stroke="#8d6e63" stroke-width="6" stroke-linecap="round"/><ellipse cx="118" cy="131" rx="12" ry="7" fill="#e9a24a" stroke="#8d6e63" stroke-width="3"/>', chars:[{who:'rivera', x:70, mood:'think', say:'One spoonful tells me about the whole pot, IF I stir first.', bx:130}]}, caption:'A sample is a spoonful. Stirring is random sampling: it makes every spoonful look like the pot.'},
+ {at:'exactly true for it.', tip:'Descriptive statistics describe the spoonful. Inferential statistics guess about the pot, and always say how sure they are.'},
+ {at:'Stage 4 is where most of the difficulty lives.', panel:{bg:'class', board:'error: 1.08 → 1.04', chars:[{who:'linh', x:85, mood:'excited', pose:'clipboard', say:'Our line works just as well on schools it never saw!'},{who:'santos', x:240, mood:'happy', flip:true, say:'Now THAT I can show the board.'}]}, caption:'Testing on new data is how you earn trust.'}
+],
+challenges:[
+ {title:'Count the sample', who:'linh', mood:'excited', ask:'Can you load our survey and tell me how many students are in it?',
+  task:'<p><code>nrow()</code> counts the rows of a data frame. Each row is one student. Replace <code>___</code> and run.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+n_students <- ___(survey)
+n_students
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+n_students <- nrow(survey)
+n_students
+`, check:String.raw`
+if (!exists("n_students")) "Store your answer in n_students." else if (!isTRUE(n_students == 600)) "n_students should count the rows. Which function counts rows?" else TRUE
+`, hint:'The function name is in the instructions: it starts with <code>n</code> and counts rows.', win:'600 students: that is our sample. Remember, it is a spoonful, not the pot.'},
+ {title:'Describe the spoonful', who:'mateo', mood:'think', ask:'Okay, so what\'s the average help-seeking intention in the sample?',
+  task:'<p>Some students skipped the question, so the column has <code>NA</code> values. Tell <code>mean()</code> to remove them. Then predict: will the answer be closer to 1 or to 7?</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+avg_intent <- mean(survey$help_intent, na.rm = ___)
+avg_intent
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+avg_intent <- mean(survey$help_intent, na.rm = TRUE)
+avg_intent
+`, check:String.raw`
+if (!exists("avg_intent") || is.na(avg_intent)) "avg_intent is NA. Did you set na.rm to TRUE?" else if (abs(avg_intent - mean(read.csv("school_survey.csv")$help_intent, na.rm = TRUE)) > 1e-8) "That isn't the mean of help_intent." else TRUE
+`, hint:'<code>na.rm</code> means "NA remove." It needs a logical value.', win:'That is a descriptive statistic: exactly true for these students.'},
+ {title:'Fit on half, test on the other half', who:'santos', mood:'worried', ask:'Will your model work at schools it has never seen? Show me.',
+  task:'<p>Fit help-seeking intention on <code>family_support</code> using schools S01–S10, then measure the average error on schools S11–S20. Fill in the predictor and the predictions.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+d <- survey[!is.na(survey$help_intent), ]
+train <- d[d$school_id <= "S10", ]
+test  <- d[d$school_id >  "S10", ]
+
+fit <- lm(help_intent ~ ___, data = train)
+pred <- predict(fit, newdata = test)
+mae_test <- mean(abs(test$help_intent - ___))
+round(mae_test, 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+d <- survey[!is.na(survey$help_intent), ]
+train <- d[d$school_id <= "S10", ]
+test  <- d[d$school_id >  "S10", ]
+
+fit <- lm(help_intent ~ family_support, data = train)
+pred <- predict(fit, newdata = test)
+mae_test <- mean(abs(test$help_intent - pred))
+round(mae_test, 3)
+`, check:String.raw`
+if (!exists("fit") || !("family_support" %in% names(coef(fit)))) "Use family_support as the predictor." else if (!exists("mae_test") || abs(mae_test - 1.042) > 0.01) "mae_test should compare the test students' actual values with pred." else TRUE
+`, hint:'The predictor goes after the <code>~</code>. The predictions you just made are stored in <code>pred</code>.', win:'About 1.04 points of error on schools the model never saw, almost the same as on the training schools. Principal Santos is happy.'},
+ {title:'See what happens with a tiny sample', who:'amara', mood:'surprised', ask:'What if we only had one school?',
+  task:'<p>Change the training data to a single school, <code>"S01"</code>, and run again. Look at both errors: which one grows?</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+d <- survey[!is.na(survey$help_intent), ]
+train <- d[d$school_id == ___, ]
+test  <- d[d$school_id != "S01", ]
+fit <- lm(help_intent ~ family_support, data = train)
+c(train_error = mean(abs(resid(fit))),
+  test_error  = mean(abs(test$help_intent - predict(fit, test))))
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+d <- survey[!is.na(survey$help_intent), ]
+train <- d[d$school_id == "S01", ]
+test  <- d[d$school_id != "S01", ]
+fit <- lm(help_intent ~ family_support, data = train)
+c(train_error = mean(abs(resid(fit))),
+  test_error  = mean(abs(test$help_intent - predict(fit, test))))
+`, check:String.raw`
+if (!exists("train") || nrow(train) == 0 || !all(train$school_id == "S01")) "Train on school S01 only (remember the quotes)." else TRUE
+`, hint:'School IDs are text, so they need quotes: <code>"S01"</code>.', win:'With only one school, the line fits its own students and does worse on everyone else. Small samples overfit.'}
+],
+//@@end
 quiz:[
  {q:'"The 600 students in the survey slept 7.9 hours on average." This is:',o:['Descriptive','Inferential','A parameter'],a:0,w:'It summarizes the sample only.'},
  {q:'Which symbol is a population parameter you never get to see?',o:['x̄','μ','s'],a:1,w:'Greek letters mark unknown population values.'},
