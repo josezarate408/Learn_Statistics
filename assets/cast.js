@@ -144,5 +144,41 @@
   function tip(text, mood) { return `<div class="sigma-tip"><div class="sigma-owl">${owlSVG(mood || 'smile', mood === 'wave' ? 'wave' : '', 78)}</div><div class="sigma-say"><b>Sigma says</b>${text}</div></div>`; }
   function portrait(who, mood) { return `<svg viewBox="-60 -140 120 140" width="96" aria-hidden="true">${who === 'sigma' ? owl(mood || 'happy', 'wave') : person(P[who], mood || 'happy', who === 'linh' ? 'clipboard' : '')}</svg>`; }
 
-  window.Cast = { people: P, panel, strip, owl: owlSVG, tip, portrait };
+
+  /* ---------- Manga pages: HTML bubbles over black-and-white art ---------- */
+  function art(sp, vb) {
+    let s = bg(sp.bg, sp.boardText);
+    if (sp.prop) s += sp.prop;
+    (sp.chars || []).forEach(ch => {
+      const sc = ch.scale || (ch.who === 'sigma' ? 0.95 : 1.12), y = ch.y || 252;
+      const g = ch.who === 'sigma' ? owl(ch.mood, ch.pose) : person(P[ch.who], ch.mood || 'smile', ch.pose);
+      s += `<g transform="translate(${ch.x},${y}) scale(${ch.flip ? -sc : sc},${sc})">${g}</g>`;
+    });
+    if (sp.over) s += sp.over;
+    return `<svg viewBox="${vb || '0 92 320 158'}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${s}</svg>`;
+  }
+  function bubbles(sp) {
+    let h = '';
+    if (sp.cap) h += `<div class="mcap">${sp.cap}</div>`;
+    (sp.chars || []).forEach(ch => {
+      const t = ch.say || ch.think; if (!t) return;
+      const side = ch.x < 150 ? 'l' : ch.x > 170 ? 'r' : 'c';
+      const nm = ch.who === 'sigma' ? 'Sigma' : (P[ch.who] ? P[ch.who].name : '');
+      h += `<div class="mb ${side}${ch.think ? ' think' : ''}${ch.shout ? ' shout' : ''}" aria-label="${esc(nm)}"><span class="mb-who">${esc(nm)}</span>${t}</div>`;
+    });
+    return h;
+  }
+  function mpanel(sp) {
+    const w = sp.w || 2, cls = `mp w${w}${sp.board ? ' hasboard' : ''}${sp.svg ? ' hassvg' : ''}`;
+    if (sp.svg) return `<div class="${cls}">${sp.cap ? `<div class="mcap">${sp.cap}</div>` : ''}<div class="mp-svg">${sp.svg}</div>${bubbles({ chars: sp.chars })}</div>`;
+    const top = bubbles(sp);
+    const board = sp.board ? `<div class="mboard">${sp.board}</div>` : '';
+    const sfx = sp.sfx ? `<div class="msfx">${esc(sp.sfx)}</div>` : '';
+    const hasArt = (sp.chars && sp.chars.length) || sp.prop || (sp.bg && !sp.board && !sp.svg);
+    return `<div class="${cls}">${sfx}<div class="mp-top">${top}</div>${board}${hasArt ? `<div class="art${sp.close ? ' close' : ''}">${art(sp, sp.close ? '0 100 320 120' : sp.board ? '0 150 320 100' : w === 1 ? '35 78 250 172' : undefined)}</div>` : ''}</div>`;
+  }
+  function page(panels, title) {
+    return `<div class="manga">${title ? `<div class="manga-title">${esc(title)}</div>` : ''}<div class="mgrid">${panels.map(mpanel).join('')}</div></div>`;
+  }
+  window.Cast = { people: P, panel, strip, owl: owlSVG, tip, portrait, page, mpanel };
 })();

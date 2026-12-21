@@ -172,6 +172,67 @@ chapter:`<p>Not every research question involves a mean. Does help-seeking diffe
 <li>Assumptions: independent observations and adequate expected counts (about 5 or more); otherwise use Fisher's exact test.</li>
 <li>Yates' continuity correction is conservative; say whether you used it.</li>
 <li>Clustered data and multiple predictors call for (multilevel) logistic regression.</li></ul></div>`,
+//@@story
+story:{title:'Episode 33: Counting in boxes', panels:[
+ {bg:'class', board:'condition × sought help', chars:[{who:'amara', x:85, mood:'think', say:'Our data are just counts in boxes: program or not, sought help or not.'},{who:'linh', x:240, mood:'excited', flip:true, pose:'clipboard'}]},
+ {bg:'class', board:'observed vs. expected', chars:[{who:'linh', x:85, mood:'happy', pose:'point', say:'Compare what we SAW with what we\'d EXPECT if the program did nothing.'},{who:'mateo', x:240, mood:'think', flip:true}]},
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'smile', say:'Big gaps between observed and expected make a big chi-square.'},{who:'mateo', x:240, mood:'surprised', flip:true, say:'And grade? Does it matter for help-seeking?'}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'happy', pose:'wave', say:'Chi-square = sum of (observed − expected)² / expected.'}]}
+]},
+pictures:[
+ {at:'Test of independence</h3>', tip:'Expected count for a cell = (row total × column total) / grand total. That\'s what "no relationship" would look like.'}
+],
+challenges:[
+ {title:'Make the table', who:'linh', mood:'excited', ask:'Cross-tabulate condition by help-seeking.',
+  task:'<p><code>table(rows, columns)</code> counts every combination.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+tab <- table(survey$condition, survey$___)
+tab
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+tab <- table(survey$condition, survey$sought_help)
+tab
+`, check:String.raw`
+if (!exists("tab") || !all(dim(tab) == c(2, 2)) || tab["CRMHL", "1"] != 110) "Cross condition with sought_help." else TRUE
+`, hint:'The help-seeking column is <code>sought_help</code>.', win:'110 of the CRMHL students and 69 of the control students sought help.'},
+ {title:'Expected counts by hand', who:'mateo', mood:'think', ask:'What would the table look like if the program did nothing?',
+  task:'<p>Expected = row total × column total / grand total. <code>outer()</code> multiplies every row total by every column total.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+tab <- table(survey$condition, survey$sought_help)
+expected <- outer(rowSums(tab), colSums(tab)) / ___(tab)
+round(expected, 1)
+chi2 <- sum((tab - expected)^2 / expected)
+round(chi2, 2)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+tab <- table(survey$condition, survey$sought_help)
+expected <- outer(rowSums(tab), colSums(tab)) / sum(tab)
+round(expected, 1)
+chi2 <- sum((tab - expected)^2 / expected)
+round(chi2, 2)
+`, check:String.raw`
+if (!exists("chi2") || abs(chi2 - 13.335) > 0.01) "Divide by the grand total: sum(tab)." else TRUE
+`, hint:'The grand total is <code>sum(tab)</code>.', win:'χ² = 13.33, the same as the two-proportion test squared (Chapter 6.3).'},
+ {title:'Does grade matter?', who:'amara', mood:'think', ask:'Is help-seeking related to grade?',
+  task:'<p>Run <code>chisq.test()</code> on the grade × help-seeking table.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+res <- chisq.test(table(survey$___, survey$sought_help))
+res
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+res <- chisq.test(table(survey$grade, survey$sought_help))
+res
+`, check:String.raw`
+if (!exists("res") || res$parameter != 2) "Use the grade column (3 grades, so df = 2)." else TRUE
+`, hint:'The column is <code>grade</code>.', win:'p is large: help-seeking rates look about the same across grades 6, 7 and 8.'}
+],
+//@@end
+//@@comic
+comic:[{"cap": "Not every question is about a mean.", "bg": "meeting", "w": 2, "chars": [{"who": "santos", "mood": "think", "say": "Does help-seeking differ by condition? Does our sample's language mix match the district's?", "x": 85}, {"who": "linh", "mood": "smile", "say": "Those are counts in categories. Time for Pearson's chi-square tests (1900)!", "x": 240, "flip": true}]}, {"cap": "One recipe: observed vs expected.", "w": 2, "board": "<div class=\"math-box\">$$\\chi^2 = \\sum_{\\text{cells}} \\frac{(O - E)^2}{E}$$</div>\nSquaring makes discrepancies positive. Dividing by E scales them: off by 10 matters more when you expected 20 than 2,000. p = area to the right on the χ² curve.", "bg": "#ffffff"}, {"pic": 0, "w": 2}, {"cap": "Goodness of fit: one variable.", "w": 2, "board": "<p>E<sub>i</sub> = n p<sub>i</sub>, df = k − 1 (the last count is fixed by the total). District: 35% English, 30% Spanish, 10% Tagalog, 10% Vietnamese, 15% other.</p>", "bg": "#ffffff"}, {"bg": "class", "boardText": "E: 210 180 60 60 90", "w": 2, "chars": [{"who": "amara", "pose": "point", "say": "Observed: 210, 195, 66, 65, 64. \"Other\" alone gives (64 − 90)²/90 = 7.5!", "x": 85}, {"who": "linh", "mood": "think", "say": "Total χ²(4) = 9.78, p = .044. Our sample under-represents \"other\" speakers.", "x": 240, "flip": true}]}, {"cap": "Test of independence: two variables.", "w": 2, "board": "<div class=\"math-box\">$$E_{ij} = \\frac{\\text{row}_i \\text{ total} \\times \\text{column}_j \\text{ total}}{N}, \\qquad df = (r - 1)(c - 1)$$</div>\nUnder independence, joint probability = product of the margins.", "bg": "#ffffff"}, {"bg": "class", "boardText": "110/283 vs 69/281", "w": 2, "chars": [{"who": "linh", "pose": "point", "say": "If independent, 31.7% of each group: expected 89.8 CRMHL and 89.2 control seekers.", "x": 85}, {"who": "mateo", "mood": "surprised", "say": "Observed 110 and 69. χ²(1) = 13.34, p < .001!", "x": 240, "flip": true}]}, {"cap": "Which cells matter?", "bg": "class", "w": 2, "chars": [{"who": "amara", "mood": "think", "say": "A significant χ² says \"somewhere.\" Standardized residuals beyond about ±2 show where: chisq.test(tab)$stdres.", "x": 160}]}, {"cap": "Effect size: Cramér's V.", "w": 2, "board": "<div class=\"math-box\">$$V = \\sqrt{\\frac{\\chi^2}{N\\,(\\min(r, c) - 1)}}$$</div>\nχ² doubles if the sample doubles; V doesn't. 0 to 1; for 2 × 2 it equals |phi|. Benchmarks: 0.1 / 0.3 / 0.5.", "bg": "#ffffff"}, {"bg": "meeting", "w": 2, "chars": [{"who": "santos", "mood": "think", "say": "V = 0.15 means little to me.", "x": 85}, {"who": "rivera", "mood": "smile", "say": "Then say \"39% versus 25%.\" Differences, risk ratios and odds ratios speak to people.", "x": 240, "flip": true}]}, {"cap": "Assumptions.", "w": 2, "board": "<ul><li>Independent observations; each case in one cell. Same people twice? McNemar's test.</li><li>Clustered students make p too small.</li><li>Expected counts not too small; otherwise Fisher's exact test.</li><li>R's 2 × 2 default: Yates' correction (subtract 0.5 from |O − E|), conservative.</li></ul>", "bg": "#ffffff"}, {"bg": "#fff4d6", "w": 2, "chars": [{"who": "sigma", "mood": "happy", "say": "Compare what you see with what you'd expect, then report an effect size!", "x": 160}]}],
+//@@endcomic
 quiz:[
  {q:'Row totals are 100 and 100, column totals are 60 and 140, N = 200. The expected count in row 1, column 1 is:',o:['30','50','60'],a:0,w:'E = 100 × 60 / 200 = 30.'},
  {q:'A 3 × 4 table has how many degrees of freedom?',o:['6','7','12'],a:0,w:'(3 − 1)(4 − 1) = 6.'},

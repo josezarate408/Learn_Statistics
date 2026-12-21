@@ -180,6 +180,65 @@ chapter:`<p>The t-test, ANOVA and regression were derived assuming normally dist
 <li>The z-test needs a known σ; with σ estimated from the sample, use t.</li>
 <li>Use one-sided tests only with a direction specified in advance.</li>
 <li>Wilcoxon rank-sum (two groups) and signed-rank (paired) tests are robust to skew and outliers and test a location shift.</li></ul></div>`,
+//@@story
+story:{title:'Episode 34: When the bell doesn\'t fit', panels:[
+ {bg:'class', board:'counselor visits: piled at 0', chars:[{who:'mateo', x:85, mood:'worried', say:'Counselor visits are NOT normal. Is the t-test ruined?'},{who:'linh', x:240, mood:'think', flip:true}]},
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'smile', say:'With 300 per group, the CLT protects the t-test. But there\'s another tool.'},{who:'mateo', x:240, mood:'surprised', flip:true}]},
+ {bg:'class', board:'values → ranks', chars:[{who:'linh', x:85, mood:'excited', pose:'point', say:'Rank-based tests use the ORDER, not the size. Outliers can\'t bully them.'},{who:'amara', x:240, mood:'happy', flip:true}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'think', say:'Look at a Q-Q plot before trusting a normality test: big samples flag tiny bumps.'}]}
+]},
+pictures:[
+ {at:'Rank-based tests</h3>', tip:'Wilcoxon (Mann–Whitney) asks: if you pick one student from each group, which one tends to be higher?'}
+],
+challenges:[
+ {title:'A normality test', who:'linh', mood:'think', ask:'What does Shapiro–Wilk say about sleep and about visits?',
+  task:'<p>Run <code>shapiro.test()</code> on each and compare the p-values.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+p_sleep  <- shapiro.test(survey$sleep_hrs)$p.value
+p_visits <- shapiro.test(survey$___)$p.value
+c(sleep = p_sleep, visits = p_visits)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+p_sleep  <- shapiro.test(survey$sleep_hrs)$p.value
+p_visits <- shapiro.test(survey$counselor_visits)$p.value
+c(sleep = p_sleep, visits = p_visits)
+`, check:String.raw`
+if (!exists("p_visits") || p_visits > 1e-10) "Test counselor_visits." else TRUE
+`, hint:'The visits column is <code>counselor_visits</code>.', win:'Visits fail spectacularly. Sleep\'s p tells you less than its Q-Q plot does.'},
+ {title:'Wilcoxon rank-sum test', who:'mateo', mood:'think', ask:'Did the program change counselor visits?',
+  task:'<p><code>wilcox.test(outcome ~ group)</code> compares ranks instead of means.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+res <- ___(counselor_visits ~ condition, data = survey)
+res$p.value
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+res <- wilcox.test(counselor_visits ~ condition, data = survey)
+res$p.value
+`, check:String.raw`
+if (!exists("res") || !grepl("Wilcoxon", res$method)) "Use wilcox.test()." else TRUE
+`, hint:'The function is <code>wilcox.test</code>.', win:'p ≈ 0.60: no evidence the program changed how often students visited.'},
+ {title:'See ranks in action', who:'amara', mood:'surprised', ask:'Why don\'t outliers matter to ranks?',
+  task:'<p>Change the last value to something enormous and watch the ranks.</p>',
+  starter:String.raw`
+x <- c(0, 0, 1, 2, 3, 20)
+rank(x)
+x[6] <- ___
+rank(x)
+`, solution:String.raw`
+x <- c(0, 0, 1, 2, 3, 20)
+rank(x)
+x[6] <- 2000
+rank(x)
+`, check:String.raw`
+if (!exists("x") || x[6] <= 20) "Make the last value much bigger than 20." else TRUE
+`, hint:'Try 2000.', win:'The ranks don\'t change at all: the biggest value is still just rank 6.', data:false}
+],
+//@@end
+//@@comic
+comic:[{"cap": "Mateo ran a normality test and panicked.", "bg": "office", "w": 2, "chars": [{"who": "mateo", "mood": "worried", "say": "Shapiro–Wilk says stigma is NOT normal, p < .01. Is my t-test ruined?", "x": 85}, {"who": "rivera", "mood": "smile", "say": "Let's look at what the assumption really is.", "x": 240, "flip": true}]}, {"cap": "Which assumption, exactly?", "w": 2, "board": "<p>A t-test needs the <b>sampling distribution of the mean</b> to be roughly normal, not the raw data. Regression and ANOVA need normal <b>residuals</b>. The CLT helps large samples; worry most when samples are small.</p>", "bg": "#ffffff"}, {"cap": "Describing shape.", "w": 2, "board": "<div class=\"math-box\">$$\\text{skew} = \\frac{1}{n}\\sum z_i^3, \\qquad \\text{excess kurtosis} = \\frac{1}{n}\\sum z_i^4 - 3$$</div>\n|skew| > ~1 or |excess kurtosis| > ~2 matter in small samples. Visits: skew 3.1, kurtosis above 13. Post-stigma: 0.04 and −0.36.", "bg": "#ffffff"}, {"pic": 0, "w": 2}, {"cap": "Q-Q plots.", "w": 2, "board": "<p>Sort the data; plot each value against the normal's value at the same rank, Φ⁻¹((i − 0.5)/n). Normal: a straight line.\n<ul><li>Right skew: bows up at the right</li><li>Heavy tails: an S shape</li><li>Light tails: a reversed S</li><li>Discrete values: steps</li></ul></p>", "bg": "#ffffff"}, {"cap": "Why Shapiro–Wilk flagged stigma.", "bg": "class", "w": 2, "chars": [{"who": "linh", "pose": "point", "say": "Stigma is the mean of four 1–5 items: only 17 possible values. With 280 per group, the test detects the steps!", "x": 85}, {"who": "amara", "mood": "smile", "say": "Nearly symmetric, straight Q-Q plot. The t-test is completely fine.", "x": 240, "flip": true}]}, {"bg": "office", "w": 2, "sfx": "TRAP", "chars": [{"who": "rivera", "mood": "worried", "say": "Shapiro–Wilk misses real problems in small samples and flags trivia in big ones. And \"test normality, then choose t or Wilcoxon\" distorts error rates. Look, think, choose in advance.", "x": 160}]}, {"cap": "The one-sample z-test.", "w": 2, "board": "<div class=\"math-box\">$$z = \\frac{\\bar{x} - \\mu_0}{\\sigma/\\sqrt{n}}$$</div>\nCorrect only when σ is KNOWN (rare). Estimate it with s and you need t, at every n.", "bg": "#ffffff"}, {"bg": "class", "w": 1, "chars": [{"who": "mateo", "mood": "think", "say": "When the data are really skewed and small?", "x": 160}]}, {"bg": "class", "w": 1, "chars": [{"who": "linh", "mood": "smile", "say": "Ranks! Extreme values can't dominate.", "x": 160}]}, {"cap": "Rank-based tests.", "w": 2, "board": "<ul><li><b>Wilcoxon rank-sum (Mann–Whitney)</b>: two independent groups. Rank all values together; W = one group's rank sum minus its minimum. Do values in one group tend to be larger?</li><li><b>Wilcoxon signed-rank</b>: paired or one sample. Rank |differences|, sum the positive ones' ranks.</li></ul>", "bg": "#ffffff"}, {"cap": "Effect sizes for ranks.", "bg": "class", "w": 2, "chars": [{"who": "amara", "pose": "point", "say": "A location shift (the Hodges–Lehmann estimate), or the probability a random value from one group beats one from the other.", "x": 160}]}, {"bg": "#fff4d6", "w": 2, "chars": [{"who": "sigma", "mood": "happy", "say": "Plots over tests. Residuals over raw data. Plan your method before you look!", "x": 160}]}],
+//@@endcomic
 quiz:[
  {q:'A Q-Q plot shows points bending upward at the right end. The data are most likely:',o:['Left-skewed','Right-skewed','Normal'],a:1,w:'The largest values are larger than a normal would produce: a long right tail.'},
  {q:'With n = 3,000, the Shapiro–Wilk test gives p = .002 but the Q-Q plot looks nearly straight. You should:',o:['Switch to a nonparametric test','Treat the data as close enough to normal for a t-test','Remove values until p > .05'],a:1,w:'Large samples make trivial departures significant, and the CLT protects mean-based tests.'},

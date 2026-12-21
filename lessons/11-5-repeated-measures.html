@@ -169,6 +169,75 @@ chapter:`<p>Measuring the same people more than once is one of the most powerful
 <li>The Friedman test is the rank-based alternative.</li>
 <li>In mixed designs, the time × condition interaction is usually the key test.</li>
 <li>Mixed-effects models handle missing waves, clustering and unequal timing, and are usually preferred.</li></ul></div>`,
+//@@story
+story:{title:'Episode 37: Six months later', panels:[
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'excited', pose:'clipboard', say:'We surveyed the same students again six months later!'},{who:'santos', x:240, mood:'happy', flip:true, say:'Did the effect last?'}]},
+ {bg:'class', board:'pre → post → follow-up', chars:[{who:'linh', x:85, mood:'think', pose:'point', say:'Same students three times. Their scores aren\'t independent.'},{who:'mateo', x:240, mood:'surprised', flip:true}]},
+ {bg:'class', board:'long format: one row per time', chars:[{who:'amara', x:85, mood:'smile', say:'So we stack the data: one row per student per time point.'},{who:'linh', x:240, mood:'excited', flip:true}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'happy', pose:'wave', say:'Each student is their own comparison. That removes a lot of noise.'}]}
+]},
+pictures:[
+ {at:'Why repeated measures need their own analysis</h3>', tip:'Repeated measures remove the stable differences between people, so real changes stand out.'}
+],
+challenges:[
+ {title:'Join the follow-up data', who:'linh', mood:'excited', ask:'Attach the six-month scores to the main survey.',
+  task:'<p><code>merge()</code> joins two tables by a shared ID column.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+fu <- read.csv("school_followup.csv")
+both <- merge(survey, fu, by = "___")
+nrow(both)
+round(colMeans(both[, c("stigma_pre", "stigma_post", "stigma_followup")], na.rm = TRUE), 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+fu <- read.csv("school_followup.csv")
+both <- merge(survey, fu, by = "student_id")
+nrow(both)
+round(colMeans(both[, c("stigma_pre", "stigma_post", "stigma_followup")], na.rm = TRUE), 3)
+`, check:String.raw`
+if (!exists("both") || !("stigma_followup" %in% names(both)) || nrow(both) == 0) "Join by student_id." else TRUE
+`, hint:'Both files share <code>student_id</code>.', win:'Three time points per student, side by side.', data:['school_survey.csv','school_followup.csv']},
+ {title:'Did the program effect last?', who:'santos', mood:'think', ask:'Compare the conditions at follow-up.',
+  task:'<p>Welch t-test on the follow-up scores by condition.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+both <- merge(survey, read.csv("school_followup.csv"), by = "student_id")
+res <- t.test(stigma_followup ~ ___, data = both)
+round(c(res$estimate, p = res$p.value), 4)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+both <- merge(survey, read.csv("school_followup.csv"), by = "student_id")
+res <- t.test(stigma_followup ~ condition, data = both)
+round(c(res$estimate, p = res$p.value), 4)
+`, check:String.raw`
+if (!exists("res") || !grepl("condition", res$data.name)) "Group by condition." else TRUE
+`, hint:'Compare by <code>condition</code>.', win:'Compare the gap with the post-test gap of 0.42: has it held up?', data:['school_survey.csv','school_followup.csv']},
+ {title:'Reshape to long format', who:'amara', mood:'smile', ask:'Stack the three time points into one column.',
+  task:'<p><code>reshape()</code> in base R turns wide data long. Fill in the direction.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+both <- merge(survey, read.csv("school_followup.csv"), by = "student_id")
+wide <- both[, c("student_id", "condition", "stigma_pre", "stigma_post", "stigma_followup")]
+long <- reshape(wide, direction = "___", varying = c("stigma_pre", "stigma_post", "stigma_followup"),
+                v.names = "stigma", timevar = "time", times = c("pre", "post", "followup"), idvar = "student_id")
+head(long[order(long$student_id), ], 6)
+aggregate(stigma ~ condition + time, data = long, FUN = mean)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+both <- merge(survey, read.csv("school_followup.csv"), by = "student_id")
+wide <- both[, c("student_id", "condition", "stigma_pre", "stigma_post", "stigma_followup")]
+long <- reshape(wide, direction = "long", varying = c("stigma_pre", "stigma_post", "stigma_followup"),
+                v.names = "stigma", timevar = "time", times = c("pre", "post", "followup"), idvar = "student_id")
+head(long[order(long$student_id), ], 6)
+aggregate(stigma ~ condition + time, data = long, FUN = mean)
+`, check:String.raw`
+if (!exists("long") || nrow(long) != 3 * nrow(wide)) "direction = \"long\"." else TRUE
+`, hint:'You are going from wide to <code>"long"</code>.', win:'Three rows per student: the shape that repeated-measures and mixed models expect.', data:['school_survey.csv','school_followup.csv']}
+],
+//@@end
+//@@comic
+comic:[{"cap": "The same 266 CRMHL students were surveyed three times: before, after and at follow-up.", "bg": "office", "w": 2, "chars": [{"who": "linh", "mood": "think", "say": "Should I just run the ANOVA from Chapter 11.3?", "x": 85}, {"who": "rivera", "mood": "worried", "say": "Those 798 scores aren't independent. And that would waste the design's best feature.", "x": 240, "flip": true}]}, {"cap": "Every student is their own control.", "bg": "class", "w": 2, "chars": [{"who": "amara", "pose": "point", "say": "Students differ from EACH OTHER far more than they change over a few months.", "x": 85}, {"who": "linh", "mood": "excited", "say": "So remove those stable differences from the noise!", "x": 240, "flip": true}]}, {"cap": "Three-way split.", "w": 2, "board": "<div class=\"math-box\">$$SS_{\\text{total}} = SS_{\\text{time}} + SS_{\\text{subjects}} + SS_{\\text{error}}$$</div>\n<div class=\"math-box\">$$SS_{\\text{subjects}} = k\\sum_i(\\bar{y}_{i\\cdot} - \\bar{y})^2$$</div>\nSubjects = stable individual differences, taken OUT of the error term.", "bg": "#ffffff"}, {"pic": 0, "w": 2}, {"cap": "The F test for time.", "w": 2, "board": "<div class=\"math-box\">$$F = \\frac{SS_{\\text{time}}/(k-1)}{SS_{\\text{error}}/\\big((k-1)(n-1)\\big)}$$</div>\nAn independent-groups ANOVA would use SS<sub>subjects</sub> + SS<sub>error</sub> as error, much bigger. With k = 2, F = paired t².", "bg": "#ffffff"}, {"cap": "Sphericity.", "w": 2, "board": "<p>The variance of the difference between every pair of time points must be equal. It often fails: nearby waves correlate more than distant ones. Then F rejects too often.</p>", "bg": "#ffffff"}, {"bg": "class", "w": 2, "chars": [{"who": "mateo", "mood": "think", "say": "Pre–follow-up vs post–follow-up correlate differently here?", "x": 85}, {"who": "linh", "pose": "point", "say": "Yes: Mauchly's p < .001. Multiply both df by ε, between 1/(k − 1) and 1. Greenhouse–Geisser is conservative; Huynh–Feldt less so above ~0.75.", "x": 240, "flip": true}]}, {"cap": "Our three waves.", "bg": "class", "boardText": "2.84 → 2.45 → 2.51", "w": 2, "chars": [{"who": "amara", "mood": "excited", "say": "F(2, 530) = 61.5, p < .001, partial η² = .19!", "x": 85}, {"who": "linh", "mood": "smile", "say": "With ε = 0.66, df become 1.32 and 349.7. Still p < .001.", "x": 240, "flip": true}]}, {"cap": "Effect size.", "w": 2, "board": "<div class=\"math-box\">$$\\eta_p^2 = \\frac{SS_{\\text{time}}}{SS_{\\text{time}} + SS_{\\text{error}}}$$</div>", "bg": "#ffffff"}, {"cap": "Where did it change?", "bg": "office", "w": 2, "chars": [{"who": "rivera", "mood": "smile", "say": "Paired t-tests between pairs with Holm's correction, or planned contrasts like \"pre vs average of post and follow-up.\" Stigma fell, then rose only slightly. The effect mostly lasted!", "x": 160}]}, {"cap": "The Friedman test.", "w": 2, "board": "<p>Rank each person's k scores from 1 to k. With no time effect, each wave averages (k + 1)/2. The statistic ≈ χ²<sub>k−1</sub>. Ours: χ²(2) = 68.7, p < .001. Good for ordinal or very skewed data, but it ignores how big the changes are.</p>", "bg": "#ffffff"}, {"cap": "Mixed (split-plot) designs.", "bg": "meeting", "w": 2, "chars": [{"who": "santos", "mood": "think", "say": "Add condition as a between-person factor?", "x": 85}, {"who": "linh", "pose": "point", "say": "Then the key result is the time × condition interaction: did the groups change differently? Mixed-effects models (Chapter 12.1) now handle this more flexibly.", "x": 240, "flip": true}]}, {"bg": "#fff4d6", "w": 2, "chars": [{"who": "sigma", "mood": "happy", "say": "Same people over time? Let them be their own controls!", "x": 160}]}],
+//@@endcomic
 quiz:[
  {q:'In a repeated-measures ANOVA, what is removed from the error term?',o:['The time effect','Stable differences between people','The interaction'],a:1,w:'The subjects\' sum of squares (stable individual differences) is separated out, so the error is only within-person inconsistency.'},
  {q:'Sphericity can\'t be violated when there are:',o:['Two time points','Three time points','More than 30 people'],a:0,w:'With two time points there is only one difference, so there is nothing to compare.'},

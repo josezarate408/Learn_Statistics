@@ -181,6 +181,75 @@ chapter:`<p>Most research questions are causal at heart. Does CRMHL reduce stigm
 <li>Sensitivity analyses quantify how strong unmeasured confounding would need to be.</li>
 <li>Quasi-experiments (difference-in-differences, regression discontinuity, IV) exploit assignment rules.</li>
 <li>In trials, intention-to-treat is primary; per-protocol analyses reintroduce selection.</li></ul></div>`,
+//@@story
+story:{title:'Episode 43: What caused what?', panels:[
+ {bg:'meeting', board:'cause?', chars:[{who:'santos', x:85, mood:'think', say:'Can we say the program CAUSED lower stigma?'},{who:'rivera', x:240, mood:'smile', flip:true, say:'Yes, because we randomized.'}]},
+ {bg:'class', board:'randomize → fair comparison', chars:[{who:'linh', x:85, mood:'excited', pose:'point', say:'A coin flip decided which schools got it, so nothing else lines up with the program.'},{who:'mateo', x:240, mood:'think', flip:true}]},
+ {bg:'class', board:'don\'t adjust for colliders!', chars:[{who:'amara', x:85, mood:'surprised', say:'Adjusting for the WRONG variable can create a fake effect?'},{who:'linh', x:240, mood:'think', flip:true, say:'If both things cause it: a collider.'}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'happy', pose:'wave', say:'Draw the causal diagram first. Then decide what to adjust for.'}]}
+]},
+pictures:[
+ {at:'Causal diagrams</h3>', tip:'Adjust for confounders (common causes). Never adjust for colliders (common effects) or mediators if you want the total effect.'}
+],
+challenges:[
+ {title:'The randomized effect', who:'rivera', mood:'smile', ask:'Estimate the program\'s effect on stigma change.',
+  task:'<p>With randomization, a simple difference in mean change estimates the causal effect.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+d <- survey[!is.na(survey$stigma_post), ]
+d$change <- d$stigma_post - d$___
+effect <- mean(d$change[d$condition == "CRMHL"]) - mean(d$change[d$condition == "control"])
+round(effect, 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+d <- survey[!is.na(survey$stigma_post), ]
+d$change <- d$stigma_post - d$stigma_pre
+effect <- mean(d$change[d$condition == "CRMHL"]) - mean(d$change[d$condition == "control"])
+round(effect, 3)
+`, check:String.raw`
+if (!exists("effect") || effect > -0.2) "Change = post minus stigma_pre." else TRUE
+`, hint:'The baseline column is <code>stigma_pre</code>.', win:'The program lowered stigma by roughly a third of a point more than control.'},
+ {title:'ANCOVA: adjust for baseline', who:'linh', mood:'excited', ask:'Adjusting for the pre-test should sharpen the estimate.',
+  task:'<p>Add the baseline score as a covariate and compare the standard error with the unadjusted model.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+m0 <- lm(stigma_post ~ condition, data = survey)
+m1 <- lm(stigma_post ~ condition + ___, data = survey)
+rbind(unadjusted = summary(m0)$coefficients["conditioncontrol", 1:2],
+      adjusted   = summary(m1)$coefficients["conditioncontrol", 1:2])
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+m0 <- lm(stigma_post ~ condition, data = survey)
+m1 <- lm(stigma_post ~ condition + stigma_pre, data = survey)
+rbind(unadjusted = summary(m0)$coefficients["conditioncontrol", 1:2],
+      adjusted   = summary(m1)$coefficients["conditioncontrol", 1:2])
+`, check:String.raw`
+if (!exists("m1") || !("stigma_pre" %in% names(coef(m1)))) "Add stigma_pre." else TRUE
+`, hint:'The pre-test is <code>stigma_pre</code>.', win:'A smaller standard error: adjusting for baseline makes the randomized estimate more precise.'},
+ {title:'Collider bias in action', who:'amara', mood:'surprised', ask:'Show me how selecting on a common effect fakes a relationship.',
+  task:'<p>Two unrelated traits both raise the chance of being referred. Look at the correlation among referred students only.</p>',
+  starter:String.raw`
+set.seed(12)
+anxiety <- rnorm(5000); grades <- rnorm(5000)
+referred <- (anxiety + grades + rnorm(5000)) > 1.5
+r_all <- cor(anxiety, grades)
+r_referred <- cor(anxiety[___], grades[referred])
+round(c(everyone = r_all, referred_only = r_referred), 3)
+`, solution:String.raw`
+set.seed(12)
+anxiety <- rnorm(5000); grades <- rnorm(5000)
+referred <- (anxiety + grades + rnorm(5000)) > 1.5
+r_all <- cor(anxiety, grades)
+r_referred <- cor(anxiety[referred], grades[referred])
+round(c(everyone = r_all, referred_only = r_referred), 3)
+`, check:String.raw`
+if (!exists("r_referred") || r_referred > -0.2) "Select referred students in both vectors." else TRUE
+`, hint:'Index both by <code>referred</code>.', win:'Unrelated overall, negatively related among the referred: a fake relationship created by selection.', data:false}
+],
+//@@end
+//@@comic
+comic:[{"cap": "The big question behind every study.", "bg": "meeting", "w": 2, "chars": [{"who": "santos", "mood": "think", "say": "Does CRMHL REDUCE stigma? Does seeing a counselor IMPROVE wellbeing? Those are causal questions.", "x": 85}, {"who": "linh", "mood": "think", "say": "And the same correlation can come from causation, confounding or selection.", "x": 240, "flip": true}]}, {"cap": "Potential outcomes (Neyman, Rubin).", "w": 2, "board": "<p>For each student: Y<sub>i</sub>(1) with the program, Y<sub>i</sub>(0) without. Individual effect: Y<sub>i</sub>(1) − Y<sub>i</sub>(0).\n<div class=\"math-box\">$$\\text{ATE} = E[Y(1) - Y(0)]$$</div></p>", "bg": "#ffffff"}, {"bg": "class", "w": 2, "sfx": "?!", "chars": [{"who": "mateo", "mood": "surprised", "say": "But each student only lives one version!", "x": 85}, {"who": "amara", "mood": "think", "say": "The fundamental problem of causal inference. The other outcome is a counterfactual: a missing-data problem.", "x": 240, "flip": true}]}, {"pic": 0, "w": 2}, {"cap": "Why simple comparisons can fail.", "w": 2, "board": "<div class=\"math-box\">$$E[Y \\mid T{=}1] - E[Y \\mid T{=}0] = \\text{ATT} + \\underbrace{E[Y(0) \\mid T{=}1] - E[Y(0) \\mid T{=}0]}_{\\text{selection bias}}$$</div>\nRandomization makes treatment independent of potential outcomes: selection bias = 0 on average. Groups are <b>exchangeable</b>.", "bg": "#ffffff"}, {"cap": "Causal diagrams (DAGs, Pearl): three building blocks.", "w": 2, "board": "<ul><li><b>Confounder</b> (fork) A ← C → B: adjust for C to block the backdoor path</li><li><b>Mediator</b> (chain) A → M → B: don't adjust if you want the total effect</li><li><b>Collider</b> A → K ← B: adjusting or selecting on K OPENS a fake path</li></ul>", "bg": "#ffffff"}, {"cap": "Collider bias in the wild.", "bg": "class", "w": 2, "chars": [{"who": "linh", "pose": "point", "say": "Studying only REFERRED students is hidden collider adjustment. Same with patterns that appear only among hospitalized patients or admitted students.", "x": 160}]}, {"cap": "The backdoor criterion.", "bg": "office", "w": 2, "chars": [{"who": "rivera", "mood": "smile", "say": "Adjust for a set that blocks every backdoor path and contains no descendants of the treatment. Not \"control for everything.\" Control for the right things.", "x": 160}]}, {"cap": "How big the bias gets.", "w": 2, "board": "<div class=\"math-box\">$$\\hat{\\beta}_{\\text{naive}} = \\beta_{X \\to Y} + \\frac{\\text{cov}(X, C)}{\\text{var}(X)}\\,\\beta_{C \\to Y}$$</div>\ncov(X, C) = −0.7, var(X) = 0.98, β<sub>C→Y</sub> = 1: bias ≈ −0.71.", "bg": "#ffffff"}, {"cap": "Observational data: assumptions and methods.", "w": 2, "board": "<p>Need <b>no unmeasured confounding</b> and <b>positivity</b> (overlap). Then: regression adjustment; <b>propensity scores</b> e(x) = P(T = 1 | X), matched or weighted by 1/e (treated) and 1/(1 − e) (untreated); <b>doubly robust</b> methods, right if either model is.</p>", "bg": "#ffffff"}, {"cap": "The R lab.", "bg": "class", "boardText": "true workshop effect = 0.50", "w": 2, "chars": [{"who": "amara", "pose": "point", "say": "Low-stigma, supported students attend more. Naive comparison: 0.78!", "x": 85}, {"who": "linh", "mood": "happy", "say": "Adjusted by regression: 0.47. Inverse probability weighting: 0.49. Close to the truth!", "x": 240, "flip": true}]}, {"bg": "office", "w": 2, "sfx": "BAD", "chars": [{"who": "rivera", "mood": "worried", "say": "Adjusting for something measured after treatment, like post-program literacy, or a consequence of both, can create bias where there was none.", "x": 160}]}, {"bg": "meeting", "w": 2, "chars": [{"who": "santos", "mood": "think", "say": "And confounders nobody measured?", "x": 85}, {"who": "linh", "mood": "think", "say": "Sensitivity analysis: how strong would one have to be to explain the result away?", "x": 240, "flip": true}]}, {"bg": "#fff4d6", "w": 2, "chars": [{"who": "sigma", "mood": "happy", "say": "Draw the arrows first. Randomize when you can. Adjust for the right things when you can't.", "x": 160}]}],
+//@@endcomic
 quiz:[
  {q:'Neighborhood income affects both tutoring use and test scores. Neighborhood income is a:',o:['Mediator','Confounder','Collider'],a:1,w:'It causes both the exposure and the outcome, opening a backdoor path.'},
  {q:'You study only students who were referred to the counselor, and referral depends on both stress and grades. This risks:',o:['Confounding','Collider bias','Measurement error'],a:1,w:'Selecting on a common effect induces a spurious association between its causes.'},

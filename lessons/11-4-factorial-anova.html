@@ -182,6 +182,65 @@ chapter:`<p>Factorial designs answer richer questions than one-way designs: does
 <li>Unequal cell sizes correlate the factors, so sums of squares depend on how shared variance is attributed.</li>
 <li>Type I is sequential (order matters), Type II adjusts main effects for each other, Type III adjusts for everything (SPSS/JASP default).</li>
 <li>State the type and coding; prefer estimated means and contrasts with CIs for interpretation.</li></ul></div>`,
+//@@story
+story:{title:'Episode 36: Does it work for everyone?', panels:[
+ {bg:'meeting', board:'program × first-gen', chars:[{who:'santos', x:85, mood:'think', say:'Does the program work as well for first-generation students?'},{who:'rivera', x:240, mood:'smile', flip:true}]},
+ {bg:'class', board:'is the gap the same?', chars:[{who:'linh', x:85, mood:'excited', pose:'point', say:'That\'s an interaction: does the program effect depend on first-gen status?'},{who:'amara', x:240, mood:'think', flip:true}]},
+ {bg:'class', board:'parallel lines = no interaction', chars:[{who:'amara', x:85, mood:'happy', say:'Parallel lines in the plot means the effect is the same for both!'},{who:'mateo', x:240, mood:'surprised', flip:true}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'think', say:'Check the interaction first. If it matters, main effects alone can mislead.'}]}
+]},
+pictures:[
+ {at:'Interactions and simple effects</h3>', svg:'<svg viewBox="0 0 320 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two interaction plots: parallel lines labeled no interaction, crossing lines labeled interaction."><rect width="320" height="150" fill="#f3f7ff"/><g><line x1="30" y1="40" x2="130" y2="80" stroke="#c2185b" stroke-width="3"/><line x1="30" y1="70" x2="130" y2="110" stroke="#2f6fe0" stroke-width="3"/><text x="80" y="135" text-anchor="middle" font-size="11">parallel: no interaction</text></g><g transform="translate(160,0)"><line x1="30" y1="40" x2="130" y2="110" stroke="#c2185b" stroke-width="3"/><line x1="30" y1="100" x2="130" y2="50" stroke="#2f6fe0" stroke-width="3"/><text x="80" y="135" text-anchor="middle" font-size="11">crossing: interaction</text></g></svg>', caption:'An interaction means the effect of one factor changes across levels of the other.'}
+],
+challenges:[
+ {title:'Two factors and their interaction', who:'linh', mood:'excited', ask:'Fit condition × first_gen on post-program stigma.',
+  task:'<p><code>A * B</code> includes both main effects and their interaction.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+fit <- aov(stigma_post ~ condition ___ first_gen, data = survey)
+summary(fit)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+fit <- aov(stigma_post ~ condition * first_gen, data = survey)
+summary(fit)
+`, check:String.raw`
+if (!exists("fit") || !("condition:first_gen" %in% trimws(rownames(summary(fit)[[1]])))) "Use * to include the interaction." else TRUE
+`, hint:'The star <code>*</code> gives main effects plus interaction.', win:'Strong condition effect; interaction p ≈ 0.74: the program works about equally for first-gen students.'},
+ {title:'Cell means', who:'amara', mood:'smile', ask:'Show me the four group averages.',
+  task:'<p><code>tapply()</code> with a list of two factors gives a 2 × 2 table of means.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+cells <- tapply(survey$stigma_post, list(survey$condition, survey$___), mean, na.rm = TRUE)
+round(cells, 2)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+cells <- tapply(survey$stigma_post, list(survey$condition, survey$first_gen), mean, na.rm = TRUE)
+round(cells, 2)
+`, check:String.raw`
+if (!exists("cells") || !all(dim(cells) == c(2, 2))) "The second factor is first_gen." else TRUE
+`, hint:'The second factor is <code>first_gen</code>.', win:'The program gap is about the same in both columns.'},
+ {title:'Draw the interaction plot', who:'mateo', mood:'think', ask:'Are the lines parallel?',
+  task:'<p><code>interaction.plot(x.factor, trace.factor, response)</code>.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+d <- survey[!is.na(survey$stigma_post), ]
+interaction.plot(d$condition, d$first_gen, d$___, col = c("#2f6fe0", "#c2185b"), lwd = 3,
+                 xlab = "Condition", ylab = "Mean post-program stigma", trace.label = "First-gen")
+ok <- TRUE
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+d <- survey[!is.na(survey$stigma_post), ]
+interaction.plot(d$condition, d$first_gen, d$stigma_post, col = c("#2f6fe0", "#c2185b"), lwd = 3,
+                 xlab = "Condition", ylab = "Mean post-program stigma", trace.label = "First-gen")
+ok <- TRUE
+`, check:String.raw`
+if (!exists("ok")) "Plot stigma_post as the response." else TRUE
+`, hint:'The response is <code>stigma_post</code>.', win:'Nearly parallel lines: no meaningful interaction.'}
+],
+//@@end
+//@@comic
+comic:[{"cap": "Principal Santos has a specific hunch.", "bg": "meeting", "w": 2, "chars": [{"who": "santos", "mood": "think", "say": "I think older students benefit less from the program.", "x": 85}, {"who": "linh", "mood": "smile", "say": "That's a specific pattern. An omnibus F only asks \"any difference?\" A contrast tests YOUR hypothesis.", "x": 240, "flip": true}]}, {"cap": "Contrasts.", "w": 2, "board": "<div class=\"math-box\">$$\\psi = \\sum_j c_j\\,\\mu_j, \\qquad \\sum_j c_j = 0$$</div>\n<div class=\"math-box\">$$SE(\\hat{\\psi}) = \\sqrt{MS_{\\text{error}}\\sum_j \\frac{c_j^2}{n_j}}, \\qquad t = \\frac{\\hat{\\psi}}{SE(\\hat{\\psi})}$$</div>\nOne df. Zero when all means are equal.", "bg": "#ffffff"}, {"cap": "Weights for grades 6, 7, 8.", "w": 2, "board": "<ul><li>(1, 0, −1): grade 6 vs grade 8</li><li>(1, −½, −½): grade 6 vs the average of 7 and 8</li><li>(−1, 0, 1): a linear trend</li><li>(1, −2, 1): a quadratic bend</li></ul>", "bg": "#ffffff"}, {"pic": 0, "w": 2}, {"cap": "Planned or post hoc?", "bg": "class", "w": 2, "chars": [{"who": "amara", "mood": "think", "say": "Planned contrasts from your hypothesis need little correction. Chosen after looking? Tukey's HSD for pairs, Scheffé for any contrast.", "x": 85}, {"who": "linh", "mood": "excited", "say": "And a good contrast can be significant even when F isn't!", "x": 240, "flip": true}]}, {"cap": "Orthogonal contrasts.", "w": 2, "board": "<p>With equal n, contrasts c and d are orthogonal when Σ c<sub>j</sub>d<sub>j</sub>/n<sub>j</sub> = 0, like (1, 0, −1) and (1, −2, 1). A set of k − 1 of them splits the factor's SS into independent pieces.</p>", "bg": "#ffffff"}, {"cap": "Coding schemes (ANOVA is regression).", "w": 2, "board": "<ul><li><b>Treatment</b>: each level vs a reference (R's default)</li><li><b>Sum</b>: each level vs the grand mean (needed for Type III)</li><li><b>Helmert</b>: each level vs the mean of earlier levels</li><li><b>Polynomial</b>: trends for ordered factors</li></ul>\nCoding never changes the fit, only what coefficients mean.", "bg": "#ffffff"}, {"cap": "Simple effects.", "bg": "class", "boardText": "6: 0.65  7: 0.28  8: 0.84", "w": 2, "chars": [{"who": "linh", "pose": "point", "say": "Interaction p = .09. Program effect by grade: 0.65, 0.28, 0.84. Grade 7 alone isn't significant.", "x": 85}, {"who": "mateo", "mood": "think", "say": "So the program doesn't work in grade 7?", "x": 240, "flip": true}]}, {"bg": "office", "w": 2, "sfx": "CAREFUL", "chars": [{"who": "rivera", "mood": "worried", "say": "\"Significant here, not there\" doesn't show the effects differ. The interaction test compares them.", "x": 160}]}, {"cap": "Unbalanced designs.", "bg": "class", "w": 2, "chars": [{"who": "amara", "mood": "think", "say": "CRMHL schools have 158 first-gen of 263; control 140 of 272. The factors correlate, so variance is shared.", "x": 160}]}, {"cap": "Three types of sums of squares.", "w": 2, "board": "<ul><li><b>Type I</b> (sequential): order matters. First-gen: 7.6 entered first (p = .029), 4.7 after condition (p = .085). R's anova().</li><li><b>Type II</b>: main effects adjusted for each other, not interactions. Most powerful with no interaction.</li><li><b>Type III</b>: each term adjusted for all others; needs sum coding. SPSS and JASP default.</li></ul>\nBalanced designs: all three agree.", "bg": "#ffffff"}, {"bg": "#fff4d6", "w": 2, "chars": [{"who": "sigma", "mood": "happy", "say": "Test the hypothesis you actually have, and say which sums of squares you used!", "x": 160}]}],
+//@@endcomic
 quiz:[
  {q:'Which set of weights is a valid contrast for three groups?',o:['(1, 1, 1)','(1, −0.5, −0.5)','(1, 0, 0)'],a:1,w:'Contrast weights must sum to zero.'},
  {q:'In an unbalanced design, the Type I sum of squares for factor B changes when you enter B first instead of second. Why?',o:['Rounding error','The factors are correlated, so they share explained variance','R has a bug'],a:1,w:'Unequal cells correlate the factors; Type I gives the shared part to whichever factor enters first.'},

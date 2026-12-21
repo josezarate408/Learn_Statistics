@@ -185,6 +185,81 @@ chapter:`<p>Classical tests rely on formulas that hold when certain assumptions 
 <li>Use BCa intervals for published work, and resample clusters when data are clustered.</li>
 <li>Small samples, extreme statistics, dependence and biased samples limit the bootstrap.</li>
 <li>Rank-based tests are robust alternatives that test a slightly different hypothesis.</li></ul></div>`,
+//@@story
+story:{title:'Episode 38: No formula needed', panels:[
+ {bg:'class', board:'median counselor visits?', chars:[{who:'mateo', x:85, mood:'think', say:'What\'s the confidence interval for a MEDIAN? There\'s no easy formula!'},{who:'linh', x:240, mood:'excited', flip:true, pose:'clipboard'}]},
+ {bg:'class', board:'resample with replacement', chars:[{who:'linh', x:85, mood:'happy', pose:'point', say:'Bootstrap: pretend our sample is the population and resample it thousands of times.'},{who:'amara', x:240, mood:'surprised', flip:true}]},
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'smile', say:'And to test a difference, shuffle the group labels: a permutation test.'},{who:'mateo', x:240, mood:'happy', flip:true}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'happy', pose:'wave', say:'Your computer can replace a lot of formulas. Resample, recompute, repeat.'}]}
+]},
+pictures:[
+ {at:'The bootstrap</h3>', tip:'Bootstrap: sample n students FROM your sample, with replacement. Some appear twice, some not at all. The spread of the results estimates uncertainty.'}
+],
+challenges:[
+ {title:'Bootstrap the median', who:'linh', mood:'excited', ask:'A 95% interval for median sleep, no formula.',
+  task:'<p>Resample with replacement 2,000 times and take the middle 95% of the medians.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+x <- survey$sleep_hrs
+set.seed(66)
+boot_med <- replicate(2000, median(sample(x, replace = ___)))
+ci <- quantile(boot_med, c(0.025, 0.975))
+ci
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+x <- survey$sleep_hrs
+set.seed(66)
+boot_med <- replicate(2000, median(sample(x, replace = TRUE)))
+ci <- quantile(boot_med, c(0.025, 0.975))
+ci
+`, check:String.raw`
+if (!exists("boot_med") || sd(boot_med) == 0) "Resample with replace = TRUE (without it, every median is the same)." else TRUE
+`, hint:'Bootstrap samples are drawn with replacement: <code>TRUE</code>.', win:'A 95% interval for the median, straight from resampling.'},
+ {title:'Permutation test for visits', who:'mateo', mood:'think', ask:'Did the program change mean counselor visits?',
+  task:'<p>Shuffle the condition labels 2,000 times and see how often a gap as large as the real one appears.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+gap <- function(lab) mean(survey$counselor_visits[lab == "CRMHL"]) - mean(survey$counselor_visits[lab == "control"])
+obs <- gap(survey$condition)
+set.seed(4)
+null <- replicate(2000, gap(sample(survey$___)))
+p_perm <- mean(abs(null) >= abs(obs))
+round(c(observed_gap = obs, p = p_perm), 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+gap <- function(lab) mean(survey$counselor_visits[lab == "CRMHL"]) - mean(survey$counselor_visits[lab == "control"])
+obs <- gap(survey$condition)
+set.seed(4)
+null <- replicate(2000, gap(sample(survey$condition)))
+p_perm <- mean(abs(null) >= abs(obs))
+round(c(observed_gap = obs, p = p_perm), 3)
+`, check:String.raw`
+if (!exists("p_perm") || !exists("null") || sd(null) == 0) "Shuffle the condition column." else TRUE
+`, hint:'Shuffle the labels: <code>condition</code>.', win:'A large p: the visit gap is well within what shuffling produces.'},
+ {title:'Bootstrap a difference', who:'rivera', mood:'smile', ask:'Give me a bootstrap interval for the stigma gap between conditions.',
+  task:'<p>Resample within each group, then take the difference in means each time.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+a <- na.omit(survey$stigma_post[survey$condition == "CRMHL"])
+b <- na.omit(survey$stigma_post[survey$condition == "control"])
+set.seed(7)
+diffs <- replicate(2000, mean(sample(a, replace = TRUE)) - mean(sample(___, replace = TRUE)))
+round(quantile(diffs, c(0.025, 0.975)), 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+a <- na.omit(survey$stigma_post[survey$condition == "CRMHL"])
+b <- na.omit(survey$stigma_post[survey$condition == "control"])
+set.seed(7)
+diffs <- replicate(2000, mean(sample(a, replace = TRUE)) - mean(sample(b, replace = TRUE)))
+round(quantile(diffs, c(0.025, 0.975)), 3)
+`, check:String.raw`
+if (!exists("diffs") || abs(mean(diffs) - (-0.422)) > 0.02) "Resample the control group, b, in the second term." else TRUE
+`, hint:'The second group is <code>b</code>.', win:'About −0.54 to −0.31, very close to the t-test interval.'}
+],
+//@@end
+//@@comic
+comic:[{"cap": "A tiny pilot: 16 students, 8 in a program, 8 not. Absent days are badly skewed.", "bg": "meeting", "w": 2, "chars": [{"who": "santos", "mood": "think", "pose": "clipboard", "say": "Program: 1.25 days. Comparison: 4.00. Is −2.75 real?", "x": 85}, {"who": "linh", "mood": "smile", "say": "With data this skewed and small, let the computer do the theory.", "x": 240, "flip": true}]}, {"cap": "The permutation test.", "w": 2, "board": "<ol><li>Compute the observed statistic: −2.75.</li><li>Shuffle the labels (same group sizes) and recompute.</li><li>Repeat thousands of times.</li></ol>\n<div class=\"math-box\">$$p = \\frac{\\#\\{|d^{*}| \\ge |d_{\\text{obs}}|\\}}{B}$$</div>", "bg": "#ffffff"}, {"pic": 0, "w": 2}, {"cap": "Why it's valid.", "w": 2, "board": "<p>If the program does nothing to anyone, labels are <b>exchangeable</b>: every one of the C(16, 8) = 12,870 relabelings was equally likely. The observed one is just one draw. No normality needed!\n<div class=\"math-box\">$$\\hat{p} = \\frac{b + 1}{B + 1}$$</div>\nCount the observed labeling too (Phipson & Smyth), so p is never exactly 0.</p>", "bg": "#ffffff"}, {"cap": "Cluster randomized?", "bg": "class", "w": 2, "chars": [{"who": "amara", "mood": "think", "say": "Schools were randomized, so shuffle SCHOOL labels, not students. That's randomization inference.", "x": 160}]}, {"cap": "Counselor visits.", "bg": "class", "boardText": "1.45 vs 1.28 visits", "w": 2, "chars": [{"who": "linh", "pose": "point", "say": "Difference 0.17, both medians 0. 10,000 shuffles: about 40% as extreme. p ≈ .40.", "x": 85}, {"who": "mateo", "mood": "think", "say": "So the program doesn't change visit counts, at least in one year.", "x": 240, "flip": true}]}, {"cap": "The bootstrap (Efron, 1979): how precise?", "w": 2, "board": "<ol><li>Draw n observations WITH replacement (about 63% distinct).</li><li>Compute the statistic.</li><li>Repeat B times (1,000 for SEs; 5,000–10,000 for CIs).</li></ol>\nSD of results = SE. 2.5th and 97.5th percentiles = 95% percentile interval.", "bg": "#ffffff"}, {"bg": "class", "w": 2, "chars": [{"who": "amara", "mood": "excited", "say": "Bootstrap CI for the visit difference: [−0.21, 0.58]. Includes 0 comfortably.", "x": 160}]}, {"bg": "class", "w": 1, "chars": [{"who": "mateo", "mood": "think", "say": "Shuffling or resampling?", "x": 160}]}, {"bg": "class", "w": 1, "chars": [{"who": "linh", "mood": "smile", "say": "Shuffle labels to test H₀. Resample values to measure uncertainty.", "x": 160}]}, {"cap": "Good uses and better intervals.", "w": 2, "board": "<p>Medians, trimmed means, ratios, small-sample correlations, Cohen's d, and indirect effects in mediation. Resample within groups; resample whole schools for clustered data. <b>BCa</b> intervals fix skew and bias: boot.ci(type = \"bca\").</p>", "bg": "#ffffff"}, {"cap": "Limits.", "bg": "office", "w": 2, "chars": [{"who": "rivera", "mood": "worried", "say": "With n = 10 the sample may miss the tails, so intervals run narrow. It fails for maximums and boundaries, needs special schemes for dependence, and never fixes a biased sample.", "x": 160}]}, {"bg": "#fff4d6", "w": 2, "chars": [{"who": "sigma", "mood": "happy", "say": "Resampling reuses your data to show how a statistic behaves!", "x": 160}]}],
+//@@endcomic
 quiz:[
  {q:'A permutation test mainly avoids assuming:',o:['Random sampling','Normally distributed data','Independent observations'],a:1,w:'It builds the null distribution from the data, so normality isn\'t needed. Independence and exchangeability still are.'},
  {q:'In 5,000 shuffles, 40 have a gap at least as extreme as observed. p ≈',o:['0.008','0.04','0.4'],a:0,w:'40 / 5,000 = 0.008.'},

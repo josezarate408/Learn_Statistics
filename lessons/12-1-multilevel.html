@@ -185,6 +185,75 @@ chapter:`<p>Students sit in classrooms, classrooms in schools, schools in distri
 <li>Shrinkage gives better cluster estimates by partial pooling.</li>
 <li>Centering choices separate within- and between-cluster effects.</li>
 <li>Have enough clusters, use small-sample corrections, and analyze at the level of randomization.</li></ul></div>`,
+//@@story
+story:{title:'Episode 40: Schools are not just bags of students', panels:[
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'think', say:'We randomized SCHOOLS, not students. Students in a school share teachers, friends, culture.'},{who:'linh', x:240, mood:'think', flip:true, pose:'clipboard'}]},
+ {bg:'class', board:'600 students, but only 20 schools', chars:[{who:'linh', x:85, mood:'surprised', pose:'point', say:'So we have less information than 600 independent students!'},{who:'mateo', x:240, mood:'surprised', flip:true}]},
+ {bg:'class', board:'students within schools', chars:[{who:'amara', x:85, mood:'smile', say:'A multilevel model keeps both levels: students AND schools.'},{who:'mateo', x:240, mood:'happy', flip:true}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'think', say:'Ignore clustering and your standard errors come out too small, so you look more certain than you are.'}]}
+]},
+pictures:[
+ {at:'The intraclass correlation</h3>', tip:'ICC = the share of the variance that lies between schools. Even an ICC of 0.05 matters when each school has 30 students.'}
+],
+challenges:[
+ {title:'School means', who:'linh', mood:'excited', ask:'How much do schools differ in post-program stigma?',
+  task:'<p><code>aggregate()</code> gives one mean per school. Then look at their spread.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+sch <- aggregate(stigma_post ~ school_id + condition, data = survey, FUN = ___)
+head(sch)
+round(tapply(sch$stigma_post, sch$condition, sd), 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+sch <- aggregate(stigma_post ~ school_id + condition, data = survey, FUN = mean)
+head(sch)
+round(tapply(sch$stigma_post, sch$condition, sd), 3)
+`, check:String.raw`
+if (!exists("sch") || nrow(sch) != 20) "Use FUN = mean to get 20 school means." else TRUE
+`, hint:'One average per school: <code>mean</code>.', win:'Twenty school means, each a small sample of its own.'},
+ {title:'The honest school-level test', who:'rivera', mood:'think', ask:'Compare the conditions using schools as the unit.',
+  task:'<p>A t-test on the 20 school means respects the design: 10 schools per arm.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+sch <- aggregate(stigma_post ~ school_id + condition, data = survey, FUN = mean)
+student_level <- t.test(stigma_post ~ condition, data = survey)$p.value
+school_level  <- t.test(stigma_post ~ condition, data = ___)$p.value
+c(students_as_units = student_level, schools_as_units = school_level)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+sch <- aggregate(stigma_post ~ school_id + condition, data = survey, FUN = mean)
+student_level <- t.test(stigma_post ~ condition, data = survey)$p.value
+school_level  <- t.test(stigma_post ~ condition, data = sch)$p.value
+c(students_as_units = student_level, schools_as_units = school_level)
+`, check:String.raw`
+if (!exists("school_level") || school_level < student_level) "Use the school means, sch, as the data." else TRUE
+`, hint:'The school-means table is <code>sch</code>.', win:'Still significant, but the p-value is far larger once schools are the unit.'},
+ {title:'A random-intercept model', who:'amara', mood:'smile', ask:'Fit a proper multilevel model.',
+  task:'<p><code>(1 | school_id)</code> gives each school its own intercept. The first run installs lme4, which takes a minute.</p>',
+  starter:String.raw`
+library(lme4)
+survey <- read.csv("school_survey.csv")
+fit <- lmer(stigma_post ~ condition + (1 | ___), data = survey)
+summary(fit)$coefficients
+vc <- as.data.frame(VarCorr(fit))
+icc <- vc$vcov[1] / sum(vc$vcov)
+round(icc, 3)
+`, solution:String.raw`
+library(lme4)
+survey <- read.csv("school_survey.csv")
+fit <- lmer(stigma_post ~ condition + (1 | school_id), data = survey)
+summary(fit)$coefficients
+vc <- as.data.frame(VarCorr(fit))
+icc <- vc$vcov[1] / sum(vc$vcov)
+round(icc, 3)
+`, check:String.raw`
+if (!exists("fit") || !inherits(fit, "merMod")) "Group by school_id." else TRUE
+`, hint:'The grouping variable is <code>school_id</code>.', win:'The condition effect with an honest standard error, plus the ICC: how much of the variance sits between schools.', pkgs:['lme4']}
+],
+//@@end
+//@@comic
+comic:[{"cap": "Ms. Rivera reruns the program effect.", "bg": "office", "w": 2, "chars": [{"who": "rivera", "mood": "think", "say": "600 students in 20 schools. Classmates share teachers, peers, neighborhoods. Are these really 600 independent pieces of information?", "x": 85}, {"who": "linh", "mood": "worried", "say": "No! Our standard errors are too small.", "x": 240, "flip": true}]}, {"cap": "Why nesting matters.", "w": 2, "board": "<ol><li><b>Standard errors too small</b>: fewer independent units than it looks. Tests too optimistic.</li><li><b>Levels get mixed up</b>: a student-level relationship can differ from the school-level one (ecological fallacy).</li></ol>", "bg": "#ffffff"}, {"pic": 0, "w": 2}, {"cap": "The random-intercept model.", "w": 2, "board": "<p>Level 1: y<sub>ij</sub> = β<sub>0j</sub> + e<sub>ij</sub>, e<sub>ij</sub> ~ N(0, σ²)<br>Level 2: β<sub>0j</sub> = γ<sub>00</sub> + u<sub>0j</sub>, u<sub>0j</sub> ~ N(0, τ²)\n<div class=\"math-box\">$$y_{ij} = \\gamma_{00} + u_{0j} + e_{ij}$$</div>\nγ: <b>fixed effects</b>. u<sub>0j</sub>: <b>random effects</b>, school deviations drawn from a distribution.</p>", "bg": "#ffffff"}, {"bg": "class", "boardText": "lmer(y ~ 1 + (1 | school_id))", "w": 2, "chars": [{"who": "amara", "pose": "point", "say": "\"(1 | school_id)\" means a random intercept for each school. It estimates τ² and σ², not 20 separate parameters.", "x": 160}]}, {"cap": "The intraclass correlation.", "w": 2, "board": "<div class=\"math-box\">$$\\rho = \\frac{\\tau^2}{\\tau^2 + \\sigma^2} = \\frac{0.071}{0.071 + 0.456} \\approx .135$$</div>\nThe share of variance between schools, and the expected correlation of two schoolmates.", "bg": "#ffffff"}, {"cap": "The design effect.", "w": 2, "board": "<div class=\"math-box\">$$\\text{DEFF} = 1 + (m - 1)\\,\\text{ICC}, \\qquad n_{\\text{eff}} = \\frac{n}{\\text{DEFF}}$$</div>\nICC .05, 30 per school: DEFF 2.45, so 300 students ≈ 122 independent ones.", "bg": "#ffffff"}, {"cap": "Predictors at both levels.", "bg": "class", "w": 2, "chars": [{"who": "linh", "pose": "point", "say": "Condition is a school-level predictor: β<sub>0j</sub> = γ<sub>00</sub> + γ<sub>01</sub>·CRMHL<sub>j</sub> + u<sub>0j</sub>. Baseline stigma is a student-level one.", "x": 160}]}, {"cap": "The program effect, done right.", "bg": "meeting", "w": 2, "chars": [{"who": "santos", "mood": "think", "say": "Ordinary regression: −0.42, SE 0.058. Multilevel: −0.42, SE 0.092?", "x": 85}, {"who": "rivera", "mood": "smile", "say": "About 60% larger. The effective sample is closer to 20 schools. A t-test on 20 school means agrees: t ≈ 4.6 on 17 df.", "x": 240, "flip": true}]}, {"bg": "class", "w": 2, "chars": [{"who": "amara", "mood": "surprised", "say": "Add baseline stigma and the school variance drops to zero. Schools differed mainly because their students did beforehand! Adjusted effect: −0.38.", "x": 85}, {"who": "linh", "mood": "think", "say": "lme4 says \"singular fit.\" Not an error: no detectable variation at that level.", "x": 240, "flip": true}]}, {"cap": "Random slopes and cross-level interactions.", "w": 2, "board": "<p>(1 + family_support | school_id): each school gets its own slope. A school-level predictor can explain that variation: does family support matter less in CRMHL schools? Needs many clusters.</p>", "bg": "#ffffff"}, {"cap": "Shrinkage (partial pooling).", "w": 2, "board": "<div class=\"math-box\">$$\\lambda_j = \\frac{\\tau^2}{\\tau^2 + \\sigma^2/n_j}$$</div>\nEach school's estimate blends its own mean (weight λ<sub>j</sub>) with the overall mean. Small schools, or small τ², are pulled more toward the overall mean.", "bg": "#ffffff"}, {"bg": "#fff4d6", "w": 2, "chars": [{"who": "sigma", "mood": "happy", "say": "Nested data? Model the nesting. Power comes from the number of schools!", "x": 160}]}],
+//@@endcomic
 quiz:[
  {q:'τ² = 4 and σ² = 36. The ICC is:',o:['0.10','0.11','0.25'],a:0,w:'ICC = 4 / (4 + 36) = 0.10.'},
  {q:'ICC = 0.10 with 21 students per school. The design effect is:',o:['1.1','3.0','21'],a:1,w:'DEFF = 1 + (21 − 1) × 0.10 = 3.0.'},

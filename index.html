@@ -12,6 +12,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-u
 h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:600;line-height:1.06;margin:0}
 a{color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.cast{background:var(--soft,#f3f4f7);border-radius:20px;padding:18px;margin:0 0 22px}.cast h2{margin:0 0 4px;font-size:20px}.cast>p{margin:0 0 12px;color:var(--mute)}.cast-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.who{background:var(--bg,#fff);border-radius:16px;padding:10px;text-align:center}.who svg{width:90px;height:auto;background:#eef3f8;border-radius:50%}.who b{display:block;margin-top:6px}.who small{color:var(--mute);font-size:12.5px;line-height:1.35;display:block}
 </style>
 </head>
 <body>
@@ -72,6 +73,7 @@ main{max-width:980px;margin:0 auto;padding:12px 18px 80px}
 footer{margin-top:40px;font-size:14px;color:var(--mute)}
 </style>
 <main>
+<section class="cast" aria-label="Meet the cast"><h2>Meet the cast</h2><p>Every lesson opens with a comic about the people running the CRMHL study, and their questions become your coding challenges.</p><div class="cast-row" id="cast-row"></div></section>
 <section class="study">
 <div><h2>One study, start to finish</h2><p>Every lesson's case-study section analyzes the same simulated trial of a culturally relevant mental health literacy (CRMHL) curriculum in middle schools. You'll clean it, describe it, test it and model it with the tidyverse and ggplot2, then write it up in APA style.</p><p><a href="case-study.html"><b>About the study and codebook →</b></a></p></div>
 <div class="facts"><div><b>600</b><span>students</span></div><div><b>20</b><span>schools</span></div><div><b>20</b><span>variables</span></div><div><b>2</b><span>conditions</span></div></div>
@@ -80,12 +82,13 @@ footer{margin-top:40px;font-size:14px;color:var(--mute)}
 <footer>Modules 1–10 follow the chapters of Thomas Nield's <i>Grokking Statistics: A Friendly Guide for Beginners</i> (Manning), taught here in R instead of Python; Modules 11–12 go beyond the book. Lesson text is original to this site. Your progress is saved in this browser only.</footer>
 </main>
 
-<script src="assets/toc.js"></script>
+<script src="assets/toc.js"></script><script src="assets/cast.js"></script>
 <script>
 {
+document.getElementById('cast-row').innerHTML=['rivera','santos','linh','mateo','amara','sigma'].map(w=>{const p=window.Cast.people[w]||{name:'Sigma the owl',role:'your guide, with tips and hints'};return `<div class="who">${window.Cast.portrait(w,w==='santos'?'smile':'happy')}<b>${p.name}</b><small>${p.role}</small></div>`}).join('');
 const L=window.TOC.map(m=>[m[0],m[1],m[3],m[4]]);const LV=window.TOC.map(m=>m[2]);
 const get=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
-const prog=id=>{const s=get('lesson-'+id);if(!s||!s.ans)return 0;return((s.pick!==null&&s.pick!==undefined)+(!!s.lab)+s.ans.filter(a=>a!==null).length)/(2+s.ans.length)};
+const prog=id=>{const s=get('lesson-'+id);if(!s||!s.ans)return 0;const a=s.ans.filter(a=>a!==null).length;if(s.cxn!==undefined)return(a+(s.cx||0))/(s.ans.length+s.cxn);return((s.pick!==null&&s.pick!==undefined)+(!!s.lab)+a)/(2+s.ans.length)};
 let done=0;
 const ring=p=>{const r=24,C=2*Math.PI*r;return`<svg class="ring" viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="${r}" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="6"/><circle cx="29" cy="29" r="${r}" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 29 29)"/><text x="29" y="34" text-anchor="middle" font-size="14" font-weight="600" fill="#fff" font-family="Inter,sans-serif">${Math.round(p*100)}%</text></svg>`};
 document.getElementById('levels').innerHTML=L.map(([lv,name,sub,ms],i)=>{const ps=ms.map(m=>prog(m[0]));ps.forEach(p=>{if(p>=1)done++});const avg=ps.reduce((a,b)=>a+b,0)/ps.length;

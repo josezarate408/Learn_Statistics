@@ -83,7 +83,9 @@
     const defs = [];
     const add = (id, title, html) => defs.push({ id, title, html });
     const mins = L.chapter ? Math.max(5, Math.round(L.chapter.replace(/<[^>]+>/g, ' ').split(/\s+/).length / 200)) : 0;
-    add('sim', 'Simulation: try it before you read', `<p>Make a prediction, then test it in the simulation. Seeing the idea in action first makes the chapter that follows much easier to understand.</p>
+    const MANGA = !!(L.comic && window.Cast);
+    if (MANGA) { const story = (L.story ? L.story.panels : []).map((p, i) => Object.assign({}, p, { w: p.w || 1, boardText: p.board, board: undefined, chars: (p.chars || []).map(c => Object.assign({}, c, { x: (p.chars.length === 1 ? 160 : c.x < 160 ? 100 : 220) })) })); const pics = L.pictures || []; const panels = story.concat(L.comic.map(p => { if (p.pic === undefined) return p; const pc = pics[p.pic] || {}; if (pc.tip) return Object.assign({ w: 2, bg: '#fff', chars: [{ who: 'sigma', x: 60, mood: pc.mood || 'happy', say: pc.tip }] }, p); if (pc.panel) return Object.assign({ w: 2 }, pc.panel, { boardText: pc.panel.board, board: undefined, cap: p.cap || pc.caption }, p, { pic: undefined }); return Object.assign({ w: 2, svg: pc.svg, cap: p.cap || pc.caption }, p); })); add('comic', 'The comic: ' + (L.chapterTitle || L.title).replace(/^./, c => c.toLowerCase()), window.Cast.page(panels, (L.story && L.story.title) || L.title)); }
+    if (!MANGA) add('sim', 'Simulation: try it before you read', `<p>Make a prediction, then test it in the simulation. Seeing the idea in action first makes the chapter that follows much easier to understand.</p>
 <div class="card sim"><p class="simlabel">Simulation ${L.id}</p>
 <p style="font-weight:500;margin-bottom:4px">Predict first: ${L.predict.q}</p>
 <div class="choices" id="pred">${L.predict.options.map((o, i) => `<button data-i="${i}" aria-pressed="false">${o}</button>`).join('')}</div>
@@ -92,10 +94,10 @@
 </div>${L.sample === false ? '' : '<p class="small mute" style="margin-top:8px">Data in the simulation are simulated for this lesson.</p>'}`);
     const chap = (() => { if (!L.chapter) return ''; if (!figs.length) return L.chapter; const f = figHTML(figs[0], 0); const i = L.chapter.indexOf('<div class="example">'); if (i >= 0) { const j = L.chapter.indexOf('</div>', i) + 6; return L.chapter.slice(0, j) + f + L.chapter.slice(j); } const k = L.chapter.indexOf('<div class="summary">'); return k >= 0 ? L.chapter.slice(0, k) + f + L.chapter.slice(k) : L.chapter + f; })();
     const decorate = h => { if (!window.Cast) return h; (L.pictures || []).forEach(pc => { const html = pc.tip ? window.Cast.tip(pc.tip, pc.mood) : `<figure class="cartoon">${pc.panel ? window.Cast.panel(pc.panel) : pc.svg}${pc.caption ? `<figcaption>${pc.caption}</figcaption>` : ''}</figure>`; let i = pc.at ? h.indexOf(pc.at) : -1; if (i >= 0) { const j = h.indexOf('</p>', i); i = j >= 0 ? j + 4 : -1; } if (i < 0) { const k = h.indexOf('<div class="summary">'); i = k >= 0 ? k : h.length; } h = h.slice(0, i) + html + h.slice(i); }); return h.replace('<div class="summary">', `<div class="summary chalk"><div class="chalk-owl">${window.Cast.owl('happy', 'wave', 84)}</div>`); };
-    if (L.chapter) add('chapter', L.chapterTitle || 'The chapter', `<p class="mute small">About ${mins} minutes of reading</p><div class="book">${decorate(chap)}</div>`);
-    add('math-sec', 'The formulas: ' + L.mathTitle.charAt(0).toLowerCase() + L.mathTitle.slice(1), `<div id="math">${L.math}</div>`);
-    if (L.derive) add('derive', 'Why it works: the derivation', `<p class="mute">Try to predict each step before you read it.</p>${L.derive}`);
-    if (L.practice) add('practice', 'Practice problems', `<p>Every problem has fresh numbers. Work it out on paper first, then check your answer. Aim for a streak of five.</p>
+    if (L.chapter && !MANGA) add('chapter', L.chapterTitle || 'The chapter', `<p class="mute small">About ${mins} minutes of reading</p><div class="book">${decorate(chap)}</div>`);
+    if (!MANGA) add('math-sec', 'The formulas: ' + L.mathTitle.charAt(0).toLowerCase() + L.mathTitle.slice(1), `<div id="math">${L.math}</div>`);
+    if (L.derive && !MANGA) add('derive', 'Why it works: the derivation', `<p class="mute">Try to predict each step before you read it.</p>${L.derive}`);
+    if (L.practice && !MANGA) add('practice', 'Practice problems', `<p>Every problem has fresh numbers. Work it out on paper first, then check your answer. Aim for a streak of five.</p>
 <div class="card pr"><div id="pq"></div><div id="pa"></div><div class="btns" id="pbtn"></div><p class="fb" id="pfb" aria-live="polite" aria-atomic="true">Answer the problem, then tap Check.</p><div id="psol"></div>
 <div class="stats"><div class="stat"><span>Current streak</span><b id="pstreak">0</b></div><div class="stat"><span>Solved</span><b id="psolved">0</b></div></div></div>`);
     add('r-sec', 'R lab: ' + (L.rTitle ? L.rTitle.charAt(0).toLowerCase() + L.rTitle.slice(1) : 'the idea in code'), `${L.rIntro ? `<p>${L.rIntro}</p>` : '<p>Run the code, change a number, and run it again.</p>'}
@@ -128,7 +130,7 @@ ${L.r2.task ? `<p class="task"><b>Your turn:</b> ${L.r2.task}</p>` : ''}`);
 <header class="lhead"><div class="prog"><i id="progbar"></i></div><div class="bar"><span>Chapter ${L.id}</span><span id="pct">0% complete</span></div></header>
 <div class="ctitle" id="top"><p class="kicker">Module ${L.level} · ${LN[L.level] || ''}</p><h1><span class="cno">Chapter ${L.id}</span>${S.esc(L.title)}</h1><p class="dq">${L.question}</p></div>
 <main>
-<div class="hero">${L.story && window.Cast ? window.Cast.strip(L.story) : ''}${L.intro}
+<div class="hero">${L.story && window.Cast && !L.comic ? window.Cast.strip(L.story) : ''}${L.intro}
 ${L.terms ? `<details class="terms" open><summary>Before you begin: key terms</summary><dl>${L.terms.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl></details>` : ''}
 <nav class="incontents" aria-label="In this chapter"><p class="small mute" style="margin:0 0 6px">In this chapter</p><ol>${defs.map((d, k) => `<li><a href="#${d.id}"><span class="secno">${L.id}.${k + 1}</span> ${d.title}</a></li>`).join('')}</ol></nav>
 </div>
@@ -138,7 +140,7 @@ ${defs.map((d, k) => `<section id="${d.id}"><h2><span class="secno">${L.id}.${k 
     const secs = [['top', 'Introduction']].concat(defs.map((d, k) => [d.id, `${L.id}.${k + 1} ${d.title}`]));
     const sh = document.createElement('script'); sh.src = '../assets/shell.js'; sh.onload = () => window.Shell({ prefix: '../', current: L.id, title: `${L.id} ${L.title}`, sections: secs }); document.head.appendChild(sh);
     const $ = id => document.getElementById(id), lab = $('lab'), fb = $('fb');
-    const prog = () => { const tot = 2 + L.quiz.length, done = (st.pick !== null) + st.lab + st.ans.filter(a => a !== null).length, p = Math.round(done / tot * 100); $('pct').textContent = p + '% complete'; $('progbar').style.width = p + '%'; };
+    const prog = () => { let tot, done; if (MANGA) { let sv = {}; try { sv = JSON.parse(localStorage.getItem(key + '-code') || '{}'); } catch (e) { } const nc = (L.challenges || []).length; st.cx = Object.keys(sv).length; st.cxn = nc; tot = L.quiz.length + nc; done = st.ans.filter(a => a !== null).length + st.cx; try { localStorage.setItem(key, JSON.stringify(st)); } catch (e) { } } else { tot = 2 + L.quiz.length; done = (st.pick !== null) + st.lab + st.ans.filter(a => a !== null).length; } const p = Math.round(done / tot * 100); $('pct').textContent = p + '% complete'; $('progbar').style.width = p + '%'; };
     const say = t => { fb.style.color = 'var(--ink)'; fb.innerHTML = t; };
     const api = {
       S, D, state: st.labState, save,
@@ -161,10 +163,12 @@ ${defs.map((d, k) => `<section id="${d.id}"><h2><span class="secno">${L.id}.${k 
       resize(el, fn) { const ro = new ResizeObserver(() => fn(el.clientWidth || 600)); ro.observe(el); return () => fn(el.clientWidth || 600); },
       div(parent, cls) { const d = document.createElement('div'); if (cls) d.className = cls; parent.appendChild(d); return d; }
     };
+    if (!MANGA) {
     const unlock = () => { lab.classList.remove('locked'); lab.removeAttribute('aria-hidden'); document.querySelectorAll('#pred button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.i === st.pick)); };
     document.querySelectorAll('#pred button').forEach(b => b.addEventListener('click', () => { st.pick = +b.dataset.i; save(); unlock(); prog(); say(L.predict.go); }));
     try { L.lab(lab, api); } catch (e) { lab.textContent = 'The experiment could not load: ' + e.message; }
     if (st.pick !== null) { unlock(); if (st.lab) api.done(); else say(L.predict.go); }
+    }
 
     // ---- formula decoder: global symbol glossary (lessons can override by display key; meaning null hides a symbol) ----
     const G = [
@@ -285,15 +289,17 @@ ${defs.map((d, k) => `<section id="${d.id}"><h2><span class="secno">${L.id}.${k 
           for (const fl of [].concat(c.data === false ? [] : (c.data || 'school_survey.csv'))) { if (!window.__pk['data:' + fl]) { const t = await (await fetch('../data/' + fl)).text(); await r.FS.writeFile('/home/web_user/' + fl, new TextEncoder().encode(t)); window.__pk['data:' + fl] = 1; } }
           const sh = await new r.Shelter();
           let res;
-          try { res = await sh.captureR(ta.value, { withAutoprint: true, captureStreams: true, captureConditions: false, captureGraphics: { width: 640, height: 440 } }); }
+          const env = await sh.evalR('new.env(parent = globalenv())');
+          try { res = await sh.captureR(ta.value, { env, withAutoprint: true, captureStreams: true, captureConditions: false, captureGraphics: { width: 640, height: 440 } }); }
           catch (err) { sh.purge(); out.textContent = 'R stopped with an error:\n' + String(err.message || err).replace(/^Error:\s*/, '') + '\n\nRead the message, fix the line it points to, and run again.'; f.style.color = 'var(--bad)'; f.textContent = 'Your code stopped with an error. Read the output box, fix it, and try again.'; return; }
           out.textContent = res.output.map(o => o.data).join('\n') || (res.images && res.images.length ? '' : '(no output)');
           (res.images || []).forEach(img => { const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; cv.style.cssText = 'max-width:100%;display:block;margin-top:10px;border-radius:10px;background:#fff'; cv.getContext('2d').drawImage(img, 0, 0); out.appendChild(cv); });
           const errs = res.output.filter(o => o.type === 'stderr' && /Error/.test(o.data));
-          const chk = await sh.captureR(`.ck <- tryCatch({${c.check}}, error = function(e) paste("Something in your code didn't run:", conditionMessage(e))); if (isTRUE(.ck)) cat("__PASS__") else cat(paste(.ck, collapse = " "))`, { captureStreams: true, captureConditions: false });
+          if (errs.length) { sh.purge(); f.style.color = 'var(--bad)'; f.textContent = 'R stopped with an error (see the red message in the output). Fix that line and run again.'; return; }
+          const chk = await sh.captureR(`.ck <- tryCatch({${c.check}}, error = function(e) paste("Something in your code didn't run:", conditionMessage(e))); if (isTRUE(.ck)) cat("__PASS__") else cat(paste(.ck, collapse = " "))`, { env, captureStreams: true, captureConditions: false });
           const msg = chk.output.map(o => o.data).join('').trim();
           sh.purge();
-          if (msg === '__PASS__') { f.style.color = 'var(--g)'; f.innerHTML = '✓ ' + (c.win || 'Correct! Look at the output and make sure it makes sense to you.'); solved[k] = 1; try { localStorage.setItem(ck, JSON.stringify(solved)); } catch (e) { } count(); }
+          if (msg === '__PASS__') { f.style.color = 'var(--g)'; f.innerHTML = '✓ ' + (c.win || 'Correct! Look at the output and make sure it makes sense to you.'); solved[k] = 1; try { localStorage.setItem(ck, JSON.stringify(solved)); } catch (e) { } count(); prog(); }
           else { f.style.color = 'var(--bad)'; f.textContent = (errs.length ? 'R reported an error; read the output above. ' : '') + (msg && msg !== 'FALSE' ? msg : 'Not quite yet. Check your code, or take a hint.'); }
         } catch (e) { out.textContent = 'Live R could not start here (it runs on the GitHub Pages site). Copy the code into RStudio, or compare with the solution.'; f.textContent = ''; }
       }));
@@ -310,7 +316,7 @@ ${defs.map((d, k) => `<section id="${d.id}"><h2><span class="secno">${L.id}.${k 
 
     const A2 = api, km2 = () => { if (window.renderMathInElement) renderMathInElement($('practice'), { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false }); };
     // practice generator
-    if (L.practice) {
+    if (L.practice && !MANGA) {
       let ps = { streak: 0, solved: 0 }; try { ps = Object.assign(ps, JSON.parse(localStorage.getItem(key + '-practice') || '{}')); } catch (e) { }
       let seed = Date.now() % 100000, cur = null, answered = false;
       const R = (() => { const r = S.rng(seed); return { r, int: (a, b) => a + Math.floor(r() * (b - a + 1)), pick: a => a[Math.floor(r() * a.length)], ints: (n, a, b) => Array.from({ length: n }, () => a + Math.floor(r() * (b - a + 1))) }; })();

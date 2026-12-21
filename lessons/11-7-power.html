@@ -171,6 +171,65 @@ chapter:`<p>Before collecting data, every researcher faces the question: how man
 <li>Clustering inflates variance by DEFF = 1 + (m − 1)ρ; the number of clusters matters most.</li>
 <li>Baseline covariates increase power substantially.</li>
 <li>Simulation gives power for any design you can describe.</li></ul></div>`,
+//@@story
+story:{title:'Episode 39: Planning next year', panels:[
+ {bg:'meeting', board:'Next year: new study', chars:[{who:'santos', x:85, mood:'think', say:'We want to test a shorter version of the program. How many students do we need?'},{who:'rivera', x:240, mood:'smile', flip:true}]},
+ {bg:'class', board:'effect · n · α · power', chars:[{who:'linh', x:85, mood:'excited', pose:'point', say:'Four numbers are linked. Fix three, and R solves for the fourth.'},{who:'mateo', x:240, mood:'think', flip:true}]},
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'think', say:'And students in the same school are alike, so we need even more.'},{who:'santos', x:240, mood:'surprised', flip:true}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'think', say:'An underpowered study usually misses real effects, and exaggerates the ones it finds.'}]}
+]},
+pictures:[
+ {at:'The four linked quantities</h3>', tip:'Power is the chance of detecting an effect that really exists. 80% is the usual target.'}
+],
+challenges:[
+ {title:'Students needed per group', who:'santos', mood:'think', ask:'How many per group to detect d = 0.3 with 80% power?',
+  task:'<p><code>power.t.test()</code> solves for whichever quantity you leave out.</p>',
+  starter:String.raw`
+res <- power.t.test(delta = 0.3, sd = 1, sig.level = 0.05, power = ___)
+n_per_group <- ceiling(res$n)
+n_per_group
+`, solution:String.raw`
+res <- power.t.test(delta = 0.3, sd = 1, sig.level = 0.05, power = 0.80)
+n_per_group <- ceiling(res$n)
+n_per_group
+`, check:String.raw`
+if (!exists("n_per_group") || n_per_group != 176) "Target power is 0.80." else TRUE
+`, hint:'80% as a proportion.', win:'176 per group, 352 students in all, before accounting for clustering.', data:false},
+ {title:'Power of a small study', who:'mateo', mood:'worried', ask:'What power do we have with only 30 per group?',
+  task:'<p>Give <code>n</code> and leave out <code>power</code>.</p>',
+  starter:String.raw`
+res <- power.t.test(n = ___, delta = 0.3, sd = 1, sig.level = 0.05)
+round(res$power, 3)
+`, solution:String.raw`
+res <- power.t.test(n = 30, delta = 0.3, sd = 1, sig.level = 0.05)
+round(res$power, 3)
+`, check:String.raw`
+if (!exists("res") || res$n != 30) "Use n = 30." else TRUE
+`, hint:'30 students per group.', win:'About 21%: the study would miss a real effect four times out of five.', data:false},
+ {title:'Clustered design: the design effect', who:'rivera', mood:'think', ask:'Students cluster in schools. How much should we inflate n?',
+  task:'<p>Design effect = 1 + (m − 1) × ICC, where m is students per school. Multiply the simple n by it.</p>',
+  starter:String.raw`
+n_simple <- 176
+m <- 30
+icc <- 0.05
+deff <- 1 + (m - ___) * icc
+n_cluster <- ceiling(n_simple * deff)
+c(design_effect = deff, n_per_group = n_cluster)
+`, solution:String.raw`
+n_simple <- 176
+m <- 30
+icc <- 0.05
+deff <- 1 + (m - 1) * icc
+n_cluster <- ceiling(n_simple * deff)
+c(design_effect = deff, n_per_group = n_cluster)
+`, check:String.raw`
+if (!exists("deff") || abs(deff - 2.45) > 1e-9) "The formula uses m - 1." else TRUE
+`, hint:'m − 1.', win:'A design effect of 2.45: about 432 students per group, because students in a school are alike.', data:false}
+],
+//@@end
+//@@comic
+comic:[{"cap": "Planning next year's study.", "bg": "meeting", "w": 2, "chars": [{"who": "santos", "mood": "think", "say": "The grant asks: how many students do we need?", "x": 85}, {"who": "linh", "mood": "smile", "say": "Power analysis connects sample size to the effect we hope to detect.", "x": 240, "flip": true}]}, {"cap": "Power = 1 − β.", "w": 2, "board": "<p>The probability a study detects an effect of a given size when it truly exists. 80% power for d = 0.3: significant in 80% of replications. It describes a design, not a result: \"observed power\" adds nothing to p.</p>", "bg": "#ffffff"}, {"cap": "Four linked quantities. Fix three, get the fourth.", "w": 2, "board": "<ul><li>Effect size d</li><li>Sample size n</li><li>Significance level α</li><li>Power 1 − β (≥ .80, increasingly .90)</li></ul>", "bg": "#ffffff"}, {"pic": 0, "w": 2}, {"cap": "Where the formula comes from.", "w": 2, "board": "<div class=\"math-box\">$$Z = \\frac{\\bar{x}_1 - \\bar{x}_2}{\\sigma\\sqrt{2/n}} \\text{ is centered at } d\\sqrt{\\tfrac{n}{2}} \\text{ when the effect is real}$$</div>\n<div class=\"math-box\">$$1 - \\beta \\approx \\Phi\\!\\left(d\\sqrt{n/2} - z_{1-\\alpha/2}\\right)$$</div>", "bg": "#ffffff"}, {"cap": "Solve for n.", "w": 2, "board": "<div class=\"math-box\">$$n \\approx \\frac{2\\,(z_{1-\\alpha/2} + z_{1-\\beta})^2}{d^2} = \\frac{2\\,(1.96 + 0.84)^2}{0.2^2} \\approx 392$$</div>\nd = 0.5: about 63 per group. d = 0.3: 175. d = 0.2: 393.", "bg": "#ffffff"}, {"bg": "class", "w": 2, "sfx": "×4!", "chars": [{"who": "mateo", "mood": "surprised", "say": "Halve the effect and you need FOUR times the students?", "x": 85}, {"who": "linh", "mood": "think", "say": "n depends on 1/d². Small effects are expensive!", "x": 240, "flip": true}]}, {"bg": "class", "boardText": "power.t.test(delta = 0.3, sd = 1, power = 0.80)", "w": 2, "chars": [{"who": "amara", "pose": "point", "say": "176 per group (t gives a bit more than z). With only 50 per group, power is about 32%.", "x": 160}]}, {"cap": "Choosing the effect size, best to worst.", "bg": "office", "w": 2, "chars": [{"who": "rivera", "mood": "think", "say": "The smallest effect that would matter in practice. Bias-adjusted meta-analyses. Pilots? Too imprecise and biased upward. Cohen's 0.2/0.5/0.8 only as a last resort.", "x": 160}]}, {"cap": "Underpowered studies exaggerate.", "w": 2, "board": "<p>When a low-power study IS significant, only the lucky overestimates made it: a <b>Type M</b> (magnitude) error, and sometimes even the wrong sign (<b>Type S</b>). Median neuroscience power was about 20%.</p>", "bg": "#ffffff"}, {"cap": "Clustered designs: the design effect.", "w": 2, "board": "<div class=\"math-box\">$$\\text{DEFF} = 1 + (m - 1)\\rho, \\qquad n_{\\text{eff}} = \\frac{N}{\\text{DEFF}}$$</div>\n30 per school, ρ = .05: DEFF = 2.45, so 600 students ≈ 245 independent ones. ρ = .15: DEFF = 5.35, ≈ 112.", "bg": "#ffffff"}, {"bg": "meeting", "w": 2, "chars": [{"who": "santos", "mood": "surprised", "say": "Our baseline stigma ICC is about .15. With 20 schools, power for d = 0.3 is about 30%?!", "x": 85}, {"who": "linh", "pose": "point", "say": "Adding SCHOOLS helps far more than adding students per school. For complex designs, simulate!", "x": 240, "flip": true}]}, {"bg": "#fff4d6", "w": 2, "chars": [{"who": "sigma", "mood": "happy", "say": "Plan power BEFORE collecting data, for the smallest effect that matters.", "x": 160}]}],
+//@@endcomic
 quiz:[
  {q:'Power is the probability of:',o:['Rejecting H₀ when it\'s true','Detecting an effect that really exists','Getting p < 0.05 in any study'],a:1,w:'Power = 1 − β, the chance of a true positive for a given effect size.'},
  {q:'If the effect size is halved, the sample needed for the same power is about:',o:['Twice as large','Four times as large','The same'],a:1,w:'n scales with 1/d², so halving d multiplies n by 4.'},

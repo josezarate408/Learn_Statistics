@@ -183,6 +183,67 @@ chapter:`<p>Everything so far has used <b>frequentist</b> inference: probabiliti
 <li>Prefer weakly informative or evidence-based priors, justify them in advance, and test sensitivity.</li>
 <li>MCMC (brms, rstanarm) fits complex Bayesian models; check convergence.</li>
 <li>Posterior probabilities answer decision-relevant questions that p-values can't.</li></ul></div>`,
+//@@story
+story:{title:'Finale: Updating our beliefs', panels:[
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'think', say:'Before the study, I thought about 25% of students seek help.'},{who:'linh', x:240, mood:'excited', flip:true, pose:'clipboard', say:'Then the data arrived!'}]},
+ {bg:'class', board:'prior × data → posterior', chars:[{who:'linh', x:85, mood:'happy', pose:'point', say:'Bayes combines what we believed with what we saw.'},{who:'mateo', x:240, mood:'surprised', flip:true}]},
+ {bg:'meeting', board:'P(CRMHL rate > control) = 0.9999', chars:[{who:'santos', x:85, mood:'excited', say:'Finally, a number I can actually explain!'},{who:'amara', x:240, mood:'happy', flip:true}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'happy', pose:'wave', say:'You did it! From your first line of R to Bayesian updating. Hoot hoot!'}]}
+]},
+pictures:[
+ {at:'A worked model: the beta-binomial</h3>', tip:'With a Beta(a, b) prior and x successes in n, the posterior is Beta(a + x, b + n − x). Just add!'}
+],
+challenges:[
+ {title:'Update a prior', who:'rivera', mood:'think', ask:'Start from a flat prior and add the CRMHL data: 110 yes, 173 no.',
+  task:'<p>Posterior = Beta(1 + successes, 1 + failures). Find its mean.</p>',
+  starter:String.raw`
+a_post <- 1 + 110
+b_post <- 1 + ___
+post_mean <- a_post / (a_post + b_post)
+round(post_mean, 3)
+`, solution:String.raw`
+a_post <- 1 + 110
+b_post <- 1 + 173
+post_mean <- a_post / (a_post + b_post)
+round(post_mean, 3)
+`, check:String.raw`
+if (!exists("post_mean") || abs(post_mean - 111/285) > 1e-9) "Failures: 173." else TRUE
+`, hint:'283 students, 110 sought help: 173 did not.', win:'0.389: with a flat prior the posterior centers on the data.', data:false},
+ {title:'A 95% credible interval', who:'linh', mood:'excited', ask:'Where does the rate probably lie?',
+  task:'<p>The middle 95% of the posterior.</p>',
+  starter:String.raw`
+cri <- qbeta(c(0.025, ___), 111, 174)
+round(cri, 3)
+`, solution:String.raw`
+cri <- qbeta(c(0.025, 0.975), 111, 174)
+round(cri, 3)
+`, check:String.raw`
+if (!exists("cri") || length(cri) != 2 || abs(cri[2] - qbeta(0.975, 111, 174)) > 1e-9) "The upper cut is 0.975." else TRUE
+`, hint:'2.5% in each tail: 0.025 and 0.975.', win:'About 0.33 to 0.45: "there\'s a 95% probability the rate is in here," given the model and prior.', data:false},
+ {title:'Is CRMHL really higher?', who:'santos', mood:'excited', ask:'What\'s the probability the CRMHL rate beats the control rate?',
+  task:'<p>Draw 100,000 rates from each posterior and count how often CRMHL wins. Then try a skeptical prior, Beta(25, 75), for both.</p>',
+  starter:String.raw`
+set.seed(55)
+a0 <- 1; b0 <- 1
+crm <- rbeta(1e5, a0 + 110, b0 + 173)
+ctl <- rbeta(1e5, a0 + 69, b0 + ___)
+p_better <- mean(crm > ctl)
+round(p_better, 4)
+`, solution:String.raw`
+set.seed(55)
+a0 <- 1; b0 <- 1
+crm <- rbeta(1e5, a0 + 110, b0 + 173)
+ctl <- rbeta(1e5, a0 + 69, b0 + 212)
+p_better <- mean(crm > ctl)
+round(p_better, 4)
+`, check:String.raw`
+if (!exists("p_better") || p_better < 0.99) "Control failures: 281 - 69 = 212." else TRUE
+`, hint:'281 control students, 69 sought help.', win:'Almost certainly higher. Even a skeptical prior barely moves it: the data are strong.', data:false}
+],
+//@@end
+//@@comic
+comic:[{"cap": "Principal Santos wants a straight answer.", "bg": "meeting", "w": 2, "chars": [{"who": "santos", "mood": "think", "say": "What's the probability the program raises help-seeking by more than 10 points?", "x": 85}, {"who": "linh", "mood": "think", "say": "A p-value can't say that. Bayesian inference can, if we state our prior beliefs.", "x": 240, "flip": true}]}, {"cap": "Two views of probability.", "w": 2, "board": "<b>Frequentist</b>: long-run frequencies of data; parameters are fixed unknowns. <b>Bayesian</b>: probability describes uncertainty about anything, including parameters; data update it.", "bg": "#ffffff"}, {"cap": "Bayes' theorem for a parameter.", "w": 2, "board": "<div class=\"math-box\">$$p(\\theta \\mid y) = \\frac{p(y \\mid \\theta)\\,p(\\theta)}{p(y)} \\;\\propto\\; \\underbrace{p(y \\mid \\theta)}_{\\text{likelihood}} \\times \\underbrace{p(\\theta)}_{\\text{prior}}$$</div>\nThe posterior is the complete answer. p(y) just makes it integrate to 1.", "bg": "#ffffff"}, {"pic": 0, "w": 2}, {"cap": "The beta-binomial.", "w": 2, "board": "<p>Beta(a, b) acts like a past successes and b past failures. Multiply θ<sup>a−1</sup>(1 − θ)<sup>b−1</sup> by θ<sup>k</sup>(1 − θ)<sup>n−k</sup>:\n<div class=\"math-box\">$$\\theta \\mid \\text{data} \\sim \\text{Beta}(a + k,\\; b + n - k)$$</div>\nSame family before and after: a <b>conjugate</b> prior.</p>", "bg": "#ffffff"}, {"bg": "class", "boardText": "Beta(30, 70) + 6 of 10", "w": 2, "chars": [{"who": "amara", "pose": "point", "say": "Posterior Beta(36, 74), mean 36/110 ≈ 0.33.", "x": 85}, {"who": "linh", "mood": "think", "say": "A weighted average of the prior mean 0.30 and the data 0.60, weighted by their \"sample sizes\": 100 vs 10.", "x": 240, "flip": true}]}, {"w": 2, "board": "<div class=\"math-box\">$$E[\\theta \\mid \\text{data}] = \\frac{a + b}{a + b + n}\\cdot\\frac{a}{a+b} + \\frac{n}{a + b + n}\\cdot\\frac{k}{n}$$</div>", "bg": "#ffffff"}, {"cap": "Our CRMHL data.", "bg": "class", "boardText": "110 of 283, flat prior", "w": 2, "chars": [{"who": "linh", "pose": "point", "say": "Beta(1, 1) → Beta(111, 174): mean .389, 95% credible interval about [.33, .45].", "x": 160}]}, {"bg": "meeting", "w": 2, "sfx": "86%", "chars": [{"who": "amara", "mood": "excited", "say": "20,000 draws per condition: difference about 14 points, [7, 22], and P(difference > 10 points) ≈ 86%!", "x": 85}, {"who": "santos", "mood": "smile", "say": "THAT'S the number I wanted!", "x": 240, "flip": true}]}, {"cap": "Credible vs confidence intervals.", "w": 2, "board": "<p>A 95% <b>credible</b> interval: 95% probability θ is inside, given the model and prior. A <b>confidence</b> interval describes a procedure's long-run success. Often numerically similar with flat priors; different questions.</p>", "bg": "#ffffff"}, {"cap": "The normal–normal model.", "w": 2, "board": "<div class=\"math-box\">$$\\mu_{\\text{post}} = \\frac{\\hat{\\theta}/SE^2 + \\mu_0/\\sigma_0^2}{1/SE^2 + 1/\\sigma_0^2}, \\qquad \\sigma_{\\text{post}} = \\left(\\frac{1}{SE^2} + \\frac{1}{\\sigma_0^2}\\right)^{-1/2}$$</div>\nA precision-weighted average. Precise data beat a vague prior. It's the same logic as multilevel shrinkage.", "bg": "#ffffff"}, {"cap": "Choosing priors.", "bg": "office", "w": 2, "chars": [{"who": "rivera", "mood": "think", "say": "Vague or flat. Weakly informative (rule out a 3-SD classroom effect), today's default. Informative (a meta-analysis). Skeptical, centered on zero.", "x": 160}]}, {"bg": "class", "w": 2, "chars": [{"who": "linh", "pose": "point", "say": "A skeptical prior (SD 0.15) pulls the stigma effect from −0.42 to about −0.31, and P(lowers stigma by > 0.2) is still about 92%.", "x": 85}, {"who": "mateo", "mood": "smile", "say": "Choose and justify the prior BEFORE the data, and show a sensitivity analysis!", "x": 240, "flip": true}]}, {"bg": "#fff4d6", "w": 2, "chars": [{"who": "sigma", "mood": "happy", "say": "Prior × likelihood = posterior. With lots of data, reasonable priors agree!", "x": 160}]}],
+//@@endcomic
 quiz:[
  {q:'Prior Beta(2, 8), then 3 successes in 10 trials. The posterior is:',o:['Beta(5, 15)','Beta(3, 7)','Beta(5, 18)'],a:0,w:'Add successes to a and failures to b: Beta(2 + 3, 8 + 7) = Beta(5, 15).'},
  {q:'As the amount of new data grows, the posterior is dominated by:',o:['The prior','The data','Neither'],a:1,w:'The data\'s weight, n / (a + b + n), approaches 1.'},

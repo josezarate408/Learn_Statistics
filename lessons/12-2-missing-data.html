@@ -197,6 +197,65 @@ chapter:`<p>Chapter 0.7 introduced missing data: the three mechanisms (MCAR, MAR
 <li>Use 20 or more imputations and check imputed values against observed ones.</li>
 <li>FIML gives equivalent results in one step where software supports it.</li>
 <li>Both assume MAR; use sensitivity analyses for plausible MNAR scenarios.</li></ul></div>`,
+//@@story
+story:{title:'Episode 41: The holes in the data', panels:[
+ {bg:'office', chars:[{who:'linh', x:85, mood:'worried', pose:'clipboard', say:'36 students have no post-test, and some skipped the intention question.'},{who:'mateo', x:240, mood:'think', flip:true, say:'Just fill in the average!'}]},
+ {bg:'class', board:'mean imputation → fake certainty', chars:[{who:'linh', x:85, mood:'think', pose:'point', say:'That shrinks the spread and pretends we know things we don\'t.'},{who:'mateo', x:240, mood:'surprised', flip:true}]},
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'smile', say:'First ask WHY they\'re missing. Then use multiple imputation.'},{who:'amara', x:240, mood:'smile', flip:true}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'think', say:'Missing data are information. Who is missing tells you how to handle it.'}]}
+]},
+pictures:[
+ {at:'Multiple imputation</h3>', tip:'Multiple imputation fills each hole several different plausible ways, analyzes each version, and pools the results, so the uncertainty stays honest.'}
+],
+challenges:[
+ {title:'Count the holes', who:'linh', mood:'worried', ask:'How many values are missing in each column?',
+  task:'<p><code>is.na()</code> makes TRUE/FALSE; <code>colSums()</code> counts the TRUEs per column.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+n_missing <- colSums(___(survey))
+n_missing[n_missing > 0]
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+n_missing <- colSums(is.na(survey))
+n_missing[n_missing > 0]
+`, check:String.raw`
+if (!exists("n_missing") || n_missing[["stigma_post"]] != 36) "Use is.na() inside colSums()." else TRUE
+`, hint:'The function that detects NA is <code>is.na</code>.', win:'Now you know where the holes are.'},
+ {title:'Why mean imputation lies', who:'mateo', mood:'surprised', ask:'What happens to the SD if I fill holes with the mean?',
+  task:'<p>Fill missing intentions with the mean, then compare the SDs.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+x <- survey$help_intent
+filled <- ifelse(is.na(x), mean(x, na.rm = TRUE), ___)
+round(c(sd_observed = sd(x, na.rm = TRUE), sd_mean_filled = sd(filled)), 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+x <- survey$help_intent
+filled <- ifelse(is.na(x), mean(x, na.rm = TRUE), x)
+round(c(sd_observed = sd(x, na.rm = TRUE), sd_mean_filled = sd(filled)), 3)
+`, check:String.raw`
+if (!exists("filled") || any(is.na(filled)) || length(filled) != 600) "Keep the observed values: the third argument is x." else TRUE
+`, hint:'When a value isn\'t missing, keep it: <code>x</code>.', win:'The SD shrinks: mean imputation fakes certainty.'},
+ {title:'Who is missing?', who:'rivera', mood:'think', ask:'Does dropout depend on condition or baseline stigma?',
+  task:'<p>Model "is missing" with logistic regression on things we observed for everyone.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+survey$missing_post <- is.na(survey$stigma_post)
+fit <- glm(missing_post ~ condition + stigma_pre, family = ___, data = survey)
+round(summary(fit)$coefficients, 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+survey$missing_post <- is.na(survey$stigma_post)
+fit <- glm(missing_post ~ condition + stigma_pre, family = binomial, data = survey)
+round(summary(fit)$coefficients, 3)
+`, check:String.raw`
+if (!exists("fit") || !inherits(fit, "glm") || fit$family$family != "binomial") "Use family = binomial." else TRUE
+`, hint:'Yes/no outcome: <code>binomial</code>.', win:'If baseline variables predict missingness, data are probably not "missing completely at random." Include those variables in the imputation model.'}
+],
+//@@end
+//@@comic
+comic:[{"cap": "65 students are missing help-seeking intention.", "bg": "office", "w": 2, "chars": [{"who": "linh", "mood": "think", "say": "Just drop them? Or fill in the average?", "x": 85}, {"who": "rivera", "mood": "worried", "say": "Both are usually wrong. Let's see why, and what works.", "x": 240, "flip": true}]}, {"cap": "Recap: Rubin's mechanisms (R = \"is missing\").", "w": 2, "board": "<ul><li><b>MCAR</b>: P(R) depends on nothing. Complete cases unbiased, just less precise.</li><li><b>MAR</b>: depends only on observed variables. Methods using them remove the bias.</li><li><b>MNAR</b>: depends on the missing value itself. Only sensitivity analyses help.</li></ul>", "bg": "#ffffff"}, {"cap": "Why the old methods fail.", "w": 2, "board": "<ul><li><b>Listwise deletion</b>: loses power; biased under MAR</li><li><b>Pairwise</b>: inconsistent, even impossible correlation matrices</li><li><b>Mean imputation</b>: shrinks variance, weakens correlations, SEs too small</li><li><b>Regression imputation</b>: values sit exactly on the line</li><li><b>Last observation carried forward</b>: assumes nothing changed</li></ul>", "bg": "#ffffff"}, {"pic": 0, "w": 2}, {"bg": "class", "w": 1, "chars": [{"who": "mateo", "mood": "think", "say": "What's the core problem?", "x": 160}]}, {"bg": "class", "w": 1, "chars": [{"who": "linh", "mood": "smile", "say": "Single imputation pretends we KNOW the missing values.", "x": 160}]}, {"cap": "Multiple imputation (Rubin, 1987).", "w": 2, "board": "<ol><li><b>Impute</b> m datasets, each with random draws for every gap.</li><li><b>Analyze</b> each one as planned.</li><li><b>Pool</b> with Rubin's rules.</li></ol>", "bg": "#ffffff"}, {"cap": "Rubin's rules.", "w": 2, "board": "<div class=\"math-box\">$$\\bar{\\theta} = \\frac{1}{m}\\sum \\hat{\\theta}_k, \\quad W = \\frac{1}{m}\\sum SE_k^2, \\quad B = \\frac{1}{m-1}\\sum (\\hat{\\theta}_k - \\bar{\\theta})^2$$</div>\n<div class=\"math-box\">$$T = W + \\left(1 + \\frac{1}{m}\\right)B$$</div>\nW: ordinary sampling variance. B: extra variance from not knowing the missing values (the law of total variance). Pooled SE = √T.", "bg": "#ffffff"}, {"cap": "Our data.", "bg": "class", "boardText": "535 vs 600 students", "w": 2, "chars": [{"who": "amara", "pose": "point", "say": "Complete cases: program effect 0.57 (SE 0.107). MI with 20 datasets, all 600: 0.59 (SE about 0.108).", "x": 85}, {"who": "linh", "mood": "think", "say": "About 12% of the information was lost. They agree, but you only know by doing it!", "x": 240, "flip": true}]}, {"cap": "A good imputation model.", "w": 2, "board": "<ul><li>Include the outcome and every analysis variable (and interactions)</li><li>Add auxiliary variables that predict missingness</li><li>MICE with predictive mean matching: realistic values</li><li>Respect clustering (school indicators or multilevel imputation)</li><li>m ≥ % incomplete cases, often 20+; check trace plots</li></ul>", "bg": "#ffffff"}, {"cap": "Full-information maximum likelihood.", "bg": "office", "w": 2, "chars": [{"who": "rivera", "mood": "smile", "say": "FIML fills in nothing. It uses every student's available data in the likelihood. Unbiased under MAR in one step: lavaan's missing = \"fiml\".", "x": 160}]}, {"cap": "When MAR is doubtful: delta adjustment.", "w": 2, "board": "<p>Shift imputed values for one group by δ (say 0.2 or 0.5 points worse) and see how big δ must be to change the conclusion. Only an implausible δ overturns it? Robust.</p>", "bg": "#ffffff"}, {"bg": "class", "w": 2, "sfx": "NO!", "chars": [{"who": "amara", "mood": "worried", "say": "Analyzing just ONE imputed dataset, or averaging them into one, throws away B. SEs come out too small!", "x": 160}]}, {"bg": "#fff4d6", "w": 2, "chars": [{"who": "sigma", "mood": "happy", "say": "Don't pretend you know missing values. Impute many times, or use FIML!", "x": 160}]}],
+//@@endcomic
 quiz:[
  {q:'A server error randomly deleted 10% of responses. This is:',o:['MCAR','MAR','MNAR'],a:0,w:'Missingness unrelated to any variable is MCAR.'},
  {q:'Under MAR, complete-case analysis is:',o:['Always unbiased','Potentially biased, but fixable using the observed predictors of missingness','Impossible to correct'],a:1,w:'Multiple imputation or full-information maximum likelihood can use observed variables to correct MAR bias.'},

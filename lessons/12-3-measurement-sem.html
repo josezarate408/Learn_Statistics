@@ -191,6 +191,71 @@ chapter:`<p>Stigma, mental health literacy and help-seeking intention can't be m
 <li>CFA tests a specified factor structure; judge fit with CFI, RMSEA and SRMR together.</li>
 <li>Configural, metric and scalar invariance are needed to compare structures, relationships and means across groups.</li>
 <li>SEM combines measurement and structural models; indirect effects need bootstrap CIs and strong causal assumptions.</li></ul></div>`,
+//@@story
+story:{title:'Episode 42: Do four questions measure one thing?', panels:[
+ {bg:'class', board:'stig1 + stig2 + stig3 + stig4', chars:[{who:'amara', x:85, mood:'think', say:'We average four stigma questions into one score. Is that okay?'},{who:'linh', x:240, mood:'think', flip:true, pose:'clipboard'}]},
+ {bg:'class', board:'do they hang together?', chars:[{who:'linh', x:85, mood:'excited', pose:'point', say:'If the items measure the same thing, they should correlate.'},{who:'mateo', x:240, mood:'surprised', flip:true}]},
+ {bg:'office', chars:[{who:'rivera', x:85, mood:'smile', say:'Reliability first. Then a factor model to test the structure.'},{who:'amara', x:240, mood:'smile', flip:true}]},
+ {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'think', say:'Unreliable measures shrink real relationships toward zero.'}]}
+]},
+pictures:[
+ {at:'Classical test theory and reliability</h3>', tip:'Observed score = true score + error. Reliability is the share of observed variance that is true-score variance.'}
+],
+challenges:[
+ {title:'How do the items correlate?', who:'linh', mood:'excited', ask:'Look at the correlations among the four stigma items.',
+  task:'<p><code>cor()</code> on several columns gives a correlation matrix.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+items <- survey[, c("stig1", "stig2", "stig3", "___")]
+round(cor(items, use = "complete.obs"), 2)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+items <- survey[, c("stig1", "stig2", "stig3", "stig4")]
+round(cor(items, use = "complete.obs"), 2)
+`, check:String.raw`
+if (!exists("items") || ncol(items) != 4 || !("stig4" %in% names(items))) "The fourth item is stig4." else TRUE
+`, hint:'The items are numbered 1 to 4.', win:'All positive: the items move together.'},
+ {title:'Cronbach\'s alpha by hand', who:'rivera', mood:'smile', ask:'Compute alpha for the stigma scale.',
+  task:'<p>α = k/(k − 1) × (1 − sum of item variances / variance of the total).</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+items <- na.omit(survey[, c("stig1", "stig2", "stig3", "stig4")])
+k <- ncol(items)
+total <- rowSums(items)
+alpha <- k / (k - 1) * (1 - sum(apply(items, 2, var)) / ___(total))
+round(alpha, 3)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+items <- na.omit(survey[, c("stig1", "stig2", "stig3", "stig4")])
+k <- ncol(items)
+total <- rowSums(items)
+alpha <- k / (k - 1) * (1 - sum(apply(items, 2, var)) / var(total))
+round(alpha, 3)
+`, check:String.raw`
+if (!exists("alpha") || !exists("total") || abs(alpha - (4/3) * (1 - sum(apply(items, 2, var)) / var(total))) > 1e-9) "Divide by the variance of the total: var(total)." else TRUE
+`, hint:'The variance function is <code>var</code>.', win:'Alpha summarizes how consistently the four items measure one thing.'},
+ {title:'Item-total correlations', who:'mateo', mood:'think', ask:'Is any item the odd one out?',
+  task:'<p>Correlate each item with the total of the OTHER three items.</p>',
+  starter:String.raw`
+survey <- read.csv("school_survey.csv")
+items <- na.omit(survey[, c("stig1", "stig2", "stig3", "stig4")])
+r_it <- sapply(1:4, function(j) cor(items[, j], rowSums(items[, -___])))
+names(r_it) <- names(items)
+round(r_it, 2)
+`, solution:String.raw`
+survey <- read.csv("school_survey.csv")
+items <- na.omit(survey[, c("stig1", "stig2", "stig3", "stig4")])
+r_it <- sapply(1:4, function(j) cor(items[, j], rowSums(items[, -j])))
+names(r_it) <- names(items)
+round(r_it, 2)
+`, check:String.raw`
+if (!exists("r_it") || length(r_it) != 4 || any(is.na(r_it))) "Drop item j from the total: items[, -j]." else TRUE
+`, hint:'Inside the function, the current item is <code>j</code>.', win:'An item with a much lower correlation than the others would be a candidate for revision.'}
+],
+//@@end
+//@@comic
+comic:[{"cap": "You can't measure stigma with a ruler.", "bg": "class", "w": 2, "chars": [{"who": "mateo", "mood": "think", "say": "So how do four survey items \"measure\" stigma?", "x": 85}, {"who": "linh", "mood": "smile", "say": "Each answer is part construct, part noise. Measurement models separate them.", "x": 240, "flip": true}]}, {"cap": "Classical test theory.", "w": 2, "board": "<div class=\"math-box\">$$X = T + E \\qquad \\rho_{XX'} = \\frac{\\sigma_T^2}{\\sigma_T^2 + \\sigma_E^2}$$</div>\nReliability: the share of observed variance that's true-score variance. Test–retest, inter-rater, or internal consistency.", "bg": "#ffffff"}, {"cap": "Cronbach's α.", "w": 2, "board": "<div class=\"math-box\">$$\\alpha = \\frac{k}{k-1}\\left(1 - \\frac{\\sum \\sigma_i^2}{\\sigma_X^2}\\right) \\qquad \\text{standardized: } \\frac{k\\,\\bar{r}}{1 + (k-1)\\,\\bar{r}}$$</div>\nOur 4 stigma items: α ≈ .82. Good for research.", "bg": "#ffffff"}, {"pic": 0, "w": 2}, {"cap": "Limits of α.", "bg": "class", "w": 2, "chars": [{"who": "amara", "mood": "think", "say": "It assumes every item is equally good. Unequal loadings? It underestimates. Long scales inflate it, and it doesn't prove one construct.", "x": 160}]}, {"cap": "McDonald's ω, from the loadings.", "w": 2, "board": "<div class=\"math-box\">$$\\omega = \\frac{\\left(\\sum \\lambda_i\\right)^2}{\\left(\\sum \\lambda_i\\right)^2 + \\sum (1 - \\lambda_i^2)}$$</div>\nOurs ≈ .82. Increasingly preferred.", "bg": "#ffffff"}, {"cap": "Why reliability matters.", "bg": "office", "w": 2, "chars": [{"who": "rivera", "mood": "think", "say": "Noisy outcomes cost power. Noisy predictors bias slopes toward zero. And correlations shrink. Spearman's correction: r<sub>xy</sub>/√(r<sub>xx</sub>r<sub>yy</sub>).", "x": 160}]}, {"cap": "Validity.", "bg": "class", "w": 2, "chars": [{"who": "linh", "pose": "point", "say": "Does it measure what it claims, for this purpose and population? Evidence from content, internal structure, relations with other variables, response processes and consequences.", "x": 85}, {"who": "mateo", "mood": "surprised", "say": "So a scale can be consistent and still measure the wrong thing!", "x": 240, "flip": true}]}, {"cap": "Factor analysis.", "w": 2, "board": "<div class=\"math-box\">$$x_{ij} = \\tau_j + \\lambda_j\\,\\eta_i + \\varepsilon_{ij}$$</div>\nη: latent construct. λ: loading. τ: intercept. ε: unique variance. Standardized items correlate at λ<sub>i</sub>λ<sub>j</sub>. EFA discovers structure; CFA tests one specified in advance.", "bg": "#ffffff"}, {"bg": "class", "boardText": "CFI ≥ .95  RMSEA ≤ .06  SRMR ≤ .08", "w": 2, "chars": [{"who": "amara", "mood": "excited", "say": "Our stigma items: one factor, CFI = 1.00, RMSEA = .00, loadings .71 to .76!", "x": 160}]}, {"cap": "Measurement invariance: does the scale work the same in each group?", "w": 2, "board": "<ol><li><b>Configural</b>: same items on the same factor</li><li><b>Metric</b>: equal loadings → compare slopes and correlations</li><li><b>Scalar</b>: equal intercepts → compare MEANS</li></ol>\nEach step: ΔCFI ≤ about .01.", "bg": "#ffffff"}, {"bg": "meeting", "w": 2, "chars": [{"who": "santos", "mood": "think", "say": "A translated item that sounds harsher could fake a group difference?", "x": 85}, {"who": "rivera", "mood": "smile", "say": "Exactly. Ours hold scalar invariance across English-speaking and multilingual students, so comparing their means is defensible.", "x": 240, "flip": true}]}, {"cap": "SEM and mediation.", "w": 2, "board": "<p>Measurement model + regressions among latent variables, free of measurement error. Program → stigma (a) → intention (b); direct c′. Indirect = ab; total = c′ + ab. Test ab with a bootstrap CI.</p>", "bg": "#ffffff"}, {"cap": "Our SEM.", "bg": "class", "w": 2, "chars": [{"who": "linh", "pose": "point", "say": "a = −0.43, b = −0.91. Indirect (−0.43)(−0.91) ≈ 0.39; direct 0.22; total about 0.61.", "x": 85}, {"who": "amara", "mood": "think", "say": "About two-thirds through stigma. But both measured at once, so it's consistent with the theory, not proof. Equivalent models fit just as well!", "x": 240, "flip": true}]}, {"bg": "#fff4d6", "w": 2, "chars": [{"who": "sigma", "mood": "happy", "say": "Reliable isn't valid, and good fit isn't causal proof!", "x": 160}]}],
+//@@endcomic
 quiz:[
  {q:'With 4 items and an average inter-item correlation of 0.5, standardized α is:',o:['0.50','0.80','0.95'],a:1,w:'α = 4(0.5) / (1 + 3 × 0.5) = 2 / 2.5 = 0.80.'},
  {q:'An item has a standardized loading of 0.15. The best action is usually to:',o:['Keep it, since more items raise reliability','Review whether it measures the construct, and consider revising or dropping it','Double its weight'],a:1,w:'A low loading means the item mostly reflects something else.'},
