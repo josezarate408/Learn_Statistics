@@ -26,16 +26,17 @@ lab(el,A){
  const b=A.div(el,'btns');
  A.button(b,'Draw 2,000 samples',()=>{const r=A.S.rng(seed++*131);means=Array.from({length:2000},()=>{let s=0;for(let i=0;i<st.n;i++)s+=expo(r);return s/st.n});
   set('mm',A.S.mean(means).toFixed(2));set('se',A.S.sd(means).toFixed(2));set('th',(3/Math.sqrt(st.n)).toFixed(2));re();
-  if(st.n>=30)A.done();else A.say(st.n<5?'With n = '+st.n+', the means are as skewed as the population. Try n = 30.':'Getting more symmetric. Push n to 30 or more.');},'primary');
+  if(st.n>=30)A.done();else A.say(st.n<5?'With n = '+st.n+', the means are as skewed as the population. Try n = 30.':'Getting more symmetric. Keep raising n: the skew fades gradually, with no magic cutoff.');},'primary');
 },
 mathTitle:'Standard error, the law of large numbers and the CLT',
-math:`<p>The distribution of a statistic across many possible samples is its <b>sampling distribution</b>. Its standard deviation is called the <b>standard error</b> (SE). For the mean:</p>
-<div class="math-box" data-say="The standard error of the mean is the population SD divided by the square root of n. In practice, you plug in the sample SD.">$$SE_{\\bar{x}} = \\frac{\\sigma}{\\sqrt{n}} \\approx \\frac{s}{\\sqrt{n}}$$</div>
-<p>With \\(\\sigma = 3\\) and \\(n = 36\\): \\(SE = 3/6 = 0.5\\) hours. To halve the standard error you need four times as many people, because of the square root.</p>
-<p><b>Law of large numbers:</b> as \\(n\\) grows, \\(\\bar{x}\\) gets closer to \\(\\mu\\).</p>
-<p><b>Central limit theorem:</b> for large enough \\(n\\), the sampling distribution of the mean is approximately normal, whatever the shape of the population (as long as its variance is finite):</p>
+math:`<p>The distribution of a statistic across many possible samples is its <b>sampling distribution</b>. Its standard deviation is called the <b>standard error</b> (SE). In research you have one sample and never know the population SD, so you <b>estimate</b> the standard error of the mean from your sample's SD, s:</p>
+<div class="math-box" data-say="The estimated standard error of the mean is the sample standard deviation divided by the square root of n.">$$\\widehat{SE}_{\\bar{x}} = \\frac{s}{\\sqrt{n}}$$</div>
+<p>With \\(s = 3\\) hours and \\(n = 36\\): \\(\\widehat{SE} = 3/6 = 0.5\\) hours. To halve the standard error you need four times as many people, because of the square root. (The hat on SE means "estimated from the data". The quantity it estimates is \\(\\sigma/\\sqrt{n}\\), which uses the population SD σ that you can't see.)</p>
+<p><b>Law of large numbers:</b> as \\(n\\) grows, \\(\\bar{x}\\) gets closer to the population mean \\(\\mu\\).</p>
+<p><b>Central limit theorem:</b> as \\(n\\) grows, the sampling distribution of the mean becomes approximately normal, whatever the shape of the population (as long as its variance is finite):</p>
 <div class="math-box" data-say="For large n, the sample mean is approximately normally distributed, centered on mu, with variance sigma-squared over n.">$$\\bar{x} \\;\\dot\\sim\\; N\\!\\left(\\mu,\\; \\frac{\\sigma^2}{n}\\right)$$</div>
-<p>"Large enough" depends on skew: about 30 is a common rule of thumb, but very skewed populations need more.</p>
+<p>There is no magic sample size. The common "n ≥ 30" rule has no theoretical basis: nearly symmetric data are well approximated with far fewer, and very skewed data can need far more. Look at your data, and simulate or bootstrap when in doubt.</p>
+<p><b>From the CLT to the t-test:</b> because you standardize with s instead of σ, the statistic \\((\\bar{x} - \\mu)/(s/\\sqrt{n})\\) follows a <b>t distribution</b>, not the normal. So with a sample, you use t at <i>every</i> sample size (Chapter 3.3).</p>
 <p><b>Random vs. representative sampling:</b> the SE only describes chance error. If your sample is biased (only students who return consent forms, say), a large \\(n\\) gives you a precise estimate of the wrong number.</p>`,
 r:{code:String.raw`
 set.seed(5)
@@ -43,13 +44,18 @@ set.seed(5)
 means_n1  <- replicate(2000, mean(rexp(1,  rate = 1/3)))
 means_n30 <- replicate(2000, mean(rexp(30, rate = 1/3)))
 
-# Observed SE vs. the formula sigma / sqrt(n)
-round(c(observed = sd(means_n30), predicted = 3 / sqrt(30)), 3)
+# In a simulation we KNOW the population SD (3), so we can check the theory:
+round(c(observed = sd(means_n30), theory = 3 / sqrt(30)), 3)
+
+# In real research you have ONE sample, so you estimate the SE from it:
+one_sample <- rexp(30, rate = 1/3)
+round(c(xbar = mean(one_sample), s = sd(one_sample),
+        estimated_SE = sd(one_sample) / sqrt(30)), 3)
 
 # Skew shrinks toward 0 (symmetric) as n grows
 skew <- function(x) mean((x - mean(x))^3) / sd(x)^3
 round(c(n1 = skew(means_n1), n30 = skew(means_n30)), 2)
-`, expected:" observed predicted \n    0.544     0.548 \n  n1  n30 \n2.06 0.31 \n"},
+`, expected:"observed   theory \n   0.544    0.548 \n        xbar            s estimated_SE \n       2.812        2.368        0.432 \n  n1  n30 \n2.06 0.31 \n"},
 task:'Change 30 to 120. Does the observed SE drop by half, as the formula predicts?',
 symbols:[
 [/\\text\{Var\}/,'\\text{Var}(\\cdot)','variance of what\'s in the parentheses; for independent values, variances add',1],
@@ -108,9 +114,9 @@ round(sd(boot_means), 3)
 task:'Change the sample sizes to 10, 50 and 200. For which n does the skew of the means drop below 0.2?'},
 practice(R,S){
  const t=R.int(0,3);
- if(t===0){const sg=R.pick([5,8,10,12,15,20,0.7,2.4]),n=R.pick([16,25,36,49,64,100,144]),se=sg/Math.sqrt(n);return{q:`<p>The population SD is σ = ${sg}. What is the <b>standard error of the mean</b> for samples of n = ${n}? Give three decimals.</p>`,a:+se.toFixed(3),hint:'three decimals',tol:0.0011,sol:`<b>${se.toFixed(3)}.</b> \\(SE = \\sigma/\\sqrt{n} = ${sg}/\\sqrt{${n}} = ${sg}/${Math.sqrt(n)} = ${se.toFixed(3)}\\).`}}
- if(t===1){const sg=R.pick([10,12,15,20]),e=R.pick([1,1.5,2,2.5,3]),n=Math.pow(sg/e,2);return{q:`<p>σ = ${sg}. How large must n be for the standard error of the mean to be ${e}?</p>`,a:+n.toFixed(2),hint:'a number',tol:0.51,sol:`<b>${+n.toFixed(2)}.</b> Solve \\(${e} = ${sg}/\\sqrt{n}\\): \\(\\sqrt{n} = ${sg}/${e} = ${+(sg/e).toFixed(3)}\\), so \\(n = ${+(sg/e).toFixed(3)}^2 = ${+n.toFixed(2)}\\). In practice you'd round up.`}}
- if(t===2){const mu=R.int(50,80),sg=R.pick([10,12,15]),n=R.pick([25,36,100]),se=sg/Math.sqrt(n),k=R.pick([1,2]),hi=+(mu+k*se).toFixed(2);return{q:`<p>A population has mean ${mu} and SD ${sg}. For random samples of n = ${n}, about what percentage of sample means fall <b>above ${hi}</b>? Use the CLT; give a whole number.</p>`,a:k===1?16:2.3,hint:'percent',tol:k===1?1.01:0.81,sol:`<b>About ${k===1?'16':'2.3'}%.</b> SE = ${sg}/√${n} = ${+se.toFixed(3)}, so ${hi} is ${k} SE above the mean. In a normal distribution about ${k===1?'16% lies above z = 1 (half of the 32% outside ±1)':'2.3% lies above z = 2'}.`}}
+ if(t===0){const sg=R.pick([5,8,10,12,15,20,0.7,2.4]),n=R.pick([16,25,36,49,64,100,144]),se=sg/Math.sqrt(n);return{q:`<p>Your sample of n = ${n} students has SD s = ${sg}. What is the <b>estimated standard error of the mean</b>? Give three decimals.</p>`,a:+se.toFixed(3),hint:'three decimals',tol:0.0011,sol:`<b>${se.toFixed(3)}.</b> \\(\\widehat{SE} = s/\\sqrt{n} = ${sg}/\\sqrt{${n}} = ${sg}/${Math.sqrt(n)} = ${se.toFixed(3)}\\).`}}
+ if(t===1){const sg=R.pick([10,12,15,20]),e=R.pick([1,1.5,2,2.5,3]),n=Math.pow(sg/e,2);return{q:`<p>A pilot sample suggests the SD is about s = ${sg}. Roughly how large must n be for the estimated standard error of the mean to be ${e}?</p>`,a:+n.toFixed(2),hint:'a number',tol:0.51,sol:`<b>${+n.toFixed(2)}.</b> Solve \\(${e} = ${sg}/\\sqrt{n}\\): \\(\\sqrt{n} = ${sg}/${e} = ${+(sg/e).toFixed(3)}\\), so \\(n = ${+(sg/e).toFixed(3)}^2 = ${+n.toFixed(2)}\\). In practice you'd round up.`}}
+ if(t===2){const xb=+(R.int(200,400)/100).toFixed(2),sg=+(R.int(50,120)/100).toFixed(2),n=R.pick([16,25,36,64,100]),se=sg/Math.sqrt(n),k=R.int(0,1);return{q:`<p>Your sample: n = ${n}, mean = ${xb}, SD s = ${sg}. Give the <b>${k?'upper':'lower'}</b> end of the range "mean ± 2 estimated standard errors". Give two decimals.</p>`,a:+(k?xb+2*se:xb-2*se).toFixed(2),hint:'two decimals',tol:0.011,sol:`<b>${(k?xb+2*se:xb-2*se).toFixed(2)}.</b> \\(\\widehat{SE} = ${sg}/\\sqrt{${n}} = ${se.toFixed(3)}\\), and ${xb} ${k?'+':'−'} 2 × ${se.toFixed(3)} = ${(k?xb+2*se:xb-2*se).toFixed(2)}. This is a rough interval; Chapter 3.5 replaces the 2 with the exact t critical value for your df.`}}
  const f=R.pick([2,3,4,9]);return{q:`<p>You multiply the sample size by ${f}. By what factor does the standard error of the mean change? Give three decimals (for example, 0.500 means "halves").</p>`,a:+(1/Math.sqrt(f)).toFixed(3),hint:'three decimals',tol:0.0011,sol:`<b>${(1/Math.sqrt(f)).toFixed(3)}.</b> SE is proportional to \\(1/\\sqrt{n}\\), so multiplying n by ${f} multiplies the SE by \\(1/\\sqrt{${f}} = ${(1/Math.sqrt(f)).toFixed(3)}\\). Precision improves with the square root of n, which is why each extra gain costs more data.`};
 },
 chapterTitle:'Sampling distributions and the central limit theorem',
@@ -128,7 +134,8 @@ chapter:`<p>You surveyed 600 students and found an average stigma score of 2.88.
 <p>\\(SE(\\bar{x}) = \\dfrac{\\sigma}{\\sqrt{n}}\\)</p>
 <p>The derivation is short. The variance of a sum of independent values is the sum of their variances, so \\(\\text{Var}(x_1 + \\dots + x_n) = n\\sigma^2\\). Dividing the sum by n divides the variance by \\(n^2\\), giving \\(\\text{Var}(\\bar{x}) = \\sigma^2/n\\), and the square root gives σ/√n.</p>
 <p>Two features of this formula drive research design. First, the SE grows with σ: noisy outcomes make imprecise estimates. Second, it shrinks with the <i>square root</i> of n. Quadrupling the sample size only halves the SE. Going from 100 to 400 students buys the same precision gain as going from 25 to 100.</p>
-<p>In practice σ is unknown, so we estimate the SE with the sample SD: \\(\\widehat{SE} = s/\\sqrt{n}\\). This substitution adds a little extra uncertainty, which is why t distributions replace the normal distribution in small samples (Chapter 3.3).</p>
+<p>In practice σ is never known: you have one sample. So you always estimate the SE with the sample SD: \\(\\widehat{SE} = s/\\sqrt{n}\\). This is what every R function reports. The substitution adds extra uncertainty, because s itself varies from sample to sample, which is why tests and intervals for means use the t distribution rather than the normal, at every sample size (Chapter 3.3).</p>
+<div class="note"><b>Everything you compute comes from your sample</b>Throughout this course, σ and μ appear only as the unknown population values you are trying to learn about, and in simulations, where you choose them. Every number you calculate from real data uses sample statistics: \\(\\bar{x}\\), s, and estimated standard errors such as \\(s/\\sqrt{n}\\).</div>
 <div class="note"><b>SD or SE?</b>The SD describes how much <i>individuals</i> vary. The SE describes how much an <i>estimate</i> varies across samples. In a descriptive table, report the SD; when describing the precision of an estimate, report the SE or, better, a confidence interval. A common error in published papers is reporting "M ± SE" where readers expect the SD, making the data look far less variable than they are.</div>
 
 <h3>The law of large numbers</h3>
@@ -141,7 +148,8 @@ chapter:`<p>You surveyed 600 students and found an average stigma score of 2.88.
 <div class="example"><b>Worked example</b>Counselor visits in the case study are extremely skewed: more than half the students have zero visits, the mean is 1.37 and the SD is 2.44. Treat the 600 students as a population and draw samples. With n = 5, the sample means are still clearly right-skewed. With n = 30 they are much closer to symmetric, and with n = 100 the histogram looks like a bell curve centered at 1.37 with an SD of about 0.22. The formula gives 2.44/√100 ≈ 0.24; the simulated value is a little smaller because each sample of 100 is drawn without replacement from only 600 students, which removes some variability (the finite population correction, \\(\\sqrt{(N-n)/(N-1)} \\approx 0.91\\)). With a large population the two would match.</div>
 
 <h3>How large is "large enough"?</h3>
-<p>The often-quoted rule of n ≥ 30 is a rough guide, not a law. For symmetric populations the approximation is good with very small samples. For heavily skewed populations, like counselor visits, it can take 100 or more. Outliers and heavy tails slow the convergence further. When in doubt, simulate, or use a method that doesn't depend on the approximation, such as the bootstrap.</p>
+<p>Many textbooks say n ≥ 30 is enough. That rule has no theoretical basis; nothing special happens at 30. How fast the sampling distribution becomes normal depends on the shape of the data. For symmetric data the approximation is good with very small samples. For heavily skewed data, like counselor visits, it can take 100 or more, as the R lab shows. Outliers and heavy tails slow the convergence further. When in doubt, look at your data, simulate, or use a method that doesn't depend on the approximation, such as the bootstrap (Chapter 4.3).</p>
+<div class="warn"><b>A related myth</b>"Use a z-test when n is over 30, and a t-test when it's under 30" is also wrong. Whenever the SD is estimated from the sample, which is always in practice, the t-test is the correct test at every sample size. With large n the t and z critical values are nearly identical, so the old shortcut did little harm when people looked up values in printed tables, but there's no reason to use it with software.</div>
 <div class="warn"><b>Common mistake</b>Thinking the CLT makes the <i>data</i> normal. It doesn't: a large sample from a skewed population is still skewed. The CLT is about the distribution of the sample mean (and of other statistics built from sums, such as regression coefficients).</div>
 
 <h3>The bootstrap</h3>
@@ -161,17 +169,17 @@ chapter:`<p>You surveyed 600 students and found an average stigma score of 2.88.
 <li>Skewed populations need larger samples for the approximation to hold; the bootstrap is an alternative.</li>
 <li>Clustered observations inflate the true SE by the design effect.</li></ul></div>`,
 quiz:[
- {q:'σ = 10, n = 25. What is the standard error of the mean?',o:['0.4','2','10'],a:1,w:'SE = 10 / √25 = 10 / 5 = 2.'},
+ {q:'Your sample has s = 10 and n = 25. What is the estimated standard error of the mean?',o:['0.4','2','10'],a:1,w:'SE = s / √n = 10 / √25 = 10 / 5 = 2.'},
  {q:'The central limit theorem says that, for large n:',o:['The data become normal','The sample means are approximately normal','The SD shrinks to 0'],a:1,w:'The CLT is about the distribution of the sample mean, not the raw data.'},
  {q:'A survey only reaches students whose parents answer email. Doubling the sample size will:',o:['Fix the bias','Make the biased estimate more precise','Make the estimate less precise'],a:1,w:'More data reduces random error, not systematic bias. You get a sharper estimate of the wrong population.'}],
 derive:`<p><b>Deriving the standard error of the mean.</b> Let \\(x_1, \\dots, x_n\\) be independent draws, each with mean \\(\\mu\\) and variance \\(\\sigma^2\\). First, the mean of \\(\\bar{x}\\):</p>
 <div class="math-box" data-say="The expected value of the sample mean is the population mean: x-bar is unbiased.">$$E[\\bar{x}] = E\\left[\\frac{1}{n}\\sum x_i\\right] = \\frac{1}{n}\\sum E[x_i] = \\frac{1}{n}\\cdot n\\mu = \\mu$$</div>
 <p>So \\(\\bar{x}\\) is unbiased. Now its variance, using two rules: constants come out squared, \\(\\text{Var}(cX) = c^2\\text{Var}(X)\\), and variances of <i>independent</i> variables add:</p>
 <div class="math-box" data-say="The variance of the sample mean is the population variance divided by n, when observations are independent.">$$\\text{Var}(\\bar{x}) = \\frac{1}{n^2}\\,\\text{Var}\\left(\\sum x_i\\right) = \\frac{1}{n^2}\\sum \\text{Var}(x_i) = \\frac{1}{n^2}\\cdot n\\sigma^2 = \\frac{\\sigma^2}{n}$$</div>
-<p>Taking the square root gives the standard error, \\(\\sigma/\\sqrt{n}\\). Independence is doing real work here: if observations are correlated (students in the same school), the covariance terms don't vanish and the variance is larger. That's the design effect in Module 6.2.</p>
+<p>Taking the square root gives the standard error, \\(\\sigma/\\sqrt{n}\\). Independence is doing real work here: if observations are correlated (students in the same school), the covariance terms don't vanish and the variance is larger. That's the design effect in Chapter 6.2.</p>
 <p><b>The central limit theorem</b> goes further: it says the <i>shape</i> of the distribution of \\((\\bar{x} - \\mu)/(\\sigma/\\sqrt{n})\\) approaches the standard normal as \\(n\\) grows, for any population with finite variance. Its proof uses characteristic (or moment-generating) functions and belongs to a mathematical statistics course; what you should be able to state precisely is its conditions: independent, identically distributed observations with finite variance.</p>`,
 defend:[
-{q:`Your outcome is skewed. Why is a t-test still reasonable?`,a:`The t-test is about the sampling distribution of the mean, not the raw data. By the central limit theorem that distribution is approximately normal for large enough n. With moderate skew and n of 30 or more per group, the approximation is usually good; with heavy skew or small samples I'd check with a permutation test or bootstrap.`},
+{q:`Your outcome is skewed. Why is a t-test still reasonable?`,a:`The t-test is about the sampling distribution of the mean, not the raw data. By the central limit theorem that distribution is approximately normal for large enough n. How large n must be depends on how skewed the data are, not on a fixed cutoff such as 30. I'd look at the distribution, and with heavy skew or small samples I'd check the result with a permutation test or bootstrap.`},
 {q:`Derive the standard error of the mean.`,a:`For independent observations with variance σ², Var(x̄) = Var(Σxᵢ)/n² = nσ²/n² = σ²/n, so SE = σ/√n. The key assumption is independence; correlated observations make the true SE larger.`},
 {q:`Why doesn't a larger sample fix a biased sample?`,a:`The standard error shrinks with √n, which reduces random error. Bias is systematic: a non-representative sample estimates the wrong quantity, and more data just makes that wrong estimate more precise.`}],
 read:'Cohen, <i>Modern Statistics</i>, Chapter 9, Sections 9.1–9.6 (sampling, standard error, the law of large numbers and the CLT).',

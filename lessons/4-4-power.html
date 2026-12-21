@@ -40,6 +40,7 @@ math:`<p><b>Power</b> is the probability of rejecting \\(H_0\\) when a real effe
 <h3>Practice</h3>
 <ul class="steps"><li>Run power analyses <b>before</b> collecting data (a priori). "Post-hoc power" computed from your own observed effect adds nothing beyond the p-value.</li>
 <li>Base \\(d\\) on prior studies or the smallest effect that would matter in practice, and be skeptical of large effects from small pilot studies.</li>
+<li>The formula above uses z values as a convenient approximation. Because your analysis will use a t-test with an SD estimated from the sample, exact planning uses the t distribution, which is what <code>power.t.test()</code> does; it gives a slightly larger n.</li>
 <li>For complex designs (clustered students, multilevel models), simulate: generate fake data under your assumptions many times and count how often your analysis detects the effect.</li></ul>`,
 r:{code:String.raw`
 # Exact sample size for d = 0.2, 80% power, alpha = 0.05
@@ -136,7 +137,7 @@ chapter:`<p>Before collecting data, every researcher faces the question: how man
 </ul>
 <p>A useful approximation for comparing two means shows how they fit together:</p>
 <p>\\(n \\text{ per group} \\approx \\dfrac{2\\,(z_{1-\\alpha/2} + z_{1-\\beta})^2}{d^2}\\)</p>
-<p>With α = .05 (z = 1.96) and 80% power (z = 0.84), the numerator is about 15.7. For d = 0.5 that gives about 63 per group; for d = 0.3, 175; for d = 0.2, 393. Because n depends on \\(1/d^2\\), halving the effect size quadruples the required sample. This is the most important fact in study planning: small effects are expensive.</p>
+<p>With α = .05 (z = 1.96) and 80% power (z = 0.84), the numerator is about 15.7. For d = 0.5 that gives about 63 per group; for d = 0.3, 175; for d = 0.2, 393 (392.4, rounded up). Because n depends on \\(1/d^2\\), halving the effect size quadruples the required sample. This is the most important fact in study planning: small effects are expensive.</p>
 <div class="example"><b>Worked example</b>A team expects the CRMHL program to lower stigma by d = 0.3. <code>power.t.test(delta = 0.3, sd = 1, power = 0.80)</code> gives 176 students per group if students were randomized individually. With only 50 per group, power would be about 32%: the study would more likely miss a real effect than find it.</div>
 
 <h3>Choosing the effect size</h3>

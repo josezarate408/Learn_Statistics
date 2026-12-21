@@ -34,6 +34,7 @@ mathTitle:'Reporting uncertainty in plain language',
 math:`<p>For a difference between two proportions, the standard error and a 95% CI are:</p>
 <div class="math-box" data-say="The standard error of a difference in proportions combines each group's p times 1 minus p, divided by its n, under one square root.">$$SE = \\sqrt{\\frac{p_1(1-p_1)}{n_1} + \\frac{p_2(1-p_2)}{n_2}} = \\sqrt{\\frac{.52 \\times .48}{200} + \\frac{.48 \\times .52}{200}} \\approx 0.050$$</div>
 <div class="math-box" data-say="The 95% interval is the difference plus or minus 1.96 standard errors: from about −6 to +14 percentage points.">$$(0.52 - 0.48) \\pm 1.96 \\times 0.050 = 0.04 \\pm 0.098 \\;\\Rightarrow\\; [-0.06,\\ 0.14]$$</div>
+<p>(Why 1.96, a z value, and not a t value? For a proportion the standard error is computed from the proportions themselves, with no separate SD to estimate, so this standard large-sample interval uses the normal distribution. For means, always use t.)</p>
 <p>That interval includes 0 and also effects as large as 14 points. The honest summary: the study can't tell a modest benefit from none.</p>
 <h3>Principles</h3>
 <ul class="steps"><li><b>Lead with the finding</b>, in a sentence a principal or parent can act on.</li>
@@ -80,8 +81,8 @@ long <- survey |>
   pivot_longer(c(stigma_pre, stigma_post), names_to = "time", values_to = "stigma") |>
   mutate(time = factor(time, labels = c("Pre", "Post")))
 fig <- long |> group_by(condition, time) |>
-  summarise(M = mean(stigma), se = sd(stigma) / sqrt(n()), .groups = "drop") |>
-  mutate(lo = M - 1.96 * se, hi = M + 1.96 * se)
+  summarise(n = n(), M = mean(stigma), se = sd(stigma) / sqrt(n), .groups = "drop") |>
+  mutate(lo = M - qt(.975, n - 1) * se, hi = M + qt(.975, n - 1) * se)   # t, not 1.96
 ggplot(fig, aes(x = time, y = M, colour = condition, group = condition)) +
   geom_line(linewidth = 1, position = position_dodge(0.1)) +
   geom_pointrange(aes(ymin = lo, ymax = hi), position = position_dodge(0.1)) +
@@ -175,12 +176,12 @@ chapter:`<p>Analysis isn't finished until someone else understands it. A statist
 quiz:[
  {q:'Why should bar charts usually start at zero?',o:['It looks cleaner','Bar length represents quantity, so a cut axis distorts comparisons','Software requires it'],a:1,w:'Readers judge bars by length. Starting at 46% makes 52 look twice as large as 48.'},
  {q:'A non-significant result with a wide CI should be described as:',o:['Proof of no effect','Inconclusive: compatible with no effect and with meaningful effects','A failed study'],a:1,w:'Say what the interval includes. Absence of evidence isn\'t evidence of absence.'},
- {q:'For a correlational survey finding, which verb fits?',o:['Caused','Associated with','Proved'],a:1,w:'Observational data support association. Causal language needs a causal design (Module 6.5).'}],
+ {q:'For a correlational survey finding, which verb fits?',o:['Caused','Associated with','Proved'],a:1,w:'Observational data support association. Causal language needs a causal design (Chapter 6.5).'}],
 derive:`<p><b>Where the standard error of a proportion comes from.</b> Code each student 1 if they sought help and 0 if not. A 0/1 variable with \\(P(1) = p\\) has mean \\(p\\) and variance</p>
 <div class="math-box" data-say="A 0/1 variable has variance p minus p-squared, which is p times 1 minus p.">$$E[X^2] - (E[X])^2 = p - p^2 = p(1 - p)$$</div>
-<p>since \\(X^2 = X\\) for 0/1 values. The sample proportion \\(\\hat{p}\\) is just the mean of these values, so by Module 2.5,</p>
+<p>since \\(X^2 = X\\) for 0/1 values. The sample proportion \\(\\hat{p}\\) is just the mean of these values, so by Chapter 2.5,</p>
 <div class="math-box" data-say="The variance of a sample proportion is p times 1 minus p, divided by n.">$$\\text{Var}(\\hat{p}) = \\frac{p(1-p)}{n}$$</div>
-<p>For a difference between two independent groups, variances add (Module 3.3), giving the SE in the math section. Notice the variance is largest at \\(p = 0.5\\): proportions near 50% are the hardest to pin down, which is why the 52% vs. 48% comparison is so uncertain with 200 per group.</p>`,
+<p>For a difference between two independent groups, variances add (Chapter 3.3), giving the SE in the math section. Notice the variance is largest at \\(p = 0.5\\): proportions near 50% are the hardest to pin down, which is why the 52% vs. 48% comparison is so uncertain with 200 per group.</p>`,
 defend:[
 {q:`Why didn't you conclude that the program has no effect?`,a:`A non-significant result means the data are compatible with no effect, not that they demonstrate it. The 95% CI for the difference ran from about −6 to 14 points, which includes meaningful benefits. The accurate conclusion is that the study is inconclusive at this sample size.`},
 {q:`How did you decide how to present your results to school partners?`,a:`I led with the main finding in plain language, gave the effect size with its uncertainty, used charts that don't distort (bars starting at zero, raw data shown where possible), and matched causal language to the design. The numbers are the same for every audience; only the framing and level of detail change.`}],

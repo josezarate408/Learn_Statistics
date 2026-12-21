@@ -73,7 +73,10 @@ d <- survey |> filter(!is.na(stigma_post))
 g <- d |> group_by(condition) |> summarise(n = n(), M = mean(stigma_post), V = var(stigma_post))
 diff <- g$M[g$condition == "CRMHL"] - g$M[g$condition == "control"]
 se   <- sqrt(sum(g$V / g$n))
-round(c(diff = diff, se = se, lower = diff - 1.96 * se, upper = diff + 1.96 * se), 3)
+df   <- sum(g$V / g$n)^2 / sum((g$V / g$n)^2 / (g$n - 1))    # Welch degrees of freedom
+tcrit <- qt(.975, df)                                         # t critical value, not 1.96
+round(c(diff = diff, se = se, df = df, t_crit = tcrit,
+        lower = diff - tcrit * se, upper = diff + tcrit * se), 3)
 round(t.test(stigma_post ~ condition, data = d)$conf.int, 3)
 
 # 2. CI for a difference in proportions: actual help-seeking
@@ -82,6 +85,7 @@ h <- survey |> filter(!is.na(sought_help)) |> group_by(condition) |>
 h
 pd <- h$p[1] - h$p[2]
 se_p <- sqrt(sum(h$p * (1 - h$p) / h$n))
+# For proportions the usual large-sample interval uses z = 1.96 (no SD is estimated separately)
 round(c(diff = pd, lower = pd - 1.96 * se_p, upper = pd + 1.96 * se_p), 3)
 
 # 3. A forest plot of school means with 95% CIs
@@ -104,7 +108,7 @@ covers <- cis[, 1] <= true_mean & cis[, 2] >= true_mean
 round(true_mean, 3)
 sum(covers)                    # how many of the 100 intervals contain the truth?
 round(colMeans(cis), 3)        # intervals vary; the truth doesn't
-`, expected2:"  diff     se  lower  upper \n-0.422  0.058 -0.536 -0.308 \n[1] -0.537 -0.308\nattr(,\"conf.level\")\n[1] 0.95\n# A tibble: 2 \u00d7 3\n  condition     n     p\n  <chr>     <int> <dbl>\n1 CRMHL       283 0.389\n2 control     281 0.246\n diff lower upper \n0.143 0.067 0.219 \n[1] 2.884\n[1] 96\n[1] 2.659 3.124\n", plots:["../assets/plots/3-5-confidence-intervals-1.png"],
+`, expected2:"   diff      se      df  t_crit   lower   upper \n -0.422   0.058 561.987   1.964  -0.537  -0.308 \n[1] -0.537 -0.308\nattr(,\"conf.level\")\n[1] 0.95\n# A tibble: 2 \u00d7 3\n  condition     n     p\n  <chr>     <int> <dbl>\n1 CRMHL       283 0.389\n2 control     281 0.246\n diff lower upper \n0.143 0.067 0.219 \n[1] 2.884\n[1] 96\n[1] 2.659 3.124\n", plots:["../assets/plots/3-5-confidence-intervals-1.png"],
 task:'In step 4, change the sample size from 40 to 10 and then to 160. Does the coverage stay near 95? What happens to the average width of the intervals (<code>mean(cis[, 2] - cis[, 1])</code>)?'},
 practice(R,S){
  const t=R.int(0,3);
@@ -119,10 +123,10 @@ chapter:`<p>A p-value answers a yes-or-no question: is there evidence of an effe
 <h3>The basic recipe</h3>
 <p>Nearly every confidence interval has the same structure:</p>
 <p>\\(\\text{estimate} \\pm \\text{critical value} \\times \\text{standard error}\\)</p>
-<p>The estimate is your best single guess (a mean, a difference, a proportion, a regression slope). The standard error measures how much it would vary across samples (Chapter 2.5). The critical value sets the confidence level: for 95% with a normal sampling distribution, it's 1.96, because 95% of a normal distribution lies within 1.96 standard errors of its center. The product, critical value × SE, is the <b>margin of error</b>.</p>
-<p>For a mean with unknown σ, use the t distribution:</p>
+<p>The estimate is your best single guess (a mean, a difference, a proportion, a regression slope). The standard error measures how much it would vary across samples (Chapter 2.5). The critical value sets the confidence level. For means and differences in means, where the SE comes from your sample's SD, the critical value comes from the t distribution with the test's degrees of freedom: for 95% it's 2.09 with 19 df, 2.01 with 49 df and about 1.96 with several hundred. (For proportions, the standard large-sample interval uses the normal value 1.96 directly.) The product, critical value × SE, is the <b>margin of error</b>.</p>
+<p>For a mean, using your sample's SD:</p>
 <p>\\(\\bar{x} \\pm t_{.975,\\,n-1} \\dfrac{s}{\\sqrt{n}}\\)</p>
-<div class="example"><b>Worked example</b>The CRMHL effect on stigma is a difference of −0.42 points with a standard error of 0.058. The 95% CI is −0.42 ± 1.96 × 0.058, or [−0.54, −0.31]. The data are consistent with effects as small as a third of a point and as large as about half a point, all in the direction of lower stigma. For actual help-seeking, 38.9% of CRMHL students and 24.6% of control students sought help, a difference of 14.3 percentage points, 95% CI [6.7, 21.9].</div>
+<div class="example"><b>Worked example</b>The CRMHL effect on stigma is a difference of −0.42 points with a standard error of 0.058. With about 562 degrees of freedom the t critical value is 1.96, so the 95% CI is −0.42 ± 1.96 × 0.058, or [−0.54, −0.31]. The data are consistent with effects as small as a third of a point and as large as about half a point, all in the direction of lower stigma. For actual help-seeking, 38.9% of CRMHL students and 24.6% of control students sought help, a difference of 14.3 percentage points, 95% CI [6.7, 21.9].</div>
 
 <h3>What "95% confidence" means</h3>
 <p>This is the subtle part. The population parameter is fixed; it's the interval that varies from sample to sample. "95% confidence" describes the <b>procedure</b>: if you repeated the study many times and built an interval each time, about 95% of those intervals would contain the true value. That long-run success rate is called the interval's <b>coverage</b>. The R lab checks it directly: of 100 intervals, each from a different random sample of 40 students, close to 95 contain the true mean of the 600.</p>
@@ -166,7 +170,7 @@ quiz:[
  {q:'Doubling n (with everything else equal) makes a CI:',o:['Half as wide','About 71% as wide','Twice as wide'],a:1,w:'Width depends on 1/√n, and 1/√2 ≈ 0.71.'},
  {q:'A 95% CI for a group difference is [−1.2, 4.5]. At α = 0.05, the difference is:',o:['Significant','Not significant','Impossible to tell'],a:1,w:'The interval includes 0, so 0 is a plausible value for the difference.'},
  {q:'Moving from a 95% to a 99% interval:',o:['Makes it narrower','Makes it wider','Doesn\'t change it'],a:1,w:'More confidence requires a wider net.'}],
-derive:`<p><b>Building a confidence interval from a pivot.</b> From Module 3.1, for normal data,</p>
+derive:`<p><b>Building a confidence interval from a pivot.</b> From Chapter 3.1, for normal data,</p>
 <div class="math-box" data-say="The standardized mean, using s, follows a t distribution with n − 1 degrees of freedom.">$$T = \\frac{\\bar{x} - \\mu}{s/\\sqrt{n}} \\sim t_{n-1}$$</div>
 <p>This is a <b>pivot</b>: its distribution doesn't depend on the unknown \\(\\mu\\). So we can write a probability statement about it:</p>
 <div class="math-box" data-say="Before collecting data, there is a 95% chance that the standardized mean lands between minus t-star and plus t-star.">$$P\\left(-t^{*} \\le \\frac{\\bar{x} - \\mu}{s/\\sqrt{n}} \\le t^{*}\\right) = 0.95$$</div>
