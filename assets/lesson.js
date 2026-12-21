@@ -72,8 +72,8 @@
     document.title = L.title;
     const kt = document.createElement('link'); kt.rel = 'stylesheet'; kt.href = 'https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css'; document.head.appendChild(kt);
 
-    const LV = ['#0f8f7e', '#e8643c', '#7a5af0', '#2f6fe0', '#1d7a4c', '#c27400', '#c2185b'];
-    const LN = ['Getting started with R', 'Foundations', 'Uncertainty and data quality', 'Inference', 'Modeling', 'Research practice', 'Advanced methods'];
+    const LV = (window.TOC || []).map(m => m[2]);
+    const LN = (window.TOC || []).map(m => m[1]);
     document.documentElement.style.setProperty('--lv', LV[L.level] || LV[1]);
     try { localStorage.setItem('ls-last', JSON.stringify({ id: L.id, title: L.title, href: location.pathname.split('/').pop() })); const d = new Date(), k = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`, days = JSON.parse(localStorage.getItem('ls-days') || '[]'); if (!days.includes(k)) { days.push(k); localStorage.setItem('ls-days', JSON.stringify(days.slice(-400))); } } catch (e) { }
     const body = document.body;
@@ -124,7 +124,7 @@ ${L.r2.task ? `<p class="task"><b>Your turn:</b> ${L.r2.task}</p>` : ''}`);
 
     body.insertAdjacentHTML('afterbegin', `
 <header class="lhead"><div class="prog"><i id="progbar"></i></div><div class="bar"><span>Chapter ${L.id}</span><span id="pct">0% complete</span></div></header>
-<div class="ctitle" id="top"><p class="kicker">Level ${L.level} · ${LN[L.level] || ''}</p><h1><span class="cno">Chapter ${L.id}</span>${S.esc(L.title)}</h1><p class="dq">${L.question}</p></div>
+<div class="ctitle" id="top"><p class="kicker">Module ${L.level} · ${LN[L.level] || ''}</p><h1><span class="cno">Chapter ${L.id}</span>${S.esc(L.title)}</h1><p class="dq">${L.question}</p></div>
 <main>
 <div class="hero">${L.intro}
 ${L.terms ? `<details class="terms" open><summary>Before you begin: key terms</summary><dl>${L.terms.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl></details>` : ''}

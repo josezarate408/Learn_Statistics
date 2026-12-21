@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Samples, populations and bias</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/toc.js"></script>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'2.2', level:2, topic:'Meet your data', title:'Samples, populations and bias',
+question:'Does my sample look like the students I want to talk about?',
+intro:`<p>You almost never measure everyone. You measure a <b>sample</b> and hope it represents the <b>population</b>. A big sample doesn't fix a badly chosen one. In this simulation, a district of 5,000 students has a true average sleep time that, in real life, you'd never know. You'll draw samples three ways and see which ones home in on the truth.</p>`,
+predict:{q:'you invite all 5,000 students to wear a sleep tracker, and 400 volunteer. Students who sleep well are more willing to share their sleep data. The volunteers\' average sleep will be:',options:['Close to the district average, because 400 is a big sample','Too high, and a bigger sample won\'t fix it'],answer:1,
+ go:'Pick a sampling method, then tap "Draw 30 samples." Each dot is one sample\'s mean. Try all three methods and change n.',
+ reveal:'Self-selected volunteers overrepresent good sleepers, so every sample mean lands too high. Increasing n only makes the samples agree more tightly around the wrong answer. Random samples scatter around the truth, and the scatter shrinks as n grows.'},
+lab(el,A){
+ const st=A.state; st.n=st.n||40; st.m=st.m??0; let seed=st.seed||5, means=[];
+ const r0=A.S.rng(77), N=5000, pop=[], school=[];
+ for(let i=0;i<N;i++){const s=i%20, base=7.9+(s===3?-0.9:0)+(s<10?0.1:-0.1);pop.push(Math.max(4,Math.min(12,A.S.rnorm(r0,base,1.1))));school.push(s)}
+ const mu=A.S.mean(pop);
+ const methods=['Simple random sample','Volunteers (self-selected)','Convenience: one school'];
+ const chips=A.div(el,'chips');
+ const svg=A.svg(el,230,'Sample means from 30 samples compared with the true district mean');
+ const set=A.stats(el,[{id:'avg',label:'Average of the 30 sample means',color:'var(--b)'},{id:'bias',label:'Bias (average minus truth)',color:'var(--bad)'},{id:'sp',label:'Spread of sample means (SD)'}]);
+ const draw=w=>{const x=A.D.scale(6.4,9.2,24,w-14);let h=A.D.axis(x,6.4,9.2,0.4,200,w,'Sample mean sleep (hours)')+A.D.vline(x(mu),20,196,'var(--ink)','true mean (hidden in real life)',true,14);
+  means.forEach((m,i)=>{h+=`<circle cx="${x(Math.max(6.4,Math.min(9.2,m)))}" cy="${40+(i%15)*10}" r="5" fill="${['var(--b)','var(--bad)','#d4a017'][st.m]}" opacity=".8"/>`});svg.innerHTML=h;};
+ const re=A.resize(svg,draw);
+ const drawOne=r=>{if(st.m===0){const idx=[];for(let i=0;i<st.n;i++)idx.push(Math.floor(r()*N));return idx.map(i=>pop[i])}
+  if(st.m===1){const out=[];while(out.length<st.n){const i=Math.floor(r()*N),pv=1/(1+Math.exp(-(pop[i]-7.9)*1.6));if(r()<pv)out.push(pop[i])}return out}
+  const s=3,ids=[];for(let i=s;i<N;i+=20)ids.push(i);return Array.from({length:st.n},()=>pop[ids[Math.floor(r()*ids.length)]]);};
+ const run=()=>{const r=A.S.rng(seed*53+st.n*7+st.m);means=Array.from({length:30},()=>A.S.mean(drawOne(r)));
+  const a=A.S.mean(means);set('avg',a.toFixed(2)+' h');set('bias',(a-mu>=0?'+':'')+(a-mu).toFixed(2)+' h');set('sp',A.S.sd(means).toFixed(3));re();
+  chips.innerHTML=methods.map((m,i)=>`<button data-m="${i}" class="${i===st.m?'ok':''}">${m}</button>`).join('');
+  chips.querySelectorAll('button').forEach(b=>b.onclick=()=>{st.m=+b.dataset.m;st.tried=st.tried||{};st.tried[st.m]=1;A.save();run()});
+  st.tried=st.tried||{};st.tried[st.m]=1;A.save();if(Object.keys(st.tried).length>=3)A.done();};
+ A.slider(el,{id:'n',label:'Sample size n',min:10,max:400,step:10,value:st.n,on:v=>{st.n=v;A.save();run()}});
+ const b=A.div(el,'btns');A.button(b,'Draw 30 samples',()=>{seed++;st.seed=seed;run()},'primary');run();
+},
+mathTitle:'Sample versus population, in symbols',
+math:`<p>The population has \\(N\\) members and a mean \\(\\mu\\) you can't see. Your sample has \\(n\\) members and a mean you compute:</p>
+<div class="math-box" data-say="The sample mean x-bar is the sum of the n observed values divided by n.">$$\\bar{x} = \\frac{1}{n}\\sum_{i=1}^{n} x_i$$</div>
+<p>A sampling method is <b>unbiased</b> if, averaged over all the samples it could produce, \\(\\bar{x}\\) equals \\(\\mu\\). In symbols, the expected value of the sample mean is the population mean:</p>
+<div class="math-box" data-say="For a simple random sample, the expected value of x-bar equals mu.">$$E[\\bar{x}] = \\mu$$</div>
+<p>The <b>bias</b> of a method is how far that long-run average misses:</p>
+<div class="math-box" data-say="Bias is the expected value of the estimate minus the true value.">$$\\text{bias} = E[\\bar{x}] - \\mu$$</div>
+<p>Random error (the spread of sample means) shrinks as \\(n\\) grows, roughly like \\(1/\\sqrt{n}\\). Bias does not shrink with \\(n\\) at all. Total error combines both, so a huge biased sample can be worse than a small random one.</p>`,
+derive:`<p><b>Why a simple random sample is unbiased.</b> In a simple random sample, each draw is equally likely to be any of the \\(N\\) members, so each draw's expected value is the population average:</p>
+<div class="math-box" data-say="The expected value of a single random draw is the average of all N population values, which is mu.">$$E[x_i] = \\frac{1}{N}\\sum_{j=1}^{N} y_j = \\mu$$</div>
+<p>Expectation passes through sums and constants, so</p>
+<div class="math-box" data-say="The expected sample mean equals one over n times the sum of n expectations, each equal to mu, which is mu.">$$E[\\bar{x}] = \\frac{1}{n}\\sum_{i=1}^{n}E[x_i] = \\frac{1}{n}\\cdot n\\mu = \\mu$$</div>
+<p>With volunteers, the chance of being sampled depends on the value itself (good sleepers volunteer more). Then each draw's expected value is a <i>weighted</i> average that tilts toward high values, \\(E[x_i] = \\sum w_j y_j\\) with larger weights on larger \\(y_j\\), so \\(E[\\bar{x}] > \\mu\\) no matter how large \\(n\\) is.</p>`,
+r:{code:String.raw`
+set.seed(5)
+# A simulated district of 5000 students (in real life you never see this)
+pop <- pmin(12, pmax(4, rnorm(5000, 7.9, 1.1)))
+
+# Method 1: simple random sample of 100
+random_means <- replicate(1000, mean(sample(pop, 100)))
+
+# Method 2: volunteers - better sleepers are more likely to opt in
+p_volunteer <- plogis((pop - 7.9) * 1.6)
+volunteer_means <- replicate(1000, mean(sample(pop, 100, prob = p_volunteer)))
+
+round(c(truth = mean(pop),
+        random_avg = mean(random_means), volunteer_avg = mean(volunteer_means)), 2)
+round(c(random_sd = sd(random_means), volunteer_sd = sd(volunteer_means)), 3)
+`, expected:"        truth    random_avg volunteer_avg \n         7.93          7.92          8.54 \n   random_sd volunteer_sd \n       0.113        0.089 \n"},
+task:'Change both sample sizes from 100 to 1000. The volunteer means get more consistent, but do they get closer to the truth?',
+terms:[['Population','Everyone you want to draw conclusions about, defined with clear boundaries.'],['Sample','The subset of the population you actually measure.'],['Census','Measuring every member of a population.'],['Simple random sample','Every member has the same chance of being chosen, like a lottery.'],['Bias','A systematic miss: the method\'s average answer differs from the truth.'],['Self-selection bias','Bias that arises when people choose whether to take part.']],
+r2:{title:'Is the CRMHL sample representative, and who dropped out?', data:'school_survey.csv', pkgs:['dplyr','ggplot2'],
+intro:`<p>You can't check your sample against the population's true averages, but you can check what's knowable. First, compare the sample's makeup with the district's enrollment records (here, made-up percentages). Second, check <b>attrition</b>: 36 students have no post-test. If they differed at pre-test from the students who stayed, the post-test results describe a biased subset.</p>`,
+code2:String.raw`
+library(dplyr, warn.conflicts = FALSE)
+library(ggplot2)
+survey <- read.csv("school_survey.csv")
+
+# 1. Sample makeup versus district enrollment records (hypothetical numbers)
+district <- c(English = 0.38, Spanish = 0.30, Tagalog = 0.10, Vietnamese = 0.10, Other = 0.12)
+sample_pct <- prop.table(table(survey$home_language))[names(district)]
+round(rbind(district = district, sample = sample_pct), 3)
+
+# 2. Attrition: did students missing the post-test differ at pre-test?
+survey <- survey |> mutate(status = ifelse(is.na(stigma_post), "dropped", "completed"))
+survey |> group_by(status) |>
+  summarise(n = n(), stigma_pre = mean(stigma_pre), mhl_pre = mean(mhl_pre),
+            sleep = mean(sleep_hrs), first_gen = mean(first_gen))
+t.test(stigma_pre ~ status, data = survey)$p.value
+
+ggplot(survey, aes(stigma_pre, fill = status)) +
+  geom_density(alpha = 0.5) +
+  labs(x = "Pre-program stigma (1-5)", y = "Density", fill = NULL,
+       title = "Pre-test stigma for completers and dropouts") +
+  theme_minimal()
+`, expected2:"         English Spanish Tagalog Vietnamese Other\ndistrict    0.38   0.300    0.10      0.100 0.120\nsample      0.35   0.325    0.11      0.108 0.107\n# A tibble: 2 \u00d7 6\n  status        n stigma_pre mhl_pre sleep first_gen\n  <chr>     <int>      <dbl>   <dbl> <dbl>     <dbl>\n1 completed   564       2.88    9.83  7.90     0.560\n2 dropped      36       2.97    9.56  8.19     0.333\n[1] 0.5048275\n", plots:["../assets/plots/2-2-samples-populations-1.png"],
+task:'Which language groups are over- or underrepresented compared with the district? Then repeat the attrition check for <code>condition</code>: did more students drop out of one arm?'},
+practice(R,S){
+ const t=R.int(0,2);
+ if(t===0){const items=[['Posting a link to a sleep survey on social media and analyzing whoever responds.','Self-selection'],['Surveying students in the one school where the researcher already works.','Convenience'],['Drawing student IDs at random from the full district roster.','Random'],['Asking only students who come to the counseling office.','Convenience'],['Letting teachers pick which students fill in the survey.','Selection by others']];const [s,a]=R.pick(items);const ch=['Random','Self-selection','Convenience','Selection by others'];return{q:`<p>What kind of sampling is this?</p><p><i>${s}</i></p>`,choices:ch,a:ch.indexOf(a),sol:`<b>${a}.</b> ${a==='Random'?'Everyone has an equal chance of selection, so the method is unbiased.':'People were not selected by a lottery, so the sample may differ systematically from the population.'}`}}
+ if(t===1){const v=R.ints(R.int(5,7),5,10).map(x=>+(x+R.int(0,9)/10).toFixed(1)),m=S.mean(v);return{q:`<p>A random sample of students reported sleeping ${v.join(', ')} hours. What is \\(\\bar{x}\\)? Give two decimals.</p>`,a:+m.toFixed(2),tol:0.006,hint:'two decimals',sol:`<b>${m.toFixed(2)}.</b> Sum = ${S.sum(v).toFixed(1)}, n = ${v.length}, \\(\\bar{x}\\) = ${S.sum(v).toFixed(1)}/${v.length} = ${m.toFixed(2)}.`}}
+ const avg=+(7.9+R.int(-5,9)/10).toFixed(1),tr=7.9;return{q:`<p>In a simulation where the true mean is 7.9 hours, a sampling method's sample means average ${avg} hours over thousands of samples. What is its bias in hours?</p>`,a:+(avg-tr).toFixed(1),tol:0.01,hint:'can be negative',sol:`<b>${(avg-tr).toFixed(1)}.</b> Bias = average estimate − truth = ${avg} − 7.9.`};
+},
+chapterTitle:'Samples, populations and the inevitability of bias',
+chapter:`<p>Whenever you look at data, ask: <b>what larger thing does this represent?</b> The answer is your population, and the data are a sample of it. This framing applies to every dataset, not just formal experiments.</p>
+
+<h3>Populations</h3>
+<p>A <b>population</b> is the whole group you want to learn about, with boundaries that say who's in and who's out: all middle school students in a district, all 6th graders in California, all students who might ever take the CRMHL curriculum. Small populations can be measured completely in a <b>census</b>. Most populations are too large, too scattered or even hypothetical. "All students who might ever take this curriculum" includes students not yet born; no amount of data collection reaches them.</p>
+<p>So a practical rule: <b>treat your data as a sample.</b> Even a dataset that seems complete, like every student in your school this year, is a sample of the students the conclusions are meant for: next year's students, other schools, other circumstances that could have happened. This site follows that rule everywhere. You compute sample statistics and never assume you know the population's values.</p>
+
+<h3>Samples</h3>
+<p>A <b>sample</b> is the subset you measure to learn about the population. Ideally it's a <b>simple random sample</b>, where every member has an equal chance of selection, like drawing names from a hat. Then the sample tends to resemble the population, and the math of Modules 4–6 tells you how far off it's likely to be.</p>
+<p>Context matters too. A sleep survey given during exam week or over a holiday measures something different from one given in an ordinary week. When and where you sample is part of what the sample represents.</p>
+<div class="example"><b>Worked example</b>A student wants the average sleep of the 64 people in her dorm and has 6 sleep trackers. She randomly picks 6 residents; they average 5.2 hours. That's a reasonable estimate for <i>her dorm</i>, though very uncertain with n = 6. It says nothing reliable about the whole campus, where dorms differ in noise, schedules and culture. To speak about the campus she'd need a random sample from the whole campus.</div>
+
+<h3>Bias</h3>
+<p><b>Bias</b> means the sample systematically misrepresents the population because some kinds of people are more likely to end up in it. Common routes:</p>
+<ul>
+<li><b>Self-selection:</b> people choose whether to participate. Students proud of their sleep opt in; those embarrassed opt out. In the simulation, volunteers ran more than half an hour too high.</li>
+<li><b>Convenience:</b> you sample whoever is easiest to reach, such as one school, one class or one social media platform. Heavy social media users may sleep differently from everyone else.</li>
+<li><b>Attrition:</b> people drop out between measurements. If dropouts differ, the people left are no longer representative.</li></ul>
+<p>The most important lesson from the simulation: <b>a larger sample shrinks random error but not bias.</b> 400 biased volunteers give a precise wrong answer.</p>
+<p>Bias can never be eliminated entirely. Even attempts to correct it, such as deliberately sampling more of an underrepresented group, involve the analyst's own choices. What you can do is sample as randomly as possible, describe exactly how the sample was obtained, check it against anything you do know about the population (like enrollment records), and limit your conclusions to the population the sample represents.</p>
+<p>In the CRMHL R lab, the sample's language mix differs from the district's records, and you'll check whether the 36 students missing a post-test looked different at pre-test.</p>
+<div class="summary"><b>Key points</b><ul><li>Define the population with clear boundaries; treat any dataset as a sample of it.</li><li>Random sampling is the main protection against bias.</li><li>Self-selection, convenience sampling and attrition create bias.</li><li>More data reduces random error but leaves bias untouched.</li></ul></div>`,
+quiz:[
+ {q:'You double the size of a volunteer sample. Its bias:',o:['Halves','Stays about the same','Doubles'],a:1,w:'Bias comes from who gets in, not how many.'},
+ {q:'Which is the best protection against sampling bias?',o:['A very large sample','Random selection from the whole population','Asking people to volunteer'],a:1,w:'Randomization gives everyone the same chance of being included.'},
+ {q:'You have data on every student in your school this year. For conclusions about future students, treat it as:',o:['A population','A sample'],a:1,w:'Future students aren\'t in it, so it is a sample of the population you care about.'}],
+defend:[
+{q:'Your study recruited students whose parents returned consent forms. Is that a problem?',a:'Possibly. Families who return forms may differ in engagement, language or support, so the sample may not represent all students. I\'d compare participants with school enrollment records and restrict my conclusions to students similar to those who took part.'},
+{q:'You had 600 students. Isn\'t that large enough to generalize?',a:'Sample size controls random error, not bias. Whether I can generalize depends on how the 600 were selected and how they compare with the target population. A large unrepresentative sample just gives a precise answer about the wrong group.'}],
+read:'Nield, <i>Grokking Statistics</i>, Chapter 2: "Samples and populations."',
+next:['2.3 Mean, median, percentiles and mode','2-3-center.html']
+});
+</script>
+</body></html>

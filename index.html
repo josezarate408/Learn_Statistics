@@ -34,7 +34,7 @@ a{color:inherit}
 <div class="hero-in">
 <div>
 <h1>Learn statistics <em>by doing.</em></h1>
-<p>Hands-on lessons, from your first line of R to multilevel and Bayesian models. Predict, experiment, then meet the math, the proof and the code, all on one real-world school mental health study.</p>
+<p>Hands-on lessons from your first line of R to regression, classification and beyond, following <i>Grokking Statistics</i> and taught in R. Everything works from samples, the way real research does. Predict, experiment, then meet the math, the proof and the code, all on one school mental health study.</p>
 <div class="cta"><a class="go" id="continue" href="lessons/0-1-r-objects.html">Start with R basics →</a><a class="alt" href="case-study.html">Meet the case study</a></div>
 </div>
 <svg id="galton" role="img" aria-label="Animated dots falling into a bell-shaped pile, illustrating the normal distribution"></svg>
@@ -77,20 +77,13 @@ footer{margin-top:40px;font-size:14px;color:var(--mute)}
 <div class="facts"><div><b>600</b><span>students</span></div><div><b>20</b><span>schools</span></div><div><b>20</b><span>variables</span></div><div><b>2</b><span>conditions</span></div></div>
 </section>
 <div id="levels"></div>
-<footer>Lessons follow Cohen's <i>Modern Statistics: Intuition, Math, Python, R</i> (2023); lesson text is original to this site. Your progress is saved in this browser only.</footer>
+<footer>Modules 1–10 follow the chapters of Thomas Nield's <i>Grokking Statistics: A Friendly Guide for Beginners</i> (Manning), taught here in R instead of Python; Modules 11–12 go beyond the book. Lesson text is original to this site. Your progress is saved in this browser only.</footer>
 </main>
 
+<script src="assets/toc.js"></script>
 <script>
 {
-const LV=['#0f8f7e','#e8643c','#7a5af0','#2f6fe0','#1d7a4c','#c27400','#c2185b'];/* lesson list mirrors assets/shell.js */
-const L=[
-['Level 0','Getting started with R','No experience needed',[['0.1','Objects and assignment','0-1-r-objects'],['0.2','Vectors','0-2-vectors'],['0.3','Data frames','0-3-data-frames'],['0.4','Errors, help and packages','0-4-errors-help-packages'],['0.5','Your first analysis script','0-5-first-script']]],
-['Level 1','Foundations','Cohen chapters 2–4',[['1.1','What data are','1-1-data'],['1.2','Visualizing data','1-2-visualizing'],['1.3','Central tendency: mean vs. median','1-3-central-tendency'],['1.4','Spread','1-4-spread']]],
-['Level 2','Uncertainty and data quality','Cohen chapters 5–9',[['2.1','Simulating data','2-1-simulation'],['2.2','Transformations and z-scores','2-2-transformations'],['2.3','Data quality, outliers and missing data','2-3-data-quality'],['2.4','Probability and base rates','2-4-probability'],['2.5','Sampling and the central limit theorem','2-5-sampling-clt'],['2.6','Cleaning data in R','2-6-cleaning-in-r'],['2.7','Probability distributions','2-7-distributions']]],
-['Level 3','Inference','Cohen chapters 10–13',[['3.1','Hypotheses and p-values','3-1-p-values'],['3.2','Errors and multiple comparisons','3-2-errors'],['3.3','t-tests and effect size','3-3-t-tests'],['3.4','Correlation','3-4-correlation'],['3.5','Confidence intervals','3-5-confidence-intervals'],['3.6','Chi-square tests for categorical data','3-6-chi-square'],['3.7','Checking normality and rank-based tests','3-7-normality-nonparametric']]],
-['Level 4','Modeling','Cohen chapters 14–17',[['4.1','ANOVA','4-1-anova'],['4.2','Regression','4-2-regression'],['4.3','Permutation tests and bootstrapping','4-3-permutation'],['4.4','Power and sample size','4-4-power'],['4.5','Model checking and model selection','4-5-model-checking'],['4.6','Repeated-measures ANOVA','4-6-repeated-measures'],['4.7','Factorial ANOVA in depth','4-7-factorial-contrasts']]],
-['Level 5','Research practice','Cohen chapters 18–19',[['5.1','Biases','5-1-biases'],['5.2','Data communication','5-2-communication']]],
-['Level 6','Advanced methods','Free graduate-level texts',[['6.1','Logistic regression and GLMs','6-1-logistic'],['6.2','Multilevel models','6-2-multilevel'],['6.3','Missing data and multiple imputation','6-3-missing-data'],['6.4','Measurement, CFA and SEM','6-4-measurement-sem'],['6.5','Causal inference','6-5-causal'],['6.6','Bayesian thinking','6-6-bayesian']]]];
+const L=window.TOC.map(m=>[m[0],m[1],m[3],m[4]]);const LV=window.TOC.map(m=>m[2]);
 const get=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const prog=id=>{const s=get('lesson-'+id);if(!s||!s.ans)return 0;return((s.pick!==null&&s.pick!==undefined)+(!!s.lab)+s.ans.filter(a=>a!==null).length)/(2+s.ans.length)};
 let done=0;
@@ -101,7 +94,7 @@ document.getElementById('s-done').textContent=done+' / '+document.querySelectorA
 const days=get('ls-days')||[];document.getElementById('s-days').textContent=days.length;
 const key=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;let streak=0,d=new Date();if(!days.includes(key(d)))d.setDate(d.getDate()-1);while(days.includes(key(d))){streak++;d.setDate(d.getDate()-1)}
 document.getElementById('s-streak').textContent=streak;
-const last=get('ls-last');if(last&&last.href){const c=document.getElementById('continue');c.href='lessons/'+last.href;c.textContent=`Continue: ${last.id} ${last.title} →`}
+const last=get('ls-last');const files=window.TOC.flatMap(m=>m[4].map(x=>x[2]+'.html'));if(last&&last.href&&files.includes(last.href)){const c=document.getElementById('continue');c.href='lessons/'+last.href;c.textContent=`Continue: ${last.id} ${last.title} →`}
 
 // Galton board: dots fall through pegs and pile into a bell curve
 const svg=document.getElementById('galton');const NS='http://www.w3.org/2000/svg';

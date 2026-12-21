@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>R basics: data frames</title><link rel="stylesheet" href="../assets/lesson.css"></head>
 <body>
+<script src="../assets/toc.js"></script>
 <script src="../assets/lesson.js"></script>
 <script>
 Lesson({
@@ -118,12 +119,8 @@ practice(R,S){
  const th=R.int(70,85),n=sc.filter(x=>x>th).length;return{q:head+`<p>What does R print?</p><pre class="out">sum(dat$score &gt; ${th})</pre>`,a:n,sol:`<b>${n}.</b> Scores above ${th}: ${sc.filter(x=>x>th).join(', ')||'none'}.`};
 },
 terms:[['Data frame','R\'s table: each column is a variable, each row an observation.'],['Tidy data','A layout where each variable is a column, each observation a row and each value a cell.'],['<code>dplyr</code>','A package of verbs for data work: filter, select, mutate, arrange and summarise.'],['Grouped summary','A statistic computed separately for each group, such as mean stigma by condition.'],['Wide vs. long','Wide has one row per person with a column per time point; long has one row per person per time point.']],
-phd:{research:'Longitudinal and multilevel designs, like pre-post surveys of students in schools, usually need data in long format. Reshaping between wide and long is a routine dissertation task, and many modeling functions (such as <code>lmer()</code>) require the long layout.',
-report:'Describe your analytic dataset precisely: the unit of analysis (student, school or time point), the number of units at each level, and how scale scores were computed from items.',
-reviewers:'"What is your unit of analysis?" Confusing students with student-time-points, or students with schools, is a common source of wrong standard errors.',
-readings:['Wickham, H. (2014). Tidy data. <i>Journal of Statistical Software, 59</i>(10), 1–23.']},
 chapterTitle:'Data frames: how R holds a dataset',
-chapter:`<p>A research dataset is a table: one row per participant, one column per variable. In R, that table is a <b>data frame</b>. Every analysis in this course starts from one, so knowing how to inspect, select, transform and summarize data frames is the most important practical skill in Level 0.</p>
+chapter:`<p>A research dataset is a table: one row per participant, one column per variable. In R, that table is a <b>data frame</b>. Every analysis in this course starts from one, so knowing how to inspect, select, transform and summarize data frames is the most important practical skill in Module 0.</p>
 
 <h3>What a data frame is</h3>
 <p>Under the hood, a data frame is a list of vectors of equal length, arranged side by side as columns. Each column has a single type (numeric, text, logical or factor), but different columns can have different types, just like a spreadsheet where one column holds names and another holds scores.</p>
@@ -179,7 +176,7 @@ chapter:`<p>A research dataset is a table: one row per participant, one column p
 <p>Neither is always right. Wide suits computing change scores; long suits plotting over time and fitting multilevel or repeated-measures models. The <code>tidyr</code> functions <code>pivot_longer()</code> and <code>pivot_wider()</code> convert between them, and you'll use them whenever your design includes repeated measures.</p>
 <div class="example"><b>Worked example</b>A wide dataset of 600 students with two stigma columns becomes a long dataset of 1,200 rows: each student appears twice, once with <code>time = "pre"</code> and once with <code>time = "post"</code>. Grouping the long data by condition and time then gives the four means needed for a condition × time plot.</div>
 
-<div class="research"><b>In research</b>Always know your <b>unit of analysis</b>. In the CRMHL study there are three possible units: school (20), student (600) and student-time-point (1,200). Summaries and tests computed at the wrong level give wrong sample sizes and wrong standard errors. Aggregating to one row per school, as in the case-study code, is the first step toward the multilevel thinking of Chapter 6.2.</div>
+<div class="research"><b>In research</b>Always know your <b>unit of analysis</b>. In the CRMHL study there are three possible units: school (20), student (600) and student-time-point (1,200). Summaries and tests computed at the wrong level give wrong sample sizes and wrong standard errors. Aggregating to one row per school, as in the case-study code, is the first step toward the multilevel thinking of Chapter 12.1.</div>
 
 <div class="summary"><b>Summary</b><ul>
 <li>A data frame is a table of equal-length column vectors; import data with <code>read.csv()</code> and related functions.</li>
@@ -192,7 +189,7 @@ quiz:[
  {q:'<code>dat[3, ]</code> returns:',o:['Column 3','Row 3, all columns','The value in row 3, column 3'],a:1,w:'Brackets are [rows, columns]; a blank column slot means all columns.'},
  {q:'Which shows each column\'s type?',o:['head(dat)','str(dat)','nrow(dat)'],a:1,w:'str() shows the structure: each column\'s name, type and first values.'},
  {q:'To keep only rows where sleep is above 8:',o:['dat[, dat$sleep &gt; 8]','dat[dat$sleep &gt; 8, ]','dat$sleep &gt; 8'],a:1,w:'The condition picks rows, so it goes before the comma.'}],
-read:'Cohen, <i>Modern Statistics</i>, the R code for Chapters 2–4, which builds and summarizes data frames. Also <a href="https://r4ds.hadley.nz">R for Data Science</a>, the "Data import" chapter.',
+read:'<a href="https://r4ds.hadley.nz">R for Data Science</a> (free online), the "Data import" and "Data transformation" chapters.',
 next:['0.4 Errors, help and packages','0-4-errors-help-packages.html']
 });
 </script>

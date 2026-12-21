@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The normal distribution</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/toc.js"></script>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'4.1', level:4, topic:'The normal distribution', title:'The normal distribution',
+question:'Why do so many measurements pile up in a bell shape, and how do I use that shape?',
+intro:`<p>Add up many small, independent influences and the total tends to fall in a symmetric bell shape: the <b>normal distribution</b>. Sleep hours, test scores and measurement errors often look roughly like it. Once a normal curve fits a sample well, areas under the curve answer questions like "what share of students sleep less than 6 hours?" In this lab you'll fit a curve to a sample of 600 students and compare its answers with the actual counts.</p>`,
+predict:{q:'a normal curve fitted to the sample (x̄ = 7.9 hours, s = 1.2) is used to estimate the share of students sleeping under 6 hours. It will say about:',options:['1%','5%','20%'],answer:1,
+ go:'Set the range to 0–6 hours and compare the curve\'s area with the actual share of the sample. Then try other ranges, and switch to the skewed variable.',
+ reveal:'6 hours is about 1.6 standard deviations below the mean, and the curve puts about 5% of its area there. The sample actually has about 4%. For a bell-shaped variable the curve is a good summary; for a skewed one like counselor visits it fails badly.'},
+lab(el,A){
+ const st=A.state; st.v=st.v??0; st.a=st.a??0; st.b=st.b??6; const r=A.S.rng(41);
+ const sleep=Array.from({length:600},()=>Math.round(Math.max(4.5,Math.min(12,A.S.rnorm(r,7.91,1.19)))*10)/10);
+ const visits=Array.from({length:600},()=>{const g=r()<0.55?0:Math.floor(-Math.log(1-r())*2.6)+1;return Math.min(20,g)});
+ const chips=A.div(el,'chips');const svg=A.svg(el,250,'Histogram of the sample with a fitted normal curve and shaded range');
+ const set=A.stats(el,[{id:'curve',label:'Normal curve\'s area',color:'var(--a)'},{id:'act',label:'Actual share of the sample',color:'var(--b)'},{id:'ms',label:'x̄ and s'}]);
+ const data=()=>st.v===0?{x:sleep,lo:3,hi:13,lab:'Hours of sleep',bins:40}:{x:visits,lo:-3,hi:14,lab:'Counselor visits',bins:17};
+ const draw=w=>{const d=data(),m=A.S.mean(d.x),s=A.S.sd(d.x),H=A.D.hist(d.x,{lo:d.lo,hi:d.hi,bins:d.bins,w,h:250,color:'var(--b)',op:.35});
+  const bw=(d.hi-d.lo)/d.bins,scale=v=>A.S.dnorm(v,m,s)*d.x.length*bw,ym=Math.max(...H.counts,scale(m))*1.05;
+  const H2=A.D.hist(d.x,{lo:d.lo,hi:d.hi,bins:d.bins,w,h:250,color:'var(--b)',op:.35,ymax:ym}),x=H2.x,y=c=>H2.base-(H2.base-H2.top)*c/ym;
+  let path='',area=`M${x(Math.max(d.lo,st.a))},${H2.base}`;for(let i=0;i<=200;i++){const v=d.lo+(d.hi-d.lo)*i/200;path+=(i?' L':'M')+x(v)+','+y(scale(v));if(v>=st.a&&v<=st.b)area+=` L${x(v)},${y(scale(v))}`}
+  area+=` L${x(Math.min(d.hi,st.b))},${H2.base} Z`;
+  svg.innerHTML=H2.svg+`<path d="${area}" fill="var(--a)" opacity=".35"/><path d="${path}" fill="none" stroke="var(--a)" stroke-width="3"/>`+A.D.axis(x,d.lo,d.hi,st.v===0?1:2,H2.base,w,d.lab);};
+ const re=A.resize(svg,draw);
+ const upd=()=>{const d=data(),m=A.S.mean(d.x),s=A.S.sd(d.x);if(st.b<st.a)st.b=st.a;
+  set('curve',(A.S.pnorm((st.b-m)/s)-A.S.pnorm((st.a-m)/s)).toFixed(3));set('act',(d.x.filter(v=>v>=st.a&&v<=st.b).length/d.x.length).toFixed(3));set('ms',`${m.toFixed(2)}, ${s.toFixed(2)}`);
+  chips.innerHTML=['Sleep hours (bell-shaped)','Counselor visits (skewed)'].map((n,i)=>`<button data-v="${i}" class="${i===st.v?'ok':''}">${n}</button>`).join('');
+  chips.querySelectorAll('button').forEach(b=>b.onclick=()=>{st.v=+b.dataset.v;upd()});re();st.seen=st.seen||{};st.seen[st.v]=1;st.moves=(st.moves||0)+1;A.save();if(Object.keys(st.seen).length>=2&&st.moves>=4)A.done();};
+ A.slider(el,{id:'a',label:'Range from',min:-3,max:13,step:0.5,value:st.a,fmt:v=>v.toFixed(1),on:v=>{st.a=v;upd()}});
+ A.slider(el,{id:'b',label:'Range to',min:-3,max:13,step:0.5,value:st.b,fmt:v=>v.toFixed(1),on:v=>{st.b=v;upd()}});
+ upd();
+},
+mathTitle:'The normal curve and how to get areas from it',
+math:`<p>A normal distribution is fully described by two numbers: its mean (center) and standard deviation (spread). With a sample you estimate them with \\(\\bar{x}\\) and \\(s\\) and use the curve</p>
+<div class="math-box" data-say="The normal density at x equals one over s times the square root of 2 pi, times e raised to minus one half times the squared distance of x from x-bar in standard-deviation units.">$$f(x) = \\frac{1}{s\\sqrt{2\\pi}}\\,\\exp\\!\\left(-\\frac{1}{2}\\left(\\frac{x - \\bar{x}}{s}\\right)^{2}\\right)$$</div>
+<p>Read it from the inside out. \\((x-\\bar{x})/s\\) measures how many SDs \\(x\\) is from the center. Squaring makes the curve symmetric. The negative exponent makes the height fall off quickly as you move away from the center. The constant \\(1/(s\\sqrt{2\\pi})\\) makes the total area exactly 1.</p>
+<h3>Areas in R</h3>
+<ul class="steps"><li><code>pnorm(q, mean, sd)</code>: area to the left of \\(q\\), \\(P(X \\le q)\\).</li>
+<li><code>pnorm(b, m, s) - pnorm(a, m, s)</code>: area between \\(a\\) and \\(b\\).</li>
+<li><code>1 - pnorm(q, m, s)</code> or <code>pnorm(q, m, s, lower.tail = FALSE)</code>: area to the right.</li>
+<li><code>qnorm(p, m, s)</code>: the inverse, the value with area \\(p\\) to its left (a percentile).</li>
+<li><code>dnorm(x, m, s)</code>: the curve's height, a density, not a probability.</li></ul>
+<p>Worked example with \\(\\bar{x} = 7.91\\), \\(s = 1.19\\): <code>pnorm(6, 7.91, 1.19)</code> = 0.053, so the model says about 5% of students sleep under 6 hours. <code>qnorm(0.9, 7.91, 1.19)</code> = 9.43: the model's 90th percentile.</p>
+<p class="mute">Textbooks write the curve with \\(\\mu\\) and \\(\\sigma\\). Those are the unknown population values; in practice you always plug in \\(\\bar{x}\\) and \\(s\\), which is why the model's answers are estimates.</p>`,
+derive:`<p><b>Why sums of many small effects become normal.</b> Suppose a student's sleep is a baseline plus many small independent nudges (a late assignment, a loud sibling, caffeine), each adding or subtracting a little. Model each nudge as \\(\\pm 1\\) with equal chance. After \\(n\\) nudges the total is \\(2K - n\\), where \\(K\\), the number of \\(+1\\)s, is binomial with \\(p = 1/2\\):</p>
+<div class="math-box" data-say="The probability that exactly k of n nudges are positive is n choose k over 2 to the n.">$$P(K = k) = \\binom{n}{k}\\frac{1}{2^n}$$</div>
+<p>Using Stirling's approximation \\(m! \\approx \\sqrt{2\\pi m}\\,(m/e)^m\\) and writing \\(k = n/2 + z\\sqrt{n}/2\\), the binomial bars approach</p>
+<div class="math-box" data-say="For large n, the binomial probability approaches a normal curve in z: proportional to e to the minus z squared over 2.">$$P(K = k) \\approx \\frac{2}{\\sqrt{2\\pi n}}\\,e^{-z^2/2}$$</div>
+<p>which is the normal curve. This is the Galton board on the home page: each peg is a nudge, and the pile at the bottom is bell-shaped. The general version, for sums and averages of almost any kind of independent pieces, is the <b>central limit theorem</b> (Chapter 4.3).</p>`,
+r:{code:String.raw`
+# A normal model for sleep, using the sample's mean and SD
+m <- 7.91; s <- 1.19
+pnorm(6, m, s)                         # P(sleep < 6)
+pnorm(9, m, s) - pnorm(7, m, s)        # P(7 < sleep < 9)
+pnorm(10, m, s, lower.tail = FALSE)    # P(sleep > 10)
+qnorm(0.90, m, s)                      # 90th percentile
+dnorm(m, m, s)                         # height at the peak (a density, not a probability)
+
+# Discovering the bell: add up 12 small random nudges, 10,000 times
+set.seed(4)
+totals <- replicate(10000, sum(runif(12, -0.5, 0.5)))
+round(c(mean = mean(totals), sd = sd(totals)), 3)
+hist(totals, breaks = 40, main = "Sums of 12 small nudges", xlab = "Total")
+`, expected:"[1] 0.05424228\n[1] 0.5979344\n[1] 0.03951838\n[1] 9.435046\n[1] 0.3352456\n mean    sd \n0.005 1.002 \n"},
+task:'Use <code>qnorm()</code> to find the sleep times that bracket the middle 50% of students under the model. Compare them with the sample quartiles from Chapter 2.3 (7.1 and 8.8).',
+terms:[['Normal distribution','A symmetric, bell-shaped continuous distribution described by a mean and an SD.'],['Density curve','A curve whose area over a range is a probability.'],['pnorm()','R\'s function for the area to the left of a value under a normal curve.'],['qnorm()','R\'s inverse function: the value with a given area to its left.'],['Model fit','How well a distribution\'s predictions match what the sample shows.']],
+r2:{title:'Does a normal model describe CRMHL sleep?', data:'school_survey.csv', pkgs:['dplyr','ggplot2'],
+intro:`<p>You'll fit a normal curve to sleep hours using the sample's own mean and SD, then check its predictions against the actual shares in several ranges and with a Q-Q plot. Then you'll see what happens when you force a normal curve onto a skewed variable.</p>`,
+code2:String.raw`
+library(dplyr, warn.conflicts = FALSE)
+library(ggplot2)
+survey <- read.csv("school_survey.csv")
+sl <- survey$sleep_hrs
+m <- mean(sl); s <- sd(sl)
+round(c(mean = m, sd = s), 3)
+
+# Model predictions versus the sample
+check <- data.frame(range = c("< 6", "7 to 9", "> 10"),
+  model  = c(pnorm(6, m, s), pnorm(9, m, s) - pnorm(7, m, s), pnorm(10, m, s, lower.tail = FALSE)),
+  sample = c(mean(sl < 6), mean(sl >= 7 & sl <= 9), mean(sl > 10)))
+check$model <- round(check$model, 3); check$sample <- round(check$sample, 3)
+check
+
+ggplot(survey, aes(sleep_hrs)) +
+  geom_histogram(aes(y = after_stat(density)), binwidth = 0.25, fill = "grey75", colour = "white") +
+  stat_function(fun = dnorm, args = list(mean = m, sd = s), colour = "#5b6ee1", linewidth = 1.2) +
+  labs(x = "Hours of sleep", y = "Density", title = "Sleep with a normal curve fitted from the sample") +
+  theme_minimal()
+
+# Q-Q plot: points near the line mean the normal model fits
+ggplot(survey, aes(sample = sleep_hrs)) +
+  stat_qq(alpha = 0.4) + stat_qq_line(colour = "#5b6ee1") +
+  labs(x = "Normal quantiles", y = "Sample quantiles", title = "Q-Q plot for sleep hours") +
+  theme_minimal()
+
+# A skewed variable: the normal model predicts impossible negative visits
+v <- survey$counselor_visits
+round(c(model_below_zero = pnorm(0, mean(v), sd(v)), sample_below_zero = mean(v < 0)), 3)
+`, expected2:" mean    sd \n7.914 1.185 \n   range model sample\n1    < 6 0.053  0.038\n2 7 to 9 0.600  0.615\n3   > 10 0.039  0.042\n model_below_zero sample_below_zero \n            0.288             0.000 \n", plots:["../assets/plots/4-1-normal-1.png", "../assets/plots/4-1-normal-2.png"],
+task:'Make the same Q-Q plot for <code>counselor_visits</code>. What pattern do the points make, and what does it tell you?'},
+practice(R,S){
+ const t=R.int(0,3);const m=+(R.int(60,90)/10).toFixed(1),s=+(R.int(6,15)/10).toFixed(1);
+ if(t===0){const q=+(m-R.int(5,20)/10).toFixed(1),v=S.pnorm((q-m)/s);return{q:`<p>A normal model for sleep uses x̄ = ${m} and s = ${s}. What share of students does it predict sleep less than ${q} hours? Give three decimals.</p>`,a:+v.toFixed(3),tol:0.002,hint:'three decimals',sol:`<b>${v.toFixed(3)}.</b> <code>pnorm(${q}, ${m}, ${s})</code>. ${q} is ${((q-m)/s).toFixed(2)} SDs from the mean.`}}
+ if(t===1){const a=+(m-R.int(2,10)/10).toFixed(1),b=+(m+R.int(2,10)/10).toFixed(1),v=S.pnorm((b-m)/s)-S.pnorm((a-m)/s);return{q:`<p>With x̄ = ${m} and s = ${s}, what share does the normal model put between ${a} and ${b}? Give three decimals.</p>`,a:+v.toFixed(3),tol:0.002,hint:'three decimals',sol:`<b>${v.toFixed(3)}.</b> <code>pnorm(${b}, ${m}, ${s}) - pnorm(${a}, ${m}, ${s})</code>.`}}
+ if(t===2){const p=R.pick([0.1,0.25,0.75,0.9,0.95]),v=m+s*S.qnorm(p);return{q:`<p>With x̄ = ${m} and s = ${s}, what is the model's ${p*100}th percentile? Give two decimals.</p>`,a:+v.toFixed(2),tol:0.011,hint:'two decimals',sol:`<b>${v.toFixed(2)}.</b> <code>qnorm(${p}, ${m}, ${s})</code> = ${m} + ${S.qnorm(p).toFixed(3)} × ${s}.`}}
+ const q=+(m+R.int(5,20)/10).toFixed(1),v=1-S.pnorm((q-m)/s);return{q:`<p>With x̄ = ${m} and s = ${s}, what share does the model predict sleeps more than ${q} hours? Give three decimals.</p>`,a:+v.toFixed(3),tol:0.002,hint:'three decimals',sol:`<b>${v.toFixed(3)}.</b> <code>pnorm(${q}, ${m}, ${s}, lower.tail = FALSE)</code>.`};
+},
+chapterTitle:'The grand exhibit of normality',
+chapter:`<p>The <b>normal distribution</b> is the most famous curve in statistics. Measure many students' heights, sleep times or reading scores, draw a histogram, and you'll often see a symmetric hump with thin tails: a bell. When a variable looks like that, the normal curve becomes a compact and powerful summary of it.</p>
+
+<h3>Properties of the normal distribution</h3>
+<ul><li><b>Symmetric</b> around its center, so the mean, median and mode coincide.</li>
+<li><b>Described by two numbers</b>: the mean sets the center and the SD sets the width. Every normal curve is the same shape, stretched and shifted.</li>
+<li><b>Most values are near the center</b>, and values far away are rare but never impossible: the tails go on forever, getting thinner.</li>
+<li><b>Total area is 1</b>, and areas are probabilities.</li></ul>
+
+<h3>Where it comes from</h3>
+<p>Why should so many things be bell-shaped? Because many measurements are the sum of lots of small, independent influences. A student's sleep on a given night depends on homework, family routines, screens, sports, noise, mood and more. When many small pushes up and down add together, extreme totals require almost all the pushes to go the same way, which is rare, while middling totals can happen in many ways. The result piles up in the middle. You can watch this on the Galton board on the home page, and in the R lab, where adding 12 small random nudges 10,000 times produces a bell.</p>
+
+<h3>Using the curve to calculate probabilities</h3>
+<p>Once a normal curve fits a sample well, areas under it estimate shares of the population. With the CRMHL sample's \\(\\bar{x} = 7.91\\) and \\(s = 1.19\\) hours:</p>
+<div class="example"><b>Worked example</b>The model says 5.3% of students sleep less than 6 hours (<code>pnorm(6, 7.91, 1.19)</code>); the sample has 3.8%. Between 7 and 9 hours, the model says 60.0% and the sample has 61.5%. Above 10 hours, the model says 3.9% and the sample 4.2%. The 90th percentile is 9.43 by the model and 9.4 in the sample. For a bell-shaped variable, the model's answers are close to the sample's own.</div>
+<p>Why use the model at all, if you can count the sample? Because the curve smooths over the sample's random bumps, works for any range you ask about (including tails where the sample has few students), and connects to the theory of Modules 5 and 6.</p>
+
+<h3>When the normal model fails</h3>
+<p>The normal is a model, not a law. Counselor visits are piled up at zero with a long right tail. A normal curve with their mean (1.37) and SD (2.44) predicts that 29% of students made <i>fewer than zero</i> visits, which is impossible. Always look at the histogram and a <b>Q-Q plot</b> (the sample's percentiles against the normal's; a straight line means a good fit) before trusting a normal model. Chapter 4.2 gives a tool for non-normal data, and Chapter 4.4 shows how a log transformation can make skewed data bell-shaped.</p>
+<div class="note"><b>Samples, not populations.</b> The curve is drawn with the sample's \\(\\bar{x}\\) and \\(s\\). A different sample would give a slightly different curve. So every answer the model gives is an estimate; Module 5 shows how to put error bars on estimates like these.</div>
+<div class="summary"><b>Key points</b><ul><li>The normal is symmetric and bell-shaped, set by its mean and SD (estimated by x̄ and s).</li><li>Sums of many small independent influences tend to be normal.</li><li>Areas under the curve are probabilities: use pnorm() for areas and qnorm() for percentiles.</li><li>Check the fit with a histogram and Q-Q plot; skewed variables need other tools.</li></ul></div>`,
+quiz:[
+ {q:'In a normal distribution, the mean and median are:',o:['Equal','Different, the mean is larger','Unrelated'],a:0,w:'Symmetry puts the mean, median and mode at the same point.'},
+ {q:'pnorm(8, 7.9, 1.2) returns:',o:['The height of the curve at 8','The share of the model below 8','The 8th percentile'],a:1,w:'pnorm gives the area to the left.'},
+ {q:'Which variable is least suited to a normal model?',o:['Sleep hours','Reading scores','Counselor visits (mostly zeros)'],a:2,w:'Skewed counts piled at zero aren\'t bell-shaped.'}],
+defend:[
+{q:'You used a normal model to estimate the share of students who sleep under 6 hours. Why trust it?',a:'Sleep in the sample is roughly symmetric and the Q-Q plot is close to a straight line, and the model\'s predictions for several ranges match the sample\'s shares closely. The model uses the sample\'s mean and SD, so the estimate carries sampling uncertainty too.'},
+{q:'Why is the normal distribution so common?',a:'Many measurements are sums of many small, independent influences, and such sums tend to be normal: the central limit theorem. Variables driven by a few large influences, or bounded at zero with long tails, often aren\'t normal.'}],
+read:'Nield, <i>Grokking Statistics</i>, Chapter 4: "The normal distribution," "Properties of the normal distribution," "Discovering the normal distribution" and "The normal distribution formula."',
+next:['4.2 The empirical rule and Chebyshev’s theorem','4-2-empirical-chebyshev.html']
+});
+</script>
+</body></html>

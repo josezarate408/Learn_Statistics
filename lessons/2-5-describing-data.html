@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Describing a real dataset</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/toc.js"></script>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'2.5', level:2, topic:'Meet your data', title:'Describing a real dataset',
+question:'How do I summarize a whole dataset, column by column, in a way that is honest about its shape?',
+intro:`<p>Two hundred students took a statistics placement quiz. Half had taken a stats course before and half hadn't. You plot their scores as a histogram. The bin width, how wide each bar is, is a choice you make.</p>`,
+predict:{q:'can a histogram hide the fact that there are two different groups?',
+ options:['Yes, with the wrong bin width','No, a histogram always shows the true shape'], answer:0,
+ go:'Drag the slider to make the bins very wide (just 2), then very narrow. Watch the two peaks.',
+ reveal:'With very wide bins, the two groups merge into one lump. With very narrow bins, random noise looks like real structure. The data never changed; only the picture did.'},
+lab(el,A){
+ const r=A.S.rng(7), x=[...A.S.rnorms(r,100,58,8),...A.S.rnorms(r,100,84,6)].map(v=>Math.max(30,Math.min(100,v)));
+ const st=A.state; st.k=st.k||16;
+ const svg=A.svg(el,230,'Histogram of quiz scores');
+ let seenWide=false, seenNarrow=false;
+ const draw=w=>{const k=st.k,h=A.D.hist(x,{lo:30,hi:100,bins:k,w,h:230});
+  svg.innerHTML=h.svg+A.D.axis(h.x,30,100,10,h.base,w,'quiz score');
+  svg.setAttribute('aria-label',`Histogram of 200 quiz scores with ${k} bins`);};
+ const re=A.resize(svg,draw);
+ A.slider(el,{id:'k',label:'Number of bins',min:2,max:60,value:st.k,on:v=>{st.k=v;A.save();re();
+  if(v<=2)seenWide=true; if(v>=35)seenNarrow=true;
+  if(seenWide&&seenNarrow)A.done(); else if(seenWide)A.say('One lump. Now try very narrow bins (35 or more).'); else if(seenNarrow)A.say('Spiky noise. Now try very wide bins (just 2).');}});
+ const set=A.stats(el,[{id:'bw',label:'Bin width (points)'}]);
+ const upd=()=>set('bw',(70/st.k).toFixed(1)); upd(); el.addEventListener('input',upd);
+},
+mathTitle:'Bin width is a choice, so choose it on purpose',
+math:`<p>A histogram splits the range of your data into \\(k\\) equal bins and counts how many values fall in each. The bin width is</p>
+<div class="math-box" data-say="The bin width h equals the full range of the data (largest minus smallest) divided by the number of bins k.">$$h = \\frac{\\max(x) - \\min(x)}{k}$$</div>
+<p>Small \\(k\\) (wide bins) smooths away detail. Large \\(k\\) (narrow bins) shows noise. Software uses rules of thumb as a starting point. R's default is <b>Sturges' rule</b>:</p>
+<div class="math-box" data-say="Sturges' rule: take log base 2 of the sample size, round it up, and add one to get the number of bins k.">$$k = \\lceil \\log_2 n \\rceil + 1$$</div>
+<p>For \\(n = 200\\): \\(\\log_2 200 \\approx 7.64\\), so \\(k = 8 + 1 = 9\\) bins. Treat this as a first guess, then try a few values to see which features hold up.</p>
+<h3>Choosing a plot</h3>
+<ul class="steps"><li><b>Bar plot:</b> counts of categories.</li><li><b>Histogram:</b> the shape of one numeric variable.</li><li><b>Box plot:</b> median, quartiles and outliers, good for comparing groups.</li><li><b>Violin plot:</b> a box plot with the distribution's shape added.</li></ul>
+<h3>Saving a graph</h3>
+<p>In R, <code>ggsave("figure1.png", width = 6, height = 4, dpi = 300)</code> saves the last ggplot as a high-resolution image (use <code>.pdf</code> or <code>.svg</code> for vector graphics that stay sharp at any size). For base-R plots, open a device with <code>png("figure1.png", width = 1800, height = 1200, res = 300)</code>, draw the plot, then close it with <code>dev.off()</code>. Journals usually ask for at least 300 dpi. In RStudio you can also use Export in the Plots pane.</p>`,
+r:{code:String.raw`
+set.seed(7)
+scores <- c(rnorm(100, mean = 58, sd = 8),   # no prior stats course
+            rnorm(100, mean = 84, sd = 6))   # took a stats course
+
+nclass.Sturges(scores)   # R's default number of bins
+
+# Counts with wide bins: two groups blur together
+table(cut(scores, breaks = 2))
+
+# Counts with narrower bins: two peaks appear
+table(cut(scores, breaks = seq(20, 110, by = 10)))
+
+# In RStudio, see it as a picture:
+# hist(scores, breaks = 2); hist(scores, breaks = 20)
+`, expected:"[1] 9\n\n(43.7,70.8]   (70.8,98] \n         93         107 \n\n  (20,30]   (30,40]   (40,50]   (50,60]   (60,70]   (70,80]   (80,90]  (90,100] \n        0         0         9        47        37        29        59        19 \n(100,110] \n        0 \n"},
+rIntro:'Plots show up in RStudio. In the box below, R prints the bin counts instead, so you can see the same effect as numbers.',
+task:'Change <code>breaks = 2</code> to <code>breaks = 3</code>, then <code>6</code>. How many bins do you need before the two groups separate?',
+r2:{title:'Describing the whole CRMHL survey', data:'school_survey.csv', pkgs:['dplyr','tidyr','ggplot2'],
+intro:`<p>This is the full descriptive workflow on a real table: structure and missingness, a summary table for every numeric column, histograms for a skewed and a symmetric variable, and a group comparison.</p>`,
+code2:String.raw`
+library(dplyr, warn.conflicts = FALSE)
+library(tidyr)
+library(ggplot2)
+survey <- read.csv("school_survey.csv")
+
+# 1. Structure and missingness
+dim(survey)
+colSums(is.na(survey))[colSums(is.na(survey)) > 0]
+
+# 2. One summary row per numeric variable
+nums <- c("family_support", "stigma_pre", "stigma_post", "mhl_pre", "mhl_post",
+          "help_intent", "sleep_hrs", "counselor_visits")
+survey |>
+  pivot_longer(all_of(nums), names_to = "variable") |>
+  group_by(variable) |>
+  summarise(n = sum(!is.na(value)), mean = mean(value, na.rm = TRUE),
+            median = median(value, na.rm = TRUE), sd = sd(value, na.rm = TRUE),
+            q1 = quantile(value, .25, na.rm = TRUE), q3 = quantile(value, .75, na.rm = TRUE),
+            min = min(value, na.rm = TRUE), max = max(value, na.rm = TRUE)) |>
+  mutate(across(mean:max, ~ round(.x, 2))) |>
+  as.data.frame()
+
+# 3. Shape: a skewed variable and a symmetric one
+ggplot(survey, aes(counselor_visits)) +
+  geom_histogram(binwidth = 1, fill = "#d1495b", colour = "white") +
+  geom_vline(xintercept = c(mean(survey$counselor_visits), median(survey$counselor_visits)),
+             linetype = c(1, 2)) +
+  labs(x = "Counselor visits this year", y = "Students",
+       title = "Counselor visits are right-skewed (solid = mean, dashed = median)") +
+  theme_minimal()
+
+ggplot(survey, aes(sleep_hrs)) +
+  geom_histogram(binwidth = 0.5, fill = "#2f6fe0", colour = "white") +
+  labs(x = "Hours of sleep", y = "Students", title = "Sleep is roughly symmetric and bell-shaped") +
+  theme_minimal()
+
+# 4. Compare groups: box plots with the raw points
+ggplot(subset(survey, !is.na(stigma_post)), aes(condition, stigma_post, fill = condition)) +
+  geom_boxplot(width = 0.5, outlier.shape = NA, alpha = 0.6) +
+  geom_jitter(width = 0.15, height = 0.05, alpha = 0.25, size = 1) +
+  labs(x = NULL, y = "Post-program stigma (1-5)", title = "Post-program stigma by condition") +
+  theme_minimal() + theme(legend.position = "none")
+`, expected2:"[1] 600  20\n      stig1       stig2       stig3       stig4 stigma_post    mhl_post \n         36          36          36          36          36          36 \nhelp_intent sought_help \n         65          36 \n          variable   n  mean median   sd   q1    q3 min   max\n1 counselor_visits 600  1.37   0.00 2.44 0.00  2.00 0.0 20.00\n2   family_support 600  3.53   3.50 0.71 3.10  4.00 1.3  5.00\n3      help_intent 535  4.76   5.00 1.29 4.00  6.00 1.0  7.00\n4         mhl_post 564 11.28  11.00 3.67 9.00 14.00 0.0 20.00\n5          mhl_pre 600  9.82  10.00 2.91 8.00 12.00 1.0 20.00\n6        sleep_hrs 600  7.91   7.90 1.19 7.10  8.80 4.5 12.00\n7      stigma_post 564  2.65   2.75 0.72 2.25  3.25 1.0  5.00\n8       stigma_pre 600  2.88   3.00 0.73 2.50  3.50 1.0  4.75\n", plots:["../assets/plots/2-5-describing-data-1.png", "../assets/plots/2-5-describing-data-2.png", "../assets/plots/2-5-describing-data-3.png"],
+task:'Add <code>"grade"</code> to <code>nums</code>. Does a mean grade of 7.07 make sense? Then redraw the sleep histogram with <code>binwidth = 2</code> and <code>binwidth = 0.1</code>.'},
+practice(R,S){
+ if(R.r()<.5){const n=R.pick([16,32,50,64,100,128,200,256,500,1000,2000]),k=Math.ceil(Math.log2(n))+1;return{q:`<p>Using Sturges' rule, how many bins should a histogram of <b>n = ${n}</b> values have?</p>`,a:k,sol:`<b>${k}.</b> \\(\\log_2 ${n} \\approx ${Math.log2(n).toFixed(2)}\\); round up to ${Math.ceil(Math.log2(n))}, then add 1.`}}
+ const lo=R.int(0,40),hi=lo+R.int(20,80),k=R.pick([4,5,8,10,16,20]),h=(hi-lo)/k;return{q:`<p>Scores range from <b>${lo}</b> to <b>${hi}</b>. With <b>${k}</b> equal-width bins, how wide is each bin? Give two decimals if needed.</p>`,a:+h.toFixed(2),hint:'two decimals',sol:`<b>${+h.toFixed(2)}.</b> \\(h = (\\max - \\min)/k = (${hi} - ${lo})/${k} = ${h.toFixed(2)}\\).`};
+},
+symbols:[
+[/(?<![A-Za-z\\])h(?![A-Za-z])/,'h','h: the width of each histogram bin'],
+[/(?<![A-Za-z\\])k(?![A-Za-z])/,'k','k: the number of bins'],
+[/\\binom/,'\\binom{a}{b}','"a choose b": the number of ways to pick b items from a'],
+[/\\lceil/,'\\lceil\\;\\rceil','ceiling: round up to the next whole number'],
+[/\\log_2/,'\\log_2','log base 2: how many times you double 1 to reach the number (log₂ 64 = 6)'],
+[/(?<![A-Za-z\\])i(?![A-Za-z])/,'i','i: a counter that runs through each bin'],
+],
+terms:[['Distribution','How values are spread across their possible range.'],['Histogram','Bars counting how many values fall in each range (bin).'],['Bin width','The width of each histogram bar\'s range.'],['Box plot','A plot of the median, quartiles and outliers.'],['Skew','A distribution with a longer tail on one side.'],['Bimodal','A distribution with two peaks, often a sign of two subgroups.']],
+chapterTitle:'Putting it together: describing a real dataset',
+chapter:`<p>Real data arrive as a table with many columns, not a single list of numbers. Describing a dataset means doing, for each variable, what Chapters 2.1–2.4 did for one: identify its type, summarize its center and spread, and look at its shape. Then you look at the variables you care about together.</p>
+
+<h3>Step 1: know the table</h3>
+<p>Start with structure: how many rows (cases) and columns (variables), what each column is, and how much is missing. In R, <code>str()</code>, <code>summary()</code> and <code>colSums(is.na())</code> do this in seconds. For the CRMHL survey: 600 students, 20 variables, and 36 students with no post-test.</p>
+
+<h3>Step 2: a summary table</h3>
+<p>For each numeric variable, compute the mean, median, standard deviation, quartiles, minimum and maximum. Read the table critically:</p>
+<ul><li><b>Minimum and maximum</b> catch impossible values (a sleep time of 26 hours, a 7 on a 5-point scale).</li>
+<li><b>Mean versus median</b> flags skew. A mean well above the median means a long right tail.</li>
+<li><b>The SD relative to the range</b> tells you whether values cluster or sprawl.</li></ul>
+<div class="example"><b>Worked example</b>Counselor visits: mean 1.37, median 0, SD 2.44, maximum 20. The mean is far above the median and the maximum is about 8 SDs above the mean, so the variable is strongly right-skewed: most students never visit and a few visit a lot. Sleep: mean 7.91, median 7.90, SD 1.19, range 4.5 to 12. The center measures agree, suggesting a roughly symmetric, bell-shaped variable.</div>
+
+<h3>Step 3: look at the shape</h3>
+<p>Numbers can't show shape; graphs can. A <b>histogram</b> groups values into bins and draws a bar for each bin's count. The bin width is your choice, and the simulation showed it matters: very wide bins can merge two groups into one lump, and very narrow bins make noise look like structure. Try a few widths before trusting a shape. A common starting point is <b>Sturges' rule</b>, \\(k = \\lceil\\log_2 n\\rceil + 1\\) bins.</p>
+<p>Describe what you see in words:</p>
+<ul><li><b>Symmetric and bell-shaped</b> (sleep hours): mean ≈ median; Module 4's normal distribution may fit.</li>
+<li><b>Right-skewed</b> (counselor visits, income, tornado widths): a long tail to the right, mean > median. A log transformation (Chapter 4.4) often makes such data more symmetric.</li>
+<li><b>Bimodal</b>: two peaks, which often means two different groups are mixed together.</li>
+<li><b>Floor or ceiling effects</b>: values piled up at the scale's minimum or maximum.</li></ul>
+
+<h3>Step 4: compare groups</h3>
+<p>A <b>box plot</b> draws the median, the quartiles (the box) and whiskers reaching to the most extreme values within 1.5 IQRs of the box; points beyond are plotted individually. Box plots side by side compare groups at a glance. Adding the raw points or a violin (a smoothed histogram) shows what the box hides.</p>
+<p>In the CRMHL R lab you'll build a summary table for every numeric column, draw histograms of a skewed and a symmetric variable, and compare post-program stigma across conditions.</p>
+
+<h3>Honest graphs</h3>
+<p>Graphs persuade, so they can mislead: truncated axes that exaggerate differences, bar charts of means that hide the spread, inconsistent scales across panels. Show the data where you can, label axes with units, and start bar charts at zero.</p>
+<div class="summary"><b>Key points</b><ul><li>Describe a dataset column by column: type, center, spread, shape, missingness.</li><li>Use min and max to catch errors; compare mean and median to detect skew.</li><li>Histograms show shape, but bin width changes the picture; try several.</li><li>Box plots, violins and raw points compare groups.</li></ul></div>`,
+quiz:[
+ {q:'You want to compare the number of students in each grade level. Which plot fits?',o:['Histogram','Bar plot','Scatterplot'],a:1,w:'Grade levels are categories, so bars of counts fit. Histograms are for numeric variables split into ranges.'},
+ {q:'Using Sturges\' rule, how many bins for n = 64 values?',o:['6','7','8'],a:1,w:'log₂ 64 = 6 exactly, so k = 6 + 1 = 7.'},
+ {q:'A histogram with 100 bins of 50 values looks jagged with many tiny peaks. The best reading is:',o:['The data have many subgroups','The bins are too narrow, so noise looks like structure','The data are not normal'],a:1,w:'With very few values per bin, random variation creates bumps that would vanish with wider bins.'}],
+derive:`<p><b>Where Sturges' rule comes from.</b> Sturges imagined an ideal histogram whose bar heights follow the binomial coefficients, which approximate a bell shape. With \\(k\\) bins, the counts would be</p>
+<div class="math-box" data-say="An ideal bell-shaped histogram has bar heights equal to the binomial coefficients 'k − 1 choose 0', 'k − 1 choose 1', and so on up to 'k − 1 choose k − 1'.">$$\\binom{k-1}{0},\\ \\binom{k-1}{1},\\ \\dots,\\ \\binom{k-1}{k-1}$$</div>
+<p>By the binomial theorem, these counts add up to</p>
+<div class="math-box" data-say="Adding up all those binomial coefficients gives exactly 2 to the power k − 1.">$$\\sum_{i=0}^{k-1}\\binom{k-1}{i} = 2^{k-1}$$</div>
+<p>Setting that total equal to the sample size and solving for \\(k\\):</p>
+<div class="math-box" data-say="Setting that total equal to the sample size n and solving for k gives Sturges' rule: k equals 1 plus log base 2 of n.">$$n = 2^{k-1} \\;\\Rightarrow\\; k = 1 + \\log_2 n$$</div>
+<p>The derivation shows the rule's weakness: it assumes roughly normal data. For skewed or two-peaked data like the quiz scores, it often gives too few bins, which is why you should always try a few widths.</p>`,
+defend:[
+{q:`Why did you choose that bin width for your histogram?`,a:`I started with a rule of thumb (Sturges' rule in R's default) and then compared several widths to see which features were stable. Features that appear across reasonable widths are real; features that come and go are noise or artifacts. I report the width I used.`},
+{q:`Why a box plot or violin plot instead of a bar chart of means?`,a:`A bar of means hides the distribution: two groups with the same mean can differ in spread, skew and outliers. Box and violin plots show the median, spread and shape, which helps readers judge whether a mean-based test is reasonable.`}],
+read:'Nield, <i>Grokking Statistics</i>, Chapter 2: "Real-world example with tornadoes."',
+next:['3.1 A probability crash course','3-1-probability.html']
+});
+</script>
+</body></html>
