@@ -69,7 +69,7 @@ phd:{research:'Data-quality decisions are researcher degrees of freedom: choices
 report:'Preregister or prespecify outlier and exclusion rules, report how many cases each rule affected, and present a sensitivity analysis with and without them. Describe missing data by variable and the method used to handle it.',
 reviewers:'"Were your exclusion rules decided before you saw the results?" and "Is your missing data mechanism plausibly MAR?" are standard committee questions.',
 readings:['Leys, C., et al. (2013). Detecting outliers: Do not use standard deviation around the mean, use absolute deviation around the median. <i>Journal of Experimental Social Psychology, 49</i>(4), 764–766.','Enders, C. K. (2022). <i>Applied Missing Data Analysis</i> (2nd ed.). Guilford.']},
-r2:{title:'Screening the survey for outliers and missing data', data:'school_survey.csv', pkgs:['dplyr','tidyr'],
+r2:{title:'Screening the survey for outliers and missing data', data:'school_survey.csv', pkgs:['dplyr','tidyr','ggplot2'],
 intro:`<p>Before testing the program effect, you'll screen the data the way a careful analyst would: flag outliers with two rules, count missing values, and check whether students with missing post-test data differ from students without it. That last check decides how much you can trust a complete-case analysis.</p>`,
 code2:String.raw`
 library(dplyr, warn.conflicts = FALSE)
@@ -118,7 +118,15 @@ t.test(stigma_pre ~ missing_post, data = survey)$p.value |> round(3)
 # 5. Listwise deletion: how many students survive a typical model?
 nrow(survey)
 survey |> drop_na(stigma_post, help_intent, family_support) |> nrow()
-`, expected2:"  stigma_pre_min stigma_pre_max stigma_post_min stigma_post_max mhl_pre_min\n1              1           4.75               1               5           1\n  mhl_pre_max sleep_hrs_min sleep_hrs_max counselor_visits_min\n1          20           4.5            12                    0\n  counselor_visits_max\n1                   20\n[1] 2\nlower upper \n 4.55 11.35 \n[1] 3\n25% 50% 75% \n  0   0   2 \n[1] 36\n# A tibble: 8 \u00d7 3\n  variable    n_missing   pct\n  <chr>           <int> <dbl>\n1 stig1              36   6  \n2 stig2              36   6  \n3 stig3              36   6  \n4 stig4              36   6  \n5 stigma_post        36   6  \n6 mhl_post           36   6  \n7 help_intent        65  10.8\n8 sought_help        36   6  \n# A tibble: 2 \u00d7 2\n  condition pct_missing\n  <chr>           <dbl>\n1 CRMHL             5.7\n2 control           6.3\n# A tibble: 2 \u00d7 5\n  missing_post     n stigma_pre mhl_pre pct_first_gen\n  <lgl>        <int>      <dbl>   <dbl>         <dbl>\n1 FALSE          564       2.88    9.83          56  \n2 TRUE            36       2.97    9.56          33.3\n[1] 0.505\n[1] 600\n[1] 535\n", plots:[],
+
+# 6. See the outlier rules: a box plot marks points beyond Tukey's fences
+library(ggplot2)
+ggplot(survey, aes(x = factor(grade), y = counselor_visits)) +
+  geom_boxplot(fill = "#7a5af0", alpha = 0.3, outlier.colour = "#e8643c") +
+  labs(x = "Grade", y = "Counselor visits",
+       title = "Points beyond the fences: real students, not errors") +
+  theme_minimal(base_size = 14)
+`, expected2:"  stigma_pre_min stigma_pre_max stigma_post_min stigma_post_max mhl_pre_min\n1              1           4.75               1               5           1\n  mhl_pre_max sleep_hrs_min sleep_hrs_max counselor_visits_min\n1          20           4.5            12                    0\n  counselor_visits_max\n1                   20\n[1] 2\nlower upper \n 4.55 11.35 \n[1] 3\n25% 50% 75% \n  0   0   2 \n[1] 36\n# A tibble: 8 \u00d7 3\n  variable    n_missing   pct\n  <chr>           <int> <dbl>\n1 stig1              36   6  \n2 stig2              36   6  \n3 stig3              36   6  \n4 stig4              36   6  \n5 stigma_post        36   6  \n6 mhl_post           36   6  \n7 help_intent        65  10.8\n8 sought_help        36   6  \n# A tibble: 2 \u00d7 2\n  condition pct_missing\n  <chr>           <dbl>\n1 CRMHL             5.7\n2 control           6.3\n# A tibble: 2 \u00d7 5\n  missing_post     n stigma_pre mhl_pre pct_first_gen\n  <lgl>        <int>      <dbl>   <dbl>         <dbl>\n1 FALSE          564       2.88    9.83          56  \n2 TRUE            36       2.97    9.56          33.3\n[1] 0.505\n[1] 600\n[1] 535\n\nAttaching package: \u2018ggplot2\u2019\n\nThe following objects are masked _by_ \u2018.GlobalEnv\u2019:\n\n    labs, theme_minimal\n\n", plots:["../assets/plots/2-3-data-quality-1.png"],
 task:'Repeat step 4 for <code>help_intent</code>, which has more missing values. Do students missing <code>help_intent</code> differ on baseline literacy (<code>mhl_pre</code>)?'},
 practice(R,S){
  const t=R.int(0,3);

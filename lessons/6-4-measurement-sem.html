@@ -78,7 +78,7 @@ phd:{research:'Measurement is foundational for culturally relevant research: a s
 report:'Report reliability (omega preferred, alpha for comparability), the CFA model, estimator (e.g., WLSMV for ordinal items), fit indices (χ², CFI, TLI, RMSEA, SRMR) and the invariance steps tested, with decision criteria.',
 reviewers:'"Why omega rather than alpha?" "Was the scale validated in your population?" and "Did you establish invariance before comparing groups?"',
 readings:['McNeish, D. (2018). Thanks coefficient alpha, we\'ll take it from here. <i>Psychological Methods, 23</i>(3), 412–433.','Kline, R. B. (2016). <i>Principles and Practice of Structural Equation Modeling</i> (4th ed.). Guilford.','Putnick, D. L., &amp; Bornstein, M. H. (2016). Measurement invariance conventions and reporting. <i>Developmental Review, 41</i>, 71–90.']},
-r2:{title:'Measuring stigma well, then modeling the CRMHL pathway', data:'school_survey.csv', pkgs:['dplyr','lavaan'],
+r2:{title:'Measuring stigma well, then modeling the CRMHL pathway', data:'school_survey.csv', pkgs:['dplyr','lavaan','ggplot2'],
 intro:`<p>The post-program stigma score is the mean of four items. You'll check how reliable it is (Cronbach's α and McDonald's ω), fit a confirmatory factor model, test whether the items work the same way for English-speaking and multilingual students (measurement invariance), and finally fit a structural equation model in which CRMHL lowers latent stigma, which in turn raises help-seeking intention.</p>`,
 code2:String.raw`
 library(dplyr, warn.conflicts = FALSE)
@@ -125,7 +125,18 @@ round(fitMeasures(sem_fit, c("chisq", "df", "cfi", "rmsea", "srmr")), 3)
 pe <- parameterEstimates(sem_fit)
 pe[pe$label != "", c("label", "est", "se", "pvalue", "ci.lower", "ci.upper")] |>
   mutate(across(where(is.numeric), ~ round(.x, 3)))
-`, expected2:"      stig1 stig2 stig3 stig4\nstig1  1.00  0.51  0.52  0.55\nstig2  0.51  1.00  0.51  0.55\nstig3  0.52  0.51  1.00  0.53\nstig4  0.55  0.55  0.53  1.00\n[1] 0.817\n chisq     df pvalue    cfi  rmsea   srmr \n 0.485  2.000  0.785  1.000  0.000  0.004 \n    rhs est.std    se\n1 stig1   0.721 0.027\n2 stig2   0.721 0.027\n3 stig3   0.709 0.027\n4 stig4   0.756 0.025\n[1] 0.817\n\nChi-Squared Difference Test\n\n           Df    AIC    BIC  Chisq Chisq diff RMSEA Df diff Pr(>Chisq)\nconfigural  4 5226.4 5330.4 6.5591                                    \nmetric      7 5222.0 5313.1 8.1837     1.6246     0       3     0.6538\nscalar     10 5217.0 5295.0 9.1229     0.9392     0       3     0.8160\nchisq    df   cfi rmsea  srmr \n1.306 8.000 1.000 0.000 0.005 \n      label    est    se pvalue ci.lower ci.upper\n5         a -0.426 0.061   0.00   -0.546   -0.306\n6         b -0.909 0.099   0.00   -1.103   -0.715\n7         c  0.220 0.107   0.04    0.010    0.431\n22 indirect  0.387 0.066   0.00    0.258    0.516\n23    total  0.607 0.109   0.00    0.395    0.820\n", plots:[],
+
+
+# Standardized loadings with 95% CIs
+library(ggplot2)
+std[std$op == "=~", ] |>
+  ggplot(aes(x = est.std, y = rhs)) +
+  geom_pointrange(aes(xmin = ci.lower, xmax = ci.upper), colour = "#c2185b") +
+  xlim(0, 1) +
+  labs(x = "Standardized loading on latent stigma", y = NULL,
+       title = "Each item reflects the stigma factor about equally") +
+  theme_minimal(base_size = 14)
+`, expected2:"      stig1 stig2 stig3 stig4\nstig1  1.00  0.51  0.52  0.55\nstig2  0.51  1.00  0.51  0.55\nstig3  0.52  0.51  1.00  0.53\nstig4  0.55  0.55  0.53  1.00\n[1] 0.817\n chisq     df pvalue    cfi  rmsea   srmr \n 0.485  2.000  0.785  1.000  0.000  0.004 \n    rhs est.std    se\n1 stig1   0.721 0.027\n2 stig2   0.721 0.027\n3 stig3   0.709 0.027\n4 stig4   0.756 0.025\n[1] 0.817\n\nChi-Squared Difference Test\n\n           Df    AIC    BIC  Chisq Chisq diff RMSEA Df diff Pr(>Chisq)\nconfigural  4 5226.4 5330.4 6.5591                                    \nmetric      7 5222.0 5313.1 8.1837     1.6246     0       3     0.6538\nscalar     10 5217.0 5295.0 9.1229     0.9392     0       3     0.8160\nchisq    df   cfi rmsea  srmr \n1.306 8.000 1.000 0.000 0.005 \n      label    est    se pvalue ci.lower ci.upper\n5         a -0.426 0.061   0.00   -0.546   -0.306\n6         b -0.909 0.099   0.00   -1.103   -0.715\n7         c  0.220 0.107   0.04    0.010    0.431\n22 indirect  0.387 0.066   0.00    0.258    0.516\n23    total  0.607 0.109   0.00    0.395    0.820\n\nAttaching package: \u2018ggplot2\u2019\n\nThe following objects are masked _by_ \u2018.GlobalEnv\u2019:\n\n    labs, theme_minimal\n\n", plots:["../assets/plots/6-4-measurement-sem-1.png"],
 task:'Add literacy to the pathway: <code>mhl_post ~ crmhl</code> and <code>help_intent ~ mhl_post</code>, with labels, and define a second indirect effect through literacy. Which pathway carries more of the program\'s effect on help-seeking intention?'},
 practice(R,S){
  const t=R.int(0,3);

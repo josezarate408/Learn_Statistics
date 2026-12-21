@@ -65,7 +65,7 @@ phd:{research:'Dissertations often test several outcomes (stigma, knowledge, hel
 report:'State your primary outcome, the correction method for families of tests, and label exploratory analyses as exploratory. Report all outcomes you measured, not only the significant ones.',
 reviewers:'"How many tests did you run?" and "Was this outcome specified in advance?" Selective reporting is one of the most common critiques in peer review.',
 readings:['Simmons, J. P., Nelson, L. D., &amp; Simonsohn, U. (2011). False-positive psychology. <i>Psychological Science, 22</i>(11), 1359–1366.','Benjamini, Y., &amp; Hochberg, Y. (1995). Controlling the false discovery rate. <i>Journal of the Royal Statistical Society: Series B, 57</i>(1), 289–300.']},
-r2:{title:'Many outcomes, many subgroups: controlling errors in the CRMHL data', data:'school_survey.csv', pkgs:['dplyr','tidyr'],
+r2:{title:'Many outcomes, many subgroups: controlling errors in the CRMHL data', data:'school_survey.csv', pkgs:['dplyr','tidyr','ggplot2'],
 intro:`<p>Real evaluations test many things: several outcomes, several subgroups. You'll run the program comparison on five outcomes and in five language groups, see how quickly the number of tests grows, and apply Bonferroni, Holm and Benjamini–Hochberg corrections. A final simulation shows how often subgroup "findings" appear when the program does nothing.</p>`,
 code2:String.raw`
 library(dplyr, warn.conflicts = FALSE)
@@ -107,7 +107,21 @@ fishing <- replicate(1000, {
   c(any_raw = any(ps < .05), any_holm = any(p.adjust(ps, "holm") < .05))
 })
 rowMeans(fishing)
-`, expected2:"           outcome        p bonferroni     holm       BH\n1      stigma_post 1.49e-12   7.46e-12 5.97e-12 3.73e-12\n2         mhl_post 2.71e-13   1.36e-12 1.36e-12 1.36e-12\n3      help_intent 7.65e-08   3.82e-07 2.29e-07 1.27e-07\n4        sleep_hrs 5.94e-01   1.00e+00 7.70e-01 5.94e-01\n5 counselor_visits 3.85e-01   1.00e+00 7.70e-01 4.81e-01\n# A tibble: 5 \u00d7 5\n  home_language     n  diff     p p_holm\n  <chr>         <int> <dbl> <dbl>  <dbl>\n1 English         182 0.432 0.019  0.057\n2 Other            58 0.29  0.416  0.416\n3 Spanish         174 0.76  0      0.001\n4 Tagalog          60 0.855 0.012  0.046\n5 Vietnamese       61 0.652 0.041  0.082\n  tests  FWER\n1     1 0.050\n2     5 0.226\n3    10 0.401\n4    25 0.723\n any_raw any_holm \n   0.239    0.066 \n", plots:[],
+
+
+# 5. Subgroup estimates with 95% CIs: overlapping intervals, different p-values
+library(ggplot2)
+survey |> filter(!is.na(help_intent)) |> group_by(home_language) |>
+  summarise(tt = list(t.test(help_intent[condition == "CRMHL"], help_intent[condition == "control"]))) |>
+  mutate(est = sapply(tt, function(x) diff(rev(x$estimate))),
+         lo = sapply(tt, function(x) x$conf.int[1]), hi = sapply(tt, function(x) x$conf.int[2])) |>
+  ggplot(aes(x = est, y = home_language)) +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  geom_pointrange(aes(xmin = lo, xmax = hi), colour = "#2f6fe0") +
+  labs(x = "Program effect on help-seeking intention (95% CI)", y = NULL,
+       title = "Subgroup effects: compare intervals, not significance labels") +
+  theme_minimal(base_size = 14)
+`, expected2:"           outcome        p bonferroni     holm       BH\n1      stigma_post 1.49e-12   7.46e-12 5.97e-12 3.73e-12\n2         mhl_post 2.71e-13   1.36e-12 1.36e-12 1.36e-12\n3      help_intent 7.65e-08   3.82e-07 2.29e-07 1.27e-07\n4        sleep_hrs 5.94e-01   1.00e+00 7.70e-01 5.94e-01\n5 counselor_visits 3.85e-01   1.00e+00 7.70e-01 4.81e-01\n# A tibble: 5 \u00d7 5\n  home_language     n  diff     p p_holm\n  <chr>         <int> <dbl> <dbl>  <dbl>\n1 English         182 0.432 0.019  0.057\n2 Other            58 0.29  0.416  0.416\n3 Spanish         174 0.76  0      0.001\n4 Tagalog          60 0.855 0.012  0.046\n5 Vietnamese       61 0.652 0.041  0.082\n  tests  FWER\n1     1 0.050\n2     5 0.226\n3    10 0.401\n4    25 0.723\n any_raw any_holm \n   0.239    0.066 \n\nAttaching package: \u2018ggplot2\u2019\n\nThe following objects are masked _by_ \u2018.GlobalEnv\u2019:\n\n    labs, theme_minimal\n\n", plots:["../assets/plots/3-2-errors-1.png"],
 task:'In step 4, change the grouping to <code>grade</code> (3 groups) and then to <code>school_id</code> (20 groups). How does the chance of at least one false "finding" change?'},
 practice(R,S){
  const t=R.int(0,3);

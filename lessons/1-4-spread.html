@@ -55,7 +55,7 @@ sd(class_b0)    # jumps a lot
 IQR(class_b0)   # barely moves
 `, expected:"[1] 25\n[1] 5\n[1] 8.638061\n[1] 9.75\n[1] 15.33125\n[1] 10.5\n"},
 task:'Compute the standard deviation of <code>c(2, 4, 4, 4, 5, 5, 7, 9)</code> by hand with the formula, then check it with <code>sd()</code>.',
-r2:{title:'Spread and your first descriptive statistics table', data:'school_survey.csv', pkgs:['dplyr','tidyr'],
+r2:{title:'Spread and your first descriptive statistics table', data:'school_survey.csv', pkgs:['dplyr','tidyr','ggplot2'],
 intro:`<p>Nearly every paper has a "Table 1" of descriptive statistics. You'll build one for the main study variables in a single pipeline, compare spread across conditions with three different measures, and check the variance formula against <code>var()</code>.</p>`,
 code2:String.raw`
 library(dplyr, warn.conflicts = FALSE)
@@ -94,7 +94,16 @@ c(by_hand = sum((x - mean(x))^2) / (length(x) - 1), var = var(x))
 s <- survey$stigma_post
 sprintf("Post-program stigma averaged %.2f (SD = %.2f) on a 1-5 scale.",
         mean(s, na.rm = TRUE), sd(s, na.rm = TRUE))
-`, expected2:"# A tibble: 6 \u00d7 8\n  variable        n     M    SD   Mdn   IQR   Min   Max\n  <chr>       <int> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>\n1 help_intent   535  4.76  1.29  5      2     1    7   \n2 mhl_post      564 11.3   3.67 11      5     0   20   \n3 mhl_pre       600  9.82  2.91 10      4     1   20   \n4 sleep_hrs     600  7.91  1.19  7.9    1.7   4.5 12   \n5 stigma_post   564  2.65  0.72  2.75   1     1    5   \n6 stigma_pre    600  2.88  0.73  3      1     1    4.75\n# A tibble: 2 \u00d7 4\n  condition    SD   IQR   MAD\n  <chr>     <dbl> <dbl> <dbl>\n1 CRMHL     0.693  1    0.741\n2 control   0.692  0.75 0.741\n sleep visits \n  0.15   1.79 \n by_hand      var \n1.404867 1.404867 \n[1] \"Post-program stigma averaged 2.65 (SD = 0.72) on a 1-5 scale.\"\n", plots:[],
+
+# Spread you can see: box plots by condition
+library(ggplot2)
+ggplot(subset(survey, !is.na(stigma_post)), aes(x = condition, y = stigma_post)) +
+  geom_boxplot(fill = "#e8643c", alpha = 0.3, width = 0.5, outlier.colour = "#e8643c") +
+  geom_jitter(width = 0.12, alpha = 0.15) +
+  labs(x = NULL, y = "Post-program stigma (1-5)",
+       title = "Median, quartiles and spread of stigma by condition") +
+  theme_minimal(base_size = 14)
+`, expected2:"# A tibble: 6 \u00d7 8\n  variable        n     M    SD   Mdn   IQR   Min   Max\n  <chr>       <int> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>\n1 help_intent   535  4.76  1.29  5      2     1    7   \n2 mhl_post      564 11.3   3.67 11      5     0   20   \n3 mhl_pre       600  9.82  2.91 10      4     1   20   \n4 sleep_hrs     600  7.91  1.19  7.9    1.7   4.5 12   \n5 stigma_post   564  2.65  0.72  2.75   1     1    5   \n6 stigma_pre    600  2.88  0.73  3      1     1    4.75\n# A tibble: 2 \u00d7 4\n  condition    SD   IQR   MAD\n  <chr>     <dbl> <dbl> <dbl>\n1 CRMHL     0.693  1    0.741\n2 control   0.692  0.75 0.741\n sleep visits \n  0.15   1.79 \n by_hand      var \n1.404867 1.404867 \n[1] \"Post-program stigma averaged 2.65 (SD = 0.72) on a 1-5 scale.\"\n\nAttaching package: \u2018ggplot2\u2019\n\nThe following objects are masked _by_ \u2018.GlobalEnv\u2019:\n\n    labs, theme_minimal\n\n", plots:["../assets/plots/1-4-spread-1.png"],
 task:'Add <code>"counselor_visits"</code> to <code>vars</code>. Looking at the table, which variables would you describe with M and SD, and which with Mdn and IQR?'},
 practice(R,S){
  const n=R.int(4,5),v=R.ints(n,1,12),m=S.mean(v),d=v.map(x=>x-m),ss=S.sum(d.map(x=>x*x)),va=ss/(n-1),sd=Math.sqrt(va),t=R.int(0,2);

@@ -62,7 +62,7 @@ phd:{research:'Universal mental health screening in schools is a direct applicat
 report:'For screening or diagnostic accuracy studies, report sensitivity, specificity, PPV and NPV with confidence intervals, the reference standard and the prevalence in your sample (STARD guidelines).',
 reviewers:'"What happens to students who screen positive but don\'t have the condition?" False positives have practical and ethical costs your design should address.',
 readings:['Gigerenzer, G., &amp; Hoffrage, U. (1995). How to improve Bayesian reasoning without instruction: Frequency formats. <i>Psychological Review, 102</i>(4), 684–704.']},
-r2:{title:'Probabilities from the CRMHL survey: joint, marginal and conditional', data:'school_survey.csv', pkgs:['dplyr'],
+r2:{title:'Probabilities from the CRMHL survey: joint, marginal and conditional', data:'school_survey.csv', pkgs:['dplyr','ggplot2'],
 intro:`<p>Probabilities in research usually come from tables of counts. You'll turn condition × help-seeking into joint, marginal and conditional probabilities, check whether help-seeking is independent of condition, and then apply Bayes' theorem to a universal screening scenario in a school of 600 students.</p>`,
 code2:String.raw`
 library(dplyr, warn.conflicts = FALSE)
@@ -99,7 +99,19 @@ screen <- function(prev, sens = 0.85, spec = 0.90, N = 600) {
     PPV = round(true_pos / (true_pos + false_pos), 2))
 }
 rbind(screen(0.05), screen(0.15), screen(0.30))
-`, expected2:"         sought_help\ncondition   0   1 Sum\n  CRMHL   173 110 283\n  control 212  69 281\n  Sum     385 179 564\n         sought_help\ncondition     0     1\n  CRMHL   0.307 0.195\n  control 0.376 0.122\n         sought_help\ncondition     0     1\n  CRMHL   0.611 0.389\n  control 0.754 0.246\n         joint if_independent \n         0.195          0.159 \n# A tibble: 2 \u00d7 3\n  high_stigma     n p_help\n  <lgl>       <int>  <dbl>\n1 FALSE         419  0.329\n2 TRUE          145  0.283\n     prev true_pos false_pos  PPV\n[1,] 0.05       26        57 0.31\n[2,] 0.15       76        51 0.60\n[3,] 0.30      153        42 0.78\n", plots:[],
+
+# 7. Picture the conditional probabilities
+library(ggplot2)
+d |> group_by(condition) |>
+  summarise(p = mean(sought_help), n = n(), se = sqrt(p * (1 - p) / n)) |>
+  ggplot(aes(x = condition, y = p)) +
+  geom_col(fill = "#7a5af0", width = 0.55) +
+  geom_errorbar(aes(ymin = p - 1.96 * se, ymax = p + 1.96 * se), width = 0.12) +
+  scale_y_continuous(labels = function(x) paste0(round(100 * x), "%"), limits = c(0, 0.5)) +
+  labs(x = NULL, y = "P(sought help | condition)",
+       title = "Conditional probability of seeking help, with 95% CIs") +
+  theme_minimal(base_size = 14)
+`, expected2:"         sought_help\ncondition   0   1 Sum\n  CRMHL   173 110 283\n  control 212  69 281\n  Sum     385 179 564\n         sought_help\ncondition     0     1\n  CRMHL   0.307 0.195\n  control 0.376 0.122\n         sought_help\ncondition     0     1\n  CRMHL   0.611 0.389\n  control 0.754 0.246\n         joint if_independent \n         0.195          0.159 \n# A tibble: 2 \u00d7 3\n  high_stigma     n p_help\n  <lgl>       <int>  <dbl>\n1 FALSE         419  0.329\n2 TRUE          145  0.283\n     prev true_pos false_pos  PPV\n[1,] 0.05       26        57 0.31\n[2,] 0.15       76        51 0.60\n[3,] 0.30      153        42 0.78\n\nAttaching package: \u2018ggplot2\u2019\n\nThe following objects are masked _by_ \u2018.GlobalEnv\u2019:\n\n    labs, theme_minimal\n\n", plots:["../assets/plots/2-4-probability-1.png"],
 task:'Compute P(sought help | first-generation) and P(sought help | not first-generation) with <code>prop.table(table(d$first_gen, d$sought_help), 1)</code>. Is help-seeking independent of first-generation status?'},
 practice(R,S){
  const t=R.int(0,3);

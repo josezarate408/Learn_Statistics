@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Probability distributions</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'2.7', level:2, topic:'Probability distributions', title:'Probability distributions',
+question:'Which shape does chance take, and how do I get probabilities from it?',
+intro:`<p>Every statistical test compares your result with a <b>probability distribution</b>: a model of how values would vary by chance. Five distributions do almost all the work in this course: the binomial for counts of yes/no outcomes, the normal for continuous measurements and averages, and the t, chi-square and F distributions for test statistics. Here you'll explore their shapes and find tail probabilities, the areas that become p-values.</p>`,
+predict:{q:'is a value of 2.2 more surprising under the normal distribution, or under a t distribution with 5 degrees of freedom?', options:['Under the normal: the area beyond 2.2 is smaller','Under the t: the area beyond 2.2 is smaller','The two areas are the same'], answer:0,
+ go:'Pick a distribution, move the sliders, and watch the shaded tail area. Compare the normal with t at 5 df, then raise the df.',
+ reveal:'The t distribution has heavier tails, so values far from 0 are more common under it: about 8% of a t(5) distribution lies beyond ±2.2, compared with about 3% of the normal. A value of 2.2 is therefore more surprising under the normal. As df grows, t approaches the normal.'},
+lab(el,A){
+ const st=A.state; st.dist=st.dist||'normal'; st.p1=st.p1||5; st.p2=st.p2||20; st.cut=st.cut||2.2; const seen=st.seen||(st.seen={});
+ const svg=A.svg(el,250,'Probability distribution with a shaded tail');
+ const set=A.stats(el,[{id:'tail',label:'Shaded probability',color:'var(--a)'},{id:'mv',label:'Mean, SD'}]);
+ const info={
+  normal:{lo:-4,hi:4,f:x=>A.S.dnorm(x),tail:c=>2*(1-A.S.pnorm(Math.abs(c))),two:true,mv:()=>'0, 1',lab:'two tails beyond ±cutoff'},
+  t:{lo:-4,hi:4,f:x=>A.S.dt(x,st.p1),tail:c=>2*(1-A.S.pt(Math.abs(c),st.p1)),two:true,mv:()=>st.p1>2?'0, '+Math.sqrt(st.p1/(st.p1-2)).toFixed(2):'0, undefined',lab:'two tails beyond ±cutoff'},
+  chisq:{lo:0,hi:()=>Math.max(12,st.p1*3),f:x=>A.S.dchisq(x,st.p1),tail:c=>1-A.S.pchisq(c,st.p1),two:false,mv:()=>st.p1+', '+Math.sqrt(2*st.p1).toFixed(2),lab:'right tail beyond cutoff'},
+  F:{lo:0,hi:()=>5,f:x=>A.S.df(x,st.p1,st.p2),tail:c=>1-A.S.pf(c,st.p1,st.p2),two:false,mv:()=>st.p2>2?(st.p2/(st.p2-2)).toFixed(2)+', –':'–',lab:'right tail beyond cutoff'},
+  binom:{binom:true,mv:()=>(st.p1*st.p2/100).toFixed(1)+', '+Math.sqrt(st.p1*st.p2/100*(1-st.p2/100)).toFixed(2),lab:'P(X ≥ cutoff)'}};
+ const draw=w=>{const d=info[st.dist];let h='';
+  if(d.binom){const n=st.p1,p=st.p2/100,x=A.D.scale(-0.5,n+0.5,24,w-16),ps=[];for(let k=0;k<=n;k++)ps.push(A.S.dbinom(k,n,p));const ym=Math.max(...ps),c=Math.round(st.cut);
+   ps.forEach((v,k)=>{const y=210-190*v/ym,bw=Math.max(2,(x(1)-x(0))*0.8);h+=`<rect x="${x(k)-bw/2}" y="${y}" width="${bw}" height="${210-y}" fill="${k>=c?'var(--a)':'var(--b)'}" opacity="${k>=c?1:.55}"/>`});
+   h+=A.D.axis(x,0,n,Math.max(1,Math.ceil(n/10)),210,w,'number of successes');set('tail',(1-A.S.pbinom(c-1,n,p)).toFixed(4));}
+  else{const lo=d.lo,hi=typeof d.hi==='function'?d.hi():d.hi,x=A.D.scale(lo,hi,24,w-16),N=240,xs=[];for(let i=0;i<=N;i++)xs.push(lo+(hi-lo)*i/N);
+   const ys=xs.map(d.f),ym=Math.max(...ys.filter(isFinite),0.4),y=v=>210-190*Math.min(v,ym)/ym,c=st.cut;
+   const inTail=v=>d.two?Math.abs(v)>=Math.abs(c):v>=c;let path='',sh='';
+   xs.forEach((v,i)=>{if(!isFinite(ys[i]))return;path+=(path?'L':'M')+x(v)+','+y(ys[i]);if(inTail(v))sh+=`<line x1="${x(v)}" y1="210" x2="${x(v)}" y2="${y(ys[i])}" stroke="var(--a)" stroke-width="${(w-40)/N+0.6}" opacity=".55"/>`});
+   if(st.dist==='t'){let pn='';xs.forEach(v=>{pn+=(pn?'L':'M')+x(v)+','+y(A.S.dnorm(v))});h+=`<path d="${pn}" fill="none" stroke="var(--mute)" stroke-dasharray="5 4" stroke-width="2"/><text x="${w-20}" y="24" text-anchor="end" font-size="12" fill="var(--mute)">dashed: normal</text>`}
+   h+=sh+`<path d="${path}" fill="none" stroke="var(--b)" stroke-width="3"/>`+A.D.axis(x,lo,hi,(hi-lo)>8?Math.ceil((hi-lo)/8):1,210,w,'');set('tail',d.tail(c).toFixed(4));}
+  set('mv',d.mv());svg.innerHTML=h;};
+ const re=A.resize(svg,draw);
+ const b=A.div(el,'btns'),names={normal:'Normal',t:'t',chisq:'Chi-square',F:'F',binom:'Binomial'};
+ const ctl=A.div(el);
+ const build=()=>{ctl.innerHTML='';const d=st.dist;
+  if(d==='t'||d==='chisq')A.slider(ctl,{id:'p1',label:'Degrees of freedom',min:1,max:60,value:Math.min(st.p1,60),on:v=>{st.p1=v;A.save();re();check()}});
+  if(d==='F'){A.slider(ctl,{id:'p1',label:'df numerator',min:1,max:10,value:Math.min(st.p1,10),on:v=>{st.p1=v;A.save();re()}});A.slider(ctl,{id:'p2',label:'df denominator',min:2,max:100,value:Math.max(2,st.p2),on:v=>{st.p2=v;A.save();re()}})}
+  if(d==='binom'){A.slider(ctl,{id:'p1',label:'Number of trials n',min:1,max:60,value:Math.min(st.p1,60),on:v=>{st.p1=v;A.save();re()}});A.slider(ctl,{id:'p2',label:'Probability p (%)',min:1,max:99,value:st.p2,fmt:v=>v+'%',on:v=>{st.p2=v;A.save();re()}})}
+  const hi=d==='chisq'?60:d==='F'?5:d==='binom'?60:4;
+  A.slider(ctl,{id:'cut',label:'Cutoff',min:d==='binom'?0:0,max:hi,step:d==='binom'?1:0.1,value:Math.min(st.cut,hi),on:v=>{st.cut=v;A.save();re();check()}});};
+ const check=()=>{seen[st.dist]=1;if(st.dist==='t')seen.tdf=Math.max(seen.tdf||0,st.p1);A.save();if(seen.normal&&seen.t&&Object.keys(seen).length>=4)A.done();else A.say('Compare at least the normal and the t, then try one more distribution.');};
+ Object.keys(names).forEach(k=>A.button(b,names[k],()=>{st.dist=k;if(k==='binom'){st.p1=20;st.p2=30;st.cut=10}else if(k==='F'){st.p1=3;st.p2=40;st.cut=2.8}else if(k==='chisq'){st.p1=3;st.cut=7.8}else{st.p1=5;st.cut=2.2}A.save();build();re();check()},k===st.dist?'primary':''));
+ build();re();
+},
+mathTitle:'Five distributions and where they come from',
+math:`<p><b>Binomial.</b> The number of "successes" \\(X\\) in \\(n\\) independent yes/no trials, each with probability \\(p\\):</p>
+<div class="math-box" data-say="The probability of exactly k successes is n choose k, times p to the k, times 1 minus p to the n minus k.">$$P(X = k) = \\binom{n}{k}\\,p^{k}(1-p)^{n-k}, \\qquad E[X] = np, \\qquad \\text{Var}(X) = np(1-p)$$</div>
+<p>Example: if 25% of students seek help, the chance that exactly 7 of a class of 28 do is \\(\\binom{28}{7}(0.25)^7(0.75)^{21} \\approx 0.17\\).</p>
+<p><b>Normal.</b> A symmetric bell curve with mean \\(\\mu\\) and SD \\(\\sigma\\):</p>
+<div class="math-box" data-say="The normal density is 1 over sigma times the square root of 2 pi, times e to the minus one half of x minus mu over sigma, squared.">$$f(x) = \\frac{1}{\\sigma\\sqrt{2\\pi}}\\,e^{-\\frac{1}{2}\\left(\\frac{x-\\mu}{\\sigma}\\right)^2}$$</div>
+<p>About 68% of values fall within 1 SD of the mean, 95% within 1.96 SD and 99.7% within 3 SD.</p>
+<p><b>Three distributions built from normals.</b> If \\(Z_1, \\dots, Z_k\\) are independent standard normal variables:</p>
+<ul class="steps"><li><b>Chi-square</b> with \\(k\\) df is the sum of their squares, \\(\\chi^2_k = Z_1^2 + \\dots + Z_k^2\\). Mean \\(k\\), always positive, right-skewed. It's the distribution of chi-square tests (Chapter 3.6) and of sample variances.</li>
+<li><b>t</b> with \\(k\\) df is a standard normal divided by the square root of an independent chi-square over its df, \\(T = Z/\\sqrt{\\chi^2_k/k}\\). It's the distribution of t-tests (Chapter 3.3).</li>
+<li><b>F</b> with \\((k_1, k_2)\\) df is a ratio of two independent chi-squares, each divided by its df, \\(F = (\\chi^2_{k_1}/k_1)/(\\chi^2_{k_2}/k_2)\\). It's the distribution of ANOVA and regression F tests (Chapter 4.1). A \\(t_k\\) value squared is an \\(F_{1,k}\\) value.</li></ul>
+<h3>Four R functions for every distribution</h3>
+<p><code>d</code> gives the density or probability (<code>dbinom</code>), <code>p</code> the cumulative probability below a value (<code>pnorm</code>, <code>pt</code>), <code>q</code> the value with a given probability below it (<code>qt(0.975, 19)</code> = 2.09), and <code>r</code> random draws (<code>rnorm</code>).</p>`,
+r:{code:String.raw`
+# Binomial: 28 students, each seeks help with probability 0.25
+dbinom(7, size = 28, prob = 0.25)          # exactly 7
+1 - pbinom(9, size = 28, prob = 0.25)      # 10 or more
+c(mean = 28 * 0.25, sd = sqrt(28 * 0.25 * 0.75))
+
+# Normal: stigma scores with mean 2.9 and SD 0.7
+pnorm(4, mean = 2.9, sd = 0.7, lower.tail = FALSE)   # share above 4
+qnorm(c(0.025, 0.975), mean = 2.9, sd = 0.7)         # middle 95%
+
+# t, chi-square and F critical values you'll use in later chapters
+round(c(t_19 = qt(0.975, 19), t_200 = qt(0.975, 200), z = qnorm(0.975)), 3)
+round(c(chisq_1 = qchisq(0.95, 1), chisq_4 = qchisq(0.95, 4)), 3)
+round(qf(0.95, df1 = 3, df2 = 40), 3)
+
+# Check a definition by simulation: the sum of 3 squared normals is chi-square(3)
+set.seed(7)
+sims <- replicate(10000, sum(rnorm(3)^2))
+round(c(mean_sim = mean(sims), mean_theory = 3,
+        share_above_7.81 = mean(sims > qchisq(0.95, 3))), 3)
+`, expected:"[1] 0.171883\n[1] 0.1384535\n    mean       sd \n7.000000 2.291288 \n[1] 0.05804157\n[1] 1.528025 4.271975\n t_19 t_200     z \n2.093 1.972 1.960 \nchisq_1 chisq_4 \n  3.841   9.488 \n[1] 2.839\n        mean_sim      mean_theory share_above_7.81 \n           3.043            3.000            0.052 \n"},
+task:'Use <code>pt()</code> to find the two-sided probability beyond ±2.2 for 5, 30 and 1000 degrees of freedom, and compare with <code>2 * pnorm(-2.2)</code>.',
+terms:[['Probability distribution','A model listing the possible values of a variable and how likely each is.'],['Discrete vs. continuous','Discrete variables take countable values (number of visits); continuous ones take any value in a range (sleep hours).'],['Density','For a continuous variable, the height of the curve; probabilities are areas under it.'],['Cumulative probability','The probability of a value at or below a given point, P(X ≤ x).'],['Quantile (critical value)','The value with a given probability below it, such as 1.96 for 0.975 of the normal.'],['Degrees of freedom','The parameter that sets the shape of t, chi-square and F distributions.'],['Overdispersion','More variation in counts than a simple model (binomial or Poisson) predicts, often because of clustering.']],
+r2:{title:'Which distributions fit the CRMHL data?', data:'school_survey.csv', pkgs:['dplyr','ggplot2'],
+intro:`<p>Distributions are models, and models can be checked against data. You'll compare school-level help-seeking counts with a binomial model, baseline stigma with a normal model, and counselor visits with a Poisson model. Where the data don't fit, the mismatch tells you something real about the study.</p>`,
+code2:String.raw`
+library(dplyr, warn.conflicts = FALSE)
+library(ggplot2)
+survey <- read.csv("school_survey.csv")
+
+# 1. Binomial: if every student had the same chance of seeking help,
+#    how much would school counts vary?
+p_hat <- mean(survey$sought_help, na.rm = TRUE)
+by_school <- survey |> filter(!is.na(sought_help)) |>
+  group_by(school_id, condition) |> summarise(n = n(), k = sum(sought_help), .groups = "drop")
+round(c(p_hat = p_hat,
+        observed_var_of_k = var(by_school$k),
+        binomial_var = mean(by_school$n) * p_hat * (1 - p_hat)), 3)
+# Within condition, the variation is closer to binomial (but still larger):
+by_school |> group_by(condition) |>
+  summarise(p = sum(k) / sum(n), observed_var = var(k), binomial_var = mean(n) * p * (1 - p)) |>
+  mutate(across(where(is.numeric), ~ round(.x, 2)))
+
+# 2. Normal: does a normal model describe baseline stigma?
+m <- mean(survey$stigma_pre); s <- sd(survey$stigma_pre)
+round(c(observed_above_4 = mean(survey$stigma_pre > 4),
+        normal_model_above_4 = pnorm(4, m, s, lower.tail = FALSE)), 3)
+ggplot(survey, aes(x = stigma_pre)) +
+  geom_histogram(aes(y = after_stat(density)), bins = 20, fill = "grey75", colour = "white") +
+  stat_function(fun = dnorm, args = list(mean = m, sd = s), colour = "#7a5af0", linewidth = 1) +
+  labs(x = "Baseline stigma", y = "Density", title = "Baseline stigma with a fitted normal curve") +
+  theme_minimal()
+
+# 3. Poisson: counts with variance equal to the mean
+v <- survey$counselor_visits
+round(c(mean = mean(v), variance = var(v)), 2)        # variance far above the mean: overdispersed
+round(rbind(observed = prop.table(table(factor(pmin(v, 5), levels = 0:5))),
+            poisson  = c(dpois(0:4, mean(v)), 1 - ppois(4, mean(v)))), 3)
+`, expected2:"\nAttaching package: \u2018ggplot2\u2019\n\nThe following objects are masked _by_ \u2018.GlobalEnv\u2019:\n\n    labs, theme_minimal\n\n            p_hat observed_var_of_k      binomial_var \n            0.317            12.682             6.109 \n# A tibble: 2 \u00d7 4\n  condition     p observed_var binomial_var\n  <chr>     <dbl>        <dbl>        <dbl>\n1 CRMHL      0.39        10.4          6.72\n2 control    0.25         6.99         5.21\n    observed_above_4 normal_model_above_4 \n               0.037                0.063 \n    mean variance \n    1.37     5.96 \n             0     1     2     3     4     5\nobserved 0.543 0.175 0.097 0.058 0.050 0.077\npoisson  0.255 0.348 0.238 0.108 0.037 0.013\n", plots:["../assets/plots/2-7-distributions-1.png"],
+task:'Compare the observed share of students with 0 counselor visits with the Poisson prediction. Then try a negative binomial model: <code>dnbinom(0, size = 0.5, mu = mean(v))</code>. Which fits better?'},
+practice(R,S){
+ const t=R.int(0,4);
+ if(t===0){const n=R.pick([10,12,15,20,25,28]),p=R.pick([0.1,0.2,0.25,0.3,0.4,0.5]),k=R.int(0,Math.min(n,Math.round(n*p)+3));const v=S.dbinom(k,n,p);return{q:`<p>Each of ${n} students independently seeks help with probability ${p}. What is the probability that <b>exactly ${k}</b> do? Give four decimals.</p>`,a:+v.toFixed(4),hint:'four decimals',tol:0.00011,sol:`<b>${v.toFixed(4)}.</b> \\(\\binom{${n}}{${k}}(${p})^{${k}}(${+(1-p).toFixed(2)})^{${n-k}} = ${S.choose(n,k)} \\times ${Math.pow(p,k).toExponential(3)} \\times ${Math.pow(1-p,n-k).toExponential(3)} = ${v.toFixed(4)}\\). In R: <code>dbinom(${k}, ${n}, ${p})</code>.`}}
+ if(t===1){const n=R.pick([20,28,40,50,100,200]),p=R.pick([0.1,0.2,0.25,0.3,0.4,0.5]),w=R.int(0,1);const v=w?Math.sqrt(n*p*(1-p)):n*p;return{q:`<p>X is binomial with n = ${n} and p = ${p}. What is its <b>${w?'standard deviation':'mean'}</b>? Give two decimals.</p>`,a:+v.toFixed(2),hint:'two decimals',tol:0.011,sol:`<b>${v.toFixed(2)}.</b> ${w?`\\(\\sqrt{np(1-p)} = \\sqrt{${n} \\times ${p} \\times ${+(1-p).toFixed(2)}} = ${v.toFixed(2)}\\)`:`\\(np = ${n} \\times ${p} = ${v.toFixed(2)}\\)`}.`}}
+ if(t===2){const m=+(R.int(20,40)/10).toFixed(1),s=+(R.int(5,10)/10).toFixed(1),x=+(m+R.pick([-1,1])*R.int(3,20)/10).toFixed(1),above=x>m;const pr=above?1-S.pnorm((x-m)/s):S.pnorm((x-m)/s);return{q:`<p>If stigma scores are approximately normal with mean ${m} and SD ${s}, what share of students score <b>${above?'above':'below'} ${x}</b>? Give three decimals.</p>`,a:+pr.toFixed(3),hint:'three decimals',tol:0.0021,sol:`<b>${pr.toFixed(3)}.</b> z = (${x} − ${m})/${s} = ${((x-m)/s).toFixed(2)}, and the normal area ${above?'above':'below'} it is ${pr.toFixed(3)}. In R: <code>pnorm(${x}, ${m}, ${s}${above?', lower.tail = FALSE':''})</code>. In practice m and s are estimates from your sample, so this is an approximation.`}}
+ if(t===3){const k=R.int(1,8),c=+(S.qchisq(0.95,k)).toFixed(2);return{q:`<p>What is the 95th percentile of a chi-square distribution with ${k} df (the critical value for a test at α = .05)? Give two decimals.</p>`,a:c,hint:'two decimals',tol:0.011,sol:`<b>${c}.</b> In R: <code>qchisq(0.95, ${k})</code>. Notice it's always a little above the df when the df is large: the mean of a chi-square is its df, and its SD is \\(\\sqrt{2k}\\).`}}
+ const df=R.pick([2,3,4,5,10,20,30]),tv=+(R.int(15,30)/10).toFixed(1),tp=2*(1-S.pt(tv,df)),zp=2*(1-S.pnorm(tv));return{q:`<p>What is the two-sided probability beyond ±${tv} for a t distribution with ${df} df? Give three decimals.</p>`,a:+tp.toFixed(3),hint:'three decimals',tol:0.0021,sol:`<b>${tp.toFixed(3)}.</b> In R: <code>2 * pt(-${tv}, ${df})</code>. The normal would give ${zp.toFixed(3)}; the t tail is heavier, especially with few df.`};
+},
+chapterTitle:'Probability distributions: models of chance',
+chapter:`<p>When you ask whether a result could be due to chance, you need a precise description of what chance produces. A <b>probability distribution</b> is that description: it lists the possible values of a quantity and how likely each is. Every p-value in this course is an area under a distribution, and every confidence interval uses one of its quantiles. Five distributions cover nearly everything an applied researcher does: the binomial, the normal, and three distributions derived from the normal, the t, the chi-square and the F. This chapter explains what each describes, where it comes from, and how to get probabilities from it in R.</p>
+
+<h3>Random variables, discrete and continuous</h3>
+<p>A <b>random variable</b> is a quantity whose value depends on chance: the number of students in a class who seek help, the stigma score of a randomly chosen student, the t statistic from a study. <b>Discrete</b> random variables take countable values, and their distribution assigns a probability to each value; these probabilities sum to 1. <b>Continuous</b> random variables can take any value in a range, and their distribution is a curve called a <b>density</b>. For a continuous variable, the probability of any single exact value is zero; probabilities are <i>areas</i> under the density between two points, and the whole area is 1.</p>
+<p>Every distribution has a <b>mean</b> (its expected value, the long-run average) and a <b>variance</b>. These are population quantities, often written with Greek letters. As always in this course, you'll estimate them from samples.</p>
+
+<h3>The binomial distribution</h3>
+<p>Many outcomes in school mental health are yes/no: sought help or not, screened positive or not. If n students each independently have the same probability p of a "yes", the number of yeses X follows a <b>binomial distribution</b>:</p>
+<p>\\(P(X = k) = \\binom{n}{k} p^k (1-p)^{n-k}\\)</p>
+<p>The formula has two parts. \\(p^k(1-p)^{n-k}\\) is the probability of one particular sequence with k yeses and n − k noes. \\(\\binom{n}{k}\\), read "n choose k", counts how many such sequences there are. The mean is np and the variance np(1 − p).</p>
+<div class="example"><b>Worked example</b>Suppose 25% of students seek help in a year. In a class of 28, the expected number is 28 × 0.25 = 7, with an SD of \\(\\sqrt{28 \\times 0.25 \\times 0.75} \\approx 2.3\\). The probability of exactly 7 is about 0.17, and the probability of 10 or more is about 0.14. A class with 10 help-seekers is not unusual by chance alone.</div>
+<p>The binomial rests on two assumptions that often fail in real data: every trial has the same p, and trials are independent. Students in the same school share teachers, counselors and norms, so help-seeking varies more between schools than a binomial predicts. That extra variation, <b>overdispersion</b>, is exactly what you'll see in the R lab, and it's the reason multilevel models exist (Chapter 6.2).</p>
+
+<h3>The normal distribution</h3>
+<p>The <b>normal distribution</b> is the symmetric bell curve described by its mean μ and SD σ. Its density is</p>
+<p>\\(f(x) = \\dfrac{1}{\\sigma\\sqrt{2\\pi}}\\, e^{-\\frac{1}{2}\\left(\\frac{x-\\mu}{\\sigma}\\right)^2}\\)</p>
+<p>The exponent is minus half the squared z-score, so the density falls off quickly as values move away from the mean: about 68% of the area lies within 1 SD, 95% within 1.96 SD, and 99.7% within 3 SD. The <b>standard normal</b> has mean 0 and SD 1; any normal variable becomes standard normal when you convert it to z-scores.</p>
+<p>The normal matters for two reasons. Some measurements are roughly normal, such as heights and many scale scores, though real data are often skewed or bounded. More importantly, by the central limit theorem (Chapter 2.5), <i>averages and sums</i> are approximately normal for large samples whatever the shape of the data. Since most estimates (means, differences, regression slopes) are built from sums, the normal describes their sampling distributions. The binomial itself becomes approximately normal when np and n(1 − p) are both reasonably large, which is why large-sample tests for proportions use z.</p>
+<div class="warn"><b>Common mistake</b>Assuming your data must be normal for a test to work. What tests usually need is an approximately normal <i>sampling distribution</i> of the estimate, which the CLT often provides. Check the data's shape anyway (Chapter 3.7), because skew and outliers still matter in small samples.</div>
+
+<h3>The chi-square distribution</h3>
+<p>Take k independent standard normal values, square each and add them up. The result follows a <b>chi-square distribution</b> with k degrees of freedom, \\(\\chi^2_k\\). Because it's a sum of squares, it's never negative; it's right-skewed, with mean k and variance 2k, and becomes more symmetric as k grows. Chi-square distributions appear whenever we sum squared standardized discrepancies: comparing observed with expected counts in a table (Chapter 3.6), comparing nested models with likelihood-ratio tests (Chapter 6.4), and describing the sampling distribution of a variance, since \\((n-1)s^2/\\sigma^2 \\sim \\chi^2_{n-1}\\) for normal data.</p>
+
+<h3>The t distribution</h3>
+<p>Divide a standard normal value by the square root of an independent chi-square value over its degrees of freedom, and the ratio follows a <b>t distribution</b> with those df:</p>
+<p>\\(T = \\dfrac{Z}{\\sqrt{\\chi^2_k / k}}\\)</p>
+<p>This is exactly the structure of a t statistic: the numerator is the standardized estimate, and the denominator reflects the uncertainty in estimating the SD from the sample (Chapter 3.1 shows the algebra). The t distribution looks like the normal but has heavier tails, so extreme values are more common. Its SD is \\(\\sqrt{k/(k-2)}\\) for k &gt; 2. With 5 df, about 8% of the distribution lies beyond ±2.2, against about 3% for the normal; with 30 df, about 3.6%; with 1,000 df, the two are almost identical.</p>
+
+<h3>The F distribution</h3>
+<p>The ratio of two independent chi-square variables, each divided by its df, follows an <b>F distribution</b> with two df parameters:</p>
+<p>\\(F = \\dfrac{\\chi^2_{k_1}/k_1}{\\chi^2_{k_2}/k_2}\\)</p>
+<p>Since a variance estimate is a scaled chi-square, a ratio of two variance estimates follows an F distribution when both estimate the same population variance. That's the logic of ANOVA and of F tests in regression (Chapter 4.1): under H₀, the between-group and within-group variance estimates agree and F is near 1. A t value with k df, squared, follows \\(F_{1,k}\\), which is why a two-group ANOVA reproduces the t-test.</p>
+<div class="note"><b>How the family fits together</b>Normal → square and sum → chi-square. Normal ÷ √(chi-square/df) → t. Chi-square/df ÷ chi-square/df → F. Learn these three constructions and the test statistics of the next chapters stop being separate facts.</div>
+
+<h3>Other distributions you'll meet</h3>
+<ul class="steps">
+<li>The <b>Poisson</b> describes counts of events with no fixed upper limit, such as counselor visits, with variance equal to its mean. Real counts are usually overdispersed, so the <b>negative binomial</b>, which allows a larger variance, often fits better (Chapter 6.1).</li>
+<li>The <b>uniform</b> gives every value in a range equal probability. When H₀ is true, p-values are uniform between 0 and 1 (Chapter 3.1).</li>
+<li>The <b>beta</b> describes proportions between 0 and 1, and is the standard prior for a proportion in Bayesian analysis (Chapter 6.6).</li>
+</ul>
+
+<h3>Getting probabilities in R</h3>
+<p>R uses the same four prefixes for every distribution. <code>d</code> gives the probability of an exact value for discrete distributions or the density height for continuous ones: <code>dbinom(7, 28, 0.25)</code>. <code>p</code> gives the cumulative probability at or below a value: <code>pnorm(1.96)</code> is 0.975. <code>q</code> inverts it, returning the value with a given probability below it: <code>qt(0.975, 19)</code> is 2.09. <code>r</code> draws random values: <code>rchisq(1000, 3)</code>. For upper tails use <code>lower.tail = FALSE</code> or 1 minus the cumulative probability. For a discrete distribution, be careful with "at least": P(X ≥ 10) is <code>1 - pbinom(9, n, p)</code>, not <code>1 - pbinom(10, n, p)</code>.</p>
+
+<div class="research"><b>In research</b>Choosing a model for an outcome means choosing a distribution: normal errors for scale scores, binomial for help-seeking yes/no, negative binomial for counselor visits. In the CRMHL data, the binomial model badly underpredicts how much help-seeking varies between schools when the conditions are pooled, because the program changes p in half the schools. Within each condition the fit is closer, though counts still vary more than the binomial predicts, a sign that schools differ for other reasons too. Checking a distributional assumption against data is a habit that catches modeling mistakes before reviewers do.</div>
+
+<div class="summary"><b>Summary</b><ul>
+<li>A distribution lists possible values and their probabilities; for continuous variables, probabilities are areas under a density.</li>
+<li>Binomial: counts of yes/no outcomes, mean np, variance np(1 − p); assumes equal p and independence.</li>
+<li>Normal: symmetric bell curve; describes sampling distributions of averages via the CLT.</li>
+<li>Chi-square: sums of squared standard normals; used for tables and variances.</li>
+<li>t: normal divided by √(chi-square/df); heavier tails than the normal, approaching it as df grows.</li>
+<li>F: ratio of two chi-squares over their df; used in ANOVA and regression; t² = F with 1 numerator df.</li>
+<li>In R: d (density), p (cumulative), q (quantile), r (random) for every distribution.</li>
+<li>Check distributional models against data; overdispersion often signals clustering.</li></ul></div>`,
+quiz:[
+ {q:'Which distribution describes the number of students, out of 30, who screen positive if each has the same probability?',o:['Normal','Binomial','F'],a:1,w:'A count of yes/no outcomes from a fixed number of independent trials with equal probability is binomial.'},
+ {q:'A chi-square distribution with 4 df has mean:',o:['0','4','16'],a:1,w:'The mean of a chi-square distribution equals its degrees of freedom.'},
+ {q:'Compared with the normal, a t distribution with 5 df has:',o:['Lighter tails','Heavier tails','A different center'],a:1,w:'Both are centered at 0, but the t has heavier tails because the SD was estimated.'},
+ {q:'In R, which gives P(X ≥ 10) for a binomial with n = 28, p = 0.25?',o:['1 - pbinom(10, 28, 0.25)','1 - pbinom(9, 28, 0.25)','dbinom(10, 28, 0.25)'],a:1,w:'pbinom(9) is P(X ≤ 9), so 1 minus it is P(X ≥ 10).'}],
+derive:`<p><b>Mean and variance of the binomial.</b> Write X as a sum of n independent indicators, \\(X = Y_1 + \\dots + Y_n\\), where \\(Y_i = 1\\) with probability p. Each indicator has</p>
+<div class="math-box" data-say="The expected value of each indicator is p, and its variance is p minus p squared, which is p times 1 minus p.">$$E[Y_i] = p, \\qquad \\text{Var}(Y_i) = E[Y_i^2] - p^2 = p - p^2 = p(1-p)$$</div>
+<p>because \\(Y_i^2 = Y_i\\) for a 0/1 variable. Expectations always add, and variances add for independent variables, so</p>
+<div class="math-box" data-say="The expected value of X is n times p, and its variance is n times p times 1 minus p.">$$E[X] = np, \\qquad \\text{Var}(X) = np(1-p)$$</div>
+<p>If students are clustered so that the \\(Y_i\\) are positively correlated, the covariance terms no longer vanish and the variance exceeds np(1 − p): overdispersion, derived.</p>
+<p><b>Why the chi-square has mean k and variance 2k.</b> For a standard normal Z, \\(E[Z^2] = \\text{Var}(Z) = 1\\), and the fourth moment is \\(E[Z^4] = 3\\), so \\(\\text{Var}(Z^2) = 3 - 1 = 2\\). Summing k independent squares gives mean k and variance 2k.</p>
+<p><b>Why t squared is F.</b> \\(T^2 = Z^2/(\\chi^2_k/k)\\). The numerator \\(Z^2\\) is \\(\\chi^2_1\\), which equals \\(\\chi^2_1/1\\), so \\(T^2\\) is a ratio of two independent chi-squares each divided by its df: by definition \\(F_{1,k}\\).</p>`,
+defend:[
+{q:`Why is a t distribution used for a t-test rather than the normal?`,a:`The test statistic divides the estimate by a standard error computed from the sample SD. That makes it a standard normal divided by the square root of an independent chi-square over its df, which is the definition of a t distribution. The heavier tails account for the uncertainty in the estimated SD, at every sample size.`},
+{q:`Your help-seeking counts vary more across schools than a binomial model predicts. What does that mean?`,a:`It's overdispersion: students in the same school are not independent with a common probability. Schools differ in their probability (here partly because of the program), so the counts vary more than np(1 − p). I'd model it with school-level random effects (a multilevel logistic model) or include school-level predictors.`},
+{q:`How are the chi-square, t and F distributions related?`,a:`All come from standard normals. A chi-square with k df is a sum of k squared standard normals. A t is a standard normal divided by the square root of an independent chi-square over its df. An F is a ratio of two independent chi-squares each divided by its df. So t² with k df is F with (1, k) df.`}],
+read:'Navarro, Foxcroft &amp; Faulkenberry, <i>Learning Statistics with JASP</i>, Chapter 6, Sections 6.4–6.6. Cohen, <i>Modern Statistics</i>, the chapters on probability distributions.',
+next:['3.1 Hypotheses and p-values','3-1-p-values.html']
+});
+</script>
+</body></html>

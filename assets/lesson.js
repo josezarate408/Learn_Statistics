@@ -26,6 +26,18 @@
   S.qt = (p, df) => { let lo = -60, hi = 60; for (let i = 0; i < 90; i++) { const m = (lo + hi) / 2; S.pt(m, df) < p ? lo = m : hi = m; } return (lo + hi) / 2; };
   S.pf = (f, d1, d2) => f <= 0 ? 0 : S.ibeta(d1 * f / (d1 * f + d2), d1 / 2, d2 / 2);
   S.welch = (x, y) => { const vx = S.var(x) / x.length, vy = S.var(y) / y.length, t = (S.mean(x) - S.mean(y)) / Math.sqrt(vx + vy), df = (vx + vy) ** 2 / (vx ** 2 / (x.length - 1) + vy ** 2 / (y.length - 1)); return { t, df, p: 2 * (1 - S.pt(Math.abs(t), df)) }; };
+  S.pgamma = (x, a) => { if (x <= 0) return 0; const gln = S.lgamma(a);
+    if (x < a + 1) { let ap = a, sum = 1 / a, del = sum; for (let n = 0; n < 500; n++) { ap++; del *= x / ap; sum += del; if (Math.abs(del) < Math.abs(sum) * 1e-14) break; } return sum * Math.exp(-x + a * Math.log(x) - gln); }
+    let b = x + 1 - a, c = 1 / 1e-300, d = 1 / b, h = d; for (let i = 1; i < 500; i++) { const an = -i * (i - a); b += 2; d = an * d + b; if (Math.abs(d) < 1e-300) d = 1e-300; c = b + an / c; if (Math.abs(c) < 1e-300) c = 1e-300; d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 1e-14) break; } return 1 - Math.exp(-x + a * Math.log(x) - gln) * h; };
+  S.pchisq = (x, k) => S.pgamma(x / 2, k / 2);
+  S.qchisq = (p, k) => { let lo = 0, hi = 1000; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; S.pchisq(m, k) < p ? lo = m : hi = m; } return (lo + hi) / 2; };
+  S.qf = (p, d1, d2) => { let lo = 0, hi = 1000; for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; S.pf(m, d1, d2) < p ? lo = m : hi = m; } return (lo + hi) / 2; };
+  S.choose = (n, k) => Math.round(Math.exp(S.lgamma(n + 1) - S.lgamma(k + 1) - S.lgamma(n - k + 1)));
+  S.dbinom = (k, n, p) => Math.exp(S.lgamma(n + 1) - S.lgamma(k + 1) - S.lgamma(n - k + 1) + k * Math.log(p) + (n - k) * Math.log(1 - p));
+  S.pbinom = (k, n, p) => { let s = 0; for (let i = 0; i <= k; i++) s += S.dbinom(i, n, p); return Math.min(1, s); };
+  S.dt = (x, df) => Math.exp(S.lgamma((df + 1) / 2) - S.lgamma(df / 2)) / Math.sqrt(df * Math.PI) * Math.pow(1 + x * x / df, -(df + 1) / 2);
+  S.dchisq = (x, k) => x <= 0 ? 0 : Math.exp((k / 2 - 1) * Math.log(x) - x / 2 - (k / 2) * Math.log(2) - S.lgamma(k / 2));
+  S.df = (x, d1, d2) => x <= 0 ? 0 : Math.exp(0.5 * (d1 * Math.log(d1 * x) + d2 * Math.log(d2) - (d1 + d2) * Math.log(d1 * x + d2)) - Math.log(x) - (S.lgamma(d1 / 2) + S.lgamma(d2 / 2) - S.lgamma((d1 + d2) / 2)));
   S.fmt = (v, d = 2) => (Math.abs(v) < 1e-12 ? 0 : v).toFixed(d);
   S.fp = p => p < 0.001 ? "< 0.001" : p.toFixed(3);
   S.esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -65,6 +77,9 @@
     document.documentElement.style.setProperty('--lv', LV[L.level] || LV[1]);
     try { localStorage.setItem('ls-last', JSON.stringify({ id: L.id, title: L.title, href: location.pathname.split('/').pop() })); const d = new Date(), k = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`, days = JSON.parse(localStorage.getItem('ls-days') || '[]'); if (!days.includes(k)) { days.push(k); localStorage.setItem('ls-days', JSON.stringify(days.slice(-400))); } } catch (e) { }
     const body = document.body;
+    const caps = (() => { const c = (L.r2 && L.r2.code2) || ''; const out = []; const re = /(?:\btitle|\bmain)\s*=\s*(?:sprintf\()?"([^"]+)"/g; let m; while ((m = re.exec(c))) out.push(m[1]); return out; })();
+    const figs = ((L.r2 && L.r2.plots) || []).map((src, k) => ({ src, cap: caps[k] || 'Output of the R lab' }));
+    const figHTML = (f, k) => `<figure class="fig"><img src="${f.src}" alt="${S.esc(f.cap)}" loading="lazy"><figcaption><b>Figure ${L.id}.${k + 1}.</b> ${S.esc(f.cap.replace(/%[.0-9]*f/g, '…'))}. <span class="mute">Drawn by the R lab with the CRMHL data; run the code to make it yourself.</span></figcaption></figure>`;
     const defs = [];
     const add = (id, title, html) => defs.push({ id, title, html });
     const mins = L.chapter ? Math.max(5, Math.round(L.chapter.replace(/<[^>]+>/g, ' ').split(/\s+/).length / 200)) : 0;
@@ -75,7 +90,8 @@
 <div class="lab locked" id="lab" aria-hidden="true"></div>
 <p class="fb" id="fb" aria-live="polite" aria-atomic="true">Pick an answer to unlock the simulation.</p>
 </div>${L.sample === false ? '' : '<p class="small mute" style="margin-top:8px">Data in the simulation are simulated for this lesson.</p>'}`);
-    if (L.chapter) add('chapter', L.chapterTitle || 'The chapter', `<p class="mute small">About ${mins} minutes of reading</p><div class="book">${L.chapter}</div>`);
+    const chap = (() => { if (!L.chapter) return ''; if (!figs.length) return L.chapter; const f = figHTML(figs[0], 0); const i = L.chapter.indexOf('<div class="example">'); if (i >= 0) { const j = L.chapter.indexOf('</div>', i) + 6; return L.chapter.slice(0, j) + f + L.chapter.slice(j); } const k = L.chapter.indexOf('<div class="summary">'); return k >= 0 ? L.chapter.slice(0, k) + f + L.chapter.slice(k) : L.chapter + f; })();
+    if (L.chapter) add('chapter', L.chapterTitle || 'The chapter', `<p class="mute small">About ${mins} minutes of reading</p><div class="book">${chap}</div>`);
     add('math-sec', 'The formulas: ' + L.mathTitle.charAt(0).toLowerCase() + L.mathTitle.slice(1), `<div id="math">${L.math}</div>`);
     if (L.derive) add('derive', 'Why it works: the derivation', `<p class="mute">Try to predict each step before you read it.</p>${L.derive}`);
     if (L.practice) add('practice', 'Practice problems', `<p>Every problem has fresh numbers. Work it out on paper first, then check your answer. Aim for a streak of five.</p>
@@ -94,7 +110,8 @@
 <textarea class="r" id="rcode2" spellcheck="false" style="min-height:320px"></textarea>
 <div class="btns"><button class="primary" id="run2">Run R code</button><button id="copy2">Copy code</button><button id="reset2">Reset</button></div>
 <div class="out" id="rout2" aria-live="polite">Output appears here. The first run installs ${(L.r2.pkgs || []).join(', ') || 'packages'}, which can take a minute or two.</div>
-<details class="exp"><summary>Show expected output</summary><pre class="out" id="rexp2"></pre>${(L.r2.plots || []).map(pl => `<img src="${pl}" alt="Expected plot" style="max-width:100%;border-radius:12px;border:1px solid var(--line);margin:0 0 10px">`).join('')}</details>
+<details class="exp"><summary>Show expected output</summary><pre class="out" id="rexp2"></pre></details>
+${figs.map((f, k) => figHTML(f, k)).join('')}
 ${L.r2.task ? `<p class="task"><b>Your turn:</b> ${L.r2.task}</p>` : ''}`);
     add('quiz-sec', 'Review questions', `<div id="qs"></div><p id="score" class="fb" aria-live="polite" aria-atomic="true"></p>`);
     if (L.defend) add('defend', 'Exam questions: defend your choices', `<p>Answer each question out loud or on paper first, then open the model answer.</p>${L.defend.map((d, i) => `<div class="q"><p>${i + 1}. ${d.q}</p><details class="exp"><summary>Show a model answer</summary><div class="why" style="margin:0 0 8px">${d.a}</div></details></div>`).join('')}`);
