@@ -27,6 +27,17 @@ When you open RStudio, you'll see four panes:
 
 
 
+::: {.box .worked}
+**Problem.** You type `sleep <- 7.5` and then `sleep * 2`. Which RStudio pane shows each thing that happens?
+
+1. You type the commands in the **Console** (bottom left), or in a script (top left) and run them.
+2. After `sleep <- 7.5`, the **Environment** pane (top right) lists `sleep` with value 7.5.
+3. `sleep * 2` prints `[1] 15` in the **Console**.
+4. If you later draw a plot, it appears in the **Plots** tab (bottom right).
+
+**Answer:** Commands and results in the Console, stored objects in Environment, pictures in Plots.
+:::
+
 ## Typing commands at the console
 
 The **console** is where you talk to R. You type a command after the `>` prompt, press Enter, and R answers. Let's start with arithmetic:
@@ -109,6 +120,41 @@ R follows the order of operations you learned in school (powers, then multiply a
 
 
 
+::: {.box .worked}
+**Problem.** A student slept 6, 7.5 and 8 hours on three nights. Use R as a calculator to find the total and the average.
+
+1. Total: add the three numbers.
+2. Average: divide the total by 3. Use brackets so R adds **before** dividing.
+
+
+
+```{.r}
+6 + 7.5 + 8
+```
+
+
+
+```{.output}
+[1] 21.5
+```
+
+
+
+```{.r}
+(6 + 7.5 + 8) / 3
+```
+
+
+
+```{.output}
+[1] 7.166667
+```
+
+
+
+**Answer:** 21.5 hours in total, about 7.17 hours a night. Without brackets, `6 + 7.5 + 8 / 3` gives 16.17, because R divides first.
+:::
+
 ### Your first error
 
 Let's make a mistake on purpose, because you'll make lots and that's fine:
@@ -131,6 +177,29 @@ R is saying "you tried to assign something to the number 10, and that makes no s
 
 ::: {.box .fun}
 Professional programmers see error messages constantly. If you go a whole day without one, you probably weren't coding.
+:::
+
+::: {.box .worked}
+**Problem.** You type `10 +` and press Enter. R shows a `+` prompt instead of an answer. Then you type `10 x 2` and get an error. What happened in each case?
+
+1. `10 +` is unfinished, so R waits for the rest: the `+` prompt means "keep going." Type `5` to finish, or press Esc to cancel.
+2. `10 x 2` fails because R doesn't use `x` for multiplication. It uses `*`.
+
+
+
+```{.r}
+10 * 2
+```
+
+
+
+```{.output}
+[1] 20
+```
+
+
+
+**Answer:** A `+` prompt means an unfinished command; "unexpected symbol" usually means a typo. Fix the typo and run it again.
 :::
 
 ## Storing a number as a variable
@@ -194,6 +263,32 @@ sales
 
 
 
+::: {.box .worked}
+**Problem.** A class has 28 students; 7 visited the counselor this month. Store both numbers and compute the percentage.
+
+
+
+```{.r}
+class_size <- 28
+visited <- 7
+pct <- visited / class_size * 100
+pct
+```
+
+
+
+```{.output}
+[1] 25
+```
+
+
+
+1. `<-` stores a value under a name.
+2. `pct` reuses the stored values, so if `visited` changes to 9 you only update one line.
+
+**Answer:** 25% of the class visited the counselor.
+:::
+
 ### Naming rules
 
 - Names can use letters, numbers, dots and underscores: `test_score`, `score2`, `mean.sleep`.
@@ -221,6 +316,17 @@ Error in eval(expr, envir, enclos): object 'Sales' not found
 `[1] 3`. The first line stores 12 under the name `apples` and prints nothing; the second divides it by 4.
 
 </details>
+
+::: {.box .worked}
+**Problem.** Which names work in R? (a) `test score`; (b) `2nd_quiz`; (c) `quiz_2`; (d) `Quiz2` and `quiz2`.
+
+1. (a) Spaces aren't allowed → use `test_score`.
+2. (b) Names can't start with a number → use `quiz_2nd`.
+3. (c) Works: letters, numbers and underscores, starting with a letter.
+4. (d) Both work, but they are **different** objects, because R is case-sensitive.
+
+**Answer:** Only (c) and (d) work, and the two names in (d) are separate objects.
+:::
 
 ## Using functions
 
@@ -302,6 +408,41 @@ round(3.14159)
 
 
 
+::: {.box .worked}
+**Problem.** Round 7.1666 to one decimal, then find the square root of 49.
+
+
+
+```{.r}
+round(7.1666, digits = 1)
+```
+
+
+
+```{.output}
+[1] 7.2
+```
+
+
+
+```{.r}
+sqrt(49)
+```
+
+
+
+```{.output}
+[1] 7
+```
+
+
+
+1. A function has a name followed by brackets: `round(...)`.
+2. Inside go the **arguments**: the number, and `digits = 1` to say how many decimals.
+
+**Answer:** 7.2 and 7.
+:::
+
 ### Getting help
 
 Every function has a help page. Type a question mark before its name:
@@ -315,6 +456,16 @@ Every function has a help page. Type a question mark before its name:
 
 
 The help page lists the arguments, their defaults, and examples at the bottom. The examples are usually the fastest way to understand a function: copy one and run it.
+
+::: {.box .worked}
+**Problem.** You want `round()` to keep 2 decimals, but you forget the argument's name. How do you find it?
+
+1. Type `?round` (or `help(round)`) in the Console.
+2. The Help pane shows **Usage**: `round(x, digits = 0)`. The argument is called `digits`, and its default is 0.
+3. Use it: `round(3.14159, digits = 2)` gives 3.14.
+
+**Answer:** `?function_name` opens the help page; the **Usage** and **Arguments** sections tell you what you can change.
+:::
 
 ### Functions inside functions
 
@@ -336,6 +487,42 @@ round(sqrt(10), 2)
 
 First `sqrt(10)` gives 3.162278, then `round(..., 2)` gives 3.16.
 
+::: {.box .worked}
+**Problem.** Compute the square root of 50 rounded to 2 decimals in one line, then in two steps.
+
+
+
+```{.r}
+round(sqrt(50), 2)
+```
+
+
+
+```{.output}
+[1] 7.07
+```
+
+
+
+```{.r}
+r <- sqrt(50)
+round(r, 2)
+```
+
+
+
+```{.output}
+[1] 7.07
+```
+
+
+
+1. R works from the **inside out**: `sqrt(50)` = 7.0711, then `round(…, 2)` = 7.07.
+2. The two-step version is easier to read when lines get long.
+
+**Answer:** 7.07 either way.
+:::
+
 ## Letting RStudio help you
 
 RStudio has three features that save a lot of typing and mistakes:
@@ -343,6 +530,16 @@ RStudio has three features that save a lot of typing and mistakes:
 - **Tab completion.** Type the first few letters of a function or variable and press Tab; RStudio offers to finish it. This also prevents typos.
 - **History.** Press the up arrow in the console to bring back your previous commands.
 - **Auto-closing.** Type `(` and RStudio adds the matching `)`, so you don't forget it.
+
+::: {.box .worked}
+**Problem.** You've stored `sleep_hours_monday` and want to type it again without typos. How can RStudio help?
+
+1. Type the first few letters, `sleep_h`, then press **Tab**.
+2. RStudio offers a list of matching names; pick one with the arrow keys and Enter.
+3. The same works for function names: type `roun` + Tab to get `round()` and see its arguments.
+
+**Answer:** Tab completion saves typing and prevents spelling mistakes.
+:::
 
 ## Storing many numbers as a vector
 
@@ -415,6 +612,51 @@ max(quiz)
 
 
 
+::: {.box .worked}
+**Problem.** Five students' quiz scores are 8, 6, 9, 7 and 10. Store them together and find how many there are, their total and their average.
+
+
+
+```{.r}
+quiz <- c(8, 6, 9, 7, 10)
+length(quiz)
+```
+
+
+
+```{.output}
+[1] 5
+```
+
+
+
+```{.r}
+sum(quiz)
+```
+
+
+
+```{.output}
+[1] 40
+```
+
+
+
+```{.r}
+mean(quiz)
+```
+
+
+
+```{.output}
+[1] 8
+```
+
+
+
+**Answer:** 5 scores, total 40, average 8. `c()` "combines" values into one vector.
+:::
+
 ### Getting values out with square brackets
 
 Each value has a position: 1st, 2nd, 3rd and so on. Square brackets `[ ]` pull out values by position. This is called **indexing**.
@@ -434,7 +676,7 @@ quiz[2]           # the 2nd value
 
 
 ```{.output}
-[1] 15
+[1] 6
 ```
 
 
@@ -446,7 +688,7 @@ quiz[c(1, 3)]     # the 1st and 3rd values
 
 
 ```{.output}
-[1] 18 20
+[1] 8 9
 ```
 
 
@@ -458,7 +700,7 @@ quiz[2:4]         # positions 2 through 4
 
 
 ```{.output}
-[1] 15 20 12
+[1] 6 9 7
 ```
 
 
@@ -470,7 +712,7 @@ quiz[-1]          # everything EXCEPT the 1st
 
 
 ```{.output}
-[1] 15 20 12 17
+[1]  6  9  7 10
 ```
 
 
@@ -503,6 +745,51 @@ rep("absent", 3)
 
 
 
+::: {.box .worked}
+**Problem.** Using `quiz <- c(8, 6, 9, 7, 10)`, get (a) the third score, (b) the first two scores, (c) everything except the second score.
+
+
+
+```{.r}
+quiz <- c(8, 6, 9, 7, 10)
+quiz[3]
+```
+
+
+
+```{.output}
+[1] 9
+```
+
+
+
+```{.r}
+quiz[1:2]
+```
+
+
+
+```{.output}
+[1] 8 6
+```
+
+
+
+```{.r}
+quiz[-2]
+```
+
+
+
+```{.output}
+[1]  8  9  7 10
+```
+
+
+
+**Answer:** (a) 9; (b) 8 and 6; (c) 8, 9, 7, 10. A minus sign drops a position.
+:::
+
 ### Doing math on a whole vector
 
 Arithmetic on a vector happens to **every** value at once. Suppose the quiz was out of 20 and you want percentages:
@@ -516,12 +803,45 @@ quiz / 20 * 100
 
 
 ```{.output}
-[1]  90  75 100  60  85
+[1] 40 30 45 35 50
 ```
 
 
 
 No loop, no repeating yourself. This is one of R's superpowers.
+
+::: {.box .worked}
+**Problem.** The quiz was out of 10. Turn `quiz <- c(8, 6, 9, 7, 10)` into percentages, then add a 1-point bonus to everyone.
+
+
+
+```{.r}
+quiz <- c(8, 6, 9, 7, 10)
+quiz / 10 * 100
+```
+
+
+
+```{.output}
+[1]  80  60  90  70 100
+```
+
+
+
+```{.r}
+quiz + 1
+```
+
+
+
+```{.output}
+[1]  9  7 10  8 11
+```
+
+
+
+**Answer:** 80, 60, 90, 70, 100 percent; with the bonus, 9, 7, 10, 8, 11. R applies the math to every value at once.
+:::
 
 ## Storing text
 
@@ -583,6 +903,39 @@ paste("Hi", names)      # glue text together
 Forget the quotes and R thinks you mean a variable name: `greeting <- Hello` gives "object 'Hello' not found". Text always needs quotes; variable names never do.
 :::
 
+::: {.box .worked}
+**Problem.** Store three home languages, count them, and check how many characters each name has.
+
+
+
+```{.r}
+lang <- c("English", "Spanish", "Vietnamese")
+length(lang)
+```
+
+
+
+```{.output}
+[1] 3
+```
+
+
+
+```{.r}
+nchar(lang)
+```
+
+
+
+```{.output}
+[1]  7  7 10
+```
+
+
+
+**Answer:** 3 languages, with 7, 7 and 10 characters. Text always goes inside quotes.
+:::
+
 ## TRUE or FALSE
 
 A **logical** value is either `TRUE` or `FALSE`. You get them by asking R questions with comparison operators:
@@ -608,7 +961,7 @@ quiz >= 17
 
 
 ```{.output}
-[1]  TRUE FALSE  TRUE FALSE  TRUE
+[1] FALSE FALSE FALSE FALSE FALSE
 ```
 
 
@@ -624,7 +977,7 @@ sum(quiz >= 17)     # how many students scored 17 or more
 
 
 ```{.output}
-[1] 3
+[1] 0
 ```
 
 
@@ -636,10 +989,58 @@ mean(quiz >= 17)    # what proportion did
 
 
 ```{.output}
+[1] 0
+```
+
+
+
+::: {.box .worked}
+**Problem.** Which quiz scores in `c(8, 6, 9, 7, 10)` are at least 8? How many?
+
+
+
+```{.r}
+quiz <- c(8, 6, 9, 7, 10)
+quiz >= 8
+```
+
+
+
+```{.output}
+[1]  TRUE FALSE  TRUE FALSE  TRUE
+```
+
+
+
+```{.r}
+sum(quiz >= 8)
+```
+
+
+
+```{.output}
+[1] 3
+```
+
+
+
+```{.r}
+mean(quiz >= 8)
+```
+
+
+
+```{.output}
 [1] 0.6
 ```
 
 
+
+1. The comparison gives a TRUE/FALSE for each score.
+2. R counts TRUE as 1 and FALSE as 0, so `sum()` counts the TRUEs and `mean()` gives the share.
+
+**Answer:** 3 scores (60%) are at least 8.
+:::
 
 ### Picking values with a rule
 
@@ -654,7 +1055,7 @@ quiz[quiz >= 17]                 # the high scores
 
 
 ```{.output}
-[1] 18 20 17
+numeric(0)
 ```
 
 
@@ -676,6 +1077,40 @@ names[c(TRUE, FALSE, TRUE)]      # keep the 1st and 3rd names
 `sum(temps > 70)` is **3** (75, 82 and 90 are above 70). `temps[temps > 70]` gives the values themselves: **75 82 90**.
 
 </details>
+
+::: {.box .worked}
+**Problem.** Keep only the passing scores (7 or more) from `c(8, 6, 9, 7, 10)` and average them.
+
+
+
+```{.r}
+quiz <- c(8, 6, 9, 7, 10)
+passing <- quiz[quiz >= 7]
+passing
+```
+
+
+
+```{.output}
+[1]  8  9  7 10
+```
+
+
+
+```{.r}
+mean(passing)
+```
+
+
+
+```{.output}
+[1] 8.5
+```
+
+
+
+**Answer:** The passing scores are 8, 9, 7, 10, averaging 8.5. Putting a TRUE/FALSE rule in square brackets keeps only the TRUE positions.
+:::
 
 ## Missing values
 
@@ -731,6 +1166,51 @@ sum(is.na(hours))             # how many are missing?
 ```
 
 
+
+::: {.box .worked}
+**Problem.** One student was absent: `quiz <- c(8, NA, 9, 7, 10)`. Find the average of the students who took it, and count the missing.
+
+
+
+```{.r}
+quiz <- c(8, NA, 9, 7, 10)
+mean(quiz)
+```
+
+
+
+```{.output}
+[1] NA
+```
+
+
+
+```{.r}
+mean(quiz, na.rm = TRUE)
+```
+
+
+
+```{.output}
+[1] 8.5
+```
+
+
+
+```{.r}
+sum(is.na(quiz))
+```
+
+
+
+```{.output}
+[1] 1
+```
+
+
+
+**Answer:** A plain `mean()` gives `NA`, because one value is unknown. With `na.rm = TRUE` it's $(8 + 9 + 7 + 10)/4 = 8.5$, and 1 value is missing.
+:::
 
 ## Errors, warnings and getting help
 
@@ -808,6 +1288,16 @@ Error in mena(quiz): could not find function "mena"
 When stuck: (1) read the last line of the error, (2) check spelling and capitalization, (3) check every bracket and quote is closed, (4) copy the error message into a search engine. Someone has almost certainly had the same problem.
 :::
 
+::: {.box .worked}
+**Problem.** You run `Mean(quiz)` and get: `Error in Mean(quiz) : could not find function "Mean"`. Fix it.
+
+1. Read the **last** part of the message: R can't find a function called `Mean`.
+2. R is case-sensitive: the function is `mean`, lowercase.
+3. Run `mean(quiz)`.
+
+**Answer:** It was a capital-letter typo. "Could not find function" means a misspelled name or a package that isn't loaded.
+:::
+
 ## Packages: add-ons for R
 
 R comes with lots of functions, and thousands more live in free add-ons called **packages**. You install a package **once** per computer, then load it **every** session:
@@ -839,12 +1329,23 @@ psych::describe(quiz)
 
 ```{.output}
    vars n mean   sd median trimmed  mad min max range
-X1    1 5 16.4 3.05     17    16.4 2.97  12  20     8
-    skew kurtosis   se
-X1 -0.26    -1.72 1.36
+X1    1 4  8.5 1.29    8.5     8.5 1.48   7  10     3
+   skew kurtosis   se
+X1    0    -2.08 0.65
 ```
 
 
+
+::: {.box .worked}
+**Problem.** You want `describe()` from the `psych` package. What do you run, and how often?
+
+1. **Install** once per computer: `install.packages("psych")` (with quotes).
+2. **Load** once per session: `library(psych)` (no quotes needed).
+3. Then use it: `describe(c(8, 6, 9, 7, 10))`.
+4. Or skip loading with `psych::describe(...)`.
+
+**Answer:** Install once, load every session. Installing is buying the book; loading is taking it off the shelf.
+:::
 
 ## Quitting R
 

@@ -61,6 +61,32 @@ A script is a recipe. Anyone who has it, including you six months from now, can 
 The test of a good script: **close RStudio, reopen it, and run the script from top to bottom.** If it works, you're done. If it breaks, something you did by hand (typing in the console, clicking a menu) never made it into the script.
 :::
 
+::: {.box .worked}
+**Problem.** Write a short script that stores three students' sleep hours, computes the average and prints a sentence. Why a script instead of the Console?
+
+
+
+```{.r}
+# sleep_check.R: average sleep for three students
+sleep <- c(6.5, 8, 7)
+avg <- mean(sleep)
+cat("Average sleep:", round(avg, 1), "hours\n")
+```
+
+
+
+```{.output}
+Average sleep: 7.2 hours
+```
+
+
+
+1. Lines starting with `#` are **comments**: notes for humans that R ignores.
+2. Saving the script means you (or anyone) can re-run every step tomorrow and get the same answer.
+
+**Answer:** Average sleep is 7.2 hours. A script is a recipe; the Console is scrap paper.
+:::
+
 ## Projects and file paths
 
 When you load a file, R needs to know where it is. R looks in its **working directory**, a folder it treats as "here":
@@ -101,6 +127,15 @@ survey <- read.csv("C:/Users/JZ/Desktop/stuff/school_survey.csv")   # fragile: o
 Avoid `setwd()` with a long path at the top of your script. It breaks the moment someone else (or a new laptop) runs your code. Use a Project and relative paths instead.
 :::
 
+::: {.box .worked}
+**Problem.** Your project folder is `stats_project/`, with the data in `stats_project/data/survey.csv`. Your script runs from `stats_project/`. Write the path to read the file, and explain why `C:/Users/JZ/Desktop/survey.csv` is a bad idea.
+
+1. Use a **relative** path, starting from the project folder: `read.csv("data/survey.csv")`.
+2. An **absolute** path like `C:/Users/JZ/...` only exists on one computer; it breaks for a classmate, or for you on a new laptop.
+
+**Answer:** `read.csv("data/survey.csv")`. Keep everything inside one RStudio Project and use relative paths.
+:::
+
 ## Loading data
 
 The most common data file is a **CSV** ("comma-separated values"): a plain text table where commas separate the columns. Every spreadsheet program can save one. Load it with `read.csv()`:
@@ -121,6 +156,42 @@ Other file types need a package:
 | `.xlsx` (Excel) | `readxl` | `read_excel()` |
 | `.sav` (SPSS) | `haven` | `read_sav()` |
 | `.dta` (Stata) | `haven` | `read_dta()` |
+
+::: {.box .worked}
+**Problem.** Load the survey and report how many students and variables it has, and the first student's grade.
+
+
+
+```{.r}
+survey <- read.csv("school_survey.csv")
+dim(survey)
+```
+
+
+
+```{.output}
+[1] 600  20
+```
+
+
+
+```{.r}
+survey$grade[1]
+```
+
+
+
+```{.output}
+[1] 6
+```
+
+
+
+1. `dim()` gives rows (students) then columns (variables).
+2. `survey$grade[1]` takes the `grade` column, then its first value.
+
+**Answer:** 600 students and 20 variables; the first student is in grade 6.
+:::
 
 ### Look before you analyze
 
@@ -206,6 +277,55 @@ summary(survey$sleep_hrs)
 
 Check that the number of rows matches what you expected, that numbers are stored as numbers (`num` or `int`, not `chr`), and that minimums and maximums are possible.
 
+::: {.box .worked}
+**Problem.** Before analyzing `sleep_hrs`, check its type, range and any missing values. Is anything suspicious?
+
+
+
+```{.r}
+survey <- read.csv("school_survey.csv")
+class(survey$sleep_hrs)
+```
+
+
+
+```{.output}
+[1] "numeric"
+```
+
+
+
+```{.r}
+range(survey$sleep_hrs)
+```
+
+
+
+```{.output}
+[1]  4.5 12.0
+```
+
+
+
+```{.r}
+sum(is.na(survey$sleep_hrs))
+```
+
+
+
+```{.output}
+[1] 0
+```
+
+
+
+1. It's numeric, good.
+2. The range runs from 4.5 to 12 hours: plausible for students (no 0s or 99s, which would signal data-entry codes).
+3. No missing values.
+
+**Answer:** The column looks clean and ready to use.
+:::
+
 ## Data frames
 
 The survey is stored as a **data frame**: a table where each column is a vector (Chapter 3) and every column has the same length. Each row is one student (a **case**); each column is one **variable**.
@@ -215,6 +335,31 @@ The survey is stored as a **data frame**: a table where each column is a vector 
 ![A data frame is a table. Rows are cases (students); columns are variables. survey$sleep_hrs pulls out one column; survey[2, ] pulls out one row.](figures/ch04-dfpic-1.png)
 
 
+
+::: {.box .worked}
+**Problem.** Build a data frame for three students with name, grade and sleep, then add a column saying whether each slept at least 8 hours.
+
+
+
+```{.r}
+kids <- data.frame(name = c("Ana", "Ben", "Cy"), grade = c(6, 7, 7), sleep = c(8.5, 6.5, 8))
+kids$enough <- kids$sleep >= 8
+kids
+```
+
+
+
+```{.output}
+  name grade sleep enough
+1  Ana     6   8.5   TRUE
+2  Ben     7   6.5  FALSE
+3   Cy     7   8.0   TRUE
+```
+
+
+
+**Answer:** Ana and Cy slept at least 8 hours; Ben didn't. Each column is a vector, and all columns have the same length.
+:::
 
 ### Getting at columns and rows
 
@@ -301,6 +446,52 @@ nrow(eighth)
 
 
 
+::: {.box .worked}
+**Problem.** Using the `kids` data frame, get (a) the sleep column, (b) row 2, (c) the names of grade-7 students.
+
+
+
+```{.r}
+kids <- data.frame(name = c("Ana", "Ben", "Cy"), grade = c(6, 7, 7), sleep = c(8.5, 6.5, 8))
+kids$sleep
+```
+
+
+
+```{.output}
+[1] 8.5 6.5 8.0
+```
+
+
+
+```{.r}
+kids[2, ]
+```
+
+
+
+```{.output}
+  name grade sleep
+2  Ben     7   6.5
+```
+
+
+
+```{.r}
+kids$name[kids$grade == 7]
+```
+
+
+
+```{.output}
+[1] "Ben" "Cy" 
+```
+
+
+
+**Answer:** (a) 8.5, 6.5, 8; (b) Ben's row; (c) Ben and Cy. Inside `[rows, columns]`, leaving one side blank means "all."
+:::
+
 ### Making and changing data frames
 
 Make a small data frame yourself with `data.frame()`, and add a column with `$`:
@@ -323,6 +514,33 @@ pets
 ```
 
 
+
+::: {.box .worked}
+**Problem.** Sleep was recorded in hours. Add a column in minutes, then fix a typo: Cy's sleep should be 7.5, not 8.
+
+
+
+```{.r}
+kids <- data.frame(name = c("Ana", "Ben", "Cy"), sleep = c(8.5, 6.5, 8))
+kids$sleep_min <- kids$sleep * 60
+kids$sleep[kids$name == "Cy"] <- 7.5
+kids$sleep_min <- kids$sleep * 60   # recompute after the fix
+kids
+```
+
+
+
+```{.output}
+  name sleep sleep_min
+1  Ana   8.5       510
+2  Ben   6.5       390
+3   Cy   7.5       450
+```
+
+
+
+**Answer:** Cy now has 7.5 hours (450 minutes). Note that derived columns must be recomputed after you fix their source.
+:::
 
 ## Factors: R's categories
 
@@ -387,6 +605,44 @@ feel > "low"
 
 
 
+::: {.box .worked}
+**Problem.** Mood was recorded as "low", "ok", "high". Make R treat it as an ordered category and count each level.
+
+
+
+```{.r}
+mood <- c("ok", "high", "low", "ok", "high", "ok")
+table(mood)                                     # alphabetical: high, low, ok
+```
+
+
+
+```{.output}
+mood
+high  low   ok 
+   2    1    3 
+```
+
+
+
+```{.r}
+mood <- factor(mood, levels = c("low", "ok", "high"))
+table(mood)
+```
+
+
+
+```{.output}
+mood
+ low   ok high 
+   1    3    2 
+```
+
+
+
+**Answer:** low 1, ok 3, high 2. Setting `levels` puts categories in a sensible order for tables and graphs.
+:::
+
 ## Lists
 
 A **list** is a container that can hold anything: numbers, text, data frames, even other lists. You'll mostly meet lists as the results of statistical functions. For example, a t-test (Chapter 12) returns a list, and you pull pieces out with `$`:
@@ -420,6 +676,39 @@ result$p.value
 ```
 
 
+
+::: {.box .worked}
+**Problem.** Store a student's name, their quiz scores and whether they passed in one object, then pull out the second quiz score.
+
+
+
+```{.r}
+student <- list(name = "Ana", quizzes = c(8, 9, 7), passed = TRUE)
+student$quizzes[2]
+```
+
+
+
+```{.output}
+[1] 9
+```
+
+
+
+```{.r}
+length(student)
+```
+
+
+
+```{.output}
+[1] 3
+```
+
+
+
+**Answer:** 9. A list can hold pieces of different types and lengths; a data frame is a list whose pieces all have the same length.
+:::
 
 ## Data wrangling with dplyr
 
@@ -509,6 +798,40 @@ survey |>
 A pipe is a kitchen assembly line. The data goes in at the top; each station (filter, select, mutate...) does one job and passes the result down the line. Reading the code top to bottom tells the whole story of what happened to the data.
 :::
 
+::: {.box .worked}
+**Problem.** Using the survey, find the average sleep for each grade, only for students in CRMHL schools, sorted from most to least sleep.
+
+
+
+```{.r}
+library(dplyr)
+survey <- read.csv("school_survey.csv")
+survey |>
+  filter(condition == "CRMHL") |>
+  group_by(grade) |>
+  summarise(students = n(), avg_sleep = round(mean(sleep_hrs), 2)) |>
+  arrange(desc(avg_sleep))
+```
+
+
+
+```{.output}
+# A tibble: 3 × 3
+  grade students avg_sleep
+  <int>    <int>     <dbl>
+1     6       84      8.23
+2     7       97      8.05
+3     8      119      7.51
+```
+
+
+
+1. `filter()` keeps rows; `group_by()` + `summarise()` computes per group; `arrange()` sorts.
+2. Read `|>` as "and then."
+
+**Answer:** The table shows each grade's count and average sleep, highest first.
+:::
+
 ## Long and wide data
 
 The same information can be laid out two ways. **Wide** data has one row per student, with repeated measurements in separate columns (`stigma_pre`, `stigma_post`). **Long** data has one row per measurement, with a column saying which time it was. Many graphs and models want long data.
@@ -554,6 +877,50 @@ long
 
 
 `pivot_wider()` goes the other way.
+
+::: {.box .worked}
+**Problem.** Two students have pre and post scores in wide format. Convert to long, then compute each student's change.
+
+
+
+```{.r}
+library(tidyr)
+w <- data.frame(id = c("A", "B"), pre = c(3.0, 2.5), post = c(2.5, 2.25))
+long <- pivot_longer(w, c(pre, post), names_to = "time", values_to = "score")
+long
+```
+
+
+
+```{.output}
+# A tibble: 4 × 3
+  id    time  score
+  <chr> <chr> <dbl>
+1 A     pre    3   
+2 A     post   2.5 
+3 B     pre    2.5 
+4 B     post   2.25
+```
+
+
+
+```{.r}
+w$change <- w$post - w$pre
+w
+```
+
+
+
+```{.output}
+  id pre post change
+1  A 3.0 2.50  -0.50
+2  B 2.5 2.25  -0.25
+```
+
+
+
+**Answer:** Long has 4 rows (2 students × 2 times). Changes: A −0.5, B −0.25. Wide is handy for change scores; long is handy for graphs and models.
+:::
 
 ## Joining two tables
 
@@ -629,6 +996,36 @@ sum(is.na(joined$counselor_on_site)) # no student failed to match: good
 After every join, check two things: the number of rows didn't change unexpectedly, and nothing failed to match. A join on messy keys can silently drop people or duplicate them, and R won't warn you. Chapter 7 covers data cleaning in depth.
 :::
 
+::: {.box .worked}
+**Problem.** Add each student's school size from a school table.
+
+
+
+```{.r}
+library(dplyr)
+students <- data.frame(id = 1:4, school = c("S01", "S02", "S01", "S03"))
+schools  <- data.frame(school = c("S01", "S02"), size = c(450, 300))
+left_join(students, schools, by = "school")
+```
+
+
+
+```{.output}
+  id school size
+1  1    S01  450
+2  2    S02  300
+3  3    S01  450
+4  4    S03   NA
+```
+
+
+
+1. Match rows on the **key** column `school`.
+2. `left_join` keeps **every** student, even if their school is missing from the other table.
+
+**Answer:** Students 1 and 3 get 450, student 2 gets 300, and student 4 gets `NA`, which flags that S03 is missing from the school table.
+:::
+
 ## Saving your work
 
 Save cleaned data to a **new** file. Never overwrite the raw data:
@@ -641,6 +1038,22 @@ saveRDS(joined, "output/survey_with_schools.rds")   # keeps factors and types ex
 ```
 
 
+
+::: {.box .worked}
+**Problem.** Save a cleaned data frame to a CSV so you can open it later or share it.
+
+
+
+```{.r}
+clean <- subset(survey, !is.na(stigma_post))
+write.csv(clean, "data/survey_clean.csv", row.names = FALSE)
+clean2 <- read.csv("data/survey_clean.csv")   # read it back later
+```
+
+
+
+**Answer:** `write.csv(..., row.names = FALSE)` saves the table without an extra column of row numbers. Keep the raw file untouched and save cleaned data as a **new** file.
+:::
 
 ### Random numbers that repeat
 
@@ -676,13 +1089,67 @@ set.seed(2024); sample(1:100, 3)
 Pick a seed once, before you look at results, and leave it. Trying different seeds until you get an answer you like is a sneaky form of cheating (Chapter 18).
 :::
 
+::: {.box .worked}
+**Problem.** Randomly pick 3 of 10 students for an interview, in a way someone else can reproduce exactly.
+
+
+
+```{.r}
+set.seed(42)
+sample(1:10, 3)
+```
+
+
+
+```{.output}
+[1]  1  5 10
+```
+
+
+
+```{.r}
+set.seed(42)
+sample(1:10, 3)
+```
+
+
+
+```{.output}
+[1]  1  5 10
+```
+
+
+
+**Answer:** Both draws give the same three students, because `set.seed()` fixes the starting point of R's random number generator.
+:::
+
 ### Recording your setup
 
 Packages change over time. `sessionInfo()` prints your R version and the versions of loaded packages, so others can reproduce your results exactly. Many researchers paste it at the end of their analysis.
 
+::: {.box .worked}
+**Problem.** A classmate gets different results from your script. What should you record so they can match your setup?
+
+1. Your R version and package versions: run `sessionInfo()` and save the output.
+2. Any random seeds (`set.seed(...)`).
+3. The exact data file and where it came from.
+
+**Answer:** Paste `sessionInfo()` at the end of your report. Different package versions occasionally change results or defaults.
+:::
+
 ## Reports that update themselves
 
 The final step up is a report that mixes writing and code, like this book. **Quarto** and **R Markdown** documents let you write text, then insert code chunks whose results (numbers, tables, graphs) appear in the finished report. If the data change, you re-render and every number updates. No more copying numbers into a Word document by hand and hoping you didn't make a typo. In RStudio: File → New File → Quarto Document.
+
+::: {.box .worked}
+**Problem.** In an R Markdown report, write a sentence whose number updates automatically if the data change.
+
+1. Compute the value in a chunk, e.g. `n_students <- nrow(survey)`.
+2. In the text, write: The survey has `` `r n_students` `` students.
+3. When knitted, it reads "The survey has 600 students," and it updates if you add rows.
+
+**Answer:** Inline code keeps numbers in your text in sync with your data, so you never copy numbers by hand.
+:::
 
 ## Summary
 

@@ -73,6 +73,16 @@ Averages of small groups bounce around much more than averages of big groups. Wh
 
 That's what statistics gives you: a way to ask "how much of this could be luck?" before you spend millions of dollars on an explanation.
 
+::: {.box .worked}
+**Problem.** School A has 4 students; School B has 100, and students usually score 80. One day, one student in each school scores a perfect 100 instead of their usual 80, and everyone else scores 80. How much does each school's average move?
+
+1. School A's average: three students at 80 and one at 100, so $(80 + 80 + 80 + 100) / 4 = 340 / 4 = 85$.
+2. School B's average: 99 students at 80 and one at 100, so $(99 \times 80 + 100) / 100 = 8020 / 100 = 80.2$.
+3. Compare: one lucky student moved School A by 5 points but School B by only 0.2 points.
+
+**Answer:** Small groups' averages jump around far more, so small schools land at **both** the top and the bottom of rankings by chance alone. Before you explain a ranking, check whether the extremes are just the small groups.
+:::
+
 ### Belief can blind us
 
 A second problem: we judge evidence by whether we like the conclusion. Psychologists call this **confirmation bias**. If a study says the after-school program you designed is working, you nod along. If it says it isn't, you suddenly have lots of questions about the sample size. Statistics doesn't remove this bias, but it forces you to decide **in advance** what would count as evidence, and then to follow the numbers even when you don't like where they go.
@@ -82,6 +92,16 @@ A second problem: we judge evidence by whether we like the conclusion. Psycholog
 Not on that evidence alone. Small towns have few people, so their rates bounce around a lot by chance. They'd likely also have the **lowest** rates. Check both ends before believing a cause.
 
 </details>
+
+::: {.box .worked}
+**Problem.** Before seeing any results, a teacher writes: "The new reading program works if students in it gain at least 5 more points than a comparison class." Results: program class gained 3 points more. The teacher now says, "Well, 3 points is still a good sign." What went wrong, and what should the conclusion be?
+
+1. The rule was set **in advance**: at least 5 points.
+2. The result was 3 points, which is below 5.
+3. Moving the goalpost after seeing the data is confirmation bias in action.
+
+**Answer:** By the teacher's own rule, the program did **not** meet the bar. The honest conclusion is "smaller effect than we hoped; we'd need more evidence," not "it worked."
+:::
 
 ## The cautionary tale of Simpson's paradox
 
@@ -144,6 +164,24 @@ Westfield: 780 of 1,000 = 78%. Eastbrook: 700 of 1,000 = 70%. This flip is calle
 An overall number can hide, or even reverse, what's happening inside every group. Before you compare two schools, programs or hospitals, ask: **are they serving the same kinds of people?** Fair comparisons often require looking inside the groups, which is one of the things statistics teaches you to do.
 :::
 
+::: {.box .worked}
+**Problem.** Two tutors report pass rates.
+
+| | Tutor Kim | Tutor Lee |
+|---|---|---|
+| Easy class | 9 of 10 pass | 80 of 100 pass |
+| Hard class | 30 of 100 pass | 2 of 10 pass |
+
+Who has the better pass rate in each class, and overall?
+
+1. Easy class: Kim $9/10 = 90\%$; Lee $80/100 = 80\%$. **Kim** is better.
+2. Hard class: Kim $30/100 = 30\%$; Lee $2/10 = 20\%$. **Kim** is better.
+3. Overall: Kim $(9 + 30)/(10 + 100) = 39/110 = 35\%$; Lee $(80 + 2)/(100 + 10) = 82/110 = 75\%$. **Lee** looks better!
+4. Why? Kim mostly teaches the hard class, Lee mostly the easy one. Class difficulty is hiding inside the overall numbers.
+
+**Answer:** Kim wins in **both** classes, but loses overall. That's Simpson's paradox: always ask whether a lurking group variable is mixing the comparison.
+:::
+
 ## Statistics in everyday life
 
 You already use statistics, even if you never call it that:
@@ -154,6 +192,16 @@ You already use statistics, even if you never call it that:
 - Your school's data dashboard shows attendance rising from 91% to 93%. Is that real improvement or normal year-to-year wobble? That's the small schools problem again.
 
 In education specifically, statistics is how a teacher knows whether a new reading program worked, how a counselor knows whether a screening tool is accurate, and how a district decides where to send extra support. People who can read numbers critically make better decisions and are much harder to fool.
+
+::: {.box .worked}
+**Problem.** A weather app says there's a 30% chance of rain. Over 20 days with that forecast, about how many rainy days should you expect? If it rained on 15 of those 20 days, what would you conclude?
+
+1. Expected rainy days $= 0.30 \times 20 = 6$.
+2. Observed: 15, more than double what the forecast implies.
+3. One day of rain never "proves" a forecast wrong, but 15 out of 20 is a pattern.
+
+**Answer:** Expect about 6. Seeing 15 suggests the app's "30%" is too low for your area. Judging a forecast by many days, not one, is statistical thinking.
+:::
 
 ## What statistics actually does
 
@@ -174,6 +222,16 @@ To keep these straight, statisticians use two words that sound alike but mean ve
 You almost never get to measure everyone. So you measure a sample, calculate **statistics**, and use them to make an educated guess about the **parameters** of the whole population. Every method in this book is a way of saying how good that guess is.
 :::
 
+::: {.box .worked}
+**Problem.** A school surveys 50 of its 800 students and finds that 20 say they'd talk to a counselor. Label the two jobs of statistics in this situation.
+
+1. **Describing** the sample: $20 / 50 = 0.40$, so 40% of surveyed students said yes.
+2. **Inferring** about everyone: our best guess for all 800 students is also about 40%, or $0.40 \times 800 = 320$ students.
+3. The inference comes with uncertainty, because a different 50 students would give a slightly different answer (Chapter 9 shows how to measure that).
+
+**Answer:** Description: 40% of the 50. Inference: roughly 320 of the 800, give or take.
+:::
+
 ### The four stages of a study
 
 Almost every study moves through the same four steps:
@@ -190,6 +248,17 @@ Step 4 is where beginners get caught. Any line can be drawn through points; the 
 ![Left: a wiggly curve chases every point in a small sample (overfitting). Right: the same curve on new students from the same population misses badly, while the simple straight line holds up.](figures/ch01-overfit-1.png)
 
 
+
+::: {.box .worked}
+**Problem.** Put these steps of a sleep study in order and name each stage: (a) compute the average sleep in each group; (b) ask "Do phone curfews increase sleep?"; (c) record sleep for 60 students for two weeks; (d) conclude curfews add about 30 minutes, with some uncertainty.
+
+1. Start with the question: **(b)**.
+2. Then collect data: **(c)**.
+3. Then analyse it: **(a)**.
+4. Then interpret and communicate: **(d)**.
+
+**Answer:** b → c → a → d: question, data, analysis, conclusion.
+:::
 
 ## Noise, incentives and the file drawer
 
@@ -221,12 +290,32 @@ Average estimate among the significant ones: 0.77
 
 Only about one in ten studies "succeeded," and their average estimate was more than three times the true effect. If you only read the published studies, you'd think the program was amazing. This is called the **file drawer problem** (or **publication bias**), and the inflated estimate is the **winner's curse**. It's one reason many exciting findings shrink or disappear when someone repeats the study.
 
+::: {.box .worked}
+**Problem.** The true effect of a study-skills workshop is +2 points. Five small studies estimate: +9, −3, +6, +1, +8. Only studies with an estimate of at least +5 get published. What does a reader of the journal believe?
+
+1. All five studies: average $(9 - 3 + 6 + 1 + 8)/5 = 21/5 = 4.2$ (noisy, but closer to the truth).
+2. Published studies only: +9, +6, +8, average $(9 + 6 + 8)/3 = 23/3 \approx 7.7$.
+3. Compare with the true effect of 2: the published average is almost **four times** too big.
+
+**Answer:** Readers see an effect of about 7.7 points instead of 2. Filtering on "impressive" results makes small studies exaggerate.
+:::
+
 ### Incentives shape results
 
 Researchers need publications, companies want their products to look good, and organizations want evidence for their cause. None of that requires anyone to lie. But it nudges choices: which outcome to report, which students to drop as "outliers," which of several analyses to show. A healthy habit: when a result is convenient for the person reporting it, ask what else they could have analyzed, and what they would have said if it had come out the other way. Chapter 18 shows how to protect yourself from these traps in your own work.
 
 ::: {.box .fun}
 For decades, headlines have flip-flopped on whether eggs, coffee and chocolate are good or bad for you. Most of those headlines came from small, noisy studies. Statistics helps you read the next one with a calmer face.
+:::
+
+::: {.box .worked}
+**Problem.** A company tests its tutoring app on 5 outcomes: math, reading, science, attendance and homework completion. Only reading improves (p < .05), and the press release says "App boosts reading!" What question should you ask?
+
+1. How many outcomes were tested? 5.
+2. With 5 tests and no real effect, the chance at least one looks "significant" is about $1 - 0.95^5 = 1 - 0.77 = 0.23$, roughly 1 in 4.
+3. The company had a reason to highlight the one success.
+
+**Answer:** Ask "what else did you measure?" A single win out of five is quite likely by chance alone (Chapter 18 covers this in depth).
 :::
 
 ### Odds: another way to talk about chance
@@ -250,6 +339,42 @@ odds / (1 + odds)
 
 
 
+::: {.box .worked}
+**Problem.** (a) The probability a student turns in homework late is 0.20. What are the odds? (b) The odds a team wins are 3 to 2. What's the probability?
+
+1. (a) Odds $= P / (1 - P) = 0.20 / 0.80 = 0.25$, or "1 to 4": for every 1 late assignment, 4 are on time.
+2. (b) "3 to 2" means odds $= 3/2 = 1.5$.
+3. Probability $= \text{odds} / (1 + \text{odds}) = 1.5 / 2.5 = 0.60$.
+
+**Answer:** (a) 0.25 (1 to 4). (b) 0.60, a 60% chance.
+
+
+
+```{.r}
+p <- 0.20; p / (1 - p)
+```
+
+
+
+```{.output}
+[1] 0.25
+```
+
+
+
+```{.r}
+odds <- 3 / 2; odds / (1 + odds)
+```
+
+
+
+```{.output}
+[1] 0.6
+```
+
+
+:::
+
 ## Statistics and machine learning
 
 You've probably heard of machine learning and AI. They also learn patterns from data, and they borrow heavily from statistics. The difference is mostly in what they care about:
@@ -259,9 +384,29 @@ You've probably heard of machine learning and AI. They also learn patterns from 
 
 Both matter. Prediction models have also gone badly wrong, for example by working well for the groups that filled their training data and poorly for everyone else. Statistics is how you check them. You'll use both mindsets in Chapters 14 and 16.
 
+::: {.box .worked}
+**Problem.** A model predicts which students will need extra help. It's right 90% of the time for the 800 students like those it was trained on, but only 60% of the time for 200 newcomer students. What's its overall accuracy, and why might that number mislead?
+
+1. Correct for the main group: $0.90 \times 800 = 720$.
+2. Correct for newcomers: $0.60 \times 200 = 120$.
+3. Overall: $(720 + 120) / 1000 = 840 / 1000 = 84\%$.
+
+**Answer:** 84% overall sounds good, but it hides that the model is much worse for newcomers. Always check performance group by group.
+:::
+
 ## There's more to research than statistics
 
 Statistics is one tool in a bigger toolbox. A brilliant analysis can't rescue a badly designed study, a biased sample or a question that doesn't make sense. That's why the next chapter is about **research design**: how to measure things, who to measure and how to set up a fair comparison. Get those right, and the statistics becomes much easier.
+
+::: {.box .worked}
+**Problem.** A school wants to know whether students like the new lunch menu. It surveys students in the lunch line on pizza day, and 95% say they love it. What's wrong, and how would you fix the design?
+
+1. Who was asked: only students in line on pizza day, likely the happiest customers.
+2. Who was missed: students who skip lunch, bring food, or dislike the menu.
+3. No amount of statistics fixes who was sampled.
+
+**Answer:** The sample is biased. A better design surveys a random sample of all students (on different days) about the whole menu, as Chapter 2 explains.
+:::
 
 ## Summary
 
