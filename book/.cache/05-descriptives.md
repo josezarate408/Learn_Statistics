@@ -74,6 +74,18 @@ Think of the mean as the **balance point of a seesaw**. Put a weight on the sees
 
 
 
+::: {.box .worked}
+Seven students report daily screen time (hours): **2, 3, 3, 4, 5, 6, 12**.
+
+**Problem.** Find the mean.
+
+1. Add them: $2 + 3 + 3 + 4 + 5 + 6 + 12 = 35$.
+2. Count them: $N = 7$.
+3. Divide: $\bar{X} = 35 / 7 = 5$.
+
+**Answer:** The mean is 5 hours.
+:::
+
 ### Calculating the mean in R
 
 R can do the adding and dividing for you. First we store the five values in a **vector** (a list of numbers) using `c()`, which stands for "combine":
@@ -179,6 +191,39 @@ mean(survey$help_intent, na.rm = TRUE)
 
 :::
 
+::: {.box .worked}
+**Problem.** Check the hand calculation in R, both the long way and with `mean()`.
+
+
+
+```{.r}
+screen <- c(2, 3, 3, 4, 5, 6, 12)
+sum(screen) / length(screen)
+```
+
+
+
+```{.output}
+[1] 5
+```
+
+
+
+```{.r}
+mean(screen)
+```
+
+
+
+```{.output}
+[1] 5
+```
+
+
+
+**Answer:** Both give 5.
+:::
+
 ### The median
 
 The **median** is the middle value once you line the numbers up from smallest to largest. Half the values are below it and half are above it.
@@ -222,6 +267,18 @@ median(c(sleep, 10))
 Sort them: 9, 11, 12, **15**, 15, 18, 20. There are 7 values, so the middle one is the 4th: **15**.
 
 </details>
+
+::: {.box .worked}
+Seven students report daily screen time (hours): **2, 3, 3, 4, 5, 6, 12**.
+
+**Problem.** Find the median. Then add an eighth student with 1 hour and find it again.
+
+1. The values are already sorted. With 7 values, the middle one is the 4th: **4**.
+2. Add 1 hour: 1, 2, 3, 3, 4, 5, 6, 12. Now there are 8 values, so there are two middle ones (4th and 5th): 3 and 4.
+3. Average them: $(3 + 4)/2 = 3.5$.
+
+**Answer:** 4 hours, then 3.5 hours with eight students.
+:::
 
 ### Mean or median? What's the difference?
 
@@ -273,6 +330,17 @@ So which should you use? It depends on your data and on your question:
 
 ::: {.box .fun}
 The average family has about 2 kids, but news stories love lines like "the average family has 1.9 children," and no family has 1.9 children. A mean describes a group, not any one person in it.
+:::
+
+::: {.box .worked}
+Seven students report daily screen time (hours): **2, 3, 3, 4, 5, 6, 12**.
+
+**Problem.** Mean is 5 and median is 4. Which describes a "typical" student better? What happens if the 12 is a typo for 2?
+
+1. Six of seven students are at 6 hours or below; the 12 pulls the mean up. The median ignores how extreme the 12 is.
+2. Fix the typo: 2, 2, 3, 3, 4, 5, 6. Mean $= 25/7 = 3.57$ (dropped by 1.43). Median = 3 (dropped by 1, just because the order shifted).
+
+**Answer:** The median (4) is more typical here. The mean reacts strongly to one extreme value; the median barely does.
 :::
 
 ### A real-life example
@@ -338,6 +406,15 @@ median(survey$counselor_visits)
 
 Both numbers are true. The median says the typical student never visited the counselor. The mean says that, across the whole school, there were well over one visit per student, because a small group of students visited a lot. If you're the counselor planning your schedule, you need the mean (1.37 visits × 600 students ≈ 820 visits a year). If you want to describe a typical student, you need the median. Reporting both tells the whole story.
 
+::: {.box .worked}
+**Problem.** Five households on a street earn \$40k, \$45k, \$50k, \$55k and \$60k. A new family earning \$1,000k moves in. What happens to the mean and median income?
+
+1. Before: mean $= 250/5 = 50$k; median = 50k.
+2. After: mean $= 1250/6 \approx 208$k; median = average of 50k and 55k = 52.5k.
+
+**Answer:** The mean jumps fourfold while the median barely moves. That's why reports of typical income use the median.
+:::
+
 ### Trimmed mean
 
 A **trimmed mean** is a compromise: chop off a small percentage of the lowest and highest values, then take the mean of what's left. Olympic judging works like this: the highest and lowest judges' scores are thrown out before averaging, so one strangely generous or strangely harsh judge can't decide the medal.
@@ -391,6 +468,31 @@ median(homework)
 
 A 0% trimmed mean is the ordinary mean. A 50% trimmed mean throws away everything except the middle, which gives you the median. Trimmed means sit somewhere in between.
 
+::: {.box .worked}
+Seven students report daily screen time (hours): **2, 3, 3, 4, 5, 6, 12**.
+
+**Problem.** Compute a trimmed mean that drops the single lowest and highest value.
+
+1. Drop the 2 and the 12: 3, 3, 4, 5, 6.
+2. Average the rest: $(3 + 3 + 4 + 5 + 6)/5 = 21/5 = 4.2$.
+
+
+
+```{.r}
+mean(c(2, 3, 3, 4, 5, 6, 12), trim = 1/7)
+```
+
+
+
+```{.output}
+[1] 4.2
+```
+
+
+
+**Answer:** 4.2, between the median (4) and mean (5): resistant to the outlier but still using most of the data.
+:::
+
 ### Mode
 
 The **mode** is the value that appears most often. It's the only measure of central tendency that works for **categories**, like favorite lunch or home language, where "adding up and dividing" makes no sense.
@@ -439,6 +541,31 @@ Only the **mode**, because subjects are categories, not numbers. Art appears 3 t
 
 </details>
 
+::: {.box .worked}
+**Problem.** Find the mode of (a) screen time 2, 3, 3, 4, 5, 6, 12 and (b) favorite subjects: math, art, math, science, art, math.
+
+1. (a) Count each value: only 3 appears twice. Mode = **3 hours**.
+2. (b) Math 3, art 2, science 1. Mode = **math**.
+
+
+
+```{.r}
+table(c("math", "art", "math", "science", "art", "math"))
+```
+
+
+
+```{.output}
+
+    art    math science 
+      2       3       1 
+```
+
+
+
+**Answer:** 3 hours and math. The mode is the only "average" that works for categories like subjects.
+:::
+
 ## Measures of variability
 
 Knowing the middle isn't enough. Look at two classes that both averaged 70 on a test:
@@ -482,6 +609,17 @@ max(sleep) - min(sleep)    # the range as one number
 
 
 The range is easy to understand, but it only uses the two most extreme values, so one weird value changes it completely. With Eli's 20 hours of "flu sleep," the range jumps from 4 to 15. It's useful for spotting impossible values (a sleep time of 30 hours means a typo), but it's a poor summary of how spread out most of the data are.
+
+::: {.box .worked}
+Seven students report daily screen time (hours): **2, 3, 3, 4, 5, 6, 12**.
+
+**Problem.** Find the range. What if the 12 weren't there?
+
+1. Range = largest − smallest = $12 - 2 = 10$ hours.
+2. Without the 12, the largest is 6: range $= 6 - 2 = 4$.
+
+**Answer:** 10 hours, but only 4 without one student. The range depends entirely on the two most extreme values.
+:::
 
 ### Interquartile range
 
@@ -538,6 +676,45 @@ A **box plot** is a picture of exactly these numbers. The box runs from Q1 to Q3
 Different programs calculate quartiles in slightly different ways (R alone has nine methods!), so your hand calculation, R and Excel can disagree a little with small data sets. That's normal and the differences shrink as you get more data.
 :::
 
+::: {.box .worked}
+Seven students report daily screen time (hours): **2, 3, 3, 4, 5, 6, 12**.
+
+**Problem.** Find the interquartile range (IQR).
+
+1. Q1 is the 25th percentile and Q3 the 75th. R's default method gives Q1 = 3 and Q3 = 5.5 (5.5 sits halfway between 5 and 6).
+2. IQR = $Q3 - Q1 = 5.5 - 3 = 2.5$.
+
+
+
+```{.r}
+screen <- c(2, 3, 3, 4, 5, 6, 12)
+quantile(screen, c(0.25, 0.75))
+```
+
+
+
+```{.output}
+25% 75% 
+3.0 5.5 
+```
+
+
+
+```{.r}
+IQR(screen)
+```
+
+
+
+```{.output}
+[1] 2.5
+```
+
+
+
+**Answer:** The middle half of students spans 2.5 hours. The 12 doesn't affect it at all.
+:::
+
 ### Mean absolute deviation
 
 Now let's build a measure of spread that uses **every** value. The natural idea: measure how far each value is from the mean, then take the average of those distances.
@@ -572,6 +749,18 @@ mean(abs(sleep - mean(sleep)))
 
 
 This is a perfectly sensible measure and very easy to explain. Statisticians mostly use a different one, though, for mathematical reasons you'll see next.
+
+::: {.box .worked}
+Seven students report daily screen time (hours): **2, 3, 3, 4, 5, 6, 12**.
+
+**Problem.** Find the mean absolute deviation from the mean (5).
+
+1. Distances from 5: 3, 2, 2, 1, 0, 1, 7.
+2. Add them: $3 + 2 + 2 + 1 + 0 + 1 + 7 = 16$.
+3. Average: $16/7 = 2.29$.
+
+**Answer:** On average, students are about 2.3 hours away from the mean.
+:::
 
 ### Variance
 
@@ -609,6 +798,42 @@ var(sleep)
 :::
 
 The variance has an annoying problem: its units are **squared**. Our sleep variance is 2.5 "squared hours." What's a squared hour? Nobody knows. That's why we usually take one more step.
+
+::: {.box .worked}
+Seven students report daily screen time (hours): **2, 3, 3, 4, 5, 6, 12**.
+
+**Problem.** Find the sample variance.
+
+| $X$ | $X - \bar{X}$ | $(X - \bar{X})^2$ |
+|---|---|---|
+| 2 | −3 | 9 |
+| 3 | −2 | 4 |
+| 3 | −2 | 4 |
+| 4 | −1 | 1 |
+| 5 | 0 | 0 |
+| 6 | 1 | 1 |
+| 12 | 7 | 49 |
+| | sum = 0 | sum = 68 |
+
+1. The deviations always add to 0, which is why we square them.
+2. Divide the sum of squares by $N - 1 = 6$: $68/6 = 11.33$.
+
+
+
+```{.r}
+var(c(2, 3, 3, 4, 5, 6, 12))
+```
+
+
+
+```{.output}
+[1] 11.33333
+```
+
+
+
+**Answer:** 11.33 hours² (squared units, which is hard to interpret; hence the SD).
+:::
 
 ### Standard deviation
 
@@ -662,6 +887,31 @@ For our survey, the mean is 7.91 hours and the SD is 1.19 hours, so about two-th
 
 </details>
 
+::: {.box .worked}
+Seven students report daily screen time (hours): **2, 3, 3, 4, 5, 6, 12**.
+
+**Problem.** Find the standard deviation and say what it means.
+
+1. Take the square root of the variance: $\sqrt{11.33} = 3.37$.
+2. Back in hours: a typical student is roughly 3.4 hours from the mean of 5.
+
+
+
+```{.r}
+sd(c(2, 3, 3, 4, 5, 6, 12))
+```
+
+
+
+```{.output}
+[1] 3.366502
+```
+
+
+
+**Answer:** SD ≈ 3.37 hours. Notice that 49 of the 68 in the sum of squares came from the 12, so one student inflates the SD a lot.
+:::
+
 ### Median absolute deviation
 
 The standard deviation squares the distances, so it's even more sensitive to extreme values than the mean. If you're using the median because your data have outliers, pair it with a robust measure of spread: the IQR, or the **median absolute deviation (MAD)**. The MAD is the median of the distances from the median.
@@ -696,6 +946,32 @@ mad(sleep)
 
 By default, R's `mad()` multiplies the answer by about 1.48. That scaling makes it comparable to the SD when the data are bell-shaped, so you can read it as "a standard deviation that isn't fooled by outliers." Use `constant = 1` if you want the raw median distance.
 
+::: {.box .worked}
+Seven students report daily screen time (hours): **2, 3, 3, 4, 5, 6, 12**.
+
+**Problem.** Find the median absolute deviation (MAD) from the median (4).
+
+1. Distances from 4: 2, 1, 1, 0, 1, 2, 8.
+2. Sort them: 0, 1, 1, 1, 2, 2, 8. The middle (4th) value is **1**.
+3. R multiplies by 1.4826 so it matches the SD for normal data: $1 \times 1.4826 = 1.48$.
+
+
+
+```{.r}
+mad(c(2, 3, 3, 4, 5, 6, 12))
+```
+
+
+
+```{.output}
+[1] 1.4826
+```
+
+
+
+**Answer:** Raw MAD = 1; R's scaled MAD = 1.48. Compare with the SD of 3.37, which the outlier inflates.
+:::
+
 ### Which measure to use?
 
 | Measure | What it tells you | Good for | Watch out |
@@ -709,6 +985,16 @@ By default, R's `mad()` multiplies the answer by about 1.48. That scaling makes 
 
 ::: {.box .remember}
 Report the **mean with the SD** for hump-shaped data, and the **median with the IQR** for skewed data or data with outliers.
+:::
+
+::: {.box .worked}
+**Problem.** Pick a center and a spread for each: (a) test scores, roughly symmetric, no outliers; (b) family income, with a few very rich families; (c) favorite lunch option.
+
+1. (a) Symmetric, no outliers → **mean and SD**.
+2. (b) Skewed with outliers → **median and IQR** (or MAD).
+3. (c) Categories → **mode**, plus a count or percentage table.
+
+**Answer:** mean/SD; median/IQR; mode.
 :::
 
 ## Skew and kurtosis
@@ -790,6 +1076,32 @@ kurtosi(survey$counselor_visits)
 
 Sleep is close to symmetric (skew near 0). Counselor visits are strongly right-skewed and have very heavy tails: most students are at zero and a few are far out. A rough guide: a skew between −1 and 1 is mild; beyond ±2 is strong.
 
+::: {.box .worked}
+Seven students report daily screen time (hours): **2, 3, 3, 4, 5, 6, 12**.
+
+**Problem.** Is the screen-time distribution skewed? In which direction?
+
+1. Compare mean and median: mean (5) > median (4). A mean dragged above the median suggests a long **right** tail.
+2. Look at the values: most are 2–6, with one far out at 12, on the high side.
+3. R's skewness:
+
+
+
+```{.r}
+psych::skew(c(2, 3, 3, 4, 5, 6, 12))
+```
+
+
+
+```{.output}
+[1] 1.123277
+```
+
+
+
+**Answer:** Skew ≈ 1.12, positive: the distribution is **right-skewed** (positively skewed).
+:::
+
 ## Getting an overall summary of a variable
 
 Calculating every statistic one at a time gets tedious. R has functions that summarize everything at once.
@@ -859,6 +1171,32 @@ summary(factor(survey$condition))
 ```
 
 
+
+::: {.box .worked}
+**Problem.** Get all the main statistics for the screen-time data in one line, and check two of them against the hand calculations above.
+
+
+
+```{.r}
+psych::describe(c(2, 3, 3, 4, 5, 6, 12))
+```
+
+
+
+```{.output}
+   vars n mean   sd median trimmed  mad min max range
+X1    1 7    5 3.37      4       5 1.48   2  12    10
+   skew kurtosis   se
+X1 1.12     -0.2 1.27
+```
+
+
+
+1. `mean` = 5 and `sd` = 3.37, matching the worked examples.
+2. `median` = 4, `trimmed` (R's default trims 10%, which here drops nothing, so it equals 5), `mad` = 1.48, `skew` = 1.12.
+
+**Answer:** `describe()` reproduces every hand calculation at once.
+:::
 
 ### "Describing" a data frame
 
@@ -948,6 +1286,29 @@ X1 -0.01    -0.15 0.04
 Always look at a summary of your data **before** running any analysis. Check that the minimums and maximums are possible, see how many values are missing, and compare means with medians to spot skew. It takes one line and catches most data problems.
 :::
 
+::: {.box .worked}
+**Problem.** Describe sleep and family support for the survey, and say which variable is more spread out relative to its scale.
+
+
+
+```{.r}
+svy <- read.csv("school_survey.csv")
+psych::describe(svy[, c("sleep_hrs", "family_support")])[, c("n", "mean", "sd", "median", "min", "max")]
+```
+
+
+
+```{.output}
+                 n mean   sd median min max
+sleep_hrs      600 7.91 1.19    7.9 4.5  12
+family_support 600 3.53 0.71    3.5 1.3   5
+```
+
+
+
+**Answer:** Each row summarizes one variable. Compare each SD with its own range: they're on different scales (hours vs a 1–5 rating), so compare spreads only in context, or use z-scores (next section).
+:::
+
 ## Standard scores
 
 Mateo scored 78 on his math test and 85 on his reading test. Was he better at reading? Not necessarily: maybe the reading test was much easier. To compare scores from different tests, we ask a better question: **how far above or below average was he, compared with how spread out everyone's scores were?**
@@ -1035,6 +1396,16 @@ $z = (34 - 40) \div 4 = -1.5$. The student scored **one and a half standard devi
 
 </details>
 
+::: {.box .worked}
+**Problem.** Mia scored 85 on a math test (class mean 75, SD 5) and 70 on a reading test (mean 60, SD 10). On which test did she do better compared with her classmates?
+
+1. Math: $z = (85 - 75)/5 = 10/5 = 2.0$.
+2. Reading: $z = (70 - 60)/10 = 10/10 = 1.0$.
+3. Both are 10 points above the mean, but the math class is less spread out, so 10 points is more impressive there.
+
+**Answer:** Math: she's 2 SDs above average (roughly top 2–3%), versus 1 SD in reading (roughly top 16%).
+:::
+
 ## Correlations
 
 So far we've described one variable at a time. Often the interesting question is how **two** variables relate. Do students who study more get better grades? Do people who scroll on their phones later sleep less?
@@ -1082,6 +1453,16 @@ ggplot(data.frame(study, score), aes(study, score)) +
 
 
 
+::: {.box .worked}
+**Problem.** Before computing a correlation, you have hours studied and quiz scores for five students: (1, 2), (2, 4), (3, 5), (4, 4), (5, 5). What should you do first?
+
+1. Pair the values correctly: each student is one point.
+2. **Plot** them: as hours rise, scores mostly rise, but level off.
+3. Check for anything strange (outliers, a curve, two groups).
+
+**Answer:** Plot first. Here the pattern is mostly upward with no outliers, so a correlation is a reasonable summary.
+:::
+
 ### The strength and direction of a relationship
 
 Two things describe the pattern in a scatterplot:
@@ -1094,6 +1475,16 @@ Two things describe the pattern in a scatterplot:
 ![Six relationships, from strong negative to strong positive. The number above each plot is the correlation, r.](figures/ch05-corgrid-1.png)
 
 
+
+::: {.box .worked}
+**Problem.** Describe the direction and strength of each relationship: (a) the more students practice, the fewer mistakes they make, very consistently; (b) shoe size and reading score among same-age students; (c) height and weight, with lots of scatter.
+
+1. (a) More of one, less of the other, tightly → **strong negative**.
+2. (b) No reason for a link → **about zero**.
+3. (c) Taller people tend to weigh more, loosely → **moderate positive**.
+
+**Answer:** strong negative; none; moderate positive.
+:::
 
 ### The correlation coefficient
 
@@ -1119,6 +1510,18 @@ Correlation asks: **"When one variable is above its average, is the other one us
 :::
 
 You'll also see the formula written with the **covariance**, the average product of the raw deviations, divided by both SDs: $r = \dfrac{\text{cov}(X, Y)}{s_X\, s_Y}$. It's the same number; dividing by the SDs is what makes $r$ unit-free, so it doesn't matter whether you measure study time in hours or minutes.
+
+::: {.box .worked}
+**Problem.** Compute Pearson's $r$ for hours studied $X$ = 1, 2, 3, 4, 5 and quiz score $Y$ = 2, 4, 5, 4, 5.
+
+1. Means: $\bar{X} = 3$, $\bar{Y} = 20/5 = 4$.
+2. Deviations: $X - \bar{X}$ = −2, −1, 0, 1, 2; $Y - \bar{Y}$ = −2, 0, 1, 0, 1.
+3. Products: 4, 0, 0, 0, 2. Sum = 6. Covariance $= 6/(N-1) = 6/4 = 1.5$.
+4. SDs: $s_X = \sqrt{10/4} = 1.58$; $s_Y = \sqrt{6/4} = 1.22$.
+5. $r = 1.5 / (1.58 \times 1.22) = 1.5 / 1.94 = 0.77$.
+
+**Answer:** $r \approx 0.77$, a strong positive relationship.
+:::
 
 ### Calculating correlations in R
 
@@ -1195,6 +1598,39 @@ family_support           1.00
 
 Read it like a mileage chart on a road map: find a row and a column, and the number where they meet is their correlation. The diagonal is all 1s because every variable correlates perfectly with itself.
 
+::: {.box .worked}
+**Problem.** Check the hand calculation, then find the correlation between stigma and willingness to seek help in the survey.
+
+
+
+```{.r}
+cor(c(1, 2, 3, 4, 5), c(2, 4, 5, 4, 5))
+```
+
+
+
+```{.output}
+[1] 0.7745967
+```
+
+
+
+```{.r}
+svy <- read.csv("school_survey.csv")
+cor(svy$stigma_post, svy$help_intent, use = "complete.obs")
+```
+
+
+
+```{.output}
+[1] -0.4377007
+```
+
+
+
+**Answer:** 0.77 for the small example. In the survey, $r$ is about −0.44: students with more stigma are less willing to seek help.
+:::
+
 ### Interpreting a correlation
 
 How big is "big"? These rough labels are common in psychology and education, but always compare with what's typical in your area:
@@ -1239,6 +1675,17 @@ sapply(1:4, function(k) cor(anscombe[[paste0("x", k)]], anscombe[[paste0("y", k)
 Across countries, chocolate consumption correlates with the number of Nobel Prize winners. Before you buy a candy bar for your thesis: richer countries have both more chocolate and more research funding.
 :::
 
+::: {.box .worked}
+**Problem.** A study finds $r = 0.30$ between hours of sleep and GPA. Interpret it in three ways.
+
+1. **Direction**: positive; more sleep goes with higher GPA.
+2. **Strength**: moderate by common rules of thumb (about .1 small, .3 medium, .5 large).
+3. **Shared variance**: $r^2 = 0.30^2 = 0.09$, so sleep "accounts for" 9% of the variation in GPA.
+4. **Not causation**: students who sleep more may also differ in many other ways.
+
+**Answer:** A moderate positive association that explains 9% of the variation, and not proof that sleep raises GPA.
+:::
+
 ### Spearman's rank correlation
 
 Pearson's $r$ looks for straight lines and can be thrown off by one extreme point. **Spearman's correlation** asks a looser question: "as one variable goes up, does the other **tend** to go up, even if not in a straight line?" It works by replacing each value with its rank (1st, 2nd, 3rd...) and then calculating the ordinary correlation of the ranks. It's a good choice for ranked data, Likert items, and data with outliers.
@@ -1274,6 +1721,42 @@ cor(survey$counselor_visits, survey$stigma_post, method = "spearman", use = "com
 It's a fairly **strong negative** relationship: students who use their phones more late at night tend to sleep less. It does **not** prove causation. Students who are already struggling to sleep (because of stress, for example) might pick up their phones more, or a third thing could cause both.
 
 </details>
+
+::: {.box .worked}
+**Problem.** Compute Spearman's $\rho$ for the hours/score data: $X$ = 1, 2, 3, 4, 5 and $Y$ = 2, 4, 5, 4, 5.
+
+1. Rank $X$: 1, 2, 3, 4, 5.
+2. Rank $Y$, giving ties the average rank: 2 → 1; the two 4s share ranks 2 and 3 → 2.5 each; the two 5s share ranks 4 and 5 → 4.5 each. So ranks are 1, 2.5, 4.5, 2.5, 4.5.
+3. Compute Pearson's $r$ on the ranks.
+
+
+
+```{.r}
+cor(rank(c(2, 4, 5, 4, 5)), 1:5)
+```
+
+
+
+```{.output}
+[1] 0.7378648
+```
+
+
+
+```{.r}
+cor(1:5, c(2, 4, 5, 4, 5), method = "spearman")
+```
+
+
+
+```{.output}
+[1] 0.7378648
+```
+
+
+
+**Answer:** $\rho \approx 0.74$, close to Pearson's 0.77 because there are no outliers here.
+:::
 
 ## Handling missing values
 
@@ -1354,6 +1837,42 @@ For correlations, you choose between two ways of skipping missing values:
 
 ::: {.box .mistake}
 Skipping missing values is only safe if the people with missing answers are similar to everyone else. If students with high stress tend to skip the stress questions, the average of the remaining answers will look calmer than reality. Always report how many values were missing. Chapter 21 covers better ways to handle missing data.
+:::
+
+::: {.box .worked}
+**Problem.** Sleep: 7, 8, NA, 6, 9. Mood: 3, NA, 4, 2, 5. Compute the mean sleep and the sleep–mood correlation.
+
+1. Mean sleep without the missing value: $(7 + 8 + 6 + 9)/4 = 7.5$.
+2. For the correlation, only students with **both** values count: students 1, 4 and 5 → (7, 3), (6, 2), (9, 5).
+
+
+
+```{.r}
+sleep_ex <- c(7, 8, NA, 6, 9); mood <- c(3, NA, 4, 2, 5)
+mean(sleep_ex, na.rm = TRUE)
+```
+
+
+
+```{.output}
+[1] 7.5
+```
+
+
+
+```{.r}
+cor(sleep_ex, mood, use = "complete.obs")
+```
+
+
+
+```{.output}
+[1] 1
+```
+
+
+
+**Answer:** Mean sleep 7.5; the correlation uses only 3 students (here $r$ = 1, a perfect line, which shows how unstable correlations from tiny samples are).
 :::
 
 ## Summary

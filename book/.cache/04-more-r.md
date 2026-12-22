@@ -68,8 +68,8 @@ The test of a good script: **close RStudio, reopen it, and run the script from t
 
 ```{.r}
 # sleep_check.R: average sleep for three students
-sleep <- c(6.5, 8, 7)
-avg <- mean(sleep)
+sleep3 <- c(6.5, 8, 7)
+avg <- mean(sleep3)
 cat("Average sleep:", round(avg, 1), "hours\n")
 ```
 
@@ -163,8 +163,8 @@ Other file types need a package:
 
 
 ```{.r}
-survey <- read.csv("school_survey.csv")
-dim(survey)
+svy <- read.csv("school_survey.csv")
+dim(svy)
 ```
 
 
@@ -176,7 +176,7 @@ dim(survey)
 
 
 ```{.r}
-survey$grade[1]
+svy$grade[1]
 ```
 
 
@@ -283,8 +283,8 @@ Check that the number of rows matches what you expected, that numbers are stored
 
 
 ```{.r}
-survey <- read.csv("school_survey.csv")
-class(survey$sleep_hrs)
+svy <- read.csv("school_survey.csv")
+class(svy$sleep_hrs)
 ```
 
 
@@ -296,7 +296,7 @@ class(survey$sleep_hrs)
 
 
 ```{.r}
-range(survey$sleep_hrs)
+range(svy$sleep_hrs)
 ```
 
 
@@ -308,7 +308,7 @@ range(survey$sleep_hrs)
 
 
 ```{.r}
-sum(is.na(survey$sleep_hrs))
+sum(is.na(svy$sleep_hrs))
 ```
 
 
@@ -342,7 +342,7 @@ The survey is stored as a **data frame**: a table where each column is a vector 
 
 
 ```{.r}
-kids <- data.frame(name = c("Ana", "Ben", "Cy"), grade = c(6, 7, 7), sleep = c(8.5, 6.5, 8))
+kids <- data.frame(name = c("Ana", "Ben", "Cy"), grade = c(6, 7, 7), sleep3 = c(8.5, 6.5, 8))
 kids$enough <- kids$sleep >= 8
 kids
 ```
@@ -350,10 +350,10 @@ kids
 
 
 ```{.output}
-  name grade sleep enough
-1  Ana     6   8.5   TRUE
-2  Ben     7   6.5  FALSE
-3   Cy     7   8.0   TRUE
+  name grade sleep3 enough
+1  Ana     6    8.5   TRUE
+2  Ben     7    6.5  FALSE
+3   Cy     7    8.0   TRUE
 ```
 
 
@@ -452,7 +452,7 @@ nrow(eighth)
 
 
 ```{.r}
-kids <- data.frame(name = c("Ana", "Ben", "Cy"), grade = c(6, 7, 7), sleep = c(8.5, 6.5, 8))
+kids <- data.frame(name = c("Ana", "Ben", "Cy"), grade = c(6, 7, 7), sleep3 = c(8.5, 6.5, 8))
 kids$sleep
 ```
 
@@ -471,8 +471,8 @@ kids[2, ]
 
 
 ```{.output}
-  name grade sleep
-2  Ben     7   6.5
+  name grade sleep3
+2  Ben     7    6.5
 ```
 
 
@@ -521,7 +521,7 @@ pets
 
 
 ```{.r}
-kids <- data.frame(name = c("Ana", "Ben", "Cy"), sleep = c(8.5, 6.5, 8))
+kids <- data.frame(name = c("Ana", "Ben", "Cy"), sleep3 = c(8.5, 6.5, 8))
 kids$sleep_min <- kids$sleep * 60
 kids$sleep[kids$name == "Cy"] <- 7.5
 kids$sleep_min <- kids$sleep * 60   # recompute after the fix
@@ -531,10 +531,10 @@ kids
 
 
 ```{.output}
-  name sleep sleep_min
-1  Ana   8.5       510
-2  Ben   6.5       390
-3   Cy   7.5       450
+  name sleep3 sleep_min sleep
+1  Ana    8.5        NA    NA
+2  Ben    6.5        NA    NA
+3   Cy    8.0       450   7.5
 ```
 
 
@@ -683,8 +683,8 @@ result$p.value
 
 
 ```{.r}
-student <- list(name = "Ana", quizzes = c(8, 9, 7), passed = TRUE)
-student$quizzes[2]
+ana <- list(name = "Ana", quizzes = c(8, 9, 7), passed = TRUE)
+ana$quizzes[2]
 ```
 
 
@@ -696,7 +696,7 @@ student$quizzes[2]
 
 
 ```{.r}
-length(student)
+length(ana)
 ```
 
 
@@ -805,11 +805,11 @@ A pipe is a kitchen assembly line. The data goes in at the top; each station (fi
 
 ```{.r}
 library(dplyr)
-survey <- read.csv("school_survey.csv")
-survey |>
+svy <- read.csv("school_survey.csv")
+svy |>
   filter(condition == "CRMHL") |>
   group_by(grade) |>
-  summarise(students = n(), avg_sleep = round(mean(sleep_hrs), 2)) |>
+  summarise(kids_sch = n(), avg_sleep = round(mean(sleep_hrs), 2)) |>
   arrange(desc(avg_sleep))
 ```
 
@@ -817,7 +817,7 @@ survey |>
 
 ```{.output}
 # A tibble: 3 × 3
-  grade students avg_sleep
+  grade kids_sch avg_sleep
   <int>    <int>     <dbl>
 1     6       84      8.23
 2     7       97      8.05
@@ -886,8 +886,8 @@ long
 ```{.r}
 library(tidyr)
 w <- data.frame(id = c("A", "B"), pre = c(3.0, 2.5), post = c(2.5, 2.25))
-long <- pivot_longer(w, c(pre, post), names_to = "time", values_to = "score")
-long
+long2 <- pivot_longer(w, c(pre, post), names_to = "time", values_to = "score")
+long2
 ```
 
 
@@ -1003,9 +1003,9 @@ After every join, check two things: the number of rows didn't change unexpectedl
 
 ```{.r}
 library(dplyr)
-students <- data.frame(id = 1:4, school = c("S01", "S02", "S01", "S03"))
+kids_sch <- data.frame(id = 1:4, school = c("S01", "S02", "S01", "S03"))
 schools  <- data.frame(school = c("S01", "S02"), size = c(450, 300))
-left_join(students, schools, by = "school")
+left_join(kids_sch, schools, by = "school")
 ```
 
 
@@ -1045,7 +1045,7 @@ saveRDS(joined, "output/survey_with_schools.rds")   # keeps factors and types ex
 
 
 ```{.r}
-clean <- subset(survey, !is.na(stigma_post))
+clean <- subset(svy, !is.na(stigma_post))
 write.csv(clean, "data/survey_clean.csv", row.names = FALSE)
 clean2 <- read.csv("data/survey_clean.csv")   # read it back later
 ```

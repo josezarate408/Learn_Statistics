@@ -21,6 +21,17 @@ You can't fix everything at once, because some steps depend on others. You can't
 **Never edit the raw data file by hand.** Keep it untouched in its own folder. Do every change in a script that starts from the raw file, so the whole process can be rerun, checked and corrected.
 :::
 
+::: {.box .worked}
+**Problem.** Put these cleaning jobs in a sensible order: (a) compute scale scores; (b) remove test rows; (c) convert "NA"/"-99" to missing; (d) remove names and emails.
+
+1. First decide **who** belongs in the data: (b) drop test rows.
+2. Then protect privacy early, before sharing anything: (d).
+3. Then fix values: (c) missing codes, so −99 doesn't get averaged.
+4. Last, build new variables from clean pieces: (a).
+
+**Answer:** b → d → c → a. If you computed scores before fixing −99 codes, every affected score would be wrong.
+:::
+
 ## Step 1: Import and look
 
 Our raw file is an export from an online survey platform, the kind of file Qualtrics produces. Those platforms add two extra rows under the column names (the full question text and some internal IDs). If you read the file normally, R sees text in every column and stores all the numbers as text. So we read everything as text first and convert later, on purpose:
@@ -106,6 +117,32 @@ nrow(raw)
 
 618 rows, but the study enrolled 600 students. That's the first clue that something needs explaining. Let's find out what.
 
+::: {.box .worked}
+**Problem.** You import a file and `str()` shows `age: chr "12" "13" "thirteen" "12"`. What does that tell you?
+
+1. Age should be numeric, but R read it as **text** (`chr`).
+2. One entry, "thirteen", is a word, so R couldn't treat the column as numbers.
+3. Plan: fix the word, then convert with `as.numeric()`.
+
+
+
+```{.r}
+age <- c("12", "13", "thirteen", "12")
+age[age == "thirteen"] <- "13"
+as.numeric(age)
+```
+
+
+
+```{.output}
+[1] 12 13 13 12
+```
+
+
+
+**Answer:** Looking first (with `str()`, `head()`, `summary()`) finds problems like this before they silently break an analysis.
+:::
+
 ## Step 2: Keep the right people
 
 ### Test runs and consent
@@ -154,6 +191,35 @@ nrow(d)
 ```
 
 
+
+::: {.box .worked}
+**Problem.** A raw file has 6 rows. Keep only real students who consented.
+
+
+
+```{.r}
+raw_ex <- data.frame(id = c("TEST1", "S01", "S02", "S03", "test2", "S04"),
+                  consent = c("Yes", "Yes", "No", "Yes", "Yes", "Yes"))
+keep <- !grepl("test", raw_ex$id, ignore.case = TRUE) & raw_ex$consent == "Yes"
+raw_ex[keep, ]
+```
+
+
+
+```{.output}
+   id consent
+2 S01     Yes
+4 S03     Yes
+6 S04     Yes
+```
+
+
+
+1. Drop IDs containing "test" (in any capitalization): 2 rows.
+2. Drop S02, who didn't consent: 1 row.
+
+**Answer:** 3 rows remain: S01, S03, S04. Record how many you dropped and why.
+:::
 
 ### Making IDs match
 
@@ -204,6 +270,31 @@ sum(duplicated(d$student_id))
 
 
 
+::: {.box .worked}
+**Problem.** IDs appear as "s1", "S01" and " S3 ". Make them all look like "S01".
+
+
+
+```{.r}
+ids <- c("s1", "S01", " S3 ")
+num <- as.integer(gsub("[^0-9]", "", ids))   # keep only the digits
+sprintf("S%02d", num)
+```
+
+
+
+```{.output}
+[1] "S01" "S01" "S03"
+```
+
+
+
+1. Strip everything except digits: 1, 1, 3.
+2. Rebuild with a capital S and two digits.
+
+**Answer:** "S01", "S01", "S03". Note that "s1" and "S01" turn out to be the **same** student, so check for duplicates next.
+:::
+
 ### Duplicates need a rule
 
 Some students started the survey, stopped, and started again. Never let R pick which copy to keep at random. Decide a rule and write it down. Ours: **keep the finished submission; if there are several, keep the latest.**
@@ -225,6 +316,34 @@ nrow(d)
 
 
 Sorting puts each student's best copy first (finished before unfinished, newest before oldest), and `!duplicated()` keeps only that first copy.
+
+::: {.box .worked}
+**Problem.** Student S01 submitted twice. Keep the more complete submission.
+
+
+
+```{.r}
+resp <- data.frame(id = c("S01", "S01", "S02"), q1 = c(3, 4, 2), q2 = c(NA, 5, 1))
+resp$n_answered <- rowSums(!is.na(resp[, c("q1", "q2")]))
+resp <- resp[order(resp$id, -resp$n_answered), ]
+resp[!duplicated(resp$id), ]
+```
+
+
+
+```{.output}
+   id q1 q2 n_answered
+2 S01  4  5          2
+3 S02  2  1          2
+```
+
+
+
+1. Count answered items: S01's rows have 1 and 2.
+2. Sort so the most complete row comes first, then keep the first per ID.
+
+**Answer:** S01's second row (q1 = 4, q2 = 5) is kept. Decide the rule **before** looking at the answers, and write it down.
+:::
 
 ## Step 3: Protect privacy
 
@@ -275,6 +394,16 @@ head(d$comments[d$comments != ""], 4)
 
 
 Patterns never catch everything, so read open-text answers yourself before sharing data with anyone.
+
+::: {.box .worked}
+**Problem.** Your file has columns `name`, `email`, `school`, `stigma`. You need to share it with a collaborator. What do you do?
+
+1. Replace names with study IDs (keep the name–ID key in a separate, locked file).
+2. Delete `email`.
+3. Check rare combinations: if only one student at a school is in grade 8 and nonbinary, that row could identify them; consider grouping categories.
+
+**Answer:** Share `id`, `school`, `stigma`. Identifiers are removed early and stored separately.
+:::
 
 ## Step 4: Make text consistent
 
@@ -379,6 +508,32 @@ table(d$condition, useNA = "ifany")
 
 `useNA = "ifany"` makes `table()` show missing values too, so nothing disappears silently. After recoding, always **count again** and check that every category is one you expected.
 
+::: {.box .worked}
+**Problem.** A gender column contains "Girl", "girl ", "F" and "female". Make it consistent.
+
+
+
+```{.r}
+g <- c("Girl", "girl ", "F", "female", "Boy", "m")
+g <- tolower(trimws(g))
+g[g %in% c("f", "female")] <- "girl"
+g[g %in% c("m", "male")] <- "boy"
+table(g)
+```
+
+
+
+```{.output}
+g
+ boy girl 
+   2    4 
+```
+
+
+
+**Answer:** Two clean levels: boy 2, girl 4. Lowercase and trim spaces first; then map synonyms.
+:::
+
 ## Step 5: Fix types
 
 Now turn text into numbers. Most columns are easy, but sleep has entries like "8.7 hrs". Strip everything that isn't a digit or a decimal point, then convert:
@@ -455,6 +610,45 @@ str(d[, c("grade", "sleep", "q12_1", "counselor_visits")])
 If `as.numeric()` gives the warning "NAs introduced by coercion," some text couldn't be read as a number and became `NA`. Find those values (`x[is.na(as.numeric(x)) & x != ""]`) and decide what to do **before** you move on. Don't let the warning scroll past.
 :::
 
+::: {.box .worked}
+**Problem.** Sleep was typed as "7.5", "8", "7,5". Convert to numbers.
+
+
+
+```{.r}
+s <- c("7.5", "8", "7,5")
+as.numeric(s)                       # "7,5" fails
+```
+
+
+
+```{.output .warn}
+Warning: NAs introduced by coercion
+```
+
+
+
+```{.output}
+[1] 7.5 8.0  NA
+```
+
+
+
+```{.r}
+as.numeric(gsub(",", ".", s))       # replace comma decimals first
+```
+
+
+
+```{.output}
+[1] 7.5 8.0 7.5
+```
+
+
+
+**Answer:** 7.5, 8, 7.5. Always check how many `NA`s a conversion creates; each new NA is a value that didn't convert.
+:::
+
 ## Step 6: Missing codes and impossible values
 
 ### Missing-value codes
@@ -487,6 +681,31 @@ sum(d$q12_1 == -99, na.rm = TRUE)
 ```
 
 
+
+::: {.box .worked}
+**Problem.** Family support uses −99 for "skipped". Five values: 4, −99, 3, 5, −99. What's the mean before and after fixing?
+
+1. Wrong mean: $(4 - 99 + 3 + 5 - 99)/5 = -186/5 = -37.2$, which is impossible on a 1–5 scale.
+2. Recode −99 as `NA`, then average the rest: $(4 + 3 + 5)/3 = 4$.
+
+
+
+```{.r}
+fs <- c(4, -99, 3, 5, -99)
+fs[fs == -99] <- NA
+mean(fs, na.rm = TRUE)
+```
+
+
+
+```{.output}
+[1] 4
+```
+
+
+
+**Answer:** 4, not −37.2. One unfixed code can wreck every statistic.
+:::
 
 ### Range checks
 
@@ -538,6 +757,30 @@ d$q12_2[d$q12_2 < 1 | d$q12_2 > 5] <- NA
 
 
 
+::: {.box .worked}
+**Problem.** A 1–5 rating column contains 3, 4, 44, 2, 0. Which values are impossible, and what do you do?
+
+
+
+```{.r}
+r <- c(3, 4, 44, 2, 0)
+which(r < 1 | r > 5)
+```
+
+
+
+```{.output}
+[1] 3 5
+```
+
+
+
+1. Positions 3 (44) and 5 (0) are outside 1–5.
+2. 44 is probably a double-typed 4, but you can't be sure; set both to `NA` unless the original paper form shows the right value.
+
+**Answer:** Flag 44 and 0, set them to missing (or correct from the source), and log the change.
+:::
+
 ## Step 7: Build the variables you need
 
 ### Reverse-coding
@@ -569,6 +812,30 @@ original   1   2   3   4   5
 
 
 
+::: {.box .worked}
+**Problem.** On a 1–5 stigma scale, item 3 is worded positively ("I'd respect a friend who sees a counselor"), so high means **low** stigma. Reverse it.
+
+1. Formula: new $= (\text{max} + \text{min}) - \text{old} = 6 - \text{old}$.
+2. So 1 ↔ 5, 2 ↔ 4, 3 stays 3.
+
+
+
+```{.r}
+item3 <- c(5, 4, 1, 3)
+6 - item3
+```
+
+
+
+```{.output}
+[1] 1 2 5 3
+```
+
+
+
+**Answer:** 1, 2, 5, 3. Now high means more stigma, like the other items.
+:::
+
 ### Scale scores with a missing-item rule
 
 The stigma score is the average of the four items. What if a student skipped one? A common rule: **average the answered items, but only if at least 75% were answered** (here, at least 3 of 4). Decide the rule before you look at results.
@@ -590,6 +857,34 @@ summary(d$stigma_post)
 ```
 
 
+
+::: {.box .worked}
+**Problem.** Rule: average the 4 stigma items if at least 3 are answered. Score two students: A = (2, 3, NA, 3) and B = (4, NA, NA, 5).
+
+
+
+```{.r}
+stig_items <- rbind(A = c(2, 3, NA, 3), B = c(4, NA, NA, 5))
+n_ans <- rowSums(!is.na(stig_items))
+score <- ifelse(n_ans >= 3, rowMeans(stig_items, na.rm = TRUE), NA)
+cbind(n_ans, score)
+```
+
+
+
+```{.output}
+  n_ans    score
+A     3 2.666667
+B     2       NA
+```
+
+
+
+1. A answered 3 → score $= (2 + 3 + 3)/3 = 2.67$.
+2. B answered only 2 → score is `NA`.
+
+**Answer:** A = 2.67, B = missing.
+:::
 
 ### Flagging careless responses
 
@@ -616,6 +911,32 @@ failed_attention         speeders
 
 
 **Flag, don't automatically delete.** Decide your rule in advance, then report your main results with and without the flagged students. If the conclusions hold either way, the careless responders aren't driving them.
+
+::: {.box .worked}
+**Problem.** Flag students who (a) failed an attention check ("choose 2" but chose something else) or (b) finished a 10-minute survey in under 3 minutes.
+
+
+
+```{.r}
+resp <- data.frame(id = 1:4, check = c(2, 2, 5, 2), minutes = c(11, 2.5, 9, 8))
+resp$flag <- resp$check != 2 | resp$minutes < 3
+resp
+```
+
+
+
+```{.output}
+  id check minutes  flag
+1  1     2    11.0 FALSE
+2  2     2     2.5  TRUE
+3  3     5     9.0  TRUE
+4  4     2     8.0 FALSE
+```
+
+
+
+**Answer:** Student 2 (too fast) and student 3 (failed the check) are flagged. Report results with and without them.
+:::
 
 ## Step 8: Check and save
 
@@ -654,6 +975,24 @@ write.csv(d, "output/survey_clean.csv", row.names = FALSE)
 
 
 
+::: {.box .worked}
+**Problem.** You cleaned 618 raw rows down to 600. Write the two checks you'd run before saving.
+
+1. Counts add up: rows removed for each reason should sum to $618 - 600 = 18$ (e.g., 6 test rows + 4 non-consent + 8 duplicates).
+2. No impossible values remain: `summary()` shows every rating within 1–5 and no −99s.
+
+
+
+```{.r}
+stopifnot(nrow(clean) == 600, all(clean$stig1 %in% c(1:5, NA)))
+write.csv(clean, "data/school_survey_clean.csv", row.names = FALSE)
+```
+
+
+
+**Answer:** Automatic checks (`stopifnot`) make your script stop loudly if something is wrong.
+:::
+
 ## Screening the clean data
 
 Clean data can still contain surprises. Three kinds of unusual values are often lumped together as "outliers," but they need different treatment:
@@ -688,6 +1027,31 @@ round(z, 1)
 
 
 The 1650 ms value only gets $z \approx 2.8$, and 880 ms gets about 0.7. Neither passes the $|z| > 3$ rule, even though both are clearly odd.
+
+::: {.box .worked}
+**Problem.** Reaction times (ms): 400, 420, 450, 460, 470, 2000. Does the z-score rule ($|z| > 3$) flag the 2000?
+
+1. Mean: $4200/6 = 700$. SD: about 637.
+2. $z$ for 2000: $(2000 - 700)/637 = 2.04$.
+3. 2.04 < 3, so it is **not** flagged, even though it's obviously odd.
+
+
+
+```{.r}
+rt_ex <- c(400, 420, 450, 460, 470, 2000)
+round((rt_ex - mean(rt_ex)) / sd(rt_ex), 2)
+```
+
+
+
+```{.output}
+[1] -0.47 -0.44 -0.39 -0.38 -0.36  2.04
+```
+
+
+
+**Answer:** Not flagged. The outlier inflates the SD it's being measured with, which is why z-scores miss outliers in small samples.
+:::
 
 ### Tukey's fences
 
@@ -736,12 +1100,61 @@ Both odd values are caught. These are the same fences a box plot uses to decide 
 In skewed data, Tukey's fences flag lots of perfectly real values. In the survey, most students made 0 counselor visits, so the upper fence is low and dozens of real students get flagged. A flag means "look at this," not "delete this."
 :::
 
+::: {.box .worked}
+**Problem.** Use Tukey's fences on the same reaction times: 400, 420, 450, 460, 470, 2000.
+
+
+
+```{.r}
+rt_ex <- c(400, 420, 450, 460, 470, 2000)
+qs <- quantile(rt_ex, c(0.25, 0.75)); qs
+```
+
+
+
+```{.output}
+  25%   75% 
+427.5 467.5 
+```
+
+
+
+```{.r}
+c(lower = qs[[1]] - 1.5 * IQR(rt_ex), upper = qs[[2]] + 1.5 * IQR(rt_ex))
+```
+
+
+
+```{.output}
+lower upper 
+367.5 527.5 
+```
+
+
+
+1. Q1 = 427.5, Q3 = 467.5, so IQR = 40.
+2. Fences: $427.5 - 60 = 367.5$ and $467.5 + 60 = 527.5$.
+3. 2000 > 527.5 → **flagged**.
+
+**Answer:** Tukey's fences catch it, because quartiles aren't pulled by the outlier.
+:::
+
 ### What to do with flagged values
 
 Investigate first (check the original records). Then choose and **document** one of: correct the error, set it to missing, keep it and use methods that resist extremes (medians, rank-based tests), or **winsorize** (replace the extreme with the fence value). The most convincing approach is a **sensitivity analysis**: run your analysis with and without the flagged values and report both.
 
 ::: {.box .mistake}
 Never decide which outliers to remove **after** seeing which choice gives the result you wanted. That's one of the most common forms of p-hacking (Chapter 18). Write your outlier rules before you analyze the outcomes.
+:::
+
+::: {.box .worked}
+**Problem.** One student reports 20 counselor visits in a term. The next highest is 17. Delete it?
+
+1. Is it **impossible**? No: a student in crisis could visit weekly.
+2. Is it a **typo**? Check the source; if the paper says 2, correct it.
+3. If it's real, keep it and use methods that resist outliers (median, rank tests), or report results with and without it.
+
+**Answer:** Don't delete a value just because it's extreme. Fix errors, keep real values, and be transparent.
 :::
 
 ## Missing data: why it matters
@@ -756,6 +1169,15 @@ Statisticians describe **why** data are missing in three ways:
 
 ::: {.box .plain}
 MCAR: missing for no reason. MAR: missing for a reason you can see in your data. MNAR: missing for a reason hidden in the missing answers themselves.
+:::
+
+::: {.box .worked}
+**Problem.** Ten students' willingness scores: 6, 5, 6, 7, 5 (answered) and five who skipped. Suppose the skippers would have scored 3, 3, 4, 2, 3. Compare the mean of the answered scores with the true mean.
+
+1. Answered mean: $(6 + 5 + 6 + 7 + 5)/5 = 29/5 = 5.8$.
+2. True mean of all ten: $(29 + 15)/10 = 44/10 = 4.4$.
+
+**Answer:** Ignoring the skippers overstates willingness by 1.4 points. Missing data is only harmless when the missing people are like everyone else.
 :::
 
 ### Look at what's missing
@@ -797,6 +1219,41 @@ aggregate(stigma_pre ~ missing_post, data = clean, FUN = mean)
 
 
 
+::: {.box .worked}
+**Problem.** Count missing values per column and check whether skipping relates to family support.
+
+
+
+```{.r}
+svy <- read.csv("school_survey.csv")
+colSums(is.na(svy[, c("stigma_post", "help_intent", "family_support")]))
+```
+
+
+
+```{.output}
+   stigma_post    help_intent family_support 
+            36             65              0 
+```
+
+
+
+```{.r}
+tapply(svy$family_support, is.na(svy$help_intent), mean)
+```
+
+
+
+```{.output}
+   FALSE     TRUE 
+3.558879 3.307692 
+```
+
+
+
+**Answer:** Students who skipped `help_intent` (the `TRUE` group) have lower average family support, so missingness isn't random (Chapter 21 shows what to do about it).
+:::
+
 ### Listwise deletion adds up
 
 Most R functions quietly drop any row with a missing value in any variable used, called **listwise deletion** or complete-case analysis. Each variable might only be missing a few percent, but the losses add up:
@@ -816,6 +1273,29 @@ sum(complete.cases(clean[, c("stigma_post", "help_intent")]))
 
 
 Always report how many cases each analysis actually used, and why the others were excluded. In an intervention study, missing outcomes are called **attrition**; compare how many dropped out in each group, because a program that pushes some students away can look better than it is.
+
+::: {.box .worked}
+**Problem.** 100 students; 5% are missing on each of 6 variables, independently. If you keep only complete rows, how many students remain?
+
+1. Chance a student has **all 6**: $0.95^6 = 0.735$.
+2. Expected complete students: $0.735 \times 100 \approx 74$.
+
+
+
+```{.r}
+0.95^6 * 100
+```
+
+
+
+```{.output}
+[1] 73.50919
+```
+
+
+
+**Answer:** About 74. Small amounts of missingness per variable can remove a quarter of your sample.
+:::
 
 ## Summary
 

@@ -4,8 +4,8 @@ W = {
 
 ```{r}
 # sleep_check.R: average sleep for three students
-sleep <- c(6.5, 8, 7)
-avg <- mean(sleep)
+sleep3 <- c(6.5, 8, 7)
+avg <- mean(sleep3)
 cat("Average sleep:", round(avg, 1), "hours\n")
 ```
 
@@ -26,28 +26,28 @@ cat("Average sleep:", round(avg, 1), "hours\n")
 **Problem.** Load the survey and report how many students and variables it has, and the first student's grade.
 
 ```{r}
-survey <- read.csv("school_survey.csv")
-dim(survey)
-survey$grade[1]
+svy <- read.csv("school_survey.csv")
+dim(svy)
+svy$grade[1]
 ```
 
 1. `dim()` gives rows (students) then columns (variables).
 2. `survey$grade[1]` takes the `grade` column, then its first value.
 
-**Answer:** 600 students and 20 variables; the first student is in grade `r survey$grade[1]`.
+**Answer:** 600 students and 20 variables; the first student is in grade `r svy$grade[1]`.
 """,
 "Look before you analyze": r"""
 **Problem.** Before analyzing `sleep_hrs`, check its type, range and any missing values. Is anything suspicious?
 
 ```{r}
-survey <- read.csv("school_survey.csv")
-class(survey$sleep_hrs)
-range(survey$sleep_hrs)
-sum(is.na(survey$sleep_hrs))
+svy <- read.csv("school_survey.csv")
+class(svy$sleep_hrs)
+range(svy$sleep_hrs)
+sum(is.na(svy$sleep_hrs))
 ```
 
 1. It's numeric, good.
-2. The range runs from `r min(survey$sleep_hrs)` to `r max(survey$sleep_hrs)` hours: plausible for students (no 0s or 99s, which would signal data-entry codes).
+2. The range runs from `r min(svy$sleep_hrs)` to `r max(svy$sleep_hrs)` hours: plausible for students (no 0s or 99s, which would signal data-entry codes).
 3. No missing values.
 
 **Answer:** The column looks clean and ready to use.
@@ -56,7 +56,7 @@ sum(is.na(survey$sleep_hrs))
 **Problem.** Build a data frame for three students with name, grade and sleep, then add a column saying whether each slept at least 8 hours.
 
 ```{r}
-kids <- data.frame(name = c("Ana", "Ben", "Cy"), grade = c(6, 7, 7), sleep = c(8.5, 6.5, 8))
+kids <- data.frame(name = c("Ana", "Ben", "Cy"), grade = c(6, 7, 7), sleep3 = c(8.5, 6.5, 8))
 kids$enough <- kids$sleep >= 8
 kids
 ```
@@ -67,7 +67,7 @@ kids
 **Problem.** Using the `kids` data frame, get (a) the sleep column, (b) row 2, (c) the names of grade-7 students.
 
 ```{r}
-kids <- data.frame(name = c("Ana", "Ben", "Cy"), grade = c(6, 7, 7), sleep = c(8.5, 6.5, 8))
+kids <- data.frame(name = c("Ana", "Ben", "Cy"), grade = c(6, 7, 7), sleep3 = c(8.5, 6.5, 8))
 kids$sleep
 kids[2, ]
 kids$name[kids$grade == 7]
@@ -79,7 +79,7 @@ kids$name[kids$grade == 7]
 **Problem.** Sleep was recorded in hours. Add a column in minutes, then fix a typo: Cy's sleep should be 7.5, not 8.
 
 ```{r}
-kids <- data.frame(name = c("Ana", "Ben", "Cy"), sleep = c(8.5, 6.5, 8))
+kids <- data.frame(name = c("Ana", "Ben", "Cy"), sleep3 = c(8.5, 6.5, 8))
 kids$sleep_min <- kids$sleep * 60
 kids$sleep[kids$name == "Cy"] <- 7.5
 kids$sleep_min <- kids$sleep * 60   # recompute after the fix
@@ -104,9 +104,9 @@ table(mood)
 **Problem.** Store a student's name, their quiz scores and whether they passed in one object, then pull out the second quiz score.
 
 ```{r}
-student <- list(name = "Ana", quizzes = c(8, 9, 7), passed = TRUE)
-student$quizzes[2]
-length(student)
+ana <- list(name = "Ana", quizzes = c(8, 9, 7), passed = TRUE)
+ana$quizzes[2]
+length(ana)
 ```
 
 **Answer:** 9. A list can hold pieces of different types and lengths; a data frame is a list whose pieces all have the same length.
@@ -116,11 +116,11 @@ length(student)
 
 ```{r}
 library(dplyr)
-survey <- read.csv("school_survey.csv")
-survey |>
+svy <- read.csv("school_survey.csv")
+svy |>
   filter(condition == "CRMHL") |>
   group_by(grade) |>
-  summarise(students = n(), avg_sleep = round(mean(sleep_hrs), 2)) |>
+  summarise(kids_sch = n(), avg_sleep = round(mean(sleep_hrs), 2)) |>
   arrange(desc(avg_sleep))
 ```
 
@@ -135,8 +135,8 @@ survey |>
 ```{r}
 library(tidyr)
 w <- data.frame(id = c("A", "B"), pre = c(3.0, 2.5), post = c(2.5, 2.25))
-long <- pivot_longer(w, c(pre, post), names_to = "time", values_to = "score")
-long
+long2 <- pivot_longer(w, c(pre, post), names_to = "time", values_to = "score")
+long2
 w$change <- w$post - w$pre
 w
 ```
@@ -148,9 +148,9 @@ w
 
 ```{r}
 library(dplyr)
-students <- data.frame(id = 1:4, school = c("S01", "S02", "S01", "S03"))
+kids_sch <- data.frame(id = 1:4, school = c("S01", "S02", "S01", "S03"))
 schools  <- data.frame(school = c("S01", "S02"), size = c(450, 300))
-left_join(students, schools, by = "school")
+left_join(kids_sch, schools, by = "school")
 ```
 
 1. Match rows on the **key** column `school`.
@@ -162,7 +162,7 @@ left_join(students, schools, by = "school")
 **Problem.** Save a cleaned data frame to a CSV so you can open it later or share it.
 
 ```{r, eval=FALSE}
-clean <- subset(survey, !is.na(stigma_post))
+clean <- subset(svy, !is.na(stigma_post))
 write.csv(clean, "data/survey_clean.csv", row.names = FALSE)
 clean2 <- read.csv("data/survey_clean.csv")   # read it back later
 ```

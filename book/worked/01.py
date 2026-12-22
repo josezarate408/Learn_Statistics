@@ -1,6 +1,6 @@
 W = {
 "A school mystery": r"""
-**Problem.** School A has 4 students; School B has 100. Every student in both schools is equally likely to score anywhere from 60 to 100. One day, one student in each school scores a perfect 100 instead of their usual 80, and everyone else scores 80. How much does each school's average move?
+**Problem.** School A has 4 students; School B has 100, and students usually score 80. One day, one student in each school scores a perfect 100 instead of their usual 80, and everyone else scores 80. How much does each school's average move?
 
 1. School A's average: three students at 80 and one at 100, so $(80 + 80 + 80 + 100) / 4 = 340 / 4 = 85$.
 2. School B's average: 99 students at 80 and one at 100, so $(99 \times 80 + 100) / 100 = 8020 / 100 = 80.2$.
@@ -91,7 +91,7 @@ Who has the better pass rate in each class, and overall?
 
 ```{r}
 p <- 0.20; p / (1 - p)
-odds <- 3 / 2; odds / (1 + odds)
+odds_win <- 3 / 2; odds_win / (1 + odds_win)
 ```
 """,
 "Statistics and machine learning": r"""

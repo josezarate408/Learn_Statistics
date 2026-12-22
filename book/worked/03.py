@@ -108,10 +108,10 @@ round(r, 2)
 **Problem.** Five students' quiz scores are 8, 6, 9, 7 and 10. Store them together and find how many there are, their total and their average.
 
 ```{r}
-quiz <- c(8, 6, 9, 7, 10)
-length(quiz)
-sum(quiz)
-mean(quiz)
+quiz5 <- c(8, 6, 9, 7, 10)
+length(quiz5)
+sum(quiz5)
+mean(quiz5)
 ```
 
 **Answer:** 5 scores, total 40, average 8. `c()` "combines" values into one vector.
@@ -120,10 +120,10 @@ mean(quiz)
 **Problem.** Using `quiz <- c(8, 6, 9, 7, 10)`, get (a) the third score, (b) the first two scores, (c) everything except the second score.
 
 ```{r}
-quiz <- c(8, 6, 9, 7, 10)
-quiz[3]
-quiz[1:2]
-quiz[-2]
+quiz5 <- c(8, 6, 9, 7, 10)
+quiz5[3]
+quiz5[1:2]
+quiz5[-2]
 ```
 
 **Answer:** (a) 9; (b) 8 and 6; (c) 8, 9, 7, 10. A minus sign drops a position.
@@ -132,9 +132,9 @@ quiz[-2]
 **Problem.** The quiz was out of 10. Turn `quiz <- c(8, 6, 9, 7, 10)` into percentages, then add a 1-point bonus to everyone.
 
 ```{r}
-quiz <- c(8, 6, 9, 7, 10)
-quiz / 10 * 100
-quiz + 1
+quiz5 <- c(8, 6, 9, 7, 10)
+quiz5 / 10 * 100
+quiz5 + 1
 ```
 
 **Answer:** 80, 60, 90, 70, 100 percent; with the bonus, 9, 7, 10, 8, 11. R applies the math to every value at once.
@@ -154,10 +154,10 @@ nchar(lang)
 **Problem.** Which quiz scores in `c(8, 6, 9, 7, 10)` are at least 8? How many?
 
 ```{r}
-quiz <- c(8, 6, 9, 7, 10)
-quiz >= 8
-sum(quiz >= 8)
-mean(quiz >= 8)
+quiz5 <- c(8, 6, 9, 7, 10)
+quiz5 >= 8
+sum(quiz5 >= 8)
+mean(quiz5 >= 8)
 ```
 
 1. The comparison gives a TRUE/FALSE for each score.
@@ -169,8 +169,8 @@ mean(quiz >= 8)
 **Problem.** Keep only the passing scores (7 or more) from `c(8, 6, 9, 7, 10)` and average them.
 
 ```{r}
-quiz <- c(8, 6, 9, 7, 10)
-passing <- quiz[quiz >= 7]
+quiz5 <- c(8, 6, 9, 7, 10)
+passing <- quiz5[quiz5 >= 7]
 passing
 mean(passing)
 ```
@@ -181,10 +181,10 @@ mean(passing)
 **Problem.** One student was absent: `quiz <- c(8, NA, 9, 7, 10)`. Find the average of the students who took it, and count the missing.
 
 ```{r}
-quiz <- c(8, NA, 9, 7, 10)
-mean(quiz)
-mean(quiz, na.rm = TRUE)
-sum(is.na(quiz))
+quiz5 <- c(8, NA, 9, 7, 10)
+mean(quiz5)
+mean(quiz5, na.rm = TRUE)
+sum(is.na(quiz5))
 ```
 
 **Answer:** A plain `mean()` gives `NA`, because one value is unknown. With `na.rm = TRUE` it's $(8 + 9 + 7 + 10)/4 = 8.5$, and 1 value is missing.

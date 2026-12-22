@@ -618,8 +618,8 @@ max(quiz)
 
 
 ```{.r}
-quiz <- c(8, 6, 9, 7, 10)
-length(quiz)
+quiz5 <- c(8, 6, 9, 7, 10)
+length(quiz5)
 ```
 
 
@@ -631,7 +631,7 @@ length(quiz)
 
 
 ```{.r}
-sum(quiz)
+sum(quiz5)
 ```
 
 
@@ -643,7 +643,7 @@ sum(quiz)
 
 
 ```{.r}
-mean(quiz)
+mean(quiz5)
 ```
 
 
@@ -676,7 +676,7 @@ quiz[2]           # the 2nd value
 
 
 ```{.output}
-[1] 6
+[1] 15
 ```
 
 
@@ -688,7 +688,7 @@ quiz[c(1, 3)]     # the 1st and 3rd values
 
 
 ```{.output}
-[1] 8 9
+[1] 18 20
 ```
 
 
@@ -700,7 +700,7 @@ quiz[2:4]         # positions 2 through 4
 
 
 ```{.output}
-[1] 6 9 7
+[1] 15 20 12
 ```
 
 
@@ -712,7 +712,7 @@ quiz[-1]          # everything EXCEPT the 1st
 
 
 ```{.output}
-[1]  6  9  7 10
+[1] 15 20 12 17
 ```
 
 
@@ -751,8 +751,8 @@ rep("absent", 3)
 
 
 ```{.r}
-quiz <- c(8, 6, 9, 7, 10)
-quiz[3]
+quiz5 <- c(8, 6, 9, 7, 10)
+quiz5[3]
 ```
 
 
@@ -764,7 +764,7 @@ quiz[3]
 
 
 ```{.r}
-quiz[1:2]
+quiz5[1:2]
 ```
 
 
@@ -776,7 +776,7 @@ quiz[1:2]
 
 
 ```{.r}
-quiz[-2]
+quiz5[-2]
 ```
 
 
@@ -803,7 +803,7 @@ quiz / 20 * 100
 
 
 ```{.output}
-[1] 40 30 45 35 50
+[1]  90  75 100  60  85
 ```
 
 
@@ -816,8 +816,8 @@ No loop, no repeating yourself. This is one of R's superpowers.
 
 
 ```{.r}
-quiz <- c(8, 6, 9, 7, 10)
-quiz / 10 * 100
+quiz5 <- c(8, 6, 9, 7, 10)
+quiz5 / 10 * 100
 ```
 
 
@@ -829,7 +829,7 @@ quiz / 10 * 100
 
 
 ```{.r}
-quiz + 1
+quiz5 + 1
 ```
 
 
@@ -961,7 +961,7 @@ quiz >= 17
 
 
 ```{.output}
-[1] FALSE FALSE FALSE FALSE FALSE
+[1]  TRUE FALSE  TRUE FALSE  TRUE
 ```
 
 
@@ -977,7 +977,7 @@ sum(quiz >= 17)     # how many students scored 17 or more
 
 
 ```{.output}
-[1] 0
+[1] 3
 ```
 
 
@@ -989,7 +989,7 @@ mean(quiz >= 17)    # what proportion did
 
 
 ```{.output}
-[1] 0
+[1] 0.6
 ```
 
 
@@ -1000,8 +1000,8 @@ mean(quiz >= 17)    # what proportion did
 
 
 ```{.r}
-quiz <- c(8, 6, 9, 7, 10)
-quiz >= 8
+quiz5 <- c(8, 6, 9, 7, 10)
+quiz5 >= 8
 ```
 
 
@@ -1013,7 +1013,7 @@ quiz >= 8
 
 
 ```{.r}
-sum(quiz >= 8)
+sum(quiz5 >= 8)
 ```
 
 
@@ -1025,7 +1025,7 @@ sum(quiz >= 8)
 
 
 ```{.r}
-mean(quiz >= 8)
+mean(quiz5 >= 8)
 ```
 
 
@@ -1055,7 +1055,7 @@ quiz[quiz >= 17]                 # the high scores
 
 
 ```{.output}
-numeric(0)
+[1] 18 20 17
 ```
 
 
@@ -1084,8 +1084,8 @@ names[c(TRUE, FALSE, TRUE)]      # keep the 1st and 3rd names
 
 
 ```{.r}
-quiz <- c(8, 6, 9, 7, 10)
-passing <- quiz[quiz >= 7]
+quiz5 <- c(8, 6, 9, 7, 10)
+passing <- quiz5[quiz5 >= 7]
 passing
 ```
 
@@ -1173,8 +1173,8 @@ sum(is.na(hours))             # how many are missing?
 
 
 ```{.r}
-quiz <- c(8, NA, 9, 7, 10)
-mean(quiz)
+quiz5 <- c(8, NA, 9, 7, 10)
+mean(quiz5)
 ```
 
 
@@ -1186,7 +1186,7 @@ mean(quiz)
 
 
 ```{.r}
-mean(quiz, na.rm = TRUE)
+mean(quiz5, na.rm = TRUE)
 ```
 
 
@@ -1198,7 +1198,7 @@ mean(quiz, na.rm = TRUE)
 
 
 ```{.r}
-sum(is.na(quiz))
+sum(is.na(quiz5))
 ```
 
 
@@ -1329,9 +1329,9 @@ psych::describe(quiz)
 
 ```{.output}
    vars n mean   sd median trimmed  mad min max range
-X1    1 4  8.5 1.29    8.5     8.5 1.48   7  10     3
-   skew kurtosis   se
-X1    0    -2.08 0.65
+X1    1 5 16.4 3.05     17    16.4 2.97  12  20     8
+    skew kurtosis   se
+X1 -0.26    -1.72 1.36
 ```
 
 

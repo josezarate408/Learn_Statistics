@@ -363,7 +363,7 @@ p <- 0.20; p / (1 - p)
 
 
 ```{.r}
-odds <- 3 / 2; odds / (1 + odds)
+odds_win <- 3 / 2; odds_win / (1 + odds_win)
 ```
 
 
