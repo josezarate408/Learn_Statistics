@@ -84,6 +84,15 @@
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">lm</span>(grades <span class="sc">~</span> tutoring))[<span class="st">&quot;tutoring&quot;</span>]</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>tutoring 
 5.337462 </code></pre>
+<div class="box code">
+<p>This code builds a fake world where tutoring does nothing, then shows that a naive analysis says it does.</p>
+<ul>
+<li><code>rnorm(n)</code> gives each of 1,000 students a random motivation score.</li>
+<li><code>rbinom(n, 1, plogis(1.2 * motivation))</code> decides who gets tutoring (1) or not (0). More motivated students have a higher chance (<code>plogis()</code> turns a score into a probability).</li>
+<li><code>grades</code> depend on motivation plus noise, and <code>0 * tutoring</code> makes tutoring’s true effect exactly zero.</li>
+<li><code>coef(lm(grades ~ tutoring))["tutoring"]</code> fits a regression and prints only the tutoring slope.</li>
+</ul>
+</div>
 <p>A naive comparison says tutoring adds about 5.3 points. All of it comes from motivation.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> In a made-up world, motivation (0 = low, 1 = high) raises grades by 10 points and makes tutoring more likely, while tutoring itself does nothing. 80% of high-motivation students and 20% of low-motivation students get tutoring; half of all students are highly motivated. Low-motivation students average 70. What does a naive comparison show?</p>
@@ -99,6 +108,9 @@
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">lm</span>(grades <span class="sc">~</span> tutoring <span class="sc">+</span> motivation))[<span class="st">&quot;tutoring&quot;</span>]</span></code></pre></div>
 <pre class="output" aria-label="R output"><code> tutoring 
 0.2980254 </code></pre>
+<div class="box code">
+<p>Adding <code>+ motivation</code> compares students with the same motivation. The tutoring slope drops to about zero, the true value.</p>
+</div>
 <p>Now the estimate is near zero, the true effect.</p>
 <div class="box mistake">
 <p><strong>You can only adjust for what you measured.</strong> In real life, “motivation” is hard to measure well, and there may be confounders nobody thought of. Adjusting for a noisy measure only removes part of the bias. That’s why observational studies, however large, rarely settle causal questions alone.</p>
@@ -151,6 +163,14 @@
 <img loading="lazy" src="../figures/ch17-collider-1.png" alt="Test and essay scores are unrelated overall (r near 0). Among admitted students (orange), a strong negative correlation appears: to get in with a low test score you needed a great essay, and vice versa." />
 <figcaption><span class="caption-number">Fig. 17.2 </span>Test and essay scores are unrelated overall (r near 0). Among admitted students (orange), a strong negative correlation appears: to get in with a low test score you needed a great essay, and vice versa.</figcaption>
 </figure>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li>Line 1 makes two unrelated scores for 800 students; <code>admitted</code> is TRUE when their sum is above 1.2.</li>
+<li>Line 2 correlates the scores for everyone, then only for admitted students (<code>[admitted]</code> keeps those rows).</li>
+<li>The plot colours each student by whether they were admitted.</li>
+</ul>
+</div>
 <p>This is why “among college students, X and Y are negatively related” can be pure artifact. Studying only people who passed some filter (were admitted, survived, responded, were referred) can create correlations that don’t exist outside it.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> 4 types of students, 25 each: test high/essay high, test high/essay low, test low/essay high, test low/essay low. Admission requires at least one “high.” Among admitted students, is test score related to essay score?</p>
@@ -167,6 +187,9 @@
 <div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">lm</span>(stigma_post <span class="sc">~</span> condition, <span class="at">data =</span> survey))[<span class="st">&quot;conditionCRMHL&quot;</span>]</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>conditionCRMHL 
     -0.4221829 </code></pre>
+<div class="box code">
+<p>The regression slope for <code>conditionCRMHL</code> is the difference in mean stigma between CRMHL and control.</p>
+</div>
 <div class="box worked">
 <p><strong>Problem.</strong> 20 students, 10 highly motivated. You flip a coin for each to assign tutoring. About how many motivated students end up in each group? Why does that matter?</p>
 <ol type="1">
@@ -184,6 +207,14 @@
 <pre class="output" aria-label="R output"><code>             Estimate Std. Error
 unadjusted -0.4221829 0.05832028
 ANCOVA     -0.3771975 0.04859210</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>m1</code> compares the conditions; <code>m2</code> also adjusts for each student’s pre-test score (ANCOVA).</li>
+<li><code>summary(m)$coefficients["conditionCRMHL", 1:2]</code> picks the condition row and its first two columns: the estimate and its standard error.</li>
+<li><code>rbind()</code> stacks the two results so you can see the adjusted SE is smaller.</li>
+</ul>
+</div>
 <p>The estimates are similar, but the standard error shrinks by about a sixth: a more precise answer from the same data, which is like getting a bigger sample for free.</p>
 <div class="box remember">
 <p><strong>Adjust for pre-treatment variables only.</strong> Covariates measured <strong>before</strong> treatment (baseline scores, demographics) are safe. Adjusting for something measured <strong>after</strong> treatment can block a mediator or open a collider and bias the estimate.</p>
@@ -263,6 +294,14 @@ ANCOVA     -0.3771975 0.04859210</code></pre>
 <span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">all_enrolled =</span> <span class="fu">mean</span>(ability), <span class="at">only_graduates =</span> <span class="fu">mean</span>(ability[finished]))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>  all_enrolled only_graduates 
       70.10224       77.00005 </code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>ability</code> gives 5,000 students a true ability.</li>
+<li>A student finishes if ability plus luck is above 75, so stronger students finish more often.</li>
+<li>The last line compares the average ability of everyone who enrolled with that of graduates only.</li>
+</ul>
+</div>
 <p>Profiling only graduates makes the program’s students look about 7 points stronger than the students it actually enrolled.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> A program enrolls 100 students: 50 strong (average score 80) and 50 weaker (average 60). 90% of strong and 40% of weaker students graduate. What’s the average score of enrollees vs graduates?</p>

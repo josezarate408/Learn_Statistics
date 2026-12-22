@@ -40,6 +40,16 @@ ggplot(data.frame(flip = 1:1000, prop = running), aes(flip, prop)) +
   labs(x = "Number of flips", y = "Proportion of heads")
 ```
 
+::: {.box .code}
+Here's what each part does:
+
+- `sample(c("H", "T"), 1000, replace = TRUE)` flips a fair coin 1,000 times. `replace = TRUE` lets each side come up again and again.
+- `flips == "H"` is TRUE for heads. `cumsum()` keeps a running total of heads: after flip 1, after flip 2, and so on.
+- `seq_along(flips)` counts 1, 2, …, 1000. Dividing gives the proportion of heads so far after each flip.
+- The plot draws that running proportion as a line, with a dashed reference line at 0.5 (`geom_hline()`).
+:::
+
+
 After 10 flips the proportion might be 0.3 or 0.7; after 1,000 flips it's very close to 0.5. This is the **law of large numbers**, and it's why big samples give more stable answers than small ones.
 
 ::: {.box .mistake}
@@ -54,6 +64,11 @@ set.seed(8)
 mean(sample(c(0, 1), 10, replace = TRUE))
 mean(sample(c(0, 1), 10000, replace = TRUE))
 ```
+
+**The code:**
+
+`sample(c(0, 1), 10, replace = TRUE)` makes 10 flips coded 0/1; their `mean()` is the share of 1s (heads). The second line does 10,000 flips.
+
 
 **Answer:** With 10 flips the share can easily be 0.3 or 0.7; with 10,000 it lands very close to 0.5. Probability describes the **long run**, not any short streak.
 :::
@@ -106,6 +121,11 @@ Two coin flips both heads: $0.5 \times 0.5 = 0.25$.
 0.5 * 0.5                # P(two heads)
 ```
 
+::: {.box .code}
+Each line is a probability rule typed as arithmetic: one heart out of 52 cards; the complement rule (1 − P); the addition rule (subtracting the king of hearts so it isn't counted twice); and the multiplication rule for two independent flips.
+:::
+
+
 <details class="check"><summary>A spinner lands on red with probability 0.3. What's the probability of red on two spins in a row? And of not getting red on a spin?</summary>
 
 Spins are independent, so $0.3 \times 0.3 = 0.09$. Not red: $1 - 0.3 = 0.7$.
@@ -140,11 +160,21 @@ tab <- table(survey$condition, survey$sought_help)
 tab
 ```
 
+::: {.box .code}
+Giving `table()` two columns makes a two-way table: conditions in the rows, help-seeking (0 = no, 1 = yes) in the columns. `tab <-` stores it and `tab` prints it.
+:::
+
+
 $P(\text{sought help} \mid \text{CRMHL})$ looks only at the CRMHL row: 110 of 283 students, about 0.39. $P(\text{sought help} \mid \text{control})$ looks only at the control row: 69 of 281, about 0.25. `prop.table(..., margin = 1)` does this for every row at once:
 
 ```{r}
 round(prop.table(tab, margin = 1), 2)
 ```
+
+::: {.box .code}
+`prop.table(tab, margin = 1)` turns counts into proportions **within each row** (`margin = 1` means rows), so each row adds to 1. That gives P(sought help | condition). `round(..., 2)` keeps 2 decimals.
+:::
+
 
 Almost every research question is secretly about conditional probabilities: "Is help-seeking more likely **given** the program?"
 
@@ -210,6 +240,14 @@ sens <- 0.90; fpr <- 0.10; base <- 0.05
 (sens * base) / (sens * base + fpr * (1 - base))
 ```
 
+::: {.box .code}
+Here's what each part does:
+
+- Line 1 stores three numbers: the test catches 90% of true cases, wrongly flags 10% of others, and 5% of students truly have the condition.
+- Line 2 is Bayes' rule from the formula above, typed with those names.
+:::
+
+
 ::: {.box .remember}
 When a condition is **rare**, most positive test results are false alarms, even with a good test. A positive screen means "look closer," not "diagnosis." The same test in a group where the condition is common (say 30%) would be right much more often.
 :::
@@ -218,6 +256,11 @@ When a condition is **rare**, most positive test results are false alarms, even 
 base <- 0.30
 (sens * base) / (sens * base + fpr * (1 - base))
 ```
+
+::: {.box .code}
+Only the base rate changes; the same formula is run again to show how much it matters.
+:::
+
 
 The same mistake hides inside the most misunderstood number in statistics: a p-value is the probability of the data **given** no effect, not the probability of no effect **given** the data (Chapter 10).
 
@@ -280,12 +323,29 @@ ggplot(data.frame(k, probs), aes(factor(k), probs)) + geom_col(fill = blue) +
   labs(x = "Students (out of 10) who seek help", y = "Probability")
 ```
 
+::: {.box .code}
+Here's what each part does:
+
+- `k <- 0:10` lists every possible count, from 0 to 10.
+- `dbinom(k, size = 10, prob = 0.32)` gives the probability of exactly k "successes" in 10 tries when each has a 0.32 chance.
+- The plot draws one bar per count. `factor(k)` treats each count as a separate bar label.
+:::
+
+
 What's the chance that 6 or more of 10 seek help? That's 1 minus the chance of 5 or fewer:
 
 ```{r}
 1 - pbinom(5, size = 10, prob = 0.32)
 pbinom(5, size = 10, prob = 0.32, lower.tail = FALSE)   # same thing
 ```
+
+::: {.box .code}
+Here's what each part does:
+
+- `pbinom(5, ...)` is the probability of **5 or fewer**; 1 minus that gives 6 or more.
+- `lower.tail = FALSE` asks directly for the upper tail (more than 5), giving the same answer.
+:::
+
 
 About 6%. So if a counselor saw 6 of 10 students seek help, that would be unusual if the class were typical. That kind of reasoning, "how surprising is this if nothing special is going on?", is the heart of hypothesis testing (Chapter 10).
 
@@ -302,6 +362,11 @@ dbinom(3, size = 5, prob = 0.3)
 1 - pbinom(1, size = 5, prob = 0.3)
 ```
 
+**The code:**
+
+`dbinom()` gives P(exactly 3); `1 - pbinom(1, ...)` gives P(at least 2) as 1 − P(1 or fewer).
+
+
 **Answer:** 0.132 for exactly 3; 0.472 for at least 2.
 :::
 
@@ -313,6 +378,14 @@ Sometimes there's no fixed number of tries, just events happening over time: wal
 dpois(0:4, lambda = 1.5)     # P(0, 1, 2, 3, 4 walk-ins) when the average is 1.5
 1 - ppois(3, lambda = 1.5)   # P(4 or more)
 ```
+
+::: {.box .code}
+Here's what each part does:
+
+- `dpois(0:4, lambda = 1.5)` gives the chance of exactly 0, 1, 2, 3 or 4 events when the average (`lambda`) is 1.5.
+- `ppois(3, ...)` is the chance of 3 or fewer, so 1 minus it is the chance of 4 or more.
+:::
+
 
 Real counts often vary more than a Poisson predicts. Counselor visits in the survey have a mean of about 1.4 but a variance around 6, because students differ: most never visit and a few visit a lot. That extra spread is called **overdispersion**, and it's a clue that the simple model is missing something.
 
@@ -329,6 +402,11 @@ dpois(c(0, 2), lambda = 2)
 1 - ppois(2, lambda = 2)
 ```
 
+**The code:**
+
+`dpois()` gives P(exactly 0) and P(exactly 2); `1 - ppois(2, ...)` gives P(3 or more).
+
+
 **Answer:** 0.135, 0.271 and 0.323.
 :::
 
@@ -342,6 +420,16 @@ d <- rbind(data.frame(x, y = dnorm(x, 0, 1), c = "mean 0, SD 1"), data.frame(x, 
 ggplot(d, aes(x, y, colour = c)) + geom_line(linewidth = 1.3) + scale_colour_manual(values = c(blue, orange, green)) + labs(x = NULL, y = "Density", colour = NULL) + theme(legend.position = "top")
 ```
 
+::: {.box .code}
+Here's what each part does:
+
+- `seq(-6, 10, length.out = 400)` makes 400 evenly spaced x values.
+- `dnorm(x, mean, sd)` gives the height of a normal curve at each x.
+- Three small tables (one per curve, labelled in column `c`) are stacked with `rbind()`.
+- `colour = c` draws each curve in its own colour; `theme(legend.position = "top")` moves the key above the plot.
+:::
+
+
 Why do so many things look bell-shaped? Because many measurements are the **sum of lots of small, independent influences**. Your sleep tonight depends on homework, noise, screens, stress, caffeine and more. Getting an extreme total requires almost all of them to push the same way, which is rare; middling totals can happen many ways. So values pile up in the middle.
 
 ```{r galton, fig.height=3.6, fig.cap="Add up 12 random nudges of +1 or −1, 10,000 times. The totals form a bell shape, even though each nudge is just a coin flip."}
@@ -349,6 +437,15 @@ set.seed(1)
 totals <- replicate(10000, sum(sample(c(-1, 1), 12, replace = TRUE)))
 ggplot(data.frame(totals), aes(totals)) + geom_bar(fill = blue) + labs(x = "Sum of 12 random nudges", y = "Count")
 ```
+
+::: {.box .code}
+Here's what each part does:
+
+- `sample(c(-1, 1), 12, replace = TRUE)` makes 12 random nudges of +1 or −1, and `sum()` adds them.
+- `replicate(10000, ...)` repeats that 10,000 times, giving 10,000 totals.
+- `geom_bar()` counts how often each total occurred.
+:::
+
 
 ::: {.box .worked}
 **Problem.** Students' sleep is roughly normal with mean 7.5 hours and SD 1 hour. Sketch it: where is the peak, and where do most students fall?
@@ -370,6 +467,11 @@ Sleep in the survey is roughly normal with mean 7.91 and SD 1.19. What share of 
 pnorm(6, mean = 7.91, sd = 1.19)
 ```
 
+::: {.box .code}
+`pnorm(x, mean, sd)` gives the area under the normal curve to the **left** of x: the share of students below 6 hours.
+:::
+
+
 ```{r area, echo=FALSE, fig.height=3.2, fig.cap="The shaded area, about 5%, is the model's estimate of the share of students sleeping under 6 hours."}
 x <- seq(3.5, 12.3, length.out = 400); d <- data.frame(x, y = dnorm(x, 7.91, 1.19))
 ggplot(d, aes(x, y)) + geom_area(data = subset(d, x <= 6), fill = orange) + geom_line(linewidth = 1.2, colour = blue) + labs(x = "Hours of sleep", y = "Density")
@@ -387,6 +489,14 @@ pnorm(9, 7.91, 1.19) - pnorm(7, 7.91, 1.19)
 qnorm(0.90, 7.91, 1.19)
 ```
 
+::: {.box .code}
+Here's what each part does:
+
+- Area below 9 minus area below 7 gives the share between 7 and 9 hours. (You can leave out the names `mean =` and `sd =` if you keep the order.)
+- `qnorm()` goes the other way: given an area (0.90), it returns the value with that much below it, the 90th percentile.
+:::
+
+
 ::: {.box .mistake}
 `dnorm()` gives the **height** of the curve, which is not a probability. For continuous variables, always use `pnorm()` (areas) or `qnorm()` (percentiles).
 :::
@@ -400,6 +510,11 @@ qnorm(0.90, 7.91, 1.19)
 ```{r}
 pnorm(9, mean = 7.5, sd = 1) - pnorm(6, mean = 7.5, sd = 1)
 ```
+
+**The code:**
+
+Area below 9 minus area below 6 is the area between them.
+
 
 **Answer:** 0.866, so about 87% of students sleep between 6 and 9 hours.
 :::
@@ -417,6 +532,11 @@ pnorm(1) - pnorm(-1)
 pnorm(2) - pnorm(-2)
 pnorm(3) - pnorm(-3)
 ```
+
+::: {.box .code}
+With no mean or SD given, `pnorm()` uses the standard normal (mean 0, SD 1). Each line is the area within 1, 2 and 3 SDs of the mean.
+:::
+
 
 This rule only works for bell-shaped data. For counselor visits (strongly skewed), "within 1 SD of the mean" holds about 87% of students, not 68%.
 
@@ -454,6 +574,15 @@ qqnorm(survey$sleep_hrs, main = "Sleep hours"); qqline(survey$sleep_hrs, col = "
 qqnorm(survey$counselor_visits, main = "Counselor visits"); qqline(survey$counselor_visits, col = "red")
 ```
 
+::: {.box .code}
+Here's what each part does:
+
+- `par(mfrow = c(1, 2))` puts two plots side by side.
+- `qqnorm()` draws a Q-Q plot, and `qqline()` adds the reference line. Points close to the line mean the data are close to normal.
+- The semicolon lets two commands share a line.
+:::
+
+
 ::: {.box .worked}
 **Problem.** Eight students' sleep: 5.5, 6, 6.5, 7, 7.5, 8, 8, 9. Do they look normal?
 
@@ -462,6 +591,11 @@ sl8 <- c(5.5, 6, 6.5, 7, 7.5, 8, 8, 9)
 qqnorm(sl8); qqline(sl8)
 shapiro.test(sl8)$p.value
 ```
+
+**The code:**
+
+`qqnorm()` and `qqline()` draw the Q-Q plot; `shapiro.test()` runs a normality test, and `$p.value` pulls out just its p-value.
+
 
 1. In the Q-Q plot the points hug the line.
 2. The Shapiro–Wilk p-value is 0.95, so there's no evidence of non-normality (though with 8 values, the test has little power).
@@ -483,6 +617,11 @@ Any normal variable can be converted to the **standard normal** (mean 0, SD 1) w
 pnorm(1.5)
 qnorm(0.90, mean = 7.5, sd = 1)
 ```
+
+**The code:**
+
+`pnorm(1.5)` is the area below z = 1.5; `qnorm(0.90, ...)` returns the sleep value with 90% below it.
+
 
 **Answer:** 93.3% sleep less than 9 hours; at least 8.78 hours puts you in the top 10%.
 :::

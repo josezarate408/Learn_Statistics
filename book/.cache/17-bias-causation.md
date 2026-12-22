@@ -74,6 +74,16 @@ tutoring
 
 
 
+::: {.box .code}
+This code builds a fake world where tutoring does nothing, then shows that a naive analysis says it does.
+
+- `rnorm(n)` gives each of 1,000 students a random motivation score.
+- `rbinom(n, 1, plogis(1.2 * motivation))` decides who gets tutoring (1) or not (0). More motivated students have a higher chance (`plogis()` turns a score into a probability).
+- `grades` depend on motivation plus noise, and `0 * tutoring` makes tutoring's true effect exactly zero.
+- `coef(lm(grades ~ tutoring))["tutoring"]` fits a regression and prints only the tutoring slope.
+:::
+
+
 A naive comparison says tutoring adds about 5.3 points. All of it comes from motivation.
 
 ::: {.box .worked}
@@ -103,6 +113,11 @@ coef(lm(grades ~ tutoring + motivation))["tutoring"]
 0.2980254 
 ```
 
+
+
+::: {.box .code}
+Adding `+ motivation` compares students with the same motivation. The tutoring slope drops to about zero, the true value.
+:::
 
 
 Now the estimate is near zero, the true effect.
@@ -177,6 +192,15 @@ ggplot(data.frame(test, essay, admitted), aes(test, essay, colour = admitted)) +
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- Line 1 makes two unrelated scores for 800 students; `admitted` is TRUE when their sum is above 1.2.
+- Line 2 correlates the scores for everyone, then only for admitted students (`[admitted]` keeps those rows).
+- The plot colours each student by whether they were admitted.
+:::
+
+
 This is why "among college students, X and Y are negatively related" can be pure artifact. Studying only people who passed some filter (were admitted, survived, responded, were referred) can create correlations that don't exist outside it.
 
 ::: {.box .worked}
@@ -210,6 +234,11 @@ conditionCRMHL
 
 
 
+::: {.box .code}
+The regression slope for `conditionCRMHL` is the difference in mean stigma between CRMHL and control.
+:::
+
+
 ::: {.box .worked}
 **Problem.** 20 students, 10 highly motivated. You flip a coin for each to assign tutoring. About how many motivated students end up in each group? Why does that matter?
 
@@ -240,6 +269,15 @@ unadjusted -0.4221829 0.05832028
 ANCOVA     -0.3771975 0.04859210
 ```
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `m1` compares the conditions; `m2` also adjusts for each student's pre-test score (ANCOVA).
+- `summary(m)$coefficients["conditionCRMHL", 1:2]` picks the condition row and its first two columns: the estimate and its standard error.
+- `rbind()` stacks the two results so you can see the adjusted SE is smaller.
+:::
 
 
 The estimates are similar, but the standard error shrinks by about a sixth: a more precise answer from the same data, which is like getting a bigger sample for free.
@@ -325,6 +363,15 @@ c(all_enrolled = mean(ability), only_graduates = mean(ability[finished]))
       70.10224       77.00005 
 ```
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `ability` gives 5,000 students a true ability.
+- A student finishes if ability plus luck is above 75, so stronger students finish more often.
+- The last line compares the average ability of everyone who enrolled with that of graduates only.
+:::
 
 
 Profiling only graduates makes the program's students look about 7 points stronger than the students it actually enrolled.

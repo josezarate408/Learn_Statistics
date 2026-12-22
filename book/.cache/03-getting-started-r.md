@@ -56,6 +56,11 @@ The **console** is where you talk to R. You type a command after the `>` prompt,
 
 
 
+::: {.box .code}
+Type `10 + 20` after the `>` prompt and press Enter. R prints `[1] 30`. The `[1]` just means "this is the first value of the answer"; you can ignore it for now.
+:::
+
+
 The `[1]` just means "this is the first value of the answer." You can ignore it for now. Here are R's arithmetic operators:
 
 | Operation | Symbol | Example | Result |
@@ -120,6 +125,14 @@ R follows the order of operations you learned in school (powers, then multiply a
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- Line 1: R multiplies first (2 × 4 = 8), then adds 1, giving 9.
+- Line 2: brackets go first (1 + 2 = 3), then × 4, giving 12.
+:::
+
+
 ::: {.box .worked}
 **Problem.** A student slept 6, 7.5 and 8 hours on three nights. Use R as a calculator to find the total and the average.
 
@@ -152,6 +165,12 @@ R follows the order of operations you learned in school (powers, then multiply a
 
 
 
+**The code:**
+
+- Line 1 adds the three values (21.5).
+- Line 2 puts the sum in brackets so R adds **before** dividing by 3. Without the brackets, R would divide only the 8 by 3.
+
+
 **Answer:** 21.5 hours in total, about 7.17 hours a night. Without brackets, `6 + 7.5 + 8 / 3` gives 16.17, because R divides first.
 :::
 
@@ -171,6 +190,11 @@ Let's make a mistake on purpose, because you'll make lots and that's fine:
 Error in 10 = 20: invalid (do_set) left-hand side to assignment
 ```
 
+
+
+::: {.box .code}
+R reads `=` as "store this," not "is equal to," and you can't store anything inside the number 10. So it stops with an error. To *ask* whether two values are equal, use a double equals sign: `10 == 20` gives `FALSE`.
+:::
 
 
 R is saying "you tried to assign something to the number 10, and that makes no sense." Errors aren't R being angry with you. They're R being specific about what confused it. Read the message, fix the line, run it again.
@@ -214,6 +238,11 @@ sales <- 350
 
 
 
+::: {.box .code}
+Read `<-` as "gets": `sales` gets 350. The arrow points from the value into the name. Nothing prints, because storing a value isn't asking to see it.
+:::
+
+
 Nothing printed, because you only stored it. Now R remembers that `sales` means 350 (look in the Environment pane: it's there). Type the name to see it, or use it in a calculation:
 
 
@@ -242,6 +271,14 @@ sales * 7
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- Typing a name on its own (`sales`) prints what's stored in it.
+- `sales * 7` uses the stored value in a calculation: 350 × 7.
+:::
+
+
 ::: {.box .plain}
 Read `sales <- 350` as "**sales gets 350**." The arrow points from the value into the name. You'll also see `=` used for this, and it works, but `<-` is the R tradition and avoids confusion with `==` (which means "is equal to?").
 :::
@@ -263,6 +300,11 @@ sales
 
 
 
+::: {.box .code}
+R works out the right side first (350 + 50 = 400), then stores the result back in `sales`, replacing the old 350.
+:::
+
+
 ::: {.box .worked}
 **Problem.** A class has 28 students; 7 visited the counselor this month. Store both numbers and compute the percentage.
 
@@ -281,6 +323,13 @@ pct
 [1] 25
 ```
 
+
+
+**The code:**
+
+- The first two lines store the numbers under clear names.
+- Line 3 divides, multiplies by 100 and stores the answer as `pct`.
+- Line 4 prints it.
 
 
 1. `<-` stores a value under a name.
@@ -307,6 +356,11 @@ Sales
 Error in eval(expr, envir, enclos): object 'Sales' not found
 ```
 
+
+
+::: {.box .code}
+We stored `sales` with a small s, so R has never heard of `Sales` with a capital S. "object not found" almost always means a typo or a different capital letter.
+:::
 
 
 - Pick names that describe what's inside: `sleep_hours` beats `x`. Future you will be grateful.
@@ -356,6 +410,15 @@ abs(-13)      # absolute value: drop the minus sign
 [1] 13
 ```
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `sqrt(225)` finds the square root: 15.
+- `abs(-13)` gives the absolute value (the number without its minus sign): 13.
+- The value inside the brackets is the function's **argument**: the input it works on.
+:::
 
 
 Anything after a `#` is a **comment**. R ignores it, so comments are notes for humans.
@@ -485,6 +548,11 @@ round(sqrt(10), 2)
 
 
 
+::: {.box .code}
+Inside out: first `sqrt(10)` gives 3.162278…, then `round(…, 2)` rounds that to 2 decimals: 3.16.
+:::
+
+
 First `sqrt(10)` gives 3.162278, then `round(..., 2)` gives 3.16.
 
 ::: {.box .worked}
@@ -560,6 +628,11 @@ quiz
 
 
 
+::: {.box .code}
+`c()` combines the five scores into one vector and `<-` stores it as `quiz`. Typing `quiz` prints all five.
+:::
+
+
 Most functions work on the whole vector at once:
 
 
@@ -610,6 +683,15 @@ max(quiz)
 [1] 20
 ```
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `length()` counts the values (5).
+- `sum()` adds them, `mean()` averages them and `max()` finds the largest.
+- Each function runs on the whole vector at once.
+:::
 
 
 ::: {.box .worked}
@@ -717,6 +799,16 @@ quiz[-1]          # everything EXCEPT the 1st
 
 
 
+::: {.box .code}
+Square brackets pick values by position:
+
+- `quiz[2]` is the 2nd value.
+- `quiz[c(1, 3)]` is the 1st and 3rd.
+- `quiz[2:4]` is the 2nd through 4th (`2:4` means 2, 3, 4).
+- `quiz[-1]`: a minus means "all except," so this is everything but the 1st.
+:::
+
+
 `2:4` is a shortcut for the sequence 2, 3, 4. For other sequences, use `seq()` and `rep()`:
 
 
@@ -743,6 +835,14 @@ rep("absent", 3)
 [1] "absent" "absent" "absent"
 ```
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `seq(0, 100, by = 25)` counts from 0 to 100 in steps of 25: 0, 25, 50, 75, 100.
+- `rep("absent", 3)` repeats "absent" three times.
+:::
 
 
 ::: {.box .worked}
@@ -806,6 +906,11 @@ quiz / 20 * 100
 [1]  90  75 100  60  85
 ```
 
+
+
+::: {.box .code}
+R divides **each** score by 20 and multiplies by 100, so you get five percentages back.
+:::
 
 
 No loop, no repeating yourself. This is one of R's superpowers.
@@ -899,6 +1004,16 @@ paste("Hi", names)      # glue text together
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- Text goes in quotes. `names[3]` is the 3rd name.
+- `nchar()` counts the letters in each name.
+- `toupper()` makes them capitals.
+- `paste("Hi", names)` glues "Hi" to each name with a space in between.
+:::
+
+
 ::: {.box .mistake}
 Forget the quotes and R thinks you mean a variable name: `greeting <- Hello` gives "object 'Hello' not found". Text always needs quotes; variable names never do.
 :::
@@ -966,6 +1081,11 @@ quiz >= 17
 
 
 
+::: {.box .code}
+R asks "is it 17 or more?" for each score and answers TRUE or FALSE for each one.
+:::
+
+
 Here's a trick you'll use constantly: R treats `TRUE` as 1 and `FALSE` as 0. So `sum()` counts the TRUEs and `mean()` gives the proportion:
 
 
@@ -992,6 +1112,15 @@ mean(quiz >= 17)    # what proportion did
 [1] 0.6
 ```
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `quiz >= 17` gives TRUE/FALSE for each score.
+- `sum()` counts the TRUEs (TRUE = 1, FALSE = 0): how many scored 17 or more.
+- `mean()` of TRUE/FALSE values is the proportion of TRUEs.
+:::
 
 
 ::: {.box .worked}
@@ -1070,6 +1199,14 @@ names[c(TRUE, FALSE, TRUE)]      # keep the 1st and 3rd names
 [1] "Ana"  "Cris"
 ```
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `quiz[quiz >= 17]`: the TRUE/FALSE question goes inside the brackets, and R keeps only the scores where the answer is TRUE.
+- `names[c(TRUE, FALSE, TRUE)]` does the same with a hand-typed TRUE/FALSE list: keep, skip, keep.
+:::
 
 
 <details class="check"><summary>With <code>temps &lt;- c(61, 75, 82, 58, 90)</code>, what do <code>sum(temps &gt; 70)</code> and <code>temps[temps &gt; 70]</code> give?</summary>
@@ -1167,6 +1304,16 @@ sum(is.na(hours))             # how many are missing?
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `NA` marks the missing value.
+- `mean(hours)` gives `NA`, because R can't average a number it doesn't know.
+- `na.rm = TRUE` means "remove the NAs first," so R averages 7, 8 and 6.
+- `is.na(hours)` answers TRUE where a value is missing, and `sum(is.na(hours))` counts the missing values.
+:::
+
+
 ::: {.box .worked}
 **Problem.** One student was absent: `quiz <- c(8, NA, 9, 7, 10)`. Find the average of the students who took it, and count the missing.
 
@@ -1240,6 +1387,11 @@ Warning: NAs introduced by coercion
 
 
 
+::: {.box .code}
+`as.numeric()` turns text into numbers. "7" and "9" convert fine, but "eight" is a word, so it becomes `NA` and R gives a **warning**. A warning means "I did it, but check this"; an error means "I stopped."
+:::
+
+
 That's a warning: R turned "eight" into `NA` because it couldn't read it as a number. Your code ran, but you lost a value. Warnings like this are worth taking seriously.
 
 ### Reading an error message
@@ -1270,6 +1422,11 @@ Error: <text>:2:0: unexpected end of input
 
 
 
+::: {.box .code}
+This line is missing its last `)`, so R waits for the rest of the command and shows a `+` prompt instead of an answer. Type the `)`, or press Esc to start over.
+:::
+
+
 
 
 ```{.r}
@@ -1282,6 +1439,11 @@ mena(quiz)
 Error in mena(quiz): could not find function "mena"
 ```
 
+
+
+::: {.box .code}
+`mena` is a typo for `mean`. "could not find function" means R doesn't know a function by that name: check the spelling, or check that you ran `library()` for its package.
+:::
 
 
 ::: {.box .plain}
@@ -1334,6 +1496,11 @@ X1    1 5 16.4 3.05     17    16.4 2.97  12  20     8
 X1 -0.26    -1.72 1.36
 ```
 
+
+
+::: {.box .code}
+`psych::describe()` uses the `describe()` function from the psych package without switching the whole package on. It prints a row of summary numbers: n, mean, SD, median, min, max and more.
+:::
 
 
 ::: {.box .worked}

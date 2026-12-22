@@ -20,6 +20,15 @@ table(table(survey$school_id))           # students per school
 with(survey, table(school_id, condition))[1:4, ]
 ```
 
+::: {.box .code}
+Here's what each part does:
+
+- `unique()` lists each school once, and `length()` counts them.
+- `table(table(...))`: the inner `table()` counts students per school; the outer one counts how many schools have each size.
+- `table(school_id, condition)[1:4, ]` shows which condition the first 4 schools were in.
+:::
+
+
 Twenty schools, 30 students each, and every school is entirely one condition. So when it comes to the program, we really have **20** randomized units, not 600.
 
 ::: {.box .analogy}
@@ -48,6 +57,16 @@ ggplot(subset(survey, !is.na(stigma_post)), aes(reorder(school_id, stigma_post, 
   labs(x = "School", y = "Mean stigma") + theme(axis.text.x = element_text(angle = 90, size = 9, vjust = 0.5), legend.position = "bottom")
 ```
 
+::: {.box .code}
+Here's what each part does:
+
+- `sm` holds each school's mean stigma (used later).
+- `reorder(school_id, stigma_post, mean)` sorts schools along the x-axis by their mean.
+- `stat_summary(fun.data = mean_cl_normal, geom = "pointrange")` draws each school's mean with a 95% CI.
+- `element_text(angle = 90)` turns the school labels sideways so they fit.
+:::
+
+
 A **random-intercept model** estimates the two variance pieces:
 
 ```{r}
@@ -56,6 +75,15 @@ vc <- as.data.frame(VarCorr(m))
 vc[, c("grp", "vcov", "sdcor")]
 icc <- vc$vcov[1] / sum(vc$vcov); icc
 ```
+
+::: {.box .code}
+Here's what each part does:
+
+- `lmer()` (from the lme4 package, loaded at the start of the chapter) fits a multilevel model. `(1 | school_id)` gives each school its own intercept (starting level), which is the random intercept.
+- `VarCorr(m)` holds the variance pieces. `as.data.frame()` makes them a table, and the next line shows the group, variance (`vcov`) and SD.
+- `icc` is the school variance ÷ total variance; `; icc` prints it on the same line.
+:::
+
 
 After accounting for condition, about `r round(100 * icc)`% of the variation in stigma is between schools. That sounds small, but it matters a lot.
 
@@ -79,6 +107,11 @@ where $m$ is the number of students per school. The **effective sample size** is
 deff <- 1 + (30 - 1) * icc
 c(design_effect = deff, effective_n = 600 / deff)
 ```
+
+::: {.box .code}
+The design-effect formula with 30 students per school; dividing 600 by it gives the effective sample size.
+:::
+
 
 Even a modest ICC with 30 students per school means our 600 students carry about as much information as `r round(600 / deff)` independent ones. Standard errors that ignore this are too small by a factor of about $\sqrt{\text{DEFF}}$ = `r f(sqrt(deff))`.
 
@@ -121,12 +154,25 @@ rbind(ordinary_regression = summary(ols)$coefficients["conditionCRMHL", 1:2],
       multilevel_model    = summary(m)$coefficients["conditionCRMHL", 1:2])
 ```
 
+::: {.box .code}
+Here's what each part does:
+
+- `ols` is an ordinary regression that ignores schools.
+- `summary(...)$coefficients["conditionCRMHL", 1:2]` picks the program effect and its SE from each model, and `rbind()` stacks them for comparison.
+:::
+
+
 The estimated program effect is almost the same, but the multilevel standard error is about `r f(summary(m)$coefficients["conditionCRMHL", 2] / summary(ols)$coefficients["conditionCRMHL", 2], 1)` times larger. That's the honest uncertainty. Because the program was randomized across only 20 schools, the right degrees of freedom are close to 20 − 2 = 18, not 598:
 
 ```{r}
 t_val <- summary(m)$coefficients["conditionCRMHL", "t value"]
 c(t = t_val, p = 2 * pt(-abs(t_val), df = 18))
 ```
+
+::: {.box .code}
+Pull out the program's t value, then compute a two-tailed p-value with 18 df (20 schools − 2), because schools are what was randomized.
+:::
+
 
 The program effect is still clearly significant, just with the right amount of confidence. (The `lmerTest` package computes these degrees of freedom automatically.)
 
@@ -138,6 +184,11 @@ The program effect is still clearly significant, just with the right amount of c
 t.test(stigma_post ~ condition, data = sm)
 ```
 
+::: {.box .code}
+A t-test on the 20 **school means** (`sm`): one value per school, which is the simplest honest analysis.
+:::
+
+
 ::: {.box .worked}
 **Problem.** Ordinary regression gives SE = 0.058 for the program effect (−0.42). A multilevel model gives SE = 0.092. Compute both t values, and the p-value for the multilevel one with 18 df.
 
@@ -147,6 +198,11 @@ t.test(stigma_post ~ condition, data = sm)
 ```{r}
 2 * pt(-4.6, df = 18)
 ```
+
+**The code:**
+
+The two-tailed p-value for t = −4.6 with 18 df.
+
 
 **Answer:** p ≈ .0002 with the honest SE. Still significant, but OLS claimed far more certainty than 20 schools can give.
 :::
@@ -170,6 +226,16 @@ ggplot(sh, aes(y = school)) + geom_vline(xintercept = c(fe[1], fe[1] + fe[2]), l
   geom_point(aes(x = pooled, colour = condition), size = 3) + scale_colour_manual(values = c(grey, blue), name = NULL) +
   labs(x = "Mean stigma", y = NULL) + theme(axis.text.y = element_text(size = 9), legend.position = "bottom")
 ```
+
+::: {.box .code}
+Here's what each part does:
+
+- `ranef()` gives each school's random effect (how far it sits from its condition's average); `fixef()` gives the overall intercept and program effect.
+- `match()` lines up schools between the two tables, so each school gets its condition and raw mean.
+- `pooled` is the model's estimate for each school: intercept + program effect (for CRMHL schools) + that school's random effect.
+- The plot draws each school's raw mean (open circle) and model estimate (filled), joined by a segment, with dashed lines at the two condition averages.
+:::
+
 
 ::: {.box .worked}
 **Problem.** Overall mean stigma is 2.7; school variance $\tau^2 = 0.03$, student variance $\sigma^2 = 0.45$. School A (30 students) has raw mean 2.4; School B (5 students) has raw mean 2.2. Compute each school's shrunken estimate.

@@ -43,6 +43,13 @@ alternative hypothesis: true correlation is not equal to 0
 sample estimates:
        cor 
 -0.4377007 </code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>cor()</code> gives just r.</li>
+<li><code>cor.test()</code> adds a test of whether r differs from 0: t, df, p-value and a 95% CI for r.</li>
+</ul>
+</div>
 <p>The correlation is -0.44: moderately negative. Students with more stigma report less willingness to seek help, and the test says this is very unlikely to be chance.</p>
 <div class="box mistake">
 <p><strong>Correlation only measures straight-line relationships.</strong> A perfect U-shape can have <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>. And one extreme point can create or hide a correlation. <strong>Always plot first.</strong></p>
@@ -60,6 +67,9 @@ sample estimates:
 <p>If the data are ranks, strongly skewed, or have outliers, use <strong>Spearman’s rho</strong> (<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">ρ</span></span></span></span>): it correlates the ranks instead of the raw values, so it measures any steadily-increasing (or decreasing) relationship, not just straight lines.</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(d<span class="sc">$</span>stigma_post, d<span class="sc">$</span>help_intent, <span class="at">method =</span> <span class="st">&quot;spearman&quot;</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] -0.41356</code></pre>
+<div class="box code">
+<p><code>method = "spearman"</code> correlates the ranks instead of the raw values.</p>
+</div>
 <div class="box worked">
 <p><strong>Problem.</strong> Scores 10, 20, 30, 40 and 1,000 (one huge outlier) paired with hours 1, 2, 3, 4, 5. Compare Pearson and Spearman.</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>hrs <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>; pts <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">30</span>, <span class="dv">40</span>, <span class="dv">1000</span>)</span>
@@ -67,6 +77,8 @@ sample estimates:
 <pre class="output" aria-label="R output"><code>[1] 0.7249994</code></pre>
 <div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(hrs, pts, <span class="at">method =</span> <span class="st">&quot;spearman&quot;</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 1</code></pre>
+<p><strong>The code:</strong></p>
+<p>Pearson uses raw values, so the outlier pulls r down; Spearman uses ranks, which are perfectly in order.</p>
 <p><strong>Answer:</strong> Pearson’s r is about 0.73 (pulled around by the outlier), Spearman’s ρ is exactly 1 because the ranks rise perfectly. Spearman measures “always going up,” not “a straight line.”</p>
 </div>
 <h2 id="drawing-the-best-line"><span class="secno">14.2</span> Drawing the best line<a class="hlink" href="#drawing-the-best-line" aria-label="Link to this section">#</a></h2>
@@ -193,6 +205,13 @@ Signif. codes:
 Residual standard error: 1.165 on 533 degrees of freedom
 Multiple R-squared:  0.1916,    Adjusted R-squared:  0.1901 
 F-statistic: 126.3 on 1 and 533 DF,  p-value: &lt; 2.2e-16</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>lm(outcome ~ predictor, data = d)</code> fits a straight line and stores it as <code>fit1</code>.</li>
+<li><code>summary(fit1)</code> prints the results. In the <code>Coefficients</code> table, <code>(Intercept)</code> is b₀ and the <code>stigma_post</code> row is the slope b₁, each with its SE, t and p-value. <code>Multiple R-squared</code> is R².</li>
+</ul>
+</div>
 <p>Here is how to read the key parts:</p>
 <ul>
 <li><strong>Intercept</strong> (6.86): the predicted willingness for a student with a stigma score of 0. Stigma is measured from 1 to 5, so 0 isn’t a real score; the intercept is just where the line starts.</li>
@@ -222,6 +241,8 @@ hours         0.6000     0.2828   2.121    0.124
 Residual standard error: 0.8944 on 3 degrees of freedom
 Multiple R-squared:    0.6, Adjusted R-squared:  0.4667 
 F-statistic:   4.5 on 1 and 3 DF,  p-value: 0.124</code></pre>
+<p><strong>The code:</strong></p>
+<p>Fit the line and print the summary in one go.</p>
 <ol type="1">
 <li>Intercept 2.2 and slope 0.6, matching the hand calculation.</li>
 <li><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.60</span></span></span></span>, matching <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span>.</li>
@@ -244,6 +265,9 @@ M1001 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 <div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">predict</span>(fit1, <span class="at">newdata =</span> <span class="fu">data.frame</span>(<span class="at">stigma_post =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">4</span>)))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>       1        2 
 5.278040 3.692124 </code></pre>
+<div class="box code">
+<p><code>predict()</code> plugs new x values into the fitted line. <code>newdata</code> must be a table whose column name matches the predictor.</p>
+</div>
 <p>A student with stigma 2 is predicted to score about 5.3; one with stigma 4, about 3.7.</p>
 <div class="box mistake">
 <p><strong>Don’t extrapolate.</strong> The line is only trustworthy inside the range of the data. Predicting outside it assumes the straight line keeps going, which nothing guarantees.</p>
@@ -284,6 +308,9 @@ Signif. codes:
 Residual standard error: 1.157 on 531 degrees of freedom
 Multiple R-squared:  0.206, Adjusted R-squared:  0.2015 
 F-statistic: 45.92 on 3 and 531 DF,  p-value: &lt; 2.2e-16</code></pre>
+<div class="box code">
+<p>Add predictors with <code>+</code>. Each slope is now the effect of that predictor <strong>holding the others constant</strong>. For <code>condition</code>, R makes a row called <code>conditionCRMHL</code>: the CRMHL difference from control.</p>
+</div>
 <p>The big new idea: each slope is now the effect of that predictor <strong>holding the others constant</strong>.</p>
 <ul>
 <li><code>stigma_post</code> (-0.72): comparing two students with the <strong>same</strong> family support and the <strong>same</strong> condition, one point more stigma goes with 0.72 points less willingness.</li>
@@ -310,6 +337,9 @@ F-statistic: 45.92 on 3 and 531 DF,  p-value: &lt; 2.2e-16</code></pre>
                  0.00                 -0.43 
 scale(family_support) 
                  0.05 </code></pre>
+<div class="box code">
+<p><code>scale()</code> turns each variable into z-scores inside the formula, so the slopes are standardized (in SD units). <code>coef()</code> pulls out the coefficients and <code>round(..., 2)</code> tidies them.</p>
+</div>
 <div class="box worked">
 <p>Practice data: five students’ hours studied (<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span>) and quiz score (<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span></span></span>): (1, 2), (2, 4), (3, 5), (4, 4), (5, 5).</p>
 <p><strong>Problem.</strong> Convert the slope 0.6 into a standardized slope (<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span></span></span></span>).</p>
@@ -334,6 +364,9 @@ Model 2: help_intent ~ stigma_post + family_support + condition
 ---
 Signif. codes:  
 0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<div class="box code">
+<p><code>anova(smaller, bigger)</code> tests whether the extra predictors in the bigger model improve the fit. A small p-value means they do.</p>
+</div>
 <p>Adding family support and condition explains significantly more variation than stigma alone. Most of that gain comes from condition, since family support on its own was not significant.</p>
 <div class="box worked">
 <p>Practice data: five students’ hours studied (<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span>) and quiz score (<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span></span></span>): (1, 2), (2, 4), (3, 5), (4, 4), (5, 5).</p>
@@ -362,6 +395,15 @@ Signif. codes:
 <img loading="lazy" src="../figures/ch14-diag-1.png" alt="Left: residuals against predicted values. You want a shapeless band around zero; a curve means non-linearity and a funnel means unequal variance. Right: a Q-Q plot; points near the line mean the residuals are roughly normal." />
 <figcaption><span class="caption-number">Fig. 14.3 </span>Left: residuals against predicted values. You want a shapeless band around zero; a curve means non-linearity and a funnel means unequal variance. Right: a Q-Q plot; points near the line mean the residuals are roughly normal.</figcaption>
 </figure>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>fitted()</code> gives each student’s predicted value and <code>resid()</code> their residual (actual − predicted).</li>
+<li><code>p1</code> plots residuals against predicted values, with a dashed zero line and a smooth curve (<code>loess</code>) to show any pattern.</li>
+<li><code>p2</code> is a Q-Q plot of the residuals (<code>stat_qq()</code> plus <code>stat_qq_line()</code>).</li>
+<li><code>patchwork::wrap_plots(p1, p2)</code> puts them side by side.</li>
+</ul>
+</div>
 <p>The band is flat and even, and the Q-Q points follow the line except at the very ends (willingness is capped at 1 and 7). These assumptions look fine.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> For each residual-vs-fitted plot, name the problem: (a) residuals form a U shape; (b) residuals fan out wider as predictions grow; (c) a shapeless band around 0.</p>
@@ -389,6 +431,14 @@ Signif. codes:
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">diag</span>(<span class="fu">solve</span>(<span class="fu">cor</span>(X))), <span class="dv">2</span>)    <span class="co"># VIFs</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>   stigma_post family_support conditionCRMHL 
           1.11           1.03           1.09 </code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>cooks.distance()</code> measures how much each student moves the fitted line; <code>max()</code> shows the biggest. Values near 1 are worrying.</li>
+<li><code>model.matrix(fit2)[, -1]</code> is the table of predictors the model used, minus the intercept column.</li>
+<li>The last line computes VIFs: the diagonal of the inverse correlation matrix (<code>solve()</code> inverts it and <code>diag()</code> takes the diagonal). VIFs above about 5 signal collinearity.</li>
+</ul>
+</div>
 <p>All VIFs are near 1: the predictors don’t overlap much.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> Two predictors, stigma and shame, correlate <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.80</span></span></span></span>. Compute each one’s VIF in a two-predictor model.</p>
@@ -422,6 +472,14 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 <div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">predict</span>(fit1, new, <span class="at">interval =</span> <span class="st">&quot;prediction&quot;</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>       fit      lwr     upr
 1 4.485082 2.193853 6.77631</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>interval = "confidence"</code> gives the 95% CI for the <strong>average</strong> student with stigma 3.</li>
+<li><code>interval = "prediction"</code> gives the much wider range for <strong>one</strong> student.</li>
+<li><code>fit</code> is the prediction, and <code>lwr</code> and <code>upr</code> are the lower and upper limits.</li>
+</ul>
+</div>
 <div class="box worked">
 <p>Practice data: five students’ hours studied (<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span>) and quiz score (<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span></span></span>): (1, 2), (2, 4), (3, 5), (4, 4), (5, 5).</p>
 <p><strong>Problem.</strong> At 3 hours, find the 95% CI for the average score and the 95% prediction interval for one student.</p>
@@ -433,6 +491,8 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 <div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">predict</span>(fit14, <span class="fu">data.frame</span>(<span class="at">hours =</span> <span class="dv">3</span>), <span class="at">interval =</span> <span class="st">&quot;prediction&quot;</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>  fit       lwr      upr
 1   4 0.8818522 7.118148</code></pre>
+<p><strong>The code:</strong></p>
+<p>Same model; <code>predict()</code> with a one-row table at hours = 3 gives the CI and then the prediction interval.</p>
 <p><strong>Answer:</strong> Both are centered at 4. The average of all 3-hour students is probably 2.7–5.3; any one student could score anywhere from about 0.9 to 7.1. Individuals vary far more than averages.</p>
 </div>
 <h2 id="reporting-a-regression"><span class="secno">14.8</span> Reporting a regression<a class="hlink" href="#reporting-a-regression" aria-label="Link to this section">#</a></h2>

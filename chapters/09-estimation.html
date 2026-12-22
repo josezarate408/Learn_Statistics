@@ -41,20 +41,35 @@
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>mu <span class="ot">&lt;-</span> <span class="fu">mean</span>(survey<span class="sc">$</span>sleep_hrs)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>mu</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 7.913833</code></pre>
+<div class="box code">
+<p><code>mu</code> (the Greek letter μ, used for a population mean) stores the average of all 600 students; typing <code>mu</code> prints it.</p>
+</div>
 <p>Now let’s draw a random sample of 25 students and compute the sample mean:</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>one_sample <span class="ot">&lt;-</span> <span class="fu">sample</span>(survey<span class="sc">$</span>sleep_hrs, <span class="dv">25</span>)</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(one_sample)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 7.868</code></pre>
+<div class="box code">
+<p><code>sample(survey$sleep_hrs, 25)</code> picks 25 students’ sleep values at random; <code>mean()</code> averages them. <code>set.seed(1)</code> makes the draw repeatable.</p>
+</div>
 <p>Close, but not exact. Draw another sample and you’ll get a different answer. Let’s do it <strong>5,000 times</strong> and keep every sample mean. <code>replicate()</code> repeats a command and collects the results:</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>means25 <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">5000</span>, <span class="fu">mean</span>(<span class="fu">sample</span>(survey<span class="sc">$</span>sleep_hrs, <span class="dv">25</span>)))</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">round</span>(means25, <span class="dv">2</span>))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 7.99 7.76 7.72 8.22 7.97 7.88</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li>Inside out: draw 25 students, average them, and <code>replicate(5000, ...)</code> repeats that 5,000 times.</li>
+<li><code>means25</code> holds the 5,000 sample means; <code>head(round(..., 2))</code> shows the first six, rounded.</li>
+</ul>
+</div>
 <div class="box worked">
 <p><strong>Problem.</strong> Pretend a population’s sleep is Normal(7.5, 1). Draw 5 samples of 25 students and compute each mean. How much do they vary?</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">9</span>)</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">replicate</span>(<span class="dv">5</span>, <span class="fu">mean</span>(<span class="fu">rnorm</span>(<span class="dv">25</span>, <span class="at">mean =</span> <span class="fl">7.5</span>, <span class="at">sd =</span> <span class="dv">1</span>))), <span class="dv">2</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 7.45 7.36 7.59 7.38 7.44</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>rnorm(25, 7.5, 1)</code> makes 25 fake students; <code>replicate(5, mean(...))</code> gives five sample means.</p>
 <p><strong>Answer:</strong> The sample means land around 7.5, mostly within about ±0.2 to 0.3 of it. Simulation lets you <strong>see</strong> sampling variability because, unlike real life, you know the truth.</p>
 </div>
 <h2 id="the-sampling-distribution"><span class="secno">9.3</span> The sampling distribution<a class="hlink" href="#the-sampling-distribution" aria-label="Link to this section">#</a></h2>
@@ -67,6 +82,9 @@
 <img loading="lazy" src="../figures/ch09-sampdist-1.png" alt="5,000 sample means, each from a random sample of 25 students. They pile up around the true mean (dashed line) in a narrow bell shape." />
 <figcaption><span class="caption-number">Fig. 9.1 </span>5,000 sample means, each from a random sample of 25 students. They pile up around the true mean (dashed line) in a narrow bell shape.</figcaption>
 </figure>
+<div class="box code">
+<p>A histogram of the 5,000 sample means. <code>geom_vline(xintercept = mu, linetype = 2)</code> adds a dashed vertical line at the true mean.</p>
+</div>
 <p>Three things to notice:</p>
 <ol type="1">
 <li><strong>Center:</strong> the sample means center on the true mean. On average, the sample mean is right. A method with this property is called <strong>unbiased</strong>.</li>
@@ -79,6 +97,14 @@
 <pre class="output" aria-label="R output"><code>[1] 0.2297878</code></pre>
 <div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sd</span>(survey<span class="sc">$</span>sleep_hrs) <span class="co"># spread of individual students</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 1.185271</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>mean(means25)</code> is the center of the sampling distribution.</li>
+<li><code>sd(means25)</code> is how much the sample means vary: the standard error.</li>
+<li>The last line is how much individual students vary, for comparison.</li>
+</ul>
+</div>
 <div class="box worked">
 <p><strong>Problem.</strong> A tiny population has 4 students with sleep 6, 7, 8, 9 hours. List every possible sample of 2 (without replacement) and its mean. What’s the average of those means?</p>
 <ol type="1">
@@ -124,6 +150,9 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 <p>(The little hat means “estimated.”) Let’s check it against our simulation:</p>
 <div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sd</span>(survey<span class="sc">$</span>sleep_hrs) <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="dv">25</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.2370541</code></pre>
+<div class="box code">
+<p>The SE formula, σ ÷ √n: the students’ SD divided by the square root of the sample size (<code>sqrt()</code>). It should match <code>sd(means25)</code> closely.</p>
+</div>
 <p>Very close to the simulated value. (It’s a touch bigger because we sampled from only 600 students without putting anyone back, which removes a little variability.)</p>
 <div class="box worked">
 <p><strong>Problem.</strong> Sleep has SD 1.2 hours. What’s the standard error of the mean for samples of 36 students? Of 144?</p>
@@ -177,8 +206,20 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 <img loading="lazy" src="../figures/ch09-sizes-1.png" alt="Sampling distributions of the mean for samples of 5, 25 and 100 students. Bigger samples give tighter distributions, but you need four times the sample to halve the spread." />
 <figcaption><span class="caption-number">Fig. 9.2 </span>Sampling distributions of the mean for samples of 5, 25 and 100 students. Bigger samples give tighter distributions, but you need four times the sample to halve the spread.</figcaption>
 </figure>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>lapply(c(5, 25, 100), function(n) ...)</code> repeats a job for each sample size: draw 3,000 samples of size n and store their means in a small table labelled “n = 5” and so on.</li>
+<li><code>do.call(rbind, ...)</code> stacks the three tables into one.</li>
+<li><code>factor(..., levels = ...)</code> keeps the labels in size order.</li>
+<li><code>geom_density()</code> draws a smooth curve for each sample size, overlapping, with <code>alpha</code> making them see-through.</li>
+</ul>
+</div>
 <div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sapply</span>(<span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">25</span>, <span class="dv">100</span>, <span class="dv">400</span>), <span class="cf">function</span>(n) <span class="fu">round</span>(<span class="fu">sd</span>(survey<span class="sc">$</span>sleep_hrs) <span class="sc">/</span> <span class="fu">sqrt</span>(n), <span class="dv">3</span>))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.530 0.237 0.119 0.059</code></pre>
+<div class="box code">
+<p><code>sapply()</code> runs the SE formula for each sample size and returns the four answers together.</p>
+</div>
 <p>Going from 25 to 100 students halves the SE; so does going from 100 to 400. Precision gets expensive.</p>
 <div class="box mistake">
 <p>A common error in papers: reporting “mean ± SE” in a table that should describe how spread out the people are. The SE makes the data look far less variable than they are. To describe people, report the <strong>SD</strong>. To describe how precise an estimate is, report the <strong>SE</strong> or, better, a confidence interval.</p>
@@ -214,6 +255,15 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 <img loading="lazy" src="../figures/ch09-clt-1.png" alt="Left: counselor visits for individual students are extremely skewed. Right panels: means of samples of 5, 30 and 100 students. As samples grow, the sample means become bell-shaped." />
 <figcaption><span class="caption-number">Fig. 9.3 </span>Left: counselor visits for individual students are extremely skewed. Right panels: means of samples of 5, 30 and 100 students. As samples grow, the sample means become bell-shaped.</figcaption>
 </figure>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li>The first table holds the raw counselor visits; <code>lapply()</code> adds tables of 4,000 sample means for n = 5, 30 and 100, and <code>do.call(rbind, ...)</code> stacks them.</li>
+<li><code>levels = unique(sims$n)</code> keeps the panels in the order they were made.</li>
+<li><code>facet_wrap(~n, scales = "free", nrow = 1)</code> draws one panel per group in a row, each with its own axis range.</li>
+<li><code>theme(axis.text.y = element_blank())</code> hides the y-axis numbers.</li>
+</ul>
+</div>
 <p>This is the <strong>central limit theorem (CLT)</strong>: as long as the observations are independent, the sampling distribution of the mean becomes approximately normal as <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> grows, <strong>whatever the shape of the original data</strong>.</p>
 <p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.4411em;vertical-align:-0.95em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.5678em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">x</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.2222em;"><span class="mord">ˉ</span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6679em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mrel">∼</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1389em;"><span class="mord">˙</span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mspace" style="margin-right:-0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mord mathnormal">μ</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.4911em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">n</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span></span></span></span></span></p>
 <p>(The dotted tilde means “is approximately distributed as.”) This is why normal-curve methods work for so many kinds of data, including yes/no answers and skewed counts, once you’re averaging enough of them.</p>
@@ -233,6 +283,8 @@ A variable is very right-skewed. Will the histogram of individual values look no
 <span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>means9 <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">2000</span>, <span class="fu">mean</span>(<span class="fu">sample</span>(svy9<span class="sc">$</span>counselor_visits, <span class="dv">40</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>)))</span>
 <span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(means9, <span class="at">breaks =</span> <span class="dv">30</span>, <span class="at">main =</span> <span class="st">&quot;2,000 sample means (n = 40)&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;Mean visits&quot;</span>)</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch09-wk-clt9-1.png" /></p>
+<p><strong>The code:</strong></p>
+<p>Draw 40 students with replacement, average them, repeat 2,000 times, then draw a quick base-R histogram of the means (<code>breaks = 30</code> sets about 30 bars).</p>
 <p><strong>Answer:</strong> Even though individual visits are very skewed, the means pile up in a roughly normal bell around the population mean. That’s the central limit theorem at work.</p>
 </div>
 <h2 id="estimating-the-standard-deviation-why-n-1"><span class="secno">9.6</span> Estimating the standard deviation: why n − 1<a class="hlink" href="#estimating-the-standard-deviation-why-n-1" aria-label="Link to this section">#</a></h2>
@@ -245,6 +297,14 @@ A variable is very right-skewed. Will the histogram of individual values look no
            1.402525            1.126081 
 divide_by_n_minus_1 
            1.409341 </code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>true_var</code> is the variance of all 600 students: the average squared distance from <code>mu</code>.</li>
+<li>The curly braces <code>{ }</code> group several steps into one job: draw 5 students, then compute their sum of squared deviations divided by 5 (<code>v_n</code>) or by 4 (<code>v_n1</code>). <code>replicate(20000, ...)</code> repeats each job 20,000 times.</li>
+<li>The last line compares the truth with the average of each version. Dividing by n − 1 lands on the truth; dividing by n comes out too small.</li>
+</ul>
+</div>
 <p>Dividing by <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> is too small on average; dividing by <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> lands about right. The reason: each sample’s values sit closer to their <strong>own</strong> mean than to the true mean, so their spread looks a bit too small. Dividing by the slightly smaller number <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> fixes that. The number <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> is called the <strong>degrees of freedom</strong>: once you know the mean, only <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> values are free to vary.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> A sample of 3 students sleeps 6, 7 and 8 hours. Compute the variance dividing by <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> and by <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>.</p>
@@ -319,6 +379,9 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 <pre class="output" aria-label="R output"><code>[1] 7.818802 8.008865
 attr(,&quot;conf.level&quot;)
 [1] 0.95</code></pre>
+<div class="box code">
+<p><code>t.test()</code> computes a lot of things; <code>$conf.int</code> pulls out just the 95% confidence interval.</p>
+</div>
 <p>With all 600 students the interval is narrow: we know the average to within about a tenth of an hour.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> Six students’ sleep: 6, 7, 7, 8, 8, 9. Compute a 95% CI for the mean by hand, then check in R.</p>
@@ -354,6 +417,8 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 <pre class="output" aria-label="R output"><code>[1] 6.399343 8.600657
 attr(,&quot;conf.level&quot;)
 [1] 0.95</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>t.test()</code> on six values; <code>$conf.int</code> shows just the CI.</p>
 <p><strong>Answer:</strong> 6.40 to 8.60 hours.</p>
 </div>
 <h3 id="what-95-confident-really-means"><span class="secno">9.7.2</span> What “95% confident” really means<a class="hlink" href="#what-95-confident-really-means" aria-label="Link to this section">#</a></h3>
@@ -370,6 +435,15 @@ attr(,&quot;conf.level&quot;)
 </figure>
 <div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(ci<span class="sc">$</span>hit)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 95</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>replicate(100, {...})</code> draws 100 samples of 30 students and keeps each sample’s CI (two numbers). <code>t()</code> flips the result so each CI is a row.</li>
+<li>The CIs go into a table with columns <code>lo</code> and <code>hi</code>; <code>ci$hit</code> is TRUE if the interval contains the true mean (<code>lo &lt;= mu &amp; hi &gt;= mu</code>).</li>
+<li><code>geom_errorbarh()</code> draws each interval as a horizontal line, coloured by whether it hit.</li>
+<li><code>sum(ci$hit)</code> counts the hits.</li>
+</ul>
+</div>
 <div class="box mistake">
 <p>A 95% CI is <strong>not</strong> the range where 95% of individual students fall (that range is much wider, roughly mean ± 2 SD). It’s a range of plausible values for the <strong>population mean</strong>. Strictly speaking, once you’ve calculated one interval, the true value is either in it or not; the 95% describes how often the method works.</p>
 </div>
@@ -436,6 +510,9 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 4   30  2.045
 5  100  1.984
 6 1000  1.962</code></pre>
+<div class="box code">
+<p><code>qt(0.975, df)</code> gives the t value with 97.5% of the curve below it (2.5% in each tail leaves 95% in the middle). <code>df = n - 1</code> gives each sample size its degrees of freedom, and <code>data.frame()</code> lays them out as a table.</p>
+</div>
 <p>With 5 students the multiplier is 2.78, not 1.96. Using 1.96 with tiny samples would give intervals that catch the truth only about 88% of the time instead of 95%. As samples grow, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6887em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6887em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∗</span></span></span></span></span></span></span></span></span></span></span> shrinks toward 1.96. Since you always estimate the SD from your sample, <strong>t is always the right choice for means</strong>, and R’s <code>t.test()</code> uses it automatically.</p>
 <figure>
 <img loading="lazy" src="../figures/ch09-tdist-1.png" alt="The t distribution with 4 degrees of freedom (orange) has heavier tails than the normal curve (blue), so its 95% cutoffs sit farther out." />
@@ -446,6 +523,8 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 <div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>ns9 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">30</span>, <span class="dv">1000</span>)</span>
 <span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">qt</span>(<span class="fl">0.975</span>, <span class="at">df =</span> ns9 <span class="sc">-</span> <span class="dv">1</span>), <span class="dv">3</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 2.776 2.262 2.045 1.962</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>qt(0.975, df)</code> gives the critical t for each sample size.</p>
 <p><strong>Answer:</strong> 2.776, 2.262, 2.045 and 1.962. Small samples need wider intervals because the SD itself is uncertain; by <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">30</span></span></span></span> the t value is close to 1.96.</p>
 </div>
 <h2 id="confidence-intervals-for-proportions"><span class="secno">9.9</span> Confidence intervals for proportions<a class="hlink" href="#confidence-intervals-for-proportions" aria-label="Link to this section">#</a></h2>
@@ -487,6 +566,14 @@ M1001 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 <pre class="output" aria-label="R output"><code>[1] 0.2803079 0.3569148
 attr(,&quot;conf.level&quot;)
 [1] 0.95</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>p_hat</code> is the sample proportion (179 of 564), and <code>se</code> is its standard error, √(p(1 − p)/n).</li>
+<li><code>c(p_hat - 1.96 * se, p_hat + 1.96 * se)</code> gives the lower and upper ends of the 95% CI.</li>
+<li><code>prop.test(179, 564, correct = FALSE)$conf.int</code> gives R’s more accurate Wilson interval.</li>
+</ul>
+</div>
 <p>This simple formula (the <strong>Wald</strong> interval) fails when samples are small or the proportion is near 0 or 1; it can even give negative percentages. The <strong>Wilson</strong> interval from <code>prop.test()</code> fixes this and matches Wald when samples are big, so it’s a good default.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> In a sample of 200 students, 60 (30%) sought help. Build a 95% CI for the share in the population.</p>
@@ -535,6 +622,9 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 <p>If you don’t know <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span>, use 0.5 (the worst case). For a margin of ±3 percentage points:</p>
 <div class="sourceCode" id="cb40"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fl">1.96</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">*</span> <span class="fl">0.5</span> <span class="sc">*</span> <span class="fl">0.5</span> <span class="sc">/</span> <span class="fl">0.03</span><span class="sc">^</span><span class="dv">2</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 1067.111</code></pre>
+<div class="box code">
+<p>The sample-size formula, z² × p(1 − p) ÷ margin², with <code>^2</code> meaning “squared.”</p>
+</div>
 <p>About 1,068 people. That’s why national polls often survey about a thousand.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> You want a margin of error of ±5 percentage points (95% confidence) for a proportion, with no idea what it is. How many students do you need?</p>
@@ -556,6 +646,14 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 <span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(boot_means, <span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.975</span>))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>    2.5%    97.5% 
 1.178333 1.575000 </code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>sample(x, replace = TRUE)</code> draws a new sample the same size as the data, <strong>with replacement</strong>, so some students appear twice and others not at all. That’s one bootstrap sample.</li>
+<li><code>replicate(5000, median(...))</code> does that 5,000 times and keeps each median.</li>
+<li><code>quantile(..., c(0.025, 0.975))</code> takes the middle 95% of those medians: the bootstrap CI. The last two lines do the same for the mean.</li>
+</ul>
+</div>
 <p>Chapter 19 covers the bootstrap in detail.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> Bootstrap a 95% CI for the <strong>median</strong> sleep of the six students 6, 7, 7, 8, 8, 9.</p>
@@ -565,6 +663,8 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 <span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(bm, <span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.975</span>))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code> 2.5% 97.5% 
   6.5   8.5 </code></pre>
+<p><strong>The code:</strong></p>
+<p>Resample the six values with replacement 5,000 times, keep each median, and take the middle 95%.</p>
 <ol type="1">
 <li>Resample the 6 values with replacement, take the median, repeat 5,000 times.</li>
 <li>The middle 95% of those medians is the interval.</li>

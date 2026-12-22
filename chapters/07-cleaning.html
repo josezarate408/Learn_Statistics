@@ -345,6 +345,8 @@
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>age[age <span class="sc">==</span> <span class="st">&quot;thirteen&quot;</span>] <span class="ot">&lt;-</span> <span class="st">&quot;13&quot;</span></span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="fu">as.numeric</span>(age)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 12 13 13 12</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>age == "thirteen"</code> finds the word; <code>age[...] &lt;- "13"</code> overwrites just that entry. Then <code>as.numeric()</code> can convert all four values.</p>
 <p><strong>Answer:</strong> Looking first (with <code>str()</code>, <code>head()</code>, <code>summary()</code>) finds problems like this before they silently break an analysis.</p>
 </div>
 <h2 id="step-2-keep-the-right-people"><span class="secno">7.4</span> Step 2: Keep the right people<a class="hlink" href="#step-2-keep-the-right-people" aria-label="Link to this section">#</a></h2>
@@ -380,6 +382,11 @@
 2 S01     Yes
 4 S03     Yes
 6 S04     Yes</code></pre>
+<p><strong>The code:</strong></p>
+<ul>
+<li><code>grepl("test", raw_ex$id, ignore.case = TRUE)</code> is TRUE when the ID contains “test” in any capitalization; <code>!</code> flips it to “doesn’t contain test.”</li>
+<li><code>&amp; raw_ex$consent == "Yes"</code> adds the second condition. <code>raw_ex[keep, ]</code> keeps the rows where both are TRUE.</li>
+</ul>
 <ol type="1">
 <li>Drop IDs containing “test” (in any capitalization): 2 rows.</li>
 <li>Drop S02, who didn’t consent: 1 row.</li>
@@ -420,6 +427,8 @@
 <span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>num <span class="ot">&lt;-</span> <span class="fu">as.integer</span>(<span class="fu">gsub</span>(<span class="st">&quot;[^0-9]&quot;</span>, <span class="st">&quot;&quot;</span>, ids))   <span class="co"># keep only the digits</span></span>
 <span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sprintf</span>(<span class="st">&quot;S%02d&quot;</span>, num)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] &quot;S01&quot; &quot;S01&quot; &quot;S03&quot;</code></pre>
+<p><strong>The code:</strong></p>
+<p>Inside out: <code>gsub()</code> deletes non-digits, <code>as.integer()</code> makes numbers, and <code>sprintf("S%02d", num)</code> writes them as S plus two digits.</p>
 <ol type="1">
 <li>Strip everything except digits: 1, 1, 3.</li>
 <li>Rebuild with a capital S and two digits.</li>
@@ -455,6 +464,12 @@
 <pre class="output" aria-label="R output"><code>   id q1 q2 n_answered
 2 S01  4  5          2
 3 S02  2  1          2</code></pre>
+<p><strong>The code:</strong></p>
+<ul>
+<li><code>rowSums(!is.na(...))</code> counts answered items in each row.</li>
+<li><code>order(resp$id, -resp$n_answered)</code> sorts by ID, then most complete first (the minus flips the order).</li>
+<li><code>!duplicated(resp$id)</code> keeps the first row for each ID.</li>
+</ul>
 <ol type="1">
 <li>Count answered items: S01’s rows have 1 and 2.</li>
 <li>Sort so the most complete row comes first, then keep the first per ID.</li>
@@ -518,6 +533,9 @@
          178            6           56            6 
   Vietnamese 
           56 </code></pre>
+<div class="box code">
+<p><code>table()</code> counts each spelling exactly as typed, so you can see every version that needs fixing.</p>
+</div>
 <p>Two tools fix most of this. <code>trimws()</code> removes spaces at the start and end, and <code>tolower()</code> makes everything lower case. Then <code>ifelse()</code> or <code>dplyr::case_when()</code> maps every spelling to one label:</p>
 <div class="sourceCode" id="cb45"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
 <span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> d <span class="sc">|&gt;</span></span>
@@ -571,6 +589,8 @@
 <pre class="output" aria-label="R output"><code>g
  boy girl 
    2    4 </code></pre>
+<p><strong>The code:</strong></p>
+<p><code>tolower(trimws(g))</code> tidies spaces and capitals; <code>g[g %in% c(...)] &lt;- "girl"</code> overwrites every value that’s one of those spellings.</p>
 <p><strong>Answer:</strong> Two clean levels: boy 2, girl 4. Lowercase and trim spaces first; then map synonyms.</p>
 </div>
 <h2 id="step-5-fix-types"><span class="secno">7.7</span> Step 5: Fix types<a class="hlink" href="#step-5-fix-types" aria-label="Link to this section">#</a></h2>
@@ -630,6 +650,8 @@
 <pre class="output" aria-label="R output"><code>[1] 7.5 8.0  NA</code></pre>
 <div class="sourceCode" id="cb64"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="fu">as.numeric</span>(<span class="fu">gsub</span>(<span class="st">&quot;,&quot;</span>, <span class="st">&quot;.&quot;</span>, s))       <span class="co"># replace comma decimals first</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 7.5 8.0 7.5</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>gsub(",", ".", s)</code> replaces each comma with a period, so “7,5” becomes “7.5” and converts properly.</p>
 <p><strong>Answer:</strong> 7.5, 8, 7.5. Always check how many <code>NA</code>s a conversion creates; each new NA is a value that didn’t convert.</p>
 </div>
 <h2 id="step-6-missing-codes-and-impossible-values"><span class="secno">7.8</span> Step 6: Missing codes and impossible values<a class="hlink" href="#step-6-missing-codes-and-impossible-values" aria-label="Link to this section">#</a></h2>
@@ -659,6 +681,8 @@
 <span id="cb70-2"><a href="#cb70-2" aria-hidden="true" tabindex="-1"></a>fs[fs <span class="sc">==</span> <span class="sc">-</span><span class="dv">99</span>] <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
 <span id="cb70-3"><a href="#cb70-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(fs, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 4</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>fs[fs == -99] &lt;- NA</code> overwrites every −99 with <code>NA</code>; <code>na.rm = TRUE</code> then averages the real values.</p>
 <p><strong>Answer:</strong> 4, not −37.2. One unfixed code can wreck every statistic.</p>
 </div>
 <h3 id="range-checks"><span class="secno">7.8.2</span> Range checks<a class="hlink" href="#range-checks" aria-label="Link to this section">#</a></h3>
@@ -701,6 +725,8 @@
 <div class="sourceCode" id="cb77"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb77-1"><a href="#cb77-1" aria-hidden="true" tabindex="-1"></a>r <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">44</span>, <span class="dv">2</span>, <span class="dv">0</span>)</span>
 <span id="cb77-2"><a href="#cb77-2" aria-hidden="true" tabindex="-1"></a><span class="fu">which</span>(r <span class="sc">&lt;</span> <span class="dv">1</span> <span class="sc">|</span> r <span class="sc">&gt;</span> <span class="dv">5</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 3 5</code></pre>
+<p><strong>The code:</strong></p>
+<p>The test <code>(r &lt; 1 | r &gt; 5)</code> is TRUE for values outside 1–5, and <code>which()</code> gives their positions.</p>
 <ol type="1">
 <li>Positions 3 (44) and 5 (0) are outside 1–5.</li>
 <li>44 is probably a double-typed 4, but you can’t be sure; set both to <code>NA</code> unless the original paper form shows the right value.</li>
@@ -738,6 +764,8 @@ original   1   2   3   4   5
 <div class="sourceCode" id="cb81"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb81-1"><a href="#cb81-1" aria-hidden="true" tabindex="-1"></a>item3 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">3</span>)</span>
 <span id="cb81-2"><a href="#cb81-2" aria-hidden="true" tabindex="-1"></a><span class="dv">6</span> <span class="sc">-</span> item3</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 1 2 5 3</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>6 - item3</code> flips every value at once.</p>
 <p><strong>Answer:</strong> 1, 2, 5, 3. Now high means more stigma, like the other items.</p>
 </div>
 <h3 id="scale-scores-with-a-missing-item-rule"><span class="secno">7.9.2</span> Scale scores with a missing-item rule<a class="hlink" href="#scale-scores-with-a-missing-item-rule" aria-label="Link to this section">#</a></h3>
@@ -768,6 +796,12 @@ original   1   2   3   4   5
 <pre class="output" aria-label="R output"><code>  n_ans    score
 A     3 2.666667
 B     2       NA</code></pre>
+<p><strong>The code:</strong></p>
+<ul>
+<li><code>rbind()</code> stacks the two students as rows A and B.</li>
+<li><code>rowSums(!is.na(...))</code> counts answered items; <code>rowMeans(..., na.rm = TRUE)</code> averages them; <code>ifelse(n_ans &gt;= 3, ...)</code> keeps the average only with 3+ answers.</li>
+<li><code>cbind()</code> prints the count and score side by side.</li>
+</ul>
 <ol type="1">
 <li>A answered 3 → score <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3</span><span class="mclose">)</span><span class="mord">/3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2.67</span></span></span></span>.</li>
 <li>B answered only 2 → score is <code>NA</code>.</li>
@@ -804,6 +838,8 @@ B     2       NA</code></pre>
 2  2     2     2.5  TRUE
 3  3     5     9.0  TRUE
 4  4     2     8.0 FALSE</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>resp$check != 2 | resp$minutes &lt; 3</code> is TRUE if the student failed the check <strong>or</strong> (<code>|</code>) was too fast.</p>
 <p><strong>Answer:</strong> Student 2 (too fast) and student 3 (failed the check) are flagged. Report results with and without them.</p>
 </div>
 <h2 id="step-8-check-and-save"><span class="secno">7.10</span> Step 8: Check and save<a class="hlink" href="#step-8-check-and-save" aria-label="Link to this section">#</a></h2>
@@ -847,6 +883,8 @@ B     2       NA</code></pre>
 </ol>
 <div class="sourceCode" id="cb94"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb94-1"><a href="#cb94-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(clean) <span class="sc">==</span> <span class="dv">600</span>, <span class="fu">all</span>(clean<span class="sc">$</span>stig1 <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="cn">NA</span>)))</span>
 <span id="cb94-2"><a href="#cb94-2" aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv</span>(clean, <span class="st">&quot;data/school_survey_clean.csv&quot;</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<p><strong>The code:</strong></p>
+<p><code>stopifnot()</code> halts the script if either statement is false; <code>%in% c(1:5, NA)</code> allows only 1–5 or blank. Then <code>write.csv()</code> saves the file.</p>
 <p><strong>Answer:</strong> Automatic checks (<code>stopifnot</code>) make your script stop loudly if something is wrong.</p>
 </div>
 <h2 id="screening-the-clean-data"><span class="secno">7.11</span> Screening the clean data<a class="hlink" href="#screening-the-clean-data" aria-label="Link to this section">#</a></h2>
@@ -909,6 +947,8 @@ B     2       NA</code></pre>
 <div class="sourceCode" id="cb97"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb97-1"><a href="#cb97-1" aria-hidden="true" tabindex="-1"></a>rt_ex <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">400</span>, <span class="dv">420</span>, <span class="dv">450</span>, <span class="dv">460</span>, <span class="dv">470</span>, <span class="dv">2000</span>)</span>
 <span id="cb97-2"><a href="#cb97-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>((rt_ex <span class="sc">-</span> <span class="fu">mean</span>(rt_ex)) <span class="sc">/</span> <span class="fu">sd</span>(rt_ex), <span class="dv">2</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] -0.47 -0.44 -0.39 -0.38 -0.36  2.04</code></pre>
+<p><strong>The code:</strong></p>
+<p>The z-score formula applied to all six times at once, rounded to 2 decimals.</p>
 <p><strong>Answer:</strong> Not flagged. The outlier inflates the SD it’s being measured with, which is why z-scores miss outliers in small samples.</p>
 </div>
 <h3 id="tukeys-fences"><span class="secno">7.11.2</span> Tukey’s fences<a class="hlink" href="#tukeys-fences" aria-label="Link to this section">#</a></h3>
@@ -947,6 +987,12 @@ B     2       NA</code></pre>
 <div class="sourceCode" id="cb105"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb105-1"><a href="#cb105-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">lower =</span> qs[[<span class="dv">1</span>]] <span class="sc">-</span> <span class="fl">1.5</span> <span class="sc">*</span> <span class="fu">IQR</span>(rt_ex), <span class="at">upper =</span> qs[[<span class="dv">2</span>]] <span class="sc">+</span> <span class="fl">1.5</span> <span class="sc">*</span> <span class="fu">IQR</span>(rt_ex))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>lower upper 
 367.5 527.5 </code></pre>
+<p><strong>The code:</strong></p>
+<ul>
+<li><code>qs</code> stores Q1 and Q3 (typing <code>qs</code> after the semicolon prints them).</li>
+<li><code>qs[[1]]</code> is Q1 and <code>qs[[2]]</code> is Q3; double brackets give the plain number without its label.</li>
+<li><code>c(lower = ..., upper = ...)</code> prints both fences with labels.</li>
+</ul>
 <ol type="1">
 <li>Q1 = 427.5, Q3 = 467.5, so IQR = 40.</li>
 <li>Fences: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">427.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">60</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">367.5</span></span></span></span> and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">467.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">60</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">527.5</span></span></span></span>.</li>
@@ -1025,6 +1071,11 @@ stigma_post    mhl_post help_intent sought_help
 <div class="sourceCode" id="cb113"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb113-1"><a href="#cb113-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tapply</span>(svy<span class="sc">$</span>family_support, <span class="fu">is.na</span>(svy<span class="sc">$</span>help_intent), mean)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>   FALSE     TRUE 
 3.558879 3.307692 </code></pre>
+<p><strong>The code:</strong></p>
+<ul>
+<li><code>colSums(is.na(...))</code> counts missing values in each of three columns.</li>
+<li><code>tapply(x, group, mean)</code> averages <code>x</code> within each group. Here the groups are FALSE (answered <code>help_intent</code>) and TRUE (skipped it).</li>
+</ul>
 <p><strong>Answer:</strong> Students who skipped <code>help_intent</code> (the <code>TRUE</code> group) have lower average family support, so missingness isn’t random (Chapter 21 shows what to do about it).</p>
 </div>
 <h3 id="listwise-deletion-adds-up"><span class="secno">7.12.2</span> Listwise deletion adds up<a class="hlink" href="#listwise-deletion-adds-up" aria-label="Link to this section">#</a></h3>
@@ -1043,6 +1094,8 @@ stigma_post    mhl_post help_intent sought_help
 </ol>
 <div class="sourceCode" id="cb117"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb117-1"><a href="#cb117-1" aria-hidden="true" tabindex="-1"></a><span class="fl">0.95</span><span class="sc">^</span><span class="dv">6</span> <span class="sc">*</span> <span class="dv">100</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 73.50919</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>^</code> means “to the power of”: 0.95 multiplied by itself 6 times, then × 100 students.</p>
 <p><strong>Answer:</strong> About 74. Small amounts of missingness per variable can remove a quarter of your sample.</p>
 </div>
 <h2 id="cheat-sheet-cleaning-commands"><span class="secno">7.13</span> Cheat sheet: cleaning commands<a class="hlink" href="#cheat-sheet-cleaning-commands" aria-label="Link to this section">#</a></h2>

@@ -67,6 +67,11 @@ ggplot(cm, aes(tut, score, colour = start, group = start)) + geom_line(linewidth
 
 
 
+**The code:**
+
+One line per starting group (`group = start`) joining its two means.
+
+
 **Answer:** Yes: tutoring helps students who started behind twice as much (20 vs 10 points). The lines aren't parallel.
 :::
 
@@ -104,6 +109,11 @@ Signif. codes:
 0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ```
 
+
+
+**The code:**
+
+`rep(..., each = 2, times = 2)` builds the design. `tut * start` fits both main effects and the interaction.
 
 
 1. Each effect has its own SS, F and p.
@@ -153,6 +163,15 @@ Signif. codes:
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `with(survey, ...)` lets you write column names without `survey$`.
+- `tapply(help_intent, list(condition, fg), mean)` averages willingness for every condition × family-background combination, giving a 2 × 2 table of means.
+- `aov(help_intent ~ condition * fg)`: the `*` means both main effects **and** their interaction (`condition:fg` in the output).
+:::
+
+
 
 
 ```{.r}
@@ -166,6 +185,15 @@ ggplot(subset(survey, !is.na(help_intent)), aes(condition, help_intent, colour =
 
 ![Mean willingness to seek help (with 95% CIs) by condition and family background. The lines are nearly parallel: the program helps both groups by a similar amount.](figures/ch15-realint-1.png)
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `colour = fg, group = fg` draws one line per family-background group.
+- The first `stat_summary()` joins the group means with lines; the second draws each mean with its 95% CI (`pointrange`).
+- `position_dodge(0.1)` nudges the two groups slightly apart so they don't overlap.
+:::
 
 
 Reading the table:
@@ -206,6 +234,14 @@ round(ss[-length(ss)] / (ss[-length(ss)] + within), 3)
 [1] 0.053 0.006 0.001
 ```
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `tab` is the ANOVA table and `ss` its sums of squares. The last one (`ss[length(ss)]`) is the within-groups (residual) SS.
+- `ss[-length(ss)]` means "all but the last": the effects. Each is divided by itself plus the within SS, which gives partial η².
+:::
 
 
 ::: {.box .worked}
@@ -272,6 +308,14 @@ Signif. codes:
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- Line 1 lists the factors in the opposite order. With unequal group sizes, `summary(aov())` (Type I) gives different sums of squares when the order changes.
+- `car::Anova(..., type = 2)` from the car package gives Type II tests, which don't depend on the order.
+:::
+
+
 With almost-balanced data like ours, the types barely differ. With badly unbalanced data they can disagree a lot, so always say which type you used.
 
 ::: {.box .worked}
@@ -310,6 +354,15 @@ fg = first-gen:
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `library(emmeans)` switches on the emmeans package (estimated marginal means).
+- `~ condition | fg` asks for the condition means **separately within each** family-background group (read `|` as "within").
+- `pairs(emm)` compares CRMHL with control inside each group: the simple effects.
+:::
+
+
 The program effect is about 0.7 points for continuing-gen students and about 0.5 for first-gen students: similar, as the parallel lines showed.
 
 ::: {.box .worked}
@@ -337,6 +390,11 @@ start = on:
  no - yes      -10 1.41  4  -7.071  0.0021
 ```
 
+
+
+**The code:**
+
+`pairwise ~ tut | start` compares tutoring yes vs no within each starting level; `$contrasts` shows just those comparisons.
 
 
 **Answer:** Tutoring adds 20 points for students who started behind and 10 for on-track students; both effects are significant here. Report the simple effects, not just "tutoring helps by 15."
@@ -405,6 +463,18 @@ nrow(wide); head(long, 6)
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `read.csv()` loads the follow-up file.
+- `merge(..., by = "student_id")` joins the two files, matching students by ID.
+- `na.omit()` drops students missing any measurement.
+- `tidyr::pivot_longer()` stacks the three stigma columns into one, with a `time` column saying which measurement it was.
+- `factor(..., labels = ...)` renames the times to Before, After and 6 months, in order.
+- The last line shows how many students remain and the first 6 rows of the long table.
+:::
+
+
 ::: {.box .worked}
 **Problem.** Reshape the 4 × 3 stress table into long format.
 
@@ -444,6 +514,11 @@ nrow(stress_long)
 
 
 
+**The code:**
+
+`pivot_longer()` stacks the three week columns: 4 students × 3 weeks = 12 rows.
+
+
 **Answer:** 12 rows: one per student per week, with columns `id`, `week`, `stress`.
 :::
 
@@ -463,6 +538,11 @@ ggplot(long, aes(time, stigma, colour = condition, group = condition)) +
 
 ![Average stigma at three time points. Control barely moves; CRMHL drops after the program and drifts slightly back up by six months, but stays well below where it started.](figures/ch15-timeplot-1.png)
 
+
+
+::: {.box .code}
+One line per condition joining the mean at each time (`stat_summary(fun = mean, geom = "line")`), plus each mean with its 95% CI (`pointrange`).
+:::
 
 
 
@@ -502,6 +582,11 @@ Sphericity correction method: GG
 
 
 
+::: {.box .code}
+`afex::aov_ez()` runs a mixed ANOVA. You name the ID column, the outcome (`dv`), the within-subjects factor (`time`, measured on everyone) and the between-subjects factor (`condition`). It applies the sphericity correction automatically.
+:::
+
+
 The **condition:time** interaction is clearly significant: stigma changes much more over time in the CRMHL group than in control. That's exactly the pattern a working program should create. `ges` is **generalized eta squared**, an effect size designed for designs with within-subjects factors. Its values look small because they compare against **all** the variation, including big differences between students; small-looking values are normal in designs like this.
 
 ::: {.box .worked}
@@ -532,6 +617,11 @@ Signif. codes:
 0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ```
 
+
+
+**The code:**
+
+`Error(factor(id) / week)` tells `aov()` that each student was measured every week, so it separates student-to-student differences from the week effect.
 
 
 1. The "Error: factor(id)" stratum holds the differences **between** students (SS 4.25), set aside.
@@ -583,6 +673,11 @@ P value adjustment: holm method for 3 tests
 
 
 
+::: {.box .code}
+`emmeans(..., ~ time | condition)` gets the mean at each time within each condition; `pairs(..., adjust = "holm")` compares every pair of times, with Holm's correction for multiple tests.
+:::
+
+
 In the CRMHL group, stigma drops by about 0.39 points from Before to After, creeps back up by about 0.06 by 6 months, and is still about 0.33 points lower than Before. Some fade-out, but most of the effect lasts. The control group drifts down only slightly (about 0.1 point over the whole period), a common pattern when students simply get used to a questionnaire.
 
 ::: {.box .worked}
@@ -605,6 +700,11 @@ p_raw
 0.05766889 0.39100222         NA 
 ```
 
+
+
+**The code:**
+
+Each `t.test(..., paired = TRUE)$p.value` compares two weeks for the same students; `c(name = value)` labels the p-values.
 
 
 1. Week 1 vs week 3: every student dropped exactly 1 point, so the differences have zero spread and a t-test can't even be computed (a perfectly consistent drop).
@@ -637,6 +737,14 @@ Friedman chi-squared = 68.714, df = 2, p-value =
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `subset()` keeps CRMHL students.
+- `friedman.test()` needs a matrix with one row per student and one column per time, so `as.matrix()` converts the three columns.
+:::
+
+
 ::: {.box .remember}
 **A more flexible option**: repeated-measures ANOVA drops any student with even one missing time point, and it can't handle students nested in schools. **Mixed-effects (multilevel) models** (Chapter 20) handle both, which is why many researchers now prefer them for longitudinal data.
 :::
@@ -661,6 +769,11 @@ Friedman chi-squared = 6.5, df = 2, p-value =
 0.03877
 ```
 
+
+
+**The code:**
+
+Build the student × week table and pass it to `friedman.test()` as a matrix.
 
 
 1. Within each student, rank the three weeks (1 = lowest).

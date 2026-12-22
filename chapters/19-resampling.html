@@ -63,6 +63,8 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 <pre class="output" aria-label="R output"><code>[1] 0.5602699</code></pre>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sd</span>(sl4) <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="dv">4</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.6454972</code></pre>
+<p><strong>The code:</strong></p>
+<p>The SD of 10,000 bootstrap means is the bootstrap SE; the last line is the formula SE.</p>
 <p><strong>Answer:</strong> Bootstrap SE ≈ 0.56; formula SE = 0.65. They’re close; with only 4 values the bootstrap underestimates a little (it divides by <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span>, not <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>, in effect).</p>
 </div>
 <h3 id="bootstrapping-a-median"><span class="secno">19.1.2</span> Bootstrapping a median<a class="hlink" href="#bootstrapping-a-median" aria-label="Link to this section">#</a></h3>
@@ -77,11 +79,23 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 <div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(boot_med, <span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.975</span>))        <span class="co"># 95% percentile CI</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code> 2.5% 97.5% 
   7.8   8.0 </code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>na.omit()</code> removes missing values.</li>
+<li><code>sample(sleep, replace = TRUE)</code> makes one bootstrap sample: the same size as the data, drawn with replacement.</li>
+<li><code>replicate(5000, median(...))</code> repeats that 5,000 times and keeps each median.</li>
+<li><code>sd(boot_med)</code> is the bootstrap standard error, and <code>quantile(..., c(0.025, 0.975))</code> gives the 95% percentile CI.</li>
+</ul>
+</div>
 <div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">data.frame</span>(<span class="at">m =</span> boot_med), <span class="fu">aes</span>(m)) <span class="sc">+</span> <span class="fu">geom_bar</span>(<span class="at">fill =</span> blue) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Bootstrap median sleep (hours)&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Count&quot;</span>)</span></code></pre></div>
 <figure>
 <img loading="lazy" src="../figures/ch19-boothist-1.png" alt="5,000 bootstrap medians. Sleep was recorded to one decimal, so a median can only take a handful of values and the distribution is lumpy. The bootstrap shows this honestly, where a formula would pretend it is smooth." />
 <figcaption><span class="caption-number">Fig. 19.2 </span>5,000 bootstrap medians. Sleep was recorded to one decimal, so a median can only take a handful of values and the distribution is lumpy. The bootstrap shows this honestly, where a formula would pretend it is smooth.</figcaption>
 </figure>
+<div class="box code">
+<p><code>geom_bar()</code> counts how often each bootstrap median occurred.</p>
+</div>
 <div class="box worked">
 <p><strong>Problem.</strong> Bootstrap a 90% CI for the median of 3, 5, 6, 7, 8, 9, 15.</p>
 <div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">4</span>)</span>
@@ -90,6 +104,8 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 <span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(bmed, <span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.95</span>))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code> 5% 95% 
   5   9 </code></pre>
+<p><strong>The code:</strong></p>
+<p>For a 90% CI, take the 5th and 95th percentiles.</p>
 <p><strong>Answer:</strong> Roughly 5 to 9. The interval for a median follows the middle values and ignores how extreme the 15 is.</p>
 </div>
 <h3 id="bootstrapping-a-difference"><span class="secno">19.1.3</span> Bootstrapping a difference<a class="hlink" href="#bootstrapping-a-difference" aria-label="Link to this section">#</a></h3>
@@ -105,6 +121,15 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 <pre class="output" aria-label="R output"><code>[1] -0.5367343 -0.3076314
 attr(,&quot;conf.level&quot;)
 [1] 0.95</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>st</code> keeps students with both values, and <code>ctl</code> and <code>trt</code> hold each group’s scores.</li>
+<li>Each repetition resamples <strong>within</strong> each group and records the difference in means.</li>
+<li>The next line prints the actual difference next to the bootstrap 95% CI.</li>
+<li>The last line gives the t-test’s CI, for comparison.</li>
+</ul>
+</div>
 <p>The bootstrap CI is almost identical to Welch’s t interval. When the formula’s assumptions hold, both agree; when they don’t, the bootstrap is usually the safer choice.</p>
 <div class="box mistake">
 <p><strong>What the bootstrap can’t do.</strong> It can’t fix a biased sample: resampling a sample that misses some students just reproduces the gap. It’s unreliable for very small samples (say under 15–20) and for statistics at the edges, like the maximum. And if data are <strong>clustered</strong> (students in schools), you must resample whole <strong>schools</strong>, not individual students.</p>
@@ -121,6 +146,8 @@ attr(,&quot;conf.level&quot;)
 <pre class="output" aria-label="R output"><code>[1] 0.5872748 3.4127252
 attr(,&quot;conf.level&quot;)
 [1] 0.95</code></pre>
+<p><strong>The code:</strong></p>
+<p>Resample each group separately, record the difference, and take the middle 95%.</p>
 <p><strong>Answer:</strong> The bootstrap CI (about 1 to 3) is narrower than the t-test’s (about 0.6 to 3.4), because with 4 values per group the bootstrap underestimates the spread. For tiny groups, prefer the t interval.</p>
 </div>
 <h2 id="permutation-tests"><span class="secno">19.2</span> Permutation tests<a class="hlink" href="#permutation-tests" aria-label="Link to this section">#</a></h2>
@@ -156,6 +183,14 @@ attr(,&quot;conf.level&quot;)
 <pre class="output" aria-label="R output"><code>[1] 0.1733333</code></pre>
 <div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(<span class="fu">abs</span>(perm) <span class="sc">&gt;=</span> <span class="fu">abs</span>(obs))      <span class="co"># two-sided p-value</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.3958</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>obs</code> is the real difference in mean visits (CRMHL − control).</li>
+<li>Each repetition shuffles the labels (<code>sample(cv$condition)</code>) and recomputes the difference, which shows what chance alone produces.</li>
+<li><code>obs</code> prints the real difference, and the last line is the p-value: the share of shuffles at least as far from 0.</li>
+</ul>
+</div>
 <p>CRMHL students averaged about 0.17 more visits, but shuffled labels produce a gap that big about 40% of the time. So there’s no good evidence that the program changed the <strong>number</strong> of counselor visits. That fits with Chapter 16 in an interesting way: more CRMHL students sought help <strong>at least once</strong>, but the average count of visits barely moved. Different measures of “help-seeking” can tell different stories, which is why you should decide your main outcome in advance (Chapter 18).</p>
 <div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">data.frame</span>(<span class="at">d =</span> perm), <span class="fu">aes</span>(d)) <span class="sc">+</span> <span class="fu">geom_histogram</span>(<span class="at">bins =</span> <span class="dv">40</span>, <span class="at">fill =</span> blue, <span class="at">colour =</span> <span class="st">&quot;white&quot;</span>) <span class="sc">+</span> <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fu">c</span>(<span class="sc">-</span>obs, obs), <span class="at">colour =</span> orange, <span class="at">linewidth =</span> <span class="fl">1.2</span>, <span class="at">linetype =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>)) <span class="sc">+</span></span>
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Difference in mean visits after shuffling&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Count&quot;</span>)</span></code></pre></div>
@@ -163,6 +198,9 @@ attr(,&quot;conf.level&quot;)
 <img loading="lazy" src="../figures/ch19-permhist-1.png" alt="The null distribution from 5,000 shuffles (blue), with the real difference (orange line). The p-value is the share of shuffles at least as far from zero as the orange line." />
 <figcaption><span class="caption-number">Fig. 19.3 </span>The null distribution from 5,000 shuffles (blue), with the real difference (orange line). The p-value is the share of shuffles at least as far from zero as the orange line.</figcaption>
 </figure>
+<div class="box code">
+<p>Histogram of the shuffled differences, with lines at the real difference and its mirror image (both tails count).</p>
+</div>
 <p>If no shuffle beats the real difference, report <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/5000</span></span></span></span> rather than 0.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> The real difference was 0.17 visits, and 1,979 of 5,000 shuffles produced a gap at least that large. What’s the p-value, and what’s the conclusion?</p>
@@ -185,6 +223,14 @@ attr(,&quot;conf.level&quot;)
 <span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">difference =</span> <span class="fu">unname</span>(obs_s), <span class="at">p =</span> <span class="fu">mean</span>(<span class="fu">abs</span>(perm_s) <span class="sc">&gt;=</span> <span class="fu">abs</span>(obs_s)))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>difference          p 
  0.1733333  0.4670000 </code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>aggregate()</code> averages visits per school, giving one row per school.</li>
+<li>The shuffle then swaps condition labels between <strong>schools</strong>, the level at which the study was randomized.</li>
+<li>The last line prints the observed difference and the p-value.</li>
+</ul>
+</div>
 <p>With only 20 schools there’s much less information than 600 students suggest, so the school-level test is even less certain (p ≈ 0.47). Chapter 20 explains why.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> 10 schools were randomized (5 CRMHL, 5 control), with 50 students each. How many distinct ways are there to shuffle condition labels across schools? Why not shuffle the 500 students?</p>
@@ -205,6 +251,14 @@ attr(,&quot;conf.level&quot;)
 <span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">in_sample =</span> <span class="fu">sigma</span>(<span class="fu">lm</span>(help_intent <span class="sc">~</span> stigma_post <span class="sc">+</span> family_support <span class="sc">+</span> condition, <span class="at">data =</span> d)), <span class="at">cross_validated =</span> <span class="fu">mean</span>(cv_rmse))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>      in_sample cross_validated 
        1.156753        1.158813 </code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>fold</code> randomly assigns each student to one of 5 groups (folds).</li>
+<li>For each fold <code>k</code>, the model is fitted on the other four folds (<code>fold != k</code>) and used to predict the held-out fold. The error is measured as RMSE: the square root of the mean squared prediction error.</li>
+<li>The last line compares the in-sample error (<code>sigma()</code> of the model fitted to everyone) with the average cross-validated error.</li>
+</ul>
+</div>
 <p>The cross-validated error is slightly larger: the honest estimate of how far off predictions for new students will be. With many predictors, the gap can be large, and that gap is <strong>overfitting</strong> (Chapter 1).</p>
 <div class="box worked">
 <p><strong>Problem.</strong> 5-fold cross-validation gives these test-fold errors (RMSE): 1.10, 1.25, 1.18, 1.05, 1.22. The model’s in-sample RMSE was 1.08. Compute the CV error and interpret the gap.</p>

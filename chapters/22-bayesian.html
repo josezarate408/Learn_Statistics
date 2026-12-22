@@ -71,6 +71,9 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">yes =</span> <span class="fu">sum</span>(ctl), <span class="at">n =</span> <span class="fu">length</span>(ctl))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>yes   n 
  69 281 </code></pre>
+<div class="box code">
+<p><code>ctl</code> keeps control students’ 1/0 answers (blanks removed). <code>sum()</code> counts the yeses and <code>length()</code> the students.</p>
+</div>
 <p>For a proportion, a convenient prior is the <strong>beta distribution</strong>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">Beta</span></span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span></span></span></span>. Think of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span> and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> as “pretend” earlier successes and failures. <strong>Beta(1, 1)</strong> is flat: every value from 0 to 1 is equally plausible. After seeing <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span></span></span> yeses in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> students, the posterior is simply:</p>
 <p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">Beta</span></span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mclose">)</span></span></span></span></span></p>
 <p>Add the real yeses to the pretend yeses, and the real nos to the pretend nos.</p>
@@ -87,6 +90,15 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <img loading="lazy" src="../figures/ch22-beta-1.png" alt="Updating a belief about the share of control students who seek help. Grey: a flat prior. Orange: a prior from an earlier study suggesting about 40%, worth 20 students. Blue lines: the two posteriors. With about 280 students, both posteriors end up nearly in the same place." />
 <figcaption><span class="caption-number">Fig. 22.1 </span>Updating a belief about the share of control students who seek help. Grey: a flat prior. Orange: a prior from an earlier study suggesting about 40%, worth 20 students. Blue lines: the two posteriors. With about 280 students, both posteriors end up nearly in the same place.</figcaption>
 </figure>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>th</code> lists possible values of the true share, from 0 to 1.</li>
+<li><code>dbeta(th, a, b)</code> gives the height of a Beta curve. Beta(1, 1) is flat, Beta(8, 12) is the informative prior, and adding the real yeses (<code>y</code>) and nos (<code>n - y</code>) gives each posterior.</li>
+<li><code>rbind()</code> stacks the four curves into one table, and the plot draws them with different colours and line types.</li>
+<li><code>coord_cartesian(xlim = c(0, 0.7))</code> zooms in on 0 to 0.7.</li>
+</ul>
+</div>
 <div class="box worked">
 <p><strong>Problem.</strong> Start with a flat Beta(1, 1) prior. In a class, 3 of 10 students sought help. What’s the posterior? Its mean?</p>
 <ol type="1">
@@ -100,6 +112,13 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">mean =</span> a_post <span class="sc">/</span> (a_post <span class="sc">+</span> b_post), <span class="at">lower =</span> <span class="fu">qbeta</span>(<span class="fl">0.025</span>, a_post, b_post), <span class="at">upper =</span> <span class="fu">qbeta</span>(<span class="fl">0.975</span>, a_post, b_post))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>     mean     lower     upper 
 0.2473498 0.1989183 0.2991632 </code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li>The posterior is Beta(1 + yeses, 1 + nos).</li>
+<li>Its mean is a ÷ (a + b), and <code>qbeta(0.025, ...)</code> and <code>qbeta(0.975, ...)</code> give the 95% credible interval.</li>
+</ul>
+</div>
 <p>The middle 95% of the posterior is a <strong>95% credible interval</strong>: given the data and the prior, there is a 95% probability the true share lies between 0.20 and 0.30.</p>
 <div class="box plain">
 <p><strong>Credible interval vs confidence interval.</strong> A 95% <strong>credible</strong> interval says what people often <strong>wish</strong> a confidence interval said: “95% probability the value is in here.” A 95% <strong>confidence</strong> interval is a statement about the <strong>method</strong>: 95% of intervals built this way capture the true value (Chapter 9). With lots of data and flat priors the two are often numerically almost identical; their meanings differ.</p>
@@ -110,6 +129,8 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <pre class="output" aria-label="R output"><code>[1] 0.1092634 0.6097426</code></pre>
 <div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">qbeta</span>(<span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.975</span>), <span class="dv">31</span>, <span class="dv">71</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.2189787 0.3961471</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>qbeta()</code> gives the 2.5th and 97.5th percentiles of each Beta distribution.</p>
 <p><strong>Answer:</strong> 0.11 to 0.61 with 10 students; 0.22 to 0.40 with 100. Same 30% rate, but much more certainty with more data.</p>
 </div>
 <h2 id="comparing-two-groups"><span class="secno">22.3</span> Comparing two groups<a class="hlink" href="#comparing-two-groups" aria-label="Link to this section">#</a></h2>
@@ -124,15 +145,29 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
        0.14258311        0.06686235        0.21842019 
 prob_CRMHL_higher 
        0.99995000 </code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>rbeta()</code> draws 20,000 random values from each group’s posterior.</li>
+<li><code>delta</code> is the difference for each pair of draws.</li>
+<li>The last line gives the average difference, a 95% credible interval and the probability CRMHL is higher (the share of draws where <code>delta &gt; 0</code>).</li>
+</ul>
+</div>
 <div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">data.frame</span>(delta), <span class="fu">aes</span>(delta)) <span class="sc">+</span> <span class="fu">geom_histogram</span>(<span class="at">bins =</span> <span class="dv">60</span>, <span class="at">fill =</span> blue, <span class="at">colour =</span> <span class="st">&quot;white&quot;</span>) <span class="sc">+</span> <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>, <span class="at">colour =</span> orange, <span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Difference in share seeking help&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Draws&quot;</span>)</span></code></pre></div>
 <figure>
 <img loading="lazy" src="../figures/ch22-diffplot-1.png" alt="Posterior distribution of the difference in help-seeking rates (CRMHL minus control). Almost all of it lies above zero." />
 <figcaption><span class="caption-number">Fig. 22.2 </span>Posterior distribution of the difference in help-seeking rates (CRMHL minus control). Almost all of it lies above zero.</figcaption>
 </figure>
+<div class="box code">
+<p>A histogram of the 20,000 differences, with an orange line at zero.</p>
+</div>
 <p>Now you can make direct probability statements: the probability that CRMHL students seek help more often is above 0.999, and the difference is most plausibly around 14 percentage points. You can also ask practical questions, like the probability that the program raises help-seeking by <strong>at least 10 points</strong>:</p>
 <div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(delta <span class="sc">&gt;</span> <span class="fl">0.10</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.8681</code></pre>
+<div class="box code">
+<p>The share of draws where the difference is more than 10 percentage points.</p>
+</div>
 <div class="box worked">
 <p><strong>Problem.</strong> Class A: 6 of 10 sought help; class B: 3 of 10. With flat priors, estimate the probability that A’s true rate is higher.</p>
 <div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">22</span>)</span>
@@ -142,6 +177,8 @@ prob_CRMHL_higher
 <div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(pa <span class="sc">-</span> pb, <span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.975</span>))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>      2.5%      97.5% 
 -0.1388612  0.5981470 </code></pre>
+<p><strong>The code:</strong></p>
+<p>Draw from each class’s posterior, then find the share of draws where A &gt; B and a 95% interval for the difference.</p>
 <ol type="1">
 <li>Posteriors: A ~ Beta(7, 5), B ~ Beta(4, 8).</li>
 <li>Draw from both and count how often A’s draw is bigger.</li>
@@ -177,6 +214,14 @@ prob_CRMHL_higher
 <span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">sleep_on_stigma =</span> <span class="fu">bf</span>(<span class="fu">lm</span>(stigma_post <span class="sc">~</span> <span class="dv">1</span>, d), <span class="fu">lm</span>(stigma_post <span class="sc">~</span> sleep_hrs, d)))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>program_on_stigma   sleep_on_stigma 
      3.488993e+09      5.809470e-02 </code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>d</code> keeps complete rows.</li>
+<li><code>bf()</code> is a homemade function for the BIC approximation to the Bayes factor. <code>BIC()</code> scores each model, and <code>exp()</code> turns the difference into a ratio.</li>
+<li><code>lm(stigma_post ~ 1, d)</code> is the “no effect” model (an intercept only). Each Bayes factor compares it with a model that adds one predictor.</li>
+</ul>
+</div>
 <p>The evidence that the program affects stigma is overwhelming. For sleep, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">10</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> is well below 1: the data actually favour <strong>no</strong> relationship between sleep and stigma, something a non-significant p-value can never tell you. (Packages such as <strong>BayesFactor</strong> compute Bayes factors with carefully chosen default priors; the BIC version is a rough stand-in.)</p>
 <div class="box worked">
 <p><strong>Problem.</strong> Data are 3 times as likely if the program works as if it doesn’t (<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">10</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span>). Starting from 50:50 prior odds, what are the posterior odds and probability?</p>

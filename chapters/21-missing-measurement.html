@@ -26,6 +26,13 @@ stigma_post    mhl_post help_intent sought_help
          36          36          65          36 </code></pre>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(<span class="fu">complete.cases</span>(survey))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.8916667</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li>Line 1 counts missing values per column and shows only columns with at least one.</li>
+<li><code>complete.cases()</code> is TRUE for rows with nothing missing, so its mean is the share of complete students.</li>
+</ul>
+</div>
 <p>Thirty-six students have no post-test at all (they left or were absent), and another 29 skipped the help-seeking questions. By default, R’s modelling functions silently drop any row with a missing value (<strong>listwise deletion</strong> or <strong>complete-case analysis</strong>). Whether that’s a problem depends on <strong>why</strong> the data are missing.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> 600 students; 36 have no post-test; 29 more skipped the help-seeking items. What percentage of students can be used in a model of help-seeking?</p>
@@ -103,6 +110,14 @@ stigma_pre       -0.136      0.275  -0.494    0.621</code></pre>
 <div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(pres, <span class="fu">tapply</span>(family_support, skipped, mean))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>   FALSE     TRUE 
 3.558879 3.041379 </code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>pres</code> keeps students who took the post-test, and <code>skipped</code> is TRUE if they left <code>help_intent</code> blank.</li>
+<li>The logistic regression (<code>glm(..., family = binomial)</code>) asks which observed variables predict skipping; <code>round(..., 3)</code> tidies the coefficient table.</li>
+<li>The last line compares average family support for skippers (TRUE) and answerers (FALSE).</li>
+</ul>
+</div>
 <p>Students with <strong>lower family support</strong> were more likely to skip (and skipping differed by condition too). So the data are <strong>not</strong> MCAR. Students who answered had more family support, and since family support relates to willingness to seek help, the complete cases are a slightly rosier group.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> Average family support is 3.56 for students who answered the help items and 3.04 for those who skipped. What does that suggest?</p>
@@ -123,6 +138,13 @@ stigma_pre       -0.136      0.275  -0.494    0.621</code></pre>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">sd_observed =</span> <span class="fu">sd</span>(x, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="at">sd_after_mean_imputation =</span> <span class="fu">sd</span>(x_mean))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>             sd_observed sd_after_mean_imputation 
                 1.294509                 1.222256 </code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>ifelse(is.na(x), mean(...), x)</code> fills every blank with the average: mean imputation.</li>
+<li>The last line compares the SD before and after. It shrinks, because the filled-in values add no spread.</li>
+</ul>
+</div>
 <div class="box worked">
 <p><strong>Problem.</strong> Scores: 2, 4, 6, NA, NA. Fill the NAs with the mean and compare the SD before and after.</p>
 <ol type="1">
@@ -153,6 +175,8 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 <div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sd</span>(<span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">6</span>)); <span class="fu">sd</span>(<span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">6</span>, <span class="dv">4</span>, <span class="dv">4</span>))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 2</code></pre>
 <pre class="output" aria-label="R output"><code>[1] 1.414214</code></pre>
+<p><strong>The code:</strong></p>
+<p>SD before and after filling two blanks with the mean (4).</p>
 <p><strong>Answer:</strong> The SD shrinks from 2 to 1.41. Mean imputation makes data look less variable, and results more certain, than they are.</p>
 </div>
 <h2 id="multiple-imputation"><span class="secno">21.5</span> Multiple imputation<a class="hlink" href="#multiple-imputation" aria-label="Link to this section">#</a></h2>
@@ -174,6 +198,16 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 <pre class="output" aria-label="R output"><code>                Estimate Std. Error      Pr(&gt;|t|)
 (Intercept)    4.4705882 0.07646528 5.169759e-234
 conditionCRMHL 0.5940505 0.10905945  7.833377e-08</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>library(mice)</code> switches on the mice package (<code>suppressMessages()</code> hides its startup notes).</li>
+<li><code>vars</code> keeps the variables used to predict the missing values.</li>
+<li><code>mice(vars, m = 20)</code> makes 20 completed copies of the data, each with different plausible values filled in. <code>seed</code> makes it repeatable, and <code>printFlag = FALSE</code> hides progress messages.</li>
+<li><code>with(imp, lm(...))</code> fits the model on all 20 copies, and <code>pool()</code> combines the results with Rubin’s rules.</li>
+<li>The last two lines show the pooled result next to the complete-case regression.</li>
+</ul>
+</div>
 <p>Here the two answers are close, which is reassuring. MI matters most when lots of data are missing or missingness is strongly tied to the outcome. Include in the imputation model every variable you’ll analyse plus any that predict missingness (<strong>auxiliary variables</strong>), like family support here.</p>
 <div class="box plain">
 <p><strong>FIML</strong> (full information maximum likelihood) is the other principled approach. Instead of filling holes, it uses every available piece of data directly when estimating the model. Multilevel models (Chapter 20) and SEM software (below) can do this automatically. Under MAR, MI and FIML give similar answers.</p>
@@ -214,6 +248,14 @@ stig4  0.55  0.55  0.53  1.00</code></pre>
 <div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>k <span class="ot">&lt;-</span> <span class="dv">4</span></span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>k <span class="sc">/</span> (k <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">sum</span>(<span class="fu">apply</span>(items, <span class="dv">2</span>, var)) <span class="sc">/</span> <span class="fu">var</span>(<span class="fu">rowSums</span>(items)))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.817182</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>items</code> keeps the four stigma items for students who answered all of them.</li>
+<li><code>cor(items)</code> shows how the items correlate with each other.</li>
+<li>The last line is the alpha formula. <code>apply(items, 2, var)</code> gives each item’s variance (the <code>2</code> means “by column”), and <code>var(rowSums(items))</code> is the variance of the total score.</li>
+</ul>
+</div>
 <p>Alpha is about 0.82. Rough guides: above .70 is acceptable for research, above .80 good, above .90 needed for decisions about individual students. The <code>psych</code> package also gives <strong>item–total correlations</strong>: how well each item agrees with the rest.</p>
 <div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> psych<span class="sc">::</span><span class="fu">alpha</span>(items)</span>
 <span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(a<span class="sc">$</span>item.stats[, <span class="fu">c</span>(<span class="st">&quot;r.drop&quot;</span>, <span class="st">&quot;mean&quot;</span>, <span class="st">&quot;sd&quot;</span>)], <span class="dv">2</span>)</span></code></pre></div>
@@ -222,6 +264,9 @@ stig1   0.63 2.64 0.91
 stig2   0.63 2.65 0.89
 stig3   0.63 2.63 0.91
 stig4   0.66 2.68 0.89</code></pre>
+<div class="box code">
+<p><code>psych::alpha()</code> computes alpha and item statistics. <code>a$item.stats</code> holds them; <code>r.drop</code> is each item’s correlation with the total of the <strong>other</strong> items.</p>
+</div>
 <div class="box mistake">
 <p><strong>Alpha is not proof of “one thing”.</strong> It rises just by adding more items, and it assumes every item is equally good. <strong>McDonald’s omega</strong> relaxes that assumption. And a reliable measure isn’t necessarily <strong>valid</strong>.</p>
 </div>
@@ -277,6 +322,8 @@ stig4   0.66 2.68 0.89</code></pre>
 <div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>items3 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">i1 =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">3</span>, <span class="dv">4</span>), <span class="at">i2 =</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">5</span>), <span class="at">i3 =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">2</span>, <span class="dv">4</span>))</span>
 <span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>psych<span class="sc">::</span><span class="fu">alpha</span>(items3)<span class="sc">$</span>total<span class="sc">$</span>raw_alpha</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.8214286</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>psych::alpha()</code> computes alpha; <code>$total$raw_alpha</code> pulls out just the alpha value.</p>
 <p><strong>Answer:</strong> α = 0.82, good internal consistency.</p>
 </div>
 <h2 id="validity-does-it-measure-the-right-thing"><span class="secno">21.7</span> Validity: does it measure the right thing?<a class="hlink" href="#validity-does-it-measure-the-right-thing" aria-label="Link to this section">#</a></h2>
@@ -290,6 +337,9 @@ stig4   0.66 2.68 0.89</code></pre>
 <div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cor</span>(survey<span class="sc">$</span>stigma_post, survey[, <span class="fu">c</span>(<span class="st">&quot;help_intent&quot;</span>, <span class="st">&quot;sleep_hrs&quot;</span>)], <span class="at">use =</span> <span class="st">&quot;pairwise&quot;</span>), <span class="dv">2</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>     help_intent sleep_hrs
 [1,]       -0.44     -0.03</code></pre>
+<div class="box code">
+<p>Correlate stigma with two other variables at once. <code>use = "pairwise"</code> uses every student who has both values for each pair.</p>
+</div>
 <div class="box worked">
 <p><strong>Problem.</strong> A new stigma scale correlates −0.44 with willingness to seek help, 0.70 with an established stigma scale, and −0.03 with sleep. Label each as validity evidence.</p>
 <ol type="1">
@@ -320,6 +370,15 @@ stig4   0.66 2.68 0.89</code></pre>
 <div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">fitMeasures</span>(cfa_fit, <span class="fu">c</span>(<span class="st">&quot;chisq&quot;</span>, <span class="st">&quot;df&quot;</span>, <span class="st">&quot;pvalue&quot;</span>, <span class="st">&quot;cfi&quot;</span>, <span class="st">&quot;tli&quot;</span>, <span class="st">&quot;rmsea&quot;</span>, <span class="st">&quot;srmr&quot;</span>)), <span class="dv">3</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code> chisq     df pvalue    cfi    tli  rmsea   srmr 
  0.485  2.000  0.785  1.000  1.006  0.000  0.004 </code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>library(lavaan)</code> switches on the lavaan package for latent variable models.</li>
+<li>In the model text, <code>=~</code> means “is measured by”: the latent factor <code>stigma</code> is measured by the four items.</li>
+<li><code>standardizedSolution()</code> gives the standardized loadings (<code>est.std</code>); <code>[1:4, ...]</code> shows the four loading rows.</li>
+<li><code>fitMeasures()</code> gives fit indices: χ², CFI, TLI, RMSEA and SRMR.</li>
+</ul>
+</div>
 <p>The standardized loadings are all similar and fairly strong. Fit indices tell you whether the model reproduces the item correlations:</p>
 <ul>
 <li><strong>CFI</strong> and <strong>TLI</strong>: above about .95 is good.</li>
@@ -353,6 +412,20 @@ stig4   0.66 2.68 0.89</code></pre>
 6         b -0.909 0.099   0.00   -1.103   -0.715
 7         c  0.220 0.107   0.04    0.010    0.431
 22 indirect  0.387 0.066   0.00    0.258    0.516</code></pre>
+<div class="box code">
+<p>The model is written as text between quotes:</p>
+<ul>
+<li><code>=~</code> defines the latent factor (as in the CFA).</li>
+<li><code>~</code> means “is predicted by”. <code>a *</code>, <code>b *</code> and <code>c *</code> give each path a name.</li>
+<li><code>:=</code> defines a new quantity from named paths: the indirect effect <code>a * b</code>.</li>
+</ul>
+<p>Then:</p>
+<ul>
+<li><code>crmhl</code> is a 1/0 version of condition.</li>
+<li><code>sem(..., missing = "fiml")</code> fits the model, using every student’s available data.</li>
+<li><code>parameterEstimates()</code> lists every estimate; the last line keeps only the four named ones, with estimate, SE, p-value and CI.</li>
+</ul>
+</div>
 <ul>
 <li><strong>a</strong>: the program lowers latent stigma.</li>
 <li><strong>b</strong>: lower stigma goes with more willingness to seek help.</li>

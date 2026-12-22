@@ -32,6 +32,16 @@ c(p_hat = p_hat, z = z, p_value = 2 * pnorm(-abs(z)))
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `p_hat` is the sample proportion.
+- `se` is the standard error **if H₀ is true** (p = 0.25), so it uses 0.25 rather than `p_hat`.
+- `z` is the formula above.
+- `2 * pnorm(-abs(z))` is the two-tailed p-value: the area beyond −|z|, doubled to count both tails.
+:::
+
+
 Our sample is 3.7 standard errors above 25%, with p = 0.0002. Students like these seek help more often than the old benchmark. (For proportions we use the normal curve, z, rather than t, because the spread comes from the proportion itself; there's no separate SD to estimate.)
 
 R's `prop.test()` does the same test. For small samples, use the **exact** binomial test, `binom.test()`, which doesn't rely on the normal approximation:
@@ -62,6 +72,14 @@ binom.test(179, 564, p = 0.25)$p.value
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `prop.test(successes, total, p = 0.25)` runs the same z-test; `correct = FALSE` turns off a small-sample adjustment so it matches the hand calculation.
+- `binom.test()` gives the exact version. Both lines print just the p-value (`$p.value`).
+:::
+
+
 ::: {.box .worked}
 **Problem.** Nationally, 25% of students seek help. In your sample of 100, 36 did. Is your school different?
 
@@ -82,6 +100,11 @@ prop.test(36, 100, p = 0.25, correct = FALSE)$p.value
 [1] 0.01107444
 ```
 
+
+
+**The code:**
+
+`prop.test()` checks the hand calculation.
 
 
 **Answer:** p = 0.011: your school's 36% is significantly higher than 25%.
@@ -135,6 +158,15 @@ sample estimates:
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- Line 1 stores each group's proportion and the pooled proportion (both groups together).
+- Line 2 is the two-proportion z formula above.
+- Line 4 gives the same test with `prop.test()`: the first vector holds each group's successes and the second each group's totals.
+:::
+
+
 $z = 3.65$, p = 0.0003, and the 95% CI for the difference runs from about 7 to 22 percentage points. If the program did nothing, a gap this large would be very unusual.
 
 ::: {.box .mistake}
@@ -161,6 +193,11 @@ prop.test(c(45, 30), c(100, 100), correct = FALSE)$p.value
 [1] 0.02845974
 ```
 
+
+
+**The code:**
+
+Successes in each group, then each group's total.
 
 
 **Answer:** p = 0.028. CRMHL students sought help 15 percentage points more often.
@@ -217,6 +254,15 @@ expected     210     180      60         60    90
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `factor(..., levels = ...)` fixes the order of the five languages, and `table()` counts them.
+- `district` stores the expected shares, and `expected` turns them into expected counts out of 600.
+- `rbind()` stacks the observed and expected counts as two rows for easy comparison.
+:::
+
+
 | Language | Observed | Expected | (O − E)² / E |
 |---|---|---|---|
 | English | 210 | 210 | 0.00 |
@@ -242,6 +288,11 @@ data:  observed
 X-squared = 9.7778, df = 4, p-value = 0.04434
 ```
 
+
+
+::: {.box .code}
+`chisq.test(counts, p = shares)` runs the goodness-of-fit test: do the counts match these expected shares?
+:::
 
 
 $\chi^2(4) = 9.78$, p = 0.044. The **degrees of freedom** are the number of categories minus 1 (once you know four counts and the total, the fifth is fixed). Most of the mismatch comes from the "Other" group: the sample has fewer of those students than the district does, which is worth noting when you describe how representative it is.
@@ -271,6 +322,11 @@ X-squared = 0.55556, df = 2, p-value = 0.7575
 
 
 
+**The code:**
+
+Observed counts, then expected shares.
+
+
 **Answer:** p = 0.76: the sample matches the district's grade mix well.
 :::
 
@@ -294,6 +350,11 @@ tab
   CRMHL   173 110
 ```
 
+
+
+::: {.box .code}
+Two columns in `table()` make a two-way table of counts: conditions in rows, sought help (0 = no, 1 = yes) in columns. Typing `tab` prints it.
+:::
 
 
 If help-seeking had nothing to do with condition, both groups would seek help at the overall rate, 31.7%. The expected count for each cell is:
@@ -334,6 +395,15 @@ X-squared = 13.335, df = 1, p-value = 0.0002605
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `chisq.test(tab)` tests whether the table's rows and columns are independent. The result is saved as `chi`.
+- `chi$expected` holds the expected counts, rounded to 1 decimal here.
+- Typing `chi` prints χ², df and the p-value.
+:::
+
+
 Expected: about 89.8 CRMHL students and 89.2 control students seeking help. Observed: 110 and 69. $\chi^2(1) = 13.34$, p < .001. The degrees of freedom are $(\text{rows} - 1) \times (\text{columns} - 1) = 1$.
 
 ::: {.box .fun}
@@ -372,6 +442,11 @@ X-squared = 16.667, df = 1, p-value = 4.456e-05
 
 
 
+**The code:**
+
+`matrix()` fills down the columns: yes = 30 and 20, no = 10 and 40. `dimnames` adds the labels.
+
+
 **Answer:** $\chi^2(1) = 16.67$, p < .001: help-seeking depends on condition.
 :::
 
@@ -396,6 +471,11 @@ round(chi$stdres, 2)
 
 
 
+::: {.box .code}
+`chi$stdres` holds the standardized residual for each cell. Values beyond about ±2 mark cells that differ most from independence.
+:::
+
+
 With bigger tables, look at the residuals to tell the story ("grade 8 students sought help much more than expected").
 
 ::: {.box .worked}
@@ -416,6 +496,11 @@ CRMHL    4.08 -4.08
 control -4.08  4.08
 ```
 
+
+
+**The code:**
+
+`$stdres` pulls the standardized residuals from the test.
 
 
 1. Standardized residuals beyond about ±2 mark cells that differ a lot from expected.
@@ -445,6 +530,11 @@ X-squared
 
 
 
+::: {.box .code}
+Cramér's V: `chi$statistic` is χ², `sum(tab)` is N, and `min(dim(tab))` is the smaller of the number of rows and columns.
+:::
+
+
 V = 0.15, small by the usual rough guide (0.1 small, 0.3 medium, 0.5 large). But for a 2×2 table, numbers that readers understand are often better:
 
 - **Risk difference**: 38.9% − 24.6% = **14.3 percentage points**.
@@ -467,6 +557,16 @@ ggplot(r, aes(condition, 100 * p)) + geom_col(fill = c(grey, blue), width = 0.5)
 
 ![Help-seeking by condition with 95% confidence intervals.](figures/ch11-rates-1.png)
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `r` is a small table of counts per condition.
+- `mapply()` runs `prop.test()` on each condition's count and total and keeps the CI; `t()` turns the result so each row is one condition.
+- The third line adds the proportion and the CI's ends as columns.
+- `geom_col()` draws the bars and `geom_errorbar(aes(ymin, ymax))` the CI whiskers. Everything is × 100 to show percentages.
+:::
 
 
 ::: {.box .worked}
@@ -512,6 +612,14 @@ fisher.test(small)$p.value
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `matrix(c(...), nrow = 2)` builds a 2 × 2 table, filling **down the columns** first. `dimnames` labels the rows and columns.
+- `fisher.test()` runs Fisher's exact test, which is accurate even with small counts.
+:::
+
+
 - **Paired yes/no data.** If the same students answered yes/no twice (before and after), the answers aren't independent. Use **McNemar's test**, which focuses on the students who changed:
 
 
@@ -550,6 +658,11 @@ McNemar's chi-squared = 7.7576, df = 1, p-value =
 
 
 
+::: {.box .code}
+The same student is in both "before" and "after", so `mcnemar.test()` is used. It looks only at students who changed their answer.
+:::
+
+
 ::: {.box .mistake}
 R applies **Yates' continuity correction** to 2×2 tables by default (`correct = TRUE`), which makes the test a little conservative. Many statisticians prefer `correct = FALSE`, or Fisher's exact test for small samples. Say which you used.
 :::
@@ -572,6 +685,11 @@ fisher.test(matrix(c(4, 1, 1, 4), nrow = 2))$p.value
 [1] 0.2063492
 ```
 
+
+
+**The code:**
+
+Build the 2 × 2 table inline and run Fisher's exact test.
 
 
 **Answer:** p = 0.21. Despite 80% vs 20%, five students per group is too few to be confident.

@@ -268,6 +268,11 @@ as.numeric(age)
 
 
 
+**The code:**
+
+`age == "thirteen"` finds the word; `age[...] <- "13"` overwrites just that entry. Then `as.numeric()` can convert all four values.
+
+
 **Answer:** Looking first (with `str()`, `head()`, `summary()`) finds problems like this before they silently break an analysis.
 :::
 
@@ -351,6 +356,12 @@ raw_ex[keep, ]
 6 S04     Yes
 ```
 
+
+
+**The code:**
+
+- `grepl("test", raw_ex$id, ignore.case = TRUE)` is TRUE when the ID contains "test" in any capitalization; `!` flips it to "doesn't contain test."
+- `& raw_ex$consent == "Yes"` adds the second condition. `raw_ex[keep, ]` keeps the rows where both are TRUE.
 
 
 1. Drop IDs containing "test" (in any capitalization): 2 rows.
@@ -446,6 +457,11 @@ sprintf("S%02d", num)
 
 
 
+**The code:**
+
+Inside out: `gsub()` deletes non-digits, `as.integer()` makes numbers, and `sprintf("S%02d", num)` writes them as S plus two digits.
+
+
 1. Strip everything except digits: 1, 1, 3.
 2. Rebuild with a capital S and two digits.
 
@@ -505,6 +521,13 @@ resp[!duplicated(resp$id), ]
 3 S02  2  1          2
 ```
 
+
+
+**The code:**
+
+- `rowSums(!is.na(...))` counts answered items in each row.
+- `order(resp$id, -resp$n_answered)` sorts by ID, then most complete first (the minus flips the order).
+- `!duplicated(resp$id)` keeps the first row for each ID.
 
 
 1. Count answered items: S01's rows have 1 and 2.
@@ -631,6 +654,11 @@ table(d$home_language)
 
 
 
+::: {.box .code}
+`table()` counts each spelling exactly as typed, so you can see every version that needs fixing.
+:::
+
+
 Two tools fix most of this. `trimws()` removes spaces at the start and end, and `tolower()` makes everything lower case. Then `ifelse()` or `dplyr::case_when()` maps every spelling to one label:
 
 
@@ -728,6 +756,11 @@ g
    2    4 
 ```
 
+
+
+**The code:**
+
+`tolower(trimws(g))` tidies spaces and capitals; `g[g %in% c(...)] <- "girl"` overwrites every value that's one of those spellings.
 
 
 **Answer:** Two clean levels: boy 2, girl 4. Lowercase and trim spaces first; then map synonyms.
@@ -872,6 +905,11 @@ as.numeric(gsub(",", ".", s))       # replace comma decimals first
 
 
 
+**The code:**
+
+`gsub(",", ".", s)` replaces each comma with a period, so "7,5" becomes "7.5" and converts properly.
+
+
 **Answer:** 7.5, 8, 7.5. Always check how many `NA`s a conversion creates; each new NA is a value that didn't convert.
 :::
 
@@ -938,6 +976,11 @@ mean(fs, na.rm = TRUE)
 [1] 4
 ```
 
+
+
+**The code:**
+
+`fs[fs == -99] <- NA` overwrites every −99 with `NA`; `na.rm = TRUE` then averages the real values.
 
 
 **Answer:** 4, not −37.2. One unfixed code can wreck every statistic.
@@ -1030,6 +1073,11 @@ which(r < 1 | r > 5)
 
 
 
+**The code:**
+
+The test `(r < 1 | r > 5)` is TRUE for values outside 1–5, and `which()` gives their positions.
+
+
 1. Positions 3 (44) and 5 (0) are outside 1–5.
 2. 44 is probably a double-typed 4, but you can't be sure; set both to `NA` unless the original paper form shows the right value.
 
@@ -1097,6 +1145,11 @@ item3 <- c(5, 4, 1, 3)
 
 
 
+**The code:**
+
+`6 - item3` flips every value at once.
+
+
 **Answer:** 1, 2, 5, 3. Now high means more stigma, like the other items.
 :::
 
@@ -1154,6 +1207,13 @@ A     3 2.666667
 B     2       NA
 ```
 
+
+
+**The code:**
+
+- `rbind()` stacks the two students as rows A and B.
+- `rowSums(!is.na(...))` counts answered items; `rowMeans(..., na.rm = TRUE)` averages them; `ifelse(n_ans >= 3, ...)` keeps the average only with 3+ answers.
+- `cbind()` prints the count and score side by side.
 
 
 1. A answered 3 → score $= (2 + 3 + 3)/3 = 2.67$.
@@ -1218,6 +1278,11 @@ resp
 4  4     2     8.0 FALSE
 ```
 
+
+
+**The code:**
+
+`resp$check != 2 | resp$minutes < 3` is TRUE if the student failed the check **or** (`|`) was too fast.
 
 
 **Answer:** Student 2 (too fast) and student 3 (failed the check) are flagged. Report results with and without them.
@@ -1294,6 +1359,11 @@ write.csv(clean, "data/school_survey_clean.csv", row.names = FALSE)
 
 
 
+**The code:**
+
+`stopifnot()` halts the script if either statement is false; `%in% c(1:5, NA)` allows only 1–5 or blank. Then `write.csv()` saves the file.
+
+
 **Answer:** Automatic checks (`stopifnot`) make your script stop loudly if something is wrong.
 :::
 
@@ -1361,6 +1431,11 @@ round((rt_ex - mean(rt_ex)) / sd(rt_ex), 2)
 [1] -0.47 -0.44 -0.39 -0.38 -0.36  2.04
 ```
 
+
+
+**The code:**
+
+The z-score formula applied to all six times at once, rounded to 2 decimals.
 
 
 **Answer:** Not flagged. The outlier inflates the SD it's being measured with, which is why z-scores miss outliers in small samples.
@@ -1453,6 +1528,13 @@ lower upper
 367.5 527.5 
 ```
 
+
+
+**The code:**
+
+- `qs` stores Q1 and Q3 (typing `qs` after the semicolon prints them).
+- `qs[[1]]` is Q1 and `qs[[2]]` is Q3; double brackets give the plain number without its label.
+- `c(lower = ..., upper = ...)` prints both fences with labels.
 
 
 1. Q1 = 427.5, Q3 = 467.5, so IQR = 40.
@@ -1592,6 +1674,12 @@ tapply(svy$family_support, is.na(svy$help_intent), mean)
 
 
 
+**The code:**
+
+- `colSums(is.na(...))` counts missing values in each of three columns.
+- `tapply(x, group, mean)` averages `x` within each group. Here the groups are FALSE (answered `help_intent`) and TRUE (skipped it).
+
+
 **Answer:** Students who skipped `help_intent` (the `TRUE` group) have lower average family support, so missingness isn't random (Chapter 21 shows what to do about it).
 :::
 
@@ -1638,6 +1726,11 @@ Always report how many cases each analysis actually used, and why the others wer
 [1] 73.50919
 ```
 
+
+
+**The code:**
+
+`^` means "to the power of": 0.95 multiplied by itself 6 times, then × 100 students.
 
 
 **Answer:** About 74. Small amounts of missingness per variable can remove a quarter of your sample.

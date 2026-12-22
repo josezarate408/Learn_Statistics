@@ -53,6 +53,14 @@ sample estimates:
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `cor()` gives just r.
+- `cor.test()` adds a test of whether r differs from 0: t, df, p-value and a 95% CI for r.
+:::
+
+
 The correlation is -0.44: moderately negative. Students with more stigma report less willingness to seek help, and the test says this is very unlikely to be chance.
 
 ::: {.box .mistake}
@@ -88,6 +96,11 @@ cor(d$stigma_post, d$help_intent, method = "spearman")
 
 
 
+::: {.box .code}
+`method = "spearman"` correlates the ranks instead of the raw values.
+:::
+
+
 ::: {.box .worked}
 **Problem.** Scores 10, 20, 30, 40 and 1,000 (one huge outlier) paired with hours 1, 2, 3, 4, 5. Compare Pearson and Spearman.
 
@@ -116,6 +129,11 @@ cor(hrs, pts, method = "spearman")
 [1] 1
 ```
 
+
+
+**The code:**
+
+Pearson uses raw values, so the outlier pulls r down; Spearman uses ranks, which are perfectly in order.
 
 
 **Answer:** Pearson's r is about 0.73 (pulled around by the outlier), Spearman's ρ is exactly 1 because the ranks rise perfectly. Spearman measures "always going up," not "a straight line."
@@ -219,6 +237,14 @@ F-statistic: 126.3 on 1 and 533 DF,  p-value: < 2.2e-16
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `lm(outcome ~ predictor, data = d)` fits a straight line and stores it as `fit1`.
+- `summary(fit1)` prints the results. In the `Coefficients` table, `(Intercept)` is b₀ and the `stigma_post` row is the slope b₁, each with its SE, t and p-value. `Multiple R-squared` is R².
+:::
+
+
 Here is how to read the key parts:
 
 - **Intercept** (6.86): the predicted willingness for a student with a stigma score of 0. Stigma is measured from 1 to 5, so 0 isn't a real score; the intercept is just where the line starts.
@@ -262,6 +288,11 @@ F-statistic:   4.5 on 1 and 3 DF,  p-value: 0.124
 
 
 
+**The code:**
+
+Fit the line and print the summary in one go.
+
+
 1. Intercept 2.2 and slope 0.6, matching the hand calculation.
 2. $R^2 = 0.60$, matching $r^2$.
 3. Residual standard error = $\sqrt{2.4/3} = 0.894$ (SS residual ÷ $(n - 2)$, then square root).
@@ -285,6 +316,11 @@ predict(fit1, newdata = data.frame(stigma_post = c(2, 4)))
 5.278040 3.692124 
 ```
 
+
+
+::: {.box .code}
+`predict()` plugs new x values into the fitted line. `newdata` must be a table whose column name matches the predictor.
+:::
 
 
 A student with stigma 2 is predicted to score about 5.3; one with stigma 4, about 3.7.
@@ -346,6 +382,11 @@ F-statistic: 45.92 on 3 and 531 DF,  p-value: < 2.2e-16
 
 
 
+::: {.box .code}
+Add predictors with `+`. Each slope is now the effect of that predictor **holding the others constant**. For `condition`, R makes a row called `conditionCRMHL`: the CRMHL difference from control.
+:::
+
+
 The big new idea: each slope is now the effect of that predictor **holding the others constant**.
 
 - `stigma_post` (-0.72): comparing two students with the **same** family support and the **same** condition, one point more stigma goes with 0.72 points less willingness.
@@ -387,6 +428,11 @@ scale(family_support)
                  0.05 
 ```
 
+
+
+::: {.box .code}
+`scale()` turns each variable into z-scores inside the formula, so the slopes are standardized (in SD units). `coef()` pulls out the coefficients and `round(..., 2)` tidies them.
+:::
 
 
 ::: {.box .worked}
@@ -431,6 +477,11 @@ Signif. codes:
 
 
 
+::: {.box .code}
+`anova(smaller, bigger)` tests whether the extra predictors in the bigger model improve the fit. A small p-value means they do.
+:::
+
+
 Adding family support and condition explains significantly more variation than stigma alone. Most of that gain comes from condition, since family support on its own was not significant.
 
 ::: {.box .worked}
@@ -469,6 +520,16 @@ patchwork::wrap_plots(p1, p2)
 
 ![Left: residuals against predicted values. You want a shapeless band around zero; a curve means non-linearity and a funnel means unequal variance. Right: a Q-Q plot; points near the line mean the residuals are roughly normal.](figures/ch14-diag-1.png)
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `fitted()` gives each student's predicted value and `resid()` their residual (actual − predicted).
+- `p1` plots residuals against predicted values, with a dashed zero line and a smooth curve (`loess`) to show any pattern.
+- `p2` is a Q-Q plot of the residuals (`stat_qq()` plus `stat_qq_line()`).
+- `patchwork::wrap_plots(p1, p2)` puts them side by side.
+:::
 
 
 The band is flat and even, and the Q-Q points follow the line except at the very ends (willingness is capped at 1 and 7). These assumptions look fine.
@@ -514,6 +575,15 @@ round(diag(solve(cor(X))), 2)    # VIFs
           1.11           1.03           1.09 
 ```
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `cooks.distance()` measures how much each student moves the fitted line; `max()` shows the biggest. Values near 1 are worrying.
+- `model.matrix(fit2)[, -1]` is the table of predictors the model used, minus the intercept column.
+- The last line computes VIFs: the diagonal of the inverse correlation matrix (`solve()` inverts it and `diag()` takes the diagonal). VIFs above about 5 signal collinearity.
+:::
 
 
 All VIFs are near 1: the predictors don't overlap much.
@@ -563,6 +633,15 @@ predict(fit1, new, interval = "prediction")
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `interval = "confidence"` gives the 95% CI for the **average** student with stigma 3.
+- `interval = "prediction"` gives the much wider range for **one** student.
+- `fit` is the prediction, and `lwr` and `upr` are the lower and upper limits.
+:::
+
+
 ::: {.box .worked}
 Practice data: five students' hours studied ($x$) and quiz score ($y$): (1, 2), (2, 4), (3, 5), (4, 4), (5, 5).
 
@@ -596,6 +675,11 @@ predict(fit14, data.frame(hours = 3), interval = "prediction")
 1   4 0.8818522 7.118148
 ```
 
+
+
+**The code:**
+
+Same model; `predict()` with a one-row table at hours = 3 gives the CI and then the prediction interval.
 
 
 **Answer:** Both are centered at 4. The average of all 3-hour students is probably 2.7–5.3; any one student could score anywhere from about 0.9 to 7.1. Individuals vary far more than averages.

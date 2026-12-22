@@ -80,6 +80,11 @@ plogis(-1)     # log-odds -> probability
 
 
 
+**The code:**
+
+`qlogis()` turns a probability into log-odds; `plogis()` turns log-odds back into a probability.
+
+
 **Answer:** Odds 3, log-odds 1.10; log-odds −1 is a probability of 0.27.
 :::
 
@@ -120,6 +125,15 @@ conditionCRMHL 2.862104e-04
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- Line 1 gives the proportion who sought help in each condition.
+- `glm(..., family = binomial)` fits a **logistic** regression for a yes/no (1/0) outcome. `glm` stands for generalized linear model.
+- `summary(fit1)$coefficients` shows just the coefficient table. The estimates are in log-odds.
+:::
+
+
 `glm()` stands for **generalized linear model**; `family = binomial` makes it logistic regression.
 
 - **Intercept** (-1.12): the log-odds of seeking help in control schools. As a probability: $1 / (1 + e^{1.12})$ = 0.246, which matches the raw control share.
@@ -148,6 +162,11 @@ coef(glm(sought ~ crmhl, family = binomial, data = pilot))
   -1.098612    2.197225 
 ```
 
+
+
+**The code:**
+
+Fit the logistic model and show just the intercept and slope (in log-odds).
 
 
 **Answer:** Intercept −1.10, slope 2.20.
@@ -184,6 +203,14 @@ exp(confint.default(fit1))
 conditionCRMHL 1.360482 2.8052651
 ```
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `exp()` undoes the log, turning log-odds coefficients into odds ratios.
+- `confint.default()` gives 95% CIs for the coefficients; exponentiating them gives CIs for the odds ratios.
+:::
 
 
 The odds of seeking help are about 2.0 times as high in CRMHL schools as in control schools.
@@ -226,6 +253,14 @@ family_support 1.10  0.85   1.43
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- Several predictors are added with `+`.
+- `cbind(OR = exp(coef(fit)), exp(confint.default(fit)))` puts each odds ratio and its CI side by side, and `round(..., 2)` tidies them.
+:::
+
+
 As in multiple regression, each OR holds the other predictors constant. For a continuous predictor, the OR is the change in odds for a **one-unit** increase. For example, each extra point of baseline stigma multiplies the odds of seeking help by about 0.74.
 
 ::: {.box .worked}
@@ -257,6 +292,14 @@ round(predict(fit, newdata = new, type = "response"), 3)
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `new` describes two imaginary students who are the same except for condition.
+- `predict(..., type = "response")` returns probabilities (0 to 1) rather than log-odds.
+:::
+
+
 For an otherwise-typical student, the program raises the predicted chance of seeking help from about 24% to 37%.
 
 
@@ -272,6 +315,15 @@ ggplot(grid, aes(stigma_pre, p, colour = condition)) + geom_line(linewidth = 1.3
 
 ![Predicted probability of seeking help across baseline stigma, by condition (family support held at 3.5). The curves are gently S-shaped and the CRMHL curve sits higher everywhere.](figures/ch16-probplot-1.png)
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `expand.grid()` makes every combination of condition and baseline stigma from 1 to 4.75, with family support fixed at 3.5.
+- `predict(..., type = "response")` gives each row's predicted probability.
+- The plot draws one probability curve per condition.
+:::
 
 
 ::: {.box .worked}
@@ -293,6 +345,11 @@ plogis(c(CRMHL = -0.5 + 0.64 - 0.30 * 3, control = -0.5 - 0.30 * 3))
 0.3186463 0.1978161 
 ```
 
+
+
+**The code:**
+
+Work out each student's log-odds from the coefficients, then `plogis()` converts them to probabilities.
 
 
 **Answer:** 32% vs 20%: a 12-point difference that anyone can understand.
@@ -327,6 +384,11 @@ Signif. codes:
 
 
 
+::: {.box .code}
+`anova(smaller, bigger, test = "Chisq")` runs a likelihood-ratio test: do the extra predictors improve the model?
+:::
+
+
 Logistic regression has no single $R^2$. Several **pseudo-$R^2$** measures exist (McFadden's, Nagelkerke's); treat them as rough guides, not as "variance explained".
 
 ::: {.box .worked}
@@ -348,6 +410,11 @@ pchisq(6.9, df = 2, lower.tail = FALSE)
 [1] 0.03174564
 ```
 
+
+
+**The code:**
+
+`pchisq(..., lower.tail = FALSE)` gives the area to the right of 6.9 under a χ² curve with 2 df: the p-value.
 
 
 **Answer:** $\chi^2(2) = 6.9$, p = .032: the two extra predictors improve the model.
@@ -415,6 +482,15 @@ Predicted   0   1
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `predict(fit, type = "response")` gives each student's predicted probability.
+- `p >= 0.3` is TRUE above the threshold, and `as.integer()` turns TRUE/FALSE into 1/0.
+- `table(Predicted = ..., Actual = ...)` crosses predictions with what really happened: the confusion matrix.
+:::
+
+
 ::: {.box .worked}
 **Problem.** Eight students' predicted probabilities of seeking help and what they actually did: (0.9, yes), (0.8, yes), (0.7, no), (0.6, yes), (0.4, no), (0.3, yes), (0.2, no), (0.1, no). Build the confusion matrix with threshold 0.5.
 
@@ -451,6 +527,14 @@ round(c(accuracy = (TP + TN) / sum(cm), recall = TP / (TP + FN),
        0.57        0.66        0.39        0.53 
 ```
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `cm["1", "1"]` picks the cell in row "1" (predicted yes) and column "1" (actually yes): the true positives. The others are picked the same way.
+- The second line computes the four measures from their formulas and labels them.
+:::
 
 
 ::: {.box .example}
@@ -493,6 +577,15 @@ precision 0.44 0.46 0.39 0.33
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- For each threshold `t`, the function makes predictions (`pr`), then computes recall and precision.
+- `pr == 1 & d$sought_help == 1` marks true positives. `max(1, ...)` avoids dividing by zero.
+- `sapply()` collects the results as a table, and `|> round(2)` rounds it.
+:::
+
+
 Which matters more depends on the costs. In a mental health screening, missing a student who needs support may be worse than an extra counselor check-in, so schools often accept lower precision for higher recall.
 
 ::: {.box .worked}
@@ -524,6 +617,16 @@ ggplot(roc, aes(fpr, tpr)) + geom_abline(linetype = 2, colour = grey) + geom_ste
 
 ![ROC curve for the model. The dashed diagonal is a coin flip. The farther the curve bulges toward the top-left, the better the model separates the two groups.](figures/ch16-roc-1.png)
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `ths` lists every possible threshold, from high to low.
+- For each threshold, `fpr` is the share of non-seekers flagged and `tpr` the share of seekers flagged (recall).
+- `auc` compares every seeker with every non-seeker (`outer()`) and counts how often the seeker gets the higher predicted probability (ties count half). That share is the AUC.
+- `geom_step()` draws the ROC curve, and `geom_abline()` the diagonal coin-flip line.
+:::
 
 
 An AUC of 0.62 is modest: the model separates help-seekers from non-seekers better than chance, but far from perfectly. Most of what decides whether a student seeks help isn't in these three variables.

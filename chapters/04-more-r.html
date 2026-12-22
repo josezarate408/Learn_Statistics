@@ -33,6 +33,15 @@
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Who scored 17 or more?</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(quiz <span class="sc">&gt;=</span> <span class="dv">17</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 4</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li>Lines starting with <code>#</code> are comments: notes for humans that R skips.</li>
+<li><code>quiz &lt;- c(...)</code> stores seven scores.</li>
+<li><code>mean()</code> averages them and <code>range()</code> gives the lowest and highest.</li>
+<li><code>sum(quiz &gt;= 17)</code> counts how many scores are 17 or more (each TRUE counts as 1).</li>
+</ul>
+</div>
 <div class="box plain">
 <p>A script is a recipe. Anyone who has it, including you six months from now, can rerun your whole analysis and get exactly the same answers. That’s called <strong>reproducibility</strong>, and it’s one of the main reasons to use R instead of clicking through menus.</p>
 </div>
@@ -46,6 +55,11 @@
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>avg <span class="ot">&lt;-</span> <span class="fu">mean</span>(sleep3)</span>
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Average sleep:&quot;</span>, <span class="fu">round</span>(avg, <span class="dv">1</span>), <span class="st">&quot;hours</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>Average sleep: 7.2 hours</code></pre>
+<p><strong>The code:</strong></p>
+<ul>
+<li><code>sleep3 &lt;- c(...)</code> stores three sleep times and <code>avg &lt;- mean(sleep3)</code> stores their average.</li>
+<li><code>cat()</code> prints a sentence by gluing pieces together: the text, the rounded average, then “hours”. <code>\n</code> starts a new line at the end.</li>
+</ul>
 <ol type="1">
 <li>Lines starting with <code>#</code> are <strong>comments</strong>: notes for humans that R ignores.</li>
 <li>Saving the script means you (or anyone) can re-run every step tomorrow and get the same answer.</li>
@@ -55,6 +69,9 @@
 <h2 id="projects-and-file-paths"><span class="secno">4.2</span> Projects and file paths<a class="hlink" href="#projects-and-file-paths" aria-label="Link to this section">#</a></h2>
 <p>When you load a file, R needs to know where it is. R looks in its <strong>working directory</strong>, a folder it treats as “here”:</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">getwd</span>()    <span class="co"># which folder is R looking in?</span></span></code></pre></div>
+<div class="box code">
+<p><code>getwd()</code> (“get working directory”) prints the folder R is currently looking in for files.</p>
+</div>
 <p>The easiest way to keep this straight is an <strong>RStudio Project</strong>: File → New Project. A project is a folder that holds everything for one piece of work, and whenever you open it, RStudio sets the working directory to that folder automatically. A tidy layout looks like this:</p>
 <pre><code>my-sleep-study/
 ├── my-sleep-study.Rproj
@@ -67,6 +84,13 @@
 <p>Then your code can use <strong>relative paths</strong>, written from the project folder, which work on anyone’s computer:</p>
 <div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>survey <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;data/school_survey.csv&quot;</span>)   <span class="co"># good: works anywhere</span></span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>survey <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;C:/Users/JZ/Desktop/stuff/school_survey.csv&quot;</span>)   <span class="co"># fragile: only on one computer</span></span></code></pre></div>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li>Line 1 gives the path from the project folder: “go into <code>data</code>, open <code>school_survey.csv</code>.” It works on any computer that has the project.</li>
+<li>Line 2 spells out one person’s whole computer path, so it breaks on everyone else’s computer.</li>
+</ul>
+</div>
 <div class="box mistake">
 <p>Avoid <code>setwd()</code> with a long path at the top of your script. It breaks the moment someone else (or a new laptop) runs your code. Use a Project and relative paths instead.</p>
 </div>
@@ -81,6 +105,9 @@
 <h2 id="loading-data"><span class="secno">4.3</span> Loading data<a class="hlink" href="#loading-data" aria-label="Link to this section">#</a></h2>
 <p>The most common data file is a <strong>CSV</strong> (“comma-separated values”): a plain text table where commas separate the columns. Every spreadsheet program can save one. Load it with <code>read.csv()</code>:</p>
 <div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>survey <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;school_survey.csv&quot;</span>)</span></code></pre></div>
+<div class="box code">
+<p><code>read.csv()</code> opens the CSV file and turns it into a data frame (a table) in R. <code>survey &lt;-</code> stores that table under the name <code>survey</code>.</p>
+</div>
 <p>Other file types need a package:</p>
 <table>
 <thead>
@@ -120,6 +147,8 @@
 <pre class="output" aria-label="R output"><code>[1] 600  20</code></pre>
 <div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>svy<span class="sc">$</span>grade[<span class="dv">1</span>]</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 6</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>dim()</code> gives rows and columns; <code>svy$grade[1]</code> is the first value of the <code>grade</code> column.</p>
 <ol type="1">
 <li><code>dim()</code> gives rows (students) then columns (variables).</li>
 <li><code>survey$grade[1]</code> takes the <code>grade</code> column, then its first value.</li>
@@ -147,6 +176,13 @@
 1           4           0       6.4                0
 2           5           1       8.5                0
 3          NA          NA      10.0                7</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>dim()</code> gives the number of rows and columns.</li>
+<li><code>head(survey, 3)</code> shows the first 3 rows.</li>
+</ul>
+</div>
 <div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(survey[, <span class="dv">1</span><span class="sc">:</span><span class="dv">8</span>])   <span class="co"># each column&#39;s type (first 8 columns)</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>&#39;data.frame&#39;:   600 obs. of  8 variables:
  $ student_id    : chr  &quot;ID001&quot; &quot;ID002&quot; &quot;ID003&quot; &quot;ID004&quot; ...
@@ -157,9 +193,15 @@
  $ home_language : chr  &quot;Spanish&quot; &quot;English&quot; &quot;English&quot; &quot;Tagalog&quot; ...
  $ first_gen     : logi  TRUE FALSE FALSE TRUE FALSE FALSE ...
  $ family_support: num  4.3 2.4 4.3 2.9 4.5 4 4.2 4.5 2.4 3.8 ...</code></pre>
+<div class="box code">
+<p><code>survey[, 1:8]</code> keeps all rows and the first 8 columns; <code>str()</code> lists each column’s type (<code>int</code>, <code>num</code>, <code>chr</code>…) and first few values.</p>
+</div>
 <div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(survey<span class="sc">$</span>sleep_hrs)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
   4.500   7.100   7.900   7.914   8.800  12.000 </code></pre>
+<div class="box code">
+<p><code>summary()</code> gives the minimum, first quartile, median, mean, third quartile and maximum, plus a count of <code>NA</code>s if there are any.</p>
+</div>
 <p>Check that the number of rows matches what you expected, that numbers are stored as numbers (<code>num</code> or <code>int</code>, not <code>chr</code>), and that minimums and maximums are possible.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> Before analyzing <code>sleep_hrs</code>, check its type, range and any missing values. Is anything suspicious?</p>
@@ -170,6 +212,8 @@
 <pre class="output" aria-label="R output"><code>[1]  4.5 12.0</code></pre>
 <div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">is.na</span>(svy<span class="sc">$</span>sleep_hrs))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>class()</code> names the type (numeric, character…), <code>range()</code> gives the min and max, and <code>sum(is.na(...))</code> counts the missing values.</p>
 <ol type="1">
 <li>It’s numeric, good.</li>
 <li>The range runs from 4.5 to 12 hours: plausible for students (no 0s or 99s, which would signal data-entry codes).</li>
@@ -185,13 +229,15 @@
 </figure>
 <div class="box worked">
 <p><strong>Problem.</strong> Build a data frame for three students with name, grade and sleep, then add a column saying whether each slept at least 8 hours.</p>
-<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>kids <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">name =</span> <span class="fu">c</span>(<span class="st">&quot;Ana&quot;</span>, <span class="st">&quot;Ben&quot;</span>, <span class="st">&quot;Cy&quot;</span>), <span class="at">grade =</span> <span class="fu">c</span>(<span class="dv">6</span>, <span class="dv">7</span>, <span class="dv">7</span>), <span class="at">sleep3 =</span> <span class="fu">c</span>(<span class="fl">8.5</span>, <span class="fl">6.5</span>, <span class="dv">8</span>))</span>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>kids <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">name =</span> <span class="fu">c</span>(<span class="st">&quot;Ana&quot;</span>, <span class="st">&quot;Ben&quot;</span>, <span class="st">&quot;Cy&quot;</span>), <span class="at">grade =</span> <span class="fu">c</span>(<span class="dv">6</span>, <span class="dv">7</span>, <span class="dv">7</span>), <span class="at">sleep =</span> <span class="fu">c</span>(<span class="fl">8.5</span>, <span class="fl">6.5</span>, <span class="dv">8</span>))</span>
 <span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>kids<span class="sc">$</span>enough <span class="ot">&lt;-</span> kids<span class="sc">$</span>sleep <span class="sc">&gt;=</span> <span class="dv">8</span></span>
 <span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>kids</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>  name grade sleep3 enough
-1  Ana     6    8.5   TRUE
-2  Ben     7    6.5  FALSE
-3   Cy     7    8.0   TRUE</code></pre>
+<pre class="output" aria-label="R output"><code>  name grade sleep enough
+1  Ana     6   8.5   TRUE
+2  Ben     7   6.5  FALSE
+3   Cy     7   8.0   TRUE</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>kids$sleep &gt;= 8</code> gives TRUE/FALSE for each child; storing it in <code>kids$enough</code> adds it as a new column.</p>
 <p><strong>Answer:</strong> Ana and Cy slept at least 8 hours; Ben didn’t. Each column is a vector, and all columns have the same length.</p>
 </div>
 <h3 id="getting-at-columns-and-rows"><span class="secno">4.4.1</span> Getting at columns and rows<a class="hlink" href="#getting-at-columns-and-rows" aria-label="Link to this section">#</a></h3>
@@ -200,6 +246,9 @@
 <pre class="output" aria-label="R output"><code>[1]  6.4  8.5 10.0  8.9  9.2 10.1</code></pre>
 <div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(survey<span class="sc">$</span>sleep_hrs)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 7.913833</code></pre>
+<div class="box code">
+<p><code>survey$sleep_hrs</code> pulls out one column as a vector. <code>head()</code> shows its first 6 values and <code>mean()</code> averages the whole column.</p>
+</div>
 <p>Square brackets work too, with two parts: <code>[rows, columns]</code>. Leave a part empty to mean “all”:</p>
 <div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>survey[<span class="dv">2</span>, ]                                    <span class="co"># row 2, all columns</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>  student_id school_id condition grade gender
@@ -215,20 +264,37 @@
 1      ID001       6.4
 2      ID002       8.5
 3      ID003      10.0</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>survey[2, ]</code>: row 2, all columns (nothing after the comma).</li>
+<li><code>survey[1:3, c("student_id", "sleep_hrs")]</code>: rows 1 to 3, only those two columns.</li>
+</ul>
+</div>
 <p>You can choose rows with a TRUE/FALSE rule, just like with vectors:</p>
 <div class="sourceCode" id="cb41"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>eighth <span class="ot">&lt;-</span> survey[survey<span class="sc">$</span>grade <span class="sc">==</span> <span class="dv">8</span>, ]</span>
 <span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(eighth)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 218</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>survey$grade == 8</code> is TRUE for each 8th grader.</li>
+<li>Putting it before the comma keeps only those rows; nothing after the comma keeps all columns.</li>
+<li><code>nrow(eighth)</code> counts how many 8th graders there are.</li>
+</ul>
+</div>
 <div class="box worked">
 <p><strong>Problem.</strong> Using the <code>kids</code> data frame, get (a) the sleep column, (b) row 2, (c) the names of grade-7 students.</p>
-<div class="sourceCode" id="cb43"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>kids <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">name =</span> <span class="fu">c</span>(<span class="st">&quot;Ana&quot;</span>, <span class="st">&quot;Ben&quot;</span>, <span class="st">&quot;Cy&quot;</span>), <span class="at">grade =</span> <span class="fu">c</span>(<span class="dv">6</span>, <span class="dv">7</span>, <span class="dv">7</span>), <span class="at">sleep3 =</span> <span class="fu">c</span>(<span class="fl">8.5</span>, <span class="fl">6.5</span>, <span class="dv">8</span>))</span>
+<div class="sourceCode" id="cb43"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>kids <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">name =</span> <span class="fu">c</span>(<span class="st">&quot;Ana&quot;</span>, <span class="st">&quot;Ben&quot;</span>, <span class="st">&quot;Cy&quot;</span>), <span class="at">grade =</span> <span class="fu">c</span>(<span class="dv">6</span>, <span class="dv">7</span>, <span class="dv">7</span>), <span class="at">sleep =</span> <span class="fu">c</span>(<span class="fl">8.5</span>, <span class="fl">6.5</span>, <span class="dv">8</span>))</span>
 <span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>kids<span class="sc">$</span>sleep</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 8.5 6.5 8.0</code></pre>
 <div class="sourceCode" id="cb45"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>kids[<span class="dv">2</span>, ]</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>  name grade sleep3
-2  Ben     7    6.5</code></pre>
+<pre class="output" aria-label="R output"><code>  name grade sleep
+2  Ben     7   6.5</code></pre>
 <div class="sourceCode" id="cb47"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>kids<span class="sc">$</span>name[kids<span class="sc">$</span>grade <span class="sc">==</span> <span class="dv">7</span>]</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] &quot;Ben&quot; &quot;Cy&quot; </code></pre>
+<p><strong>The code:</strong></p>
+<p>The last line picks from the <code>name</code> column only where <code>grade == 7</code> is TRUE.</p>
 <p><strong>Answer:</strong> (a) 8.5, 6.5, 8; (b) Ben’s row; (c) Ben and Cy. Inside <code>[rows, columns]</code>, leaving one side blank means “all.”</p>
 </div>
 <h3 id="making-and-changing-data-frames"><span class="secno">4.4.2</span> Making and changing data frames<a class="hlink" href="#making-and-changing-data-frames" aria-label="Link to this section">#</a></h3>
@@ -240,17 +306,27 @@
 1 Luna   3     cat         36
 2  Max   7     dog         84
 3 Coco   1     dog         12</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>data.frame()</code> builds a table: each <code>name = c(...)</code> becomes a column.</li>
+<li><code>pets$age_months &lt;- pets$age * 12</code> creates a new column by multiplying each pet’s age by 12.</li>
+<li>Typing <code>pets</code> prints the table.</li>
+</ul>
+</div>
 <div class="box worked">
 <p><strong>Problem.</strong> Sleep was recorded in hours. Add a column in minutes, then fix a typo: Cy’s sleep should be 7.5, not 8.</p>
-<div class="sourceCode" id="cb51"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>kids <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">name =</span> <span class="fu">c</span>(<span class="st">&quot;Ana&quot;</span>, <span class="st">&quot;Ben&quot;</span>, <span class="st">&quot;Cy&quot;</span>), <span class="at">sleep3 =</span> <span class="fu">c</span>(<span class="fl">8.5</span>, <span class="fl">6.5</span>, <span class="dv">8</span>))</span>
+<div class="sourceCode" id="cb51"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>kids <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">name =</span> <span class="fu">c</span>(<span class="st">&quot;Ana&quot;</span>, <span class="st">&quot;Ben&quot;</span>, <span class="st">&quot;Cy&quot;</span>), <span class="at">sleep =</span> <span class="fu">c</span>(<span class="fl">8.5</span>, <span class="fl">6.5</span>, <span class="dv">8</span>))</span>
 <span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>kids<span class="sc">$</span>sleep_min <span class="ot">&lt;-</span> kids<span class="sc">$</span>sleep <span class="sc">*</span> <span class="dv">60</span></span>
 <span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>kids<span class="sc">$</span>sleep[kids<span class="sc">$</span>name <span class="sc">==</span> <span class="st">&quot;Cy&quot;</span>] <span class="ot">&lt;-</span> <span class="fl">7.5</span></span>
 <span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>kids<span class="sc">$</span>sleep_min <span class="ot">&lt;-</span> kids<span class="sc">$</span>sleep <span class="sc">*</span> <span class="dv">60</span>   <span class="co"># recompute after the fix</span></span>
 <span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a>kids</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>  name sleep3 sleep_min sleep
-1  Ana    8.5        NA    NA
-2  Ben    6.5        NA    NA
-3   Cy    8.0       450   7.5</code></pre>
+<pre class="output" aria-label="R output"><code>  name sleep sleep_min
+1  Ana   8.5       510
+2  Ben   6.5       390
+3   Cy   7.5       450</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>kids$sleep[kids$name == "Cy"] &lt;- 7.5</code> finds Cy’s row and overwrites just that sleep value. The minutes column must then be recomputed, because it was calculated from the old value.</p>
 <p><strong>Answer:</strong> Cy now has 7.5 hours (450 minutes). Note that derived columns must be recomputed after you fix their source.</p>
 </div>
 <h2 id="factors-rs-categories"><span class="secno">4.5</span> Factors: R’s categories<a class="hlink" href="#factors-rs-categories" aria-label="Link to this section">#</a></h2>
@@ -262,6 +338,13 @@
 <pre class="output" aria-label="R output"><code>
 control   CRMHL 
     300     300 </code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>factor(..., levels = c("control", "CRMHL"))</code> turns the text column into categories, with <code>control</code> first.</li>
+<li><code>levels()</code> lists the categories in order; <code>table()</code> counts each one.</li>
+</ul>
+</div>
 <p>The <strong>first level</strong> is the “reference” group that later models compare against, which is why we put <code>control</code> first. Ordered categories can be marked as ordered:</p>
 <div class="sourceCode" id="cb57"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a>feel <span class="ot">&lt;-</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">&quot;low&quot;</span>, <span class="st">&quot;high&quot;</span>, <span class="st">&quot;medium&quot;</span>, <span class="st">&quot;low&quot;</span>), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;low&quot;</span>, <span class="st">&quot;medium&quot;</span>, <span class="st">&quot;high&quot;</span>), <span class="at">ordered =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb57-2"><a href="#cb57-2" aria-hidden="true" tabindex="-1"></a>feel</span></code></pre></div>
@@ -269,6 +352,13 @@ control   CRMHL
 Levels: low &lt; medium &lt; high</code></pre>
 <div class="sourceCode" id="cb59"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a>feel <span class="sc">&gt;</span> <span class="st">&quot;low&quot;</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] FALSE  TRUE  TRUE FALSE</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>ordered = TRUE</code> tells R the categories have an order: low &lt; medium &lt; high.</li>
+<li>That makes comparisons possible: <code>feel &gt; "low"</code> is TRUE for medium and high.</li>
+</ul>
+</div>
 <div class="box worked">
 <p><strong>Problem.</strong> Mood was recorded as “low”, “ok”, “high”. Make R treat it as an ordered category and count each level.</p>
 <div class="sourceCode" id="cb61"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a>mood <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;ok&quot;</span>, <span class="st">&quot;high&quot;</span>, <span class="st">&quot;low&quot;</span>, <span class="st">&quot;ok&quot;</span>, <span class="st">&quot;high&quot;</span>, <span class="st">&quot;ok&quot;</span>)</span>
@@ -281,6 +371,8 @@ high  low   ok
 <pre class="output" aria-label="R output"><code>mood
  low   ok high 
    1    3    2 </code></pre>
+<p><strong>The code:</strong></p>
+<p>Without levels, <code>table()</code> sorts alphabetically. <code>factor(mood, levels = ...)</code> sets the order you want, so the second <code>table()</code> prints low, ok, high.</p>
 <p><strong>Answer:</strong> low 1, ok 3, high 2. Setting <code>levels</code> puts categories in a sensible order for tables and graphs.</p>
 </div>
 <h2 id="lists"><span class="secno">4.6</span> Lists<a class="hlink" href="#lists" aria-label="Link to this section">#</a></h2>
@@ -293,6 +385,14 @@ high  low   ok
 [10] &quot;data.name&quot;  </code></pre>
 <div class="sourceCode" id="cb67"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a>result<span class="sc">$</span>p.value</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.07546377</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>t.test()</code> runs a test (you’ll learn it in Chapter 12); its result is a <strong>list</strong> saved as <code>result</code>.</li>
+<li><code>names(result)</code> lists the pieces stored inside.</li>
+<li><code>result$p.value</code> pulls out one piece with <code>$</code>, just like a column.</li>
+</ul>
+</div>
 <div class="box worked">
 <p><strong>Problem.</strong> Store a student’s name, their quiz scores and whether they passed in one object, then pull out the second quiz score.</p>
 <div class="sourceCode" id="cb69"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a>ana <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">name =</span> <span class="st">&quot;Ana&quot;</span>, <span class="at">quizzes =</span> <span class="fu">c</span>(<span class="dv">8</span>, <span class="dv">9</span>, <span class="dv">7</span>), <span class="at">passed =</span> <span class="cn">TRUE</span>)</span>
@@ -300,6 +400,8 @@ high  low   ok
 <pre class="output" aria-label="R output"><code>[1] 9</code></pre>
 <div class="sourceCode" id="cb71"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(ana)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 3</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>list()</code> holds items of different kinds. <code>ana$quizzes[2]</code> gets the quizzes item, then its 2nd value; <code>length(ana)</code> counts the items (3).</p>
 <p><strong>Answer:</strong> 9. A list can hold pieces of different types and lengths; a data frame is a list whose pieces all have the same length.</p>
 </div>
 <h2 id="data-wrangling-with-dplyr"><span class="secno">4.7</span> Data wrangling with dplyr<a class="hlink" href="#data-wrangling-with-dplyr" aria-label="Link to this section">#</a></h2>
@@ -316,6 +418,17 @@ high  low   ok
 2      ID517   control      10.4
 3      ID003   control      10.0
 4      ID478   control       9.8</code></pre>
+<div class="box code">
+<p>Read <code>|&gt;</code> as “and then.” Each line passes its result to the next:</p>
+<ol type="1">
+<li>Start with <code>survey</code>,</li>
+<li><code>filter(grade == 8)</code>: keep rows where grade is 8,</li>
+<li><code>select(...)</code>: keep these three columns,</li>
+<li><code>arrange(desc(sleep_hrs))</code>: sort by sleep, highest first (<code>desc</code> = descending),</li>
+<li><code>head(4)</code>: show the first 4 rows.</li>
+</ol>
+<p>Inside dplyr verbs you write column names on their own, without <code>survey$</code>.</p>
+</div>
 <table>
 <colgroup>
 <col style="width: 33%" />
@@ -378,6 +491,18 @@ high  low   ok
   &lt;fct&gt;        &lt;int&gt;       &lt;dbl&gt;       &lt;dbl&gt;
 1 control        300        2.86       0.246
 2 CRMHL          300        2.44       0.389</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>group_by(condition)</code> splits the students into the control and CRMHL groups.</li>
+<li><code>summarise()</code> makes one row per group. Each <code>name = calculation</code> becomes a column:
+<ul>
+<li><code>n()</code> counts the students in the group,</li>
+<li><code>mean(stigma_post, na.rm = TRUE)</code> averages stigma, skipping blanks,</li>
+<li><code>mean(sought_help, ...)</code> gives the proportion who sought help (1 = yes, 0 = no).</li>
+</ul></li>
+</ul>
+</div>
 <div class="sourceCode" id="cb77"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb77-1"><a href="#cb77-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
 <span id="cb77-2"><a href="#cb77-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">sleep_group =</span> <span class="fu">ifelse</span>(sleep_hrs <span class="sc">&gt;=</span> <span class="dv">8</span>, <span class="st">&quot;8+ hours&quot;</span>, <span class="st">&quot;under 8&quot;</span>)) <span class="sc">|&gt;</span></span>
 <span id="cb77-3"><a href="#cb77-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(grade, sleep_group)</span></code></pre></div>
@@ -388,6 +513,13 @@ high  low   ok
 4     7     under 8 106
 5     8    8+ hours  79
 6     8     under 8 139</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>mutate()</code> adds a new column. <code>ifelse(sleep_hrs &gt;= 8, "8+ hours", "under 8")</code> labels each student by whether they slept 8 hours or more.</li>
+<li><code>count(grade, sleep_group)</code> counts students in each grade × sleep-group combination.</li>
+</ul>
+</div>
 <div class="box analogy">
 <p>A pipe is a kitchen assembly line. The data goes in at the top; each station (filter, select, mutate…) does one job and passes the result down the line. Reading the code top to bottom tells the whole story of what happened to the data.</p>
 </div>
@@ -406,6 +538,8 @@ high  low   ok
 1     6       84      8.23
 2     7       97      8.05
 3     8      119      7.51</code></pre>
+<p><strong>The code:</strong></p>
+<p>Filter to CRMHL schools, group by grade, then make one row per grade with the count (<code>n()</code>) and the average sleep rounded to 2 decimals, and finally sort from most to least sleep.</p>
 <ol type="1">
 <li><code>filter()</code> keeps rows; <code>group_by()</code> + <code>summarise()</code> computes per group; <code>arrange()</code> sorts.</li>
 <li>Read <code>|&gt;</code> as “and then.”</li>
@@ -432,6 +566,14 @@ high  low   ok
 4 ID002      stigma_post   4   
 5 ID003      stigma_pre    2.25
 6 ID003      stigma_post  NA   </code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>library(tidyr)</code> switches on the tidyr package, which reshapes data.</li>
+<li>The <code>wide</code> line keeps three columns and the first 3 students.</li>
+<li><code>pivot_longer(c(stigma_pre, stigma_post), ...)</code> stacks the two score columns into one: <code>names_to = "time"</code> makes a column saying which measurement it was, and <code>values_to = "stigma"</code> makes a column for the score. Each student now has two rows.</li>
+</ul>
+</div>
 <p><code>pivot_wider()</code> goes the other way.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> Two students have pre and post scores in wide format. Convert to long, then compute each student’s change.</p>
@@ -451,6 +593,8 @@ high  low   ok
 <pre class="output" aria-label="R output"><code>  id pre post change
 1  A 3.0 2.50  -0.50
 2  B 2.5 2.25  -0.25</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>pivot_longer()</code> stacks <code>pre</code> and <code>post</code> into one <code>score</code> column with a <code>time</code> label. In the wide table, change is simply <code>post - pre</code>, done for every row at once.</p>
 <p><strong>Answer:</strong> Long has 4 rows (2 students × 2 times). Changes: A −0.5, B −0.25. Wide is handy for change scores; long is handy for graphs and models.</p>
 </div>
 <h2 id="joining-two-tables"><span class="secno">4.9</span> Joining two tables<a class="hlink" href="#joining-two-tables" aria-label="Link to this section">#</a></h2>
@@ -461,6 +605,9 @@ high  low   ok
 1     S1               yes        612
 2    S02                no        488
 3    s03               yes        701</code></pre>
+<div class="box code">
+<p>This opens the second file (one row per school) and shows its first 3 rows.</p>
+</div>
 <p>Uh oh: this file writes school IDs as <code>"S1"</code> in some rows and <code>"S02"</code> in others, while the survey always uses two digits (<code>"S01"</code>). Keys must match exactly, so fix them first:</p>
 <div class="sourceCode" id="cb91"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb91-1"><a href="#cb91-1" aria-hidden="true" tabindex="-1"></a>info<span class="sc">$</span>school_id <span class="ot">&lt;-</span> <span class="fu">sprintf</span>(<span class="st">&quot;S%02d&quot;</span>, <span class="fu">as.integer</span>(<span class="fu">gsub</span>(<span class="st">&quot;[^0-9]&quot;</span>, <span class="st">&quot;&quot;</span>, info<span class="sc">$</span>school)))</span>
 <span id="cb91-2"><a href="#cb91-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(info<span class="sc">$</span>school_id)</span></code></pre></div>
@@ -471,6 +618,15 @@ high  low   ok
 <pre class="output" aria-label="R output"><code>[1] 600</code></pre>
 <div class="sourceCode" id="cb96"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb96-1"><a href="#cb96-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">is.na</span>(joined<span class="sc">$</span>counselor_on_site)) <span class="co"># no student failed to match: good</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li>The first line fixes the school IDs, inside out: <code>gsub("[^0-9]", "", ...)</code> deletes every non-digit (“S1” becomes “1”), <code>as.integer()</code> makes it a number, and <code>sprintf("S%02d", ...)</code> writes it back as “S” plus two digits (“S01”).</li>
+<li><code>left_join(survey, info, by = "school_id")</code> keeps every student and adds their school’s information, matching on <code>school_id</code>.</li>
+<li>The <code>nrow()</code> line checks that joining didn’t add or lose rows. A semicolon puts two commands on one line.</li>
+<li>The last line counts students who got no school information (it should be 0).</li>
+</ul>
+</div>
 <div class="box mistake">
 <p>After every join, check two things: the number of rows didn’t change unexpectedly, and nothing failed to match. A join on messy keys can silently drop people or duplicate them, and R won’t warn you. Chapter 7 covers data cleaning in depth.</p>
 </div>
@@ -485,6 +641,8 @@ high  low   ok
 2  2    S02  300
 3  3    S01  450
 4  4    S03   NA</code></pre>
+<p><strong>The code:</strong></p>
+<p>Every student is kept and gets their school’s size. S03 isn’t in the school table, so that student gets <code>NA</code>.</p>
 <ol type="1">
 <li>Match rows on the <strong>key</strong> column <code>school</code>.</li>
 <li><code>left_join</code> keeps <strong>every</strong> student, even if their school is missing from the other table.</li>
@@ -495,11 +653,20 @@ high  low   ok
 <p>Save cleaned data to a <strong>new</strong> file. Never overwrite the raw data:</p>
 <div class="sourceCode" id="cb100"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb100-1"><a href="#cb100-1" aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv</span>(joined, <span class="st">&quot;output/survey_with_schools.csv&quot;</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
 <span id="cb100-2"><a href="#cb100-2" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(joined, <span class="st">&quot;output/survey_with_schools.rds&quot;</span>)   <span class="co"># keeps factors and types exactly</span></span></code></pre></div>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>write.csv()</code> saves the table as a new CSV file; <code>row.names = FALSE</code> stops R adding a column of row numbers.</li>
+<li><code>saveRDS()</code> saves in R’s own format, which keeps factors and column types exactly. Open it later with <code>readRDS()</code>.</li>
+</ul>
+</div>
 <div class="box worked">
 <p><strong>Problem.</strong> Save a cleaned data frame to a CSV so you can open it later or share it.</p>
 <div class="sourceCode" id="cb101"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb101-1"><a href="#cb101-1" aria-hidden="true" tabindex="-1"></a>clean <span class="ot">&lt;-</span> <span class="fu">subset</span>(svy, <span class="sc">!</span><span class="fu">is.na</span>(stigma_post))</span>
 <span id="cb101-2"><a href="#cb101-2" aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv</span>(clean, <span class="st">&quot;data/survey_clean.csv&quot;</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
 <span id="cb101-3"><a href="#cb101-3" aria-hidden="true" tabindex="-1"></a>clean2 <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;data/survey_clean.csv&quot;</span>)   <span class="co"># read it back later</span></span></code></pre></div>
+<p><strong>The code:</strong></p>
+<p><code>subset(svy, !is.na(stigma_post))</code> keeps rows where stigma_post isn’t missing; <code>write.csv()</code> saves them and <code>read.csv()</code> opens the file again.</p>
 <p><strong>Answer:</strong> <code>write.csv(..., row.names = FALSE)</code> saves the table without an extra column of row numbers. Keep the raw file untouched and save cleaned data as a <strong>new</strong> file.</p>
 </div>
 <h3 id="random-numbers-that-repeat"><span class="secno">4.10.1</span> Random numbers that repeat<a class="hlink" href="#random-numbers-that-repeat" aria-label="Link to this section">#</a></h3>
@@ -508,6 +675,13 @@ high  low   ok
 <pre class="output" aria-label="R output"><code>[1] 66 37 45</code></pre>
 <div class="sourceCode" id="cb104"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb104-1"><a href="#cb104-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2024</span>); <span class="fu">sample</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">100</span>, <span class="dv">3</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 66 37 45</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>sample(1:100, 3)</code> picks 3 random numbers from 1 to 100.</li>
+<li><code>set.seed(2024)</code> sets the starting point of R’s random number generator. Running both lines gives the same 3 numbers twice, which is how others can reproduce your “random” results.</li>
+</ul>
+</div>
 <div class="box mistake">
 <p>Pick a seed once, before you look at results, and leave it. Trying different seeds until you get an answer you like is a sneaky form of cheating (Chapter 18).</p>
 </div>
@@ -519,6 +693,8 @@ high  low   ok
 <div class="sourceCode" id="cb108"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb108-1"><a href="#cb108-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
 <span id="cb108-2"><a href="#cb108-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sample</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>, <span class="dv">3</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1]  1  5 10</code></pre>
+<p><strong>The code:</strong></p>
+<p>Setting the same seed before each <code>sample()</code> gives the same 3 students both times.</p>
 <p><strong>Answer:</strong> Both draws give the same three students, because <code>set.seed()</code> fixes the starting point of R’s random number generator.</p>
 </div>
 <h3 id="recording-your-setup"><span class="secno">4.10.2</span> Recording your setup<a class="hlink" href="#recording-your-setup" aria-label="Link to this section">#</a></h3>

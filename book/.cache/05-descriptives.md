@@ -32,6 +32,11 @@ nrow(survey)
 
 
 
+::: {.box .code}
+`read.csv()` opens the survey file as a table called `survey`; `nrow()` counts its rows (students).
+:::
+
+
 ## Measures of central tendency
 
 "Central tendency" is a fancy name for a simple idea: **what's a typical value?** There are three common answers: the mean, the median and the mode.
@@ -129,6 +134,15 @@ sum(sleep) / length(sleep)
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `sleep <- c(...)` stores the five values.
+- `sum()` adds them (35) and `length()` counts them (5).
+- The last line divides one by the other: the mean, worked out the long way.
+:::
+
+
 That works, but R has a shortcut that does all three steps at once:
 
 
@@ -145,6 +159,11 @@ mean(sleep)
 
 
 
+::: {.box .code}
+`mean()` does the adding and dividing in one step.
+:::
+
+
 With the real survey, you pick a column with `$`. Here's the mean hours of sleep for all 600 students:
 
 
@@ -159,6 +178,11 @@ mean(survey$sleep_hrs)
 [1] 7.913833
 ```
 
+
+
+::: {.box .code}
+`survey$sleep_hrs` picks the sleep column from the survey table, and `mean()` averages all 600 values.
+:::
 
 
 ::: {.box .mistake}
@@ -188,6 +212,14 @@ mean(survey$help_intent, na.rm = TRUE)
 [1] 4.762617
 ```
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- Line 1 returns `NA`, because some students left this question blank.
+- `na.rm = TRUE` ("NA remove") tells R to skip the blanks and average the rest.
+:::
 
 :::
 
@@ -219,6 +251,11 @@ mean(screen)
 [1] 5
 ```
 
+
+
+**The code:**
+
+The long way (total ÷ count) and the shortcut `mean()` should give the same answer.
 
 
 **Answer:** Both give 5.
@@ -260,6 +297,14 @@ median(c(sleep, 10))
 [1] 7.5
 ```
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `median()` finds the middle value once the values are sorted.
+- `c(sleep, 10)` adds a sixth value (10) to the five, so the median becomes the average of the two middle values.
+:::
 
 
 <details class="check"><summary>Seven students scored 12, 15, 9, 20, 15, 11 and 18 on a quiz. What's the median?</summary>
@@ -309,6 +354,11 @@ median(sleep_flu)
 [1] 7
 ```
 
+
+
+::: {.box .code}
+One extreme value (20) is stored with four ordinary ones; compare how far `mean()` moves with how little `median()` does.
+:::
 
 
 The median didn't move at all: it's still 7. But the mean jumped from 7 to 9.2, a number that describes **nobody** in the group. Remember the seesaw: one heavy weight far out on the end drags the balance point toward it. The median only cares about who's in the middle, so it ignores how far away the extreme values are.
@@ -374,6 +424,11 @@ median(income)
 
 
 
+::: {.box .code}
+The ninth household's income (950,000 thousand) is so large that the mean jumps, while the median stays at a typical household's income. Text after `#` is a note for you; R ignores it.
+:::
+
+
 The mean says the "average household" earns over \$105 million a year. The median says \$58,000. If a news story or a real estate ad reports the mean, the town sounds incredibly rich; the median tells you what life is like for a typical family. This is why governments report **median** household income, not mean income.
 
 The same thing happens at school. In the CRMHL survey, counselor visits have a mean of 1.37 but a median of 0:
@@ -402,6 +457,11 @@ median(survey$counselor_visits)
 [1] 0
 ```
 
+
+
+::: {.box .code}
+The mean and median of counselor visits, for comparison. Most students made few visits and a handful made many, so the mean is pulled higher than the median.
+:::
 
 
 Both numbers are true. The median says the typical student never visited the counselor. The mean says that, across the whole school, there were well over one visit per student, because a small group of students visited a lot. If you're the counselor planning your schedule, you need the mean (1.37 visits × 600 students ≈ 820 visits a year). If you want to describe a typical student, you need the median. Reporting both tells the whole story.
@@ -466,6 +526,14 @@ median(homework)
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `trim = 0.1` drops the lowest 10% and highest 10% of values (here one from each end) before averaging: a **trimmed mean**.
+- Compare it with the ordinary mean and the median.
+:::
+
+
 A 0% trimmed mean is the ordinary mean. A 50% trimmed mean throws away everything except the middle, which gives you the median. Trimmed means sit somewhere in between.
 
 ::: {.box .worked}
@@ -488,6 +556,11 @@ mean(c(2, 3, 3, 4, 5, 6, 12), trim = 1/7)
 [1] 4.2
 ```
 
+
+
+**The code:**
+
+`trim = 1/7` drops 1 of the 7 values from each end before averaging.
 
 
 **Answer:** 4.2, between the median (4) and mean (5): resistant to the outlier but still using most of the data.
@@ -515,6 +588,11 @@ table(survey$home_language)
 
 
 
+::: {.box .code}
+`table()` counts how many students gave each home language. The biggest count is the mode.
+:::
+
+
 English is the most common home language, so it's the mode. To sort the counts from most to least common:
 
 
@@ -531,6 +609,11 @@ sort(table(survey$home_language), decreasing = TRUE)
        210        195         66         65         64 
 ```
 
+
+
+::: {.box .code}
+Inside out: `table()` counts each language, then `sort(..., decreasing = TRUE)` lists the counts from largest to smallest.
+:::
 
 
 The mode can also be useful for numbers when the most common value matters more than the average. A shoe store doesn't care about the mean shoe size (size 8.73 doesn't exist); it cares about which size sells most.
@@ -561,6 +644,11 @@ table(c("math", "art", "math", "science", "art", "math"))
       2       3       1 
 ```
 
+
+
+**The code:**
+
+`table()` counts each subject; the largest count is the mode.
 
 
 **Answer:** 3 hours and math. The mode is the only "average" that works for categories like subjects.
@@ -606,6 +694,14 @@ max(sleep) - min(sleep)    # the range as one number
 [1] 4
 ```
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `range()` returns two numbers: the smallest and the largest.
+- `max(sleep) - min(sleep)` subtracts them to give the range as one number.
+:::
 
 
 The range is easy to understand, but it only uses the two most extreme values, so one weird value changes it completely. With Eli's 20 hours of "flu sleep," the range jumps from 4 to 15. It's useful for spotting impossible values (a sleep time of 30 hours means a typo), but it's a poor summary of how spread out most of the data are.
@@ -662,6 +758,14 @@ IQR(survey$sleep_hrs)
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `quantile()` gives the 0%, 25%, 50%, 75% and 100% points: minimum, Q1, median, Q3, maximum.
+- `IQR()` is Q3 − Q1, the spread of the middle half.
+:::
+
+
 `quantile()` shows the minimum (0%), Q1 (25%), median (50%), Q3 (75%) and maximum (100%). The middle half of students sleep between 7.1 and 8.8 hours, so the IQR is 1.7 hours.
 
 A **box plot** is a picture of exactly these numbers. The box runs from Q1 to Q3 (so its length is the IQR), the line inside is the median, and the "whiskers" reach out to the most extreme values that aren't unusually far away. Dots beyond the whiskers are possible outliers.
@@ -712,6 +816,11 @@ IQR(screen)
 
 
 
+**The code:**
+
+`quantile(x, c(0.25, 0.75))` asks for just Q1 and Q3; `IQR()` subtracts them. R's quartile method can differ slightly from hand methods.
+
+
 **Answer:** The middle half of students spans 2.5 hours. The 12 doesn't affect it at all.
 :::
 
@@ -746,6 +855,11 @@ mean(abs(sleep - mean(sleep)))
 [1] 1.2
 ```
 
+
+
+::: {.box .code}
+Inside out: `sleep - mean(sleep)` gives each value's distance from the mean, `abs()` removes the minus signs, and the outer `mean()` averages those distances.
+:::
 
 
 This is a perfectly sensible measure and very easy to explain. Statisticians mostly use a different one, though, for mathematical reasons you'll see next.
@@ -793,6 +907,11 @@ var(sleep)
 
 
 
+::: {.box .code}
+`var()` computes the variance using N − 1, just like the formula above.
+:::
+
+
 ::: {.box .plain}
 **Why $N - 1$?** Your data hug their own mean more tightly than they hug the true average of everyone in the world (the mean was calculated from those same data, after all). So distances from the sample mean are a bit too small, on average. Dividing by a slightly smaller number, $N - 1$, nudges the answer up to fix that. You'll see the full reason in Chapter 9. For now: **R's `var()` and `sd()` divide by $N - 1$, and that's what you want.**
 :::
@@ -832,6 +951,11 @@ var(c(2, 3, 3, 4, 5, 6, 12))
 
 
 
+**The code:**
+
+`var()` gives the sample variance (dividing by N − 1).
+
+
 **Answer:** 11.33 hours² (squared units, which is hard to interpret; hence the SD).
 :::
 
@@ -865,6 +989,11 @@ sd(survey$sleep_hrs)
 [1] 1.185271
 ```
 
+
+
+::: {.box .code}
+`sd()` gives the standard deviation (the square root of the variance), first for the five sleepers, then for all 600 students.
+:::
 
 
 ::: {.box .plain}
@@ -909,6 +1038,11 @@ sd(c(2, 3, 3, 4, 5, 6, 12))
 
 
 
+**The code:**
+
+`sd()` is the square root of the variance.
+
+
 **Answer:** SD ≈ 3.37 hours. Notice that 49 of the 68 in the sum of squares came from the 12, so one student inflates the SD a lot.
 :::
 
@@ -944,6 +1078,14 @@ mad(sleep)
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `mad(sleep, constant = 1)` is the plain median absolute deviation.
+- `mad(sleep)` multiplies it by 1.4826 (R's default) so it's on the same scale as the SD for normal data.
+:::
+
+
 By default, R's `mad()` multiplies the answer by about 1.48. That scaling makes it comparable to the SD when the data are bell-shaped, so you can read it as "a standard deviation that isn't fooled by outliers." Use `constant = 1` if you want the raw median distance.
 
 ::: {.box .worked}
@@ -967,6 +1109,11 @@ mad(c(2, 3, 3, 4, 5, 6, 12))
 [1] 1.4826
 ```
 
+
+
+**The code:**
+
+`mad()` includes the 1.4826 scaling by default.
 
 
 **Answer:** Raw MAD = 1; R's scaled MAD = 1.48. Compare with the SD of 3.37, which the outlier inflates.
@@ -1074,6 +1221,15 @@ kurtosi(survey$counselor_visits)
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `library(psych)` switches on the psych package (install it once with `install.packages("psych")`).
+- `skew()` measures lopsidedness: near 0 is symmetric, positive means a long right tail.
+- `kurtosi()` (spelled without the final s) measures how heavy the tails are.
+:::
+
+
 Sleep is close to symmetric (skew near 0). Counselor visits are strongly right-skewed and have very heavy tails: most students are at zero and a few are far out. A rough guide: a skew between −1 and 1 is mild; beyond ±2 is strong.
 
 ::: {.box .worked}
@@ -1097,6 +1253,11 @@ psych::skew(c(2, 3, 3, 4, 5, 6, 12))
 [1] 1.123277
 ```
 
+
+
+**The code:**
+
+`psych::skew()` uses `skew()` from the psych package without switching the whole package on.
 
 
 **Answer:** Skew ≈ 1.12, positive: the distribution is **right-skewed** (positively skewed).
@@ -1123,6 +1284,11 @@ summary(survey$sleep_hrs)
   4.500   7.100   7.900   7.914   8.800  12.000 
 ```
 
+
+
+::: {.box .code}
+Six numbers in one go: minimum, Q1, median, mean, Q3, maximum.
+:::
 
 
 It's smart about the type of variable. For a TRUE/FALSE variable it counts each answer, and for a variable with missing values it tells you how many are missing:
@@ -1155,6 +1321,11 @@ summary(survey$help_intent)
 
 
 
+::: {.box .code}
+For a TRUE/FALSE column, `summary()` counts each answer; for a number column with blanks, it adds a count of `NA`s.
+:::
+
+
 For categories, turn the variable into a **factor** first (R's name for a categorical variable) and `summary()` counts each category:
 
 
@@ -1170,6 +1341,11 @@ summary(factor(survey$condition))
     300     300 
 ```
 
+
+
+::: {.box .code}
+`factor()` turns the text into categories, and `summary()` of a factor counts each category.
+:::
 
 
 ::: {.box .worked}
@@ -1190,6 +1366,11 @@ X1    1 7    5 3.37      4       5 1.48   2  12    10
 X1 1.12     -0.2 1.27
 ```
 
+
+
+**The code:**
+
+`describe()` prints n, mean, SD, median and more in one row.
 
 
 1. `mean` = 5 and `sd` = 3.37, matching the worked examples.
@@ -1231,6 +1412,11 @@ summary(survey[, c("grade", "sleep_hrs", "counselor_visits", "help_intent")])
 
 
 
+::: {.box .code}
+`survey[, c(...)]` keeps four columns; `summary()` summarizes each one.
+:::
+
+
 The `psych` package's `describe()` gives a fuller table, including the SD, skew and kurtosis:
 
 
@@ -1252,6 +1438,11 @@ counselor_visits 0.0  20  20.0  3.13    13.21 0.10
 mhl_post         0.0  20  20.0 -0.08    -0.04 0.15
 ```
 
+
+
+::: {.box .code}
+`describe()` (from psych, switched on earlier) gives one row per variable: n, mean, SD, median, trimmed mean, MAD, min, max, range, skew, kurtosis and standard error.
+:::
 
 
 And `describeBy()` does the same thing separately for each group, which is how you'd compare the two conditions in the study:
@@ -1282,6 +1473,11 @@ X1 -0.01    -0.15 0.04
 
 
 
+::: {.box .code}
+`describeBy(variable, group = ...)` runs `describe()` separately for each group: here, control and CRMHL.
+:::
+
+
 ::: {.box .remember}
 Always look at a summary of your data **before** running any analysis. Check that the minimums and maximums are possible, see how many values are missing, and compare means with medians to spot skew. It takes one line and catches most data problems.
 :::
@@ -1304,6 +1500,11 @@ sleep_hrs      600 7.91 1.19    7.9 4.5  12
 family_support 600 3.53 0.71    3.5 1.3   5
 ```
 
+
+
+**The code:**
+
+`describe()` makes the full table; `[, c("n", "mean", ...)]` then keeps only the columns we want to read.
 
 
 **Answer:** Each row summarizes one variable. Compare each SD with its own range: they're on different scales (hours vs a 1–5 rating), so compare spreads only in context, or use z-scores (next section).
@@ -1355,6 +1556,11 @@ Relative to his classmates, Mateo did much better in **math** (1.6 SDs above ave
 
 
 
+::: {.box .code}
+Each line is the z-score formula, (score − mean) ÷ SD, typed as plain arithmetic.
+:::
+
+
 `scale()` converts a whole column to z-scores. After converting, the mean is 0 and the SD is 1:
 
 
@@ -1382,6 +1588,14 @@ sd(z_sleep)
 [1] 1
 ```
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `scale()` turns every value into a z-score and stores them as `z_sleep`.
+- The next two lines check the result: the mean is 0 (rounded to 3 decimals) and the SD is 1.
+:::
 
 
 For hump-shaped data, z-scores connect to the 68/95 rule: about 68% of z-scores are between −1 and +1, and about 95% are between −2 and +2. So a z-score beyond ±2 is unusual, and beyond ±3 is very rare.
@@ -1437,6 +1651,16 @@ head(data.frame(study, score))
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `set.seed(11)` makes the random numbers repeatable.
+- `runif(40, 0, 10)` makes 40 random study times between 0 and 10 hours, rounded to 1 decimal.
+- `score` is built as 55 + 3.5 points per hour studied + random noise (`rnorm(40, 0, 7)`), rounded to whole points.
+- `head(data.frame(study, score))` shows the first 6 students.
+:::
+
+
 The best first step with two numeric variables is always a **scatterplot**: one dot per student, with one variable on each axis.
 
 
@@ -1451,6 +1675,15 @@ ggplot(data.frame(study, score), aes(study, score)) +
 
 ![Hours of study and exam scores for 40 students. The dots rise from left to right: students who studied more tended to score higher.](figures/ch05-scatter-1.png)
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `ggplot(data, aes(x, y))` sets up the plot: study on the x-axis, score on the y-axis.
+- `+ geom_point()` draws one dot per student (`colour` and `size` style the dots).
+- `+ labs()` labels the axes. Chapter 6 covers ggplot2 in detail.
+:::
 
 
 ::: {.box .worked}
@@ -1539,6 +1772,11 @@ cor(study, score)
 
 
 
+::: {.box .code}
+`cor(x, y)` computes Pearson's correlation between the two variables.
+:::
+
+
 We can check that this really is the average product of z-scores:
 
 
@@ -1555,6 +1793,11 @@ sum(scale(study) * scale(score)) / (length(study) - 1)
 
 
 
+::: {.box .code}
+`scale()` turns each variable into z-scores, `*` multiplies them pair by pair, `sum()` adds the products, and dividing by N − 1 gives r.
+:::
+
+
 With the survey, `cor()` works the same way. Because some students are missing help-seeking intention, tell R to use only the students with both answers:
 
 
@@ -1569,6 +1812,11 @@ cor(survey$mhl_post, survey$help_intent, use = "complete.obs")
 [1] 0.4324532
 ```
 
+
+
+::: {.box .code}
+`use = "complete.obs"` tells `cor()` to use only students who answered both questions.
+:::
 
 
 Give `cor()` several columns and it returns a **correlation matrix**: every pair at once.
@@ -1594,6 +1842,11 @@ help_intent              0.12
 family_support           1.00
 ```
 
+
+
+::: {.box .code}
+Give `cor()` a table of several columns and it correlates every pair; `round(..., 2)` keeps 2 decimals so the matrix is easy to read.
+:::
 
 
 Read it like a mileage chart on a road map: find a row and a column, and the number where they meet is their correlation. The diagonal is all 1s because every variable correlates perfectly with itself.
@@ -1626,6 +1879,11 @@ cor(svy$stigma_post, svy$help_intent, use = "complete.obs")
 [1] -0.4377007
 ```
 
+
+
+**The code:**
+
+Line 1 checks the hand calculation; the last line correlates stigma with willingness to seek help, using students who answered both.
 
 
 **Answer:** 0.77 for the small example. In the survey, $r$ is about −0.44: students with more stigma are less willing to seek help.
@@ -1667,6 +1925,15 @@ sapply(1:4, function(k) cor(anscombe[[paste0("x", k)]], anscombe[[paste0("y", k)
 [1] 0.8164205 0.8162365 0.8162867 0.8165214
 ```
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `anscombe` is a small data set built into R, with columns x1–x4 and y1–y4.
+- `paste0("x", k)` builds a column name like "x1", and `anscombe[[...]]` pulls out that column.
+- `sapply(1:4, function(k) ...)` repeats the correlation for k = 1, 2, 3, 4, giving four r's (all about 0.82).
+:::
 
 
 **2. Correlation is not causation.** Ice cream sales and drownings both rise in the summer. Ice cream doesn't cause drowning; hot weather causes both. Whenever two things are correlated, ask: could a third thing cause both? Could the cause run the other way? Chapter 17 is all about this.
@@ -1716,6 +1983,11 @@ cor(survey$counselor_visits, survey$stigma_post, method = "spearman", use = "com
 
 
 
+::: {.box .code}
+`method = "spearman"` computes Spearman's correlation, which uses ranks instead of raw values. The second line adds `use = "complete.obs"` because of missing answers.
+:::
+
+
 <details class="check"><summary>A study finds r = −0.62 between hours of phone use after 10 p.m. and hours of sleep. Describe this in plain English. Does it prove phones cause less sleep?</summary>
 
 It's a fairly **strong negative** relationship: students who use their phones more late at night tend to sleep less. It does **not** prove causation. Students who are already struggling to sleep (because of stress, for example) might pick up their phones more, or a third thing could cause both.
@@ -1753,6 +2025,11 @@ cor(1:5, c(2, 4, 5, 4, 5), method = "spearman")
 [1] 0.7378648
 ```
 
+
+
+**The code:**
+
+`rank()` replaces values with their ranks (ties share the average rank). Pearson's r on ranks equals Spearman's correlation, which line 2 confirms.
 
 
 **Answer:** $\rho \approx 0.74$, close to Pearson's 0.77 because there are no outliers here.
@@ -1801,6 +2078,15 @@ sum(is.na(scores))   # how many are missing?
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `NA` marks a missing value, so plain `mean()` returns `NA`.
+- `na.rm = TRUE` averages the four known values.
+- `is.na()` marks the missing values TRUE, and `sum()` counts them.
+:::
+
+
 `is.na()` returns TRUE for each missing value, and `sum()` counts the TRUEs. To see how many values are missing in every column of the survey:
 
 
@@ -1828,6 +2114,11 @@ colSums(is.na(survey))
                0                0 
 ```
 
+
+
+::: {.box .code}
+`is.na(survey)` marks every missing cell TRUE; `colSums()` adds each column, giving the number missing per variable.
+:::
 
 
 For correlations, you choose between two ways of skipping missing values:
@@ -1870,6 +2161,11 @@ cor(sleep_ex, mood, use = "complete.obs")
 [1] 1
 ```
 
+
+
+**The code:**
+
+`na.rm = TRUE` skips the blank for the mean; `use = "complete.obs"` keeps only students with both values for the correlation.
 
 
 **Answer:** Mean sleep 7.5; the correlation uses only 3 students (here $r$ = 1, a perfect line, which shows how unstable correlations from tiny samples are).

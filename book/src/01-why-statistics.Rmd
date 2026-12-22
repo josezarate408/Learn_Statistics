@@ -34,6 +34,18 @@ ggplot(schools, aes(size, avg)) +
   labs(x = "Number of students in the school", y = "School's average score")
 ```
 
+::: {.box .code}
+You don't need to type this yet (Chapter 3 starts the coding), but here's what it does.
+
+- `set.seed(1)` fixes R's random number generator, so you get the same "random" schools every time you run it.
+- `runif(500, 10, 600)` draws 500 random numbers between 10 and 600 (school sizes). `round()` makes them whole numbers.
+- `rnorm(n, 70, 12)` makes `n` random test scores from a bell curve with mean 70 and SD 12. `mean()` averages them.
+- `sapply(size, function(n) ...)` repeats that for each of the 500 school sizes, giving 500 school averages.
+- `data.frame(size, avg)` puts the two columns into one table called `schools`.
+- The `ggplot()` lines draw the graph: `aes(size, avg)` puts size on the x-axis and average on the y-axis, `geom_point()` draws a dot per school, `geom_hline()` adds a dashed line at 70, and `labs()` labels the axes. The `+` signs join the layers together.
+:::
+
+
 The plot looks like a funnel. Small schools are scattered wildly, both very high and very low. Big schools all sit close to the true average of 70. Nothing about small schools makes them better or worse; there's just more **randomness** in an average of 20 students than in an average of 500. Pick out the "top 10 schools" and you'll mostly pick small ones by luck.
 
 ```{r}
@@ -41,6 +53,15 @@ top10 <- schools[order(-schools$avg), ][1:10, ]
 mean(top10$size)      # average size of the "best" schools
 mean(schools$size)    # average size of all schools
 ```
+
+::: {.box .code}
+Here's what each part does:
+
+- `order(-schools$avg)` works out an order from highest to lowest average (the minus sign flips the usual low-to-high order).
+- `schools[order(...), ]` sorts the rows that way, and `[1:10, ]` keeps the first 10: the top 10 schools.
+- `mean(top10$size)` is the average size of those 10 schools; `mean(schools$size)` is the average size of all 500. Text after `#` is a note, which R ignores.
+:::
+
 
 ::: {.box .remember}
 Averages of small groups bounce around much more than averages of big groups. Whenever the "best" and the "worst" are both small (small schools, small towns, small hospitals, short winning streaks), suspect chance before you suspect a cause.
@@ -95,11 +116,32 @@ grad$rate <- round(100 * grad$graduated / grad$students)
 grad
 ```
 
+::: {.box .code}
+Here's what each part does:
+
+- `data.frame()` builds a small table, one column per line.
+- `rep(c("Westfield", "Eastbrook"), each = 2)` repeats each name twice: Westfield, Westfield, Eastbrook, Eastbrook.
+- `rep(c("Learning English", "Fluent in English"), 2)` repeats the pair twice, so each school gets both groups.
+- `c(100, 900, 600, 400)` lists the numbers for each row in order.
+- `grad$rate <- ...` makes a new column: graduates ÷ students × 100, rounded to a whole percent.
+- Typing `grad` on its own prints the table.
+:::
+
+
 Look closely. Among students learning English, Eastbrook graduates **58%** versus Westfield's 54%. Among fluent students, Eastbrook graduates **88%** versus Westfield's 81%. Eastbrook does better for **both** groups, yet worse overall:
 
 ```{r}
 aggregate(cbind(graduated, students) ~ school, data = grad, FUN = sum)
 ```
+
+::: {.box .code}
+Here's what each part does:
+
+- `aggregate(... ~ school, data = grad, FUN = sum)` adds up rows **for each school**. Read `~` as "split by."
+- `cbind(graduated, students)` means "do it for both of these columns."
+- The result is each school's total graduates and total students, ignoring the groups. That's where the misleading overall rates come from.
+:::
+
 
 Westfield: 780 of 1,000 = 78%. Eastbrook: 700 of 1,000 = 70%. This flip is called **Simpson's paradox**. It happens because the groups are mixed in different amounts: Eastbrook serves far more students facing the hardest path, which drags its overall rate down even though it serves every group better.
 
@@ -286,6 +328,14 @@ odds <- 4
 odds / (1 + odds)
 ```
 
+::: {.box .code}
+Here's what each part does:
+
+- `odds <- 4` stores the number 4 under the name `odds`.
+- `odds / (1 + odds)` turns odds into a probability, exactly like the formula above.
+:::
+
+
 ::: {.box .worked}
 **Problem.** (a) The probability a student turns in homework late is 0.20. What are the odds? (b) The odds a team wins are 3 to 2. What's the probability?
 
@@ -299,6 +349,13 @@ odds / (1 + odds)
 p <- 0.20; p / (1 - p)
 odds_win <- 3 / 2; odds_win / (1 + odds_win)
 ```
+
+**The code:**
+
+- A semicolon `;` lets you put two commands on one line.
+- Line 1 stores the probability 0.20, then turns it into odds with p ÷ (1 − p).
+- Line 2 stores odds of 3 to 2 (3 / 2 = 1.5), then turns them into a probability with odds ÷ (1 + odds).
+
 :::
 
 ## Statistics and machine learning

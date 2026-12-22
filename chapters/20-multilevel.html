@@ -33,6 +33,14 @@ school_id control CRMHL
       S02      30     0
       S03       0    30
       S04      30     0</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>unique()</code> lists each school once, and <code>length()</code> counts them.</li>
+<li><code>table(table(...))</code>: the inner <code>table()</code> counts students per school; the outer one counts how many schools have each size.</li>
+<li><code>table(school_id, condition)[1:4, ]</code> shows which condition the first 4 schools were in.</li>
+</ul>
+</div>
 <p>Twenty schools, 30 students each, and every school is entirely one condition. So when it comes to the program, we really have <strong>20</strong> randomized units, not 600.</p>
 <div class="box analogy">
 <p>Asking 30 students from the same school is a bit like asking 30 people from the same family whether they like spicy food. You learn a lot about that family, but much less about families in general than 30 strangers would tell you.</p>
@@ -56,6 +64,15 @@ school_id control CRMHL
 <img loading="lazy" src="../figures/ch20-schoolmeans-1.png" alt="Mean stigma after the program in each of the 20 schools (with 95% CIs), coloured by condition. Schools differ from each other more than random groups of 30 students would." />
 <figcaption><span class="caption-number">Fig. 20.1 </span>Mean stigma after the program in each of the 20 schools (with 95% CIs), coloured by condition. Schools differ from each other more than random groups of 30 students would.</figcaption>
 </figure>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>sm</code> holds each school’s mean stigma (used later).</li>
+<li><code>reorder(school_id, stigma_post, mean)</code> sorts schools along the x-axis by their mean.</li>
+<li><code>stat_summary(fun.data = mean_cl_normal, geom = "pointrange")</code> draws each school’s mean with a 95% CI.</li>
+<li><code>element_text(angle = 90)</code> turns the school labels sideways so they fit.</li>
+</ul>
+</div>
 <p>A <strong>random-intercept model</strong> estimates the two variance pieces:</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">lmer</span>(stigma_post <span class="sc">~</span> condition <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> school_id), <span class="at">data =</span> survey)</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>vc <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">VarCorr</span>(m))</span>
@@ -65,6 +82,14 @@ school_id control CRMHL
 2  Residual 0.45598706 0.6752681</code></pre>
 <div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>icc <span class="ot">&lt;-</span> vc<span class="sc">$</span>vcov[<span class="dv">1</span>] <span class="sc">/</span> <span class="fu">sum</span>(vc<span class="sc">$</span>vcov); icc</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.05438312</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>lmer()</code> (from the lme4 package, loaded at the start of the chapter) fits a multilevel model. <code>(1 | school_id)</code> gives each school its own intercept (starting level), which is the random intercept.</li>
+<li><code>VarCorr(m)</code> holds the variance pieces. <code>as.data.frame()</code> makes them a table, and the next line shows the group, variance (<code>vcov</code>) and SD.</li>
+<li><code>icc</code> is the school variance ÷ total variance; <code>; icc</code> prints it on the same line.</li>
+</ul>
+</div>
 <p>After accounting for condition, about 5% of the variation in stigma is between schools. That sounds small, but it matters a lot.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> A random-intercept model gives school variance 0.03 and student variance 0.45. Compute the ICC.</p>
@@ -81,6 +106,9 @@ school_id control CRMHL
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">design_effect =</span> deff, <span class="at">effective_n =</span> <span class="dv">600</span> <span class="sc">/</span> deff)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>design_effect   effective_n 
       2.57711     232.81890 </code></pre>
+<div class="box code">
+<p>The design-effect formula with 30 students per school; dividing 600 by it gives the effective sample size.</p>
+</div>
 <p>Even a modest ICC with 30 students per school means our 600 students carry about as much information as 233 independent ones. Standard errors that ignore this are too small by a factor of about <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.1133em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9267em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord text"><span class="mord">DEFF</span></span></span></span><span style="top:-2.8867em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='1.08em' viewBox='0 0 400000 1080' preserveAspectRatio='xMinYMin slice'><path d='M95,702
 c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
 c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
@@ -164,11 +192,21 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <pre class="output" aria-label="R output"><code>                      Estimate Std. Error
 ordinary_regression -0.4221829 0.05832028
 multilevel_model    -0.4239763 0.09209630</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>ols</code> is an ordinary regression that ignores schools.</li>
+<li><code>summary(...)$coefficients["conditionCRMHL", 1:2]</code> picks the program effect and its SE from each model, and <code>rbind()</code> stacks them for comparison.</li>
+</ul>
+</div>
 <p>The estimated program effect is almost the same, but the multilevel standard error is about 1.6 times larger. That’s the honest uncertainty. Because the program was randomized across only 20 schools, the right degrees of freedom are close to 20 − 2 = 18, not 598:</p>
 <div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>t_val <span class="ot">&lt;-</span> <span class="fu">summary</span>(m)<span class="sc">$</span>coefficients[<span class="st">&quot;conditionCRMHL&quot;</span>, <span class="st">&quot;t value&quot;</span>]</span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">t =</span> t_val, <span class="at">p =</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">pt</span>(<span class="sc">-</span><span class="fu">abs</span>(t_val), <span class="at">df =</span> <span class="dv">18</span>))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>            t             p 
 -4.6036194562  0.0002204874 </code></pre>
+<div class="box code">
+<p>Pull out the program’s t value, then compute a two-tailed p-value with 18 df (20 schools − 2), because schools are what was randomized.</p>
+</div>
 <p>The program effect is still clearly significant, just with the right amount of confidence. (The <code>lmerTest</code> package computes these degrees of freedom automatically.)</p>
 <div class="box remember">
 <p><strong>The simple honest alternative</strong>: average each school and analyse the 20 school means with a t-test. For a design like ours (equal school sizes, treatment at the school level), this gives nearly the same answer as the multilevel model. Multilevel models earn their keep when schools differ in size, when you add student-level predictors, or when there are more levels.</p>
@@ -185,6 +223,9 @@ alternative hypothesis: true difference in means between group control and group
 sample estimates:
 mean in group control   mean in group CRMHL 
              2.864830              2.439708 </code></pre>
+<div class="box code">
+<p>A t-test on the 20 <strong>school means</strong> (<code>sm</code>): one value per school, which is the simplest honest analysis.</p>
+</div>
 <div class="box worked">
 <p><strong>Problem.</strong> Ordinary regression gives SE = 0.058 for the program effect (−0.42). A multilevel model gives SE = 0.092. Compute both t values, and the p-value for the multilevel one with 18 df.</p>
 <ol type="1">
@@ -193,6 +234,8 @@ mean in group control   mean in group CRMHL
 </ol>
 <div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="dv">2</span> <span class="sc">*</span> <span class="fu">pt</span>(<span class="sc">-</span><span class="fl">4.6</span>, <span class="at">df =</span> <span class="dv">18</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.0002222489</code></pre>
+<p><strong>The code:</strong></p>
+<p>The two-tailed p-value for t = −4.6 with 18 df.</p>
 <p><strong>Answer:</strong> p ≈ .0002 with the honest SE. Still significant, but OLS claimed far more certainty than 20 schools can give.</p>
 </div>
 <h2 id="shrinkage-borrowing-strength"><span class="secno">20.4</span> Shrinkage: borrowing strength<a class="hlink" href="#shrinkage-borrowing-strength" aria-label="Link to this section">#</a></h2>
@@ -213,6 +256,15 @@ mean in group control   mean in group CRMHL
 <img loading="lazy" src="../figures/ch20-shrink-1.png" alt="Each school’s raw mean (open circle) and its multilevel estimate (filled). Every estimate is pulled toward its condition’s average (dashed lines); the most extreme schools move the most." />
 <figcaption><span class="caption-number">Fig. 20.2 </span>Each school’s raw mean (open circle) and its multilevel estimate (filled). Every estimate is pulled toward its condition’s average (dashed lines); the most extreme schools move the most.</figcaption>
 </figure>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>ranef()</code> gives each school’s random effect (how far it sits from its condition’s average); <code>fixef()</code> gives the overall intercept and program effect.</li>
+<li><code>match()</code> lines up schools between the two tables, so each school gets its condition and raw mean.</li>
+<li><code>pooled</code> is the model’s estimate for each school: intercept + program effect (for CRMHL schools) + that school’s random effect.</li>
+<li>The plot draws each school’s raw mean (open circle) and model estimate (filled), joined by a segment, with dashed lines at the two condition averages.</li>
+</ul>
+</div>
 <div class="box worked">
 <p><strong>Problem.</strong> Overall mean stigma is 2.7; school variance <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.03</span></span></span></span>, student variance <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.45</span></span></span></span>. School A (30 students) has raw mean 2.4; School B (5 students) has raw mean 2.2. Compute each school’s shrunken estimate.</p>
 <ol type="1">

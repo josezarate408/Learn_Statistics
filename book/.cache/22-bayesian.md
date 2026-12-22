@@ -46,6 +46,11 @@ yes   n
 
 
 
+::: {.box .code}
+`ctl` keeps control students' 1/0 answers (blanks removed). `sum()` counts the yeses and `length()` the students.
+:::
+
+
 For a proportion, a convenient prior is the **beta distribution**, $\text{Beta}(a, b)$. Think of $a$ and $b$ as "pretend" earlier successes and failures. **Beta(1, 1)** is flat: every value from 0 to 1 is equally plausible. After seeing $y$ yeses in $n$ students, the posterior is simply:
 
 $$\text{Beta}(a + y,\; b + n - y)$$
@@ -70,6 +75,16 @@ ggplot(g, aes(th, dens, colour = what, linetype = what)) + geom_line(linewidth =
 
 ![Updating a belief about the share of control students who seek help. Grey: a flat prior. Orange: a prior from an earlier study suggesting about 40%, worth 20 students. Blue lines: the two posteriors. With about 280 students, both posteriors end up nearly in the same place.](figures/ch22-beta-1.png)
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `th` lists possible values of the true share, from 0 to 1.
+- `dbeta(th, a, b)` gives the height of a Beta curve. Beta(1, 1) is flat, Beta(8, 12) is the informative prior, and adding the real yeses (`y`) and nos (`n - y`) gives each posterior.
+- `rbind()` stacks the four curves into one table, and the plot draws them with different colours and line types.
+- `coord_cartesian(xlim = c(0, 0.7))` zooms in on 0 to 0.7.
+:::
 
 
 ::: {.box .worked}
@@ -97,6 +112,14 @@ c(mean = a_post / (a_post + b_post), lower = qbeta(0.025, a_post, b_post), upper
 0.2473498 0.1989183 0.2991632 
 ```
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- The posterior is Beta(1 + yeses, 1 + nos).
+- Its mean is a ÷ (a + b), and `qbeta(0.025, ...)` and `qbeta(0.975, ...)` give the 95% credible interval.
+:::
 
 
 The middle 95% of the posterior is a **95% credible interval**: given the data and the prior, there is a 95% probability the true share lies between 0.20 and 0.30.
@@ -134,6 +157,11 @@ qbeta(c(0.025, 0.975), 31, 71)
 
 
 
+**The code:**
+
+`qbeta()` gives the 2.5th and 97.5th percentiles of each Beta distribution.
+
+
 **Answer:** 0.11 to 0.61 with 10 students; 0.22 to 0.40 with 100. Same 30% rate, but much more certainty with more data.
 :::
 
@@ -163,6 +191,15 @@ prob_CRMHL_higher
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `rbeta()` draws 20,000 random values from each group's posterior.
+- `delta` is the difference for each pair of draws.
+- The last line gives the average difference, a 95% credible interval and the probability CRMHL is higher (the share of draws where `delta > 0`).
+:::
+
+
 
 
 ```{.r}
@@ -174,6 +211,11 @@ ggplot(data.frame(delta), aes(delta)) + geom_histogram(bins = 60, fill = blue, c
 
 ![Posterior distribution of the difference in help-seeking rates (CRMHL minus control). Almost all of it lies above zero.](figures/ch22-diffplot-1.png)
 
+
+
+::: {.box .code}
+A histogram of the 20,000 differences, with an orange line at zero.
+:::
 
 
 Now you can make direct probability statements: the probability that CRMHL students seek help more often is above 0.999, and the difference is most plausibly around 14 percentage points. You can also ask practical questions, like the probability that the program raises help-seeking by **at least 10 points**:
@@ -190,6 +232,11 @@ mean(delta > 0.10)
 [1] 0.8681
 ```
 
+
+
+::: {.box .code}
+The share of draws where the difference is more than 10 percentage points.
+:::
 
 
 ::: {.box .worked}
@@ -222,6 +269,11 @@ quantile(pa - pb, c(0.025, 0.975))
 -0.1388612  0.5981470 
 ```
 
+
+
+**The code:**
+
+Draw from each class's posterior, then find the share of draws where A > B and a 95% interval for the difference.
 
 
 1. Posteriors: A ~ Beta(7, 5), B ~ Beta(4, 8).
@@ -277,6 +329,15 @@ program_on_stigma   sleep_on_stigma
      3.488993e+09      5.809470e-02 
 ```
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `d` keeps complete rows.
+- `bf()` is a homemade function for the BIC approximation to the Bayes factor. `BIC()` scores each model, and `exp()` turns the difference into a ratio.
+- `lm(stigma_post ~ 1, d)` is the "no effect" model (an intercept only). Each Bayes factor compares it with a model that adds one predictor.
+:::
 
 
 The evidence that the program affects stigma is overwhelming. For sleep, $BF_{10}$ is well below 1: the data actually favour **no** relationship between sleep and stigma, something a non-significant p-value can never tell you. (Packages such as **BayesFactor** compute Bayes factors with carefully chosen default priors; the BIC version is a rough stand-in.)

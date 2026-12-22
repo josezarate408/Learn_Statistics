@@ -55,6 +55,11 @@ sd(bmeans)
 sd(sl4) / sqrt(4)
 ```
 
+**The code:**
+
+The SD of 10,000 bootstrap means is the bootstrap SE; the last line is the formula SE.
+
+
 **Answer:** Bootstrap SE ≈ 0.56; formula SE = 0.65. They're close; with only 4 values the bootstrap underestimates a little (it divides by $n$, not $n - 1$, in effect).
 :::
 
@@ -71,9 +76,24 @@ sd(boot_med)                               # bootstrap standard error
 quantile(boot_med, c(0.025, 0.975))        # 95% percentile CI
 ```
 
+::: {.box .code}
+Here's what each part does:
+
+- `na.omit()` removes missing values.
+- `sample(sleep, replace = TRUE)` makes one bootstrap sample: the same size as the data, drawn with replacement.
+- `replicate(5000, median(...))` repeats that 5,000 times and keeps each median.
+- `sd(boot_med)` is the bootstrap standard error, and `quantile(..., c(0.025, 0.975))` gives the 95% percentile CI.
+:::
+
+
 ```{r boothist, fig.height=3.4, fig.cap="5,000 bootstrap medians. Sleep was recorded to one decimal, so a median can only take a handful of values and the distribution is lumpy. The bootstrap shows this honestly, where a formula would pretend it is smooth."}
 ggplot(data.frame(m = boot_med), aes(m)) + geom_bar(fill = blue) + labs(x = "Bootstrap median sleep (hours)", y = "Count")
 ```
+
+::: {.box .code}
+`geom_bar()` counts how often each bootstrap median occurred.
+:::
+
 
 ::: {.box .worked}
 **Problem.** Bootstrap a 90% CI for the median of 3, 5, 6, 7, 8, 9, 15.
@@ -84,6 +104,11 @@ v7 <- c(3, 5, 6, 7, 8, 9, 15)
 bmed <- replicate(5000, median(sample(v7, replace = TRUE)))
 quantile(bmed, c(0.05, 0.95))
 ```
+
+**The code:**
+
+For a 90% CI, take the 5th and 95th percentiles.
+
 
 **Answer:** Roughly 5 to 9. The interval for a median follows the middle values and ignores how extreme the 15 is.
 :::
@@ -101,6 +126,16 @@ c(estimate = mean(trt) - mean(ctl), quantile(boot_diff, c(0.025, 0.975)))
 t.test(trt, ctl)$conf.int
 ```
 
+::: {.box .code}
+Here's what each part does:
+
+- `st` keeps students with both values, and `ctl` and `trt` hold each group's scores.
+- Each repetition resamples **within** each group and records the difference in means.
+- The next line prints the actual difference next to the bootstrap 95% CI.
+- The last line gives the t-test's CI, for comparison.
+:::
+
+
 The bootstrap CI is almost identical to Welch's t interval. When the formula's assumptions hold, both agree; when they don't, the bootstrap is usually the safer choice.
 
 ::: {.box .mistake}
@@ -117,6 +152,11 @@ bd <- replicate(5000, mean(sample(ga, replace = TRUE)) - mean(sample(gb, replace
 quantile(bd, c(0.025, 0.975))
 t.test(ga, gb)$conf.int
 ```
+
+**The code:**
+
+Resample each group separately, record the difference, and take the middle 95%.
+
 
 **Answer:** The bootstrap CI (about 1 to 3) is narrower than the t-test's (about 0.6 to 3.4), because with 4 values per group the bootstrap underestimates the spread. For tiny groups, prefer the t interval.
 :::
@@ -160,12 +200,26 @@ obs
 mean(abs(perm) >= abs(obs))      # two-sided p-value
 ```
 
+::: {.box .code}
+Here's what each part does:
+
+- `obs` is the real difference in mean visits (CRMHL − control).
+- Each repetition shuffles the labels (`sample(cv$condition)`) and recomputes the difference, which shows what chance alone produces.
+- `obs` prints the real difference, and the last line is the p-value: the share of shuffles at least as far from 0.
+:::
+
+
 CRMHL students averaged about `r f(obs)` more visits, but shuffled labels produce a gap that big about `r round(100 * mean(abs(perm) >= abs(obs)))`% of the time. So there's no good evidence that the program changed the **number** of counselor visits. That fits with Chapter 16 in an interesting way: more CRMHL students sought help **at least once**, but the average count of visits barely moved. Different measures of "help-seeking" can tell different stories, which is why you should decide your main outcome in advance (Chapter 18).
 
 ```{r permhist, fig.height=3.5, fig.cap="The null distribution from 5,000 shuffles (blue), with the real difference (orange line). The p-value is the share of shuffles at least as far from zero as the orange line."}
 ggplot(data.frame(d = perm), aes(d)) + geom_histogram(bins = 40, fill = blue, colour = "white") + geom_vline(xintercept = c(-obs, obs), colour = orange, linewidth = 1.2, linetype = c(2, 1)) +
   labs(x = "Difference in mean visits after shuffling", y = "Count")
 ```
+
+::: {.box .code}
+Histogram of the shuffled differences, with lines at the real difference and its mirror image (both tails count).
+:::
+
 
 If no shuffle beats the real difference, report $p < 1/5000$ rather than 0.
 
@@ -192,6 +246,15 @@ perm_s <- replicate(5000, diff(tapply(sch$counselor_visits, sample(sch$condition
 c(difference = unname(obs_s), p = mean(abs(perm_s) >= abs(obs_s)))
 ```
 
+::: {.box .code}
+Here's what each part does:
+
+- `aggregate()` averages visits per school, giving one row per school.
+- The shuffle then swaps condition labels between **schools**, the level at which the study was randomized.
+- The last line prints the observed difference and the p-value.
+:::
+
+
 With only 20 schools there's much less information than 600 students suggest, so the school-level test is even less certain (p ≈ `r f(mean(abs(perm_s) >= abs(obs_s)))`). Chapter 20 explains why.
 
 ::: {.box .worked}
@@ -216,6 +279,15 @@ cv_rmse <- sapply(1:5, function(k) {
 })
 c(in_sample = sigma(lm(help_intent ~ stigma_post + family_support + condition, data = d)), cross_validated = mean(cv_rmse))
 ```
+
+::: {.box .code}
+Here's what each part does:
+
+- `fold` randomly assigns each student to one of 5 groups (folds).
+- For each fold `k`, the model is fitted on the other four folds (`fold != k`) and used to predict the held-out fold. The error is measured as RMSE: the square root of the mean squared prediction error.
+- The last line compares the in-sample error (`sigma()` of the model fitted to everyone) with the average cross-validated error.
+:::
+
 
 The cross-validated error is slightly larger: the honest estimate of how far off predictions for new students will be. With many predictors, the gap can be large, and that gap is **overfitting** (Chapter 1).
 

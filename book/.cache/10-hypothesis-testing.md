@@ -39,6 +39,11 @@ binom.test(9, 10, p = 0.5)$p.value
 
 
 
+**The code:**
+
+`binom.test(9, 10, p = 0.5)` asks how surprising 9 out of 10 is if the true chance is 0.5; `$p.value` shows just the p-value.
+
+
 **Answer:** p ≈ 0.021. We don't prove the coin is unfair; we say results this extreme would be surprising if it were fair.
 :::
 
@@ -68,6 +73,17 @@ c(difference = unname(diff), SE = unname(se), t = unname(diff / se))
 -0.42218289  0.05831982 -7.23909801 
 ```
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `tapply(x, group, mean, na.rm = TRUE)` averages `x` separately for each group, so `m` holds two means: control and CRMHL. The next line does the same for SDs (`s`).
+- `n` counts students with a score in each group: `!is.na()` is TRUE for answered, and `sum` counts the TRUEs.
+- `m["CRMHL"]` picks one group's value by name. `diff` is the difference in means (the signal).
+- `se` is the standard error of that difference, √(s₁²/n₁ + s₂²/n₂) (the noise).
+- The last line prints the difference, the SE and t = signal ÷ noise. `unname()` drops the leftover "CRMHL" labels so the output is tidy.
+:::
 
 
 The difference is more than **seven standard errors** away from zero. That's a strong signal.
@@ -118,6 +134,17 @@ mean(abs(shuffled) >= abs(obs))   # share of shuffles at least as extreme
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `d` keeps only students with a post-test score.
+- `obs` is the real difference: `tapply()` gives each group's mean and `diff()` subtracts them.
+- `sample(d$condition)` shuffles the group labels at random. Recomputing the difference with shuffled labels, 5,000 times (`replicate`), shows what chance alone produces.
+- The histogram shows the shuffled differences, with the real one as an orange line.
+- The last line is the p-value: the share of shuffles at least as far from 0 as the real difference (`abs()` ignores the sign).
+:::
+
+
 Not one of the 5,000 shuffles came close to the real difference, so the p-value is less than 1 in 5,000. If the program did nothing, a gap this large would almost never happen by chance.
 
 ::: {.box .worked}
@@ -138,6 +165,11 @@ mean(abs(sh) >= 1.8)
 [1] 0.008
 ```
 
+
+
+**The code:**
+
+Each repetition shuffles the labels (`sample(grp)`) and recomputes mean A − mean B. The last line is the share at least as extreme as 1.8.
 
 
 **Answer:** Fewer than 1 in 100 shuffles (p ≈ 0.008). If method didn't matter, a gap of 1.8 would be very unusual.
@@ -171,6 +203,11 @@ mean in group control   mean in group CRMHL
 
 
 
+::: {.box .code}
+`t.test(outcome ~ group, data = ...)` compares the outcome between the two groups. Read `~` as "by": stigma by condition. The output shows t, the degrees of freedom, the p-value, a 95% CI for the difference and each group's mean.
+:::
+
+
 Read the output: $t = 7.24$ (R puts control first, so its sign is positive here), $df \approx 562$, and the p-value is tiny ($1.5 \times 10^{-12}$). The 95% confidence interval for the difference runs from about 0.31 to 0.54 points. In a paper you'd write: *t*(562) = 7.24, *p* < .001.
 
 ::: {.box .worked}
@@ -198,6 +235,11 @@ mean of x mean of y
       7.6       5.8 
 ```
 
+
+
+**The code:**
+
+Two vectors give a two-group t-test; `var.equal = TRUE` uses the classic pooled-variance version, matching the hand calculation.
 
 
 1. $t = 2.85$, matching the hand calculation, with $df = 5 + 5 - 2 = 8$.
@@ -242,6 +284,16 @@ mean(p_null < 0.05)
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `rnorm(30)` makes 30 random values with mean 0. Two such groups truly don't differ, so H₀ is true.
+- Each repetition runs a t-test and keeps only `$p.value`; `replicate(5000, ...)` does 5,000 fake studies.
+- `fill = p < 0.05` colours the bars below 0.05 differently.
+- `mean(p_null < 0.05)` is the share of false alarms, close to 5%.
+:::
+
+
 ::: {.box .worked}
 **Problem.** With $\alpha = 0.05$, decide for each: (a) $p = 0.022$; (b) $p = 0.051$; (c) $p = 0.0004$.
 
@@ -284,6 +336,14 @@ t.test(survey$sleep_hrs, mu = 8, alternative = "less")$p.value      # one-tailed
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `mu = 8` tests whether the mean differs from 8.
+- `alternative = "less"` makes it a one-tailed test: is the mean **less** than 8?
+:::
+
+
 Same data, opposite conclusions at $\alpha = 0.05$. That's exactly why the tail must be chosen in advance.
 
 ::: {.box .worked}
@@ -316,6 +376,11 @@ pt(-1.80, df = 30)
 [1] 0.04096253
 ```
 
+
+
+**The code:**
+
+`pt(-1.80, df = 30)` is the area below t = −1.80 (one tail); doubling it gives the two-tailed p.
 
 
 **Answer:** 0.041. A one-tailed test is only honest if the direction was chosen **before** seeing the data, and you'd ignore a result in the other direction.
@@ -378,6 +443,11 @@ NOTE: n is number in *each* group
 
 
 
+::: {.box .code}
+Give `power.t.test()` everything except one quantity and it solves for the missing one. Here n is missing: `delta` is the difference you hope to detect, `sd` the spread, `power` the chance of detecting it and `sig.level` the α.
+:::
+
+
 About 176 per group. And if you only had 50 per group?
 
 
@@ -392,6 +462,11 @@ power.t.test(n = 50, delta = 0.3, sd = 1, sig.level = 0.05)$power
 [1] 0.3175171
 ```
 
+
+
+::: {.box .code}
+Now n is given and power is missing, so R calculates power; `$power` prints just that number.
+:::
 
 
 Only about 32% power: you'd miss a real effect two times out of three.
@@ -409,6 +484,15 @@ ggplot(grid, aes(d, power, colour = factor(n))) + geom_hline(yintercept = 0.8, l
 
 ![Power to detect effects of different sizes (in SD units) with 20, 50 and 200 students per group. Small effects need big samples.](figures/ch10-powercurve-1.png)
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `expand.grid()` makes every combination of effect size (0 to 1 in steps of 0.02) and sample size (20, 50, 200).
+- `mapply()` runs `power.t.test()` on each row's pair of `d` and `n` and stores the power.
+- The plot draws one power curve per sample size, with a dashed line at 80%.
+:::
 
 
 ::: {.box .mistake}
@@ -430,6 +514,11 @@ power.t.test(delta = 0.5, sd = 1, power = 0.80)$n
 [1] 63.76576
 ```
 
+
+
+**The code:**
+
+Leave out `n` and R solves for it; round up to whole students.
 
 
 **Answer:** 63.8, so round up to **64 per group** (128 total). For a small effect ($d = 0.2$) you'd need about 394 per group.
@@ -458,6 +547,11 @@ data.frame(tests = k, chance_of_a_false_alarm = round(1 - 0.95^k, 2))
 4    20                    0.64
 ```
 
+
+
+::: {.box .code}
+`1 - 0.95^k` is the chance of at least one false alarm in k tests; `data.frame()` lays the results out as a table.
+:::
 
 
 With 20 tests, a "significant" result is more likely than not even if nothing is real. The fixes:
@@ -505,6 +599,11 @@ round(p.adjust(p, method = "BH"), 3)
 
 
 
+::: {.box .code}
+`p.adjust()` corrects p-values for running several tests. `method` picks the correction: Bonferroni, Holm or Benjamini–Hochberg (`"BH"`). Compare each adjusted p with 0.05.
+:::
+
+
 ::: {.box .worked}
 **Problem.** You run 10 independent tests where nothing is going on, each at $\alpha = 0.05$. What's the chance of at least one false positive? What Bonferroni threshold would fix it?
 
@@ -536,6 +635,14 @@ unname(diff / s_pooled)
 [1] -0.6096411
 ```
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- The pooled SD formula, using the counts `n` and SDs `s` from earlier. `n[1]` and `s[1]` are the first group's values, `n[2]` and `s[2]` the second's.
+- `diff / s_pooled` is Cohen's d: the difference in SD units.
+:::
 
 
 The program lowered stigma by about 0.6 standard deviations. Cohen's rough guide calls 0.2 small, 0.5 medium and 0.8 large, but compare with similar programs in your field: in school prevention research, effects of 0.2 to 0.3 are typical and can matter a lot when a whole district is involved.

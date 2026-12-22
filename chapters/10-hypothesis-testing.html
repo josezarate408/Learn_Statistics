@@ -40,6 +40,8 @@
 </ol>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">binom.test</span>(<span class="dv">9</span>, <span class="dv">10</span>, <span class="at">p =</span> <span class="fl">0.5</span>)<span class="sc">$</span>p.value</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.02148438</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>binom.test(9, 10, p = 0.5)</code> asks how surprising 9 out of 10 is if the true chance is 0.5; <code>$p.value</code> shows just the p-value.</p>
 <p><strong>Answer:</strong> p ≈ 0.021. We don’t prove the coin is unfair; we say results this extreme would be surprising if it were fair.</p>
 </div>
 <h2 id="the-test-statistic-signal-over-noise"><span class="secno">10.2</span> The test statistic: signal over noise<a class="hlink" href="#the-test-statistic-signal-over-noise" aria-label="Link to this section">#</a></h2>
@@ -54,6 +56,16 @@
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">difference =</span> <span class="fu">unname</span>(diff), <span class="at">SE =</span> <span class="fu">unname</span>(se), <span class="at">t =</span> <span class="fu">unname</span>(diff <span class="sc">/</span> se))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code> difference          SE           t 
 -0.42218289  0.05831982 -7.23909801 </code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>tapply(x, group, mean, na.rm = TRUE)</code> averages <code>x</code> separately for each group, so <code>m</code> holds two means: control and CRMHL. The next line does the same for SDs (<code>s</code>).</li>
+<li><code>n</code> counts students with a score in each group: <code>!is.na()</code> is TRUE for answered, and <code>sum</code> counts the TRUEs.</li>
+<li><code>m["CRMHL"]</code> picks one group’s value by name. <code>diff</code> is the difference in means (the signal).</li>
+<li><code>se</code> is the standard error of that difference, √(s₁²/n₁ + s₂²/n₂) (the noise).</li>
+<li>The last line prints the difference, the SE and t = signal ÷ noise. <code>unname()</code> drops the leftover “CRMHL” labels so the output is tidy.</li>
+</ul>
+</div>
 <p>The difference is more than <strong>seven standard errors</strong> away from zero. That’s a strong signal.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> Two study methods: method A scores 7, 8, 6, 9, 8 (mean 7.6) and method B scores 5, 6, 5, 7, 6 (mean 5.8). Compute the signal, the noise and their ratio.</p>
@@ -101,6 +113,16 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 </figure>
 <div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(<span class="fu">abs</span>(shuffled) <span class="sc">&gt;=</span> <span class="fu">abs</span>(obs))   <span class="co"># share of shuffles at least as extreme</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>d</code> keeps only students with a post-test score.</li>
+<li><code>obs</code> is the real difference: <code>tapply()</code> gives each group’s mean and <code>diff()</code> subtracts them.</li>
+<li><code>sample(d$condition)</code> shuffles the group labels at random. Recomputing the difference with shuffled labels, 5,000 times (<code>replicate</code>), shows what chance alone produces.</li>
+<li>The histogram shows the shuffled differences, with the real one as an orange line.</li>
+<li>The last line is the p-value: the share of shuffles at least as far from 0 as the real difference (<code>abs()</code> ignores the sign).</li>
+</ul>
+</div>
 <p>Not one of the 5,000 shuffles came close to the real difference, so the p-value is less than 1 in 5,000. If the program did nothing, a gap this large would almost never happen by chance.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> Using the same scores, shuffle the “A”/“B” labels 10,000 times. How often is the shuffled difference at least as big as 1.8?</p>
@@ -109,6 +131,8 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>sh <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">10000</span>, { g <span class="ot">&lt;-</span> <span class="fu">sample</span>(grp); <span class="fu">mean</span>(sc[g <span class="sc">==</span> <span class="st">&quot;A&quot;</span>]) <span class="sc">-</span> <span class="fu">mean</span>(sc[g <span class="sc">==</span> <span class="st">&quot;B&quot;</span>]) })</span>
 <span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(<span class="fu">abs</span>(sh) <span class="sc">&gt;=</span> <span class="fl">1.8</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.008</code></pre>
+<p><strong>The code:</strong></p>
+<p>Each repetition shuffles the labels (<code>sample(grp)</code>) and recomputes mean A − mean B. The last line is the share at least as extreme as 1.8.</p>
 <p><strong>Answer:</strong> Fewer than 1 in 100 shuffles (p ≈ 0.008). If method didn’t matter, a gap of 1.8 would be very unusual.</p>
 </div>
 <h3 id="the-usual-way-the-t-test"><span class="secno">10.3.1</span> The usual way: the t-test<a class="hlink" href="#the-usual-way-the-t-test" aria-label="Link to this section">#</a></h3>
@@ -125,6 +149,9 @@ alternative hypothesis: true difference in means between group control and group
 sample estimates:
 mean in group control   mean in group CRMHL 
              2.863879              2.441696 </code></pre>
+<div class="box code">
+<p><code>t.test(outcome ~ group, data = ...)</code> compares the outcome between the two groups. Read <code>~</code> as “by”: stigma by condition. The output shows t, the degrees of freedom, the p-value, a 95% CI for the difference and each group’s mean.</p>
+</div>
 <p>Read the output: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7.24</span></span></span></span> (R puts control first, so its sign is positive here), <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">df</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">562</span></span></span></span>, and the p-value is tiny (<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">12</span></span></span></span></span></span></span></span></span></span></span></span>). The 95% confidence interval for the difference runs from about 0.31 to 0.54 points. In a paper you’d write: <em>t</em>(562) = 7.24, <em>p</em> &lt; .001.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> Run the t-test on the same scores and compare with the hand calculation and the shuffle.</p>
@@ -140,6 +167,8 @@ alternative hypothesis: true difference in means is not equal to 0
 sample estimates:
 mean of x mean of y 
       7.6       5.8 </code></pre>
+<p><strong>The code:</strong></p>
+<p>Two vectors give a two-group t-test; <code>var.equal = TRUE</code> uses the classic pooled-variance version, matching the hand calculation.</p>
 <ol type="1">
 <li><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2.85</span></span></span></span>, matching the hand calculation, with <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">df</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8</span></span></span></span>.</li>
 <li><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.022</span></span></span></span>. The shuffle gave 0.008. With only 10 scores the two methods can disagree a little, but both say a gap this big is unlikely to be chance.</li>
@@ -163,6 +192,15 @@ mean of x mean of y
 </figure>
 <div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(p_null <span class="sc">&lt;</span> <span class="fl">0.05</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.0474</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>rnorm(30)</code> makes 30 random values with mean 0. Two such groups truly don’t differ, so H₀ is true.</li>
+<li>Each repetition runs a t-test and keeps only <code>$p.value</code>; <code>replicate(5000, ...)</code> does 5,000 fake studies.</li>
+<li><code>fill = p &lt; 0.05</code> colours the bars below 0.05 differently.</li>
+<li><code>mean(p_null &lt; 0.05)</code> is the share of false alarms, close to 5%.</li>
+</ul>
+</div>
 <div class="box worked">
 <p><strong>Problem.</strong> With <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.05</span></span></span></span>, decide for each: (a) <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.022</span></span></span></span>; (b) <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.051</span></span></span></span>; (c) <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.0004</span></span></span></span>.</p>
 <ol type="1">
@@ -185,6 +223,13 @@ mean of x mean of y
 <pre class="output" aria-label="R output"><code>[1] 0.07546377</code></pre>
 <div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(survey<span class="sc">$</span>sleep_hrs, <span class="at">mu =</span> <span class="dv">8</span>, <span class="at">alternative =</span> <span class="st">&quot;less&quot;</span>)<span class="sc">$</span>p.value      <span class="co"># one-tailed: is it less than 8?</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.03773189</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>mu = 8</code> tests whether the mean differs from 8.</li>
+<li><code>alternative = "less"</code> makes it a one-tailed test: is the mean <strong>less</strong> than 8?</li>
+</ul>
+</div>
 <p>Same data, opposite conclusions at <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.05</span></span></span></span>. That’s exactly why the tail must be chosen in advance.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> A two-tailed test gives <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.80</span></span></span></span> with 30 df, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.082</span></span></span></span>. What would the one-tailed p be if you had predicted, in advance, that the difference would be positive?</p>
@@ -196,6 +241,8 @@ mean of x mean of y
 <pre class="output" aria-label="R output"><code>[1] 0.08192507</code></pre>
 <div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pt</span>(<span class="sc">-</span><span class="fl">1.80</span>, <span class="at">df =</span> <span class="dv">30</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.04096253</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>pt(-1.80, df = 30)</code> is the area below t = −1.80 (one tail); doubling it gives the two-tailed p.</p>
 <p><strong>Answer:</strong> 0.041. A one-tailed test is only honest if the direction was chosen <strong>before</strong> seeing the data, and you’d ignore a result in the other direction.</p>
 </div>
 <h2 id="two-ways-to-be-wrong"><span class="secno">10.6</span> Two ways to be wrong<a class="hlink" href="#two-ways-to-be-wrong" aria-label="Link to this section">#</a></h2>
@@ -258,9 +305,15 @@ mean of x mean of y
     alternative = two.sided
 
 NOTE: n is number in *each* group</code></pre>
+<div class="box code">
+<p>Give <code>power.t.test()</code> everything except one quantity and it solves for the missing one. Here n is missing: <code>delta</code> is the difference you hope to detect, <code>sd</code> the spread, <code>power</code> the chance of detecting it and <code>sig.level</code> the α.</p>
+</div>
 <p>About 176 per group. And if you only had 50 per group?</p>
 <div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">power.t.test</span>(<span class="at">n =</span> <span class="dv">50</span>, <span class="at">delta =</span> <span class="fl">0.3</span>, <span class="at">sd =</span> <span class="dv">1</span>, <span class="at">sig.level =</span> <span class="fl">0.05</span>)<span class="sc">$</span>power</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.3175171</code></pre>
+<div class="box code">
+<p>Now n is given and power is missing, so R calculates power; <code>$power</code> prints just that number.</p>
+</div>
 <p>Only about 32% power: you’d miss a real effect two times out of three.</p>
 <div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>grid <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">d =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="at">by =</span> <span class="fl">0.02</span>), <span class="at">n =</span> <span class="fu">c</span>(<span class="dv">20</span>, <span class="dv">50</span>, <span class="dv">200</span>))</span>
 <span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>grid<span class="sc">$</span>power <span class="ot">&lt;-</span> <span class="fu">mapply</span>(<span class="cf">function</span>(d, n) <span class="fu">power.t.test</span>(<span class="at">n =</span> n, <span class="at">delta =</span> d, <span class="at">sd =</span> <span class="dv">1</span>)<span class="sc">$</span>power, grid<span class="sc">$</span>d, grid<span class="sc">$</span>n)</span>
@@ -270,6 +323,14 @@ NOTE: n is number in *each* group</code></pre>
 <img loading="lazy" src="../figures/ch10-powercurve-1.png" alt="Power to detect effects of different sizes (in SD units) with 20, 50 and 200 students per group. Small effects need big samples." />
 <figcaption><span class="caption-number">Fig. 10.3 </span>Power to detect effects of different sizes (in SD units) with 20, 50 and 200 students per group. Small effects need big samples.</figcaption>
 </figure>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>expand.grid()</code> makes every combination of effect size (0 to 1 in steps of 0.02) and sample size (20, 50, 200).</li>
+<li><code>mapply()</code> runs <code>power.t.test()</code> on each row’s pair of <code>d</code> and <code>n</code> and stores the power.</li>
+<li>The plot draws one power curve per sample size, with a dashed line at 80%.</li>
+</ul>
+</div>
 <div class="box mistake">
 <p>Low-powered studies don’t just miss effects. When they do reach significance, they tend to <strong>exaggerate</strong> the effect, because only lucky overestimates cross the line (the winner’s curse from Chapter 1). Plan sample sizes with a power analysis <strong>before</strong> collecting data. Chapter 20 shows how clustering (students in schools) reduces power even more.</p>
 </div>
@@ -277,6 +338,8 @@ NOTE: n is number in *each* group</code></pre>
 <p><strong>Problem.</strong> You expect a medium effect (<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.5</span></span></span></span>). How many students per group do you need for 80% power at <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.05</span></span></span></span>?</p>
 <div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">power.t.test</span>(<span class="at">delta =</span> <span class="fl">0.5</span>, <span class="at">sd =</span> <span class="dv">1</span>, <span class="at">power =</span> <span class="fl">0.80</span>)<span class="sc">$</span>n</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 63.76576</code></pre>
+<p><strong>The code:</strong></p>
+<p>Leave out <code>n</code> and R solves for it; round up to whole students.</p>
 <p><strong>Answer:</strong> 63.8, so round up to <strong>64 per group</strong> (128 total). For a small effect (<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.2</span></span></span></span>) you’d need about 394 per group.</p>
 </div>
 <h2 id="running-many-tests"><span class="secno">10.7</span> Running many tests<a class="hlink" href="#running-many-tests" aria-label="Link to this section">#</a></h2>
@@ -289,6 +352,9 @@ NOTE: n is number in *each* group</code></pre>
 2     5                    0.23
 3    10                    0.40
 4    20                    0.64</code></pre>
+<div class="box code">
+<p><code>1 - 0.95^k</code> is the chance of at least one false alarm in k tests; <code>data.frame()</code> lays the results out as a table.</p>
+</div>
 <p>With 20 tests, a “significant” result is more likely than not even if nothing is real. The fixes:</p>
 <ul>
 <li><strong>Bonferroni</strong>: test each at <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span></span></span></span>. Simple but strict.</li>
@@ -302,6 +368,9 @@ NOTE: n is number in *each* group</code></pre>
 <pre class="output" aria-label="R output"><code>[1] 0.005 0.048 0.063 0.080 0.300</code></pre>
 <div class="sourceCode" id="cb38"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">p.adjust</span>(p, <span class="at">method =</span> <span class="st">&quot;BH&quot;</span>), <span class="dv">3</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.005 0.030 0.035 0.050 0.300</code></pre>
+<div class="box code">
+<p><code>p.adjust()</code> corrects p-values for running several tests. <code>method</code> picks the correction: Bonferroni, Holm or Benjamini–Hochberg (<code>"BH"</code>). Compare each adjusted p with 0.05.</p>
+</div>
 <div class="box worked">
 <p><strong>Problem.</strong> You run 10 independent tests where nothing is going on, each at <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.05</span></span></span></span>. What’s the chance of at least one false positive? What Bonferroni threshold would fix it?</p>
 <ol type="1">
@@ -318,6 +387,13 @@ NOTE: n is number in *each* group</code></pre>
 <div class="sourceCode" id="cb40"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>s_pooled <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(((n[<span class="dv">1</span>] <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> s[<span class="dv">1</span>]<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> (n[<span class="dv">2</span>] <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> s[<span class="dv">2</span>]<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (<span class="fu">sum</span>(n) <span class="sc">-</span> <span class="dv">2</span>))</span>
 <span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="fu">unname</span>(diff <span class="sc">/</span> s_pooled)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] -0.6096411</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li>The pooled SD formula, using the counts <code>n</code> and SDs <code>s</code> from earlier. <code>n[1]</code> and <code>s[1]</code> are the first group’s values, <code>n[2]</code> and <code>s[2]</code> the second’s.</li>
+<li><code>diff / s_pooled</code> is Cohen’s d: the difference in SD units.</li>
+</ul>
+</div>
 <p>The program lowered stigma by about 0.6 standard deviations. Cohen’s rough guide calls 0.2 small, 0.5 medium and 0.8 large, but compare with similar programs in your field: in school prevention research, effects of 0.2 to 0.3 are typical and can matter a lot when a whole district is involved.</p>
 <div class="box remember">
 <p><strong>Statistically significant</strong> means “probably not zero.” <strong>Practically significant</strong> means “big enough to matter.” A drug that lowers blood pressure by 0.1 points could be statistically significant in a study of 100,000 people and medically useless. Always ask: how big is it, and does that size matter?</p>

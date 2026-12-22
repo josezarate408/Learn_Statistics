@@ -50,12 +50,28 @@ h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">p_hat =</span> p_hat, <span class="at">z =</span> z, <span class="at">p_value =</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">pnorm</span>(<span class="sc">-</span><span class="fu">abs</span>(z)))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>       p_hat            z      p_value 
 0.3173758865 3.6952464513 0.0002196736 </code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>p_hat</code> is the sample proportion.</li>
+<li><code>se</code> is the standard error <strong>if H₀ is true</strong> (p = 0.25), so it uses 0.25 rather than <code>p_hat</code>.</li>
+<li><code>z</code> is the formula above.</li>
+<li><code>2 * pnorm(-abs(z))</code> is the two-tailed p-value: the area beyond −|z|, doubled to count both tails.</li>
+</ul>
+</div>
 <p>Our sample is 3.7 standard errors above 25%, with p = 0.0002. Students like these seek help more often than the old benchmark. (For proportions we use the normal curve, z, rather than t, because the spread comes from the proportion itself; there’s no separate SD to estimate.)</p>
 <p>R’s <code>prop.test()</code> does the same test. For small samples, use the <strong>exact</strong> binomial test, <code>binom.test()</code>, which doesn’t rely on the normal approximation:</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.test</span>(<span class="dv">179</span>, <span class="dv">564</span>, <span class="at">p =</span> <span class="fl">0.25</span>, <span class="at">correct =</span> <span class="cn">FALSE</span>)<span class="sc">$</span>p.value</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.0002196736</code></pre>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">binom.test</span>(<span class="dv">179</span>, <span class="dv">564</span>, <span class="at">p =</span> <span class="fl">0.25</span>)<span class="sc">$</span>p.value</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.0003124449</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>prop.test(successes, total, p = 0.25)</code> runs the same z-test; <code>correct = FALSE</code> turns off a small-sample adjustment so it matches the hand calculation.</li>
+<li><code>binom.test()</code> gives the exact version. Both lines print just the p-value (<code>$p.value</code>).</li>
+</ul>
+</div>
 <div class="box worked">
 <p><strong>Problem.</strong> Nationally, 25% of students seek help. In your sample of 100, 36 did. Is your school different?</p>
 <ol type="1">
@@ -87,6 +103,8 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 </ol>
 <div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.test</span>(<span class="dv">36</span>, <span class="dv">100</span>, <span class="at">p =</span> <span class="fl">0.25</span>, <span class="at">correct =</span> <span class="cn">FALSE</span>)<span class="sc">$</span>p.value</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.01107444</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>prop.test()</code> checks the hand calculation.</p>
 <p><strong>Answer:</strong> p = 0.011: your school’s 36% is significantly higher than 25%.</p>
 </div>
 <h2 id="comparing-two-proportions"><span class="secno">11.2</span> Comparing two proportions<a class="hlink" href="#comparing-two-proportions" aria-label="Link to this section">#</a></h2>
@@ -121,6 +139,14 @@ alternative hypothesis: two.sided
 sample estimates:
    prop 1    prop 2 
 0.3886926 0.2455516 </code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li>Line 1 stores each group’s proportion and the pooled proportion (both groups together).</li>
+<li>Line 2 is the two-proportion z formula above.</li>
+<li>Line 4 gives the same test with <code>prop.test()</code>: the first vector holds each group’s successes and the second each group’s totals.</li>
+</ul>
+</div>
 <p><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3.65</span></span></span></span>, p = 0.0003, and the 95% CI for the difference runs from about 7 to 22 percentage points. If the program did nothing, a gap this large would be very unusual.</p>
 <div class="box mistake">
 <p>These simple tests assume every student is independent. But whole <strong>schools</strong> were assigned to conditions, and students in the same school influence each other. Treating 564 students as independent makes the test overconfident. Chapter 20 shows the right analysis; for now, treat this p-value as optimistic.</p>
@@ -156,6 +182,8 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 </ol>
 <div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.test</span>(<span class="fu">c</span>(<span class="dv">45</span>, <span class="dv">30</span>), <span class="fu">c</span>(<span class="dv">100</span>, <span class="dv">100</span>), <span class="at">correct =</span> <span class="cn">FALSE</span>)<span class="sc">$</span>p.value</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.02845974</code></pre>
+<p><strong>The code:</strong></p>
+<p>Successes in each group, then each group’s total.</p>
 <p><strong>Answer:</strong> p = 0.028. CRMHL students sought help 15 percentage points more often.</p>
 </div>
 <h2 id="the-chi-square-idea-observed-versus-expected"><span class="secno">11.3</span> The chi-square idea: observed versus expected<a class="hlink" href="#the-chi-square-idea-observed-versus-expected" aria-label="Link to this section">#</a></h2>
@@ -190,6 +218,14 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 <pre class="output" aria-label="R output"><code>         English Spanish Tagalog Vietnamese Other
 observed     210     195      66         65    64
 expected     210     180      60         60    90</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>factor(..., levels = ...)</code> fixes the order of the five languages, and <code>table()</code> counts them.</li>
+<li><code>district</code> stores the expected shares, and <code>expected</code> turns them into expected counts out of 600.</li>
+<li><code>rbind()</code> stacks the observed and expected counts as two rows for easy comparison.</li>
+</ul>
+</div>
 <table>
 <thead>
 <tr class="header">
@@ -244,6 +280,9 @@ expected     210     180      60         60    90</code></pre>
 
 data:  observed
 X-squared = 9.7778, df = 4, p-value = 0.04434</code></pre>
+<div class="box code">
+<p><code>chisq.test(counts, p = shares)</code> runs the goodness-of-fit test: do the counts match these expected shares?</p>
+</div>
 <p><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">χ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord">4</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">9.78</span></span></span></span>, p = 0.044. The <strong>degrees of freedom</strong> are the number of categories minus 1 (once you know four counts and the total, the fifth is fixed). Most of the mismatch comes from the “Other” group: the sample has fewer of those students than the district does, which is worth noting when you describe how representative it is.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> A district is 50% grade 6, 30% grade 7, 20% grade 8. Your sample of 60 has 30, 20 and 10. Does it match?</p>
@@ -258,6 +297,8 @@ X-squared = 9.7778, df = 4, p-value = 0.04434</code></pre>
 
 data:  c(30, 20, 10)
 X-squared = 0.55556, df = 2, p-value = 0.7575</code></pre>
+<p><strong>The code:</strong></p>
+<p>Observed counts, then expected shares.</p>
 <p><strong>Answer:</strong> p = 0.76: the sample matches the district’s grade mix well.</p>
 </div>
 <h2 id="test-of-independence-are-two-variables-related"><span class="secno">11.5</span> Test of independence: are two variables related?<a class="hlink" href="#test-of-independence-are-two-variables-related" aria-label="Link to this section">#</a></h2>
@@ -268,6 +309,9 @@ X-squared = 0.55556, df = 2, p-value = 0.7575</code></pre>
             0   1
   control 212  69
   CRMHL   173 110</code></pre>
+<div class="box code">
+<p>Two columns in <code>table()</code> make a two-way table of counts: conditions in rows, sought help (0 = no, 1 = yes) in columns. Typing <code>tab</code> prints it.</p>
+</div>
 <p>If help-seeking had nothing to do with condition, both groups would seek help at the overall rate, 31.7%. The expected count for each cell is:</p>
 <p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">E</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.2519em;vertical-align:-0.8804em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">grand total</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">row total</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord text"><span class="mord">column total</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.8804em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
 <div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>chi <span class="ot">&lt;-</span> <span class="fu">chisq.test</span>(tab, <span class="at">correct =</span> <span class="cn">FALSE</span>)</span>
@@ -282,6 +326,14 @@ X-squared = 0.55556, df = 2, p-value = 0.7575</code></pre>
 
 data:  tab
 X-squared = 13.335, df = 1, p-value = 0.0002605</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>chisq.test(tab)</code> tests whether the table’s rows and columns are independent. The result is saved as <code>chi</code>.</li>
+<li><code>chi$expected</code> holds the expected counts, rounded to 1 decimal here.</li>
+<li>Typing <code>chi</code> prints χ², df and the p-value.</li>
+</ul>
+</div>
 <p>Expected: about 89.8 CRMHL students and 89.2 control students seeking help. Observed: 110 and 69. <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">χ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">13.34</span></span></span></span>, p &lt; .001. The degrees of freedom are <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord text"><span class="mord">rows</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord text"><span class="mord">columns</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>.</p>
 <div class="box fun">
 <p>For a 2×2 table, the chi-square test and the two-proportion z-test are the same test: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0085em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">χ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span>. Check: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">3.6</span><span class="mord"><span class="mord">5</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">13.3</span></span></span></span>.</p>
@@ -330,6 +382,8 @@ X-squared = 13.335, df = 1, p-value = 0.0002605</code></pre>
 
 data:  tab11
 X-squared = 16.667, df = 1, p-value = 4.456e-05</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>matrix()</code> fills down the columns: yes = 30 and 20, no = 10 and 40. <code>dimnames</code> adds the labels.</p>
 <p><strong>Answer:</strong> <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">χ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">16.67</span></span></span></span>, p &lt; .001: help-seeking depends on condition.</p>
 </div>
 <h3 id="which-cells-matter"><span class="secno">11.5.1</span> Which cells matter?<a class="hlink" href="#which-cells-matter" aria-label="Link to this section">#</a></h3>
@@ -339,6 +393,9 @@ X-squared = 16.667, df = 1, p-value = 4.456e-05</code></pre>
               0     1
   control  3.65 -3.65
   CRMHL   -3.65  3.65</code></pre>
+<div class="box code">
+<p><code>chi$stdres</code> holds the standardized residual for each cell. Values beyond about ±2 mark cells that differ most from independence.</p>
+</div>
 <p>With bigger tables, look at the residuals to tell the story (“grade 8 students sought help much more than expected”).</p>
 <div class="box worked">
 <p><strong>Problem.</strong> For the table above, which cells drive the result?</p>
@@ -347,6 +404,8 @@ X-squared = 16.667, df = 1, p-value = 4.456e-05</code></pre>
 <pre class="output" aria-label="R output"><code>          yes    no
 CRMHL    4.08 -4.08
 control -4.08  4.08</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>$stdres</code> pulls the standardized residuals from the test.</p>
 <ol type="1">
 <li>Standardized residuals beyond about ±2 mark cells that differ a lot from expected.</li>
 <li>CRMHL–yes is +4.08 (far more than expected); control–yes is −4.08 (far fewer).</li>
@@ -366,6 +425,9 @@ s76,-153,76,-153s77,-151,77,-151c0.7,0.7,35.7,202,105,604c67.3,400.7,102,602.7,1
 <div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sqrt</span>(chi<span class="sc">$</span>statistic <span class="sc">/</span> (<span class="fu">sum</span>(tab) <span class="sc">*</span> (<span class="fu">min</span>(<span class="fu">dim</span>(tab)) <span class="sc">-</span> <span class="dv">1</span>)))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>X-squared 
 0.1537636 </code></pre>
+<div class="box code">
+<p>Cramér’s V: <code>chi$statistic</code> is χ², <code>sum(tab)</code> is N, and <code>min(dim(tab))</code> is the smaller of the number of rows and columns.</p>
+</div>
 <p>V = 0.15, small by the usual rough guide (0.1 small, 0.3 medium, 0.5 large). But for a 2×2 table, numbers that readers understand are often better:</p>
 <ul>
 <li><strong>Risk difference</strong>: 38.9% − 24.6% = <strong>14.3 percentage points</strong>.</li>
@@ -382,6 +444,15 @@ s76,-153,76,-153s77,-151,77,-151c0.7,0.7,35.7,202,105,604c67.3,400.7,102,602.7,1
 <img loading="lazy" src="../figures/ch11-rates-1.png" alt="Help-seeking by condition with 95% confidence intervals." />
 <figcaption><span class="caption-number">Fig. 11.1 </span>Help-seeking by condition with 95% confidence intervals.</figcaption>
 </figure>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>r</code> is a small table of counts per condition.</li>
+<li><code>mapply()</code> runs <code>prop.test()</code> on each condition’s count and total and keeps the CI; <code>t()</code> turns the result so each row is one condition.</li>
+<li>The third line adds the proportion and the CI’s ends as columns.</li>
+<li><code>geom_col()</code> draws the bars and <code>geom_errorbar(aes(ymin, ymax))</code> the CI whiskers. Everything is × 100 to show percentages.</li>
+</ul>
+</div>
 <div class="box worked">
 <p><strong>Problem.</strong> Compute Cramér’s V for <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0085em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">χ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">16.67</span></span></span></span>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">100</span></span></span></span>, in a 2 × 2 table.</p>
 <ol type="1">
@@ -430,6 +501,13 @@ program      3      8
 control      9      2</code></pre>
 <div class="sourceCode" id="cb38"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fisher.test</span>(small)<span class="sc">$</span>p.value</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.02997312</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>matrix(c(...), nrow = 2)</code> builds a 2 × 2 table, filling <strong>down the columns</strong> first. <code>dimnames</code> labels the rows and columns.</li>
+<li><code>fisher.test()</code> runs Fisher’s exact test, which is accurate even with small counts.</li>
+</ul>
+</div>
 <ul>
 <li><strong>Paired yes/no data.</strong> If the same students answered yes/no twice (before and after), the answers aren’t independent. Use <strong>McNemar’s test</strong>, which focuses on the students who changed:</li>
 </ul>
@@ -447,6 +525,9 @@ before yes no
 data:  before_after
 McNemar&#39;s chi-squared = 7.7576, df = 1, p-value =
 0.005349</code></pre>
+<div class="box code">
+<p>The same student is in both “before” and “after”, so <code>mcnemar.test()</code> is used. It looks only at students who changed their answer.</p>
+</div>
 <div class="box mistake">
 <p>R applies <strong>Yates’ continuity correction</strong> to 2×2 tables by default (<code>correct = TRUE</code>), which makes the test a little conservative. Many statisticians prefer <code>correct = FALSE</code>, or Fisher’s exact test for small samples. Say which you used.</p>
 </div>
@@ -458,6 +539,8 @@ McNemar&#39;s chi-squared = 7.7576, df = 1, p-value =
 </ol>
 <div class="sourceCode" id="cb44"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fisher.test</span>(<span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">4</span>), <span class="at">nrow =</span> <span class="dv">2</span>))<span class="sc">$</span>p.value</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.2063492</code></pre>
+<p><strong>The code:</strong></p>
+<p>Build the 2 × 2 table inline and run Fisher’s exact test.</p>
 <p><strong>Answer:</strong> p = 0.21. Despite 80% vs 20%, five students per group is too few to be confident.</p>
 </div>
 <h2 id="summary"><span class="secno">11.8</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>

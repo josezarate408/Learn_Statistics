@@ -16,6 +16,14 @@ colSums(is.na(survey))[colSums(is.na(survey)) > 0]
 mean(complete.cases(survey))
 ```
 
+::: {.box .code}
+Here's what each part does:
+
+- Line 1 counts missing values per column and shows only columns with at least one.
+- `complete.cases()` is TRUE for rows with nothing missing, so its mean is the share of complete students.
+:::
+
+
 Thirty-six students have no post-test at all (they left or were absent), and another `r sum(is.na(survey$help_intent)) - 36` skipped the help-seeking questions. By default, R's modelling functions silently drop any row with a missing value (**listwise deletion** or **complete-case analysis**). Whether that's a problem depends on **why** the data are missing.
 
 ::: {.box .worked}
@@ -60,6 +68,15 @@ round(summary(glm(skipped ~ condition + family_support + stigma_pre, family = bi
 with(pres, tapply(family_support, skipped, mean))
 ```
 
+::: {.box .code}
+Here's what each part does:
+
+- `pres` keeps students who took the post-test, and `skipped` is TRUE if they left `help_intent` blank.
+- The logistic regression (`glm(..., family = binomial)`) asks which observed variables predict skipping; `round(..., 3)` tidies the coefficient table.
+- The last line compares average family support for skippers (TRUE) and answerers (FALSE).
+:::
+
+
 Students with **lower family support** were more likely to skip (and skipping differed by condition too). So the data are **not** MCAR. Students who answered had more family support, and since family support relates to willingness to seek help, the complete cases are a slightly rosier group.
 
 ::: {.box .worked}
@@ -83,6 +100,14 @@ x_mean <- ifelse(is.na(x), mean(x, na.rm = TRUE), x)
 c(sd_observed = sd(x, na.rm = TRUE), sd_after_mean_imputation = sd(x_mean))
 ```
 
+::: {.box .code}
+Here's what each part does:
+
+- `ifelse(is.na(x), mean(...), x)` fills every blank with the average: mean imputation.
+- The last line compares the SD before and after. It shrinks, because the filled-in values add no spread.
+:::
+
+
 ::: {.box .worked}
 **Problem.** Scores: 2, 4, 6, NA, NA. Fill the NAs with the mean and compare the SD before and after.
 
@@ -92,6 +117,11 @@ c(sd_observed = sd(x, na.rm = TRUE), sd_after_mean_imputation = sd(x_mean))
 ```{r}
 sd(c(2, 4, 6)); sd(c(2, 4, 6, 4, 4))
 ```
+
+**The code:**
+
+SD before and after filling two blanks with the mean (4).
+
 
 **Answer:** The SD shrinks from 2 to 1.41. Mean imputation makes data look less variable, and results more certain, than they are.
 :::
@@ -121,6 +151,17 @@ pooled <- pool(with(imp, lm(help_intent ~ condition)))
 summary(pooled)[, c("term", "estimate", "std.error", "p.value")]
 summary(lm(help_intent ~ condition, data = survey))$coefficients[, c(1, 2, 4)]
 ```
+
+::: {.box .code}
+Here's what each part does:
+
+- `library(mice)` switches on the mice package (`suppressMessages()` hides its startup notes).
+- `vars` keeps the variables used to predict the missing values.
+- `mice(vars, m = 20)` makes 20 completed copies of the data, each with different plausible values filled in. `seed` makes it repeatable, and `printFlag = FALSE` hides progress messages.
+- `with(imp, lm(...))` fits the model on all 20 copies, and `pool()` combines the results with Rubin's rules.
+- The last two lines show the pooled result next to the complete-case regression.
+:::
+
 
 Here the two answers are close, which is reassuring. MI matters most when lots of data are missing or missingness is strongly tied to the outcome. Include in the imputation model every variable you'll analyse plus any that predict missingness (**auxiliary variables**), like family support here.
 
@@ -156,12 +197,26 @@ k <- 4
 k / (k - 1) * (1 - sum(apply(items, 2, var)) / var(rowSums(items)))
 ```
 
+::: {.box .code}
+Here's what each part does:
+
+- `items` keeps the four stigma items for students who answered all of them.
+- `cor(items)` shows how the items correlate with each other.
+- The last line is the alpha formula. `apply(items, 2, var)` gives each item's variance (the `2` means "by column"), and `var(rowSums(items))` is the variance of the total score.
+:::
+
+
 Alpha is about `r f(4 / 3 * (1 - sum(apply(items, 2, var)) / var(rowSums(items))))`. Rough guides: above .70 is acceptable for research, above .80 good, above .90 needed for decisions about individual students. The `psych` package also gives **item–total correlations**: how well each item agrees with the rest.
 
 ```{r}
 a <- psych::alpha(items)
 round(a$item.stats[, c("r.drop", "mean", "sd")], 2)
 ```
+
+::: {.box .code}
+`psych::alpha()` computes alpha and item statistics. `a$item.stats` holds them; `r.drop` is each item's correlation with the total of the **other** items.
+:::
+
 
 ::: {.box .mistake}
 **Alpha is not proof of "one thing".** It rises just by adding more items, and it assumes every item is equally good. **McDonald's omega** relaxes that assumption. And a reliable measure isn't necessarily **valid**.
@@ -188,6 +243,11 @@ items3 <- data.frame(i1 = c(4, 5, 3, 4), i2 = c(3, 4, 3, 5), i3 = c(4, 5, 2, 4))
 psych::alpha(items3)$total$raw_alpha
 ```
 
+**The code:**
+
+`psych::alpha()` computes alpha; `$total$raw_alpha` pulls out just the alpha value.
+
+
 **Answer:** α = 0.82, good internal consistency.
 :::
 
@@ -203,6 +263,11 @@ A bathroom scale that always reads 5 pounds too heavy is **reliable** (consisten
 ```{r}
 round(cor(survey$stigma_post, survey[, c("help_intent", "sleep_hrs")], use = "pairwise"), 2)
 ```
+
+::: {.box .code}
+Correlate stigma with two other variables at once. `use = "pairwise"` uses every student who has both values for each pair.
+:::
+
 
 ::: {.box .worked}
 **Problem.** A new stigma scale correlates −0.44 with willingness to seek help, 0.70 with an established stigma scale, and −0.03 with sleep. Label each as validity evidence.
@@ -236,6 +301,16 @@ cfa_fit <- cfa("stigma =~ stig1 + stig2 + stig3 + stig4", data = survey)
 standardizedSolution(cfa_fit)[1:4, c("lhs", "op", "rhs", "est.std")]
 round(fitMeasures(cfa_fit, c("chisq", "df", "pvalue", "cfi", "tli", "rmsea", "srmr")), 3)
 ```
+
+::: {.box .code}
+Here's what each part does:
+
+- `library(lavaan)` switches on the lavaan package for latent variable models.
+- In the model text, `=~` means "is measured by": the latent factor `stigma` is measured by the four items.
+- `standardizedSolution()` gives the standardized loadings (`est.std`); `[1:4, ...]` shows the four loading rows.
+- `fitMeasures()` gives fit indices: χ², CFI, TLI, RMSEA and SRMR.
+:::
+
 
 The standardized loadings are all similar and fairly strong. Fit indices tell you whether the model reproduces the item correlations:
 
@@ -272,6 +347,21 @@ sem_fit <- sem(model, data = survey, missing = "fiml")
 pe <- parameterEstimates(sem_fit)
 pe[pe$label %in% c("a", "b", "c", "indirect"), c("label", "est", "se", "pvalue", "ci.lower", "ci.upper")]
 ```
+
+::: {.box .code}
+The model is written as text between quotes:
+
+- `=~` defines the latent factor (as in the CFA).
+- `~` means "is predicted by". `a *`, `b *` and `c *` give each path a name.
+- `:=` defines a new quantity from named paths: the indirect effect `a * b`.
+
+Then:
+
+- `crmhl` is a 1/0 version of condition.
+- `sem(..., missing = "fiml")` fits the model, using every student's available data.
+- `parameterEstimates()` lists every estimate; the last line keeps only the four named ones, with estimate, SE, p-value and CI.
+:::
+
 
 - **a**: the program lowers latent stigma.
 - **b**: lower stigma goes with more willingness to seek help.

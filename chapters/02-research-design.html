@@ -364,6 +364,16 @@ Classify each: (a) zip code, (b) number of books read this year, (c) class rank,
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">September =</span> <span class="fu">mean</span>(sept[top]), <span class="at">May =</span> <span class="fu">mean</span>(may[top]))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>September       May 
  68.87137  60.01612 </code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>set.seed(3)</code> makes the random numbers the same each time you run it.</li>
+<li><code>rnorm(500, 50, 8)</code> makes 500 random numbers from a bell curve with mean 50 and SD 8: each student’s typical stress.</li>
+<li><code>sept</code> and <code>may</code> add a different bit of random luck (<code>rnorm(500, 0, 8)</code>) to the same typical level, like two test days.</li>
+<li><code>quantile(sept, 0.9)</code> is the score that 90% of students fall below. <code>sept &gt;= ...</code> is TRUE for the top 10%, saved as <code>top</code>.</li>
+<li><code>sept[top]</code> keeps only those students’ September scores and <code>may[top]</code> their May scores. <code>c(September = ..., May = ...)</code> prints both averages side by side with labels.</li>
+</ul>
+</div>
 <p><img loading="lazy" src="../figures/ch02-regmeanplot-1.png" /></p>
 <p>Those students “improved” by about 9 points without any help at all. If you had put them in a support group in September, you’d have been tempted to say the group worked. The only way to know is to compare with a similar group that didn’t get the program, which is exactly what a randomized control group gives you.</p>
 <div class="box mistake">
@@ -418,6 +428,15 @@ Classify each: (a) zip code, (b) number of books read this year, (c) class rank,
 <pre class="output" aria-label="R output"><code>[1] 7.99</code></pre>
 <div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(survey<span class="sc">$</span>sleep_hrs)      <span class="co"># mean of all 600, for comparison</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 7.913833</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>nrow(survey)</code> is the number of students (600).</li>
+<li><code>sample(600, 50)</code> picks 50 different row numbers at random, like drawing names from a hat. <code>set.seed(42)</code> makes the draw repeatable.</li>
+<li><code>survey[rows, ]</code> keeps just those 50 rows (all columns), saved as <code>my_sample</code>.</li>
+<li><code>mean(my_sample$sleep_hrs)</code> averages sleep in the sample; the last line averages it for all 600, for comparison.</li>
+</ul>
+</div>
 <div class="box worked">
 <p><strong>Problem.</strong> A school has 600 students: 300 in grade 6, 200 in grade 7, 100 in grade 8. You can survey 60. How many from each grade with a <strong>stratified</strong> sample that matches the school?</p>
 <ol type="1">
@@ -515,15 +534,37 @@ A principal posts a survey on the school’s social media and gets 1,200 respons
  $ sleep_hrs  : num  6.4 8.5 10 8.9 9.2 10.1 7.5 6.6 9.2 6.2 ...
  $ first_gen  : logi  TRUE FALSE FALSE TRUE FALSE FALSE ...
  $ sought_help: int  0 1 NA 0 0 NA 0 1 0 NA ...</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>survey[, c(...)]</code> keeps all rows but only the six columns listed.</li>
+<li><code>str()</code> shows the <strong>str</strong>ucture: each column’s name, type and first few values.</li>
+</ul>
+</div>
 <p>R stores text as <code>chr</code> (character), whole numbers as <code>int</code>, decimals as <code>num</code> and TRUE/FALSE as <code>logi</code>. Notice that <code>sought_help</code> is stored as 0/1 numbers. Here’s a handy trick you’ll use a lot: <strong>the mean of a 0/1 variable is the proportion of 1s.</strong></p>
 <div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(survey<span class="sc">$</span>sought_help, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)   <span class="co"># proportion who sought help</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.3173759</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>sought_help</code> is coded 1 = yes and 0 = no, so its mean is the proportion of 1s: the share who sought help.</li>
+<li><code>na.rm = TRUE</code> means “ignore missing values”; otherwise one blank would make the answer <code>NA</code>.</li>
+</ul>
+</div>
 <p>Categorical variables should be stored as <strong>factors</strong>, R’s name for categories, so R never tries to average them:</p>
 <div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>survey<span class="sc">$</span>condition <span class="ot">&lt;-</span> <span class="fu">factor</span>(survey<span class="sc">$</span>condition, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;control&quot;</span>, <span class="st">&quot;CRMHL&quot;</span>))</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>condition)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
 control   CRMHL 
     300     300 </code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>factor()</code> tells R this column holds categories, not text to read or numbers to average.</li>
+<li><code>levels = c("control", "CRMHL")</code> sets the order of the categories; the first one is treated as the comparison group in later analyses.</li>
+<li><code>table()</code> counts how many students are in each category.</li>
+</ul>
+</div>
 <p>Chapters 3 and 4 teach you R from the very beginning.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> A data frame has a column <code>grade</code> stored as <code>"6"</code>, <code>"7"</code>, <code>"8"</code> (text). You run <code>mean(survey$grade)</code> and get a warning and <code>NA</code>. Fix it.</p>

@@ -39,12 +39,31 @@
 <img loading="lazy" src="../figures/ch01-smallschools-1.png" alt="500 simulated schools where size has no real effect. Small schools still produce both the highest and the lowest averages, just by chance." />
 <figcaption><span class="caption-number">Fig. 1.1 </span>500 simulated schools where size has no real effect. Small schools still produce both the highest and the lowest averages, just by chance.</figcaption>
 </figure>
+<div class="box code">
+<p>You don’t need to type this yet (Chapter 3 starts the coding), but here’s what it does.</p>
+<ul>
+<li><code>set.seed(1)</code> fixes R’s random number generator, so you get the same “random” schools every time you run it.</li>
+<li><code>runif(500, 10, 600)</code> draws 500 random numbers between 10 and 600 (school sizes). <code>round()</code> makes them whole numbers.</li>
+<li><code>rnorm(n, 70, 12)</code> makes <code>n</code> random test scores from a bell curve with mean 70 and SD 12. <code>mean()</code> averages them.</li>
+<li><code>sapply(size, function(n) ...)</code> repeats that for each of the 500 school sizes, giving 500 school averages.</li>
+<li><code>data.frame(size, avg)</code> puts the two columns into one table called <code>schools</code>.</li>
+<li>The <code>ggplot()</code> lines draw the graph: <code>aes(size, avg)</code> puts size on the x-axis and average on the y-axis, <code>geom_point()</code> draws a dot per school, <code>geom_hline()</code> adds a dashed line at 70, and <code>labs()</code> labels the axes. The <code>+</code> signs join the layers together.</li>
+</ul>
+</div>
 <p>The plot looks like a funnel. Small schools are scattered wildly, both very high and very low. Big schools all sit close to the true average of 70. Nothing about small schools makes them better or worse; there’s just more <strong>randomness</strong> in an average of 20 students than in an average of 500. Pick out the “top 10 schools” and you’ll mostly pick small ones by luck.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>top10 <span class="ot">&lt;-</span> schools[<span class="fu">order</span>(<span class="sc">-</span>schools<span class="sc">$</span>avg), ][<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>, ]</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(top10<span class="sc">$</span>size)      <span class="co"># average size of the &quot;best&quot; schools</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 57.6</code></pre>
 <div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(schools<span class="sc">$</span>size)    <span class="co"># average size of all schools</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 302.416</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>order(-schools$avg)</code> works out an order from highest to lowest average (the minus sign flips the usual low-to-high order).</li>
+<li><code>schools[order(...), ]</code> sorts the rows that way, and <code>[1:10, ]</code> keeps the first 10: the top 10 schools.</li>
+<li><code>mean(top10$size)</code> is the average size of those 10 schools; <code>mean(schools$size)</code> is the average size of all 500. Text after <code>#</code> is a note, which R ignores.</li>
+</ul>
+</div>
 <div class="box remember">
 <p>Averages of small groups bounce around much more than averages of big groups. Whenever the “best” and the “worst” are both small (small schools, small towns, small hospitals, short winning streaks), suspect chance before you suspect a cause.</p>
 </div>
@@ -91,11 +110,30 @@ A news story says, “The towns with the highest rates of a rare disease are mos
 2 Westfield Fluent in English      900       726   81
 3 Eastbrook  Learning English      600       348   58
 4 Eastbrook Fluent in English      400       352   88</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>data.frame()</code> builds a small table, one column per line.</li>
+<li><code>rep(c("Westfield", "Eastbrook"), each = 2)</code> repeats each name twice: Westfield, Westfield, Eastbrook, Eastbrook.</li>
+<li><code>rep(c("Learning English", "Fluent in English"), 2)</code> repeats the pair twice, so each school gets both groups.</li>
+<li><code>c(100, 900, 600, 400)</code> lists the numbers for each row in order.</li>
+<li><code>grad$rate &lt;- ...</code> makes a new column: graduates ÷ students × 100, rounded to a whole percent.</li>
+<li>Typing <code>grad</code> on its own prints the table.</li>
+</ul>
+</div>
 <p>Look closely. Among students learning English, Eastbrook graduates <strong>58%</strong> versus Westfield’s 54%. Among fluent students, Eastbrook graduates <strong>88%</strong> versus Westfield’s 81%. Eastbrook does better for <strong>both</strong> groups, yet worse overall:</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">aggregate</span>(<span class="fu">cbind</span>(graduated, students) <span class="sc">~</span> school, <span class="at">data =</span> grad, <span class="at">FUN =</span> sum)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>     school graduated students
 1 Eastbrook       700     1000
 2 Westfield       780     1000</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>aggregate(... ~ school, data = grad, FUN = sum)</code> adds up rows <strong>for each school</strong>. Read <code>~</code> as “split by.”</li>
+<li><code>cbind(graduated, students)</code> means “do it for both of these columns.”</li>
+<li>The result is each school’s total graduates and total students, ignoring the groups. That’s where the misleading overall rates come from.</li>
+</ul>
+</div>
 <p>Westfield: 780 of 1,000 = 78%. Eastbrook: 700 of 1,000 = 70%. This flip is called <strong>Simpson’s paradox</strong>. It happens because the groups are mixed in different amounts: Eastbrook serves far more students facing the hardest path, which drags its overall rate down even though it serves every group better.</p>
 <figure>
 <img loading="lazy" src="../figures/ch01-simpson-1.png" alt="Eastbrook graduates more students in both groups, but its overall rate is lower because it serves many more students who are learning English." />
@@ -264,6 +302,13 @@ A news story says, “The towns with the highest rates of a rare disease are mos
 <div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>odds <span class="ot">&lt;-</span> <span class="dv">4</span></span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>odds <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">+</span> odds)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.8</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>odds &lt;- 4</code> stores the number 4 under the name <code>odds</code>.</li>
+<li><code>odds / (1 + odds)</code> turns odds into a probability, exactly like the formula above.</li>
+</ul>
+</div>
 <div class="box worked">
 <p><strong>Problem.</strong> (a) The probability a student turns in homework late is 0.20. What are the odds? (b) The odds a team wins are 3 to 2. What’s the probability?</p>
 <ol type="1">
@@ -280,6 +325,12 @@ A news story says, “The towns with the highest rates of a rare disease are mos
 <pre class="output" aria-label="R output"><code>[1] 0.25</code></pre>
 <div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>odds_win <span class="ot">&lt;-</span> <span class="dv">3</span> <span class="sc">/</span> <span class="dv">2</span>; odds_win <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">+</span> odds_win)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.6</code></pre>
+<p><strong>The code:</strong></p>
+<ul>
+<li>A semicolon <code>;</code> lets you put two commands on one line.</li>
+<li>Line 1 stores the probability 0.20, then turns it into odds with p ÷ (1 − p).</li>
+<li>Line 2 stores odds of 3 to 2 (3 / 2 = 1.5), then turns them into a probability with odds ÷ (1 + odds).</li>
+</ul>
 </div>
 <h2 id="statistics-and-machine-learning"><span class="secno">1.6</span> Statistics and machine learning<a class="hlink" href="#statistics-and-machine-learning" aria-label="Link to this section">#</a></h2>
 <p>You’ve probably heard of machine learning and AI. They also learn patterns from data, and they borrow heavily from statistics. The difference is mostly in what they care about:</p>

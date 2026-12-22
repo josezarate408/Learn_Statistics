@@ -53,6 +53,16 @@
       0.038       0.044       0.232 </code></pre>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(pvals <span class="sc">&lt;</span> <span class="fl">0.05</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 2</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>rbinom(n, 1, 0.5)</code> flips a coin for each student, giving a fake treatment (1/0) that can’t affect anything.</li>
+<li><code>outcomes</code> names 6 real survey columns, and <code>replicate(14, rnorm(...))</code> makes 14 more made-up ones. <code>paste0("made_up_", 1:14)</code> names them made_up_1 to made_up_14.</li>
+<li><code>cbind()</code> puts all 20 outcomes side by side.</li>
+<li><code>apply(all_y, 2, function(y) ...)</code> runs a t-test on each column (the <code>2</code> means “by column”) and keeps each p-value.</li>
+<li>The last two lines show the three smallest p-values and count how many fall below 0.05, purely by chance.</li>
+</ul>
+</div>
 <p>With 20 tests of a treatment that does nothing, we expect about one “significant” result by chance (20 × 0.05 = 1). We got two, and one of them is <code>help_intent</code>, a real outcome from the survey. A researcher who reported only that test could publish “coin-flip groups differ in willingness to seek help, <em>p</em> = .04”: a false finding that looks completely ordinary.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> You test a coin-flip “treatment” on 20 outcomes at <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">.05</span></span></span></span>. How many false positives do you expect? What’s the chance of none?</p>
@@ -72,6 +82,9 @@
 <img loading="lazy" src="../figures/ch18-fwer-1.png" alt="The chance of at least one false positive grows quickly with the number of tests. With 14 tests it passes 50%." />
 <figcaption><span class="caption-number">Fig. 18.1 </span>The chance of at least one false positive grows quickly with the number of tests. With 14 tests it passes 50%.</figcaption>
 </figure>
+<div class="box code">
+<p><code>m &lt;- 1:40</code> lists 1 to 40 tests, and <code>1 - 0.95^m</code> gives the chance of at least one false positive for each. <code>scales::percent</code> shows the y-axis as percentages.</p>
+</div>
 <div class="box worked">
 <p><strong>Problem.</strong> How many independent tests at <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">.05</span></span></span></span> does it take before the chance of at least one false positive passes 50%?</p>
 <ol type="1">
@@ -80,6 +93,8 @@
 </ol>
 <div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span> <span class="sc">-</span> <span class="fl">0.95</span><span class="sc">^</span><span class="fu">c</span>(<span class="dv">13</span>, <span class="dv">14</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.4866579 0.5123250</code></pre>
+<p><strong>The code:</strong></p>
+<p>The false-positive formula for 13 and 14 tests.</p>
 <p><strong>Answer:</strong> 14 tests.</p>
 </div>
 <h3 id="correcting-for-multiple-comparisons"><span class="secno">18.2.2</span> Correcting for multiple comparisons<a class="hlink" href="#correcting-for-multiple-comparisons" aria-label="Link to this section">#</a></h3>
@@ -94,6 +109,9 @@
 <div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">sort</span>(<span class="fu">p.adjust</span>(pvals, <span class="st">&quot;BH&quot;</span>))[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>], <span class="dv">3</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>help_intent   made_up_4 stigma_post 
       0.439       0.439       0.822 </code></pre>
+<div class="box code">
+<p><code>p.adjust()</code> corrects the 20 p-values (Holm, then Benjamini–Hochberg). <code>sort()</code> puts them smallest first, and <code>[1:3]</code> shows the three smallest. None survives the correction.</p>
+</div>
 <p>After correction, nothing survives, which is the right answer for a fake treatment.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> Five tests give p = 0.003, 0.012, 0.020, 0.040, 0.300. Which survive (a) Bonferroni, (b) Holm, (c) Benjamini–Hochberg, at .05?</p>
@@ -114,6 +132,8 @@
 bonferroni 0.015 0.060 0.10000000 0.20  1.0
 holm       0.015 0.048 0.06000000 0.08  0.3
 BH         0.015 0.030 0.03333333 0.05  0.3</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>rbind()</code> stacks the three corrections as rows so you can compare them.</p>
 <p><strong>Answer:</strong> Bonferroni 1, Holm 2, BH 3. Adjusted p-values below .05 mark the survivors.</p>
 </div>
 <h2 id="optional-stopping"><span class="secno">18.3</span> Optional stopping<a class="hlink" href="#optional-stopping" aria-label="Link to this section">#</a></h2>
@@ -127,6 +147,15 @@ BH         0.015 0.030 0.03333333 0.05  0.3</code></pre>
 <span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>rate <span class="ot">&lt;-</span> <span class="fu">mean</span>(<span class="fu">replicate</span>(<span class="dv">1000</span>, <span class="fu">peek_once</span>()))</span>
 <span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>rate</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.226</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>peek_once()</code> is a homemade function that simulates one study with <strong>no</strong> real effect: 200 random scores and two groups.</li>
+<li><code>for (n in seq(20, 200, by = 10))</code> is a loop. It repeats the next part for n = 20, 30, … 200, each time testing the first n students.</li>
+<li><code>if (... &lt; 0.05) return(TRUE)</code> stops early and reports “significant” as soon as p dips below 0.05. If that never happens, the function returns <code>FALSE</code>.</li>
+<li><code>mean(replicate(1000, peek_once()))</code> runs 1,000 such studies and gives the share that falsely “found” an effect.</li>
+</ul>
+</div>
 <p>Instead of 5%, the false-positive rate is about 23%. Peeking is fine <strong>if</strong> you plan for it in advance (sequential designs adjust the thresholds), but not if you just stop when you like the answer.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> A researcher plans 100 students but checks after every 20 and stops at p &lt; .05. With no real effect, why is the false-positive rate above 5%?</p>
@@ -180,6 +209,9 @@ BH         0.015 0.030 0.03333333 0.05  0.3</code></pre>
                  5e-01                  1e-02 
 number_needed_to_treat 
                  1e+02 </code></pre>
+<div class="box code">
+<p>Store the two dropout rates, then compute the relative reduction, the absolute reduction, and the number of students you’d need to treat to prevent one dropout (1 ÷ absolute reduction).</p>
+</div>
 <p>The <strong>number needed to treat</strong> (NNT) is very intuitive: how many students need the program to prevent one dropout. Here, 100.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> A program cuts chronic absence from 8% to 6%. Compute the relative reduction, absolute reduction and NNT.</p>
@@ -206,6 +238,15 @@ number_needed_to_treat
 <img loading="lazy" src="../figures/ch18-axis-1.png" alt="The same two means. Left: a y-axis starting at 4.4 makes the difference look enormous. Right: starting at the scale’s minimum, with confidence intervals, shows an honest picture." />
 <figcaption><span class="caption-number">Fig. 18.2 </span>The same two means. Left: a y-axis starting at 4.4 makes the difference look enormous. Right: starting at the scale’s minimum, with confidence intervals, shows an honest picture.</figcaption>
 </figure>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>mm</code> holds each condition’s mean, and <code>se</code> its standard error (SD ÷ √n).</li>
+<li><code>coord_cartesian(ylim = c(4.4, 5.1))</code> zooms the y-axis, which exaggerates the gap in the first plot.</li>
+<li>The second plot uses the full 1–7 scale and adds 95% CIs (mean ± 1.96 × SE) with <code>geom_errorbar()</code>.</li>
+<li><code>patchwork::wrap_plots()</code> puts the two side by side.</li>
+</ul>
+</div>
 <div class="box worked">
 <p><strong>Problem.</strong> Bars of 62% and 65% are drawn with the axis starting at 60%. How many times taller does the second bar look?</p>
 <ol type="1">

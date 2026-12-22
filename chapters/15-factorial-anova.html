@@ -63,6 +63,8 @@
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(cm, <span class="fu">aes</span>(tut, score, <span class="at">colour =</span> start, <span class="at">group =</span> start)) <span class="sc">+</span> <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span> <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(orange, blue), <span class="at">name =</span> <span class="cn">NULL</span>) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Mean score&quot;</span>)</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch15-wk-int15-1.png" /></p>
+<p><strong>The code:</strong></p>
+<p>One line per starting group (<code>group = start</code>) joining its two means.</p>
 <p><strong>Answer:</strong> Yes: tutoring helps students who started behind twice as much (20 vs 10 points). The lines aren’t parallel.</p>
 </div>
 <h3 id="the-model"><span class="secno">15.1.2</span> The model<a class="hlink" href="#the-model" aria-label="Link to this section">#</a></h3>
@@ -83,6 +85,8 @@ Residuals    4      8       2
 ---
 Signif. codes:  
 0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>rep(..., each = 2, times = 2)</code> builds the design. <code>tut * start</code> fits both main effects and the interaction.</p>
 <ol type="1">
 <li>Each effect has its own SS, F and p.</li>
 <li>Within-cell variability is tiny (<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">within</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span>), so every effect is significant, including the interaction, F(1, 4) = 25, p = .007.</li>
@@ -106,6 +110,14 @@ Residuals    531  842.1    1.59
 Signif. codes:  
 0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
 65 observations deleted due to missingness</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>with(survey, ...)</code> lets you write column names without <code>survey$</code>.</li>
+<li><code>tapply(help_intent, list(condition, fg), mean)</code> averages willingness for every condition × family-background combination, giving a 2 × 2 table of means.</li>
+<li><code>aov(help_intent ~ condition * fg)</code>: the <code>*</code> means both main effects <strong>and</strong> their interaction (<code>condition:fg</code> in the output).</li>
+</ul>
+</div>
 <div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">subset</span>(survey, <span class="sc">!</span><span class="fu">is.na</span>(help_intent)), <span class="fu">aes</span>(condition, help_intent, <span class="at">colour =</span> fg, <span class="at">group =</span> fg)) <span class="sc">+</span></span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_summary</span>(<span class="at">fun =</span> mean, <span class="at">geom =</span> <span class="st">&quot;line&quot;</span>, <span class="at">linewidth =</span> <span class="fl">1.2</span>, <span class="at">position =</span> <span class="fu">position_dodge</span>(<span class="fl">0.1</span>)) <span class="sc">+</span></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_summary</span>(<span class="at">fun.data =</span> mean_cl_normal, <span class="at">geom =</span> <span class="st">&quot;pointrange&quot;</span>, <span class="at">position =</span> <span class="fu">position_dodge</span>(<span class="fl">0.1</span>)) <span class="sc">+</span></span>
@@ -114,6 +126,14 @@ Signif. codes:
 <img loading="lazy" src="../figures/ch15-realint-1.png" alt="Mean willingness to seek help (with 95% CIs) by condition and family background. The lines are nearly parallel: the program helps both groups by a similar amount." />
 <figcaption><span class="caption-number">Fig. 15.2 </span>Mean willingness to seek help (with 95% CIs) by condition and family background. The lines are nearly parallel: the program helps both groups by a similar amount.</figcaption>
 </figure>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>colour = fg, group = fg</code> draws one line per family-background group.</li>
+<li>The first <code>stat_summary()</code> joins the group means with lines; the second draws each mean with its 95% CI (<code>pointrange</code>).</li>
+<li><code>position_dodge(0.1)</code> nudges the two groups slightly apart so they don’t overlap.</li>
+</ul>
+</div>
 <p>Reading the table:</p>
 <ul>
 <li><strong>condition</strong>: a large main effect. CRMHL students are more willing to seek help.</li>
@@ -137,6 +157,13 @@ Signif. codes:
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>ss <span class="ot">&lt;-</span> tab[[<span class="st">&quot;Sum Sq&quot;</span>]]; within <span class="ot">&lt;-</span> ss[<span class="fu">length</span>(ss)]</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(ss[<span class="sc">-</span><span class="fu">length</span>(ss)] <span class="sc">/</span> (ss[<span class="sc">-</span><span class="fu">length</span>(ss)] <span class="sc">+</span> within), <span class="dv">3</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.053 0.006 0.001</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>tab</code> is the ANOVA table and <code>ss</code> its sums of squares. The last one (<code>ss[length(ss)]</code>) is the within-groups (residual) SS.</li>
+<li><code>ss[-length(ss)]</code> means “all but the last”: the effects. Each is divided by itself plus the within SS, which gives partial η².</li>
+</ul>
+</div>
 <div class="box worked">
 <p>Practice data: average test scores in a 2 × 2 tutoring study. On track: <strong>no tutoring 71, tutoring 81</strong>. Started behind: <strong>no tutoring 56, tutoring 76</strong>. (Two students per cell; scores within each cell are 1 point either side of the mean.)</p>
 <p><strong>Problem.</strong> With SS tutoring = 450, SS start = 200, SS interaction = 50 and SS within = 8, compute partial <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0085em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">η</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span> for each.</p>
@@ -176,6 +203,13 @@ Residuals    842.10 531
 ---
 Signif. codes:  
 0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li>Line 1 lists the factors in the opposite order. With unequal group sizes, <code>summary(aov())</code> (Type I) gives different sums of squares when the order changes.</li>
+<li><code>car::Anova(..., type = 2)</code> from the car package gives Type II tests, which don’t depend on the order.</li>
+</ul>
+</div>
 <p>With almost-balanced data like ours, the types barely differ. With badly unbalanced data they can disagree a lot, so always say which type you used.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> Why does the order of factors in <code>aov()</code> matter when cells have different sizes?</p>
@@ -198,6 +232,14 @@ Signif. codes:
 fg = first-gen:
  contrast        estimate    SE  df t.ratio p.value
  control - CRMHL   -0.508 0.146 531  -3.473  0.0006</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>library(emmeans)</code> switches on the emmeans package (estimated marginal means).</li>
+<li><code>~ condition | fg</code> asks for the condition means <strong>separately within each</strong> family-background group (read <code>|</code> as “within”).</li>
+<li><code>pairs(emm)</code> compares CRMHL with control inside each group: the simple effects.</li>
+</ul>
+</div>
 <p>The program effect is about 0.7 points for continuing-gen students and about 0.5 for first-gen students: similar, as the parallel lines showed.</p>
 <div class="box worked">
 <p>Practice data: average test scores in a 2 × 2 tutoring study. On track: <strong>no tutoring 71, tutoring 81</strong>. Started behind: <strong>no tutoring 56, tutoring 76</strong>. (Two students per cell; scores within each cell are 1 point either side of the mean.)</p>
@@ -212,6 +254,8 @@ fg = first-gen:
 start = on:
  contrast estimate   SE df t.ratio p.value
  no - yes      -10 1.41  4  -7.071  0.0021</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>pairwise ~ tut | start</code> compares tutoring yes vs no within each starting level; <code>$contrasts</code> shows just those comparisons.</p>
 <p><strong>Answer:</strong> Tutoring adds 20 points for students who started behind and 10 for on-track students; both effects are significant here. Report the simple effects, not just “tutoring helps by 15.”</p>
 </div>
 <h2 id="repeated-measures-the-same-people-over-time"><span class="secno">15.5</span> Repeated measures: the same people over time<a class="hlink" href="#repeated-measures-the-same-people-over-time" aria-label="Link to this section">#</a></h2>
@@ -282,6 +326,17 @@ start = on:
 4 ID002      S01       control   Before     4.25
 5 ID002      S01       control   After      4   
 6 ID002      S01       control   6 months   4.25</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>read.csv()</code> loads the follow-up file.</li>
+<li><code>merge(..., by = "student_id")</code> joins the two files, matching students by ID.</li>
+<li><code>na.omit()</code> drops students missing any measurement.</li>
+<li><code>tidyr::pivot_longer()</code> stacks the three stigma columns into one, with a <code>time</code> column saying which measurement it was.</li>
+<li><code>factor(..., labels = ...)</code> renames the times to Before, After and 6 months, in order.</li>
+<li>The last line shows how many students remain and the first 6 rows of the long table.</li>
+</ul>
+</div>
 <div class="box worked">
 <p><strong>Problem.</strong> Reshape the 4 × 3 stress table into long format.</p>
 <div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>stress <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, <span class="at">wk1 =</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">2</span>, <span class="dv">3</span>), <span class="at">wk2 =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">2</span>), <span class="at">wk3 =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">1</span>, <span class="dv">2</span>))</span>
@@ -298,6 +353,8 @@ start = on:
 6     2 wk3        3</code></pre>
 <div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(stress_long)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 12</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>pivot_longer()</code> stacks the three week columns: 4 students × 3 weeks = 12 rows.</p>
 <p><strong>Answer:</strong> 12 rows: one per student per week, with columns <code>id</code>, <code>week</code>, <code>stress</code>.</p>
 </div>
 <h3 id="a-mixed-design"><span class="secno">15.5.2</span> A mixed design<a class="hlink" href="#a-mixed-design" aria-label="Link to this section">#</a></h3>
@@ -309,6 +366,9 @@ start = on:
 <img loading="lazy" src="../figures/ch15-timeplot-1.png" alt="Average stigma at three time points. Control barely moves; CRMHL drops after the program and drifts slightly back up by six months, but stays well below where it started." />
 <figcaption><span class="caption-number">Fig. 15.3 </span>Average stigma at three time points. Control barely moves; CRMHL drops after the program and drifts slightly back up by six months, but stays well below where it started.</figcaption>
 </figure>
+<div class="box code">
+<p>One line per condition joining the mean at each time (<code>stat_summary(fun = mean, geom = "line")</code>), plus each mean with its 95% CI (<code>pointrange</code>).</p>
+</div>
 <div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>rm_fit <span class="ot">&lt;-</span> afex<span class="sc">::</span><span class="fu">aov_ez</span>(<span class="at">id =</span> <span class="st">&quot;student_id&quot;</span>, <span class="at">dv =</span> <span class="st">&quot;stigma&quot;</span>, <span class="at">data =</span> long, <span class="at">within =</span> <span class="st">&quot;time&quot;</span>, <span class="at">between =</span> <span class="st">&quot;condition&quot;</span>)</span></code></pre></div>
 <pre class="output msg"><code>Contrasts set to contr.sum for the following variables: condition</code></pre>
 <div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>rm_fit</span></code></pre></div>
@@ -324,6 +384,9 @@ Signif. codes:
 0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;+&#39; 0.1 &#39; &#39; 1
 
 Sphericity correction method: GG </code></pre>
+<div class="box code">
+<p><code>afex::aov_ez()</code> runs a mixed ANOVA. You name the ID column, the outcome (<code>dv</code>), the within-subjects factor (<code>time</code>, measured on everyone) and the between-subjects factor (<code>condition</code>). It applies the sphericity correction automatically.</p>
+</div>
 <p>The <strong>condition:time</strong> interaction is clearly significant: stigma changes much more over time in the CRMHL group than in control. That’s exactly the pattern a working program should create. <code>ges</code> is <strong>generalized eta squared</strong>, an effect size designed for designs with within-subjects factors. Its values look small because they compare against <strong>all</strong> the variation, including big differences between students; small-looking values are normal in designs like this.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> Run the repeated-measures ANOVA on the stress data.</p>
@@ -342,6 +405,8 @@ Residuals  6  0.500  0.0833
 ---
 Signif. codes:  
 0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>Error(factor(id) / week)</code> tells <code>aov()</code> that each student was measured every week, so it separates student-to-student differences from the week effect.</p>
 <ol type="1">
 <li>The “Error: factor(id)” stratum holds the differences <strong>between</strong> students (SS 4.25), set aside.</li>
 <li>The week effect is tested against the much smaller within-student error: F(2, 6) = 13, p = .007.</li>
@@ -375,6 +440,9 @@ condition = CRMHL:
  After - X6.months   -0.0573 0.0193 518  -2.973  0.0031
 
 P value adjustment: holm method for 3 tests </code></pre>
+<div class="box code">
+<p><code>emmeans(..., ~ time | condition)</code> gets the mean at each time within each condition; <code>pairs(..., adjust = "holm")</code> compares every pair of times, with Holm’s correction for multiple tests.</p>
+</div>
 <p>In the CRMHL group, stigma drops by about 0.39 points from Before to After, creeps back up by about 0.06 by 6 months, and is still about 0.33 points lower than Before. Some fade-out, but most of the effect lasts. The control group drifts down only slightly (about 0.1 point over the whole period), a common pattern when students simply get used to a questionnaire.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> Which weeks differ? Use paired t-tests (and remember to correct for multiple comparisons, e.g. with <code>p.adjust(..., "holm")</code>).</p>
@@ -385,6 +453,8 @@ P value adjustment: holm method for 3 tests </code></pre>
 <span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>p_raw</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>     w1_w2      w2_w3      w1_w3 
 0.05766889 0.39100222         NA </code></pre>
+<p><strong>The code:</strong></p>
+<p>Each <code>t.test(..., paired = TRUE)$p.value</code> compares two weeks for the same students; <code>c(name = value)</code> labels the p-values.</p>
 <ol type="1">
 <li>Week 1 vs week 3: every student dropped exactly 1 point, so the differences have zero spread and a t-test can’t even be computed (a perfectly consistent drop).</li>
 <li>Week 1 vs 2 (p ≈ .06) and week 2 vs 3 (p ≈ .39) are not significant on their own with 4 students.</li>
@@ -401,6 +471,13 @@ P value adjustment: holm method for 3 tests </code></pre>
 data:  as.matrix(cr[, c(&quot;stigma_pre&quot;, &quot;stigma_post&quot;, &quot;stigma_followup&quot;)])
 Friedman chi-squared = 68.714, df = 2, p-value =
 1.199e-15</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>subset()</code> keeps CRMHL students.</li>
+<li><code>friedman.test()</code> needs a matrix with one row per student and one column per time, so <code>as.matrix()</code> converts the three columns.</li>
+</ul>
+</div>
 <div class="box remember">
 <p><strong>A more flexible option</strong>: repeated-measures ANOVA drops any student with even one missing time point, and it can’t handle students nested in schools. <strong>Mixed-effects (multilevel) models</strong> (Chapter 20) handle both, which is why many researchers now prefer them for longitudinal data.</p>
 </div>
@@ -413,6 +490,8 @@ Friedman chi-squared = 68.714, df = 2, p-value =
 data:  as.matrix(data.frame(wk1 = c(3, 4, 2, 3), wk2 = c(2, 3, 2, 2), wk3 = c(2, 3, 1, 2)))
 Friedman chi-squared = 6.5, df = 2, p-value =
 0.03877</code></pre>
+<p><strong>The code:</strong></p>
+<p>Build the student × week table and pass it to <code>friedman.test()</code> as a matrix.</p>
 <ol type="1">
 <li>Within each student, rank the three weeks (1 = lowest).</li>
 <li>Week 1 gets the highest rank for every student; the test asks whether rank sums differ more than chance allows.</li>

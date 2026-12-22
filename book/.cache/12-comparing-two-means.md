@@ -56,6 +56,11 @@ mean of x
 
 
 
+::: {.box .code}
+A one-sample t-test: is average sleep different from 9 hours? `mu = 9` sets the comparison value. The output gives t, df, the p-value, a 95% CI for the mean and the sample mean.
+:::
+
+
 Students average 7.91 hours, about an hour short, and the difference is many standard errors from zero ($t(599) \approx -22.5$). The 95% CI says the true average is between about 7.8 and 8.0 hours: confidently below 9.
 
 ::: {.box .worked}
@@ -87,6 +92,11 @@ mean of x
  6.666667 
 ```
 
+
+
+**The code:**
+
+Six values tested against 8.
 
 
 **Answer:** They sleep about 1.3 hours less than recommended, t(5) = −5.39, p = .003, 95% CI 6.0 to 7.3 hours.
@@ -125,6 +135,11 @@ Some textbooks teach a **z-test** first, dividing by $\sigma / \sqrt{n}$ and com
 
 
 
+**The code:**
+
+`pnorm()` uses the normal curve, `pt(..., df = 5)` the t curve; doubling gives two tails.
+
+
 **Answer:** z gives p = 0.028, but t gives p = 0.079. With only 6 students the SD is itself uncertain; t accounts for that, while z would be overconfident.
 :::
 
@@ -161,6 +176,14 @@ mean difference
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `both` keeps students who have a post-test score.
+- `paired = TRUE` tells R that the two columns come from the same students, so it tests each student's after − before difference.
+:::
+
+
 Mental health knowledge rose by about 1.45 points on average, $t(563) = 14.7$.
 
 
@@ -178,6 +201,16 @@ p1 + p2
 
 ![Left: knowledge scores before and after for 40 students; each line is one student. Right: each student's change. Pairing works because it compares each student with themselves.](figures/ch12-paired-1.png)
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- Line 1 picks 40 random students so the plot isn't crowded.
+- Line 2 reshapes them into a long table: one row per student per time point (`rep()` repeats IDs and labels).
+- `library(patchwork)` lets you place two ggplots side by side with `p1 + p2`.
+- `p1` joins each student's before and after scores with a line (`group = id`); `p2` is a histogram of each student's change.
+:::
 
 
 ::: {.box .plain}
@@ -217,6 +250,11 @@ mean difference
               1 
 ```
 
+
+
+**The code:**
+
+`paired = TRUE`: the 1st value in each vector is the same person, and so on.
 
 
 **Answer:** Stigma dropped by 1 point on average, t(4) = 3.16, p = .034. Pairing works on the **differences**, removing each student's starting level.
@@ -260,6 +298,11 @@ mean in group control   mean in group CRMHL
 
 
 
+::: {.box .code}
+`outcome ~ group` compares the two groups. By default R runs **Welch's** t-test, which doesn't assume equal spreads.
+:::
+
+
 Students in CRMHL schools rated their willingness to seek help higher (about 5.1 vs 4.5 on a 1–7 scale). Here's the Student version for comparison:
 
 
@@ -277,6 +320,11 @@ t.test(help_intent ~ condition, data = survey, var.equal = TRUE)$statistic
 
 
 
+::: {.box .code}
+`var.equal = TRUE` switches to Student's t-test; `$statistic` prints just the t value, for comparison.
+:::
+
+
 Nearly identical, because the two groups are similar in size and spread.
 
 
@@ -291,6 +339,15 @@ ggplot(subset(survey, !is.na(help_intent)), aes(condition, help_intent)) +
 
 ![Willingness to seek help in each condition: individual students (dots), box plots and group means (diamonds).](figures/ch12-groups-1.png)
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `subset(survey, !is.na(help_intent))` drops missing answers.
+- `geom_jitter()` draws every student; `geom_boxplot(fill = NA, outlier.shape = NA)` adds a hollow box on top.
+- `stat_summary(fun = mean, geom = "point", shape = 18)` calculates each group's mean and draws it as a diamond (shape 18).
+:::
 
 
 ::: {.box .worked}
@@ -323,6 +380,11 @@ mean of x mean of y
         6         4 
 ```
 
+
+
+**The code:**
+
+Two vectors give a two-group (Welch) t-test.
 
 
 **Answer:** t ≈ 3.46, p ≈ .013 (Welch's version, R's default, gives the same here because the variances are equal).
@@ -364,6 +426,18 @@ cohens_d(survey$stigma_post, survey$condition)
 [1] -0.6096411
 ```
 
+
+
+::: {.box .code}
+This builds your own function, `cohens_d()`, then uses it twice.
+
+- `function(y, g) { ... }` defines a function with two inputs: scores `y` and groups `g`. Everything between the braces runs each time you call it.
+- Line 2 tidies the inputs: `factor()` and `droplevels()` make clean groups, and `ok` drops students with missing scores.
+- Line 3 gets each group's mean, SD and count with `tapply()`.
+- Line 4 computes the pooled SD.
+- Line 5 returns d = (mean₂ − mean₁) ÷ pooled SD.
+- The last two lines call the function for two outcomes.
+:::
 
 
 The program raised help-seeking intention by about half a standard deviation and lowered stigma by about 0.6 SD. Cohen's rough labels are 0.2 small, 0.5 medium and 0.8 large, but always compare with similar programs: school-based prevention effects of 0.2 to 0.3 are common and can matter a lot at scale.
@@ -415,6 +489,11 @@ qqnorm(survey$counselor_visits, main = "Counselor visits"); qqline(survey$counse
 
 
 
+::: {.box .code}
+Two Q-Q plots side by side (`par(mfrow = c(1, 2))`). `qqnorm()` plots the points and `qqline()` adds the line that normal data would follow.
+:::
+
+
 ::: {.box .worked}
 **Problem.** A Q-Q plot of control students' willingness bends away from the line at both ends, but there are 280 students. Is that a problem for the t-test?
 
@@ -444,6 +523,11 @@ data:  survey$stigma_post[survey$condition == "CRMHL"]
 W = 0.97963, p-value = 0.0004582
 ```
 
+
+
+::: {.box .code}
+`shapiro.test()` tests normality. The square brackets keep only the CRMHL students' scores. A small p-value means "not normal."
+:::
 
 
 It says "not normal" (p < .01), even though the Q-Q plot looks fine. Why? Stigma is an average of four 1–5 items, so it only takes a few distinct values, and with 280 students the test detects those small steps. That's the problem with normality tests: with **small** samples (where normality matters most) they miss real problems, and with **large** samples (where it matters least, thanks to the CLT) they flag trivial ones.
@@ -480,6 +564,11 @@ shapiro.test(rgamma(5000, shape = 20))$p.value
 [1] 1.475852e-19
 ```
 
+
+
+**The code:**
+
+`rgamma(n, shape = 20)` makes slightly skewed random values; the test is run on 10 and then on 5,000 of them.
 
 
 **Answer:** With 10 values the test usually can't detect anything; with 5,000 it flags a tiny, harmless skew. Use plots and judgment, not just the p-value.
@@ -525,6 +614,14 @@ wilcox.test(both$mhl_post, both$mhl_pre, paired = TRUE)$p.value
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `wilcox.test(y ~ group)` is the rank-based (Mann–Whitney) version of the two-group t-test.
+- With two columns and `paired = TRUE` it becomes the Wilcoxon signed-rank test, the rank-based paired test.
+:::
+
+
 No evidence that the program changed the number of counselor visits within the school year.
 
 ::: {.box .plain}
@@ -557,6 +654,11 @@ alternative hypothesis: true location shift is not equal to 0
 
 
 
+**The code:**
+
+The rank test on two small groups.
+
+
 **Answer:** W = 5, p = 0.15: no clear difference with groups this small.
 :::
 
@@ -584,6 +686,11 @@ $CRMHL
 5.06 1.23 
 ```
 
+
+
+::: {.box .code}
+`tapply()` runs a small function on each group's scores; the function returns the mean (`M`) and SD, rounded to 2 decimals, ready for a write-up.
+:::
 
 
 ::: {.box .worked}

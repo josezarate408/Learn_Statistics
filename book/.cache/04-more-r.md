@@ -53,6 +53,16 @@ sum(quiz >= 17)
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- Lines starting with `#` are comments: notes for humans that R skips.
+- `quiz <- c(...)` stores seven scores.
+- `mean()` averages them and `range()` gives the lowest and highest.
+- `sum(quiz >= 17)` counts how many scores are 17 or more (each TRUE counts as 1).
+:::
+
+
 ::: {.box .plain}
 A script is a recipe. Anyone who has it, including you six months from now, can rerun your whole analysis and get exactly the same answers. That's called **reproducibility**, and it's one of the main reasons to use R instead of clicking through menus.
 :::
@@ -81,6 +91,12 @@ Average sleep: 7.2 hours
 
 
 
+**The code:**
+
+- `sleep3 <- c(...)` stores three sleep times and `avg <- mean(sleep3)` stores their average.
+- `cat()` prints a sentence by gluing pieces together: the text, the rounded average, then "hours". `\n` starts a new line at the end.
+
+
 1. Lines starting with `#` are **comments**: notes for humans that R ignores.
 2. Saving the script means you (or anyone) can re-run every step tomorrow and get the same answer.
 
@@ -97,6 +113,11 @@ When you load a file, R needs to know where it is. R looks in its **working dire
 getwd()    # which folder is R looking in?
 ```
 
+
+
+::: {.box .code}
+`getwd()` ("get working directory") prints the folder R is currently looking in for files.
+:::
 
 
 The easiest way to keep this straight is an **RStudio Project**: File → New Project. A project is a folder that holds everything for one piece of work, and whenever you open it, RStudio sets the working directory to that folder automatically. A tidy layout looks like this:
@@ -123,6 +144,14 @@ survey <- read.csv("C:/Users/JZ/Desktop/stuff/school_survey.csv")   # fragile: o
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- Line 1 gives the path from the project folder: "go into `data`, open `school_survey.csv`." It works on any computer that has the project.
+- Line 2 spells out one person's whole computer path, so it breaks on everyone else's computer.
+:::
+
+
 ::: {.box .mistake}
 Avoid `setwd()` with a long path at the top of your script. It breaks the moment someone else (or a new laptop) runs your code. Use a Project and relative paths instead.
 :::
@@ -146,6 +175,11 @@ The most common data file is a **CSV** ("comma-separated values"): a plain text 
 survey <- read.csv("school_survey.csv")
 ```
 
+
+
+::: {.box .code}
+`read.csv()` opens the CSV file and turns it into a data frame (a table) in R. `survey <-` stores that table under the name `survey`.
+:::
 
 
 Other file types need a package:
@@ -185,6 +219,11 @@ svy$grade[1]
 [1] 6
 ```
 
+
+
+**The code:**
+
+`dim()` gives rows and columns; `svy$grade[1]` is the first value of the `grade` column.
 
 
 1. `dim()` gives rows (students) then columns (variables).
@@ -238,6 +277,14 @@ head(survey, 3)  # first 3 rows
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `dim()` gives the number of rows and columns.
+- `head(survey, 3)` shows the first 3 rows.
+:::
+
+
 
 
 ```{.r}
@@ -260,6 +307,11 @@ str(survey[, 1:8])   # each column's type (first 8 columns)
 
 
 
+::: {.box .code}
+`survey[, 1:8]` keeps all rows and the first 8 columns; `str()` lists each column's type (`int`, `num`, `chr`…) and first few values.
+:::
+
+
 
 
 ```{.r}
@@ -273,6 +325,11 @@ summary(survey$sleep_hrs)
   4.500   7.100   7.900   7.914   8.800  12.000 
 ```
 
+
+
+::: {.box .code}
+`summary()` gives the minimum, first quartile, median, mean, third quartile and maximum, plus a count of `NA`s if there are any.
+:::
 
 
 Check that the number of rows matches what you expected, that numbers are stored as numbers (`num` or `int`, not `chr`), and that minimums and maximums are possible.
@@ -319,6 +376,11 @@ sum(is.na(svy$sleep_hrs))
 
 
 
+**The code:**
+
+`class()` names the type (numeric, character…), `range()` gives the min and max, and `sum(is.na(...))` counts the missing values.
+
+
 1. It's numeric, good.
 2. The range runs from 4.5 to 12 hours: plausible for students (no 0s or 99s, which would signal data-entry codes).
 3. No missing values.
@@ -342,7 +404,7 @@ The survey is stored as a **data frame**: a table where each column is a vector 
 
 
 ```{.r}
-kids <- data.frame(name = c("Ana", "Ben", "Cy"), grade = c(6, 7, 7), sleep3 = c(8.5, 6.5, 8))
+kids <- data.frame(name = c("Ana", "Ben", "Cy"), grade = c(6, 7, 7), sleep = c(8.5, 6.5, 8))
 kids$enough <- kids$sleep >= 8
 kids
 ```
@@ -350,12 +412,17 @@ kids
 
 
 ```{.output}
-  name grade sleep3 enough
-1  Ana     6    8.5   TRUE
-2  Ben     7    6.5  FALSE
-3   Cy     7    8.0   TRUE
+  name grade sleep enough
+1  Ana     6   8.5   TRUE
+2  Ben     7   6.5  FALSE
+3   Cy     7   8.0   TRUE
 ```
 
+
+
+**The code:**
+
+`kids$sleep >= 8` gives TRUE/FALSE for each child; storing it in `kids$enough` adds it as a new column.
 
 
 **Answer:** Ana and Cy slept at least 8 hours; Ben didn't. Each column is a vector, and all columns have the same length.
@@ -389,6 +456,11 @@ mean(survey$sleep_hrs)
 [1] 7.913833
 ```
 
+
+
+::: {.box .code}
+`survey$sleep_hrs` pulls out one column as a vector. `head()` shows its first 6 values and `mean()` averages the whole column.
+:::
 
 
 Square brackets work too, with two parts: `[rows, columns]`. Leave a part empty to mean "all":
@@ -429,6 +501,14 @@ survey[1:3, c("student_id", "sleep_hrs")]      # rows 1-3, two columns
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `survey[2, ]`: row 2, all columns (nothing after the comma).
+- `survey[1:3, c("student_id", "sleep_hrs")]`: rows 1 to 3, only those two columns.
+:::
+
+
 You can choose rows with a TRUE/FALSE rule, just like with vectors:
 
 
@@ -446,13 +526,22 @@ nrow(eighth)
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `survey$grade == 8` is TRUE for each 8th grader.
+- Putting it before the comma keeps only those rows; nothing after the comma keeps all columns.
+- `nrow(eighth)` counts how many 8th graders there are.
+:::
+
+
 ::: {.box .worked}
 **Problem.** Using the `kids` data frame, get (a) the sleep column, (b) row 2, (c) the names of grade-7 students.
 
 
 
 ```{.r}
-kids <- data.frame(name = c("Ana", "Ben", "Cy"), grade = c(6, 7, 7), sleep3 = c(8.5, 6.5, 8))
+kids <- data.frame(name = c("Ana", "Ben", "Cy"), grade = c(6, 7, 7), sleep = c(8.5, 6.5, 8))
 kids$sleep
 ```
 
@@ -471,8 +560,8 @@ kids[2, ]
 
 
 ```{.output}
-  name grade sleep3
-2  Ben     7    6.5
+  name grade sleep
+2  Ben     7   6.5
 ```
 
 
@@ -487,6 +576,11 @@ kids$name[kids$grade == 7]
 [1] "Ben" "Cy" 
 ```
 
+
+
+**The code:**
+
+The last line picks from the `name` column only where `grade == 7` is TRUE.
 
 
 **Answer:** (a) 8.5, 6.5, 8; (b) Ben's row; (c) Ben and Cy. Inside `[rows, columns]`, leaving one side blank means "all."
@@ -515,13 +609,22 @@ pets
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `data.frame()` builds a table: each `name = c(...)` becomes a column.
+- `pets$age_months <- pets$age * 12` creates a new column by multiplying each pet's age by 12.
+- Typing `pets` prints the table.
+:::
+
+
 ::: {.box .worked}
 **Problem.** Sleep was recorded in hours. Add a column in minutes, then fix a typo: Cy's sleep should be 7.5, not 8.
 
 
 
 ```{.r}
-kids <- data.frame(name = c("Ana", "Ben", "Cy"), sleep3 = c(8.5, 6.5, 8))
+kids <- data.frame(name = c("Ana", "Ben", "Cy"), sleep = c(8.5, 6.5, 8))
 kids$sleep_min <- kids$sleep * 60
 kids$sleep[kids$name == "Cy"] <- 7.5
 kids$sleep_min <- kids$sleep * 60   # recompute after the fix
@@ -531,12 +634,17 @@ kids
 
 
 ```{.output}
-  name sleep3 sleep_min sleep
-1  Ana    8.5        NA    NA
-2  Ben    6.5        NA    NA
-3   Cy    8.0       450   7.5
+  name sleep sleep_min
+1  Ana   8.5       510
+2  Ben   6.5       390
+3   Cy   7.5       450
 ```
 
+
+
+**The code:**
+
+`kids$sleep[kids$name == "Cy"] <- 7.5` finds Cy's row and overwrites just that sleep value. The minutes column must then be recomputed, because it was calculated from the old value.
 
 
 **Answer:** Cy now has 7.5 hours (450 minutes). Note that derived columns must be recomputed after you fix their source.
@@ -575,6 +683,14 @@ control   CRMHL
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `factor(..., levels = c("control", "CRMHL"))` turns the text column into categories, with `control` first.
+- `levels()` lists the categories in order; `table()` counts each one.
+:::
+
+
 The **first level** is the "reference" group that later models compare against, which is why we put `control` first. Ordered categories can be marked as ordered:
 
 
@@ -603,6 +719,14 @@ feel > "low"
 [1] FALSE  TRUE  TRUE FALSE
 ```
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `ordered = TRUE` tells R the categories have an order: low < medium < high.
+- That makes comparisons possible: `feel > "low"` is TRUE for medium and high.
+:::
 
 
 ::: {.box .worked}
@@ -638,6 +762,11 @@ mood
    1    3    2 
 ```
 
+
+
+**The code:**
+
+Without levels, `table()` sorts alphabetically. `factor(mood, levels = ...)` sets the order you want, so the second `table()` prints low, ok, high.
 
 
 **Answer:** low 1, ok 3, high 2. Setting `levels` puts categories in a sensible order for tables and graphs.
@@ -677,6 +806,15 @@ result$p.value
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `t.test()` runs a test (you'll learn it in Chapter 12); its result is a **list** saved as `result`.
+- `names(result)` lists the pieces stored inside.
+- `result$p.value` pulls out one piece with `$`, just like a column.
+:::
+
+
 ::: {.box .worked}
 **Problem.** Store a student's name, their quiz scores and whether they passed in one object, then pull out the second quiz score.
 
@@ -705,6 +843,11 @@ length(ana)
 [1] 3
 ```
 
+
+
+**The code:**
+
+`list()` holds items of different kinds. `ana$quizzes[2]` gets the quizzes item, then its 2nd value; `length(ana)` counts the items (3).
 
 
 **Answer:** 9. A list can hold pieces of different types and lengths; a data frame is a list whose pieces all have the same length.
@@ -736,6 +879,19 @@ survey |>
 4      ID478   control       9.8
 ```
 
+
+
+::: {.box .code}
+Read `|>` as "and then." Each line passes its result to the next:
+
+1. Start with `survey`,
+2. `filter(grade == 8)`: keep rows where grade is 8,
+3. `select(...)`: keep these three columns,
+4. `arrange(desc(sleep_hrs))`: sort by sleep, highest first (`desc` = descending),
+5. `head(4)`: show the first 4 rows.
+
+Inside dplyr verbs you write column names on their own, without `survey$`.
+:::
 
 
 | Verb | What it does | Example |
@@ -772,6 +928,17 @@ survey |>
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `group_by(condition)` splits the students into the control and CRMHL groups.
+- `summarise()` makes one row per group. Each `name = calculation` becomes a column:
+    - `n()` counts the students in the group,
+    - `mean(stigma_post, na.rm = TRUE)` averages stigma, skipping blanks,
+    - `mean(sought_help, ...)` gives the proportion who sought help (1 = yes, 0 = no).
+:::
+
+
 
 
 ```{.r}
@@ -792,6 +959,14 @@ survey |>
 6     8     under 8 139
 ```
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `mutate()` adds a new column. `ifelse(sleep_hrs >= 8, "8+ hours", "under 8")` labels each student by whether they slept 8 hours or more.
+- `count(grade, sleep_group)` counts students in each grade × sleep-group combination.
+:::
 
 
 ::: {.box .analogy}
@@ -824,6 +999,11 @@ svy |>
 3     8      119      7.51
 ```
 
+
+
+**The code:**
+
+Filter to CRMHL schools, group by grade, then make one row per grade with the count (`n()`) and the average sleep rounded to 2 decimals, and finally sort from most to least sleep.
 
 
 1. `filter()` keeps rows; `group_by()` + `summarise()` computes per group; `arrange()` sorts.
@@ -876,6 +1056,15 @@ long
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `library(tidyr)` switches on the tidyr package, which reshapes data.
+- The `wide` line keeps three columns and the first 3 students.
+- `pivot_longer(c(stigma_pre, stigma_post), ...)` stacks the two score columns into one: `names_to = "time"` makes a column saying which measurement it was, and `values_to = "stigma"` makes a column for the score. Each student now has two rows.
+:::
+
+
 `pivot_wider()` goes the other way.
 
 ::: {.box .worked}
@@ -919,6 +1108,11 @@ w
 
 
 
+**The code:**
+
+`pivot_longer()` stacks `pre` and `post` into one `score` column with a `time` label. In the wide table, change is simply `post - pre`, done for every row at once.
+
+
 **Answer:** Long has 4 rows (2 students × 2 times). Changes: A −0.5, B −0.25. Wide is handy for change scores; long is handy for graphs and models.
 :::
 
@@ -942,6 +1136,11 @@ head(info, 3)
 3    s03               yes        701
 ```
 
+
+
+::: {.box .code}
+This opens the second file (one row per school) and shows its first 3 rows.
+:::
 
 
 Uh oh: this file writes school IDs as `"S1"` in some rows and `"S02"` in others, while the survey always uses two digits (`"S01"`). Keys must match exactly, so fix them first:
@@ -992,6 +1191,16 @@ sum(is.na(joined$counselor_on_site)) # no student failed to match: good
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- The first line fixes the school IDs, inside out: `gsub("[^0-9]", "", ...)` deletes every non-digit ("S1" becomes "1"), `as.integer()` makes it a number, and `sprintf("S%02d", ...)` writes it back as "S" plus two digits ("S01").
+- `left_join(survey, info, by = "school_id")` keeps every student and adds their school's information, matching on `school_id`.
+- The `nrow()` line checks that joining didn't add or lose rows. A semicolon puts two commands on one line.
+- The last line counts students who got no school information (it should be 0).
+:::
+
+
 ::: {.box .mistake}
 After every join, check two things: the number of rows didn't change unexpectedly, and nothing failed to match. A join on messy keys can silently drop people or duplicate them, and R won't warn you. Chapter 7 covers data cleaning in depth.
 :::
@@ -1020,6 +1229,11 @@ left_join(kids_sch, schools, by = "school")
 
 
 
+**The code:**
+
+Every student is kept and gets their school's size. S03 isn't in the school table, so that student gets `NA`.
+
+
 1. Match rows on the **key** column `school`.
 2. `left_join` keeps **every** student, even if their school is missing from the other table.
 
@@ -1039,6 +1253,14 @@ saveRDS(joined, "output/survey_with_schools.rds")   # keeps factors and types ex
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `write.csv()` saves the table as a new CSV file; `row.names = FALSE` stops R adding a column of row numbers.
+- `saveRDS()` saves in R's own format, which keeps factors and column types exactly. Open it later with `readRDS()`.
+:::
+
+
 ::: {.box .worked}
 **Problem.** Save a cleaned data frame to a CSV so you can open it later or share it.
 
@@ -1050,6 +1272,11 @@ write.csv(clean, "data/survey_clean.csv", row.names = FALSE)
 clean2 <- read.csv("data/survey_clean.csv")   # read it back later
 ```
 
+
+
+**The code:**
+
+`subset(svy, !is.na(stigma_post))` keeps rows where stigma_post isn't missing; `write.csv()` saves them and `read.csv()` opens the file again.
 
 
 **Answer:** `write.csv(..., row.names = FALSE)` saves the table without an extra column of row numbers. Keep the raw file untouched and save cleaned data as a **new** file.
@@ -1085,6 +1312,14 @@ set.seed(2024); sample(1:100, 3)
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `sample(1:100, 3)` picks 3 random numbers from 1 to 100.
+- `set.seed(2024)` sets the starting point of R's random number generator. Running both lines gives the same 3 numbers twice, which is how others can reproduce your "random" results.
+:::
+
+
 ::: {.box .mistake}
 Pick a seed once, before you look at results, and leave it. Trying different seeds until you get an answer you like is a sneaky form of cheating (Chapter 18).
 :::
@@ -1118,6 +1353,11 @@ sample(1:10, 3)
 [1]  1  5 10
 ```
 
+
+
+**The code:**
+
+Setting the same seed before each `sample()` gives the same 3 students both times.
 
 
 **Answer:** Both draws give the same three students, because `set.seed()` fixes the starting point of R's random number generator.

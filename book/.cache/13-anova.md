@@ -114,6 +114,15 @@ Signif. codes:
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `rep(c(...), each = 4)` writes each method name 4 times, one per student.
+- `aov(score ~ method, data = toy)` fits a one-way ANOVA: score by method.
+- `summary()` prints the ANOVA table: df, sums of squares, mean squares, F and the p-value (`Pr(>F)`).
+:::
+
+
 R's ANOVA table shows exactly our numbers: SS of 32 and 6, mean squares of 16 and 0.667, F = 24, and a tiny p-value. The study method clearly matters.
 
 ::: {.box .worked}
@@ -143,6 +152,11 @@ Signif. codes:
 0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ```
 
+
+
+**The code:**
+
+`aov()` fits the ANOVA and `summary()` prints the table.
 
 
 **Answer:** F(2, 6) = 12, p = .008: the apps don't all work equally well.
@@ -189,6 +203,15 @@ Signif. codes:
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `aggregate(y ~ group, FUN = ...)` gives each group's mean, rounded to 2 decimals.
+- `fit <- aov(...)` fits the ANOVA and stores it, so later code can reuse it.
+- `summary(fit)` prints the ANOVA table.
+:::
+
+
 
 
 ```{.r}
@@ -202,6 +225,15 @@ ggplot(subset(survey, !is.na(help_intent)), aes(group, help_intent)) +
 
 ![Willingness to seek help in four groups, with means and 95% confidence intervals.](figures/ch13-realplot-1.png)
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- The first `stat_summary()` computes each group's mean and 95% CI (`mean_cl_normal`) and draws the CI as an error bar.
+- The second draws each mean as an orange dot.
+- `theme(axis.text.x = element_text(size = 11))` makes the group labels smaller so they fit.
+:::
 
 
 F is large and p < .001: at least one group mean differs.
@@ -237,6 +269,14 @@ ss[1] / sum(ss)
 [1] 0.05894617
 ```
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `summary(fit)[[1]]` is the ANOVA table, and `[["Sum Sq"]]` pulls out its sums-of-squares column (between, then within).
+- `ss[1] / sum(ss)` is η²: between-groups SS ÷ total SS.
+:::
 
 
 About 6% of the variation in willingness lies between the four groups. That's ANOVA's version of $R^2$ from regression. **Omega squared** ($\omega^2$) is a slightly less biased version you'll sometimes see reported.
@@ -307,6 +347,11 @@ CRMHL, first-gen-CRMHL, continuing-gen        0.9052147
 
 
 
+::: {.box .code}
+`TukeyHSD()` compares every pair of groups. Each row gives the difference (`diff`), its 95% CI (`lwr`, `upr`) and an adjusted p-value (`p adj`).
+:::
+
+
 Each row is one pair: the difference, a 95% CI adjusted for making six comparisons, and an adjusted p-value. Four of the six pairs differ clearly. Three are CRMHL-versus-control comparisons; the fourth CRMHL-versus-control pair (CRMHL continuing-gen versus control first-gen, a difference of 0.40) just misses, *p* = .07. The first-gen versus continuing-gen differences **within** a condition are small and not significant. Notice how a pattern that looks obvious in the figure can still have one pair that doesn't clear the bar once you correct for six comparisons.
 
 ::: {.box .worked}
@@ -342,6 +387,11 @@ C-B    2 -0.5052356 4.505236 0.1088670
 
 
 
+**The code:**
+
+Fit the ANOVA and pass it straight to `TukeyHSD()` for all pairwise comparisons.
+
+
 **Answer:** Only App C vs App A differs significantly (p = .006). B sits in between and isn't clearly different from either.
 :::
 
@@ -367,6 +417,17 @@ c(contrast = est, t = est / se, p = 2 * pt(-abs(est / se), df = fit$df.residual)
 5.871308e-01 5.332987e+00 1.431877e-07 
 ```
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `w` holds the contrast weights: −½ for each control group and +½ for each CRMHL group, so the contrast is "CRMHL average minus control average."
+- `m` holds the group means and `nn` the group sizes.
+- `mse` is the within-groups mean square from the ANOVA table (row 2 of `Mean Sq`).
+- `est` is the contrast value, `sum(w * m)`, and `se` is its standard error.
+- The last line prints the estimate, t and a two-tailed p-value using the ANOVA's residual df.
+:::
 
 
 ::: {.box .worked}
@@ -409,6 +470,11 @@ control, continuing-gen      control, first-gen
 
 
 
+::: {.box .code}
+Each group's SD, to check whether the spreads are similar.
+:::
+
+
 The SDs here run from 1.20 to 1.30, so equal variances is a safe assumption.
 
 If variances are clearly unequal, use **Welch's ANOVA**, which doesn't assume equal variances (just like Welch's t-test). Here it agrees with the regular ANOVA:
@@ -433,6 +499,11 @@ p-value = 5.357e-07
 
 
 
+::: {.box .code}
+`oneway.test()` runs Welch's ANOVA, which doesn't assume equal variances.
+:::
+
+
 If the data are strongly skewed or ordinal and the groups are small, use the rank-based **Kruskal–Wallis test**:
 
 
@@ -452,6 +523,11 @@ Kruskal-Wallis chi-squared = 29.824, df = 3,
 p-value = 1.503e-06
 ```
 
+
+
+::: {.box .code}
+`kruskal.test()` is the rank-based alternative to one-way ANOVA.
+:::
 
 
 ::: {.box .worked}
@@ -496,6 +572,14 @@ t.test(stigma_post ~ condition, data = survey, var.equal = TRUE)$statistic^2
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- Line 1 runs a two-group ANOVA and pulls out its F value.
+- Line 2 runs the matching t-test, takes t, and squares it (`^2`). The two numbers match: F = t².
+:::
+
+
 And both are special cases of linear regression with categorical predictors, which you'll meet in Chapter 14. Once you understand regression, these tests all become one idea.
 
 ::: {.box .worked}
@@ -517,6 +601,11 @@ coef(lm(score ~ app, data = apps))
           3           2           4 
 ```
 
+
+
+**The code:**
+
+`lm()` fits the same model as a regression; `coef()` shows the intercept (app A's mean) and the differences of B and C from A.
 
 
 1. Intercept = 3 = App A's mean (the reference group).

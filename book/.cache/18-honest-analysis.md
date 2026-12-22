@@ -65,6 +65,17 @@ sum(pvals < 0.05)
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `rbinom(n, 1, 0.5)` flips a coin for each student, giving a fake treatment (1/0) that can't affect anything.
+- `outcomes` names 6 real survey columns, and `replicate(14, rnorm(...))` makes 14 more made-up ones. `paste0("made_up_", 1:14)` names them made_up_1 to made_up_14.
+- `cbind()` puts all 20 outcomes side by side.
+- `apply(all_y, 2, function(y) ...)` runs a t-test on each column (the `2` means "by column") and keeps each p-value.
+- The last two lines show the three smallest p-values and count how many fall below 0.05, purely by chance.
+:::
+
+
 With 20 tests of a treatment that does nothing, we expect about one "significant" result by chance (20 × 0.05 = 1). We got two, and one of them is `help_intent`, a real outcome from the survey. A researcher who reported only that test could publish "coin-flip groups differ in willingness to seek help, *p* = .04": a false finding that looks completely ordinary.
 
 ::: {.box .worked}
@@ -96,6 +107,11 @@ ggplot(data.frame(m, p = 1 - 0.95^m), aes(m, p)) + geom_line(colour = blue, line
 
 
 
+::: {.box .code}
+`m <- 1:40` lists 1 to 40 tests, and `1 - 0.95^m` gives the chance of at least one false positive for each. `scales::percent` shows the y-axis as percentages.
+:::
+
+
 ::: {.box .worked}
 **Problem.** How many independent tests at $\alpha = .05$ does it take before the chance of at least one false positive passes 50%?
 
@@ -114,6 +130,11 @@ ggplot(data.frame(m, p = 1 - 0.95^m), aes(m, p)) + geom_line(colour = blue, line
 [1] 0.4866579 0.5123250
 ```
 
+
+
+**The code:**
+
+The false-positive formula for 13 and 14 tests.
 
 
 **Answer:** 14 tests.
@@ -153,6 +174,11 @@ help_intent   made_up_4 stigma_post
 
 
 
+::: {.box .code}
+`p.adjust()` corrects the 20 p-values (Holm, then Benjamini–Hochberg). `sort()` puts them smallest first, and `[1:3]` shows the three smallest. None survives the correction.
+:::
+
+
 After correction, nothing survives, which is the right answer for a fake treatment.
 
 ::: {.box .worked}
@@ -178,6 +204,11 @@ holm       0.015 0.048 0.06000000 0.08  0.3
 BH         0.015 0.030 0.03333333 0.05  0.3
 ```
 
+
+
+**The code:**
+
+`rbind()` stacks the three corrections as rows so you can compare them.
 
 
 **Answer:** Bonferroni 1, Holm 2, BH 3. Adjusted p-values below .05 mark the survivors.
@@ -206,6 +237,16 @@ rate
 [1] 0.226
 ```
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `peek_once()` is a homemade function that simulates one study with **no** real effect: 200 random scores and two groups.
+- `for (n in seq(20, 200, by = 10))` is a loop. It repeats the next part for n = 20, 30, … 200, each time testing the first n students.
+- `if (... < 0.05) return(TRUE)` stops early and reports "significant" as soon as p dips below 0.05. If that never happens, the function returns `FALSE`.
+- `mean(replicate(1000, peek_once()))` runs 1,000 such studies and gives the share that falsely "found" an effect.
+:::
 
 
 Instead of 5%, the false-positive rate is about 23%. Peeking is fine **if** you plan for it in advance (sequential designs adjust the thresholds), but not if you just stop when you like the answer.
@@ -282,6 +323,11 @@ number_needed_to_treat
 
 
 
+::: {.box .code}
+Store the two dropout rates, then compute the relative reduction, the absolute reduction, and the number of students you'd need to treat to prevent one dropout (1 ÷ absolute reduction).
+:::
+
+
 The **number needed to treat** (NNT) is very intuitive: how many students need the program to prevent one dropout. Here, 100.
 
 ::: {.box .worked}
@@ -315,6 +361,16 @@ patchwork::wrap_plots(p1, p2)
 
 ![The same two means. Left: a y-axis starting at 4.4 makes the difference look enormous. Right: starting at the scale's minimum, with confidence intervals, shows an honest picture.](figures/ch18-axis-1.png)
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `mm` holds each condition's mean, and `se` its standard error (SD ÷ √n).
+- `coord_cartesian(ylim = c(4.4, 5.1))` zooms the y-axis, which exaggerates the gap in the first plot.
+- The second plot uses the full 1–7 scale and adds 95% CIs (mean ± 1.96 × SE) with `geom_errorbar()`.
+- `patchwork::wrap_plots()` puts the two side by side.
+:::
 
 
 ::: {.box .worked}

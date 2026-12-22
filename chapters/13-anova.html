@@ -150,6 +150,14 @@ Residuals    9      6   0.667
 ---
 Signif. codes:  
 0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>rep(c(...), each = 4)</code> writes each method name 4 times, one per student.</li>
+<li><code>aov(score ~ method, data = toy)</code> fits a one-way ANOVA: score by method.</li>
+<li><code>summary()</code> prints the ANOVA table: df, sums of squares, mean squares, F and the p-value (<code>Pr(&gt;F)</code>).</li>
+</ul>
+</div>
 <p>R’s ANOVA table shows exactly our numbers: SS of 32 and 6, mean squares of 16 and 0.667, F = 24, and a tiny p-value. The study method clearly matters.</p>
 <div class="box worked">
 <p>Practice data: nine students try three apps for learning vocabulary and take a 10-word quiz. App A: <strong>2, 3, 4</strong>. App B: <strong>4, 5, 6</strong>. App C: <strong>6, 7, 8</strong>.</p>
@@ -167,6 +175,8 @@ Residuals    6      6       1
 ---
 Signif. codes:  
 0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>aov()</code> fits the ANOVA and <code>summary()</code> prints the table.</p>
 <p><strong>Answer:</strong> F(2, 6) = 12, p = .008: the apps don’t all work equally well.</p>
 </div>
 <h2 id="a-real-example"><span class="secno">13.3</span> A real example<a class="hlink" href="#a-real-example" aria-label="Link to this section">#</a></h2>
@@ -186,6 +196,14 @@ Residuals   531  842.1   1.586
 Signif. codes:  
 0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
 65 observations deleted due to missingness</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>aggregate(y ~ group, FUN = ...)</code> gives each group’s mean, rounded to 2 decimals.</li>
+<li><code>fit &lt;- aov(...)</code> fits the ANOVA and stores it, so later code can reuse it.</li>
+<li><code>summary(fit)</code> prints the ANOVA table.</li>
+</ul>
+</div>
 <div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">subset</span>(survey, <span class="sc">!</span><span class="fu">is.na</span>(help_intent)), <span class="fu">aes</span>(group, help_intent)) <span class="sc">+</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_summary</span>(<span class="at">fun.data =</span> mean_cl_normal, <span class="at">geom =</span> <span class="st">&quot;errorbar&quot;</span>, <span class="at">width =</span> <span class="fl">0.15</span>, <span class="at">colour =</span> blue, <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_summary</span>(<span class="at">fun =</span> mean, <span class="at">geom =</span> <span class="st">&quot;point&quot;</span>, <span class="at">size =</span> <span class="dv">4</span>, <span class="at">colour =</span> orange) <span class="sc">+</span></span>
@@ -194,6 +212,14 @@ Signif. codes:
 <img loading="lazy" src="../figures/ch13-realplot-1.png" alt="Willingness to seek help in four groups, with means and 95% confidence intervals." />
 <figcaption><span class="caption-number">Fig. 13.2 </span>Willingness to seek help in four groups, with means and 95% confidence intervals.</figcaption>
 </figure>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li>The first <code>stat_summary()</code> computes each group’s mean and 95% CI (<code>mean_cl_normal</code>) and draws the CI as an error bar.</li>
+<li>The second draws each mean as an orange dot.</li>
+<li><code>theme(axis.text.x = element_text(size = 11))</code> makes the group labels smaller so they fit.</li>
+</ul>
+</div>
 <p>F is large and p &lt; .001: at least one group mean differs.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> Read this R output: <code>group  Df 3  Sum Sq 52.7  Mean Sq 17.58  F 11.09  p 4.5e-07</code>; <code>Residuals  Df 531  Sum Sq 842.1  Mean Sq 1.586</code>. Check F and state the conclusion.</p>
@@ -211,6 +237,13 @@ Signif. codes:
 <div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>ss <span class="ot">&lt;-</span> <span class="fu">summary</span>(fit)[[<span class="dv">1</span>]][[<span class="st">&quot;Sum Sq&quot;</span>]]</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>ss[<span class="dv">1</span>] <span class="sc">/</span> <span class="fu">sum</span>(ss)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.05894617</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>summary(fit)[[1]]</code> is the ANOVA table, and <code>[["Sum Sq"]]</code> pulls out its sums-of-squares column (between, then within).</li>
+<li><code>ss[1] / sum(ss)</code> is η²: between-groups SS ÷ total SS.</li>
+</ul>
+</div>
 <p>About 6% of the variation in willingness lies between the four groups. That’s ANOVA’s version of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span> from regression. <strong>Omega squared</strong> (<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">ω</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span>) is a slightly less biased version you’ll sometimes see reported.</p>
 <div class="box worked">
 <p>Practice data: nine students try three apps for learning vocabulary and take a 10-word quiz. App A: <strong>2, 3, 4</strong>. App B: <strong>4, 5, 6</strong>. App C: <strong>6, 7, 8</strong>.</p>
@@ -260,6 +293,9 @@ CRMHL, first-gen-control, continuing-gen      0.0000016
 CRMHL, continuing-gen-control, first-gen      0.0674617
 CRMHL, first-gen-control, first-gen           0.0031193
 CRMHL, first-gen-CRMHL, continuing-gen        0.9052147</code></pre>
+<div class="box code">
+<p><code>TukeyHSD()</code> compares every pair of groups. Each row gives the difference (<code>diff</code>), its 95% CI (<code>lwr</code>, <code>upr</code>) and an adjusted p-value (<code>p adj</code>).</p>
+</div>
 <p>Each row is one pair: the difference, a 95% CI adjusted for making six comparisons, and an adjusted p-value. Four of the six pairs differ clearly. Three are CRMHL-versus-control comparisons; the fourth CRMHL-versus-control pair (CRMHL continuing-gen versus control first-gen, a difference of 0.40) just misses, <em>p</em> = .07. The first-gen versus continuing-gen differences <strong>within</strong> a condition are small and not significant. Notice how a pattern that looks obvious in the figure can still have one pair that doesn’t clear the bar once you correct for six comparisons.</p>
 <div class="box worked">
 <p>Practice data: nine students try three apps for learning vocabulary and take a 10-word quiz. App A: <strong>2, 3, 4</strong>. App B: <strong>4, 5, 6</strong>. App C: <strong>6, 7, 8</strong>.</p>
@@ -301,6 +337,8 @@ $app
 B-A    2 -0.5052356 4.505236 0.1088670
 C-A    4  1.4947644 6.505236 0.0064937
 C-B    2 -0.5052356 4.505236 0.1088670</code></pre>
+<p><strong>The code:</strong></p>
+<p>Fit the ANOVA and pass it straight to <code>TukeyHSD()</code> for all pairwise comparisons.</p>
 <p><strong>Answer:</strong> Only App C vs App A differs significantly (p = .006). B sits in between and isn’t clearly different from either.</p>
 </div>
 <h3 id="planned-contrasts"><span class="secno">13.5.2</span> Planned contrasts<a class="hlink" href="#planned-contrasts" aria-label="Link to this section">#</a></h3>
@@ -313,6 +351,16 @@ C-B    2 -0.5052356 4.505236 0.1088670</code></pre>
 <span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">contrast =</span> est, <span class="at">t =</span> est <span class="sc">/</span> se, <span class="at">p =</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">pt</span>(<span class="sc">-</span><span class="fu">abs</span>(est <span class="sc">/</span> se), <span class="at">df =</span> fit<span class="sc">$</span>df.residual))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>    contrast            t            p 
 5.871308e-01 5.332987e+00 1.431877e-07 </code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>w</code> holds the contrast weights: −½ for each control group and +½ for each CRMHL group, so the contrast is “CRMHL average minus control average.”</li>
+<li><code>m</code> holds the group means and <code>nn</code> the group sizes.</li>
+<li><code>mse</code> is the within-groups mean square from the ANOVA table (row 2 of <code>Mean Sq</code>).</li>
+<li><code>est</code> is the contrast value, <code>sum(w * m)</code>, and <code>se</code> is its standard error.</li>
+<li>The last line prints the estimate, t and a two-tailed p-value using the ANOVA’s residual df.</li>
+</ul>
+</div>
 <div class="box worked">
 <p>Practice data: nine students try three apps for learning vocabulary and take a 10-word quiz. App A: <strong>2, 3, 4</strong>. App B: <strong>4, 5, 6</strong>. App C: <strong>6, 7, 8</strong>.</p>
 <p><strong>Problem.</strong> Before the study, you predicted App C (the new one) beats the average of A and B. Test that contrast.</p>
@@ -368,6 +416,9 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
                    1.27                    1.30 
   CRMHL, continuing-gen        CRMHL, first-gen 
                    1.28                    1.20 </code></pre>
+<div class="box code">
+<p>Each group’s SD, to check whether the spreads are similar.</p>
+</div>
 <p>The SDs here run from 1.20 to 1.30, so equal variances is a safe assumption.</p>
 <p>If variances are clearly unequal, use <strong>Welch’s ANOVA</strong>, which doesn’t assume equal variances (just like Welch’s t-test). Here it agrees with the regular ANOVA:</p>
 <div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">oneway.test</span>(help_intent <span class="sc">~</span> group, <span class="at">data =</span> survey)</span></code></pre></div>
@@ -378,6 +429,9 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 data:  help_intent and group
 F = 11.256, num df = 3.00, denom df = 282.14,
 p-value = 5.357e-07</code></pre>
+<div class="box code">
+<p><code>oneway.test()</code> runs Welch’s ANOVA, which doesn’t assume equal variances.</p>
+</div>
 <p>If the data are strongly skewed or ordinal and the groups are small, use the rank-based <strong>Kruskal–Wallis test</strong>:</p>
 <div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">kruskal.test</span>(help_intent <span class="sc">~</span> group, <span class="at">data =</span> survey)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
@@ -386,6 +440,9 @@ p-value = 5.357e-07</code></pre>
 data:  help_intent by group
 Kruskal-Wallis chi-squared = 29.824, df = 3,
 p-value = 1.503e-06</code></pre>
+<div class="box code">
+<p><code>kruskal.test()</code> is the rank-based alternative to one-way ANOVA.</p>
+</div>
 <div class="box worked">
 <p>Practice data: nine students try three apps for learning vocabulary and take a 10-word quiz. App A: <strong>2, 3, 4</strong>. App B: <strong>4, 5, 6</strong>. App C: <strong>6, 7, 8</strong>.</p>
 <p><strong>Problem.</strong> Check the equal-variance assumption for the apps data.</p>
@@ -402,6 +459,13 @@ p-value = 1.503e-06</code></pre>
 <div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(stigma_post <span class="sc">~</span> condition, <span class="at">data =</span> survey, <span class="at">var.equal =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>statistic<span class="sc">^</span><span class="dv">2</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>       t 
 52.40371 </code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li>Line 1 runs a two-group ANOVA and pulls out its F value.</li>
+<li>Line 2 runs the matching t-test, takes t, and squares it (<code>^2</code>). The two numbers match: F = t².</li>
+</ul>
+</div>
 <p>And both are special cases of linear regression with categorical predictors, which you’ll meet in Chapter 14. Once you understand regression, these tests all become one idea.</p>
 <div class="box worked">
 <p>Practice data: nine students try three apps for learning vocabulary and take a 10-word quiz. App A: <strong>2, 3, 4</strong>. App B: <strong>4, 5, 6</strong>. App C: <strong>6, 7, 8</strong>.</p>
@@ -410,6 +474,8 @@ p-value = 1.503e-06</code></pre>
 <span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">lm</span>(score <span class="sc">~</span> app, <span class="at">data =</span> apps))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>(Intercept)        appB        appC 
           3           2           4 </code></pre>
+<p><strong>The code:</strong></p>
+<p><code>lm()</code> fits the same model as a regression; <code>coef()</code> shows the intercept (app A’s mean) and the differences of B and C from A.</p>
 <ol type="1">
 <li>Intercept = 3 = App A’s mean (the reference group).</li>
 <li><code>appB</code> = 2 = B’s mean minus A’s. <code>appC</code> = 4 = C’s mean minus A’s.</li>

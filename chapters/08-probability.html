@@ -53,6 +53,15 @@
 <img loading="lazy" src="../figures/ch08-longrun-1.png" alt="The running proportion of heads in 1,000 simulated coin flips. It bounces around early, then settles near 0.5." />
 <figcaption><span class="caption-number">Fig. 8.1 </span>The running proportion of heads in 1,000 simulated coin flips. It bounces around early, then settles near 0.5.</figcaption>
 </figure>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>sample(c("H", "T"), 1000, replace = TRUE)</code> flips a fair coin 1,000 times. <code>replace = TRUE</code> lets each side come up again and again.</li>
+<li><code>flips == "H"</code> is TRUE for heads. <code>cumsum()</code> keeps a running total of heads: after flip 1, after flip 2, and so on.</li>
+<li><code>seq_along(flips)</code> counts 1, 2, …, 1000. Dividing gives the proportion of heads so far after each flip.</li>
+<li>The plot draws that running proportion as a line, with a dashed reference line at 0.5 (<code>geom_hline()</code>).</li>
+</ul>
+</div>
 <p>After 10 flips the proportion might be 0.3 or 0.7; after 1,000 flips it’s very close to 0.5. This is the <strong>law of large numbers</strong>, and it’s why big samples give more stable answers than small ones.</p>
 <div class="box mistake">
 <p>The law of large numbers does <strong>not</strong> mean the coin “owes” you heads after a run of tails. Each flip is brand new; the coin has no memory. Believing otherwise is called the <strong>gambler’s fallacy</strong>, and casinos are built on it.</p>
@@ -64,6 +73,8 @@
 <pre class="output" aria-label="R output"><code>[1] 0.6</code></pre>
 <div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>), <span class="dv">10000</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.4946</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>sample(c(0, 1), 10, replace = TRUE)</code> makes 10 flips coded 0/1; their <code>mean()</code> is the share of 1s (heads). The second line does 10,000 flips.</p>
 <p><strong>Answer:</strong> With 10 flips the share can easily be 0.3 or 0.7; with 10,000 it lands very close to 0.5. Probability describes the <strong>long run</strong>, not any short streak.</p>
 </div>
 <h3 id="probabilities-from-data"><span class="secno">8.1.2</span> Probabilities from data<a class="hlink" href="#probabilities-from-data" aria-label="Link to this section">#</a></h3>
@@ -98,6 +109,9 @@
 <pre class="output" aria-label="R output"><code>[1] 0.3076923</code></pre>
 <div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fl">0.5</span> <span class="sc">*</span> <span class="fl">0.5</span>                <span class="co"># P(two heads)</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.25</code></pre>
+<div class="box code">
+<p>Each line is a probability rule typed as arithmetic: one heart out of 52 cards; the complement rule (1 − P); the addition rule (subtracting the king of hearts so it isn’t counted twice); and the multiplication rule for two independent flips.</p>
+</div>
 <details class="check">
 <summary>
 A spinner lands on red with probability 0.3. What’s the probability of red on two spins in a row? And of not getting red on a spin?
@@ -133,12 +147,18 @@ A spinner lands on red with probability 0.3. What’s the probability of red on 
             0   1
   CRMHL   173 110
   control 212  69</code></pre>
+<div class="box code">
+<p>Giving <code>table()</code> two columns makes a two-way table: conditions in the rows, help-seeking (0 = no, 1 = yes) in the columns. <code>tab &lt;-</code> stores it and <code>tab</code> prints it.</p>
+</div>
 <p><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord text"><span class="mord">sought help</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">CRMHL</span></span><span class="mclose">)</span></span></span></span> looks only at the CRMHL row: 110 of 283 students, about 0.39. <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord text"><span class="mord">sought help</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">control</span></span><span class="mclose">)</span></span></span></span> looks only at the control row: 69 of 281, about 0.25. <code>prop.table(..., margin = 1)</code> does this for every row at once:</p>
 <div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">prop.table</span>(tab, <span class="at">margin =</span> <span class="dv">1</span>), <span class="dv">2</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>         
              0    1
   CRMHL   0.61 0.39
   control 0.75 0.25</code></pre>
+<div class="box code">
+<p><code>prop.table(tab, margin = 1)</code> turns counts into proportions <strong>within each row</strong> (<code>margin = 1</code> means rows), so each row adds to 1. That gives P(sought help | condition). <code>round(..., 2)</code> keeps 2 decimals.</p>
+</div>
 <p>Almost every research question is secretly about conditional probabilities: “Is help-seeking more likely <strong>given</strong> the program?”</p>
 <div class="box worked">
 <p><strong>Problem.</strong> 200 students: 80 girls (30 sought help) and 120 boys (30 sought help). Find <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord text"><span class="mord">help</span></span><span class="mclose">)</span></span></span></span>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord text"><span class="mord">help</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">girl</span></span><span class="mclose">)</span></span></span></span> and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord text"><span class="mord">help</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">boy</span></span><span class="mclose">)</span></span></span></span>.</p>
@@ -209,12 +229,22 @@ A spinner lands on red with probability 0.3. What’s the probability of red on 
 <div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>sens <span class="ot">&lt;-</span> <span class="fl">0.90</span>; fpr <span class="ot">&lt;-</span> <span class="fl">0.10</span>; base <span class="ot">&lt;-</span> <span class="fl">0.05</span></span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>(sens <span class="sc">*</span> base) <span class="sc">/</span> (sens <span class="sc">*</span> base <span class="sc">+</span> fpr <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> base))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.3214286</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li>Line 1 stores three numbers: the test catches 90% of true cases, wrongly flags 10% of others, and 5% of students truly have the condition.</li>
+<li>Line 2 is Bayes’ rule from the formula above, typed with those names.</li>
+</ul>
+</div>
 <div class="box remember">
 <p>When a condition is <strong>rare</strong>, most positive test results are false alarms, even with a good test. A positive screen means “look closer,” not “diagnosis.” The same test in a group where the condition is common (say 30%) would be right much more often.</p>
 </div>
 <div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>base <span class="ot">&lt;-</span> <span class="fl">0.30</span></span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>(sens <span class="sc">*</span> base) <span class="sc">/</span> (sens <span class="sc">*</span> base <span class="sc">+</span> fpr <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> base))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.7941176</code></pre>
+<div class="box code">
+<p>Only the base rate changes; the same formula is run again to show how much it matters.</p>
+</div>
 <p>The same mistake hides inside the most misunderstood number in statistics: a p-value is the probability of the data <strong>given</strong> no effect, not the probability of no effect <strong>given</strong> the data (Chapter 10).</p>
 <div class="box worked">
 <p><strong>Problem.</strong> A depression screener catches 90% of students who have depression (sensitivity) and correctly clears 95% of those who don’t (specificity). 10% of students have depression. If a student screens positive, what’s the chance they actually have it?</p>
@@ -297,11 +327,26 @@ A spinner lands on red with probability 0.3. What’s the probability of red on 
 <img loading="lazy" src="../figures/ch08-binom-1.png" alt="The binomial distribution for 10 students, each with a 0.32 chance of seeking help. Three is the most likely count." />
 <figcaption><span class="caption-number">Fig. 8.3 </span>The binomial distribution for 10 students, each with a 0.32 chance of seeking help. Three is the most likely count.</figcaption>
 </figure>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>k &lt;- 0:10</code> lists every possible count, from 0 to 10.</li>
+<li><code>dbinom(k, size = 10, prob = 0.32)</code> gives the probability of exactly k “successes” in 10 tries when each has a 0.32 chance.</li>
+<li>The plot draws one bar per count. <code>factor(k)</code> treats each count as a separate bar label.</li>
+</ul>
+</div>
 <p>What’s the chance that 6 or more of 10 seek help? That’s 1 minus the chance of 5 or fewer:</p>
 <div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span> <span class="sc">-</span> <span class="fu">pbinom</span>(<span class="dv">5</span>, <span class="at">size =</span> <span class="dv">10</span>, <span class="at">prob =</span> <span class="fl">0.32</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.0637149</code></pre>
 <div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pbinom</span>(<span class="dv">5</span>, <span class="at">size =</span> <span class="dv">10</span>, <span class="at">prob =</span> <span class="fl">0.32</span>, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>)   <span class="co"># same thing</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.0637149</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>pbinom(5, ...)</code> is the probability of <strong>5 or fewer</strong>; 1 minus that gives 6 or more.</li>
+<li><code>lower.tail = FALSE</code> asks directly for the upper tail (more than 5), giving the same answer.</li>
+</ul>
+</div>
 <p>About 6%. So if a counselor saw 6 of 10 students seek help, that would be unusual if the class were typical. That kind of reasoning, “how surprising is this if nothing special is going on?”, is the heart of hypothesis testing (Chapter 10).</p>
 <p>The binomial has a simple mean and variance: on average you expect <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">n</span><span class="mord mathnormal">p</span></span></span></span> successes (<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">10</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.32</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3.2</span></span></span></span>), with variance <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">n</span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">p</span><span class="mclose">)</span></span></span></span>.</p>
 <div class="box worked">
@@ -314,6 +359,8 @@ A spinner lands on red with probability 0.3. What’s the probability of red on 
 <pre class="output" aria-label="R output"><code>[1] 0.1323</code></pre>
 <div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span> <span class="sc">-</span> <span class="fu">pbinom</span>(<span class="dv">1</span>, <span class="at">size =</span> <span class="dv">5</span>, <span class="at">prob =</span> <span class="fl">0.3</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.47178</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>dbinom()</code> gives P(exactly 3); <code>1 - pbinom(1, ...)</code> gives P(at least 2) as 1 − P(1 or fewer).</p>
 <p><strong>Answer:</strong> 0.132 for exactly 3; 0.472 for at least 2.</p>
 </div>
 <h3 id="the-poisson-distribution"><span class="secno">8.5.2</span> The Poisson distribution<a class="hlink" href="#the-poisson-distribution" aria-label="Link to this section">#</a></h3>
@@ -322,6 +369,13 @@ A spinner lands on red with probability 0.3. What’s the probability of red on 
 <pre class="output" aria-label="R output"><code>[1] 0.22313016 0.33469524 0.25102143 0.12551072 0.04706652</code></pre>
 <div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span> <span class="sc">-</span> <span class="fu">ppois</span>(<span class="dv">3</span>, <span class="at">lambda =</span> <span class="fl">1.5</span>)   <span class="co"># P(4 or more)</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.06564245</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>dpois(0:4, lambda = 1.5)</code> gives the chance of exactly 0, 1, 2, 3 or 4 events when the average (<code>lambda</code>) is 1.5.</li>
+<li><code>ppois(3, ...)</code> is the chance of 3 or fewer, so 1 minus it is the chance of 4 or more.</li>
+</ul>
+</div>
 <p>Real counts often vary more than a Poisson predicts. Counselor visits in the survey have a mean of about 1.4 but a variance around 6, because students differ: most never visit and a few visit a lot. That extra spread is called <strong>overdispersion</strong>, and it’s a clue that the simple model is missing something.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> A counselor gets on average 2 drop-in visits per hour. What’s the chance of (a) no visits in an hour, (b) exactly 2, (c) more than 2?</p>
@@ -341,6 +395,8 @@ A spinner lands on red with probability 0.3. What’s the probability of red on 
 <pre class="output" aria-label="R output"><code>[1] 0.1353353 0.2706706</code></pre>
 <div class="sourceCode" id="cb39"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span> <span class="sc">-</span> <span class="fu">ppois</span>(<span class="dv">2</span>, <span class="at">lambda =</span> <span class="dv">2</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.3233236</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>dpois()</code> gives P(exactly 0) and P(exactly 2); <code>1 - ppois(2, ...)</code> gives P(3 or more).</p>
 <p><strong>Answer:</strong> 0.135, 0.271 and 0.323.</p>
 </div>
 <h3 id="the-normal-distribution"><span class="secno">8.5.3</span> The normal distribution<a class="hlink" href="#the-normal-distribution" aria-label="Link to this section">#</a></h3>
@@ -352,6 +408,15 @@ A spinner lands on red with probability 0.3. What’s the probability of red on 
 <img loading="lazy" src="../figures/ch08-normal-1.png" alt="Normal curves with different means and standard deviations. The mean sets the center; the SD sets the width." />
 <figcaption><span class="caption-number">Fig. 8.4 </span>Normal curves with different means and standard deviations. The mean sets the center; the SD sets the width.</figcaption>
 </figure>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>seq(-6, 10, length.out = 400)</code> makes 400 evenly spaced x values.</li>
+<li><code>dnorm(x, mean, sd)</code> gives the height of a normal curve at each x.</li>
+<li>Three small tables (one per curve, labelled in column <code>c</code>) are stacked with <code>rbind()</code>.</li>
+<li><code>colour = c</code> draws each curve in its own colour; <code>theme(legend.position = "top")</code> moves the key above the plot.</li>
+</ul>
+</div>
 <p>Why do so many things look bell-shaped? Because many measurements are the <strong>sum of lots of small, independent influences</strong>. Your sleep tonight depends on homework, noise, screens, stress, caffeine and more. Getting an extreme total requires almost all of them to push the same way, which is rare; middling totals can happen many ways. So values pile up in the middle.</p>
 <div class="sourceCode" id="cb42"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
 <span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>totals <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">10000</span>, <span class="fu">sum</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>), <span class="dv">12</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>)))</span>
@@ -360,6 +425,14 @@ A spinner lands on red with probability 0.3. What’s the probability of red on 
 <img loading="lazy" src="../figures/ch08-galton-1.png" alt="Add up 12 random nudges of +1 or −1, 10,000 times. The totals form a bell shape, even though each nudge is just a coin flip." />
 <figcaption><span class="caption-number">Fig. 8.5 </span>Add up 12 random nudges of +1 or −1, 10,000 times. The totals form a bell shape, even though each nudge is just a coin flip.</figcaption>
 </figure>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>sample(c(-1, 1), 12, replace = TRUE)</code> makes 12 random nudges of +1 or −1, and <code>sum()</code> adds them.</li>
+<li><code>replicate(10000, ...)</code> repeats that 10,000 times, giving 10,000 totals.</li>
+<li><code>geom_bar()</code> counts how often each total occurred.</li>
+</ul>
+</div>
 <div class="box worked">
 <p><strong>Problem.</strong> Students’ sleep is roughly normal with mean 7.5 hours and SD 1 hour. Sketch it: where is the peak, and where do most students fall?</p>
 <ol type="1">
@@ -374,6 +447,9 @@ A spinner lands on red with probability 0.3. What’s the probability of red on 
 <p>Sleep in the survey is roughly normal with mean 7.91 and SD 1.19. What share of students sleep less than 6 hours?</p>
 <div class="sourceCode" id="cb43"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pnorm</span>(<span class="dv">6</span>, <span class="at">mean =</span> <span class="fl">7.91</span>, <span class="at">sd =</span> <span class="fl">1.19</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.05424228</code></pre>
+<div class="box code">
+<p><code>pnorm(x, mean, sd)</code> gives the area under the normal curve to the <strong>left</strong> of x: the share of students below 6 hours.</p>
+</div>
 <figure>
 <img loading="lazy" src="../figures/ch08-area-1.png" alt="The shaded area, about 5%, is the model’s estimate of the share of students sleeping under 6 hours." />
 <figcaption><span class="caption-number">Fig. 8.6 </span>The shaded area, about 5%, is the model’s estimate of the share of students sleeping under 6 hours.</figcaption>
@@ -412,6 +488,13 @@ A spinner lands on red with probability 0.3. What’s the probability of red on 
 <pre class="output" aria-label="R output"><code>[1] 0.5979344</code></pre>
 <div class="sourceCode" id="cb47"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">qnorm</span>(<span class="fl">0.90</span>, <span class="fl">7.91</span>, <span class="fl">1.19</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 9.435046</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li>Area below 9 minus area below 7 gives the share between 7 and 9 hours. (You can leave out the names <code>mean =</code> and <code>sd =</code> if you keep the order.)</li>
+<li><code>qnorm()</code> goes the other way: given an area (0.90), it returns the value with that much below it, the 90th percentile.</li>
+</ul>
+</div>
 <div class="box mistake">
 <p><code>dnorm()</code> gives the <strong>height</strong> of the curve, which is not a probability. For continuous variables, always use <code>pnorm()</code> (areas) or <code>qnorm()</code> (percentiles).</p>
 </div>
@@ -423,6 +506,8 @@ A spinner lands on red with probability 0.3. What’s the probability of red on 
 </ol>
 <div class="sourceCode" id="cb49"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pnorm</span>(<span class="dv">9</span>, <span class="at">mean =</span> <span class="fl">7.5</span>, <span class="at">sd =</span> <span class="dv">1</span>) <span class="sc">-</span> <span class="fu">pnorm</span>(<span class="dv">6</span>, <span class="at">mean =</span> <span class="fl">7.5</span>, <span class="at">sd =</span> <span class="dv">1</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.8663856</code></pre>
+<p><strong>The code:</strong></p>
+<p>Area below 9 minus area below 6 is the area between them.</p>
 <p><strong>Answer:</strong> 0.866, so about 87% of students sleep between 6 and 9 hours.</p>
 </div>
 <h3 id="the-689599.7-rule"><span class="secno">8.5.5</span> The 68–95–99.7 rule<a class="hlink" href="#the-689599.7-rule" aria-label="Link to this section">#</a></h3>
@@ -438,6 +523,9 @@ A spinner lands on red with probability 0.3. What’s the probability of red on 
 <pre class="output" aria-label="R output"><code>[1] 0.9544997</code></pre>
 <div class="sourceCode" id="cb55"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pnorm</span>(<span class="dv">3</span>) <span class="sc">-</span> <span class="fu">pnorm</span>(<span class="sc">-</span><span class="dv">3</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.9973002</code></pre>
+<div class="box code">
+<p>With no mean or SD given, <code>pnorm()</code> uses the standard normal (mean 0, SD 1). Each line is the area within 1, 2 and 3 SDs of the mean.</p>
+</div>
 <p>This rule only works for bell-shaped data. For counselor visits (strongly skewed), “within 1 SD of the mean” holds about 87% of students, not 68%.</p>
 <div class="box worked">
 <p><strong>Problem.</strong> Using the 68–95–99.7 rule with sleep mean 7.5, SD 1, estimate the percentage who sleep (a) between 6.5 and 8.5, (b) more than 8.5, (c) less than 5.5.</p>
@@ -474,6 +562,14 @@ A spinner lands on red with probability 0.3. What’s the probability of red on 
 <img loading="lazy" src="../figures/ch08-qq-1.png" alt="Q-Q plots. Sleep hours (left) follow the line closely, so the normal model fits. Counselor visits (right) curve away, so it doesn’t." />
 <figcaption><span class="caption-number">Fig. 8.7 </span>Q-Q plots. Sleep hours (left) follow the line closely, so the normal model fits. Counselor visits (right) curve away, so it doesn’t.</figcaption>
 </figure>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>par(mfrow = c(1, 2))</code> puts two plots side by side.</li>
+<li><code>qqnorm()</code> draws a Q-Q plot, and <code>qqline()</code> adds the reference line. Points close to the line mean the data are close to normal.</li>
+<li>The semicolon lets two commands share a line.</li>
+</ul>
+</div>
 <div class="box worked">
 <p><strong>Problem.</strong> Eight students’ sleep: 5.5, 6, 6.5, 7, 7.5, 8, 8, 9. Do they look normal?</p>
 <div class="sourceCode" id="cb58"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a>sl8 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">5.5</span>, <span class="dv">6</span>, <span class="fl">6.5</span>, <span class="dv">7</span>, <span class="fl">7.5</span>, <span class="dv">8</span>, <span class="dv">8</span>, <span class="dv">9</span>)</span>
@@ -481,6 +577,8 @@ A spinner lands on red with probability 0.3. What’s the probability of red on 
 <p><img loading="lazy" src="../figures/ch08-wk-qq8-1.png" /></p>
 <div class="sourceCode" id="cb59"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="fu">shapiro.test</span>(sl8)<span class="sc">$</span>p.value</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.9453604</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>qqnorm()</code> and <code>qqline()</code> draw the Q-Q plot; <code>shapiro.test()</code> runs a normality test, and <code>$p.value</code> pulls out just its p-value.</p>
 <ol type="1">
 <li>In the Q-Q plot the points hug the line.</li>
 <li>The Shapiro–Wilk p-value is 0.95, so there’s no evidence of non-normality (though with 8 values, the test has little power).</li>
@@ -503,6 +601,8 @@ A spinner lands on red with probability 0.3. What’s the probability of red on 
 <pre class="output" aria-label="R output"><code>[1] 0.9331928</code></pre>
 <div class="sourceCode" id="cb63"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a><span class="fu">qnorm</span>(<span class="fl">0.90</span>, <span class="at">mean =</span> <span class="fl">7.5</span>, <span class="at">sd =</span> <span class="dv">1</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 8.781552</code></pre>
+<p><strong>The code:</strong></p>
+<p><code>pnorm(1.5)</code> is the area below z = 1.5; <code>qnorm(0.90, ...)</code> returns the sleep value with 90% below it.</p>
 <p><strong>Answer:</strong> 93.3% sleep less than 9 hours; at least 8.78 hours puts you in the top 10%.</p>
 </div>
 <h2 id="other-distributions-youll-meet"><span class="secno">8.6</span> Other distributions you’ll meet<a class="hlink" href="#other-distributions-youll-meet" aria-label="Link to this section">#</a></h2>

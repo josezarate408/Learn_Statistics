@@ -33,6 +33,14 @@ mean(complete.cases(survey))
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- Line 1 counts missing values per column and shows only columns with at least one.
+- `complete.cases()` is TRUE for rows with nothing missing, so its mean is the share of complete students.
+:::
+
+
 Thirty-six students have no post-test at all (they left or were absent), and another 29 skipped the help-seeking questions. By default, R's modelling functions silently drop any row with a missing value (**listwise deletion** or **complete-case analysis**). Whether that's a problem depends on **why** the data are missing.
 
 ::: {.box .worked}
@@ -103,6 +111,15 @@ with(pres, tapply(family_support, skipped, mean))
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `pres` keeps students who took the post-test, and `skipped` is TRUE if they left `help_intent` blank.
+- The logistic regression (`glm(..., family = binomial)`) asks which observed variables predict skipping; `round(..., 3)` tidies the coefficient table.
+- The last line compares average family support for skippers (TRUE) and answerers (FALSE).
+:::
+
+
 Students with **lower family support** were more likely to skip (and skipping differed by condition too). So the data are **not** MCAR. Students who answered had more family support, and since family support relates to willingness to seek help, the complete cases are a slightly rosier group.
 
 ::: {.box .worked}
@@ -137,6 +154,14 @@ c(sd_observed = sd(x, na.rm = TRUE), sd_after_mean_imputation = sd(x_mean))
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `ifelse(is.na(x), mean(...), x)` fills every blank with the average: mean imputation.
+- The last line compares the SD before and after. It shrinks, because the filled-in values add no spread.
+:::
+
+
 ::: {.box .worked}
 **Problem.** Scores: 2, 4, 6, NA, NA. Fill the NAs with the mean and compare the SD before and after.
 
@@ -161,6 +186,11 @@ sd(c(2, 4, 6)); sd(c(2, 4, 6, 4, 4))
 [1] 1.414214
 ```
 
+
+
+**The code:**
+
+SD before and after filling two blanks with the mean (4).
 
 
 **Answer:** The SD shrinks from 2 to 1.41. Mean imputation makes data look less variable, and results more certain, than they are.
@@ -210,6 +240,17 @@ summary(lm(help_intent ~ condition, data = survey))$coefficients[, c(1, 2, 4)]
 conditionCRMHL 0.5940505 0.10905945  7.833377e-08
 ```
 
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `library(mice)` switches on the mice package (`suppressMessages()` hides its startup notes).
+- `vars` keeps the variables used to predict the missing values.
+- `mice(vars, m = 20)` makes 20 completed copies of the data, each with different plausible values filled in. `seed` makes it repeatable, and `printFlag = FALSE` hides progress messages.
+- `with(imp, lm(...))` fits the model on all 20 copies, and `pool()` combines the results with Rubin's rules.
+- The last two lines show the pooled result next to the complete-case regression.
+:::
 
 
 Here the two answers are close, which is reassuring. MI matters most when lots of data are missing or missingness is strongly tied to the outcome. Include in the imputation model every variable you'll analyse plus any that predict missingness (**auxiliary variables**), like family support here.
@@ -271,6 +312,15 @@ k / (k - 1) * (1 - sum(apply(items, 2, var)) / var(rowSums(items)))
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `items` keeps the four stigma items for students who answered all of them.
+- `cor(items)` shows how the items correlate with each other.
+- The last line is the alpha formula. `apply(items, 2, var)` gives each item's variance (the `2` means "by column"), and `var(rowSums(items))` is the variance of the total score.
+:::
+
+
 Alpha is about 0.82. Rough guides: above .70 is acceptable for research, above .80 good, above .90 needed for decisions about individual students. The `psych` package also gives **item–total correlations**: how well each item agrees with the rest.
 
 
@@ -290,6 +340,11 @@ stig3   0.63 2.63 0.91
 stig4   0.66 2.68 0.89
 ```
 
+
+
+::: {.box .code}
+`psych::alpha()` computes alpha and item statistics. `a$item.stats` holds them; `r.drop` is each item's correlation with the total of the **other** items.
+:::
 
 
 ::: {.box .mistake}
@@ -327,6 +382,11 @@ psych::alpha(items3)$total$raw_alpha
 
 
 
+**The code:**
+
+`psych::alpha()` computes alpha; `$total$raw_alpha` pulls out just the alpha value.
+
+
 **Answer:** α = 0.82, good internal consistency.
 :::
 
@@ -352,6 +412,11 @@ round(cor(survey$stigma_post, survey[, c("help_intent", "sleep_hrs")], use = "pa
 [1,]       -0.44     -0.03
 ```
 
+
+
+::: {.box .code}
+Correlate stigma with two other variables at once. `use = "pairwise"` uses every student who has both values for each pair.
+:::
 
 
 ::: {.box .worked}
@@ -410,6 +475,16 @@ round(fitMeasures(cfa_fit, c("chisq", "df", "pvalue", "cfi", "tli", "rmsea", "sr
 
 
 
+::: {.box .code}
+Here's what each part does:
+
+- `library(lavaan)` switches on the lavaan package for latent variable models.
+- In the model text, `=~` means "is measured by": the latent factor `stigma` is measured by the four items.
+- `standardizedSolution()` gives the standardized loadings (`est.std`); `[1:4, ...]` shows the four loading rows.
+- `fitMeasures()` gives fit indices: χ², CFI, TLI, RMSEA and SRMR.
+:::
+
+
 The standardized loadings are all similar and fairly strong. Fit indices tell you whether the model reproduces the item correlations:
 
 - **CFI** and **TLI**: above about .95 is good.
@@ -458,6 +533,21 @@ pe[pe$label %in% c("a", "b", "c", "indirect"), c("label", "est", "se", "pvalue",
 22 indirect  0.387 0.066   0.00    0.258    0.516
 ```
 
+
+
+::: {.box .code}
+The model is written as text between quotes:
+
+- `=~` defines the latent factor (as in the CFA).
+- `~` means "is predicted by". `a *`, `b *` and `c *` give each path a name.
+- `:=` defines a new quantity from named paths: the indirect effect `a * b`.
+
+Then:
+
+- `crmhl` is a 1/0 version of condition.
+- `sem(..., missing = "fiml")` fits the model, using every student's available data.
+- `parameterEstimates()` lists every estimate; the last line keeps only the four named ones, with estimate, SE, p-value and CI.
+:::
 
 
 - **a**: the program lowers latent stigma.

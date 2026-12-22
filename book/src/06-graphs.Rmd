@@ -26,6 +26,16 @@ ggplot(data, aes(x = variable1, y = variable2)) +
   labs(x = "Nice x label", y = "Nice y label")
 ```
 
+::: {.box .code}
+This is a pattern, not real code:
+
+- `ggplot(data, aes(x = ..., y = ...))` names the data and says which columns go on which axis. `aes` is short for *aesthetics*: what each column controls.
+- `geom_something()` picks the shape to draw: `geom_point()`, `geom_histogram()`, `geom_boxplot()` and so on.
+- `labs()` sets the axis labels.
+- Each `+` adds a layer. It must go at the **end** of a line, not the start of the next one.
+:::
+
+
 ::: {.box .analogy}
 Think of building a graph like building a sandwich. `ggplot()` is the bread (the data and the plan). Each `+ geom_...()` adds a layer of filling. `labs()` and `theme()` are the toppings that make it look good. You can keep adding layers until it's what you want.
 :::
@@ -34,6 +44,11 @@ Think of building a graph like building a sandwich. `ggplot()` is the bread (the
 library(ggplot2)
 survey <- read.csv("school_survey.csv")
 ```
+
+::: {.box .code}
+`library(ggplot2)` switches on the graph package (install it once first with `install.packages("ggplot2")`), and `read.csv()` loads the survey.
+:::
+
 
 ::: {.box .worked}
 **Problem.** You want a scatterplot of sleep (x) against willingness to seek help (y), with points coloured by condition. Name the data, aesthetics and geom, then write the code.
@@ -46,6 +61,11 @@ survey <- read.csv("school_survey.csv")
 ggplot(subset(survey, !is.na(help_intent)), aes(x = sleep_hrs, y = help_intent, colour = condition)) +
   geom_point(alpha = 0.5)
 ```
+
+**The code:**
+
+`colour = condition` inside `aes()` colours each dot by group; `alpha = 0.5` makes dots half see-through.
+
 
 **Answer:** Every ggplot is data + aesthetics + geom, added together with `+`.
 :::
@@ -60,6 +80,15 @@ ggplot(survey, aes(x = sleep_hrs)) +
   labs(x = "Hours of sleep", y = "Number of students")
 ```
 
+::: {.box .code}
+Here's what each part does:
+
+- `aes(x = sleep_hrs)`: a histogram needs only an x variable; R counts the y for you.
+- `geom_histogram(binwidth = 0.5, ...)` makes bins half an hour wide. `fill` colours the bars and `colour = "white"` outlines them so they don't blur together. (`blue` is a colour code stored at the start of the chapter.)
+- `labs()` names the axes.
+:::
+
+
 ::: {.box .worked}
 **Problem.** Ten students' sleep hours: 6.0, 6.5, 7.0, 7.2, 7.5, 7.8, 8.0, 8.1, 8.6, 9.4. Make a histogram by hand with 1-hour bins starting at 6.
 
@@ -73,6 +102,11 @@ ggplot(survey, aes(x = sleep_hrs)) +
 sl <- data.frame(h = c(6.0, 6.5, 7.0, 7.2, 7.5, 7.8, 8.0, 8.1, 8.6, 9.4))
 ggplot(sl, aes(h)) + geom_histogram(breaks = 6:10, closed = "left", fill = blue, colour = "white") + labs(x = "Sleep (hours)", y = "Students")
 ```
+
+**The code:**
+
+`breaks = 6:10` sets the bin edges at 6, 7, 8, 9, 10, and `closed = "left"` puts a value like 7.0 in the 7–8 bin.
+
 
 **Answer:** The peak is in the 7–8 hour bin, with a few students on each side.
 :::
@@ -116,6 +150,11 @@ ggplot(survey, aes(x = counselor_visits)) +
   labs(x = "Counselor visits this year", y = "Number of students")
 ```
 
+::: {.box .code}
+Same recipe as before, with `binwidth = 1` because visits are whole numbers.
+:::
+
+
 ::: {.box .worked}
 **Problem.** A histogram of counselor visits has a tall bar at 0, shorter bars at 1, 2 and 3, and a few tiny bars stretching out to 20. Describe it with the four Ss: shape, center, spread, strange things.
 
@@ -137,6 +176,15 @@ ggplot(survey, aes(x = condition, y = stigma_post)) +
   labs(x = NULL, y = "Stigma after the program (1–5)")
 ```
 
+::: {.box .code}
+Here's what each part does:
+
+- `aes(x = condition, y = stigma_post)`: one box per condition.
+- `geom_boxplot()` draws the boxes. `fill` colours the two boxes, `width` makes them narrower, and `na.rm = TRUE` quietly skips missing scores.
+- `x = NULL` in `labs()` removes the x-axis title, since the group names say enough.
+:::
+
+
 ::: {.box .worked}
 **Problem.** Draw a box plot by hand for quiz scores 2, 5, 6, 6, 7, 8, 8, 9, 10, 18.
 
@@ -149,6 +197,11 @@ q <- data.frame(s = c(2, 5, 6, 6, 7, 8, 8, 9, 10, 18))
 quantile(q$s)
 ggplot(q, aes(x = s, y = "")) + geom_boxplot(fill = blue, alpha = 0.4, width = 0.4) + labs(x = "Quiz score", y = NULL)
 ```
+
+**The code:**
+
+`quantile()` prints the five-number summary; `y = ""` draws a single sideways box.
+
 
 **Answer:** Box from 6 to 8.75, line at 7.5, whiskers to 2 and 10, and a dot at 18.
 :::
@@ -164,6 +217,15 @@ ggplot(survey, aes(x = condition, y = stigma_post)) +
   geom_boxplot(width = 0.12, outlier.shape = NA, fill = NA, na.rm = TRUE) +
   labs(x = NULL, y = "Stigma after the program (1–5)")
 ```
+
+::: {.box .code}
+Three layers on top of each other:
+
+- `geom_violin()` draws the smooth shape of each distribution. `colour = NA` removes its outline.
+- `geom_jitter()` draws every student as a dot, nudged slightly sideways (`width`) and up/down (`height`) so dots don't hide each other. `alpha = 0.3` makes them see-through.
+- `geom_boxplot(width = 0.12, outlier.shape = NA, fill = NA)` adds a thin, hollow box without separate outlier dots, since every point is already shown.
+:::
+
 
 ::: {.box .worked}
 **Problem.** Two classes both have median 7 and the same box, but class A has 30 students and class B has 4. Why add the raw points?
@@ -184,6 +246,11 @@ ggplot(survey, aes(x = home_language)) +
   labs(x = NULL, y = "Number of students")
 ```
 
+::: {.box .code}
+`geom_bar()` counts the rows in each category for you, so you only give an x variable.
+:::
+
+
 Use `geom_col()` when you've already calculated the heights yourself. Here we calculate the percentage of students who sought help in each condition, then plot it:
 
 ```{r col, fig.height=3.6, fig.cap="Percentage of students who sought help, by condition."}
@@ -196,6 +263,17 @@ ggplot(pct, aes(x = condition, y = percent)) +
   labs(x = NULL, y = "Sought help (%)")
 ```
 
+::: {.box .code}
+Here's what each part does:
+
+- `aggregate(sought_help ~ condition, data = survey, FUN = mean)` averages `sought_help` (1 = yes, 0 = no) for each condition: the proportion who sought help.
+- `pct$percent <- 100 * ...` turns proportions into percentages.
+- `geom_col()` draws bars whose heights you supply (`y = percent`).
+- `geom_text(aes(label = ...), vjust = -0.5)` writes the percentage just above each bar. `paste0(round(percent), "%")` glues the rounded number to a % sign.
+- `scale_y_continuous(limits = c(0, 50))` makes the y-axis run from 0 to 50.
+:::
+
+
 ::: {.box .worked}
 **Problem.** A class of 20 picks a favorite lunch: pizza 8, tacos 6, salad 2, pasta 4. Make the bar chart and give each bar's percentage.
 
@@ -206,6 +284,11 @@ ggplot(pct, aes(x = condition, y = percent)) +
 lunch <- data.frame(food = c("pizza", "tacos", "pasta", "salad"), n = c(8, 6, 4, 2))
 ggplot(lunch, aes(reorder(food, -n), n)) + geom_col(fill = blue) + labs(x = NULL, y = "Students")
 ```
+
+**The code:**
+
+`reorder(food, -n)` sorts the bars from largest to smallest count (the minus flips the order).
+
 
 **Answer:** Pizza 40%, tacos 30%, pasta 20%, salad 10%.
 :::
@@ -222,6 +305,17 @@ ggplot(subset(survey, !is.na(help)), aes(x = factor(grade), fill = help)) +
   scale_y_continuous(labels = scales::percent) +
   labs(x = "Grade", y = "Share of students", fill = NULL)
 ```
+
+::: {.box .code}
+Here's what each part does:
+
+- The first line makes a text column: "Sought help" if `sought_help` is 1, otherwise "Did not".
+- `subset(survey, !is.na(help))` drops students with no answer.
+- `aes(x = factor(grade), fill = help)`: one bar per grade (`factor()` treats grade as a category), coloured by help-seeking.
+- `position = "fill"` stretches every bar to 100%, so each bar shows shares.
+- `scale_fill_manual(values = ...)` picks the two colours, and `scales::percent` labels the y-axis as percentages.
+:::
+
 
 ::: {.box .mistake}
 Bar length shows amount, so a bar chart's y-axis must start at **zero**. A bar chart that starts at 46% can make 48% versus 52% look like a tripling. (Dot plots and line charts can zoom in, as long as the axis is clearly labeled.)
@@ -248,6 +342,14 @@ ggplot(survey, aes(x = mhl_post, y = help_intent)) +
   labs(x = "Mental health knowledge (0–20)", y = "Would seek help (1–7)")
 ```
 
+::: {.box .code}
+Here's what each part does:
+
+- `geom_jitter()` draws the dots with a little random nudge, because many students share the same scores.
+- `geom_smooth(method = "lm", se = FALSE)` adds a straight trend line (`lm` = linear model) without its shaded uncertainty band. `formula = y ~ x` just says "y depends on x."
+:::
+
+
 Two tricks make crowded scatterplots readable:
 
 - **Transparency** (`alpha = 0.3`) shows where points pile up.
@@ -262,6 +364,11 @@ Two tricks make crowded scatterplots readable:
 d5 <- data.frame(hours = 1:5, score = c(2, 4, 5, 4, 5))
 ggplot(d5, aes(hours, score)) + geom_point(size = 3, colour = blue) + labs(x = "Hours studied", y = "Quiz score")
 ```
+
+**The code:**
+
+One dot per row; `size = 3` makes the dots bigger.
+
 
 1. Direction: upward.
 2. Form: rises quickly, then levels off around 4–5.
@@ -288,6 +395,18 @@ ggplot(means, aes(x = time, y = stigma, colour = condition, group = condition)) 
   labs(x = NULL, y = "Average stigma (1–5)", colour = NULL)
 ```
 
+::: {.box .code}
+Here's what each part does:
+
+- The `data.frame()` builds a 4-row table of averages:
+    - `time` repeats Before/After twice, made a factor so Before is drawn first.
+    - `condition` repeats each group twice.
+    - `stigma` holds four means. `survey$stigma_pre[survey$condition == "control"]` picks control students' pre-test scores before averaging them.
+- In `ggplot()`, `colour = condition` gives each group its own colour and `group = condition` tells R which points to join with a line.
+- `geom_line()` draws the lines and `geom_point()` the dots; `scale_colour_manual()` sets the colours.
+:::
+
+
 ::: {.box .worked}
 **Problem.** Average stigma in CRMHL schools was 2.9 before, 2.5 after and 2.6 six months later. Plot the trend and describe it.
 
@@ -295,6 +414,11 @@ ggplot(means, aes(x = time, y = stigma, colour = condition, group = condition)) 
 tr <- data.frame(time = factor(c("Before", "After", "6 months"), levels = c("Before", "After", "6 months")), stigma = c(2.9, 2.5, 2.6))
 ggplot(tr, aes(time, stigma, group = 1)) + geom_line(colour = blue, linewidth = 1.2) + geom_point(size = 3) + labs(x = NULL, y = "Mean stigma")
 ```
+
+**The code:**
+
+`factor(..., levels = ...)` keeps the time points in order, and `group = 1` tells R all three points belong to one line.
+
 
 **Answer:** Stigma drops 0.4 after the program, then creeps up 0.1. Lines suit values measured in order over time.
 :::
@@ -310,6 +434,11 @@ ggplot(survey, aes(x = sleep_hrs)) +
   labs(x = "Hours of sleep", y = "Students")
 ```
 
+::: {.box .code}
+`facet_wrap(~ grade)` draws a separate small histogram for each grade. `labeller = label_both` labels the panels "grade: 6" rather than just "6".
+:::
+
+
 ::: {.box .worked}
 **Problem.** You want to compare the distribution of sleep across 3 grades and 2 conditions (6 groups). Which approach is clearer: 6 colours on one histogram, or small panels?
 
@@ -319,6 +448,11 @@ ggplot(survey, aes(x = sleep_hrs)) +
 ```{r wk-facet, fig.height=3.6}
 ggplot(survey, aes(sleep_hrs)) + geom_histogram(binwidth = 0.5, fill = blue, colour = "white") + facet_grid(condition ~ grade) + labs(x = "Sleep (hours)", y = NULL)
 ```
+
+**The code:**
+
+`facet_grid(condition ~ grade)` makes a grid of panels: rows for conditions, columns for grades.
+
 
 **Answer:** Use `facet_grid()` or `facet_wrap()` when there are more than two or three groups.
 :::
@@ -341,6 +475,16 @@ ggplot(counts, aes(x = reorder(language, n), y = n)) +
   labs(x = NULL, y = "Number of students", title = "Home languages (n = 600)") +
   theme_minimal(base_size = 16)
 ```
+
+::: {.box .code}
+Here's what each part does:
+
+- `table()` counts each language and `as.data.frame()` turns the counts into a table with two columns, which `names()` renames to `language` and `n`.
+- `reorder(language, n)` sorts the bars by count.
+- `coord_flip()` turns the chart sideways so long labels are easy to read.
+- `title` in `labs()` adds a title, and `theme_minimal(base_size = 16)` uses a clean look with larger text.
+:::
+
 
 ::: {.box .worked}
 **Problem.** A graph has axis labels `help_intent` and `cond`, a grey background and tiny text. List four fixes.
@@ -395,6 +539,14 @@ ggsave("output/sleep_histogram.png", width = 6, height = 4, dpi = 300)
 ggsave("output/sleep_histogram.pdf", width = 6, height = 4)
 ```
 
+::: {.box .code}
+Here's what each part does:
+
+- `ggsave()` saves the last plot you made. The file ending (.png, .pdf) sets the format.
+- `width` and `height` are in inches; `dpi = 300` sets the sharpness for PNGs.
+:::
+
+
 ::: {.box .worked}
 **Problem.** Save your last plot as a 6 × 4 inch PNG good enough for a slide.
 
@@ -402,6 +554,11 @@ ggsave("output/sleep_histogram.pdf", width = 6, height = 4)
 p <- ggplot(survey, aes(sleep_hrs)) + geom_histogram(binwidth = 0.5)
 ggsave("figures/sleep_hist.png", p, width = 6, height = 4, dpi = 300)
 ```
+
+**The code:**
+
+Storing the plot as `p` lets you pass it to `ggsave()` by name.
+
 
 **Answer:** `ggsave()` with width, height and `dpi = 300` gives a sharp image. Save into a `figures/` folder inside your project.
 :::
@@ -418,6 +575,15 @@ plot(survey$mhl_post, survey$help_intent, main = "plot()", xlab = "Knowledge", y
 barplot(table(survey$grade), main = "barplot()")
 ```
 
+::: {.box .code}
+Here's what each part does:
+
+- `par(mfrow = c(2, 2))` splits the picture into 2 × 2 panels; `mar` sets the margin sizes.
+- `hist()` draws a histogram, `boxplot(y ~ group, data = ...)` one box per group, `plot(x, y)` a scatterplot and `barplot(table(...))` a bar chart of counts.
+- `main`, `xlab` and `ylab` set the title and axis labels.
+:::
+
+
 ::: {.box .worked}
 **Problem.** You just want a quick look at sleep and its link with help-seeking, without ggplot.
 
@@ -426,6 +592,11 @@ par(mfrow = c(1, 2))
 hist(survey$sleep_hrs, main = "Sleep", xlab = "Hours")
 plot(survey$sleep_hrs, survey$help_intent, xlab = "Sleep", ylab = "Willingness")
 ```
+
+**The code:**
+
+`par(mfrow = c(1, 2))` puts two plots side by side; `hist()` and `plot()` draw them with one line each.
+
 
 **Answer:** `hist()`, `boxplot()` and `plot()` are great for a 5-second check; use ggplot for graphs you'll share.
 :::
