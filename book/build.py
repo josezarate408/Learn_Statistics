@@ -81,6 +81,8 @@ def postprocess(h, c):
     # hidden code cells -> collapsible
     h = re.sub(r'<div class="sourceCode" id="(cb\d+)"><pre\s+class="sourceCode r hidecode">(.*?)</pre></div>',
                r'<details class="cell-src"><summary>Show code cell source</summary><div class="sourceCode" id="\1"><pre class="sourceCode r">\2</pre></div></details>', h, flags=re.S)
+    # pandoc keeps the backslash of an escaped pipe inside code in table cells
+    h = re.sub(r'<td>(.*?)</td>', lambda m: '<td>' + m.group(1).replace('\\|', '|') + '</td>', h, flags=re.S)
     h = h.replace('<pre class="output">', '<pre class="output" aria-label="R output">')
     # figures: number them, fix paths
     fig = [0]
