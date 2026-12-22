@@ -1,0 +1,195 @@
+```{r setup, include=FALSE}
+library(ggplot2)
+theme_set(theme_minimal(base_size = 18) + theme(panel.grid.minor = element_blank()))
+blue <- "#459db9"; orange <- "#ee9040"; green <- "#00854d"; grey <- "#adb5bd"
+survey <- read.csv("school_survey.csv")
+survey$condition <- factor(survey$condition, levels = c("control", "CRMHL"))
+```
+
+Many of the most important questions have yes/no or category answers. Did the student seek help? Did they pass? Which language do they speak at home? With categories, you can't calculate a mean of "Spanish" and "English," so you work with **counts**: how many people land in each category. This chapter shows how to test claims about counts and proportions.
+
+## Testing one proportion
+
+District records from past years say about 25% of students seek help from a counselor each year. In our sample, 179 of 564 students (31.7%) did. Is that higher than the usual 25%, or could a sample of 564 from a 25% population land at 31.7% just by chance?
+
+Follow the logic from Chapter 10. Assume $H_0: p = 0.25$. If that's true, sample proportions from 564 students bounce around 0.25 with a standard error of:
+
+$$SE = \sqrt{\frac{p_0(1 - p_0)}{n}} = \sqrt{\frac{0.25 \times 0.75}{564}} = 0.018$$
+
+The test statistic counts how many standard errors our result is from 0.25:
+
+$$z = \frac{\hat{p} - p_0}{SE} = \frac{0.317 - 0.25}{0.018} \approx 3.7$$
+
+```{r}
+p_hat <- 179 / 564
+se <- sqrt(0.25 * 0.75 / 564)
+z <- (p_hat - 0.25) / se
+c(p_hat = p_hat, z = z, p_value = 2 * pnorm(-abs(z)))
+```
+
+Our sample is 3.7 standard errors above 25%, with p = 0.0002. Students like these seek help more often than the old benchmark. (For proportions we use the normal curve, z, rather than t, because the spread comes from the proportion itself; there's no separate SD to estimate.)
+
+R's `prop.test()` does the same test. For small samples, use the **exact** binomial test, `binom.test()`, which doesn't rely on the normal approximation:
+
+```{r}
+prop.test(179, 564, p = 0.25, correct = FALSE)$p.value
+binom.test(179, 564, p = 0.25)$p.value
+```
+
+## Comparing two proportions
+
+The question that matters for the study: did the program change help-seeking? In CRMHL schools, 110 of 283 students sought help (38.9%); in control schools, 69 of 281 (24.6%). That's a 14.3-percentage-point gap.
+
+Under $H_0$, both groups share one true rate, so we estimate it by **pooling** everyone: $179 / 564 = 0.317$. The standard error of the difference uses that pooled rate:
+
+$$z = \frac{\hat{p}_1 - \hat{p}_2}{\sqrt{\hat{p}(1-\hat{p})\left(\frac{1}{n_1} + \frac{1}{n_2}\right)}}$$
+
+```{r}
+p1 <- 110 / 283; p2 <- 69 / 281; pool <- 179 / 564
+z <- (p1 - p2) / sqrt(pool * (1 - pool) * (1 / 283 + 1 / 281))
+c(difference = p1 - p2, z = z, p_value = 2 * pnorm(-abs(z)))
+prop.test(c(110, 69), c(283, 281), correct = FALSE)
+```
+
+$z = 3.65$, p = 0.0003, and the 95% CI for the difference runs from about 7 to 22 percentage points. If the program did nothing, a gap this large would be very unusual.
+
+::: {.box .mistake}
+These simple tests assume every student is independent. But whole **schools** were assigned to conditions, and students in the same school influence each other. Treating 564 students as independent makes the test overconfident. Chapter 20 shows the right analysis; for now, treat this p-value as optimistic.
+:::
+
+## The chi-square idea: observed versus expected
+
+The **chi-square test** (χ², pronounced "kai-square") handles categories with any number of groups. It always follows the same recipe:
+
+1. Work out the count you'd **expect** in each category if $H_0$ were true.
+2. Compare it with the count you **observed**.
+3. Add up the squared differences, scaled by the expected count:
+
+$$\chi^2 = \sum \frac{(\text{Observed} - \text{Expected})^2}{\text{Expected}}$$
+
+::: {.box .formula}
+Squaring makes every difference positive. Dividing by the expected count puts differences on a fair scale: being off by 10 is a big deal when you expected 20, and trivial when you expected 2,000. A big $\chi^2$ means the counts are far from what $H_0$ predicts.
+:::
+
+When $H_0$ is true, this statistic follows a **chi-square distribution**, so the p-value is the area to the right of your $\chi^2$.
+
+## Goodness of fit: does the sample match?
+
+Does our sample's mix of home languages match the district's? Suppose district records say 35% English, 30% Spanish, 10% Tagalog, 10% Vietnamese and 15% other. For 600 students, the expected counts are $600 \times$ each share:
+
+```{r}
+observed <- table(factor(survey$home_language, levels = c("English", "Spanish", "Tagalog", "Vietnamese", "Other")))
+district <- c(0.35, 0.30, 0.10, 0.10, 0.15)
+expected <- 600 * district
+rbind(observed, expected)
+```
+
+| Language | Observed | Expected | (O − E)² / E |
+|---|---|---|---|
+| English | 210 | 210 | 0.00 |
+| Spanish | 195 | 180 | 1.25 |
+| Tagalog | 66 | 60 | 0.60 |
+| Vietnamese | 65 | 60 | 0.42 |
+| Other | 64 | 90 | 7.51 |
+| **Total** | | | **9.78** |
+
+```{r}
+chisq.test(observed, p = district)
+```
+
+$\chi^2(4) = 9.78$, p = 0.044. The **degrees of freedom** are the number of categories minus 1 (once you know four counts and the total, the fifth is fixed). Most of the mismatch comes from the "Other" group: the sample has fewer of those students than the district does, which is worth noting when you describe how representative it is.
+
+## Test of independence: are two variables related?
+
+The more common use is a **contingency table** that crosses two categorical variables. $H_0$ says they're **independent**: knowing one tells you nothing about the other.
+
+```{r}
+tab <- table(survey$condition, survey$sought_help)
+tab
+```
+
+If help-seeking had nothing to do with condition, both groups would seek help at the overall rate, 31.7%. The expected count for each cell is:
+
+$$E = \frac{\text{row total} \times \text{column total}}{\text{grand total}}$$
+
+```{r}
+chi <- chisq.test(tab, correct = FALSE)
+round(chi$expected, 1)
+chi
+```
+
+Expected: about 89.8 CRMHL students and 89.2 control students seeking help. Observed: 110 and 69. $\chi^2(1) = 13.34$, p < .001. The degrees of freedom are $(\text{rows} - 1) \times (\text{columns} - 1) = 1$.
+
+::: {.box .fun}
+For a 2×2 table, the chi-square test and the two-proportion z-test are the same test: $\chi^2 = z^2$. Check: $3.65^2 = 13.3$.
+:::
+
+### Which cells matter?
+
+A significant chi-square says the table differs from independence **somewhere**. **Standardized residuals** show where: values beyond about ±2 are bigger than chance usually produces.
+
+```{r}
+round(chi$stdres, 2)
+```
+
+With bigger tables, look at the residuals to tell the story ("grade 8 students sought help much more than expected").
+
+## How strong is the relationship?
+
+Like every test statistic, $\chi^2$ grows with sample size: double the sample with the same percentages and $\chi^2$ doubles. So report an effect size too. **Cramér's V** rescales $\chi^2$ to run from 0 (no relationship) to 1:
+
+$$V = \sqrt{\frac{\chi^2}{N \times (\min(\text{rows}, \text{columns}) - 1)}}$$
+
+```{r}
+sqrt(chi$statistic / (sum(tab) * (min(dim(tab)) - 1)))
+```
+
+V = 0.15, small by the usual rough guide (0.1 small, 0.3 medium, 0.5 large). But for a 2×2 table, numbers that readers understand are often better:
+
+- **Risk difference**: 38.9% − 24.6% = **14.3 percentage points**.
+- **Relative risk**: 38.9 / 24.6 = **1.58** times as likely to seek help.
+- **Odds ratio**: (110/173) / (69/212) = **1.95** (Chapter 16 explains odds ratios).
+
+"39% versus 25%" means far more to a principal than "V = 0.15."
+
+```{r rates, fig.height=3.6, fig.cap="Help-seeking by condition with 95% confidence intervals."}
+r <- data.frame(condition = c("control", "CRMHL"), x = c(69, 110), n = c(281, 283))
+ci <- t(mapply(function(x, n) prop.test(x, n, correct = FALSE)$conf.int, r$x, r$n))
+r$p <- r$x / r$n; r$lo <- ci[, 1]; r$hi <- ci[, 2]
+ggplot(r, aes(condition, 100 * p)) + geom_col(fill = c(grey, blue), width = 0.5) + geom_errorbar(aes(ymin = 100 * lo, ymax = 100 * hi), width = 0.15) +
+  labs(x = NULL, y = "Sought help (%)")
+```
+
+## Assumptions and alternatives
+
+- **Independent observations.** Each person counts once, in one cell. Clustered students (schools) violate this.
+- **Large enough expected counts.** A common rule: every expected count at least 5. If not, use **Fisher's exact test**, which works for any sample size:
+
+```{r}
+small <- matrix(c(3, 9, 8, 2), nrow = 2, dimnames = list(c("program", "control"), c("passed", "failed")))
+small
+fisher.test(small)$p.value
+```
+
+- **Paired yes/no data.** If the same students answered yes/no twice (before and after), the answers aren't independent. Use **McNemar's test**, which focuses on the students who changed:
+
+```{r}
+before_after <- matrix(c(40, 25, 8, 27), nrow = 2, dimnames = list(before = c("yes", "no"), after = c("yes", "no")))
+before_after
+mcnemar.test(before_after)
+```
+
+::: {.box .mistake}
+R applies **Yates' continuity correction** to 2×2 tables by default (`correct = TRUE`), which makes the test a little conservative. Many statisticians prefer `correct = FALSE`, or Fisher's exact test for small samples. Say which you used.
+:::
+
+## Summary
+
+- Categorical data are analyzed with **counts** and **proportions**.
+- **One proportion**: $z = (\hat{p} - p_0) / \sqrt{p_0(1-p_0)/n}$, or `binom.test()` for small samples.
+- **Two proportions**: pool under $H_0$; `prop.test()`.
+- **Chi-square** = $\sum (O - E)^2 / E$. **Goodness of fit** compares one variable to expected shares (df = categories − 1). **Independence** tests a contingency table (df = (r − 1)(c − 1)); expected counts are row total × column total / N.
+- For 2×2 tables, $\chi^2 = z^2$.
+- **Standardized residuals** show which cells drive a significant result.
+- Report effect sizes: **Cramér's V**, or the risk difference, relative risk and odds ratio.
+- Assumptions: independence and expected counts ≥ 5. Use **Fisher's exact test** for small counts and **McNemar's test** for paired yes/no data.
