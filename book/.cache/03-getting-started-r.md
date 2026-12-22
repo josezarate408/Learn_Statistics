@@ -1,0 +1,863 @@
+
+
+If you've never written a line of code, this chapter is for you. We'll go slowly, and every step shows exactly what R prints back. By the end you'll be able to use R as a calculator, store information, use functions, and read the error messages that every programmer (yes, every single one) sees all day long.
+
+Why R? It's free, it's what many researchers in psychology, education and public health use, and once you've typed an analysis as code, you (or anyone else) can rerun it exactly, months later. Clicking through menus in a program leaves no record; a script is a recipe anyone can follow.
+
+## Installing R and RStudio
+
+You need two free programs:
+
+1. **R** is the engine that does the calculations. Download it from the official site, CRAN (cran.r-project.org), and install it like any other program.
+2. **RStudio** is a friendly window for working with R. Download the free "RStudio Desktop" from Posit's website.
+
+::: {.box .analogy}
+R is the car's **engine**; RStudio is the **dashboard**, steering wheel and cup holders. You could drive with just the engine, but you wouldn't enjoy it. Install both, then only ever open RStudio. It starts R for you.
+:::
+
+Can't install software (a school laptop, a tablet)? **Posit Cloud** runs RStudio in a web browser for free, and the "Code it yourself" challenges at the end of every chapter in this book run R right on the page.
+
+### A tour of RStudio
+
+When you open RStudio, you'll see four panes:
+
+
+
+![The four RStudio panes. You write scripts top left, R runs them bottom left, your stored objects appear top right, and plots and help appear bottom right.](figures/ch03-panes-1.png)
+
+
+
+## Typing commands at the console
+
+The **console** is where you talk to R. You type a command after the `>` prompt, press Enter, and R answers. Let's start with arithmetic:
+
+
+
+```{.r}
+10 + 20
+```
+
+
+
+```{.output}
+[1] 30
+```
+
+
+
+The `[1]` just means "this is the first value of the answer." You can ignore it for now. Here are R's arithmetic operators:
+
+| Operation | Symbol | Example | Result |
+|---|---|---|---|
+| Add | `+` | `5 + 2` | 7 |
+| Subtract | `-` | `5 - 2` | 3 |
+| Multiply | `*` | `5 * 2` | 10 |
+| Divide | `/` | `5 / 2` | 2.5 |
+| Power | `^` | `5 ^ 2` | 25 |
+
+
+
+```{.r}
+5 * 2
+```
+
+
+
+```{.output}
+[1] 10
+```
+
+
+
+```{.r}
+5 ^ 2
+```
+
+
+
+```{.output}
+[1] 25
+```
+
+
+
+R follows the order of operations you learned in school (powers, then multiply and divide, then add and subtract). Use parentheses to be clear:
+
+
+
+```{.r}
+1 + 2 * 4
+```
+
+
+
+```{.output}
+[1] 9
+```
+
+
+
+```{.r}
+(1 + 2) * 4
+```
+
+
+
+```{.output}
+[1] 12
+```
+
+
+
+### Your first error
+
+Let's make a mistake on purpose, because you'll make lots and that's fine:
+
+
+
+```{.r}
+10 = 20
+```
+
+
+
+```{.output .err}
+Error in 10 = 20: invalid (do_set) left-hand side to assignment
+```
+
+
+
+R is saying "you tried to assign something to the number 10, and that makes no sense." Errors aren't R being angry with you. They're R being specific about what confused it. Read the message, fix the line, run it again.
+
+::: {.box .fun}
+Professional programmers see error messages constantly. If you go a whole day without one, you probably weren't coding.
+:::
+
+## Storing a number as a variable
+
+Typing the same number again and again gets old. Instead, give it a name. In R you store a value with the **assignment arrow** `<-` (a "less than" sign followed by a dash):
+
+
+
+```{.r}
+sales <- 350
+```
+
+
+
+Nothing printed, because you only stored it. Now R remembers that `sales` means 350 (look in the Environment pane: it's there). Type the name to see it, or use it in a calculation:
+
+
+
+```{.r}
+sales
+```
+
+
+
+```{.output}
+[1] 350
+```
+
+
+
+```{.r}
+sales * 7
+```
+
+
+
+```{.output}
+[1] 2450
+```
+
+
+
+::: {.box .plain}
+Read `sales <- 350` as "**sales gets 350**." The arrow points from the value into the name. You'll also see `=` used for this, and it works, but `<-` is the R tradition and avoids confusion with `==` (which means "is equal to?").
+:::
+
+You can change a variable by assigning again:
+
+
+
+```{.r}
+sales <- sales + 50
+sales
+```
+
+
+
+```{.output}
+[1] 400
+```
+
+
+
+### Naming rules
+
+- Names can use letters, numbers, dots and underscores: `test_score`, `score2`, `mean.sleep`.
+- They can't start with a number (`2nd_score` fails) or contain spaces.
+- **R is case sensitive.** `Sales` and `sales` are different objects. This causes many beginner errors:
+
+
+
+```{.r}
+Sales
+```
+
+
+
+```{.output .err}
+Error in eval(expr, envir, enclos): object 'Sales' not found
+```
+
+
+
+- Pick names that describe what's inside: `sleep_hours` beats `x`. Future you will be grateful.
+
+<details class="check"><summary>What does R print after running these two lines? <code>apples &lt;- 12</code> then <code>apples / 4</code></summary>
+
+`[1] 3`. The first line stores 12 under the name `apples` and prints nothing; the second divides it by 4.
+
+</details>
+
+## Using functions
+
+A **function** is a ready-made command that does a job. You call it by name, followed by parentheses holding its inputs, called **arguments**. For example, `sqrt()` finds a square root:
+
+
+
+```{.r}
+sqrt(225)
+```
+
+
+
+```{.output}
+[1] 15
+```
+
+
+
+```{.r}
+abs(-13)      # absolute value: drop the minus sign
+```
+
+
+
+```{.output}
+[1] 13
+```
+
+
+
+Anything after a `#` is a **comment**. R ignores it, so comments are notes for humans.
+
+Some functions take several arguments. `round()` takes a number and how many decimal places to keep:
+
+
+
+```{.r}
+round(3.14159, 2)
+```
+
+
+
+```{.output}
+[1] 3.14
+```
+
+
+
+Arguments have names, and you can type them out. This is clearer, especially when you come back to your code later:
+
+
+
+```{.r}
+round(x = 3.14159, digits = 2)
+```
+
+
+
+```{.output}
+[1] 3.14
+```
+
+
+
+If you leave out an argument that has a **default**, R uses the default. `round()`'s default is `digits = 0`:
+
+
+
+```{.r}
+round(3.14159)
+```
+
+
+
+```{.output}
+[1] 3
+```
+
+
+
+### Getting help
+
+Every function has a help page. Type a question mark before its name:
+
+
+
+```{.r}
+?round
+```
+
+
+
+The help page lists the arguments, their defaults, and examples at the bottom. The examples are usually the fastest way to understand a function: copy one and run it.
+
+### Functions inside functions
+
+You can put one function inside another. R works from the inside out:
+
+
+
+```{.r}
+round(sqrt(10), 2)
+```
+
+
+
+```{.output}
+[1] 3.16
+```
+
+
+
+First `sqrt(10)` gives 3.162278, then `round(..., 2)` gives 3.16.
+
+## Letting RStudio help you
+
+RStudio has three features that save a lot of typing and mistakes:
+
+- **Tab completion.** Type the first few letters of a function or variable and press Tab; RStudio offers to finish it. This also prevents typos.
+- **History.** Press the up arrow in the console to bring back your previous commands.
+- **Auto-closing.** Type `(` and RStudio adds the matching `)`, so you don't forget it.
+
+## Storing many numbers as a vector
+
+Real data is more than one number. A **vector** is a list of values of the same type, made with `c()` ("combine"):
+
+
+
+```{.r}
+quiz <- c(18, 15, 20, 12, 17)
+quiz
+```
+
+
+
+```{.output}
+[1] 18 15 20 12 17
+```
+
+
+
+Most functions work on the whole vector at once:
+
+
+
+```{.r}
+length(quiz)   # how many values
+```
+
+
+
+```{.output}
+[1] 5
+```
+
+
+
+```{.r}
+sum(quiz)
+```
+
+
+
+```{.output}
+[1] 82
+```
+
+
+
+```{.r}
+mean(quiz)
+```
+
+
+
+```{.output}
+[1] 16.4
+```
+
+
+
+```{.r}
+max(quiz)
+```
+
+
+
+```{.output}
+[1] 20
+```
+
+
+
+### Getting values out with square brackets
+
+Each value has a position: 1st, 2nd, 3rd and so on. Square brackets `[ ]` pull out values by position. This is called **indexing**.
+
+
+
+![A vector is a row of boxes, each with a position number. quiz[2] means 'the value in box 2'.](figures/ch03-vecpos-1.png)
+
+
+
+
+
+```{.r}
+quiz[2]           # the 2nd value
+```
+
+
+
+```{.output}
+[1] 15
+```
+
+
+
+```{.r}
+quiz[c(1, 3)]     # the 1st and 3rd values
+```
+
+
+
+```{.output}
+[1] 18 20
+```
+
+
+
+```{.r}
+quiz[2:4]         # positions 2 through 4
+```
+
+
+
+```{.output}
+[1] 15 20 12
+```
+
+
+
+```{.r}
+quiz[-1]          # everything EXCEPT the 1st
+```
+
+
+
+```{.output}
+[1] 15 20 12 17
+```
+
+
+
+`2:4` is a shortcut for the sequence 2, 3, 4. For other sequences, use `seq()` and `rep()`:
+
+
+
+```{.r}
+seq(0, 100, by = 25)
+```
+
+
+
+```{.output}
+[1]   0  25  50  75 100
+```
+
+
+
+```{.r}
+rep("absent", 3)
+```
+
+
+
+```{.output}
+[1] "absent" "absent" "absent"
+```
+
+
+
+### Doing math on a whole vector
+
+Arithmetic on a vector happens to **every** value at once. Suppose the quiz was out of 20 and you want percentages:
+
+
+
+```{.r}
+quiz / 20 * 100
+```
+
+
+
+```{.output}
+[1]  90  75 100  60  85
+```
+
+
+
+No loop, no repeating yourself. This is one of R's superpowers.
+
+## Storing text
+
+Text values are called **character** values (or "strings"). Put them in quotes:
+
+
+
+```{.r}
+greeting <- "Hello"
+names <- c("Ana", "Ben", "Cris")
+names[3]
+```
+
+
+
+```{.output}
+[1] "Cris"
+```
+
+
+
+```{.r}
+nchar(names)            # number of letters in each
+```
+
+
+
+```{.output}
+[1] 3 3 4
+```
+
+
+
+```{.r}
+toupper(names)          # capitals
+```
+
+
+
+```{.output}
+[1] "ANA"  "BEN"  "CRIS"
+```
+
+
+
+```{.r}
+paste("Hi", names)      # glue text together
+```
+
+
+
+```{.output}
+[1] "Hi Ana"  "Hi Ben"  "Hi Cris"
+```
+
+
+
+::: {.box .mistake}
+Forget the quotes and R thinks you mean a variable name: `greeting <- Hello` gives "object 'Hello' not found". Text always needs quotes; variable names never do.
+:::
+
+## TRUE or FALSE
+
+A **logical** value is either `TRUE` or `FALSE`. You get them by asking R questions with comparison operators:
+
+| Question | Symbol | Example | Answer |
+|---|---|---|---|
+| Equal to? | `==` | `2 + 2 == 4` | TRUE |
+| Not equal to? | `!=` | `3 != 3` | FALSE |
+| Less than? | `<` | `5 < 2` | FALSE |
+| Greater than or equal? | `>=` | `5 >= 5` | TRUE |
+| Both true? (and) | `&` | `TRUE & FALSE` | FALSE |
+| Either true? (or) | `|` | `TRUE | FALSE` | TRUE |
+| Not | `!` | `!TRUE` | FALSE |
+
+Ask a question about a whole vector and you get an answer for each value:
+
+
+
+```{.r}
+quiz >= 17
+```
+
+
+
+```{.output}
+[1]  TRUE FALSE  TRUE FALSE  TRUE
+```
+
+
+
+Here's a trick you'll use constantly: R treats `TRUE` as 1 and `FALSE` as 0. So `sum()` counts the TRUEs and `mean()` gives the proportion:
+
+
+
+```{.r}
+sum(quiz >= 17)     # how many students scored 17 or more
+```
+
+
+
+```{.output}
+[1] 3
+```
+
+
+
+```{.r}
+mean(quiz >= 17)    # what proportion did
+```
+
+
+
+```{.output}
+[1] 0.6
+```
+
+
+
+### Picking values with a rule
+
+Put a TRUE/FALSE question inside the square brackets and R keeps only the values where the answer is TRUE:
+
+
+
+```{.r}
+quiz[quiz >= 17]                 # the high scores
+```
+
+
+
+```{.output}
+[1] 18 20 17
+```
+
+
+
+```{.r}
+names[c(TRUE, FALSE, TRUE)]      # keep the 1st and 3rd names
+```
+
+
+
+```{.output}
+[1] "Ana"  "Cris"
+```
+
+
+
+<details class="check"><summary>With <code>temps &lt;- c(61, 75, 82, 58, 90)</code>, what do <code>sum(temps &gt; 70)</code> and <code>temps[temps &gt; 70]</code> give?</summary>
+
+`sum(temps > 70)` is **3** (75, 82 and 90 are above 70). `temps[temps > 70]` gives the values themselves: **75 82 90**.
+
+</details>
+
+## Missing values
+
+Real data has holes. R marks a missing value as `NA` ("not available"). Most calculations return `NA` if anything is missing, because the true answer is unknown:
+
+
+
+```{.r}
+hours <- c(7, 8, NA, 6)
+mean(hours)
+```
+
+
+
+```{.output}
+[1] NA
+```
+
+
+
+```{.r}
+mean(hours, na.rm = TRUE)     # na.rm = "NA remove"
+```
+
+
+
+```{.output}
+[1] 7
+```
+
+
+
+```{.r}
+is.na(hours)                  # which ones are missing?
+```
+
+
+
+```{.output}
+[1] FALSE FALSE  TRUE FALSE
+```
+
+
+
+```{.r}
+sum(is.na(hours))             # how many are missing?
+```
+
+
+
+```{.output}
+[1] 1
+```
+
+
+
+## Errors, warnings and getting help
+
+There are three kinds of messages, and they mean different things:
+
+- An **error** means R stopped. Nothing after the error ran. You must fix it.
+- A **warning** means R finished but something looks suspicious. Read it; sometimes it matters.
+- A **message** is just information, like a package saying hello.
+
+
+
+```{.r}
+as.numeric(c("7", "eight", "9"))
+```
+
+
+
+```{.output .warn}
+Warning: NAs introduced by coercion
+```
+
+
+
+```{.output}
+[1]  7 NA  9
+```
+
+
+
+That's a warning: R turned "eight" into `NA` because it couldn't read it as a number. Your code ran, but you lost a value. Warnings like this are worth taking seriously.
+
+### Reading an error message
+
+Read the **last line** first. Most beginner errors fall into a handful of types:
+
+| Error message says | Usually means | Fix |
+|---|---|---|
+| `object 'x' not found` | A typo, wrong capitalization, or you never created `x` | Check spelling; run the line that creates it |
+| `could not find function "x"` | Typo in a function name, or its package isn't loaded | Check spelling; run `library(package)` |
+| `unexpected symbol` / `unexpected ')'` | A missing comma, quote or parenthesis | Count your brackets and quotes |
+| `non-numeric argument to binary operator` | Doing math on text | Check the column type with `class()` |
+| A `+` prompt that won't go away | R is waiting for you to close a bracket or quote | Finish the line, or press Esc |
+
+
+
+```{.r}
+mean(c(1, 2, 3)
+```
+
+
+
+```{.output .err}
+Error: <text>:2:0: unexpected end of input
+1: mean(c(1, 2, 3)
+   ^
+```
+
+
+
+
+
+```{.r}
+mena(quiz)
+```
+
+
+
+```{.output .err}
+Error in mena(quiz): could not find function "mena"
+```
+
+
+
+::: {.box .plain}
+When stuck: (1) read the last line of the error, (2) check spelling and capitalization, (3) check every bracket and quote is closed, (4) copy the error message into a search engine. Someone has almost certainly had the same problem.
+:::
+
+## Packages: add-ons for R
+
+R comes with lots of functions, and thousands more live in free add-ons called **packages**. You install a package **once** per computer, then load it **every** session:
+
+
+
+```{.r}
+install.packages("psych")   # once: downloads it to your computer
+library(psych)              # every session: turns it on
+```
+
+
+
+::: {.box .analogy}
+Installing a package is like buying a book and putting it on your shelf. Loading it with `library()` is taking it off the shelf to read. You only buy it once, but you have to take it off the shelf each time you want to use it.
+:::
+
+Packages this book uses include `ggplot2` (graphs), `dplyr` (data wrangling), `psych` (summaries and reliability) and `lme4` (multilevel models). If you see `could not find function`, the fix is usually a `library()` line you forgot.
+
+You can also use one function from a package without loading the whole thing, using `package::function`:
+
+
+
+```{.r}
+psych::describe(quiz)
+```
+
+
+
+```{.output}
+   vars n mean   sd median trimmed  mad min max range
+X1    1 5 16.4 3.05     17    16.4 2.97  12  20     8
+    skew kurtosis   se
+X1 -0.26    -1.72 1.36
+```
+
+
+
+## Quitting R
+
+When you close RStudio it may ask "Save workspace image?" Click **Don't Save**. Saving the workspace means R restores old objects the next time you open it, which can quietly mix up today's work with last week's. It's better to keep everything in a script (Chapter 4) and rerun it from a clean start. You can make "never save" the default in RStudio's settings (Tools → Global Options → General).
+
+## Summary
+
+- **R** does the calculations; **RStudio** is the window you work in. Posit Cloud runs RStudio in a browser.
+- Type commands at the console; R follows the usual order of operations.
+- Store values with `<-`: `x <- 5`. Names are **case sensitive**.
+- **Functions** take **arguments** in parentheses; arguments have names and sometimes defaults. `?function` opens help.
+- A **vector** holds many values of one type: `c(18, 15, 20)`. Square brackets pick values: `x[2]`, `x[x > 10]`.
+- Values can be **numeric**, **character** (in quotes) or **logical** (`TRUE`/`FALSE`). `sum()` of a logical counts the TRUEs.
+- `NA` is a missing value; use `na.rm = TRUE` and `is.na()`.
+- **Errors** stop R, **warnings** flag problems, **messages** inform. Read the last line first.
+- Install a **package** once with `install.packages()`, load it each session with `library()`.
