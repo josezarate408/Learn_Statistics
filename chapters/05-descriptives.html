@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5. Descriptive statistics | Learning Statistics with R</title>
+<link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/book.css">
+<script>try{var t=localStorage.getItem('bk-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head><body data-rel="../" data-ch="5">
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar"><button class="tb" id="navbtn" aria-label="Table of contents" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+<a class="brand" href="../index.html">Learning Statistics with R</a>
+<button class="tb" id="searchbtn" aria-label="Search the book"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+<button class="tb" id="themebtn" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg></button>
+<a class="tb" href="https://github.com/josezarate408/Learn_Statistics" aria-label="Book source on GitHub"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a></header>
+<div class="layout">
+<nav id="sidebar" aria-label="Book contents"><div class="sb-title">Learning Statistics with R</div><a class="sb-home" href="../index.html">Welcome: how to use this book</a><p class="sb-part">Part I: Background</p><ul><li class="soon"><a href="../lessons/1-1-what-statistics-does.html" title="Being rewritten; opens the older lesson"><span class="cn">1.</span> Why do we learn statistics? <em>soon</em></a></li><li class="soon"><a href="../lessons/2-1-data.html" title="Being rewritten; opens the older lesson"><span class="cn">2.</span> A brief introduction to research design <em>soon</em></a></li></ul><p class="sb-part">Part II: Getting started with R</p><ul><li class="soon"><a href="../lessons/0-1-r-objects.html" title="Being rewritten; opens the older lesson"><span class="cn">3.</span> Getting started with R <em>soon</em></a></li><li class="soon"><a href="../lessons/0-3-data-frames.html" title="Being rewritten; opens the older lesson"><span class="cn">4.</span> More R: data frames, scripts and projects <em>soon</em></a></li></ul><p class="sb-part">Part III: Working with data</p><ul><li class="on"><a href="../chapters/05-descriptives.html"><span class="cn">5.</span> Descriptive statistics</a></li><li class="soon"><a href="../lessons/2-5-describing-data.html" title="Being rewritten; opens the older lesson"><span class="cn">6.</span> Drawing graphs <em>soon</em></a></li><li class="soon"><a href="../lessons/0-6-cleaning-in-r.html" title="Being rewritten; opens the older lesson"><span class="cn">7.</span> Data cleaning and data quality <em>soon</em></a></li></ul><p class="sb-part">Part IV: Statistical theory</p><ul><li class="soon"><a href="../lessons/3-1-probability.html" title="Being rewritten; opens the older lesson"><span class="cn">8.</span> Introduction to probability <em>soon</em></a></li><li class="soon"><a href="../lessons/3-4-monte-carlo.html" title="Being rewritten; opens the older lesson"><span class="cn">9.</span> Estimating unknown quantities from a sample <em>soon</em></a></li><li class="soon"><a href="../lessons/6-1-p-values.html" title="Being rewritten; opens the older lesson"><span class="cn">10.</span> Hypothesis testing <em>soon</em></a></li></ul><p class="sb-part">Part V: Statistical tools</p><ul><li class="soon"><a href="../lessons/6-3-testing-proportions.html" title="Being rewritten; opens the older lesson"><span class="cn">11.</span> Categorical data analysis <em>soon</em></a></li><li class="soon"><a href="../lessons/6-4-independent-samples.html" title="Being rewritten; opens the older lesson"><span class="cn">12.</span> Comparing two means <em>soon</em></a></li><li class="soon"><a href="../lessons/11-3-anova.html" title="Being rewritten; opens the older lesson"><span class="cn">13.</span> Comparing several means (one-way ANOVA) <em>soon</em></a></li><li class="soon"><a href="../lessons/7-2-linear-regression.html" title="Being rewritten; opens the older lesson"><span class="cn">14.</span> Correlation and linear regression <em>soon</em></a></li><li class="soon"><a href="../lessons/11-4-factorial-anova.html" title="Being rewritten; opens the older lesson"><span class="cn">15.</span> Factorial and repeated-measures ANOVA <em>soon</em></a></li><li class="soon"><a href="../lessons/8-1-logistic.html" title="Being rewritten; opens the older lesson"><span class="cn">16.</span> Logistic regression and classification <em>soon</em></a></li></ul><p class="sb-part">Part VI: Doing statistics well</p><ul><li class="soon"><a href="../lessons/9-1-confounding.html" title="Being rewritten; opens the older lesson"><span class="cn">17.</span> Bias, confounding and causation <em>soon</em></a></li><li class="soon"><a href="../lessons/9-3-p-hacking.html" title="Being rewritten; opens the older lesson"><span class="cn">18.</span> P-hacking and honest analysis <em>soon</em></a></li><li class="soon"><a href="../lessons/11-6-resampling.html" title="Being rewritten; opens the older lesson"><span class="cn">19.</span> Resampling: bootstrap and permutation <em>soon</em></a></li></ul><p class="sb-part">Part VII: Advanced topics, made friendly</p><ul><li class="soon"><a href="../lessons/12-1-multilevel.html" title="Being rewritten; opens the older lesson"><span class="cn">20.</span> Multilevel models <em>soon</em></a></li><li class="soon"><a href="../lessons/12-2-missing-data.html" title="Being rewritten; opens the older lesson"><span class="cn">21.</span> Missing data, measurement and SEM <em>soon</em></a></li><li class="soon"><a href="../lessons/12-5-bayesian.html" title="Being rewritten; opens the older lesson"><span class="cn">22.</span> Bayesian statistics <em>soon</em></a></li></ul></nav>
+<main id="main"><article class="page"><p class="kicker">Part III: Working with data</p><h1><span class="secno">5</span> Descriptive statistics</h1><details class="mtoc"><summary>On this page</summary><ul><li><a href="#measures-of-central-tendency">5.1 Measures of central tendency</a><ul><li><a href="#the-mean">5.1.1 The mean</a></li><li><a href="#calculating-the-mean-in-r">5.1.2 Calculating the mean in R</a></li><li><a href="#the-median">5.1.3 The median</a></li><li><a href="#mean-or-median-whats-the-difference">5.1.4 Mean or median? What’s the difference?</a></li><li><a href="#a-real-life-example">5.1.5 A real-life example</a></li><li><a href="#trimmed-mean">5.1.6 Trimmed mean</a></li><li><a href="#mode">5.1.7 Mode</a></li></ul></li><li><a href="#measures-of-variability">5.2 Measures of variability</a><ul><li><a href="#range">5.2.1 Range</a></li><li><a href="#interquartile-range">5.2.2 Interquartile range</a></li><li><a href="#mean-absolute-deviation">5.2.3 Mean absolute deviation</a></li><li><a href="#variance">5.2.4 Variance</a></li><li><a href="#standard-deviation">5.2.5 Standard deviation</a></li><li><a href="#median-absolute-deviation">5.2.6 Median absolute deviation</a></li><li><a href="#which-measure-to-use">5.2.7 Which measure to use?</a></li></ul></li><li><a href="#skew-and-kurtosis">5.3 Skew and kurtosis</a></li><li><a href="#getting-an-overall-summary-of-a-variable">5.4 Getting an overall summary of a variable</a><ul><li><a href="#describing-a-variable">5.4.1 “Describing” a variable</a></li><li><a href="#describing-a-data-frame">5.4.2 “Describing” a data frame</a></li></ul></li><li><a href="#standard-scores">5.5 Standard scores</a></li><li><a href="#correlations">5.6 Correlations</a><ul><li><a href="#the-data">5.6.1 The data</a></li><li><a href="#the-strength-and-direction-of-a-relationship">5.6.2 The strength and direction of a relationship</a></li><li><a href="#the-correlation-coefficient">5.6.3 The correlation coefficient</a></li><li><a href="#calculating-correlations-in-r">5.6.4 Calculating correlations in R</a></li><li><a href="#interpreting-a-correlation">5.6.5 Interpreting a correlation</a></li><li><a href="#spearmans-rank-correlation">5.6.6 Spearman’s rank correlation</a></li></ul></li><li><a href="#handling-missing-values">5.7 Handling missing values</a></li><li><a href="#summary">5.8 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></details><p>Imagine your friend asks, “How did the class do on the quiz?” You could read out all 28 scores. Your friend would stop listening by the fourth one. What they actually want is a short answer: “Most people got around 40 out of 50, scores ranged from about 25 to 49, and a couple of people bombed it.”</p>
+<p>That short answer is <strong>descriptive statistics</strong>: a handful of numbers (and pictures) that summarize a pile of data so a human can understand it. This chapter teaches the most important ones. They’re also the building blocks for everything later in the book, so it’s worth taking your time here.</p>
+<p>We’ll answer four questions about any set of numbers:</p>
+<ol type="1">
+<li><strong>Where is the middle?</strong> (central tendency: mean, median, mode)</li>
+<li><strong>How spread out are the numbers?</strong> (variability: range, IQR, variance, standard deviation)</li>
+<li><strong>What shape do they make?</strong> (skew and kurtosis)</li>
+<li><strong>How do two variables move together?</strong> (correlation)</li>
+</ol>
+<div class="box remember">
+<p>A <strong>statistic</strong> is just a number calculated from data. “Descriptive” statistics describe the data you have. Later chapters use “inferential” statistics to guess about people you <em>didn’t</em> measure.</p>
+</div>
+<p>Throughout this chapter we’ll use small made-up examples you can check with a calculator, and the CRMHL practice survey: 600 middle school students from 20 schools, with questions about sleep, counselor visits, mental health knowledge and more. Here’s how to load it in R:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>survey <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;school_survey.csv&quot;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(survey)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 600</code></pre>
+<h2 id="measures-of-central-tendency"><span class="secno">5.1</span> Measures of central tendency<a class="hlink" href="#measures-of-central-tendency" aria-label="Link to this section">#</a></h2>
+<p>“Central tendency” is a fancy name for a simple idea: <strong>what’s a typical value?</strong> There are three common answers: the mean, the median and the mode.</p>
+<h3 id="the-mean"><span class="secno">5.1.1</span> The mean<a class="hlink" href="#the-mean" aria-label="Link to this section">#</a></h3>
+<p>The <strong>mean</strong> is what most people call “the average.” Add up all the values, then divide by how many there are.</p>
+<p>Let’s start tiny. Five friends report how many hours they slept last night:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Friend</th>
+<th>Ana</th>
+<th>Ben</th>
+<th>Cris</th>
+<th>Dee</th>
+<th>Eli</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Hours</td>
+<td>6</td>
+<td>7</td>
+<td>8</td>
+<td>5</td>
+<td>9</td>
+</tr>
+</tbody>
+</table>
+<p>Add them up: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">7</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">9</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">35</span></span></span></span>. There are 5 friends, so the mean is <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">35</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">÷</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7</span></span></span></span> hours.</p>
+<p>That’s it. That’s the mean. Now let’s write the same thing the way statisticians do, because you’ll see this notation everywhere.</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8201em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8201em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span></span><span style="top:-3.2523em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">ˉ</span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:3.106em;vertical-align:-1.2777em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10903em;">N</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.8283em;"><span style="top:-1.8723em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span><span style="top:-4.3em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.10903em;">N</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.2777em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span></p>
+<div class="box formula">
+<p>Read it piece by piece:</p>
+<ul>
+<li><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span></span></span></span> is the variable (hours of sleep). <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> is the first person’s value (Ana’s 6), <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> is the second (Ben’s 7), and so on.</li>
+<li><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span></span></span></span> is how many values there are (5).</li>
+<li><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span></span></span></span> is the Greek capital letter <strong>sigma</strong>. It just means <strong>“add up.”</strong> The little <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> underneath and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span></span></span></span> on top mean “add up <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> for every <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span> from 1 to <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span></span></span></span>”: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">4</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">5</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>.</li>
+<li><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.10903em;">N</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span> means “then divide by <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span></span></span></span>.”</li>
+<li><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8201em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8201em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span></span><span style="top:-3.2523em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">ˉ</span></span></span></span></span></span></span></span></span></span> (say “X-bar”) is the mean.</li>
+</ul>
+<p>So the formula says exactly what we did by hand: <strong>add them all up, divide by how many.</strong></p>
+</div>
+<div class="box analogy">
+<p>Think of the mean as the <strong>balance point of a seesaw</strong>. Put a weight on the seesaw at each value: 5, 6, 7, 8 and 9. The mean is where you’d put the pivot so the seesaw balances perfectly. Keep this picture; it explains almost everything about how the mean behaves.</p>
+</div>
+<figure>
+<img loading="lazy" src="../figures/ch05-seesaw-1.png" alt="The mean is the balance point. Each block is one friend’s hours of sleep; the triangle sits at the mean, 7." />
+<figcaption><span class="fno">Figure 5.1</span> The mean is the balance point. Each block is one friend’s hours of sleep; the triangle sits at the mean, 7.</figcaption>
+</figure>
+<h3 id="calculating-the-mean-in-r"><span class="secno">5.1.2</span> Calculating the mean in R<a class="hlink" href="#calculating-the-mean-in-r" aria-label="Link to this section">#</a></h3>
+<p>R can do the adding and dividing for you. First we store the five values in a <strong>vector</strong> (a list of numbers) using <code>c()</code>, which stands for “combine”:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>sleep <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">6</span>, <span class="dv">7</span>, <span class="dv">8</span>, <span class="dv">5</span>, <span class="dv">9</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(sleep)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 35</code></pre>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(sleep)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 5</code></pre>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(sleep) <span class="sc">/</span> <span class="fu">length</span>(sleep)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 7</code></pre>
+<p>That works, but R has a shortcut that does all three steps at once:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(sleep)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 7</code></pre>
+<p>With the real survey, you pick a column with <code>$</code>. Here’s the mean hours of sleep for all 600 students:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(survey<span class="sc">$</span>sleep_hrs)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 7.913833</code></pre>
+<div class="box mistake">
+<p>If even one value is missing (R writes missing values as <code>NA</code>), <code>mean()</code> returns <code>NA</code>. That’s R being honest: you can’t know the average if you don’t know one of the numbers. Tell R to skip missing values with <code>na.rm = TRUE</code> (“NA remove”). The survey’s help-seeking intention has some missing answers:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(survey<span class="sc">$</span>help_intent)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] NA</code></pre>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(survey<span class="sc">$</span>help_intent, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 4.762617</code></pre>
+</div>
+<h3 id="the-median"><span class="secno">5.1.3</span> The median<a class="hlink" href="#the-median" aria-label="Link to this section">#</a></h3>
+<p>The <strong>median</strong> is the middle value once you line the numbers up from smallest to largest. Half the values are below it and half are above it.</p>
+<p>With our five sleepers, sort first: 5, 6, <strong>7</strong>, 8, 9. The middle one is 7, so the median is 7.</p>
+<p>What if there’s an even number of values? Then there are two middle values, and the median is halfway between them. Add a sixth friend who slept 10 hours: 5, 6, <strong>7, 8</strong>, 9, 10. The median is <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">7</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">8</span><span class="mclose">)</span><span class="mord">/2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7.5</span></span></span></span>.</p>
+<div class="box plain">
+<p>To find the median: sort the numbers, then take the middle one. If there are two middle ones, take the average of those two.</p>
+</div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">median</span>(sleep)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 7</code></pre>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">median</span>(<span class="fu">c</span>(sleep, <span class="dv">10</span>))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 7.5</code></pre>
+<details class="check">
+<summary>
+Seven students scored 12, 15, 9, 20, 15, 11 and 18 on a quiz. What’s the median?
+</summary>
+<p>Sort them: 9, 11, 12, <strong>15</strong>, 15, 18, 20. There are 7 values, so the middle one is the 4th: <strong>15</strong>.</p>
+</details>
+<h3 id="mean-or-median-whats-the-difference"><span class="secno">5.1.4</span> Mean or median? What’s the difference?<a class="hlink" href="#mean-or-median-whats-the-difference" aria-label="Link to this section">#</a></h3>
+<p>Usually the mean and median are close. They split apart when the data have a few values far away from the rest. Watch what happens when Eli, instead of sleeping 9 hours, says he slept 20 (maybe he had the flu, maybe he typed it wrong):</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>sleep_flu <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">6</span>, <span class="dv">7</span>, <span class="dv">8</span>, <span class="dv">5</span>, <span class="dv">20</span>)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(sleep_flu)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 9.2</code></pre>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">median</span>(sleep_flu)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 7</code></pre>
+<p>The median didn’t move at all: it’s still 7. But the mean jumped from 7 to 9.2, a number that describes <strong>nobody</strong> in the group. Remember the seesaw: one heavy weight far out on the end drags the balance point toward it. The median only cares about who’s in the middle, so it ignores how far away the extreme values are.</p>
+<figure>
+<img loading="lazy" src="../figures/ch05-meanmedian-1.png" alt="Counselor visits in the CRMHL survey. Most students never visited, but a few visited many times. Those few pull the mean (orange) to the right of the median (blue)." />
+<figcaption><span class="fno">Figure 5.2</span> Counselor visits in the CRMHL survey. Most students never visited, but a few visited many times. Those few pull the mean (orange) to the right of the median (blue).</figcaption>
+</figure>
+<p>So which should you use? It depends on your data and on your question:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Situation</th>
+<th>Use</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Numbers bunched in a hump with no extreme values (sleep hours, heights)</td>
+<td><strong>Mean</strong></td>
+<td>It uses every value, so it’s the most precise.</td>
+</tr>
+<tr class="even">
+<td>A few extreme values, or a long tail (income, house prices, counselor visits)</td>
+<td><strong>Median</strong> (and often the mean too)</td>
+<td>It describes the typical person and isn’t dragged around.</td>
+</tr>
+<tr class="odd">
+<td>You care about totals (budgets, total visits)</td>
+<td><strong>Mean</strong></td>
+<td>Mean × number of people = the total.</td>
+</tr>
+<tr class="even">
+<td>Categories (favorite lunch, home language)</td>
+<td><strong>Mode</strong></td>
+<td>You can’t average categories (see below).</td>
+</tr>
+</tbody>
+</table>
+<div class="box fun">
+<p>The average family has about 2 kids, but news stories love lines like “the average family has 1.9 children,” and no family has 1.9 children. A mean describes a group, not any one person in it.</p>
+</div>
+<h3 id="a-real-life-example"><span class="secno">5.1.5</span> A real-life example<a class="hlink" href="#a-real-life-example" aria-label="Link to this section">#</a></h3>
+<p>Here’s where the choice really matters. Imagine a small town with 9 households. Eight earn between $40,000 and $70,000 a year, and one belongs to a tech billionaire:</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>income <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">42</span>, <span class="dv">45</span>, <span class="dv">51</span>, <span class="dv">55</span>, <span class="dv">58</span>, <span class="dv">60</span>, <span class="dv">64</span>, <span class="dv">70</span>, <span class="dv">950000</span>) <span class="co"># in thousands of dollars</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(income)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 105605</code></pre>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">median</span>(income)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 58</code></pre>
+<p>The mean says the “average household” earns over $105 million a year. The median says $58,000. If a news story or a real estate ad reports the mean, the town sounds incredibly rich; the median tells you what life is like for a typical family. This is why governments report <strong>median</strong> household income, not mean income.</p>
+<p>The same thing happens at school. In the CRMHL survey, counselor visits have a mean of 1.37 but a median of 0:</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(survey<span class="sc">$</span>counselor_visits)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 1.366667</code></pre>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">median</span>(survey<span class="sc">$</span>counselor_visits)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 0</code></pre>
+<p>Both numbers are true. The median says the typical student never visited the counselor. The mean says that, across the whole school, there were well over one visit per student, because a small group of students visited a lot. If you’re the counselor planning your schedule, you need the mean (1.37 visits × 600 students ≈ 820 visits a year). If you want to describe a typical student, you need the median. Reporting both tells the whole story.</p>
+<h3 id="trimmed-mean"><span class="secno">5.1.6</span> Trimmed mean<a class="hlink" href="#trimmed-mean" aria-label="Link to this section">#</a></h3>
+<p>A <strong>trimmed mean</strong> is a compromise: chop off a small percentage of the lowest and highest values, then take the mean of what’s left. Olympic judging works like this: the highest and lowest judges’ scores are thrown out before averaging, so one strangely generous or strangely harsh judge can’t decide the medal.</p>
+<div class="box example">
+<p>Ten students report hours of homework last week: 2, 3, 3, 4, 4, 5, 5, 6, 7, 31.</p>
+<ul>
+<li>Mean: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">70</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">÷</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">10</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7.0</span></span></span></span> hours (pulled up by the 31).</li>
+<li>Median: average of the 5th and 6th values, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">5</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">÷</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4.5</span></span></span></span> hours.</li>
+<li>10% trimmed mean: drop 10% from each end (one value at each end: the 2 and the 31), then average the remaining eight: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">37</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">÷</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4.625</span></span></span></span> hours.</li>
+</ul>
+</div>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>homework <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">5</span>, <span class="dv">6</span>, <span class="dv">7</span>, <span class="dv">31</span>)</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(homework)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 7</code></pre>
+<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(homework, <span class="at">trim =</span> <span class="fl">0.1</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 4.625</code></pre>
+<div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">median</span>(homework)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 4.5</code></pre>
+<p>A 0% trimmed mean is the ordinary mean. A 50% trimmed mean throws away everything except the middle, which gives you the median. Trimmed means sit somewhere in between.</p>
+<h3 id="mode"><span class="secno">5.1.7</span> Mode<a class="hlink" href="#mode" aria-label="Link to this section">#</a></h3>
+<p>The <strong>mode</strong> is the value that appears most often. It’s the only measure of central tendency that works for <strong>categories</strong>, like favorite lunch or home language, where “adding up and dividing” makes no sense.</p>
+<p>R doesn’t have a built-in mode function (it has a function called <code>mode()</code>, but it does something completely different, which is a classic beginner trap). Instead, count how often each value appears with <code>table()</code> and look for the biggest count:</p>
+<div class="sourceCode" id="cb39"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>home_language)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+   English      Other    Spanish    Tagalog Vietnamese 
+       210         64        195         66         65 </code></pre>
+<p>English is the most common home language, so it’s the mode. To sort the counts from most to least common:</p>
+<div class="sourceCode" id="cb41"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sort</span>(<span class="fu">table</span>(survey<span class="sc">$</span>home_language), <span class="at">decreasing =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+   English    Spanish    Tagalog Vietnamese      Other 
+       210        195         66         65         64 </code></pre>
+<p>The mode can also be useful for numbers when the most common value matters more than the average. A shoe store doesn’t care about the mean shoe size (size 8.73 doesn’t exist); it cares about which size sells most.</p>
+<details class="check">
+<summary>
+A teacher records each student’s favorite subject: math, art, art, science, music, art, math. Which measure of central tendency can she use, and what is it?
+</summary>
+<p>Only the <strong>mode</strong>, because subjects are categories, not numbers. Art appears 3 times, more than any other, so the mode is <strong>art</strong>. A mean or median of “subjects” makes no sense.</p>
+</details>
+<h2 id="measures-of-variability"><span class="secno">5.2</span> Measures of variability<a class="hlink" href="#measures-of-variability" aria-label="Link to this section">#</a></h2>
+<p>Knowing the middle isn’t enough. Look at two classes that both averaged 70 on a test:</p>
+<figure>
+<img loading="lazy" src="../figures/ch05-twoclasses-1.png" alt="Two classes with the same mean (70) but very different spread. In Class A almost everyone scored near 70; in Class B scores ran from the 40s to the 90s." />
+<figcaption><span class="fno">Figure 5.3</span> Two classes with the same mean (70) but very different spread. In Class A almost everyone scored near 70; in Class B scores ran from the 40s to the 90s.</figcaption>
+</figure>
+<p>The means are identical, but these classes are very different. In Class A, everyone understood about the same amount. In Class B, some students are acing it and some are lost. A teacher would want to know that! <strong>Variability</strong> (also called spread or dispersion) measures how far the values are from each other. There are several ways to measure it.</p>
+<h3 id="range"><span class="secno">5.2.1</span> Range<a class="hlink" href="#range" aria-label="Link to this section">#</a></h3>
+<p>The <strong>range</strong> is the biggest value minus the smallest. For our five sleepers (5 to 9 hours) the range is <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">9</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span> hours.</p>
+<div class="sourceCode" id="cb43"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">range</span>(sleep)               <span class="co"># gives the smallest and largest</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 5 9</code></pre>
+<div class="sourceCode" id="cb45"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(sleep) <span class="sc">-</span> <span class="fu">min</span>(sleep)    <span class="co"># the range as one number</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 4</code></pre>
+<p>The range is easy to understand, but it only uses the two most extreme values, so one weird value changes it completely. With Eli’s 20 hours of “flu sleep,” the range jumps from 4 to 15. It’s useful for spotting impossible values (a sleep time of 30 hours means a typo), but it’s a poor summary of how spread out most of the data are.</p>
+<h3 id="interquartile-range"><span class="secno">5.2.2</span> Interquartile range<a class="hlink" href="#interquartile-range" aria-label="Link to this section">#</a></h3>
+<p>The <strong>interquartile range (IQR)</strong> fixes the range’s problem by ignoring the extremes. Line up the data and cut it into four equal parts:</p>
+<ul>
+<li>the <strong>first quartile</strong> (Q1) is the value 25% of the way up the line,</li>
+<li>the <strong>median</strong> is 50% of the way up,</li>
+<li>the <strong>third quartile</strong> (Q3) is 75% of the way up.</li>
+</ul>
+<p>The IQR is <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span><span class="mord">1</span></span></span></span>: the width of the <strong>middle half</strong> of the data.</p>
+<div class="box plain">
+<p>The IQR answers: “If I ignore the lowest quarter and the highest quarter of people, how spread out is everyone else?”</p>
+</div>
+<div class="sourceCode" id="cb47"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(survey<span class="sc">$</span>sleep_hrs)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>  0%  25%  50%  75% 100% 
+ 4.5  7.1  7.9  8.8 12.0 </code></pre>
+<div class="sourceCode" id="cb49"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">IQR</span>(survey<span class="sc">$</span>sleep_hrs)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 1.7</code></pre>
+<p><code>quantile()</code> shows the minimum (0%), Q1 (25%), median (50%), Q3 (75%) and maximum (100%). The middle half of students sleep between 7.1 and 8.8 hours, so the IQR is 1.7 hours.</p>
+<p>A <strong>box plot</strong> is a picture of exactly these numbers. The box runs from Q1 to Q3 (so its length is the IQR), the line inside is the median, and the “whiskers” reach out to the most extreme values that aren’t unusually far away. Dots beyond the whiskers are possible outliers.</p>
+<figure>
+<img loading="lazy" src="../figures/ch05-boxplot-1.png" alt="A box plot of hours of sleep. The box holds the middle half of students; the thick line is the median." />
+<figcaption><span class="fno">Figure 5.4</span> A box plot of hours of sleep. The box holds the middle half of students; the thick line is the median.</figcaption>
+</figure>
+<div class="box mistake">
+<p>Different programs calculate quartiles in slightly different ways (R alone has nine methods!), so your hand calculation, R and Excel can disagree a little with small data sets. That’s normal and the differences shrink as you get more data.</p>
+</div>
+<h3 id="mean-absolute-deviation"><span class="secno">5.2.3</span> Mean absolute deviation<a class="hlink" href="#mean-absolute-deviation" aria-label="Link to this section">#</a></h3>
+<p>Now let’s build a measure of spread that uses <strong>every</strong> value. The natural idea: measure how far each value is from the mean, then take the average of those distances.</p>
+<p>Back to our five sleepers (mean = 7). Each value’s <strong>deviation</strong> is how far it is from the mean:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Friend</th>
+<th>Hours <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span></span></span></span></th>
+<th>Deviation <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8201em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8201em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span></span><span style="top:-3.2523em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">ˉ</span></span></span></span></span></span></span></span></span></span></th>
+<th>Distance <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">∣</span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0701em;vertical-align:-0.25em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8201em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span></span><span style="top:-3.2523em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">ˉ</span></span></span></span></span></span></span><span class="mclose">∣</span></span></span></span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ana</td>
+<td>6</td>
+<td>−1</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>Ben</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>Cris</td>
+<td>8</td>
+<td>+1</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>Dee</td>
+<td>5</td>
+<td>−2</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td>Eli</td>
+<td>9</td>
+<td>+2</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td><strong>Total</strong></td>
+<td></td>
+<td><strong>0</strong></td>
+<td><strong>6</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Notice the deviations add up to <strong>zero</strong>. That always happens: the mean is the balance point, so the pushes below it exactly cancel the pushes above it. To stop them canceling, we take the <strong>absolute value</strong> (ignore the minus sign, written <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">∣</span><span class="mspace"> </span><span class="mclose">∣</span></span></span></span>). The distances add to 6, so the <strong>mean absolute deviation</strong> is <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">÷</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.2</span></span></span></span> hours: on average, a friend’s sleep is 1.2 hours away from the mean.</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord text"><span class="mord">mean absolute deviation</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:3.106em;vertical-align:-1.2777em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10903em;">N</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.8283em;"><span style="top:-1.8723em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span><span style="top:-4.3em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.10903em;">N</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.2777em;"><span></span></span></span></span></span><span class="mopen">∣</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0701em;vertical-align:-0.25em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8201em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span></span><span style="top:-3.2523em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">ˉ</span></span></span></span></span></span></span><span class="mclose">∣</span></span></span></span></span></p>
+<div class="sourceCode" id="cb51"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(<span class="fu">abs</span>(sleep <span class="sc">-</span> <span class="fu">mean</span>(sleep)))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 1.2</code></pre>
+<p>This is a perfectly sensible measure and very easy to explain. Statisticians mostly use a different one, though, for mathematical reasons you’ll see next.</p>
+<h3 id="variance"><span class="secno">5.2.4</span> Variance<a class="hlink" href="#variance" aria-label="Link to this section">#</a></h3>
+<p>The <strong>variance</strong> gets rid of the minus signs a different way: instead of ignoring them, it <strong>squares</strong> each deviation (a negative number times itself is positive). Then it averages the squared deviations.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Friend</th>
+<th>Deviation</th>
+<th>Squared deviation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ana</td>
+<td>−1</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>Ben</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>Cris</td>
+<td>+1</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>Dee</td>
+<td>−2</td>
+<td>4</td>
+</tr>
+<tr class="odd">
+<td>Eli</td>
+<td>+2</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<td><strong>Total</strong></td>
+<td></td>
+<td><strong>10</strong></td>
+</tr>
+</tbody>
+</table>
+<p>There’s one twist. When we calculate the variance from a <strong>sample</strong> (which is almost always), we divide by <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> instead of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span></span></span></span>:</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8641em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:3.106em;vertical-align:-1.2777em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.8283em;"><span style="top:-1.8723em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span><span style="top:-4.3em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.10903em;">N</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.2777em;"><span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.1141em;vertical-align:-0.25em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8201em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span></span><span style="top:-3.2523em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">ˉ</span></span></span></span></span></span></span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0908em;vertical-align:-0.7693em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">10</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2.5</span></span></span></span></span></p>
+<div class="sourceCode" id="cb53"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="fu">var</span>(sleep)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 2.5</code></pre>
+<div class="box plain">
+<p><strong>Why <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>?</strong> Your data hug their own mean more tightly than they hug the true average of everyone in the world (the mean was calculated from those same data, after all). So distances from the sample mean are a bit too small, on average. Dividing by a slightly smaller number, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>, nudges the answer up to fix that. You’ll see the full reason in Chapter 9. For now: <strong>R’s <code>var()</code> and <code>sd()</code> divide by <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>, and that’s what you want.</strong></p>
+</div>
+<p>The variance has an annoying problem: its units are <strong>squared</strong>. Our sleep variance is 2.5 “squared hours.” What’s a squared hour? Nobody knows. That’s why we usually take one more step.</p>
+<h3 id="standard-deviation"><span class="secno">5.2.5</span> Standard deviation<a class="hlink" href="#standard-deviation" aria-label="Link to this section">#</a></h3>
+<p>The <strong>standard deviation (SD)</strong> is the square root of the variance. Taking the square root undoes the squaring and puts us back in the original units:</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.0361em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.0039em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span><span style="top:-2.9639em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='1.08em' viewBox='0 0 400000 1080' preserveAspectRatio='xMinYMin slice'><path d='M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.0361em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.0839em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9561em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">2.5</span></span></span><span style="top:-2.9161em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='1.08em' viewBox='0 0 400000 1080' preserveAspectRatio='xMinYMin slice'><path d='M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.0839em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">1.58</span><span class="mord text"><span class="mord"> hours</span></span></span></span></span></span></p>
+<div class="sourceCode" id="cb55"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sd</span>(sleep)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 1.581139</code></pre>
+<div class="sourceCode" id="cb57"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sd</span>(survey<span class="sc">$</span>sleep_hrs)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 1.185271</code></pre>
+<div class="box plain">
+<p>The standard deviation is roughly <strong>“the typical distance of a value from the mean.”</strong> A small SD means most values are close to the mean; a large SD means they’re spread out.</p>
+</div>
+<p>The SD is the most important measure of spread in statistics, and here’s a rule of thumb that makes it useful immediately: for data shaped like a hump (a “bell curve”), about <strong>68%</strong> of values fall within 1 SD of the mean, and about <strong>95%</strong> fall within 2 SDs.</p>
+<figure>
+<img loading="lazy" src="../figures/ch05-sdrule-1.png" alt="Sleep hours of 600 students. The shaded band is the mean plus or minus one standard deviation; it holds about two-thirds of students." />
+<figcaption><span class="fno">Figure 5.5</span> Sleep hours of 600 students. The shaded band is the mean plus or minus one standard deviation; it holds about two-thirds of students.</figcaption>
+</figure>
+<p>For our survey, the mean is 7.91 hours and the SD is 1.19 hours, so about two-thirds of students sleep between 6.7 and 9.1 hours a night. One number, the SD, just told you a lot about 600 people.</p>
+<details class="check">
+<summary>
+Two basketball players both average 15 points a game. Player A’s SD is 2 points; Player B’s SD is 9 points. Which player would you trust to score about 15 in the next game?
+</summary>
+<p><strong>Player A.</strong> A small SD means their games are all close to their average. Player B is streaky: some nights 30 points, some nights 5. Same mean, very different consistency.</p>
+</details>
+<h3 id="median-absolute-deviation"><span class="secno">5.2.6</span> Median absolute deviation<a class="hlink" href="#median-absolute-deviation" aria-label="Link to this section">#</a></h3>
+<p>The standard deviation squares the distances, so it’s even more sensitive to extreme values than the mean. If you’re using the median because your data have outliers, pair it with a robust measure of spread: the IQR, or the <strong>median absolute deviation (MAD)</strong>. The MAD is the median of the distances from the median.</p>
+<p>For our five sleepers: the median is 7, the distances are 1, 0, 1, 2, 2, and the median of those distances is 1.</p>
+<div class="sourceCode" id="cb59"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mad</span>(sleep, <span class="at">constant =</span> <span class="dv">1</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 1</code></pre>
+<div class="sourceCode" id="cb61"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mad</span>(sleep)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 1.4826</code></pre>
+<p>By default, R’s <code>mad()</code> multiplies the answer by about 1.48. That scaling makes it comparable to the SD when the data are bell-shaped, so you can read it as “a standard deviation that isn’t fooled by outliers.” Use <code>constant = 1</code> if you want the raw median distance.</p>
+<h3 id="which-measure-to-use"><span class="secno">5.2.7</span> Which measure to use?<a class="hlink" href="#which-measure-to-use" aria-label="Link to this section">#</a></h3>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th>What it tells you</th>
+<th>Good for</th>
+<th>Watch out</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Range</td>
+<td>Distance from smallest to largest</td>
+<td>Spotting impossible values</td>
+<td>One extreme value changes it</td>
+</tr>
+<tr class="even">
+<td>IQR</td>
+<td>Width of the middle half</td>
+<td>Skewed data; goes with the median</td>
+<td>Ignores half the data</td>
+</tr>
+<tr class="odd">
+<td>Mean absolute deviation</td>
+<td>Average distance from the mean</td>
+<td>Explaining spread to anyone</td>
+<td>Rarely used in formulas</td>
+</tr>
+<tr class="even">
+<td>Variance</td>
+<td>Average squared distance</td>
+<td>The math behind most tests</td>
+<td>Squared units: hard to interpret</td>
+</tr>
+<tr class="odd">
+<td>Standard deviation</td>
+<td>Typical distance from the mean</td>
+<td>Most reporting; goes with the mean</td>
+<td>Sensitive to outliers</td>
+</tr>
+<tr class="even">
+<td>MAD</td>
+<td>Median distance from the median</td>
+<td>Data with outliers</td>
+<td>Less familiar to readers</td>
+</tr>
+</tbody>
+</table>
+<div class="box remember">
+<p>Report the <strong>mean with the SD</strong> for hump-shaped data, and the <strong>median with the IQR</strong> for skewed data or data with outliers.</p>
+</div>
+<h2 id="skew-and-kurtosis"><span class="secno">5.3</span> Skew and kurtosis<a class="hlink" href="#skew-and-kurtosis" aria-label="Link to this section">#</a></h2>
+<p>Two more numbers describe the <strong>shape</strong> of the data.</p>
+<p><strong>Skewness</strong> measures how lopsided the data are. If the values bunch up on the left and trail off in a long tail to the right, the data are <strong>positively</strong> (right) skewed. Income, house prices and counselor visits are like this. A long tail to the left is <strong>negative</strong> (left) skew, like scores on an easy test, where most people score high and a few score low. Symmetric data have a skew near zero.</p>
+<figure>
+<img loading="lazy" src="../figures/ch05-skew-1.png" alt="Left skew, no skew and right skew. The tail points in the direction of the skew." />
+<figcaption><span class="fno">Figure 5.6</span> Left skew, no skew and right skew. The tail points in the direction of the skew.</figcaption>
+</figure>
+<div class="box plain">
+<p>A quick clue for skew without any calculation: <strong>compare the mean and the median.</strong> If the mean is well above the median, the data are skewed right (the tail is pulling the mean). If it’s well below, they’re skewed left.</p>
+</div>
+<p><strong>Kurtosis</strong> measures how “heavy” the tails are: how often you get values far from the middle, compared with a bell curve. High kurtosis means more extreme values than a bell curve would give; low kurtosis means fewer. In practice, kurtosis is reported much less often than skew.</p>
+<div class="sourceCode" id="cb63"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(psych)</span></code></pre></div>
+<pre class="output msg"><code>
+Attaching package: &#39;psych&#39;</code></pre>
+<pre class="output msg"><code>The following objects are masked from &#39;package:ggplot2&#39;:
+
+    %+%, alpha</code></pre>
+<div class="sourceCode" id="cb66"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a><span class="fu">skew</span>(survey<span class="sc">$</span>sleep_hrs)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 0.1830474</code></pre>
+<div class="sourceCode" id="cb68"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a><span class="fu">skew</span>(survey<span class="sc">$</span>counselor_visits)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 3.130206</code></pre>
+<div class="sourceCode" id="cb70"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a><span class="fu">kurtosi</span>(survey<span class="sc">$</span>counselor_visits)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 13.20687</code></pre>
+<p>Sleep is close to symmetric (skew near 0). Counselor visits are strongly right-skewed and have very heavy tails: most students are at zero and a few are far out. A rough guide: a skew between −1 and 1 is mild; beyond ±2 is strong.</p>
+<h2 id="getting-an-overall-summary-of-a-variable"><span class="secno">5.4</span> Getting an overall summary of a variable<a class="hlink" href="#getting-an-overall-summary-of-a-variable" aria-label="Link to this section">#</a></h2>
+<p>Calculating every statistic one at a time gets tedious. R has functions that summarize everything at once.</p>
+<h3 id="describing-a-variable"><span class="secno">5.4.1</span> “Describing” a variable<a class="hlink" href="#describing-a-variable" aria-label="Link to this section">#</a></h3>
+<p><code>summary()</code> gives the minimum, quartiles, median, mean and maximum in one go:</p>
+<div class="sourceCode" id="cb72"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(survey<span class="sc">$</span>sleep_hrs)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+  4.500   7.100   7.900   7.914   8.800  12.000 </code></pre>
+<p>It’s smart about the type of variable. For a TRUE/FALSE variable it counts each answer, and for a variable with missing values it tells you how many are missing:</p>
+<div class="sourceCode" id="cb74"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(survey<span class="sc">$</span>first_gen)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>   Mode   FALSE    TRUE 
+logical     272     328 </code></pre>
+<div class="sourceCode" id="cb76"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb76-1"><a href="#cb76-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(survey<span class="sc">$</span>help_intent)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.    NA&#39;s 
+  1.000   4.000   5.000   4.763   6.000   7.000      65 </code></pre>
+<p>For categories, turn the variable into a <strong>factor</strong> first (R’s name for a categorical variable) and <code>summary()</code> counts each category:</p>
+<div class="sourceCode" id="cb78"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb78-1"><a href="#cb78-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">factor</span>(survey<span class="sc">$</span>condition))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>  CRMHL control 
+    300     300 </code></pre>
+<h3 id="describing-a-data-frame"><span class="secno">5.4.2</span> “Describing” a data frame<a class="hlink" href="#describing-a-data-frame" aria-label="Link to this section">#</a></h3>
+<p><code>summary()</code> also works on a whole data frame, summarizing every column. Here are a few columns:</p>
+<div class="sourceCode" id="cb80"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb80-1"><a href="#cb80-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;grade&quot;</span>, <span class="st">&quot;sleep_hrs&quot;</span>, <span class="st">&quot;counselor_visits&quot;</span>, <span class="st">&quot;help_intent&quot;</span>)])</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>     grade         sleep_hrs      counselor_visits
+ Min.   :6.000   Min.   : 4.500   Min.   : 0.000  
+ 1st Qu.:6.000   1st Qu.: 7.100   1st Qu.: 0.000  
+ Median :7.000   Median : 7.900   Median : 0.000  
+ Mean   :7.068   Mean   : 7.914   Mean   : 1.367  
+ 3rd Qu.:8.000   3rd Qu.: 8.800   3rd Qu.: 2.000  
+ Max.   :8.000   Max.   :12.000   Max.   :20.000  
+                                                  
+  help_intent   
+ Min.   :1.000  
+ 1st Qu.:4.000  
+ Median :5.000  
+ Mean   :4.763  
+ 3rd Qu.:6.000  
+ Max.   :7.000  
+ NA&#39;s   :65     </code></pre>
+<p>The <code>psych</code> package’s <code>describe()</code> gives a fuller table, including the SD, skew and kurtosis:</p>
+<div class="sourceCode" id="cb82"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb82-1"><a href="#cb82-1" aria-hidden="true" tabindex="-1"></a><span class="fu">describe</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;sleep_hrs&quot;</span>, <span class="st">&quot;counselor_visits&quot;</span>, <span class="st">&quot;mhl_post&quot;</span>)])</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>                 vars   n  mean   sd median trimmed  mad
+sleep_hrs           1 600  7.91 1.19    7.9    7.89 1.19
+counselor_visits    2 600  1.37 2.44    0.0    0.81 0.00
+mhl_post            3 564 11.28 3.67   11.0   11.30 2.97
+                 min max range  skew kurtosis   se
+sleep_hrs        4.5  12   7.5  0.18    -0.13 0.05
+counselor_visits 0.0  20  20.0  3.13    13.21 0.10
+mhl_post         0.0  20  20.0 -0.08    -0.04 0.15</code></pre>
+<p>And <code>describeBy()</code> does the same thing separately for each group, which is how you’d compare the two conditions in the study:</p>
+<div class="sourceCode" id="cb84"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb84-1"><a href="#cb84-1" aria-hidden="true" tabindex="-1"></a><span class="fu">describeBy</span>(survey<span class="sc">$</span>stigma_post, <span class="at">group =</span> survey<span class="sc">$</span>condition)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+ Descriptive statistics by group 
+group: CRMHL
+   vars   n mean   sd median trimmed  mad min max range
+X1    1 283 2.44 0.69    2.5    2.44 0.74   1 4.5   3.5
+   skew kurtosis   se
+X1  0.1    -0.55 0.04
+------------------------------------------- 
+group: control
+   vars   n mean   sd median trimmed  mad min max range
+X1    1 281 2.86 0.69   2.75    2.86 0.74   1   5     4
+    skew kurtosis   se
+X1 -0.01    -0.15 0.04</code></pre>
+<div class="box remember">
+<p>Always look at a summary of your data <strong>before</strong> running any analysis. Check that the minimums and maximums are possible, see how many values are missing, and compare means with medians to spot skew. It takes one line and catches most data problems.</p>
+</div>
+<h2 id="standard-scores"><span class="secno">5.5</span> Standard scores<a class="hlink" href="#standard-scores" aria-label="Link to this section">#</a></h2>
+<p>Mateo scored 78 on his math test and 85 on his reading test. Was he better at reading? Not necessarily: maybe the reading test was much easier. To compare scores from different tests, we ask a better question: <strong>how far above or below average was he, compared with how spread out everyone’s scores were?</strong></p>
+<p>That’s a <strong>standard score</strong>, also called a <strong>z-score</strong>:</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.1831em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.4971em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">s</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8201em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span></span><span style="top:-3.2523em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">ˉ</span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
+<div class="box formula">
+<p>Subtract the mean (so 0 means “exactly average”), then divide by the standard deviation (so the answer is in “number of SDs”). A z-score of +1 means one SD above average; −2 means two SDs below average.</p>
+</div>
+<div class="box example">
+<p>Math: class mean 70, SD 5. Mateo’s z = <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">78</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">70</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">÷</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">+</span><span class="mord">1.6</span></span></span></span>.</p>
+<p>Reading: class mean 82, SD 6. Mateo’s z = <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">85</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">82</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">÷</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">+</span><span class="mord">0.5</span></span></span></span>.</p>
+<p>Relative to his classmates, Mateo did much better in <strong>math</strong> (1.6 SDs above average) than in reading (only half an SD above), even though his reading score is the higher number.</p>
+</div>
+<div class="sourceCode" id="cb86"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb86-1"><a href="#cb86-1" aria-hidden="true" tabindex="-1"></a>(<span class="dv">78</span> <span class="sc">-</span> <span class="dv">70</span>) <span class="sc">/</span> <span class="dv">5</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 1.6</code></pre>
+<div class="sourceCode" id="cb88"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb88-1"><a href="#cb88-1" aria-hidden="true" tabindex="-1"></a>(<span class="dv">85</span> <span class="sc">-</span> <span class="dv">82</span>) <span class="sc">/</span> <span class="dv">6</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 0.5</code></pre>
+<p><code>scale()</code> converts a whole column to z-scores. After converting, the mean is 0 and the SD is 1:</p>
+<div class="sourceCode" id="cb90"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb90-1"><a href="#cb90-1" aria-hidden="true" tabindex="-1"></a>z_sleep <span class="ot">&lt;-</span> <span class="fu">scale</span>(survey<span class="sc">$</span>sleep_hrs)</span>
+<span id="cb90-2"><a href="#cb90-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">mean</span>(z_sleep), <span class="dv">3</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 0</code></pre>
+<div class="sourceCode" id="cb92"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb92-1"><a href="#cb92-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sd</span>(z_sleep)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 1</code></pre>
+<p>For hump-shaped data, z-scores connect to the 68/95 rule: about 68% of z-scores are between −1 and +1, and about 95% are between −2 and +2. So a z-score beyond ±2 is unusual, and beyond ±3 is very rare.</p>
+<div class="box mistake">
+<p>Converting to z-scores changes the <strong>units</strong>, not the <strong>shape</strong>. Skewed data stay skewed after you standardize them; they just have mean 0 and SD 1. And the “68/95” percentages only work for hump-shaped data.</p>
+</div>
+<details class="check">
+<summary>
+The class mean on a quiz was 40 with an SD of 4. What is the z-score for a student who scored 34, and what does it mean?
+</summary>
+<p><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">34</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">40</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">÷</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1.5</span></span></span></span>. The student scored <strong>one and a half standard deviations below</strong> the class average.</p>
+</details>
+<h2 id="correlations"><span class="secno">5.6</span> Correlations<a class="hlink" href="#correlations" aria-label="Link to this section">#</a></h2>
+<p>So far we’ve described one variable at a time. Often the interesting question is how <strong>two</strong> variables relate. Do students who study more get better grades? Do people who scroll on their phones later sleep less?</p>
+<h3 id="the-data"><span class="secno">5.6.1</span> The data<a class="hlink" href="#the-data" aria-label="Link to this section">#</a></h3>
+<p>Let’s make a small example: 40 students report how many hours they studied for an exam and what score they got. (These are simulated numbers, so you can see a clear pattern.)</p>
+<div class="sourceCode" id="cb94"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb94-1"><a href="#cb94-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">11</span>)</span>
+<span id="cb94-2"><a href="#cb94-2" aria-hidden="true" tabindex="-1"></a>study <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="fu">runif</span>(<span class="dv">40</span>, <span class="dv">0</span>, <span class="dv">10</span>), <span class="dv">1</span>)</span>
+<span id="cb94-3"><a href="#cb94-3" aria-hidden="true" tabindex="-1"></a>score <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="dv">55</span> <span class="sc">+</span> <span class="fl">3.5</span> <span class="sc">*</span> study <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">40</span>, <span class="dv">0</span>, <span class="dv">7</span>))</span>
+<span id="cb94-4"><a href="#cb94-4" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">data.frame</span>(study, score))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>  study score
+1   2.8    60
+2   0.0    55
+3   5.1    70
+4   0.1    58
+5   0.6    58
+6   9.5    88</code></pre>
+<p>The best first step with two numeric variables is always a <strong>scatterplot</strong>: one dot per student, with one variable on each axis.</p>
+<div class="sourceCode" id="cb96"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb96-1"><a href="#cb96-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">data.frame</span>(study, score), <span class="fu">aes</span>(study, score)) <span class="sc">+</span></span>
+<span id="cb96-2"><a href="#cb96-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">colour =</span> blue, <span class="at">size =</span> <span class="fl">2.6</span>) <span class="sc">+</span></span>
+<span id="cb96-3"><a href="#cb96-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Hours studied&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Exam score&quot;</span>)</span></code></pre></div>
+<figure>
+<img loading="lazy" src="../figures/ch05-scatter-1.png" alt="Hours of study and exam scores for 40 students. The dots rise from left to right: students who studied more tended to score higher." />
+<figcaption><span class="fno">Figure 5.7</span> Hours of study and exam scores for 40 students. The dots rise from left to right: students who studied more tended to score higher.</figcaption>
+</figure>
+<h3 id="the-strength-and-direction-of-a-relationship"><span class="secno">5.6.2</span> The strength and direction of a relationship<a class="hlink" href="#the-strength-and-direction-of-a-relationship" aria-label="Link to this section">#</a></h3>
+<p>Two things describe the pattern in a scatterplot:</p>
+<ul>
+<li><strong>Direction.</strong> If the dots rise from left to right, the relationship is <strong>positive</strong>: more of one goes with more of the other (studying and scores). If they fall, it’s <strong>negative</strong>: more of one goes with less of the other (late-night phone use and sleep).</li>
+<li><strong>Strength.</strong> If the dots hug a straight line tightly, the relationship is <strong>strong</strong>. If they’re a loose cloud, it’s <strong>weak</strong>.</li>
+</ul>
+<figure>
+<img loading="lazy" src="../figures/ch05-corgrid-1.png" alt="Six relationships, from strong negative to strong positive. The number above each plot is the correlation, r." />
+<figcaption><span class="fno">Figure 5.8</span> Six relationships, from strong negative to strong positive. The number above each plot is the correlation, r.</figcaption>
+</figure>
+<h3 id="the-correlation-coefficient"><span class="secno">5.6.3</span> The correlation coefficient<a class="hlink" href="#the-correlation-coefficient" aria-label="Link to this section">#</a></h3>
+<p>The <strong>correlation coefficient</strong>, written <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span></span></span></span> (also called Pearson’s correlation), turns that pattern into one number between −1 and +1:</p>
+<ul>
+<li><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">+</span><span class="mord">1</span></span></span></span>: a perfect rising straight line.</li>
+<li><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1</span></span></span></span>: a perfect falling straight line.</li>
+<li><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span>: no straight-line relationship at all.</li>
+<li>The closer <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span></span></span></span> is to −1 or +1, the stronger the relationship.</li>
+</ul>
+<p>Here’s the idea behind the formula, built from things you already know. Turn both variables into z-scores. For each student, multiply their two z-scores together:</p>
+<ul>
+<li>A student above average on <strong>both</strong> (studied a lot, scored high): positive × positive = <strong>positive</strong>.</li>
+<li>A student below average on <strong>both</strong>: negative × negative = <strong>positive</strong>.</li>
+<li>A student above on one and below on the other: <strong>negative</strong>.</li>
+</ul>
+<p>If most students get positive products, the variables rise together. The correlation is (almost) the average of those products:</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:3.106em;vertical-align:-1.2777em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.8283em;"><span style="top:-1.8723em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span><span style="top:-4.3em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.10903em;">N</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.2777em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.07847em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3281em;"><span style="top:-2.357em;margin-left:-0.0785em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2501em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.22222em;">Y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3281em;"><span style="top:-2.357em;margin-left:-0.2222em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2501em;"><span></span></span></span></span></span></span></span></span></span></span></p>
+<div class="box plain">
+<p>Correlation asks: <strong>“When one variable is above its average, is the other one usually above its average too?”</strong> If yes, r is positive. If it’s usually below, r is negative. If there’s no pattern, r is near zero.</p>
+</div>
+<p>You’ll also see the formula written with the <strong>covariance</strong>, the average product of the raw deviations, divided by both SDs: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.263em;vertical-align:-0.836em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.07847em;">X</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.22222em;">Y</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">cov</span></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.22222em;">Y</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span>. It’s the same number; dividing by the SDs is what makes <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span></span></span></span> unit-free, so it doesn’t matter whether you measure study time in hours or minutes.</p>
+<h3 id="calculating-correlations-in-r"><span class="secno">5.6.4</span> Calculating correlations in R<a class="hlink" href="#calculating-correlations-in-r" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb97"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb97-1"><a href="#cb97-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(study, score)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 0.8373605</code></pre>
+<p>We can check that this really is the average product of z-scores:</p>
+<div class="sourceCode" id="cb99"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb99-1"><a href="#cb99-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">scale</span>(study) <span class="sc">*</span> <span class="fu">scale</span>(score)) <span class="sc">/</span> (<span class="fu">length</span>(study) <span class="sc">-</span> <span class="dv">1</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 0.8373605</code></pre>
+<p>With the survey, <code>cor()</code> works the same way. Because some students are missing help-seeking intention, tell R to use only the students with both answers:</p>
+<div class="sourceCode" id="cb101"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb101-1"><a href="#cb101-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(survey<span class="sc">$</span>mhl_post, survey<span class="sc">$</span>help_intent, <span class="at">use =</span> <span class="st">&quot;complete.obs&quot;</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 0.4324532</code></pre>
+<p>Give <code>cor()</code> several columns and it returns a <strong>correlation matrix</strong>: every pair at once.</p>
+<div class="sourceCode" id="cb103"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb103-1"><a href="#cb103-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cor</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;mhl_post&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;help_intent&quot;</span>, <span class="st">&quot;family_support&quot;</span>)], <span class="at">use =</span> <span class="st">&quot;complete.obs&quot;</span>), <span class="dv">2</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>               mhl_post stigma_post help_intent
+mhl_post           1.00       -0.08        0.43
+stigma_post       -0.08        1.00       -0.44
+help_intent        0.43       -0.44        1.00
+family_support     0.01       -0.15        0.12
+               family_support
+mhl_post                 0.01
+stigma_post             -0.15
+help_intent              0.12
+family_support           1.00</code></pre>
+<p>Read it like a mileage chart on a road map: find a row and a column, and the number where they meet is their correlation. The diagonal is all 1s because every variable correlates perfectly with itself.</p>
+<h3 id="interpreting-a-correlation"><span class="secno">5.6.5</span> Interpreting a correlation<a class="hlink" href="#interpreting-a-correlation" aria-label="Link to this section">#</a></h3>
+<p>How big is “big”? These rough labels are common in psychology and education, but always compare with what’s typical in your area:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Correlation (ignoring the sign)</th>
+<th>Rough label</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0.0 to 0.1</td>
+<td>Negligible</td>
+</tr>
+<tr class="even">
+<td>0.1 to 0.3</td>
+<td>Small</td>
+</tr>
+<tr class="odd">
+<td>0.3 to 0.5</td>
+<td>Moderate</td>
+</tr>
+<tr class="even">
+<td>0.5 to 0.7</td>
+<td>Strong</td>
+</tr>
+<tr class="odd">
+<td>0.7 to 1.0</td>
+<td>Very strong</td>
+</tr>
+</tbody>
+</table>
+<p>Squaring <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span></span></span></span> gives a handy interpretation: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span> is the share of the differences in one variable that line up with the other. Mental health knowledge and help-seeking intention correlate at about 0.43, so <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span></span></span></span> 0.19: knowledge lines up with about a fifth of the differences between students’ intentions. The other four-fifths depend on other things.</p>
+<p>Two big warnings come with every correlation.</p>
+<p><strong>1. Always plot your data.</strong> A correlation only measures <strong>straight-line</strong> relationships, and very different pictures can have the same <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span></span></span></span>. R comes with a famous example called Anscombe’s quartet: four data sets with the same correlation (about 0.82) that look nothing alike.</p>
+<figure>
+<img loading="lazy" src="../figures/ch05-anscombe-1.png" alt="Anscombe’s quartet: four data sets, each with a correlation of about 0.82. Only the first is a good straight-line relationship. The second is a curve, and in the last two a single point creates or distorts the pattern." />
+<figcaption><span class="fno">Figure 5.9</span> Anscombe’s quartet: four data sets, each with a correlation of about 0.82. Only the first is a good straight-line relationship. The second is a curve, and in the last two a single point creates or distorts the pattern.</figcaption>
+</figure>
+<div class="sourceCode" id="cb105"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb105-1"><a href="#cb105-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, <span class="cf">function</span>(k) <span class="fu">cor</span>(anscombe[[<span class="fu">paste0</span>(<span class="st">&quot;x&quot;</span>, k)]], anscombe[[<span class="fu">paste0</span>(<span class="st">&quot;y&quot;</span>, k)]]))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 0.8164205 0.8162365 0.8162867 0.8165214</code></pre>
+<p><strong>2. Correlation is not causation.</strong> Ice cream sales and drownings both rise in the summer. Ice cream doesn’t cause drowning; hot weather causes both. Whenever two things are correlated, ask: could a third thing cause both? Could the cause run the other way? Chapter 17 is all about this.</p>
+<div class="box fun">
+<p>Across countries, chocolate consumption correlates with the number of Nobel Prize winners. Before you buy a candy bar for your thesis: richer countries have both more chocolate and more research funding.</p>
+</div>
+<h3 id="spearmans-rank-correlation"><span class="secno">5.6.6</span> Spearman’s rank correlation<a class="hlink" href="#spearmans-rank-correlation" aria-label="Link to this section">#</a></h3>
+<p>Pearson’s <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span></span></span></span> looks for straight lines and can be thrown off by one extreme point. <strong>Spearman’s correlation</strong> asks a looser question: “as one variable goes up, does the other <strong>tend</strong> to go up, even if not in a straight line?” It works by replacing each value with its rank (1st, 2nd, 3rd…) and then calculating the ordinary correlation of the ranks. It’s a good choice for ranked data, Likert items, and data with outliers.</p>
+<div class="sourceCode" id="cb107"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb107-1"><a href="#cb107-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(study, score, <span class="at">method =</span> <span class="st">&quot;spearman&quot;</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 0.7932348</code></pre>
+<div class="sourceCode" id="cb109"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb109-1"><a href="#cb109-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(survey<span class="sc">$</span>counselor_visits, survey<span class="sc">$</span>stigma_post, <span class="at">method =</span> <span class="st">&quot;spearman&quot;</span>, <span class="at">use =</span> <span class="st">&quot;complete.obs&quot;</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] -0.0643433</code></pre>
+<details class="check">
+<summary>
+A study finds r = −0.62 between hours of phone use after 10 p.m. and hours of sleep. Describe this in plain English. Does it prove phones cause less sleep?
+</summary>
+<p>It’s a fairly <strong>strong negative</strong> relationship: students who use their phones more late at night tend to sleep less. It does <strong>not</strong> prove causation. Students who are already struggling to sleep (because of stress, for example) might pick up their phones more, or a third thing could cause both.</p>
+</details>
+<h2 id="handling-missing-values"><span class="secno">5.7</span> Handling missing values<a class="hlink" href="#handling-missing-values" aria-label="Link to this section">#</a></h2>
+<p>Real data almost always have gaps: a student skipped a question, was absent on survey day, or the answer got lost. R marks these as <code>NA</code> (not available). Most summary functions return <code>NA</code> if any value is missing, so you need to decide what to do.</p>
+<div class="sourceCode" id="cb111"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb111-1"><a href="#cb111-1" aria-hidden="true" tabindex="-1"></a>scores <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">12</span>, <span class="dv">15</span>, <span class="cn">NA</span>, <span class="dv">18</span>, <span class="dv">20</span>)</span>
+<span id="cb111-2"><a href="#cb111-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(scores)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] NA</code></pre>
+<div class="sourceCode" id="cb113"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb113-1"><a href="#cb113-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(scores, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 16.25</code></pre>
+<div class="sourceCode" id="cb115"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb115-1"><a href="#cb115-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">is.na</span>(scores))   <span class="co"># how many are missing?</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 1</code></pre>
+<p><code>is.na()</code> returns TRUE for each missing value, and <code>sum()</code> counts the TRUEs. To see how many values are missing in every column of the survey:</p>
+<div class="sourceCode" id="cb117"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb117-1"><a href="#cb117-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(survey))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>      student_id        school_id        condition 
+               0                0                0 
+           grade           gender    home_language 
+               0                0                0 
+       first_gen   family_support       stigma_pre 
+               0                0                0 
+         mhl_pre            stig1            stig2 
+               0               36               36 
+           stig3            stig4      stigma_post 
+              36               36               36 
+        mhl_post      help_intent      sought_help 
+              36               65               36 
+       sleep_hrs counselor_visits 
+               0                0 </code></pre>
+<p>For correlations, you choose between two ways of skipping missing values:</p>
+<ul>
+<li><code>use = "complete.obs"</code>: only use students with <strong>no</strong> missing values in any of the columns. Every correlation uses the same students.</li>
+<li><code>use = "pairwise.complete.obs"</code>: for each pair of columns, use every student who has both of those two. More data per correlation, but different correlations may use different students.</li>
+</ul>
+<div class="box mistake">
+<p>Skipping missing values is only safe if the people with missing answers are similar to everyone else. If students with high stress tend to skip the stress questions, the average of the remaining answers will look calmer than reality. Always report how many values were missing. Chapter 21 covers better ways to handle missing data.</p>
+</div>
+<h2 id="summary"><span class="secno">5.8</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>Descriptive statistics</strong> summarize the data you have.</li>
+<li><strong>Central tendency</strong> (what’s typical): the <strong>mean</strong> (balance point, uses every value), the <strong>median</strong> (middle value, resists outliers), the <strong>trimmed mean</strong> (a compromise) and the <strong>mode</strong> (most common, works for categories).</li>
+<li><strong>Variability</strong> (how spread out): the <strong>range</strong>, the <strong>IQR</strong> (middle half), the <strong>mean absolute deviation</strong>, the <strong>variance</strong> (average squared deviation, divide by <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>), the <strong>standard deviation</strong> (square root of the variance, in the original units) and the <strong>MAD</strong> (robust).</li>
+<li>Pair the <strong>mean with the SD</strong> for hump-shaped data and the <strong>median with the IQR</strong> for skewed data.</li>
+<li><strong>Skew</strong> describes lopsidedness (the tail points to the skew); <strong>kurtosis</strong> describes heavy tails.</li>
+<li><code>summary()</code>, <code>describe()</code> and <code>describeBy()</code> summarize everything at once.</li>
+<li><strong>z-scores</strong> tell you how many SDs a value is from the mean, so you can compare different scales.</li>
+<li><strong>Correlation</strong> (<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span></span></span></span>, from −1 to +1) measures the direction and strength of a straight-line relationship. Always plot first, and remember that correlation is not causation.</li>
+<li>Missing values (<code>NA</code>) need a decision: <code>na.rm = TRUE</code> or <code>use = "complete.obs"</code>, and a note on how many were missing.</li>
+</ul>
+<h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Descriptive statistics</dt><dd>Numbers and graphs that summarize the data you have.</dd></div><div><dt>Mean</dt><dd>Add up all values and divide by how many there are. The balance point of the data.</dd></div><div><dt>Median</dt><dd>The middle value once the data are sorted. Half the values are below it, half above.</dd></div><div><dt>Mode</dt><dd>The most common value. The only measure of center that works for categories.</dd></div><div><dt>Trimmed mean</dt><dd>The mean after dropping a set percentage of the smallest and largest values.</dd></div><div><dt>Outlier</dt><dd>A value far away from most of the others.</dd></div><div><dt>Range</dt><dd>Largest value minus smallest value.</dd></div><div><dt>Quartiles (Q1, Q3)</dt><dd>The values 25% and 75% of the way through the sorted data.</dd></div><div><dt>Interquartile range (IQR)</dt><dd>Q3 minus Q1: the width of the middle half of the data.</dd></div><div><dt>Deviation</dt><dd>How far one value is from the mean (value minus mean).</dd></div><div><dt>Variance</dt><dd>The average squared deviation from the mean (dividing by N − 1 for a sample).</dd></div><div><dt>Standard deviation (SD)</dt><dd>The square root of the variance; roughly the typical distance from the mean.</dd></div><div><dt>Median absolute deviation (MAD)</dt><dd>The median distance from the median; a spread measure that resists outliers.</dd></div><div><dt>Skew</dt><dd>Lopsidedness. Right (positive) skew has a long tail of big values.</dd></div><div><dt>Kurtosis</dt><dd>How heavy the tails are compared with a bell curve.</dd></div><div><dt>z-score</dt><dd>How many standard deviations a value is above (+) or below (−) the mean.</dd></div><div><dt>Correlation (r)</dt><dd>A number from −1 to +1 for the direction and strength of a straight-line relationship.</dd></div><div><dt>NA</dt><dd>R's code for a missing value.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>In your own words, what is the difference between the mean and the median?</summary><div>The mean adds everything up and divides (the balance point). The median is the middle value after sorting. The mean is pulled by extreme values; the median isn't.</div></details><details class="recall"><summary>Your data have a few huge values. Which center and which spread should you report?</summary><div>The median and the IQR (or MAD), because both ignore how extreme the far-out values are. Reporting the mean too shows the reader how skewed the data are.</div></details><details class="recall"><summary>Why do the deviations from the mean always add up to zero, and how do the variance and the mean absolute deviation get around it?</summary><div>The mean is the balance point, so deviations below it exactly cancel those above it. The mean absolute deviation drops the minus signs; the variance squares the deviations.</div></details><details class="recall"><summary>Why do we take the square root of the variance?</summary><div>The variance is in squared units (squared hours). The square root, the SD, puts spread back into the original units.</div></details><details class="recall"><summary>About what share of values fall within 1 SD and 2 SDs of the mean in hump-shaped data?</summary><div>About 68% within 1 SD and about 95% within 2 SDs.</div></details><details class="recall"><summary>A data set's mean is much bigger than its median. What does that tell you about its shape?</summary><div>It's skewed to the right: a long tail of large values is pulling the mean up.</div></details><details class="recall"><summary>What does a z-score of −2 mean?</summary><div>The value is two standard deviations below the mean, which is unusually low for hump-shaped data.</div></details><details class="recall"><summary>r = 0.85 between two variables. Name two reasons this might not mean one causes the other.</summary><div>A third variable could cause both, or the cause could run in the opposite direction. (Also: always check the scatterplot in case one point or a curve is behind it.)</div></details><details class="recall"><summary>What R code finds the mean of a column that has missing values?</summary><div><code>mean(data$column, na.rm = TRUE)</code></div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "Five incomes: 30k, 32k, 35k, 38k and 900k. Which best describes a typical income?", "o": ["The mean", "The median", "They're equally good"], "a": 1, "w": "The 900k value pulls the mean far above what most people earn. The median (35k) sits with the typical values."}, {"q": "You change the smallest value in a dataset of 9 values from 10 to 1. What happens?", "o": ["Only the mean changes", "Only the median changes", "Both change"], "a": 0, "w": "The value stays in the first position, so the middle value doesn't move. The sum drops, so the mean does."}, {"q": "Six values: 2, 3, 5, 8, 9, 12. What is the median?", "o": ["5", "6.5", "8"], "a": 1, "w": "With an even count, average the two middle values: (5 + 8) \u00f7 2 = 6.5."}, {"q": "Class A has SD = 4 and Class B has SD = 15, with the same mean. What does that tell you?", "o": ["Class B scored higher", "Class B's scores are more spread out", "Class B is larger"], "a": 1, "w": "SD measures spread around the mean. It says nothing about the mean itself or sample size."}, {"q": "Which measure is least affected by one extreme value?", "o": ["Variance", "Standard deviation", "IQR"], "a": 2, "w": "The IQR only uses the 25th and 75th percentiles, so extreme values in the tails don't change it."}, {"q": "Scores of 4, 6 and 8 have a mean of 6. What is the sample variance?", "o": ["2.67", "4", "8"], "a": 1, "w": "Squared deviations: 4 + 0 + 4 = 8. Divide by n \u2212 1 = 2 to get 4."}, {"q": "A student scores 65 on a test with mean 75 and SD 5. Their z-score is:", "o": ["\u22122", "\u22120.5", "2"], "a": 0, "w": "(65 \u2212 75) / 5 = \u22122. Negative means below the mean."}, {"q": "After converting a skewed variable to z-scores, the distribution is:", "o": ["Normal", "Still skewed, with mean 0 and SD 1", "Uniform"], "a": 1, "w": "A z-transform shifts and rescales values. It can't change the shape."}, {"q": "r = \u22120.6 between screen time and sleep. This means:", "o": ["Screen time causes less sleep", "Students with more screen time tend to sleep less", "60% of students sleep less"], "a": 1, "w": "r describes an association. Causation needs a design that rules out other explanations."}, {"q": "r = 0.5. What share of variance is shared?", "o": ["5%", "25%", "50%"], "a": 1, "w": "r\u00b2 = 0.5\u00b2 = 0.25, or 25%."}, {"q": "A scatterplot shows a clear U shape, and r \u2248 0. The right conclusion is:", "o": ["The variables are unrelated", "There's a strong nonlinear relationship r can't capture", "The data contain errors"], "a": 1, "w": "Pearson's r only measures straight-line association."}, {"q": "Which measure of central tendency should you use for students' favorite lunch (pizza, tacos, salad...)?", "o": ["The mean", "The median", "The mode"], "a": 2, "w": "Lunches are categories, not numbers, so you can't add or sort them. The mode (most common) is the only option."}, {"q": "Ten values have a mean of 50. One value is changed from 52 to 152. What happens?", "o": ["The mean rises to 60 and the median barely changes", "Both the mean and median rise by 10", "Only the median changes"], "a": 0, "w": "The sum grows by 100, so the mean grows by 100 \u00f7 10 = 10, to 60. The median depends only on the middle values, so it stays about the same."}, {"q": "R's var() divides by N \u2212 1 instead of N. Why?", "o": ["To make the answer a whole number", "Because values hug their own sample mean, dividing by N would underestimate the spread", "Because one value is always an outlier"], "a": 1, "w": "Deviations from the sample mean are a bit too small on average, so dividing by the slightly smaller N \u2212 1 corrects the estimate."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Mean vs. median of counselor visits", "ask": "Compute both and see why the newsletter and Mateo disagree.", "task": "<p>Fill in the two functions. Predict first: which will be bigger?<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nv <- survey$counselor_visits\nvisit_mean <- ___(v)\nvisit_median <- ___(v)\nc(mean = visit_mean, median = visit_median)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nv <- survey$counselor_visits\nvisit_mean <- mean(v)\nvisit_median <- median(v)\nc(mean = visit_mean, median = visit_median)\n", "check": "\nv0 <- read.csv(\"school_survey.csv\")$counselor_visits\nif (!exists(\"visit_mean\") || abs(visit_mean - mean(v0)) > 1e-9) \"visit_mean should use mean().\" else if (!exists(\"visit_median\") || visit_median != median(v0)) \"visit_median should use median().\" else TRUE\n", "hint": "The functions are named exactly like the statistics.", "win": "Mean 1.37, median 0. A few frequent visitors pull the mean up; the typical student never went."}, {"title": "Break the mean with one value", "ask": "What if one student said they slept 200 hours?", "task": "<p>Change the last value to 200 and compare. Which statistic barely moves?<\/p>", "starter": "\nx <- c(4, 5, 6, 6, 7, 7, 8)\nc(mean = mean(x), median = median(x))\nx[7] <- ___\nc(mean = mean(x), median = median(x))\n", "solution": "\nx <- c(4, 5, 6, 6, 7, 7, 8)\nc(mean = mean(x), median = median(x))\nx[7] <- 200\nc(mean = mean(x), median = median(x))\n", "check": "\nif (!exists(\"x\") || length(x) != 7 || x[7] < 50) \"Set the 7th value to something huge, like 200.\" else TRUE\n", "hint": "<code>x[7]<\/code> is the seventh value. Put 200 there.", "win": "The mean jumps from 6.1 to over 33; the median stays 6. That is what \"robust\" means."}, {"title": "SD and variance of sleep", "ask": "How spread out is sleep in our sample?", "task": "<p>Compute the standard deviation, then check that squaring it gives the variance.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\ns <- ___(survey$sleep_hrs)\nv <- var(survey$sleep_hrs)\nc(sd = s, sd_squared = s^2, var = v)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\ns <- sd(survey$sleep_hrs)\nv <- var(survey$sleep_hrs)\nc(sd = s, sd_squared = s^2, var = v)\n", "check": "\nif (!exists(\"s\") || abs(s - sd(read.csv(\"school_survey.csv\")$sleep_hrs)) > 1e-9) \"s should be the standard deviation of sleep_hrs.\" else TRUE\n", "hint": "The function is two letters: standard deviation.", "win": "About 1.19 hours. Most students sleep within about 1.2 hours of the 7.9-hour average."}, {"title": "Build the SD by hand", "ask": "I don't trust black boxes. Can we compute it step by step?", "task": "<p>Deviations from the mean, squared, summed, divided by n \u2212 1, square-rooted. Fill in the divisor.<\/p>", "starter": "\nx <- c(6.5, 7.0, 7.5, 8.0, 9.0, 10.5)\ndev <- x - mean(x)\ns_hand <- sqrt(sum(dev^2) / (length(x) - ___))\nc(by_hand = s_hand, sd_function = sd(x))\n", "solution": "\nx <- c(6.5, 7.0, 7.5, 8.0, 9.0, 10.5)\ndev <- x - mean(x)\ns_hand <- sqrt(sum(dev^2) / (length(x) - 1))\nc(by_hand = s_hand, sd_function = sd(x))\n", "check": "\nif (!exists(\"s_hand\") || abs(s_hand - sd(c(6.5, 7.0, 7.5, 8.0, 9.0, 10.5))) > 1e-9) \"Divide by n minus 1.\" else TRUE\n", "hint": "For a sample, subtract one from n.", "win": "Your hand-built SD matches sd() exactly. Try changing the 1 to 0 and see the answer shrink."}, {"title": "Standardize a whole column", "ask": "Can R do that for every student at once?", "task": "<p><code>scale()<\/code> turns a column into z-scores. Check that the result has mean 0 and SD 1.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nz_sleep <- as.numeric(___(survey$sleep_hrs))\nround(c(mean = mean(z_sleep), sd = sd(z_sleep)), 3)\nrange(z_sleep)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nz_sleep <- as.numeric(scale(survey$sleep_hrs))\nround(c(mean = mean(z_sleep), sd = sd(z_sleep)), 3)\nrange(z_sleep)\n", "check": "\nif (!exists(\"z_sleep\") || abs(mean(z_sleep)) > 1e-9 || abs(sd(z_sleep) - 1) > 1e-9) \"Use scale() to standardize.\" else TRUE\n", "hint": "The function is <code>scale()<\/code>.", "win": "Mean 0, SD 1. The shortest sleeper is about 2.9 SDs below average."}, {"title": "Compute r", "ask": "What's the correlation between family support and help-seeking intention?", "task": "<p><code>cor(x, y)<\/code>. Some intentions are missing, so add <code>use = \"complete.obs\"<\/code>.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nr <- cor(survey$family_support, survey$___, use = \"complete.obs\")\nround(r, 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nr <- cor(survey$family_support, survey$help_intent, use = \"complete.obs\")\nround(r, 3)\n", "check": "\nif (!exists(\"r\") || abs(r - 0.1173) > 0.001) \"Correlate family_support with help_intent.\" else TRUE\n", "hint": "The intention column is <code>help_intent<\/code>.", "win": "r = 0.12: positive but weak."}, {"title": "Plot it", "ask": "Show me the cloud of dots!", "task": "<p>Scatter plot with a little jitter (the scales have only a few values), plus the fitted line.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nplot(jitter(survey$family_support), jitter(survey$___), pch = 16, col = \"#1d7a4c55\",\n     xlab = \"Family support\", ylab = \"Help-seeking intention\")\nfit <- lm(help_intent ~ family_support, data = survey)\nabline(fit, col = \"red\", lwd = 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nplot(jitter(survey$family_support), jitter(survey$help_intent), pch = 16, col = \"#1d7a4c55\",\n     xlab = \"Family support\", ylab = \"Help-seeking intention\")\nfit <- lm(help_intent ~ family_support, data = survey)\nabline(fit, col = \"red\", lwd = 3)\n", "check": "\nif (!exists(\"fit\") || !inherits(fit, \"lm\")) \"Run all the lines, including the lm() fit.\" else TRUE\n", "hint": "The y-axis is <code>help_intent<\/code>.", "win": "A gentle upward tilt in a big cloud: that is what r = 0.12 looks like."}]</script><nav class="prevnext"><span></span><span></span></nav></article></main>
+<aside id="pagetoc" aria-label="On this page"><p class="pt-h">Contents</p><ul><li><a href="#measures-of-central-tendency">5.1 Measures of central tendency</a><ul><li><a href="#the-mean">5.1.1 The mean</a></li><li><a href="#calculating-the-mean-in-r">5.1.2 Calculating the mean in R</a></li><li><a href="#the-median">5.1.3 The median</a></li><li><a href="#mean-or-median-whats-the-difference">5.1.4 Mean or median? What’s the difference?</a></li><li><a href="#a-real-life-example">5.1.5 A real-life example</a></li><li><a href="#trimmed-mean">5.1.6 Trimmed mean</a></li><li><a href="#mode">5.1.7 Mode</a></li></ul></li><li><a href="#measures-of-variability">5.2 Measures of variability</a><ul><li><a href="#range">5.2.1 Range</a></li><li><a href="#interquartile-range">5.2.2 Interquartile range</a></li><li><a href="#mean-absolute-deviation">5.2.3 Mean absolute deviation</a></li><li><a href="#variance">5.2.4 Variance</a></li><li><a href="#standard-deviation">5.2.5 Standard deviation</a></li><li><a href="#median-absolute-deviation">5.2.6 Median absolute deviation</a></li><li><a href="#which-measure-to-use">5.2.7 Which measure to use?</a></li></ul></li><li><a href="#skew-and-kurtosis">5.3 Skew and kurtosis</a></li><li><a href="#getting-an-overall-summary-of-a-variable">5.4 Getting an overall summary of a variable</a><ul><li><a href="#describing-a-variable">5.4.1 “Describing” a variable</a></li><li><a href="#describing-a-data-frame">5.4.2 “Describing” a data frame</a></li></ul></li><li><a href="#standard-scores">5.5 Standard scores</a></li><li><a href="#correlations">5.6 Correlations</a><ul><li><a href="#the-data">5.6.1 The data</a></li><li><a href="#the-strength-and-direction-of-a-relationship">5.6.2 The strength and direction of a relationship</a></li><li><a href="#the-correlation-coefficient">5.6.3 The correlation coefficient</a></li><li><a href="#calculating-correlations-in-r">5.6.4 Calculating correlations in R</a></li><li><a href="#interpreting-a-correlation">5.6.5 Interpreting a correlation</a></li><li><a href="#spearmans-rank-correlation">5.6.6 Spearman’s rank correlation</a></li></ul></li><li><a href="#handling-missing-values">5.7 Handling missing values</a></li><li><a href="#summary">5.8 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+</div>
+<div id="scrim" hidden></div>
+<div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><input id="sq" type="search" placeholder="Search the book (e.g. standard deviation)" autocomplete="off"><button class="tb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
+<script src="../assets/book.js" defer></script>
+</body></html>
