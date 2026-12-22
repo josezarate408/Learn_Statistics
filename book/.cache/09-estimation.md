@@ -13,6 +13,16 @@ Quick reminder from Chapter 1:
 
 The job of this chapter: use $\bar{x}$ and $s$ to say something careful about $\mu$.
 
+::: {.box .worked}
+**Problem.** A district has 5,000 students. You survey 100 and find their average sleep is 7.3 hours. Label the population, the parameter, the sample and the estimate. Is the true average exactly 7.3?
+
+1. Population: all 5,000 students. Parameter: their true average sleep, $\mu$ (unknown).
+2. Sample: the 100 surveyed. Estimate: $\bar{X} = 7.3$.
+3. A different 100 students would give a slightly different average, so $\mu$ is probably **near** 7.3, not exactly 7.3.
+
+**Answer:** 7.3 is our best guess for $\mu$; the rest of this chapter is about how far off it might be.
+:::
+
 ## Learning by simulation
 
 In real research you can't see the truth, which makes it hard to check whether a method works. So we'll cheat, in a good way. We'll **build a world where we know the truth**, draw samples from it, and watch what happens. This approach is called **simulation** (or Monte Carlo simulation, after the casino), and it's the closest thing statistics has to a laboratory.
@@ -68,6 +78,27 @@ head(round(means25, 2))
 ```
 
 
+
+::: {.box .worked}
+**Problem.** Pretend a population's sleep is Normal(7.5, 1). Draw 5 samples of 25 students and compute each mean. How much do they vary?
+
+
+
+```{.r}
+set.seed(9)
+round(replicate(5, mean(rnorm(25, mean = 7.5, sd = 1))), 2)
+```
+
+
+
+```{.output}
+[1] 7.45 7.36 7.59 7.38 7.44
+```
+
+
+
+**Answer:** The sample means land around 7.5, mostly within about ±0.2 to 0.3 of it. Simulation lets you **see** sampling variability because, unlike real life, you know the truth.
+:::
 
 ## The sampling distribution
 
@@ -132,6 +163,17 @@ sd(survey$sleep_hrs) # spread of individual students
 
 
 
+::: {.box .worked}
+**Problem.** A tiny population has 4 students with sleep 6, 7, 8, 9 hours. List every possible sample of 2 (without replacement) and its mean. What's the average of those means?
+
+1. Samples: (6,7) 6.5; (6,8) 7; (6,9) 7.5; (7,8) 7.5; (7,9) 8; (8,9) 8.5.
+2. These six means **are** the sampling distribution of the mean for $n = 2$.
+3. Their average: $(6.5 + 7 + 7.5 + 7.5 + 8 + 8.5)/6 = 45/6 = 7.5$.
+4. The population mean: $(6 + 7 + 8 + 9)/4 = 7.5$.
+
+**Answer:** The sample means average out to exactly the population mean (7.5): the sample mean is **unbiased**, even though any one sample may miss.
+:::
+
 ## The standard error
 
 The standard deviation of the sampling distribution has its own name: the **standard error** (SE). It tells you how much a sample mean typically misses the true mean by.
@@ -165,6 +207,16 @@ sd(survey$sleep_hrs) / sqrt(25)
 
 
 Very close to the simulated value. (It's a touch bigger because we sampled from only 600 students without putting anyone back, which removes a little variability.)
+
+::: {.box .worked}
+**Problem.** Sleep has SD 1.2 hours. What's the standard error of the mean for samples of 36 students? Of 144?
+
+1. $SE = s/\sqrt{n}$.
+2. $n = 36$: $1.2/\sqrt{36} = 1.2/6 = 0.20$ hours.
+3. $n = 144$: $1.2/\sqrt{144} = 1.2/12 = 0.10$ hours.
+
+**Answer:** 0.20 and 0.10. The SE measures how much the **sample mean** typically misses by, not how much individual students vary.
+:::
 
 ### Bigger samples, smaller error, but with a catch
 
@@ -205,6 +257,16 @@ Going from 25 to 100 students halves the SE; so does going from 100 to 400. Prec
 A common error in papers: reporting "mean ± SE" in a table that should describe how spread out the people are. The SE makes the data look far less variable than they are. To describe people, report the **SD**. To describe how precise an estimate is, report the **SE** or, better, a confidence interval.
 :::
 
+::: {.box .worked}
+**Problem.** With SE = 0.20 at $n = 36$, how many students do you need to cut the SE to 0.05?
+
+1. To halve the SE you need **4 times** the students, because of the square root.
+2. 0.20 → 0.10 needs $36 \times 4 = 144$; 0.10 → 0.05 needs $144 \times 4 = 576$.
+3. Check: $1.2/\sqrt{576} = 1.2/24 = 0.05$.
+
+**Answer:** 576 students, 16 times as many, for 4 times the precision. Precision gets expensive fast, and no sample size fixes a biased sample.
+:::
+
 ## The central limit theorem
 
 So far the bell shape might not surprise you, because sleep itself is bell-shaped. Here's the surprise. Counselor visits are wildly skewed: most students have zero, a few have 20. Watch what happens to the sampling distribution of the mean as the samples get bigger:
@@ -241,6 +303,27 @@ The **individual values** will still look skewed: a big sample just shows the sk
 
 </details>
 
+::: {.box .worked}
+**Problem.** Counselor visits are heavily right-skewed. Draw 2,000 samples of 40 students (with replacement) and look at the sample means. What shape do they have?
+
+
+
+```{.r}
+svy9 <- read.csv("school_survey.csv")
+set.seed(1)
+means9 <- replicate(2000, mean(sample(svy9$counselor_visits, 40, replace = TRUE)))
+hist(means9, breaks = 30, main = "2,000 sample means (n = 40)", xlab = "Mean visits")
+```
+
+
+
+![](figures/ch09-wk-clt9-1.png)
+
+
+
+**Answer:** Even though individual visits are very skewed, the means pile up in a roughly normal bell around the population mean. That's the central limit theorem at work.
+:::
+
 ## Estimating the standard deviation: why n − 1
 
 In Chapter 5 you divided by $n - 1$ to compute a sample variance. Simulation shows why. Let's draw many small samples (n = 5) and compute the variance both ways, dividing by $n$ and by $n - 1$:
@@ -258,14 +341,24 @@ c(truth = true_var, divide_by_n = mean(v_n), divide_by_n_minus_1 = mean(v_n1))
 
 ```{.output}
               truth         divide_by_n 
-           1.402525            1.126653 
+           1.402525            1.126081 
 divide_by_n_minus_1 
-           1.396422 
+           1.409341 
 ```
 
 
 
 Dividing by $n$ is too small on average; dividing by $n - 1$ lands about right. The reason: each sample's values sit closer to their **own** mean than to the true mean, so their spread looks a bit too small. Dividing by the slightly smaller number $n - 1$ fixes that. The number $n - 1$ is called the **degrees of freedom**: once you know the mean, only $n - 1$ values are free to vary.
+
+::: {.box .worked}
+**Problem.** A sample of 3 students sleeps 6, 7 and 8 hours. Compute the variance dividing by $n$ and by $n - 1$.
+
+1. Mean = 7. Squared deviations: 1, 0, 1. Sum = 2.
+2. Divide by $n = 3$: $2/3 = 0.67$.
+3. Divide by $n - 1 = 2$: $2/2 = 1.0$.
+
+**Answer:** 0.67 vs 1.0. Deviations are measured from the **sample** mean, which sits in the middle of the sample, so they're a bit too small. Dividing by $n - 1$ corrects for that.
+:::
 
 ## Confidence intervals
 
@@ -274,6 +367,16 @@ A single number like 7.91 hours is a **point estimate**. A **confidence interval
 $$\text{estimate} \pm \text{critical value} \times \text{standard error}$$
 
 The critical value times the SE is the **margin of error**.
+
+::: {.box .worked}
+**Problem.** A sample of 100 students has mean sleep 7.3 hours and SD 1.0. Build a 95% confidence interval.
+
+1. SE $= 1.0/\sqrt{100} = 0.10$.
+2. Margin of error $= 1.96 \times 0.10 = 0.196$.
+3. Interval: $7.3 \pm 0.196$ = **7.10 to 7.50**.
+
+**Answer:** We're 95% confident the district average is between about 7.1 and 7.5 hours.
+:::
 
 ### A confidence interval for a mean
 
@@ -312,6 +415,33 @@ attr(,"conf.level")
 
 With all 600 students the interval is narrow: we know the average to within about a tenth of an hour.
 
+::: {.box .worked}
+**Problem.** Six students' sleep: 6, 7, 7, 8, 8, 9. Compute a 95% CI for the mean by hand, then check in R.
+
+1. Mean $= 45/6 = 7.5$. SD = 1.05 (squared deviations 2.25 + 0.25 + 0.25 + 0.25 + 0.25 + 2.25 = 5.5; $5.5/5 = 1.1$; $\sqrt{1.1} = 1.05$).
+2. SE $= 1.05/\sqrt{6} = 0.428$.
+3. With $n = 6$, use $t$ with 5 df: $t_{0.975} = 2.571$.
+4. Margin: $2.571 \times 0.428 = 1.10$. CI: $7.5 \pm 1.10$ = **6.40 to 8.60**.
+
+
+
+```{.r}
+t.test(c(6, 7, 7, 8, 8, 9))$conf.int
+```
+
+
+
+```{.output}
+[1] 6.399343 8.600657
+attr(,"conf.level")
+[1] 0.95
+```
+
+
+
+**Answer:** 6.40 to 8.60 hours.
+:::
+
 ### What "95% confident" really means
 
 This part is subtle, so let's see it. The true mean is fixed; the **interval** is what changes from sample to sample. "95% confidence" describes the **method**: if you repeated the study many times and built an interval each time, about 95% of the intervals would contain the true value.
@@ -349,11 +479,30 @@ sum(ci$hit)
 A 95% CI is **not** the range where 95% of individual students fall (that range is much wider, roughly mean ± 2 SD). It's a range of plausible values for the **population mean**. Strictly speaking, once you've calculated one interval, the true value is either in it or not; the 95% describes how often the method works.
 :::
 
+::: {.box .worked}
+**Problem.** A researcher computes the CI 6.40 to 8.60 and writes "there's a 95% probability the true mean is in this interval." What's the correct statement?
+
+1. The true mean is fixed; this particular interval either contains it or it doesn't.
+2. The 95% describes the **method**: if we repeated the study many times, about 95 out of 100 intervals built this way would contain the true mean.
+
+**Answer:** "We used a method that captures the true mean 95% of the time." (Chapter 22 shows a Bayesian interval that **does** allow the probability wording.)
+:::
+
 ### What makes an interval narrower
 
 - **More data**: width shrinks with $\sqrt{n}$.
 - **Less variable data**: better measurement helps.
 - **Lower confidence**: a 90% interval is narrower than a 95% one, but misses more often. A 99% interval is wider.
+
+::: {.box .worked}
+**Problem.** Starting from a 95% CI with margin 0.196 (SD 1, $n = 100$), what's the margin if you (a) use 90% confidence, (b) quadruple the sample to 400, (c) the SD were 2?
+
+1. (a) 90% uses 1.645 instead of 1.96: $1.645 \times 0.10 = 0.165$ (narrower).
+2. (b) SE $= 1/\sqrt{400} = 0.05$: margin $1.96 \times 0.05 = 0.098$ (half as wide).
+3. (c) SE $= 2/10 = 0.20$: margin $0.392$ (twice as wide).
+
+**Answer:** Less confidence, more data, or less variable data make intervals narrower.
+:::
 
 ## The t distribution: honest intervals for small samples
 
@@ -389,6 +538,27 @@ With 5 students the multiplier is 2.78, not 1.96. Using 1.96 with tiny samples w
 ![The t distribution with 4 degrees of freedom (orange) has heavier tails than the normal curve (blue), so its 95% cutoffs sit farther out.](figures/ch09-tdist-1.png)
 
 
+
+::: {.box .worked}
+**Problem.** Find the critical $t$ value for a 95% interval with $n$ = 5, 10, 30 and 1,000. Compare with 1.96.
+
+
+
+```{.r}
+ns9 <- c(5, 10, 30, 1000)
+round(qt(0.975, df = ns9 - 1), 3)
+```
+
+
+
+```{.output}
+[1] 2.776 2.262 2.045 1.962
+```
+
+
+
+**Answer:** 2.776, 2.262, 2.045 and 1.962. Small samples need wider intervals because the SD itself is uncertain; by $n = 30$ the t value is close to 1.96.
+:::
 
 ## Confidence intervals for proportions
 
@@ -437,6 +607,17 @@ attr(,"conf.level")
 
 This simple formula (the **Wald** interval) fails when samples are small or the proportion is near 0 or 1; it can even give negative percentages. The **Wilson** interval from `prop.test()` fixes this and matches Wald when samples are big, so it's a good default.
 
+::: {.box .worked}
+**Problem.** In a sample of 200 students, 60 (30%) sought help. Build a 95% CI for the share in the population.
+
+1. $\hat{p} = 60/200 = 0.30$.
+2. SE $= \sqrt{\hat{p}(1 - \hat{p})/n} = \sqrt{0.30 \times 0.70 / 200} = \sqrt{0.00105} = 0.0324$.
+3. Margin $= 1.96 \times 0.0324 = 0.0635$.
+4. CI: $0.30 \pm 0.064$ = **0.236 to 0.364**.
+
+**Answer:** Between about 24% and 36% of students seek help.
+:::
+
 ### How big a sample do you need?
 
 Turn the margin-of-error formula around to plan a survey. For a margin of $m$:
@@ -460,6 +641,16 @@ If you don't know $p$, use 0.5 (the worst case). For a margin of ±3 percentage 
 
 
 About 1,068 people. That's why national polls often survey about a thousand.
+
+::: {.box .worked}
+**Problem.** You want a margin of error of ±5 percentage points (95% confidence) for a proportion, with no idea what it is. How many students do you need?
+
+1. Formula: $n = \dfrac{1.96^2 \times p(1 - p)}{E^2}$.
+2. Unknown $p$: use 0.5, which gives the largest (safest) $n$.
+3. $n = \dfrac{3.8416 \times 0.25}{0.05^2} = \dfrac{0.9604}{0.0025} = 384.2$.
+
+**Answer:** Round up to 385 students.
+:::
 
 ## Bootstrap intervals: when there's no formula
 
@@ -497,6 +688,33 @@ quantile(boot_means, c(0.025, 0.975))
 
 
 Chapter 19 covers the bootstrap in detail.
+
+::: {.box .worked}
+**Problem.** Bootstrap a 95% CI for the **median** sleep of the six students 6, 7, 7, 8, 8, 9.
+
+
+
+```{.r}
+set.seed(2)
+sl6 <- c(6, 7, 7, 8, 8, 9)
+bm <- replicate(5000, median(sample(sl6, replace = TRUE)))
+quantile(bm, c(0.025, 0.975))
+```
+
+
+
+```{.output}
+ 2.5% 97.5% 
+  6.5   8.5 
+```
+
+
+
+1. Resample the 6 values with replacement, take the median, repeat 5,000 times.
+2. The middle 95% of those medians is the interval.
+
+**Answer:** About 6.5 to 8.5 hours. With only 6 students the bootstrap is rough, but it works for statistics that have no SE formula.
+:::
 
 ## Summary
 
