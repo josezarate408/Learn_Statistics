@@ -80,14 +80,14 @@ def postprocess(h, c):
     n = c['n']
     # hidden code cells -> collapsible
     h = re.sub(r'<div class="sourceCode" id="(cb\d+)"><pre\s+class="sourceCode r hidecode">(.*?)</pre></div>',
-               r'<details class="cell-src"><summary>Show code</summary><div class="sourceCode" id="\1"><pre class="sourceCode r">\2</pre></div></details>', h, flags=re.S)
+               r'<details class="cell-src"><summary>Show code cell source</summary><div class="sourceCode" id="\1"><pre class="sourceCode r">\2</pre></div></details>', h, flags=re.S)
     h = h.replace('<pre class="output">', '<pre class="output" aria-label="R output">')
     # figures: number them, fix paths
     fig = [0]
 
     def fnum(m):
         fig[0] += 1
-        return f'<figcaption><span class="fno">Figure {n}.{fig[0]}</span> '
+        return f'<figcaption><span class="caption-number">Fig. {n}.{fig[0]} </span>'
     h = re.sub(r'<figcaption[^>]*>', fnum, h)
     h = h.replace('src="figures/', 'src="../figures/').replace('<img ', '<img loading="lazy" ')
     # section numbering and page contents
@@ -150,32 +150,47 @@ def sidebar(cur, rel):
     return ''.join(s)
 
 
-ICON_SEARCH = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'
-ICON_MENU = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'
-ICON_THEME = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg>'
-ICON_GH = '<svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>'
+ICON = {
+ 'bars': '<svg viewBox="0 0 448 512" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M0 96c0-17.7 14.3-32 32-32h384c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zm0 160c0-17.7 14.3-32 32-32h384c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zm448 160c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32h384c17.7 0 32 14.3 32 32z"/></svg>',
+ 'gh': '<svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>',
+ 'dl': '<svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32v242.7l-73.4-73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l128-128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L288 274.7V32zM64 352c-35.3 0-64 28.7-64 64v32c0 35.3 28.7 64 64 64h384c35.3 0 64-28.7 64-64v-32c0-35.3-28.7-64-64-64H346.5l-45.3 45.3c-25 25-65.5 25-90.5 0L165.5 352H64zm368 56a24 24 0 1 1 0 48 24 24 0 1 1 0-48z"/></svg>',
+ 'full': '<svg viewBox="0 0 448 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M32 32C14.3 32 0 46.3 0 64v96c0 17.7 14.3 32 32 32s32-14.3 32-32V96h64c17.7 0 32-14.3 32-32s-14.3-32-32-32H32zm32 320c0-17.7-14.3-32-32-32S0 334.3 0 352v96c0 17.7 14.3 32 32 32h96c17.7 0 32-14.3 32-32s-14.3-32-32-32H64v-64zM320 32c-17.7 0-32 14.3-32 32s14.3 32 32 32h64v64c0 17.7 14.3 32 32 32s32-14.3 32-32V64c0-17.7-14.3-32-32-32h-96zm128 320c0-17.7-14.3-32-32-32s-32 14.3-32 32v64h-64c-17.7 0-32 14.3-32 32s14.3 32 32 32h96c17.7 0 32-14.3 32-32v-96z"/></svg>',
+ 'theme': '<svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M448 256c0-106-86-192-192-192v384c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256 114.6 0 256 0s256 114.6 256 256z"/></svg>',
+ 'search': '<svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg>',
+ 'list': '<svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg>',
+}
+LOGO = '<svg viewBox="0 0 120 80" width="150" aria-hidden="true"><rect x="6" y="52" width="16" height="22" rx="2" fill="#459db9"/><rect x="28" y="34" width="16" height="40" rx="2" fill="#459db9"/><rect x="50" y="16" width="16" height="58" rx="2" fill="#ee9040"/><rect x="72" y="30" width="16" height="44" rx="2" fill="#459db9"/><rect x="94" y="48" width="16" height="26" rx="2" fill="#459db9"/><path d="M4 66 Q32 6 58 10 Q86 14 116 64" fill="none" stroke="#323232" stroke-width="3"/></svg>'
 
 
 def page(title, body, rel, cur=None, pagetoc='', prevnext=''):
+    src = f'https://github.com/josezarate408/Learn_Statistics/blob/main/book/src/{cur["file"]}.Rmd' if cur else 'https://github.com/josezarate408/Learn_Statistics'
+    dl = (f'<div class="dropdown"><button class="hb" id="dlbtn" aria-label="Download this page" aria-haspopup="true" aria-expanded="false" title="Download this page">{ICON["dl"]}</button>'
+          f'<ul class="dd-menu" hidden><li><a href="https://raw.githubusercontent.com/josezarate408/Learn_Statistics/main/book/src/{cur["file"]}.Rmd" download><span class="ext">.Rmd</span> Download source file</a></li><li><button id="printbtn"><span class="ext">.pdf</span> Print to PDF</button></li></ul></div>') if cur else ''
     return f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(title)} | {html.escape(TOC['title'])}</title>
+<title>{html.escape(title)} — {html.escape(TOC['title'])}</title>
 <link rel="stylesheet" href="{rel}assets/katex/katex.min.css"><link rel="stylesheet" href="{rel}assets/book.css">
 <script>try{{var t=localStorage.getItem('bk-theme');if(t)document.documentElement.dataset.theme=t;}}catch(e){{}}</script>
 </head><body data-rel="{rel}"{f' data-ch="{cur["n"]}"' if cur else ''}>
 <a class="skip" href="#main">Skip to main content</a>
-<header class="topbar"><button class="tb" id="navbtn" aria-label="Table of contents" aria-expanded="false">{ICON_MENU}</button>
-<a class="brand" href="{rel}index.html">{html.escape(TOC['title'])}</a>
-<button class="tb" id="searchbtn" aria-label="Search the book">{ICON_SEARCH}</button>
-<button class="tb" id="themebtn" aria-label="Switch light or dark theme">{ICON_THEME}</button>
-<a class="tb" href="https://github.com/josezarate408/Learn_Statistics" aria-label="Book source on GitHub">{ICON_GH}</a></header>
-<div class="layout">
-<nav id="sidebar" aria-label="Book contents"><div class="sb-title">{html.escape(TOC['title'])}</div>{sidebar(cur, rel)}</nav>
-<main id="main"><article class="page">{body}{prevnext}</article></main>
-<aside id="pagetoc" aria-label="On this page">{f'<p class="pt-h">Contents</p>{pagetoc}' if pagetoc else ''}</aside>
-</div>
+<div class="bd-container">
+<nav id="sidebar" class="bd-sidebar-primary" aria-label="Book contents">
+<a class="navbar-brand" href="{rel}index.html">{LOGO}<span>{html.escape(TOC['title'])}</span></a>
+<button class="sb-search" id="sbsearch"><span class="si">{ICON["search"]}</span><span>Search this book...</span><kbd>Ctrl</kbd><kbd>K</kbd></button>
+<div class="bd-toc-item">{sidebar(cur, rel)}</div></nav>
+<div class="bd-main">
+<header class="bd-header-article"><button class="hb" id="navbtn" aria-label="Toggle primary sidebar" aria-expanded="true" title="Toggle primary sidebar">{ICON["bars"]}</button>
+<div class="hb-right"><a class="hb" href="{src}" aria-label="Source repository" title="Source repository">{ICON["gh"]}</a>{dl}
+<button class="hb" id="fullbtn" aria-label="Fullscreen mode" title="Fullscreen mode">{ICON["full"]}</button>
+<button class="hb" id="themebtn" aria-label="Color mode" title="Light/Dark">{ICON["theme"]}</button>
+<button class="hb" id="searchbtn" aria-label="Search" title="Search">{ICON["search"]}</button>
+{f'<button class="hb" id="tocbtn" aria-label="On this page" aria-expanded="false" title="Contents">{ICON["list"]}</button>' if pagetoc else ''}</div></header>
+<div class="bd-content"><main id="main" class="bd-article"><article class="page">{body}</article>{prevnext}
+<footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
+{f'<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h">{ICON["list"]} Contents</p>{pagetoc}</aside>' if pagetoc else ''}
+</div></div></div>
 <div id="scrim" hidden></div>
-<div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><input id="sq" type="search" placeholder="Search the book (e.g. standard deviation)" autocomplete="off"><button class="tb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
+<div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si">{ICON["search"]}</span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
 <script src="{rel}assets/book.js" defer></script>
 </body></html>
 '''
@@ -235,10 +250,9 @@ def build_chapter(c, search):
     i = ready.index(c)
     prv = ready[i - 1] if i else None
     nxt = ready[i + 1] if i + 1 < len(ready) else None
-    pn = '<nav class="prevnext">' + (f'<a class="pv" href="../{prv["href"]}"><small>Previous</small>{prv["n"]}. {html.escape(prv["title"])}</a>' if prv else '<span></span>') + (f'<a class="nx" href="../{nxt["href"]}"><small>Next</small>{nxt["n"]}. {html.escape(nxt["title"])}</a>' if nxt else '<span></span>') + '</nav>'
-    head = f'<p class="kicker">{html.escape(c["part"])}</p><h1><span class="secno">{c["n"]}</span> {html.escape(c["title"])}</h1>'
-    mobile_toc = f'<details class="mtoc"><summary>On this page</summary>{toc_html(toc)}</details>'
-    full = head + mobile_toc + body + em
+    pn = '<nav class="prev-next-area">' + (f'<a class="left-prev" href="../{prv["href"]}"><span class="chev">‹</span><span><small>previous</small>{prv["n"]}. {html.escape(prv["title"])}</span></a>' if prv else '<span></span>') + (f'<a class="right-next" href="../{nxt["href"]}"><span><small>next</small>{nxt["n"]}. {html.escape(nxt["title"])}</span><span class="chev">›</span></a>' if nxt else '<span></span>') + '</nav>'
+    head = f'<h1>{c["n"]}. {html.escape(c["title"])}<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1>'
+    full = head + body + em
     open(os.path.join(OUT, c['file'] + '.html'), 'w').write(page(f'{c["n"]}. {c["title"]}', full, '../', c, toc_html(toc), pn))
     # search entries, one per numbered section
     parts = re.split(r'(<h[23] id="[^"]+">)', body)
