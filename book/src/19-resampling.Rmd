@@ -1,0 +1,150 @@
+```{r setup, include=FALSE}
+library(ggplot2)
+theme_set(theme_minimal(base_size = 18) + theme(panel.grid.minor = element_blank()))
+blue <- "#459db9"; orange <- "#ee9040"; green <- "#00854d"; grey <- "#adb5bd"
+survey <- read.csv("school_survey.csv")
+survey$condition <- factor(survey$condition, levels = c("control", "CRMHL"))
+f <- function(x, k = 2) formatC(x, format = "f", digits = k)
+```
+
+Most tests in this book rely on formulas that assume something about the data: roughly normal, large samples, a known shape for the sampling distribution. **Resampling** methods replace the formulas with computer power. You reuse your own data thousands of times to see how much a statistic would bounce around. They work for almost any statistic, including ones with no neat formula (a median, a ratio, a correlation difference), and they make the logic of inference very concrete.
+
+## The bootstrap
+
+Chapter 9 explained the **sampling distribution**: how an estimate would vary if you could repeat the study many times. You can't actually repeat it. The **bootstrap** pretends your sample **is** the population and draws new samples from it.
+
+::: {.box .analogy}
+The name comes from "pulling yourself up by your own bootstraps": using only the data you have to learn how uncertain your estimate is. It sounds impossible, but it works remarkably well.
+:::
+
+### How it works
+
+1. Draw a **bootstrap sample**: $n$ observations from your data **with replacement** (some students get picked twice, some not at all).
+2. Compute your statistic on it.
+3. Repeat thousands of times.
+4. The spread of those values estimates the **standard error**, and their middle 95% gives a **confidence interval** (the **percentile interval**).
+
+```{r bootdemo, echo=FALSE, fig.width=9, fig.height=2.6, fig.cap="Three bootstrap samples drawn from an original sample of six students. Sampling with replacement means some students appear more than once (darker) and others are left out."}
+set.seed(2); orig <- LETTERS[1:6]
+bs <- lapply(1:3, function(i) sample(orig, 6, replace = TRUE))
+g <- data.frame(row = factor(rep(c("Original", "Bootstrap 1", "Bootstrap 2", "Bootstrap 3"), each = 6), levels = rev(c("Original", "Bootstrap 1", "Bootstrap 2", "Bootstrap 3"))),
+  pos = rep(1:6, 4), lab = c(orig, sort(bs[[1]]), sort(bs[[2]]), sort(bs[[3]])))
+g$dup <- ave(g$lab, g$row, g$lab, FUN = length) > 1
+ggplot(g, aes(pos, row)) + geom_tile(aes(fill = dup), colour = "white", width = 0.9, height = 0.8) + geom_text(aes(label = lab), size = 6, colour = "white") +
+  scale_fill_manual(values = c(blue, "#22577a"), guide = "none") + theme_void(base_size = 15) + theme(axis.text.y = element_text(hjust = 1))
+```
+
+### Bootstrapping a median
+
+How much do students sleep on a school night? Sleep hours have a few very short and very long sleepers, so the median is a sensible "typical" value. There's no simple formula for the standard error of a median, but the bootstrap doesn't care:
+
+```{r}
+sleep <- na.omit(survey$sleep_hrs)
+median(sleep)
+set.seed(19)
+boot_med <- replicate(5000, median(sample(sleep, replace = TRUE)))
+sd(boot_med)                               # bootstrap standard error
+quantile(boot_med, c(0.025, 0.975))        # 95% percentile CI
+```
+
+```{r boothist, fig.height=3.4, fig.cap="5,000 bootstrap medians. Sleep was recorded to one decimal, so a median can only take a handful of values and the distribution is lumpy. The bootstrap shows this honestly, where a formula would pretend it is smooth."}
+ggplot(data.frame(m = boot_med), aes(m)) + geom_bar(fill = blue) + labs(x = "Bootstrap median sleep (hours)", y = "Count")
+```
+
+### Bootstrapping a difference
+
+Same recipe for any statistic. Here, the difference in mean stigma between conditions, resampling **within** each group:
+
+```{r}
+st <- na.omit(survey[, c("stigma_post", "condition")])
+ctl <- st$stigma_post[st$condition == "control"]; trt <- st$stigma_post[st$condition == "CRMHL"]
+set.seed(7)
+boot_diff <- replicate(5000, mean(sample(trt, replace = TRUE)) - mean(sample(ctl, replace = TRUE)))
+c(estimate = mean(trt) - mean(ctl), quantile(boot_diff, c(0.025, 0.975)))
+t.test(trt, ctl)$conf.int
+```
+
+The bootstrap CI is almost identical to Welch's t interval. When the formula's assumptions hold, both agree; when they don't, the bootstrap is usually the safer choice.
+
+::: {.box .mistake}
+**What the bootstrap can't do.** It can't fix a biased sample: resampling a sample that misses some students just reproduces the gap. It's unreliable for very small samples (say under 15–20) and for statistics at the edges, like the maximum. And if data are **clustered** (students in schools), you must resample whole **schools**, not individual students.
+:::
+
+## Permutation tests
+
+A **permutation test** (or randomization test) asks: if the group labels didn't matter, how often would shuffling them produce a difference as big as ours?
+
+### How it works
+
+1. Compute the real difference between groups.
+2. **Shuffle** the group labels randomly (keeping the outcomes as they are). This creates a world where $H_0$ is true by construction.
+3. Compute the difference for the shuffled data.
+4. Repeat thousands of times. The **p-value** is the share of shuffled differences at least as extreme as the real one.
+
+::: {.box .plain}
+**It's the logic of Chapter 10, done by hand.** The shuffled differences **are** the null distribution. No t, no normal curve, no degrees of freedom.
+:::
+
+### Do CRMHL students visit the counselor more?
+
+```{r}
+cv <- na.omit(survey[, c("counselor_visits", "condition")])
+obs <- with(cv, mean(counselor_visits[condition == "CRMHL"]) - mean(counselor_visits[condition == "control"]))
+set.seed(11)
+perm <- replicate(5000, {
+  lab <- sample(cv$condition)
+  mean(cv$counselor_visits[lab == "CRMHL"]) - mean(cv$counselor_visits[lab == "control"])
+})
+obs
+mean(abs(perm) >= abs(obs))      # two-sided p-value
+```
+
+CRMHL students averaged about `r f(obs)` more visits, but shuffled labels produce a gap that big about `r round(100 * mean(abs(perm) >= abs(obs)))`% of the time. So there's no good evidence that the program changed the **number** of counselor visits. That fits with Chapter 16 in an interesting way: more CRMHL students sought help **at least once**, but the average count of visits barely moved. Different measures of "help-seeking" can tell different stories, which is why you should decide your main outcome in advance (Chapter 18).
+
+```{r permhist, fig.height=3.5, fig.cap="The null distribution from 5,000 shuffles (blue), with the real difference (orange line). The p-value is the share of shuffles at least as far from zero as the orange line."}
+ggplot(data.frame(d = perm), aes(d)) + geom_histogram(bins = 40, fill = blue, colour = "white") + geom_vline(xintercept = c(-obs, obs), colour = orange, linewidth = 1.2, linetype = c(2, 1)) +
+  labs(x = "Difference in mean visits after shuffling", y = "Count")
+```
+
+If no shuffle beats the real difference, report $p < 1/5000$ rather than 0.
+
+### When to use permutation tests
+
+- Small samples, skewed data, or unusual statistics.
+- They need only **exchangeability**: under $H_0$, the labels could be swapped without changing anything. Random assignment guarantees this.
+- With clustered designs, **shuffle at the level of randomization**. In our study, schools were randomized, so a fully honest test shuffles the condition labels **across schools**, not students:
+
+```{r}
+sch <- aggregate(cbind(counselor_visits) ~ school_id + condition, data = survey, mean)
+obs_s <- diff(tapply(sch$counselor_visits, sch$condition, mean))
+set.seed(12)
+perm_s <- replicate(5000, diff(tapply(sch$counselor_visits, sample(sch$condition), mean)))
+c(difference = unname(obs_s), p = mean(abs(perm_s) >= abs(obs_s)))
+```
+
+With only 20 schools there's much less information than 600 students suggest, so the school-level test is even less certain (p ≈ `r f(mean(abs(perm_s) >= abs(obs_s)))`). Chapter 20 explains why.
+
+## Cross-validation
+
+A third resampling idea answers a different question: **how well will a model predict new data?** In **k-fold cross-validation**, split the data into $k$ parts (often 5 or 10). Fit the model on $k - 1$ parts and test it on the part left out; rotate until every part has been the test set once.
+
+```{r}
+d <- na.omit(survey[, c("help_intent", "stigma_post", "family_support", "condition")])
+set.seed(21); fold <- sample(rep(1:5, length.out = nrow(d)))
+cv_rmse <- sapply(1:5, function(k) {
+  m <- lm(help_intent ~ stigma_post + family_support + condition, data = d[fold != k, ])
+  sqrt(mean((d$help_intent[fold == k] - predict(m, d[fold == k, ]))^2))
+})
+c(in_sample = sigma(lm(help_intent ~ stigma_post + family_support + condition, data = d)), cross_validated = mean(cv_rmse))
+```
+
+The cross-validated error is slightly larger: the honest estimate of how far off predictions for new students will be. With many predictors, the gap can be large, and that gap is **overfitting** (Chapter 1).
+
+## Summary
+
+- **Resampling** uses your own data, reused many times, instead of formulas.
+- The **bootstrap** samples **with replacement** to estimate standard errors and **percentile CIs** for almost any statistic.
+- **Permutation tests** shuffle group labels to build the null distribution; p = share of shuffles as extreme as the real result.
+- Resample at the **level of the design**: bootstrap or shuffle whole schools when schools were sampled or randomized.
+- The bootstrap can't fix biased samples and struggles with tiny samples and extreme statistics.
+- **Cross-validation** estimates how well a model predicts new data and exposes overfitting.
