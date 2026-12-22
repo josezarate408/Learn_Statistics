@@ -1,0 +1,565 @@
+
+
+Statistics is about drawing conclusions when you're not sure. Probability is the language for talking about "not sure." Every p-value, confidence interval and prediction later in this book is a probability statement, so this chapter builds the ideas you'll need, starting from flipping coins.
+
+## What is a probability?
+
+A **probability** is a number between 0 and 1 that says how likely something is. 0 means impossible; 1 means certain; 0.5 means a coin flip. You'll also see probabilities written as percentages (0.25 = 25%).
+
+There are two main ways to think about what a probability *means*:
+
+- **The frequency view:** the probability of heads is 0.5 because if you flip a coin thousands of times, about half the flips come up heads. Probability is a long-run proportion.
+- **The belief view (Bayesian):** a probability measures how strongly you believe something, given what you know. "There's a 70% chance this program works" makes sense here even though the program can't be run a thousand times. Chapter 22 returns to this view.
+
+The rules for calculating probabilities are the same either way.
+
+### Seeing the long run
+
+You can watch the frequency idea happen. Let's flip a simulated coin 1,000 times and track the proportion of heads:
+
+
+
+```{.r}
+set.seed(7)
+flips <- sample(c("H", "T"), 1000, replace = TRUE)
+running <- cumsum(flips == "H") / seq_along(flips)
+ggplot(data.frame(flip = 1:1000, prop = running), aes(flip, prop)) +
+  geom_hline(yintercept = 0.5, linetype = 2) + geom_line(colour = blue, linewidth = 1) +
+  labs(x = "Number of flips", y = "Proportion of heads")
+```
+
+
+
+![The running proportion of heads in 1,000 simulated coin flips. It bounces around early, then settles near 0.5.](figures/ch08-longrun-1.png)
+
+
+
+After 10 flips the proportion might be 0.3 or 0.7; after 1,000 flips it's very close to 0.5. This is the **law of large numbers**, and it's why big samples give more stable answers than small ones.
+
+::: {.box .mistake}
+The law of large numbers does **not** mean the coin "owes" you heads after a run of tails. Each flip is brand new; the coin has no memory. Believing otherwise is called the **gambler's fallacy**, and casinos are built on it.
+:::
+
+### Probabilities from data
+
+With real data, an estimated probability is just a proportion. If 179 of 564 students sought help, our estimate of the probability that a student like these seeks help is $179 / 564 \approx 0.32$.
+
+## The basic rules
+
+Let's use a deck of 52 playing cards: 4 suits (hearts, diamonds, clubs, spades) of 13 cards each.
+
+**Equally likely outcomes.** When every outcome is equally likely, a probability is a count:
+
+$$P(\text{event}) = \frac{\text{number of outcomes in the event}}{\text{total number of outcomes}}$$
+
+$P(\text{heart}) = 13 / 52 = 0.25$.
+
+**The complement rule.** The probability something does **not** happen is 1 minus the probability it does:
+
+$$P(\text{not } A) = 1 - P(A)$$
+
+$P(\text{not a heart}) = 1 - 0.25 = 0.75$.
+
+**The addition rule ("or").** The probability that A **or** B happens:
+
+$$P(A \text{ or } B) = P(A) + P(B) - P(A \text{ and } B)$$
+
+$P(\text{heart or king}) = 13/52 + 4/52 - 1/52 = 16/52 \approx 0.31$. We subtract the king of hearts because otherwise it gets counted twice. If two events can't happen together (**mutually exclusive**), there's nothing to subtract.
+
+**The multiplication rule ("and")** for **independent** events, where one tells you nothing about the other:
+
+$$P(A \text{ and } B) = P(A) \times P(B)$$
+
+Two coin flips both heads: $0.5 \times 0.5 = 0.25$.
+
+
+
+```{.r}
+13/52                    # P(heart)
+```
+
+
+
+```{.output}
+[1] 0.25
+```
+
+
+
+```{.r}
+1 - 13/52                # P(not a heart)
+```
+
+
+
+```{.output}
+[1] 0.75
+```
+
+
+
+```{.r}
+13/52 + 4/52 - 1/52      # P(heart or king)
+```
+
+
+
+```{.output}
+[1] 0.3076923
+```
+
+
+
+```{.r}
+0.5 * 0.5                # P(two heads)
+```
+
+
+
+```{.output}
+[1] 0.25
+```
+
+
+
+<details class="check"><summary>A spinner lands on red with probability 0.3. What's the probability of red on two spins in a row? And of not getting red on a spin?</summary>
+
+Spins are independent, so $0.3 \times 0.3 = 0.09$. Not red: $1 - 0.3 = 0.7$.
+
+</details>
+
+## Conditional probability
+
+A **conditional probability** is the probability of something **given** that something else is true. The vertical bar "|" means "given":
+
+$$P(A \mid B) = \frac{P(A \text{ and } B)}{P(B)}$$
+
+::: {.box .plain}
+Conditioning means **shrinking your world** to just the cases where B is true, then asking how often A happens there.
+:::
+
+Here's a table of the survey's help-seeking by condition:
+
+
+
+```{.r}
+survey <- read.csv("school_survey.csv")
+tab <- table(survey$condition, survey$sought_help)
+tab
+```
+
+
+
+```{.output}
+         
+            0   1
+  CRMHL   173 110
+  control 212  69
+```
+
+
+
+$P(\text{sought help} \mid \text{CRMHL})$ looks only at the CRMHL row: 110 of 283 students, about 0.39. $P(\text{sought help} \mid \text{control})$ looks only at the control row: 69 of 281, about 0.25. `prop.table(..., margin = 1)` does this for every row at once:
+
+
+
+```{.r}
+round(prop.table(tab, margin = 1), 2)
+```
+
+
+
+```{.output}
+         
+             0    1
+  CRMHL   0.61 0.39
+  control 0.75 0.25
+```
+
+
+
+Almost every research question is secretly about conditional probabilities: "Is help-seeking more likely **given** the program?"
+
+### The order matters
+
+$P(A \mid B)$ and $P(B \mid A)$ are different numbers, and mixing them up is the single most common probability mistake. The probability that a professional basketball player is tall is very high. The probability that a tall person is a professional basketball player is tiny.
+
+## Bayes' theorem and screening tests
+
+That mix-up has real consequences in schools and clinics. Suppose a district uses a depression screener with these properties:
+
+- **Sensitivity:** if a student has depression, the screener catches it 90% of the time. $P(+ \mid D) = 0.90$.
+- **False positive rate:** if a student doesn't have depression, it still flags them 10% of the time. $P(+ \mid \text{not } D) = 0.10$.
+- **Base rate:** 5% of students have depression. $P(D) = 0.05$.
+
+A student screens positive. What's the probability they actually have depression? Many people say 90%. Let's count instead, using 1,000 students:
+
+
+
+![1,000 students through the screener. Only 45 of the 140 positive screens are true cases.](figures/ch08-tree-1.png)
+
+
+
+Of 1,000 students, 50 have depression and 45 of them screen positive. Of the 950 without depression, 10%, or 95 students, screen positive anyway. That's 140 positives, and only 45 are real:
+
+$$P(D \mid +) = \frac{45}{45 + 95} = \frac{45}{140} \approx 0.32$$
+
+Only about **one in three** positive screens is a true case. The formula version of this calculation is **Bayes' theorem**:
+
+$$P(D \mid +) = \frac{P(+ \mid D)\, P(D)}{P(+ \mid D)\, P(D) + P(+ \mid \text{not } D)\, P(\text{not } D)}$$
+
+
+
+```{.r}
+sens <- 0.90; fpr <- 0.10; base <- 0.05
+(sens * base) / (sens * base + fpr * (1 - base))
+```
+
+
+
+```{.output}
+[1] 0.3214286
+```
+
+
+
+::: {.box .remember}
+When a condition is **rare**, most positive test results are false alarms, even with a good test. A positive screen means "look closer," not "diagnosis." The same test in a group where the condition is common (say 30%) would be right much more often.
+:::
+
+
+
+```{.r}
+base <- 0.30
+(sens * base) / (sens * base + fpr * (1 - base))
+```
+
+
+
+```{.output}
+[1] 0.7941176
+```
+
+
+
+The same mistake hides inside the most misunderstood number in statistics: a p-value is the probability of the data **given** no effect, not the probability of no effect **given** the data (Chapter 10).
+
+## Probability distributions
+
+A **random variable** is a number whose value depends on chance: the number of heads in 10 flips, a student's sleep hours, whether someone seeks help (1 or 0). A **probability distribution** lists every value the variable could take and how likely each one is.
+
+- **Discrete** variables take separate values you can list (0, 1, 2...). Their distributions are drawn as bars that add up to 1.
+- **Continuous** variables can take any value in a range. Their distributions are smooth curves called **densities**, and probabilities are **areas** under the curve.
+
+### The binomial distribution
+
+Count the number of "successes" in $n$ independent tries, each with the same success probability $p$. That count follows a **binomial distribution**. Examples: heads in 10 flips; students out of 10 who seek help.
+
+$$P(X = k) = \binom{n}{k} p^k (1 - p)^{n - k}$$
+
+::: {.box .formula}
+$p^k (1-p)^{n-k}$ is the probability of one particular arrangement of $k$ successes and $n - k$ failures. $\binom{n}{k}$ (say "n choose k") counts how many different arrangements there are. Multiply them and you get the probability of exactly $k$ successes in any order.
+:::
+
+R has four functions for every distribution, all starting with the same letters:
+
+| Prefix | Gives | Binomial example |
+|---|---|---|
+| `d` | the probability of one exact value (the bar height) | `dbinom(3, 10, 0.32)` |
+| `p` | the probability of that value **or less** (cumulative) | `pbinom(3, 10, 0.32)` |
+| `q` | the value at a given cumulative probability | `qbinom(0.5, 10, 0.32)` |
+| `r` | random draws | `rbinom(5, 10, 0.32)` |
+
+If each student has a 0.32 chance of seeking help, how many out of a class of 10 will?
+
+
+
+```{.r}
+k <- 0:10
+probs <- dbinom(k, size = 10, prob = 0.32)
+round(probs, 3)
+```
+
+
+
+```{.output}
+ [1] 0.021 0.099 0.211 0.264 0.218 0.123 0.048 0.013 0.002
+[10] 0.000 0.000
+```
+
+
+
+```{.r}
+ggplot(data.frame(k, probs), aes(factor(k), probs)) + geom_col(fill = blue) +
+  labs(x = "Students (out of 10) who seek help", y = "Probability")
+```
+
+
+
+![The binomial distribution for 10 students, each with a 0.32 chance of seeking help. Three is the most likely count.](figures/ch08-binom-1.png)
+
+
+
+What's the chance that 6 or more of 10 seek help? That's 1 minus the chance of 5 or fewer:
+
+
+
+```{.r}
+1 - pbinom(5, size = 10, prob = 0.32)
+```
+
+
+
+```{.output}
+[1] 0.0637149
+```
+
+
+
+```{.r}
+pbinom(5, size = 10, prob = 0.32, lower.tail = FALSE)   # same thing
+```
+
+
+
+```{.output}
+[1] 0.0637149
+```
+
+
+
+About 6%. So if a counselor saw 6 of 10 students seek help, that would be unusual if the class were typical. That kind of reasoning, "how surprising is this if nothing special is going on?", is the heart of hypothesis testing (Chapter 10).
+
+The binomial has a simple mean and variance: on average you expect $np$ successes ($10 \times 0.32 = 3.2$), with variance $np(1-p)$.
+
+### The Poisson distribution
+
+Sometimes there's no fixed number of tries, just events happening over time: walk-ins to the counselor's office per afternoon, emails per hour. If events happen independently at an average rate $\lambda$ ("lambda"), the count follows a **Poisson distribution**. Its mean and its variance are both $\lambda$.
+
+
+
+```{.r}
+dpois(0:4, lambda = 1.5)     # P(0, 1, 2, 3, 4 walk-ins) when the average is 1.5
+```
+
+
+
+```{.output}
+[1] 0.22313016 0.33469524 0.25102143 0.12551072 0.04706652
+```
+
+
+
+```{.r}
+1 - ppois(3, lambda = 1.5)   # P(4 or more)
+```
+
+
+
+```{.output}
+[1] 0.06564245
+```
+
+
+
+Real counts often vary more than a Poisson predicts. Counselor visits in the survey have a mean of about 1.4 but a variance around 6, because students differ: most never visit and a few visit a lot. That extra spread is called **overdispersion**, and it's a clue that the simple model is missing something.
+
+### The normal distribution
+
+The most famous distribution is the **normal distribution**, the bell curve. It's symmetric, it's described completely by two numbers (its mean $\mu$ and standard deviation $\sigma$), and its tails go on forever, getting thinner.
+
+
+
+```{.r}
+x <- seq(-6, 10, length.out = 400)
+d <- rbind(data.frame(x, y = dnorm(x, 0, 1), c = "mean 0, SD 1"), data.frame(x, y = dnorm(x, 0, 2), c = "mean 0, SD 2"), data.frame(x, y = dnorm(x, 4, 1), c = "mean 4, SD 1"))
+ggplot(d, aes(x, y, colour = c)) + geom_line(linewidth = 1.3) + scale_colour_manual(values = c(blue, orange, green)) + labs(x = NULL, y = "Density", colour = NULL) + theme(legend.position = "top")
+```
+
+
+
+![Normal curves with different means and standard deviations. The mean sets the center; the SD sets the width.](figures/ch08-normal-1.png)
+
+
+
+Why do so many things look bell-shaped? Because many measurements are the **sum of lots of small, independent influences**. Your sleep tonight depends on homework, noise, screens, stress, caffeine and more. Getting an extreme total requires almost all of them to push the same way, which is rare; middling totals can happen many ways. So values pile up in the middle.
+
+
+
+```{.r}
+set.seed(1)
+totals <- replicate(10000, sum(sample(c(-1, 1), 12, replace = TRUE)))
+ggplot(data.frame(totals), aes(totals)) + geom_bar(fill = blue) + labs(x = "Sum of 12 random nudges", y = "Count")
+```
+
+
+
+![Add up 12 random nudges of +1 or −1, 10,000 times. The totals form a bell shape, even though each nudge is just a coin flip.](figures/ch08-galton-1.png)
+
+
+
+### Probabilities are areas
+
+For a continuous variable, the chance of any single exact value (exactly 7.000000 hours) is zero. Instead we ask about **ranges**, and the probability is the **area under the curve** over that range. R's `pnorm()` gives the area to the left of a value.
+
+Sleep in the survey is roughly normal with mean 7.91 and SD 1.19. What share of students sleep less than 6 hours?
+
+
+
+```{.r}
+pnorm(6, mean = 7.91, sd = 1.19)
+```
+
+
+
+```{.output}
+[1] 0.05424228
+```
+
+
+
+
+
+![The shaded area, about 5%, is the model's estimate of the share of students sleeping under 6 hours.](figures/ch08-area-1.png)
+
+
+
+| Question | R code |
+|---|---|
+| Share **below** 6 hours | `pnorm(6, 7.91, 1.19)` |
+| Share **above** 10 hours | `1 - pnorm(10, 7.91, 1.19)` |
+| Share **between** 7 and 9 hours | `pnorm(9, 7.91, 1.19) - pnorm(7, 7.91, 1.19)` |
+| The 90th percentile | `qnorm(0.90, 7.91, 1.19)` |
+
+
+
+```{.r}
+pnorm(9, 7.91, 1.19) - pnorm(7, 7.91, 1.19)
+```
+
+
+
+```{.output}
+[1] 0.5979344
+```
+
+
+
+```{.r}
+qnorm(0.90, 7.91, 1.19)
+```
+
+
+
+```{.output}
+[1] 9.435046
+```
+
+
+
+::: {.box .mistake}
+`dnorm()` gives the **height** of the curve, which is not a probability. For continuous variables, always use `pnorm()` (areas) or `qnorm()` (percentiles).
+:::
+
+### The 68–95–99.7 rule
+
+For any normal distribution:
+
+- about **68%** of values are within 1 SD of the mean,
+- about **95%** are within 2 SDs (more exactly, 1.96),
+- about **99.7%** are within 3 SDs.
+
+
+
+```{.r}
+pnorm(1) - pnorm(-1)
+```
+
+
+
+```{.output}
+[1] 0.6826895
+```
+
+
+
+```{.r}
+pnorm(2) - pnorm(-2)
+```
+
+
+
+```{.output}
+[1] 0.9544997
+```
+
+
+
+```{.r}
+pnorm(3) - pnorm(-3)
+```
+
+
+
+```{.output}
+[1] 0.9973002
+```
+
+
+
+This rule only works for bell-shaped data. For counselor visits (strongly skewed), "within 1 SD of the mean" holds about 87% of students, not 68%.
+
+### Chebyshev's guarantee for any shape
+
+When data aren't bell-shaped, **Chebyshev's theorem** still guarantees a minimum: for any distribution, at least $1 - 1/k^2$ of values are within $k$ SDs of the mean. Within 2 SDs that's at least 75%; within 3 SDs at least 89%. It's a floor, not an estimate, but it never fails.
+
+### Checking whether data look normal
+
+Before using normal-curve calculations on real data, look. A histogram should be roughly bell-shaped, and a **Q-Q plot** should be close to a straight line (it plots your sorted data against where a normal distribution would put them):
+
+
+
+```{.r}
+par(mfrow = c(1, 2), mar = c(4, 4, 2, 1))
+qqnorm(survey$sleep_hrs, main = "Sleep hours"); qqline(survey$sleep_hrs, col = "red")
+qqnorm(survey$counselor_visits, main = "Counselor visits"); qqline(survey$counselor_visits, col = "red")
+```
+
+
+
+![Q-Q plots. Sleep hours (left) follow the line closely, so the normal model fits. Counselor visits (right) curve away, so it doesn't.](figures/ch08-qq-1.png)
+
+
+
+### The standard normal and z-scores
+
+Any normal variable can be converted to the **standard normal** (mean 0, SD 1) with a z-score, $z = (x - \mu)/\sigma$ (Chapter 5). That's why one table, or one R function with default settings, covers every normal distribution: `pnorm(z)` with no mean or SD assumes the standard normal.
+
+## Other distributions you'll meet
+
+You don't need to memorize these now. Each will come back when it's used; this is just a first introduction.
+
+- **The t distribution** looks like a normal curve with heavier tails. It's used when we estimate the SD from a sample, which is almost always (Chapters 9 and 12). The fewer data you have, the heavier the tails.
+- **The chi-square ($\chi^2$) distribution** describes sums of squared normal values. It's skewed right and is used for categorical data (Chapter 11) and variances.
+- **The F distribution** is a ratio of two chi-squares and is used in ANOVA and regression (Chapters 13–14).
+- **The uniform distribution**: every value in a range is equally likely, like a random number between 0 and 1 (`runif()`).
+- **The exponential distribution**: waiting times between events that happen at a steady rate. If walk-ins average 0.5 per hour, the average wait is 1 / 0.5 = 2 hours. It's "memoryless": having already waited an hour doesn't make a walk-in any more likely in the next minute.
+- **The beta distribution**: describes uncertainty about a proportion between 0 and 1. After 7 successes in 10 tries, it shows which true success rates are plausible (Chapter 22).
+
+
+
+![A gallery: the t distribution (heavier tails than the normal), chi-square, F, uniform, exponential and beta.](figures/ch08-others-1.png)
+
+
+
+## Summary
+
+- A **probability** is between 0 and 1. The **frequency** view sees it as a long-run proportion; the **belief** view as a degree of confidence.
+- **Law of large numbers**: proportions settle down as the number of tries grows. The coin has no memory (no gambler's fallacy).
+- Rules: complement $1 - P(A)$; addition $P(A) + P(B) - P(A \text{ and } B)$; multiplication $P(A)P(B)$ for independent events.
+- **Conditional probability** $P(A \mid B)$ restricts attention to cases where B is true. $P(A \mid B) \neq P(B \mid A)$.
+- **Bayes' theorem** reverses a conditional probability. When a condition is rare, most positive screens are false alarms. Count through 1,000 people to see it.
+- Distributions: **binomial** (successes in $n$ tries), **Poisson** (events per interval), **normal** (bell curve; sums of many small influences).
+- For continuous variables, probabilities are **areas**: use `pnorm()` and `qnorm()`, not `dnorm()`.
+- **68–95–99.7** for bell-shaped data; **Chebyshev** gives a minimum for any shape. Check normality with histograms and Q-Q plots.
+- The **t**, **chi-square** and **F** distributions will power the tests in later chapters.
