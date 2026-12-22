@@ -142,7 +142,25 @@ chapter:`<p>A spreadsheet with 600 rows is too much to take in. <b>Descriptive s
 <h3>Which one to report?</h3>
 <ul><li>Roughly symmetric numeric data: the mean (with the SD from Chapter 2.4).</li><li>Skewed data or extreme values: the median (with the quartiles), or both.</li><li>Categories: the mode and percentages.</li></ul>
 <p>When the mean and median disagree a lot, that gap is itself information: it signals skew.</p>
-<div class="summary"><b>Key points</b><ul><li>The mean balances the data and uses every value, so extreme values pull it.</li><li>A weighted mean gives some values more influence, such as larger schools.</li><li>The median and other percentiles depend on order, not size, so they resist outliers.</li><li>The mode is the most frequent value and the only center for nominal data.</li></ul></div>`,
+<!--exp-->
+<h3>Two ways to define "the middle"</h3>
+<p>The mean and the median aren't arbitrary rivals; each is the best answer to a different question. The <b>mean</b> is the single number that makes the sum of <i>squared</i> distances to all the data as small as possible. The <b>median</b> is the number that makes the sum of <i>absolute</i> distances as small as possible. Squaring punishes big misses heavily, so the mean leans toward far-out values to avoid them; absolute distance treats a miss of 10 as just ten misses of 1, so the median doesn't bother chasing outliers. That's the real reason the median is robust.</p>
+
+<h3>The mean of a 0/1 variable is a proportion</h3>
+<p>Code "sought help" as 1 and "didn't" as 0, and the mean is the share of 1s. If 179 of 564 students sought help, the mean is 179/564 = 0.317, which is the proportion 31.7%. This tiny fact powers much of the course: confidence intervals for proportions (Chapter 5.3), tests of proportions (Chapter 6.3) and logistic regression (Chapter 8.1) all treat a proportion as a mean.</p>
+
+<h3>Trimmed means: a compromise</h3>
+<p>A <b>trimmed mean</b> drops a fixed percentage of the smallest and largest values, then averages the rest. It keeps most of the mean's precision while resisting outliers. Olympic judging works this way: the highest and lowest scores are thrown out before averaging.</p>
+
+<div class="example"><b>Worked example: a 10% trimmed mean</b> Ten students report weekly hours of homework: 2, 3, 3, 4, 4, 5, 5, 6, 7, 31. The mean is 70/10 = 7.0 hours, pulled up by the student who reported 31 (a typo for 3.1? a very busy week?). The median is the average of the 5th and 6th values, (4 + 5)/2 = 4.5. A 10% trimmed mean drops one value from each end (the 2 and the 31) and averages the remaining eight: 37/8 = 4.6 hours. In R: <code>mean(x, trim = 0.1)</code>.</div>
+
+<h3>Which center should you report?</h3>
+<table class="mtable"><tr><th>Situation</th><th>Report</th></tr><tr><td>Roughly symmetric, no extreme values (sleep hours)</td><td>Mean (with SD)</td></tr><tr><td>Skewed or with outliers (counselor visits, income)</td><td>Median (with IQR), often the mean too</td></tr><tr><td>Categories (home language)</td><td>Mode, with percentages</td></tr><tr><td>A yes/no outcome</td><td>The proportion (the mean of 0/1)</td></tr><tr><td>Totals matter (budgets, total visits)</td><td>Mean, because mean × n = total</td></tr></table>
+<p>That last row is easy to miss. If a district wants to budget counselor time, the mean (1.37 visits per student × 600 students ≈ 822 visits) is the right number, even though the "typical" student made none.</p>
+
+<div class="warn"><b>Common mistake</b> Averaging averages. If School A's 50 students average 3.0 on stigma and School B's 450 students average 2.0, the overall mean is not (3.0 + 2.0)/2 = 2.5. Weighted by size it's (50 × 3.0 + 450 × 2.0)/500 = 2.1. Unequal group sizes call for a weighted mean.</div>
+
+<div class="summary"><b>Key points</b><ul><li>The mean balances the data and uses every value, so extreme values pull it.</li><li>A weighted mean gives some values more influence, such as larger schools.</li><li>The median and other percentiles depend on order, not size, so they resist outliers.</li><li>The mode is the most frequent value and the only center for nominal data.</li><li>The mean minimizes squared distances, the median absolute distances; that is why the median resists outliers.</li><li>The mean of a 0/1 variable is a proportion.</li><li>A trimmed mean drops the extremes and averages the rest: <code>mean(x, trim = 0.1)</code>.</li><li>Never average averages from groups of different sizes; weight them.</li></ul></div>`,
 //@@story
 story:{title:'Episode 5: The newsletter number', panels:[
  {bg:'hall', chars:[{who:'amara', x:85, mood:'smile', pose:'phone', say:'The newsletter says students visit the counselor 1.4 times a year on average.'},{who:'mateo', x:240, mood:'surprised', flip:true, say:'I\'ve never been once!'}]},
@@ -151,6 +169,8 @@ story:{title:'Episode 5: The newsletter number', panels:[
  {bg:'#fff4d6', chars:[{who:'sigma', x:160, mood:'happy', pose:'wave', say:'When data are skewed, report the median too!'}]}
 ]},
 pictures:[
+ {at:'doesn\'t bother chasing outliers.', panel:{bg:'office', chars:[{who:'santos', x:85, mood:'surprised', say:'A billionaire just walked into the staff room.'},{who:'rivera', x:240, mood:'smile', flip:true, say:'Our mean salary is now enormous. The median didn\'t move an inch.'}]}, caption:'One extreme value drags the mean. The median shrugs.'},
+ {at:'the right number, even though', tip:'The average family has 2.5 kids, and no family has 2.5 kids. A mean describes the group, not any one person in it.', mood:'happy'},
  {at:'The mean adds the values and divides by how many there are.', svg:'<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A seesaw with blocks at 4, 5, 6, 6, 7, 7 and 20 balancing on a triangle at the mean, 7.9."><rect width="320" height="200" fill="#f3f7ff"/><line x1="20" y1="120" x2="300" y2="120" stroke="#6b4f3a" stroke-width="8" stroke-linecap="round"/><path d="M123,124 L111,170 L135,170 Z" fill="#e8643c"/><text x="123" y="188" text-anchor="middle" font-size="12" font-weight="700" fill="#e8643c">mean ≈ 7.9</text><g fill="#2f6fe0"><rect x="70" y="100" width="12" height="16" rx="2"/><rect x="83" y="100" width="12" height="16" rx="2"/><rect x="96" y="100" width="12" height="16" rx="2"/><rect x="96" y="83" width="12" height="16" rx="2"/><rect x="109" y="100" width="12" height="16" rx="2"/><rect x="109" y="83" width="12" height="16" rx="2"/><rect x="278" y="100" width="12" height="16" rx="2"/></g><text x="102" y="76" text-anchor="middle" font-size="11" fill="#333">students at 4–7 h</text><text x="284" y="92" text-anchor="middle" font-size="11" fill="#333">20 h!</text><text x="160" y="30" text-anchor="middle" font-size="14" font-weight="700" fill="#15171c">One far-away value moves the balance point</text></svg>', caption:'The mean is the seesaw\'s balance point. A single student far out on the plank pulls it toward them.'},
  {at:'The median is one <b>percentile</b>', tip:'Mean and median far apart? That gap is a clue: your data are skewed.'}
 ],
