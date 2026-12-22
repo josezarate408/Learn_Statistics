@@ -1,0 +1,221 @@
+
+
+Everything so far has used **frequentist** statistics: probability means long-run frequency, parameters are fixed unknown numbers, and a p-value describes how surprising the data would be **if** $H_0$ were true. **Bayesian** statistics takes a different view: probability describes **how strongly you believe something**, and you update those beliefs as data arrive. It answers the questions people often wish p-values answered, like "what's the probability the program works?"
+
+## Bayes' theorem, again
+
+You met Bayes' theorem in Chapter 8 with a screening test. Applied to a parameter $\theta$ (say, the share of students who seek help) it reads:
+
+$$\underbrace{P(\theta \mid \text{data})}_{\text{posterior}} \propto \underbrace{P(\text{data} \mid \theta)}_{\text{likelihood}} \times \underbrace{P(\theta)}_{\text{prior}}$$
+
+- **Prior**: what you believed about $\theta$ **before** the data.
+- **Likelihood**: how probable the data are for each possible value of $\theta$.
+- **Posterior**: what you believe **after** the data. It's a whole distribution, not one number.
+
+::: {.box .analogy}
+You're new at a school and guess the cafeteria serves pizza about one day in five (your prior). Then you see pizza three days in a row (the data). You don't jump to "pizza every day", but you revise upward (your posterior). With a whole term of lunches, the data would swamp your first guess entirely.
+:::
+
+## A first example: what share seek help?
+
+In control schools, how many students sought help?
+
+
+
+```{.r}
+ctl <- na.omit(survey$sought_help[survey$condition == "control"])
+c(yes = sum(ctl), n = length(ctl))
+```
+
+
+
+```{.output}
+yes   n 
+ 69 281 
+```
+
+
+
+For a proportion, a convenient prior is the **beta distribution**, $\text{Beta}(a, b)$. Think of $a$ and $b$ as "pretend" earlier successes and failures. **Beta(1, 1)** is flat: every value from 0 to 1 is equally plausible. After seeing $y$ yeses in $n$ students, the posterior is simply:
+
+$$\text{Beta}(a + y,\; b + n - y)$$
+
+Add the real yeses to the pretend yeses, and the real nos to the pretend nos.
+
+
+
+```{.r}
+y <- sum(ctl); n <- length(ctl); th <- seq(0, 1, 0.001)
+g <- rbind(data.frame(th, dens = dbeta(th, 1, 1), what = "Flat prior"),
+           data.frame(th, dens = dbeta(th, 8, 12), what = "Informative prior"),
+           data.frame(th, dens = dbeta(th, 1 + y, 1 + n - y), what = "Posterior (flat prior)"),
+           data.frame(th, dens = dbeta(th, 8 + y, 12 + n - y), what = "Posterior (informative)"))
+ggplot(g, aes(th, dens, colour = what, linetype = what)) + geom_line(linewidth = 1.1) +
+  scale_colour_manual(values = c(grey, orange, blue, blue), name = NULL) + scale_linetype_manual(values = c(1, 1, 1, 2), name = NULL) +
+  coord_cartesian(xlim = c(0, 0.7)) + labs(x = "Share who seek help", y = "Belief (density)") + theme(legend.position = "bottom", legend.text = element_text(size = 11)) +
+  guides(colour = guide_legend(nrow = 2))
+```
+
+
+
+![Updating a belief about the share of control students who seek help. Grey: a flat prior. Orange: a prior from an earlier study suggesting about 40%, worth 20 students. Blue lines: the two posteriors. With about 280 students, both posteriors end up nearly in the same place.](figures/ch22-beta-1.png)
+
+
+
+### Summarizing the posterior
+
+
+
+```{.r}
+a_post <- 1 + y; b_post <- 1 + n - y
+c(mean = a_post / (a_post + b_post), lower = qbeta(0.025, a_post, b_post), upper = qbeta(0.975, a_post, b_post))
+```
+
+
+
+```{.output}
+     mean     lower     upper 
+0.2473498 0.1989183 0.2991632 
+```
+
+
+
+The middle 95% of the posterior is a **95% credible interval**: given the data and the prior, there is a 95% probability the true share lies between 0.20 and 0.30.
+
+::: {.box .plain}
+**Credible interval vs confidence interval.** A 95% **credible** interval says what people often **wish** a confidence interval said: "95% probability the value is in here." A 95% **confidence** interval is a statement about the **method**: 95% of intervals built this way capture the true value (Chapter 9). With lots of data and flat priors the two are often numerically almost identical; their meanings differ.
+:::
+
+## Comparing two groups
+
+Did CRMHL students seek help more often? Find each group's posterior, then **simulate** from both and look at the difference. Simulation is how most Bayesian analysis is done in practice.
+
+
+
+```{.r}
+trt <- na.omit(survey$sought_help[survey$condition == "CRMHL"])
+set.seed(22)
+p_ctl <- rbeta(20000, 1 + sum(ctl), 1 + length(ctl) - sum(ctl))
+p_trt <- rbeta(20000, 1 + sum(trt), 1 + length(trt) - sum(trt))
+delta <- p_trt - p_ctl
+c(mean_diff = mean(delta), quantile(delta, c(0.025, 0.975)), prob_CRMHL_higher = mean(delta > 0))
+```
+
+
+
+```{.output}
+        mean_diff              2.5%             97.5% 
+       0.14258311        0.06686235        0.21842019 
+prob_CRMHL_higher 
+       0.99995000 
+```
+
+
+
+
+
+```{.r}
+ggplot(data.frame(delta), aes(delta)) + geom_histogram(bins = 60, fill = blue, colour = "white") + geom_vline(xintercept = 0, colour = orange, linewidth = 1.2) +
+  labs(x = "Difference in share seeking help", y = "Draws")
+```
+
+
+
+![Posterior distribution of the difference in help-seeking rates (CRMHL minus control). Almost all of it lies above zero.](figures/ch22-diffplot-1.png)
+
+
+
+Now you can make direct probability statements: the probability that CRMHL students seek help more often is above 0.999, and the difference is most plausibly around 14 percentage points. You can also ask practical questions, like the probability that the program raises help-seeking by **at least 10 points**:
+
+
+
+```{.r}
+mean(delta > 0.10)
+```
+
+
+
+```{.output}
+[1] 0.8681
+```
+
+
+
+## Choosing priors
+
+The prior is the part people argue about. Options:
+
+- **Flat or weakly informative priors**: let the data dominate; just rule out absurd values (a mean willingness of 50 on a 1–7 scale).
+- **Informative priors**: build in evidence from earlier studies or meta-analyses. Powerful with small samples, but you must justify them.
+- **Skeptical priors**: centred on "no effect", so the data have to work harder to convince you.
+
+::: {.box .mistake}
+**Priors matter most when data are scarce.** With hundreds of observations, reasonable priors lead to nearly the same posterior (as in the figure above). With 10 students, the prior can dominate. Always report the prior, justify it, and check whether conclusions change under other reasonable priors (a **prior sensitivity analysis**).
+:::
+
+## Bayes factors
+
+A **Bayes factor** compares how well two hypotheses predicted the data:
+
+$$BF_{10} = \frac{P(\text{data} \mid H_1)}{P(\text{data} \mid H_0)}$$
+
+$BF_{10} = 10$ means the data were 10 times more likely under $H_1$ than $H_0$. Unlike a p-value, a Bayes factor can also show evidence **for** the null ($BF_{10} < 1$). Common rough labels: 1–3 "anecdotal", 3–10 "moderate", 10–30 "strong", above 30 "very strong" (and the reverse for values below 1).
+
+A quick approximation uses the **BIC** (Bayesian information criterion) of two models: $BF_{10} \approx e^{(BIC_0 - BIC_1)/2}$.
+
+
+
+```{.r}
+d <- na.omit(survey[, c("stigma_post", "condition", "sleep_hrs")])
+bf <- function(m0, m1) exp((BIC(m0) - BIC(m1)) / 2)
+c(program_on_stigma = bf(lm(stigma_post ~ 1, d), lm(stigma_post ~ condition, d)),
+  sleep_on_stigma = bf(lm(stigma_post ~ 1, d), lm(stigma_post ~ sleep_hrs, d)))
+```
+
+
+
+```{.output}
+program_on_stigma   sleep_on_stigma 
+     3.488993e+09      5.809470e-02 
+```
+
+
+
+The evidence that the program affects stigma is overwhelming. For sleep, $BF_{10}$ is well below 1: the data actually favour **no** relationship between sleep and stigma, something a non-significant p-value can never tell you. (Packages such as **BayesFactor** compute Bayes factors with carefully chosen default priors; the BIC version is a rough stand-in.)
+
+## Bayesian models in practice
+
+For anything beyond simple cases, the posterior has no neat formula. Software uses **Markov chain Monte Carlo** (MCMC): a clever random walk that produces thousands of draws from the posterior, just like the `rbeta` draws above. In R, the **brms** and **rstanarm** packages fit Bayesian versions of everything in this book (regression, logistic, multilevel, even SEM) with the same formula style you already know:
+
+```r
+# Not run here: needs Stan installed
+library(brms)
+fit <- brm(help_intent ~ condition + (1 | school_id), data = survey)
+```
+
+When you use MCMC, check that the chains **converged** (an $\hat{R}$ value close to 1.00) and that you have enough effective draws.
+
+## Which should you use?
+
+Both are legitimate; they answer slightly different questions.
+
+| | Frequentist | Bayesian |
+|---|---|---|
+| Probability means | Long-run frequency | Degree of belief |
+| Parameters are | Fixed, unknown | Uncertain, described by distributions |
+| Main outputs | p-values, confidence intervals | Posteriors, credible intervals, Bayes factors |
+| Prior information | Not used formally | Built in explicitly |
+| Can support the null? | Not directly | Yes (Bayes factors, posteriors near 0) |
+| Small samples | Relies on approximations | Priors help, but matter more |
+
+Many researchers use both: a frequentist test because reviewers expect it, plus a Bayesian estimate for a more natural interpretation.
+
+## Summary
+
+- **Bayesian** inference treats probability as belief and updates it with data: **posterior ∝ likelihood × prior**.
+- For proportions, a **Beta(a, b)** prior plus $y$ successes in $n$ gives a **Beta(a + y, b + n − y)** posterior.
+- A **95% credible interval** contains the parameter with 95% probability, given data and prior.
+- Simulating from posteriors lets you answer direct questions: P(effect > 0), P(effect > a meaningful size).
+- **Priors** should be stated, justified and checked with a sensitivity analysis; they matter most with little data.
+- **Bayes factors** compare how well hypotheses predicted the data and can support the null.
+- Complex models use **MCMC** (brms, rstanarm); check convergence with $\hat{R}$.

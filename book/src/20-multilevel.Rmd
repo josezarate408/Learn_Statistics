@@ -1,0 +1,158 @@
+```{r setup, include=FALSE}
+library(ggplot2)
+theme_set(theme_minimal(base_size = 18) + theme(panel.grid.minor = element_blank()))
+blue <- "#459db9"; orange <- "#ee9040"; green <- "#00854d"; grey <- "#adb5bd"
+survey <- read.csv("school_survey.csv")
+survey$condition <- factor(survey$condition, levels = c("control", "CRMHL"))
+f <- function(x, k = 2) formatC(x, format = "f", digits = k)
+suppressMessages(library(lme4))
+```
+
+Almost every test in this book assumes **independence**: each observation tells you something new. But students sit in classrooms, classrooms sit in schools, and repeated measurements sit inside people. Students in the same school share teachers, culture, neighborhood and lunch-room gossip, so their answers are more alike than two random students' answers. Ignoring that makes you **overconfident**. **Multilevel models** (also called hierarchical, mixed-effects or random-effects models) fix it.
+
+## Nested data
+
+Our survey has a two-level structure: **students** (level 1) nested in **schools** (level 2). And remember how the study was run: whole **schools** were randomized to CRMHL or control.
+
+```{r}
+length(unique(survey$school_id))
+table(table(survey$school_id))           # students per school
+with(survey, table(school_id, condition))[1:4, ]
+```
+
+Twenty schools, 30 students each, and every school is entirely one condition. So when it comes to the program, we really have **20** randomized units, not 600.
+
+::: {.box .analogy}
+Asking 30 students from the same school is a bit like asking 30 people from the same family whether they like spicy food. You learn a lot about that family, but much less about families in general than 30 strangers would tell you.
+:::
+
+## How similar are students in the same school?
+
+The **intraclass correlation** (ICC) measures it: the share of all the variation that lies **between** schools.
+
+$$\text{ICC} = \frac{\sigma^2_{\text{school}}}{\sigma^2_{\text{school}} + \sigma^2_{\text{student}}}$$
+
+```{r schoolmeans, fig.height=3.8, fig.cap="Mean stigma after the program in each of the 20 schools (with 95% CIs), coloured by condition. Schools differ from each other more than random groups of 30 students would."}
+sm <- aggregate(stigma_post ~ school_id + condition, data = survey, FUN = mean)
+ggplot(subset(survey, !is.na(stigma_post)), aes(reorder(school_id, stigma_post, mean), stigma_post, colour = condition)) +
+  stat_summary(fun.data = mean_cl_normal, geom = "pointrange", size = 0.4) + scale_colour_manual(values = c(grey, blue), name = NULL) +
+  labs(x = "School", y = "Mean stigma") + theme(axis.text.x = element_text(angle = 90, size = 9, vjust = 0.5), legend.position = "bottom")
+```
+
+A **random-intercept model** estimates the two variance pieces:
+
+```{r}
+m <- lmer(stigma_post ~ condition + (1 | school_id), data = survey)
+vc <- as.data.frame(VarCorr(m))
+vc[, c("grp", "vcov", "sdcor")]
+icc <- vc$vcov[1] / sum(vc$vcov); icc
+```
+
+After accounting for condition, about `r round(100 * icc)`% of the variation in stigma is between schools. That sounds small, but it matters a lot.
+
+### The design effect
+
+The **design effect** tells you how much clustering inflates the variance of your estimates:
+
+$$\text{DEFF} = 1 + (m - 1) \times \text{ICC}$$
+
+where $m$ is the number of students per school. The **effective sample size** is $n / \text{DEFF}$.
+
+```{r}
+deff <- 1 + (30 - 1) * icc
+c(design_effect = deff, effective_n = 600 / deff)
+```
+
+Even a modest ICC with 30 students per school means our 600 students carry about as much information as `r round(600 / deff)` independent ones. Standard errors that ignore this are too small by a factor of about $\sqrt{\text{DEFF}}$ = `r f(sqrt(deff))`.
+
+## The multilevel model
+
+The random-intercept model says each school has its **own** starting level:
+
+$$\text{stigma}_{ij} = \underbrace{\gamma_{00} + \gamma_{01}\,\text{CRMHL}_j}_{\text{fixed part}} + \underbrace{u_{0j}}_{\text{school}} + \underbrace{e_{ij}}_{\text{student}}$$
+
+- $i$ is the student, $j$ is the school.
+- **Fixed effects** ($\gamma$): the average intercept and the program effect, the same for everyone.
+- **Random effects**: $u_{0j}$ is how far school $j$ sits above or below average (with variance $\sigma^2_{\text{school}}$), and $e_{ij}$ is how far the student sits from their school's level.
+
+In `lme4`, `(1 | school_id)` means "a random intercept for each school".
+
+### Compare with ordinary regression
+
+```{r}
+ols <- lm(stigma_post ~ condition, data = survey)
+rbind(ordinary_regression = summary(ols)$coefficients["conditionCRMHL", 1:2],
+      multilevel_model    = summary(m)$coefficients["conditionCRMHL", 1:2])
+```
+
+The estimated program effect is almost the same, but the multilevel standard error is about `r f(summary(m)$coefficients["conditionCRMHL", 2] / summary(ols)$coefficients["conditionCRMHL", 2], 1)` times larger. That's the honest uncertainty. Because the program was randomized across only 20 schools, the right degrees of freedom are close to 20 − 2 = 18, not 598:
+
+```{r}
+t_val <- summary(m)$coefficients["conditionCRMHL", "t value"]
+c(t = t_val, p = 2 * pt(-abs(t_val), df = 18))
+```
+
+The program effect is still clearly significant, just with the right amount of confidence. (The `lmerTest` package computes these degrees of freedom automatically.)
+
+::: {.box .remember}
+**The simple honest alternative**: average each school and analyse the 20 school means with a t-test. For a design like ours (equal school sizes, treatment at the school level), this gives nearly the same answer as the multilevel model. Multilevel models earn their keep when schools differ in size, when you add student-level predictors, or when there are more levels.
+:::
+
+```{r}
+t.test(stigma_post ~ condition, data = sm)
+```
+
+## Shrinkage: borrowing strength
+
+Multilevel models estimate each school's level as a **compromise** between that school's own mean and the overall mean. Schools with fewer students or noisier data get pulled ("shrunk") further toward the average. This is called **partial pooling**.
+
+::: {.box .example}
+A new student scores 100% on one quiz. Is their "true" level 100%? Probably not: one quiz is noisy, so you'd guess somewhere between 100% and the class average. After 20 quizzes averaging 100%, you'd believe it. Partial pooling makes that same sensible compromise automatically.
+:::
+
+```{r shrink, fig.height=3.8, fig.cap="Each school's raw mean (open circle) and its multilevel estimate (filled). Every estimate is pulled toward its condition's average (dashed lines); the most extreme schools move the most."}
+re <- ranef(m)$school_id; fe <- fixef(m)
+cond <- sm$condition[match(rownames(re), sm$school_id)]
+sh <- data.frame(school = rownames(re), condition = cond, raw = sm$stigma_post[match(rownames(re), sm$school_id)],
+                 pooled = fe[1] + fe[2] * (cond == "CRMHL") + re[, 1])
+sh$school <- reorder(sh$school, sh$raw)
+ggplot(sh, aes(y = school)) + geom_vline(xintercept = c(fe[1], fe[1] + fe[2]), linetype = 2, colour = grey) +
+  geom_segment(aes(x = raw, xend = pooled, yend = school), colour = grey) + geom_point(aes(x = raw, colour = condition), shape = 1, size = 3) +
+  geom_point(aes(x = pooled, colour = condition), size = 3) + scale_colour_manual(values = c(grey, blue), name = NULL) +
+  labs(x = "Mean stigma", y = NULL) + theme(axis.text.y = element_text(size = 9), legend.position = "bottom")
+```
+
+## Random slopes
+
+So far each school has its own **intercept**. Schools can also differ in **slopes**: for example, the link between baseline and follow-up stigma, or the effect of a student-level predictor, might be stronger in some schools than others. A **random-slope** model lets slopes vary too: `(1 + x | school_id)`.
+
+```{r slopes, echo=FALSE, fig.width=9, fig.height=3.4, fig.cap="Simulated lines for eight schools. Left: random intercepts only, so lines are parallel but start at different heights. Right: random intercepts and slopes, so lines differ in height and steepness."}
+set.seed(20); x <- seq(1, 5, length.out = 2)
+g <- do.call(rbind, lapply(1:8, function(j) { a <- rnorm(1, 2, 0.4); b1 <- 0.5; b2 <- rnorm(1, 0.5, 0.25)
+  rbind(data.frame(panel = "Random intercepts", school = j, x, y = a + b1 * x), data.frame(panel = "Random intercepts + slopes", school = j, x, y = a + b2 * x)) }))
+ggplot(g, aes(x, y, group = school)) + geom_line(colour = blue, alpha = 0.8, linewidth = 1) + facet_wrap(~panel) + labs(x = "Student-level predictor", y = "Outcome")
+```
+
+Random slopes need plenty of groups and plenty of data per group. With few groups, the model often can't estimate them and reports a **singular fit** (a variance estimated at exactly zero). Then simplify the model.
+
+## More uses of multilevel models
+
+- **Longitudinal data**: measurements (level 1) nested in people (level 2). Unlike repeated-measures ANOVA (Chapter 15), a multilevel model keeps people with some missing time points and allows unequally spaced measurements.
+- **Three or more levels**: students in classrooms in schools: `(1 | school/classroom)`.
+- **Binary outcomes**: `glmer(..., family = binomial)` is multilevel logistic regression.
+- **Centering**: for student-level predictors, separating each student's deviation from their school's mean (**group-mean centering**) from the school's mean itself separates within-school from between-school effects, which can be very different.
+
+## Reporting
+
+> Because schools were randomized, we fitted a linear mixed model with a random intercept for school (ICC = `r f(icc)`). Students in CRMHL schools reported lower stigma after the program than students in control schools, *b* = `r f(fixef(m)[2])`, *SE* = `r f(summary(m)$coefficients[2, 2])`, *t*(18) = `r f(t_val)`, *p* < .001.
+
+## Summary
+
+- **Nested** (clustered) data break the independence assumption; ignoring it makes standard errors too small.
+- The **ICC** is the share of variation between clusters. **Design effect** = 1 + (m − 1) × ICC; effective n = n / DEFF.
+- **Multilevel models** have **fixed effects** (averages) and **random effects** (how clusters vary). `lmer(y ~ x + (1 | cluster))`.
+- When treatment is assigned to clusters, the number of **clusters** drives your power and degrees of freedom.
+- Analysing cluster means is a simple, honest check.
+- **Partial pooling** shrinks noisy cluster estimates toward the average.
+- **Random slopes** let effects vary across clusters; with few clusters, expect singular fits.
+- Multilevel models also handle longitudinal data, more levels and binary outcomes.
