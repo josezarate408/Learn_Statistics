@@ -15,6 +15,17 @@ A factorial ANOVA answers three questions with one model:
 2. **Main effect of starting level**: averaging over tutoring, do students who started behind score differently?
 3. **Interaction**: does the effect of tutoring **depend on** starting level?
 
+::: {.box .worked}
+Practice data: average test scores in a 2 × 2 tutoring study. On track: **no tutoring 71, tutoring 81**. Started behind: **no tutoring 56, tutoring 76**. (Two students per cell; scores within each cell are 1 point either side of the mean.)
+
+**Problem.** Compute both main effects.
+
+1. Tutoring main effect: average with tutoring $= (81 + 76)/2 = 78.5$; without $= (71 + 56)/2 = 63.5$. Effect $= 78.5 - 63.5 = 15$ points.
+2. Starting-level main effect: on track $= (71 + 81)/2 = 76$; behind $= (56 + 76)/2 = 66$. Effect $= 10$ points.
+
+**Answer:** Averaging over the other factor, tutoring adds 15 points and being on track adds 10.
+:::
+
 ### What an interaction looks like
 
 The interaction is usually the most interesting question. The clearest way to see one is an **interaction plot**: one factor on the x-axis, a line for each level of the other factor.
@@ -33,6 +44,32 @@ The interaction is usually the most interesting question. The clearest way to se
 **When there's an interaction, main effects can mislead.** In the crossover panel, the "average effect of tutoring" is near zero, yet tutoring matters a lot; it just helps one group and not the other. Interpret the interaction first.
 :::
 
+::: {.box .worked}
+Practice data: average test scores in a 2 × 2 tutoring study. On track: **no tutoring 71, tutoring 81**. Started behind: **no tutoring 56, tutoring 76**. (Two students per cell; scores within each cell are 1 point either side of the mean.)
+
+**Problem.** Is there an interaction? Compute the "difference of differences."
+
+1. Tutoring effect for on-track students: $81 - 71 = 10$.
+2. Tutoring effect for students who started behind: $76 - 56 = 20$.
+3. Difference of differences: $20 - 10 = 10$. If it were 0, the lines would be parallel.
+
+
+
+```{.r}
+cm <- data.frame(tut = rep(c("No tutoring", "Tutoring"), 2), start = rep(c("On track", "Behind"), each = 2), score = c(71, 81, 56, 76))
+ggplot(cm, aes(tut, score, colour = start, group = start)) + geom_line(linewidth = 1.2) + geom_point(size = 3) +
+  scale_colour_manual(values = c(orange, blue), name = NULL) + labs(x = NULL, y = "Mean score")
+```
+
+
+
+![](figures/ch15-wk-int15-1.png)
+
+
+
+**Answer:** Yes: tutoring helps students who started behind twice as much (20 vs 10 points). The lines aren't parallel.
+:::
+
 ### The model
 
 A two-way ANOVA splits the between-groups variation into three parts:
@@ -40,6 +77,40 @@ A two-way ANOVA splits the between-groups variation into three parts:
 $$SS_{\text{total}} = SS_A + SS_B + SS_{A \times B} + SS_{\text{within}}$$
 
 Each part gets its own F ratio (its mean square divided by $MS_{\text{within}}$) and its own p-value. In R, `A * B` is shorthand for "A + B + A:B" (both main effects plus the interaction).
+
+::: {.box .worked}
+Practice data: average test scores in a 2 × 2 tutoring study. On track: **no tutoring 71, tutoring 81**. Started behind: **no tutoring 56, tutoring 76**. (Two students per cell; scores within each cell are 1 point either side of the mean.)
+
+**Problem.** Run the two-way ANOVA on the 8 scores.
+
+
+
+```{.r}
+tut15 <- data.frame(tut = rep(c("no", "yes"), each = 2, times = 2), start = rep(c("on", "behind"), each = 4),
+                    score = c(70, 72, 80, 82, 55, 57, 75, 77))
+summary(aov(score ~ tut * start, data = tut15))
+```
+
+
+
+```{.output}
+            Df Sum Sq Mean Sq F value   Pr(>F)    
+tut          1    450     450     225 0.000115 ***
+start        1    200     200     100 0.000562 ***
+tut:start    1     50      50      25 0.007490 ** 
+Residuals    4      8       2                     
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+```
+
+
+
+1. Each effect has its own SS, F and p.
+2. Within-cell variability is tiny ($MS_{\text{within}} = 2$), so every effect is significant, including the interaction, F(1, 4) = 25, p = .007.
+
+**Answer:** Main effects of tutoring and starting level, plus a significant interaction.
+:::
 
 ## A real two-way ANOVA
 
@@ -105,6 +176,16 @@ Reading the table:
 
 That last result matters for equity research: a program that works equally well for first-generation students is good news. But "no significant interaction" is not proof of **no** interaction. Interactions need much larger samples to detect than main effects, so a study can easily miss a real one.
 
+::: {.box .worked}
+**Problem.** The survey's cell means for willingness are: control continuing-gen 4.33, control first-gen 4.60, CRMHL continuing-gen 5.00, CRMHL first-gen 5.11. Compute the program effect in each group and the difference of differences.
+
+1. Continuing-gen: $5.00 - 4.33 = 0.67$.
+2. First-gen: $5.11 - 4.60 = 0.51$.
+3. Difference: $0.67 - 0.51 = 0.16$, small.
+
+**Answer:** The program helps both groups by roughly the same amount, which matches the non-significant interaction (p = .47).
+:::
+
 ### Effect sizes
 
 For factorial designs, people usually report **partial eta squared**: each effect's SS divided by (that effect's SS + the within-groups SS). It answers "how much of the variation **not explained by the other factors** does this effect explain?"
@@ -126,6 +207,18 @@ round(ss[-length(ss)] / (ss[-length(ss)] + within), 3)
 ```
 
 
+
+::: {.box .worked}
+Practice data: average test scores in a 2 × 2 tutoring study. On track: **no tutoring 71, tutoring 81**. Started behind: **no tutoring 56, tutoring 76**. (Two students per cell; scores within each cell are 1 point either side of the mean.)
+
+**Problem.** With SS tutoring = 450, SS start = 200, SS interaction = 50 and SS within = 8, compute partial $\eta^2$ for each.
+
+1. Tutoring: $450/(450 + 8) = 0.98$.
+2. Start: $200/(200 + 8) = 0.96$.
+3. Interaction: $50/(50 + 8) = 0.86$.
+
+**Answer:** All huge, because the made-up within-cell noise is tiny. Real data rarely look like this.
+:::
 
 ## Unbalanced designs
 
@@ -181,6 +274,16 @@ Signif. codes:
 
 With almost-balanced data like ours, the types barely differ. With badly unbalanced data they can disagree a lot, so always say which type you used.
 
+::: {.box .worked}
+**Problem.** Why does the order of factors in `aov()` matter when cells have different sizes?
+
+1. With unequal cells, the two factors are correlated (e.g., more first-gen students in one condition).
+2. Type I SS gives the **first** factor credit for any overlap.
+3. Swap the order and the overlap moves to the other factor, changing both SSs.
+
+**Answer:** Use Type II SS (`car::Anova(model, type = 2)`) so each main effect is tested after the other, and the order no longer matters.
+:::
+
 ## Following up
 
 When an interaction **is** significant, test **simple effects**: the effect of one factor at each level of the other (for example, the program's effect separately for first-gen and continuing-gen students). The `emmeans` package makes this easy:
@@ -209,12 +312,60 @@ fg = first-gen:
 
 The program effect is about 0.7 points for continuing-gen students and about 0.5 for first-gen students: similar, as the parallel lines showed.
 
+::: {.box .worked}
+Practice data: average test scores in a 2 × 2 tutoring study. On track: **no tutoring 71, tutoring 81**. Started behind: **no tutoring 56, tutoring 76**. (Two students per cell; scores within each cell are 1 point either side of the mean.)
+
+**Problem.** The interaction is significant. Test the simple effect of tutoring separately for each starting level.
+
+
+
+```{.r}
+tut15 <- data.frame(tut = rep(c("no", "yes"), each = 2, times = 2), start = rep(c("on", "behind"), each = 4),
+                    score = c(70, 72, 80, 82, 55, 57, 75, 77))
+emmeans::emmeans(lm(score ~ tut * start, data = tut15), pairwise ~ tut | start)$contrasts
+```
+
+
+
+```{.output}
+start = behind:
+ contrast estimate   SE df t.ratio p.value
+ no - yes      -20 1.41  4 -14.142  0.0001
+
+start = on:
+ contrast estimate   SE df t.ratio p.value
+ no - yes      -10 1.41  4  -7.071  0.0021
+```
+
+
+
+**Answer:** Tutoring adds 20 points for students who started behind and 10 for on-track students; both effects are significant here. Report the simple effects, not just "tutoring helps by 15."
+:::
+
 ## Repeated measures: the same people over time
 
 The study measured stigma **before** the program, right **after** it, and again at a **six-month follow-up**. Each student contributes three scores. A regular ANOVA would treat these as 3 × 600 separate people, which is wrong: scores from the same student are related.
 
 ::: {.box .analogy}
 Think of weighing yourself on three bathroom scales. Your three readings are all near **your** weight, because they share you. Repeated-measures ANOVA recognizes that each person has their own baseline, removes it, and judges change against how much each person **varies around their own average**. That's usually much less noisy than comparing different people, so repeated-measures designs are powerful.
+:::
+
+::: {.box .worked}
+**Problem.** Four students rate stress at three times:
+
+| Student | Week 1 | Week 2 | Week 3 |
+|---|---|---|---|
+| 1 | 3 | 2 | 2 |
+| 2 | 4 | 3 | 3 |
+| 3 | 2 | 2 | 1 |
+| 4 | 3 | 2 | 2 |
+
+Compute the time means. Why not use a regular one-way ANOVA?
+
+1. Week means: $12/4 = 3$, $9/4 = 2.25$, $8/4 = 2$.
+2. Student 2 is high every week, student 3 low every week. A regular ANOVA would count those stable person differences as noise.
+
+**Answer:** Means 3, 2.25, 2. Repeated-measures ANOVA removes each student's baseline, so it can detect the drop with only 4 students.
 :::
 
 ### Getting the data into long format
@@ -253,6 +404,48 @@ nrow(wide); head(long, 6)
 ```
 
 
+
+::: {.box .worked}
+**Problem.** Reshape the 4 × 3 stress table into long format.
+
+
+
+```{.r}
+stress <- data.frame(id = 1:4, wk1 = c(3, 4, 2, 3), wk2 = c(2, 3, 2, 2), wk3 = c(2, 3, 1, 2))
+stress_long <- tidyr::pivot_longer(stress, c(wk1, wk2, wk3), names_to = "week", values_to = "stress")
+head(stress_long, 6)
+```
+
+
+
+```{.output}
+# A tibble: 6 × 3
+     id week  stress
+  <int> <chr>  <dbl>
+1     1 wk1        3
+2     1 wk2        2
+3     1 wk3        2
+4     2 wk1        4
+5     2 wk2        3
+6     2 wk3        3
+```
+
+
+
+```{.r}
+nrow(stress_long)
+```
+
+
+
+```{.output}
+[1] 12
+```
+
+
+
+**Answer:** 12 rows: one per student per week, with columns `id`, `week`, `stress`.
+:::
 
 ### A mixed design
 
@@ -311,9 +504,55 @@ Sphericity correction method: GG
 
 The **condition:time** interaction is clearly significant: stigma changes much more over time in the CRMHL group than in control. That's exactly the pattern a working program should create. `ges` is **generalized eta squared**, an effect size designed for designs with within-subjects factors. Its values look small because they compare against **all** the variation, including big differences between students; small-looking values are normal in designs like this.
 
+::: {.box .worked}
+**Problem.** Run the repeated-measures ANOVA on the stress data.
+
+
+
+```{.r}
+stress <- data.frame(id = 1:4, wk1 = c(3, 4, 2, 3), wk2 = c(2, 3, 2, 2), wk3 = c(2, 3, 1, 2))
+stress_long <- tidyr::pivot_longer(stress, c(wk1, wk2, wk3), names_to = "week", values_to = "stress")
+summary(aov(stress ~ week + Error(factor(id) / week), data = stress_long))
+```
+
+
+
+```{.output}
+
+Error: factor(id)
+          Df Sum Sq Mean Sq F value Pr(>F)
+Residuals  3   4.25   1.417               
+
+Error: factor(id):week
+          Df Sum Sq Mean Sq F value  Pr(>F)   
+week       2  2.167  1.0833      13 0.00659 **
+Residuals  6  0.500  0.0833                   
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+```
+
+
+
+1. The "Error: factor(id)" stratum holds the differences **between** students (SS 4.25), set aside.
+2. The week effect is tested against the much smaller within-student error: F(2, 6) = 13, p = .007.
+
+**Answer:** Stress dropped significantly over the three weeks. Add a between-subjects factor (like condition) to make it a mixed design.
+:::
+
 ### Sphericity
 
 Repeated-measures ANOVA has one extra assumption: **sphericity**. It says that the variance of the **differences** between every pair of time points is about the same (Before−After, After−6 months, Before−6 months). When it's violated, the p-values are too small. The fix is a **correction** that shrinks the degrees of freedom: **Greenhouse–Geisser** (GG) is the cautious standard, and `afex` applies it automatically (look for "GG" or "Sphericity correction method" in the output). With only two time points, sphericity can't be violated.
+
+::: {.box .worked}
+**Problem.** For the stress data, compute the variance of each pair of week differences.
+
+1. Wk1 − wk2: 1, 1, 0, 1 → variance 0.25.
+2. Wk2 − wk3: 0, 0, 1, 0 → variance 0.25.
+3. Wk1 − wk3: 1, 1, 1, 1 → variance 0.
+
+**Answer:** The variances (0.25, 0.25, 0) aren't equal, so sphericity is questionable. Software applies the Greenhouse–Geisser correction, which shrinks the df and makes the test more cautious.
+:::
 
 ### Follow-up comparisons
 
@@ -346,6 +585,34 @@ P value adjustment: holm method for 3 tests
 
 In the CRMHL group, stigma drops by about 0.39 points from Before to After, creeps back up by about 0.06 by 6 months, and is still about 0.33 points lower than Before. Some fade-out, but most of the effect lasts. The control group drifts down only slightly (about 0.1 point over the whole period), a common pattern when students simply get used to a questionnaire.
 
+::: {.box .worked}
+**Problem.** Which weeks differ? Use paired t-tests (and remember to correct for multiple comparisons, e.g. with `p.adjust(..., "holm")`).
+
+
+
+```{.r}
+stress <- data.frame(wk1 = c(3, 4, 2, 3), wk2 = c(2, 3, 2, 2), wk3 = c(2, 3, 1, 2))
+p_raw <- c(w1_w2 = t.test(stress$wk1, stress$wk2, paired = TRUE)$p.value,
+           w2_w3 = t.test(stress$wk2, stress$wk3, paired = TRUE)$p.value,
+           w1_w3 = NA)
+p_raw
+```
+
+
+
+```{.output}
+     w1_w2      w2_w3      w1_w3 
+0.05766889 0.39100222         NA 
+```
+
+
+
+1. Week 1 vs week 3: every student dropped exactly 1 point, so the differences have zero spread and a t-test can't even be computed (a perfectly consistent drop).
+2. Week 1 vs 2 (p ≈ .06) and week 2 vs 3 (p ≈ .39) are not significant on their own with 4 students.
+
+**Answer:** The clear change is week 1 to week 3. With so few students, the overall ANOVA is more convincing than any one pairwise test.
+:::
+
 ### When assumptions fail: the Friedman test
 
 The rank-based alternative for one within-subjects factor is the **Friedman test** (the repeated-measures cousin of Kruskal–Wallis):
@@ -374,9 +641,45 @@ Friedman chi-squared = 68.714, df = 2, p-value =
 **A more flexible option**: repeated-measures ANOVA drops any student with even one missing time point, and it can't handle students nested in schools. **Mixed-effects (multilevel) models** (Chapter 20) handle both, which is why many researchers now prefer them for longitudinal data.
 :::
 
+::: {.box .worked}
+**Problem.** Use the Friedman test on the stress data.
+
+
+
+```{.r}
+friedman.test(as.matrix(data.frame(wk1 = c(3, 4, 2, 3), wk2 = c(2, 3, 2, 2), wk3 = c(2, 3, 1, 2))))
+```
+
+
+
+```{.output}
+
+	Friedman rank sum test
+
+data:  as.matrix(data.frame(wk1 = c(3, 4, 2, 3), wk2 = c(2, 3, 2, 2), wk3 = c(2, 3, 1, 2)))
+Friedman chi-squared = 6.5, df = 2, p-value =
+0.03877
+```
+
+
+
+1. Within each student, rank the three weeks (1 = lowest).
+2. Week 1 gets the highest rank for every student; the test asks whether rank sums differ more than chance allows.
+
+**Answer:** $\chi^2(2) = 6.5$, p = .039: stress changed over time, without assuming normality.
+:::
+
 ## Reporting
 
 > A 2 (condition) × 3 (time) mixed ANOVA with Greenhouse–Geisser correction showed a significant condition × time interaction for stigma. Stigma remained stable in control schools but fell after the program in CRMHL schools and stayed below baseline at the six-month follow-up.
+
+::: {.box .worked}
+Practice data: average test scores in a 2 × 2 tutoring study. On track: **no tutoring 71, tutoring 81**. Started behind: **no tutoring 56, tutoring 76**. (Two students per cell; scores within each cell are 1 point either side of the mean.)
+
+**Problem.** Write the results for the tutoring study.
+
+**Answer:** "A 2 (tutoring) × 2 (starting level) ANOVA showed main effects of tutoring, *F*(1, 4) = 225, *p* < .001, and starting level, *F*(1, 4) = 100, *p* < .001, qualified by an interaction, *F*(1, 4) = 25, *p* = .007. Tutoring raised scores by 20 points for students who started behind and by 10 points for students on track."
+:::
 
 ## Summary
 
