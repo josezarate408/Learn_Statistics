@@ -20,6 +20,18 @@ The alternative is that **at least one** mean is different. ANOVA doesn't say wh
 
 The name sounds odd: it's called analysis of **variance** but it tests **means**. That's because it works by comparing two kinds of variability. Let's see how with a tiny example you can check by hand.
 
+::: {.box .worked}
+Practice data: nine students try three apps for learning vocabulary and take a 10-word quiz. App A: **2, 3, 4**. App B: **4, 5, 6**. App C: **6, 7, 8**.
+
+**Problem.** Write the hypotheses, and say why one ANOVA beats three t-tests.
+
+1. $H_0$: $\mu_A = \mu_B = \mu_C$ (all apps work equally well).
+2. $H_1$: at least one app's mean differs.
+3. Three t-tests (A–B, A–C, B–C) at $\alpha = .05$ each give about $1 - 0.95^3 = 14\%$ chance of at least one false alarm. One ANOVA keeps it at 5%.
+
+**Answer:** ANOVA asks one question about all three means at once.
+:::
+
 ## A tiny example
 
 Twelve students are randomly assigned to study for a quiz in one of three ways. Here are their scores out of 10:
@@ -60,6 +72,19 @@ Let's compute them for our example:
 - $SS_{\text{within}}$: within flashcards the distances from 7 are −1, 0, +1, 0, squared and added: 2. Rereading and practice tests are the same pattern: 2 each. So $SS_{\text{within}} = 6$.
 - $SS_{\text{total}} = 32 + 6 = 38$.
 
+::: {.box .worked}
+Practice data: nine students try three apps for learning vocabulary and take a 10-word quiz. App A: **2, 3, 4**. App B: **4, 5, 6**. App C: **6, 7, 8**.
+
+**Problem.** Compute $SS_{\text{between}}$, $SS_{\text{within}}$ and $SS_{\text{total}}$.
+
+1. Group means: A = 3, B = 5, C = 7. Grand mean = $(3 + 5 + 7)/3 = 5$ (groups are equal size).
+2. Between: each group mean's squared distance from 5 is 4, 0, 4. Times 3 students each: $3 \times (4 + 0 + 4) = 24$.
+3. Within: in each group the scores are 1 below, equal to, and 1 above the group mean: $1 + 0 + 1 = 2$ per group, so $2 \times 3 = 6$.
+4. Total: $24 + 6 = 30$. (Check: squared distances of all nine scores from 5 are 9, 4, 1, 1, 0, 1, 1, 4, 9 = 30.)
+
+**Answer:** SS between 24, within 6, total 30.
+:::
+
 ### The F ratio
 
 Divide each SS by its **degrees of freedom** to get a **mean square** (MS), a kind of average variability:
@@ -85,6 +110,23 @@ summary(aov(score ~ method, data = toy))
 
 R's ANOVA table shows exactly our numbers: SS of 32 and 6, mean squares of 16 and 0.667, F = 24, and a tiny p-value. The study method clearly matters.
 
+::: {.box .worked}
+Practice data: nine students try three apps for learning vocabulary and take a 10-word quiz. App A: **2, 3, 4**. App B: **4, 5, 6**. App C: **6, 7, 8**.
+
+**Problem.** Finish the ANOVA: mean squares, F and p.
+
+1. $df_{\text{between}} = 3 - 1 = 2$; $MS_{\text{between}} = 24/2 = 12$.
+2. $df_{\text{within}} = 9 - 3 = 6$; $MS_{\text{within}} = 6/6 = 1$.
+3. $F = 12/1 = 12$ with (2, 6) df.
+
+```{r}
+apps <- data.frame(app = rep(c("A", "B", "C"), each = 3), score = c(2, 3, 4, 4, 5, 6, 6, 7, 8))
+summary(aov(score ~ app, data = apps))
+```
+
+**Answer:** F(2, 6) = 12, p = .008: the apps don't all work equally well.
+:::
+
 ## A real example
 
 Does willingness to seek help differ across four groups formed by condition and whether the student is the first in their family to go to college?
@@ -104,6 +146,16 @@ ggplot(subset(survey, !is.na(help_intent)), aes(group, help_intent)) +
 
 F is large and p < .001: at least one group mean differs.
 
+::: {.box .worked}
+**Problem.** Read this R output: `group  Df 3  Sum Sq 52.7  Mean Sq 17.58  F 11.09  p 4.5e-07`; `Residuals  Df 531  Sum Sq 842.1  Mean Sq 1.586`. Check F and state the conclusion.
+
+1. $MS_{\text{between}} = 52.7/3 = 17.57$. $MS_{\text{within}} = 842.1/531 = 1.586$.
+2. $F = 17.57/1.586 = 11.08$, matching the output (rounding).
+3. With df (3, 531), p is far below .001.
+
+**Answer:** At least one of the four groups differs in willingness to seek help, F(3, 531) = 11.09, p < .001.
+:::
+
 ## Effect size: eta squared
 
 How much of the variation do the groups explain? **Eta squared** is the share of the total SS that lies between groups:
@@ -119,6 +171,17 @@ ss[1] / sum(ss)
 
 About 6% of the variation in willingness lies between the four groups. That's ANOVA's version of $R^2$ from regression. **Omega squared** ($\omega^2$) is a slightly less biased version you'll sometimes see reported.
 
+::: {.box .worked}
+Practice data: nine students try three apps for learning vocabulary and take a 10-word quiz. App A: **2, 3, 4**. App B: **4, 5, 6**. App C: **6, 7, 8**.
+
+**Problem.** Compute $\eta^2$ for the apps example and for the real example (SS between 52.7, SS within 842.1).
+
+1. Apps: $24/30 = 0.80$.
+2. Real data: $52.7/(52.7 + 842.1) = 52.7/894.8 = 0.059$.
+
+**Answer:** The apps explain 80% of the variation in quiz scores (tidy made-up data); the real groups explain about 6% of the variation in willingness. Real effects are usually much smaller.
+:::
+
 ## Which groups differ?
 
 A significant F says "some means differ," not which ones. Two strategies follow.
@@ -133,6 +196,23 @@ TukeyHSD(fit)
 
 Each row is one pair: the difference, a 95% CI adjusted for making six comparisons, and an adjusted p-value. Four of the six pairs differ clearly. Three are CRMHL-versus-control comparisons; the fourth CRMHL-versus-control pair (CRMHL continuing-gen versus control first-gen, a difference of 0.40) just misses, *p* = .07. The first-gen versus continuing-gen differences **within** a condition are small and not significant. Notice how a pattern that looks obvious in the figure can still have one pair that doesn't clear the bar once you correct for six comparisons.
 
+::: {.box .worked}
+Practice data: nine students try three apps for learning vocabulary and take a 10-word quiz. App A: **2, 3, 4**. App B: **4, 5, 6**. App C: **6, 7, 8**.
+
+**Problem.** Which pairs of apps differ? Use Tukey's HSD.
+
+1. Differences: B − A = 2, C − A = 4, C − B = 2.
+2. Tukey's critical difference: $q \times \sqrt{MS_{\text{within}}/n} = 4.34 \times \sqrt{1/3} = 4.34 \times 0.577 = 2.51$.
+3. Only C − A (4) exceeds 2.51.
+
+```{r}
+apps <- data.frame(app = rep(c("A", "B", "C"), each = 3), score = c(2, 3, 4, 4, 5, 6, 6, 7, 8))
+TukeyHSD(aov(score ~ app, data = apps))
+```
+
+**Answer:** Only App C vs App A differs significantly (p = .006). B sits in between and isn't clearly different from either.
+:::
+
 ### Planned contrasts
 
 If you had a specific question **before** seeing the data, such as "CRMHL groups versus control groups," test just that. A **contrast** gives each group a weight (the weights add to zero) and tests the weighted combination. Testing one focused question is more powerful than testing every pair.
@@ -145,6 +225,19 @@ mse <- summary(fit)[[1]][["Mean Sq"]][2]
 est <- sum(w * m); se <- sqrt(mse * sum(w^2 / nn))
 c(contrast = est, t = est / se, p = 2 * pt(-abs(est / se), df = fit$df.residual))
 ```
+
+::: {.box .worked}
+Practice data: nine students try three apps for learning vocabulary and take a 10-word quiz. App A: **2, 3, 4**. App B: **4, 5, 6**. App C: **6, 7, 8**.
+
+**Problem.** Before the study, you predicted App C (the new one) beats the average of A and B. Test that contrast.
+
+1. Weights: A = −½, B = −½, C = +1 (they sum to 0).
+2. Estimate: $-\tfrac12(3) - \tfrac12(5) + 1(7) = -4 + 7 = 3$.
+3. SE: $\sqrt{MS_{\text{within}} \sum w^2/n} = \sqrt{1 \times (0.25 + 0.25 + 1)/3} = \sqrt{0.5} = 0.707$.
+4. $t = 3/0.707 = 4.24$ with 6 df, p ≈ .005.
+
+**Answer:** App C scores 3 words more than the average of the old apps, t(6) = 4.24, p = .005. A focused prediction gives a sharper answer than testing every pair.
+:::
 
 ## Assumptions
 
@@ -174,6 +267,17 @@ If the data are strongly skewed or ordinal and the groups are small, use the ran
 kruskal.test(help_intent ~ group, data = survey)
 ```
 
+::: {.box .worked}
+Practice data: nine students try three apps for learning vocabulary and take a 10-word quiz. App A: **2, 3, 4**. App B: **4, 5, 6**. App C: **6, 7, 8**.
+
+**Problem.** Check the equal-variance assumption for the apps data.
+
+1. Each group's SD: A $\{2,3,4\}$ = 1; B = 1; C = 1.
+2. Largest ÷ smallest = 1, far below the rough limit of 2.
+
+**Answer:** Variances are equal, so the regular ANOVA is fine. If one group's SD were 3 and another's 1, you'd switch to Welch's ANOVA (`oneway.test()`).
+:::
+
 ## ANOVA is a special case of regression
 
 ANOVA and the t-test are not separate inventions. With two groups, a one-way ANOVA gives exactly the same p-value as Student's t-test, and $F = t^2$:
@@ -185,9 +289,34 @@ t.test(stigma_post ~ condition, data = survey, var.equal = TRUE)$statistic^2
 
 And both are special cases of linear regression with categorical predictors, which you'll meet in Chapter 14. Once you understand regression, these tests all become one idea.
 
+::: {.box .worked}
+Practice data: nine students try three apps for learning vocabulary and take a 10-word quiz. App A: **2, 3, 4**. App B: **4, 5, 6**. App C: **6, 7, 8**.
+
+**Problem.** Fit the apps data as a regression and interpret the coefficients.
+
+```{r}
+apps <- data.frame(app = rep(c("A", "B", "C"), each = 3), score = c(2, 3, 4, 4, 5, 6, 6, 7, 8))
+coef(lm(score ~ app, data = apps))
+```
+
+1. Intercept = 3 = App A's mean (the reference group).
+2. `appB` = 2 = B's mean minus A's. `appC` = 4 = C's mean minus A's.
+3. `anova(lm(...))` gives the same F = 12.
+
+**Answer:** ANOVA is a regression with dummy variables for each group but one.
+:::
+
 ## Reporting an ANOVA
 
 > Willingness to seek help differed across the four groups, *F*(3, 531) = `r round(summary(fit)[[1]][["F value"]][1], 2)`, *p* < .001, $\eta^2$ = `r round(ss[1] / sum(ss), 2)`. Tukey post hoc tests showed that CRMHL students generally scored higher than control students (three of four cross-condition pairs, *p*s < .01), while first-generation and continuing-generation students did not differ within either condition.
+
+::: {.box .worked}
+Practice data: nine students try three apps for learning vocabulary and take a 10-word quiz. App A: **2, 3, 4**. App B: **4, 5, 6**. App C: **6, 7, 8**.
+
+**Problem.** Write the results paragraph.
+
+**Answer:** "Quiz scores differed across the three apps, *F*(2, 6) = 12.00, *p* = .008, $\eta^2$ = .80. Tukey's HSD showed that App C (*M* = 7.0) outperformed App A (*M* = 3.0), *p* = .006; App B (*M* = 5.0) did not differ significantly from either."
+:::
 
 ## Summary
 
