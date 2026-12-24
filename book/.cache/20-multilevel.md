@@ -519,6 +519,21 @@ Note the order: design and random effects first (so readers know the model), the
 The Guide Cymru trial analyzed pupils nested in schools with multilevel models and reported the clustering in its method section, giving the average ICC (about .02) rather than putting it in the results (Simkiss et al., 2023). Either place is fine in APA style, as long as readers can find it.
 :::
 
+### What the numbers mean in plain words
+
+::: {.box .meaning}
+Here's each number from the multilevel model, decoded:
+
+| Number | Plain-English meaning |
+|---|---|
+| `conditionCRMHL` *b* = −0.42 | Read it exactly like a regression coefficient: students in CRMHL schools scored about 0.42 points **lower** in stigma (1–5 scale) than students in control schools. |
+| *SE* = 0.09 | Bigger than ordinary regression's SE, because 600 students in 20 schools carry less independent information than 600 unrelated students. |
+| `(Intercept)` = 2.86 | The predicted stigma for a student in a typical **control** school (the comparison group). |
+| School *SD* = 0.16 | Typical schools' average stigma sits within about 0.16 points of the overall average. |
+| Residual *SD* = 0.68 | Students within the same school differ by about 0.68 points: much more than schools differ from each other. |
+| ICC = .05 | About 5% of all the differences in stigma lie **between** schools; the other 95% lie between students in the same school. |
+:::
+
 ### Practice
 
 ::: {.box .worked}

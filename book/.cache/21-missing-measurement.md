@@ -688,6 +688,33 @@ In a structural equation model (SEM) with full-information maximum likelihood, t
 Published papers often write α with a leading zero. A Canadian school study reported "α = 0.77" (Doan et al., 2020); in APA 7 that's α = .77. The fix is small, but reviewers notice it.
 :::
 
+### What the numbers mean in plain words
+
+::: {.box .analogy}
+An indirect effect is a **relay race**. The program hands the baton to stigma (path *a*), and stigma hands it to willingness (path *b*). The indirect effect, *a* × *b*, is how far the baton travels through that route. The direct effect, *c*, is the program's effect through every other route.
+
+**Remember:** indirect = *a* × *b*; two negatives multiply to a positive.
+:::
+
+::: {.box .meaning}
+Here's each number from this chapter's models, decoded:
+
+| Number | Plain-English meaning |
+|---|---|
+| α = .82 | The four stigma items agree well with each other; most of the variation in the total score is consistent signal rather than noise. |
+| Loadings .71–.76 | Each item tracks the hidden "stigma" factor fairly strongly and about equally. |
+| CFI = 1.00, RMSEA = .00 | The one-factor model reproduces the pattern of item correlations very well. |
+| *a* = −0.43 | Being in a CRMHL school goes with latent stigma 0.43 units **lower**. |
+| *b* = −0.91 | Each 1-unit **increase** in latent stigma goes with willingness 0.91 points **lower**, for students in the same condition. |
+| Indirect = 0.39 | *a* × *b* = (−0.43) × (−0.91) = 0.39. The program raised willingness by about 0.39 points **by lowering stigma**. Positive because lowering something harmful helps. |
+| Direct = 0.22 | The program also raised willingness by about 0.22 points through routes other than stigma. |
+| Pooled *b* = 0.63 (multiple imputation) | Read like any regression coefficient: CRMHL students were about 0.63 points more willing, with the missing answers accounted for. |
+:::
+
+::: {.box .mistake}
+Latent variables have no natural units. "One unit of latent stigma" is set by the first item's scale (lavaan fixes the first loading to 1), so describe *a* and *b* as directions and relative sizes, and lean on the indirect effect, which is in willingness points.
+:::
+
 ### Sources for this section
 
 American Psychological Association. (2020). *Publication manual of the American Psychological Association* (7th ed.). https://doi.org/10.1037/0000165-000

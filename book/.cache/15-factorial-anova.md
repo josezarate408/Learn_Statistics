@@ -927,6 +927,33 @@ A 2 (condition) × 3 (time: before, after, 6-month follow-up) mixed ANOVA with G
 Report the **corrected** df when you use Greenhouse–Geisser. Writing *F*(2, 1036) when the correction gave *F*(1.28, 660.67) tells readers you used the uncorrected test.
 :::
 
+### What the numbers mean in plain words
+
+
+
+::: {.box .analogy}
+An interaction is a **difference between differences**. Imagine a fertilizer that adds 5 inches to plants in the sun and 1 inch in the shade. The interaction is 5 − 1 = 4 inches: how much the fertilizer's effect **changes** from one setting to the other.
+
+**Remember:** to read an interaction, find the effect in each group, then compare the effects.
+:::
+
+::: {.box .meaning}
+Here's each part of the two-way and mixed designs, decoded:
+
+| Number | Plain-English meaning |
+|---|---|
+| Program effect, continuing-generation | CRMHL − control = 5.00 − 4.33 = 0.67 points higher willingness. |
+| Program effect, first-generation | 5.11 − 4.60 = 0.51 points higher willingness. |
+| Interaction = difference of those effects | 0.67 − 0.51 = 0.16 points. The program helped both groups by a similar amount, which is why the interaction wasn't significant (*p* = .470). |
+| Main effect of condition | Averaging over family background, CRMHL students were more willing to seek help. Safe to say **because** the interaction was small. |
+| η²~p~ = .053 for condition | Condition explains about 5% of the variation left over after family background is accounted for. |
+| Mixed ANOVA interaction | Stigma in control schools: 2.94 → 2.88 → 2.83. In CRMHL schools: 2.84 → 2.45 → 2.51. The significant condition × time interaction means these two paths differ: CRMHL dropped, control barely moved. |
+:::
+
+::: {.box .mistake}
+When an interaction **is** significant, don't report a main effect on its own as "the program works." The honest summary is "it depends": give the effect separately for each group (the simple effects).
+:::
+
 ### Practice
 
 ::: {.box .worked}

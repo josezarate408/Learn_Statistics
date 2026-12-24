@@ -788,7 +788,7 @@ X-squared = 13.335, df = 1, p-value = 0.0002605
 | What R prints | What it means | How it appears in APA |
 |---|---|---|
 | The table of counts | How many students fall in each cell (0 = no, 1 = yes) | Give counts and percentages for each group |
-| `X-squared = 13.335` | The χ² statistic. R writes X because plain text has no χ | χ² = 13.34 (Greek letter, **not** italic) |
+| `X-squared = 13.335` | The χ² statistic. R writes X because plain text has no χ | χ² = 13.33 (Greek letter, **not** italic) |
 | `df = 1` | (rows − 1) × (columns − 1) | Inside the parentheses |
 | `p-value = 0.0002605` | Same as 2.605 × 10⁻⁴, i.e. 0.00026 | *p* < .001 |
 | (not printed) | The total sample size | *N* = 564 goes inside the parentheses too |
@@ -818,6 +818,29 @@ For several categorical comparisons, APA papers use a table with counts and perc
 | No | 212 | 75 | 173 | 61 | | |
 
 *Note.* *N* = 564 students who answered the help-seeking item. Percentages are within condition.
+
+### What the numbers mean in plain words
+
+
+
+::: {.box .meaning}
+Here's each number from the chi-square analysis, decoded:
+
+| Number | Plain-English meaning |
+|---|---|
+| 39% vs 25% | About 39 of every 100 CRMHL students sought help, compared with about 25 of every 100 control students. |
+| Difference = 14 **percentage points** | Subtract the percentages: 39 − 25. Out of every 100 students, about 14 more sought help in CRMHL schools. |
+| 58% **higher** (relative) | Divide instead: CRMHL students were 1.58 times as likely to seek help. Same data, bigger-sounding number. |
+| χ² = 13.33, *p* < .001 | The help-seeking rates differ by more than chance would explain. χ² tells you **whether**, not **how much**. |
+| *V* = .15 | A small-to-moderate relationship between condition and help-seeking (0 = none, 1 = perfect). |
+| OR = 1.95 | For a 2 × 2 table you can also give an odds ratio: the odds of seeking help were 1.95 times as high in CRMHL schools (see Chapter 16 for how to read ORs). |
+:::
+
+::: {.box .analogy}
+"Percent" and "percentage points" are like a price rise from \$10 to \$15. It went up **\$5** (the percentage-point idea: a plain difference) and up **50%** (the percent idea: relative to where it started). Both are true; they answer different questions.
+
+**Remember:** subtract percentages → percentage points; divide them → percent change.
+:::
 
 ### Sources for this section
 

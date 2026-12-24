@@ -851,6 +851,22 @@ Sleep did not differ significantly between control and CRMHL schools, Welch's *t
 
 Never write "there was no difference": write "did not differ significantly," and let the CI show the range.
 
+### What the numbers mean in plain words
+
+::: {.box .meaning}
+Here's how to say each part of a test result in plain English:
+
+| Number | Plain-English meaning |
+|---|---|
+| Difference = 0.42 points, 95% CI [0.31, 0.54] | On average, CRMHL students scored 0.42 points **lower** in stigma than control students. The true gap is plausibly between 0.31 and 0.54 points. |
+| *t* = 7.24 | The gap is about 7 times bigger than the gap you'd expect from sampling noise alone. |
+| *p* < .001 | If the program truly did nothing, a gap this big would almost never happen by chance. It is **not** the chance that the program does nothing. |
+| *d* = 0.61 | The gap is about 0.61 of a standard deviation: a medium-sized difference. The average CRMHL student had lower stigma than about 73% of control students. |
+| Sleep: *p* = .594, CI [−0.14, 0.24] | No clear difference. The CI includes 0, so the true difference could be slightly positive, zero or slightly negative. |
+:::
+
+The last row of *d* uses a handy translation: for a difference of *d* SDs, the average person in one group scores beyond about `pnorm(d)` × 100% of the other group (assuming roughly normal scores).
+
 ### Sources for this section
 
 American Psychological Association. (2020). *Publication manual of the American Psychological Association* (7th ed.). https://doi.org/10.1037/0000165-000

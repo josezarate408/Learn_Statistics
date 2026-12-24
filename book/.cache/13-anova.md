@@ -786,6 +786,20 @@ With several groups, put the descriptives in a table and the *F* test in the tex
 η² can't exceed 1, so it drops the leading zero (η² = .06). And it's a Greek letter, so it isn't italic.
 :::
 
+### What the numbers mean in plain words
+
+::: {.box .meaning}
+Here's each number from the ANOVA and Tukey tests, decoded:
+
+| Number | Plain-English meaning |
+|---|---|
+| *F* = 11.09, *p* < .001 | The four group means differ by more than chance would explain, but *F* doesn't say **which** groups differ. |
+| η² = .06 | Knowing which group a student is in explains about 6% of the differences in willingness. The other 94% are differences between students in the same group. |
+| Tukey `diff` = 0.67 | CRMHL continuing-generation students scored 0.67 points **higher** than control continuing-generation students. Tukey's `diff` is always the first-named group minus the second. |
+| Its CI [0.24, 1.09] | The true gap is plausibly in this range; it doesn't include 0, so the difference is clear. |
+| A pair with `p adj` above .05 | No clear difference between those two groups, which isn't proof they're identical. |
+:::
+
 ### Practice
 
 ::: {.box .worked}

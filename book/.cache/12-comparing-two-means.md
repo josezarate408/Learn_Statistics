@@ -822,6 +822,27 @@ Counselor visits did not differ significantly between control (*Mdn* = 0, *M* = 
 The Guide Cymru trial reported its *t* tests in nearly the same pattern: "*t*(755) = 8.22, *p* < 0.001, *g* = 0.32, 95% CI [0.24,0.40]" (Simkiss et al., 2023). Two small differences from APA 7: APA drops the leading zero on *p* (*p* < .001), and puts a space after the comma inside the brackets. Hedges' *g* is a version of *d* corrected for small samples; it is reported the same way.
 :::
 
+### What the numbers mean in plain words
+
+::: {.box .meaning}
+Here's each number from the three tests, decoded:
+
+| Number | Plain-English meaning |
+|---|---|
+| Difference = 0.59 points (independent *t*) | On the 1–7 scale, CRMHL students were on average 0.59 points **more** willing to seek help than control students. |
+| R's CI [−0.81, −0.38] is negative | Not a contradiction: R subtracted CRMHL **from** control (control − CRMHL), so CRMHL being higher shows up as a minus. Flip the signs when you describe CRMHL − control: [0.38, 0.81]. |
+| *d* = 0.47 | The gap is about half an SD. The average CRMHL student was more willing than about 68% of control students. |
+| Paired: mean difference = 1.45 | Students' mental health literacy rose by 1.45 points on average from before to after. Positive because R computed after − before (the first column minus the second). |
+| *d*~z~ = 0.62 | The typical student's change was 0.62 times the spread of changes, a sizeable and consistent improvement. |
+| Wilcoxon *p* = .595 | No clear difference in counselor visits; students in the two conditions had similar ranks. |
+:::
+
+::: {.box .analogy}
+The sign of *t* and of the CI is like reading a thermometer in a doorway: "5 degrees warmer inside" and "−5 degrees going outside" describe the same gap. R picks one direction (the first group minus the second), so always check the order before you read the sign.
+
+**Remember:** the sign depends on which group R subtracts from which; say the direction in words.
+:::
+
 ### Practice
 
 ::: {.box .worked}

@@ -464,6 +464,25 @@ Using a flat Beta(1, 1) prior, the posterior mean share of control students who 
 Don't write *p* for a posterior probability. *p* means a frequentist *p* value; a posterior probability should be described in words, as above.
 :::
 
+### What the numbers mean in plain words
+
+::: {.box .meaning}
+Here's each number from the Bayesian analysis, decoded:
+
+| Number | Plain-English meaning |
+|---|---|
+| Posterior mean = .25 | Our best single guess is that about 25% of control-school students seek help. |
+| 95% credible interval [.20, .30] | Given the data and the flat prior, there's a 95% probability the true share is between 20% and 30%. Unlike a confidence interval, you **can** say it this way. |
+| Difference = .14 | CRMHL schools' help-seeking rate is about 14 **percentage points** higher. |
+| P(CRMHL higher) > .999 | It's practically certain, given the data and prior, that CRMHL students seek help more often. |
+:::
+
+::: {.box .analogy}
+A confidence interval is like a fishing net judged by how often that **kind** of net catches fish. A credible interval is like a weather forecast: "95% chance the temperature will be in this range." Only the forecast lets you talk about **this** range directly.
+
+**Remember:** a credible interval is a direct probability statement; a confidence interval describes the method.
+:::
+
 ### Sources for this section
 
 American Psychological Association. (2020). *Publication manual of the American Psychological Association* (7th ed.). https://doi.org/10.1037/0000165-000

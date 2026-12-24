@@ -2450,6 +2450,31 @@ Published papers don't always follow APA to the letter, because each journal has
 When you write for an APA journal, follow APA 7, even if the papers you're reading don't.
 :::
 
+### What the numbers mean in plain words
+
+::: {.box .analogy}
+A correlation is a **compass**, not a ruler. It tells you which way two variables point together (the sign) and how consistently (the size), but it has no units, so it can't tell you "how many points per point." That's the regression slope's job (Chapter 14).
+
+**Remember:** *r* gives direction and strength; it doesn't give "per 1-point" amounts.
+:::
+
+::: {.box .meaning}
+Here's each number from the correlation output, decoded:
+
+| Number | Plain-English meaning |
+|---|---|
+| *r* = −.44 | Students with **higher** stigma **tended** to report **lower** willingness to seek help, and vice versa. "Tended" matters: plenty of individual students don't fit the pattern. |
+| The minus sign | Opposite directions: as one goes up, the other tends to go down. A plus sign would mean both tend to rise together. |
+| Size .44 | Moderate by the usual rough labels (about .1 small, .3 medium, .5 large). |
+| *r*² = .19 | Stigma and willingness share about 19% of their variation; the other 81% is unrelated to stigma. |
+| 95% CI [−.50, −.37] | The true correlation is plausibly anywhere in this range. All of it is negative, so the direction is clear. |
+| *M* = 4.76, *SD* = 1.29 (willingness) | A typical student scored around 4.76 on the 1–7 scale. If scores are roughly bell-shaped, about two-thirds of students fall within 1.29 points of that (Chapter 8's 68% rule). |
+:::
+
+::: {.box .mistake}
+Don't write "a 1-point increase in stigma lowers willingness by .44." *r* isn't measured in points, and a correlation doesn't show that one variable causes the other.
+:::
+
 ### Sources for this section
 
 American Psychological Association. (2020). *Publication manual of the American Psychological Association* (7th ed.). https://doi.org/10.1037/0000165-000

@@ -802,6 +802,45 @@ School studies with yes/no outcomes usually report odds ratios with CIs. One lar
 An odds ratio is **not** a risk ratio. OR = 1.90 means the **odds** nearly double, not that students were "1.9 times as likely" to seek help. Give predicted probabilities, as above, when you want to say "how likely."
 :::
 
+### What the numbers mean in plain words
+
+
+
+Logistic regression is where "a 1-point increase means…" gets confusing, because R gives you numbers on three different scales. Here's how to move between them.
+
+::: {.box .analogy}
+Think of an odds ratio as a **multiplier on a price**, like a sale sign that says "× 0.74." It doesn't take a fixed amount off; it multiplies whatever the price was. Apply it twice and you multiply twice (0.74 × 0.74), not subtract twice. And to undo a "× 0.74," you don't add 26% back; you divide by 0.74.
+
+**Remember:** an odds ratio multiplies the odds. OR > 1 makes them bigger, OR < 1 makes them smaller, OR = 1 changes nothing.
+:::
+
+::: {.box .meaning}
+Here's each number, from the raw output to plain English:
+
+| Number | Scale | Plain-English meaning |
+|---|---|---|
+| `conditionCRMHL` Estimate = 0.64 | log-odds | Positive, so CRMHL raises the chance of seeking help. Log-odds are hard to picture; use only the **sign**, then exponentiate. |
+| OR = 1.90 | odds ratio | The **odds** of seeking help were 1.90 **times** as high in CRMHL schools, i.e. 90% **higher**, for students with the same baseline stigma and family support. |
+| `stigma_pre` Estimate = −0.30 | log-odds | Negative, so more stigma lowers the chance of seeking help. |
+| OR = 0.74 | odds ratio | Each **1-point increase** in baseline stigma **multiplies** the odds by 0.74: the odds are 26% **lower**. |
+| Flip it: a 1-point **decrease** | odds ratio | Divide instead: 1 ÷ 0.74 = 1.35. A 1-point **decrease** in stigma makes the odds 35% **higher**, not 26%. |
+| Scale it: a 2-point increase | odds ratio | Multiply twice: 0.74 × 0.74 = 0.55, so the odds are 45% lower, not 2 × 26% = 52%. |
+| Predicted probabilities | probability | For a control student with family support 3.5, raising stigma from 2 to 3 lowers the predicted chance of seeking help from 30% to 24%, a drop of 6 **percentage points**. |
+:::
+
+**How to turn an OR into a percentage.** Subtract 1 and multiply by 100:
+
+- OR = 1.90 → (1.90 − 1) × 100 = 90% higher odds.
+- OR = 0.74 → (0.74 − 1) × 100 = −26%, i.e. 26% lower odds.
+
+::: {.box .mistake}
+The three traps in logistic output:
+
+1. **Odds aren't probabilities.** "90% higher odds" does **not** mean "90% more likely." The predicted probabilities (24% vs 37%) show how much more likely.
+2. **Percent vs percentage points.** Going from 24% to 37% is a 13-**percentage-point** increase, but a 56% increase relative to the starting chance. Say which one you mean.
+3. **Odds ratios aren't symmetric.** An OR of 0.50 (halving) is as strong as an OR of 2.00 (doubling), even though 0.50 looks "closer" to 1.
+:::
+
 ### Practice
 
 ::: {.box .worked}
