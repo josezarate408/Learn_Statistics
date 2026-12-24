@@ -30,6 +30,12 @@ The three versions differ only in **what** difference you're looking at and **ho
 
 Sleep experts recommend about 9 hours a night for middle schoolers. Do our students get that much?
 
+::: {.box .analogy}
+It's like checking a bakery's claim that its loaves weigh 500 grams. You weigh a sample of loaves. If they average 470 g, is the bakery short-changing customers, or did you happen to pick light ones? The one-sample t-test compares your sample's mean with the claimed value.
+
+**Remember:** one-sample t = your mean versus a fixed benchmark.
+:::
+
 $$t = \frac{\bar{x} - \mu_0}{s / \sqrt{n}}, \qquad df = n - 1$$
 
 
@@ -106,6 +112,12 @@ Six values tested against 8.
 
 Some textbooks teach a **z-test** first, dividing by $\sigma / \sqrt{n}$ and comparing with the normal curve. That's only correct if you **know** the population SD $\sigma$, which almost never happens with real data. As soon as you estimate the SD from your sample, the right reference is the t distribution, **at every sample size**. The old rule "use z when n > 30" comes from the days of printed tables; with software, there's no reason to switch. Use t.
 
+::: {.box .analogy}
+A z-test assumes you know exactly how much loaves vary in weight, as if the bakery handed you the true number. You almost never have that. You estimate the spread from your sample, and the t distribution adds the extra width that guesswork deserves.
+
+**Remember:** estimated SD → t-test, at any sample size.
+:::
+
 ::: {.box .worked}
 **Problem.** For the same six students, compare the p-value using the normal distribution ($z$) with the $t$ distribution, both for a statistic of −2.2.
 
@@ -146,6 +158,12 @@ Some textbooks teach a **z-test** first, dividing by $\sigma / \sqrt{n}$ and com
 ## The paired t-test: the same people twice
 
 When each person is measured twice (before and after), the two sets of scores are linked: a student who knew a lot in September probably still knows a lot in May. The paired t-test uses that link. It works on each person's **difference**:
+
+::: {.box .analogy}
+Think of weighing yourself before and after a vacation. What matters is **your** change, not how your weight compares with other people's. The paired t-test looks at each person's own before-to-after change, which removes the big differences between people.
+
+**Remember:** paired = the same people measured twice; test each person's change.
+:::
 
 $$d_i = \text{after}_i - \text{before}_i, \qquad t = \frac{\bar{d}}{s_d / \sqrt{n}}, \qquad df = n - 1$$
 
@@ -263,6 +281,12 @@ mean difference
 ## The independent-samples t-test: two separate groups
 
 To compare two different groups of people, divide the difference in means by its standard error. There are two versions.
+
+::: {.box .analogy}
+Two different classes take the same test. You compare their averages, but students in each class vary a lot, so you need to know whether the gap between classes is big compared with that variation. Welch's version doesn't assume the two classes vary by the same amount.
+
+**Remember:** independent t = two different groups; use Welch unless you have a reason not to.
+:::
 
 **Student's t-test** assumes both groups have the same population variance and pools them:
 
@@ -394,6 +418,12 @@ Two vectors give a two-group (Welch) t-test.
 
 The t statistic grows with sample size, so it doesn't tell you how big the effect is. **Cohen's d** expresses the difference in standard deviation units:
 
+::: {.box .analogy}
+Cohen's d is like measuring a height difference in "head heights" instead of inches. Saying one group is "half a head taller" means something whether you're comparing kids or giraffes. d expresses the gap in SD units, so effects from different scales can be compared.
+
+**Remember:** d = difference in means ÷ SD. About 0.2 is small, 0.5 medium and 0.8 large.
+:::
+
 $$d = \frac{\bar{x}_1 - \bar{x}_2}{s_p}$$
 
 
@@ -457,6 +487,12 @@ Two notes. In small samples, d slightly overestimates; **Hedges' g** applies a s
 
 t-tests assume:
 
+::: {.box .analogy}
+Assumptions are like the conditions on a warranty: "valid if used indoors, not dropped." The t-test's guarantee (correct p-values) holds when the observations are independent and the data aren't wildly skewed in small samples. Break the conditions and the guarantee may not hold.
+
+**Remember:** check independence first, then shape (especially in small samples).
+:::
+
 1. **Independence.** The most important assumption and the one no test can check for you. Students in the same school or class are not independent; Chapter 20 shows how to handle that.
 2. **Roughly normal sampling distribution of the mean.** Not that the raw data are perfectly normal! For moderate or large samples, the central limit theorem takes care of this (Chapter 9). With small samples, look at the data for strong skew or outliers.
 3. **Equal variances** (Student's test only). Welch's test doesn't need it, which is another reason to use Welch.
@@ -506,6 +542,12 @@ Two Q-Q plots side by side (`par(mfrow = c(1, 2))`). `qqnorm()` plots the points
 ### Normality tests: use with caution
 
 The **Shapiro–Wilk test** tests whether data come from a normal distribution:
+
+::: {.box .analogy}
+A normality test is like a metal detector that gets more sensitive the more people walk through. With big samples it beeps at tiny harmless differences; with small samples it misses real problems. That's backwards from what you need, so look at plots instead.
+
+**Remember:** judge normality with plots, not just a test's p-value.
+:::
 
 
 
@@ -577,6 +619,12 @@ shapiro.test(rgamma(5000, shape = 20))$p.value
 ## When assumptions fail: rank-based tests
 
 For small samples with strong skew or outliers, **rank-based** (nonparametric) tests are a sturdy alternative. They replace each value with its rank (1st, 2nd, 3rd...), so extreme values can't dominate.
+
+::: {.box .analogy}
+Rank tests are like judging a race by finishing places instead of times. One runner who takes three hours can't distort the comparison: they're simply last.
+
+**Remember:** rank-based tests swap values for ranks, so outliers lose their pull.
+:::
 
 - **Wilcoxon rank-sum test** (also called Mann–Whitney): two independent groups. It asks whether values in one group tend to be larger than in the other.
 - **Wilcoxon signed-rank test**: paired data or one sample.
@@ -662,36 +710,119 @@ The rank test on two small groups.
 **Answer:** W = 5, p = 0.15: no clear difference with groups this small.
 :::
 
-## Reporting a t-test
+## Reading the output and writing it in APA 7
 
-A complete report includes the means and SDs, the test, the effect size and the confidence interval:
 
-> Students in CRMHL schools reported greater willingness to seek help (M = 5.06, SD = 1.23) than students in control schools (M = 4.47, SD = 1.29), Welch's *t*(533) = 5.45, *p* < .001, *d* = 0.47, 95% CI for the difference [0.38, 0.81].
+
+
+
+The general layout of a test printout is in Chapter 10. Here are the three *t*-test outputs you'll meet, and how each becomes an APA sentence.
+
+### Independent-samples *t* test
 
 
 
 ```{.r}
-tapply(survey$help_intent, survey$condition, function(x) round(c(M = mean(x, na.rm = TRUE), SD = sd(x, na.rm = TRUE)), 2))
+t.test(help_intent ~ condition, data = d12)
 ```
 
 
 
 ```{.output}
-$control
-   M   SD 
-4.47 1.29 
 
-$CRMHL
-   M   SD 
-5.06 1.23 
+	Welch Two Sample t-test
+
+data:  help_intent by condition
+t = -5.4515, df = 532.87, p-value = 7.648e-08
+alternative hypothesis: true difference in means between group control and group CRMHL is not equal to 0
+95 percent confidence interval:
+ -0.8081126 -0.3799885
+sample estimates:
+mean in group control   mean in group CRMHL 
+             4.470588              5.064639 
 ```
 
 
 
-::: {.box .code}
-`tapply()` runs a small function on each group's scores; the function returns the mean (`M`) and SD, rounded to 2 decimals, ready for a write-up.
+| What R prints | What it means | In APA |
+|---|---|---|
+| `Welch Two Sample t-test` | Welch's version (doesn't assume equal SDs), R's default | "Welch's *t*" |
+| `t = -5.45` | Signal ÷ noise. Negative because R subtracts CRMHL **from** control (control is listed first) | *t* = 5.45 with the direction in words |
+| `df = 532.87` | Welch's adjusted df (has decimals) | *t*(532.87) |
+| `p-value = 7.648e-08` | 0.00000007648 | *p* < .001 |
+| `95 percent confidence interval: -0.81 -0.38` | CI for control − CRMHL | Flip the signs if you describe CRMHL − control: [0.38, 0.81] |
+| `mean in group control 4.47 … CRMHL 5.06` | Group means | *M* for each group |
+
+R doesn't print the SDs or Cohen's *d*. Get them yourself (the SDs with `tapply()`, *d* as shown earlier in this chapter).
+
+::: {.box .apa}
+Students in CRMHL schools reported greater willingness to seek help (*M* = 5.06, *SD* = 1.23) than students in control schools (*M* = 4.47, *SD* = 1.29), Welch's *t*(532.87) = 5.45, *p* < .001, *d* = 0.47, 95% CI for the difference [0.38, 0.81].
 :::
 
+### Paired *t* test
+
+
+
+```{.r}
+t.test(pp$mhl_post, pp$mhl_pre, paired = TRUE)
+```
+
+
+
+```{.output}
+
+	Paired t-test
+
+data:  pp$mhl_post and pp$mhl_pre
+t = 14.741, df = 563, p-value < 2.2e-16
+alternative hypothesis: true mean difference is not equal to 0
+95 percent confidence interval:
+ 1.252491 1.637580
+sample estimates:
+mean difference 
+       1.445035 
+```
+
+
+
+The printout has one estimate, the **mean difference** (after − before), because a paired test works on each student's change. The df is *n* − 1. The effect size for paired data is often written *d*~z~: the mean difference ÷ the SD of the differences.
+
+::: {.box .apa}
+Mental health literacy scores rose from before the program (*M* = 9.83, *SD* = 2.93) to after it (*M* = 11.28, *SD* = 3.67), a mean increase of 1.45 points, 95% CI [1.25, 1.64], paired *t*(563) = 14.74, *p* < .001, *d*~z~ = 0.62.
+:::
+
+### Rank-based test: Wilcoxon–Mann–Whitney
+
+
+
+```{.r}
+wilcox.test(counselor_visits ~ condition, data = d12)
+```
+
+
+
+```{.output}
+
+	Wilcoxon rank sum test with continuity correction
+
+data:  counselor_visits by condition
+W = 43970, p-value = 0.595
+alternative hypothesis: true location shift is not equal to 0
+```
+
+
+
+The statistic is *W* (some software calls the same test *U*). Report **medians**, because the test compares ranks. When most values are 0, as here, adding the means helps readers see the shape:
+
+::: {.box .apa}
+Counselor visits did not differ significantly between control (*Mdn* = 0, *M* = 1.28) and CRMHL schools (*Mdn* = 0, *M* = 1.45), Wilcoxon rank-sum *W* = 43,970, *p* = .595.
+:::
+
+::: {.box .papers}
+The Guide Cymru trial reported its *t* tests in nearly the same pattern: "*t*(755) = 8.22, *p* < 0.001, *g* = 0.32, 95% CI [0.24,0.40]" (Simkiss et al., 2023). Two small differences from APA 7: APA drops the leading zero on *p* (*p* < .001), and puts a space after the comma inside the brackets. Hedges' *g* is a version of *d* corrected for small samples; it is reported the same way.
+:::
+
+### Practice
 
 ::: {.box .worked}
 **Problem.** Write the results sentence for the paired example above (before mean 3.8, after mean 2.8, t(4) = 3.16, p = .034, 95% CI 0.12 to 1.88).
@@ -699,8 +830,14 @@ $CRMHL
 1. Say what was compared and the direction.
 2. Give the means, test, df, p and the CI of the difference.
 
-**Answer:** "Stigma was lower after the program (M = 2.8) than before (M = 3.8), a mean decrease of 1.0 point, 95% CI [0.12, 1.88], paired *t*(4) = 3.16, *p* = .034."
+**Answer:** "Stigma was lower after the program (*M* = 2.80) than before (*M* = 3.80), a mean decrease of 1.00 point, 95% CI [0.12, 1.88], paired *t*(4) = 3.16, *p* = .034." Every symbol is italic, the means keep two decimals, and the CI is in brackets.
 :::
+
+### Sources for this section
+
+American Psychological Association. (2020). *Publication manual of the American Psychological Association* (7th ed.). https://doi.org/10.1037/0000165-000
+
+Simkiss, N. J., Gray, N. S., Kemp, A. H., Dunne, C., & Snowden, R. J. (2023). A randomised controlled trial evaluating the Guide Cymru mental health literacy intervention programme in year 9 (age 13–14) school pupils in Wales. *BMC Public Health, 23*, Article 1062. https://doi.org/10.1186/s12889-023-15922-2
 
 ## Summary
 

@@ -47,6 +47,12 @@ Thirty-six students have no post-test at all (they left or were absent), and ano
 **The names are confusing.** "Missing at random" does **not** mean "random". It means "random **once you account for the variables you have**". You can never fully prove MAR versus MNAR from the data, because the evidence would be in the values you don't have.
 :::
 
+::: {.box .analogy}
+Think of a teacher collecting homework. **MCAR:** a few pages blew out the window, totally at random. **MAR:** students on the late bus missed collection; that's explained by something you know (bus schedules). **MNAR:** students who didn't finish hid their homework, so whether it's missing depends on the very thing you wanted to measure.
+
+**Remember:** MCAR = pure chance; MAR = explained by what you've measured; MNAR = depends on the missing value itself.
+:::
+
 ::: {.box .worked}
 **Problem.** Classify each: (a) a server crash deleted a random 5% of surveys; (b) students with lower family support skipped more items, and you measured family support; (c) students with the most stigma skipped the stigma items.
 
@@ -60,6 +66,12 @@ Thirty-six students have no post-test at all (they left or were absent), and ano
 ## Who is missing?
 
 You **can** check whether missingness is related to observed variables. Let's model whether a student skipped the help-seeking items:
+
+::: {.box .analogy}
+It's like a detective checking who skipped a meeting. You can't ask the absent people why, but you can see whether they share something you know about them, such as all working night shifts.
+
+**Remember:** model who is missing from what you **do** know; it can show MAR, but it can never rule out MNAR.
+:::
 
 ```{r}
 pres <- subset(survey, !is.na(stigma_post))           # students who took the post-test
@@ -93,6 +105,12 @@ Students with **lower family support** were more likely to skip (and skipping di
 - **Mean imputation** (filling holes with the average): keeps the mean but **shrinks** the spread and weakens correlations, making results look more certain than they are.
 - **Last observation carried forward**: assumes nothing changed after a student left, which is rarely true.
 - **Silently dropping** cases without saying how many or checking who they were.
+
+::: {.box .analogy}
+Mean imputation is like filling empty seats in a class photo with cardboard cutouts of the average student. The class looks full, but everyone suddenly looks more alike than they really are, so the spread (and the uncertainty) shrinks.
+
+**Remember:** filling with the mean shrinks the SD and makes results look more certain than they are.
+:::
 
 ```{r}
 x <- survey$help_intent
@@ -129,6 +147,12 @@ SD before and after filling two blanks with the mean (4).
 ## Multiple imputation
 
 **Multiple imputation** (MI) fills each hole with a plausible value **predicted** from the other variables, plus random noise that reflects uncertainty. It does this several times (say 20), creating 20 complete data sets. You analyse each one and **pool** the results with **Rubin's rules**, so the final standard errors include the extra uncertainty from not knowing the missing values.
+
+::: {.box .analogy}
+Imagine guessing what an absent student would have answered, but doing it 20 times with slightly different, reasonable guesses. If your conclusion holds across all 20 versions, it doesn't hinge on one particular guess. Pooling the 20 results builds that uncertainty into your final answer.
+
+**Remember:** multiple imputation = many plausible fill-ins, analyze each, pool with Rubin's rules.
+:::
 
 ```{r mi_diagram, echo=FALSE, fig.width=9, fig.height=2.6, fig.cap="Multiple imputation in three steps: impute several times, analyse each completed data set, pool the results."}
 b <- data.frame(x = c(0.5, 2.5, 2.5, 2.5, 4.5, 4.5, 4.5, 6.5), y = c(1, 1.8, 1, 0.2, 1.8, 1, 0.2, 1),
@@ -185,6 +209,12 @@ Neither method rescues MNAR data. For that, run **sensitivity analyses**: "if th
 ## Measurement reliability: is the measure consistent?
 
 Stigma was measured with four items, each rated 1–5. The score is their average. **Reliability** asks how much of the score is consistent signal and how much is random noise. A common index of **internal consistency** is **Cronbach's alpha**:
+
+::: {.box .analogy}
+Think of four friends rating the same movie. If they mostly agree, their average rating is trustworthy. If they're all over the place, the average is mostly noise. Cronbach's alpha asks how much four items "agree" about the same student's stigma.
+
+**Remember:** alpha = how consistently the items measure the same thing; about .70 or above is usually acceptable.
+:::
 
 $$\alpha = \frac{k}{k - 1}\left(1 - \frac{\sum s^2_{\text{item}}}{s^2_{\text{total}}}\right)$$
 
@@ -248,12 +278,18 @@ psych::alpha(items3)$total$raw_alpha
 `psych::alpha()` computes alpha; `$total$raw_alpha` pulls out just the alpha value.
 
 
-**Answer:** α = 0.82, good internal consistency.
+**Answer:** α = .82, good internal consistency. (APA drops the leading zero because α can't exceed 1, even though R prints 0.82.)
 :::
 
 ## Validity: does it measure the right thing?
 
 A bathroom scale that always reads 5 pounds too heavy is **reliable** (consistent) but not **valid** (accurate). Types of validity evidence:
+
+::: {.box .analogy}
+The darts picture again: reliability is whether your darts land close together; validity is whether they land on the bullseye. A tight cluster in the wrong spot is reliable but not valid.
+
+**Remember:** reliable = consistent; valid = measuring what you intended. You need both.
+:::
 
 - **Content validity**: do the items cover what "stigma" means? Ask experts and the community.
 - **Construct validity**: does the score relate to other measures as theory predicts? Stigma should correlate negatively with willingness to seek help (**convergent/predictive**) and weakly with unrelated things like sleep (**discriminant**).
@@ -282,6 +318,12 @@ Correlate stigma with two other variables at once. `use = "pairwise"` uses every
 ## Factor analysis and latent variables
 
 A **latent variable** is something you can't observe directly (stigma, anxiety, motivation) but that causes the answers you can observe. **Factor analysis** models each item as a **loading** times the latent factor, plus item-specific error.
+
+::: {.box .analogy}
+A latent variable is like the wind. You can't see it directly, but you see trees bending, flags flying and leaves swirling. Factor analysis looks at the "trees" (the item answers) and works out the "wind" (stigma) that's moving them together.
+
+**Remember:** a latent factor is the hidden cause of the items moving together; loadings show how strongly each item follows it.
+:::
 
 - **Exploratory factor analysis** (EFA): "How many factors are in these items, and which items go together?"
 - **Confirmatory factor analysis** (CFA): "Does my theory about which items measure which factor fit the data?"
@@ -333,6 +375,12 @@ These are rules of thumb, not laws. Here the one-factor model fits very well.
 
 **SEM** combines a measurement model (factors) with a **structural** model (regressions among the factors and other variables). Its big advantage: relationships between **latent** variables are corrected for measurement error, so they're not weakened by noisy items.
 
+::: {.box .analogy}
+SEM is like listening to a song through a filter that removes the static. Relationships between noisy item averages are muffled by measurement error; SEM estimates the relationships between the "clean" latent variables.
+
+**Remember:** SEM = factor analysis + regression, with measurement error accounted for.
+:::
+
 Does the program lower **latent** stigma, and does latent stigma predict willingness to seek help?
 
 ```{r}
@@ -383,6 +431,85 @@ Note `missing = "fiml"`: every student contributes whatever data they have (see 
 
 **Answer:** The program raises willingness by about 0.61 points in total, roughly two-thirds of it through lower stigma (if the model's causal assumptions hold).
 :::
+
+## Reading the output and writing it in APA 7
+
+```{r apa-helpers, include=FALSE}
+f  <- function(x, k = 2) gsub("-", "−", formatC(x, format = "f", digits = k))
+nz <- function(x, k = 2) sub("^(−?)0\\.", "\\1.", f(x, k))
+pv <- function(p) if (p < .001) "< .001" else paste("=", nz(p, 3))
+```
+
+```{r apa21-setup, include=FALSE}
+al21 <- a$total$raw_alpha
+fm21 <- fitMeasures(cfa_fit, c("chisq", "df", "pvalue", "cfi", "tli", "rmsea", "srmr"))
+ld21 <- standardizedSolution(cfa_fit)[1:4, "est.std"]
+pe21 <- pe[pe$label %in% c("a", "b", "c", "indirect"), ]
+rownames(pe21) <- pe21$label
+pl21 <- summary(pooled)
+```
+
+This chapter's methods produce several kinds of output. Here's how each is usually reported.
+
+### Missing data and multiple imputation
+
+Readers need to know **how much** was missing, **what you did** about it and **what software** did it. JARS-Quant lists missing-data handling among the things every quantitative paper should report (Appelbaum et al., 2018).
+
+::: {.box .apa}
+Willingness to seek help was missing for `r sum(is.na(survey$help_intent))` of `r nrow(survey)` students (`r round(100 * mean(is.na(survey$help_intent)))`%). Missing values were handled with multiple imputation (20 imputations, mice package), and estimates were pooled with Rubin's rules. CRMHL students reported greater willingness than control students, *b* = `r f(pl21$estimate[2])`, *SE* = `r f(pl21$std.error[2])`, *p* `r pv(pl21$p.value[2])`; a complete-case analysis gave similar results.
+:::
+
+### Reliability: Cronbach's alpha
+
+`psych::alpha()` prints `raw_alpha` and `std.alpha` (alpha computed on standardized items) near the top. Report `raw_alpha` unless you averaged standardized items.
+
+::: {.box .apa}
+The four stigma items showed good internal consistency in this sample, α = `r nz(al21)`.
+:::
+
+α is Greek (not italic) and can't exceed 1, so no leading zero, even though R prints `0.8`. Report it for **your** sample, not just the value from the scale's original paper.
+
+### Confirmatory factor analysis fit
+
+```{r apa21-fit}
+round(fitMeasures(cfa_fit, c("chisq", "df", "pvalue", "cfi", "tli", "rmsea", "srmr")), 3)
+```
+
+| What R prints | What it means | In APA |
+|---|---|---|
+| `chisq`, `df`, `pvalue` | Test of exact fit; non-significant means the model reproduces the data well | χ²(2) = 0.48, *p* = .785 |
+| `cfi` | Comparative fit index; ≥ .95 is good | CFI = 1.00 |
+| `tli` | Tucker–Lewis index; can go slightly above 1 | TLI = 1.01 (can exceed 1, so keep the zero) |
+| `rmsea` | Root mean square error of approximation; ≤ .06 is good | RMSEA = .00 |
+| `srmr` | Standardized root mean square residual; ≤ .08 is good | SRMR = .00 |
+
+APA's statistics guide says to define abbreviations like CFA, RMSEA and SEM the first time you use them; common symbols like *M*, *SD* and *p* don't need defining (APA, 2022). The fit-index names are abbreviations, not symbols, so they aren't italic.
+
+::: {.box .apa}
+A one-factor confirmatory factor analysis (CFA) of the four stigma items fit the data well, χ²(`r fm21["df"]`) = `r f(fm21["chisq"])`, *p* `r pv(fm21["pvalue"])`, comparative fit index (CFI) = `r f(fm21["cfi"])`, Tucker–Lewis index (TLI) = `r f(fm21["tli"])`, root mean square error of approximation (RMSEA) = `r nz(fm21["rmsea"])`, standardized root mean square residual (SRMR) = `r nz(fm21["srmr"])`. Standardized loadings ranged from `r nz(min(ld21))` to `r nz(max(ld21))`.
+:::
+
+### Structural equation model with an indirect effect
+
+lavaan's `parameterEstimates()` prints `pvalue` as `0.00` when it's tiny. That isn't zero: write *p* < .001.
+
+::: {.box .apa}
+In a structural equation model (SEM) with full-information maximum likelihood, the program was associated with lower latent stigma, *b* = `r f(pe21["a", "est"])`, 95% CI [`r f(pe21["a", "ci.lower"])`, `r f(pe21["a", "ci.upper"])`], and lower stigma with greater willingness to seek help, *b* = `r f(pe21["b", "est"])`, 95% CI [`r f(pe21["b", "ci.lower"])`, `r f(pe21["b", "ci.upper"])`]. The indirect effect of the program on willingness through stigma was `r f(pe21["indirect", "est"])`, 95% CI [`r f(pe21["indirect", "ci.lower"])`, `r f(pe21["indirect", "ci.upper"])`], and the direct effect was `r f(pe21["c", "est"])`, 95% CI [`r f(pe21["c", "ci.lower"])`, `r f(pe21["c", "ci.upper"])`].
+:::
+
+::: {.box .papers}
+Published papers often write α with a leading zero. A Canadian school study reported "α = 0.77" (Doan et al., 2020); in APA 7 that's α = .77. The fix is small, but reviewers notice it.
+:::
+
+### Sources for this section
+
+American Psychological Association. (2020). *Publication manual of the American Psychological Association* (7th ed.). https://doi.org/10.1037/0000165-000
+
+American Psychological Association. (2022). *APA Style numbers and statistics guide*. https://apastyle.apa.org/instructional-aids/numbers-statistics-guide.pdf
+
+Appelbaum, M., Cooper, H., Kline, R. B., Mayo-Wilson, E., Nezu, A. M., & Rao, S. M. (2018). Journal article reporting standards for quantitative research in psychology: The APA Publications and Communications Board task force report. *American Psychologist, 73*(1), 3–25. https://doi.org/10.1037/amp0000191
+
+Doan, N., Patte, K. A., Ferro, M. A., & Leatherdale, S. T. (2020). Reluctancy towards help-seeking for mental health concerns at secondary school among students in the COMPASS study. *International Journal of Environmental Research and Public Health, 17*(19), Article 7128. https://doi.org/10.3390/ijerph17197128
 
 ## Summary
 

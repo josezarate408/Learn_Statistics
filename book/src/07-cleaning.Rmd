@@ -12,6 +12,12 @@ Researchers often say that **80% of data analysis is cleaning**. This chapter wa
 
 You can't fix everything at once, because some steps depend on others. You can't find duplicate students until their IDs are written the same way, and you can't turn "8 hrs" into a number until you've stripped the text. Here's a reliable order:
 
+::: {.box .analogy}
+Cleaning data is like doing laundry. You sort before you wash, wash before you dry, and dry before you fold. Fold first and you'll fold wet clothes. In the same way, you can't find duplicate students until their IDs are written the same way.
+
+**Remember:** clean in order: import, keep the right people, protect privacy, fix text, fix types, fix missing and impossible values, build variables, check and save.
+:::
+
 1. **Import and look**: read the file, remove junk rows, tidy the column names.
 2. **Keep the right people**: drop test runs and people who didn't consent; resolve duplicates.
 3. **Protect privacy**: remove names and other identifying details.
@@ -120,6 +126,12 @@ grepl("hrs", c("8 hrs", "7.5"))   # does each entry contain "hrs"?
 
 Our raw file is an export from an online survey platform, the kind of file Qualtrics produces. Those platforms add two extra rows under the column names (the full question text and some internal IDs). If you read the file normally, R sees text in every column and stores all the numbers as text. So we read everything as text first and convert later, on purpose:
 
+::: {.box .analogy}
+Reading everything as text first is like unpacking a moving box onto the floor before putting things away. You see exactly what arrived, including the packing slips (the extra header rows), before deciding where each thing goes.
+
+**Remember:** read it as text, look at it, then convert.
+:::
+
 ```{r}
 raw <- read.csv("school_survey_raw.csv", colClasses = "character")
 dim(raw)
@@ -187,6 +199,12 @@ as.numeric(age)
 
 Survey platforms record "previews" when researchers test the survey, and some students decline consent. Neither belongs in the data:
 
+::: {.box .analogy}
+Preview responses are like rehearsal photos on a wedding photographer's camera: useful for testing the lights, but they don't belong in the wedding album. Students who said no to consent asked not to be in the album at all.
+
+**Remember:** remove test runs and non-consenters before anything else.
+:::
+
 ```{r}
 table(raw$status)
 table(raw$consent)
@@ -229,6 +247,12 @@ raw_ex[keep, ]
 ### Making IDs match
 
 Student IDs were typed by hand, so the same student might appear as `ID007`, `id007` or `ID7`. R sees those as three different people. Pull out just the digits and rebuild every ID in one format:
+
+::: {.box .analogy}
+"ID007," "id007" and "ID7" are like one person writing their name as "Jo," "JO" and "Josephine" on three sign-in sheets. A human knows it's the same person; a computer sees three strangers. Rewriting every ID in one format is giving everyone the same name tag.
+
+**Remember:** standardize IDs before you look for duplicates.
+:::
 
 ```{r}
 head(unique(d$student_id), 12)
@@ -285,6 +309,12 @@ Inside out: `gsub()` deletes non-digits, `as.integer()` makes numbers, and `spri
 
 Some students started the survey, stopped, and started again. Never let R pick which copy to keep at random. Decide a rule and write it down. Ours: **keep the finished submission; if there are several, keep the latest.**
 
+::: {.box .analogy}
+Think of a student who hands in an essay twice. The teacher needs a rule ("grade the final version") written down **before** reading either one, or the choice could be swayed by which version scores better.
+
+**Remember:** decide the duplicate rule first, write it down, then apply it.
+:::
+
 ```{r}
 d <- d[order(d$student_id, -(d$finished == "True"), -as.numeric(as.POSIXct(d$startdate))), ]
 d <- d[!duplicated(d$student_id), ]
@@ -331,6 +361,12 @@ resp[!duplicated(resp$id), ]
 
 Analysis files shouldn't contain names or anything else that identifies a person. Drop the direct identifiers:
 
+::: {.box .analogy}
+It's like blacking out names on a document before passing it around the office. The information you need for the analysis stays; anything that could point to a real person goes.
+
+**Remember:** the analysis file should never be able to identify anyone.
+:::
+
 ```{r}
 d$first_name <- NULL
 d$responseid <- NULL
@@ -373,6 +409,12 @@ Patterns never catch everything, so read open-text answers yourself before shari
 ## Step 4: Make text consistent
 
 Free-typed categories come in every flavor:
+
+::: {.box .analogy}
+Free-typed answers are like a stack of mail addressed to "St.," "Street" and "street" for the same road. The post office has to recognize they're all one place. Recoding to one spelling is that sorting step.
+
+**Remember:** one category, one spelling.
+:::
 
 ```{r}
 table(d$gender)
@@ -444,6 +486,12 @@ table(g)
 ## Step 5: Fix types
 
 Now turn text into numbers. Most columns are easy, but sleep has entries like "8.7 hrs". Strip everything that isn't a digit or a decimal point, then convert:
+
+::: {.box .analogy}
+"8.7 hrs" is like a price tag still stuck to a can: you can't add up prices while the tags have dollar signs and words on them. Peel off the letters and what's left is a number R can do math with.
+
+**Remember:** strip the words, then convert to numbers.
+:::
 
 ```{r}
 d$sleep[grepl("hrs", d$sleep)][1:4]
@@ -521,6 +569,12 @@ as.numeric(gsub(",", ".", s))       # replace comma decimals first
 
 Survey programs often record "skipped" as a code like −99. To R, −99 is a perfectly good number, and it will drag every average down. Turn the codes into real missing values:
 
+::: {.box .analogy}
+−99 is like writing "0" on a test for a student who was absent. Averaged in, it makes the class look worse than it is. The honest record is "absent" (`NA`), not a fake score.
+
+**Remember:** turn missing codes into `NA` before you calculate anything.
+:::
+
 ```{r}
 sum(d$q12_1 == -99, na.rm = TRUE)
 d[num_cols] <- lapply(d[num_cols], function(x) ifelse(x == -99, NA, x))
@@ -560,6 +614,12 @@ mean(fs, na.rm = TRUE)
 ### Range checks
 
 A **range check** compares each variable's smallest and largest values with what's possible. This one step catches most data errors:
+
+::: {.box .analogy}
+It's the "does this make sense?" check a pharmacist does: a dose ten times larger than normal gets a phone call, even if the handwriting is perfect. A student reporting 25 hours of sleep gets the same treatment.
+
+**Remember:** compare every min and max with what's possible.
+:::
 
 ```{r}
 sapply(d[, c("sleep", "famsupport", "q12_1", "q12_2", "q12_3", "q12_4", "helpintent", "mhl_post")],
@@ -621,6 +681,12 @@ The test `(r < 1 | r > 5)` is TRUE for values outside 1–5, and `which()` gives
 
 Most stigma items are worded so that **higher = more stigma** ("Mental health problems are a sign of weakness"). Item 3 is worded the opposite way ("People with mental health problems deserve respect"), so a 5 there means *low* stigma. Before averaging, flip it so it points the same way as the others. On a scale from 1 to 5:
 
+::: {.box .analogy}
+Imagine a survey where most questions ask "How hot is it?" and one asks "How cold is it?" A 5 on the cold question means the **opposite** of a 5 on the others. Flipping it (6 − score) makes all the questions point the same way before you add them up.
+
+**Remember:** flip the odd-one-out items so high always means the same thing.
+:::
+
 $$x_{\text{reversed}} = (\text{max} + \text{min}) - x = 6 - x$$
 
 So 1 becomes 5, 2 becomes 4, 3 stays 3, and so on.
@@ -661,6 +727,12 @@ item3 <- c(5, 4, 1, 3)
 ### Scale scores with a missing-item rule
 
 The stigma score is the average of the four items. What if a student skipped one? A common rule: **average the answered items, but only if at least 75% were answered** (here, at least 3 of 4). Decide the rule before you look at results.
+
+::: {.box .analogy}
+Think of grading a student who missed one of four quizzes. Averaging the three they took is fair. Averaging one quiz would be a guess. The "at least 3 of 4" rule draws that line in advance.
+
+**Remember:** average the answered items, but only if enough were answered.
+:::
 
 ```{r}
 items <- d[, c("q12_1", "q12_2", "q12_3r", "q12_4")]
@@ -708,6 +780,12 @@ cbind(n_ans, score)
 
 Some students click through without reading. Two simple flags:
 
+::: {.box .analogy}
+An attention check is like a "please press the red button" sign on a factory line: if someone presses green, they weren't reading. A survey finished in a third of the typical time is like reading a novel in ten minutes.
+
+**Remember:** flag careless responders, then decide and report what you did.
+:::
+
 - An **attention check**: a question like "Choose 'Agree' for this item" (here `q13_attn`, where the right answer is 4).
 - **Speeding**: finishing much faster than everyone else, for example in less than a third of the median time.
 
@@ -748,6 +826,12 @@ resp
 ## Step 8: Check and save
 
 Write your rules as checks that stop the script if they're broken. `stopifnot()` does nothing when everything is fine and throws an error when something isn't:
+
+::: {.box .analogy}
+`stopifnot()` is a smoke detector for your script. It stays silent while everything is fine and goes off the moment a rule is broken, so problems can't slip through quietly.
+
+**Remember:** write your rules as checks that stop the script.
+:::
 
 ```{r}
 stopifnot(
@@ -810,6 +894,12 @@ write.csv(clean, "data/school_survey_clean.csv", row.names = FALSE)
 
 Clean data can still contain surprises. Three kinds of unusual values are often lumped together as "outliers," but they need different treatment:
 
+::: {.box .analogy}
+Three different visitors can set off the same motion sensor: a burglar (a data error), the cat (a real but unusual value) and a neighbor who wandered into the wrong yard (someone outside your population). They need very different responses.
+
+**Remember:** find out **why** a value is unusual before deciding what to do.
+:::
+
 | Kind | Example | What to do |
 |---|---|---|
 | **Error** | Sleep of 71 hours; a 7 on a 1–5 scale | Fix if you can; otherwise set to `NA` |
@@ -821,6 +911,12 @@ Statistics can **flag** unusual values. Only you, with knowledge of how the data
 ### Flagging outliers with z-scores
 
 One rule flags any value more than 3 standard deviations from the mean ($|z| > 3$). It has a sneaky weakness: outliers inflate the standard deviation, which shrinks their own z-scores, so extreme values can hide themselves.
+
+::: {.box .analogy}
+It's like judging how loud someone is by comparing them with the room's average noise, when that person is the one making the room noisy. The loud voice raises the average and the spread, so it doesn't look as loud as it is.
+
+**Remember:** extreme values inflate the SD and can hide from the z-score rule.
+:::
 
 ```{r}
 rt <- c(410, 455, 470, 480, 495, 505, 520, 530, 560, 880, 1650)   # reaction times (ms)
@@ -862,6 +958,12 @@ The z-score formula applied to all six times at once, rounded to 2 decimals.
 ### Tukey's fences
 
 A sturdier rule uses quartiles, which extreme values barely move. Flag anything more than 1.5 IQRs beyond the box:
+
+::: {.box .analogy}
+Fences are built from the quartiles, the middle of the crowd, which a few extreme values barely move. It's like marking a playground boundary from where most kids actually play, not from where one kid wandered off.
+
+**Remember:** flag anything more than 1.5 IQRs beyond the box.
+:::
 
 $$\text{lower fence} = Q_1 - 1.5 \times \text{IQR} \qquad \text{upper fence} = Q_3 + 1.5 \times \text{IQR}$$
 
@@ -919,6 +1021,12 @@ c(lower = qs[[1]] - 1.5 * IQR(rt_ex), upper = qs[[2]] + 1.5 * IQR(rt_ex))
 
 Investigate first (check the original records). Then choose and **document** one of: correct the error, set it to missing, keep it and use methods that resist extremes (medians, rank-based tests), or **winsorize** (replace the extreme with the fence value). The most convincing approach is a **sensitivity analysis**: run your analysis with and without the flagged values and report both.
 
+::: {.box .analogy}
+A sensitivity analysis is like checking a recipe with and without the questionable ingredient. If the cake turns out the same either way, the ingredient didn't matter. If it changes, you tell people.
+
+**Remember:** run it both ways and report whether the conclusion changes.
+:::
+
 ::: {.box .mistake}
 Never decide which outliers to remove **after** seeing which choice gives the result you wanted. That's one of the most common forms of p-hacking (Chapter 18). Write your outlier rules before you analyze the outcomes.
 :::
@@ -936,6 +1044,12 @@ Never decide which outliers to remove **after** seeing which choice gives the re
 ## Missing data: why it matters
 
 Students are absent on survey day, skip questions, or change schools. Missing data cause two problems: you lose information (smaller samples, less precision), and, worse, if the people with missing answers differ from everyone else, your results become **biased**.
+
+::: {.box .analogy}
+Imagine judging a restaurant only by the customers who answered a survey. If the unhappy ones walked out without answering, the restaurant looks better than it is. Missing data are dangerous when the missing people differ from the rest.
+
+**Remember:** the worry isn't how much is missing, but **who** is missing.
+:::
 
 Statisticians describe **why** data are missing in three ways:
 
@@ -1009,6 +1123,12 @@ tapply(svy$family_support, is.na(svy$help_intent), mean)
 ### Listwise deletion adds up
 
 Most R functions quietly drop any row with a missing value in any variable used, called **listwise deletion** or complete-case analysis. Each variable might only be missing a few percent, but the losses add up:
+
+::: {.box .analogy}
+It's like planning a group trip where anyone missing even one form is left behind. Each form is only missing for a few people, but different people miss different forms, so the bus leaves half empty.
+
+**Remember:** small amounts of missingness per variable can add up to a big loss of rows.
+:::
 
 ```{r}
 sum(complete.cases(clean[, c("stigma_post", "help_intent")]))

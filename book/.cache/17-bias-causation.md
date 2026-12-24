@@ -6,6 +6,12 @@ Every tool so far tells you whether two things are **related**. But the question
 
 When X and Y are correlated, there are several possible stories:
 
+::: {.box .analogy}
+Towns with more firefighters at a fire tend to have more damage. Firefighters don't cause damage: bigger fires bring more firefighters **and** cause more damage. A correlation can come from X causing Y, Y causing X, a third thing causing both, or plain chance.
+
+**Remember:** before you say "causes," rule out reverse direction, a third variable and chance.
+:::
+
 1. X causes Y.
 2. Y causes X (**reverse causation**): students who are struggling may visit the counselor more, so visits correlate with struggling, but visits don't cause struggling.
 3. Something else causes both (**confounding**).
@@ -27,6 +33,12 @@ Statistics can rule out story 4. The others need **design** and **thinking**.
 ## Confounding
 
 A **confounder** is a variable that affects both the "cause" and the "outcome", creating a link between them that isn't causal.
+
+::: {.box .analogy}
+Ice cream and drowning go up together because hot weather drives both. Hot weather is the **confounder**: it's connected to the "cause" and to the "outcome," so it builds a fake bridge between them.
+
+**Remember:** a confounder affects both the supposed cause and the outcome.
+:::
 
 ::: {.box .example}
 **Tutoring and grades.** Students who sign up for after-school tutoring get **lower** grades than students who don't. Does tutoring hurt? No: students who are already behind are the ones who sign up. "Being behind" causes both tutoring **and** low grades.
@@ -53,6 +65,12 @@ Compare the overall averages with the within-group comparisons.
 ### Manufacturing a fake effect
 
 Confounding can push either way. In the example above it made tutoring look harmful; here's a version where it makes tutoring look helpful. Let's build a world where tutoring has **no effect at all**, but more motivated students are more likely to sign up, and watch a fake effect appear.
+
+::: {.box .analogy}
+It's like a gym that advertises "our members are fitter than non-members." Of course they are: fit, motivated people are the ones who join. The gym may have done nothing.
+
+**Remember:** when people choose their own treatment, the choosers may differ before anything happens.
+:::
 
 
 
@@ -100,6 +118,12 @@ A naive comparison says tutoring adds about 5.3 points. All of it comes from mot
 
 If you **measured** the confounder, you can include it in a regression (Chapter 14) and compare students with the same motivation:
 
+::: {.box .analogy}
+Adjusting is comparing like with like: motivated tutored students with motivated untutored students, and unmotivated with unmotivated. It's comparing gym members with non-members **who exercise just as much**.
+
+**Remember:** adjusting compares people who are alike on the confounder, but only for confounders you measured.
+:::
+
 
 
 ```{.r}
@@ -139,6 +163,12 @@ Now the estimate is near zero, the true effect.
 
 A **causal diagram** (or **DAG**, directed acyclic graph) draws variables as boxes and causes as arrows. It helps you decide what to adjust for. Three basic shapes matter:
 
+::: {.box .analogy}
+A causal diagram is a map of pipes carrying water (association). A **fork** (a common cause) lets water flow between two variables, so you block it by adjusting. A **chain** (X → M → Y) carries X's effect through M. A **collider** (X → C ← Y) is a closed valve; adjusting for it **opens** it and creates a fake flow.
+
+**Remember:** adjust for forks; don't adjust for colliders or for the middle of a chain you want to keep.
+:::
+
 
 
 ![The three basic shapes. A confounder (left) causes both X and Y: adjust for it. A mediator (middle) is how X affects Y: don't adjust if you want X's total effect. A collider (right) is caused by both: never adjust for it, because doing so creates a false link.](figures/ch17-dags-1.png)
@@ -162,6 +192,12 @@ A **causal diagram** (or **DAG**, directed acyclic graph) draws variables as box
 ### Collider bias in action
 
 Suppose a selective program admits students whose test score **plus** essay score is high. In the general population, test scores and essays are unrelated. Among **admitted** students:
+
+::: {.box .analogy}
+Think of Hollywood actors: talent and good looks seem negatively related among famous actors. In the general public they're unrelated, but to become famous you usually need at least one, so among the famous, those with less of one tend to have more of the other. Selecting on a collider creates the pattern.
+
+**Remember:** selecting or adjusting on a common result of two variables can invent a relationship.
+:::
 
 
 
@@ -217,6 +253,12 @@ This is why "among college students, X and Y are negatively related" can be pure
 
 Randomly assigning who gets the treatment breaks **every** arrow into it. With randomization, motivation can't influence who gets tutoring, so there are no confounders, measured or unmeasured. Any difference afterwards (beyond chance) must be caused by the treatment. That's why **randomized controlled trials** are the strongest evidence for causation.
 
+::: {.box .analogy}
+Randomization is the coin flip at recess again: talent, motivation and everything you **didn't** measure get spread evenly across the teams. It's the only method that deals with confounders you never thought of.
+
+**Remember:** random assignment cuts every arrow into the treatment, even the invisible ones.
+:::
+
 In our survey, **schools** were randomly assigned to CRMHL or control, so the difference in stigma afterwards is a causal estimate of the program's effect:
 
 
@@ -251,6 +293,12 @@ The regression slope for `conditionCRMHL` is the difference in mean stigma betwe
 ### ANCOVA: adjusting for the baseline
 
 Even in a randomized study, adjusting for the **baseline** (pre-test) score is a good idea. It doesn't remove bias (randomization already did that), but it removes noise: students who started high tend to stay high. This is called **ANCOVA** (analysis of covariance).
+
+::: {.box .analogy}
+Imagine judging a diet by people's final weight alone. People started at very different weights, so that's noisy. Judging by each person's final weight **given** where they started removes that noise and sharpens the comparison.
+
+**Remember:** in a randomized study, adjusting for the pre-test reduces noise, not bias.
+:::
 
 
 
@@ -299,6 +347,12 @@ The estimates are similar, but the standard error shrinks by about a sixth: a mo
 
 Many important questions can't be randomized (you can't assign students to be first-generation). Researchers use designs that mimic randomization:
 
+::: {.box .analogy}
+Natural experiments are like finding a coin flip that nature already did: a lottery for school places, a birthday cutoff for kindergarten. Researchers look for these "as if random" splits when they can't flip the coin themselves.
+
+**Remember:** without randomization, look for designs that mimic it, and name the assumptions you're making.
+:::
+
 - **Matching / propensity scores**: compare treated and untreated people who look alike on measured confounders. Still vulnerable to unmeasured ones.
 - **Difference-in-differences**: compare the **change** over time in a group that got a policy to the change in a group that didn't, assuming they would have changed in parallel otherwise.
 - **Regression discontinuity**: when treatment depends on a cutoff (a scholarship for GPA ≥ 3.5), compare students just above and just below the line.
@@ -326,6 +380,12 @@ Estimate the policy's effect.
 ## Biases in the data itself
 
 Even before analysis, how data are collected can distort them.
+
+::: {.box .analogy}
+Survivorship bias is the classic story of studying airplanes that came back from battle with bullet holes. The holes show where a plane **can** be hit and survive; the planes hit elsewhere never made it back to be counted.
+
+**Remember:** ask who's missing from your data before you trust what's there.
+:::
 
 - **Selection bias**: the sample differs systematically from the population. Example: a survey of students who **attend** a wellness fair overstates interest in mental health.
 - **Survivorship bias**: you only see the "survivors". A school newsletter profiles graduates who succeeded after a program; those who dropped out never appear.

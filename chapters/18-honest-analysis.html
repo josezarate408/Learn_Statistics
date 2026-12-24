@@ -41,6 +41,10 @@
 </div>
 <h2 id="going-fishing"><span class="secno">18.2</span> Going fishing<a class="hlink" href="#going-fishing" aria-label="Link to this section">#</a></h2>
 <p>Let’s give students a <strong>fake</strong> treatment (a coin flip that does nothing) and test it against 20 different outcomes:</p>
+<div class="box analogy">
+<p>It’s like throwing darts at a wall and then drawing a bullseye around wherever the dart landed. Test 20 outcomes, then report the one that “worked,” and you’ve drawn the target after the throw.</p>
+<p><strong>Remember:</strong> decide what you’ll test before you see the results.</p>
+</div>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">18</span>)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>fake <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(<span class="fu">nrow</span>(survey), <span class="dv">1</span>, <span class="fl">0.5</span>)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>outcomes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;mhl_post&quot;</span>, <span class="st">&quot;help_intent&quot;</span>, <span class="st">&quot;sleep_hrs&quot;</span>, <span class="st">&quot;counselor_visits&quot;</span>, <span class="st">&quot;family_support&quot;</span>)</span>
@@ -74,6 +78,10 @@
 </div>
 <h3 id="the-familywise-error-rate"><span class="secno">18.2.1</span> The familywise error rate<a class="hlink" href="#the-familywise-error-rate" aria-label="Link to this section">#</a></h3>
 <p>The chance of <strong>at least one</strong> false positive across <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> independent tests at <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">.05</span></span></span></span> is:</p>
+<div class="box analogy">
+<p>Each test is like a small chance of rain on one day. Over a single day you’ll probably stay dry, but over a 20-day trip you’ll almost certainly get wet at least once.</p>
+<p><strong>Remember:</strong> more tests, more chances for at least one false alarm.</p>
+</div>
 <p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord text"><span class="mord">at least one false positive</span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.05</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7144em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">m</span></span></span></span></span></span></span></span></span></span></span></span></p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">40</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">data.frame</span>(m, <span class="at">p =</span> <span class="dv">1</span> <span class="sc">-</span> <span class="fl">0.95</span><span class="sc">^</span>m), <span class="fu">aes</span>(m, p)) <span class="sc">+</span> <span class="fu">geom_line</span>(<span class="at">colour =</span> blue, <span class="at">linewidth =</span> <span class="fl">1.3</span>) <span class="sc">+</span> <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="fl">0.05</span>, <span class="at">linetype =</span> <span class="dv">2</span>, <span class="at">colour =</span> grey) <span class="sc">+</span></span>
@@ -103,6 +111,10 @@
 <li><strong>Holm</strong>: a step-by-step version of Bonferroni that is always at least as powerful. A good default.</li>
 <li><strong>False discovery rate (Benjamini–Hochberg)</strong>: controls the expected <strong>share</strong> of false positives among your discoveries, rather than the chance of any. Useful when you test many things and expect several real effects.</li>
 </ul>
+<div class="box analogy">
+<p>Correction is like raising the bar of evidence in a police lineup with many people. With one suspect, a vague match might be enough; with 20 people in the lineup, you need a much stronger match before pointing at anyone.</p>
+<p><strong>Remember:</strong> Bonferroni and Holm protect against any false alarm; Benjamini–Hochberg controls the share of false alarms among your “discoveries.”</p>
+</div>
 <div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">sort</span>(<span class="fu">p.adjust</span>(pvals, <span class="st">&quot;holm&quot;</span>))[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>], <span class="dv">3</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>  made_up_4 help_intent stigma_post 
       0.753       0.833       1.000 </code></pre>
@@ -138,6 +150,10 @@ BH         0.015 0.030 0.03333333 0.05  0.3</code></pre>
 </div>
 <h2 id="optional-stopping"><span class="secno">18.3</span> Optional stopping<a class="hlink" href="#optional-stopping" aria-label="Link to this section">#</a></h2>
 <p>A researcher tests after every 10 new students and stops as soon as <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">.05</span></span></span></span>. With <strong>no real effect</strong>, how often do they “find” one?</p>
+<div class="box analogy">
+<p>It’s like a sports fan who stops watching the moment their team takes the lead and declares victory. Check often enough and you’ll catch a moment when your team is ahead, even if they lose in the end.</p>
+<p><strong>Remember:</strong> fix the sample size in advance (or use a method designed for peeking).</p>
+</div>
 <div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">5</span>)</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>peek_once <span class="ot">&lt;-</span> <span class="cf">function</span>() {</span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  x <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">200</span>); g <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>, <span class="dv">100</span>)</span>
@@ -177,6 +193,10 @@ BH         0.015 0.030 0.03333333 0.05  0.3</code></pre>
 <li><strong>Share data and code</strong> so others can check and reproduce your work.</li>
 <li><strong>Multiverse / robustness checks</strong>: show the result under the other reasonable analysis choices too.</li>
 </ul>
+<div class="box analogy">
+<p>Preregistration is like a sealed prediction envelope at a magic show: you write down what you’ll test before the trick, so nobody can say you changed the plan after seeing the result.</p>
+<p><strong>Remember:</strong> preregister, report everything you tested, and share your code.</p>
+</div>
 <div class="box fun">
 <p><strong>The replication crisis.</strong> When large teams tried to repeat well-known psychology findings, a large share didn’t come out the same way, and the repeated effects were typically much smaller. Small samples, flexible analyses and publication bias (Chapter 1’s file drawer) explain much of it. The practices above are the field’s response.</p>
 </div>
@@ -201,6 +221,10 @@ BH         0.015 0.030 0.03333333 0.05  0.3</code></pre>
 </div>
 <h3 id="absolute-versus-relative-effects"><span class="secno">18.5.1</span> Absolute versus relative effects<a class="hlink" href="#absolute-versus-relative-effects" aria-label="Link to this section">#</a></h3>
 <p>A headline says a program “cuts dropout by 50%”. That’s a <strong>relative</strong> change. If dropout fell from 2% to 1%, the <strong>absolute</strong> change is 1 percentage point: 1 fewer dropout per 100 students. Both are true; the relative number sounds far more dramatic.</p>
+<div class="box analogy">
+<p>A sale that’s “50% off” sounds great, until you learn the item cost $2. Relative changes sound big; absolute changes tell you what it means in real life.</p>
+<p><strong>Remember:</strong> always give the absolute change (per 100 people) alongside the relative one.</p>
+</div>
 <div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>p_control <span class="ot">&lt;-</span> <span class="fl">0.02</span>; p_program <span class="ot">&lt;-</span> <span class="fl">0.01</span></span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">relative_reduction =</span> (p_control <span class="sc">-</span> p_program) <span class="sc">/</span> p_control,</span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">absolute_reduction =</span> p_control <span class="sc">-</span> p_program,</span>
@@ -258,6 +282,10 @@ number_needed_to_treat
 </div>
 <h3 id="statistical-versus-practical-significance"><span class="secno">18.5.3</span> Statistical versus practical significance<a class="hlink" href="#statistical-versus-practical-significance" aria-label="Link to this section">#</a></h3>
 <p>With 10,000 students, a difference of 0.05 points can be “highly significant” and still too small to matter to anyone. Always ask: <strong>is it big enough to care about</strong>, and for <strong>whom</strong>? Report the effect size in meaningful units.</p>
+<div class="box analogy">
+<p>A bathroom scale that’s accurate to 0.01 pounds can reliably show you gained 0.05 pounds. That’s real (statistically significant), but nobody should change their life over it (not practically significant).</p>
+<p><strong>Remember:</strong> “significant” means “probably not zero,” not “big” or “important.”</p>
+</div>
 <div class="box worked">
 <p><strong>Problem.</strong> With 20,000 students per group, willingness averages 4.50 vs 4.53 (SD 1.3). Is it significant? Does it matter?</p>
 <ol type="1">
@@ -279,6 +307,10 @@ M1001 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 </div>
 <h3 id="writing-the-sentence"><span class="secno">18.5.4</span> Writing the sentence<a class="hlink" href="#writing-the-sentence" aria-label="Link to this section">#</a></h3>
 <p>A good results sentence names the direction, the size in real units, the uncertainty, and the test:</p>
+<div class="box analogy">
+<p>A results sentence is like a weather report: what’s happening (direction), how much (size, in real units), how sure we are (CI) and the evidence (the test). “Rain, about an inch, 80% chance” beats “the weather changed.”</p>
+<p><strong>Remember:</strong> direction, size, uncertainty, test, in plain words.</p>
+</div>
 <blockquote>
 <p>Students in CRMHL schools reported more willingness to seek help than students in control schools (about 0.6 points higher on a 1–7 scale, 95% CI 0.4 to 0.8; <em>d</em> = 0.47).</p>
 </blockquote>

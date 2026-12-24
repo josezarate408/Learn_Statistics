@@ -27,6 +27,12 @@ The job of this chapter: use $\bar{x}$ and $s$ to say something careful about $\
 
 In real research you can't see the truth, which makes it hard to check whether a method works. So we'll cheat, in a good way. We'll **build a world where we know the truth**, draw samples from it, and watch what happens. This approach is called **simulation** (or Monte Carlo simulation, after the casino), and it's the closest thing statistics has to a laboratory.
 
+::: {.box .analogy}
+Simulation is a flight simulator for statistics. Pilots practice in a world where the instructor knows exactly what's happening, so they can see whether their moves work. We build a pretend world where we **know** the true answer, then watch how well our methods find it.
+
+**Remember:** simulate a world where you know the truth, then check whether your method finds it.
+:::
+
 For a pretend population, we'll treat all 600 survey students as "everyone." Their true average sleep is:
 
 
@@ -127,6 +133,12 @@ round(replicate(5, mean(rnorm(25, mean = 7.5, sd = 1))), 2)
 
 The 5,000 sample means have their own distribution, called the **sampling distribution of the mean**. It's not the distribution of students' sleep; it's the distribution of **averages of samples**.
 
+::: {.box .analogy}
+Imagine 5,000 different cooks each taking one spoonful from the same pot of soup and rating its saltiness. Their ratings won't all match, but they'll cluster around the pot's true saltiness. The spread of those 5,000 spoonful ratings is the sampling distribution.
+
+**Remember:** the sampling distribution is what you'd get if many people took their own sample and computed the same statistic.
+:::
+
 
 
 ```{.r}
@@ -215,6 +227,12 @@ Here's what each part does:
 
 The standard deviation of the sampling distribution has its own name: the **standard error** (SE). It tells you how much a sample mean typically misses the true mean by.
 
+::: {.box .analogy}
+The SD describes how much **individual students** differ from each other. The SE describes how much **sample averages** differ from each other: how far one spoonful's rating typically lands from the pot's true taste.
+
+**Remember:** SD = spread of people; SE = spread of sample averages, so how far your estimate is likely to be off.
+:::
+
 ::: {.box .plain}
 The **SD** describes how much **individuals** vary. The **SE** describes how much **an estimate** (like a mean) would vary from sample to sample. The SE is always smaller, because averages are steadier than individuals.
 :::
@@ -263,6 +281,12 @@ Very close to the simulated value. (It's a touch bigger because we sampled from 
 ### Bigger samples, smaller error, but with a catch
 
 Because $n$ sits under a **square root**, the SE shrinks slowly. To cut the SE in half, you need **four times** as many people:
+
+::: {.box .analogy}
+Doubling your sample is like doubling the number of people guessing the weight of a cow at the county fair: the crowd's average gets better, but more slowly than you'd hope. To halve the error, you need four times the crowd.
+
+**Remember:** to cut the SE in half, quadruple the sample.
+:::
 
 
 
@@ -327,6 +351,12 @@ A common error in papers: reporting "mean ± SE" in a table that should describe
 ## The central limit theorem
 
 So far the bell shape might not surprise you, because sleep itself is bell-shaped. Here's the surprise. Counselor visits are wildly skewed: most students have zero, a few have 20. Watch what happens to the sampling distribution of the mean as the samples get bigger:
+
+::: {.box .analogy}
+Think of averaging dice. One die gives flat, equal chances for 1 to 6. Average two dice and 7 ÷ 2 becomes the most common result. Average many dice and the averages form a bell curve. It doesn't matter what one die looks like: averages of many tend toward a bell.
+
+**Remember:** whatever the shape of the data, averages of big enough samples are close to normal.
+:::
 
 
 
@@ -400,6 +430,12 @@ Draw 40 students with replacement, average them, repeat 2,000 times, then draw a
 
 In Chapter 5 you divided by $n - 1$ to compute a sample variance. Simulation shows why. Let's draw many small samples (n = 5) and compute the variance both ways, dividing by $n$ and by $n - 1$:
 
+::: {.box .analogy}
+Your sample's own mean sits right in the middle of your sample, closer to your data than the true mean usually is. Measuring spread from your own center is like grading your own homework: it comes out a little too kind. Dividing by n − 1 instead of n corrects for that.
+
+**Remember:** n − 1 fixes the too-kind estimate you get from measuring spread around your own mean.
+:::
+
 
 
 ```{.r}
@@ -444,6 +480,12 @@ Dividing by $n$ is too small on average; dividing by $n - 1$ lands about right. 
 ## Confidence intervals
 
 A single number like 7.91 hours is a **point estimate**. A **confidence interval (CI)** adds a range of plausible values around it, so the reader can see how precise it is. Nearly every CI has the same recipe:
+
+::: {.box .analogy}
+A point estimate is like throwing a single dart at an invisible bullseye. A confidence interval is like casting a net instead: wider and more likely to catch the true value. The width of the net tells readers how precise you are.
+
+**Remember:** CI = estimate ± margin of error, a net around your best guess.
+:::
 
 $$\text{estimate} \pm \text{critical value} \times \text{standard error}$$
 
@@ -537,6 +579,12 @@ attr(,"conf.level")
 
 This part is subtle, so let's see it. The true mean is fixed; the **interval** is what changes from sample to sample. "95% confidence" describes the **method**: if you repeated the study many times and built an interval each time, about 95% of the intervals would contain the true value.
 
+::: {.box .analogy}
+Think of a fishing net cast 100 times in different spots. The fish (the true value) stays still; the net moves each time. A "95% net" is one that catches the fish in about 95 of the 100 casts. For any single cast, it either caught the fish or it didn't; the 95% describes the net, not one throw.
+
+**Remember:** 95% describes the method: about 95 of 100 intervals built this way contain the truth.
+:::
+
 
 
 ```{.r}
@@ -609,6 +657,12 @@ A 95% CI is **not** the range where 95% of individual students fall (that range 
 
 Why $t^*$ instead of 1.96? Because we estimate the SD from the sample, and in a small sample that estimate can be well off. When it comes out too small, the interval is too narrow. William Gosset, a chemist at the Guinness brewery working with tiny samples of barley, worked out the fix in 1908. Guinness didn't let employees publish under their own names, so he signed his paper "Student," and the distribution is still called **Student's t**.
 
+::: {.box .analogy}
+With a small sample, your estimate of the spread is like judging a city's weather from three days of visits: you might have caught only calm days. The t distribution adds extra width to the net to cover that extra uncertainty. With bigger samples, the extra width fades away.
+
+**Remember:** t = the normal curve with wider tails for small samples, because the SD is uncertain too.
+:::
+
 The t distribution looks like a normal curve with **heavier tails**. How heavy depends on the **degrees of freedom**, $n - 1$ for one mean. Small samples get fatter tails and bigger critical values:
 
 
@@ -674,6 +728,12 @@ round(qt(0.975, df = ns9 - 1), 3)
 ## Confidence intervals for proportions
 
 A proportion is just the mean of 0s and 1s, so the same logic applies. The standard error of a sample proportion $\hat{p}$ is:
+
+::: {.box .analogy}
+A proportion is the average of a pile of 1s (yes) and 0s (no), like the share of light bulbs in a box that work. So the same recipe applies: estimate ± margin, with the SE coming from p(1 − p)/n.
+
+**Remember:** a proportion is a mean of 0s and 1s, so CIs work the same way.
+:::
 
 $$SE(\hat{p}) = \sqrt{\frac{\hat{p}(1 - \hat{p})}{n}}$$
 
@@ -742,6 +802,12 @@ This simple formula (the **Wald** interval) fails when samples are small or the 
 
 Turn the margin-of-error formula around to plan a survey. For a margin of $m$:
 
+::: {.box .analogy}
+It's like deciding how many people to ask before you trust a restaurant's reputation. Want to be within ±3 points? You need to ask about 1,000. Within ±10 points? About 100 will do. The more precision you want, the more people you need, and the cost grows fast.
+
+**Remember:** decide how precise you need to be, then work backwards to the sample size.
+:::
+
 $$n = \frac{1.96^2\, p(1 - p)}{m^2}$$
 
 If you don't know $p$, use 0.5 (the worst case). For a margin of ±3 percentage points:
@@ -780,6 +846,12 @@ About 1,068 people. That's why national polls often survey about a thousand.
 ## Bootstrap intervals: when there's no formula
 
 What about a confidence interval for a median, or some statistic with no simple SE formula? The **bootstrap** treats your sample as a stand-in for the population: draw many new samples **from your own data, with replacement**, compute the statistic each time, and take the middle 95% of the results.
+
+::: {.box .analogy}
+The bootstrap treats your sample as a mini-population. It's like taking your one bag of trail mix, refilling a new bag by drawing handfuls from it (putting each handful back), and checking how the mix changes from bag to bag. That variation tells you how uncertain your estimate is.
+
+**Remember:** resample your own data, with replacement, many times; the spread of the results is your uncertainty.
+:::
 
 
 
@@ -854,6 +926,104 @@ Resample the six values with replacement 5,000 times, keep each median, and take
 
 **Answer:** About 6.5 to 8.5 hours. With only 6 students the bootstrap is rough, but it works for statistics that have no SE formula.
 :::
+
+## Reading the output and writing it in APA 7
+
+
+
+The APA number rules are in Chapter 5. Here we read the two outputs that give confidence intervals and turn them into APA sentences.
+
+### A CI for a mean: reading `t.test()`
+
+
+
+```{.r}
+t.test(survey$sleep_hrs)
+```
+
+
+
+```{.output}
+
+	One Sample t-test
+
+data:  survey$sleep_hrs
+t = 163.55, df = 599, p-value < 2.2e-16
+alternative hypothesis: true mean is not equal to 0
+95 percent confidence interval:
+ 7.818802 8.008865
+sample estimates:
+mean of x 
+ 7.913833 
+```
+
+
+
+
+
+| What R prints | What it means | Use it? |
+|---|---|---|
+| `t = 163.55, df = 599, p-value < 2.2e-16` | A test of whether the mean is **zero**. Nobody sleeps zero hours, so this test is meaningless here | **No** |
+| `alternative hypothesis: true mean is not equal to 0` | Confirms what was tested (against 0) | No |
+| `95 percent confidence interval: 7.82 8.01` | The plausible range for the true average | **Yes**: 95% CI [7.82, 8.01] |
+| `mean of x 7.913833` | The sample mean | **Yes**: *M* = 7.91 |
+
+::: {.box .mistake}
+`t.test()` always runs a test, even when you only wanted the interval. When you're estimating a mean, report the mean and its CI and **ignore** the *t* and *p* lines, unless 0 is a value you actually care about.
+:::
+
+::: {.box .apa}
+Students slept an average of 7.91 hours on a school night, 95% CI [7.82, 8.01], *SD* = 1.19, *N* = 600.
+:::
+
+### A CI for a proportion: reading `prop.test()`
+
+
+
+```{.r}
+prop.test(ys, ns, correct = FALSE)
+```
+
+
+
+```{.output}
+
+	1-sample proportions test without continuity
+	correction
+
+data:  ys out of ns, null probability 0.5
+X-squared = 75.241, df = 1, p-value < 2.2e-16
+alternative hypothesis: true p is not equal to 0.5
+95 percent confidence interval:
+ 0.2803079 0.3569148
+sample estimates:
+        p 
+0.3173759 
+```
+
+
+
+| What R prints | What it means | Use it? |
+|---|---|---|
+| `X-squared = ..., null probability 0.5` | A test of whether the share is 50%, which isn't our question | No |
+| `95 percent confidence interval: 0.28 0.36` | The plausible range for the true share | **Yes**, usually as percentages: [28%, 36%] |
+| `p 0.3173759` | The sample proportion | **Yes**: 32% (or .32) |
+
+::: {.box .apa}
+Of the 564 students who answered, 179 (32%) had sought help from a school counselor, 95% CI [28%, 36%].
+:::
+
+Two APA details. Give the **count** with the percentage, so readers know the base. And use the % symbol after a number but the word "percentage" in a sentence without one. A proportion written as a decimal drops the leading zero (.32), because it can't exceed 1.
+
+::: {.box .papers}
+A mental health literacy trial in Welsh schools reported its effect sizes with brackets, as APA does: "*g* = 0.32, 95% CI [0.24,0.40]" (Simkiss et al., 2023). APA would add a space after the comma: [0.24, 0.40].
+:::
+
+### Sources for this section
+
+American Psychological Association. (2020). *Publication manual of the American Psychological Association* (7th ed.). https://doi.org/10.1037/0000165-000
+
+Simkiss, N. J., Gray, N. S., Kemp, A. H., Dunne, C., & Snowden, R. J. (2023). A randomised controlled trial evaluating the Guide Cymru mental health literacy intervention programme in year 9 (age 13–14) school pupils in Wales. *BMC Public Health, 23*, Article 1062. https://doi.org/10.1186/s12889-023-15922-2
 
 ## Summary
 

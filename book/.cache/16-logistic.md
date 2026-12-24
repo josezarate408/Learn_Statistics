@@ -6,6 +6,12 @@ Some outcomes aren't scores; they're **yes or no**. Did the student actually go 
 
 Code the outcome as 1 = yes and 0 = no. You **could** fit a straight line, but:
 
+::: {.box .analogy}
+Fitting a straight line to yes/no data is like using a ruler to trace the shape of a light switch: a switch is off, then on. A straight line will happily predict "120% chance" or "−15% chance," which makes no sense. Logistic regression uses an S-shaped curve that stays between 0 and 1.
+
+**Remember:** yes/no outcome → an S-curve (logistic), not a straight line.
+:::
+
 - The line can predict probabilities **below 0 or above 1**, which are impossible.
 - The real relationship is usually **S-shaped**: a predictor matters most in the middle and little at the extremes (once help-seeking is already near 0% or 100%, it can't move much further).
 - The residuals can't be normal or equal in spread when the outcome is only 0 or 1.
@@ -28,6 +34,12 @@ Code the outcome as 1 = yes and 0 = no. You **could** fit a straight line, but:
 ## Probability, odds and log-odds
 
 Logistic regression works through **odds**, so let's get comfortable with them (you met them briefly in Chapter 1).
+
+::: {.box .analogy}
+Think of three ways to give the same temperature: Celsius, Fahrenheit and Kelvin. Probability (0 to 1), odds (0 to infinity) and log-odds (−∞ to +∞) are three scales for the same chance. Logistic regression does its math on the log-odds scale, where a straight line works, then converts back.
+
+**Remember:** probability → odds → log-odds are three scales for the same chance.
+:::
 
 | Scale | Formula | Range | Example (p = 0.25) |
 |---|---|---|---|
@@ -176,6 +188,12 @@ Fit the logistic model and show just the intercept and slope (in log-odds).
 
 Exponentiating a coefficient gives an **odds ratio** (OR):
 
+::: {.box .analogy}
+An odds ratio is a multiplier, like a price tag "×1.9." OR = 1.9 means the odds of seeking help are multiplied by 1.9 in CRMHL schools. OR = 1 means "no change," and below 1 means the odds shrink.
+
+**Remember:** OR > 1 raises the odds, OR < 1 lowers them, OR = 1 does nothing.
+:::
+
 
 
 ```{.r}
@@ -276,6 +294,12 @@ As in multiple regression, each OR holds the other predictors constant. For a co
 
 Probabilities are the easiest thing to communicate. Pick realistic values for the predictors and ask the model:
 
+::: {.box .analogy}
+Odds ratios are like a currency exchange rate; predicted probabilities are the actual price in your pocket. Readers understand "a typical CRMHL student has a 40% chance versus 25% in control" far more easily than "OR = 1.9."
+
+**Remember:** report predicted probabilities for realistic students alongside odds ratios.
+:::
+
 
 
 ```{.r}
@@ -360,6 +384,12 @@ Work out each student's log-odds from the coefficients, then `plogis()` converts
 - Each coefficient comes with a **Wald z-test** (the `z value` column in `summary()`).
 - To compare nested models, use a **likelihood-ratio test**, the logistic version of `anova()` for `lm`:
 
+::: {.box .analogy}
+It's like asking whether a more detailed map actually gets you there faster. The likelihood-ratio test compares the simpler model with the richer one and asks whether the extra detail improves the fit by more than chance.
+
+**Remember:** `anova(small, big, test = "Chisq")` asks whether the added predictors help.
+:::
+
 
 
 ```{.r}
@@ -443,6 +473,12 @@ There is **no** assumption of normal residuals or equal variance.
 
 A school might want to use a model to **flag** students who are unlikely to seek help on their own, so a counselor can reach out. That turns probabilities into yes/no **predictions** using a **threshold**: flag if $p \ge$ some cutoff.
 
+::: {.box .analogy}
+A threshold is like a spam filter setting: mark an email as spam if the chance is above some cutoff. Set it low and you catch more spam but lose some real emails; set it high and real emails get through but so does more spam.
+
+**Remember:** the threshold turns probabilities into yes/no decisions, and every setting is a trade-off.
+:::
+
 ::: {.box .worked}
 **Problem.** A model gives four students probabilities of 0.82, 0.45, 0.31 and 0.08 of **not** seeking help. Using a 0.40 threshold, whom does the school counselor reach out to?
 
@@ -454,6 +490,12 @@ A school might want to use a model to **flag** students who are unlikely to seek
 ### The confusion matrix
 
 Comparing predictions with what really happened gives four kinds of result:
+
+::: {.box .analogy}
+Think of a metal detector at an airport. **True positive:** it beeps and there's metal. **False positive:** it beeps at a belt buckle you forgot to take off. **False negative:** it stays silent and someone walks through with keys. **True negative:** silent, and nothing there.
+
+**Remember:** the confusion matrix counts the four ways a yes/no prediction can turn out.
+:::
 
 | | Really sought help | Didn't |
 |---|---|---|
@@ -556,6 +598,12 @@ Here's what each part does:
 
 There's no "correct" threshold; it's a trade-off. Lower it and you catch more true cases (recall goes up) but raise more false alarms (precision goes down).
 
+::: {.box .analogy}
+It's the volume knob on a baby monitor. Turn it up and you hear every cry (high recall) but also every rustle (low precision). Turn it down and you sleep better but might miss a cry.
+
+**Remember:** lower threshold = more catches and more false alarms.
+:::
+
 
 
 ```{.r}
@@ -602,6 +650,12 @@ Which matters more depends on the costs. In a mental health screening, missing a
 
 A **ROC curve** shows every threshold at once: recall (true-positive rate) against the false-positive rate (1 − specificity). The **AUC** (area under the curve) summarizes it: 0.5 means guessing, 1.0 means perfect. AUC is the probability that a randomly chosen help-seeker gets a higher predicted probability than a randomly chosen non-seeker.
 
+::: {.box .analogy}
+AUC is like a "who's more likely" game. Pick one student who sought help and one who didn't. AUC is how often the model gives the help-seeker the higher score. 0.5 is coin-flipping; 1.0 is never wrong.
+
+**Remember:** AUC = the chance the model ranks a random "yes" above a random "no."
+:::
+
 
 
 ```{.r}
@@ -645,15 +699,124 @@ An AUC of 0.62 is modest: the model separates help-seekers from non-seekers bett
 **Answer:** AUC = 0.81: 81% of the time, the model ranks a random help-seeker above a random non-seeker.
 :::
 
-## Reporting
+## Reading the output and writing it in APA 7
 
-> In a logistic regression controlling for baseline stigma and family support, students in CRMHL schools had higher odds of seeking help than students in control schools, OR = 1.90, 95% CI [1.32, 2.74]. For a student with average stigma and family support, the predicted probability of seeking help was 24% in control schools and 37% in CRMHL schools.
+
+
+
+
+### Reading `summary(glm())`
+
+
+
+```{.r}
+summary(fit)
+```
+
+
+
+```{.output}
+
+Call:
+glm(formula = sought_help ~ condition + stigma_pre + family_support, 
+    family = binomial, data = d)
+
+Coefficients:
+               Estimate Std. Error z value Pr(>|z|)    
+(Intercept)    -0.60012    0.66143  -0.907 0.364248    
+conditionCRMHL  0.64292    0.18594   3.458 0.000545 ***
+stigma_pre     -0.29935    0.12936  -2.314 0.020661 *  
+family_support  0.09704    0.13204   0.735 0.462390    
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+(Dispersion parameter for binomial family taken to be 1)
+
+    Null deviance: 704.86  on 563  degrees of freedom
+Residual deviance: 684.53  on 560  degrees of freedom
+AIC: 692.53
+
+Number of Fisher Scoring iterations: 4
+```
+
+
+
+| What R prints | What it means | In APA |
+|---|---|---|
+| `Estimate` | Coefficient in **log-odds** | Report as *b* (or B), or convert to an odds ratio |
+| `Std. Error` | Uncertainty of the log-odds coefficient | *SE* |
+| `z value` | Estimate ÷ SE (a *Wald* test; logistic regression uses *z*, not *t*) | *z* = 3.46 |
+| `Pr(>|z|)` | *p* value (`0.000545` = .0005) | *p* < .001 |
+| `Null deviance … on 563 df` / `Residual deviance … on 560 df` | Badness of fit without and with predictors | Their difference is a χ² test of the whole model |
+| `AIC` | Fit penalized for the number of predictors; lower is better | Only when comparing models |
+
+R's `summary()` doesn't print odds ratios or their CIs. Exponentiate the coefficients and their CI limits:
+
+
+
+```{.r}
+round(cbind(OR = exp(coef(fit)), exp(confint.default(fit))), 2)
+```
+
+
+
+```{.output}
+                 OR 2.5 % 97.5 %
+(Intercept)    0.55  0.15   2.01
+conditionCRMHL 1.90  1.32   2.74
+stigma_pre     0.74  0.58   0.96
+family_support 1.10  0.85   1.43
+```
+
+
+
+The whole-model test is the drop in deviance, 704.86 − 684.53 = 20.33, on 3 df (one per predictor).
+
+::: {.box .apa}
+A logistic regression predicting help-seeking from condition, baseline stigma and family support fit better than an intercept-only model, χ²(3, *N* = 564) = 20.33, *p* < .001. Holding the other predictors constant, students in CRMHL schools had higher odds of seeking help than students in control schools, OR = 1.90, 95% CI [1.32, 2.74], *p* < .001, and each one-point increase in baseline stigma lowered the odds, OR = 0.74, 95% CI [0.58, 0.96], *p* = .021. For a student with a baseline stigma score of 3 and family support of 3.5 (close to the averages), the predicted probability of seeking help was 24% in control schools and 37% in CRMHL schools.
+:::
+
+### An APA logistic regression table
+
+**Table 5**
+
+*Logistic Regression Predicting Help-Seeking*
+
+| Predictor | *b* | *SE* | *z* | *p* | OR | 95% CI for OR |
+|---|---|---|---|---|---|---|
+| Intercept | −0.60 | 0.66 | −0.91 | .364 | 0.55 | [0.15, 2.01] |
+| Condition (CRMHL) | 0.64 | 0.19 | 3.46 | < .001 | 1.90 | [1.32, 2.74] |
+| Baseline stigma | −0.30 | 0.13 | −2.31 | .021 | 0.74 | [0.58, 0.96] |
+| Family support | 0.10 | 0.13 | 0.73 | .462 | 1.10 | [0.85, 1.43] |
+
+*Note.* *N* = 564. Outcome coded 1 = sought help, 0 = did not. OR = odds ratio; CI = confidence interval.
+
+The CI column here uses APA's one-column bracket format, the alternative to separate *LL* and *UL* columns (APA, n.d.).
+
+::: {.box .papers}
+School studies with yes/no outcomes usually report odds ratios with CIs. One large Canadian school study wrote "aOR = 1.76, 95% CI = 1.65, 1.87" for an adjusted odds ratio (Doan et al., 2020). In APA 7 the limits go in brackets: aOR = 1.76, 95% CI [1.65, 1.87]. "aOR" (adjusted odds ratio) signals the model controlled for other variables, which is worth saying in words too.
+:::
+
+::: {.box .mistake}
+An odds ratio is **not** a risk ratio. OR = 1.90 means the **odds** nearly double, not that students were "1.9 times as likely" to seek help. Give predicted probabilities, as above, when you want to say "how likely."
+:::
+
+### Practice
 
 ::: {.box .worked}
 **Problem.** Write the results for the pilot study (OR = 9, 95% CI 0.37 to 221, p = .18, probabilities 25% vs 75%).
 
-**Answer:** "In the pilot, 75% of CRMHL students and 25% of control students sought help (OR = 9.0), but with only eight students the estimate was very imprecise, 95% CI [0.37, 221], *p* = .18." A huge OR with a huge CI is a reason for a bigger study, not a headline.
+**Answer:** "In the pilot, 75% of CRMHL students and 25% of control students sought help (OR = 9.00), but with only eight students the estimate was very imprecise, 95% CI [0.37, 221.00], *p* = .18." A huge OR with a huge CI is a reason for a bigger study, not a headline.
 :::
+
+### Sources for this section
+
+American Psychological Association. (2020). *Publication manual of the American Psychological Association* (7th ed.). https://doi.org/10.1037/0000165-000
+
+American Psychological Association. (n.d.). *Sample tables*. APA Style. https://apastyle.apa.org/style-grammar-guidelines/tables-figures/sample-tables
+
+Doan, N., Patte, K. A., Ferro, M. A., & Leatherdale, S. T. (2020). Reluctancy towards help-seeking for mental health concerns at secondary school among students in the COMPASS study. *International Journal of Environmental Research and Public Health, 17*(19), Article 7128. https://doi.org/10.3390/ijerph17197128
 
 ## Summary
 

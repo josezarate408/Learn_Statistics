@@ -77,6 +77,12 @@ The SD of 10,000 bootstrap means is the bootstrap SE; the last line is the formu
 
 How much do students sleep on a school night? Sleep hours have a few very short and very long sleepers, so the median is a sensible "typical" value. There's no simple formula for the standard error of a median, but the bootstrap doesn't care:
 
+::: {.box .analogy}
+It's the trail-mix bag from Chapter 9: refill a new bag by drawing handfuls from your own bag (putting each handful back), find the "middle" ingredient each time, and see how much it changes from bag to bag.
+
+**Remember:** the spread of the bootstrap medians is the uncertainty of your median.
+:::
+
 
 
 ```{.r}
@@ -179,6 +185,12 @@ For a 90% CI, take the 5th and 95th percentiles.
 
 Same recipe for any statistic. Here, the difference in mean stigma between conditions, resampling **within** each group:
 
+::: {.box .analogy}
+Resampling **within** each group is like refilling two separate bags of trail mix, one from each original bag, and comparing them each time. You never mix the two bags, because the question is how they differ.
+
+**Remember:** to bootstrap a difference between groups, resample within each group.
+:::
+
 
 
 ```{.r}
@@ -274,6 +286,12 @@ Resample each group separately, record the difference, and take the middle 95%.
 ## Permutation tests
 
 A **permutation test** (or randomization test) asks: if the group labels didn't matter, how often would shuffling them produce a difference as big as ours?
+
+::: {.box .analogy}
+Imagine shuffling the name tags at a party and handing them out at random. If "CRMHL" and "control" don't really matter, the real tags shouldn't produce a bigger difference than the shuffled ones usually do.
+
+**Remember:** shuffle the labels many times; the p-value is how often a shuffle beats the real result.
+:::
 
 ::: {.box .worked}
 **Problem.** Group A scores 8, 9; group B scores 5, 6. List every way to split the 4 scores into two groups of 2 and compute the exact permutation p-value for the observed difference.
@@ -420,6 +438,12 @@ With only 20 schools there's much less information than 600 students suggest, so
 
 A third resampling idea answers a different question: **how well will a model predict new data?** In **k-fold cross-validation**, split the data into $k$ parts (often 5 or 10). Fit the model on $k - 1$ parts and test it on the part left out; rotate until every part has been the test set once.
 
+::: {.box .analogy}
+It's like studying with practice tests. If you only check yourself on questions you've already seen, you'll think you're ready. Holding some questions back and testing yourself on those tells you how you'll do on the real exam.
+
+**Remember:** judge a model on data it didn't learn from.
+:::
+
 
 
 ```{.r}
@@ -460,6 +484,36 @@ The cross-validated error is slightly larger: the honest estimate of how far off
 
 **Answer:** New students' predictions will typically miss by about 1.16 points, slightly worse than the in-sample 1.08. A small gap means little overfitting.
 :::
+
+## Reading the output and writing it in APA 7
+
+
+
+
+
+Resampling methods don't print a tidy test summary; you build the numbers yourself. That makes the **method** part of the write-up important: readers need to know what you resampled, how many times, and which kind of interval you used.
+
+| What your code produced | What it means | In APA |
+|---|---|---|
+| `quantile(boot_med, c(0.025, 0.975))` | The 2.5th and 97.5th percentiles of 5,000 bootstrap medians | 95% percentile bootstrap CI [LL, UL] |
+| `sd(boot_med)` | Bootstrap standard error | *SE* (optional) |
+| `mean(abs(perm) >= abs(obs))` | Share of shuffles at least as extreme as the real difference | *p* (state that it's a permutation *p*) |
+| `5000` inside `replicate()` | Number of resamples or shuffles | Report it: "5,000 bootstrap resamples" |
+| `set.seed()` | Makes the result repeatable | Mention it in shared code, not in the text |
+
+::: {.box .apa}
+The median school-night sleep was 7.90 hours, 95% percentile bootstrap CI [7.80, 8.00], based on 5,000 resamples. Stigma after the program was lower in CRMHL than in control schools, *M*~diff~ = −0.42, 95% bootstrap CI [−0.54, −0.31]. A permutation test with 5,000 random reassignments of condition found no significant difference in counselor visits, mean difference = 0.17 visits, *p* = .40.
+:::
+
+::: {.box .mistake}
+Because resampling is random, your *p* and CI limits can shift slightly each time you run the code. Set a seed, report the number of resamples, and don't report more decimals than that number supports: with 5,000 shuffles, a *p* of .3958 is better written *p* = .40.
+:::
+
+### Sources for this section
+
+American Psychological Association. (2020). *Publication manual of the American Psychological Association* (7th ed.). https://doi.org/10.1037/0000165-000
+
+Appelbaum, M., Cooper, H., Kline, R. B., Mayo-Wilson, E., Nezu, A. M., & Rao, S. M. (2018). Journal article reporting standards for quantitative research in psychology: The APA Publications and Communications Board task force report. *American Psychologist, 73*(1), 3–25. https://doi.org/10.1037/amp0000191
 
 ## Summary
 

@@ -21,6 +21,10 @@
 <p>Researchers often say that <strong>80% of data analysis is cleaning</strong>. This chapter walks you through cleaning a real messy file, step by step, and then shows you how to screen the cleaned data for unusual values and missing answers.</p>
 <h2 id="cleaning-has-an-order"><span class="secno">7.1</span> Cleaning has an order<a class="hlink" href="#cleaning-has-an-order" aria-label="Link to this section">#</a></h2>
 <p>You can’t fix everything at once, because some steps depend on others. You can’t find duplicate students until their IDs are written the same way, and you can’t turn “8 hrs” into a number until you’ve stripped the text. Here’s a reliable order:</p>
+<div class="box analogy">
+<p>Cleaning data is like doing laundry. You sort before you wash, wash before you dry, and dry before you fold. Fold first and you’ll fold wet clothes. In the same way, you can’t find duplicate students until their IDs are written the same way.</p>
+<p><strong>Remember:</strong> clean in order: import, keep the right people, protect privacy, fix text, fix types, fix missing and impossible values, build variables, check and save.</p>
+</div>
 <ol type="1">
 <li><strong>Import and look</strong>: read the file, remove junk rows, tidy the column names.</li>
 <li><strong>Keep the right people</strong>: drop test runs and people who didn’t consent; resolve duplicates.</li>
@@ -278,6 +282,10 @@
 <pre class="output" aria-label="R output"><code>[1]  TRUE FALSE</code></pre>
 <h2 id="step-1-import-and-look"><span class="secno">7.3</span> Step 1: Import and look<a class="hlink" href="#step-1-import-and-look" aria-label="Link to this section">#</a></h2>
 <p>Our raw file is an export from an online survey platform, the kind of file Qualtrics produces. Those platforms add two extra rows under the column names (the full question text and some internal IDs). If you read the file normally, R sees text in every column and stores all the numbers as text. So we read everything as text first and convert later, on purpose:</p>
+<div class="box analogy">
+<p>Reading everything as text first is like unpacking a moving box onto the floor before putting things away. You see exactly what arrived, including the packing slips (the extra header rows), before deciding where each thing goes.</p>
+<p><strong>Remember:</strong> read it as text, look at it, then convert.</p>
+</div>
 <div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>raw <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;school_survey_raw.csv&quot;</span>, <span class="at">colClasses =</span> <span class="st">&quot;character&quot;</span>)</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(raw)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 620  29</code></pre>
@@ -352,6 +360,10 @@
 <h2 id="step-2-keep-the-right-people"><span class="secno">7.4</span> Step 2: Keep the right people<a class="hlink" href="#step-2-keep-the-right-people" aria-label="Link to this section">#</a></h2>
 <h3 id="test-runs-and-consent"><span class="secno">7.4.1</span> Test runs and consent<a class="hlink" href="#test-runs-and-consent" aria-label="Link to this section">#</a></h3>
 <p>Survey platforms record “previews” when researchers test the survey, and some students decline consent. Neither belongs in the data:</p>
+<div class="box analogy">
+<p>Preview responses are like rehearsal photos on a wedding photographer’s camera: useful for testing the lights, but they don’t belong in the wedding album. Students who said no to consent asked not to be in the album at all.</p>
+<p><strong>Remember:</strong> remove test runs and non-consenters before anything else.</p>
+</div>
 <div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(raw<span class="sc">$</span>status)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     IP Address Survey Preview 
@@ -395,6 +407,10 @@
 </div>
 <h3 id="making-ids-match"><span class="secno">7.4.2</span> Making IDs match<a class="hlink" href="#making-ids-match" aria-label="Link to this section">#</a></h3>
 <p>Student IDs were typed by hand, so the same student might appear as <code>ID007</code>, <code>id007</code> or <code>ID7</code>. R sees those as three different people. Pull out just the digits and rebuild every ID in one format:</p>
+<div class="box analogy">
+<p>“ID007,” “id007” and “ID7” are like one person writing their name as “Jo,” “JO” and “Josephine” on three sign-in sheets. A human knows it’s the same person; a computer sees three strangers. Rewriting every ID in one format is giving everyone the same name tag.</p>
+<p><strong>Remember:</strong> standardize IDs before you look for duplicates.</p>
+</div>
 <div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">unique</span>(d<span class="sc">$</span>student_id), <span class="dv">12</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code> [1] &quot;ID073&quot; &quot;ID310&quot; &quot;ID410&quot; &quot;ID462&quot; &quot;ID276&quot; &quot;ID020&quot;
  [7] &quot;ID486&quot; &quot;ID051&quot; &quot;id531&quot; &quot;ID557&quot; &quot;ID045&quot; &quot;ID145&quot;</code></pre>
@@ -437,6 +453,10 @@
 </div>
 <h3 id="duplicates-need-a-rule"><span class="secno">7.4.3</span> Duplicates need a rule<a class="hlink" href="#duplicates-need-a-rule" aria-label="Link to this section">#</a></h3>
 <p>Some students started the survey, stopped, and started again. Never let R pick which copy to keep at random. Decide a rule and write it down. Ours: <strong>keep the finished submission; if there are several, keep the latest.</strong></p>
+<div class="box analogy">
+<p>Think of a student who hands in an essay twice. The teacher needs a rule (“grade the final version”) written down <strong>before</strong> reading either one, or the choice could be swayed by which version scores better.</p>
+<p><strong>Remember:</strong> decide the duplicate rule first, write it down, then apply it.</p>
+</div>
 <div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> d[<span class="fu">order</span>(d<span class="sc">$</span>student_id, <span class="sc">-</span>(d<span class="sc">$</span>finished <span class="sc">==</span> <span class="st">&quot;True&quot;</span>), <span class="sc">-</span><span class="fu">as.numeric</span>(<span class="fu">as.POSIXct</span>(d<span class="sc">$</span>startdate))), ]</span>
 <span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> d[<span class="sc">!</span><span class="fu">duplicated</span>(d<span class="sc">$</span>student_id), ]</span>
 <span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(d)</span></code></pre></div>
@@ -478,6 +498,10 @@
 </div>
 <h2 id="step-3-protect-privacy"><span class="secno">7.5</span> Step 3: Protect privacy<a class="hlink" href="#step-3-protect-privacy" aria-label="Link to this section">#</a></h2>
 <p>Analysis files shouldn’t contain names or anything else that identifies a person. Drop the direct identifiers:</p>
+<div class="box analogy">
+<p>It’s like blacking out names on a document before passing it around the office. The information you need for the analysis stays; anything that could point to a real person goes.</p>
+<p><strong>Remember:</strong> the analysis file should never be able to identify anyone.</p>
+</div>
 <div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>first_name <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
 <span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>responseid <span class="ot">&lt;-</span> <span class="cn">NULL</span></span></code></pre></div>
 <div class="box code">
@@ -515,6 +539,10 @@
 </div>
 <h2 id="step-4-make-text-consistent"><span class="secno">7.6</span> Step 4: Make text consistent<a class="hlink" href="#step-4-make-text-consistent" aria-label="Link to this section">#</a></h2>
 <p>Free-typed categories come in every flavor:</p>
+<div class="box analogy">
+<p>Free-typed answers are like a stack of mail addressed to “St.,” “Street” and “street” for the same road. The post office has to recognize they’re all one place. Recoding to one spelling is that sorting step.</p>
+<p><strong>Remember:</strong> one category, one spelling.</p>
+</div>
 <div class="sourceCode" id="cb41"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(d<span class="sc">$</span>gender)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
        Boy          F       Girl          M Non-binary 
@@ -595,6 +623,10 @@
 </div>
 <h2 id="step-5-fix-types"><span class="secno">7.7</span> Step 5: Fix types<a class="hlink" href="#step-5-fix-types" aria-label="Link to this section">#</a></h2>
 <p>Now turn text into numbers. Most columns are easy, but sleep has entries like “8.7 hrs”. Strip everything that isn’t a digit or a decimal point, then convert:</p>
+<div class="box analogy">
+<p>“8.7 hrs” is like a price tag still stuck to a can: you can’t add up prices while the tags have dollar signs and words on them. Peel off the letters and what’s left is a number R can do math with.</p>
+<p><strong>Remember:</strong> strip the words, then convert to numbers.</p>
+</div>
 <div class="sourceCode" id="cb53"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>sleep[<span class="fu">grepl</span>(<span class="st">&quot;hrs&quot;</span>, d<span class="sc">$</span>sleep)][<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>]</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] &quot;10.3 hrs&quot; &quot;10.2 hrs&quot; &quot;7.5 hrs&quot;  &quot;10.1 hrs&quot;</code></pre>
 <div class="sourceCode" id="cb55"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>sleep <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">gsub</span>(<span class="st">&quot;[^0-9.]&quot;</span>, <span class="st">&quot;&quot;</span>, d<span class="sc">$</span>sleep))</span></code></pre></div>
@@ -657,6 +689,10 @@
 <h2 id="step-6-missing-codes-and-impossible-values"><span class="secno">7.8</span> Step 6: Missing codes and impossible values<a class="hlink" href="#step-6-missing-codes-and-impossible-values" aria-label="Link to this section">#</a></h2>
 <h3 id="missing-value-codes"><span class="secno">7.8.1</span> Missing-value codes<a class="hlink" href="#missing-value-codes" aria-label="Link to this section">#</a></h3>
 <p>Survey programs often record “skipped” as a code like −99. To R, −99 is a perfectly good number, and it will drag every average down. Turn the codes into real missing values:</p>
+<div class="box analogy">
+<p>−99 is like writing “0” on a test for a student who was absent. Averaged in, it makes the class look worse than it is. The honest record is “absent” (<code>NA</code>), not a fake score.</p>
+<p><strong>Remember:</strong> turn missing codes into <code>NA</code> before you calculate anything.</p>
+</div>
 <div class="sourceCode" id="cb66"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(d<span class="sc">$</span>q12_1 <span class="sc">==</span> <span class="sc">-</span><span class="dv">99</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 36</code></pre>
 <div class="sourceCode" id="cb68"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a>d[num_cols] <span class="ot">&lt;-</span> <span class="fu">lapply</span>(d[num_cols], <span class="cf">function</span>(x) <span class="fu">ifelse</span>(x <span class="sc">==</span> <span class="sc">-</span><span class="dv">99</span>, <span class="cn">NA</span>, x))</span>
@@ -687,6 +723,10 @@
 </div>
 <h3 id="range-checks"><span class="secno">7.8.2</span> Range checks<a class="hlink" href="#range-checks" aria-label="Link to this section">#</a></h3>
 <p>A <strong>range check</strong> compares each variable’s smallest and largest values with what’s possible. This one step catches most data errors:</p>
+<div class="box analogy">
+<p>It’s the “does this make sense?” check a pharmacist does: a dose ten times larger than normal gets a phone call, even if the handwriting is perfect. A student reporting 25 hours of sleep gets the same treatment.</p>
+<p><strong>Remember:</strong> compare every min and max with what’s possible.</p>
+</div>
 <div class="sourceCode" id="cb72"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sapply</span>(d[, <span class="fu">c</span>(<span class="st">&quot;sleep&quot;</span>, <span class="st">&quot;famsupport&quot;</span>, <span class="st">&quot;q12_1&quot;</span>, <span class="st">&quot;q12_2&quot;</span>, <span class="st">&quot;q12_3&quot;</span>, <span class="st">&quot;q12_4&quot;</span>, <span class="st">&quot;helpintent&quot;</span>, <span class="st">&quot;mhl_post&quot;</span>)],</span>
 <span id="cb72-2"><a href="#cb72-2" aria-hidden="true" tabindex="-1"></a>       <span class="cf">function</span>(x) <span class="fu">range</span>(x, <span class="at">na.rm =</span> <span class="cn">TRUE</span>))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>     sleep famsupport q12_1 q12_2 q12_3 q12_4 helpintent
@@ -736,6 +776,10 @@
 <h2 id="step-7-build-the-variables-you-need"><span class="secno">7.9</span> Step 7: Build the variables you need<a class="hlink" href="#step-7-build-the-variables-you-need" aria-label="Link to this section">#</a></h2>
 <h3 id="reverse-coding"><span class="secno">7.9.1</span> Reverse-coding<a class="hlink" href="#reverse-coding" aria-label="Link to this section">#</a></h3>
 <p>Most stigma items are worded so that <strong>higher = more stigma</strong> (“Mental health problems are a sign of weakness”). Item 3 is worded the opposite way (“People with mental health problems deserve respect”), so a 5 there means <em>low</em> stigma. Before averaging, flip it so it points the same way as the others. On a scale from 1 to 5:</p>
+<div class="box analogy">
+<p>Imagine a survey where most questions ask “How hot is it?” and one asks “How cold is it?” A 5 on the cold question means the <strong>opposite</strong> of a 5 on the others. Flipping it (6 − score) makes all the questions point the same way before you add them up.</p>
+<p><strong>Remember:</strong> flip the odd-one-out items so high always means the same thing.</p>
+</div>
 <p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">reversed</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord text"><span class="mord">max</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">min</span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span></span></p>
 <p>So 1 becomes 5, 2 becomes 4, 3 stays 3, and so on.</p>
 <div class="sourceCode" id="cb79"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb79-1"><a href="#cb79-1" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>q12_3r <span class="ot">&lt;-</span> <span class="dv">6</span> <span class="sc">-</span> d<span class="sc">$</span>q12_3</span>
@@ -770,6 +814,10 @@ original   1   2   3   4   5
 </div>
 <h3 id="scale-scores-with-a-missing-item-rule"><span class="secno">7.9.2</span> Scale scores with a missing-item rule<a class="hlink" href="#scale-scores-with-a-missing-item-rule" aria-label="Link to this section">#</a></h3>
 <p>The stigma score is the average of the four items. What if a student skipped one? A common rule: <strong>average the answered items, but only if at least 75% were answered</strong> (here, at least 3 of 4). Decide the rule before you look at results.</p>
+<div class="box analogy">
+<p>Think of grading a student who missed one of four quizzes. Averaging the three they took is fair. Averaging one quiz would be a guess. The “at least 3 of 4” rule draws that line in advance.</p>
+<p><strong>Remember:</strong> average the answered items, but only if enough were answered.</p>
+</div>
 <div class="sourceCode" id="cb83"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb83-1"><a href="#cb83-1" aria-hidden="true" tabindex="-1"></a>items <span class="ot">&lt;-</span> d[, <span class="fu">c</span>(<span class="st">&quot;q12_1&quot;</span>, <span class="st">&quot;q12_2&quot;</span>, <span class="st">&quot;q12_3r&quot;</span>, <span class="st">&quot;q12_4&quot;</span>)]</span>
 <span id="cb83-2"><a href="#cb83-2" aria-hidden="true" tabindex="-1"></a>answered <span class="ot">&lt;-</span> <span class="fu">rowSums</span>(<span class="sc">!</span><span class="fu">is.na</span>(items))</span>
 <span id="cb83-3"><a href="#cb83-3" aria-hidden="true" tabindex="-1"></a>d<span class="sc">$</span>stigma_post <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(answered <span class="sc">&gt;=</span> <span class="dv">3</span>, <span class="fu">rowMeans</span>(items, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="cn">NA</span>)</span>
@@ -810,6 +858,10 @@ B     2       NA</code></pre>
 </div>
 <h3 id="flagging-careless-responses"><span class="secno">7.9.3</span> Flagging careless responses<a class="hlink" href="#flagging-careless-responses" aria-label="Link to this section">#</a></h3>
 <p>Some students click through without reading. Two simple flags:</p>
+<div class="box analogy">
+<p>An attention check is like a “please press the red button” sign on a factory line: if someone presses green, they weren’t reading. A survey finished in a third of the typical time is like reading a novel in ten minutes.</p>
+<p><strong>Remember:</strong> flag careless responders, then decide and report what you did.</p>
+</div>
 <ul>
 <li>An <strong>attention check</strong>: a question like “Choose ‘Agree’ for this item” (here <code>q13_attn</code>, where the right answer is 4).</li>
 <li><strong>Speeding</strong>: finishing much faster than everyone else, for example in less than a third of the median time.</li>
@@ -844,6 +896,10 @@ B     2       NA</code></pre>
 </div>
 <h2 id="step-8-check-and-save"><span class="secno">7.10</span> Step 8: Check and save<a class="hlink" href="#step-8-check-and-save" aria-label="Link to this section">#</a></h2>
 <p>Write your rules as checks that stop the script if they’re broken. <code>stopifnot()</code> does nothing when everything is fine and throws an error when something isn’t:</p>
+<div class="box analogy">
+<p><code>stopifnot()</code> is a smoke detector for your script. It stays silent while everything is fine and goes off the moment a rule is broken, so problems can’t slip through quietly.</p>
+<p><strong>Remember:</strong> write your rules as checks that stop the script.</p>
+</div>
 <div class="sourceCode" id="cb91"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb91-1"><a href="#cb91-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(</span>
 <span id="cb91-2"><a href="#cb91-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">!</span><span class="fu">any</span>(<span class="fu">duplicated</span>(d<span class="sc">$</span>student_id)),</span>
 <span id="cb91-3"><a href="#cb91-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">all</span>(d<span class="sc">$</span>grade <span class="sc">%in%</span> <span class="dv">6</span><span class="sc">:</span><span class="dv">8</span>),</span>
@@ -889,6 +945,10 @@ B     2       NA</code></pre>
 </div>
 <h2 id="screening-the-clean-data"><span class="secno">7.11</span> Screening the clean data<a class="hlink" href="#screening-the-clean-data" aria-label="Link to this section">#</a></h2>
 <p>Clean data can still contain surprises. Three kinds of unusual values are often lumped together as “outliers,” but they need different treatment:</p>
+<div class="box analogy">
+<p>Three different visitors can set off the same motion sensor: a burglar (a data error), the cat (a real but unusual value) and a neighbor who wandered into the wrong yard (someone outside your population). They need very different responses.</p>
+<p><strong>Remember:</strong> find out <strong>why</strong> a value is unusual before deciding what to do.</p>
+</div>
 <table>
 <colgroup>
 <col style="width: 33%" />
@@ -923,6 +983,10 @@ B     2       NA</code></pre>
 <p>Statistics can <strong>flag</strong> unusual values. Only you, with knowledge of how the data were collected, can decide which kind they are.</p>
 <h3 id="flagging-outliers-with-z-scores"><span class="secno">7.11.1</span> Flagging outliers with z-scores<a class="hlink" href="#flagging-outliers-with-z-scores" aria-label="Link to this section">#</a></h3>
 <p>One rule flags any value more than 3 standard deviations from the mean (<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">∣</span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="mord">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span>). It has a sneaky weakness: outliers inflate the standard deviation, which shrinks their own z-scores, so extreme values can hide themselves.</p>
+<div class="box analogy">
+<p>It’s like judging how loud someone is by comparing them with the room’s average noise, when that person is the one making the room noisy. The loud voice raises the average and the spread, so it doesn’t look as loud as it is.</p>
+<p><strong>Remember:</strong> extreme values inflate the SD and can hide from the z-score rule.</p>
+</div>
 <div class="sourceCode" id="cb95"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb95-1"><a href="#cb95-1" aria-hidden="true" tabindex="-1"></a>rt <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">410</span>, <span class="dv">455</span>, <span class="dv">470</span>, <span class="dv">480</span>, <span class="dv">495</span>, <span class="dv">505</span>, <span class="dv">520</span>, <span class="dv">530</span>, <span class="dv">560</span>, <span class="dv">880</span>, <span class="dv">1650</span>)   <span class="co"># reaction times (ms)</span></span>
 <span id="cb95-2"><a href="#cb95-2" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> (rt <span class="sc">-</span> <span class="fu">mean</span>(rt)) <span class="sc">/</span> <span class="fu">sd</span>(rt)</span>
 <span id="cb95-3"><a href="#cb95-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(z, <span class="dv">1</span>)</span></code></pre></div>
@@ -953,6 +1017,10 @@ B     2       NA</code></pre>
 </div>
 <h3 id="tukeys-fences"><span class="secno">7.11.2</span> Tukey’s fences<a class="hlink" href="#tukeys-fences" aria-label="Link to this section">#</a></h3>
 <p>A sturdier rule uses quartiles, which extreme values barely move. Flag anything more than 1.5 IQRs beyond the box:</p>
+<div class="box analogy">
+<p>Fences are built from the quartiles, the middle of the crowd, which a few extreme values barely move. It’s like marking a playground boundary from where most kids actually play, not from where one kid wandered off.</p>
+<p><strong>Remember:</strong> flag anything more than 1.5 IQRs beyond the box.</p>
+</div>
 <p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord text"><span class="mord">lower fence</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">Q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord text"><span class="mord">IQR</span></span><span class="mspace" style="margin-right:2em;"></span><span class="mord text"><span class="mord">upper fence</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">Q</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord text"><span class="mord">IQR</span></span></span></span></span></span></p>
 <div class="sourceCode" id="cb99"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb99-1"><a href="#cb99-1" aria-hidden="true" tabindex="-1"></a>q <span class="ot">&lt;-</span> <span class="fu">quantile</span>(rt, <span class="fu">c</span>(<span class="fl">0.25</span>, <span class="fl">0.75</span>))</span>
 <span id="cb99-2"><a href="#cb99-2" aria-hidden="true" tabindex="-1"></a>fences <span class="ot">&lt;-</span> <span class="fu">c</span>(q[<span class="dv">1</span>] <span class="sc">-</span> <span class="fl">1.5</span> <span class="sc">*</span> <span class="fu">IQR</span>(rt), q[<span class="dv">2</span>] <span class="sc">+</span> <span class="fl">1.5</span> <span class="sc">*</span> <span class="fu">IQR</span>(rt))</span>
@@ -1002,6 +1070,10 @@ B     2       NA</code></pre>
 </div>
 <h3 id="what-to-do-with-flagged-values"><span class="secno">7.11.3</span> What to do with flagged values<a class="hlink" href="#what-to-do-with-flagged-values" aria-label="Link to this section">#</a></h3>
 <p>Investigate first (check the original records). Then choose and <strong>document</strong> one of: correct the error, set it to missing, keep it and use methods that resist extremes (medians, rank-based tests), or <strong>winsorize</strong> (replace the extreme with the fence value). The most convincing approach is a <strong>sensitivity analysis</strong>: run your analysis with and without the flagged values and report both.</p>
+<div class="box analogy">
+<p>A sensitivity analysis is like checking a recipe with and without the questionable ingredient. If the cake turns out the same either way, the ingredient didn’t matter. If it changes, you tell people.</p>
+<p><strong>Remember:</strong> run it both ways and report whether the conclusion changes.</p>
+</div>
 <div class="box mistake">
 <p>Never decide which outliers to remove <strong>after</strong> seeing which choice gives the result you wanted. That’s one of the most common forms of p-hacking (Chapter 18). Write your outlier rules before you analyze the outcomes.</p>
 </div>
@@ -1016,6 +1088,10 @@ B     2       NA</code></pre>
 </div>
 <h2 id="missing-data-why-it-matters"><span class="secno">7.12</span> Missing data: why it matters<a class="hlink" href="#missing-data-why-it-matters" aria-label="Link to this section">#</a></h2>
 <p>Students are absent on survey day, skip questions, or change schools. Missing data cause two problems: you lose information (smaller samples, less precision), and, worse, if the people with missing answers differ from everyone else, your results become <strong>biased</strong>.</p>
+<div class="box analogy">
+<p>Imagine judging a restaurant only by the customers who answered a survey. If the unhappy ones walked out without answering, the restaurant looks better than it is. Missing data are dangerous when the missing people differ from the rest.</p>
+<p><strong>Remember:</strong> the worry isn’t how much is missing, but <strong>who</strong> is missing.</p>
+</div>
 <p>Statisticians describe <strong>why</strong> data are missing in three ways:</p>
 <ul>
 <li><strong>MCAR (missing completely at random):</strong> missingness has nothing to do with anything. A random computer glitch deletes some answers. Analyzing only complete cases is fine, just less precise.</li>
@@ -1080,6 +1156,10 @@ stigma_post    mhl_post help_intent sought_help
 </div>
 <h3 id="listwise-deletion-adds-up"><span class="secno">7.12.2</span> Listwise deletion adds up<a class="hlink" href="#listwise-deletion-adds-up" aria-label="Link to this section">#</a></h3>
 <p>Most R functions quietly drop any row with a missing value in any variable used, called <strong>listwise deletion</strong> or complete-case analysis. Each variable might only be missing a few percent, but the losses add up:</p>
+<div class="box analogy">
+<p>It’s like planning a group trip where anyone missing even one form is left behind. Each form is only missing for a few people, but different people miss different forms, so the bus leaves half empty.</p>
+<p><strong>Remember:</strong> small amounts of missingness per variable can add up to a big loss of rows.</p>
+</div>
 <div class="sourceCode" id="cb115"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb115-1"><a href="#cb115-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">complete.cases</span>(clean[, <span class="fu">c</span>(<span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;help_intent&quot;</span>)]))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 535</code></pre>
 <div class="box code">

@@ -6,6 +6,12 @@ Statistics is about drawing conclusions when you're not sure. Probability is the
 
 A **probability** is a number between 0 and 1 that says how likely something is. 0 means impossible; 1 means certain; 0.5 means a coin flip. You'll also see probabilities written as percentages (0.25 = 25%).
 
+::: {.box .analogy}
+Think of a weather forecast: "70% chance of rain" means that on days like today, it rains about 7 times out of 10. A probability is that kind of long-run "out of 10" (or "out of 100") statement, squeezed into a number between 0 (never) and 1 (always).
+
+**Remember:** probability = how often it would happen if you could repeat the situation many times.
+:::
+
 There are two main ways to think about what a probability *means*:
 
 - **The frequency view:** the probability of heads is 0.5 because if you flip a coin thousands of times, about half the flips come up heads. Probability is a long-run proportion.
@@ -26,6 +32,12 @@ The rules for calculating probabilities are the same either way.
 ### Seeing the long run
 
 You can watch the frequency idea happen. Let's flip a simulated coin 1,000 times and track the proportion of heads:
+
+::: {.box .analogy}
+It's like a basketball player's free-throw percentage early in the season: after 3 shots it could be 0% or 100%, but after 300 shots it settles near their true skill. A few flips can look lopsided; thousands of flips settle near 0.5.
+
+**Remember:** in the short run anything goes; in the long run, proportions settle down.
+:::
 
 
 
@@ -102,6 +114,12 @@ mean(sample(c(0, 1), 10000, replace = TRUE))
 
 With real data, an estimated probability is just a proportion. If 179 of 564 students sought help, our estimate of the probability that a student like these seeks help is $179 / 564 \approx 0.32$.
 
+::: {.box .analogy}
+It's how a batting average works. A player with 30 hits in 100 at-bats has an estimated chance of 0.30 of getting a hit next time. With data, a probability is just "how many times it happened ÷ how many chances there were."
+
+**Remember:** an estimated probability is a proportion: happened ÷ chances.
+:::
+
 ::: {.box .worked}
 **Problem.** In the survey, 179 of the 564 students who answered sought help. Estimate the probability that a randomly chosen student sought help, and the expected number in a class of 30.
 
@@ -114,6 +132,12 @@ With real data, an estimated probability is just a proportion. If 179 of 564 stu
 ## The basic rules
 
 Let's use a deck of 52 playing cards: 4 suits (hearts, diamonds, clubs, spades) of 13 cards each.
+
+::: {.box .analogy}
+Think of a deck of cards. **Not** (complement): if 1 in 4 cards is a heart, 3 in 4 aren't. **Or** (addition): count hearts plus kings, but don't count the king of hearts twice. **And** (multiplication) for independent events: two coins both landing heads is ½ × ½, a smaller chance than either alone.
+
+**Remember:** "not" subtracts from 1, "or" adds (minus the overlap), "and" multiplies.
+:::
 
 **Equally likely outcomes.** When every outcome is equally likely, a probability is a count:
 
@@ -214,6 +238,12 @@ Spins are independent, so $0.3 \times 0.3 = 0.09$. Not red: $1 - 0.3 = 0.7$.
 
 A **conditional probability** is the probability of something **given** that something else is true. The vertical bar "|" means "given":
 
+::: {.box .analogy}
+Conditional probability is zooming in. "What's the chance a student sought help?" looks at the whole school. "What's the chance a student sought help, **given** they were in a CRMHL school?" zooms in on just those classrooms and asks the same question there.
+
+**Remember:** "given" means "zoom in on this group first."
+:::
+
 $$P(A \mid B) = \frac{P(A \text{ and } B)}{P(B)}$$
 
 ::: {.box .plain}
@@ -306,6 +336,12 @@ $P(A \mid B)$ and $P(B \mid A)$ are different numbers, and mixing them up is the
 
 That mix-up has real consequences in schools and clinics. Suppose a district uses a depression screener with these properties:
 
+::: {.box .analogy}
+Picture a smoke alarm that catches 90% of fires but also goes off for 10% of burnt toast. In a house where fires are rare and toast is common, most alarms will be toast, even though the alarm is "90% accurate." A screener is the same: when the condition is rare, most positive results are false alarms.
+
+**Remember:** the rarer the condition, the more positives are false alarms; always ask about the base rate.
+:::
+
 - **Sensitivity:** if a student has depression, the screener catches it 90% of the time. $P(+ \mid D) = 0.90$.
 - **False positive rate:** if a student doesn't have depression, it still flags them 10% of the time. $P(+ \mid \text{not } D) = 0.10$.
 - **Base rate:** 5% of students have depression. $P(D) = 0.05$.
@@ -392,6 +428,12 @@ Imagine 1,000 students:
 
 A **random variable** is a number whose value depends on chance: the number of heads in 10 flips, a student's sleep hours, whether someone seeks help (1 or 0). A **probability distribution** lists every value the variable could take and how likely each one is.
 
+::: {.box .analogy}
+A probability distribution is like the odds board at a carnival game: it lists every possible prize (every value) and how likely each one is. Add up all the chances and you get 1, because something has to happen.
+
+**Remember:** a distribution lists every possible value and its chance.
+:::
+
 - **Discrete** variables take separate values you can list (0, 1, 2...). Their distributions are drawn as bars that add up to 1.
 - **Continuous** variables can take any value in a range. Their distributions are smooth curves called **densities**, and probabilities are **areas** under the curve.
 
@@ -408,6 +450,12 @@ A **random variable** is a number whose value depends on chance: the number of h
 ### The binomial distribution
 
 Count the number of "successes" in $n$ independent tries, each with the same success probability $p$. That count follows a **binomial distribution**. Examples: heads in 10 flips; students out of 10 who seek help.
+
+::: {.box .analogy}
+Shooting 10 free throws, each with the same 32% chance of going in. The binomial distribution answers: how likely is it to make exactly 0, 1, 2 … or 10? It needs a fixed number of tries, each with the same chance, not affecting each other.
+
+**Remember:** binomial = count of successes out of a fixed number of tries.
+:::
 
 $$P(X = k) = \binom{n}{k} p^k (1 - p)^{n - k}$$
 
@@ -547,6 +595,12 @@ dbinom(3, size = 5, prob = 0.3)
 
 Sometimes there's no fixed number of tries, just events happening over time: walk-ins to the counselor's office per afternoon, emails per hour. If events happen independently at an average rate $\lambda$ ("lambda"), the count follows a **Poisson distribution**. Its mean and its variance are both $\lambda$.
 
+::: {.box .analogy}
+Think of raindrops landing on one paving stone during a minute of steady drizzle. There's no fixed number of "tries," just an average rate. Some minutes get 0 drops, some get 3. The Poisson describes those counts.
+
+**Remember:** Poisson = counts of events in a stretch of time or space, at a steady average rate.
+:::
+
 
 
 ```{.r}
@@ -629,6 +683,12 @@ dpois(c(0, 2), lambda = 2)
 
 The most famous distribution is the **normal distribution**, the bell curve. It's symmetric, it's described completely by two numbers (its mean $\mu$ and standard deviation $\sigma$), and its tails go on forever, getting thinner.
 
+::: {.box .analogy}
+Think of the heights of adults in a big crowd. Most people cluster around the middle, fewer are very short or very tall, and the pattern is roughly the same on both sides. Lots of small, independent influences (genes, nutrition, luck) adding up produce that bell shape.
+
+**Remember:** normal = the bell curve, fully described by its mean (center) and SD (width).
+:::
+
 
 
 ```{.r}
@@ -691,6 +751,12 @@ Here's what each part does:
 ### Probabilities are areas
 
 For a continuous variable, the chance of any single exact value (exactly 7.000000 hours) is zero. Instead we ask about **ranges**, and the probability is the **area under the curve** over that range. R's `pnorm()` gives the area to the left of a value.
+
+::: {.box .analogy}
+Think of a darts board painted with the bell curve. The chance of hitting **exactly** one infinitely thin line is zero, but the chance of landing in a band is the amount of board that band covers. For continuous variables, probability is area.
+
+**Remember:** for a continuous variable, probability = area under the curve.
+:::
 
 Sleep in the survey is roughly normal with mean 7.91 and SD 1.19. What share of students sleep less than 6 hours?
 
@@ -796,6 +862,12 @@ Area below 9 minus area below 6 is the area between them.
 
 For any normal distribution:
 
+::: {.box .analogy}
+Picture a target centered on the mean. About 68% of darts land within one ring (1 SD), 95% within two rings and almost all (99.7%) within three. Anything outside the third ring is rare.
+
+**Remember:** 68 within 1 SD, 95 within 2, 99.7 within 3.
+:::
+
 - about **68%** of values are within 1 SD of the mean,
 - about **95%** are within 2 SDs (more exactly, 1.96),
 - about **99.7%** are within 3 SDs.
@@ -859,6 +931,12 @@ This rule only works for bell-shaped data. For counselor visits (strongly skewed
 
 When data aren't bell-shaped, **Chebyshev's theorem** still guarantees a minimum: for any distribution, at least $1 - 1/k^2$ of values are within $k$ SDs of the mean. Within 2 SDs that's at least 75%; within 3 SDs at least 89%. It's a floor, not an estimate, but it never fails.
 
+::: {.box .analogy}
+Chebyshev is like a guarantee on a used car: it promises a minimum (at least 75% within 2 SDs), no matter what shape the data are in. The 68–95–99.7 rule is a more precise promise, but it only applies to bell-shaped data.
+
+**Remember:** Chebyshev is a floor for any shape; 68–95–99.7 is for bell curves only.
+:::
+
 ::: {.box .worked}
 **Problem.** Counselor visits are very skewed, with mean 1.4 and SD 2.4. What's the minimum percentage of students within 2 SDs of the mean?
 
@@ -872,6 +950,12 @@ When data aren't bell-shaped, **Chebyshev's theorem** still guarantees a minimum
 ### Checking whether data look normal
 
 Before using normal-curve calculations on real data, look. A histogram should be roughly bell-shaped, and a **Q-Q plot** should be close to a straight line (it plots your sorted data against where a normal distribution would put them):
+
+::: {.box .analogy}
+A Q-Q plot is like lining up your class next to an "ideal" class of the same size, shortest to tallest, and pairing them off. If your students match the ideal ones, the pairs fall on a straight line. If your tallest students are much taller than the ideal ones, the line bends at the end.
+
+**Remember:** on a Q-Q plot, straight line = close to normal; bends at the ends = tails differ.
+:::
 
 
 
@@ -939,6 +1023,12 @@ shapiro.test(sl8)$p.value
 
 Any normal variable can be converted to the **standard normal** (mean 0, SD 1) with a z-score, $z = (x - \mu)/\sigma$ (Chapter 5). That's why one table, or one R function with default settings, covers every normal distribution: `pnorm(z)` with no mean or SD assumes the standard normal.
 
+::: {.box .analogy}
+It's like converting every currency to dollars before comparing prices. Every normal curve, whatever its mean and SD, becomes the same standard curve (mean 0, SD 1) once values are expressed as z-scores, so one table works for all of them.
+
+**Remember:** z-scores turn every normal curve into the standard normal.
+:::
+
 ::: {.box .worked}
 **Problem.** Sleep ~ Normal(7.5, 1). (a) What percentage sleep less than 9 hours? (b) How much sleep puts a student in the top 10%?
 
@@ -982,6 +1072,12 @@ qnorm(0.90, mean = 7.5, sd = 1)
 ## Other distributions you'll meet
 
 You don't need to memorize these now. Each will come back when it's used; this is just a first introduction.
+
+::: {.box .analogy}
+Think of these as tools in a toolbox you'll open later: each fits a particular job (t for small-sample means, χ² for counts in tables, F for comparing several groups). You don't need to know how each one is built to use it, just which job it's for.
+
+**Remember:** each distribution is a tool for a specific test; you'll meet them one at a time.
+:::
 
 - **The t distribution** looks like a normal curve with heavier tails. It's used when we estimate the SD from a sample, which is almost always (Chapters 9 and 12). The fewer data you have, the heavier the tails.
 - **The chi-square ($\chi^2$) distribution** describes sums of squared normal values. It's skewed right and is used for categorical data (Chapter 11) and variances.

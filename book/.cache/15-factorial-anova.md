@@ -9,6 +9,12 @@ Chapter 13 compared groups defined by **one** factor. Real studies often have tw
 
 Imagine a tutoring study. Students are randomly given **tutoring or not**, and they also differ in whether they **started the term behind** or not. That's a **2 × 2 design**: two factors, each with two levels, giving four **cells**.
 
+::: {.box .analogy}
+Think of a plant experiment: some plants get fertilizer and some don't, and some sit in sun and some in shade. Two dials, four combinations. A two-way design lets you study both dials at once and see whether they work together.
+
+**Remember:** factorial design = every combination of two (or more) factors.
+:::
+
 A factorial ANOVA answers three questions with one model:
 
 1. **Main effect of tutoring**: averaging over starting level, does tutoring help?
@@ -29,6 +35,12 @@ Practice data: average test scores in a 2 × 2 tutoring study. On track: **no tu
 ### What an interaction looks like
 
 The interaction is usually the most interesting question. The clearest way to see one is an **interaction plot**: one factor on the x-axis, a line for each level of the other factor.
+
+::: {.box .analogy}
+Fertilizer helps a lot in the sun but barely helps in the shade. That's an **interaction**: the effect of one dial depends on where the other dial is set. On an interaction plot, it shows up as lines that aren't parallel.
+
+**Remember:** interaction = "it depends"; non-parallel lines.
+:::
 
 
 
@@ -78,6 +90,12 @@ One line per starting group (`group = start`) joining its two means.
 ### The model
 
 A two-way ANOVA splits the between-groups variation into three parts:
+
+::: {.box .analogy}
+Back to the variation pie. In a two-way ANOVA the explained part is cut into three slices: one for each factor (the main effects) and one for their teamwork (the interaction).
+
+**Remember:** two-way ANOVA = main effect A + main effect B + A × B interaction + noise.
+:::
 
 $$SS_{\text{total}} = SS_A + SS_B + SS_{A \times B} + SS_{\text{within}}$$
 
@@ -218,6 +236,12 @@ That last result matters for equity research: a program that works equally well 
 
 For factorial designs, people usually report **partial eta squared**: each effect's SS divided by (that effect's SS + the within-groups SS). It answers "how much of the variation **not explained by the other factors** does this effect explain?"
 
+::: {.box .analogy}
+Partial η² is like judging each player's contribution after setting aside what the other players did: each effect's slice, compared with the slice it shares with the unexplained noise only.
+
+**Remember:** partial η² = effect SS ÷ (effect SS + error SS).
+:::
+
 $$\eta^2_p = \frac{SS_{\text{effect}}}{SS_{\text{effect}} + SS_{\text{within}}}$$
 
 
@@ -259,6 +283,12 @@ Practice data: average test scores in a 2 × 2 tutoring study. On track: **no tu
 ## Unbalanced designs
 
 In our 2 × 2 table the cells have different sizes: there are more continuing-gen than first-gen students. When cell sizes differ, the factors are slightly **correlated**, and the SS can be split in more than one way:
+
+::: {.box .analogy}
+When cell sizes differ, the two factors overlap a little, like two friends who both helped carry a couch. Who gets credit for the shared lifting depends on how you count. Type I counts in order (whoever is listed first gets the shared part); Type II gives each factor credit only for what it did beyond the other.
+
+**Remember:** with unequal cell sizes, use Type II tests (`car::Anova`) so the order doesn't matter.
+:::
 
 - **Type I** (sequential): each factor gets credit for what it explains **after** the factors listed before it. Changing the order changes the answer. This is what `aov()` and `anova()` do.
 - **Type II**: each main effect is tested **after** the other main effect (ignoring the interaction). A good default when there's no interaction.
@@ -331,6 +361,12 @@ With almost-balanced data like ours, the types barely differ. With badly unbalan
 ## Following up
 
 When an interaction **is** significant, test **simple effects**: the effect of one factor at each level of the other (for example, the program's effect separately for first-gen and continuing-gen students). The `emmeans` package makes this easy:
+
+::: {.box .analogy}
+A significant interaction says "it depends." Simple effects answer "depends how?" They're like checking the fertilizer's effect separately in the sunny bed and in the shady bed.
+
+**Remember:** simple effects = the effect of one factor at each level of the other.
+:::
 
 
 
@@ -430,6 +466,12 @@ Compute the time means. Why not use a regular one-way ANOVA?
 
 Repeated-measures analysis needs **long** data: one row per student per time point (Chapter 4).
 
+::: {.box .analogy}
+It's the gradebook again (Chapter 4): instead of one row per student with three columns of scores, write one line per measurement, like a diary entry: "student 12, before, 3.5."
+
+**Remember:** repeated measures need long data: one row per person per time.
+:::
+
 
 
 ```{.r}
@@ -525,6 +567,12 @@ nrow(stress_long)
 ### A mixed design
 
 **Time** is a **within-subjects** factor (everyone is measured at all three times). **Condition** is a **between-subjects** factor (each student is in one condition). A design with both is called a **mixed** (or split-plot) ANOVA. The key question is the **time × condition interaction**: does stigma change differently over time in the two conditions?
+
+::: {.box .analogy}
+Think of a diet study where everyone is weighed every month (within-subjects: time) but half the people are on each diet (between-subjects: diet). The key question isn't "did weight change?" but "did weight change **differently** on the two diets?"
+
+**Remember:** mixed design = within (time) + between (group); look at the interaction.
+:::
 
 
 
@@ -634,6 +682,12 @@ Signif. codes:
 
 Repeated-measures ANOVA has one extra assumption: **sphericity**. It says that the variance of the **differences** between every pair of time points is about the same (Before−After, After−6 months, Before−6 months). When it's violated, the p-values are too small. The fix is a **correction** that shrinks the degrees of freedom: **Greenhouse–Geisser** (GG) is the cautious standard, and `afex` applies it automatically (look for "GG" or "Sphericity correction method" in the output). With only two time points, sphericity can't be violated.
 
+::: {.box .analogy}
+Sphericity asks that every pair of time points be about equally "wobbly" in how people change. If one stretch of time is much more unpredictable than the others, the regular F test becomes too trigger-happy, and the Greenhouse–Geisser correction calms it down.
+
+**Remember:** sphericity violated → use the Greenhouse–Geisser correction.
+:::
+
 ::: {.box .worked}
 **Problem.** For the stress data, compute the variance of each pair of week differences.
 
@@ -717,6 +771,12 @@ Each `t.test(..., paired = TRUE)$p.value` compares two weeks for the same studen
 
 The rank-based alternative for one within-subjects factor is the **Friedman test** (the repeated-measures cousin of Kruskal–Wallis):
 
+::: {.box .analogy}
+Friedman is the finishing-places idea applied over time: within each student, rank their three scores 1st, 2nd and 3rd, then see whether one time point keeps coming out on top.
+
+**Remember:** Friedman = rank-based repeated-measures test.
+:::
+
 
 
 ```{.r}
@@ -782,17 +842,104 @@ Build the student × week table and pass it to `friedman.test()` as a matrix.
 **Answer:** $\chi^2(2) = 6.5$, p = .039: stress changed over time, without assuming normality.
 :::
 
-## Reporting
+## Reading the output and writing it in APA 7
 
-> A 2 (condition) × 3 (time) mixed ANOVA with Greenhouse–Geisser correction showed a significant condition × time interaction for stigma. Stigma remained stable in control schools but fell after the program in CRMHL schools and stayed below baseline at the six-month follow-up.
+
+
+
+
+### Reading a two-way ANOVA table
+
+
+
+```{.r}
+summary(fit)
+```
+
+
+
+```{.output}
+              Df Sum Sq Mean Sq F value   Pr(>F)    
+condition      1   47.2   47.19  29.754 7.53e-08 ***
+fg             1    4.7    4.73   2.985   0.0846 .  
+condition:fg   1    0.8    0.83   0.522   0.4703    
+Residuals    531  842.1    1.59                     
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+65 observations deleted due to missingness
+```
+
+
+
+The table has one row per effect. Read **the interaction first** (`condition:fg`): if it's significant, the main effects need to be interpreted with care, because the effect of one factor depends on the other. Here it isn't (*p* = .47), so the main effects can be read on their own. The `.` beside `fg` marks a *p* between .05 and .10; it's not a significance level to report.
+
+Every effect is tested against the same `Residuals` row, so each *F* has the same second df (531).
+
+::: {.box .apa}
+A 2 (condition: control, CRMHL) × 2 (family background: continuing-generation, first-generation) ANOVA on willingness to seek help showed a main effect of condition, *F*(1, 531) = 29.75, *p* < .001, η²~p~ = .053. Neither the main effect of family background, *F*(1, 531) = 2.99, *p* = .085, η²~p~ = .006, nor the interaction, *F*(1, 531) = 0.52, *p* = .470, η²~p~ = .001, was significant.
+:::
+
+APA describes a factorial design by listing each factor's number of levels with "×" (a multiplication sign, not the letter x), followed by the factor names in parentheses.
+
+### Reading `afex` mixed-ANOVA output
+
+
+
+```{.r}
+rm_fit
+```
+
+
+
+```{.output}
+Anova Table (Type 3 tests)
+
+Response: stigma
+          Effect           df  MSE         F  ges p.value
+1      condition       1, 518 1.24 25.33 *** .036   <.001
+2           time 1.28, 660.67 0.29 47.15 *** .021   <.001
+3 condition:time 1.28, 660.67 0.29 18.46 *** .008   <.001
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '+' 0.1 ' ' 1
+
+Sphericity correction method: GG 
+```
+
+
+
+| What R prints | What it means | In APA |
+|---|---|---|
+| `Anova Table (Type 3 tests)` | How the sums of squares were split (Type III) | Mention in the method if your field expects it |
+| `df 1.28, 660.67` | Degrees of freedom **after** the Greenhouse–Geisser correction (that's why they have decimals) | *F*(1.28, 660.67) |
+| `MSE` | Mean squared error for that effect | Optional |
+| `F` with `***` | The *F* ratio | *F* = 18.46; drop the stars |
+| `ges` | Generalized eta squared, the effect size for designs with repeated measures | η²~G~ = .008 |
+| `p.value <.001` | Already formatted APA-style | *p* < .001 |
+| `Sphericity correction method: GG` | Greenhouse–Geisser was used | Say so in the write-up |
+
+::: {.box .apa}
+A 2 (condition) × 3 (time: before, after, 6-month follow-up) mixed ANOVA with Greenhouse–Geisser correction showed a significant condition × time interaction for stigma, *F*(1.28, 660.67) = 18.46, *p* < .001, η²~G~ = .008. Stigma remained stable in control schools but fell after the program in CRMHL schools and stayed below baseline at the six-month follow-up.
+:::
+
+::: {.box .mistake}
+Report the **corrected** df when you use Greenhouse–Geisser. Writing *F*(2, 1036) when the correction gave *F*(1.28, 660.67) tells readers you used the uncorrected test.
+:::
+
+### Practice
 
 ::: {.box .worked}
 Practice data: average test scores in a 2 × 2 tutoring study. On track: **no tutoring 71, tutoring 81**. Started behind: **no tutoring 56, tutoring 76**. (Two students per cell; scores within each cell are 1 point either side of the mean.)
 
 **Problem.** Write the results for the tutoring study.
 
-**Answer:** "A 2 (tutoring) × 2 (starting level) ANOVA showed main effects of tutoring, *F*(1, 4) = 225, *p* < .001, and starting level, *F*(1, 4) = 100, *p* < .001, qualified by an interaction, *F*(1, 4) = 25, *p* = .007. Tutoring raised scores by 20 points for students who started behind and by 10 points for students on track."
+**Answer:** "A 2 (tutoring) × 2 (starting level) ANOVA showed main effects of tutoring, *F*(1, 4) = 225.00, *p* < .001, and starting level, *F*(1, 4) = 100.00, *p* < .001, qualified by an interaction, *F*(1, 4) = 25.00, *p* = .007. Tutoring raised scores by 20 points for students who started behind and by 10 points for students on track."
 :::
+
+### Sources for this section
+
+American Psychological Association. (2020). *Publication manual of the American Psychological Association* (7th ed.). https://doi.org/10.1037/0000165-000
 
 ## Summary
 

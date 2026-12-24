@@ -6,6 +6,12 @@ Many of the most important questions have yes/no or category answers. Did the st
 
 District records from past years say about 25% of students seek help from a counselor each year. In our sample, 179 of 564 students (31.7%) did. Is that higher than the usual 25%, or could a sample of 564 from a 25% population land at 31.7% just by chance?
 
+::: {.box .analogy}
+It's like a basketball coach who knows a player usually makes 25% of their three-pointers. This season they're hitting 31.7%. Real improvement, or a hot streak? The test asks how often a 25% shooter would get that hot over 564 shots by luck alone.
+
+**Remember:** a one-proportion test compares your sample's share with a known benchmark.
+:::
+
 Follow the logic from Chapter 10. Assume $H_0: p = 0.25$. If that's true, sample proportions from 564 students bounce around 0.25 with a standard error of:
 
 $$SE = \sqrt{\frac{p_0(1 - p_0)}{n}} = \sqrt{\frac{0.25 \times 0.75}{564}} = 0.018$$
@@ -114,6 +120,12 @@ prop.test(36, 100, p = 0.25, correct = FALSE)$p.value
 
 The question that matters for the study: did the program change help-seeking? In CRMHL schools, 110 of 283 students sought help (38.9%); in control schools, 69 of 281 (24.6%). That's a 14.3-percentage-point gap.
 
+::: {.box .analogy}
+Two coffee shops each ask customers whether they'd come back. Shop A: 39% yes. Shop B: 25% yes. Is Shop A really better, or did it just get a friendlier crowd that week? The two-proportion test asks whether the gap is bigger than the luck of who walked in.
+
+**Remember:** a two-proportion test asks whether two groups' shares differ by more than chance.
+:::
+
 Under $H_0$, both groups share one true rate, so we estimate it by **pooling** everyone: $179 / 564 = 0.317$. The standard error of the difference uses that pooled rate:
 
 $$z = \frac{\hat{p}_1 - \hat{p}_2}{\sqrt{\hat{p}(1-\hat{p})\left(\frac{1}{n_1} + \frac{1}{n_2}\right)}}$$
@@ -207,6 +219,12 @@ Successes in each group, then each group's total.
 
 The **chi-square test** (χ², pronounced "kai-square") handles categories with any number of groups. It always follows the same recipe:
 
+::: {.box .analogy}
+Think of a bag of M&Ms. The company says what share of each color to expect. You open a bag and count. χ² adds up how far each color's count is from what you expected, in a way that counts big misses more. A small total means the bag matches the promise; a big total means it doesn't.
+
+**Remember:** χ² = how far the counts you saw are from the counts you expected.
+:::
+
 1. Work out the count you'd **expect** in each category if $H_0$ were true.
 2. Compare it with the count you **observed**.
 3. Add up the squared differences, scaled by the expected count:
@@ -234,6 +252,12 @@ When $H_0$ is true, this statistic follows a **chi-square distribution**, so the
 ## Goodness of fit: does the sample match?
 
 Does our sample's mix of home languages match the district's? Suppose district records say 35% English, 30% Spanish, 10% Tagalog, 10% Vietnamese and 15% other. For 600 students, the expected counts are $600 \times$ each share:
+
+::: {.box .analogy}
+It's checking a class photo against the school roster. If the school is 30% Spanish-speaking but your sample is 10%, your sample doesn't "fit" the school, and anything you conclude may not apply to everyone.
+
+**Remember:** goodness of fit = does one variable's mix match an expected mix?
+:::
 
 
 
@@ -333,6 +357,12 @@ Observed counts, then expected shares.
 ## Test of independence: are two variables related?
 
 The more common use is a **contingency table** that crosses two categorical variables. $H_0$ says they're **independent**: knowing one tells you nothing about the other.
+
+::: {.box .analogy}
+Independence means knowing one thing tells you nothing about the other, like knowing someone's shoe size tells you nothing about their favorite color. If knowing a student's condition changes your guess about whether they sought help, the two are related.
+
+**Remember:** independent = knowing one doesn't change your guess about the other.
+:::
 
 
 
@@ -454,6 +484,12 @@ X-squared = 16.667, df = 1, p-value = 4.456e-05
 
 A significant chi-square says the table differs from independence **somewhere**. **Standardized residuals** show where: values beyond about ±2 are bigger than chance usually produces.
 
+::: {.box .analogy}
+A significant χ² is like a smoke alarm going off somewhere in the house. The standardized residuals tell you which room the smoke is in: cells beyond about ±2 are where the counts differ most from what independence predicts.
+
+**Remember:** χ² says "something's off"; residuals say "where."
+:::
+
 
 
 ```{.r}
@@ -512,6 +548,12 @@ control -4.08  4.08
 ## How strong is the relationship?
 
 Like every test statistic, $\chi^2$ grows with sample size: double the sample with the same percentages and $\chi^2$ doubles. So report an effect size too. **Cramér's V** rescales $\chi^2$ to run from 0 (no relationship) to 1:
+
+::: {.box .analogy}
+χ² is like the volume of a crowd: a bigger stadium is louder even if each person cheers the same. Cramér's V adjusts for the size of the crowd, so you can compare how enthusiastic people are, not just how many there are.
+
+**Remember:** Cramér's V = strength of the relationship, from 0 (none) to 1 (perfect), no matter the sample size.
+:::
 
 $$V = \sqrt{\frac{\chi^2}{N \times (\min(\text{rows}, \text{columns}) - 1)}}$$
 
@@ -582,6 +624,12 @@ Here's what each part does:
 
 - **Independent observations.** Each person counts once, in one cell. Clustered students (schools) violate this.
 - **Large enough expected counts.** A common rule: every expected count at least 5. If not, use **Fisher's exact test**, which works for any sample size:
+
+::: {.box .analogy}
+χ² is like a kitchen scale that's accurate for flour by the cup but not for a pinch of salt. With small expected counts (under 5), use a finer tool: Fisher's exact test.
+
+**Remember:** small expected counts → Fisher's exact test; the same people twice → McNemar's test.
+:::
 
 
 
@@ -694,6 +742,88 @@ Build the 2 × 2 table inline and run Fisher's exact test.
 
 **Answer:** p = 0.21. Despite 80% vs 20%, five students per group is too few to be confident.
 :::
+
+## Reading the output and writing it in APA 7
+
+
+
+
+
+### Reading `chisq.test()` output
+
+
+
+```{.r}
+tab11a <- table(Condition = d11$condition, Sought_help = d11$sought_help)
+tab11a
+```
+
+
+
+```{.output}
+         Sought_help
+Condition   0   1
+  control 212  69
+  CRMHL   173 110
+```
+
+
+
+```{.r}
+chisq.test(tab11a, correct = FALSE)
+```
+
+
+
+```{.output}
+
+	Pearson's Chi-squared test
+
+data:  tab11a
+X-squared = 13.335, df = 1, p-value = 0.0002605
+```
+
+
+
+| What R prints | What it means | How it appears in APA |
+|---|---|---|
+| The table of counts | How many students fall in each cell (0 = no, 1 = yes) | Give counts and percentages for each group |
+| `X-squared = 13.335` | The χ² statistic. R writes X because plain text has no χ | χ² = 13.34 (Greek letter, **not** italic) |
+| `df = 1` | (rows − 1) × (columns − 1) | Inside the parentheses |
+| `p-value = 0.0002605` | Same as 2.605 × 10⁻⁴, i.e. 0.00026 | *p* < .001 |
+| (not printed) | The total sample size | *N* = 564 goes inside the parentheses too |
+| (not printed) | Cramér's *V*, the effect size; compute it yourself | *V* = .15 |
+
+APA's format for chi-square puts **both** the degrees of freedom and the sample size in the parentheses: χ²(df, *N* = total) = value.
+
+::: {.box .apa}
+Students in CRMHL schools were more likely to seek help from a counselor (110 of 283, 39%) than students in control schools (69 of 281, 25%), χ²(1, *N* = 564) = 13.33, *p* < .001, *V* = .15.
+:::
+
+::: {.box .mistake}
+`p-value = 0.0002605` looks like it's "about 0.0003," which is right, but beginners often misread similar numbers in scientific notation. `2.605e-04` and `0.0002605` are the same number. Anything below .001 is written *p* < .001.
+:::
+
+### A chi-square table in APA 7
+
+For several categorical comparisons, APA papers use a table with counts and percentages for each group, then the test:
+
+**Table 2**
+
+*Help-Seeking by Program Condition*
+
+| Sought help | Control *n* | Control % | CRMHL *n* | CRMHL % | χ²(1) | *p* |
+|---|---|---|---|---|---|---|
+| Yes | 69 | 25 | 110 | 39 | 13.33 | <.001 |
+| No | 212 | 75 | 173 | 61 | | |
+
+*Note.* *N* = 564 students who answered the help-seeking item. Percentages are within condition.
+
+### Sources for this section
+
+American Psychological Association. (2020). *Publication manual of the American Psychological Association* (7th ed.). https://doi.org/10.1037/0000165-000
+
+American Psychological Association. (2022). *APA Style numbers and statistics guide*. https://apastyle.apa.org/instructional-aids/numbers-statistics-guide.pdf
 
 ## Summary
 

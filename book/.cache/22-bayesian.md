@@ -30,6 +30,12 @@ You're new at a school and guess the cafeteria serves pizza about one day in fiv
 
 In control schools, how many students sought help?
 
+::: {.box .analogy}
+Think of a weather forecaster updating tomorrow's forecast. They start with what's typical for the season (the **prior**), look at today's radar (the **data**) and combine them into an updated forecast (the **posterior**). With a lot of radar data, the starting guess barely matters.
+
+**Remember:** prior + data → posterior. More data, less influence from the prior.
+:::
+
 
 
 ```{.r}
@@ -124,6 +130,12 @@ Here's what each part does:
 
 The middle 95% of the posterior is a **95% credible interval**: given the data and the prior, there is a 95% probability the true share lies between 0.20 and 0.30.
 
+::: {.box .analogy}
+A credible interval says what most people **think** a confidence interval says: "there's a 95% chance the true value is in here, given the data and the prior." It's like a forecast saying "high between 61 and 67 degrees, 95% likely."
+
+**Remember:** 95% credible interval = a 95% probability the value is inside, given your model and prior.
+:::
+
 ::: {.box .plain}
 **Credible interval vs confidence interval.** A 95% **credible** interval says what people often **wish** a confidence interval said: "95% probability the value is in here." A 95% **confidence** interval is a statement about the **method**: 95% of intervals built this way capture the true value (Chapter 9). With lots of data and flat priors the two are often numerically almost identical; their meanings differ.
 :::
@@ -168,6 +180,12 @@ qbeta(c(0.025, 0.975), 31, 71)
 ## Comparing two groups
 
 Did CRMHL students seek help more often? Find each group's posterior, then **simulate** from both and look at the difference. Simulation is how most Bayesian analysis is done in practice.
+
+::: {.box .analogy}
+Simulation is like rolling two sets of loaded dice, each built to match one group's posterior, 20,000 times, and counting how often the CRMHL die beats the control die. The share of wins is the probability CRMHL is higher.
+
+**Remember:** draw from each posterior, subtract, and count; Bayesian questions become counting questions.
+:::
 
 
 
@@ -286,6 +304,12 @@ Draw from each class's posterior, then find the share of draws where A > B and a
 
 The prior is the part people argue about. Options:
 
+::: {.box .analogy}
+A prior is like the starting odds a bookmaker sets before a game. A flat prior is "I have no idea." An informative prior is "based on last season, team A usually wins." Either way, once the game is played (the data arrive), the odds update.
+
+**Remember:** priors should be justified and reported; check whether different reasonable priors change the conclusion.
+:::
+
 - **Flat or weakly informative priors**: let the data dominate; just rule out absurd values (a mean willingness of 50 on a 1–7 scale).
 - **Informative priors**: build in evidence from earlier studies or meta-analyses. Powerful with small samples, but you must justify them.
 - **Skeptical priors**: centred on "no effect", so the data have to work harder to convince you.
@@ -306,6 +330,12 @@ The prior is the part people argue about. Options:
 ## Bayes factors
 
 A **Bayes factor** compares how well two hypotheses predicted the data:
+
+::: {.box .analogy}
+A Bayes factor is like scoring two weather forecasters after the fact. If one said "rain" and the other said "sun," and it rained, the first one predicted better. BF = 10 means the data were 10 times more likely under one hypothesis than the other.
+
+**Remember:** the Bayes factor = how many times better one hypothesis predicted the data. About 3 is weak, 10 is strong.
+:::
 
 $$BF_{10} = \frac{P(\text{data} \mid H_1)}{P(\text{data} \mid H_0)}$$
 
@@ -355,6 +385,12 @@ The evidence that the program affects stigma is overwhelming. For sleep, $BF_{10
 
 For anything beyond simple cases, the posterior has no neat formula. Software uses **Markov chain Monte Carlo** (MCMC): a clever random walk that produces thousands of draws from the posterior, just like the `rbeta` draws above. In R, the **brms** and **rstanarm** packages fit Bayesian versions of everything in this book (regression, logistic, multilevel, even SEM) with the same formula style you already know:
 
+::: {.box .analogy}
+MCMC is like mapping a dark room by walking around it with a flashlight and noting where you spend most of your time. After thousands of steps, the places you visited most often are where the posterior is highest.
+
+**Remember:** MCMC gives you thousands of draws from the posterior; summarize them as you did with `rbeta()`.
+:::
+
 ```r
 # Not run here: needs Stan installed
 library(brms)
@@ -377,6 +413,12 @@ When you use MCMC, check that the chains **converged** (an $\hat{R}$ value close
 
 Both are legitimate; they answer slightly different questions.
 
+::: {.box .analogy}
+Frequentist and Bayesian approaches are like two maps of the same city: one shows the streets, one shows the subway. They describe the same place but answer slightly different questions.
+
+**Remember:** frequentist asks "how surprising are these data if nothing's going on?"; Bayesian asks "given the data, how likely is each value?"
+:::
+
 | | Frequentist | Bayesian |
 |---|---|---|
 | Probability means | Long-run frequency | Degree of belief |
@@ -396,6 +438,37 @@ Many researchers use both: a frequentist test because reviewers expect it, plus 
 
 **Answer:** Bayesian, with a prior sensitivity check (also show a weakly informative prior) so readers see how much the conclusion depends on it.
 :::
+
+## Reading the output and writing it in APA 7
+
+
+
+
+
+A Bayesian write-up answers different questions from a frequentist one, so it reports different numbers. The JARS-Quant standards include a separate module for Bayesian analyses (Appelbaum et al., 2018). At a minimum, describe the **priors** and why you chose them, say what software computed the posterior, and summarize the posterior with a central value and an interval.
+
+| What your code produced | What it means | In APA |
+|---|---|---|
+| `a_post / (a_post + b_post)` | Posterior mean | Posterior mean = .25 |
+| `qbeta(c(0.025, 0.975), …)` | 2.5th and 97.5th percentiles of the posterior | 95% credible interval [LL, UL] |
+| `mean(delta > 0)` | Posterior probability that CRMHL is higher | A direct probability statement |
+| `bf()` | Bayes factor comparing two models | *BF*~10~ = value |
+
+Spell out "credible interval" the first time (some authors then use "CrI"), so readers don't mistake it for a confidence interval.
+
+::: {.box .apa}
+Using a flat Beta(1, 1) prior, the posterior mean share of control students who sought help was .25, 95% credible interval [.20, .30]. The posterior difference in help-seeking between CRMHL and control students averaged .14, 95% credible interval [.07, .22], and the posterior probability that CRMHL students sought help more often was > .999.
+:::
+
+::: {.box .mistake}
+Don't write *p* for a posterior probability. *p* means a frequentist *p* value; a posterior probability should be described in words, as above.
+:::
+
+### Sources for this section
+
+American Psychological Association. (2020). *Publication manual of the American Psychological Association* (7th ed.). https://doi.org/10.1037/0000165-000
+
+Appelbaum, M., Cooper, H., Kline, R. B., Mayo-Wilson, E., Nezu, A. M., & Rao, S. M. (2018). Journal article reporting standards for quantitative research in psychology: The APA Publications and Communications Board task force report. *American Psychologist, 73*(1), 3–25. https://doi.org/10.1037/amp0000191
 
 ## Summary
 

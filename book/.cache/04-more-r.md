@@ -6,6 +6,12 @@ In Chapter 3 you typed commands one at a time. Real work needs more: a way to sa
 
 Typing in the console is fine for quick experiments, but the console forgets. A **script** is a plain text file (ending in `.R`) that holds your commands in order. In RStudio, choose File → New File → R Script.
 
+::: {.box .analogy}
+The console is like talking out loud: once you've said it, it's gone. A script is like writing a recipe down: anyone, including future you, can follow the same steps and get the same dish.
+
+**Remember:** if it matters, write it in the script.
+:::
+
 To run a line from a script, put your cursor on it and press **Ctrl + Enter** (Cmd + Enter on a Mac). To run the whole script, press **Ctrl + Shift + Enter**, or click "Source."
 
 Here's a tiny but complete script. Notice the comments explaining each step:
@@ -107,6 +113,12 @@ Average sleep: 7.2 hours
 
 When you load a file, R needs to know where it is. R looks in its **working directory**, a folder it treats as "here":
 
+::: {.box .analogy}
+The working directory is the room R is standing in. A file path is directions from that room: "go into the `data` drawer and take out `survey.csv`." Directions from your own house ("C:/Users/JZ/…") don't work for anyone else, but directions from inside the project room work on any computer.
+
+**Remember:** give directions from the project room, not from your house.
+:::
+
 
 
 ```{.r}
@@ -168,6 +180,12 @@ Avoid `setwd()` with a long path at the top of your script. It breaks the moment
 ## Loading data
 
 The most common data file is a **CSV** ("comma-separated values"): a plain text table where commas separate the columns. Every spreadsheet program can save one. Load it with `read.csv()`:
+
+::: {.box .analogy}
+A CSV is like a recipe written on plain paper with commas between ingredients: any kitchen (Excel, R, Google Sheets) can read it. `read.csv()` reads that paper and lays it out as a table in R.
+
+**Remember:** CSV = a plain-text table any program can read.
+:::
 
 
 
@@ -235,6 +253,12 @@ svy$grade[1]
 ### Look before you analyze
 
 Right after loading, look at what you got. These four functions catch most problems in seconds:
+
+::: {.box .analogy}
+It's like checking a grocery delivery before you start cooking. Is everything there (rows)? Did they send the right items (columns)? Is anything squashed or mislabeled (types, strange values)? Thirty seconds of checking saves a ruined dinner.
+
+**Remember:** `dim()`, `head()`, `str()`, `summary()`: unpack the groceries before you cook.
+:::
 
 
 
@@ -392,6 +416,12 @@ sum(is.na(svy$sleep_hrs))
 
 The survey is stored as a **data frame**: a table where each column is a vector (Chapter 3) and every column has the same length. Each row is one student (a **case**); each column is one **variable**.
 
+::: {.box .analogy}
+A data frame is a spreadsheet, or a class roster: each **row** is one student, and each **column** is one fact about every student (name, grade, sleep). Every column is a vector, and they all have the same length because every student has a row.
+
+**Remember:** rows are people, columns are variables.
+:::
+
 
 
 ![A data frame is a table. Rows are cases (students); columns are variables. survey$sleep_hrs pulls out one column; survey[2, ] pulls out one row.](figures/ch04-dfpic-1.png)
@@ -431,6 +461,12 @@ kids
 ### Getting at columns and rows
 
 Pull out one column with `$`:
+
+::: {.box .analogy}
+Think of a seating chart. `survey$sleep_hrs` asks for the whole "sleep" column. `survey[2, ]` asks for everything about the student in seat 2. `survey[rows, columns]` is "row first, then column," like saying "row 2, seat 4" in a theater.
+
+**Remember:** `[row, column]`, always in that order; a blank side means "all."
+:::
 
 
 
@@ -654,6 +690,12 @@ kids
 
 A **factor** is how R stores a categorical variable. It knows the list of possible categories, called **levels**, and their order. Factors matter because R treats them correctly in tables, graphs and models.
 
+::: {.box .analogy}
+A factor is like the size options on a clothing tag. There's a fixed set of choices (S, M, L) in a set order, rather than any text someone might type. Telling R the options and their order lets it count, sort and graph them correctly.
+
+**Remember:** a factor is a fixed menu of categories, in an order you choose.
+:::
+
 
 
 ```{.r}
@@ -775,6 +817,12 @@ Without levels, `table()` sorts alphabetically. `factor(mood, levels = ...)` set
 ## Lists
 
 A **list** is a container that can hold anything: numbers, text, data frames, even other lists. You'll mostly meet lists as the results of statistical functions. For example, a t-test (Chapter 12) returns a list, and you pull pieces out with `$`:
+
+::: {.box .analogy}
+A list is a backpack. It can hold a notebook, a lunch box and a phone: very different things in one bag. A t-test result is a backpack, and `$` reaches in for one item: `result$p.value`.
+
+**Remember:** a list holds different kinds of things; `$` takes one out.
+:::
 
 
 
@@ -1016,6 +1064,12 @@ Filter to CRMHL schools, group by grade, then make one row per grade with the co
 
 The same information can be laid out two ways. **Wide** data has one row per student, with repeated measurements in separate columns (`stigma_pre`, `stigma_post`). **Long** data has one row per measurement, with a column saying which time it was. Many graphs and models want long data.
 
+::: {.box .analogy}
+Think of a teacher's gradebook. **Wide** is one row per student, with quiz 1, quiz 2 and quiz 3 in separate columns. **Long** is the same grades written as a list of entries: "Ana, quiz 1, 8"; "Ana, quiz 2, 9"; and so on. Same information, different layout.
+
+**Remember:** wide = one row per person; long = one row per measurement.
+:::
+
 
 
 ```{.r}
@@ -1119,6 +1173,12 @@ w
 ## Joining two tables
 
 Information often lives in separate files. The survey has one row per student; another file has one row per school. A **join** matches them up using a shared column called a **key**:
+
+::: {.box .analogy}
+It's like matching name tags to a seating chart. One table has students, the other has schools, and the **key** (`school_id`) is the name tag that tells you which school each student belongs to. If a tag is spelled differently ("S1" versus "S01"), the match fails.
+
+**Remember:** a join matches rows on a shared key, so the key must be spelled exactly the same in both tables.
+:::
 
 
 
@@ -1244,6 +1304,12 @@ Every student is kept and gets their school's size. S03 isn't in the school tabl
 
 Save cleaned data to a **new** file. Never overwrite the raw data:
 
+::: {.box .analogy}
+Treat the raw data like the original photo on your phone: you edit a **copy**, never the original. If an edit goes wrong, you can always go back and start again.
+
+**Remember:** never overwrite the raw file; save the cleaned version as a new file.
+:::
+
 
 
 ```{.r}
@@ -1285,6 +1351,12 @@ clean2 <- read.csv("data/survey_clean.csv")   # read it back later
 ### Random numbers that repeat
 
 Some analyses use randomness: drawing a random sample, simulating data, bootstrapping. Computers make "random" numbers from a starting value called a **seed**. Set the seed and you get the same "random" numbers every time, so your results are reproducible:
+
+::: {.box .analogy}
+A seed is like the shuffle number on a deck of cards in an online game. Start from the same shuffle number and you get the same deal every time, so someone else can replay exactly your game.
+
+**Remember:** same seed, same "random" numbers.
+:::
 
 
 
@@ -1380,6 +1452,12 @@ Packages change over time. `sessionInfo()` prints your R version and the version
 ## Reports that update themselves
 
 The final step up is a report that mixes writing and code, like this book. **Quarto** and **R Markdown** documents let you write text, then insert code chunks whose results (numbers, tables, graphs) appear in the finished report. If the data change, you re-render and every number updates. No more copying numbers into a Word document by hand and hoping you didn't make a typo. In RStudio: File → New File → Quarto Document.
+
+::: {.box .analogy}
+It's the difference between a printed photo and a live webcam. Copying numbers into Word is a photo: when the data change, it's out of date. A Quarto or R Markdown report is a webcam: re-render and every number shows the latest data.
+
+**Remember:** let the code write the numbers into your report.
+:::
 
 ::: {.box .worked}
 **Problem.** In an R Markdown report, write a sentence whose number updates automatically if the data change.

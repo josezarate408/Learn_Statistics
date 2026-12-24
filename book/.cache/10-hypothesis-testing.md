@@ -51,6 +51,12 @@ binom.test(9, 10, p = 0.5)$p.value
 
 Most test statistics have the same shape:
 
+::: {.box .analogy}
+Think of trying to hear a friend at a loud concert. What matters isn't how loud your friend is, but how loud they are **compared with the crowd**. A test statistic is your friend's voice (the difference you found) divided by the crowd noise (the standard error).
+
+**Remember:** test statistic = signal ÷ noise. Big ratio, clear message.
+:::
+
 $$\text{test statistic} = \frac{\text{what you found} - \text{what } H_0 \text{ predicts}}{\text{standard error}} = \frac{\text{signal}}{\text{noise}}$$
 
 The difference between the groups is the **signal**; the standard error (Chapter 9) is the **noise**, how much the difference would bounce around by chance. A difference of 0.42 points means nothing on its own. Is it big relative to the noise?
@@ -101,6 +107,12 @@ The difference is more than **seven standard errors** away from zero. That's a s
 ## Where the p-value comes from: shuffling
 
 To turn the test statistic into a p-value, we need to know what differences chance alone produces when $H_0$ is true. The most intuitive way to find out is a **permutation test**.
+
+::: {.box .analogy}
+It's like checking whether a coin is loaded by watching what a fair coin does. Shuffling the group labels shows the differences you'd see if the program did nothing at all. If your real difference sits far out beyond almost all the shuffled ones, chance is a poor explanation.
+
+**Remember:** the p-value asks how often pure chance would beat your result.
+:::
 
 If the program truly did nothing, then the "CRMHL" and "control" labels are meaningless: every student would have had the same score whichever group they were in. So let's **shuffle the labels at random**, recompute the difference, and repeat thousands of times. The shuffled differences show what chance alone looks like.
 
@@ -252,6 +264,12 @@ Two vectors give a two-group t-test; `var.equal = TRUE` uses the classic pooled-
 
 To make a yes/no decision, researchers pick a threshold called the **significance level**, $\alpha$ (alpha), **before** looking at the data. It's usually 0.05.
 
+::: {.box .analogy}
+α is like setting the bar height before a high jump. You agree in advance that clearing 0.05 counts. Moving the bar after seeing the jump makes the contest meaningless.
+
+**Remember:** choose α before you look at the data, and stick to it.
+:::
+
 - If $p < \alpha$: **reject $H_0$**. The result is called **statistically significant**.
 - If $p \geq \alpha$: **fail to reject $H_0$**. The data are consistent with no effect (though they may be consistent with an effect too).
 
@@ -307,6 +325,12 @@ Here's what each part does:
 ## One-tailed and two-tailed tests
 
 A **two-tailed** test counts surprising results in **both** directions (the program might lower *or* raise stigma). A **one-tailed** test only counts one direction and gives half the p-value.
+
+::: {.box .analogy}
+A two-tailed test is a security guard watching both doors of a building. A one-tailed test watches only one door. Watching one door makes it easier to catch someone coming that way, but anyone who comes through the other door goes unnoticed, even if they're carrying something important.
+
+**Remember:** two-tailed watches both directions; one-tailed only if you truly don't care about the other.
+:::
 
 Two-tailed is the default, and for good reason: if a program made things worse, you'd want to know. A one-tailed test is only acceptable when the direction was decided **before** seeing the data and a result in the other direction would be treated exactly like no effect. Switching to one-tailed after seeing p = 0.08 doubles your real false-alarm rate. Many reviewers treat unplanned one-tailed tests as a red flag.
 
@@ -411,6 +435,12 @@ A smoke alarm. A **Type I error** is the alarm going off when you're just making
 ### Power: the chance of catching a real effect
 
 **Power** is the probability of detecting an effect that really exists, $1 - \beta$. Researchers usually aim for at least 80%. Power depends on four linked things:
+
+::: {.box .analogy}
+Power is like a metal detector's sensitivity. A cheap detector (small sample) only beeps for big objects buried near the surface (big effects). A better detector (bigger sample, less noisy measurement) can find small coins buried deeper.
+
+**Remember:** power = the chance of finding an effect that's really there; more data, better detector.
+:::
 
 - **Effect size**: bigger effects are easier to detect.
 - **Sample size**: more data, more power.
@@ -528,6 +558,12 @@ Leave out `n` and R solves for it; round up to whole students.
 
 $\alpha = 0.05$ controls false alarms for **one** test. Most studies run many: several outcomes, several grades, several subgroups. If every null hypothesis is true and you run $k$ independent tests, the chance of **at least one** false alarm is:
 
+::: {.box .analogy}
+Buy one lottery ticket and you'll almost certainly lose. Buy 20 tickets and your chances of a small win go up. Running 20 tests is buying 20 tickets in the "false alarm" lottery: one "significant" result is quite likely by chance alone.
+
+**Remember:** the more tests you run, the more likely at least one false alarm.
+:::
+
 $$1 - (1 - 0.05)^k$$
 
 
@@ -618,6 +654,12 @@ round(p.adjust(p, method = "BH"), 3)
 
 A p-value tells you whether an effect is distinguishable from zero, **not how big it is**. With a huge sample, a tiny, useless difference can be "significant." So always report an **effect size** with its confidence interval.
 
+::: {.box .analogy}
+A p-value is like a smoke detector: it tells you there's smoke, not whether it's a candle or a house fire. The effect size tells you how big the fire is.
+
+**Remember:** p-value = "is there something?"; effect size = "how big is it?"
+:::
+
 For two means, the most common effect size is **Cohen's d**: the difference in standard deviation units.
 
 $$d = \frac{\bar{x}_1 - \bar{x}_2}{s_{\text{pooled}}}$$
@@ -664,6 +706,12 @@ The program lowered stigma by about 0.6 standard deviations. Cohen's rough guide
 
 The American Statistical Association issued a formal statement in 2016 because p-values are misread so often. A p-value is **not**:
 
+::: {.box .analogy}
+A p-value is like the chance of rolling at least this many sixes **if the die is fair**. It isn't the chance the die is fair, and it says nothing about how loaded the die is.
+
+**Remember:** a p-value is "how surprising if nothing's going on," not "the chance nothing's going on."
+:::
+
 - the probability that the null hypothesis is true;
 - the probability that your result is a fluke;
 - the probability that you'd get the same result if you repeated the study;
@@ -692,6 +740,12 @@ The p-value is the probability of data this extreme **if** the null hypothesis w
 
 A 95% confidence interval and a two-tailed test at $\alpha = 0.05$ always agree: the test is significant exactly when the interval excludes the "no effect" value. But the interval tells you much more. Compare three studies, all with $p > 0.05$:
 
+::: {.box .analogy}
+A test gives you a yes/no answer: "Is zero in the net?" The confidence interval shows you the net itself: where it landed and how wide it is. You can read the test's answer off the net, but not the other way around.
+
+**Remember:** the CI contains the test's answer and much more.
+:::
+
 | 95% CI for the effect | What it tells you |
 |---|---|
 | −0.05 to 0.04 | The effect is close to zero. |
@@ -708,6 +762,100 @@ A p-value treats all three the same. That's why many researchers now lead with e
 
 **Answer:** Yes for 0, no for 3. A 95% CI is the set of values a two-tailed test at 0.05 would **not** reject.
 :::
+
+## Reading the output and writing it in APA 7
+
+
+
+Most tests in R print the same layout. Learn to read it once here and you can read `t.test()`, `chisq.test()`, `cor.test()`, `wilcox.test()` and more.
+
+
+
+### The anatomy of a test printout
+
+
+
+```{.r}
+t.test(stigma_post ~ condition, data = d10)
+```
+
+
+
+```{.output}
+
+	Welch Two Sample t-test
+
+data:  stigma_post by condition
+t = 7.2391, df = 561.99, p-value = 1.492e-12
+alternative hypothesis: true difference in means between group control and group CRMHL is not equal to 0
+95 percent confidence interval:
+ 0.3076314 0.5367343
+sample estimates:
+mean in group control   mean in group CRMHL 
+             2.863879              2.441696 
+```
+
+
+
+Read it from top to bottom:
+
+1. **The title** (`Welch Two Sample t-test`) names the test. Use that name in your write-up.
+2. **`data:`** shows which variables went in. Check it's what you meant.
+3. **The test line** (t = 7.24, df = 561.99, p-value = 0) holds the test statistic, its degrees of freedom and the *p* value.
+4. **`alternative hypothesis:`** tells you the direction tested (two-sided here) and, importantly, the **order** of the groups. "control − CRMHL" is why the CI is positive.
+5. **`95 percent confidence interval:`** is the CI for the difference.
+6. **`sample estimates:`** gives the group means.
+
+::: {.box .analogy}
+A test printout is like a nutrition label: always the same layout, so once you know where calories and sugar live, you can read any package. Title = what it is, test line = the headline numbers, CI = the range, estimates = the ingredients.
+
+**Remember:** name, data, test line, direction, CI, estimates, in that order.
+:::
+
+### From printout to APA sentence
+
+A complete inferential result in APA 7 has these parts. The JARS-Quant standards ask for exact *p* values together with effect sizes and confidence intervals, not just "significant" (Appelbaum et al., 2018):
+
+| Part | Example |
+|---|---|
+| What was compared, in words, with the direction | Stigma was lower in CRMHL schools than in control schools |
+| Descriptives for each group | (*M* = 2.44, *SD* = 0.69 vs. *M* = 2.86, *SD* = 0.69) |
+| Test name, statistic and df | Welch's *t*(561.99) = 7.24 |
+| Exact *p* (or *p* < .001) | *p* < .001 |
+| Effect size | *d* = 0.61 |
+| CI for the effect | 95% CI [0.31, 0.54] |
+
+::: {.box .apa}
+Students in CRMHL schools reported less stigma after the program (*M* = 2.44, *SD* = 0.69) than students in control schools (*M* = 2.86, *SD* = 0.69), Welch's *t*(561.99) = 7.24, *p* < .001, *d* = 0.61. The difference was 0.42 points on the 1–5 scale, 95% CI [0.31, 0.54].
+:::
+
+A few choices in that sentence are worth noticing:
+
+- **Welch's df** has decimals (561.99). Report them to two decimals; for Student's *t* the df is a whole number.
+- The **sign** of *t* depends only on which group R lists first. Write the direction in words and report |*t*| (the size without the sign), or keep the sign and explain the order. Don't leave readers guessing.
+- **"Statistically significant"** is optional. Exact *p* values say more, and APA recommends them (APA, 2020).
+
+::: {.box .mistake}
+Don't write *p* = .000 (copied from software that rounds), *p* = 1.49e-12 (scientific notation) or "*p* < .05" when you know the exact value. Write *p* < .001 for anything below .001, and the exact value otherwise.
+:::
+
+### When results aren't significant
+
+Report them the same way. A non-significant result with its CI tells readers how big the effect **could** be. For example, sleep in the two conditions:
+
+
+
+::: {.box .apa}
+Sleep did not differ significantly between control and CRMHL schools, Welch's *t*(591.56) = 0.53, *p* = .594, 95% CI for the difference [−0.14, 0.24] hours.
+:::
+
+Never write "there was no difference": write "did not differ significantly," and let the CI show the range.
+
+### Sources for this section
+
+American Psychological Association. (2020). *Publication manual of the American Psychological Association* (7th ed.). https://doi.org/10.1037/0000165-000
+
+Appelbaum, M., Cooper, H., Kline, R. B., Mayo-Wilson, E., Nezu, A. M., & Rao, S. M. (2018). Journal article reporting standards for quantitative research in psychology: The APA Publications and Communications Board task force report. *American Psychologist, 73*(1), 3–25. https://doi.org/10.1037/amp0000191
 
 ## Summary
 

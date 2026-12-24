@@ -6,6 +6,12 @@ A t-test compares two groups. What if you have three, four or five? Three study 
 
 The null hypothesis is that every group has the same population mean:
 
+::: {.box .analogy}
+Imagine three classrooms with different teaching methods. Instead of running a separate test for every pair of classrooms (and buying extra lottery tickets for false alarms), ANOVA asks one big question first: "Is there any difference among these classrooms at all?"
+
+**Remember:** ANOVA asks one question about all the groups at once: do any of the means differ?
+:::
+
 $$H_0: \mu_1 = \mu_2 = \dots = \mu_k$$
 
 The alternative is that **at least one** mean is different. ANOVA doesn't say which one; that comes later.
@@ -48,6 +54,12 @@ The **grand mean** of all 12 students is 7.
 
 Each student's distance from the grand mean can be split into two parts:
 
+::: {.box .analogy}
+Think of why people's commute times differ. Part of it is **which neighborhood** they live in (between groups), and part is personal stuff within a neighborhood: when they leave, which route they take (within groups). ANOVA splits all the variation into those two piles.
+
+**Remember:** total variation = between groups (the explained part) + within groups (the noise).
+:::
+
 $$\underbrace{(\text{score} - \text{grand mean})}_{\text{total}} = \underbrace{(\text{group mean} - \text{grand mean})}_{\text{between groups}} + \underbrace{(\text{score} - \text{group mean})}_{\text{within groups}}$$
 
 - **Between groups**: how far your group's average is from everyone's average. This is the part explained by the study method.
@@ -79,6 +91,12 @@ Practice data: nine students try three apps for learning vocabulary and take a 1
 ### The F ratio
 
 Divide each SS by its **degrees of freedom** to get a **mean square** (MS), a kind of average variability:
+
+::: {.box .analogy}
+F is the concert idea from Chapter 10 again. The between-groups mean square is your friend's voice (how different the groups are), and the within-groups mean square is the crowd noise (how much people differ inside each group). F is how many times louder the voice is than the crowd.
+
+**Remember:** F = between-groups variation ÷ within-groups variation. Near 1 = just noise.
+:::
 
 - Between: $df = k - 1 = 2$, so $MS_{\text{between}} = 32 / 2 = 16$.
 - Within: $df = N - k = 12 - 3 = 9$, so $MS_{\text{within}} = 6 / 9 = 0.67$.
@@ -252,6 +270,12 @@ F is large and p < .001: at least one group mean differs.
 
 How much of the variation do the groups explain? **Eta squared** is the share of the total SS that lies between groups:
 
+::: {.box .analogy}
+Think of η² as the share of a pie. The whole pie is all the variation in scores. η² is the slice explained by which group people are in. A slice of 0.06 means groups explain 6% of why scores differ.
+
+**Remember:** η² = the share of the variation explained by the groups.
+:::
+
 $$\eta^2 = \frac{SS_{\text{between}}}{SS_{\text{total}}}$$
 
 In the tiny example, $\eta^2 = 32 / 38 = 0.84$: the study method explains 84% of the variation (made-up data are tidy!). For the real data:
@@ -296,9 +320,21 @@ Practice data: nine students try three apps for learning vocabulary and take a 1
 
 A significant F says "some means differ," not which ones. Two strategies follow.
 
+::: {.box .analogy}
+A significant F is like a teacher saying "someone in this room took my stapler." It tells you it happened, not who did it. Follow-up comparisons find out which groups differ.
+
+**Remember:** F says "some means differ"; follow-ups say which ones.
+:::
+
 ### Post hoc comparisons
 
 **Post hoc** ("after this") tests compare every pair of groups while controlling the overall false-alarm rate. The standard choice is **Tukey's HSD** ("honestly significant difference"):
+
+::: {.box .analogy}
+Tukey's HSD is like checking every pair of suspects but raising the bar of evidence, because the more people you question, the more likely someone looks guilty by chance.
+
+**Remember:** post hoc = compare every pair, with a correction for the number of comparisons.
+:::
 
 
 
@@ -399,6 +435,12 @@ Fit the ANOVA and pass it straight to `TukeyHSD()` for all pairwise comparisons.
 
 If you had a specific question **before** seeing the data, such as "CRMHL groups versus control groups," test just that. A **contrast** gives each group a weight (the weights add to zero) and tests the weighted combination. Testing one focused question is more powerful than testing every pair.
 
+::: {.box .analogy}
+A planned contrast is like a detective who arrives with one specific suspect in mind and checks just that lead. Asking one focused question, decided in advance, gives more power than interviewing everyone.
+
+**Remember:** a contrast tests one question decided before seeing the data; its weights add up to zero.
+:::
+
 
 
 ```{.r}
@@ -446,6 +488,12 @@ Practice data: nine students try three apps for learning vocabulary and take a 1
 ## Assumptions
 
 ANOVA has the same assumptions as the t-test:
+
+::: {.box .analogy}
+ANOVA's assumptions are the same warranty conditions as the t-test's: independent observations, roughly normal data within groups, and similar spreads. When spreads differ a lot, Welch's ANOVA is the version whose warranty still holds.
+
+**Remember:** unequal spreads → Welch's ANOVA; strong skew in small groups → Kruskal–Wallis.
+:::
 
 1. **Independence** of observations (most important).
 2. **Roughly normal residuals** (each person's distance from their group mean). With decent group sizes, the central limit theorem helps.
@@ -545,6 +593,12 @@ Practice data: nine students try three apps for learning vocabulary and take a 1
 
 ANOVA and the t-test are not separate inventions. With two groups, a one-way ANOVA gives exactly the same p-value as Student's t-test, and $F = t^2$:
 
+::: {.box .analogy}
+ANOVA, the t-test and regression are like a car, an SUV and a truck from the same factory: different bodies, same engine underneath. They're all the "general linear model."
+
+**Remember:** t-test, ANOVA and regression share one engine; with two groups, F = t².
+:::
+
 
 
 ```{.r}
@@ -615,9 +669,124 @@ coef(lm(score ~ app, data = apps))
 **Answer:** ANOVA is a regression with dummy variables for each group but one.
 :::
 
-## Reporting an ANOVA
+## Reading the output and writing it in APA 7
 
-> Willingness to seek help differed across the four groups, *F*(3, 531) = 11.09, *p* < .001, $\eta^2$ = 0.06. Tukey post hoc tests showed that CRMHL students generally scored higher than control students (three of four cross-condition pairs, *p*s < .01), while first-generation and continuing-generation students did not differ within either condition.
+
+
+
+
+### Reading the ANOVA table
+
+
+
+```{.r}
+summary(aov(help_intent ~ group, data = survey))
+```
+
+
+
+```{.output}
+             Df Sum Sq Mean Sq F value   Pr(>F)    
+group         3   52.7  17.583   11.09 4.54e-07 ***
+Residuals   531  842.1   1.586                     
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+65 observations deleted due to missingness
+```
+
+
+
+| What R prints | What it means | In APA |
+|---|---|---|
+| Row `group`, column `Df` (3) | Between-groups df: number of groups − 1 | First number in *F*(3, 531) |
+| Row `Residuals`, column `Df` (531) | Within-groups df: *N* − number of groups | Second number in *F*(3, 531) |
+| `Sum Sq` | Sums of squares (between and within) | Used to compute η² |
+| `Mean Sq` | Sum Sq ÷ Df | Rarely reported in text |
+| `F value` 11.09 | Between-groups Mean Sq ÷ within-groups Mean Sq | *F* = 11.09 |
+| `Pr(>F)` 4.54e-07 | The *p* value, in scientific notation | *p* < .001 |
+| `***` and `Signif. codes` | Stars marking *p* below .001, .01, .05 | Don't copy the stars into the text; give the exact *p* |
+| `65 observations deleted due to missingness` | Students without a `help_intent` score were dropped | Report the *N* actually analyzed (535) |
+
+R doesn't print η². Compute it from the sums of squares, as earlier in this chapter: between ÷ total.
+
+### Reading Tukey's HSD
+
+
+
+```{.r}
+TukeyHSD(aov(help_intent ~ group, data = survey))
+```
+
+
+
+```{.output}
+  Tukey multiple comparisons of means
+    95% family-wise confidence level
+
+Fit: aov(formula = help_intent ~ group, data = survey)
+
+$group
+                                                   diff
+control, first-gen-control, continuing-gen    0.2666667
+CRMHL, continuing-gen-control, continuing-gen 0.6666667
+CRMHL, first-gen-control, continuing-gen      0.7742616
+CRMHL, continuing-gen-control, first-gen      0.4000000
+CRMHL, first-gen-control, first-gen           0.5075949
+CRMHL, first-gen-CRMHL, continuing-gen        0.1075949
+                                                      lwr
+control, first-gen-control, continuing-gen    -0.12707798
+CRMHL, continuing-gen-control, continuing-gen  0.24226826
+CRMHL, first-gen-control, continuing-gen       0.39155612
+CRMHL, continuing-gen-control, first-gen      -0.01899184
+CRMHL, first-gen-control, first-gen            0.13089395
+CRMHL, first-gen-CRMHL, continuing-gen        -0.30104035
+                                                    upr
+control, first-gen-control, continuing-gen    0.6604113
+CRMHL, continuing-gen-control, continuing-gen 1.0910651
+CRMHL, first-gen-control, continuing-gen      1.1569671
+CRMHL, continuing-gen-control, first-gen      0.8189918
+CRMHL, first-gen-control, first-gen           0.8842959
+CRMHL, first-gen-CRMHL, continuing-gen        0.5162302
+                                                  p adj
+control, first-gen-control, continuing-gen    0.3012551
+CRMHL, continuing-gen-control, continuing-gen 0.0003445
+CRMHL, first-gen-control, continuing-gen      0.0000016
+CRMHL, continuing-gen-control, first-gen      0.0674617
+CRMHL, first-gen-control, first-gen           0.0031193
+CRMHL, first-gen-CRMHL, continuing-gen        0.9052147
+```
+
+
+
+Each row is one pair: `diff` is the first-named group's mean minus the second's, `lwr` and `upr` are a 95% CI for that difference (adjusted for the number of comparisons), and `p adj` is the adjusted *p* value. A pair whose CI doesn't include 0 differs significantly.
+
+::: {.box .apa}
+Willingness to seek help differed across the four groups, *F*(3, 531) = 11.09, *p* < .001, η² = .06. Tukey's HSD tests showed that CRMHL continuing-generation students (*M* = 5.00, *SD* = 1.28) were more willing than control continuing-generation students (*M* = 4.33, *SD* = 1.27), *p* < .001, and that CRMHL first-generation students (*M* = 5.11, *SD* = 1.20) were more willing than control first-generation students (*M* = 4.60, *SD* = 1.30), *p* = .003.
+:::
+
+### An APA ANOVA table
+
+With several groups, put the descriptives in a table and the *F* test in the text or the note:
+
+**Table 3**
+
+*Willingness to Seek Help by Condition and Family Background*
+
+| Group | *n* | *M* | *SD* |
+|---|---|---|---|
+| Control, continuing-generation | 132 | 4.33 | 1.27 |
+| Control, first-generation | 140 | 4.60 | 1.30 |
+| CRMHL, continuing-generation | 105 | 5.00 | 1.28 |
+| CRMHL, first-generation | 158 | 5.11 | 1.20 |
+
+*Note.* Willingness was rated 1–7. *F*(3, 531) = 11.09, *p* < .001, η² = .06.
+
+::: {.box .mistake}
+η² can't exceed 1, so it drops the leading zero (η² = .06). And it's a Greek letter, so it isn't italic.
+:::
+
+### Practice
 
 ::: {.box .worked}
 Practice data: nine students try three apps for learning vocabulary and take a 10-word quiz. App A: **2, 3, 4**. App B: **4, 5, 6**. App C: **6, 7, 8**.
@@ -626,6 +795,12 @@ Practice data: nine students try three apps for learning vocabulary and take a 1
 
 **Answer:** "Quiz scores differed across the three apps, *F*(2, 6) = 12.00, *p* = .008, $\eta^2$ = .80. Tukey's HSD showed that App C (*M* = 7.0) outperformed App A (*M* = 3.0), *p* = .006; App B (*M* = 5.0) did not differ significantly from either."
 :::
+
+### Sources for this section
+
+American Psychological Association. (2020). *Publication manual of the American Psychological Association* (7th ed.). https://doi.org/10.1037/0000165-000
+
+American Psychological Association. (n.d.). *Sample tables*. APA Style. https://apastyle.apa.org/style-grammar-guidelines/tables-figures/sample-tables
 
 ## Summary
 

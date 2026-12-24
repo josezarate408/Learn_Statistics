@@ -74,6 +74,12 @@ ggplot(subset(survey, !is.na(help_intent)), aes(x = sleep_hrs, y = help_intent, 
 
 A **histogram** shows how one numeric variable is distributed. It splits the number line into **bins** (intervals) and draws a bar for how many values fall in each.
 
+::: {.box .analogy}
+Think of sorting coins into jars by year: one jar for 2010–2014, one for 2015–2019, and so on. Line the jars up and look at how full each one is. A histogram does that with numbers: the jars are the **bins**, and the bar heights show how many values landed in each.
+
+**Remember:** a histogram is jars of values, lined up so you can see the shape.
+:::
+
 ```{r hist1, fig.cap="Hours of sleep for 600 students. Most sleep between 7 and 9 hours, with a symmetric, hump-shaped spread."}
 ggplot(survey, aes(x = sleep_hrs)) +
   geom_histogram(binwidth = 0.5, fill = blue, colour = "white") +
@@ -114,6 +120,12 @@ ggplot(sl, aes(h)) + geom_histogram(breaks = 6:10, closed = "left", fill = blue,
 ### Bin width changes the story
 
 The bin width is your choice, and it matters. Too wide and you blur everything into a few blocks; too narrow and random bumps look like real patterns.
+
+::: {.box .analogy}
+Bin width is like the zoom on a camera. Zoom out too far (wide bins) and every face in the crowd blurs together. Zoom in too close (narrow bins) and you're staring at pores and freckles that don't tell you anything about the crowd. Try a few zoom levels before you decide what the picture shows.
+
+**Remember:** too wide hides the shape; too narrow invents bumps.
+:::
 
 ```{r bins, fig.height=3.4, fig.width=8, echo=FALSE, fig.cap="The same 600 sleep values with very wide, sensible and very narrow bins. Always try a few widths before you trust a shape."}
 d <- rbind(cbind(survey[, "sleep_hrs", drop = FALSE], w = "Too wide (2 h)"), cbind(survey[, "sleep_hrs", drop = FALSE], w = "About right (0.5 h)"), cbind(survey[, "sleep_hrs", drop = FALSE], w = "Too narrow (0.05 h)"))
@@ -170,6 +182,12 @@ Same recipe as before, with `binwidth = 1` because visits are whole numbers.
 
 A **box plot** squeezes a distribution into five numbers: the box runs from the 25th to the 75th percentile (so its length is the IQR), the line inside is the median, and the whiskers reach to the farthest values that aren't unusually far out. Points beyond the whiskers are drawn individually. Box plots shine when you compare groups side by side:
 
+::: {.box .analogy}
+A box plot is a summary of a race at a glance. The line in the box is the runner who finished in the middle. The box holds the middle half of the runners. The whiskers stretch to the fastest and slowest regular finishers, and the dots are the unusual ones: the sprinter who flew and the runner who stopped for lunch.
+
+**Remember:** line = median, box = middle half, whiskers = the regular range, dots = the unusual ones.
+:::
+
 ```{r box, fig.height=3.8, fig.cap="Post-program stigma scores in each condition. The CRMHL box sits lower: students in program schools reported less stigma."}
 ggplot(survey, aes(x = condition, y = stigma_post)) +
   geom_boxplot(fill = c(grey, blue), width = 0.5, na.rm = TRUE) +
@@ -210,6 +228,12 @@ ggplot(q, aes(x = s, y = "")) + geom_boxplot(fill = blue, alpha = 0.4, width = 0
 
 A box hides how many people are in it and how they're spread out. Adding the raw points (slightly jittered so they don't sit on top of each other) or a **violin** (a smoothed outline of the distribution) shows more:
 
+::: {.box .analogy}
+A box plot is like a restaurant's star rating; the dots are the individual reviews. Four stars from 3 reviews and four stars from 3,000 reviews look identical as a rating. Showing the points lets readers see how many people are behind the summary and how they're spread.
+
+**Remember:** when you can, show the reviews, not just the rating.
+:::
+
 ```{r violin, fig.height=3.8, fig.cap="The same comparison as a violin plot with every student shown as a dot."}
 ggplot(survey, aes(x = condition, y = stigma_post)) +
   geom_violin(fill = "#e8f4f8", colour = NA, na.rm = TRUE) +
@@ -239,6 +263,12 @@ Three layers on top of each other:
 ## Bar charts: counting categories
 
 A **bar chart** shows counts (or percentages) for a categorical variable. Use `geom_bar()` when R should count the rows for you:
+
+::: {.box .analogy}
+A bar chart is a tally on a whiteboard turned into bars. Each category gets one bar, and its height is the number of tally marks.
+
+**Remember:** bar charts count categories; histograms show the shape of numbers.
+:::
 
 ```{r bar, fig.height=3.6, fig.cap="Number of students by home language."}
 ggplot(survey, aes(x = home_language)) +
@@ -297,6 +327,12 @@ ggplot(lunch, aes(reorder(food, -n), n)) + geom_col(fill = blue) + labs(x = NULL
 
 To compare two categorical variables, split each bar by a second variable using `fill`. `position = "dodge"` puts the bars side by side; `position = "fill"` stacks them to 100%, which is best for comparing proportions:
 
+::: {.box .analogy}
+`position = "dodge"` is like a team photo with each team standing side by side: easy to compare **counts**. `position = "fill"` is like a pie cut into a bar: each bar adds up to 100%, which makes it easy to compare **shares** even when the groups are different sizes.
+
+**Remember:** dodge to compare counts; fill to compare percentages.
+:::
+
 ```{r bar2, fig.height=3.6, fig.cap="Share of students who sought help, within each grade. Stacking to 100% makes groups of different sizes easy to compare."}
 survey$help <- ifelse(survey$sought_help == 1, "Sought help", "Did not")
 ggplot(subset(survey, !is.na(help)), aes(x = factor(grade), fill = help)) +
@@ -334,6 +370,12 @@ Bar length shows amount, so a bar chart's y-axis must start at **zero**. A bar c
 ## Scatterplots: two numeric variables
 
 A **scatterplot** puts one numeric variable on each axis, one dot per person. It's the graph for "how do these two variables relate?"
+
+::: {.box .analogy}
+A scatterplot is a map of the class. Each student is a pin placed by two coordinates, such as hours studied (left to right) and score (bottom to top). Step back and you can see whether the pins form a trail going up, going down or just a crowd.
+
+**Remember:** one dot per person, placed by two numbers.
+:::
 
 ```{r scat, fig.height=4, fig.cap="Mental health knowledge and willingness to seek help. Dots are slightly jittered and semi-transparent so overlapping students show up; the line shows the overall trend."}
 ggplot(survey, aes(x = mhl_post, y = help_intent)) +
@@ -381,6 +423,12 @@ One dot per row; `size = 3` makes the dots bigger.
 
 Use lines when the x-axis is time (or another ordered sequence) and you want to show change. Here are the average stigma scores before and after the program, for each condition:
 
+::: {.box .analogy}
+A line plot is like a growth chart on a doorframe: marks at different ages, joined up to show the path. Lines say "these points are connected in order," so use them when the x-axis is time or another sequence, not for unrelated categories.
+
+**Remember:** lines connect points in order; they're for change over time.
+:::
+
 ```{r line, fig.height=3.8, fig.cap="Average stigma before and after the program. Both groups started at similar levels; stigma fell much more in CRMHL schools."}
 means <- data.frame(
   time = factor(rep(c("Before", "After"), 2), levels = c("Before", "After")),
@@ -427,6 +475,12 @@ ggplot(tr, aes(time, stigma, group = 1)) + geom_line(colour = blue, linewidth = 
 
 There are two ways to show a third variable. **Color** draws groups on the same panel; **facets** draw a separate small panel for each group with `facet_wrap()`. Facets are often clearer when groups overlap a lot:
 
+::: {.box .analogy}
+**Color** is everyone in one group photo, wearing team shirts. **Facets** are separate photos, one per team, laid side by side. If the group photo is too crowded to see anyone, take separate photos.
+
+**Remember:** color = one crowded picture; facets = several tidy pictures.
+:::
+
 ```{r facet, fig.height=4.2, fig.width=8, fig.cap="Sleep hours in each grade, one small panel per grade."}
 ggplot(survey, aes(x = sleep_hrs)) +
   geom_histogram(binwidth = 0.5, fill = blue, colour = "white") +
@@ -460,6 +514,12 @@ ggplot(survey, aes(sleep_hrs)) + geom_histogram(binwidth = 0.5, fill = blue, col
 ## Making graphs readable
 
 A few small changes make a big difference:
+
+::: {.box .analogy}
+A graph is a road sign. Drivers have a second or two to understand it, so it needs a clear label, big enough text and no clutter. If someone has to squint or ask what an axis means, the sign has failed.
+
+**Remember:** label everything, make it big, cut the clutter.
+:::
 
 - **Label axes with units**: "Hours of sleep," not `sleep_hrs`. Use `labs()`.
 - **Make text big enough** to read on a phone or a projector: `theme_minimal(base_size = 16)`.
@@ -500,6 +560,12 @@ Here's what each part does:
 ## How graphs mislead
 
 Graphs persuade, so they're easy to misuse, sometimes on purpose and often by accident. Watch for:
+
+::: {.box .analogy}
+A truncated y-axis is like a photo taken from a low angle: a short person can look like a giant. The person didn't change; the camera angle did. Always check where the y-axis starts before you judge how big a difference is.
+
+**Remember:** check the axis before you believe the size of a gap.
+:::
 
 - **Truncated axes** on bar charts, which exaggerate small differences.
 - **Cherry-picked time ranges**: showing only the three years when scores rose.
@@ -566,6 +632,12 @@ Storing the plot as `p` lets you pass it to `ggsave()` by name.
 ## Quick graphs in base R
 
 R also has simple built-in graph functions. They're handy for a fast look while you're exploring, even if `ggplot2` is better for finished figures:
+
+::: {.box .analogy}
+Base R graphs are a quick phone snapshot; ggplot2 is a properly framed photo. Use the snapshot to see what's there while exploring, and the framed photo for anything you'll show other people.
+
+**Remember:** base R to explore, ggplot2 to present.
+:::
 
 ```{r baser, fig.height=4.4, fig.width=8, fig.cap="Base R's quick graphs: a histogram, a box plot by group, a scatterplot and a bar chart."}
 par(mfrow = c(2, 2), mar = c(4, 4, 2, 1))

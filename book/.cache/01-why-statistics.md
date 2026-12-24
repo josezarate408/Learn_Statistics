@@ -52,6 +52,12 @@ You don't need to type this yet (Chapter 3 starts the coding), but here's what i
 
 The plot looks like a funnel. Small schools are scattered wildly, both very high and very low. Big schools all sit close to the true average of 70. Nothing about small schools makes them better or worse; there's just more **randomness** in an average of 20 students than in an average of 500. Pick out the "top 10 schools" and you'll mostly pick small ones by luck.
 
+::: {.box .analogy}
+Think of basketball free throws. A player who has taken only 3 shots can easily be 3 for 3 (100%) or 0 for 3 (0%). A player who has taken 300 shots will sit close to their true skill, say 70%. Small schools are the players with 3 shots: their averages swing to the extremes in **both** directions, so they crowd the top **and** the bottom of any ranking.
+
+**Remember:** few shots, wild percentages. Small groups swing to extremes at both ends.
+:::
+
 
 
 ```{.r}
@@ -107,6 +113,12 @@ That's what statistics gives you: a way to ask "how much of this could be luck?"
 ### Belief can blind us
 
 A second problem: we judge evidence by whether we like the conclusion. Psychologists call this **confirmation bias**. If a study says the after-school program you designed is working, you nod along. If it says it isn't, you suddenly have lots of questions about the sample size. Statistics doesn't remove this bias, but it forces you to decide **in advance** what would count as evidence, and then to follow the numbers even when you don't like where they go.
+
+::: {.box .analogy}
+Picture a referee who secretly supports one team. Every foul by the other side gets called; the same foul by their own team gets missed. Statistics works like instant replay: the same rules apply no matter which team the call helps.
+
+**Remember:** decide how you'll judge the evidence **before** you know which side it helps.
+:::
 
 <details class="check"><summary>A news story says, "The towns with the highest rates of a rare disease are mostly small rural towns." Should you move to a big city?</summary>
 
@@ -196,6 +208,14 @@ Here's what each part does:
 
 Westfield: 780 of 1,000 = 78%. Eastbrook: 700 of 1,000 = 70%. This flip is called **Simpson's paradox**. It happens because the groups are mixed in different amounts: Eastbrook serves far more students facing the hardest path, which drags its overall rate down even though it serves every group better.
 
+::: {.box .analogy}
+Two basketball players. Ana makes more of her easy shots **and** more of her hard shots than Bea. Yet Bea has the better overall shooting percentage. How? Bea took mostly easy shots, while Ana took mostly hard ones. The overall percentage mixes shot difficulty with skill.
+
+In the graduation example, "shot type" is the student group, and Eastbrook took far more of the "hard shots" (students learning English).
+
+**Remember:** before you compare totals, check the mix.
+:::
+
 
 
 ![Eastbrook graduates more students in both groups, but its overall rate is lower because it serves many more students who are learning English.](figures/ch01-simpson-1.png)
@@ -248,6 +268,12 @@ In education specifically, statistics is how a teacher knows whether a new readi
 ## What statistics actually does
 
 Statistics has two big jobs.
+
+::: {.box .analogy}
+Think of tasting soup. Describing the spoonful in your mouth ("salty, a little spicy") is **descriptive statistics**. Deciding what the **whole pot** tastes like from that one spoonful is **inferential statistics**. Stirring the pot first, so every part has an equal chance of ending up on the spoon, is what random sampling does.
+
+**Remember:** the spoonful is the **sample**; the pot is the **population**. Statistics lets you judge the pot from the spoon.
+:::
 
 **1. Describing** what's in your data. "The 600 students in our survey slept 7.9 hours on average." This is exactly true for those 600 students. That's **descriptive statistics** (Chapter 5).
 
@@ -310,6 +336,12 @@ Two more reasons statistics matters: results are noisy, and the people producing
 
 Suppose a tutoring program truly raises scores by a small amount, 0.2 standard deviations (you'll meet standard deviations properly in Chapter 5; for now, "a small amount"). Many teams test it with small samples of 20 students per group. Because small samples are noisy, a few teams get lucky and see a big effect. Those are the studies that look exciting enough to publish. The teams who saw nothing put their results in a drawer and move on.
 
+::: {.box .analogy}
+Think of fishing photos online. Thousands of people fish the same lake, but only the ones who catch a giant post a picture. Scroll through the photos and you'd think the lake is full of monsters. Published studies are the photos: the small studies that got lucky and found a big effect are the ones that get shared, while the ordinary results stay in the **file drawer**.
+
+**Remember:** what gets published is the lucky catch, not the typical fish.
+:::
+
 
 
 ![1,000 small studies of a program with a true effect of 0.2 (dashed line). Only the studies in orange reached 'statistical significance', and their average estimate is far above the truth.](figures/ch01-filedrawer-1.png)
@@ -363,6 +395,12 @@ For decades, headlines have flip-flopped on whether eggs, coffee and chocolate a
 ### Odds: another way to talk about chance
 
 You'll hear chance described as **odds**, especially in betting and later in this book (Chapter 16). Odds compare how often something happens to how often it doesn't. "Odds of 4 to 1" means 4 times as likely to happen as not. You can turn odds into a probability:
+
+::: {.box .analogy}
+Picture a bag with 4 red marbles and 1 blue. The **odds** of red are 4 to 1: four reds for every blue. The **probability** of red is 4 out of 5 (0.8): four reds out of everything in the bag. Same bag, two ways of counting.
+
+**Remember:** odds compare *happens* with *doesn't happen*; probability compares *happens* with *everything*.
+:::
 
 $$P = \frac{\text{odds}}{1 + \text{odds}} = \frac{4}{1 + 4} = 0.80$$
 
@@ -435,6 +473,12 @@ odds_win <- 3 / 2; odds_win / (1 + odds_win)
 ## Statistics and machine learning
 
 You've probably heard of machine learning and AI. They also learn patterns from data, and they borrow heavily from statistics. The difference is mostly in what they care about:
+
+::: {.box .analogy}
+A doctor and a weather app. The doctor wants to know **why** you're sick and how sure they can be about it: that's statistics. The weather app just wants tomorrow's forecast to be right, even if no one can explain how it got there: that's machine learning.
+
+**Remember:** statistics asks "why, and how sure?"; machine learning asks "what comes next?"
+:::
 
 - **Statistics** usually wants to **understand**: which things matter, how much, and how sure we are. Models are kept simple enough to explain.
 - **Machine learning** usually wants to **predict**: does the model get new cases right, even if nobody can explain how?

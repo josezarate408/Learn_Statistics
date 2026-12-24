@@ -36,6 +36,12 @@ nrow(survey)
 
 "Central tendency" is a fancy name for a simple idea: **what's a typical value?** There are three common answers: the mean, the median and the mode.
 
+::: {.box .analogy}
+Imagine describing a new town to a friend in one sentence: "a typical house costs about…" Central tendency is that one-sentence summary. The **mean**, **median** and **mode** are three different ways to pick the "typical" house.
+
+**Remember:** central tendency answers "what's a typical value?"
+:::
+
 ### The mean
 
 The **mean** is what most people call "the average." Add up all the values, then divide by how many there are.
@@ -171,6 +177,12 @@ The long way (total ÷ count) and the shortcut `mean()` should give the same ans
 
 The **median** is the middle value once you line the numbers up from smallest to largest. Half the values are below it and half are above it.
 
+::: {.box .analogy}
+Line everyone up by height. The **median** is the person standing exactly in the middle of the line: half the people are shorter, half are taller. It doesn't matter how tall the tallest person is; the middle person stays the middle person.
+
+**Remember:** median = the middle of the line.
+:::
+
 With our five sleepers, sort first: 5, 6, **7**, 8, 9. The middle one is 7, so the median is 7.
 
 What if there's an even number of values? Then there are two middle values, and the median is halfway between them. Add a sixth friend who slept 10 hours: 5, 6, **7, 8**, 9, 10. The median is $(7 + 8) / 2 = 7.5$.
@@ -213,6 +225,12 @@ Seven students report daily screen time (hours): **2, 3, 3, 4, 5, 6, 12**.
 ### Mean or median? What's the difference?
 
 Usually the mean and median are close. They split apart when the data have a few values far away from the rest. Watch what happens when Eli, instead of sleeping 9 hours, says he slept 20 (maybe he had the flu, maybe he typed it wrong):
+
+::: {.box .analogy}
+Back to the seesaw, now with five kids on it. The **mean** is the balance point. If one kid scoots to the very end, the balance point moves a lot toward them. The **median** is simply the kid in the middle seat, and they don't move at all when someone at the end scoots further out.
+
+**Remember:** one extreme value drags the mean but barely nudges the median.
+:::
 
 ```{r}
 sleep_flu <- c(6, 7, 8, 5, 20)
@@ -304,6 +322,12 @@ Both numbers are true. The median says the typical student never visited the cou
 
 A **trimmed mean** is a compromise: chop off a small percentage of the lowest and highest values, then take the mean of what's left. Olympic judging works like this: the highest and lowest judges' scores are thrown out before averaging, so one strangely generous or strangely harsh judge can't decide the medal.
 
+::: {.box .analogy}
+The Olympic judges example above **is** the analogy: throw out the highest and lowest scores, then average the rest. One extreme judge can't decide the medal.
+
+**Remember:** a trimmed mean drops the extremes from both ends before averaging.
+:::
+
 ::: {.box .example}
 Ten students report hours of homework last week: 2, 3, 3, 4, 4, 5, 5, 6, 7, 31.
 
@@ -352,6 +376,12 @@ mean(c(2, 3, 3, 4, 5, 6, 12), trim = 1/7)
 ### Mode
 
 The **mode** is the value that appears most often. It's the only measure of central tendency that works for **categories**, like favorite lunch or home language, where "adding up and dividing" makes no sense.
+
+::: {.box .analogy}
+The mode is the most popular item on a cafeteria menu: whatever the most students ordered. You can't average "pizza" and "tacos," but you can see which one was picked most.
+
+**Remember:** mode = the most common answer, and it works for categories.
+:::
 
 R doesn't have a built-in mode function (it has a function called `mode()`, but it does something completely different, which is a classic beginner trap). Instead, count how often each value appears with `table()` and look for the biggest count:
 
@@ -405,6 +435,12 @@ table(c("math", "art", "math", "science", "art", "math"))
 
 Knowing the middle isn't enough. Look at two classes that both averaged 70 on a test:
 
+::: {.box .analogy}
+Two pizza places both deliver in 30 minutes **on average**. One always takes 28 to 32 minutes. The other takes anywhere from 10 to 50. The averages match, but you'd trust only one of them before a party. Variability measures that difference: how spread out the values are around the middle.
+
+**Remember:** the center tells you what's typical; the spread tells you how much to trust "typical."
+:::
+
 ```{r twoclasses, echo=FALSE, fig.height=3.4, fig.cap="Two classes with the same mean (70) but very different spread. In Class A almost everyone scored near 70; in Class B scores ran from the 40s to the 90s."}
 set.seed(3)
 a <- round(rnorm(30, 70, 3)); a <- a - mean(a) + 70
@@ -419,6 +455,12 @@ The means are identical, but these classes are very different. In Class A, every
 ### Range
 
 The **range** is the biggest value minus the smallest. For our five sleepers (5 to 9 hours) the range is $9 - 5 = 4$ hours.
+
+::: {.box .analogy}
+The range is the distance between the shortest and the tallest kid in class. It's easy to measure, but one unusually tall kid changes it completely.
+
+**Remember:** range = biggest minus smallest, and it's at the mercy of the extremes.
+:::
 
 ```{r}
 range(sleep)               # gives the smallest and largest
@@ -449,6 +491,12 @@ Seven students report daily screen time (hours): **2, 3, 3, 4, 5, 6, 12**.
 ### Interquartile range
 
 The **interquartile range (IQR)** fixes the range's problem by ignoring the extremes. Line up the data and cut it into four equal parts:
+
+::: {.box .analogy}
+Think of a line of 100 runners at the finish. Ignore the 25 fastest and the 25 slowest. The **IQR** is the time gap between the first and last of the middle 50 runners: how spread out the "regular" runners are, without the record-breakers or the walkers.
+
+**Remember:** IQR = the spread of the middle half.
+:::
 
 - the **first quartile** (Q1) is the value 25% of the way up the line,
 - the **median** is 50% of the way up,
@@ -514,6 +562,12 @@ IQR(screen)
 
 Now let's build a measure of spread that uses **every** value. The natural idea: measure how far each value is from the mean, then take the average of those distances.
 
+::: {.box .analogy}
+Imagine everyone in class standing on a number line, with a flag at the mean. Measure how many steps each person is from the flag, ignoring which side they're on, then average those step counts. That's the mean absolute deviation: the typical distance from the middle.
+
+**Remember:** MAD = the average number of steps from the flag.
+:::
+
 Back to our five sleepers (mean = 7). Each value's **deviation** is how far it is from the mean:
 
 | Friend | Hours $X$ | Deviation $X - \bar{X}$ | Distance $\lvert X - \bar{X} \rvert$ |
@@ -555,6 +609,12 @@ Seven students report daily screen time (hours): **2, 3, 3, 4, 5, 6, 12**.
 ### Variance
 
 The **variance** gets rid of the minus signs a different way: instead of ignoring them, it **squares** each deviation (a negative number times itself is positive). Then it averages the squared deviations.
+
+::: {.box .analogy}
+Variance is like a penalty system where being far from the mean costs extra. One step away costs 1 point; two steps cost 4; three steps cost 9 (each distance is **squared**). Average the penalties and you have the variance. Big misses count much more than small ones.
+
+**Remember:** variance = the average **squared** distance from the mean.
+:::
 
 | Friend | Deviation | Squared deviation |
 |---|---|---|
@@ -619,6 +679,12 @@ var(c(2, 3, 3, 4, 5, 6, 12))
 
 The **standard deviation (SD)** is the square root of the variance. Taking the square root undoes the squaring and puts us back in the original units:
 
+::: {.box .analogy}
+Variance is measured in "squared hours," which nobody can picture. The SD is the square root, which converts back to plain hours. Think of the SD as the **typical distance** between a student and the average: "most students sleep within about an hour of 7.9."
+
+**Remember:** SD = the typical distance from the mean, in the original units.
+:::
+
 $$s = \sqrt{s^2} = \sqrt{2.5} \approx 1.58 \text{ hours}$$
 
 ```{r}
@@ -677,6 +743,12 @@ sd(c(2, 3, 3, 4, 5, 6, 12))
 ### Median absolute deviation
 
 The standard deviation squares the distances, so it's even more sensitive to extreme values than the mean. If you're using the median because your data have outliers, pair it with a robust measure of spread: the IQR, or the **median absolute deviation (MAD)**. The MAD is the median of the distances from the median.
+
+::: {.box .analogy}
+If the median is the middle kid in the line, the MAD is the **typical** distance from that middle kid, chosen in a way that one kid far away can't distort. It's the outlier-proof partner of the median, the way the SD partners the mean.
+
+**Remember:** mean goes with SD; median goes with IQR or MAD.
+:::
 
 For our five sleepers: the median is 7, the distances are 1, 0, 1, 2, 2, and the median of those distances is 1.
 
@@ -745,6 +817,12 @@ Report the **mean with the SD** for hump-shaped data, and the **median with the 
 
 Two more numbers describe the **shape** of the data.
 
+::: {.box .analogy}
+Think of a slide in a playground. **Skew** is which way the long, gentle slope runs: a long tail to the right (a few very large values) is positive skew, like income. **Kurtosis** is about how heavy the tails are: how often you get values far out on the slope compared with a normal curve.
+
+**Remember:** skew = which way the tail stretches; kurtosis = how heavy the tails are.
+:::
+
 **Skewness** measures how lopsided the data are. If the values bunch up on the left and trail off in a long tail to the right, the data are **positively** (right) skewed. Income, house prices and counselor visits are like this. A long tail to the left is **negative** (left) skew, like scores on an easy test, where most people score high and a few score low. Symmetric data have a skew near zero.
 
 ```{r skew, echo=FALSE, fig.height=3.2, fig.width=8, fig.cap="Left skew, no skew and right skew. The tail points in the direction of the skew."}
@@ -802,6 +880,12 @@ psych::skew(c(2, 3, 3, 4, 5, 6, 12))
 ## Getting an overall summary of a variable
 
 Calculating every statistic one at a time gets tedious. R has functions that summarize everything at once.
+
+::: {.box .analogy}
+`summary()` and `describe()` are like a car's dashboard: instead of checking the speed, fuel and temperature one at a time, you see all the important readings at a glance.
+
+**Remember:** one function, the whole dashboard.
+:::
 
 ### "Describing" a variable
 
@@ -915,6 +999,12 @@ psych::describe(svy[, c("sleep_hrs", "family_support")])[, c("n", "mean", "sd", 
 ## Standard scores
 
 Mateo scored 78 on his math test and 85 on his reading test. Was he better at reading? Not necessarily: maybe the reading test was much easier. To compare scores from different tests, we ask a better question: **how far above or below average was he, compared with how spread out everyone's scores were?**
+
+::: {.box .analogy}
+Comparing a 78 in math with an 85 in reading is like comparing prices in dollars and pesos: you need a common currency. The **z-score** is that common currency. It turns any score into "how many SDs above or below average," so scores from different tests can be compared fairly.
+
+**Remember:** a z-score converts any score into "SDs from the mean."
+:::
 
 That's a **standard score**, also called a **z-score**:
 
@@ -1036,6 +1126,12 @@ Here's what each part does:
 
 Two things describe the pattern in a scatterplot:
 
+::: {.box .analogy}
+Think of two dancers. **Direction** is whether they move the same way (positive: one steps up, the other steps up) or opposite ways (negative: one steps up, the other steps down). **Strength** is how closely they stay in sync: tightly together or barely related.
+
+**Remember:** direction = same way or opposite; strength = how tightly in step.
+:::
+
 - **Direction.** If the dots rise from left to right, the relationship is **positive**: more of one goes with more of the other (studying and scores). If they fall, it's **negative**: more of one goes with less of the other (late-night phone use and sleep).
 - **Strength.** If the dots hug a straight line tightly, the relationship is **strong**. If they're a loose cloud, it's **weak**.
 
@@ -1060,6 +1156,12 @@ ggplot(d, aes(x, y)) + geom_point(colour = blue, size = 1.4, alpha = 0.8) + face
 ### The correlation coefficient
 
 The **correlation coefficient**, written $r$ (also called Pearson's correlation), turns that pattern into one number between −1 and +1:
+
+::: {.box .analogy}
+r is a tightness meter for a straight line. At +1 the dots sit perfectly on a rising line; at −1 they sit perfectly on a falling line; at 0 they're a shapeless cloud. Halfway values mean a fuzzy line you can still see.
+
+**Remember:** the sign is the direction; the size (closer to ±1) is how tight the line is.
+:::
 
 - $r = +1$: a perfect rising straight line.
 - $r = -1$: a perfect falling straight line.
@@ -1161,6 +1263,12 @@ Line 1 checks the hand calculation; the last line correlates stigma with willing
 
 How big is "big"? These rough labels are common in psychology and education, but always compare with what's typical in your area:
 
+::: {.box .analogy}
+Ice cream sales and sunburns are strongly correlated. Ice cream doesn't cause sunburn: hot sunny days cause both. A correlation tells you two things move together, not why.
+
+**Remember:** correlation is not causation; look for a third thing driving both.
+:::
+
 | Correlation (ignoring the sign) | Rough label |
 |---|---|
 | 0.0 to 0.1 | Negligible |
@@ -1214,6 +1322,12 @@ Across countries, chocolate consumption correlates with the number of Nobel Priz
 
 Pearson's $r$ looks for straight lines and can be thrown off by one extreme point. **Spearman's correlation** asks a looser question: "as one variable goes up, does the other **tend** to go up, even if not in a straight line?" It works by replacing each value with its rank (1st, 2nd, 3rd...) and then calculating the ordinary correlation of the ranks. It's a good choice for ranked data, Likert items, and data with outliers.
 
+::: {.box .analogy}
+Spearman cares about the **order of finish**, not the exact times. If the students who studied most also finished highest in the class, the ranks line up perfectly, even if the score gains weren't a neat straight line.
+
+**Remember:** Spearman = correlation of ranks, so it's for "goes up together" rather than "straight line."
+:::
+
 ```{r}
 cor(study, score, method = "spearman")
 cor(survey$counselor_visits, survey$stigma_post, method = "spearman", use = "complete.obs")
@@ -1253,6 +1367,12 @@ cor(1:5, c(2, 4, 5, 4, 5), method = "spearman")
 ## Handling missing values
 
 Real data almost always have gaps: a student skipped a question, was absent on survey day, or the answer got lost. R marks these as `NA` (not available). Most summary functions return `NA` if any value is missing, so you need to decide what to do.
+
+::: {.box .analogy}
+Missing values are like blank answers on a test. You can't grade a blank as right or wrong, so you need a rule: skip it (`na.rm = TRUE`) and say how many you skipped, or deal with it more carefully (Chapter 21). Pretending the blanks aren't there is the one wrong choice.
+
+**Remember:** count the blanks first, then decide what to do with them.
+:::
 
 ```{r}
 scores <- c(12, 15, NA, 18, 20)
@@ -1309,6 +1429,150 @@ cor(sleep_ex, mood, use = "complete.obs")
 
 **Answer:** Mean sleep 7.5; the correlation uses only 3 students (here $r$ = 1, a perfect line, which shows how unstable correlations from tiny samples are).
 :::
+
+## Reading the output and writing it in APA 7
+
+Every analysis ends with two jobs: **reading** what R printed, and **writing** it up so a reader can check it. Psychology and education journals use **APA Style**, the rules in the *Publication Manual of the American Psychological Association*, 7th edition (APA, 2020). This section covers the rules for numbers, then walks through descriptive output line by line. Each later chapter ends with a section like this one for its own analyses.
+
+```{r apa-helpers, include=FALSE}
+f  <- function(x, k = 2) gsub("-", "−", formatC(x, format = "f", digits = k))
+nz <- function(x, k = 2) sub("^(−?)0\\.", "\\1.", f(x, k))
+pv <- function(p) if (p < .001) "< .001" else paste("=", nz(p, 3))
+```
+
+::: {.box .analogy}
+APA Style is like the rules of the road. Everyone drives on the same side and reads the same signs, so a reader from any university can pick up your paper and know exactly where to look for the mean, the test and the effect size.
+
+**Remember:** APA 7 is a shared format so readers can find and check your numbers fast.
+:::
+
+### The APA 7 number rules you'll use most
+
+| Rule | Right | Wrong |
+|---|---|---|
+| Statistical symbols are *italic* | *M*, *SD*, *n*, *N*, *t*, *F*, *p*, *r*, *d*, *b*, *SE* | M, SD, p |
+| Greek letters are **not** italic | χ², η², β, α | *χ*², *η*² |
+| Put a space on both sides of =, < and > | *M* = 4.76 | *M*=4.76 |
+| Use a zero before the decimal **only** if the value can be bigger than 1 | *M* = 0.45, *d* = 0.47 | *M* = .45 |
+| No zero before the decimal if the value **can't** go above 1 | *r* = .32, *p* = .041, α = .82 | *r* = 0.32, *p* = 0.041 |
+| Round most statistics to 2 decimals | *t*(533) = 5.45 | *t*(533) = 5.4521 |
+| Give exact *p* values to 2 or 3 decimals | *p* = .034 | *p* < .05 (when you know it) |
+| Very small *p* values | *p* < .001 | *p* = .000 or *p* = 2.2e-16 |
+| Degrees of freedom go in parentheses | *t*(45), *F*(3, 87) | *t* = 2.1 (45 *df*) |
+| Confidence intervals go in square brackets | 95% CI [0.38, 0.81] | 95% CI (0.38, 0.81) |
+| *N* for the whole sample, *n* for a subgroup | *N* = 600, *n* = 283 | |
+| Don't repeat the same numbers in a table and in the text | Point to the table | Copy every number twice |
+
+Two finer points. APA's guide suggests **one** decimal for means and SDs of whole-number survey items (rated 1, 2, 3…) and **two** decimals for most other statistics (APA, 2022). Many papers use two decimals for scale scores that average several items, like ours; whichever you choose, be consistent. And write the **word** in a sentence without a number ("the means were higher") but the **symbol** next to a number ("*M* = 4.76").
+
+::: {.box .remember}
+The leading-zero test: **can this statistic ever be bigger than 1?** Means, SDs, *t*, *F* and *d* can, so they keep the zero (0.47). Correlations, proportions, *p* values and α can't, so they drop it (.47).
+:::
+
+### Reading `describe()` output
+
+Here's the output you'll see most often for descriptive statistics:
+
+```{r apa-describe}
+psych::describe(survey[, c("sleep_hrs", "stigma_post", "help_intent", "family_support")])
+```
+
+What each column means, and whether it usually goes in a paper:
+
+| Column | What it means | In an APA write-up? |
+|---|---|---|
+| `vars` | Just a row number | No |
+| `n` | How many students had a value (missing values are left out) | Yes: report *n* when it differs from the full sample |
+| `mean` | The average | Yes: *M* |
+| `sd` | Standard deviation | Yes: *SD* |
+| `median`, `trimmed`, `mad` | Middle value, trimmed mean, median absolute deviation | Only for skewed data (then report *Mdn*) |
+| `min`, `max`, `range` | Smallest, largest, and the gap between them | Often, as the observed range |
+| `skew`, `kurtosis` | Shape: lopsidedness and tail heaviness | When you need to show the data are roughly normal |
+| `se` | Standard error of the mean (*SD* ÷ √*n*) | Sometimes, or as a 95% CI instead |
+
+Notice the `n` column: `help_intent` has only `r sum(!is.na(survey$help_intent))` values, not 600, because some students skipped those items. Always check `n` before you write anything.
+
+### Writing descriptives in a sentence
+
+::: {.box .apa}
+On a school night, students slept an average of `r f(mean(survey$sleep_hrs))` hours (*SD* = `r f(sd(survey$sleep_hrs))`, range = `r f(min(survey$sleep_hrs), 1)`–`r f(max(survey$sleep_hrs), 1)`). Willingness to seek help (rated 1–7) averaged *M* = `r f(mean(survey$help_intent, na.rm = TRUE))` (*SD* = `r f(sd(survey$help_intent, na.rm = TRUE))`, *n* = `r sum(!is.na(survey$help_intent))`).
+:::
+
+Notice the parts: the plain-language meaning comes first, the numbers follow in parentheses, the scale is named so readers know what "4.76" means, and *n* is given because it differs from the full sample. A range is written with an **en dash** (4.5–12.0), not a hyphen.
+
+### Reading `cor.test()` output
+
+```{r apa-cortest}
+cor.test(survey$stigma_post, survey$help_intent)
+```
+
+```{r apa-cortest-store, include=FALSE}
+ct <- cor.test(survey$stigma_post, survey$help_intent)
+```
+
+| What R prints | What it means | How it appears in APA |
+|---|---|---|
+| `t = -11.239, df = 533` | The test of whether *r* differs from 0; df = *n* − 2 | The df goes in parentheses: *r*(533) |
+| `p-value < 2.2e-16` | R's way of saying "smaller than the smallest number it shows" | *p* < .001 |
+| `95 percent confidence interval: -0.50 -0.37` | Plausible range for the true correlation | 95% CI [−.50, −.37] |
+| `cor -0.4377` | The correlation itself | *r* = −.44 (no leading zero) |
+
+::: {.box .apa}
+Students who reported more stigma were less willing to seek help, *r*(`r ct$parameter`) = `r nz(ct$estimate)`, 95% CI [`r nz(ct$conf.int[1])`, `r nz(ct$conf.int[2])`], *p* `r pv(ct$p.value)`.
+:::
+
+::: {.box .mistake}
+`2.2e-16` is **scientific notation**: 2.2 × 10⁻¹⁶, a decimal point followed by fifteen zeros. It is **not** 2.2. Any *p* value printed with `e-` is far below .001, so write *p* < .001.
+:::
+
+### An APA 7 descriptives table
+
+When you have several variables, put the descriptives and correlations in a table instead of a long sentence. An APA table has a **bold** number, an *italic* title in title case, and a note that explains abbreviations and asterisks (APA, n.d.).
+
+```{r apa-table, echo=FALSE, results='asis'}
+vars <- c(sleep_hrs = "Sleep (hours)", stigma_post = "Stigma", help_intent = "Willingness to seek help", family_support = "Family support")
+d <- survey[, names(vars)]
+star <- function(p) ifelse(p < .001, "***", ifelse(p < .01, "**", ifelse(p < .05, "*", "")))
+rows <- sapply(seq_along(vars), function(i) {
+  cells <- sapply(seq_along(vars), function(j) {
+    if (j > i) return("")
+    if (j == i) return("—")
+    t <- cor.test(d[[i]], d[[j]])
+    paste0(nz(t$estimate), star(t$p.value))
+  })
+  paste(c(paste0(i, ". ", vars[i]), sum(!is.na(d[[i]])), f(mean(d[[i]], na.rm = TRUE)), f(sd(d[[i]], na.rm = TRUE)), cells), collapse = " | ")
+})
+cat("**Table 1**\n\n*Descriptive Statistics and Correlations for Study Variables*\n\n")
+cat("| Variable | *n* | *M* | *SD* | 1 | 2 | 3 | 4 |\n|---|---|---|---|---|---|---|---|\n")
+cat(paste0("| ", rows, " |"), sep = "\n")
+cat("\n*Note.* Correlations use all students with both values (pairwise deletion). Stigma and family support were rated 1–5; willingness to seek help was rated 1–7.\n\\* *p* < .05. \\*\\* *p* < .01. \\*\\*\\* *p* < .001.\n")
+```
+
+Read the table the way a reviewer would: first the *n* column (any missing data?), then *M* and *SD* (do the values make sense for the scale?), then the correlations below the diagonal.
+
+::: {.box .papers}
+Published papers don't always follow APA to the letter, because each journal has its own style. Comparing them with APA 7 is good practice:
+
+- A school study in an environmental health journal reported internal consistency as "α = 0.77" (Doan et al., 2020). Because α can't exceed 1, APA 7 would write α = .77.
+- The same study reported an odds ratio as "aOR = 1.76, 95% CI = 1.65, 1.87." APA 7 puts the limits in brackets: aOR = 1.76, 95% CI [1.65, 1.87].
+- A meta-analysis of school mental-health literacy programs wrote "*d* = 0.48, 95% CI = (0.34, 0.62)" (Freţian et al., 2021). The *d* follows APA (it can exceed 1, so it keeps the zero), but APA would use brackets: 95% CI [0.34, 0.62].
+
+When you write for an APA journal, follow APA 7, even if the papers you're reading don't.
+:::
+
+### Sources for this section
+
+American Psychological Association. (2020). *Publication manual of the American Psychological Association* (7th ed.). https://doi.org/10.1037/0000165-000
+
+American Psychological Association. (2022). *APA Style numbers and statistics guide*. https://apastyle.apa.org/instructional-aids/numbers-statistics-guide.pdf
+
+American Psychological Association. (n.d.). *Sample tables*. APA Style. https://apastyle.apa.org/style-grammar-guidelines/tables-figures/sample-tables
+
+Appelbaum, M., Cooper, H., Kline, R. B., Mayo-Wilson, E., Nezu, A. M., & Rao, S. M. (2018). Journal article reporting standards for quantitative research in psychology: The APA Publications and Communications Board task force report. *American Psychologist, 73*(1), 3–25. https://doi.org/10.1037/amp0000191
+
+Doan, N., Patte, K. A., Ferro, M. A., & Leatherdale, S. T. (2020). Reluctancy towards help-seeking for mental health concerns at secondary school among students in the COMPASS study. *International Journal of Environmental Research and Public Health, 17*(19), Article 7128. https://doi.org/10.3390/ijerph17197128
+
+Freţian, A. M., Graf, P., Kirchhoff, S., Glinphratum, G., Bollweg, T. M., Sauzet, O., & Bauer, U. (2021). The long-term effectiveness of interventions addressing mental health literacy and stigma of mental illness in children and adolescents: Systematic review and meta-analysis. *International Journal of Public Health, 66*, Article 1604072. https://doi.org/10.3389/ijph.2021.1604072
 
 ## Summary
 

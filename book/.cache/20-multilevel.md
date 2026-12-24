@@ -79,6 +79,12 @@ Asking 30 students from the same school is a bit like asking 30 people from the 
 
 The **intraclass correlation** (ICC) measures it: the share of all the variation that lies **between** schools.
 
+::: {.box .analogy}
+Think of siblings. Two kids from the same family tend to be more alike than two random kids, because they share a house, food and parents. Students in the same school share teachers, a neighborhood and a culture. The ICC is the share of the differences between students that comes from which "family" (school) they belong to.
+
+**Remember:** ICC = how much of the variation is between schools rather than within them.
+:::
+
 $$\text{ICC} = \frac{\sigma^2_{\text{school}}}{\sigma^2_{\text{school}} + \sigma^2_{\text{student}}}$$
 
 
@@ -161,6 +167,12 @@ After accounting for condition, about 5% of the variation in stigma is between s
 
 The **design effect** tells you how much clustering inflates the variance of your estimates:
 
+::: {.box .analogy}
+Asking 30 students from one school is like asking 30 members of the same family for their opinion: you hear the same views echoing. You have 30 answers but less independent information than 30 strangers would give. The design effect measures how much the echo costs you.
+
+**Remember:** effective sample size = n ÷ design effect; clustering means fewer independent voices.
+:::
+
 $$\text{DEFF} = 1 + (m - 1) \times \text{ICC}$$
 
 where $m$ is the number of students per school. The **effective sample size** is $n / \text{DEFF}$.
@@ -201,6 +213,12 @@ Even a modest ICC with 30 students per school means our 600 students carry about
 ## The multilevel model
 
 The random-intercept model says each school has its **own** starting level:
+
+::: {.box .analogy}
+A multilevel model is like describing a neighborhood of houses: one overall average height for the neighborhood, plus how much each street sits above or below that average, plus how each house differs from its street. Each school gets its own "street level."
+
+**Remember:** random intercept = each school gets its own baseline, drawn from a shared distribution.
+:::
 
 $$\text{stigma}_{ij} = \underbrace{\gamma_{00} + \gamma_{01}\,\text{CRMHL}_j}_{\text{fixed part}} + \underbrace{u_{0j}}_{\text{school}} + \underbrace{e_{ij}}_{\text{student}}$$
 
@@ -337,6 +355,12 @@ The two-tailed p-value for t = −4.6 with 18 df.
 
 Multilevel models estimate each school's level as a **compromise** between that school's own mean and the overall mean. Schools with fewer students or noisier data get pulled ("shrunk") further toward the average. This is called **partial pooling**.
 
+::: {.box .analogy}
+Think of a new restaurant with only 3 reviews averaging 5 stars versus one with 500 reviews averaging 4.3. A sensible guess pulls the new place toward the typical restaurant until more reviews come in. Multilevel models do the same with small or noisy schools.
+
+**Remember:** small, noisy groups get pulled toward the overall average.
+:::
+
 ::: {.box .example}
 A new student scores 100% on one quiz. Is their "true" level 100%? Probably not: one quiz is noisy, so you'd guess somewhere between 100% and the class average. After 20 quizzes averaging 100%, you'd believe it. Partial pooling makes that same sensible compromise automatically.
 :::
@@ -385,6 +409,12 @@ Here's what each part does:
 
 So far each school has its own **intercept**. Schools can also differ in **slopes**: for example, the link between baseline and follow-up stigma, or the effect of a student-level predictor, might be stronger in some schools than others. A **random-slope** model lets slopes vary too: `(1 + x | school_id)`.
 
+::: {.box .analogy}
+A random intercept lets each school **start** at a different level. A random slope lets each school's line **tilt** differently, like a program working great in one school and barely at all in another.
+
+**Remember:** random intercepts = different starting points; random slopes = different effects.
+:::
+
 
 
 ![Simulated lines for eight schools. Left: random intercepts only, so lines are parallel but start at different heights. Right: random intercepts and slopes, so lines differ in height and steepness.](figures/ch20-slopes-1.png)
@@ -418,15 +448,90 @@ Random slopes need plenty of groups and plenty of data per group. With few group
 **Answer:** +0.8 within, −0.3 between. Putting both in a model tells you whether having **more support than your classmates** matters differently from attending a **high-support school**.
 :::
 
-## Reporting
+## Reading the output and writing it in APA 7
 
-> Because schools were randomized, we fitted a linear mixed model with a random intercept for school (ICC = 0.05). Students in CRMHL schools reported lower stigma after the program than students in control schools, *b* = -0.42, *SE* = 0.09, *t*(18) = -4.60, *p* < .001.
+
+
+
+
+### Reading `summary(lmer())`
+
+
+
+```{.r}
+summary(m)
+```
+
+
+
+```{.output}
+Linear mixed model fit by REML ['lmerMod']
+Formula: stigma_post ~ condition + (1 | school_id)
+   Data: survey
+
+REML criterion at convergence: 1182.2
+
+Scaled residuals: 
+     Min       1Q   Median       3Q      Max 
+-2.61572 -0.72373 -0.00208  0.71642  2.95721 
+
+Random effects:
+ Groups    Name        Variance Std.Dev.
+ school_id (Intercept) 0.02622  0.1619  
+ Residual              0.45599  0.6753  
+Number of obs: 564, groups:  school_id, 20
+
+Fixed effects:
+               Estimate Std. Error t value
+(Intercept)     2.86446    0.06517  43.957
+conditionCRMHL -0.42398    0.09210  -4.604
+
+Correlation of Fixed Effects:
+            (Intr)
+condtnCRMHL -0.708
+```
+
+
+
+| Block | What R prints | What it means | In APA |
+|---|---|---|---|
+| Header | `fit by REML`, `Formula` | Estimation method and model | Say "linear mixed model (REML)" and describe the random effects |
+| **Random effects** | `school_id (Intercept)` Variance and Std.Dev. | How much schools differ in their average stigma | Report the variance or SD, and the ICC |
+| | `Residual` | How much students differ within schools | Used for the ICC |
+| | `Number of obs: 564, groups: school_id, 20` | Students and clusters | *N* = 564 students in 20 schools |
+| **Fixed effects** | `Estimate` | The coefficient, read like a regression slope | *b* |
+| | `Std. Error` | Its standard error | *SE* |
+| | `t value` | Estimate ÷ SE | *t*(df) |
+| | **no *p* value** | lme4 deliberately doesn't print one, because the right df is debatable | Say how you got *p* (here, df = number of schools − 2) |
+| Correlation of fixed effects | How the estimates move together | Not reported |
+
+::: {.box .mistake}
+lme4 gives *t* values but no *p* values, and that's on purpose. Don't treat *t* > 2 as "significant" without saying so. Common choices are a conservative df based on the number of clusters (as in this chapter), or the Satterthwaite df from the **lmerTest** package. Report which one you used.
+:::
+
+::: {.box .apa}
+Because schools were randomized, we fitted a linear mixed model with a random intercept for school (20 schools, *N* = 564 students). Schools varied modestly in average stigma (school-level *SD* = 0.16, ICC = .05). Students in CRMHL schools reported lower stigma after the program than students in control schools, *b* = −0.42, *SE* = 0.09, 95% CI [−0.62, −0.23], *t*(18) = −4.60, *p* < .001, with degrees of freedom based on the number of schools.
+:::
+
+Note the order: design and random effects first (so readers know the model), then the fixed effect that answers the research question.
+
+::: {.box .papers}
+The Guide Cymru trial analyzed pupils nested in schools with multilevel models and reported the clustering in its method section, giving the average ICC (about .02) rather than putting it in the results (Simkiss et al., 2023). Either place is fine in APA style, as long as readers can find it.
+:::
+
+### Practice
 
 ::: {.box .worked}
 **Problem.** Write the results using ICC = .05, b = −0.42, SE = 0.09, t(18) = −4.60, p < .001.
 
 **Answer:** "A linear mixed model with a random intercept for school (ICC = .05) showed lower post-program stigma in CRMHL schools than in control schools, *b* = −0.42, *SE* = 0.09, *t*(18) = −4.60, *p* < .001."
 :::
+
+### Sources for this section
+
+American Psychological Association. (2020). *Publication manual of the American Psychological Association* (7th ed.). https://doi.org/10.1037/0000165-000
+
+Simkiss, N. J., Gray, N. S., Kemp, A. H., Dunne, C., & Snowden, R. J. (2023). A randomised controlled trial evaluating the Guide Cymru mental health literacy intervention programme in year 9 (age 13–14) school pupils in Wales. *BMC Public Health, 23*, Article 1062. https://doi.org/10.1186/s12889-023-15922-2
 
 ## Summary
 

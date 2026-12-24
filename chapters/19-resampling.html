@@ -69,6 +69,10 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 </div>
 <h3 id="bootstrapping-a-median"><span class="secno">19.1.2</span> Bootstrapping a median<a class="hlink" href="#bootstrapping-a-median" aria-label="Link to this section">#</a></h3>
 <p>How much do students sleep on a school night? Sleep hours have a few very short and very long sleepers, so the median is a sensible “typical” value. There’s no simple formula for the standard error of a median, but the bootstrap doesn’t care:</p>
+<div class="box analogy">
+<p>It’s the trail-mix bag from Chapter 9: refill a new bag by drawing handfuls from your own bag (putting each handful back), find the “middle” ingredient each time, and see how much it changes from bag to bag.</p>
+<p><strong>Remember:</strong> the spread of the bootstrap medians is the uncertainty of your median.</p>
+</div>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>sleep <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(survey<span class="sc">$</span>sleep_hrs)</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">median</span>(sleep)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 7.9</code></pre>
@@ -110,6 +114,10 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 </div>
 <h3 id="bootstrapping-a-difference"><span class="secno">19.1.3</span> Bootstrapping a difference<a class="hlink" href="#bootstrapping-a-difference" aria-label="Link to this section">#</a></h3>
 <p>Same recipe for any statistic. Here, the difference in mean stigma between conditions, resampling <strong>within</strong> each group:</p>
+<div class="box analogy">
+<p>Resampling <strong>within</strong> each group is like refilling two separate bags of trail mix, one from each original bag, and comparing them each time. You never mix the two bags, because the question is how they differ.</p>
+<p><strong>Remember:</strong> to bootstrap a difference between groups, resample within each group.</p>
+</div>
 <div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>st <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;condition&quot;</span>)])</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>ctl <span class="ot">&lt;-</span> st<span class="sc">$</span>stigma_post[st<span class="sc">$</span>condition <span class="sc">==</span> <span class="st">&quot;control&quot;</span>]; trt <span class="ot">&lt;-</span> st<span class="sc">$</span>stigma_post[st<span class="sc">$</span>condition <span class="sc">==</span> <span class="st">&quot;CRMHL&quot;</span>]</span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">7</span>)</span>
@@ -152,6 +160,10 @@ attr(,&quot;conf.level&quot;)
 </div>
 <h2 id="permutation-tests"><span class="secno">19.2</span> Permutation tests<a class="hlink" href="#permutation-tests" aria-label="Link to this section">#</a></h2>
 <p>A <strong>permutation test</strong> (or randomization test) asks: if the group labels didn’t matter, how often would shuffling them produce a difference as big as ours?</p>
+<div class="box analogy">
+<p>Imagine shuffling the name tags at a party and handing them out at random. If “CRMHL” and “control” don’t really matter, the real tags shouldn’t produce a bigger difference than the shuffled ones usually do.</p>
+<p><strong>Remember:</strong> shuffle the labels many times; the p-value is how often a shuffle beats the real result.</p>
+</div>
 <div class="box worked">
 <p><strong>Problem.</strong> Group A scores 8, 9; group B scores 5, 6. List every way to split the 4 scores into two groups of 2 and compute the exact permutation p-value for the observed difference.</p>
 <ol type="1">
@@ -242,6 +254,10 @@ attr(,&quot;conf.level&quot;)
 </div>
 <h2 id="cross-validation"><span class="secno">19.3</span> Cross-validation<a class="hlink" href="#cross-validation" aria-label="Link to this section">#</a></h2>
 <p>A third resampling idea answers a different question: <strong>how well will a model predict new data?</strong> In <strong>k-fold cross-validation</strong>, split the data into <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span></span></span></span> parts (often 5 or 10). Fit the model on <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> parts and test it on the part left out; rotate until every part has been the test set once.</p>
+<div class="box analogy">
+<p>It’s like studying with practice tests. If you only check yourself on questions you’ve already seen, you’ll think you’re ready. Holding some questions back and testing yourself on those tells you how you’ll do on the real exam.</p>
+<p><strong>Remember:</strong> judge a model on data it didn’t learn from.</p>
+</div>
 <div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;help_intent&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;family_support&quot;</span>, <span class="st">&quot;condition&quot;</span>)])</span>
 <span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">21</span>); fold <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="at">length.out =</span> <span class="fu">nrow</span>(d)))</span>
 <span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>cv_rmse <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="cf">function</span>(k) {</span>
@@ -268,7 +284,59 @@ attr(,&quot;conf.level&quot;)
 </ol>
 <p><strong>Answer:</strong> New students’ predictions will typically miss by about 1.16 points, slightly worse than the in-sample 1.08. A small gap means little overfitting.</p>
 </div>
-<h2 id="summary"><span class="secno">19.4</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
+<h2 id="reading-the-output-and-writing-it-in-apa-7"><span class="secno">19.4</span> Reading the output and writing it in APA 7<a class="hlink" href="#reading-the-output-and-writing-it-in-apa-7" aria-label="Link to this section">#</a></h2>
+<p>Resampling methods don’t print a tidy test summary; you build the numbers yourself. That makes the <strong>method</strong> part of the write-up important: readers need to know what you resampled, how many times, and which kind of interval you used.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>What your code produced</th>
+<th>What it means</th>
+<th>In APA</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>quantile(boot_med, c(0.025, 0.975))</code></td>
+<td>The 2.5th and 97.5th percentiles of 5,000 bootstrap medians</td>
+<td>95% percentile bootstrap CI [LL, UL]</td>
+</tr>
+<tr class="even">
+<td><code>sd(boot_med)</code></td>
+<td>Bootstrap standard error</td>
+<td><em>SE</em> (optional)</td>
+</tr>
+<tr class="odd">
+<td><code>mean(abs(perm) &gt;= abs(obs))</code></td>
+<td>Share of shuffles at least as extreme as the real difference</td>
+<td><em>p</em> (state that it’s a permutation <em>p</em>)</td>
+</tr>
+<tr class="even">
+<td><code>5000</code> inside <code>replicate()</code></td>
+<td>Number of resamples or shuffles</td>
+<td>Report it: “5,000 bootstrap resamples”</td>
+</tr>
+<tr class="odd">
+<td><code>set.seed()</code></td>
+<td>Makes the result repeatable</td>
+<td>Mention it in shared code, not in the text</td>
+</tr>
+</tbody>
+</table>
+<div class="box apa">
+<p>The median school-night sleep was 7.90 hours, 95% percentile bootstrap CI [7.80, 8.00], based on 5,000 resamples. Stigma after the program was lower in CRMHL than in control schools, <em>M</em><sub>diff</sub> = −0.42, 95% bootstrap CI [−0.54, −0.31]. A permutation test with 5,000 random reassignments of condition found no significant difference in counselor visits, mean difference = 0.17 visits, <em>p</em> = .40.</p>
+</div>
+<div class="box mistake">
+<p>Because resampling is random, your <em>p</em> and CI limits can shift slightly each time you run the code. Set a seed, report the number of resamples, and don’t report more decimals than that number supports: with 5,000 shuffles, a <em>p</em> of .3958 is better written <em>p</em> = .40.</p>
+</div>
+<h3 id="sources-for-this-section"><span class="secno">19.4.1</span> Sources for this section<a class="hlink" href="#sources-for-this-section" aria-label="Link to this section">#</a></h3>
+<p>American Psychological Association. (2020). <em>Publication manual of the American Psychological Association</em> (7th ed.). https://doi.org/10.1037/0000165-000</p>
+<p>Appelbaum, M., Cooper, H., Kline, R. B., Mayo-Wilson, E., Nezu, A. M., &amp; Rao, S. M. (2018). Journal article reporting standards for quantitative research in psychology: The APA Publications and Communications Board task force report. <em>American Psychologist, 73</em>(1), 3–25. https://doi.org/10.1037/amp0000191</p>
+<h2 id="summary"><span class="secno">19.5</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
 <ul>
 <li><strong>Resampling</strong> uses your own data, reused many times, instead of formulas.</li>
 <li>The <strong>bootstrap</strong> samples <strong>with replacement</strong> to estimate standard errors and <strong>percentile CIs</strong> for almost any statistic.</li>
@@ -279,7 +347,7 @@ attr(,&quot;conf.level&quot;)
 </ul>
 <h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Resampling</dt><dd>Reusing your own data many times to measure uncertainty.</dd></div><div><dt>Bootstrap</dt><dd>Drawing many samples with replacement from your data to see how a statistic varies.</dd></div><div><dt>Sampling with replacement</dt><dd>Each draw puts the item back, so it can be picked again.</dd></div><div><dt>Bootstrap standard error</dt><dd>The SD of the bootstrap statistics.</dd></div><div><dt>Percentile interval</dt><dd>The middle 95% of bootstrap statistics, used as a CI.</dd></div><div><dt>Permutation test</dt><dd>Shuffling group labels to build the null distribution.</dd></div><div><dt>Exchangeability</dt><dd>Under H₀, the labels could be swapped without changing anything.</dd></div><div><dt>Cross-validation</dt><dd>Fitting on part of the data and testing on the rest, rotating the parts.</dd></div><div><dt>Overfitting</dt><dd>A model that fits the sample's noise and predicts new data poorly.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>What does 'with replacement' mean?</summary><div>After a value is drawn it goes back, so it can be drawn again.</div></details><details class="recall"><summary>How do you get a 95% percentile CI from 5,000 bootstrap values?</summary><div>Take the 2.5th and 97.5th percentiles.</div></details><details class="recall"><summary>In a permutation test, what does shuffling the labels create?</summary><div>A world where H₀ is true: the null distribution.</div></details><details class="recall"><summary>Schools were randomized. What should you shuffle?</summary><div>The condition labels across schools, not students.</div></details><details class="recall"><summary>Why is cross-validated error usually bigger than in-sample error?</summary><div>The model is tested on data it didn't see, so it can't fit their noise.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "A permutation test mainly avoids assuming:", "o": ["Random sampling", "Normally distributed data", "Independent observations"], "a": 1, "w": "It builds the null distribution from the data, so normality isn't needed. Independence and exchangeability still are."}, {"q": "In 5,000 shuffles, 40 have a gap at least as extreme as observed. p \u2248", "o": ["0.008", "0.04", "0.4"], "a": 0, "w": "40 / 5,000 = 0.008."}, {"q": "Bootstrapping resamples:", "o": ["Group labels, without replacement", "Data values, with replacement", "New participants from the population"], "a": 1, "w": "The bootstrap treats your sample as a stand-in for the population and resamples it with replacement."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Bootstrap the median", "ask": "A 95% interval for median sleep, no formula.", "task": "<p>Resample with replacement 2,000 times and take the middle 95% of the medians.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nx <- survey$sleep_hrs\nset.seed(66)\nboot_med <- replicate(2000, median(sample(x, replace = ___)))\nci <- quantile(boot_med, c(0.025, 0.975))\nci\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nx <- survey$sleep_hrs\nset.seed(66)\nboot_med <- replicate(2000, median(sample(x, replace = TRUE)))\nci <- quantile(boot_med, c(0.025, 0.975))\nci\n", "check": "\nif (!exists(\"boot_med\") || sd(boot_med) == 0) \"Resample with replace = TRUE (without it, every median is the same).\" else TRUE\n", "hint": "Bootstrap samples are drawn with replacement: <code>TRUE<\/code>.", "win": "A 95% interval for the median, straight from resampling."}, {"title": "Permutation test for visits", "ask": "Did the program change mean counselor visits?", "task": "<p>Shuffle the condition labels 2,000 times and see how often a gap as large as the real one appears.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\ngap <- function(lab) mean(survey$counselor_visits[lab == \"CRMHL\"]) - mean(survey$counselor_visits[lab == \"control\"])\nobs <- gap(survey$condition)\nset.seed(4)\nnull <- replicate(2000, gap(sample(survey$___)))\np_perm <- mean(abs(null) >= abs(obs))\nround(c(observed_gap = obs, p = p_perm), 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\ngap <- function(lab) mean(survey$counselor_visits[lab == \"CRMHL\"]) - mean(survey$counselor_visits[lab == \"control\"])\nobs <- gap(survey$condition)\nset.seed(4)\nnull <- replicate(2000, gap(sample(survey$condition)))\np_perm <- mean(abs(null) >= abs(obs))\nround(c(observed_gap = obs, p = p_perm), 3)\n", "check": "\nif (!exists(\"p_perm\") || !exists(\"null\") || sd(null) == 0) \"Shuffle the condition column.\" else TRUE\n", "hint": "Shuffle the labels: <code>condition<\/code>.", "win": "A large p: the visit gap is well within what shuffling produces."}, {"title": "Bootstrap a difference", "ask": "Give me a bootstrap interval for the stigma gap between conditions.", "task": "<p>Resample within each group, then take the difference in means each time.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\na <- na.omit(survey$stigma_post[survey$condition == \"CRMHL\"])\nb <- na.omit(survey$stigma_post[survey$condition == \"control\"])\nset.seed(7)\ndiffs <- replicate(2000, mean(sample(a, replace = TRUE)) - mean(sample(___, replace = TRUE)))\nround(quantile(diffs, c(0.025, 0.975)), 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\na <- na.omit(survey$stigma_post[survey$condition == \"CRMHL\"])\nb <- na.omit(survey$stigma_post[survey$condition == \"control\"])\nset.seed(7)\ndiffs <- replicate(2000, mean(sample(a, replace = TRUE)) - mean(sample(b, replace = TRUE)))\nround(quantile(diffs, c(0.025, 0.975)), 3)\n", "check": "\nif (!exists(\"diffs\") || abs(mean(diffs) - (-0.422)) > 0.02) \"Resample the control group, b, in the second term.\" else TRUE\n", "hint": "The second group is <code>b<\/code>.", "win": "About \u22120.54 to \u22120.31, very close to the t-test interval."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/18-honest-analysis.html"><span class="chev">‹</span><span><small>previous</small>18. P-hacking and honest analysis</span></a><a class="right-next" href="../chapters/20-multilevel.html"><span><small>next</small>20. Multilevel models</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#the-bootstrap">19.1 The bootstrap</a><ul><li><a href="#how-it-works">19.1.1 How it works</a></li><li><a href="#bootstrapping-a-median">19.1.2 Bootstrapping a median</a></li><li><a href="#bootstrapping-a-difference">19.1.3 Bootstrapping a difference</a></li></ul></li><li><a href="#permutation-tests">19.2 Permutation tests</a><ul><li><a href="#how-it-works-1">19.2.1 How it works</a></li><li><a href="#do-crmhl-students-visit-the-counselor-more">19.2.2 Do CRMHL students visit the counselor more?</a></li><li><a href="#when-to-use-permutation-tests">19.2.3 When to use permutation tests</a></li></ul></li><li><a href="#cross-validation">19.3 Cross-validation</a></li><li><a href="#summary">19.4 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#the-bootstrap">19.1 The bootstrap</a><ul><li><a href="#how-it-works">19.1.1 How it works</a></li><li><a href="#bootstrapping-a-median">19.1.2 Bootstrapping a median</a></li><li><a href="#bootstrapping-a-difference">19.1.3 Bootstrapping a difference</a></li></ul></li><li><a href="#permutation-tests">19.2 Permutation tests</a><ul><li><a href="#how-it-works-1">19.2.1 How it works</a></li><li><a href="#do-crmhl-students-visit-the-counselor-more">19.2.2 Do CRMHL students visit the counselor more?</a></li><li><a href="#when-to-use-permutation-tests">19.2.3 When to use permutation tests</a></li></ul></li><li><a href="#cross-validation">19.3 Cross-validation</a></li><li><a href="#reading-the-output-and-writing-it-in-apa-7">19.4 Reading the output and writing it in APA 7</a><ul><li><a href="#sources-for-this-section">19.4.1 Sources for this section</a></li></ul></li><li><a href="#summary">19.5 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>

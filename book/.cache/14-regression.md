@@ -6,6 +6,12 @@ Up to now we've compared groups. But many questions are about two **numbers**: d
 
 You met Pearson's correlation $r$ in Chapter 5. It runs from −1 to +1:
 
+::: {.box .analogy}
+Back to the dancers from Chapter 5: r tells you whether they move in the same direction and how tightly they stay in step. Regression goes a step further and writes down the choreography, so you can predict one dancer's move from the other's.
+
+**Remember:** correlation describes how tightly two variables move together; regression gives the line for predicting one from the other.
+:::
+
 - **Sign**: positive means "more of one goes with more of the other"; negative means "more of one goes with less of the other".
 - **Size**: 0 means no straight-line relationship; ±1 means the points sit perfectly on a line.
 
@@ -81,6 +87,12 @@ Practice data: five students' hours studied ($x$) and quiz score ($y$): (1, 2), 
 ### Rank correlation
 
 If the data are ranks, strongly skewed, or have outliers, use **Spearman's rho** ($\rho$): it correlates the ranks instead of the raw values, so it measures any steadily-increasing (or decreasing) relationship, not just straight lines.
+
+::: {.box .analogy}
+As in Chapter 5, Spearman judges by order of finish rather than exact times, so a single runner who walks the course can't pull the whole result.
+
+**Remember:** skewed data, ranks or outliers → Spearman.
+:::
 
 
 
@@ -169,6 +181,12 @@ Practice data: five students' hours studied ($x$) and quiz score ($y$): (1, 2), 
 
 Every point has a **residual**: the gap between its real value and the line's prediction, $e = y - \hat{y}$. Regression picks the line that makes the **sum of squared residuals** as small as possible. That's why it's called **ordinary least squares** (OLS).
 
+::: {.box .analogy}
+Imagine every dot connected to the line by a rubber band. Each band stretches by that dot's residual, and squaring means long stretches pull much harder. The least-squares line is where the line settles when all the bands are pulling against each other.
+
+**Remember:** OLS picks the line with the smallest total of squared residuals.
+:::
+
 
 
 ![A regression line (orange) through 40 students. Each grey segment is a residual: the miss between a student's real score and the line's prediction. Least squares picks the line that makes the squared segments add up to the smallest total.](figures/ch14-residplot-1.png)
@@ -203,6 +221,12 @@ Practice data: five students' hours studied ($x$) and quiz score ($y$): (1, 2), 
 ## Fitting a regression in R
 
 R's function is `lm()`, for "linear model". The formula reads "outcome **predicted by** predictor":
+
+::: {.box .analogy}
+The formula `help_intent ~ stigma_post` reads like a sentence: "willingness to seek help, explained by stigma." The thing on the left is what you want to predict; the things on the right are your clues.
+
+**Remember:** `lm(outcome ~ predictor)`: read `~` as "explained by."
+:::
 
 
 
@@ -325,6 +349,12 @@ predict(fit1, newdata = data.frame(stigma_post = c(2, 4)))
 
 A student with stigma 2 is predicted to score about 5.3; one with stigma 4, about 3.7.
 
+::: {.box .analogy}
+A fitted line is a recipe: "start at the intercept, add the slope for each unit of x." `predict()` follows the recipe for whatever x you give it, like converting Celsius to Fahrenheit with a formula.
+
+**Remember:** prediction = intercept + slope × x.
+:::
+
 ::: {.box .mistake}
 **Don't extrapolate.** The line is only trustworthy inside the range of the data. Predicting outside it assumes the straight line keeps going, which nothing guarantees.
 :::
@@ -343,6 +373,12 @@ Practice data: five students' hours studied ($x$) and quiz score ($y$): (1, 2), 
 ## Multiple regression
 
 Real outcomes have many causes. **Multiple regression** uses several predictors at once:
+
+::: {.box .analogy}
+Think of a house price. Size matters, but so do location and age. Multiple regression asks: "How much does an extra bedroom add to the price **for houses in the same neighborhood and of the same age**?" Each slope is a predictor's effect with the others held still.
+
+**Remember:** each slope = the effect of that predictor, holding the others constant.
+:::
 
 $$\hat{y} = b_0 + b_1 x_1 + b_2 x_2 + \dots + b_k x_k$$
 
@@ -412,6 +448,12 @@ Notice the stigma slope changed from -0.79 to -0.72. Part of what looked like a 
 
 Slopes depend on units, so you can't compare "per point of stigma" with "per point of family support" directly if the scales differ. **Standardized** slopes (often called **beta**, $\beta$) come from turning every variable into z-scores first. They mean "SDs of change in the outcome per 1 SD change in the predictor".
 
+::: {.box .analogy}
+Comparing a slope "per point of stigma" with one "per dollar of income" is like comparing distances in miles and kilometers. Standardizing converts everything to the same unit (SDs), so you can see which predictor moves the outcome most.
+
+**Remember:** β = SDs of change in the outcome per 1-SD change in the predictor.
+:::
+
 
 
 ```{.r}
@@ -449,6 +491,12 @@ Practice data: five students' hours studied ($x$) and quiz score ($y$): (1, 2), 
 ## How good is the model?
 
 **$R^2$** is the share of variation explained. **Adjusted $R^2$** shrinks it slightly to penalize adding predictors that don't really help: plain $R^2$ always goes up when you add a predictor, even a useless one.
+
+::: {.box .analogy}
+R² is how much of the mystery your clues solve. If students' willingness varies a lot and your predictors explain 30% of that variation, R² = .30. Adjusted R² is a stricter judge that docks points for every extra clue, so useless clues can't inflate the score.
+
+**Remember:** R² = share of variation explained; adjusted R² penalizes adding weak predictors.
+:::
 
 The **F test** at the bottom of `summary()` asks whether the predictors, taken together, explain anything at all.
 
@@ -498,6 +546,12 @@ Practice data: five students' hours studied ($x$) and quiz score ($y$): (1, 2), 
 ## Checking assumptions
 
 Regression's assumptions are mostly about the **residuals**. A handy memory aid is **LINE**:
+
+::: {.box .analogy}
+Residuals are the leftovers after the model has done its best. If the leftovers show a pattern (a curve, a funnel), the model missed something, like crumbs on a plate showing which part of the meal nobody ate.
+
+**Remember:** check the residuals: no pattern, even spread, roughly normal.
+:::
 
 - **L**inearity: the relationship really is a straight line.
 - **I**ndependence: one student's residual tells you nothing about another's (watch out for students clustered in schools, Chapter 20).
@@ -601,6 +655,12 @@ All VIFs are near 1: the predictors don't overlap much.
 
 Two different questions:
 
+::: {.box .analogy}
+Predicting the **average** height of all 12-year-olds is easy to pin down. Predicting the height of **one particular** 12-year-old is much harder, because individuals vary. The confidence interval is for the average; the prediction interval is for one person, and it's always wider.
+
+**Remember:** CI = the average person; prediction interval = one person (wider).
+:::
+
 - **Confidence interval** for the line: where is the **average** willingness of all students with stigma = 3? Narrow, because averages are stable.
 - **Prediction interval** for one student: where will **this particular** student's score fall? Wide, because individuals vary around the average.
 
@@ -685,9 +745,110 @@ Same model; `predict()` with a one-row table at hours = 3 gives the CI and then 
 **Answer:** Both are centered at 4. The average of all 3-hour students is probably 2.7–5.3; any one student could score anywhere from about 0.9 to 7.1. Individuals vary far more than averages.
 :::
 
-## Reporting a regression
+## Reading the output and writing it in APA 7
 
-> A multiple regression showed that stigma, family support and program condition together explained 21% of the variation in willingness to seek help, *F*(3, 531) = 45.92, *p* < .001. Holding the other predictors constant, each one-point increase in stigma predicted a 0.72-point decrease in willingness, *b* = -0.72, 95% CI [-0.87, -0.58].
+
+
+
+
+### Reading `summary(lm())`
+
+
+
+```{.r}
+summary(lm(help_intent ~ stigma_post + family_support + condition, data = d))
+```
+
+
+
+```{.output}
+
+Call:
+lm(formula = help_intent ~ stigma_post + family_support + condition, 
+    data = d)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-4.1078 -0.8075 -0.0084  0.8517  2.8286 
+
+Coefficients:
+               Estimate Std. Error t value Pr(>|t|)    
+(Intercept)     6.22073    0.35593  17.478  < 2e-16 ***
+stigma_post    -0.72139    0.07376  -9.780  < 2e-16 ***
+family_support  0.08681    0.07141   1.216  0.22466    
+conditionCRMHL  0.29421    0.10433   2.820  0.00498 ** 
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 1.157 on 531 degrees of freedom
+Multiple R-squared:  0.206,	Adjusted R-squared:  0.2015 
+F-statistic: 45.92 on 3 and 531 DF,  p-value: < 2.2e-16
+```
+
+
+
+Work through it in four blocks:
+
+| Block | What R prints | What it means | In APA |
+|---|---|---|---|
+| **Call** | The formula you ran | Check it's the model you meant | Describe the model in words |
+| **Residuals** | Min, quartiles, max of the residuals | Should be roughly centered on 0 and symmetric | Not reported; check the plots |
+| **Coefficients** | `Estimate` | The slope *b* (for `(Intercept)`, the predicted value when every predictor is 0) | *b* = −0.72 |
+| | `Std. Error` | How uncertain each slope is | *SE* = 0.07 |
+| | `t value`, `Pr(>|t|)` | Test of whether the slope is 0; df = residual df | *t*(531) = −9.78, *p* < .001 |
+| **Model fit** | `Residual standard error … on 531 degrees of freedom` | Typical size of a prediction error; 531 is the df for each *t* | The df in *t*(531) |
+| | `Multiple R-squared`, `Adjusted R-squared` | Share of variation explained | *R*² = .21 (no leading zero) |
+| | `F-statistic: 45.92 on 3 and 531 DF, p-value: < 2.2e-16` | Test of the whole model | *F*(3, 531) = 45.92, *p* < .001 |
+
+If R prints a line like `(65 observations deleted due to missingness)` above the *R*², those students were dropped. Your *N* is the number actually analyzed. In this chapter `d` already holds complete cases, so no line appears and *N* = 535.
+
+R doesn't print CIs for the slopes; `confint()` does:
+
+
+
+```{.r}
+confint(lm(help_intent ~ stigma_post + family_support + condition, data = d))
+```
+
+
+
+```{.output}
+                     2.5 %     97.5 %
+(Intercept)     5.52153141  6.9199273
+stigma_post    -0.86630006 -0.5764864
+family_support -0.05347320  0.2270950
+conditionCRMHL  0.08926066  0.4991581
+```
+
+
+
+::: {.box .apa}
+A multiple regression predicting willingness to seek help from post-program stigma, family support and condition explained 21% of the variance, *R*² = .21, *F*(3, 531) = 45.92, *p* < .001. Holding the other predictors constant, students with more stigma were less willing to seek help, *b* = −0.72, 95% CI [−0.87, −0.58], *t*(531) = −9.78, *p* < .001, and students in CRMHL schools were more willing than students in control schools, *b* = 0.29, 95% CI [0.09, 0.50], *p* = .005. Family support was not a significant unique predictor, *b* = 0.09, *p* = .225.
+:::
+
+### An APA regression table
+
+**Table 4**
+
+*Regression of Willingness to Seek Help on Stigma, Family Support and Condition*
+
+| Predictor | *b* | *SE* | 95% CI *LL* | 95% CI *UL* | β | *t* | *p* |
+|---|---|---|---|---|---|---|---|
+| Intercept | 6.22 | 0.36 | 5.52 | 6.92 | | 17.48 | < .001 |
+| Stigma | −0.72 | 0.07 | −0.87 | −0.58 | −0.40 | −9.78 | < .001 |
+| Family support | 0.09 | 0.07 | −0.05 | 0.23 | 0.05 | 1.22 | .225 |
+| Condition (CRMHL) | 0.29 | 0.10 | 0.09 | 0.50 | 0.11 | 2.82 | .005 |
+
+*Note.* *N* = 535. *R*² = .21, adjusted *R*² = .20. *b* = unstandardized coefficient; β = standardized coefficient; *LL* and *UL* = lower and upper limits of the confidence interval. Condition is coded 0 = control, 1 = CRMHL.
+
+APA's sample regression table puts *LL* and *UL* side by side under one spanning "95% CI" header (APA, n.d.). A web table can't span columns, so here each column carries the label.
+
+::: {.box .mistake}
+*b* (unstandardized, in the outcome's units) and β (standardized, in SD units) are different numbers, so label which one you report. β is a Greek letter, so it isn't italic. Unlike *r*, β can occasionally be larger than 1 when predictors overlap a lot, so it keeps its leading zero (β = −0.40).
+:::
+
+### Practice
 
 ::: {.box .worked}
 Practice data: five students' hours studied ($x$) and quiz score ($y$): (1, 2), (2, 4), (3, 5), (4, 4), (5, 5).
@@ -696,6 +857,12 @@ Practice data: five students' hours studied ($x$) and quiz score ($y$): (1, 2), 
 
 **Answer:** "Hours studied was positively related to quiz score, *b* = 0.60, *SE* = 0.28, *t*(3) = 2.12, *p* = .12, $R^2$ = .60. Each additional hour predicted 0.6 more points, though with only five students the estimate is very uncertain."
 :::
+
+### Sources for this section
+
+American Psychological Association. (2020). *Publication manual of the American Psychological Association* (7th ed.). https://doi.org/10.1037/0000165-000
+
+American Psychological Association. (n.d.). *Sample tables*. APA Style. https://apastyle.apa.org/style-grammar-guidelines/tables-figures/sample-tables
 
 ## Summary
 
