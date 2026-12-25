@@ -2,37 +2,34 @@
 
 :::: {.qpage}
 ::: {.qstep}
-**Simple scatterplot.** One dot per student: stigma across, willingness up.
+Now let's put the toolkit to work, starting with the graph for **two** numbers: the **scatterplot**. Each dot is one student. To read it, pick a dot, look straight down to find that student's stigma score, then straight across to find their willingness to seek help.
 
-```{r n04_sc1, fig.height=2.8, warning=FALSE}
+```{r n04_sc1, fig.height=2.8, warning=FALSE, fig.cap="Stigma and willingness to seek help for each student. The cloud slopes downhill."}
 ggplot(survey, aes(x = stigma_post, y = help_intent)) +
   geom_jitter(width = 0.1, height = 0.15, alpha = 0.3) +
   labs(x = "Stigma (1–5)", y = "Willingness (1–7)")
 ```
 
-- **How to read a scatterplot:** each dot is one student. Find a dot, look straight down to read their stigma score, then straight left to read their willingness.
-- **What this means:** the cloud slopes downhill. Students with more stigma tend to be less willing to seek help.
-- **Why it helps:** you see the direction, the strength and any odd students in one glance.
+The cloud of dots slopes downhill from left to right: students with more stigma tend to be less willing to seek help. In one glance a scatterplot shows you the **direction** of a relationship (uphill or downhill), its **strength** (a tight band or a loose cloud) and any odd students who don't fit the pattern. (You'll notice we used `geom_jitter()` rather than `geom_point()`; the next page explains why.)
 :::
 
 ::: {.qstep}
-**Adding a line.** `geom_smooth()` draws the trend through the cloud.
+A line through the middle of the cloud makes the trend easier to see. `geom_smooth()` draws one, and `method = "lm"` asks for a **straight** best-fit line ("lm" stands for "linear model," and Chapter 6 explains how the line is chosen):
 
-```{r n04_sc2, fig.height=2.8, warning=FALSE, message=FALSE}
+```{r n04_sc2, fig.height=2.8, warning=FALSE, message=FALSE, fig.cap="The same scatterplot with a straight best-fit line and its uncertainty band."}
 ggplot(survey, aes(x = stigma_post, y = help_intent)) +
   geom_jitter(width = 0.1, height = 0.15, alpha = 0.25) +
   geom_smooth(method = "lm", colour = "#e07b00") +
   labs(x = "Stigma (1–5)", y = "Willingness (1–7)")
 ```
 
-- **What this means:** `method = "lm"` draws the **straight** best-fit line ("lm" stands for "linear model"; Chapter 6 explains how the line is chosen). The grey band shows its uncertainty: narrow where there are lots of students, wider at the ends.
-- **Tip:** leave out `method = "lm"` and R draws a flexible curve instead, which is useful for checking whether a straight line is fair.
+The grey band around the line shows how uncertain we are about where the line really goes. It's narrow in the middle, where there are lots of students, and wider at the ends, where there are fewer. If you leave out `method = "lm"`, R draws a flexible curve instead, which is a handy way of checking whether a straight line is a fair summary in the first place.
 :::
 
 ::: {.qstep}
-**Grouped scatterplot.** Add `colour =` to split the dots **and** the lines by group:
+Finally, adding `colour = condition` inside `aes()` splits both the dots **and** the lines by group:
 
-```{r n04_sc3, fig.height=3, warning=FALSE, message=FALSE}
+```{r n04_sc3, fig.height=3, warning=FALSE, message=FALSE, fig.cap="Separate best-fit lines for control and CRMHL students."}
 ggplot(survey, aes(x = stigma_post, y = help_intent, colour = condition)) +
   geom_jitter(width = 0.1, height = 0.15, alpha = 0.3) +
   geom_smooth(method = "lm", se = FALSE, linewidth = 1.2) +
@@ -40,12 +37,8 @@ ggplot(survey, aes(x = stigma_post, y = help_intent, colour = condition)) +
   labs(x = "Stigma (1–5)", y = "Willingness (1–7)", colour = NULL)
 ```
 
-**Reading the new pieces of code:** `se = FALSE` hides the grey uncertainty bands so the two lines are easier to compare (se = standard error). `linewidth = 1.2` makes the lines thicker. `scale_colour_manual()` picks the colors yourself instead of using R's defaults: grey for control, blue for CRMHL. `colour = NULL` inside `labs()` removes the legend's title.
-
-- **What this means:** two roughly parallel lines, with CRMHL higher. At **any** stigma level, CRMHL students tend to be more willing.
-- **Why it helps:** you can see whether a relationship is the same in every group, or different.
+The two lines are roughly parallel, with CRMHL higher, which means that at any level of stigma, CRMHL students tend to be more willing to seek help. A grouped scatterplot like this is the quickest way to see whether a relationship is the same in every group. (In the code, `se = FALSE` hides the uncertainty bands so the lines are easier to compare, and `scale_colour_manual()` lets us pick the two colors ourselves.)
 :::
 ::::
 
 <details class="check"><summary>What does adding <code>colour = condition</code> inside aes() do to geom_smooth()?</summary><div>It fits a separate line for each condition, in its own color.</div></details>
-

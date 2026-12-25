@@ -1,4 +1,6 @@
-Is 9 hours of sleep a lot? Is a stigma score of 4 unusual? To answer, you need to know where a value sits in its **distribution**. This chapter explains what a distribution is, turns raw scores into **standard scores** (z-scores), and meets the most famous distribution of all: the **normal curve**.
+Suppose a student tells you they sleep 9 hours a night. Is that a lot? It depends entirely on everyone else. If most students sleep 6 hours, 9 is a lot; if most sleep 9, it's perfectly ordinary. A single number only means something once you know where it sits among all the others, and that "all the others" has a name: the **distribution**.
+
+This chapter does three things. First, it pins down what a distribution is (the word gets used in three different ways, which trips up almost everyone). Second, it introduces **z-scores**, a way of describing any score by how far it sits from the average. And third, it meets the most famous shape in statistics, the bell-shaped **normal curve**, which lets us turn z-scores into statements like "only 5% of students sleep less than this."
 
 ::: {.qnote}
 **The whole chapter in one breath:** a **distribution** shows where all the values fall. A **z-score** says how many standard deviations a value is from the mean. For bell-shaped (normal) data, z-scores tell you exactly how unusual a value is.

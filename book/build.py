@@ -91,7 +91,7 @@ def postprocess(h, c):
 
     def fnum(m):
         fig[0] += 1
-        return f'<figcaption><span class="caption-number">Fig. {n}.{fig[0]} </span>'
+        return f'<figcaption><span class="caption-number">Figure {n}.{fig[0]}: </span>'
     h = re.sub(r'<figcaption[^>]*>', fnum, h)
     h = h.replace('src="figures/', 'src="../figures/').replace('<img ', '<img loading="lazy" ')
     # section numbering and page contents

@@ -2,16 +2,13 @@
 
 :::: {.qpage}
 ::: {.qstep}
-A **distribution** shows **where all the values fall**: which values are common and which are rare.
-
-- **What this means:** think of a seating chart for a stadium. It doesn't tell you about one fan; it shows where everyone is sitting, crowded in some sections and empty in others.
-- **Why it helps:** once you can see the whole crowd, you can say whether any one value is typical or unusual.
+A **distribution** is simply a description of where all the values fall: which values are common and which are rare. Think of a seating chart for a stadium after the crowd has arrived. It doesn't tell you anything about one particular fan, but it shows you where everyone is sitting, packed into some sections and empty in others. Once you can see the whole crowd like that, it's easy to say whether any one seat is in a busy spot or out on its own.
 :::
 
 ::: {.qstep}
-The word "distribution" means **three different things** in this book. Here they are side by side, all about sleep:
+Here's the confusing part. Statisticians use the word "distribution" for three different things, and they rarely tell you which one they mean. Figure 3.1 shows all three, using our students' sleep.
 
-```{r n03_three, echo=FALSE, fig.width=6.4, fig.height=6.2}
+```{r n03_three, echo=FALSE, fig.width=6.4, fig.height=6.2, fig.cap="Three meanings of distribution, all using sleep: the data from 600 students (top), a smooth probability model (middle), and the averages of 2,000 random samples of 25 students (bottom)."}
 library(patchwork)
 sl <- survey$sleep_hrs
 set.seed(3); mns <- replicate(2000, mean(sample(sl, 25)))
@@ -29,21 +26,21 @@ g1 / g2 / g3
 :::
 
 ::: {.qstep}
-How to tell them apart:
+The top panel is **the data's distribution**: what we actually saw. Each bar counts how many of our 600 real students slept that many hours. This is the kind of distribution you'll describe with the tools from Chapter 2 and draw with the tools from Chapter 4.
 
-- **1. The data's distribution** (blue) is what you **saw**: one bar per range of values, counting real students. **Where you'll use it:** describing data (Chapters 2 and 4).
-- **2. A probability distribution** (orange) is a **model** of what *could* happen: a smooth curve instead of bars. Think of it as an idealized drawing of the blue bars, the shape the bars would take if we could measure millions of students. **Why it helps:** it lets you work out chances, like "what share of students sleep less than 6 hours?"
-- **3. A sampling distribution** (green) shows how an **average** would vary if you took many samples. Here the computer picked 25 students at random, worked out their average sleep, and repeated that 2,000 times; each bar counts averages, not students. **Why it matters:** it's much narrower than the data (averages of 25 students rarely land far from the overall average, even though single students often do), and it's the basis of every test from Chapter 9 on.
+The middle panel is a **probability distribution**. It isn't data at all; it's a *model*, a smooth idealized version of the bars, the shape we'd expect if we could measure millions of students instead of 600. Its job is to let us work out chances, such as "what share of students sleep less than 6 hours?", which we'll do later in this chapter.
+
+The bottom panel is a **sampling distribution**, and it's the strangest of the three. Here the computer picked 25 students at random, worked out their average sleep, and then did the same thing 2,000 times. Each bar counts *averages*, not students. Notice how much narrower it is than the top panel: a single student can easily sleep 5 or 10 hours, but an average of 25 students almost never lands that far from the overall mean. Sampling distributions are the foundation of every test from Chapter 9 onward, so you'll see this idea again.
 :::
 
 ::: {.qnote}
-**Remember:** whenever you read "distribution," ask: **distribution of what?** Of the data, of a model, or of an average?
+**Remember:** whenever you read the word "distribution," ask yourself: a distribution of *what*? Of the data, of a model, or of an average?
 :::
 
 ::: {.qstep}
-Distributions come in a few common **shapes**:
+Distributions also come in a handful of common **shapes**, shown in Figure 3.2.
 
-```{r n03_shapes, echo=FALSE, fig.height=2.8}
+```{r n03_shapes, echo=FALSE, fig.height=2.8, fig.cap="Four common shapes of distribution."}
 set.seed(4)
 sh <- rbind(data.frame(shape = "Symmetric (bell)", x = rnorm(3000)),
             data.frame(shape = "Right-skewed", x = rexp(3000)),
@@ -55,12 +52,11 @@ ggplot(sh, aes(x)) + geom_histogram(bins = 30, fill = purple, colour = cream) +
   theme(axis.text = element_blank())
 ```
 
-- **Reading the shapes:** "symmetric" means the left and right halves are mirror images. "Right-skewed" means a long tail stretching to the right (a few very large values, like the number of counselor visits). "Left-skewed" is the reverse. "Two peaks" means two clumps.
-- **What this means:** the shape tells you which summaries to trust. Symmetric → the mean works. Skewed → use the median (Chapter 2). Two peaks → you may be mixing two different groups.
+A **symmetric** distribution looks the same on both sides, like a mirror image. A **right-skewed** one has a long tail stretching out to the right, the way counselor visits do (most students near zero, a few with many). A **left-skewed** one is the reverse. And a distribution with **two peaks** usually means you've mixed two different groups together, like the heights of a class that includes both fourth-graders and their parents. The shape matters because it tells you which summaries to trust: the mean works well for symmetric data, while skewed data call for the median (Chapter 2).
 :::
 
 ::: {.qback}
-Sleep in our data looks roughly symmetric, a good sign that the normal curve will describe it well.
+Back to our 9-hour sleeper: our students' sleep looks roughly symmetric, which is good news. It means the normal curve should describe it well, and we'll use that shortly.
 :::
 
 ::: {.qnext}

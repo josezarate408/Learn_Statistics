@@ -5,7 +5,9 @@ library(patchwork, warn.conflicts = FALSE)
 quiz <- c(4, 6, 7, 7, 9)
 sl <- survey$sleep_hrs; cv <- survey$counselor_visits
 ```
-Is 9 hours of sleep a lot? Is a stigma score of 4 unusual? To answer, you need to know where a value sits in its **distribution**. This chapter explains what a distribution is, turns raw scores into **standard scores** (z-scores), and meets the most famous distribution of all: the **normal curve**.
+Suppose a student tells you they sleep 9 hours a night. Is that a lot? It depends entirely on everyone else. If most students sleep 6 hours, 9 is a lot; if most sleep 9, it's perfectly ordinary. A single number only means something once you know where it sits among all the others, and that "all the others" has a name: the **distribution**.
+
+This chapter does three things. First, it pins down what a distribution is (the word gets used in three different ways, which trips up almost everyone). Second, it introduces **z-scores**, a way of describing any score by how far it sits from the average. And third, it meets the most famous shape in statistics, the bell-shaped **normal curve**, which lets us turn z-scores into statements like "only 5% of students sleep less than this."
 
 ::: {.qnote}
 **The whole chapter in one breath:** a **distribution** shows where all the values fall. A **z-score** says how many standard deviations a value is from the mean. For bell-shaped (normal) data, z-scores tell you exactly how unusual a value is.
@@ -47,16 +49,13 @@ Chapter 2 summarized data with a center (mean, median) and a spread (SD). Chapte
 
 :::: {.qpage}
 ::: {.qstep}
-A **distribution** shows **where all the values fall**: which values are common and which are rare.
-
-- **What this means:** think of a seating chart for a stadium. It doesn't tell you about one fan; it shows where everyone is sitting, crowded in some sections and empty in others.
-- **Why it helps:** once you can see the whole crowd, you can say whether any one value is typical or unusual.
+A **distribution** is simply a description of where all the values fall: which values are common and which are rare. Think of a seating chart for a stadium after the crowd has arrived. It doesn't tell you anything about one particular fan, but it shows you where everyone is sitting, packed into some sections and empty in others. Once you can see the whole crowd like that, it's easy to say whether any one seat is in a busy spot or out on its own.
 :::
 
 ::: {.qstep}
-The word "distribution" means **three different things** in this book. Here they are side by side, all about sleep:
+Here's the confusing part. Statisticians use the word "distribution" for three different things, and they rarely tell you which one they mean. Figure 3.1 shows all three, using our students' sleep.
 
-```{r n03_three, echo=FALSE, fig.width=6.4, fig.height=6.2}
+```{r n03_three, echo=FALSE, fig.width=6.4, fig.height=6.2, fig.cap="Three meanings of distribution, all using sleep: the data from 600 students (top), a smooth probability model (middle), and the averages of 2,000 random samples of 25 students (bottom)."}
 library(patchwork)
 sl <- survey$sleep_hrs
 set.seed(3); mns <- replicate(2000, mean(sample(sl, 25)))
@@ -74,21 +73,21 @@ g1 / g2 / g3
 :::
 
 ::: {.qstep}
-How to tell them apart:
+The top panel is **the data's distribution**: what we actually saw. Each bar counts how many of our 600 real students slept that many hours. This is the kind of distribution you'll describe with the tools from Chapter 2 and draw with the tools from Chapter 4.
 
-- **1. The data's distribution** (blue) is what you **saw**: one bar per range of values, counting real students. **Where you'll use it:** describing data (Chapters 2 and 4).
-- **2. A probability distribution** (orange) is a **model** of what *could* happen: a smooth curve instead of bars. Think of it as an idealized drawing of the blue bars, the shape the bars would take if we could measure millions of students. **Why it helps:** it lets you work out chances, like "what share of students sleep less than 6 hours?"
-- **3. A sampling distribution** (green) shows how an **average** would vary if you took many samples. Here the computer picked 25 students at random, worked out their average sleep, and repeated that 2,000 times; each bar counts averages, not students. **Why it matters:** it's much narrower than the data (averages of 25 students rarely land far from the overall average, even though single students often do), and it's the basis of every test from Chapter 9 on.
+The middle panel is a **probability distribution**. It isn't data at all; it's a *model*, a smooth idealized version of the bars, the shape we'd expect if we could measure millions of students instead of 600. Its job is to let us work out chances, such as "what share of students sleep less than 6 hours?", which we'll do later in this chapter.
+
+The bottom panel is a **sampling distribution**, and it's the strangest of the three. Here the computer picked 25 students at random, worked out their average sleep, and then did the same thing 2,000 times. Each bar counts *averages*, not students. Notice how much narrower it is than the top panel: a single student can easily sleep 5 or 10 hours, but an average of 25 students almost never lands that far from the overall mean. Sampling distributions are the foundation of every test from Chapter 9 onward, so you'll see this idea again.
 :::
 
 ::: {.qnote}
-**Remember:** whenever you read "distribution," ask: **distribution of what?** Of the data, of a model, or of an average?
+**Remember:** whenever you read the word "distribution," ask yourself: a distribution of *what*? Of the data, of a model, or of an average?
 :::
 
 ::: {.qstep}
-Distributions come in a few common **shapes**:
+Distributions also come in a handful of common **shapes**, shown in Figure 3.2.
 
-```{r n03_shapes, echo=FALSE, fig.height=2.8}
+```{r n03_shapes, echo=FALSE, fig.height=2.8, fig.cap="Four common shapes of distribution."}
 set.seed(4)
 sh <- rbind(data.frame(shape = "Symmetric (bell)", x = rnorm(3000)),
             data.frame(shape = "Right-skewed", x = rexp(3000)),
@@ -100,16 +99,15 @@ ggplot(sh, aes(x)) + geom_histogram(bins = 30, fill = purple, colour = cream) +
   theme(axis.text = element_blank())
 ```
 
-- **Reading the shapes:** "symmetric" means the left and right halves are mirror images. "Right-skewed" means a long tail stretching to the right (a few very large values, like the number of counselor visits). "Left-skewed" is the reverse. "Two peaks" means two clumps.
-- **What this means:** the shape tells you which summaries to trust. Symmetric → the mean works. Skewed → use the median (Chapter 2). Two peaks → you may be mixing two different groups.
+A **symmetric** distribution looks the same on both sides, like a mirror image. A **right-skewed** one has a long tail stretching out to the right, the way counselor visits do (most students near zero, a few with many). A **left-skewed** one is the reverse. And a distribution with **two peaks** usually means you've mixed two different groups together, like the heights of a class that includes both fourth-graders and their parents. The shape matters because it tells you which summaries to trust: the mean works well for symmetric data, while skewed data call for the median (Chapter 2).
 :::
 
 ::: {.qback}
-Sleep in our data looks roughly symmetric, a good sign that the normal curve will describe it well.
+Back to our 9-hour sleeper: our students' sleep looks roughly symmetric, which is good news. It means the normal curve should describe it well, and we'll use that shortly.
 :::
 
 ::: {.qnext}
-A distribution shows where all the scores sit. Next: how to describe where **one** score sits inside it, so you can compare scores measured on different scales.
+A distribution shows where everyone sits. Next: how to describe where **one** score sits inside it, using z-scores.
 :::
 ::::
 
@@ -117,14 +115,23 @@ A distribution shows where all the scores sit. Next: how to describe where **one
 
 ## Page 2: z-scores: comparing apples and oranges
 
+::: {.qwords}
+**New words on this page**
+
+- **Power:** The chance a study finds an effect that is really there. More people = more power.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
-Is 9 hours of sleep a lot? A **z-score** answers by counting SDs from the mean: z = (value − mean) ÷ SD = (9 − `r f(mean(sl))`) ÷ `r f(sd(sl))` = **`r f((9 - mean(sl)) / sd(sl))`**.
+Now we can answer our question properly. "Nine hours" on its own doesn't tell us whether that's typical, but we know two useful things about our students: their average sleep is `r f(mean(sl))` hours, and the standard deviation (the typical distance from the average, Chapter 1) is `r f(sd(sl))` hours. So we can ask: how many standard deviations above the average is 9 hours?
 
-- **What this means:** 9 hours is about `r f((9 - mean(sl)) / sd(sl), 1)` SDs above the average, more than most students get.
-- **The problem it solves:** "9 hours" alone doesn't tell you whether that's typical.
+That number is called a **z-score** (or a **standard score**). You get it by subtracting the mean and dividing by the standard deviation:
 
-```{r o05_p7, echo=FALSE, fig.height=2.6}
+z = (9 − `r f(mean(sl))`) ÷ `r f(sd(sl))` = **`r f((9 - mean(sl)) / sd(sl))`**
+
+So a student who sleeps 9 hours is about `r f((9 - mean(sl)) / sd(sl), 1)` standard deviations above the average, as Figure 3.3 shows. A z-score of 0 means exactly average, positive z-scores are above average, and negative ones are below it.
+
+```{r o05_p7, echo=FALSE, fig.height=2.6, fig.cap="A student who sleeps 9 hours, placed on the scale of z-scores (standard deviations from the mean)."}
 xx <- seq(-3.5, 3.5, 0.02); z9 <- (9 - mean(sl)) / sd(sl)
 ggplot() + geom_area(aes(xx, dnorm(xx)), fill = blue, alpha = 0.25) + geom_line(aes(xx, dnorm(xx)), colour = blue, linewidth = 1) +
   geom_vline(xintercept = z9, colour = orange, linewidth = 1.3) + lab(z9 + 0.1, 0.36, paste0("9 hours: z = ", f(z9)), orange, 4.2, hjust = 0) +
@@ -147,29 +154,24 @@ $$z = \frac{x - \bar{x}}{s}$$
 :::
 
 ::: {.qstep}
-- **Think of it like…** a universal translator: whatever the original scale, a z-score says the same thing, "how many standard deviations above or below average?"
-- **Why it helps:** z-scores put different scales on one ruler. A student who's z = +1 in math and z = −0.5 in reading is relatively stronger in math, even if the two tests had different point totals. In R: `scale(x)`.
+The real power of z-scores is that they put completely different measurements on the same ruler. Think of them as a universal translator: whatever the original units, a z-score always says the same thing, "this many standard deviations above or below average."
+
+Here's the classic example. Maya scored **1300** on the SAT, and Jordan scored **28** on the ACT. Who did better? You can't compare the raw numbers, because the SAT runs from 400 to 1600 and the ACT from 1 to 36. But you can compare z-scores. Using round numbers for the example, say the SAT has a mean of 1050 and a standard deviation of 200, and the ACT a mean of 20 and a standard deviation of 5. Then:
+
+- Maya: z = (1300 − 1050) ÷ 200 = **1.25**
+- Jordan: z = (28 − 20) ÷ 5 = **1.6**
+
+Jordan is 1.6 standard deviations above average and Maya 1.25, so relative to everyone else who took the same test, Jordan did better, even though 28 looks like a much smaller number than 1300. In R, `scale(x)` turns a whole column of scores into z-scores in one go.
 :::
 
 
 
 ::: {.qback}
-A student sleeping 9 hours is `r f((9 - mean(sl)) / sd(sl))` SDs above average: a bit more than most, not extreme.
-:::
-
-::: {.qstep}
-**The classic example: SAT vs ACT.** Maya scored **1300** on the SAT. Jordan scored **28** on the ACT. Who did better? The raw numbers can't be compared: the SAT runs from 400 to 1600 and the ACT from 1 to 36.
-
-Translate both into z-scores. Using round numbers for the example, say the SAT has a mean of 1050 and an SD of 200, and the ACT a mean of 20 and an SD of 5:
-
-- **Maya:** z = (1300 − 1050) ÷ 200 = 250 ÷ 200 = **1.25**
-- **Jordan:** z = (28 − 20) ÷ 5 = 8 ÷ 5 = **1.6**
-
-- **What this means:** Jordan is 1.6 SDs above average and Maya 1.25, so Jordan did relatively better, even though 28 looks like a much smaller number than 1300.
+So our 9-hour sleeper is `r f((9 - mean(sl)) / sd(sl))` standard deviations above average: more sleep than most students get, but not extreme. To say exactly what share of students sleep less than that, we need the normal curve.
 :::
 
 ::: {.qnext}
-A z-score tells you how far a score is from the mean in standard deviations. Next: for bell-shaped data, that distance also tells you how **rare** a score is.
+A z-score tells you how far a score is from average, in standard deviations. Next: for bell-shaped data, it also tells you how rare that score is.
 :::
 ::::
 
@@ -191,23 +193,23 @@ survey$condition <- factor(survey$condition, levels = c("control", "CRMHL"))
 
 :::: {.qpage}
 ::: {.qstep}
-Many things add up from lots of small random nudges, and that makes a **bell curve**. Sleep is roughly normal (mean 7.91, SD 1.19). The chance a student sleeps **less than 6 hours** is the **area** under the curve to the left of 6:
+Lots of things in nature are shaped like a bell: most values bunch up in the middle, and fewer and fewer turn up as you move out to either side. Heights, reaction times and test scores often look like this, because each one is the sum of many small random nudges (a bit of this gene, a bit of that habit, a bit of luck on the day). Statisticians call this shape the **normal distribution**, or simply the **normal curve**.
 
-```{r o08_p6, echo=FALSE, fig.height=2.8}
+Our students' sleep is close to normal, with a mean of 7.91 hours and a standard deviation of 1.19. Once we're willing to treat it as a normal curve, we can answer questions about chances. For example, what share of students sleep **less than 6 hours**? The answer is the **area** under the curve to the left of 6, shaded in Figure 3.4. The whole area under the curve counts as 1 (that is, 100% of students), so the shaded slice is the share we want.
+
+```{r o08_p6, echo=FALSE, fig.height=2.8, fig.cap="The normal curve for sleep (mean 7.91 hours, SD 1.19). The shaded area is the share of students who sleep less than 6 hours."}
 x <- seq(3.5, 12.3, length.out = 400); dd <- data.frame(x, y = dnorm(x, 7.91, 1.19))
 ggplot(dd, aes(x, y)) + geom_area(data = subset(dd, x <= 6), fill = orange) + geom_line(linewidth = 1.2, colour = blue) +
   lab(4.6, 0.12, paste0(pc(pnorm(6, 7.91, 1.19)), "\nsleep < 6 h"), orange, 4.3) + labs(x = "Hours of sleep", y = NULL) + theme(axis.text.y = element_blank())
 ```
 
-In R: `pnorm(6, mean = 7.91, sd = 1.19)` = `r f(pnorm(6, 7.91, 1.19), 3)`. The reverse, "what value marks the top 10%?": `qnorm(0.90, 7.91, 1.19)` = `r f(qnorm(0.9, 7.91, 1.19), 1)` hours.
+You don't need to measure areas by hand; R does it with `pnorm()`. Running `pnorm(6, mean = 7.91, sd = 1.19)` gives `r f(pnorm(6, 7.91, 1.19), 3)`, so about `r round(100 * pnorm(6, 7.91, 1.19))`% of students sleep less than 6 hours. You can also ask the question the other way round: how much sleep puts a student in the top 10%? `qnorm(0.90, 7.91, 1.19)` answers `r f(qnorm(0.9, 7.91, 1.19), 1)` hours. (Think of `p` as "probability from a value" and `q` as "value from a probability.")
 :::
 
 ::: {.qstep}
-**The 68–95–99.7 rule:** about 68% of values fall within 1 SD of the mean, 95% within 2 SDs, and 99.7% within 3 SDs.
+Every normal curve, whatever its mean and standard deviation, shares the same proportions, summed up in the **68–95–99.7 rule**: about 68% of values fall within 1 standard deviation of the mean, about 95% within 2, and about 99.7% within 3 (Figure 3.5). It's worth memorizing, because it lets you picture a whole distribution from just two numbers. For our students, it means roughly 95% of them sleep between `r f(7.91 - 2 * 1.19, 1)` and `r f(7.91 + 2 * 1.19, 1)` hours.
 
-- **Why it helps:** for sleep, that means about 95% of students sleep between `r f(7.91 - 2 * 1.19, 1)` and `r f(7.91 + 2 * 1.19, 1)` hours.
-
-```{r o08_p6b, echo=FALSE, fig.height=2.4}
+```{r o08_p6b, echo=FALSE, fig.height=2.4, fig.cap="The 68–95–99.7 rule: the share of values within 1, 2 and 3 standard deviations of the mean."}
 z <- seq(-3.6, 3.6, 0.01); zz <- data.frame(z, y = dnorm(z))
 ggplot(zz, aes(z, y)) + geom_area(data = subset(zz, abs(z) <= 2), fill = "#b9d6e8") + geom_area(data = subset(zz, abs(z) <= 1), fill = blue) +
   geom_line(linewidth = 1) + lab(0, 0.17, "68%", "white", 5) + lab(1.5, 0.05, "95%", "#323232", 4.2) + lab(-1.5, 0.05, "", "#323232") +
@@ -217,17 +219,17 @@ ggplot(zz, aes(z, y)) + geom_area(data = subset(zz, abs(z) <= 2), fill = "#b9d6e
 :::
 
 ::: {.qnote}
-**Not bell-shaped?** **Chebyshev's guarantee** still promises at least 75% within 2 SD for **any** shape: a floor, like a used-car warranty.
+**Tip:** if your data aren't bell-shaped, the 68–95–99.7 rule doesn't apply. There is a weaker promise that holds for *any* shape, called Chebyshev's rule: at least 75% of values always fall within 2 standard deviations of the mean. Think of it as a minimum warranty.
 :::
 
 
 
 ::: {.qback}
-For a number like sleep, chances are areas: about `r round(100 * pnorm(6, 7.91, 1.19))`% of students sleep under 6 hours.
+For a roughly normal variable like sleep, chances are simply areas under the curve: about `r round(100 * pnorm(6, 7.91, 1.19))`% of our students sleep under 6 hours.
 :::
 
 ::: {.qnext}
-The normal curve is handy, if data fit it. Next: how to check, and how z-scores help.
+The normal curve turns questions about chances into areas. Last page: how to check that your data really are bell-shaped, and how z-scores connect it all.
 :::
 ::::
 
@@ -238,27 +240,25 @@ The normal curve is handy, if data fit it. Next: how to check, and how z-scores 
 ::: {.qwords}
 **New words on this page**
 
+- **Histogram:** A bar graph showing how many values fall in each range.
 - **Q-Q plot:** A graph comparing your data with a perfect bell curve: dots on the line = normal.
 :::
 
 :::: {.qpage}
 ::: {.qstep}
-Check whether data are bell-shaped with a **Q-Q plot**.
+Everything on the previous page depends on the data really being bell-shaped, so it's worth checking. A histogram gives you a rough idea, but a better tool is a **Q-Q plot** (short for quantile–quantile plot). It lines up your data against where the values would fall if the data were perfectly normal. If the data are normal, the points fall along a straight line, as they do for sleep in Figure 3.6.
 
-```{r o08_p7, echo=FALSE, fig.height=2.9}
+```{r o08_p7, echo=FALSE, fig.height=2.9, fig.cap="A Q-Q plot of our students' sleep. The points follow the line closely, so sleep is close to normal."}
 qd <- rbind(data.frame(v = "Sleep: close to the line", y = survey$sleep_hrs), data.frame(v = "Counselor visits: curved", y = survey$counselor_visits))
 ggplot(qd, aes(sample = y)) + stat_qq(colour = blue, alpha = 0.4, size = 1) + stat_qq_line(colour = red, linewidth = 1) +
   facet_wrap(~v, scales = "free_y") + labs(x = "Expected if normal", y = "Data") + theme(strip.text = element_text(family = "Comic Relief", size = 11))
 ```
 
-- **What this means:** points along the line = roughly normal; a curve = skewed.
+If the points bend away from the line in a curve, the data are skewed; if they peel away only at the two ends, there are more extreme values than a normal curve would have.
 :::
 
 ::: {.qstep}
-Any normal curve can be turned into the **standard normal** (mean 0, SD 1) with **z-scores**: z = (value − mean) ÷ SD. Then `pnorm(z)` gives the share of values below it.
-
-- **What this means:** z = 1.5 is 1.5 SDs above the mean, with `r pc(pnorm(1.5))` of values below it.
-- **Why it helps:** one table (or one R function) works for every normal curve.
+Now we can join the two halves of the chapter together. Convert any normal variable into z-scores and you always get the same curve, with a mean of 0 and a standard deviation of 1. This is called the **standard normal distribution**, and it means a single R function works for every normal curve: `pnorm(z)` tells you the share of values below any z-score. For example, a z-score of 1.5 has `r pc(pnorm(1.5))` of values below it. In other words, it sits at about the `r round(100 * pnorm(1.5))`th **percentile** (the percentage of people who score lower).
 :::
 
 ::: {.qformula}
@@ -280,7 +280,7 @@ $$P(X < x) = \texttt{pnorm(z)}$$
 
 
 ::: {.qback}
-Sleep is close to normal, so z-scores and `pnorm()` give trustworthy answers for it.
+Which finally answers our question. Our 9-hour sleeper has a z-score of about 0.9, and `pnorm(0.9)` is about 0.82, so they sleep more than roughly 82% of students. More than most, but far from unusual. And because the Q-Q plot shows sleep is close to normal, we can trust that answer.
 :::
 
 ::: {.qnext}

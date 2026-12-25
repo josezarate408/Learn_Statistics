@@ -196,6 +196,12 @@ The slope tells the change. Next: the intercept, and using the line to predict.
 
 ## Page 4: The intercept, and using the model
 
+::: {.qwords}
+**New words on this page**
+
+- **Standard error (SE):** How much an estimate would wobble from sample to sample: its typical error.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
 The **intercept** (6.86) is the predicted willingness when stigma is **0**.
@@ -769,12 +775,6 @@ We have a model we like. Next: can a few unusual students be driving the results
 <details class="check"><summary>What does anova(model1, model2) test?</summary><div>Whether the predictors added in model 2 explain significantly more of the outcome than model 1 (the change in R²).</div></details>
 
 ## Page 12: How accurate is my model? Outliers and influential cases
-
-::: {.qwords}
-**New words on this page**
-
-- **Power:** The chance a study finds an effect that is really there. More people = more power.
-:::
 
 :::: {.qpage}
 ::: {.qstep}

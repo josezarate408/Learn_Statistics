@@ -111,22 +111,21 @@ Histograms show one group's shape. Next: box plots compare groups side by side.
 
 :::: {.qpage}
 ::: {.qstep}
-A box plot shows each group's median, middle half and extremes, side by side. Add the dots so readers see the **real data**:
+A histogram is perfect for one group, but comparing several histograms is hard work. For comparing groups, the go-to graph is the **boxplot** (also called a box-and-whisker diagram), which you met in Chapter 2. Each group gets a box: the line in the middle is the median, the box holds the middle half of the students, and the whiskers stretch out to the rest. Putting the boxes side by side makes comparisons easy. It's even better if you draw the real students as dots behind the boxes:
 
-```{r p3}
+```{r p3, fig.cap="Stigma after the program by condition, with every student shown as a dot."}
 ggplot(survey, aes(x = condition, y = stigma_post)) +
   geom_jitter(width = 0.15, alpha = 0.25, colour = "#2f86b8") +
   geom_boxplot(width = 0.35, fill = NA, outlier.shape = NA) +
   labs(x = NULL, y = "Stigma after the program")
 ```
 
-- **What this means:** if one group's box sits higher, its typical student scores higher.
-- **Why the dots help:** a box can hide how many students there are and how they're spread.
+If one group's box sits higher than another's, its typical student scores higher. Here the CRMHL box sits lower: CRMHL students tend to report less stigma after the program. The dots matter because a box on its own can hide how many students there are and how they're spread out; with the dots, readers can see the real data for themselves.
 :::
 
 
 ::: {.qstep}
-`geom_jitter()` spreads the dots sideways a little so they don't pile up. `outlier.shape = NA` stops the box plot from drawing outliers twice.
+In the code, `geom_jitter()` spreads the dots sideways a little so they don't pile up on one another, `fill = NA` makes the boxes see-through so the dots show, and `outlier.shape = NA` stops the boxplot from drawing the outliers a second time.
 :::
 
 
@@ -146,9 +145,9 @@ Box plots are for numbers. Next: bar charts for categories.
 
 :::: {.qpage}
 ::: {.qstep}
-`geom_bar()` counts the rows in each category for you. Putting the categories on the **y**-axis keeps long labels readable:
+Everything so far has been about numbers. For **categories**, such as the language a student speaks at home, the usual graph is a **bar chart** of counts. `geom_bar()` counts the students in each category for you. Putting the categories on the **y**-axis (so the bars run sideways) keeps long labels readable:
 
-```{r p4}
+```{r p4, fig.cap="Number of students by home language."}
 ggplot(survey, aes(y = home_language)) +
   geom_bar(fill = "#e07b00") +
   labs(x = "Students", y = NULL)
@@ -156,9 +155,9 @@ ggplot(survey, aes(y = home_language)) +
 :::
 
 ::: {.qstep}
-Two categorical variables? Use `fill =` and `position = "fill"` to compare **percentages**:
+What about two categorical variables at once, like condition and whether a student sought help? Counts can mislead if the groups are different sizes, so it's usually better to compare **percentages**. Coloring the bars by the second variable (`fill =`) and stretching every bar to 100% (`position = "fill"`) does exactly that:
 
-```{r p4b, fig.height=3}
+```{r p4b, fig.height=3, fig.cap="The share of students who sought help in each condition."}
 ggplot(subset(survey, !is.na(sought_help)), aes(x = condition, fill = factor(sought_help))) +
   geom_bar(position = "fill") +
   scale_fill_manual(values = c("#9aa5b1", "#2f86b8"), labels = c("didn't", "sought help"), name = NULL) +
@@ -167,7 +166,7 @@ ggplot(subset(survey, !is.na(sought_help)), aes(x = condition, fill = factor(sou
 :::
 
 ::: {.qnote}
-**Bars start at zero**, always. And sort the bars by size when the categories have no natural order.
+**Remember:** bars always start at zero. And when your categories have no natural order, sort the bars by size so the pattern is easy to read.
 :::
 
 
@@ -251,26 +250,20 @@ You can draw anything now. Next: how graphs can mislead, so you don't.
 
 :::: {.qpage}
 ::: {.qstep}
-The same 4-point change, shown twice:
+Graphs are persuasive, which means they can also persuade people of things that aren't true. The most common trick is chopping off the bottom of a bar chart's axis. Here is the same 4-point change shown two ways:
 
-```{r p7, echo=FALSE, fig.width=6, fig.height=2.8}
+```{r p7, echo=FALSE, fig.width=6, fig.height=2.8, fig.cap="The same 4-point change with a truncated axis (left) and an honest axis starting at 0 (right)."}
 d7 <- data.frame(g = factor(c("Before", "After"), levels = c("Before", "After")), v = c(48, 52))
 a7 <- ggplot(d7, aes(g, v)) + geom_col(fill = red, width = 0.55) + coord_cartesian(ylim = c(46, 53)) + labs(x = NULL, y = "%", title = "Axis starts at 46") + theme(plot.title = element_text(size = 13, colour = red))
 b7 <- ggplot(d7, aes(g, v)) + geom_col(fill = blue, width = 0.55) + coord_cartesian(ylim = c(0, 60)) + labs(x = NULL, y = NULL, title = "Axis starts at 0") + theme(plot.title = element_text(size = 13, colour = blue))
 a7 + b7
 ```
 
-- **What this means:** cutting off the bottom of the axis makes a small change look huge, like a photo taken from a low angle that makes a short person look like a giant.
-- **The fix:** start bar charts at 0.
+On the left, the axis starts at 46%, so a rise from 48% to 52% looks like the number nearly tripled. On the right, the axis starts at 0, and you can see the change for what it is: modest. Cutting off the bottom of the axis is like photographing someone from ground level to make them look like a giant. The fix is simple: start bar charts at 0.
 :::
 
 ::: {.qstep}
-Also watch for:
-
-- **cherry-picked time ranges** (showing only the part that tells your story);
-- **two y-axes** (any two lines can be made to look linked);
-- **3-D and pie charts** (we judge angles and depth badly);
-- **means without spread** (bars can hide that groups overlap almost completely).
+A few other tricks are worth knowing so you can spot them (and avoid them in your own work). **Cherry-picked time ranges** show only the stretch of time that tells the story someone wants. **Two y-axes** on one graph can make almost any two lines look connected. **3-D effects and pie charts** are hard to read because people judge angles and depth badly. And **means without spread**, as you saw earlier, can make groups look completely different when they actually overlap a lot.
 :::
 
 

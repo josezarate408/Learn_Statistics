@@ -5,7 +5,9 @@ library(patchwork, warn.conflicts = FALSE)
 quiz <- c(4, 6, 7, 7, 9)
 sl <- survey$sleep_hrs; cv <- survey$counselor_visits
 ```
-Your friend asks, "How did the class do on the quiz?" You could read out all 28 scores, but they'd stop listening by the fourth. They want a short answer: "Most people got around 7 out of 10; a few struggled." That short answer is **descriptive statistics**: a handful of numbers and pictures that summarize a pile of data. This chapter covers the essentials in nine illustrated pages.
+Imagine a friend asks you how the class did on a quiz. You could read out all 28 scores, but they'd stop listening somewhere around the fourth one. What they actually want is a short answer, something like "most people got around 7 out of 10, and a few struggled." That short answer is what **descriptive statistics** are for: a handful of numbers (and a picture or two) that sum up a whole pile of data.
+
+In this chapter we'll build that short answer one piece at a time. We'll start with the middle of the data (the mean and the median), move on to how spread out it is (the range, the IQR and the standard deviation), then look at its shape. Along the way we'll use a tiny set of five quiz scores that you can check by hand, and then the real thing: the sleep, stigma and counselor-visit answers from our 600 students.
 
 ::: {.qnote}
 **The whole chapter in one breath:** for any set of numbers, ask **where's the middle?** (mean, median), **how spread out?** (SD, IQR), **what shape?** (skew), and for two variables, **how do they move together?** (correlation).
@@ -38,7 +40,13 @@ Chapter 1 covered variables, samples and designs. Now we describe the data: the 
 
 
 ::: {.qproblem}
-A principal asks: **"In one minute, describe our students' sleep, and tell me whether stigma and willingness to seek help are connected."** Each page adds one line to that one-minute summary.
+A principal stops you in the hallway: **"In one minute, describe our students' sleep."** By the end of this chapter, you'll have a one-minute answer, built one sentence per section.
+:::
+
+::: {.qwords}
+**New words on this page**
+
+- **Standard deviation (SD):** The typical distance of scores from the mean. Small = scores bunched together; big = spread out.
 :::
 
 ## Page 1: The mean: the balance point
@@ -51,10 +59,11 @@ A principal asks: **"In one minute, describe our students' sleep, and tell me wh
 
 :::: {.qpage}
 ::: {.qstep}
-Five quiz scores: 4, 6, 7, 7, 9. Add them up and divide by how many: (4 + 6 + 7 + 7 + 9) ÷ 5 = **6.6**. That's the **mean**.
+Let's start with the summary everyone already knows: the average. Statisticians call it the **mean**, and you've been calculating it since grade school. Take our five quiz scores, 4, 6, 7, 7 and 9, add them up, and divide by how many there are:
 
-- **What this means:** if every student had scored the same, they'd each have 6.6.
-- **Why it helps:** one number stands in for the whole group.
+(4 + 6 + 7 + 7 + 9) ÷ 5 = 33 ÷ 5 = **6.6**
+
+One way to think about the mean is as a "fair share." If the five students pooled their 33 points and split them evenly, each would get 6.6. That's what makes the mean so useful: a single number stands in for the whole group.
 :::
 
 ::: {.qformula}
@@ -70,9 +79,9 @@ $$\bar{x} = \frac{\sum x}{n}$$
 :::
 
 ::: {.qstep}
-Picture each score as a weight on a seesaw. The mean is where the seesaw **balances**:
+There's another way to picture it that will come in handy later. Imagine each score as a weight sitting on a seesaw. The mean is the exact spot where you'd put the pivot to make the seesaw balance, as Figure 2.1 shows. Scores below the mean pull one way, scores above it pull the other, and at the mean the two sides cancel out perfectly.
 
-```{r o05_p1, echo=FALSE, fig.height=2.4}
+```{r o05_p1, echo=FALSE, fig.height=2.4, fig.cap="The mean as a balance point. Each quiz score is a weight on the seesaw, and the seesaw balances at 6.6."}
 ggplot() + annotate("segment", x = 3, xend = 10, y = 0, yend = 0, linewidth = 2.5, colour = "#7a5c3e") +
   annotate("polygon", x = c(6.6, 6.3, 6.9), y = c(-0.05, -0.6, -0.6), fill = orange) +
   geom_point(aes(x = c(4, 6, 7, 7, 9), y = c(0.3, 0.3, 0.3, 0.75, 0.3)), size = 9, colour = blue) +
@@ -82,13 +91,13 @@ ggplot() + annotate("segment", x = 3, xend = 10, y = 0, yend = 0, linewidth = 2.
 :::
 
 ::: {.qstep}
-In R: `mean(quiz)`. Our students averaged **`r f(mean(sl))` hours** of sleep: `mean(survey$sleep_hrs)`.
+In R, the mean is one command: `mean()`. For the real data, `mean(survey$sleep_hrs)` tells us our students sleep an average of **`r f(mean(sl))` hours** a night. (The `$` means "the sleep column inside the survey data.")
 :::
 
 
 
 ::: {.qback}
-Line 1: on average, students sleep `r f(mean(sl))` hours.
+First sentence for the principal: on average, our students sleep `r f(mean(sl))` hours a night.
 :::
 
 ::: {.qnext}
@@ -103,16 +112,16 @@ The mean is the balance point, but outliers can tip it. Next: the median, which 
 ::: {.qwords}
 **New words on this page**
 
-- **Skew:** Lopsidedness: a long tail of values stretching out on one side.
 - **Trimmed mean:** The mean after dropping a small percentage of the smallest and largest scores; resists outliers.
 :::
 
 :::: {.qpage}
 ::: {.qstep}
-Line the scores up and take the **middle** one: 4, 6, **7**, 7, 9. The **median** is 7. (With an even count, average the two middle ones.)
+The mean has a weakness, and it's easiest to see with a second kind of "middle": the **median**. To find it, line the scores up from smallest to largest and pick the one in the middle:
 
-- **What this means:** half the students scored 7 or less, and half scored 7 or more.
-- **Why it helps:** a few extreme scores can't pull it around.
+4, 6, **7**, 7, 9
+
+The median is 7. Half the students scored 7 or less, and half scored 7 or more. (If there's an even number of scores, there's no single middle one, so you average the two in the middle.)
 :::
 
 ::: {.qformula}
@@ -127,9 +136,9 @@ $$\text{median position} = \frac{n + 1}{2}$$
 :::
 
 ::: {.qstep}
-Counselor visits show why that matters: most students had 0 or 1 visits, but a few had 15 or more.
+So why bother with a second kind of middle? Because the median doesn't care how extreme the extreme scores are. Our counselor-visit data show why that matters. Most students visited the counselor 0 or 1 times this year, but a handful went 15 times or more. Figure 2.2 shows what that does to the two averages.
 
-```{r o05_p2, echo=FALSE, fig.height=3}
+```{r o05_p2, echo=FALSE, fig.height=3, fig.cap="Counselor visits for our 600 students. A few students with many visits pull the mean to the right of the median."}
 ggplot(survey, aes(cv)) + geom_bar(fill = grey) + geom_vline(xintercept = median(cv), colour = blue, linewidth = 1.4) + geom_vline(xintercept = mean(cv), colour = orange, linewidth = 1.4) +
   lab(median(cv) + 0.3, 300, paste("median =", median(cv)), blue, 4.3, hjust = 0) + lab(mean(cv) + 0.3, 250, paste("mean =", f(mean(cv), 1)), orange, 4.3, hjust = 0) +
   labs(x = "Counselor visits", y = "Students")
@@ -138,8 +147,7 @@ ggplot(survey, aes(cv)) + geom_bar(fill = grey) + geom_vline(xintercept = median
 :::
 
 ::: {.qstep}
-- **What this means:** the few students with many visits drag the mean up, but the median stays with the typical student. Think of average income in a room when a billionaire walks in: the mean jumps, the median barely moves.
-- **The rule:** skewed data or outliers → report the **median**. Roughly symmetric data → the mean is fine (the two will be close).
+Those few frequent visitors drag the mean upward, while the median stays put with the typical student. It's like average income in a coffee shop when a billionaire walks in: the mean suddenly says everyone is rich, while the median barely notices. The practical rule is simple. If your data are lopsided or have a few extreme values, report the median. If they're roughly symmetric, the mean and median will be close anyway, and the mean is fine.
 :::
 
 ::: {.qnote}
@@ -149,7 +157,7 @@ ggplot(survey, aes(cv)) + geom_bar(fill = grey) + geom_vline(xintercept = median
 
 
 ::: {.qback}
-Line 2: sleep is roughly symmetric, so mean and median (`r f(median(sl), 1)`) agree. For counselor visits, which are very skewed, we'd report the median instead.
+Second sentence: sleep is fairly symmetric, so the mean and the median (`r f(median(sl), 1)` hours) tell the same story.
 :::
 
 ::: {.qnext}
@@ -169,15 +177,15 @@ We've found the middle. Next: how spread out are the numbers?
 
 :::: {.qpage}
 ::: {.qstep}
-Two classes can have the same mean but be spread out very differently. The simplest measure of spread is the **range**: biggest minus smallest.
+Knowing the middle isn't enough. Picture two classes that both average 70 on a test. In one, everybody scored between 65 and 75. In the other, scores ran all the way from 30 to 100. Same mean, completely different classes. So the next thing we need is a measure of **spread**: how far the scores wander from the middle.
 
-- **The problem:** one unusual student can wreck it.
+The simplest measure is the **range**, the biggest score minus the smallest. It's easy, but it's fragile: one unusual student at either end can stretch it enormously.
 :::
 
 ::: {.qstep}
-The **interquartile range (IQR)** fixes that by looking only at the **middle half** of students. A **box plot** draws it as the box:
+A sturdier choice is the **interquartile range**, or **IQR**. Instead of looking at the two most extreme students, it looks at the middle half. Line everyone up, find the score a quarter of the way along (the first quartile, Q~1~) and the score three-quarters of the way along (the third quartile, Q~3~), and subtract. A **box plot** draws exactly this, as you can see in Figure 2.3.
 
-```{r o05_p3, echo=FALSE, fig.height=2.6}
+```{r o05_p3, echo=FALSE, fig.height=2.6, fig.cap="A box plot of our students' sleep. The box holds the middle half of students; the line inside it is the median."}
 q <- quantile(sl, c(.25, .5, .75))
 ggplot(survey, aes(sl, 1)) + geom_boxplot(width = 0.35, fill = "#d6e8f3", colour = blue, linewidth = 0.8) +
   annotate("segment", x = q[1], xend = q[3], y = 1.33, yend = 1.33, arrow = arrow(ends = "both", length = unit(.07, "in")), colour = orange, linewidth = 1) +
@@ -200,14 +208,13 @@ $$IQR = Q_3 - Q_1$$
 :::
 
 ::: {.qstep}
-- **What this means:** the box runs from the 25th to the 75th percentile, so half of all students sit inside it. The line in the box is the median; the whiskers reach the rest, and dots beyond them are possible outliers.
-- **Why it helps:** one extreme student can't stretch the box. In R: `IQR(survey$sleep_hrs)`.
+The box runs from the first quartile to the third, so half of all students sit inside it. The line across the box is the median, the whiskers reach out to the rest of the students, and any dots beyond the whiskers are possible outliers. Because the box only describes the middle half, one extreme student can't stretch it. In R, `IQR(survey$sleep_hrs)` gives the width of the box.
 :::
 
 
 
 ::: {.qback}
-Line 3: the middle half of students sleep between `r f(quantile(sl, .25), 1)` and `r f(quantile(sl, .75), 1)` hours.
+Third sentence: the middle half of our students sleep between `r f(quantile(sl, .25), 1)` and `r f(quantile(sl, .75), 1)` hours.
 :::
 
 ::: {.qnext}
@@ -226,15 +233,14 @@ IQR describes the middle half. Next: the standard deviation, the typical distanc
 ::: {.qwords}
 **New words on this page**
 
-- **Standard deviation (SD):** The typical distance of scores from the mean. Small = scores bunched together; big = spread out.
 - **Variance:** The standard deviation squared: another way of measuring spread, used inside many formulas.
 :::
 
 :::: {.qpage}
 ::: {.qstep}
-How far is each score from the mean, **typically**? For 4, 6, 7, 7, 9 (mean 6.6):
+The IQR ignores half the students. The most widely used measure of spread, the **standard deviation**, uses all of them. It answers a simple question: how far is a typical score from the mean? Let's work it out for our five quiz scores, whose mean is 6.6. Figure 2.4 shows each score's distance from the mean.
 
-```{r o05_p4, echo=FALSE, fig.height=2.5}
+```{r o05_p4, echo=FALSE, fig.height=2.5, fig.cap="Each quiz score's distance from the mean of 6.6. The standard deviation is, roughly, the typical length of these arrows."}
 dq <- data.frame(i = 1:5, s = quiz)
 ggplot(dq) + geom_hline(yintercept = 6.6, colour = orange, linewidth = 1.2, linetype = 2) +
   geom_segment(aes(i, 6.6, xend = i, yend = s), colour = red, linewidth = 1.2) + geom_point(aes(i, s), size = 4, colour = blue) +
@@ -244,14 +250,9 @@ ggplot(dq) + geom_hline(yintercept = 6.6, colour = orange, linewidth = 1.2, line
 :::
 
 ::: {.qstep}
-Square each distance (so negatives don't cancel out) and average them, dividing by *n* − 1. That's the **variance**: `r f(var(quiz))`.
+Your first instinct might be to just average those distances. Try it, and you'll get exactly zero, every time: the distances below the mean cancel out the ones above it (that's the seesaw again). The fix is to square each distance first, which makes them all positive, and then average the squares. (For reasons explained below, we divide by *n* − 1, one less than the number of scores.) The result is called the **variance**, and for our quiz it comes to `r f(var(quiz))`.
 
-- **The problem:** it's in *squared* points, a unit nobody can picture.
-
-So take the square root to get back to points. That's the **standard deviation**, SD = **`r f(sd(quiz))`** points.
-
-- **What this means:** a typical score is about `r f(sd(quiz), 1)` points away from the mean.
-- **Why it helps:** it's in the same units as the scores.
+The variance has one annoying problem: it's measured in *squared* points, and nobody can picture a squared quiz point. So we undo the squaring by taking the square root. That gives the **standard deviation** (SD): **`r f(sd(quiz))`** points. In plain words, a typical score sits about `r f(sd(quiz), 1)` points away from the mean, in either direction.
 :::
 
 ::: {.qformula}
@@ -271,20 +272,17 @@ $$s = \sqrt{s^2}$$
 :::
 
 ::: {.qstep}
-In R: `sd(survey$sleep_hrs)` = **`r f(sd(sl))`** hours.
-
-- **What this means:** a typical student sleeps about `r f(sd(sl), 1)` hours more or less than the average.
-- **Why it helps:** for roughly bell-shaped data, about **two-thirds** of students fall within 1 SD of the mean and **95%** within 2 SDs. Two numbers (mean and SD) let you picture the whole group.
+For the real data, `sd(survey$sleep_hrs)` gives **`r f(sd(sl))`** hours: a typical student sleeps about `r f(sd(sl), 1)` hours more or less than the average. And here's why the standard deviation is so popular. When data are roughly bell-shaped, about two-thirds of people fall within one SD of the mean, and about 95% fall within two. So with just two numbers, the mean and the SD, you can picture the whole group.
 :::
 
 ::: {.qnote}
-**Why n − 1?** A sample's scores sit a bit closer to their own mean than to the true population mean, so dividing by one less corrects that.
+**Why divide by n − 1?** A sample's scores sit a little closer to their own mean than to the true mean of the whole population, so they make the spread look slightly too small. Dividing by one less than *n* nudges the answer back up to correct for that.
 :::
 
 
 
 ::: {.qback}
-Line 4: a typical student is about `r f(sd(sl), 1)` hours from the average (SD = standard deviation).
+Fourth sentence: a typical student sleeps within about `r f(sd(sl), 1)` hours of that average.
 :::
 
 ::: {.qnext}
@@ -300,16 +298,16 @@ Center and spread aren't the whole story. Next: the shape of the data.
 **New words on this page**
 
 - **Normal distribution:** The symmetric bell-shaped pattern where most values sit near the middle and fewer sit far out.
+- **Skew:** Lopsidedness: a long tail of values stretching out on one side.
 :::
 
 :::: {.qpage}
 ::: {.qstep}
-**Skew** tells you which side has the long **tail**.
+The middle and the spread still don't tell the whole story. Two sets of scores can have the same mean and the same SD and still look completely different, because they have different **shapes**. The most important feature of shape is **skew**: whether the data are lopsided, with a long tail stretching out on one side.
 
-- **What this means:** counselor visits are **right-skewed**: most students are near 0, with a long tail of a few students with many visits. Scores on an easy quiz are often **left-skewed**: most near the top, with a tail of low scores.
-- **Why it matters:** skew is your signal to report the median instead of the mean.
+Counselor visits are **right-skewed**: most students are bunched up near zero, with a long tail of a few students who visited many times. Scores on an easy quiz tend to be **left-skewed**: most students near the top, with a tail of low scores trailing off to the left. Figure 2.5 shows both kinds next to a symmetric shape. When you spot skew, that's your cue to report the median instead of the mean.
 
-```{r o05_p5, echo=FALSE, fig.width=6, fig.height=2.6}
+```{r o05_p5, echo=FALSE, fig.width=6, fig.height=2.6, fig.cap="Three shapes of data: left-skewed, symmetric and right-skewed."}
 x <- seq(0, 1, 0.005)
 sk <- rbind(data.frame(x, y = dbeta(x, 2, 6), s = "Right (positive) skew"), data.frame(x, y = dbeta(x, 5, 5), s = "Symmetric"), data.frame(x, y = dbeta(x, 6, 2), s = "Left (negative) skew"))
 sk$s <- factor(sk$s, levels = c("Left (negative) skew", "Symmetric", "Right (positive) skew"))
@@ -320,16 +318,13 @@ ggplot(sk, aes(x, y)) + geom_area(fill = blue, alpha = 0.3) + geom_line(colour =
 :::
 
 ::: {.qstep}
-**Kurtosis** describes how heavy the tails are compared with a bell curve.
-
-- **What this means:** high kurtosis = more extreme values than a bell curve would have.
-- **Why it helps:** it warns you that outliers may be common. Both skew and kurtosis come from `psych::describe()`.
+A second, less famous feature of shape is **kurtosis**, which describes how "heavy" the tails are compared with a bell curve. High kurtosis means extreme values turn up more often than a bell curve would predict, which is a useful warning that outliers may be common. You'll rarely report it, but it's good to know what the word means when R prints it.
 :::
 
 
 
 ::: {.qback}
-Line 5: sleep has no big skew; visits have a long right tail.
+Fifth sentence: sleep isn't noticeably lopsided, but counselor visits have a long right tail.
 :::
 
 ::: {.qnext}
@@ -343,7 +338,7 @@ That's a lot of numbers. Next: get them all in one line.
 
 :::: {.qpage}
 ::: {.qstep}
-`psych::describe()` gives everything at once for several variables:
+By now you've met a lot of numbers, and calculating them one at a time would get tedious. Fortunately, the `describe()` function from the **psych** package does them all at once, for as many variables as you like:
 
 ```{r}
 psych::describe(survey[, c("sleep_hrs", "stigma_post")])[, c("n", "mean", "sd", "median", "min", "max", "skew")]
@@ -351,19 +346,13 @@ psych::describe(survey[, c("sleep_hrs", "stigma_post")])[, c("n", "mean", "sd", 
 :::
 
 ::: {.qstep}
-Read each row from left to right:
-
-- **n:** how many students answered. Check it first: stigma has fewer than 600 because some students skipped it.
-- **mean** and **median:** the middle.
-- **sd**, **min**, **max:** the spread.
-- **skew:** the shape.
-- **Why it helps:** one table summarizes every variable at once.
+Each row is one variable, and you can read it from left to right. The **n** column tells you how many students answered, and it's worth checking first: stigma has fewer than 600 because some students skipped those questions. Next come the middle (**mean** and **median**), then the spread (**sd**, **min** and **max**), and finally the shape (**skew**). Everything from this chapter, in one table.
 :::
 
 
 
 ::: {.qback}
-`psych::describe()` checks all those numbers at once, including how many students answered.
+Putting it all together, here's your one-minute answer for the principal: "Our students sleep about `r f(mean(sl), 1)` hours a night on average, and most are within about `r f(sd(sl), 1)` hours of that. The middle half sleep between `r f(quantile(sl, .25), 1)` and `r f(quantile(sl, .75), 1)` hours, and there's no big lopsidedness in the data."
 :::
 
 ::: {.qnext}

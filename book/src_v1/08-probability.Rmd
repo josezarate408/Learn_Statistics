@@ -264,23 +264,23 @@ Counts are discrete. Next: the normal curve, where probabilities are areas.
 
 :::: {.qpage}
 ::: {.qstep}
-Many things add up from lots of small random nudges, and that makes a **bell curve**. Sleep is roughly normal (mean 7.91, SD 1.19). The chance a student sleeps **less than 6 hours** is the **area** under the curve to the left of 6:
+Lots of things in nature are shaped like a bell: most values bunch up in the middle, and fewer and fewer turn up as you move out to either side. Heights, reaction times and test scores often look like this, because each one is the sum of many small random nudges (a bit of this gene, a bit of that habit, a bit of luck on the day). Statisticians call this shape the **normal distribution**, or simply the **normal curve**.
 
-```{r p6, echo=FALSE, fig.height=2.8}
+Our students' sleep is close to normal, with a mean of 7.91 hours and a standard deviation of 1.19. Once we're willing to treat it as a normal curve, we can answer questions about chances. For example, what share of students sleep **less than 6 hours**? The answer is the **area** under the curve to the left of 6, shaded in Figure 3.4. The whole area under the curve counts as 1 (that is, 100% of students), so the shaded slice is the share we want.
+
+```{r p6, echo=FALSE, fig.height=2.8, fig.cap="The normal curve for sleep (mean 7.91 hours, SD 1.19). The shaded area is the share of students who sleep less than 6 hours."}
 x <- seq(3.5, 12.3, length.out = 400); dd <- data.frame(x, y = dnorm(x, 7.91, 1.19))
 ggplot(dd, aes(x, y)) + geom_area(data = subset(dd, x <= 6), fill = orange) + geom_line(linewidth = 1.2, colour = blue) +
   lab(4.6, 0.12, paste0(pc(pnorm(6, 7.91, 1.19)), "\nsleep < 6 h"), orange, 4.3) + labs(x = "Hours of sleep", y = NULL) + theme(axis.text.y = element_blank())
 ```
 
-In R: `pnorm(6, mean = 7.91, sd = 1.19)` = `r f(pnorm(6, 7.91, 1.19), 3)`. The reverse, "what value marks the top 10%?": `qnorm(0.90, 7.91, 1.19)` = `r f(qnorm(0.9, 7.91, 1.19), 1)` hours.
+You don't need to measure areas by hand; R does it with `pnorm()`. Running `pnorm(6, mean = 7.91, sd = 1.19)` gives `r f(pnorm(6, 7.91, 1.19), 3)`, so about `r round(100 * pnorm(6, 7.91, 1.19))`% of students sleep less than 6 hours. You can also ask the question the other way round: how much sleep puts a student in the top 10%? `qnorm(0.90, 7.91, 1.19)` answers `r f(qnorm(0.9, 7.91, 1.19), 1)` hours. (Think of `p` as "probability from a value" and `q` as "value from a probability.")
 :::
 
 ::: {.qstep}
-**The 68–95–99.7 rule:** about 68% of values fall within 1 SD of the mean, 95% within 2 SDs, and 99.7% within 3 SDs.
+Every normal curve, whatever its mean and standard deviation, shares the same proportions, summed up in the **68–95–99.7 rule**: about 68% of values fall within 1 standard deviation of the mean, about 95% within 2, and about 99.7% within 3 (Figure 3.5). It's worth memorizing, because it lets you picture a whole distribution from just two numbers. For our students, it means roughly 95% of them sleep between `r f(7.91 - 2 * 1.19, 1)` and `r f(7.91 + 2 * 1.19, 1)` hours.
 
-- **Why it helps:** for sleep, that means about 95% of students sleep between `r f(7.91 - 2 * 1.19, 1)` and `r f(7.91 + 2 * 1.19, 1)` hours.
-
-```{r p6b, echo=FALSE, fig.height=2.4}
+```{r p6b, echo=FALSE, fig.height=2.4, fig.cap="The 68–95–99.7 rule: the share of values within 1, 2 and 3 standard deviations of the mean."}
 z <- seq(-3.6, 3.6, 0.01); zz <- data.frame(z, y = dnorm(z))
 ggplot(zz, aes(z, y)) + geom_area(data = subset(zz, abs(z) <= 2), fill = "#b9d6e8") + geom_area(data = subset(zz, abs(z) <= 1), fill = blue) +
   geom_line(linewidth = 1) + lab(0, 0.17, "68%", "white", 5) + lab(1.5, 0.05, "95%", "#323232", 4.2) + lab(-1.5, 0.05, "", "#323232") +
@@ -290,13 +290,13 @@ ggplot(zz, aes(z, y)) + geom_area(data = subset(zz, abs(z) <= 2), fill = "#b9d6e
 :::
 
 ::: {.qnote}
-**Not bell-shaped?** **Chebyshev's guarantee** still promises at least 75% within 2 SD for **any** shape: a floor, like a used-car warranty.
+**Tip:** if your data aren't bell-shaped, the 68–95–99.7 rule doesn't apply. There is a weaker promise that holds for *any* shape, called Chebyshev's rule: at least 75% of values always fall within 2 standard deviations of the mean. Think of it as a minimum warranty.
 :::
 
 
 
 ::: {.qback}
-For a number like sleep, chances are areas: about `r round(100 * pnorm(6, 7.91, 1.19))`% of students sleep under 6 hours.
+For a roughly normal variable like sleep, chances are simply areas under the curve: about `r round(100 * pnorm(6, 7.91, 1.19))`% of our students sleep under 6 hours.
 :::
 
 ::: {.qnext}
@@ -310,22 +310,19 @@ The normal curve is handy, if data fit it. Next: how to check, and how z-scores 
 
 :::: {.qpage}
 ::: {.qstep}
-Check whether data are bell-shaped with a **Q-Q plot**.
+Everything on the previous page depends on the data really being bell-shaped, so it's worth checking. A histogram gives you a rough idea, but a better tool is a **Q-Q plot** (short for quantile–quantile plot). It lines up your data against where the values would fall if the data were perfectly normal. If the data are normal, the points fall along a straight line, as they do for sleep in Figure 3.6.
 
-```{r p7, echo=FALSE, fig.height=2.9}
+```{r p7, echo=FALSE, fig.height=2.9, fig.cap="A Q-Q plot of our students' sleep. The points follow the line closely, so sleep is close to normal."}
 qd <- rbind(data.frame(v = "Sleep: close to the line", y = survey$sleep_hrs), data.frame(v = "Counselor visits: curved", y = survey$counselor_visits))
 ggplot(qd, aes(sample = y)) + stat_qq(colour = blue, alpha = 0.4, size = 1) + stat_qq_line(colour = red, linewidth = 1) +
   facet_wrap(~v, scales = "free_y") + labs(x = "Expected if normal", y = "Data") + theme(strip.text = element_text(family = "Comic Relief", size = 11))
 ```
 
-- **What this means:** points along the line = roughly normal; a curve = skewed.
+If the points bend away from the line in a curve, the data are skewed; if they peel away only at the two ends, there are more extreme values than a normal curve would have.
 :::
 
 ::: {.qstep}
-Any normal curve can be turned into the **standard normal** (mean 0, SD 1) with **z-scores**: z = (value − mean) ÷ SD. Then `pnorm(z)` gives the share of values below it.
-
-- **What this means:** z = 1.5 is 1.5 SDs above the mean, with `r pc(pnorm(1.5))` of values below it.
-- **Why it helps:** one table (or one R function) works for every normal curve.
+Now we can join the two halves of the chapter together. Convert any normal variable into z-scores and you always get the same curve, with a mean of 0 and a standard deviation of 1. This is called the **standard normal distribution**, and it means a single R function works for every normal curve: `pnorm(z)` tells you the share of values below any z-score. For example, a z-score of 1.5 has `r pc(pnorm(1.5))` of values below it. In other words, it sits at about the `r round(100 * pnorm(1.5))`th **percentile** (the percentage of people who score lower).
 :::
 
 ::: {.qformula}
@@ -345,7 +342,7 @@ $$P(X < x) = \texttt{pnorm(z)}$$
 
 
 ::: {.qback}
-Sleep is close to normal, so z-scores and `pnorm()` give trustworthy answers for it.
+Which finally answers our question. Our 9-hour sleeper has a z-score of about 0.9, and `pnorm(0.9)` is about 0.82, so they sleep more than roughly 82% of students. More than most, but far from unusual. And because the Q-Q plot shows sleep is close to normal, we can trust that answer.
 :::
 
 ::: {.qnext}

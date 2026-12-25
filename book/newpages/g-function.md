@@ -2,7 +2,7 @@
 
 :::: {.qpage}
 ::: {.qstep}
-Every ggplot follows the same template:
+Every ggplot you'll ever write follows the same template. The parts in capital letters are the blanks you fill in; the text after each `#` is a comment, a note for humans that R ignores:
 
 ```r
 ggplot(DATA, aes(x = COLUMN, y = COLUMN)) +   # the bread: data and axes
@@ -11,42 +11,26 @@ ggplot(DATA, aes(x = COLUMN, y = COLUMN)) +   # the bread: data and axes
   THEME()                                     # the look (optional)
 ```
 
-- **Reading the template:** the lines starting with `#` after the code are **comments**: notes for humans that R ignores. `THEME()` is optional, so many graphs stop after the labels.
-- **What this means:** you only ever fill in the capital-letter blanks. Learn the template once and you can make any graph in this chapter.
+Learn this template once and you can make every graph in this chapter. The last line is optional, so many graphs stop after the labels.
 :::
 
 ::: {.qstep}
-You can **save** a graph in an object and keep adding to it:
+You can also store the base of a graph in an object and add layers to it later. The arrow `<-` means "store this under this name" (Chapter 0.2):
 
-```{r n04_obj, fig.height=2.6}
+```{r n04_obj, fig.height=2.6, fig.cap="A histogram built on a stored base, p."}
 p <- ggplot(survey, aes(x = sleep_hrs))
 p + geom_histogram(binwidth = 0.5, fill = "#2f86b8", colour = "white")
 ```
 
-**Reading the code:**
-
-- `p <- ggplot(...)` stores the base of the graph in an object called `p`. The arrow `<-` means "store this under this name" (Chapter 0.2).
-- `p + geom_histogram(...)` takes that base and adds a histogram layer. `binwidth = 0.5` makes each bar cover half an hour of sleep; `fill` sets the inside color of the bars and `colour` their outline.
-
-- **Why it helps:** you can try different layers on the same base without retyping it.
+The first line saves the bread as `p`. The second line takes `p` and adds a histogram layer, where `binwidth = 0.5` makes each bar cover half an hour of sleep, `fill` sets the inside color of the bars and `colour` sets their outline. Saving the base this way lets you try different layers without retyping the first line.
 :::
 
 ::: {.qstep}
-**Stats** are the calculations some geoms do for you before drawing.
+Some geoms do a little arithmetic before they draw anything. These calculations are called **stats**. `geom_histogram()` counts how many values fall in each bin, `geom_bar()` counts the rows in each category, and `geom_smooth()` fits a line through the points. The upshot is that you can hand ggplot the raw data, one row per student, and let it do the counting or averaging for you, with no need to build a summary table first.
 
-- `geom_histogram()` **counts** how many values fall in each bin (its stat is `stat_bin`).
-- `geom_bar()` **counts** the rows in each category (`stat_count`).
-- `geom_smooth()` **fits** a line (`stat_smooth`).
-- `stat_summary()` **summarizes**, for example drawing each group's mean.
+`stat_summary()` makes this explicit. Here it calculates each condition's average willingness (`fun = mean`) and draws it as a big dot (`geom = "point"`, `size = 4`):
 
-- **What this means:** you hand ggplot the raw data, one row per student, and it does the counting or averaging.
-- **Why it helps:** no need to build summary tables first.
-:::
-
-::: {.qstep}
-For example, `stat_summary()` draws each condition's average willingness straight from the raw data. In the code, `fun = mean` says which summary to calculate (the mean), `geom = "point"` says to draw it as a dot, and `size = 4` makes the dot big:
-
-```{r n04_stat, fig.height=2.6}
+```{r n04_stat, fig.height=2.6, fig.cap="stat_summary() works out each condition's mean straight from the raw data."}
 ggplot(survey, aes(x = condition, y = help_intent)) +
   stat_summary(fun = mean, geom = "point", size = 4, colour = "#e07b00")
 ```
@@ -54,4 +38,3 @@ ggplot(survey, aes(x = condition, y = help_intent)) +
 ::::
 
 <details class="check"><summary>Why don't you need to count students yourself before drawing a histogram?</summary><div>Because <code>geom_histogram()</code> has a built-in stat that counts the values in each bin.</div></details>
-

@@ -36,21 +36,6 @@ WRONG = {
 }
 # small inserts into text that comes from the older chapter sources: (anchor, replacement)
 PATCH = {
- '03': [("- **Why it helps:** z-scores put different scales on one ruler.", "- **Think of it like…** a universal translator: whatever the original scale, a z-score says the same thing, \"how many standard deviations above or below average?\"\n- **Why it helps:** z-scores put different scales on one ruler."),
-        ("""A student sleeping 9 hours is `r f((9 - mean(sl)) / sd(sl))` SDs above average: a bit more than most, not extreme.
-:::""", """A student sleeping 9 hours is `r f((9 - mean(sl)) / sd(sl))` SDs above average: a bit more than most, not extreme.
-:::
-
-::: {.qstep}
-**The classic example: SAT vs ACT.** Maya scored **1300** on the SAT. Jordan scored **28** on the ACT. Who did better? The raw numbers can't be compared: the SAT runs from 400 to 1600 and the ACT from 1 to 36.
-
-Translate both into z-scores. Using round numbers for the example, say the SAT has a mean of 1050 and an SD of 200, and the ACT a mean of 20 and an SD of 5:
-
-- **Maya:** z = (1300 − 1050) ÷ 200 = 250 ÷ 200 = **1.25**
-- **Jordan:** z = (28 − 20) ÷ 5 = 8 ÷ 5 = **1.6**
-
-- **What this means:** Jordan is 1.6 SDs above average and Maya 1.25, so Jordan did relatively better, even though 28 looks like a much smaller number than 1300.
-:::""")],
 }
 
 PATCH.setdefault('06', []).append(("A prediction is a typical value, not a promise for one person. Page 8 shows how wide the scatter is.", "A prediction is a typical value, not a promise for one person. The goodness-of-fit page (next) shows how much students scatter around the line."))

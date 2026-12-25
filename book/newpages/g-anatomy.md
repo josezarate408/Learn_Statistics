@@ -6,60 +6,55 @@ knitr::opts_chunk$set(warning = FALSE, message = FALSE)
 
 :::: {.qpage}
 ::: {.qstep}
-Every graph has the same parts, whatever it shows:
+Numbers are good at being precise, but terrible at showing patterns. Look at a table of 600 sleep times and your eyes glaze over; look at a histogram of the same numbers and you instantly see where most students sit. That's why, before running any test, good analysts draw their data. This chapter shows you how.
 
-- **Data:** the table of numbers behind it.
-- **Axes:** which variable goes left–right (x) and up–down (y).
-- **Shapes:** the dots, bars or lines that show the data.
-- **Labels:** axis titles, a title, a legend.
-- **The look:** background, gridlines, fonts.
+We'll use **ggplot2**, an R package (an add-on toolkit) for making graphs. Its big idea is in the name: "gg" stands for the "grammar of graphics." Just as every sentence is built from the same kinds of parts (nouns, verbs, adjectives), every graph is built from the same kinds of parts:
 
-**ggplot2** is an R **package** (an add-on toolkit) for making graphs. It lets you build a graph by adding these parts one at a time. The "gg" stands for "grammar of graphics": the idea that every graph is made of the same building blocks, the way every sentence is made of nouns and verbs.
+- the **data**, the table of numbers behind the graph;
+- the **aesthetics**, which say which column goes on which axis (and which column, if any, controls color or size);
+- the **geometric objects**, or **geoms**: the dots, bars or lines that actually show the data;
+- the **labels**, such as axis titles;
+- the **theme**, the look of everything that isn't data, like the background and fonts.
+
+Once you know the parts, you can build almost any graph by snapping them together.
 :::
 
 ::: {.qstep}
-Think of it like making a **sandwich**: the bread first (the data and the axes), then each filling as a separate layer, then the toppings (labels and look). Each `+` adds one layer:
+A good way to think about it is making a sandwich. The bread goes down first (the data and the axes), then each filling as its own layer, then the toppings (labels and look). In ggplot2, each `+` adds one layer. Here's the bread on its own:
 
-```{r n04_build1, fig.height=2.6}
+```{r n04_build1, fig.height=2.6, fig.cap="Just the bread: ggplot() knows the data and the axes, but nothing is drawn yet."}
 ggplot(survey, aes(x = stigma_post, y = help_intent))
 ```
 
-**Reading the code, piece by piece:**
-
-- `ggplot(...)` starts a new graph.
-- `survey` is the data: our table with one row per student.
-- `aes(...)` stands for **aesthetics**: it says which columns go where. Here `x = stigma_post` puts each student's stigma score (after the program) along the bottom, and `y = help_intent` puts their willingness to seek help up the side.
-
-- **What this means:** just the bread. R knows the data and the axes, but nothing is drawn yet: we haven't told it **what shape** to draw.
+The command has two pieces. `ggplot(survey, ...)` starts a graph using our `survey` data, and `aes(x = stigma_post, y = help_intent)` says which columns go where: each student's stigma score after the program along the bottom, and their willingness to seek help up the side. R draws the axes and stops there, because we haven't told it what shape to draw.
 :::
 
 ::: {.qstep}
-Add the filling: a layer of points. `geom_point()` means "draw one dot per student." **Geom** is short for geometric object: the shape used to show the data.
+So let's add the filling. `geom_point()` means "draw one dot per student":
 
-```{r n04_build2, fig.height=2.6}
+```{r n04_build2, fig.height=2.6, fig.cap="Adding a layer of points: one dot per student."}
 ggplot(survey, aes(x = stigma_post, y = help_intent)) +
   geom_point()
 ```
 
-Add the toppings: labels. `labs()` sets the axis titles, so readers know what each axis measures and on what scale (stigma runs from 1 to 5, willingness from 1 to 7).
+And then the toppings. `labs()` sets the axis titles, so a reader knows what each axis measures and on what scale:
 
-```{r n04_build3, fig.height=2.6}
+```{r n04_build3, fig.height=2.6, fig.cap="Adding labels, so readers know what each axis measures."}
 ggplot(survey, aes(x = stigma_post, y = help_intent)) +
   geom_point() +
   labs(x = "Stigma (1–5)", y = "Willingness to seek help (1–7)")
 ```
 
-- **Why it helps:** you never start over. To change a graph, you add, remove or swap one layer.
+Notice that we never started over. Each version is the previous one plus one more line, and that's the habit to build: to change a graph, you add, remove or swap one layer.
 :::
 
 ::: {.qnote}
-**Remember:** the `+` goes at the **end** of a line, never at the start of the next one. Otherwise R thinks the graph is finished.
+**Remember:** the `+` goes at the **end** of a line, never at the start of the next one. If a line doesn't end with `+`, R assumes the graph is finished.
 :::
 
 ::: {.qnote}
-**A message you'll see often:** "Removed 65 rows containing missing values." That's R telling you some students skipped the question, so it left them out of the graph. It's a note, not an error. (We hide it in the rest of this chapter.)
+**A message you'll see often:** "Removed 65 rows containing missing values." This is R telling you that some students skipped the question, so it left them out of the graph. It's a note, not an error, and we hide it for the rest of this chapter.
 :::
 ::::
 
 <details class="check"><summary>Your ggplot shows axes but no data. What did you forget?</summary><div>A geom layer, such as <code>+ geom_point()</code>.</div></details>
-
