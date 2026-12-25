@@ -44,6 +44,7 @@ Chapter 19 said to respect the design. Our design has students inside schools, s
 
 
 
+
 ::: {.qproblem}
 **Is the program effect on stigma still real once we respect that students sit inside 20 schools?**
 :::
@@ -71,7 +72,10 @@ Chapter 19 said to respect the design. Our design has students inside schools, s
 :::
 
 ::: {.qstep}
-Every school is entirely one condition. So for the program, we really have **20** randomized units, not 600.
+Every school is entirely one condition.
+
+- **What this means:** for the program, we really have **20** randomized units, not 600.
+- **Why it matters:** treating 600 students as independent would make us far too confident.
 :::
 
 ::: {.qnote}
@@ -105,7 +109,10 @@ ggplot(subset(survey, !is.na(stigma_post)), aes(reorder(school_id, stigma_post, 
 :::
 
 ::: {.qstep}
-The **intraclass correlation** (ICC (intraclass correlation)) is the share of all the spread that lies **between** schools. Ours: **ICC (intraclass correlation) = `r f(icc, 3)`**: about `r round(100 * icc)`% of the differences in stigma are about which school you attend.
+The **intraclass correlation** (ICC (intraclass correlation)) is the share of all the spread that lies **between** schools. Ours: **ICC = `r f(icc, 3)`**.
+
+- **What this means:** about `r round(100 * icc)`% of the differences in stigma come from which school a student attends.
+- **Why it matters:** even a small ICC adds up when each school has 30 students (next page).
 :::
 
 ::: {.qformula}
@@ -139,9 +146,9 @@ The ICC (intraclass correlation) is small. Next: why it still matters.
 
 :::: {.qpage}
 ::: {.qstep}
-30 schoolmates partly **echo** each other. The **design effect** measures how much that costs:
+30 schoolmates partly **echo** each other. The **design effect** measures how much that costs: DEFF = 1 + (students per school − 1) × ICC (intraclass correlation) = 1 + 29 × `r f(icc, 3)` = **`r f(deff)`**
 
-DEFF = 1 + (students per school − 1) × ICC (intraclass correlation) = 1 + 29 × `r f(icc, 3)` = **`r f(deff)`**
+- **What this means:** clustering makes the uncertainty about `r f(deff, 1)` times bigger (in variance) than it would be with independent students.
 :::
 
 ::: {.qformula}
@@ -158,7 +165,10 @@ $$n_{\text{eff}} = \frac{n}{DEFF}$$
 :::
 
 ::: {.qstep}
-Divide your sample by it to get the **effective sample size**:
+Divide your sample by it to get the **effective sample size**.
+
+- **What this means:** 600 clustered students carry about as much information as **`r round(600 / deff)`** independent ones.
+- **Why it helps:** it shows, in students, what ignoring schools would hide.
 
 ```{r p3, echo=FALSE, fig.height=2.5}
 ggplot(data.frame(w = factor(c("Students you have", "Independent-student\nequivalent"), levels = c("Independent-student\nequivalent", "Students you have")), n = c(600, 600 / deff)), aes(n, w, fill = w)) +
@@ -166,7 +176,6 @@ ggplot(data.frame(w = factor(c("Students you have", "Independent-student\nequiva
   scale_x_continuous(limits = c(0, 700)) + labs(x = "Students", y = NULL)
 ```
 
-600 clustered students carry about as much information as **`r round(600 / deff)`** independent ones.
 :::
 
 
@@ -186,7 +195,7 @@ Clustering costs information. Next: the model that accounts for it.
 
 :::: {.qpage}
 ::: {.qstep}
-A multilevel model lets **each school have its own starting level** (a **random intercept**), then estimates the program effect across schools:
+A multilevel model lets **each school have its own starting level** (a **random intercept**), then estimates the program effect across schools.
 
 ```{r p4, echo=FALSE, fig.height=3}
 set.seed(20); x <- c(1, 5)
@@ -196,7 +205,8 @@ ggplot(g, aes(x, y, group = school)) + geom_line(colour = blue, alpha = 0.8, lin
   labs(x = "A student-level predictor", y = "Outcome")
 ```
 
-Each blue line is a school: same slope, different starting height.
+- **What this means:** each blue line is a school: same slope, different starting height.
+- **Why it helps:** the model knows which students share a school.
 :::
 
 ::: {.qwhy}
@@ -357,11 +367,16 @@ ggplot(cc, aes(b, mod)) + geom_vline(xintercept = 0, colour = red) + geom_errorb
 :::
 
 ::: {.qstep}
-The estimate barely changes (`r f(co[1])` vs `r f(cm[1])`), but the **standard error grows** from `r f(co[2])` to `r f(cm[2])`. The ordinary analysis was **overconfident**.
+The estimate barely changes (`r f(co[1])` vs `r f(cm[1])`), but the **standard error grows** from `r f(co[2])` to `r f(cm[2])`.
+
+- **What this means:** the program effect is the same size; we're just more honest about how sure we are.
+- **The problem it fixes:** the ordinary analysis was **overconfident**.
 :::
 
 ::: {.qstep}
-And the real comparison is 20 schools, so the test has about 18 degrees of freedom: *t*(18) = `r f(t_val)`, *p* < .001. Still clearly significant, now honestly so.
+And the real comparison is 20 schools, so the test has about 18 degrees of freedom: t(18) = `r f(t_val)`, p-value below .001.
+
+- **What this means:** still clearly significant, now honestly so.
 :::
 
 ::: {.qread}
@@ -392,7 +407,7 @@ as.data.frame(VarCorr(m))[, c("grp", "vcov", "sdcor")]
 `lmer()` gives `conditionCRMHL` = **`r f(cm[1])`** with SE (standard error) **`r f(cm[2], 3)`**.
 
 - **What this means:** the program effect is the same size as before (about `r f(abs(cm[1]))` points lower stigma).
-- **The problem:** why is the SE bigger than ordinary regression's (`r f(co[2], 3)`)?
+- **The problem:** why is the SE (standard error) bigger than ordinary regression's (`r f(co[2], 3)`)?
 
 [Step 2 · Translate the bigger SE: schoolmates are alike]{.qthree-s}
 
@@ -442,7 +457,10 @@ ggplot(sh, aes(y = school)) + geom_vline(xintercept = c(fe[1], fe[1] + fe[2]), l
 :::
 
 ::: {.qstep}
-Open circles: each school's raw average. Filled: the model's estimate, pulled toward its condition's average (dashed). The most extreme schools move the most. That's **partial pooling**.
+Open circles: each school's raw average. Filled circles: the model's estimate, pulled toward its condition's average (dashed).
+
+- **What this means:** the most extreme schools move the most, because their averages are the least trustworthy.
+- **Why it helps:** this **partial pooling** gives better estimates for every school, especially small or unusual ones.
 :::
 
 
@@ -462,7 +480,9 @@ Last page: random slopes and other uses.
 
 :::: {.qpage}
 ::: {.qstep}
-Schools can differ not only in starting level but in **how strongly** a predictor matters: **random slopes**.
+Schools can differ not only in starting level but also in **how strongly** a predictor matters. That's a **random slope**. In R: `(1 + predictor | school_id)`.
+
+- **What this means:** the program (or stigma) could matter more in some schools than others, and the model can measure that.
 
 ```{r p7, echo=FALSE, fig.width=6, fig.height=2.9}
 set.seed(20); x <- c(1, 5)
@@ -473,7 +493,6 @@ ggplot(g2, aes(x, y, group = school)) + geom_line(colour = blue, alpha = 0.8, li
   labs(x = "Predictor", y = "Outcome") + theme(strip.text = element_text(family = "Comic Relief", size = 12))
 ```
 
-In R: `(1 + predictor | school_id)`.
 :::
 
 ::: {.qstep}

@@ -30,6 +30,7 @@ Chapter 11 tested categories. Back to numbers: Chapter 12 covers the three t-tes
 
 
 
+
 ::: {.qproblem}
 **Did the program change students?** We'll check three ways, each with the right t-test: compare to a benchmark, compare the same students before and after, and compare CRMHL with control.
 :::
@@ -76,7 +77,10 @@ With three or more groups, use ANOVA (Ch 13); with a yes/no outcome, chi-square 
 :::
 
 ::: {.qstep}
-All three compute the same thing: *t* (the t-test value) = difference ÷ standard error of that difference. They differ only in **which** difference, and **how** its noise is measured.
+All three compute the same thing: the **t-test value** = difference ÷ standard error of that difference.
+
+- **What this means:** each asks "how many times bigger than luck is this difference?"
+- **The only differences:** **which** difference they test, and **how** they measure its noise.
 :::
 
 
@@ -113,7 +117,10 @@ Experts recommend about **9 hours** of sleep for teenagers. Our students average
 :::
 
 ::: {.qstep}
-Signal: −1.09 hours. Noise: the standard error of the mean. *t*(599) = −22.4, *p* < .001. Our students sleep clearly **less** than 9 hours. (The minus sign means "below 9.")
+Signal: −1.09 hours. Noise: the standard error of the mean. R gives t(599) = −22.4, p-value below .001.
+
+- **What this means:** our students sleep clearly **less** than 9 hours, about 1.1 hours short. (The minus sign means "below 9.")
+- **Watch out:** this describes students in general, not a program effect.
 :::
 
 ::: {.qformula}
@@ -185,11 +192,16 @@ Each line is one student's knowledge score **before** and **after** the program 
 :::
 
 ::: {.qstep}
-Because it's the **same** students, compare each student with **themselves**: work out each one's change, then test whether the average change is 0. Like weighing yourself before and after a vacation: what matters is **your** change.
+Because it's the **same** students, compare each student with **themselves**: work out each one's change, then test whether the average change is 0.
+
+- **What this means:** each student is their own comparison.
+- **Why it helps:** differences between students (some just know more) drop out, so the test is more sensitive. Like weighing yourself before and after a vacation: what matters is **your** change.
 :::
 
 ::: {.qstep}
-Knowledge rose by **1.45 questions** on average, 95% CI (confidence interval) [1.25, 1.64], *t*(563) = 14.7, *p* < .001.
+Knowledge rose by **1.45 questions** on average, 95% confidence interval [1.25, 1.64], t(563) = 14.7, p-value below .001.
+
+- **What this means:** students answered about 1.4 more questions correctly after the program, and the interval stays well above 0.
 :::
 
 ::: {.qformula}
@@ -258,7 +270,9 @@ Willingness to seek help (1–7) in each condition. Dots are students, the box s
 :::
 
 ::: {.qstep}
-CRMHL students are **0.59 points** more willing. Welch's *t*(532.87) = 5.45, *p* < .001, 95% CI (confidence interval) [0.38, 0.81].
+CRMHL students are **0.59 points** more willing. Welch's t(532.87) = 5.45, p-value below .001, 95% confidence interval [0.38, 0.81].
+
+- **What this means:** on the 1–7 scale, CRMHL students are about half a point more willing to seek help, and luck almost never makes a gap that big.
 :::
 
 ::: {.qformula}
@@ -318,7 +332,7 @@ Control averaged **4.47**, CRMHL **5.06** on the 1–7 scale, Cohen's d = 0.47.
 
 
 ::: {.qstep}
-R printed *t* (the t-test value) = −5.45 with a **minus** sign. That's only because it subtracted control − CRMHL (control is listed first). Say the direction in words.
+- **Watch out:** R printed t (the t-test value) = −5.45 with a **minus** sign. That's only because it subtracted control − CRMHL (control is listed first). Say the direction in words.
 :::
 
 ::: {.qnote}
@@ -342,17 +356,21 @@ We know the groups differ. Next: by how much?
 
 :::: {.qpage}
 ::: {.qstep}
-A p-value says **whether** there's a difference. **Cohen's *d*** says **how big**: the difference in standard deviations.
+A p-value says **whether** there's a difference. **Cohen's d** says **how big**: the difference measured in standard deviations.
 
 
 
 ![](figures/ch12-p5-1.png)
 
 
+
 :::
 
 ::: {.qstep}
-For willingness, *d* = **0.47**: a small-to-medium difference. Rough guide: 0.2 small, 0.5 medium, 0.8 large. But compare with similar programs: in school prevention research, 0.2 to 0.3 is typical.
+For willingness, d = **0.47**.
+
+- **What this means:** the groups' averages are about half a standard deviation apart, a small-to-medium difference (rough guide: 0.2 small, 0.5 medium, 0.8 large).
+- **Why context helps:** in school prevention research, 0.2 to 0.3 is typical, so this is a solid effect for a program like this.
 :::
 
 ::: {.qformula}
@@ -366,7 +384,7 @@ $$d = \frac{\bar{x}_2 - \bar{x}_1}{s_{\text{pooled}}}$$
 :::
 
 ::: {.qstep}
-Notice how much the curves **overlap**: plenty of control students are more willing than plenty of CRMHL students. A significant difference in means isn't a difference in every person.
+- **Watch out:** the curves **overlap** a lot. Plenty of control students are more willing than plenty of CRMHL students. A difference in averages isn't a difference in every person.
 :::
 
 
@@ -581,7 +599,10 @@ Counselor visits are **very** skewed: most students had 0, a few had 15 or more.
 :::
 
 ::: {.qstep}
-**Rank-based tests** replace each value with its place in line (1st, 2nd, 3rd…). It's like judging a race by **finishing places** instead of times: one runner who takes three hours is simply last and can't distort the result.
+**Rank-based tests** replace each value with its place in line (1st, 2nd, 3rd…).
+
+- **What this means:** only the order matters, not the exact values.
+- **Why it helps:** it's like judging a race by **finishing places** instead of times. One runner who takes three hours is simply last and can't distort the result.
 :::
 
 ::: {.qstep}

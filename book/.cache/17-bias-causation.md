@@ -28,6 +28,7 @@ Chapters 10–16 found relationships. Now the big question: when does a relation
 
 
 
+
 ::: {.qproblem}
 **Can we say the CRMHL program *caused* lower stigma, rather than just going along with it?**
 :::
@@ -39,7 +40,10 @@ Chapters 10–16 found relationships. Now the big question: when does a relation
 
 :::: {.qpage}
 ::: {.qstep}
-Towns that send more firefighters to a fire have more damage. Do firefighters cause damage? No: **bigger fires** bring more firefighters **and** cause more damage.
+Towns that send more firefighters to a fire have more damage. Do firefighters cause damage?
+
+- **What's really going on:** **bigger fires** bring more firefighters **and** cause more damage.
+- **The lesson:** two things moving together doesn't mean one causes the other.
 :::
 
 ::: {.qstep}
@@ -87,13 +91,16 @@ A made-up world where tutoring does **nothing**. But **motivated** students are 
 :::
 
 ::: {.qstep}
-Compare tutored with untutored students and tutoring **looks** like it adds points. Compare students with the **same motivation** and the effect vanishes:
+Compare tutored with untutored students and tutoring **looks** like it adds points. Now compare students with the **same motivation**:
 
 
 
 ![](figures/ch17-p2-1.png)
 
 
+
+- **What this means:** the "effect" vanishes. Motivation was doing all the work.
+- **The lesson:** that's **confounding**: a hidden cause makes a fake effect.
 :::
 
 ::: {.qnote}
@@ -127,9 +134,11 @@ Before you choose what to adjust for, draw arrows for what causes what. Three sh
 :::
 
 ::: {.qstep}
-- **Confounder** (causes both): **adjust** for it.
-- **Mediator** (the path from X to Y): **don't** adjust if you want X's total effect; you'd erase the very thing you're measuring.
-- **Collider** (caused by both): **never** adjust for it. Doing so creates a fake link (next page).
+What to do with each shape:
+
+- **Confounder** (causes both): **adjust** for it. **Why:** otherwise it creates a fake effect.
+- **Mediator** (the path from X to Y): **don't** adjust if you want X's total effect. **Why:** you'd erase the very thing you're measuring.
+- **Collider** (caused by both): **never** adjust for it. **Why:** doing so creates a fake link (next page).
 :::
 
 
@@ -159,7 +168,10 @@ Test scores and essay scores are **unrelated** for all applicants. A college adm
 :::
 
 ::: {.qstep}
-Among admitted students a strong **negative** link appears. To get in with a low test score you needed a great essay, and vice versa. Selecting on "admitted" (the collider) made it.
+Among admitted students, a strong **negative** link appears.
+
+- **What this means:** to get in with a low test score you needed a great essay, and vice versa.
+- **The lesson:** selecting on "admitted" (the collider) created a link that doesn't exist among all applicants.
 :::
 
 ::: {.qnote}
@@ -183,15 +195,21 @@ Adjusting has limits. Next: randomization, which beats them all.
 
 :::: {.qpage}
 ::: {.qstep}
-Flip a coin to decide who gets the program, and **every** confounder (motivation, family, things you never measured) is balanced on average. That's why the CRMHL study **randomly** assigned schools.
+Flip a coin to decide who gets the program, and **every** confounder (motivation, family, even things you never measured) is balanced on average.
+
+- **Why it helps:** any difference afterward can be credited to the program. That's why the CRMHL study **randomly** assigned schools.
 :::
 
 ::: {.qstep}
 With randomization, the simple difference estimates the causal effect: CRMHL lowered stigma by 0.42 points.
+
+- **What this means:** we can say the program **caused** the drop, not just that the two go together.
 :::
 
 ::: {.qstep}
-**ANCOVA** adds the **before** score to the model. It doesn't fix bias (there isn't any), it reduces **noise**:
+**ANCOVA** adds the **before** score to the model.
+
+- **What this means:** it doesn't fix bias (randomization already did that); it reduces **noise**.
 
 
 
@@ -199,7 +217,7 @@ With randomization, the simple difference estimates the causal effect: CRMHL low
 
 
 
-Similar estimate, **narrower** interval.
+- **Why it helps:** a similar estimate, with a **narrower** interval.
 :::
 
 <!--THREE-->
@@ -215,7 +233,7 @@ Without the before score, the `conditionCRMHL` estimate is **−0.42** (SE (stan
 
 [Step 2 · Translate to the adjusted gap (ANCOVA)]{.qthree-s}
 
-Adding stigma before: **−0.38** (SE 0.049).
+Adding stigma before: **−0.38** (SE (standard error) 0.049).
 
 - **What this means:** comparing students who started at the **same** stigma level, CRMHL students ended about 0.38 points lower.
 - **Why it helps:** it removes the head start, so the comparison is fair, and the smaller SE means a more precise estimate.
@@ -465,7 +483,10 @@ You can't assign students to be first-generation. Researchers look for designs t
 :::
 
 ::: {.qstep}
-A rose 0.7 hours; B rose 0.2 (what would have happened anyway). Effect ≈ 0.7 − 0.2 = **0.5 hours**, **assuming** both would otherwise have changed in parallel.
+A rose 0.7 hours; B rose 0.2 (what would have happened anyway). Effect ≈ 0.7 − 0.2 = **0.5 hours**.
+
+- **What this means:** the later start time added about half an hour of sleep.
+- **Watch out:** this assumes both schools would otherwise have changed in parallel.
 :::
 
 ::: {.qformula}
@@ -499,11 +520,14 @@ Last page: biases hidden in the data before any analysis.
 
 :::: {.qpage}
 ::: {.qstep}
-In World War II, planes came back with bullet holes in some places. Armor there? No: the planes hit **elsewhere** never came back to be counted. That's **survivorship bias**. Always ask **who's missing**.
+In World War II, planes came back with bullet holes in some places. Should armor go there? No: the planes hit **elsewhere** never came back to be counted.
+
+- **What this means:** that's **survivorship bias**: you only see who made it through.
+- **The lesson:** always ask **who's missing**.
 :::
 
 ::: {.qstep}
-1,000 students get a stigma survey; half are high-stigma. Low-stigma students respond 80% of the time, high-stigma only 40%:
+1,000 students get a stigma survey; half are high-stigma. Low-stigma students respond 80% of the time, high-stigma students only 40%:
 
 
 
@@ -511,7 +535,7 @@ In World War II, planes came back with bullet holes in some places. Armor there?
 
 
 
-Respondents look less stigmatized than students really are: **non-response bias**.
+- **What this means:** the people who answered look less stigmatized than students really are. That's **non-response bias**.
 :::
 
 ::: {.qstep}

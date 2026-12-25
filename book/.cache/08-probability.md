@@ -13,13 +13,11 @@ With clean data in hand (Chapter 7), we need the language of chance that every t
 ::: {.qkey}
 | Word or symbol | In plain words |
 |---|---|
-| t-test | a test that compares means (one group vs a number, or two groups). It gives a *t* value and a p-value. |
-| *t* (t value) | the number a t-test produces: the difference divided by its noise (standard error). The farther from 0 (in either direction), the stronger the evidence. |
-| *F* (F value) | the number ANOVA and regression produce: spread between groups ÷ spread within groups. Near 1 = no difference. |
 | χ² (chi-square) | the number a chi-square test produces for counts: how far the counts you saw are from the counts you'd expect. |
 | *z* (z-score) | how many standard deviations (or standard errors) a value is from the mean or benchmark. |
 | df (degrees of freedom) | roughly, how much independent information a test has; set by the sample size and the number of groups. You report it in APA. |
 :::
+
 
 
 ::: {.qproblem}
@@ -43,11 +41,16 @@ Flip a coin. After 10 flips you might have 70% heads. Keep going:
 :::
 
 ::: {.qstep}
-A **probability** is the share of times something happens **in the long run**, between 0 (never) and 1 (always). Small samples bounce around; big ones settle down (the **law of large numbers**).
+A **probability** is the share of times something happens **in the long run**, from 0 (never) to 1 (always).
+
+- **What this means:** a coin's chance of heads is 0.5 because, over thousands of flips, about half come up heads.
+- **Watch out:** small samples bounce around; big ones settle down. That's the **law of large numbers**.
 :::
 
 ::: {.qstep}
-From data, a probability is a proportion: 32% of our students sought help, so the chance a randomly picked student sought help is about 0.32.
+From data, a probability is just a proportion. 32% of our students sought help.
+
+- **What this means:** if you picked a student at random, the chance they sought help is about 0.32.
 :::
 
 
@@ -120,7 +123,7 @@ The chance a random student did **not** seek help is 1 − 0.32.
 
 :::: {.qpage}
 ::: {.qstep}
-**P(A | B)** means "the probability of A **given that** B is true": zoom in on just the B group.
+**P(A | B)** means "the probability of A **given that** B is true." **What this means:** zoom in on just the B group and ask how often A happens there.
 
 
 
@@ -141,6 +144,8 @@ round(prop.table(tab, margin = 1), 2)
 
 
 Given a student was in a CRMHL school, P(sought help) = 0.39. Given control: 0.25.
+
+- **Why it helps:** comparing the two is how we compare groups.
 :::
 
 ::: {.qformula}
@@ -155,7 +160,9 @@ $$P(A \mid B) = \frac{P(A \text{ and } B)}{P(B)}$$
 :::
 
 ::: {.qstep}
-**The order matters.** P(speaks Spanish | lives in Mexico) is high. P(lives in Mexico | speaks Spanish) is much lower: plenty of Spanish speakers live elsewhere. Mixing these up is one of the most common mistakes in reading statistics.
+**Watch out: the order matters.** P(speaks Spanish | lives in Mexico) is high. P(lives in Mexico | speaks Spanish) is much lower: plenty of Spanish speakers live elsewhere.
+
+- **Why it matters:** mixing these up is one of the most common mistakes in reading statistics.
 :::
 
 
@@ -185,7 +192,10 @@ A depression screener catches 90% of students who have depression and wrongly fl
 :::
 
 ::: {.qstep}
-45 + 95 = 140 students screen positive, but only **45** have depression: 45 ÷ 140 = **32%**. Most positives are false alarms, because depression is rare and there are so many more students without it.
+45 + 95 = 140 students screen positive, but only **45** of them have depression: 45 ÷ 140 = **32%**.
+
+- **What this means:** most positive screens are false alarms.
+- **Why:** depression is rare (5%), so the 10% of mistakes among the many students without it outnumber the true cases.
 :::
 
 ::: {.qformula}
@@ -222,7 +232,7 @@ We've counted single events. Next: distributions that count many yeses.
 
 :::: {.qpage}
 ::: {.qstep}
-If each student has a 32% chance of seeking help, how many out of 10 will? The **binomial distribution** gives every possibility:
+If each student has a 32% chance of seeking help, how many out of 10 will? The **binomial distribution** gives the chance of every possible count:
 
 
 
@@ -230,12 +240,15 @@ If each student has a 32% chance of seeking help, how many out of 10 will? The *
 
 
 
-In R: `dbinom(3, size = 10, prob = 0.32)` for exactly 3; `1 - pbinom(5, 10, 0.32)` for 6 or more.
+- **What this means:** each bar is the chance of exactly that many students out of 10.
+- **In R:** `dbinom(3, size = 10, prob = 0.32)` for exactly 3; `1 - pbinom(5, 10, 0.32)` for 6 or more.
 :::
 
 
 ::: {.qstep}
-The **Poisson distribution** counts events in a stretch of time with no fixed maximum, like walk-ins to the counselor's office per hour: `dpois(0:4, lambda = 1.5)` when the average is 1.5.
+The **Poisson distribution** counts events in a stretch of time with no fixed maximum, like walk-ins to the counselor's office per hour.
+
+- **In R:** `dpois(0:4, lambda = 1.5)` when the average is 1.5 per hour.
 :::
 
 
@@ -267,11 +280,14 @@ In R: `pnorm(6, mean = 7.91, sd = 1.19)` = 0.054. The reverse, "what value marks
 :::
 
 ::: {.qstep}
-**The 68–95–99.7 rule:** about 68% of values fall within 1 SD of the mean, 95% within 2 SD, 99.7% within 3 SD.
+**The 68–95–99.7 rule:** about 68% of values fall within 1 SD of the mean, 95% within 2 SDs, and 99.7% within 3 SDs.
+
+- **Why it helps:** for sleep, that means about 95% of students sleep between 5.5 and 10.3 hours.
 
 
 
 ![](figures/ch08-p6b-1.png)
+
 
 
 :::
@@ -297,17 +313,22 @@ The normal curve is handy, if data fit it. Next: how to check, and how z-scores 
 
 :::: {.qpage}
 ::: {.qstep}
-Check normality with a **Q-Q plot**: points along the line = roughly normal; a curve = skewed.
+Check whether data are bell-shaped with a **Q-Q plot**.
 
 
 
 ![](figures/ch08-p7-1.png)
 
 
+
+- **What this means:** points along the line = roughly normal; a curve = skewed.
 :::
 
 ::: {.qstep}
-Any normal curve can be turned into the **standard normal** (mean 0, SD 1) with **z-scores**: z = (value − mean) ÷ SD. Then `pnorm(z)` gives the share below. z = 1.5 → 93% below.
+Any normal curve can be turned into the **standard normal** (mean 0, SD 1) with **z-scores**: z = (value − mean) ÷ SD. Then `pnorm(z)` gives the share of values below it.
+
+- **What this means:** z = 1.5 is 1.5 SDs above the mean, with 93% of values below it.
+- **Why it helps:** one table (or one R function) works for every normal curve.
 :::
 
 ::: {.qformula}
@@ -351,10 +372,11 @@ Tools you'll open later, one for each job:
 :::
 
 ::: {.qstep}
-- **t* (the t-test value)*: like the normal but with heavier tails; used when the SD is estimated (Chapters 9, 12).
-- **χ²**: skewed right; for categorical data (Chapter 11).
-- **F* (the F-test value)*: a ratio of variances; ANOVA and regression (Chapters 13–14).
-- **beta**: uncertainty about a proportion (Chapter 22). Also **uniform** (every value equally likely) and **exponential** (waiting times).
+- **t distribution:** like the normal but with heavier tails; used when the SD is estimated from the sample (Chapters 9, 12).
+- **χ² (chi-square):** skewed right; for categorical data (Chapter 11).
+- **F distribution:** a ratio of two variances; for ANOVA and regression (Chapters 13–14).
+- **Beta:** uncertainty about a proportion (Chapter 22).
+- Also **uniform** (every value equally likely) and **exponential** (waiting times).
 :::
 
 

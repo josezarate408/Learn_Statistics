@@ -28,6 +28,7 @@ Chapter 14 read one predictor at a time. Now: what if the effect of one factor d
 
 
 
+
 ::: {.qproblem}
 **Does the CRMHL program work equally well for first-generation students, and do its effects last over time?** Both are "it depends" questions.
 :::
@@ -62,7 +63,9 @@ A tutoring study: students get **tutoring or not**, and they either **started be
 :::
 
 ::: {.qstep}
-Why not two separate studies? Because a factorial design answers a third question for free: **does tutoring help some students more than others?** That's an **interaction**.
+Why not run two separate studies?
+
+- **Why it helps:** a factorial design answers a third question for free: **does tutoring help some students more than others?** That's called an **interaction**.
 :::
 
 ::: {.qstep}
@@ -100,9 +103,10 @@ Plot the four cell means with one line per group. Three possible results:
 :::
 
 ::: {.qstep}
-**Parallel lines** (left): tutoring adds the same 10 points for everyone. No interaction.
+How to read the lines:
 
-**Lines that converge or cross** (middle, right): the effect of tutoring **depends on** who you are. That's an interaction.
+- **Parallel lines** (left): tutoring adds the same 10 points for everyone. **What this means:** no interaction.
+- **Lines that converge or cross** (middle, right): the effect of tutoring **depends on** who you are. **What this means:** an interaction.
 :::
 
 ::: {.qformula}
@@ -148,15 +152,17 @@ Willingness to seek help by **condition** and **family background**:
 :::
 
 ::: {.qstep}
-The lines are nearly **parallel**: the program adds about 0.67 points for continuing-generation students and 0.51 for first-generation students.
+The lines are nearly **parallel**.
+
+- **What this means:** the program adds about 0.67 points for continuing-generation students and 0.51 for first-generation students: a similar boost for both.
 :::
 
 ::: {.qstep}
 The ANOVA table agrees:
 
-- **Condition**: *F*(1, 531) = 29.75, *p* (the p-value) < .001. The program matters.
-- **Family background**: *F* (the F-test value) = 2.99, *p* (the p-value) = .085.
-- **Interaction**: *F* (the F-test value) = 0.52, *p* (the p-value) = .470. No evidence the program works differently for the two groups.
+- **Condition:** F(1, 531) = 29.75, p-value < .001. **What this means:** the program matters.
+- **Family background:** F (the F-test value) = 2.99, p-value = .085. **What this means:** no clear difference between first-gen and continuing-gen students overall.
+- **Interaction:** F = 0.52, p-value = .470. **What this means:** no evidence the program works differently for the two groups.
 :::
 
 ::: {.qread}
@@ -249,11 +255,15 @@ Real data done. Next: unequal groups, and what to do after a significant interac
 
 :::: {.qpage}
 ::: {.qstep}
-Real cells rarely have equal numbers of students. Then the **order** you list factors in `aov()` changes the answer (it uses "Type I" sums of squares). Use `car::Anova(..., type = 2)`, which doesn't care about order.
+**The problem:** real cells rarely have equal numbers of students. Then the **order** you list factors in `aov()` changes the answer, because it uses "Type I" sums of squares.
+
+- **The fix:** use `car::Anova(..., type = 2)`, which doesn't care about order.
 :::
 
 ::: {.qstep}
-If the interaction **is** significant, don't stop at main effects. Test **simple effects**: the effect of one factor **within each level** of the other. `emmeans` does this: "the program's effect for first-gen students" and "for continuing-gen students," separately.
+**If the interaction is significant**, don't stop at the main effects: they'd hide the real story.
+
+- **What to do instead:** test **simple effects**, the effect of one factor **within each level** of the other. `emmeans` does this: "the program's effect for first-gen students" and "for continuing-gen students," separately.
 :::
 
 ::: {.qnote}
@@ -277,7 +287,10 @@ Groups were separate people. Next: the same people measured over time.
 
 :::: {.qpage}
 ::: {.qstep}
-We measured stigma **before**, **after** and **6 months later** for the same 520 students. Using each person as their own comparison removes the big differences between people, just like the paired t-test.
+We measured stigma **before**, **after** and **6 months later** for the same 520 students.
+
+- **What this means:** each student is their own comparison, just like the paired t-test.
+- **Why it helps:** the big differences between people drop out, so changes over time are easier to see.
 :::
 
 ::: {.qwhy}
@@ -338,11 +351,16 @@ Data in long format. Next: combine groups and time in one design.
 :::
 
 ::: {.qstep}
-CRMHL stigma went 2.84 → 2.45 → 2.51. Control barely moved: 2.94 → 2.88 → 2.83. The lines are **not** parallel.
+CRMHL stigma went 2.84 → 2.45 → 2.51. Control barely moved: 2.94 → 2.88 → 2.83.
+
+- **What this means:** the lines are **not** parallel: the two groups changed differently over time.
 :::
 
 ::: {.qstep}
-The **condition × time** interaction is what matters: *F* (the F-test value) = 18.46, *p* (the p-value) < .001. The change over time **depends on** the condition: stigma fell after the program in CRMHL schools and mostly stayed down.
+The **condition × time** interaction is the key result: F (the F-test value) = 18.46, p-value < .001.
+
+- **What this means:** the change over time **depends on** the condition. Stigma fell after the program in CRMHL schools and mostly stayed down, while control schools stayed about the same.
+- **Why it helps:** this is the direct test of "did the program change stigma, and did it last?" 
 :::
 
 ::: {.qread}

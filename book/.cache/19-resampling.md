@@ -25,6 +25,7 @@ Chapter 18 warned about flexible analyses. Now a sturdy, assumption-light toolki
 
 
 
+
 ::: {.qproblem}
 **Is the program's effect solid even if we drop formula assumptions?** We'll recheck it by resampling.
 :::
@@ -36,11 +37,12 @@ Chapter 18 warned about flexible analyses. Now a sturdy, assumption-light toolki
 
 :::: {.qpage}
 ::: {.qstep}
-You can't repeat your study, so **pretend your sample is the population** and draw new samples from it, **with replacement**: the same student can be picked twice, others not at all.
+You can't repeat your study, so **pretend your sample is the population** and draw new samples from it, **with replacement**: the same student can be picked twice, and others not at all. <span class="k-yes">Orange</span> = picked more than once.
 
 
 
 ![](figures/ch19-p1-1.png)
+
 
 
 
@@ -144,7 +146,10 @@ Nothing to check.
 
 
 ::: {.qstep}
-Compute your statistic (a mean, a median…) on each resample. Do it **thousands** of times. The spread of those results shows how uncertain your estimate is, as if you'd repeated the study.
+Compute your statistic (a mean, a median…) on each resample, and do it **thousands** of times.
+
+- **What this means:** the spread of those results shows how much your estimate would wobble if you could repeat the study.
+- **Why it helps:** you get the uncertainty from your own data, without a formula.
 :::
 
 ::: {.qnote}
@@ -178,7 +183,10 @@ There's no simple formula for the uncertainty of a **median**. The bootstrap doe
 :::
 
 ::: {.qstep}
-Cut off the lowest and highest 2.5%: the **95% percentile CI (confidence interval)** is [7.8, 8.0] hours around the median of 7.9. The lumpy shape is honest: sleep was recorded to one decimal, so medians can only take a few values.
+Cut off the lowest and highest 2.5%. What's left is the **95% percentile confidence interval**: [7.8, 8.0] hours, around the median of 7.9.
+
+- **What this means:** the true median sleep is very likely in that range.
+- **Why the shape is lumpy:** sleep was recorded to one decimal, so medians can only take a few values. That's honest, not a mistake.
 :::
 
 
@@ -221,7 +229,10 @@ Resample the CRMHL students and the control students **separately**, and compute
 :::
 
 ::: {.qstep}
-The 95% bootstrap CI (confidence interval) is [−0.54, −0.31]. It's nowhere near 0, and almost identical to the t-test's CI (confidence interval). When the formula's assumptions hold, both agree; when they don't, the bootstrap still works.
+The 95% bootstrap confidence interval is [−0.54, −0.31].
+
+- **What this means:** CRMHL students' stigma is very likely between 0.31 and 0.54 points lower, and the range is nowhere near 0.
+- **Why it helps:** it's almost identical to the t-test's interval. When a formula's assumptions hold, both agree; when they don't, the bootstrap still works.
 :::
 
 ::: {.qread}
@@ -283,7 +294,9 @@ The bootstrap shows uncertainty. Next: shuffling labels tests 'no effect.'
 
 :::: {.qpage}
 ::: {.qstep}
-If the program did nothing, the condition labels are meaningless. **Shuffle them**, recompute the difference, repeat 5,000 times. That's what "no effect" looks like. (You saw this in Chapter 10.)
+If the program did nothing, the condition labels would be meaningless. So **shuffle them**, recompute the difference, and repeat 5,000 times.
+
+- **What this means:** the shuffled differences show what "no effect" looks like. (You saw this in Chapter 10.)
 :::
 
 ::: {.qwhy}
@@ -304,7 +317,9 @@ Do CRMHL students visit the counselor more?
 :::
 
 ::: {.qstep}
-CRMHL students averaged 0.17 more visits, but 40% of shuffles gave a gap at least that big: *p* = 0.40. A gap that common under pure luck isn't convincing.
+CRMHL students averaged 0.17 more visits, but 40% of shuffles gave a gap at least that big: p-value = 0.40.
+
+- **What this means:** a gap that common under pure luck isn't convincing evidence that the program changed counselor visits.
 :::
 
 ::: {.qformula}
@@ -351,21 +366,29 @@ Next: a third resampling idea, judging predictions on new people.
 
 :::: {.qpage}
 ::: {.qstep}
-How well will a model predict **new** students? Judging it on the students it learned from is like studying with the answer key: you'll think you're ready.
+How well will a model predict **new** students?
+
+- **The problem:** judging it on the students it learned from is like studying with the answer key: you'll think you're ready when you aren't.
 :::
 
 ::: {.qstep}
-**5-fold cross-validation**: split the data into 5 parts. Fit on 4, test on the 5th. Rotate until every part has been the test once.
+**The fix: 5-fold cross-validation.** Split the data into 5 parts. Fit the model on 4 parts and test it on the 5th. Rotate until every part has been the test once.
+
+- **Why it helps:** every prediction is made on students the model hadn't seen.
 
 
 
 ![](figures/ch19-p5-1.png)
 
 
+
 :::
 
 ::: {.qstep}
-The prediction error on students the model **hadn't seen** was 1.159, slightly worse than the 1.157 it scores on its own training data. That honest number is what to expect with new students.
+The prediction error on students the model **hadn't seen** was 1.159 points, slightly worse than the 1.157 it scores on its own training data.
+
+- **What this means:** expect predictions for new students to miss by about 1.2 points on the 1–7 scale.
+- **Why it helps:** that honest number is what you'd actually get with new students.
 :::
 
 
@@ -386,15 +409,19 @@ Last page: what resampling can't fix.
 
 :::: {.qpage}
 ::: {.qstep}
-**Garbage in, garbage out.** The bootstrap can't fix a biased sample: it only resamples what you have.
+**Garbage in, garbage out.** The bootstrap only resamples what you have.
+
+- **What this means:** it can't fix a biased sample.
 :::
 
 ::: {.qstep}
-**Tiny samples and extremes.** With 5 students, or for the maximum of a sample, bootstrap CIs can be badly off.
+**Tiny samples and extremes.** With 5 students, or for the maximum of a sample, bootstrap intervals can be badly off.
 :::
 
 ::: {.qstep}
-**Respect the design.** Resample (or shuffle) whole **schools** when schools were sampled or randomized, not individual students.
+**Respect the design.** When whole **schools** were sampled or randomized, resample (or shuffle) whole schools, not individual students.
+
+- **Why it matters:** otherwise the interval is too narrow, just like an ordinary test that ignores schools.
 :::
 
 ::: {.qnote}

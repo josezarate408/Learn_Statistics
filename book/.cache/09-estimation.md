@@ -29,6 +29,7 @@ Chapter 8 described chance. Now we use it to ask how close a sample's answer is 
 
 
 
+
 ::: {.qproblem}
 **How much do middle school students like ours really sleep?** We can't measure everyone, so we'll estimate it from a sample and say how sure we are.
 :::
@@ -44,7 +45,10 @@ Let's **pretend** our 600 students are the whole population, so we know the trut
 :::
 
 ::: {.qstep}
-One sample of 25 gave a mean of 7.87. Another gave 7.99. Another 7.76. Every sample tells a slightly different story, just by luck of who got picked.
+One sample of 25 gave a mean of 7.87 hours. Another gave 7.99. Another 7.76.
+
+- **What this means:** every sample tells a slightly different story, just by the luck of who got picked.
+- **The problem:** in real life you only get **one** sample. How far off might it be?
 :::
 
 ::: {.qnote}
@@ -78,7 +82,10 @@ Take 4,000 samples of 25, compute each mean, and pile them up:
 :::
 
 ::: {.qstep}
-This pile is the **sampling distribution**: every mean you *could* have gotten. Two things to notice: it's **centered on the truth** (no bias), and it's **much narrower** than individual students (SD 0.23 vs 1.19). Averages are calmer than individuals.
+This pile is the **sampling distribution**: every mean you *could* have gotten.
+
+- **What this means:** it's **centered on the truth** (samples aren't biased up or down), and it's **much narrower** than the spread of individual students (SD 0.23 vs 1.19).
+- **Why it helps:** averages are calmer than individuals, so one sample mean is usually close to the truth.
 :::
 
 
@@ -98,9 +105,10 @@ The pile has a spread. Next: measure it with one number, the standard error.
 
 :::: {.qpage}
 ::: {.qstep}
-The spread of that pile is the **standard error** (SE (standard error)): the typical distance between a sample's estimate and the truth. You don't need 4,000 samples to find it:
+The spread of that pile has a name: the **standard error**. It's the typical distance between a sample's average and the truth. You don't need 4,000 samples to find it: **SE (standard error) = SD ÷ √n** = 1.19 ÷ √25 = **0.237** hours.
 
-**SE (standard error) = SD ÷ √n** = 1.19 ÷ √25 = **0.237**
+- **What this means:** a sample of 25 students usually lands within about 0.24 hours of the true average.
+- **Why it helps:** it puts a size on the luck of sampling, from just one sample.
 :::
 
 ::: {.qformula}
@@ -155,7 +163,10 @@ Counselor visits are wildly skewed. But look at the **means** of samples of 30:
 :::
 
 ::: {.qstep}
-The **central limit theorem**: whatever the shape of the data, **averages of enough values** form a bell curve. That's why the normal curve shows up everywhere in statistics, even when the data themselves aren't normal.
+This is the **central limit theorem**: whatever shape the data have, **averages of enough values** pile up in a bell curve.
+
+- **What this means:** even though counselor visits are lopsided, their sample averages are bell-shaped.
+- **Why it helps:** it's why the bell curve (and the tests built on it) works even when the data themselves aren't bell-shaped.
 :::
 
 ::: {.qnote}
@@ -189,7 +200,10 @@ Means are bell-shaped. Next: turn that into a range that catches the truth.
 
 :::: {.qpage}
 ::: {.qstep}
-Since 95% of sample means land within about **2 SE (standard error)** of the truth, the interval **estimate ± 2 SE (standard error)** catches the truth about 95% of the time. That's a **95% confidence interval**.
+About 95% of sample means land within **2 standard errors** of the truth. So if you go 2 SEs either way from your estimate, you'll catch the truth about 95% of the time. That range, **estimate ± 2 SE (standard error)**, is a **95% confidence interval**.
+
+- **What this means:** it's a range of believable values for the true average.
+- **Why it helps:** a single number hides its uncertainty; a range shows it.
 
 
 
@@ -204,6 +218,7 @@ t.test(survey$sleep_hrs)$conf.int
 attr(,"conf.level")
 [1] 0.95
 ```
+
 
 
 :::
@@ -393,11 +408,12 @@ About 2 SEs either side: **7.82 to 8.01** hours.
 
 
 ::: {.qstep}
-"95% confident" is about the **method**. Here are 100 intervals from 100 samples of 30. About 95 catch the true mean (blue); about 5 miss (orange):
+**Watch out:** "95% confident" describes the **method**, not one interval. Here are 100 intervals from 100 samples of 30. About 95 catch the true mean (blue) and about 5 miss (orange):
 
 
 
 ![](figures/ch09-p5-1.png)
+
 
 
 :::
@@ -423,11 +439,18 @@ We have intervals. Next: what makes them narrower, and the t distribution for sm
 
 :::: {.qpage}
 ::: {.qstep}
-An interval gets **narrower** with **more data**, **less spread** in the data, or **less confidence** (a 90% interval is narrower than a 95%).
+An interval gets **narrower** (more precise) with:
+
+- **more data** (the standard error shrinks);
+- **less spread** in the data;
+- **less confidence** (a 90% interval is narrower than a 95% one, but misses more often).
 :::
 
 ::: {.qstep}
-We estimate the SD from the sample, which adds extra uncertainty, so we use the **t distribution** instead of the normal. Its tails are heavier, especially for small samples:
+We have to estimate the SD from the sample too, which adds a little extra uncertainty. So instead of the normal curve we use the **t distribution**, which has heavier tails for small samples.
+
+- **What this means:** the multiplier is about **2.78** with 5 students, **2.05** with 30, and **1.96** with 1,000.
+- **Why it helps:** small samples get the wider intervals they deserve; with big samples, it hardly matters.
 
 
 
@@ -435,7 +458,6 @@ We estimate the SD from the sample, which adds extra uncertainty, so we use the 
 
 
 
-The multiplier is about **2.78** with 5 students, **2.05** with 30, and **1.96** with 1,000.
 :::
 
 
@@ -456,7 +478,7 @@ Means are covered. Next: intervals for percentages, and how many people you need
 
 :::: {.qpage}
 ::: {.qstep}
-179 of 564 students sought help: **p̂ = 0.317**. Its SE (standard error) is √(p̂(1 − p̂) ÷ n), and `prop.test()` gives a good interval:
+179 of 564 students sought help, so the sample proportion is **p̂ = 0.317** (about 32%). Its standard error is √(p̂(1 − p̂) ÷ n), and `prop.test()` gives a good interval:
 
 
 
@@ -471,6 +493,7 @@ prop.test(179, 564, correct = FALSE)$conf.int
 attr(,"conf.level")
 [1] 0.95
 ```
+
 
 
 :::
@@ -508,7 +531,10 @@ $$\hat{p} \pm 1.96 \sqrt{\frac{\hat{p}(1 - \hat{p})}{n}}$$
 :::
 
 ::: {.qstep}
-**How many people do you need?** For a poll with a margin of error of ±3 points: n = 1.96² × 0.5 × 0.5 ÷ 0.03² ≈ **1,068**. That's why national polls survey about 1,000 people.
+**How many people do you need?** For a poll with a margin of error of ±3 percentage points: n = 1.96² × 0.5 × 0.5 ÷ 0.03² ≈ **1,068**.
+
+- **What this means:** to pin a percentage down to ±3 points, you need about 1,000 people.
+- **Why it helps:** it's why national polls survey about 1,000 people.
 :::
 
 
@@ -556,7 +582,10 @@ quantile(boot_medians, c(0.025, 0.975))
 :::
 
 ::: {.qstep}
-That's the **bootstrap**: treat your sample as a stand-in for the population. Chapter 19 covers it in depth.
+That's the **bootstrap**: treat your sample as a stand-in for the population and resample from it.
+
+- **What this means:** the middle 95% of those resampled medians is a 95% confidence interval for the median.
+- **Why it helps:** it works for statistics that have no simple formula. Chapter 19 covers it in depth.
 :::
 
 

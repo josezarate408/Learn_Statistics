@@ -20,8 +20,9 @@ Chapter 4 got the data into R. Now we describe it: the middle, the spread, the s
 | p-value (*p*) | how often luck alone would give a result at least this big if nothing were going on. Small (below .05) = luck is a poor explanation. |
 | CI (confidence interval) | a range of believable values for the true effect, usually 95%. |
 | *r* (correlation) | how strongly two numbers move together, from −1 to +1. |
-| *M* and *SD* | APA's abbreviations for mean and standard deviation. |
 :::
+
+
 
 
 
@@ -42,7 +43,10 @@ A principal asks: **"In one minute, describe our students' sleep, and tell me wh
 
 :::: {.qpage}
 ::: {.qstep}
-Five quiz scores: 4, 6, 7, 7, 9. The **mean** adds them up and divides by how many: (4 + 6 + 7 + 7 + 9) ÷ 5 = **6.6**.
+Five quiz scores: 4, 6, 7, 7, 9. Add them up and divide by how many: (4 + 6 + 7 + 7 + 9) ÷ 5 = **6.6**. That's the **mean**.
+
+- **What this means:** if every student had scored the same, they'd each have 6.6.
+- **Why it helps:** one number stands in for the whole group.
 :::
 
 ::: {.qformula}
@@ -86,7 +90,10 @@ The mean is the balance point, but outliers can tip it. Next: the median, which 
 
 :::: {.qpage}
 ::: {.qstep}
-The **median** is the **middle** value when you line them up: 4, 6, **7**, 7, 9 → 7. With an even count, average the two middle ones.
+Line the scores up and take the **middle** one: 4, 6, **7**, 7, 9. The **median** is 7. (With an even count, average the two middle ones.)
+
+- **What this means:** half the students scored 7 or less, and half scored 7 or more.
+- **Why it helps:** a few extreme scores can't pull it around.
 :::
 
 ::: {.qformula}
@@ -99,17 +106,19 @@ $$\text{median position} = \frac{n + 1}{2}$$
 :::
 
 ::: {.qstep}
-A few extreme values drag the mean, but not the median. Counselor visits: most students had 0 or 1, a few had 15+:
+Counselor visits show why that matters: most students had 0 or 1 visits, but a few had 15 or more.
 
 
 
 ![](figures/ch05-p2-1.png)
 
 
+
 :::
 
 ::: {.qstep}
-Like average income in a room when a billionaire walks in: the mean jumps, the median barely moves. **Skewed data or outliers → report the median.** Symmetric data → the mean is fine (and they'll be close).
+- **What this means:** the few students with many visits drag the mean up, but the median stays with the typical student. Think of average income in a room when a billionaire walks in: the mean jumps, the median barely moves.
+- **The rule:** skewed data or outliers → report the **median**. Roughly symmetric data → the mean is fine (the two will be close).
 :::
 
 ::: {.qnote}
@@ -133,15 +142,18 @@ We've found the middle. Next: how spread out are the numbers?
 
 :::: {.qpage}
 ::: {.qstep}
-Two classes can share a mean but differ wildly in spread. The **range** is max − min: simple, but one outlier wrecks it.
+Two classes can have the same mean but be spread out very differently. The simplest measure of spread is the **range**: biggest minus smallest.
+
+- **The problem:** one unusual student can wreck it.
 :::
 
 ::: {.qstep}
-The **interquartile range (IQR)** is the spread of the **middle half**. A **box plot** shows it as the box:
+The **interquartile range (IQR)** fixes that by looking only at the **middle half** of students. A **box plot** draws it as the box:
 
 
 
 ![](figures/ch05-p3-1.png)
+
 
 
 :::
@@ -157,7 +169,8 @@ $$IQR = Q_3 - Q_1$$
 :::
 
 ::: {.qstep}
-The box runs from the 25th to the 75th **percentile**; the line inside is the median; the whiskers reach the rest (dots beyond are possible outliers). In R: `IQR(survey$sleep_hrs)`.
+- **What this means:** the box runs from the 25th to the 75th percentile, so half of all students sit inside it. The line in the box is the median; the whiskers reach the rest, and dots beyond them are possible outliers.
+- **Why it helps:** one extreme student can't stretch the box. In R: `IQR(survey$sleep_hrs)`.
 :::
 
 
@@ -187,7 +200,14 @@ How far is each score from the mean, **typically**? For 4, 6, 7, 7, 9 (mean 6.6)
 :::
 
 ::: {.qstep}
-Square each distance (so negatives don't cancel), average them (dividing by *n* − 1) and you get the **variance**: 3.30. Take its square root to get back to the original units: the **standard deviation** *SD* = **1.82** points.
+Square each distance (so negatives don't cancel out) and average them, dividing by *n* − 1. That's the **variance**: 3.30.
+
+- **The problem:** it's in *squared* points, a unit nobody can picture.
+
+So take the square root to get back to points. That's the **standard deviation**, SD = **1.82** points.
+
+- **What this means:** a typical score is about 1.8 points away from the mean.
+- **Why it helps:** it's in the same units as the scores.
 :::
 
 ::: {.qformula}
@@ -198,14 +218,17 @@ $$s = \sqrt{s^2}$$
 | Symbol | Means | Quiz |
 |---|---|---|
 | $x - \bar{x}$ | each value's distance from the mean | −2.6, −0.6, 0.4, 0.4, 2.4 |
-| $(x - \bar{x})^2$ | squared, so negatives don't cancel | sum = 11.2 |
+| $(x - \bar{x})^2$ | squared, so negatives don't cancel | 6.76 + 0.36 + 0.16 + 0.16 + 5.76 = 13.2 |
 | $n - 1$ | one less than the number of values | 4 |
-| $s^2$ | the variance | 11.2 ÷ 4 = 2.8 |
-| $s$ | the standard deviation, back in the original units | √2.8 = 1.82 |
+| $s^2$ | the variance | 13.2 ÷ 4 = 3.3 |
+| $s$ | the standard deviation, back in the original units | √3.3 = 1.82 |
 :::
 
 ::: {.qstep}
-In R: `sd(survey$sleep_hrs)` = 1.19 hours. A typical student is about 1.2 hours from the average. For roughly bell-shaped data, about **two-thirds** fall within 1 SD of the mean and **95%** within 2 SD.
+In R: `sd(survey$sleep_hrs)` = **1.19** hours.
+
+- **What this means:** a typical student sleeps about 1.2 hours more or less than the average.
+- **Why it helps:** for roughly bell-shaped data, about **two-thirds** of students fall within 1 SD of the mean and **95%** within 2 SDs. Two numbers (mean and SD) let you picture the whole group.
 :::
 
 ::: {.qnote}
@@ -229,17 +252,24 @@ Center and spread aren't the whole story. Next: the shape of the data.
 
 :::: {.qpage}
 ::: {.qstep}
+**Skew** tells you which side has the long **tail**.
+
+- **What this means:** counselor visits are **right-skewed**: most students are near 0, with a long tail of a few students with many visits. Scores on an easy quiz are often **left-skewed**: most near the top, with a tail of low scores.
+- **Why it matters:** skew is your signal to report the median instead of the mean.
+
 
 
 ![](figures/ch05-p5-1.png)
 
 
 
-**Skew** names the side of the long **tail**. Counselor visits are **right-skewed**: a long tail of a few students with many visits. Test scores on an easy quiz are often **left-skewed**.
 :::
 
 ::: {.qstep}
-**Kurtosis** describes how heavy the tails are compared with a bell curve: more extreme values than expected = high kurtosis. Both come from `psych::describe()`.
+**Kurtosis** describes how heavy the tails are compared with a bell curve.
+
+- **What this means:** high kurtosis = more extreme values than a bell curve would have.
+- **Why it helps:** it warns you that outliers may be common. Both skew and kurtosis come from `psych::describe()`.
 :::
 
 
@@ -279,7 +309,13 @@ stigma_post 564 2.65 0.72   2.75 1.0   5 0.04
 :::
 
 ::: {.qstep}
-Read each row: **n** (how many answered; check it!), the middle (**mean**, **median**), the spread (**sd**, **min**, **max**) and the shape (**skew**). Stigma has fewer than 600 because some students skipped it.
+Read each row from left to right:
+
+- **n:** how many students answered. Check it first: stigma has fewer than 600 because some students skipped it.
+- **mean** and **median:** the middle.
+- **sd**, **min**, **max:** the spread.
+- **skew:** the shape.
+- **Why it helps:** one table summarizes every variable at once.
 :::
 
 
@@ -299,13 +335,15 @@ You can describe one variable. Next: compare values measured on different scales
 
 :::: {.qpage}
 ::: {.qstep}
-Is 9 hours of sleep a lot? A **z-score** says how many SDs a value is from the mean:
+Is 9 hours of sleep a lot? A **z-score** answers by counting SDs from the mean: z = (value − mean) ÷ SD = (9 − 7.91) ÷ 1.19 = **0.92**.
 
-z = (value − mean) ÷ SD = (9 − 7.91) ÷ 1.19 = **0.92**
+- **What this means:** 9 hours is about 0.9 SDs above the average, more than most students get.
+- **The problem it solves:** "9 hours" alone doesn't tell you whether that's typical.
 
 
 
 ![](figures/ch05-p7-1.png)
+
 
 
 :::
@@ -322,7 +360,7 @@ $$z = \frac{x - \bar{x}}{s}$$
 :::
 
 ::: {.qstep}
-z-scores put different scales on one ruler: a student who's z = +1 in math and z = −0.5 in reading is relatively stronger in math, even if the tests had different point totals. In R: `scale(x)`.
+- **Why it helps:** z-scores put different scales on one ruler. A student who's z = +1 in math and z = −0.5 in reading is relatively stronger in math, even if the two tests had different point totals. In R: `scale(x)`.
 :::
 
 
@@ -342,11 +380,12 @@ z-scores put variables on one ruler. Next: how two variables move together.
 
 :::: {.qpage}
 ::: {.qstep}
-The **correlation** *r* (the correlation) summarizes how two numeric variables move together, from −1 to +1:
+The **correlation**, written r, summarizes how two number variables move together, on a scale from −1 to +1:
 
 
 
 ![](figures/ch05-p8-1.png)
+
 
 
 :::
@@ -438,7 +477,7 @@ The same Pearson-vs-Spearman comparison catches this: Spearman uses ranks, so ou
 
 Check the design: one row per student. Students are grouped in 20 schools.
 
-**What we found:** One row per student. Schools make students slightly alike, which mostly affects the p-value of *r* (the correlation), not *r* itself.
+**What we found:** One row per student. Schools make students slightly alike, which mostly affects the p-value of *r* (the correlation), not *r* (the correlation) itself.
 
 **If it fails:** Use a multilevel model (Chapter 20) when you need an honest p-value.
 :::
@@ -446,7 +485,7 @@ Check the design: one row per student. Students are grouped in 20 schools.
 ::: {.qa}
 [Roughly normal, only for the p-value]{.qa-t}
 
-**What it means:** Both variables are roughly bell-shaped. This matters only for `cor.test()`'s p-value and confidence interval, not for *r* itself.
+**What it means:** Both variables are roughly bell-shaped. This matters only for `cor.test()`'s p-value and confidence interval, not for *r* (the correlation) itself.
 
 **Why it matters:** The p-value formula assumes bell shapes. With hundreds of students, the central limit theorem makes this nearly irrelevant.
 
@@ -469,7 +508,11 @@ Look at each variable's histogram (Chapter 6).
 
 
 ::: {.qstep}
-**Sign** = direction (minus: one goes up as the other goes down). **Size** = strength (near 0 = none, near ±1 = a tight line). Stigma and willingness to seek help: *r* (the correlation) = −0.44, a moderate negative relationship.
+Stigma and willingness to seek help: r = **−0.44**.
+
+- **What the sign means:** minus = as one goes up, the other goes down. Students with more stigma tend to be less willing.
+- **What the size means:** near 0 = no link; near ±1 = the dots form a tight line. −0.44 is a moderate link.
+- **Watch out:** a correlation shows that two things move together, not that one causes the other.
 :::
 
 ::: {.qformula}
@@ -562,7 +605,10 @@ Last page: a sturdier correlation, and how to handle missing values.
 
 :::: {.qpage}
 ::: {.qstep}
-**Spearman's correlation** uses **ranks** instead of raw values (1st, 2nd, 3rd…). It's sturdier with skewed data or outliers, and it catches any steady up-or-down pattern, not just straight lines: `cor(x, y, method = "spearman")`.
+**Spearman's correlation** uses **ranks** (1st, 2nd, 3rd…) instead of the raw values: `cor(x, y, method = "spearman")`.
+
+- **What this means:** it only cares about order, not exact distances.
+- **Why it helps:** it's sturdier with skewed data or outliers, and it catches any steady up-or-down pattern, not just straight lines.
 :::
 
 ::: {.qwhy}
@@ -576,10 +622,11 @@ Last page: a sturdier correlation, and how to handle missing values.
 
 
 ::: {.qstep}
-**Missing values** break most summaries. Tell R what to do:
+**Missing values** (NA in R) break most summaries: a single NA makes `mean()` return NA. Tell R what to do:
 
-- `mean(x, na.rm = TRUE)` skips NAs.
-- `cor(x, y, use = "complete.obs")` uses students who answered both.
+- `mean(x, na.rm = TRUE)` skips the NAs.
+- `cor(x, y, use = "complete.obs")` uses only students who answered both.
+- **Watch out:** always report how many students were left out.
 :::
 
 ::: {.qnote}

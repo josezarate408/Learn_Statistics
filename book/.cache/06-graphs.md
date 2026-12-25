@@ -84,12 +84,21 @@ ggplot(survey, aes(x = sleep_hrs)) +
 :::
 
 ::: {.qstep}
-**Bin width changes the story.** Too wide hides detail; too narrow looks like noise. Try two or three widths.
+**Bin width changes the story.**
+
+- **The problem:** bins that are too wide hide detail; bins that are too narrow look like noise.
+- **The fix:** try two or three widths before you decide what the shape is.
 :::
 
 
 ::: {.qstep}
-Describe it in words: **center** (around 8 hours), **spread** (mostly 6 to 10), **shape** (roughly symmetric, one peak) and **unusual values** (a few under 5).
+Describe it in words, in four parts:
+
+- **Center:** around 8 hours.
+- **Spread:** mostly 6 to 10 hours.
+- **Shape:** roughly symmetric, with one peak.
+- **Unusual values:** a few students under 5 hours.
+- **Why it helps:** these four words turn a picture into a sentence anyone can follow.
 :::
 
 
@@ -109,7 +118,7 @@ Histograms show one group's shape. Next: box plots compare groups side by side.
 
 :::: {.qpage}
 ::: {.qstep}
-A box plot shows the median, the middle half and the extremes for each group, side by side. Add the dots so readers see the **real data**:
+A box plot shows each group's median, middle half and extremes, side by side. Add the dots so readers see the **real data**:
 
 
 
@@ -139,6 +148,9 @@ Warning: Removed 36 rows containing missing values
 ![](figures/ch06-p3-1.png)
 
 
+
+- **What this means:** if one group's box sits higher, its typical student scores higher.
+- **Why the dots help:** a box can hide how many students there are and how they're spread.
 :::
 
 
@@ -320,7 +332,7 @@ You can draw anything now. Next: how graphs can mislead, so you don't.
 
 :::: {.qpage}
 ::: {.qstep}
-The same 4-point change, twice:
+The same 4-point change, shown twice:
 
 
 
@@ -328,11 +340,17 @@ The same 4-point change, twice:
 
 
 
-A cut-off axis is like a photo taken from a low angle: a short person looks like a giant.
+- **What this means:** cutting off the bottom of the axis makes a small change look huge, like a photo taken from a low angle that makes a short person look like a giant.
+- **The fix:** start bar charts at 0.
 :::
 
 ::: {.qstep}
-Also watch for: **cherry-picked time ranges**, **two y-axes** (any two lines can look linked), **3-D and pie charts** (we judge angles badly), and **means without spread** (bars can hide that groups overlap almost completely).
+Also watch for:
+
+- **cherry-picked time ranges** (showing only the part that tells your story);
+- **two y-axes** (any two lines can be made to look linked);
+- **3-D and pie charts** (we judge angles and depth badly);
+- **means without spread** (bars can hide that groups overlap almost completely).
 :::
 
 
@@ -352,7 +370,13 @@ Last page: make your graph easy to read, then save it.
 
 :::: {.qpage}
 ::: {.qstep}
-Readable graphs have **clear labels with units**, a **sensible order**, **few colors** (and readable without color), and a **title that says the finding** ("CRMHL students reported less stigma"), not just the variables.
+Readable graphs have:
+
+- **clear labels with units**;
+- a **sensible order**;
+- **few colors** (and still readable without color);
+- a **title that says the finding** ("CRMHL students reported less stigma"), not just the variable names.
+- **Why it helps:** readers get the point in a glance.
 :::
 
 ::: {.qstep}

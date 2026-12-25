@@ -28,6 +28,7 @@ Chapter 20 modeled the structure. Now the data's flaws: missing answers and impe
 
 
 
+
 ::: {.qproblem}
 **Can we trust the program effect, given that some students skipped questions and stigma is measured with an imperfect scale?**
 :::
@@ -49,7 +50,9 @@ Count the holes in every variable:
 :::
 
 ::: {.qstep}
-Only **89%** of students have every answer. Dropping everyone with any hole ("complete-case analysis") would throw away 11% of the sample, and maybe not a random 11%.
+Only **89%** of students have every answer.
+
+- **The problem:** dropping everyone with any gap ("complete-case analysis") would throw away 11% of the sample, and maybe not a random 11%.
 :::
 
 
@@ -115,7 +118,10 @@ Compare the students who skipped the willingness question with those who answere
 :::
 
 ::: {.qstep}
-Students who skipped had **less family support**. So the missingness isn't pure chance, but it's linked to something we **measured**, which points toward **MAR**: fixable, if we use family support when filling the holes.
+Students who skipped had **less family support**.
+
+- **What this means:** the gaps aren't pure chance, but they're linked to something we **measured**. That points toward **MAR**.
+- **Why it helps:** MAR is fixable, as long as we use family support when filling the gaps.
 :::
 
 
@@ -145,7 +151,9 @@ We know who. Next: the tempting fixes to avoid.
 :::
 
 ::: {.qstep}
-The class looks full, but everyone looks more alike: the SD drops from 1.295 to 1.222, correlations weaken, and results look **more certain than they are**.
+The class looks full, but everyone looks more alike: the SD drops from 1.295 to 1.222.
+
+- **The problem:** correlations weaken, and results look **more certain than they are**.
 :::
 
 ::: {.qnote}
@@ -284,7 +292,10 @@ round(mean(!complete.cases(vars)) * 100, 1)   # % of students with a gap
 
 
 ::: {.qstep}
-The spread **between** the 20 answers captures our uncertainty about the missing values, so standard errors stay honest. Here the program effect on willingness is 0.63 (SE (standard error) 0.11) after imputation.
+The spread **between** the 20 answers captures our uncertainty about the missing values.
+
+- **What this means:** standard errors stay honest. Here the program effect on willingness is 0.63 (standard error 0.11) after imputation.
+- **Why it helps:** we keep every student and still get honest uncertainty.
 :::
 
 
@@ -341,7 +352,10 @@ Stigma was measured with **four items**. Think of four friends rating the same m
 :::
 
 ::: {.qstep}
-**Cronbach's alpha** sums up how much the items agree. Ours is **α = 0.82**. About .70 or above is usually acceptable; above .90 can mean the items are near-copies.
+**Cronbach's alpha** sums up how much the items agree. Ours is **α = 0.82**.
+
+- **What this means:** the four items mostly agree, so their average is a trustworthy stigma score (about .70 or above is usually acceptable).
+- **Watch out:** above .90 can mean the items are near-copies of each other.
 :::
 
 
@@ -552,7 +566,10 @@ Count the complete answers.
 
 
 ::: {.qstep}
-**Fit indices** say whether one factor explains how the items correlate. Ours: CFI = 1.000 (good above .95), RMSEA = 0.000 (good below .06), SRMR = 0.004 (good below .08). The one-factor model fits very well.
+**Fit indices** say whether one factor explains how the items go together. Ours: CFI = 1.000 (good above .95), SRMR = 0.004 (good below .08), RMSEA = 0.000.
+
+- **What this means:** the one-factor model fits very well: one hidden "stigma" explains all four answers.
+- **Watch out:** with only 4 items, RMSEA is unreliable, so lean on CFI and SRMR (see the assumptions card).
 :::
 
 ::: {.qformula}
@@ -695,9 +712,11 @@ round(fitMeasures(sem_fit, c("cfi", "rmsea", "srmr")), 3)
 
 
 ::: {.qstep}
-Follow the dominoes. **a** is negative: the program **lowers** stigma. **b** is negative: more stigma, less willingness, so **less** stigma means **more** willingness. Two "downs" make an "up":
+Follow the dominoes. **a** is negative: the program **lowers** stigma. **b** is negative: more stigma means less willingness, so **less** stigma means **more** willingness.
 
-**indirect effect** = a × b = −0.43 × −0.91 = **0.39**, 95% CI (confidence interval) [0.26, 0.52].
+Two "downs" make an "up": **indirect effect** = a × b = −0.43 × −0.91 = **0.39**, 95% confidence interval [0.26, 0.52].
+
+- **What this means:** part of the program's effect on willingness travels through lowering stigma.
 :::
 
 ::: {.qformula}

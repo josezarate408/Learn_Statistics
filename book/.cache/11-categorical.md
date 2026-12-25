@@ -30,6 +30,7 @@ Chapter 10 tested means. Many outcomes are categories instead (sought help: yes 
 
 
 
+
 ::: {.qproblem}
 Lower stigma is good, but **did the program change what students actually did: did more of them seek help from a counselor?** That's a yes/no outcome, so we work with counts.
 :::
@@ -41,11 +42,14 @@ Lower stigma is good, but **did the program change what students actually did: d
 
 :::: {.qpage}
 ::: {.qstep}
-District records say about **25%** of students seek help from a counselor each year. In our sample, **179 of 564** did: **31.7%**. Real increase, or luck?
+District records say about **25%** of students seek help from a counselor each year. In our sample, **179 of 564** did: **31.7%**.
+
+- **The question:** is 31.7% a real increase over 25%, or just luck?
 
 
 
 ![](figures/ch11-p1-1.png)
+
 
 
 :::
@@ -60,7 +64,10 @@ District records say about **25%** of students seek help from a counselor each y
 :::
 
 ::: {.qstep}
-Think of a basketball player who usually makes **25%** of their three-pointers and this season is hitting **31.7%**. Hot streak or real improvement? Same logic as Chapter 10: signal ÷ noise. The gap is 6.7 points and the noise (SE (standard error)) is 1.8 points, so *z* (the z-score) ≈ **3.7**, and *p* < .001.
+Think of a basketball player who usually makes **25%** of their three-pointers and this season is hitting **31.7%**. Hot streak or real improvement? Same logic as Chapter 10: signal ÷ noise.
+
+- **What R gives you:** the gap is 6.7 points and the noise (standard error) is 1.8 points, so z ≈ **3.7** and the p-value is below .001.
+- **What this means:** the gap is almost 4 times bigger than luck usually makes, so a jump this big would almost never happen by chance.
 :::
 
 ::: {.qformula}
@@ -93,7 +100,7 @@ $$SE = \sqrt{\frac{p_0(1 - p_0)}{n}}$$
 :::
 
 ::: {.qstep}
-The error bar (95% CI (confidence interval)) sits entirely above 25%. That's the picture of a significant result.
+**Why it helps to look:** the error bar (the 95% confidence interval) sits entirely above 25%. That's what a significant result looks like.
 :::
 
 
@@ -130,7 +137,10 @@ Did more students seek help in CRMHL schools? <span class="k-odds">110 of 283</s
 :::
 
 ::: {.qstep}
-`prop.test()` tests whether that 14-point gap is bigger than luck: *z* (the z-score) ≈ 3.7, *p* < .001. The two error bars barely overlap.
+`prop.test()` checks whether that 14-point gap is bigger than luck: z ≈ 3.7, p-value below .001.
+
+- **What this means:** about 14 more students in every 100 sought help in CRMHL schools, and luck almost never makes a gap that big.
+- **Why the picture helps:** the two error bars barely overlap.
 :::
 
 ::: {.qformula}
@@ -185,11 +195,10 @@ Picture a bag of candy. The company promises equal colors, so in 60 candies you 
 :::
 
 ::: {.qstep}
-For each color, square the miss and divide by what you expected. Then add them up:
+For each color, square the miss and divide by what you expected. Then add them up: χ² (chi-square) = (25−20)²/20 + (20−20)²/20 + (15−20)²/20 = 1.25 + 0 + 1.25 = **2.5**
 
-χ² (chi-square) = (25−20)²/20 + (20−20)²/20 + (15−20)²/20 = 1.25 + 0 + 1.25 = **2.5**
-
-Squaring makes every miss count as positive. Dividing by "expected" makes a miss of 5 a big deal when you expected 20, and tiny when you expected 2,000.
+- **Why square?** So every miss counts as positive.
+- **Why divide by "expected"?** A miss of 5 is a big deal when you expected 20, and tiny when you expected 2,000.
 :::
 
 ::: {.qformula}
@@ -204,7 +213,10 @@ $$\chi^2 = \sum \frac{(O - E)^2}{E}$$
 :::
 
 ::: {.qstep}
-**Small χ² (chi-square)**: the bag matches the promise. **Big χ² (chi-square)**: it doesn't. The p-value tells you how often luck gives a χ² (chi-square) this big. Here 2.5 is small (*p* = .29), so this bag could easily be a fair one.
+Now read the result:
+
+- **What this means:** a **small** χ² says the bag matches the promise; a **big** χ² says it doesn't.
+- **The problem:** is 2.5 big or small? The **p-value** answers that: it's how often luck gives a χ² this big. Here p = .29, so this bag could easily be a fair one.
 :::
 
 ::: {.qnote}
@@ -245,7 +257,10 @@ Does our sample's mix of home languages match the district's? The district says 
 :::
 
 ::: {.qstep}
-Add up (saw − expected)² ÷ expected across the five languages: χ²(4) = 9.78, *p* (the p-value) = 0.044. The **df (degrees of freedom)** is the number of categories minus 1.
+Add up (saw − expected)² ÷ expected across the five languages: χ²(4) = 9.78, p-value = 0.044.
+
+- **What this means:** our sample's mix of languages differs from the district's by more than luck would explain.
+- **The df (degrees of freedom)** is the number of categories minus 1: once you know four of the five counts, the fifth is fixed.
 :::
 
 ::: {.qformula}
@@ -276,7 +291,7 @@ $$E = N \times \text{expected share}$$
 :::
 
 ::: {.qstep}
-Look at the bars to see **where** the sample differs from the district. The test only says *whether*; the picture says *where*.
+- **Why the picture helps:** the test only says **whether** the sample differs from the district. The bars show **where**.
 :::
 
 
@@ -313,11 +328,12 @@ Is **condition** related to **seeking help**? Make a table of counts:
 :::
 
 ::: {.qstep}
-If the two were **unrelated**, both groups would seek help at the overall rate (31.7%). That gives the **expected** count in each cell:
+If the two were **unrelated**, both groups would seek help at the same overall rate (31.7%). Multiply that rate by each group's size to get the **expected** count in each cell:
 
 
 
 ![](figures/ch11-p5-1.png)
+
 
 
 :::
@@ -337,7 +353,10 @@ $$df = (r - 1)(c - 1)$$
 :::
 
 ::: {.qstep}
-CRMHL students sought help **more** than expected; control students **less**. Add up the four misses: χ²(1) = 13.33, *p* < .001. Condition and help-seeking **are related**.
+CRMHL students sought help **more** than expected; control students **less**. Add up the four misses: χ²(1) = 13.33, p-value below .001.
+
+- **What this means:** condition and help-seeking **are related**: knowing a student's school type tells you something about whether they sought help.
+- **The problem:** χ² (chi-square) says *that* they're related, not *where* or *how strongly*. The next two pages answer those.
 :::
 
 ::: {.qread}
@@ -406,17 +425,19 @@ They're related. Next: which cells drive it?
 
 :::: {.qpage}
 ::: {.qstep}
-χ² (chi-square) says the table differs from "unrelated," but not **where**. The **standardized residuals** tell you: each cell's miss in standard-error units.
+χ² (chi-square) says the table differs from "unrelated," but not **where**. The **standardized residuals** tell you: each cell's miss, measured in standard errors.
 
 
 
 ![](figures/ch11-p6-1.png)
 
 
+
 :::
 
 ::: {.qstep}
-Rule of thumb: beyond **±2** is a cell that stands out. Positive = more than expected; negative = fewer. Here CRMHL students seeking help is well above expected, and control students seeking help well below.
+- **What this means:** beyond **±2** is a cell that stands out. Positive = more students than expected; negative = fewer.
+- **Here:** CRMHL students who sought help are well above expected, and control students who sought help are well below.
 :::
 
 
@@ -437,15 +458,19 @@ We know where. Next: how strong is the relationship?
 
 :::: {.qpage}
 ::: {.qstep}
-χ² (chi-square) grows with sample size: double the students with the same percentages and χ² (chi-square) doubles. It's like crowd noise: a bigger stadium is louder even if each person cheers the same.
+**The problem with χ² (chi-square):** it grows with sample size. Double the students with the same percentages and χ² doubles. It's like crowd noise: a bigger stadium is louder even if each person cheers the same.
 :::
 
 ::: {.qstep}
-**Cramér's V** adjusts for the crowd. It runs from **0** (no relationship) to **1** (perfect). Ours is **V = 0.15**: a real but **small** relationship.
+**Cramér's V** fixes that by adjusting for the crowd. It runs from **0** (no relationship) to **1** (perfect). Ours is **V = 0.15**.
+
+- **What this means:** a real but **small** relationship.
+- **Why it helps:** unlike χ², you can compare it across studies of different sizes.
 
 
 
 ![](figures/ch11-p7-1.png)
+
 
 
 :::
@@ -462,7 +487,7 @@ $$V = \sqrt{\frac{\chi^2}{N \times (m - 1)}}$$
 :::
 
 ::: {.qstep}
-Always pair it with the **percentages** people understand: 39% versus 25% sought help.
+- **Why percentages help most:** always pair V with the numbers people understand: 39% versus 25% sought help.
 :::
 
 

@@ -36,6 +36,7 @@ Chapter 9 built intervals for the truth. Now we ask the yes/no question every st
 
 
 
+
 ::: {.qproblem}
 At the end of the year, CRMHL students' stigma was 0.42 points lower than control students'. **Was that a real program effect, or could luck alone produce a gap that big?**
 :::
@@ -57,11 +58,17 @@ Two groups of students, two averages. <span class="k-odds">CRMHL schools</span> 
 :::
 
 ::: {.qstep}
-But any two groups differ a little just by luck: which students happened to be in each one. So the question is: **is 0.42 bigger than luck?**
+But any two groups differ a little just by luck: which students happened to land in each one.
+
+- **The problem:** a gap of 0.42 could be a real program effect, or just luck.
+- **The question:** is 0.42 **bigger than luck** would produce?
 :::
 
 ::: {.qstep}
-Hypothesis testing works like a **courtroom**. Start by assuming innocence: the <span class="k-no">null hypothesis</span> (H~0~) says the program does **nothing**. Then ask how surprising the evidence would be if that were true. Very surprising evidence → reject "innocent."
+Hypothesis testing works like a **courtroom**. Start by assuming innocence: the <span class="k-no">null hypothesis</span> (H~0~) says the program does **nothing**. Then ask how surprising the evidence would be if that were true.
+
+- **What this means:** we don't try to prove the program works; we check whether "it does nothing" is hard to believe.
+- **The rule:** very surprising evidence → reject "innocent." 
 :::
 
 ::: {.qnote}
@@ -89,17 +96,23 @@ Picture hearing a friend at a loud concert. What matters isn't how loud your fri
 :::
 
 ::: {.qstep}
-The <span class="k-yes">signal</span> is the gap we found (0.42). The <span class="k-no">noise</span> is the **standard error**: how much a gap would wobble from sample to sample by luck alone (0.058).
+The <span class="k-yes">signal</span> is the gap we found: 0.42 points. The <span class="k-no">noise</span> is the **standard error**: how much a gap would wobble from sample to sample by luck alone (0.058 points).
+
+- **What this means:** the noise tells us how big a gap luck usually makes.
 
 
 
 ![](figures/ch10-p2-1.png)
 
 
+
 :::
 
 ::: {.qstep}
-Divide one by the other and you get the **test statistic**: *t* (the t-test value) = 0.42 ÷ 0.058 = **7.2**. The gap is about 7 times bigger than the noise. That's a loud, clear voice.
+Divide signal by noise and you get the **t-test value**: t = 0.42 ÷ 0.058 = **7.2**.
+
+- **What this means:** the gap is about 7 times bigger than the gap luck usually makes. That's a loud, clear voice over the crowd.
+- **The problem:** "7.2" still doesn't say how *unlikely* that is. The next page turns it into a chance.
 :::
 
 ::: {.qformula}
@@ -158,7 +171,10 @@ Warning: Removed 2 rows containing missing values
 :::
 
 ::: {.qstep}
-The **p-value** is the share of luck-gaps at least as big as the real one. Here: **none of 3,000**. So if the program did nothing, a gap this big would almost never happen.
+The **p-value** is the share of luck-gaps at least as big as the real one. Here: **none of 3,000**.
+
+- **What this means:** if the program did nothing, a gap this big would almost never happen.
+- **Why it helps:** it turns "how surprising?" into a number between 0 and 1. Small = surprising.
 :::
 
 ::: {.qformula}
@@ -393,9 +409,9 @@ Look at the Q-Q plot's ends or a boxplot (Chapter 6).
 ::: {.qstep}
 Read the three key lines:
 
-- **t (the t-test value) = 7.24**: signal ÷ noise. It's positive only because R subtracted control − CRMHL (control is listed first). Say the direction in words.
-- **p-value = 1.5e-12**: tiny. Write it as *p* < .001.
-- **95% CI (confidence interval) 0.31 to 0.54**: the range of believable gaps. It doesn't include 0.
+- **t (the t-test value) = 7.24:** signal ÷ noise. It's positive only because R subtracted control − CRMHL (control is listed first), so say the direction in words.
+- **p-value = 1.5e-12:** tiny. Write it as p < .001. **What this means:** a gap this big would almost never happen by luck.
+- **95% CI (confidence interval) 0.31 to 0.54:** the range of believable gaps. **Why it helps:** it doesn't include 0, and it shows how big the gap could be.
 :::
 
 ::: {.qread}
@@ -466,18 +482,20 @@ We have a p-value. Next: where do we draw the line?
 
 :::: {.qpage}
 ::: {.qstep}
-To make a yes/no call, pick a cutoff **before** seeing the data: the significance level **α**, usually **0.05**.
+To make a yes/no call, pick a cutoff **before** seeing the data: the **significance level α** (alpha), usually **0.05**.
 
-- p < 0.05 → **statistically significant**: reject "no effect."
-- p ≥ 0.05 → not significant: the data are consistent with no effect (but don't prove it).
+- **p below 0.05** → **statistically significant**: reject "no effect."
+- **p of 0.05 or more** → not significant: the data are consistent with no effect.
+- **Watch out:** "not significant" doesn't **prove** there's no effect; it means we couldn't tell.
 :::
 
 ::: {.qstep}
-Here's why α is the false-alarm rate. These are p-values from 3,000 fake studies where **nothing** was going on. They're spread evenly, so about <span class="k-yes">5%</span> land under 0.05 by luck:
+**Why 0.05 is the false-alarm rate:** these are p-values from 3,000 fake studies where **nothing** was going on. They're spread evenly, so about <span class="k-yes">5%</span> land under 0.05 just by luck:
 
 
 
 ![](figures/ch10-p5-1.png)
+
 
 
 :::
@@ -493,7 +511,10 @@ $$\text{reject } H_0 \text{ if } p < \alpha$$
 :::
 
 ::: {.qstep}
-**One tail or two?** A **two-tailed** test watches both doors (the program might lower *or* raise stigma). Use it unless you chose one direction **before** seeing the data. Switching to one-tailed afterward doubles your false alarms.
+**One tail or two?** A **two-tailed** test watches both doors: the program might lower *or* raise stigma.
+
+- **The rule:** use two tails unless you chose one direction **before** seeing the data.
+- **Watch out:** switching to one tail afterward doubles your false alarms.
 :::
 
 ::: {.qnote}
@@ -533,6 +554,7 @@ Think of a **smoke alarm**.
 ![](figures/ch10-p6-1.png)
 
 
+
 :::
 
 ::: {.qformula}
@@ -546,7 +568,10 @@ $$\text{power} = 1 - \beta$$
 :::
 
 ::: {.qstep}
-Small studies miss real effects, and when they *do* hit significance they tend to **exaggerate**. So plan the sample size **before** collecting data with `power.t.test()`. For a medium effect (0.5 SD) you need about **64 students per group**.
+**The problem with small studies:** they miss real effects, and when they *do* reach significance they tend to **exaggerate** the effect.
+
+- **The fix:** plan the sample size **before** collecting data with `power.t.test()`.
+- **What this means in practice:** for a medium effect (0.5 SD), you need about **64 students per group**.
 :::
 
 
@@ -566,11 +591,12 @@ One test has a 5% false-alarm rate. Next: what happens when you run many.
 
 :::: {.qpage}
 ::: {.qstep}
-α = 0.05 protects **one** test. Run many and false alarms pile up, like buying lots of lottery tickets:
+α = 0.05 protects **one** test. **The problem:** run many tests and false alarms pile up, like buying lots of lottery tickets:
 
 
 
 ![](figures/ch10-p7-1.png)
+
 
 
 :::
@@ -586,10 +612,11 @@ $$P(\text{at least one false alarm}) = 1 - (1 - \alpha)^k$$
 :::
 
 ::: {.qstep}
-The fix is to **adjust** the p-values with `p.adjust()`:
+**The fix:** adjust the p-values with `p.adjust()`.
 
-- **Holm**: strict and simple. A good default.
-- **False discovery rate (BH)**: gentler, for exploring many outcomes.
+- **Holm:** strict and simple. A good default.
+- **False discovery rate (BH):** gentler, for exploring many outcomes.
+- **Why it helps:** the whole set of tests keeps its false-alarm rate near 5%.
 :::
 
 
@@ -609,7 +636,13 @@ Last page: a p-value says whether, not how big, and what it doesn't mean.
 
 :::: {.qpage}
 ::: {.qstep}
-A p-value says **whether** there's an effect, not **how big**. With huge samples, tiny useless gaps become "significant." So always report an **effect size**. **Cohen's *d*** is the gap in standard-deviation units: here *d* = 0.61.
+A p-value says **whether** there's an effect, not **how big** it is. With huge samples, tiny useless gaps become "significant." So always report an **effect size**.
+
+**Cohen's d** is the gap measured in standard deviations: here d = **0.61**.
+
+- **What this means:** the groups' averages are about 0.6 SDs apart, a medium effect (rough guide: 0.2 small, 0.5 medium, 0.8 large).
+- **Why it helps:** it lets you compare effects across studies and scales.
+- **Watch out:** even a medium effect leaves the two groups **overlapping a lot**.
 
 
 
@@ -617,7 +650,6 @@ A p-value says **whether** there's an effect, not **how big**. With huge samples
 
 
 
-Rough guide: 0.2 small, 0.5 medium, 0.8 large. The two groups still **overlap a lot**.
 :::
 
 ::: {.qformula}
@@ -641,11 +673,14 @@ A p-value is **not**:
 - the chance it will replicate;
 - a measure of how big or important the effect is.
 
-And p > 0.05 does **not** prove "no effect."
+And p > 0.05 does **not** prove "no effect." 
 :::
 
 ::: {.qstep}
-A **confidence interval** shows both answers at once: is 0 inside it (the test), and how big the effect could be (the size). Lead with it.
+A **confidence interval** answers both questions at once.
+
+- **What this means:** if 0 is outside the interval, the effect is significant; the interval's width shows how big the effect could be.
+- **Why it helps:** it gives you the test **and** the size. Lead with it.
 :::
 
 

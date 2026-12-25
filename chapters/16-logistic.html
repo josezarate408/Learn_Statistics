@@ -89,11 +89,15 @@
 <p><strong>Why not ordinary regression?</strong> It could predict impossible chances below 0% or above 100%. <strong>Why not chi-square?</strong> Chi-square can’t handle a number predictor or hold other predictors constant.</p>
 </div>
 <div class="qstep">
-<p>A <span class="k-no">straight line</span> (grey) keeps going forever, so it predicts impossible chances: <strong>below 0%</strong> for students with little tutoring and <strong>above 100%</strong> for students with a lot. The <span class="k-yes">S-curve</span> (orange) bends so it always stays between 0% and 100%.</p>
+<p>A <span class="k-no">straight line</span> (grey) keeps going forever.</p>
+<ul>
+<li><strong>The problem:</strong> it predicts impossible chances: <strong>below 0%</strong> for students with little tutoring and <strong>above 100%</strong> for students with a lot.</li>
+<li><strong>The fix:</strong> the <span class="k-yes">S-curve</span> (orange) bends so it always stays between 0% and 100%.</li>
+</ul>
 <p><img loading="lazy" src="../figures/ch16-p1-1.png" /></p>
 </div>
 <div class="qstep">
-<p>So logistic regression fits an <strong>S-curve</strong> to the chance of “yes.” To do that, it works with <strong>odds</strong>, which is the next page.</p>
+<p>So logistic regression fits an <strong>S-curve</strong> to the chance of “yes.” To build that curve, it works with <strong>odds</strong>, which is the next page.</p>
 </div>
 <div class="qback">
 <p>A yes/no outcome needs a curve that stays between 0% and 100%.</p>
@@ -119,8 +123,11 @@ A chance can’t be above 100%. Logistic regression bends the line into an S-cur
 </svg>
 </div>
 <div class="qstep">
-<p>The <span class="k-chance">chance</span> (probability) compares the yeses with <strong>everyone</strong>: 1 out of 4 = <strong>25%</strong>.</p>
-<p>The <span class="k-odds">odds</span> compare the yeses with the <strong>nos</strong>: 1 yes for every 3 no = 1 ÷ 3 = <strong>0.33</strong>.</p>
+<p>Two ways to describe the same group:</p>
+<ul>
+<li>The <span class="k-chance">chance</span> (probability) compares the yeses with <strong>everyone</strong>: 1 out of 4 = <strong>25%</strong>.</li>
+<li>The <span class="k-odds">odds</span> compare the yeses with the <strong>nos</strong>: 1 yes for every 3 no = 1 ÷ 3 = <strong>0.33</strong>.</li>
+</ul>
 </div>
 <div class="qformula">
 <p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord text"><span class="mord">odds</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.988em;vertical-align:-0.8804em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.1076em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">p</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">p</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.8804em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
@@ -180,6 +187,9 @@ A chance can’t be above 100%. Logistic regression bends the line into an S-cur
 </tr>
 </tbody>
 </table>
+<ul>
+<li><strong>What this means:</strong> odds of 1 = even; above 1 = more yeses than nos; below 1 = more nos.</li>
+</ul>
 </div>
 <div class="qnote">
 <p><strong>Reminder:</strong> odds = chance ÷ (1 − chance). Back again: chance = odds ÷ (1 + odds). <strong>Odds of 1 = even; above 1 = more yeses; below 1 = more nos.</strong></p>
@@ -248,10 +258,18 @@ In one school 20% of students sought help. What are the odds, in words and as a 
 <p>Think of it like <strong>converting money</strong>: dollars to euros to yen, and back again. The amount never changes; only the units do.</p>
 </div>
 <div class="qstep">
-<p>Why bother? Look at the ranges. <span class="k-chance">Chance</span> is stuck between 0% and 100%. <span class="k-odds">Odds</span> can’t go below 0. <span class="k-log">Log odds</span> can be <strong>any number</strong>, positive or negative. On that scale a <strong>straight line</strong> works, just like ordinary regression (Chapter 14). R fits the straight line there, then bends it back into the S-curve for chances.</p>
+<p><strong>Why does R bother with log odds?</strong> Look at the ranges.</p>
+<ul>
+<li><span class="k-chance">Chance</span> is stuck between 0% and 100%, and <span class="k-odds">odds</span> can’t go below 0.</li>
+<li><span class="k-log">Log odds</span> can be <strong>any number</strong>, positive or negative. <strong>Why it helps:</strong> on that scale a <strong>straight line</strong> works, just like ordinary regression (Chapter 14). R fits the straight line there, then bends it back into the S-curve for chances.</li>
+</ul>
 </div>
 <div class="qstep">
-<p>That’s why R’s <code>Estimate</code> column is in log odds. You only need two things from it: its <strong>sign</strong> (plus = more likely, minus = less likely), and <code>exp()</code> to turn it into an odds ratio.</p>
+<p>That’s why R’s <code>Estimate</code> column is in log odds. You only need two things from it:</p>
+<ul>
+<li>its <strong>sign</strong>: plus = more likely, minus = less likely;</li>
+<li><code>exp()</code>, to turn it into an odds ratio (next page).</li>
+</ul>
 </div>
 <div class="qnote">
 <p><strong>Picture the earthquake (Richter) scale:</strong> going from 5 to 6 <strong>adds</strong> 1 on the scale but <strong>multiplies</strong> the shaking by 10, because the Richter scale uses base-10 logs. Log odds work the same way, but with <strong>natural</strong> logs, so the multiplier is e ≈ 2.72 instead of 10: adding 1 to the log odds multiplies the odds by 2.72, and adding −0.30 multiplies them by e<sup>−0.30</sup> = 0.74. Log odds are the scale (you add); odds are the shaking (they multiply).</p>
@@ -519,14 +537,25 @@ The stigma odds ratio is 0.74. What happens to the odds for 1 point more stigma?
 <h2 id="page-5-comparing-two-groups"><span class="secno">16.5</span> Page 5: Comparing two groups<a class="hlink" href="#page-5-comparing-two-groups" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p><strong>Ana</strong> goes to a CRMHL school; <strong>Leo</strong> goes to a control school. Same stigma (3), same family support. Control is the <strong>reference group</strong>, so R reports CRMHL <strong>compared with control</strong>: <code>conditionCRMHL</code> = <strong>0.64</strong> (plus, so more likely).</p>
+<p><strong>Ana</strong> goes to a CRMHL school; <strong>Leo</strong> goes to a control school. Same stigma (3), same family support.</p>
+<p><strong>What R gives you first:</strong> <code>conditionCRMHL</code> = <strong>0.64</strong> in log odds.</p>
+<ul>
+<li><strong>What this means:</strong> plus, so CRMHL students are more likely to seek help. Control is the <strong>reference group</strong>, so the number compares CRMHL <strong>with</strong> control.</li>
+</ul>
 </div>
 <div class="qstep">
-<p>Turn it into an odds ratio: e<sup>0.64</sup> = <strong>1.90</strong>. Ana’s odds are Leo’s odds <strong>× 1.90</strong>, and that gives her the higher chance:</p>
+<p><strong>Then translate to odds:</strong> e<sup>0.64</sup> = <strong>1.90</strong>.</p>
+<ul>
+<li><strong>What this means:</strong> Ana’s odds are Leo’s odds <strong>× 1.90</strong>, about 90% higher, and that gives her the higher chance:</li>
+</ul>
 <p><img loading="lazy" src="../figures/ch16-p5-1.png" /></p>
 </div>
 <div class="qstep">
-<p><strong>Careful:</strong> an odds ratio of 1.90 does <strong>not</strong> mean “1.9 times as likely.” Ana’s chance is about 1.6 times Leo’s. When you talk to people, give the chances: <strong>24% versus 37%</strong>.</p>
+<p><strong>Finally, translate to chances:</strong> <strong>24%</strong> for Leo versus <strong>37%</strong> for Ana.</p>
+<ul>
+<li><strong>Why it helps:</strong> this is the version people understand.</li>
+<li><strong>Watch out:</strong> an odds ratio of 1.90 does <strong>not</strong> mean “1.9 times as likely.” Ana’s chance is about 1.6 times Leo’s.</li>
+</ul>
 </div>
 <div class="qread">
 <pre class="output" aria-label="R output"><code>                 OR 2.5 % 97.5 %
@@ -591,14 +620,23 @@ Smaller: 1 ÷ 1.90 = 0.53. Control students’ odds would be 0.53 times CRMHL st
 <h2 id="page-6-is-the-effect-real"><span class="secno">16.6</span> Page 6: Is the effect real?<a class="hlink" href="#page-6-is-the-effect-real" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p>Each odds ratio comes with a <strong>95% confidence interval</strong>: the range of odds ratios that fit the data. The key number is <strong>1</strong>, which means “no difference.”</p>
+<p>Each odds ratio comes with a <strong>95% confidence interval</strong>: the range of odds ratios that fit the data. The key number is <strong>1</strong>.</p>
+<ul>
+<li><strong>What 1 means:</strong> “no difference”: the odds are multiplied by 1, so they don’t change.</li>
+</ul>
 </div>
 <div class="qstep">
-<p>If the interval <strong>doesn’t touch 1</strong>, the effect is statistically significant (<em>p</em> &lt; .05). If it <strong>crosses 1</strong>, the data can’t tell “more likely” from “less likely.”</p>
+<ul>
+<li><strong>If the interval doesn’t touch 1:</strong> the effect is statistically significant (p-value below .05).</li>
+<li><strong>If it crosses 1:</strong> the data can’t tell “more likely” from “less likely.”</li>
+</ul>
 <p><img loading="lazy" src="../figures/ch16-p6-1.png" /></p>
 </div>
 <div class="qstep">
-<p>Here CRMHL ([1.32, 2.74]) and stigma ([0.58, 0.96]) miss 1. Family support ([0.85, 1.43]) crosses 1, so we can’t say it matters once the other two are in the model.</p>
+<p>Here CRMHL ([1.32, 2.74]) and stigma ([0.58, 0.96]) miss 1. Family support ([0.85, 1.43]) crosses 1.</p>
+<ul>
+<li><strong>What this means:</strong> the program and stigma clearly matter; we can’t say family support does once the other two are in the model.</li>
+</ul>
 </div>
 <div class="qnote">
 <p><strong>Two more tests you’ll see:</strong> each coefficient’s <code>z value</code> and <code>Pr(&gt;|z|)</code> in <code>summary()</code> test the same question as the CI (confidence interval). And <code>anova(small_model, big_model, test = "Chisq")</code> (a likelihood-ratio test) asks whether adding predictors improves the model. Logistic regression has no true <em>R</em>²; “pseudo-<em>R</em>²” values are rough guides only.</p>
@@ -762,7 +800,11 @@ No. 10 × 6 = 60 events needed; 25 events supports about 2 predictors.
 </ul>
 </div>
 <div class="qstep">
-<p><strong>Move the threshold</strong> and you trade one for the other. Lower it and you catch more (recall up) with more false alarms (precision down), like turning up a baby monitor. The <strong>AUC</strong> sums up every threshold at once: it’s the chance the model ranks a random help-seeker above a random non-seeker. 0.5 is a coin flip, 1.0 is perfect; ours is <strong>0.62</strong>, modest.</p>
+<p><strong>Move the threshold</strong> and you trade one for the other.</p>
+<ul>
+<li><strong>What this means:</strong> lower it and you catch more (recall up) but get more false alarms (precision down), like turning up a baby monitor.</li>
+<li><strong>The AUC</strong> sums up every threshold at once: it’s the chance the model ranks a random help-seeker above a random non-seeker. 0.5 is a coin flip and 1.0 is perfect; ours is <strong>0.62</strong>. <strong>What this means:</strong> the model is better than guessing, but only modestly.</li>
+</ul>
 </div>
 <div class="qnote">
 <p><strong>Be fair and honest:</strong> test the model on students it wasn’t fitted to, and check that its mistakes don’t fall more on some groups of students than others.</p>

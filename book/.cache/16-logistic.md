@@ -31,6 +31,7 @@ Chapter 15 finished the models for scores. Now the outcome is yes or no: did the
 
 
 
+
 ::: {.qproblem}
 **Does the CRMHL program raise the chance that a student actually seeks help, even after accounting for their stigma and family support?** The outcome is yes or no.
 :::
@@ -55,17 +56,21 @@ Our outcome is **yes or no**, coded <span class="k-yes">1 = yes</span> and <span
 :::
 
 ::: {.qstep}
-A <span class="k-no">straight line</span> (grey) keeps going forever, so it predicts impossible chances: **below 0%** for students with little tutoring and **above 100%** for students with a lot. The <span class="k-yes">S-curve</span> (orange) bends so it always stays between 0% and 100%.
+A <span class="k-no">straight line</span> (grey) keeps going forever.
+
+- **The problem:** it predicts impossible chances: **below 0%** for students with little tutoring and **above 100%** for students with a lot.
+- **The fix:** the <span class="k-yes">S-curve</span> (orange) bends so it always stays between 0% and 100%.
 
 
 
 ![](figures/ch16-p1-1.png)
 
 
+
 :::
 
 ::: {.qstep}
-So logistic regression fits an **S-curve** to the chance of "yes." To do that, it works with **odds**, which is the next page.
+So logistic regression fits an **S-curve** to the chance of "yes." To build that curve, it works with **odds**, which is the next page.
 :::
 
 
@@ -98,9 +103,10 @@ Picture 4 students in a control school. <span class="k-yes">1 sought help</span>
 :::
 
 ::: {.qstep}
-The <span class="k-chance">chance</span> (probability) compares the yeses with **everyone**: 1 out of 4 = **25%**.
+Two ways to describe the same group:
 
-The <span class="k-odds">odds</span> compare the yeses with the **nos**: 1 yes for every 3 no = 1 ÷ 3 = **0.33**.
+- The <span class="k-chance">chance</span> (probability) compares the yeses with **everyone**: 1 out of 4 = **25%**.
+- The <span class="k-odds">odds</span> compare the yeses with the **nos**: 1 yes for every 3 no = 1 ÷ 3 = **0.33**.
 :::
 
 ::: {.qformula}
@@ -123,6 +129,8 @@ Think of a team's **win–loss record**. "Won 25% of games" is the chance. "1 wi
 | 25% | 0.33 | 1 yes for every 3 no |
 | 50% | 1 | 1 yes for every 1 no (even) |
 | 75% | 3 | 3 yes for every 1 no |
+
+- **What this means:** odds of 1 = even; above 1 = more yeses than nos; below 1 = more nos.
 :::
 
 ::: {.qnote}
@@ -183,11 +191,17 @@ Think of it like **converting money**: dollars to euros to yen, and back again. 
 :::
 
 ::: {.qstep}
-Why bother? Look at the ranges. <span class="k-chance">Chance</span> is stuck between 0% and 100%. <span class="k-odds">Odds</span> can't go below 0. <span class="k-log">Log odds</span> can be **any number**, positive or negative. On that scale a **straight line** works, just like ordinary regression (Chapter 14). R fits the straight line there, then bends it back into the S-curve for chances.
+**Why does R bother with log odds?** Look at the ranges.
+
+- <span class="k-chance">Chance</span> is stuck between 0% and 100%, and <span class="k-odds">odds</span> can't go below 0.
+- <span class="k-log">Log odds</span> can be **any number**, positive or negative. **Why it helps:** on that scale a **straight line** works, just like ordinary regression (Chapter 14). R fits the straight line there, then bends it back into the S-curve for chances.
 :::
 
 ::: {.qstep}
-That's why R's `Estimate` column is in log odds. You only need two things from it: its **sign** (plus = more likely, minus = less likely), and `exp()` to turn it into an odds ratio.
+That's why R's `Estimate` column is in log odds. You only need two things from it:
+
+- its **sign**: plus = more likely, minus = less likely;
+- `exp()`, to turn it into an odds ratio (next page).
 :::
 
 ::: {.qnote}
@@ -435,21 +449,31 @@ Number predictors done. Next: comparing two groups.
 
 :::: {.qpage}
 ::: {.qstep}
-**Ana** goes to a CRMHL school; **Leo** goes to a control school. Same stigma (3), same family support. Control is the **reference group**, so R reports CRMHL **compared with control**: `conditionCRMHL` = **0.64** (plus, so more likely).
+**Ana** goes to a CRMHL school; **Leo** goes to a control school. Same stigma (3), same family support.
+
+**What R gives you first:** `conditionCRMHL` = **0.64** in log odds.
+
+- **What this means:** plus, so CRMHL students are more likely to seek help. Control is the **reference group**, so the number compares CRMHL **with** control.
 :::
 
 ::: {.qstep}
-Turn it into an odds ratio: e^0.64^ = **1.90**. Ana's odds are Leo's odds **× 1.90**, and that gives her the higher chance:
+**Then translate to odds:** e^0.64^ = **1.90**.
+
+- **What this means:** Ana's odds are Leo's odds **× 1.90**, about 90% higher, and that gives her the higher chance:
 
 
 
 ![](figures/ch16-p5-1.png)
 
 
+
 :::
 
 ::: {.qstep}
-**Careful:** an odds ratio of 1.90 does **not** mean "1.9 times as likely." Ana's chance is about 1.6 times Leo's. When you talk to people, give the chances: **24% versus 37%**.
+**Finally, translate to chances:** **24%** for Leo versus **37%** for Ana.
+
+- **Why it helps:** this is the version people understand.
+- **Watch out:** an odds ratio of 1.90 does **not** mean "1.9 times as likely." Ana's chance is about 1.6 times Leo's.
 :::
 
 ::: {.qread}
@@ -495,22 +519,28 @@ We have odds ratios. Next: are they real?
 
 :::: {.qpage}
 ::: {.qstep}
-Each odds ratio comes with a **95% confidence interval**: the range of odds ratios that fit the data. The key number is **1**, which means "no difference."
+Each odds ratio comes with a **95% confidence interval**: the range of odds ratios that fit the data. The key number is **1**.
+
+- **What 1 means:** "no difference": the odds are multiplied by 1, so they don't change.
 :::
 
 ::: {.qstep}
-If the interval **doesn't touch 1**, the effect is statistically significant (*p* < .05). If it **crosses 1**, the data can't tell "more likely" from "less likely."
+- **If the interval doesn't touch 1:** the effect is statistically significant (p-value below .05).
+- **If it crosses 1:** the data can't tell "more likely" from "less likely." 
 
 
 
 ![](figures/ch16-p6-1.png)
 
 
+
 :::
 
 
 ::: {.qstep}
-Here CRMHL ([1.32, 2.74]) and stigma ([0.58, 0.96]) miss 1. Family support ([0.85, 1.43]) crosses 1, so we can't say it matters once the other two are in the model.
+Here CRMHL ([1.32, 2.74]) and stigma ([0.58, 0.96]) miss 1. Family support ([0.85, 1.43]) crosses 1.
+
+- **What this means:** the program and stigma clearly matter; we can't say family support does once the other two are in the model.
 :::
 
 ::: {.qnote}
@@ -776,7 +806,10 @@ Compare the flags with what really happened. There are four outcomes:
 :::
 
 ::: {.qstep}
-**Move the threshold** and you trade one for the other. Lower it and you catch more (recall up) with more false alarms (precision down), like turning up a baby monitor. The **AUC** sums up every threshold at once: it's the chance the model ranks a random help-seeker above a random non-seeker. 0.5 is a coin flip, 1.0 is perfect; ours is **0.62**, modest.
+**Move the threshold** and you trade one for the other.
+
+- **What this means:** lower it and you catch more (recall up) but get more false alarms (precision down), like turning up a baby monitor.
+- **The AUC** sums up every threshold at once: it's the chance the model ranks a random help-seeker above a random non-seeker. 0.5 is a coin flip and 1.0 is perfect; ours is **0.62**. **What this means:** the model is better than guessing, but only modestly.
 :::
 
 ::: {.qnote}

@@ -33,6 +33,7 @@ Chapter 19 said to respect the design. Our design has students inside schools, s
 
 
 
+
 ::: {.qproblem}
 **Is the program effect on stigma still real once we respect that students sit inside 20 schools?**
 :::
@@ -60,7 +61,10 @@ Chapter 19 said to respect the design. Our design has students inside schools, s
 :::
 
 ::: {.qstep}
-Every school is entirely one condition. So for the program, we really have **20** randomized units, not 600.
+Every school is entirely one condition.
+
+- **What this means:** for the program, we really have **20** randomized units, not 600.
+- **Why it matters:** treating 600 students as independent would make us far too confident.
 :::
 
 ::: {.qnote}
@@ -94,7 +98,10 @@ Each school's average stigma (with 95% CI (confidence interval)). Schools differ
 :::
 
 ::: {.qstep}
-The **intraclass correlation** (ICC (intraclass correlation)) is the share of all the spread that lies **between** schools. Ours: **ICC (intraclass correlation) = 0.054**: about 5% of the differences in stigma are about which school you attend.
+The **intraclass correlation** (ICC (intraclass correlation)) is the share of all the spread that lies **between** schools. Ours: **ICC = 0.054**.
+
+- **What this means:** about 5% of the differences in stigma come from which school a student attends.
+- **Why it matters:** even a small ICC adds up when each school has 30 students (next page).
 :::
 
 ::: {.qformula}
@@ -128,9 +135,9 @@ The ICC (intraclass correlation) is small. Next: why it still matters.
 
 :::: {.qpage}
 ::: {.qstep}
-30 schoolmates partly **echo** each other. The **design effect** measures how much that costs:
+30 schoolmates partly **echo** each other. The **design effect** measures how much that costs: DEFF = 1 + (students per school − 1) × ICC (intraclass correlation) = 1 + 29 × 0.054 = **2.58**
 
-DEFF = 1 + (students per school − 1) × ICC (intraclass correlation) = 1 + 29 × 0.054 = **2.58**
+- **What this means:** clustering makes the uncertainty about 2.6 times bigger (in variance) than it would be with independent students.
 :::
 
 ::: {.qformula}
@@ -147,7 +154,10 @@ $$n_{\text{eff}} = \frac{n}{DEFF}$$
 :::
 
 ::: {.qstep}
-Divide your sample by it to get the **effective sample size**:
+Divide your sample by it to get the **effective sample size**.
+
+- **What this means:** 600 clustered students carry about as much information as **233** independent ones.
+- **Why it helps:** it shows, in students, what ignoring schools would hide.
 
 
 
@@ -155,7 +165,6 @@ Divide your sample by it to get the **effective sample size**:
 
 
 
-600 clustered students carry about as much information as **233** independent ones.
 :::
 
 
@@ -175,7 +184,7 @@ Clustering costs information. Next: the model that accounts for it.
 
 :::: {.qpage}
 ::: {.qstep}
-A multilevel model lets **each school have its own starting level** (a **random intercept**), then estimates the program effect across schools:
+A multilevel model lets **each school have its own starting level** (a **random intercept**), then estimates the program effect across schools.
 
 
 
@@ -183,7 +192,8 @@ A multilevel model lets **each school have its own starting level** (a **random 
 
 
 
-Each blue line is a school: same slope, different starting height.
+- **What this means:** each blue line is a school: same slope, different starting height.
+- **Why it helps:** the model knows which students share a school.
 :::
 
 ::: {.qwhy}
@@ -402,11 +412,16 @@ Compare ordinary regression (which pretends students are independent) with the m
 :::
 
 ::: {.qstep}
-The estimate barely changes (−0.42 vs −0.42), but the **standard error grows** from 0.06 to 0.09. The ordinary analysis was **overconfident**.
+The estimate barely changes (−0.42 vs −0.42), but the **standard error grows** from 0.06 to 0.09.
+
+- **What this means:** the program effect is the same size; we're just more honest about how sure we are.
+- **The problem it fixes:** the ordinary analysis was **overconfident**.
 :::
 
 ::: {.qstep}
-And the real comparison is 20 schools, so the test has about 18 degrees of freedom: *t*(18) = −4.60, *p* < .001. Still clearly significant, now honestly so.
+And the real comparison is 20 schools, so the test has about 18 degrees of freedom: t(18) = −4.60, p-value below .001.
+
+- **What this means:** still clearly significant, now honestly so.
 :::
 
 ::: {.qread}
@@ -450,7 +465,7 @@ conditionCRMHL   -0.424      0.092  -4.604
 `lmer()` gives `conditionCRMHL` = **−0.42** with SE (standard error) **0.092**.
 
 - **What this means:** the program effect is the same size as before (about 0.42 points lower stigma).
-- **The problem:** why is the SE bigger than ordinary regression's (0.058)?
+- **The problem:** why is the SE (standard error) bigger than ordinary regression's (0.058)?
 
 [Step 2 · Translate the bigger SE: schoolmates are alike]{.qthree-s}
 
@@ -496,7 +511,10 @@ A new restaurant has **3 reviews** averaging 5 stars. Another has **500** averag
 :::
 
 ::: {.qstep}
-Open circles: each school's raw average. Filled: the model's estimate, pulled toward its condition's average (dashed). The most extreme schools move the most. That's **partial pooling**.
+Open circles: each school's raw average. Filled circles: the model's estimate, pulled toward its condition's average (dashed).
+
+- **What this means:** the most extreme schools move the most, because their averages are the least trustworthy.
+- **Why it helps:** this **partial pooling** gives better estimates for every school, especially small or unusual ones.
 :::
 
 
@@ -516,7 +534,9 @@ Last page: random slopes and other uses.
 
 :::: {.qpage}
 ::: {.qstep}
-Schools can differ not only in starting level but in **how strongly** a predictor matters: **random slopes**.
+Schools can differ not only in starting level but also in **how strongly** a predictor matters. That's a **random slope**. In R: `(1 + predictor | school_id)`.
+
+- **What this means:** the program (or stigma) could matter more in some schools than others, and the model can measure that.
 
 
 
@@ -524,7 +544,6 @@ Schools can differ not only in starting level but in **how strongly** a predicto
 
 
 
-In R: `(1 + predictor | school_id)`.
 :::
 
 ::: {.qstep}

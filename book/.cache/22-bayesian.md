@@ -26,6 +26,8 @@ Chapter 21 finished the frequentist toolkit. The final chapter shows another way
 
 
 
+
+
 ::: {.qproblem}
 **How sure can we be that the CRMHL program raises help-seeking, stated as a direct probability?**
 :::
@@ -37,13 +39,18 @@ Chapter 21 finished the frequentist toolkit. The final chapter shows another way
 
 :::: {.qpage}
 ::: {.qstep}
-You're new at a school and guess the cafeteria serves pizza about **one day in five** (your **prior**). Then you see pizza **three days in a row** (the **data**). You don't jump to "pizza every day," but you revise upward (your **posterior**).
+You're new at a school and guess the cafeteria serves pizza about **one day in five** (your **prior**). Then you see pizza **three days in a row** (the **data**).
+
+- **What this means:** you don't jump to "pizza every day," but you revise your guess upward (your **posterior**).
+- **Why it helps:** that's exactly how Bayesian statistics works: start with a belief, then update it with data.
 :::
 
 ::: {.qstep}
-That's Bayes' theorem:
+That's Bayes' theorem: **posterior** ∝ **likelihood** × **prior**.
 
-**posterior** ∝ **likelihood** (how well each possible value explains the data) × **prior** (what you believed before)
+- **Likelihood:** how well each possible value explains the data.
+- **Prior:** what you believed before.
+- **What this means:** your new belief combines both.
 :::
 
 ::: {.qformula}
@@ -59,9 +66,11 @@ $$P(\theta \mid \text{data}) = \frac{P(\text{data} \mid \theta)\, P(\theta)}{P(\
 :::
 
 ::: {.qstep}
-Example: you think there's a 50% chance a program works. Good results are 60% likely if it works, 20% if it doesn't. You see good results:
+Example: you think there's a 50% chance a program works. Good results are 60% likely if it works, and 20% likely if it doesn't. You see good results:
 
-works: 0.5 × 0.6 = 0.30; doesn't: 0.5 × 0.2 = 0.10 → **P(works) = 0.30 ÷ 0.40 = 75%**. Your belief rose from 50% to 75%.
+- works: 0.5 × 0.6 = 0.30; doesn't: 0.5 × 0.2 = 0.10;
+- **P(works) = 0.30 ÷ 0.40 = 75%**.
+- **What this means:** the good results raised your belief from 50% to 75%.
 :::
 
 ::: {.qnote}
@@ -95,11 +104,16 @@ In control schools, **69 of 281** students sought help. Start with two different
 :::
 
 ::: {.qstep}
-With 281 students, both priors end up in nearly the same place: a tall, narrow posterior around 25%. The data did the talking.
+With 281 students, both priors end up in nearly the same place: a tall, narrow posterior around 25%.
+
+- **What this means:** with this much data, your starting belief hardly matters. The data did the talking.
 :::
 
 ::: {.qstep}
-The middle 95% of the posterior is a **95% credible interval**: [20%, 30%]. It means exactly what it sounds like: given the data and prior, there's a **95% probability** the true share is in there.
+The middle 95% of the posterior is a **95% credible interval**: [20%, 30%].
+
+- **What this means:** given the data and prior, there's a **95% probability** that the true share is in this range.
+- **Why it helps:** it means exactly what it sounds like, which a confidence interval doesn't quite.
 :::
 
 ::: {.qformula}
@@ -379,7 +393,10 @@ A prior is like a bookmaker's **starting odds** before a game. Options:
 :::
 
 ::: {.qstep}
-**Priors matter most when data are scarce.** Prior from last year's big survey: about 20% (worth 100 students). New data: 3 of 10.
+**Priors matter most when data are scarce.** Say last year's big survey suggests about 20% (worth 100 students), and your new data are 3 of 10.
+
+- **What this means:** with only 10 students, the strong prior wins. With 1,000, the data would take over and both would agree.
+- **Why it matters:** always check how much your prior is steering the answer.
 
 
 
@@ -387,7 +404,6 @@ A prior is like a bookmaker's **starting odds** before a game. Options:
 
 
 
-With only 10 students, the strong prior wins. With 1,000, both would agree.
 :::
 
 ::: {.qnote}
@@ -411,7 +427,10 @@ Next: compare whole hypotheses with Bayes factors.
 
 :::: {.qpage}
 ::: {.qstep}
-A **Bayes factor** scores two hypotheses like two weather forecasters: who predicted the data better? BF = 10 means the data were 10 times more likely under one than the other.
+A **Bayes factor** scores two hypotheses like two weather forecasters: which one predicted the data better?
+
+- **What this means:** BF = 10 means the data were 10 times more likely under one hypothesis than the other.
+- **Why it helps:** unlike a p-value, it can also show evidence **for** "no effect." 
 :::
 
 ::: {.qformula}
@@ -467,7 +486,11 @@ Last page: Bayesian models in practice, and which approach to use.
 
 :::: {.qpage}
 ::: {.qstep}
-For real models there's no neat formula, so software uses **MCMC**: a random walk that produces thousands of draws from the posterior, like mapping a dark room by walking around with a flashlight and noting where you spend the most time. The **brms** package fits Bayesian versions of everything in this book with formulas you already know:
+For real models there's no neat formula, so software uses **MCMC**: a random walk that produces thousands of draws from the posterior, like mapping a dark room by walking around with a flashlight and noting where you spend the most time.
+
+- **What this means:** you get a big pile of believable values, just like the 20,000 draws on Page 3.
+
+The **brms** package fits Bayesian versions of everything in this book with formulas you already know:
 
 `brm(help_intent ~ condition + (1 | school_id), data = survey)`
 

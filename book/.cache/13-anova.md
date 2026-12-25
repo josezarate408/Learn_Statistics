@@ -3,7 +3,7 @@
 What if you have **more than two** groups? CRMHL vs control, crossed with first-generation vs continuing-generation, gives four groups of students. **Analysis of variance (ANOVA)** compares all their means at once. This chapter explains it in eight illustrated pages.
 
 ::: {.qnote}
-**The whole chapter in one breath:** ANOVA asks **one** question: are the group means farther apart than the spread **inside** the groups would explain? That ratio is **F* (the F-test value)*. If F is big, follow up to find **which** groups differ.
+**The whole chapter in one breath:** ANOVA asks **one** question: are the group means farther apart than the spread **inside** the groups would explain? That ratio is the **F-test value (F)**. If F is big, follow up to find **which** groups differ.
 :::
 
 ::: {.qprev}
@@ -21,6 +21,8 @@ Chapter 12 compared two groups. Now we compare three or more with one test: ANOV
 | η² (eta squared) | an effect size: the share of all the spread that the groups explain. |
 | H₀ (null hypothesis) | the 'nothing is going on' starting assumption a test tries to rule out. |
 :::
+
+
 
 
 
@@ -59,11 +61,16 @@ Three study methods, four students each, one quiz:
 :::
 
 ::: {.qstep}
-You *could* run a t-test for every pair: 3 tests. But every test is a lottery ticket for a false alarm: 3 tests at 0.05 give about a **14%** chance of at least one. ANOVA asks **one** question about all groups at once, keeping it at 5%.
+You *could* run a t-test for every pair: 3 tests.
+
+- **The problem:** every test is a lottery ticket for a false alarm. 3 tests at 0.05 give about a **14%** chance of at least one.
+- **Why ANOVA helps:** it asks **one** question about all the groups at once, so the false-alarm chance stays at 5%.
 :::
 
 ::: {.qstep}
-The <span class="k-no">null hypothesis</span>: every group has the same true mean. The alternative: **at least one** differs. ANOVA won't say which; that comes on Page 6.
+The <span class="k-no">null hypothesis</span>: every group has the same true average. The alternative: **at least one** differs.
+
+- **Watch out:** ANOVA won't say *which* group differs; that comes on Page 6.
 :::
 
 
@@ -93,15 +100,18 @@ Each student's distance from **everyone's average** splits into two parts:
 :::
 
 ::: {.qstep}
-<span style="color:#d64545;font-weight:700">Between groups</span>: how far your **group's** average is from everyone's. This is the part the study method explains.
+Two parts:
 
-<span class="k-no">Within groups</span>: how far **you** are from your own group's average. That's noise: students differ even when they study the same way.
+- <span style="color:#d64545;font-weight:700">Between groups</span>: how far your **group's** average is from everyone's. **What this means:** the part the study method explains.
+- <span class="k-no">Within groups</span>: how far **you** are from your own group's average. **What this means:** noise. Students differ even when they study the same way.
 :::
 
 ::: {.qstep}
 Think of commute times. Part of the difference is **which neighborhood** you live in (between), and part is personal: when you leave, which route you take (within).
 
 Square and add the distances and you get **sums of squares**. Here: between = 32, within = 6, total = 38.
+
+- **What this means:** most of the spread (32 of 38) comes from which method students used.
 :::
 
 ::: {.qformula}
@@ -135,9 +145,9 @@ The spread splits in two. Next: compare the parts with the F ratio.
 
 :::: {.qpage}
 ::: {.qstep}
-Turn each sum of squares into an average (divide by its degrees of freedom) and compare them:
+Turn each sum of squares into an average (divide by its degrees of freedom) and compare them. That's the **F-test value**:
 
-F (the F-test value) = between-group variance ÷ within-group variance = (32 ÷ 2) ÷ (6 ÷ 9) = 16 ÷ 0.67 = **24**
+F = between-group variance ÷ within-group variance = (32 ÷ 2) ÷ (6 ÷ 9) = 16 ÷ 0.67 = **24**
 :::
 
 ::: {.qformula}
@@ -158,11 +168,13 @@ $$df_{\text{within}} = N - k$$
 :::
 
 ::: {.qstep}
-It's signal ÷ noise again. If the method didn't matter, both would be about the same size and **F ≈ 1**. Here the groups are 24 times more spread out than the noise inside them: *p* < .001.
+- **What this means:** it's signal ÷ noise again. If the method didn't matter, the two would be about the same size and **F ≈ 1**. Here the groups are 24 times more spread out than the noise inside them.
+- **Translate to the p-value:** below .001. Differences this big almost never happen by luck.
 
 
 
 ![](figures/ch13-p3-1.png)
+
 
 
 :::
@@ -198,7 +210,10 @@ Willingness to seek help (1–7) in four groups. Dots are means; bars are 95% CI
 :::
 
 ::: {.qstep}
-The ANOVA: *F*(3, 531) = 11.09, *p* < .001. At least one group's mean differs. The picture suggests the CRMHL groups sit higher.
+The ANOVA: F(3, 531) = 11.09, p-value below .001.
+
+- **What this means:** at least one group's average willingness differs from the others, by more than luck would explain.
+- **The picture adds:** the two CRMHL groups seem to sit higher.
 :::
 
 ::: {.qread}
@@ -288,6 +303,7 @@ Groups differ. Next: how much do they explain?
 ![](figures/ch13-p5-1.png)
 
 
+
 :::
 
 ::: {.qformula}
@@ -301,7 +317,8 @@ $$\eta^2 = \frac{SS_{\text{between}}}{SS_{\text{total}}}$$
 :::
 
 ::: {.qstep}
-So about 6% of why students differ in willingness is about which group they're in; the rest is everything else about them. Rough guide: .01 small, .06 medium, .14 large.
+- **What this means:** about 6% of why students differ in willingness comes from which group they're in; the rest is everything else about them.
+- **Why it helps:** the p-value said the differences are real; η² (eta squared, an effect size) says how much they matter. Rough guide: .01 small, .06 medium, .14 large.
 :::
 
 
@@ -321,11 +338,12 @@ Something differs, but what? Next: find which groups.
 
 :::: {.qpage}
 ::: {.qstep}
-A big F is a **smoke alarm**: there's smoke somewhere in the house. **Post hoc tests** walk room to room. **Tukey's HSD** compares every pair while keeping the false-alarm rate at 5%:
+A big F is a **smoke alarm**: there's smoke somewhere in the house. **Post hoc tests** walk room to room. **Tukey's HSD** compares every pair of groups while keeping the false-alarm rate at 5%:
 
 
 
 ![](figures/ch13-p6-1.png)
+
 
 
 :::
@@ -338,7 +356,10 @@ A big F is a **smoke alarm**: there's smoke somewhere in the house. **Post hoc t
 :::
 
 ::: {.qstep}
-Each row is one pair (first group minus second). <span class="k-odds">Blue</span> intervals miss 0: a real difference. <span class="k-no">Grey</span> ones cross 0: can't tell. Three pairs are clearly different, all CRMHL vs control. Within the same condition, first-generation and continuing-generation students barely differ.
+Each row is one pair (first group minus second).
+
+- **What this means:** <span class="k-odds">blue</span> intervals miss 0: a real difference. <span class="k-no">Grey</span> ones cross 0: can't tell.
+- **Here:** three pairs are clearly different, all CRMHL vs control. Within the same condition, first-generation and continuing-generation students barely differ.
 :::
 
 ::: {.qread}
@@ -568,10 +589,15 @@ Last page: ANOVA turns out to be regression in disguise.
 :::: {.qpage}
 ::: {.qstep}
 With **two** groups, ANOVA and the t-test are the same test: **F (the F-test value) = t²**. For stigma by condition, 52.4 = 7.24².
+
+- **What this means:** you'd reach the same conclusion either way.
 :::
 
 ::: {.qstep}
-With more groups, ANOVA is a regression with **one dummy variable per group** (except the reference). Each coefficient is that group's mean minus the reference group's mean. Chapter 14 builds on this.
+With more groups, ANOVA is a regression with **one dummy variable per group** (except the reference group).
+
+- **What this means:** each coefficient is that group's average minus the reference group's average.
+- **Why it helps:** one tool (regression) covers t-tests, ANOVA and more. Chapter 14 builds on this.
 :::
 
 ::: {.qnote}
