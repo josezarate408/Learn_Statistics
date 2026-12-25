@@ -29,6 +29,10 @@ Chapter 13 hinted that ANOVA is regression in disguise. Now we learn regression 
 
 
 
+
+
+
+
 ::: {.qproblem}
 **How much does stigma predict willingness to seek help, and does the program still matter once we account for stigma and family support?**
 :::
@@ -307,6 +311,36 @@ conditionCRMHL    0.294      0.104   2.820    0.005
 
 > A multiple regression with stigma, family support and condition explained 21% of the variance in willingness, *R*² = .21, *F*(3, 531) = 45.92, *p* < .001. Holding the other predictors constant, stigma was negatively associated with willingness, *b* = −0.72, *p* < .001, and students in CRMHL schools reported higher willingness, *b* = 0.29, *p* = .005.
 :::
+
+<!--THREE-->
+::: {.qthree}
+**📖 One finding, three steps:** how stigma predicts willingness
+
+[Step 1 · What R gives you first: the slope]{.qthree-s}
+
+In `summary(fit2)`, the `Estimate` for `stigma_post` is **−0.72**.
+
+- **What this means:** for each extra point of stigma, predicted willingness is 0.72 points **lower**, comparing students with the same family support and condition.
+- **The problem:** one slope is abstract: what does it look like for real students?
+
+[Step 2 · Translate to real students]{.qthree-s}
+
+Use the equation for two students who differ only in stigma:
+
+- **What this means:** a control student with stigma 2 has predicted willingness **5.08**; one with stigma 4 has **3.64**: 1.44 points apart on the 1–7 scale.
+- **Why it helps:** comparing two concrete students makes the slope visible.
+
+[Step 3 · Translate to the big picture: R²]{.qthree-s}
+
+R² = **0.21**.
+
+- **What this means:** stigma, family support and the program together explain about 21% of the differences in willingness.
+- **Why it helps:** it says how much of the story the model tells, and how much it leaves out.
+
+:::
+<!--/THREE-->
+
+
 
 
 

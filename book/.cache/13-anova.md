@@ -26,6 +26,10 @@ Chapter 12 compared two groups. Now we compare three or more with one test: ANOV
 
 
 
+
+
+
+
 ::: {.qproblem}
 **Does willingness to seek help differ across four groups: control or CRMHL, crossed with first-generation or continuing-generation?** ANOVA answers it with one test.
 :::
@@ -224,6 +228,37 @@ Signif. codes:
 
 > Willingness to seek help differed across the four groups, *F*(3, 531) = 11.09, *p* < .001, η² = .06.
 :::
+
+<!--THREE-->
+::: {.qthree}
+**📖 One finding, three steps:** do the four groups differ in willingness?
+
+[Step 1 · What R gives you first: the F-test value]{.qthree-s}
+
+R says F (the F-test value) = **11.09**.
+
+- **What this means:** the spread **between** the four group averages is about 11 times the spread you'd expect from differences **inside** the groups.
+- **The problem:** it says nothing about **which** groups differ, or by how much.
+
+[Step 2 · Translate to the p-value]{.qthree-s}
+
+p-value **< .001**.
+
+- **What this means:** differences this big among four group averages would almost never happen by luck.
+- **Why it helps:** it tells you there's something real to look for.
+- **Watch out:** "at least one group differs" is all it says.
+
+[Step 3 · Translate to group averages and size]{.qthree-s}
+
+Averages: control, continuing-gen 4.33; control, first-gen 4.60; CRMHL, continuing-gen 5.00; CRMHL, first-gen 5.11. η² (eta squared, an effect size) = 0.06.
+
+- **What this means:** the two CRMHL groups are more willing than the two control groups, and group membership explains about 6% of the differences in willingness (Tukey's test on Page 6 shows exactly which pairs differ).
+- **Why it helps:** averages and a percentage are what readers can actually use.
+
+:::
+<!--/THREE-->
+
+
 
 ::: {.qnote}
 **Reading the ANOVA table:** the `group` row is "between," the `Residuals` row is "within." F is their mean squares divided. Df comes in two numbers: (groups − 1, students − groups).

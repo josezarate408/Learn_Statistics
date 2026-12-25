@@ -22,6 +22,10 @@ Chapter 21 finished the frequentist toolkit. The final chapter shows another way
 
 
 
+
+
+
+
 ::: {.qproblem}
 **How sure can we be that the CRMHL program raises help-seeking, stated as a direct probability?**
 :::
@@ -319,6 +323,36 @@ Now you can say things a p-value can't:
 
 > Using uniform priors, the posterior mean difference in help-seeking (CRMHL − control) was 14 percentage points, 95% credible interval [7, 22], and the posterior probability that CRMHL students sought help more often was greater than .999.
 :::
+
+<!--THREE-->
+::: {.qthree}
+**📖 One finding, three steps:** how likely is it that the program helps?
+
+[Step 1 · What R gives you first: 20,000 believable differences]{.qthree-s}
+
+R drew 20,000 values for each group's chance of seeking help and subtracted them.
+
+- **What this means:** together they show every believable size of the program effect, and how believable each one is (the posterior).
+- **The problem:** 20,000 numbers is too many to report.
+
+[Step 2 · Translate to a 95% credible interval]{.qthree-s}
+
+The middle 95%: **7% to 22%** more students seeking help.
+
+- **What this means:** given the data, there's a 95% probability the true difference is in this range.
+- **Why it helps:** unlike a confidence interval, it means exactly what it sounds like.
+
+[Step 3 · Translate to one probability]{.qthree-s}
+
+The share of draws above 0: **more than 99.9%**.
+
+- **What this means:** there's more than a 99.9% probability that CRMHL students are more likely to seek help than control students.
+- **Why it helps:** it answers the question people actually ask: "how likely is it that the program works?"
+
+:::
+<!--/THREE-->
+
+
 
 
 

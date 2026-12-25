@@ -35,6 +35,10 @@ Chapter 12 compared two groups. Now we compare three or more with one test: ANOV
 
 
 
+
+
+
+
 ::: {.qproblem}
 **Does willingness to seek help differ across four groups: control or CRMHL, crossed with first-generation or continuing-generation?** ANOVA answers it with one test.
 :::
@@ -232,6 +236,37 @@ summary(fit)
 
 > Willingness to seek help differed across the four groups, *F*(`r at$Df[1]`, `r at$Df[2]`) = `r f(at[["F value"]][1])`, *p* `r pv(at[["Pr(>F)"]][1])`, η² = `r nz(eta)`.
 :::
+
+<!--THREE-->
+::: {.qthree}
+**📖 One finding, three steps:** do the four groups differ in willingness?
+
+[Step 1 · What R gives you first: the F-test value]{.qthree-s}
+
+R says F (the F-test value) = **`r f(at[["F value"]][1])`**.
+
+- **What this means:** the spread **between** the four group averages is about `r round(at[["F value"]][1])` times the spread you'd expect from differences **inside** the groups.
+- **The problem:** it says nothing about **which** groups differ, or by how much.
+
+[Step 2 · Translate to the p-value]{.qthree-s}
+
+p-value **`r pv(at[["Pr(>F)"]][1])`**.
+
+- **What this means:** differences this big among four group averages would almost never happen by luck.
+- **Why it helps:** it tells you there's something real to look for.
+- **Watch out:** "at least one group differs" is all it says.
+
+[Step 3 · Translate to group averages and size]{.qthree-s}
+
+Averages: `r paste(paste0(names(mg), " ", f(mg)), collapse = "; ")`. η² (eta squared, an effect size) = `r f(eta)`.
+
+- **What this means:** the two CRMHL groups are more willing than the two control groups, and group membership explains about `r round(100 * eta)`% of the differences in willingness (Tukey's test on Page 6 shows exactly which pairs differ).
+- **Why it helps:** averages and a percentage are what readers can actually use.
+
+:::
+<!--/THREE-->
+
+
 
 ::: {.qnote}
 **Reading the ANOVA table:** the `group` row is "between," the `Residuals` row is "within." F is their mean squares divided. Df comes in two numbers: (groups − 1, students − groups).

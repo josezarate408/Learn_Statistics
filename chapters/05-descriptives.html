@@ -464,7 +464,7 @@ A test has mean 60 and SD 8. What’s the z-score for 76?
 <div class="qa">
 <p><span class="qa-t">Linear: the dots follow a straight-ish line</span></p>
 <p><strong>What it means:</strong> As one variable goes up, the other goes up (or down) at a steady rate, not in a curve.</p>
-<p><strong>Why it matters:</strong> <em>r</em> (the correlation) only measures <strong>straight-line</strong> togetherness. A perfect U-shape can have <em>r</em> = 0. It’s like measuring a winding road with a straight ruler.</p>
+<p><strong>Why it matters:</strong> <em>r</em> (the correlation) only measures <strong>straight-line</strong> togetherness. A perfect U-shape can have <em>r</em> (the correlation) = 0. It’s like measuring a winding road with a straight ruler.</p>
 <p><strong>Check it in R:</strong></p>
 <p>Look at the scatterplot, then compare Pearson with Spearman (which doesn’t need a straight line):</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>d5 <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;help_intent&quot;</span>)])</span>
@@ -478,11 +478,11 @@ A test has mean 60 and SD 8. What’s the z-score for 76?
 <div class="qa">
 <p><span class="qa-t">No extreme outliers</span></p>
 <p><strong>What it means:</strong> No single student sits far away from everyone else.</p>
-<p><strong>Why it matters:</strong> One extreme point can drag <em>r</em> up or down by itself, like one very tall person changing the class’s average height.</p>
+<p><strong>Why it matters:</strong> One extreme point can drag <em>r</em> (the correlation) up or down by itself, like one very tall person changing the class’s average height.</p>
 <p><strong>Check it in R:</strong></p>
 <p>The same Pearson-vs-Spearman comparison catches this: Spearman uses ranks, so outliers can’t pull it.</p>
 <p><strong>What we found:</strong> The two agree, and both scales are short (1–5 and 1–7), so no score can be extreme.</p>
-<p><strong>If it fails:</strong> Check the point is a real value (not a typo, Chapter 7). If it’s real, report Spearman or report <em>r</em> with and without it.</p>
+<p><strong>If it fails:</strong> Check the point is a real value (not a typo, Chapter 7). If it’s real, report Spearman or report <em>r</em> (the correlation) with and without it.</p>
 </div>
 <div class="qa">
 <p><span class="qa-t">Independence</span></p>
@@ -490,7 +490,7 @@ A test has mean 60 and SD 8. What’s the z-score for 76?
 <p><strong>Why it matters:</strong> Every test counts each row as a brand-new piece of information. If schoolmates copy each other’s answers, you have less real information than the test thinks, so the p-value comes out too small. It’s like asking 30 friends at the same party whether the party is fun: that’s closer to one opinion than to 30.</p>
 <p><strong>Check it in R:</strong></p>
 <p>Check the design: one row per student. Students are grouped in 20 schools.</p>
-<p><strong>What we found:</strong> One row per student. Schools make students slightly alike, which mostly affects the p-value of <em>r</em>, not <em>r</em> itself.</p>
+<p><strong>What we found:</strong> One row per student. Schools make students slightly alike, which mostly affects the p-value of <em>r</em> (the correlation), not <em>r</em> itself.</p>
 <p><strong>If it fails:</strong> Use a multilevel model (Chapter 20) when you need an honest p-value.</p>
 </div>
 <div class="qa">
@@ -591,6 +591,29 @@ sample estimates:
 <p>Stigma was negatively correlated with willingness to seek help, <em>r</em>(533) = −.44, 95% CI [−.50, −.37], <em>p</em> &lt; .001.</p>
 </blockquote>
 </div>
+<!--THREE-->
+<div class="qthree">
+<p><strong>📖 One finding, three steps:</strong> how stigma and willingness move together</p>
+<p><span class="qthree-s">Step 1 · What R gives you first: the correlation</span></p>
+<p>R says <em>r</em> = −0.44.</p>
+<ul>
+<li><strong>What this means:</strong> as stigma goes up, willingness tends to go <strong>down</strong> (the minus sign), and the link is moderate (0 = none, ±1 = perfect).</li>
+<li><strong>The problem:</strong> “−0.44” isn’t a unit anyone uses. Is that a lot or a little?</li>
+</ul>
+<p><span class="qthree-s">Step 2 · Translate to shared spread: <em>r</em>²</span></p>
+<p>Square it: −0.44 × −0.44 = 0.19.</p>
+<ul>
+<li><strong>What this means:</strong> about 19% of the differences in willingness go along with differences in stigma.</li>
+<li><strong>Why it helps:</strong> a percentage is easier to picture: a real link, but most of what makes students willing lies elsewhere.</li>
+</ul>
+<p><span class="qthree-s">Step 3 · Translate to plain words</span></p>
+<ul>
+<li><strong>What this means:</strong> students who hold more stigma tend to be less willing to seek help, and the p-value (&lt; .001) says the link is too strong to be luck.</li>
+<li><strong>Why it helps:</strong> this is the sentence you’d tell a teacher.</li>
+<li><strong>Watch out:</strong> a correlation doesn’t show that stigma <strong>causes</strong> lower willingness (Chapter 17).</li>
+</ul>
+</div>
+<!--/THREE-->
 <div class="qnote">
 <p><strong>Rough guide:</strong> .1 small, .3 medium, .5 large. And always <strong>plot</strong> first: <em>r</em> (the correlation) only measures straight-line patterns, and one outlier can change it a lot.</p>
 </div>

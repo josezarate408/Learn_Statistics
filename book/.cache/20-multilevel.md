@@ -29,6 +29,10 @@ Chapter 19 said to respect the design. Our design has students inside schools, s
 
 
 
+
+
+
+
 ::: {.qproblem}
 **Is the program effect on stigma still real once we respect that students sit inside 20 schools?**
 :::
@@ -436,6 +440,34 @@ conditionCRMHL   -0.424      0.092  -4.604
 
 > A multilevel model with a random intercept for school (20 schools, 600 students) showed lower stigma in CRMHL schools, *b* = −0.42, *SE* = 0.09, *t*(18) = −4.60, *p* < .001. The intraclass correlation was .05.
 :::
+
+<!--THREE-->
+::: {.qthree}
+**📖 One finding, three steps:** the program effect, counting schools honestly
+
+[Step 1 · What R gives you first: the estimate and its standard error]{.qthree-s}
+
+`lmer()` gives `conditionCRMHL` = **−0.42** with SE (standard error) **0.092**.
+
+- **What this means:** the program effect is the same size as before (about 0.42 points lower stigma).
+- **The problem:** why is the SE bigger than ordinary regression's (0.058)?
+
+[Step 2 · Translate the bigger SE: schoolmates are alike]{.qthree-s}
+
+The ICC (intraclass correlation) is **0.05**.
+
+- **What this means:** about 5% of the spread in stigma is between schools, so 30 students from one school carry less new information than 30 strangers.
+- **Why it helps:** it explains why the honest uncertainty is larger: the program was given to whole schools, so the real sample for it is 20 schools.
+
+[Step 3 · Translate to plain words]{.qthree-s}
+
+- **What this means:** even counting schools honestly, CRMHL schools had stigma about 0.4 points lower, and the effect is still clearly real (t-test value about 4.6).
+- **Why it helps:** this is the version a reviewer will trust.
+
+:::
+<!--/THREE-->
+
+
 
 
 

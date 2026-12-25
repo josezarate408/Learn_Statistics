@@ -26,6 +26,10 @@ Chapter 10 tested means. Many outcomes are categories instead (sought help: yes 
 
 
 
+
+
+
+
 ::: {.qproblem}
 Lower stigma is good, but **did the program change what students actually did: did more of them seek help from a counselor?** That's a yes/no outcome, so we work with counts.
 :::
@@ -214,11 +218,11 @@ To test that gap with χ² (chi-square), we compare the counts we saw with the c
 :::
 
 ::: {.qnext}
-χ² compares saw vs expected. Next: does a sample match a known mix?
+χ² (chi-square) compares saw vs expected. Next: does a sample match a known mix?
 :::
 ::::
 
-<details class="check"><summary>You expect 50 and see 60 in one category. What does that category add to χ²?</summary><div>(60 − 50)² ÷ 50 = 100 ÷ 50 = 2.</div></details>
+<details class="check"><summary>You expect 50 and see 60 in one category. What does that category add to χ² (chi-square)?</summary><div>(60 − 50)² ÷ 50 = 100 ÷ 50 = 2.</div></details>
 
 ## Page 4: Does the sample match? (goodness of fit)
 
@@ -350,6 +354,36 @@ CRMHL students sought help **more** than expected; control students **less**. Ad
 
 > Condition and help-seeking were related, χ²(1, *N* = 564) = 13.33, *p* < .001, Cramér's *V* = .15: 38.9% of CRMHL students sought help compared with 24.6% of control students.
 :::
+
+<!--THREE-->
+::: {.qthree}
+**📖 One finding, three steps:** did more CRMHL students seek help?
+
+[Step 1 · What R gives you first: the chi-square value]{.qthree-s}
+
+R says χ² (chi-square) = **13.33**.
+
+- **What this means:** this adds up how far each cell's count is from what we'd expect if the program made no difference.
+- **The problem:** the number has no units, and it grows with sample size, so you can't read its size directly.
+
+[Step 2 · Translate to the p-value]{.qthree-s}
+
+R turns it into p-value **< .001**.
+
+- **What this means:** if the program made no difference, counts this far from expected would almost never happen by luck.
+- **Why it helps:** it answers "real or luck?" Here: real.
+
+[Step 3 · Translate to percentages]{.qthree-s}
+
+**39%** of CRMHL students sought help versus **25%** of control students (Cramér's V = 0.15).
+
+- **What this means:** about 14 more students in every 100 sought help in CRMHL schools, a small-to-modest effect.
+- **Why it helps:** percentages are what everyone understands; this is the sentence for the school board.
+
+:::
+<!--/THREE-->
+
+
 
 ::: {.qnote}
 **The df (degrees of freedom) rule for a table:** (rows − 1) × (columns − 1). A 2 × 2 table has 1 df (degrees of freedom).

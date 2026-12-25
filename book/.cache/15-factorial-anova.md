@@ -24,6 +24,10 @@ Chapter 14 read one predictor at a time. Now: what if the effect of one factor d
 
 
 
+
+
+
+
 ::: {.qproblem}
 **Does the CRMHL program work equally well for first-generation students, and do its effects last over time?** Both are "it depends" questions.
 :::
@@ -183,6 +187,36 @@ Signif. codes:
 
 > A 2 (condition) × 2 (generation status) ANOVA showed a main effect of condition, *F*(1, 531) = 29.75, *p* < .001, η²~p~ = .053; no main effect of generation status, *F*(1, 531) = 2.99, *p* = .085; and no interaction, *F*(1, 531) = 0.52, *p* = .470.
 :::
+
+<!--THREE-->
+::: {.qthree}
+**📖 One finding, three steps:** does the program work differently for first-gen students?
+
+[Step 1 · What R gives you first: the interaction's F-test value]{.qthree-s}
+
+In the `condition:fg` row, F (the F-test value) = **0.52**.
+
+- **What this means:** this tests whether the program's effect **changes** depending on family background.
+- **The problem:** the number alone doesn't say what the pattern looks like.
+
+[Step 2 · Translate to the p-value]{.qthree-s}
+
+p-value **= .470**.
+
+- **What this means:** a difference in program effects this small could easily happen by luck.
+- **Why it helps:** it answers the key question: no evidence the program works differently for the two groups.
+
+[Step 3 · Translate to the four averages]{.qthree-s}
+
+Willingness: control continuing-gen 4.33, control first-gen 4.60, CRMHL continuing-gen 5.00, CRMHL first-gen 5.11.
+
+- **What this means:** the program raised willingness by roughly 0.7 points for continuing-generation students and 0.5 for first-generation students: similar gains.
+- **Why it helps:** the averages show what "no interaction" actually looks like: roughly parallel lines.
+
+:::
+<!--/THREE-->
+
+
 
 ::: {.qnote}
 **Effect size:** partial η² (eta squared, an effect size) for condition is 0.053: the share of spread it explains, setting the other effects aside. Good news for equity: the program helps first-generation students just as much.

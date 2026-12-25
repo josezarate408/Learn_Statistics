@@ -26,6 +26,11 @@ Chapter 4 got the data into R. Now we describe it: the middle, the spread, the s
 
 
 
+
+
+
+
+
 ::: {.qproblem}
 A principal asks: **"In one minute, describe our students' sleep, and tell me whether stigma and willingness to seek help are connected."** Each page adds one line to that one-minute summary.
 :::
@@ -346,6 +351,7 @@ The **correlation** *r* (the correlation) summarizes how two numeric variables m
 
 :::
 
+
 ::: {.qwhy}
 **Why a Pearson correlation here?**
 
@@ -367,7 +373,7 @@ The **correlation** *r* (the correlation) summarizes how two numeric variables m
 
 **What it means:** As one variable goes up, the other goes up (or down) at a steady rate, not in a curve.
 
-**Why it matters:** *r* (the correlation) only measures **straight-line** togetherness. A perfect U-shape can have *r* = 0. It's like measuring a winding road with a straight ruler.
+**Why it matters:** *r* (the correlation) only measures **straight-line** togetherness. A perfect U-shape can have *r* (the correlation) = 0. It's like measuring a winding road with a straight ruler.
 
 **Check it in R:**
 
@@ -410,7 +416,7 @@ cor(d5$stigma_post, d5$help_intent, method = "spearman")  # Spearman
 
 **What it means:** No single student sits far away from everyone else.
 
-**Why it matters:** One extreme point can drag *r* up or down by itself, like one very tall person changing the class's average height.
+**Why it matters:** One extreme point can drag *r* (the correlation) up or down by itself, like one very tall person changing the class's average height.
 
 **Check it in R:**
 
@@ -418,7 +424,7 @@ The same Pearson-vs-Spearman comparison catches this: Spearman uses ranks, so ou
 
 **What we found:** The two agree, and both scales are short (1–5 and 1–7), so no score can be extreme.
 
-**If it fails:** Check the point is a real value (not a typo, Chapter 7). If it's real, report Spearman or report *r* with and without it.
+**If it fails:** Check the point is a real value (not a typo, Chapter 7). If it's real, report Spearman or report *r* (the correlation) with and without it.
 :::
 
 ::: {.qa}
@@ -432,7 +438,7 @@ The same Pearson-vs-Spearman comparison catches this: Spearman uses ranks, so ou
 
 Check the design: one row per student. Students are grouped in 20 schools.
 
-**What we found:** One row per student. Schools make students slightly alike, which mostly affects the p-value of *r*, not *r* itself.
+**What we found:** One row per student. Schools make students slightly alike, which mostly affects the p-value of *r* (the correlation), not *r* itself.
 
 **If it fails:** Use a multilevel model (Chapter 20) when you need an honest p-value.
 :::
@@ -506,6 +512,34 @@ sample estimates:
 
 > Stigma was negatively correlated with willingness to seek help, *r*(533) = −.44, 95% CI [−.50, −.37], *p* < .001.
 :::
+
+<!--THREE-->
+::: {.qthree}
+**📖 One finding, three steps:** how stigma and willingness move together
+
+[Step 1 · What R gives you first: the correlation]{.qthree-s}
+
+R says *r* = −0.44.
+
+- **What this means:** as stigma goes up, willingness tends to go **down** (the minus sign), and the link is moderate (0 = none, ±1 = perfect).
+- **The problem:** "−0.44" isn't a unit anyone uses. Is that a lot or a little?
+
+[Step 2 · Translate to shared spread: *r*²]{.qthree-s}
+
+Square it: −0.44 × −0.44 = 0.19.
+
+- **What this means:** about 19% of the differences in willingness go along with differences in stigma.
+- **Why it helps:** a percentage is easier to picture: a real link, but most of what makes students willing lies elsewhere.
+
+[Step 3 · Translate to plain words]{.qthree-s}
+
+- **What this means:** students who hold more stigma tend to be less willing to seek help, and the p-value (< .001) says the link is too strong to be luck.
+- **Why it helps:** this is the sentence you'd tell a teacher.
+- **Watch out:** a correlation doesn't show that stigma **causes** lower willingness (Chapter 17).
+
+:::
+<!--/THREE-->
+
 
 ::: {.qnote}
 **Rough guide:** .1 small, .3 medium, .5 large. And always **plot** first: *r* (the correlation) only measures straight-line patterns, and one outlier can change it a lot.

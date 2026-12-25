@@ -32,6 +32,10 @@ Chapter 9 built intervals for the truth. Now we ask the yes/no question every st
 
 
 
+
+
+
+
 ::: {.qproblem}
 At the end of the year, CRMHL students' stigma was 0.42 points lower than control students'. **Was that a real program effect, or could luck alone produce a gap that big?**
 :::
@@ -376,7 +380,7 @@ Look at the Q-Q plot's ends or a boxplot (Chapter 6).
 ::: {.qrefs}
 **📚 Where these rules come from**
 
-- Delacre, M., Lakens, D., & Leys, C. (2017). Why psychologists should by default use Welch's *t*-test instead of Student's *t*-test. *International Review of Social Psychology, 30*(1), 92–101. https://doi.org/10.5334/irsp.82
+- Delacre, M., Lakens, D., & Leys, C. (2017). Why psychologists should by default use Welch's *t* (the t-test value)-test instead of Student's *t* (the t-test value)-test. *International Review of Social Psychology, 30*(1), 92–101. https://doi.org/10.5334/irsp.82
 - Zimmerman, D. W. (2004). A note on preliminary tests of equality of variances. *British Journal of Mathematical and Statistical Psychology, 57*(1), 173–181.
 - Lumley, T., Diehr, P., Emerson, S., & Chen, L. (2002). The importance of the normality assumption in large public health data sets. *Annual Review of Public Health, 23*, 151–169.
 :::
@@ -409,6 +413,37 @@ Read the three key lines:
 
 > Students in CRMHL schools reported less stigma (*M* = 2.44, *SD* = 0.69) than students in control schools (*M* = 2.86, *SD* = 0.69), Welch's *t*(561.99) = 7.24, *p* < .001, *d* = 0.61, 95% CI for the difference [0.31, 0.54].
 :::
+
+<!--THREE-->
+::: {.qthree}
+**📖 One finding, three steps:** is the 0.42-point stigma gap real?
+
+[Step 1 · What R gives you first: the t-test value]{.qthree-s}
+
+R says t (the t-test value) = **7.24**.
+
+- **What this means:** the gap between the groups is about 7 times bigger than the gap that luck alone usually produces (its standard error).
+- **The problem:** "7.24" isn't in any unit you care about, and on its own it doesn't say "real" or "luck."
+
+[Step 2 · Translate to the p-value]{.qthree-s}
+
+R turns the t-test value into p-value **< .001**.
+
+- **What this means:** if the program did nothing, a gap this big would almost never happen just by luck.
+- **Why it helps:** it answers the yes/no question: real or luck? Here: real.
+- **Watch out:** a tiny p-value says the gap is real, not that it's **big**.
+
+[Step 3 · Translate to the size of the gap]{.qthree-s}
+
+Control students averaged **2.86**, CRMHL students **2.44**: a gap of **0.42** points on the 1–5 scale (95% CI (confidence interval) 0.31 to 0.54), Cohen's d = 0.61.
+
+- **What this means:** CRMHL students ended with stigma about 0.42 points lower, a medium-sized difference.
+- **Why it helps:** a gap in real points (plus its range) is what a principal can understand and act on.
+
+:::
+<!--/THREE-->
+
+
 
 ::: {.qnote}
 **Why is t positive if CRMHL is lower?** R subtracts in the order it lists the groups. The sign tells you the order, not the finding.

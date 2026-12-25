@@ -30,6 +30,7 @@ Chapter 15 finished the models for scores. Now the outcome is yes or no: did the
 
 
 
+
 ::: {.qproblem}
 **Does the CRMHL program raise the chance that a student actually seeks help, even after accounting for their stigma and family support?** The outcome is yes or no.
 :::
@@ -141,7 +142,7 @@ Chance and odds are two views. Next: why R adds a third, log odds.
 
 <details class="check"><summary>In one school 20% of students sought help. What are the odds, in words and as a number?</summary><div>0.20 ÷ 0.80 = 0.25: 1 yes for every 4 no.</div></details>
 
-## Page 3: Why R uses log odds
+## Page 3: Three ways to say the same thing
 
 :::: {.qpage}
 ::: {.qstep}
@@ -169,6 +170,33 @@ Take Jay: a control student with stigma 3. The model gives him a 24% <span class
 :::
 
 ::: {.qstep}
+**Moving between the three scales takes one step each way:**
+
+| To go from… | Do this | Jay |
+|---|---|---|
+| <span class="k-chance">chance</span> → <span class="k-odds">odds</span> | chance ÷ (1 − chance) | 0.24 ÷ 0.76 = 0.31 |
+| <span class="k-odds">odds</span> → <span class="k-log">log odds</span> | take the log: `log()` | ln(0.31) = −1.16 |
+| <span class="k-log">log odds</span> → <span class="k-odds">odds</span> | raise e to it: `exp()` | e^−1.16^ = 0.31 |
+| <span class="k-odds">odds</span> → <span class="k-chance">chance</span> | odds ÷ (1 + odds) | 0.31 ÷ 1.31 = 24% |
+
+Think of it like **converting money**: dollars to euros to yen, and back again. The amount never changes; only the units do.
+:::
+
+::: {.qstep}
+Why bother? Look at the ranges. <span class="k-chance">Chance</span> is stuck between 0% and 100%. <span class="k-odds">Odds</span> can't go below 0. <span class="k-log">Log odds</span> can be **any number**, positive or negative. On that scale a **straight line** works, just like ordinary regression (Chapter 14). R fits the straight line there, then bends it back into the S-curve for chances.
+:::
+
+::: {.qstep}
+That's why R's `Estimate` column is in log odds. You only need two things from it: its **sign** (plus = more likely, minus = less likely), and `exp()` to turn it into an odds ratio.
+:::
+
+::: {.qnote}
+**Picture the earthquake (Richter) scale:** going from 5 to 6 **adds** 1 on the scale but **multiplies** the shaking by 10, because the Richter scale uses base-10 logs. Log odds work the same way, but with **natural** logs, so the multiplier is e ≈ 2.72 instead of 10: adding 1 to the log odds multiplies the odds by 2.72, and adding −0.30 multiplies them by e^−0.30^ = 0.74. Log odds are the scale (you add); odds are the shaking (they multiply).
+:::
+
+<details class="deeper">
+<summary>Show me the math: natural logs, landmark values, R code, and where the S-curve formula comes from</summary>
+
 **The math, one step at a time.** Here's how Jay's three numbers are linked. Going **up**, from chance to log odds:
 
 1. **Chance → odds.** Divide the chance of "yes" by the chance of "no":
@@ -184,9 +212,7 @@ Going back **down** (what R does when it gives you a chance):
    odds = e^−1.16^ = **0.31**.
 4. **Odds → chance.** Divide the odds by (1 + odds):
    chance = 0.31 ÷ 1.31 = **0.24**, that is, 24%.
-:::
 
-::: {.qstep}
 A few landmark values show the pattern. **50% is the middle of everything:** odds 1, log odds 0. Chances below 50% give **negative** log odds; chances above 50% give **positive** ones, and opposite chances (25% and 75%) give opposite log odds.
 
 | Chance | Odds = $p \div (1 - p)$ | Log odds = ln(odds) |
@@ -196,9 +222,7 @@ A few landmark values show the pattern. **50% is the middle of everything:** odd
 | 50% | 0.50 ÷ 0.50 = 1 | 0 |
 | 75% | 0.75 ÷ 0.25 = 3 | +1.10 |
 | 90% | 0.90 ÷ 0.10 = 9 | +2.20 |
-:::
 
-::: {.qstep}
 In R, using the 4-student example from Page 2 (1 of 4 sought help):
 
 
@@ -271,11 +295,6 @@ qlogis(p); plogis(log_odds)       # R's shortcuts for the whole trip
 
 
 `qlogis()` goes straight from chance to log odds; `plogis()` goes straight back.
-:::
-
-::: {.qstep}
-Why bother? Look at the ranges. <span class="k-chance">Chance</span> is stuck between 0% and 100%. <span class="k-odds">Odds</span> can't go below 0. <span class="k-log">Log odds</span> can be **any number**, positive or negative. On that scale a **straight line** works, just like ordinary regression (Chapter 14). R fits the straight line there, then bends it back into the S-curve for chances.
-:::
 
 ::: {.qformula}
 $$\ln\!\left(\frac{p}{1 - p}\right) = b_0 + b_1 x_1 + b_2 x_2 + \dots$$
@@ -291,7 +310,6 @@ $$p = \frac{1}{1 + e^{-(b_0 + b_1 x_1 + \dots)}}$$
 | second formula | turns log odds back into a chance | Jay: 24% |
 :::
 
-::: {.qstep}
 **Where does that second formula come from?** It's just steps 3 and 4 squeezed together. Call the log odds $z$ (that's $b_0 + b_1 x_1 + \dots$). Then:
 
 $$\text{odds} = e^{z}$$
@@ -301,17 +319,8 @@ $$p = \frac{\text{odds}}{1 + \text{odds}} = \frac{e^{z}}{1 + e^{z}}$$
 $$p = \frac{1}{1 + e^{-z}}$$
 
 The last step divides the top and bottom by $e^{z}$. Both versions give the same chance; R's `plogis(z)` does exactly this.
-:::
 
-::: {.qstep}
-That's why R's `Estimate` column is in log odds. You only need two things from it: its **sign** (plus = more likely, minus = less likely), and `exp()` to turn it into an odds ratio.
-:::
-
-::: {.qnote}
-**Picture the earthquake (Richter) scale:** going from 5 to 6 **adds** 1 on the scale but **multiplies** the shaking by 10, because the Richter scale uses base-10 logs. Log odds work the same way, but with **natural** logs, so the multiplier is e ≈ 2.72 instead of 10: adding 1 to the log odds multiplies the odds by 2.72, and adding −0.30 multiplies them by e^−0.30^ = 0.74. Log odds are the scale (you add); odds are the shaking (they multiply).
-:::
-
-
+</details>
 
 ::: {.qback}
 R models log odds; we'll translate everything back to odds and chances.
@@ -324,34 +333,49 @@ Three scales, one student. Next: what 1 point more does on each.
 
 <details class="check"><summary>A coefficient in R's output is −0.30. Without any math, what does it tell you?</summary><div>The minus sign means the predictor goes with a <b>lower</b> chance of "yes."</div></details>
 
-## Page 4: What "1 point more" does
+## Page 4: One finding, three steps
 
 :::: {.qpage}
 ::: {.qstep}
-Meet three control students with the same family support. **Maria** has stigma 2, **Jay** 3, **Sam** 4. The stigma coefficient is **−0.30**.
+Meet three control students with the same family support: **Maria** has stigma 2, **Jay** 3, **Sam** 4. Let's follow **one finding**, the effect of **one extra point of stigma**, through all three scales.
 :::
 
 ::: {.qstep}
-On the <span class="k-log">log-odds</span> scale, each extra point **adds −0.30**, every single time. It's a straight staircase, exactly like a regression slope:
+**What R gives you first: <span class="k-log">log odds</span>**
+
+In `summary(fit)`, the slope for `stigma_pre` is **−0.30**.
+
+- **What this means:** each extra point of stigma **lowers the log odds** of seeking help by 0.30, every single time, like a straight staircase:
 
 
 
 ![](figures/ch16-p4a-1.png)
 
 
+
+- **The problem:** nobody thinks in log odds. The minus sign tells you "less likely," but you can't picture what "−0.30 log odds" looks like in real life.
 :::
 
 ::: {.qstep}
-On the <span class="k-odds">odds</span> scale, that same step **multiplies** the odds by e^−0.30^ = **0.74**. That's the **odds ratio**: about 26% lower odds for each extra point.
+**Then translate to <span class="k-odds">odds</span>: the odds ratio**
+
+Run `exp(coef(fit))`. R takes e^−0.30^, which equals **0.74**.
+
+- **What this means:** for every extra point of stigma, a student's **odds** of seeking help are **multiplied by 0.74**, that is, about **26% lower**.
+- **Why it helps:** "each point of stigma cuts the odds of seeking help by about a quarter" is much clearer than talking about log odds.
 
 | | Maria (2) | Jay (3) | Sam (4) |
 |---|---|---|---|
 | <span class="k-log">Log odds</span> | −0.86 | −1.16 | −1.46 |
 | <span class="k-odds">Odds</span> | 0.42 | 0.31 | 0.23 |
 | <span class="k-chance">Chance</span> | 30% | 24% | 19% |
+
+Check it: Maria's odds 0.42 × 0.74 = Jay's odds 0.31.
 :::
 
-::: {.qstep}
+<details class="deeper">
+<summary>Show me why adding on the log-odds scale turns into multiplying the odds</summary>
+
 **Why does adding turn into multiplying?** Jay's log odds are Maria's plus one step: −0.86 + (−0.30) = −1.16. To get odds, raise e to each side, and use the exponent rule $e^{a+b} = e^{a} \times e^{b}$:
 
 Write $M$ for Maria's log odds:
@@ -361,7 +385,6 @@ $$\text{odds}_{\text{Jay}} = e^{M + b} = e^{M} \times e^{b}$$
 $$\text{odds}_{\text{Jay}} = \text{odds}_{\text{Maria}} \times OR$$
 
 With numbers: 0.42 × 0.74 = 0.31. The same multiplication happens for **every** 1-point step, wherever you start, which is why one odds ratio describes the whole predictor.
-:::
 
 ::: {.qformula}
 $$OR = e^{b}$$
@@ -375,8 +398,16 @@ $$\text{percent change in odds} = (OR - 1) \times 100$$
 | $(OR - 1) \times 100$ | the same thing as a percent | −26% |
 :::
 
+</details>
+
 ::: {.qstep}
-On the <span class="k-chance">chance</span> scale, the drops **shrink** as the S-curve flattens toward 0%, so never say "each point lowers the chance by X%." Compare real students instead: Jay 24% versus Maria 30%.
+**Finally, translate to <span class="k-chance">chances</span>: predicted probabilities**
+
+Odds still aren't everyday percentages, so ask R for chances: `predict(fit, type = "response")`.
+
+- **What this means:** Maria (stigma 2) has a **30%** chance of seeking help, Jay (3) **24%**, and Sam (4) **19%**.
+- **Why it helps:** everyone understands percentages. This is the version you tell a principal or a parent.
+- **Watch out:** the drops get smaller as the curve flattens toward 0%, so never say "each point lowers the chance by X%." Compare real students instead.
 
 
 
@@ -388,8 +419,6 @@ On the <span class="k-chance">chance</span> scale, the drops **shrink** as the S
 ::: {.qnote}
 **Why is Jay lower if his stigma is higher?** The coefficient is **negative**, so stigma and help-seeking move in **opposite** directions. Students who hold more negative beliefs about mental health are less likely to ask for help.
 :::
-
-
 
 ::: {.qback}
 Each extra point of baseline stigma lowers the odds by about 26%.

@@ -25,6 +25,10 @@ Chapter 8 described chance. Now we use it to ask how close a sample's answer is 
 
 
 
+
+
+
+
 ::: {.qproblem}
 **How much do middle school students like ours really sleep?** We can't measure everyone, so we'll estimate it from a sample and say how sure we are.
 :::
@@ -254,7 +258,7 @@ Check the design: 600 students in 20 schools.
 
 **What it means:** If you drew many samples, their averages would pile up in a bell shape. This is true when the data are roughly symmetric **or** the sample is large (the central limit theorem).
 
-**Why it matters:** The *t* multiplier (about 1.96) comes from the bell shape. If the averages aren't bell-shaped, the 95% interval may really be a 90% interval.
+**Why it matters:** The *t* (the t-test value) multiplier (about 1.96) comes from the bell shape. If the averages aren't bell-shaped, the 95% interval may really be a 90% interval.
 
 **Check it in R:**
 
@@ -357,6 +361,36 @@ $$\bar{x} \pm t^{*} \times \frac{s}{\sqrt{n}}$$
 
 > Students slept an average of 7.91 hours on school nights (*SD* = 1.19), 95% CI [7.82, 8.01].
 :::
+
+<!--THREE-->
+::: {.qthree}
+**📖 One finding, three steps:** how much students sleep
+
+[Step 1 · What R gives you first: the sample average]{.qthree-s}
+
+R says the mean is **7.91** hours.
+
+- **What this means:** the 600 students in our sample slept about 7.9 hours on average.
+- **The problem:** a different 600 students would give a slightly different average. How far off could ours be?
+
+[Step 2 · Translate to the standard error]{.qthree-s}
+
+R works out SE (standard error) = SD ÷ √n = 0.048 hours.
+
+- **What this means:** averages from samples this size typically miss the true average by about 3 minutes.
+- **Why it helps:** it puts a size on the luck of sampling.
+
+[Step 3 · Translate to a range: the 95% confidence interval]{.qthree-s}
+
+About 2 SEs either side: **7.82 to 8.01** hours.
+
+- **What this means:** the true average for students like these is very likely between about 7.8 and 8.0 hours.
+- **Why it helps:** a range is honest: it says both what we think and how sure we are.
+
+:::
+<!--/THREE-->
+
+
 
 ::: {.qstep}
 "95% confident" is about the **method**. Here are 100 intervals from 100 samples of 30. About 95 catch the true mean (blue); about 5 miss (orange):

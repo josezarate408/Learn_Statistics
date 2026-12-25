@@ -21,6 +21,10 @@ Chapter 18 warned about flexible analyses. Now a sturdy, assumption-light toolki
 
 
 
+
+
+
+
 ::: {.qproblem}
 **Is the program's effect solid even if we drop formula assumptions?** We'll recheck it by resampling.
 :::
@@ -232,6 +236,35 @@ The 95% bootstrap CI (confidence interval) is [−0.54, −0.31]. It's nowhere n
 
 > Stigma after the program was lower in CRMHL than in control schools, *M*~diff~ = −0.42, 95% bootstrap CI [−0.54, −0.31], based on 5,000 resamples.
 :::
+
+<!--THREE-->
+::: {.qthree}
+**📖 One finding, three steps:** how sure are we about the stigma gap?
+
+[Step 1 · What R gives you first: 5,000 bootstrap differences]{.qthree-s}
+
+R resampled the students 5,000 times and computed the CRMHL − control gap each time.
+
+- **What this means:** each of those numbers is what the gap might have been with a slightly different sample.
+- **The problem:** 5,000 numbers is too many to report.
+
+[Step 2 · Translate to the middle 95%]{.qthree-s}
+
+The 2.5th and 97.5th percentiles: **−0.54 to −0.31**.
+
+- **What this means:** 95% of the bootstrap gaps fall in this range: our 95% confidence interval.
+- **Why it helps:** one range summarizes all 5,000, without assuming a bell curve.
+
+[Step 3 · Translate to plain words]{.qthree-s}
+
+- **What this means:** CRMHL students' stigma is very likely between 0.31 and 0.54 points lower, and the range never gets close to 0.
+- **Why it helps:** a plain range is what readers can use.
+- **Watch out:** the bootstrap still assumes students are independent; school clustering makes this range a bit too narrow.
+
+:::
+<!--/THREE-->
+
+
 
 
 

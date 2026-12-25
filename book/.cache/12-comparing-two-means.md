@@ -26,6 +26,10 @@ Chapter 11 tested categories. Back to numbers: Chapter 12 covers the three t-tes
 
 
 
+
+
+
+
 ::: {.qproblem}
 **Did the program change students?** We'll check three ways, each with the right t-test: compare to a benchmark, compare the same students before and after, and compare CRMHL with control.
 :::
@@ -283,6 +287,36 @@ $$t = \frac{\bar{x}_1 - \bar{x}_2}{\sqrt{\dfrac{s_1^2}{n_1} + \dfrac{s_2^2}{n_2}
 > Students in CRMHL schools reported more willingness to seek help (*M* = 5.06) than students in control schools (*M* = 4.47), Welch's *t*(532.87) = 5.45, *p* < .001, *d* = 0.47, 95% CI for the difference [0.38, 0.81].
 :::
 
+<!--THREE-->
+::: {.qthree}
+**📖 One finding, three steps:** are CRMHL students more willing to seek help?
+
+[Step 1 · What R gives you first: the t-test value]{.qthree-s}
+
+R says t (the t-test value) = **−5.45**.
+
+- **What this means:** the gap in willingness is about 5 times bigger than the gap luck usually creates. (The minus sign just means R subtracted CRMHL from control.)
+- **The problem:** it's not in any unit you care about.
+
+[Step 2 · Translate to the p-value]{.qthree-s}
+
+p-value **< .001**.
+
+- **What this means:** a gap this big would almost never happen by luck if the program did nothing.
+- **Why it helps:** it answers "real or luck?" Here: real.
+
+[Step 3 · Translate to the size of the gap]{.qthree-s}
+
+Control averaged **4.47**, CRMHL **5.06** on the 1–7 scale, Cohen's d = 0.47.
+
+- **What this means:** CRMHL students were about 0.6 points more willing to seek help, a small-to-medium effect.
+- **Why it helps:** points on the real scale are what people can picture.
+
+:::
+<!--/THREE-->
+
+
+
 ::: {.qstep}
 R printed *t* (the t-test value) = −5.45 with a **minus** sign. That's only because it subtracted control − CRMHL (control is listed first). Say the direction in words.
 :::
@@ -503,7 +537,7 @@ Look at the ends of the Q-Q plot or a boxplot.
 ::: {.qrefs}
 **📚 Where these rules come from**
 
-- Delacre, M., Lakens, D., & Leys, C. (2017). Why psychologists should by default use Welch's *t*-test instead of Student's *t*-test. *International Review of Social Psychology, 30*(1), 92–101. https://doi.org/10.5334/irsp.82
+- Delacre, M., Lakens, D., & Leys, C. (2017). Why psychologists should by default use Welch's *t* (the t-test value)-test instead of Student's *t* (the t-test value)-test. *International Review of Social Psychology, 30*(1), 92–101. https://doi.org/10.5334/irsp.82
 - Zimmerman, D. W. (2004). A note on preliminary tests of equality of variances. *British Journal of Mathematical and Statistical Psychology, 57*(1), 173–181.
 - Lumley, T., Diehr, P., Emerson, S., & Chen, L. (2002). The importance of the normality assumption in large public health data sets. *Annual Review of Public Health, 23*, 151–169.
 :::

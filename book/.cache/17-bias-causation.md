@@ -24,6 +24,10 @@ Chapters 10–16 found relationships. Now the big question: when does a relation
 
 
 
+
+
+
+
 ::: {.qproblem}
 **Can we say the CRMHL program *caused* lower stigma, rather than just going along with it?**
 :::
@@ -197,6 +201,35 @@ With randomization, the simple difference estimates the causal effect: CRMHL low
 
 Similar estimate, **narrower** interval.
 :::
+
+<!--THREE-->
+::: {.qthree}
+**📖 One finding, three steps:** the program effect, comparing like with like
+
+[Step 1 · What R gives you first: the simple gap]{.qthree-s}
+
+Without the before score, the `conditionCRMHL` estimate is **−0.42** (SE (standard error) 0.058).
+
+- **What this means:** CRMHL students ended with stigma about 0.42 points lower than control students.
+- **The problem:** maybe the CRMHL schools just started lower. The simple gap can't tell.
+
+[Step 2 · Translate to the adjusted gap (ANCOVA)]{.qthree-s}
+
+Adding stigma before: **−0.38** (SE 0.049).
+
+- **What this means:** comparing students who started at the **same** stigma level, CRMHL students ended about 0.38 points lower.
+- **Why it helps:** it removes the head start, so the comparison is fair, and the smaller SE means a more precise estimate.
+
+[Step 3 · Translate to plain words]{.qthree-s}
+
+- **What this means:** the program lowered stigma by about 0.4 points on the 1–5 scale, even after accounting for where students started.
+- **Why it helps:** this is the version you can defend to a skeptical reader.
+- **Watch out:** adjusting only fixes differences you **measured**; randomization is what protects against the rest.
+
+:::
+<!--/THREE-->
+
+
 
 ::: {.qwhy}
 **Why ANCOVA here?**
