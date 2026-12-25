@@ -13,6 +13,15 @@ tab1 <- with(survey, tapply(sought_help, condition, mean, na.rm = TRUE))
 
 Some outcomes aren't scores; they're **yes or no**. Did the student actually go to the counselor? Did they pass the class? Did they drop out? For a yes/no outcome, ordinary regression breaks down, and we use **logistic regression** instead. It's one of the most common tools in education and health research.
 
+::: {.box .plain}
+**The whole chapter in 30 seconds.** Logistic regression answers one question: **what's the chance of a "yes"?** Out of everything R prints, a beginner needs only two numbers:
+
+1. The **odds ratio (OR)**. Above 1 means "yes" is more likely; below 1 means less likely; exactly 1 means no difference.
+2. The **predicted chance**, a percentage such as "37% versus 24%". This is the number you tell people.
+
+Everything else in the output is there to get you to those two numbers. Sections marked **Optional** are extra; skip them on a first read.
+:::
+
 ## Why not ordinary regression?
 
 Code the outcome as 1 = yes and 0 = no. You **could** fit a straight line, but:
@@ -23,9 +32,8 @@ Fitting a straight line to yes/no data is like using a ruler to trace the shape 
 **Remember:** yes/no outcome → an S-curve (logistic), not a straight line.
 :::
 
-- The line can predict probabilities **below 0 or above 1**, which are impossible.
-- The real relationship is usually **S-shaped**: a predictor matters most in the middle and little at the extremes (once help-seeking is already near 0% or 100%, it can't move much further).
-- The residuals can't be normal or equal in spread when the outcome is only 0 or 1.
+- The line can predict chances **below 0% or above 100%**, which are impossible.
+- The real relationship is usually **S-shaped**: once help-seeking is already near 0% or 100%, it can't move much further.
 
 ```{r scurve, echo=FALSE, fig.height=3.8, fig.cap="Made-up data on hours of tutoring and passing a course (dots at 0 = failed, 1 = passed). A straight line (grey) runs past 0 and 1. The logistic curve (orange) stays between them and bends into an S."}
 set.seed(8); x <- runif(120, 0, 10); y <- rbinom(120, 1, plogis(-4 + 0.8 * x)); dd <- data.frame(x, y)
@@ -38,146 +46,153 @@ ggplot(dd, aes(x, y)) + geom_jitter(height = 0.03, width = 0, colour = blue, alp
 ::: {.box .worked}
 **Problem.** A straight-line model for passing a course gives $\hat{p} = -0.2 + 0.15 \times \text{hours of tutoring}$. Predict for 0 and 10 hours. What's wrong?
 
-1. 0 hours: $-0.2 + 0 = -0.2$, a negative probability.
-2. 10 hours: $-0.2 + 1.5 = 1.3$, a probability above 1.
+1. 0 hours: $-0.2 + 0 = -0.2$, a negative chance.
+2. 10 hours: $-0.2 + 1.5 = 1.3$, a chance above 100%.
 
 **Answer:** Both are impossible. Logistic regression bends the line into an S-curve that stays between 0 and 1.
 :::
 
-## Probability, odds and log-odds
+## Chance and odds: two ways to say the same thing
 
-Logistic regression works through **odds**, so let's get comfortable with them (you met them briefly in Chapter 1).
+Logistic regression talks in **odds**, so let's make odds feel ordinary.
+
+Picture 100 students in control schools: 25 sought help and 75 didn't.
+
+- The **chance** (probability) of seeking help is 25 out of 100 = **25%**.
+- The **odds** compare the yeses with the nos: 25 yes for 75 no, which is **1 yes for every 3 no**. As a single number, 25 ÷ 75 = **0.33**.
 
 ::: {.box .analogy}
-Think of three ways to give the same temperature: Celsius, Fahrenheit and Kelvin. Probability (0 to 1), odds (0 to infinity) and log-odds (−∞ to +∞) are three scales for the same chance. Logistic regression does its math on the log-odds scale, where a straight line works, then converts back.
+Odds are a **win–loss record**. A team that won 25 games and lost 75 has a record of "1 win for every 3 losses." Its chance of winning is "25% of its games." Same team, two ways of describing it. An even record (one win for every loss) is odds of 1, a 50% chance. Odds above 1 mean more wins than losses; odds below 1 mean more losses than wins.
 
-**Remember:** probability → odds → log-odds are three scales for the same chance.
+**Remember:** chance = yeses out of everyone; odds = yeses compared with nos.
 :::
 
-| Scale | Formula | Range | Example (p = 0.25) |
-|---|---|---|---|
-| Probability | $p$ | 0 to 1 | 0.25 |
-| Odds | $p / (1 - p)$ | 0 to ∞ | 0.25 / 0.75 = 1/3 ("1 to 3") |
-| Log-odds (logit) | $\ln\big(p / (1 - p)\big)$ | −∞ to ∞ | ln(1/3) = −1.10 |
+| Chance | Odds | In words |
+|---|---|---|
+| 10% | 0.11 | 1 yes for every 9 no |
+| 25% | 0.33 | 1 yes for every 3 no |
+| 50% | 1 | 1 yes for every 1 no (even) |
+| 75% | 3 | 3 yes for every 1 no |
 
-The **log-odds** can be any number, positive or negative, so a straight line can model it safely. That's the trick:
+To switch between them:
+
+- chance → odds: **odds = chance ÷ (1 − chance)**
+- odds → chance: **chance = odds ÷ (1 + odds)**
+
+::: {.box .worked}
+**Problem.** 20% of students in a school sought help. What are the odds? Then: another school's odds are 0.5. What's its chance?
+
+1. Odds $= 0.20 \div 0.80 = 0.25$: 1 yes for every 4 no.
+2. Chance $= 0.5 \div (1 + 0.5) = 0.33$: about 33%.
+
+**Answer:** Odds 0.25 ("1 for every 4"); odds of 0.5 is a 33% chance.
+:::
+
+<details class="deeper"><summary>What R does behind the scenes: log-odds</summary>
+
+You can use logistic regression without this. It explains why R's raw `Estimate` column looks strange.
+
+Chances are stuck between 0 and 1, and odds can't go below 0, so a straight line can't model either one safely. R takes one more step: the **log** of the odds, which can be any number, positive or negative. It fits a straight line on that scale, then converts the answers back to chances.
+
+::: {.box .analogy}
+Think of three ways to give the same temperature: Celsius, Fahrenheit and Kelvin. Chance (0 to 1), odds (0 to infinity) and log-odds (−∞ to +∞) are three scales for the same thing. R does its math in log-odds and you read the results in odds ratios and chances.
+
+**Remember:** a positive log-odds estimate means "more likely," a negative one means "less likely." Wrap it in `exp()` to get an odds ratio.
+:::
+
+| Scale | Formula | Range | Example (25%) |
+|---|---|---|---|
+| Chance | $p$ | 0 to 1 | 0.25 |
+| Odds | $p / (1 - p)$ | 0 to ∞ | 0.33 |
+| Log-odds | $\ln\big(p / (1 - p)\big)$ | −∞ to ∞ | −1.10 |
 
 $$\ln\left(\frac{p}{1 - p}\right) = b_0 + b_1 x_1 + \dots + b_k x_k$$
 
-The model is a straight line **on the log-odds scale**, which becomes an S-curve on the probability scale. To go back from log-odds $L$ to a probability:
-
-$$p = \frac{1}{1 + e^{-L}}$$
-
-::: {.box .plain}
-**Three scales, one model.** The coefficients live on the log-odds scale. Exponentiate them to get **odds ratios**. Push predictions through the formula above to get **probabilities**. Most confusion about logistic regression is mixing these up.
-:::
-
-::: {.box .worked}
-**Problem.** Convert $p = 0.75$ to odds and log-odds; then convert log-odds = −1 back to a probability.
-
-1. Odds $= 0.75/0.25 = 3$ ("3 to 1").
-2. Log-odds $= \ln(3) = 1.10$.
-3. Back from $L = -1$: $p = 1/(1 + e^{1}) = 1/(1 + 2.718) = 0.269$.
-
 ```{r}
-qlogis(0.75)   # probability -> log-odds
-plogis(-1)     # log-odds -> probability
+qlogis(0.75)   # chance -> log-odds
+plogis(-1)     # log-odds -> chance
+exp(-1.10)     # log-odds -> odds
 ```
 
-**The code:**
+**The code:** `qlogis()` turns a chance into log-odds; `plogis()` turns log-odds back into a chance; `exp()` turns log-odds into odds.
 
-`qlogis()` turns a probability into log-odds; `plogis()` turns log-odds back into a probability.
-
-
-**Answer:** Odds 3, log-odds 1.10; log-odds −1 is a probability of 0.27.
-:::
+</details>
 
 ## A first model
 
-Did CRMHL students actually seek help more often?
+Did CRMHL students actually seek help more often? Start with the plain chances:
 
 ```{r}
-with(survey, round(tapply(sought_help, condition, mean, na.rm = TRUE), 3))
+with(survey, round(tapply(sought_help, condition, mean, na.rm = TRUE), 2))
+```
+
+About `r round(100 * tab1["control"])`% of control students and `r round(100 * tab1["CRMHL"])`% of CRMHL students sought help. Now let logistic regression describe the same gap. Wrap the result in `exp()` so R gives you odds:
+
+```{r}
 fit1 <- glm(sought_help ~ condition, family = binomial, data = survey)
-summary(fit1)$coefficients
+round(exp(coef(fit1)), 2)
 ```
 
 ::: {.box .code}
 Here's what each part does:
 
-- Line 1 gives the proportion who sought help in each condition.
 - `glm(..., family = binomial)` fits a **logistic** regression for a yes/no (1/0) outcome. `glm` stands for generalized linear model.
-- `summary(fit1)$coefficients` shows just the coefficient table. The estimates are in log-odds.
+- `coef(fit1)` pulls out the model's numbers. R stores them in log-odds, a scale nobody can picture.
+- `exp()` converts them into odds and odds ratios. **Always do this step.**
 :::
 
+Read the two numbers like this:
 
-`glm()` stands for **generalized linear model**; `family = binomial` makes it logistic regression.
+- **(Intercept) = `r f(exp(coef(fit1)[1]))`**: the odds for the **reference group**, control schools. That's about 1 yes for every 3 no, the same 25% we saw above.
+- **conditionCRMHL = `r f(exp(coef(fit1)[2]))`**: the **odds ratio**. CRMHL students' odds are `r f(exp(coef(fit1)[2]))` times control students' odds.
 
-- **Intercept** (`r f(coef(fit1)[1])`): the log-odds of seeking help in control schools. As a probability: $1 / (1 + e^{`r -round(coef(fit1)[1], 2)`})$ = `r f(plogis(coef(fit1)[1]), 3)`, which matches the raw control share.
-- **conditionCRMHL** (`r f(coef(fit1)[2])`): how much higher the log-odds are in CRMHL schools.
+::: {.box .story}
+**Check it with the win–loss record.** Control schools: about 1 yes for every 3 no, odds `r f(exp(coef(fit1)[1]))`. Multiply by the odds ratio: `r f(exp(coef(fit1)[1]))` × `r f(exp(coef(fit1)[2]))` = `r f(prod(exp(coef(fit1))))`, about 2 yes for every 3 no. That's the CRMHL schools' record.
 
-Log-odds are hard to feel, so we convert.
+**Back to a chance:** `r f(prod(exp(coef(fit1))))` ÷ (1 + `r f(prod(exp(coef(fit1))))`) = `r round(100 * plogis(sum(coef(fit1))))`%, exactly the CRMHL share we started with.
 
-::: {.box .worked}
-**Problem.** Pilot data: 1 of 4 control students and 3 of 4 CRMHL students sought help. Find the logistic regression coefficients by hand.
-
-1. Control: $p = 0.25$, odds $= 0.25/0.75 = 1/3$, log-odds $= \ln(1/3) = -1.10$. That's the **intercept**.
-2. CRMHL: $p = 0.75$, odds $= 3$, log-odds $= \ln 3 = 1.10$.
-3. Slope = difference in log-odds $= 1.10 - (-1.10) = 2.20$.
-
-```{r}
-pilot <- data.frame(crmhl = rep(0:1, each = 4), sought = c(0, 0, 0, 1, 0, 1, 1, 1))
-coef(glm(sought ~ crmhl, family = binomial, data = pilot))
-```
-
-**The code:**
-
-Fit the logistic model and show just the intercept and slope (in log-odds).
-
-
-**Answer:** Intercept −1.10, slope 2.20.
+**In plain words:** the odds ratio is just the number that turns the control group's record into the CRMHL group's record.
 :::
 
 ### Odds ratios
 
-Exponentiating a coefficient gives an **odds ratio** (OR):
-
 ::: {.box .analogy}
-An odds ratio is a multiplier, like a price tag "×1.9." OR = 1.9 means the odds of seeking help are multiplied by 1.9 in CRMHL schools. OR = 1 means "no change," and below 1 means the odds shrink.
+An odds ratio is a **multiplier**, like a price tag that says "× 1.9." It multiplies the odds of the comparison group. OR = 1.9 means CRMHL's odds are the control odds multiplied by 1.9.
 
 **Remember:** OR > 1 raises the odds, OR < 1 lowers them, OR = 1 does nothing.
 :::
 
+R can also give a 95% confidence interval for each odds ratio:
+
 ```{r}
-exp(coef(fit1))
-exp(confint.default(fit1))
+round(exp(confint.default(fit1)), 2)
 ```
 
 ::: {.box .code}
-Here's what each part does:
-
-- `exp()` undoes the log, turning log-odds coefficients into odds ratios.
-- `confint.default()` gives 95% CIs for the coefficients; exponentiating them gives CIs for the odds ratios.
+`confint.default()` gives a 95% CI for each number, and `exp()` turns it into a CI for the odds ratio.
 :::
 
-
-The odds of seeking help are about `r f(exp(coef(fit1)[2]), 1)` times as high in CRMHL schools as in control schools.
-
-- **OR = 1**: no difference.
-- **OR > 1**: higher odds; **OR < 1**: lower odds.
-- A 95% CI for the OR that doesn't include 1 means a significant effect.
+If the CI for an odds ratio **doesn't include 1**, the difference is statistically significant. Here the CRMHL interval runs from `r f(exp(confint.default(fit1))[2, 1])` to `r f(exp(confint.default(fit1))[2, 2])`, all above 1.
 
 ::: {.box .mistake}
-**Odds ratios are not risk ratios.** "OR = 2" does **not** mean "twice as likely". Here the probabilities are `r f(tab1["control"], 2)` and `r f(tab1["CRMHL"], 2)`, a risk ratio of `r f(tab1["CRMHL"] / tab1["control"], 2)`, while the odds ratio is `r f(exp(coef(fit1)[2]), 2)`. ORs exaggerate compared to risk ratios when the outcome is common. When you explain results to non-statisticians, also give the probabilities.
+**OR = `r f(exp(coef(fit1)[2]), 1)` does not mean "`r f(exp(coef(fit1)[2]), 1)` times as likely."** The chances were `r round(100 * tab1["control"])`% and `r round(100 * tab1["CRMHL"])`%, so CRMHL students were about `r f(tab1["CRMHL"] / tab1["control"], 1)` times as likely. Odds ratios look bigger than "times as likely" when "yes" is common. When you explain results to people, give them the chances.
 :::
 
 ::: {.box .worked}
-**Problem.** Turn the slope 2.20 into an odds ratio and interpret it. Compare with the risk ratio.
+**Problem.** Pilot data: 1 of 4 control students and 3 of 4 CRMHL students sought help. Find the odds ratio.
 
-1. OR $= e^{2.20} = 9$. Check: odds 3 ÷ odds 1/3 = 9.
-2. Risk ratio $= 0.75/0.25 = 3$.
+1. Control odds: 1 yes for 3 no $= 1/3 = 0.33$.
+2. CRMHL odds: 3 yes for 1 no $= 3$.
+3. OR $= 3 \div 0.33 = 9$.
 
-**Answer:** The odds of seeking help are 9 times higher in CRMHL, but the **probability** is 3 times higher. Say "9 times the odds," never "9 times as likely."
+```{r}
+pilot <- data.frame(crmhl = rep(0:1, each = 4), sought = c(0, 0, 0, 1, 0, 1, 1, 1))
+exp(coef(glm(sought ~ crmhl, family = binomial, data = pilot)))
+```
+
+**The code:** fit the logistic model and turn its numbers into odds (intercept) and an odds ratio (slope).
+
+**Answer:** OR = 9. But the chances are 25% and 75%: CRMHL students were 3 times as likely, not 9.
 :::
 
 ## Several predictors
@@ -194,26 +209,30 @@ Here's what each part does:
 - `cbind(OR = exp(coef(fit)), exp(confint.default(fit)))` puts each odds ratio and its CI side by side, and `round(..., 2)` tidies them.
 :::
 
+Two rules for reading this table:
 
-As in multiple regression, each OR holds the other predictors constant. For a continuous predictor, the OR is the change in odds for a **one-unit** increase. For example, each extra point of baseline stigma multiplies the odds of seeking help by about `r f(exp(coef(fit)["stigma_pre"]))`.
+- **Each OR compares students who are alike on the other predictors**, just as in multiple regression.
+- **For a number predictor, the OR is the multiplier for each 1-point step.** Baseline stigma has OR = `r f(exp(coef(fit)["stigma_pre"]))`: every extra point of stigma multiplies the odds of seeking help by `r f(exp(coef(fit)["stigma_pre"]))`.
+
+**Turning an OR into a percentage:** subtract 1, then multiply by 100. OR = `r f(exp(coef(fit)["stigma_pre"]))` → (`r f(exp(coef(fit)["stigma_pre"]))` − 1) × 100 = −`r round(100 * (1 - exp(coef(fit)["stigma_pre"])))`%, so each extra point of stigma means about `r round(100 * (1 - exp(coef(fit)["stigma_pre"])))`% **lower** odds.
 
 ::: {.box .worked}
-**Problem.** A model gives log-odds of seeking help $= -0.5 + 0.64 \times \text{CRMHL} - 0.30 \times \text{stigma}$. Interpret the stigma coefficient as an odds ratio.
+**Problem.** A model gives OR = 1.90 for CRMHL and OR = 0.74 for stigma. Say what each means.
 
-1. OR $= e^{-0.30} = 0.74$.
-2. Holding condition fixed, each extra point of stigma multiplies the odds by 0.74, a 26% drop.
+1. CRMHL: 1.90 is above 1, so CRMHL students have higher odds of seeking help. (1.90 − 1) × 100 = 90% higher odds than similar control students.
+2. Stigma: 0.74 is below 1, so more stigma means lower odds. (0.74 − 1) × 100 = −26%: each extra point means 26% lower odds.
 
-**Answer:** OR = 0.74: more stigma, lower odds of seeking help.
+**Answer:** CRMHL raises the odds by about 90%; each point of stigma lowers them by about 26%.
 :::
 
 ### Predicted probabilities
 
-Probabilities are the easiest thing to communicate. Pick realistic values for the predictors and ask the model:
+Chances are the easiest thing to communicate. Describe a realistic student and ask the model for their chance:
 
 ::: {.box .analogy}
-Odds ratios are like a currency exchange rate; predicted probabilities are the actual price in your pocket. Readers understand "a typical CRMHL student has a 40% chance versus 25% in control" far more easily than "OR = 1.9."
+Odds ratios are like a currency exchange rate; predicted chances are the actual price in your pocket. Readers understand "a typical CRMHL student has a 37% chance versus 24% in control" far more easily than "OR = 1.9."
 
-**Remember:** report predicted probabilities for realistic students alongside odds ratios.
+**Remember:** report predicted chances for realistic students alongside odds ratios.
 :::
 
 ```{r}
@@ -225,9 +244,8 @@ round(predict(fit, newdata = new, type = "response"), 3)
 Here's what each part does:
 
 - `new` describes two imaginary students who are the same except for condition.
-- `predict(..., type = "response")` returns probabilities (0 to 1) rather than log-odds.
+- `predict(..., type = "response")` returns chances (0 to 1). Without `type = "response"` you'd get log-odds.
 :::
-
 
 For an otherwise-typical student, the program raises the predicted chance of seeking help from about `r round(100 * predict(fit, new, type = "response")[1])`% to `r round(100 * predict(fit, new, type = "response")[2])`%.
 
@@ -251,38 +269,32 @@ pp16s <- predict(fit, nd16, type = "response")
 **In plain words:** being in a CRMHL school raised a typical student's chance of seeking help from about `r round(100 * pr16s[1])`% to about `r round(100 * pr16s[2])`%, and students with more stigma were less likely to seek help.
 :::
 
-```{r probplot, fig.height=3.8, fig.cap="Predicted probability of seeking help across baseline stigma, by condition (family support held at 3.5). The curves are gently S-shaped and the CRMHL curve sits higher everywhere."}
+```{r probplot, fig.height=3.8, fig.cap="Predicted chance of seeking help across baseline stigma, by condition (family support held at 3.5). The CRMHL curve sits higher everywhere, and both curves go down as stigma goes up."}
 grid <- expand.grid(condition = c("control", "CRMHL"), stigma_pre = seq(1, 4.75, 0.05), family_support = 3.5)
 grid$p <- predict(fit, grid, type = "response")
 ggplot(grid, aes(stigma_pre, p, colour = condition)) + geom_line(linewidth = 1.3) + scale_colour_manual(values = c(grey, blue), name = NULL) +
-  labs(x = "Stigma before the program", y = "P(seeks help)") + theme(legend.position = "bottom")
+  labs(x = "Stigma before the program", y = "Chance of seeking help") + theme(legend.position = "bottom")
 ```
 
 ::: {.box .code}
 Here's what each part does:
 
 - `expand.grid()` makes every combination of condition and baseline stigma from 1 to 4.75, with family support fixed at 3.5.
-- `predict(..., type = "response")` gives each row's predicted probability.
-- The plot draws one probability curve per condition.
+- `predict(..., type = "response")` gives each row's predicted chance.
+- The plot draws one curve per condition.
 :::
 
-
 ::: {.box .worked}
-**Problem.** Using that model, predict the probability of seeking help for a CRMHL student and a control student, both with stigma 3.
-
-1. CRMHL: $L = -0.5 + 0.64 - 0.90 = -0.76$, so $p = 1/(1 + e^{0.76}) = 0.32$.
-2. Control: $L = -0.5 - 0.90 = -1.40$, so $p = 1/(1 + e^{1.40}) = 0.20$.
+**Problem.** Ask the model for two CRMHL students with family support 3.5: one with stigma 2 and one with stigma 4.
 
 ```{r}
-plogis(c(CRMHL = -0.5 + 0.64 - 0.30 * 3, control = -0.5 - 0.30 * 3))
+two <- data.frame(condition = "CRMHL", stigma_pre = c(2, 4), family_support = 3.5)
+round(predict(fit, newdata = two, type = "response"), 2)
 ```
 
-**The code:**
+**The code:** describe the two students, then `predict(..., type = "response")` gives each one's chance.
 
-Work out each student's log-odds from the coefficients, then `plogis()` converts them to probabilities.
-
-
-**Answer:** 32% vs 20%: a 12-point difference that anyone can understand.
+**Answer:** about `r round(100 * predict(fit, data.frame(condition = "CRMHL", stigma_pre = c(2, 4), family_support = 3.5), type = "response")[1])`% versus `r round(100 * predict(fit, data.frame(condition = "CRMHL", stigma_pre = c(2, 4), family_support = 3.5), type = "response")[2])`%. Same program, but the student with more stigma is less likely to seek help.
 :::
 
 ### Testing and comparing models
@@ -562,6 +574,8 @@ summary(fit)
 | `Null deviance … on 563 df` / `Residual deviance … on 560 df` | Badness of fit without and with predictors | Their difference is a χ² test of the whole model |
 | `AIC` | Fit penalized for the number of predictors; lower is better | Only when comparing models |
 
+**What to look at:** in the `Estimate` column, look only at the **sign**. Plus means "more likely," minus means "less likely." Ignore the size; it's in log-odds. The odds ratios below are what you interpret.
+
 R's `summary()` doesn't print odds ratios or their CIs. Exponentiate the coefficients and their CI limits:
 
 ```{r apa16-or}
@@ -595,11 +609,7 @@ The CI column here uses APA's one-column bracket format, the alternative to sepa
 School studies with yes/no outcomes usually report odds ratios with CIs. One large Canadian school study wrote "aOR = 1.76, 95% CI = 1.65, 1.87" for an adjusted odds ratio (Doan et al., 2020). In APA 7 the limits go in brackets: aOR = 1.76, 95% CI [1.65, 1.87]. "aOR" (adjusted odds ratio) signals the model controlled for other variables, which is worth saying in words too.
 :::
 
-::: {.box .mistake}
-An odds ratio is **not** a risk ratio. OR = 1.90 means the **odds** nearly double, not that students were "1.9 times as likely" to seek help. Give predicted probabilities, as above, when you want to say "how likely."
-:::
-
-### Reading each coefficient step by step
+<details class="deeper"><summary>Reading each coefficient step by step (Sperandei, 2014)</summary>
 
 ```{r sper16, include=FALSE}
 b <- coef(fit)
@@ -656,6 +666,8 @@ Now the condition odds ratio is `r f(exp(coef(fit_rel)[2]))`: control students' 
 To read a logistic coefficient: know the **reference level**, know the **unit** of the predictor, exponentiate to get the **odds ratio**, and convert to a **probability** when you want to say how likely something is.
 :::
 
+</details>
+
 ### What the numbers mean in plain words
 
 ```{r plain16, include=FALSE}
@@ -665,7 +677,7 @@ nd <- data.frame(condition = "control", stigma_pre = c(2, 3), family_support = 3
 pp16 <- predict(fit, nd, type = "response")
 ```
 
-Logistic regression is where "a 1-point increase means…" gets confusing, because R gives you numbers on three different scales. Here's how to move between them.
+Here's everything from the output in plain English.
 
 ::: {.box .analogy}
 Think of an odds ratio as a **multiplier on a price**, like a sale sign that says "× 0.74." It doesn't take a fixed amount off; it multiplies whatever the price was. Apply it twice and you multiply twice (0.74 × 0.74), not subtract twice. And to undo a "× 0.74," you don't add 26% back; you divide by 0.74.
@@ -674,17 +686,14 @@ Think of an odds ratio as a **multiplier on a price**, like a sale sign that say
 :::
 
 ::: {.box .meaning}
-Here's each number, from the raw output to plain English:
+Here's each number you need, in plain English:
 
-| Number | Scale | Plain-English meaning |
-|---|---|---|
-| `conditionCRMHL` Estimate = `r f(sf[2, 1])` | log-odds | Positive, so CRMHL raises the chance of seeking help. Log-odds are hard to picture; use only the **sign**, then exponentiate. |
-| OR = `r f(orc)` | odds ratio | The **odds** of seeking help were `r f(orc)` **times** as high in CRMHL schools, i.e. `r pct(orc)`% **higher**, for students with the same baseline stigma and family support. |
-| `stigma_pre` Estimate = `r f(sf[3, 1])` | log-odds | Negative, so more stigma lowers the chance of seeking help. |
-| OR = `r f(ors)` | odds ratio | Each **1-point increase** in baseline stigma **multiplies** the odds by `r f(ors)`: the odds are `r pct(ors)`% **lower**. |
-| Flip it: a 1-point **decrease** | odds ratio | Divide instead: 1 ÷ `r f(ors)` = `r f(1 / ors)`. A 1-point **decrease** in stigma makes the odds `r pct(1 / ors)`% **higher**, not `r pct(ors)`%. |
-| Scale it: a 2-point increase | odds ratio | Multiply twice: `r f(ors)` × `r f(ors)` = `r f(ors^2)`, so the odds are `r pct(ors^2)`% lower, not 2 × `r pct(ors)`% = `r 2 * pct(ors)`%. |
-| Predicted probabilities | probability | For a control student with family support 3.5, raising stigma from 2 to 3 lowers the predicted chance of seeking help from `r round(100 * pp16[1])`% to `r round(100 * pp16[2])`%, a drop of `r round(100 * (pp16[1] - pp16[2]))` **percentage points**. |
+| Number | Plain-English meaning |
+|---|---|
+| CRMHL OR = `r f(orc)` | Above 1, so CRMHL students were **more** likely to seek help. Their odds were `r f(orc)` times as high (`r pct(orc)`% higher) as control students with the same stigma and family support. |
+| Stigma OR = `r f(ors)` | Below 1, so more stigma means **less** likely. Each extra point of stigma multiplies the odds by `r f(ors)`: `r pct(ors)`% lower odds. |
+| Predicted chances | For a typical student, `r round(100 * pr16[1])`% in control schools versus `r round(100 * pr16[2])`% in CRMHL schools. |
+| In one sentence | "Students in CRMHL schools were more likely to seek help (`r round(100 * pr16[2])`% vs `r round(100 * pr16[1])`%), and students with more stigma were less likely to." |
 :::
 
 **How to turn an OR into a percentage.** Subtract 1 and multiply by 100:
@@ -693,12 +702,20 @@ Here's each number, from the raw output to plain English:
 - OR = `r f(ors)` → (`r f(ors)` − 1) × 100 = −`r pct(ors)`%, i.e. `r pct(ors)`% lower odds.
 
 ::: {.box .mistake}
-The three traps in logistic output:
+The two traps in logistic output:
 
-1. **Odds aren't probabilities.** "`r pct(orc)`% higher odds" does **not** mean "`r pct(orc)`% more likely." The predicted probabilities (`r round(100 * pr16[1])`% vs `r round(100 * pr16[2])`%) show how much more likely.
-2. **Percent vs percentage points.** Going from `r round(100 * pr16[1])`% to `r round(100 * pr16[2])`% is a `r round(100 * (pr16[2] - pr16[1]))`-**percentage-point** increase, but a `r round(100 * (pr16[2] / pr16[1] - 1))`% increase relative to the starting chance. Say which one you mean.
-3. **Odds ratios aren't symmetric.** An OR of 0.50 (halving) is as strong as an OR of 2.00 (doubling), even though 0.50 looks "closer" to 1.
+1. **Odds aren't chances.** "`r pct(orc)`% higher odds" does **not** mean "`r pct(orc)`% more likely." The predicted chances (`r round(100 * pr16[1])`% vs `r round(100 * pr16[2])`%) show how much more likely.
+2. **Percent vs percentage points.** Going from `r round(100 * pr16[1])`% to `r round(100 * pr16[2])`% is a `r round(100 * (pr16[2] - pr16[1]))`-**percentage-point** increase. Say "percentage points" when you subtract two chances.
 :::
+
+<details class="deeper"><summary>Going further with odds ratios</summary>
+
+- **Flip it:** for a 1-point **decrease** in stigma, divide instead of multiplying: 1 ÷ `r f(ors)` = `r f(1 / ors)`, so the odds are `r pct(1 / ors)`% **higher** (not `r pct(ors)`%).
+- **Scale it:** for a 2-point increase, multiply twice: `r f(ors)` × `r f(ors)` = `r f(ors^2)`, so the odds are `r pct(ors^2)`% lower (not 2 × `r pct(ors)`%).
+- **Raising stigma from 2 to 3** for a control student lowers the predicted chance from `r round(100 * pp16[1])`% to `r round(100 * pp16[2])`%.
+- **Odds ratios aren't symmetric:** an OR of 0.50 (halving) is as strong as 2.00 (doubling).
+
+</details>
 
 ### Practice
 
@@ -721,9 +738,9 @@ Sperandei, S. (2014). Understanding logistic regression analysis. *Biochemia Med
 ## Summary
 
 - Use **logistic regression** for yes/no outcomes: `glm(..., family = binomial)`.
-- It models the **log-odds**, $\ln(p / (1 - p))$, as a straight line; this becomes an S-curve for probabilities.
-- Exponentiated coefficients are **odds ratios**: OR > 1 means higher odds. ORs are **not** risk ratios.
-- Report **predicted probabilities** for clarity. Compare models with **likelihood-ratio tests**.
+- **Odds** compare yeses with nos (1 yes for every 3 no = 0.33). R works in log-odds behind the scenes; `exp()` turns its numbers into **odds ratios**.
+- OR > 1 means more likely, OR < 1 less likely, OR = 1 no difference. An OR is **not** "times as likely."
+- Report **predicted chances** for realistic students: they're what people understand. Compare models with **likelihood-ratio tests**.
 - To **classify**, pick a **threshold** and build a **confusion matrix**.
 - **Recall** = TP/(TP+FN), **precision** = TP/(TP+FP), **specificity** = TN/(TN+FP). Accuracy misleads when outcomes are unbalanced.
 - Lowering the threshold trades precision for recall. The **ROC curve** and **AUC** summarize all thresholds.
