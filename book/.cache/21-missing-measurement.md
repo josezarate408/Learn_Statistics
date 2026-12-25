@@ -715,6 +715,16 @@ Here's each number from this chapter's models, decoded:
 Latent variables have no natural units. "One unit of latent stigma" is set by the first item's scale (lavaan fixes the first loading to 1), so describe *a* and *b* as directions and relative sizes, and lean on the indirect effect, which is in willingness points.
 :::
 
+::: {.box .readmore}
+Three short guides, one for each part of this chapter:
+
+- [Tavakol and Dennick (2011)](https://doi.org/10.5116/ijme.4dfb.8dfd) explain what Cronbach's α means. It rises with more items and with items that correlate, and it belongs to **your** sample, so compute it each time. Commonly cited acceptable values range from .70 to .95.
+- [Kang (2013)](https://doi.org/10.4097/kjae.2013.64.5.402) describes the three types of missing data (MCAR, MAR, MNAR) and the main ways of handling them.
+- [Meule (2019)](https://doi.org/10.15626/MP.2018.870) describes the modern view of mediation testing: the indirect effect is *a* × *b*, and you test it directly rather than following the old step-by-step rules.
+
+**Use them to read:** `raw_alpha`, the missing-data counts and the indirect-effect line of `parameterEstimates()`.
+:::
+
 ### Sources for this section
 
 American Psychological Association. (2020). *Publication manual of the American Psychological Association* (7th ed.). https://doi.org/10.1037/0000165-000
@@ -724,6 +734,12 @@ American Psychological Association. (2022). *APA Style numbers and statistics gu
 Appelbaum, M., Cooper, H., Kline, R. B., Mayo-Wilson, E., Nezu, A. M., & Rao, S. M. (2018). Journal article reporting standards for quantitative research in psychology: The APA Publications and Communications Board task force report. *American Psychologist, 73*(1), 3–25. https://doi.org/10.1037/amp0000191
 
 Doan, N., Patte, K. A., Ferro, M. A., & Leatherdale, S. T. (2020). Reluctancy towards help-seeking for mental health concerns at secondary school among students in the COMPASS study. *International Journal of Environmental Research and Public Health, 17*(19), Article 7128. https://doi.org/10.3390/ijerph17197128
+
+Tavakol, M., & Dennick, R. (2011). Making sense of Cronbach's alpha. *International Journal of Medical Education, 2*, 53–55. https://doi.org/10.5116/ijme.4dfb.8dfd
+
+Kang, H. (2013). The prevention and handling of the missing data. *Korean Journal of Anesthesiology, 64*(5), 402–406. https://doi.org/10.4097/kjae.2013.64.5.402
+
+Meule, A. (2019). Contemporary understanding of mediation testing. *Meta-Psychology, 3*. https://doi.org/10.15626/MP.2018.870
 
 ## Summary
 

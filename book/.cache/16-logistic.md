@@ -802,6 +802,69 @@ School studies with yes/no outcomes usually report odds ratios with CIs. One lar
 An odds ratio is **not** a risk ratio. OR = 1.90 means the **odds** nearly double, not that students were "1.9 times as likely" to seek help. Give predicted probabilities, as above, when you want to say "how likely."
 :::
 
+### Reading each coefficient step by step
+
+
+
+Sperandei (2014) explains logistic coefficients in a short sequence of steps. Here are the same steps applied to our model.
+
+**1. Every coefficient is a change in log-odds.** The model is
+
+$$\log\left(\frac{\pi}{1-\pi}\right) = \beta_0 + \beta_1\,\text{CRMHL} + \beta_2\,\text{stigma} + \beta_3\,\text{family support}$$
+
+where π is the probability of seeking help. The left side is the log-odds, so each β is a change in log-odds. To get something readable, exponentiate it: exp(β) is an odds ratio.
+
+**2. The intercept is the reference group.** β~0~ is the log-odds when every predictor is at its reference level or zero: a **control** student (control is the reference level) with stigma 0 and family support 0. exp(−0.60) = 0.55 would be that student's odds. Sperandei warns that when a continuous predictor is in the model, the intercept refers to a value of zero for it (zero years of age, in the article's example), so interpret it with care. Here a stigma or family-support score of 0 is impossible on a 1–5 scale, so the intercept on its own isn't meaningful.
+
+**3. A yes/no predictor compares with the reference level.** exp(β~CRMHL~) = exp(0.64) = 1.90. The odds of seeking help are multiplied by 1.90 for CRMHL students compared with control students, holding stigma and family support constant. To describe a **combination** of characteristics, add the coefficients on the log-odds scale first, then exponentiate. For a CRMHL student with stigma 3 and family support 3.5:
+
+$$\beta_0 + \beta_1 + 3\beta_2 + 3.5\beta_3 = −0.52, \qquad \text{odds} = e^{−0.52} = 0.60$$
+
+**4. A continuous predictor works per one unit, in the units it was measured in.** In Sperandei's example the unit is one year of age. Here it's one point on the stigma scale. exp(β~stigma~) = exp(−0.30) = 0.74, so each one-point increase in baseline stigma multiplies the odds of seeking help by 0.74, about 26% lower odds per point. (The article's age coefficient, exp(−0.294) = 0.75, is read the same way: about 25% lower odds per year.)
+
+**5. Odds are not probabilities.** Convert with probability = odds ÷ (1 + odds). For the two students with stigma 3 and family support 3.5:
+
+| Student | Log-odds | Odds | Probability |
+|---|---|---|---|
+| Control | −1.16 | 0.31 | 0.31 ÷ (1 + 0.31) = .24 |
+| CRMHL | −0.52 | 0.60 | 0.60 ÷ (1 + 0.60) = .37 |
+
+An odds ratio of 1.90 turns into a change in probability from 24% to 37%. As the article stresses, a large odds ratio can correspond to a small change in probability when the starting probability is low.
+
+**6. The reference level changes the numbers, not the model.** Sperandei shows that choosing a different reference category changes the coefficients, odds ratios, standard errors and *p* values. Make CRMHL the reference instead of control:
+
+
+
+```{.r}
+d_rel$condition <- relevel(factor(d_rel$condition), ref = "CRMHL")
+round(exp(coef(glm(sought_help ~ condition + stigma_pre + family_support,
+                   family = binomial, data = d_rel))), 2)
+```
+
+
+
+```{.output}
+     (Intercept) conditioncontrol       stigma_pre 
+            1.04             0.53             0.74 
+  family_support 
+            1.10 
+```
+
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `relevel(factor(...), ref = "CRMHL")` makes CRMHL the reference level, so the other group (control) is compared **with** it.
+- The model is refitted, and `exp(coef(...))` turns the log-odds coefficients into odds ratios.
+:::
+
+Now the condition odds ratio is 0.53: control students' odds are 0.53 times CRMHL students' odds. That's 1 ÷ 1.90, the same finding told from the other side. With more than two categories, the article recommends a reference level with enough students in it, so its comparisons are stable.
+
+::: {.box .remember}
+To read a logistic coefficient: know the **reference level**, know the **unit** of the predictor, exponentiate to get the **odds ratio**, and convert to a **probability** when you want to say how likely something is.
+:::
+
 ### What the numbers mean in plain words
 
 
@@ -856,6 +919,8 @@ American Psychological Association. (2020). *Publication manual of the American 
 American Psychological Association. (n.d.). *Sample tables*. APA Style. https://apastyle.apa.org/style-grammar-guidelines/tables-figures/sample-tables
 
 Doan, N., Patte, K. A., Ferro, M. A., & Leatherdale, S. T. (2020). Reluctancy towards help-seeking for mental health concerns at secondary school among students in the COMPASS study. *International Journal of Environmental Research and Public Health, 17*(19), Article 7128. https://doi.org/10.3390/ijerph17197128
+
+Sperandei, S. (2014). Understanding logistic regression analysis. *Biochemia Medica, 24*(1), 12–18. https://doi.org/10.11613/BM.2014.003
 
 ## Summary
 

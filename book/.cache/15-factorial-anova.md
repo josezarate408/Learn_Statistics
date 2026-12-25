@@ -954,6 +954,13 @@ Here's each part of the two-way and mixed designs, decoded:
 When an interaction **is** significant, don't report a main effect on its own as "the program works." The honest summary is "it depends": give the effect separately for each group (the simple effects).
 :::
 
+::: {.box .readmore}
+- [H.-Y. Kim (2014b)](https://doi.org/10.5395/rde.2014.39.2.143) shows why running a separate one-way ANOVA for each group misses interactions, and how a model with an interaction term differs from one with main effects only.
+- [Lakens (2013)](https://doi.org/10.3389/fpsyg.2013.00863) explains partial η² and how effect sizes differ when the same people are measured repeatedly.
+
+**Use them to read:** the interaction row (`condition:fg`) first, then the main effects and their effect sizes.
+:::
+
 ### Practice
 
 ::: {.box .worked}
@@ -967,6 +974,10 @@ Practice data: average test scores in a 2 × 2 tutoring study. On track: **no tu
 ### Sources for this section
 
 American Psychological Association. (2020). *Publication manual of the American Psychological Association* (7th ed.). https://doi.org/10.1037/0000165-000
+
+Kim, H.-Y. (2014b). Statistical notes for clinical researchers: Two-way analysis of variance (ANOVA)—exploring possible interaction between factors. *Restorative Dentistry & Endodontics, 39*(2), 143–147. https://doi.org/10.5395/rde.2014.39.2.143
+
+Lakens, D. (2013). Calculating and reporting effect sizes to facilitate cumulative science: A practical primer for t-tests and ANOVAs. *Frontiers in Psychology, 4*, Article 863. https://doi.org/10.3389/fpsyg.2013.00863
 
 ## Summary
 

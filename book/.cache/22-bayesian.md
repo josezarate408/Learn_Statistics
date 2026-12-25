@@ -483,11 +483,19 @@ A confidence interval is like a fishing net judged by how often that **kind** of
 **Remember:** a credible interval is a direct probability statement; a confidence interval describes the method.
 :::
 
+::: {.box .readmore}
+[van de Schoot et al. (2014)](https://doi.org/10.1111/cdev.12169) is a gentle introduction to Bayesian analysis without formulas, written for developmental researchers. It explains priors, how to interpret the results, and gives guidelines for reporting a Bayesian analysis.
+
+**Use it to read:** the posterior summaries, credible intervals and priors in this chapter.
+:::
+
 ### Sources for this section
 
 American Psychological Association. (2020). *Publication manual of the American Psychological Association* (7th ed.). https://doi.org/10.1037/0000165-000
 
 Appelbaum, M., Cooper, H., Kline, R. B., Mayo-Wilson, E., Nezu, A. M., & Rao, S. M. (2018). Journal article reporting standards for quantitative research in psychology: The APA Publications and Communications Board task force report. *American Psychologist, 73*(1), 3–25. https://doi.org/10.1037/amp0000191
+
+van de Schoot, R., Kaplan, D., Denissen, J., Asendorpf, J. B., Neyer, F. J., & van Aken, M. A. G. (2014). A gentle introduction to Bayesian analysis: Applications to developmental research. *Child Development, 85*(3), 842–860. https://doi.org/10.1111/cdev.12169
 
 ## Summary
 
