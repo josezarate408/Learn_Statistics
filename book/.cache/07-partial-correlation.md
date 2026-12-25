@@ -1,0 +1,327 @@
+
+Students with more family support are a bit more willing to seek help. But students with more family support also hold **less stigma**. So is it family support itself, or just stigma in disguise? **Partial correlation** answers by removing a third variable's influence, so you see what's left.
+
+::: {.qnote}
+**The whole chapter in one breath:** a **partial correlation** is the correlation between X and Y after removing a third variable (Z) from **both**. A **semi-partial (part) correlation** removes Z from **only one** of them. Both tell you what a relationship looks like once the overlap with Z is taken out.
+:::
+
+::: {.qprev}
+Chapter 5 measured how two variables move together; Chapter 6 predicted one from several. Chapter 7 sits between them: the correlation between two variables, holding a third constant.
+:::
+
+::: {.qkey}
+| Word or symbol | In plain words |
+|---|---|
+| partial correlation (*r*~XY·Z~) | the correlation between X and Y after removing Z from both. |
+| semi-partial (part) correlation (*sr*) | the correlation between Y and X after removing Z from X only. |
+| control variable | the variable whose influence you remove (Z). |
+| residual | what's left of a variable after removing what another variable predicts. |
+| first-order partial | a partial correlation controlling for one variable; second-order controls for two, and so on. |
+:::
+
+::: {.qproblem}
+**Does family support go with willingness to seek help, beyond stigma?** By the end of the chapter we'll have the answer, and a second example where controlling changes nothing.
+:::
+
+## Page 1: The theory behind part and partial correlation
+
+:::: {.qpage}
+
+
+::: {.qstep}
+The three plain correlations:
+
+
+
+```{.r}
+round(cor(pd[, c("family_support", "stigma_post", "help_intent")]), 2)
+```
+
+
+
+```{.output}
+               family_support stigma_post help_intent
+family_support           1.00       -0.15        0.12
+stigma_post             -0.15        1.00       -0.44
+help_intent              0.12       -0.44        1.00
+```
+
+
+
+- Family support and willingness: 0.12 (a small positive link).
+- Family support and stigma: −0.15: more support, less stigma.
+- Stigma and willingness: −0.44: more stigma, less willingness.
+- **The problem:** some of family support's link with willingness might travel **through** stigma.
+:::
+
+::: {.qstep}
+Picture each variable's spread as a circle. Where two circles overlap, the variables share variance (that's *r*²).
+
+
+
+![](figures/ch07-n07_venn-1.png)
+
+
+
+- **A** is what family support shares with willingness **only**.
+- **B** is what all three share: the part that might just be stigma.
+- **What this means:** the plain correlation counts A **and** B. Partial and part correlations remove B.
+:::
+
+::: {.qstep}
+**Two ways to remove B:**
+
+- **Partial correlation:** remove stigma from **both** family support and willingness, then correlate what's left. **What this means:** "comparing students with the same stigma, does family support still go with willingness?"
+- **Semi-partial (part) correlation:** remove stigma from family support **only**. **What this means:** "how much of all the differences in willingness does family support explain uniquely?"
+:::
+::::
+
+<details class="check"><summary>In the circle picture, which area does a partial correlation keep?</summary><div>The overlap between X and Y that isn't shared with the control variable (area A), relative to what's left of each after removing the control.</div></details>
+
+## Page 2: Partial correlation using R
+
+:::: {.qpage}
+::: {.qstep}
+**The idea, step by step.** Remove stigma from each variable with a regression, keep the **residuals** (what stigma couldn't predict), then correlate the residuals:
+
+
+
+```{.r}
+fs_left <- resid(lm(family_support ~ stigma_post, data = pd))   # family support without stigma
+hw_left <- resid(lm(help_intent ~ stigma_post, data = pd))      # willingness without stigma
+cor(fs_left, hw_left)
+```
+
+
+
+```{.output}
+[1] 0.05582697
+```
+
+
+
+- **What this means:** after removing stigma from both, the correlation drops from 0.12 to **0.06**.
+:::
+
+::: {.qstep}
+**The shortcut.** The same number straight from the three correlations, or from **psych**:
+
+
+
+```{.r}
+psych::partial.r(pd, x = c("family_support", "help_intent"), y = "stigma_post")
+```
+
+
+
+```{.output}
+partial correlations 
+               family_support help_intent
+family_support           1.00        0.06
+help_intent              0.06        1.00
+```
+
+
+
+```r
+# In your own R, the ppcor package also gives the p-value in one line:
+# ppcor::pcor.test(pd$family_support, pd$help_intent, pd$stigma_post)
+```
+:::
+
+::: {.qformula}
+$$r_{XY \cdot Z} = \frac{r_{XY} - r_{XZ}\, r_{YZ}}{\sqrt{(1 - r_{XZ}^2)(1 - r_{YZ}^2)}}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $r_{XY}$ | correlation of family support (X) and willingness (Y) | 0.12 |
+| $r_{XZ}$ | correlation of family support and stigma (Z) | −0.15 |
+| $r_{YZ}$ | correlation of willingness and stigma | −0.44 |
+| $r_{XY \cdot Z}$ | the partial correlation ("XY, controlling Z") | 0.06 |
+:::
+
+::: {.qstep}
+**Is it significant?** Test it like an ordinary correlation, but with one fewer degree of freedom for each control variable: df = n − 2 − (number of controls) = 532.
+
+
+
+```{.r}
+rp_fw <- cor(fs_left, hw_left); dfp <- nrow(pd) - 3
+t_p <- rp_fw * sqrt(dfp / (1 - rp_fw^2)); p_p <- 2 * pt(-abs(t_p), dfp)
+c(partial_r = rp_fw, t = t_p, df = dfp, p = p_p)
+```
+
+
+
+```{.output}
+   partial_r            t           df            p 
+  0.05582697   1.28966727 532.00000000   0.19772657 
+```
+
+
+
+- **What this means:** the plain correlation of 0.12 was significant (p-value = .007), but the partial correlation of 0.06 is **not** (p-value = 0.20).
+- **The answer to our problem:** once you compare students with the same stigma, family support no longer clearly goes with willingness. Much of its link was traveling through stigma.
+:::
+::::
+
+<details class="check"><summary>A plain correlation is .30, but the partial correlation controlling for Z is .02. What does that suggest?</summary><div>That most of the relationship between X and Y is shared with Z: X and Y move together mainly because both are related to Z.</div></details>
+
+## Page 3: When controlling changes nothing
+
+:::: {.qpage}
+::: {.qstep}
+Now mental health **knowledge** and willingness: *r* = 0.43. Does that link also travel through stigma?
+
+
+
+```{.r}
+k_left <- resid(lm(mhl_post ~ stigma_post, data = pd))
+cor(pd$mhl_post, pd$help_intent)   # plain
+```
+
+
+
+```{.output}
+[1] 0.4324532
+```
+
+
+
+```{.r}
+cor(k_left, hw_left)               # partial, controlling for stigma
+```
+
+
+
+```{.output}
+[1] 0.4450099
+```
+
+
+
+- **What this means:** the correlation barely moves (0.43 → 0.45).
+- **Why:** knowledge and stigma are almost unrelated (r = −0.08), so there's no shared area B to remove. Knowledge goes with willingness in its own right.
+:::
+
+::: {.qnote}
+**The rule:** controlling for Z only changes the correlation when Z is related to **both** X and Y. The stronger those two links, the bigger the change.
+:::
+
+::: {.qstep}
+**Controlling for more than one variable.** List them all as `y =` in `partial.r()` (a "second-order" partial controls for two variables):
+
+
+
+```{.r}
+psych::partial.r(pd, x = c("family_support", "help_intent"), y = c("stigma_post", "mhl_post"))
+```
+
+
+
+```{.output}
+partial correlations 
+               family_support help_intent
+family_support           1.00        0.06
+help_intent              0.06        1.00
+```
+
+
+
+- **Watch out:** each control costs one degree of freedom, and controlling for a variable that's actually caused by X (a mediator) or by both X and Y (a collider) can mislead you (Chapter 24).
+:::
+::::
+
+<details class="check"><summary>Z is strongly related to X but unrelated to Y. Will controlling for Z change the correlation between X and Y much?</summary><div>Not much in the partial correlation; it changes most when Z relates to both X and Y.</div></details>
+
+## Page 4: Semi-partial (part) correlations
+
+:::: {.qpage}
+::: {.qstep}
+A **semi-partial (part) correlation** removes stigma from family support **only**, then correlates that leftover with **all** of willingness:
+
+
+
+```{.r}
+cor(fs_left, pd$help_intent)
+```
+
+
+
+```{.output}
+[1] 0.05019518
+```
+
+
+
+- **What this means:** *sr* = 0.05. Squared, it's the share of **all** the differences in willingness that family support explains **on its own**: 0.003, under 1%.
+:::
+
+::: {.qstep}
+**Partial vs semi-partial:**
+
+| | Removes Z from | Answers |
+|---|---|---|
+| Partial | both X and Y | "Among students alike on Z, do X and Y go together?" |
+| Semi-partial | X only | "How much of **all** of Y does X explain uniquely?" |
+
+- **Why it matters:** the semi-partial is always the same size or smaller than the partial, and it's the one used in regression (Chapter 6).
+:::
+
+::: {.qstep}
+**The link to regression.** Fit willingness from stigma, then add family support. The rise in R² equals the squared semi-partial correlation:
+
+
+
+```{.r}
+r2_1 <- summary(lm(help_intent ~ stigma_post, data = pd))$r.squared
+r2_2 <- summary(lm(help_intent ~ stigma_post + family_support, data = pd))$r.squared
+c(R2_change = r2_2 - r2_1, sr_squared = cor(fs_left, pd$help_intent)^2)
+```
+
+
+
+```{.output}
+  R2_change  sr_squared 
+0.002519556 0.002519556 
+```
+
+
+
+- **What this means:** both are 0.0025. Adding family support explains almost nothing beyond stigma.
+- **Why it helps:** it shows that "unique contribution" in regression **is** a semi-partial correlation.
+:::
+::::
+
+<details class="check"><summary>Which is used to describe a predictor's unique share of the outcome in regression: partial or semi-partial?</summary><div>The semi-partial (part) correlation: its square is the rise in R² when that predictor is added last.</div></details>
+
+## Page 5: Reporting partial correlations
+
+:::: {.qpage}
+::: {.qstep}
+Report the plain correlation, the partial correlation, what you controlled for, and the degrees of freedom:
+
+> Family support was weakly correlated with willingness to seek help, *r*(533) = .12, *p* = .007. After controlling for stigma, the relationship was no longer significant, partial *r*(532) = .06, *p* = .20.
+:::
+
+::: {.qstep}
+- **What this means:** the sentence tells the reader the link existed, what you controlled for, and that it shrank.
+- **Watch out:** a partial correlation still isn't proof of cause; it only removes the variables you measured and chose to control.
+:::
+::::
+
+<details class="check"><summary>What extra detail does a partial correlation report need, compared with an ordinary correlation?</summary><div>Which variables were controlled for, and degrees of freedom reduced by one for each control variable.</div></details>
+
+## Summary
+
+- A **partial correlation** removes a control variable from **both** X and Y, then correlates what's left: "among people alike on Z, do X and Y go together?"
+- Compute it from residuals, from the formula, or with `psych::partial.r()`. Test it with df = *n* − 2 − (number of controls).
+- Controlling changes a correlation only when the control relates to **both** variables. Family support's link with willingness mostly traveled through stigma; knowledge's link didn't.
+- A **semi-partial (part) correlation** removes the control from X only; its square is the rise in R² when X is added to a regression.
+- Partial correlations remove only what you measured; they don't prove cause.
+
+::: {.qnext}
+**Next chapter:** Chapter 8 shows how to learn the language of chance: probability.
+
+[Go to Chapter 8 →](08-probability.html)
+:::

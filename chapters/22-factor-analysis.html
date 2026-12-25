@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>22. Exploratory factor analysis and reliability — Learning Statistics with R</title>
+<link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/book.css">
+<script>try{var t=localStorage.getItem('bk-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head><body data-rel="../" data-ch="22">
+<a class="skip" href="#main">Skip to main content</a>
+<div class="bd-container">
+<nav id="sidebar" class="bd-sidebar-primary" aria-label="Book contents">
+<a class="navbar-brand" href="../index.html"><svg viewBox="0 0 120 80" width="150" aria-hidden="true"><rect x="6" y="52" width="16" height="22" rx="2" fill="#459db9"/><rect x="28" y="34" width="16" height="40" rx="2" fill="#459db9"/><rect x="50" y="16" width="16" height="58" rx="2" fill="#ee9040"/><rect x="72" y="30" width="16" height="44" rx="2" fill="#459db9"/><rect x="94" y="48" width="16" height="26" rx="2" fill="#459db9"/><path d="M4 66 Q32 6 58 10 Q86 14 116 64" fill="none" stroke="#323232" stroke-width="3"/></svg><span>Learning Statistics with R</span></a>
+<button class="sb-search" id="sbsearch"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><span>Search this book...</span><kbd>Ctrl</kbd><kbd>K</kbd></button>
+<div class="bd-toc-item"><a class="sb-home" href="../index.html">Welcome: how to use this book</a><p class="sb-part">Part 0: Before you start</p><ul><li><a href="../chapters/00a-why-statistics.html"><span class="cn">0.1.</span> Why do we learn statistics?</a></li><li><a href="../chapters/00b-getting-started-r.html"><span class="cn">0.2.</span> Getting started with R</a></li><li><a href="../chapters/00c-more-r.html"><span class="cn">0.3.</span> More R: data frames, scripts and projects</a></li><li><a href="../chapters/00d-cleaning.html"><span class="cn">0.4.</span> Data cleaning and data quality</a></li></ul><p class="sb-part">Part I: Describing data</p><ul><li><a href="../chapters/01-basic-concepts.html"><span class="cn">1.</span> Basic statistical concepts</a></li><li><a href="../chapters/02-descriptives.html"><span class="cn">2.</span> Descriptive statistics</a></li><li><a href="../chapters/03-standard-scores-normal.html"><span class="cn">3.</span> Standard scores and normal distributions</a></li><li><a href="../chapters/04-graphs.html"><span class="cn">4.</span> Graphs</a></li></ul><p class="sb-part">Part II: Relationships between variables</p><ul><li><a href="../chapters/05-pearson-correlation.html"><span class="cn">5.</span> Pearson correlation</a></li><li><a href="../chapters/06-linear-regression.html"><span class="cn">6.</span> Linear regression</a></li><li><a href="../chapters/07-partial-correlation.html"><span class="cn">7.</span> Partial correlation</a></li></ul><p class="sb-part">Part III: Probability and inference</p><ul><li><a href="../chapters/08-probability.html"><span class="cn">8.</span> Fundamentals of probability</a></li><li><a href="../chapters/09-sampling-inference.html"><span class="cn">9.</span> Sampling distributions and statistical inference</a></li><li><a href="../chapters/10-assumptions.html"><span class="cn">10.</span> Exploring assumptions</a></li><li><a href="../chapters/11-single-sample.html"><span class="cn">11.</span> Single-sample statistical inference</a></li><li><a href="../chapters/12-two-sample.html"><span class="cn">12.</span> Two-sample statistical inference</a></li></ul><p class="sb-part">Part IV: Comparing groups</p><ul><li><a href="../chapters/13-one-way-anova.html"><span class="cn">13.</span> One-way ANOVA</a></li><li><a href="../chapters/14-ancova.html"><span class="cn">14.</span> Analysis of covariance (ANCOVA)</a></li><li><a href="../chapters/15-two-way-anova.html"><span class="cn">15.</span> Two-way ANOVA</a></li><li><a href="../chapters/16-factorial-anova.html"><span class="cn">16.</span> Factorial ANOVA</a></li><li><a href="../chapters/17-repeated-measures-anova.html"><span class="cn">17.</span> Repeated-measures ANOVA</a></li><li><a href="../chapters/18-mixed-designs.html"><span class="cn">18.</span> Mixed designs</a></li><li><a href="../chapters/19-nonparametric.html"><span class="cn">19.</span> Non-parametric tests</a></li><li><a href="../chapters/20-chi-square.html"><span class="cn">20.</span> Chi-square tests</a></li></ul><p class="sb-part">Part V: Many variables at once</p><ul><li><a href="../chapters/21-manova.html"><span class="cn">21.</span> Multivariate analysis of variance (MANOVA)</a></li><li class="on"><a href="../chapters/22-factor-analysis.html"><span class="cn">22.</span> Exploratory factor analysis and reliability</a></li></ul><p class="sb-part">Part VI: Beyond the basics</p><ul><li><a href="../chapters/23-logistic.html"><span class="cn">23.</span> Logistic regression</a></li><li><a href="../chapters/24-bias-causation.html"><span class="cn">24.</span> Bias, confounding and causation</a></li><li><a href="../chapters/25-honest-analysis.html"><span class="cn">25.</span> P-hacking and honest analysis</a></li><li><a href="../chapters/26-resampling.html"><span class="cn">26.</span> Resampling: bootstrap and permutation</a></li><li><a href="../chapters/27-multilevel.html"><span class="cn">27.</span> Multilevel linear models</a></li><li><a href="../chapters/28-missing-measurement.html"><span class="cn">28.</span> Missing data, measurement and SEM</a></li><li><a href="../chapters/29-bayesian.html"><span class="cn">29.</span> Bayesian statistics</a></li></ul></div></nav>
+<div class="bd-main">
+<header class="bd-header-article"><button class="hb" id="navbtn" aria-label="Toggle primary sidebar" aria-expanded="true" title="Toggle primary sidebar"><svg viewBox="0 0 448 512" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M0 96c0-17.7 14.3-32 32-32h384c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zm0 160c0-17.7 14.3-32 32-32h384c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zm448 160c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32h384c17.7 0 32 14.3 32 32z"/></svg></button>
+<div class="hb-right"><a class="hb" href="https://github.com/josezarate408/Learn_Statistics/blob/main/book/src/22-factor-analysis.Rmd" aria-label="Source repository" title="Source repository"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><div class="dropdown"><button class="hb" id="dlbtn" aria-label="Download this page" aria-haspopup="true" aria-expanded="false" title="Download this page"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32v242.7l-73.4-73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l128-128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L288 274.7V32zM64 352c-35.3 0-64 28.7-64 64v32c0 35.3 28.7 64 64 64h384c35.3 0 64-28.7 64-64v-32c0-35.3-28.7-64-64-64H346.5l-45.3 45.3c-25 25-65.5 25-90.5 0L165.5 352H64zm368 56a24 24 0 1 1 0 48 24 24 0 1 1 0-48z"/></svg></button><ul class="dd-menu" hidden><li><a href="https://raw.githubusercontent.com/josezarate408/Learn_Statistics/main/book/src/22-factor-analysis.Rmd" download><span class="ext">.Rmd</span> Download source file</a></li><li><button id="printbtn"><span class="ext">.pdf</span> Print to PDF</button></li></ul></div>
+<button class="hb" id="fullbtn" aria-label="Fullscreen mode" title="Fullscreen mode"><svg viewBox="0 0 448 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M32 32C14.3 32 0 46.3 0 64v96c0 17.7 14.3 32 32 32s32-14.3 32-32V96h64c17.7 0 32-14.3 32-32s-14.3-32-32-32H32zm32 320c0-17.7-14.3-32-32-32S0 334.3 0 352v96c0 17.7 14.3 32 32 32h96c17.7 0 32-14.3 32-32s-14.3-32-32-32H64v-64zM320 32c-17.7 0-32 14.3-32 32s14.3 32 32 32h64v64c0 17.7 14.3 32 32 32s32-14.3 32-32V64c0-17.7-14.3-32-32-32h-96zm128 320c0-17.7-14.3-32-32-32s-32 14.3-32 32v64h-64c-17.7 0-32 14.3-32 32s14.3 32 32 32h96c17.7 0 32-14.3 32-32v-96z"/></svg></button>
+<button class="hb" id="themebtn" aria-label="Color mode" title="Light/Dark"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M448 256c0-106-86-192-192-192v384c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256 114.6 0 256 0s256 114.6 256 256z"/></svg></button>
+<button class="hb" id="searchbtn" aria-label="Search" title="Search"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></button>
+<button class="hb" id="tocbtn" aria-label="On this page" aria-expanded="false" title="Contents"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg></button></div></header>
+<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>22. Exploratory factor analysis and reliability<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><p>A questionnaire with 12 items doesn’t measure 12 different things. Some items go together because they tap the same underlying idea, like “stigma” or “openness to help.” <strong>Factor analysis</strong> finds those hidden groupings (<strong>factors</strong>), and <strong>reliability analysis</strong> checks whether each group of items measures consistently.</p>
+<div class="qnote">
+<p><strong>The whole chapter in one breath:</strong> factor analysis looks for clusters of items that correlate with each other. Decide how many factors to keep (scree plot, parallel analysis), <strong>rotate</strong> them so each item loads mainly on one, name each factor from its items, then check each subscale’s <strong>reliability</strong> with Cronbach’s α (or ω), reversing any reverse-worded items first.</p>
+</div>
+<div class="qprev">
+<p>Chapter 21 analyzed several outcomes together. Chapter 22 asks how several <strong>items</strong> combine into a few underlying measures.</p>
+</div>
+<div class="qkey">
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word or symbol</th>
+<th>In plain words</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>factor</td>
+<td>a hidden (latent) variable that explains why several items go together.</td>
+</tr>
+<tr class="even">
+<td>loading</td>
+<td>how strongly an item relates to a factor (like a correlation).</td>
+</tr>
+<tr class="odd">
+<td>communality (<em>h</em>²)</td>
+<td>the share of an item’s spread explained by all the factors.</td>
+</tr>
+<tr class="even">
+<td>eigenvalue</td>
+<td>how much of the items’ total spread a factor explains.</td>
+</tr>
+<tr class="odd">
+<td>scree plot</td>
+<td>eigenvalues plotted in order; look for the “elbow.”</td>
+</tr>
+<tr class="even">
+<td>rotation</td>
+<td>turning the factors so each item loads mainly on one (oblimin lets factors correlate).</td>
+</tr>
+<tr class="odd">
+<td>PCA</td>
+<td>principal components analysis: a data-reduction cousin of factor analysis.</td>
+</tr>
+<tr class="even">
+<td>Cronbach’s α</td>
+<td>how consistently a set of items measures one thing (0 to 1).</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="qproblem">
+<p><strong>What does our 12-item mental health attitudes questionnaire really measure, and how reliably?</strong> We’ll find its factors and check each subscale’s reliability.</p>
+</div>
+<h2 id="page-1-when-to-use-factor-analysis-and-what-factors-are"><span class="secno">22.1</span> Page 1: When to use factor analysis, and what factors are<a class="hlink" href="#page-1-when-to-use-factor-analysis-and-what-factors-are" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p><strong>When to use factor analysis:</strong></p>
+<ul>
+<li>to understand the <strong>structure</strong> of a questionnaire: which items go together;</li>
+<li>to <strong>reduce</strong> many items to a few scores;</li>
+<li>to check that a new scale measures what it’s meant to (a step toward validity).</li>
+</ul>
+<p>Our data: 12 items answered by the same 600 students on a 1–5 scale. They were written to cover stigma (<code>stig1</code>–<code>stig4</code>), openness to seeking help (<code>open1</code>–<code>open4</code>) and peer support (<code>peer1</code>–<code>peer4</code>). <code>open4</code> is worded the opposite way (“I’d rather handle problems alone”). (These items are simulated for teaching; the data file <code>school_attitudes.csv</code> is with the other practice data.)</p>
+</div>
+<div class="qstep">
+<p><strong>Factors, graphically.</strong> Picture each factor as an <strong>axis</strong>, and each item as a point placed by its loadings: items that cluster near one axis belong to that factor.</p>
+<p><strong>Mathematically,</strong> each item is modeled as a weighted sum of the factors plus its own unique part:</p>
+<p>item = loading<sub>1</sub> × factor<sub>1</sub> + loading<sub>2</sub> × factor<sub>2</sub> + … + unique error</p>
+<ul>
+<li><strong>What this means:</strong> a high loading = the item is a good indicator of that factor.</li>
+<li><strong>Factor scores:</strong> each student’s estimated position on each factor, which can be used in later analyses.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Communality</strong> is the share of an item’s spread explained by the factors together; the rest is unique to that item. <strong>Choosing a method:</strong> maximum likelihood (<code>fm = "ml"</code>) gives fit statistics and suits roughly normal items; principal axis (<code>fm = "pa"</code>) is sturdier when items are skewed.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+An item has loadings of .72 on factor 1 and .05 on factor 2. Which factor does it belong to?
+</summary>
+<div>
+Factor 1.
+</div>
+</details>
+<h2 id="page-2-factor-analysis-vs-pca-extraction-and-rotation"><span class="secno">22.2</span> Page 2: Factor analysis vs PCA, extraction and rotation<a class="hlink" href="#page-2-factor-analysis-vs-pca-extraction-and-rotation" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p><strong>Factor analysis vs principal components analysis (PCA).</strong></p>
+<ul>
+<li><strong>Factor analysis</strong> assumes hidden factors <strong>cause</strong> the items, and separates shared spread from each item’s unique spread. Use it to understand constructs.</li>
+<li><strong>PCA</strong> simply repackages <strong>all</strong> the spread into a few components, with no model of hidden causes. Use it to reduce data.</li>
+<li><strong>Theory behind PCA:</strong> it finds the combination of items with the most variance (the first component), then the next combination uncorrelated with it, and so on. The variance of each component is its <strong>eigenvalue</strong>.</li>
+<li>In practice they often give similar answers; for questionnaires, factor analysis is the usual choice.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Factor extraction: eigenvalues and the scree plot.</strong> How many factors to keep?</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>ev <span class="ot">&lt;-</span> <span class="fu">eigen</span>(<span class="fu">cor</span>(att))<span class="sc">$</span>values</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">data.frame</span>(<span class="at">k =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>, <span class="at">ev =</span> ev), <span class="fu">aes</span>(k, ev)) <span class="sc">+</span> <span class="fu">geom_line</span>(<span class="at">colour =</span> blue) <span class="sc">+</span> <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">2.5</span>, <span class="at">colour =</span> blue) <span class="sc">+</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">1</span>, <span class="at">linetype =</span> <span class="dv">2</span>, <span class="at">colour =</span> grey) <span class="sc">+</span> <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Factor&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Eigenvalue&quot;</span>)</span></code></pre></div>
+<p><img loading="lazy" src="../figures/ch22-n22_scree-1.png" /></p>
+<ul>
+<li><strong>Kaiser’s rule:</strong> keep factors with eigenvalues above 1 (here 3). Simple, but often keeps too many.</li>
+<li><strong>The scree plot:</strong> keep the factors before the curve flattens (the “elbow”, after factor 3).</li>
+<li><strong>Parallel analysis</strong> (best practice): keep factors whose eigenvalues beat those from random data. <code>fa.parallel(att, fa = "fa")</code> suggests 3 factors.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Improving interpretation: factor rotation.</strong> Unrotated factors are hard to read because most items load on the first one. Rotation turns the axes so each item loads strongly on <strong>one</strong> factor.</p>
+<ul>
+<li><strong>Orthogonal rotation</strong> (varimax): keeps factors uncorrelated.</li>
+<li><strong>Oblique rotation</strong> (oblimin, promax): lets factors <strong>correlate</strong>. In psychology, constructs like stigma and openness usually do correlate, so oblique is usually more realistic.</li>
+</ul>
+</div>
+</div>
+<details class="check">
+<summary>
+Why does parallel analysis compare your eigenvalues with eigenvalues from random data?
+</summary>
+<div>
+To keep only factors that explain more than random noise would; eigenvalues above 1 can appear by chance.
+</div>
+</details>
+<h2 id="page-3-the-research-example-is-the-data-suitable"><span class="secno">22.3</span> Page 3: The research example: is the data suitable?<a class="hlink" href="#page-3-the-research-example-is-the-data-suitable" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p><strong>Sample size.</strong> Common guides: at least 10 people per item, or 300+ people overall; with strong loadings, fewer can work. We have 600 people for 12 items: comfortable.</p>
+</div>
+<div class="qstep">
+<p><strong>Correlations between variables.</strong> Items must correlate enough to share factors, but not so much that they’re duplicates.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">KMO</span>(att)<span class="sc">$</span>MSA                                   <span class="co"># overall sampling adequacy</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 0.7650662</code></pre>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cortest.bartlett</span>(<span class="fu">cor</span>(att), <span class="at">n =</span> <span class="fu">nrow</span>(att))<span class="sc">$</span>p.value</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 1.528339e-216</code></pre>
+<ul>
+<li><strong>KMO</strong> (Kaiser–Meyer–Olkin): 0.77. Values above about .6 are acceptable, above .8 good. <strong>What this means:</strong> the items share enough to be factored.</li>
+<li><strong>Bartlett’s test:</strong> p-value &lt; .001. <strong>What this means:</strong> the items aren’t all unrelated. (It’s almost always significant in big samples, so it’s a minimal check.)</li>
+<li>Also check for items correlating above about .9 with another (near-duplicates).</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>The distribution of data.</strong> Look at each item’s histogram (Chapter 10). With 5-point items that are roughly symmetric, maximum likelihood is fine; with very skewed items, use principal axis factoring or a polychoric correlation matrix (<code>fa(..., cor = "poly")</code>).</p>
+</div>
+</div>
+<details class="check">
+<summary>
+KMO = .45. What should you conclude?
+</summary>
+<div>
+The items don’t share enough variance for factor analysis to be useful; reconsider the item set.
+</div>
+</details>
+<h2 id="page-4-running-the-factor-analysis-in-r"><span class="secno">22.4</span> Page 4: Running the factor analysis in R<a class="hlink" href="#page-4-running-the-factor-analysis-in-r" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p><strong>Packages:</strong> <strong>psych</strong> (<code>fa()</code>, <code>fa.parallel()</code>, <code>KMO()</code>, <code>alpha()</code>, <code>omega()</code>) and <strong>GPArotation</strong> (for oblique rotations).</p>
+<p><strong>Factor extraction and rotation:</strong></p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>efa <span class="ot">&lt;-</span> <span class="fu">fa</span>(att, <span class="at">nfactors =</span> <span class="dv">3</span>, <span class="at">rotate =</span> <span class="st">&quot;oblimin&quot;</span>, <span class="at">fm =</span> <span class="st">&quot;ml&quot;</span>)</span></code></pre></div>
+<pre class="output msg"><code>Loading required namespace: GPArotation</code></pre>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(efa<span class="sc">$</span>loadings, <span class="at">cutoff =</span> <span class="fl">0.3</span>, <span class="at">sort =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+Loadings:
+      ML3    ML1    ML2   
+stig1  0.707              
+stig2  0.645              
+stig3  0.620              
+open1         0.723       
+open2         0.659       
+open3         0.591       
+peer1                0.616
+peer2                0.665
+peer3                0.564
+peer4                0.513
+stig4  0.494              
+open4        -0.454       
+
+                 ML3   ML1   ML2
+SS loadings    1.552 1.515 1.406
+Proportion Var 0.129 0.126 0.117
+Cumulative Var 0.129 0.256 0.373</code></pre>
+</div>
+<div class="qstep">
+<p><strong>Reading the loadings</strong> (loadings below .3 are hidden):</p>
+<ul>
+<li>One factor gathers <code>stig1</code>–<code>stig4</code> → name it <strong>Stigma</strong>.</li>
+<li>One gathers <code>open1</code>–<code>open3</code> with <strong>positive</strong> loadings and <code>open4</code> with a <strong>negative</strong> one → <strong>Openness to help</strong>. The negative loading is the reverse-worded item behaving correctly.</li>
+<li>One gathers <code>peer1</code>–<code>peer4</code> → <strong>Peer support</strong>.</li>
+<li><strong>What this means:</strong> the questionnaire measures the three ideas it was written for, and every item loads clearly on one factor only.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Communalities and factor correlations:</strong></p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(efa<span class="sc">$</span>communality, <span class="dv">2</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>stig1 stig2 stig3 stig4 open1 open2 open3 open4 peer1 
+ 0.49  0.41  0.39  0.25  0.53  0.43  0.34  0.22  0.37 
+peer2 peer3 peer4 
+ 0.44  0.32  0.28 </code></pre>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(efa<span class="sc">$</span>Phi, <span class="dv">2</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>     ML3   ML1   ML2
+ML3  1.0 -0.30 -0.20
+ML1 -0.3  1.00  0.15
+ML2 -0.2  0.15  1.00</code></pre>
+<ul>
+<li><strong>Communalities:</strong> <code>stig4</code> and <code>open4</code> are the weakest items (about .2–.25): most of their spread is unique.</li>
+<li><strong>Factor correlations:</strong> stigma correlates negatively with openness (−0.30 or similar) and with peer support. <strong>What this means:</strong> the factors are related, which is why an oblique rotation fits.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Factor scores</strong> for each student, ready to use in other analyses:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">round</span>(efa<span class="sc">$</span>scores, <span class="dv">2</span>), <span class="dv">3</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>      ML3   ML1   ML2
+[1,] 1.35 -1.27 -0.93
+[2,] 0.02  0.47 -0.12
+[3,] 0.19 -1.23 -0.44</code></pre>
+<ul>
+<li><strong>Watch out:</strong> many researchers simply average each subscale’s items instead (after reversing reversed items); that’s simpler and usually correlates almost perfectly with factor scores.</li>
+</ul>
+</div>
+</div>
+<details class="check">
+<summary>
+An item loads −.45 on a factor whose other items load +.6 to +.7. What’s the most likely reason?
+</summary>
+<div>
+The item is worded in the opposite direction (reverse-keyed), so it needs reversing before scoring.
+</div>
+</details>
+<h2 id="page-5-how-to-report-factor-analysis"><span class="secno">22.5</span> Page 5: How to report factor analysis<a class="hlink" href="#page-5-how-to-report-factor-analysis" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Report the decisions <strong>and</strong> the results: method, rotation, how you chose the number of factors, the suitability checks, the loadings (usually in a table) and the variance explained.</p>
+<blockquote>
+<p>An exploratory factor analysis (maximum likelihood, oblimin rotation) was conducted on the 12 attitude items. Sampling adequacy was acceptable (KMO = .77) and Bartlett’s test was significant, χ²(66) = 1242, <em>p</em> &lt; .001. Parallel analysis and the scree plot supported three factors, which together explained 37% of the variance. All items loaded above .40 on their intended factor (Stigma, Openness to help and Peer support) with no cross-loadings above .30. The factors were modestly correlated (|<em>r</em>| = .15 to .30).</p>
+</blockquote>
+</div>
+</div>
+<details class="check">
+<summary>
+Name three decisions a factor analysis write-up should report.
+</summary>
+<div>
+For example: the extraction method, the rotation, and how the number of factors was chosen.
+</div>
+</details>
+<h2 id="page-6-reliability-analysis"><span class="secno">22.6</span> Page 6: Reliability analysis<a class="hlink" href="#page-6-reliability-analysis" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p><strong>Measures of reliability.</strong> A reliable scale gives consistent results. For questionnaires, the usual measure is <strong>internal consistency</strong>: do the items of a subscale agree with each other?</p>
+<ul>
+<li><strong>Split-half reliability:</strong> split the items in two and correlate the halves; but it depends on how you split.</li>
+<li><strong>Cronbach’s α:</strong> in effect the average of all possible split-halves. From 0 to 1; about .70 or above is usually acceptable.</li>
+<li><strong>McDonald’s ω (omega):</strong> a modern alternative that doesn’t assume all items are equally good indicators.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Reliability analysis using R</strong> for the Openness subscale, first <strong>without</strong> reversing <code>open4</code>:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">alpha</span>(att[, <span class="fu">c</span>(<span class="st">&quot;open1&quot;</span>, <span class="st">&quot;open2&quot;</span>, <span class="st">&quot;open3&quot;</span>, <span class="st">&quot;open4&quot;</span>)], <span class="at">check.keys =</span> <span class="cn">FALSE</span>)<span class="sc">$</span>total<span class="sc">$</span>raw_alpha</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>Some items ( open4 ) were negatively correlated with the first principal component and 
+probably should be reversed.  
+To do this, run the function again with the &#39;check.keys=TRUE&#39; option</code></pre>
+<pre class="output" aria-label="R output"><code>[1] 0.2210372</code></pre>
+<p>Now telling R that <code>open4</code> is reverse-keyed:</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>op <span class="ot">&lt;-</span> <span class="fu">alpha</span>(att[, <span class="fu">c</span>(<span class="st">&quot;open1&quot;</span>, <span class="st">&quot;open2&quot;</span>, <span class="st">&quot;open3&quot;</span>, <span class="st">&quot;open4&quot;</span>)], <span class="at">keys =</span> <span class="st">&quot;open4&quot;</span>)</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>op<span class="sc">$</span>total<span class="sc">$</span>raw_alpha</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 0.6997633</code></pre>
+<ul>
+<li><strong>What this means:</strong> α jumps from 0.22 to 0.70. Forgetting to reverse items is the most common reliability mistake.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Interpreting the output.</strong> <code>alpha()</code> also shows, for each item, what α would be <strong>if the item were dropped</strong> and how well the item correlates with the rest:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">data.frame</span>(<span class="at">alpha_if_dropped =</span> op<span class="sc">$</span>alpha.drop<span class="sc">$</span>raw_alpha, <span class="at">r.drop =</span> op<span class="sc">$</span>item.stats<span class="sc">$</span>r.drop, <span class="at">row.names =</span> <span class="fu">rownames</span>(op<span class="sc">$</span>alpha.drop)), <span class="dv">2</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>       alpha_if_dropped r.drop
+open1              0.59   0.56
+open2              0.61   0.52
+open3              0.65   0.47
+open4-             0.69   0.39</code></pre>
+<ul>
+<li><strong>What this means:</strong> dropping any single item would lower α (only barely for <code>open4</code>, the weakest item), and every item correlates reasonably with the rest (r.drop), so all four earn their place.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Interpreting Cronbach’s α: cautionary tales.</strong></p>
+<ul>
+<li>α <strong>rises with more items</strong>, even mediocre ones, so long scales look reliable easily.</li>
+<li>A high α does <strong>not</strong> prove the items measure <strong>one</strong> thing; check that with factor analysis.</li>
+<li>α above about .90 can mean redundant, near-duplicate items.</li>
+<li>Compute α <strong>separately for each subscale</strong>, never for a whole multi-factor questionnaire.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Reporting reliability analysis:</strong></p>
+<blockquote>
+<p>Internal consistency was acceptable for each subscale: Stigma, α = .71; Openness to help (with the reverse-worded item reversed), α = .70; Peer support, α = .68.</p>
+</blockquote>
+</div>
+</div>
+<details class="check">
+<summary>
+A 40-item questionnaire covering four different topics has α = .93. Does that show the items measure one thing?
+</summary>
+<div>
+No. Alpha rises with the number of items and doesn’t test whether items measure a single construct; compute it per subscale and use factor analysis for structure.
+</div>
+</details>
+<h2 id="summary"><span class="secno">22.7</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>Factor analysis</strong> finds hidden <strong>factors</strong> that explain why items go together; <strong>PCA</strong> reduces data without a model of hidden causes.</li>
+<li>Check suitability: enough people, <strong>KMO</strong> above about .6, Bartlett’s test, no near-duplicate items.</li>
+<li>Choose the number of factors with <strong>parallel analysis</strong> and the <strong>scree plot</strong> (Kaiser’s eigenvalue-above-1 rule often keeps too many).</li>
+<li><strong>Rotate</strong> (oblique, like oblimin, when factors may correlate), then name factors from their high-loading items. Report method, rotation, loadings and variance explained.</li>
+<li><strong>Reliability:</strong> Cronbach’s α (or ω) per subscale, about .70 or more; <strong>reverse</strong> reverse-worded items first; α rises with items and doesn’t prove one dimension.</li>
+<li>Our questionnaire: three clear factors (stigma, openness, peer support), each with acceptable reliability.</li>
+</ul>
+<div class="qnext">
+<p><strong>Next chapter:</strong> Chapter 23 shows how to predict yes/no outcomes with logistic regression.</p>
+<p><a href="23-logistic.html">Go to Chapter 23 →</a></p>
+</div>
+</article><nav class="prev-next-area"><a class="left-prev" href="../chapters/21-manova.html"><span class="chev">‹</span><span><small>previous</small>21. Multivariate analysis of variance (MANOVA)</span></a><a class="right-next" href="../chapters/23-logistic.html"><span><small>next</small>23. Logistic regression</span><span class="chev">›</span></a></nav>
+<footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-when-to-use-factor-analysis-and-what-factors-are">22.1 Page 1: When to use factor analysis, and what factors are</a></li><li><a href="#page-2-factor-analysis-vs-pca-extraction-and-rotation">22.2 Page 2: Factor analysis vs PCA, extraction and rotation</a></li><li><a href="#page-3-the-research-example-is-the-data-suitable">22.3 Page 3: The research example: is the data suitable?</a></li><li><a href="#page-4-running-the-factor-analysis-in-r">22.4 Page 4: Running the factor analysis in R</a></li><li><a href="#page-5-how-to-report-factor-analysis">22.5 Page 5: How to report factor analysis</a></li><li><a href="#page-6-reliability-analysis">22.6 Page 6: Reliability analysis</a></li><li><a href="#summary">22.7 Summary</a></li></ul></aside>
+</div></div></div>
+<div id="scrim" hidden></div>
+<div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
+<script src="../assets/book.js" defer></script>
+</body></html>

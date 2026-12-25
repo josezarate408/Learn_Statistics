@@ -1,0 +1,81 @@
+"""Cross-reference helpers: map old (v1) chapter numbers to the final book, and chapter bridges."""
+import re
+V1 = {'1': '0.1', '2': '1', '3': '0.2', '4': '0.3', '5': '2', '6': '4', '7': '0.4', '8': '8', '9': '9', '10': '9',
+      '11': '20', '12': '12', '13': '13', '14': '6', '15': '15', '16': '23', '17': '24', '18': '25', '19': '26',
+      '20': '27', '21': '28', '22': '29'}
+FILES = {'01-why-statistics': '00a-why-statistics', '02-research-design': '01-basic-concepts',
+         '03-getting-started-r': '00b-getting-started-r', '04-more-r': '00c-more-r', '05-descriptives': '02-descriptives',
+         '06-graphs': '04-graphs', '07-cleaning': '00d-cleaning', '08-probability': '08-probability',
+         '09-estimation': '09-sampling-inference', '10-hypothesis-testing': '09-sampling-inference',
+         '11-categorical': '20-chi-square', '12-comparing-two-means': '12-two-sample', '13-anova': '13-one-way-anova',
+         '14-regression': '06-linear-regression', '15-factorial-anova': '15-two-way-anova', '16-logistic': '23-logistic',
+         '17-bias-causation': '24-bias-causation', '18-honest-analysis': '25-honest-analysis',
+         '19-resampling': '26-resampling', '20-multilevel': '27-multilevel',
+         '21-missing-measurement': '28-missing-measurement', '22-bayesian': '29-bayesian'}
+# phrase-level fixes where the topic moved to a different chapter than the rest of its old chapter
+PHRASES = [
+    ("Chapter 7's z-scores", "Chapter 3's z-scores"), ("(Chapter 8's 68% rule)", "(Chapter 3's 68% rule)"),
+    ("estimated from the sample (Chapters 9, 12)", "estimated from the sample (Chapters 9 and 11)"),
+    ("for ANOVA and regression (Chapters 13–14)", "for ANOVA and regression (Chapters 6 and 13)"),
+    ("Wilcoxon test** (Chapter 12)", "Wilcoxon test** (Chapter 19)"),
+    ("(or, in Chapter 21, a reliability index)", "(or, in Chapter 22, a reliability index)"),
+    ("Chapters 10–16 found relationships", "Chapters 5–23 found relationships"),
+    ("(Chapters 16 and 20)", "(Chapters 23 and 27)"),
+]
+
+def remap_v1(t):
+    for a, b in PHRASES:
+        t = t.replace(a, '\x00' + b.replace('Chapter', 'Ch\x01'))
+    t = re.sub(r'\bChapter (\d+)\b(?!\.\d)', lambda m: 'Chapter ' + V1.get(m.group(1), m.group(1)), t)
+    t = re.sub(r'\bChapters (\d+)( and |, |–)(\d+)\b', lambda m: f"Chapters {V1.get(m.group(1), m.group(1))}{m.group(2)}{V1.get(m.group(3), m.group(3))}", t)
+    t = re.sub(r'\]\((\d\d-[a-z-]+)\.html', lambda m: '](' + FILES.get(m.group(1), m.group(1)) + '.html', t)
+    return t.replace('\x00', '').replace('Ch\x01', 'Chapter')
+
+NEXT = {
+ '00a': "start using R, the free program we'll use to analyze data",
+ '00b': "move from single commands to whole data files and projects",
+ '00c': "clean a messy data file, step by step",
+ '00d': "meet the basic ideas of statistics: variables, samples and study designs",
+ '01': "describe a set of scores with a few numbers",
+ '02': "place a score inside its distribution with z-scores and the normal curve",
+ '03': "draw graphs that show what numbers hide",
+ '04': "measure how two variables move together with Pearson's correlation",
+ '05': "predict one variable from others with linear regression",
+ '06': "find the link between two variables while holding a third steady (partial correlation)",
+ '07': "learn the language of chance: probability",
+ '08': "learn about a whole population from one sample",
+ '09': "check the assumptions that every test leans on",
+ '10': "test one group against a known value",
+ '11': "compare two groups or two time points",
+ '12': "compare three or more groups at once with one-way ANOVA",
+ '13': "compare groups after accounting for a covariate (ANCOVA)",
+ '14': "study two factors at once and how they combine (two-way ANOVA)",
+ '15': "go further, to three or more factors (factorial ANOVA)",
+ '16': "analyze the same people measured several times (repeated-measures ANOVA)",
+ '17': "mix between-group and repeated-measures factors (mixed designs)",
+ '18': "use tests that rely on ranks when assumptions fail (non-parametric tests)",
+ '19': "test categories and counts with chi-square",
+ '20': "analyze several outcomes at once (MANOVA)",
+ '21': "find the hidden factors behind a set of questions, and check reliability",
+ '22': "predict yes/no outcomes with logistic regression",
+ '23': "ask when a relationship really means cause and effect",
+ '24': "avoid fooling yourself during analysis",
+ '25': "replace formulas with computer power (resampling)",
+ '26': "handle students grouped in schools (multilevel models)",
+ '27': "deal with missing answers and measurement error",
+ '28': "answer the same questions the Bayesian way",
+}
+
+QPREV = {
+ '00b': "Chapter 0.1 showed why statistics matters. Now we learn R, the program that will analyze all of it.",
+ '00d': "Chapter 0.3 loaded whole data files. Real files are messy, so here's how to clean one, in the right order.",
+ '01': "Part 0 got R ready and the data clean. Good numbers start with good design, so that's where we go now.",
+ '02': "Chapter 1 covered variables, samples and designs. Now we describe the data: the middle, the spread, the shape and the connections.",
+ '08': "Chapters 1–7 described data and relationships. Now we need the language of chance that every test uses: probability.",
+ '10': "Chapter 9 explained p-values and confidence intervals. Before using them in real tests (Chapters 11–23 and beyond), we check that the tests' assumptions hold.",
+ '15': "Chapters 13 and 14 compared groups defined by one variable. Chapter 15 crosses two variables.",
+ '16': "Chapter 15 crossed two factors. Chapter 16 adds a third, and shows how the same logic extends to any number.",
+ '17': "Chapters 13–16 compared groups of different people. Chapter 17 measures the same people repeatedly.",
+ '20': "Chapter 19 compared groups with ranks. Chapter 20 turns to outcomes that are categories and counts.",
+ '23': "Chapter 22 combined questionnaire items into measures. Now the outcome is yes or no: did the student seek help?",
+}

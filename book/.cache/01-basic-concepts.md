@@ -1,0 +1,371 @@
+
+Before you analyze data, somebody has to collect it. And here's a hard truth: **no amount of clever statistics can rescue a badly designed study.** Measure the wrong thing, measure it sloppily, or measure the wrong people, and the numbers will be wrong however carefully you analyze them: *garbage in, garbage out.* This chapter tours research design in eight illustrated pages.
+
+::: {.qnote}
+**The whole chapter in one breath:** turn ideas into good **measures**, know what **type** of variable you have, make **fair comparisons** (random assignment), pick a sample that represents the **population** (random sampling), and watch for the sneaky ways a study can fool you.
+:::
+
+::: {.qprev}
+Part 0 got R ready and the data clean. Good numbers start with good design, so that's where we go now.
+:::
+
+::: {.qproblem}
+Design a study that can fairly answer: **does the CRMHL program reduce students' mental health stigma?** Each page adds one piece of the design.
+:::
+
+## Page 1: From an idea to a number
+
+:::: {.qpage}
+::: {.qstep}
+You can't put "stress" on a scale. Ideas like stress, learning or stigma are **constructs**: real, but not directly visible. To study one, you choose something you **can** record: an **operational definition**.
+
+<svg class="qfig" viewBox="0 0 360 130" role="img" aria-label="A construct cloud connected to measurable things">
+<g font-family="Comic Neue, Comic Relief, sans-serif" font-size="14" text-anchor="middle">
+<defs><marker id="a02" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#323232"/></marker></defs>
+<ellipse cx="70" cy="65" rx="62" ry="38" fill="#f3ecfb" stroke="#8a4fd3" stroke-width="2.5" stroke-dasharray="6 4"/>
+<text x="70" y="60" font-weight="700" fill="#8a4fd3">Stress</text><text x="70" y="78" fill="#8a4fd3" font-size="12">(the idea)</text>
+<rect x="200" y="8" width="150" height="30" rx="10" fill="#fff" stroke="#323232" stroke-width="1.8"/><text x="275" y="28">10-question survey</text>
+<rect x="200" y="50" width="150" height="30" rx="10" fill="#fff" stroke="#323232" stroke-width="1.8"/><text x="275" y="70">heart rate before a test</text>
+<rect x="200" y="92" width="150" height="30" rx="10" fill="#fff" stroke="#323232" stroke-width="1.8"/><text x="275" y="112">visits to the nurse</text>
+<path d="M132 55 L196 25" stroke="#323232" stroke-width="1.8" marker-end="url(#a02)"/><path d="M134 65 L196 65" stroke="#323232" stroke-width="1.8" marker-end="url(#a02)"/><path d="M132 75 L196 105" stroke="#323232" stroke-width="1.8" marker-end="url(#a02)"/>
+</g></svg>
+:::
+
+::: {.qstep}
+Like checking a child for a fever: you can't see "sick," so you measure **temperature**. "Sick" is the construct; the thermometer reading is the measure. Every choice has trade-offs: self-reported sleep is cheap but people misremember; a fitness tracker is precise but only measures movement.
+:::
+
+::: {.qnote}
+**Remember:** a study is only as good as the match between the idea and the thing you record.
+:::
+
+
+
+::: {.qback}
+Stigma is a construct. We'll measure it with a four-question survey (1–5), and help-seeking with whether a student actually visited a counselor.
+:::
+
+::: {.qnext}
+You've turned an idea into a number. Next: what kind of number is it?
+:::
+::::
+
+<details class="check"><summary>Name a construct and two ways to measure it.</summary><div>For example, help-seeking: "Would you talk to a counselor?" (1–7), or whether the student actually visited the counselor.</div></details>
+
+## Page 2: What kind of variable is it?
+
+:::: {.qpage}
+::: {.qstep}
+Think of a **race**:
+
+| Scale | In the race | Can you… |
+|---|---|---|
+| **Nominal** | jersey colors | count them |
+| **Ordinal** | 1st, 2nd, 3rd (gaps unknown) | also find the median |
+| **Interval** | clock time they finished | also average and subtract |
+| **Ratio** | time it took (true zero) | also say "twice as long" |
+:::
+
+::: {.qstep}
+**Continuous or discrete?** If you **pour** it (water, sleep hours), it's continuous. If you **count** it (eggs, absences), it's discrete.
+
+The split you'll use most: **categorical** (labels: summarize with counts and percentages) vs **quantitative** (amounts: means, medians, SDs).
+:::
+
+::: {.qnote}
+**Rating scales** ("1 = strongly disagree … 5 = strongly agree") are technically ordinal: finishing places, not distances on a ruler. Averaging several items into a scale score is common and usually fine.
+:::
+
+
+
+::: {.qback}
+Stigma scores (1–5, averaged) are quantitative; condition (CRMHL or control) and sought help (yes/no) are categorical. That decides which analyses we can use later.
+:::
+
+::: {.qnext}
+Knowing the type tells you what math you can do. Next: is the measure consistent and on target?
+:::
+::::
+
+<details class="check"><summary>Classify: zip code, number of books read, class rank, temperature in °C.</summary><div>Nominal (labels, even though they're digits), ratio, ordinal, interval.</div></details>
+
+## Page 3: Consistent, and on target
+
+:::: {.qpage}
+::: {.qstep}
+**Reliability** = consistency. A bathroom scale that reads 150, then 162, then 141 within a minute can't be trusted, even if it's right on average. Check it by measuring twice (**test–retest**), having two people score the same thing (**inter-rater**), or seeing whether a scale's questions agree (**internal consistency**).
+:::
+
+::: {.qstep}
+**Validity** = measuring and concluding the **right** thing:
+
+- **Construct**: does the "stress survey" measure stress, or just willingness to complain?
+- **Internal**: did the predictor really **cause** the change? (Random assignment, Page 5.)
+- **External**: do results apply to other people, places, times?
+:::
+
+::: {.qnote}
+**Reliable ≠ valid:** a scale that always reads exactly 5 pounds heavy is perfectly consistent and always wrong.
+:::
+
+
+
+::: {.qback}
+We'll check that the four stigma questions agree (reliability) and that the scale relates to help-seeking as expected (validity).
+:::
+
+::: {.qnext}
+A good measure needs a clear job. Next: which variables are the knobs, and which is the outcome?
+:::
+::::
+
+<details class="check"><summary>Two teachers grade the same essays and agree closely. Which kind of reliability is that?</summary><div>Inter-rater reliability.</div></details>
+
+## Page 4: Knobs and outcomes
+
+:::: {.qpage}
+::: {.qstep}
+Think of a shower. The **knobs** are the **predictors**: what you change or look at. The **water temperature** is the **outcome**: what responds.
+
+| Name here | Other names | Example |
+|---|---|---|
+| **Predictor** | independent variable (IV), factor | Did the school get the program? |
+| **Outcome** | dependent variable (DV), response | Students' stigma afterward |
+:::
+
+::: {.qstep}
+"Dependent" makes sense once you hear it: the outcome *depends on* the predictor (or so we think).
+:::
+
+
+
+::: {.qback}
+Condition is the predictor (the knob we turn); stigma after the program is the outcome.
+:::
+
+::: {.qnext}
+Knobs and outcomes need a fair comparison. Next: how random assignment makes one.
+:::
+::::
+
+<details class="check"><summary>A study asks whether hours of sleep predict grades. Which is the outcome?</summary><div>Grades.</div></details>
+
+## Page 5: Fair comparisons
+
+:::: {.qpage}
+::: {.qstep}
+In an **experiment**, the researcher decides who gets the treatment, ideally **at random**. Like picking recess teams: if a captain chooses, the best players end up together; if a **coin** decides, talent splits evenly.
+
+<svg class="qfig" viewBox="0 0 360 120" role="img" aria-label="A coin splits mixed students into two similar groups">
+<g font-family="Comic Neue, Comic Relief, sans-serif" font-size="13" text-anchor="middle">
+<defs><marker id="b02" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#323232"/></marker></defs>
+<g><circle cx="30" cy="40" r="7" fill="#e07b00"/><circle cx="50" cy="40" r="7" fill="#2f86b8"/><circle cx="70" cy="40" r="7" fill="#1f9d55"/><circle cx="30" cy="62" r="7" fill="#2f86b8"/><circle cx="50" cy="62" r="7" fill="#e07b00"/><circle cx="70" cy="62" r="7" fill="#1f9d55"/><circle cx="40" cy="84" r="7" fill="#1f9d55"/><circle cx="60" cy="84" r="7" fill="#e07b00"/></g>
+<text x="50" y="112" fill="#646464">all kinds of students</text>
+<circle cx="160" cy="60" r="20" fill="#f6d365" stroke="#323232" stroke-width="2"/><text x="160" y="65" font-weight="700">coin</text>
+<path d="M90 60 L136 60" stroke="#323232" stroke-width="1.8" marker-end="url(#b02)"/><path d="M182 50 L240 30" stroke="#323232" stroke-width="1.8" marker-end="url(#b02)"/><path d="M182 70 L240 92" stroke="#323232" stroke-width="1.8" marker-end="url(#b02)"/>
+<g><circle cx="260" cy="25" r="7" fill="#e07b00"/><circle cx="280" cy="25" r="7" fill="#2f86b8"/><circle cx="300" cy="25" r="7" fill="#1f9d55"/><circle cx="320" cy="25" r="7" fill="#e07b00"/></g>
+<g><circle cx="260" cy="95" r="7" fill="#2f86b8"/><circle cx="280" cy="95" r="7" fill="#1f9d55"/><circle cx="300" cy="95" r="7" fill="#e07b00"/><circle cx="320" cy="95" r="7" fill="#1f9d55"/></g>
+<text x="290" y="48" fill="#2f86b8" font-weight="700">program</text><text x="290" y="80" fill="#7a8794" font-weight="700">control</text>
+</g></svg>
+
+The two groups end up alike in **everything except the treatment**, including things you never measured.
+:::
+
+::: {.qstep}
+When random assignment is impossible or unethical (you can't assign students to be first-generation), researchers become **detectives**: **observational** studies, **quasi-experiments** (two schools, one adopted a curriculum), **case studies**. They find a comparison instead of setting one up, and must rule out other suspects.
+:::
+
+
+
+::: {.qback}
+We'll randomly assign **schools** to CRMHL or control, so the two groups start out alike in everything except the program.
+:::
+
+::: {.qnext}
+Even fair comparisons have traps. Next: the threats to watch for, including the sneakiest one.
+:::
+::::
+
+<details class="check"><summary>Students choose whether to join a workshop, and joiners get better grades. Why can't you conclude the workshop worked?</summary><div>Joiners were probably more motivated to begin with. Without random assignment, motivation is a rival explanation.</div></details>
+
+## Page 6: Threats, and regression to the mean
+
+:::: {.qpage}
+::: {.qstep}
+A field guide to things that make a study say something false: **confounding** (a third thing causes both), **selection** (groups differed from the start), **history** (something else happened), **maturation** (people change anyway), **attrition** (people drop out), **placebo** and **demand effects** (people act differently because they're being studied).
+:::
+
+::: {.qstep}
+The sneakiest: **regression to the mean**. Pick the 10% most stressed students in September. With **no help at all**, in May:
+
+
+
+![](figures/ch01-o02_p6-1.png)
+
+
+
+They "improved" by about 9 points, by luck alone.
+:::
+
+::: {.qnote}
+**Like a basketball player's career-best 45-point game:** it took skill **plus** luck, so the next game is probably lower. Whenever people are chosen **because** they scored extremely, ask: **compared with what?**
+:::
+
+
+
+::: {.qback}
+We'll measure every student before and after, and compare with control schools, so maturation and regression to the mean affect both groups equally.
+:::
+
+::: {.qnext}
+We've compared groups fairly. Next: who are we learning about, and how do we choose them?
+:::
+::::
+
+<details class="check"><summary>The lowest-scoring 5% of readers get a tutor and improve the next term. Why isn't that proof the tutor worked?</summary><div>Regression to the mean: extreme scorers tend to move toward average anyway. You need a comparison group.</div></details>
+
+## Page 7: Samples and populations
+
+:::: {.qpage}
+::: {.qstep}
+The **population** is everyone you want conclusions about (the pot of soup). The **sample** is who you actually measure (the spoonful). The list you sample from is the **sampling frame**: if someone isn't on the list, they can't be in the sample, like a fishing net with a hole.
+:::
+
+::: {.qformula}
+$$\bar{x} \text{ estimates } \mu$$
+
+$$s \text{ estimates } \sigma$$
+
+$$\hat{p} = \frac{x}{n} \text{ estimates } p$$
+
+| Symbol | Means | Sample or population? |
+|---|---|---|
+| $\bar{x}$, $s$, $\hat{p}$ | sample mean, sample SD, sample proportion (Latin letters) | **sample**: you calculate them |
+| $\mu$, $\sigma$, $p$ | "mu," "sigma," p: the true mean, SD and proportion (Greek letters) | **population**: unknown, estimated |
+| $x$ | number of "yes" answers | e.g., students who sought help |
+| $n$ | sample size | |
+:::
+
+::: {.qstep}
+Four ways to choose 8 students from 40 (orange = chosen):
+
+
+
+![](figures/ch01-o02_p7-1.png)
+
+
+:::
+
+::: {.qnote}
+**Even "everyone in my school this year"** is usually a sample: your conclusions aim further, at next year's students or other schools.
+:::
+
+
+
+::: {.qback}
+Our population is middle school students in districts like ours; we'll sample 20 schools and survey 30 students in each.
+:::
+
+::: {.qnext}
+Last page: two kinds of error, and two kinds of 'random' that do very different jobs.
+:::
+::::
+
+<details class="check"><summary>A survey sent only through a parent app. Who might be missing?</summary><div>Families without the app, smartphones or reliable internet: a gap in the sampling frame.</div></details>
+
+## Page 8: Bias vs random error, sampling vs assignment
+
+:::: {.qpage}
+::: {.qstep}
+Darts again. **Random error** = the darts scatter (luck of the draw); a bigger sample **shrinks** it. **Bias** = the whole cluster is off-center; a bigger sample **doesn't** fix it:
+
+
+
+![](figures/ch01-o02_p8-1.png)
+
+
+
+A huge biased sample (1,200 replies to a social-media poll) gives a very precise **wrong** answer.
+:::
+
+
+::: {.qstep}
+Two "randoms" with different jobs. Think of a party:
+
+| | Decides | Lets you claim |
+|---|---|---|
+| **Random sampling** | who's **invited** | results generalize to the population |
+| **Random assignment** | who gets **cake** | the cake **caused** the difference |
+
+The CRMHL trial randomly **assigned** schools (strong causal evidence) but didn't randomly **sample** them, so be careful generalizing.
+:::
+
+
+
+::: {.qsolved}
+**Problem solved:** our design measures stigma with a reliable four-item scale, randomly assigns 20 schools to CRMHL or control, measures students before and after, and is honest about who the results apply to. That's exactly the CRMHL survey we'll analyze for the rest of the book.
+:::
+
+::::
+
+<details class="check"><summary>A study randomly assigns volunteers to two programs. What can it claim, and what can't it?</summary><div>It can claim the program caused differences among these volunteers, but generalizing beyond volunteers needs care (no random sampling).</div></details>
+
+## Do it in R
+
+However you collect data, it usually ends up as a table: one **row** per student, one **column** per variable (a **data frame**). Check what type R thinks each column is:
+
+
+
+```{.r}
+str(survey[, c("school_id", "condition", "grade", "sleep_hrs", "first_gen", "sought_help")])
+```
+
+
+
+```{.output}
+'data.frame':	600 obs. of  6 variables:
+ $ school_id  : chr  "S01" "S01" "S01" "S01" ...
+ $ condition  : Factor w/ 2 levels "control","CRMHL": 1 1 1 1 1 1 1 1 1 1 ...
+ $ grade      : int  6 8 8 7 6 6 8 7 8 6 ...
+ $ sleep_hrs  : num  6.4 8.5 10 8.9 9.2 10.1 7.5 6.6 9.2 6.2 ...
+ $ first_gen  : logi  TRUE FALSE FALSE TRUE FALSE FALSE ...
+ $ sought_help: int  0 1 NA 0 0 NA 0 1 0 NA ...
+```
+
+
+
+```{.r}
+mean(survey$sought_help, na.rm = TRUE)
+```
+
+
+
+```{.output}
+[1] 0.3173759
+```
+
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `survey[, c(...)]` picks those columns; `str()` shows each column's type: `chr` = text, `int` = whole numbers, `num` = decimals, `logi` = TRUE/FALSE.
+- The **mean of a 0/1 variable is the proportion of 1s**: here, the share of students who sought help. `na.rm = TRUE` skips missing answers.
+:::
+
+## Summary
+
+- **Operationalization** turns a construct (an idea like stress) into a measure (a stress survey score).
+- Scales of measurement: **nominal** (labels), **ordinal** (order), **interval** (equal gaps), **ratio** (true zero). Variables can also be **continuous** or **discrete**, **categorical** or **quantitative**.
+- **Reliability** is consistency; **validity** is measuring and concluding the right thing (construct, internal, external validity).
+- **Predictors** (independent variables) and **outcomes** (dependent variables).
+- **Random assignment** in experiments supports cause-and-effect claims; observational studies find associations.
+- Threats include confounding, selection, history, maturation, testing, **regression to the mean**, attrition, nonresponse, experimenter bias, demand effects and placebo effects.
+- **Probability samples** (simple random, systematic, stratified, cluster) protect against bias. **Bias** doesn't shrink with sample size; **random error** does.
+- **Random sampling** supports generalizing; **random assignment** supports causal claims.
+
+::: {.qnext}
+**Next chapter:** Chapter 2 shows how to describe a set of scores with a few numbers.
+
+[Go to Chapter 2 →](02-descriptives.html)
+:::

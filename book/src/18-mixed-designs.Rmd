@@ -1,0 +1,172 @@
+```{r setup, include=FALSE}
+source("../book/src/_illus.R")
+```
+The real CRMHL question mixes two kinds of comparison: **between** groups (CRMHL vs control schools) and **within** people (before, after and later). A design with both is a **mixed design**, and its key result is usually the interaction: did the groups **change differently** over time?
+
+::: {.qnote}
+**The whole chapter in one breath:** a mixed ANOVA has at least one between-subjects factor and at least one within-subjects factor. Between effects are tested against differences between people; within effects (and their interactions) against inconsistent change within people, with a sphericity correction. Interpret the highest interaction first.
+:::
+
+::: {.qprev}
+Chapter 17 measured the same people repeatedly. Chapter 18 adds groups of different people to that design.
+:::
+
+::: {.qkey}
+| Word | In plain words |
+|---|---|
+| mixed design | at least one between-subjects factor and at least one within-subjects factor. |
+| between-subjects factor | different people in each level (condition; family background). |
+| within-subjects factor | the same people in every level (time). |
+| group × time interaction | the groups changed differently over time: the usual test of a program. |
+| generalized η² (ges) | an effect size comparable across between and within effects. |
+:::
+
+::: {.qproblem}
+**Did CRMHL students' stigma change differently from control students', and did family background matter?** We'll fit a 2 × 2 × 3 mixed ANOVA.
+:::
+
+## Page 1: Mixed designs: entering and exploring the data
+
+:::: {.qpage}
+```{r n18_data, include=FALSE}
+library(afex); library(emmeans)
+fu18 <- read.csv("school_followup.csv")
+w18 <- na.omit(merge(survey[, c("student_id", "condition", "first_gen", "stigma_pre", "stigma_post")], fu18, by = "student_id"))
+w18$fg <- factor(ifelse(w18$first_gen, "first-gen", "continuing-gen"))
+l18 <- data.frame(id = factor(rep(w18$student_id, 3)), condition = rep(w18$condition, 3), fg = rep(w18$fg, 3),
+                  time = factor(rep(c("Before", "After", "Later"), each = nrow(w18)), levels = c("Before", "After", "Later")),
+                  stigma = c(w18$stigma_pre, w18$stigma_post, w18$stigma_followup))
+```
+
+::: {.qstep}
+**Our design:** 2 (condition: between) × 2 (family background: between) × 3 (time: within), for `r nrow(w18)` students with all three stigma scores.
+
+- **What this means:** each student is in **one** condition and **one** background group, but is measured at **all three** times.
+- **Why it helps:** it answers the program question directly: did the two conditions change differently?
+:::
+
+::: {.qstep}
+**Packages and procedure:** **afex** for the mixed ANOVA (with automatic sphericity correction), **emmeans** for follow-ups, **lme4**/**lmerTest** for the multilevel version. Procedure: long-format data → explore → fit → interpret from the highest interaction down → follow up → report.
+
+**Entering the data:** long format, one row per student per time, with the between factors repeated on each row:
+
+```{r n18_head}
+head(l18[order(l18$id), ], 6)
+```
+:::
+
+::: {.qstep}
+**Exploring the data:**
+
+```{r n18_plot, fig.height=3}
+ggplot(l18, aes(time, stigma, colour = condition, group = condition)) +
+  stat_summary(fun = mean, geom = "line", linewidth = 1.2) + stat_summary(fun = mean, geom = "point", size = 2.4) +
+  facet_wrap(~fg) + scale_colour_manual(values = c(control = grey, CRMHL = blue)) +
+  labs(x = NULL, y = "Mean stigma (1–5)", colour = NULL)
+```
+
+- **What this means:** in both background groups, CRMHL stigma drops after the program and stays lower, while control barely moves. The lines aren't parallel: a condition × time interaction is likely.
+:::
+::::
+
+<details class="check"><summary>In a mixed design with condition (between) and time (within), which factor's levels contain different people?</summary><div>Condition: each student is in only one condition, but appears at every time.</div></details>
+
+## Page 2: Mixed ANOVA
+
+:::: {.qpage}
+::: {.qstep}
+```{r n18_fit, message=FALSE}
+mx <- aov_ez(id = "id", dv = "stigma", data = l18, between = c("condition", "fg"), within = "time")
+mx
+```
+
+```{r n18_store, include=FALSE}
+mt <- mx$anova_table
+pr18 <- function(e) if (mt[e, "Pr(>F)"] < .001) "< .001" else paste("=", nz(mt[e, "Pr(>F)"], 3))
+```
+
+- **How it's built:** between effects (condition, background and their interaction) are tested against how much **students** differ from each other. Time and every interaction with time are tested against **inconsistent change within students**, with Greenhouse–Geisser-corrected df (ε shrinks the df from 2 and `r 2 * (nrow(w18) - 4)` to `r f(mt["time", "num Df"], 2)` and `r f(mt["time", "den Df"], 1)`).
+:::
+
+::: {.qstep}
+Reading from the **top down**:
+
+- **Condition × background × time:** F = `r f(mt["condition:fg:time", "F"])`, p-value `r pr18("condition:fg:time")`. **What this means:** the program's pattern over time was the same for both backgrounds.
+- **Condition × time:** F = `r f(mt["condition:time", "F"])`, p-value `r pr18("condition:time")`. **What this means:** the key result. The two conditions **changed differently** over time.
+- **Background × time:** p-value `r pr18("fg:time")`, and **condition × background:** p-value `r pr18("condition:fg")`. Neither is significant.
+- **Main effects:** condition (p-value `r pr18("condition")`) and time (p-value `r pr18("time")`) are significant, but the interaction tells the fuller story; background (p-value `r pr18("fg")`) isn't.
+:::
+::::
+
+<details class="check"><summary>The condition main effect and the condition × time interaction are both significant. Which do you interpret first?</summary><div>The interaction: it says the condition difference changes over time, so the main effect (averaged over time) doesn't tell the whole story.</div></details>
+
+## Page 3: Mixed designs as a GLM, and following up
+
+:::: {.qpage}
+::: {.qstep}
+**Mixed designs as a GLM.** The same analysis is a **multilevel regression**: each student gets their own starting level (a random intercept), and the factors and interactions are fixed effects.
+
+```{r n18_lmer, message=FALSE}
+library(lmerTest)
+mx_lmm <- lmer(stigma ~ condition * fg * time + (1 | id), data = l18)
+anova(mx_lmm)
+```
+
+- **What this means:** the same pattern of results: a strong condition × time interaction, nothing involving background. **Why it helps:** it doesn't assume sphericity and handles students who missed a time point.
+:::
+
+::: {.qstep}
+**Setting contrasts and following up the interaction.** Compare the conditions **at each time** (a simple effects analysis):
+
+```{r n18_simple}
+pairs(emmeans(mx, ~ condition | time), adjust = "holm")
+```
+
+- **Before:** no clear difference (as expected after random assignment).
+- **After:** CRMHL stigma about `r f(abs(summary(pairs(emmeans(mx, ~ condition | time)))$estimate[2]))` points lower.
+- **Later:** still about `r f(abs(summary(pairs(emmeans(mx, ~ condition | time)))$estimate[3]))` points lower.
+- **Conclusions:** the program lowered stigma, the effect lasted six months (shrinking a little), and it worked the same for first-generation and continuing-generation students.
+:::
+::::
+
+<details class="check"><summary>Why is "no difference before the program" good news in this analysis?</summary><div>It shows the groups started out similar, so later differences can be credited to the program.</div></details>
+
+## Page 4: Effect sizes, reporting and robust analysis
+
+:::: {.qpage}
+::: {.qstep}
+**Calculating effect sizes.** afex reports **generalized η²** (ges), designed to be comparable across between and within effects:
+
+- condition × time: `r f(mt["condition:time", "ges"], 3)`; condition: `r f(mt["condition", "ges"], 3)`; time: `r f(mt["time", "ges"], 3)`.
+- **What this means:** small numbers, because generalized η² counts all sources of spread, including the large differences between students. For the key comparisons, also report the differences between conditions at each time with their confidence intervals.
+:::
+
+::: {.qstep}
+**Reporting the results of a mixed ANOVA:**
+
+> A 2 (condition) × 2 (family background) × 3 (time) mixed ANOVA on stigma, with Greenhouse–Geisser corrections, showed a significant condition × time interaction, *F*(`r f(mt["condition:time", "num Df"], 2)`, `r f(mt["condition:time", "den Df"], 1)`) = `r f(mt["condition:time", "F"])`, *p* < .001, η²~G~ = `r nz(mt["condition:time", "ges"], 3)`. The conditions did not differ before the program, but CRMHL students reported lower stigma than control students afterwards and six months later (Holm-corrected *p*s < .001). No effect involving family background was significant (all *p*s > .08).
+:::
+
+::: {.qstep}
+**Robust analysis for mixed designs.** If assumptions are badly broken:
+
+- the **multilevel model** (previous page) already avoids sphericity; add robust standard errors if residual spreads differ;
+- trimmed-mean methods (WRS2's `bwtrim()`) or the **bootstrap** (Chapter 26) avoid normality assumptions.
+:::
+::::
+
+<details class="check"><summary>Why are generalized η² values often small in mixed designs?</summary><div>Because the denominator includes all sources of variation, including large differences between people.</div></details>
+
+## Summary
+
+- A **mixed design** has at least one **between-subjects** factor and one **within-subjects** factor; in a program evaluation, the **group × time interaction** is usually the key test.
+- Between effects are tested against differences between people; within effects against inconsistent change within people, with a **sphericity** correction.
+- Interpret **from the top down**; follow up interactions with **simple effects** (groups compared at each time).
+- The same model is a **multilevel regression**, which avoids sphericity and handles missing time points.
+- Report corrected F, df, p and **generalized η²**. Our data: CRMHL lowered stigma, the effect lasted six months, and it was the same for both family backgrounds.
+
+::: {.qnext}
+**Next chapter:** Chapter 19 shows how to use tests that rely on ranks when assumptions fail (non-parametric tests).
+
+[Go to Chapter 19 →](19-nonparametric.html)
+:::

@@ -1,0 +1,54 @@
+## Page: Testing the model's assumptions, and what to do if they fail
+
+:::: {.qpage}
+::: {.qstep}
+**Independence of errors: the Durbin–Watson test.** Are neighbouring residuals related (as when data are collected in order)?
+
+```{r n06_dw}
+car::durbinWatsonTest(fit2)
+```
+
+- **How to read it:** the statistic runs from 0 to 4; **2** means no correlation, and values below 1 or above 3 are a concern. Ours is `r f(car::durbinWatsonTest(fit2)$dw)`.
+- **Watch out:** it only checks order effects. Students clustered in schools still break independence (Chapter 27).
+:::
+
+::: {.qstep}
+**No multicollinearity.** Predictors shouldn't be near-copies of each other.
+
+```{r n06_vif}
+car::vif(fit2)
+```
+
+- **How to read it:** the **VIF** shows how much a slope's uncertainty is inflated by overlap with the other predictors. Around 1 = no overlap; above about 10 (some say 5) deserves attention. **Tolerance** is 1 ÷ VIF (below about 0.2 is a concern).
+- **What we found:** all near 1.
+:::
+
+::: {.qstep}
+**Checking assumptions about the residuals**: linearity, equal spread (homoscedasticity) and normality. One command draws the four standard plots:
+
+```{r n06_plots, fig.height=5}
+par(mfrow = c(2, 2)); plot(fit2); par(mfrow = c(1, 1))
+```
+
+- **Residuals vs Fitted:** a shapeless band = linear with equal spread; a curve = not linear; a **funnel** = unequal spread (heteroscedasticity).
+- **Q-Q plot:** dots on the line = roughly normal residuals.
+- **Scale-Location:** a flat line = equal spread.
+- **Residuals vs Leverage:** points beyond the dashed Cook's distance lines are influential.
+- **What we found:** all four look healthy. (Chapter 10 explains each assumption in depth.)
+:::
+
+::: {.qstep}
+**What if I violate an assumption? Robust regression: bootstrapping.** Resample the students thousands of times, refit the model each time, and take the middle 95% of each slope (Chapter 26):
+
+```{r n06_boot}
+set.seed(1)
+boots <- t(replicate(2000, coef(lm(help_intent ~ stigma_post + family_support + condition, data = d[sample(nrow(d), replace = TRUE), ]))))
+round(apply(boots, 2, quantile, c(0.025, 0.975)), 2)
+```
+
+- **What this means:** the bootstrap intervals almost match `confint(fit2)`, so the usual results are trustworthy here. When assumptions fail, trust the bootstrap intervals instead.
+:::
+::::
+
+<details class="check"><summary>The Residuals vs Fitted plot fans out from narrow on the left to wide on the right. Which assumption is broken?</summary><div>Equal spread of residuals (homoscedasticity): the spread grows with the predicted values.</div></details>
+

@@ -1,0 +1,303 @@
+
+A p-value only means something if the analysis was decided **before** looking at the results. Researchers make dozens of small choices along the way: which outcome, which students to drop, when to stop collecting. If those choices drift toward *p* < .05, even without meaning to, "significant" results can be mostly noise. This chapter shows how that happens, how to guard against it, and how to report results honestly, in six illustrated pages.
+
+::: {.qnote}
+**The whole chapter in one breath:** every extra analysis is another lottery ticket for a false alarm. **Decide your plan in advance**, report **everything** you tested, and describe results by their **size**, not just "significant."
+:::
+
+::: {.qprev}
+Chapter 24 covered bias in the data. Now the bias in us, the analysts, and how to stay honest.
+:::
+
+::: {.qkey}
+| Word or symbol | In plain words |
+|---|---|
+| p-value (*p*) | how often luck alone would give a result at least this big if nothing were going on. Small (below .05) = luck is a poor explanation. |
+| CI (confidence interval) | a range of believable values for the true effect, usually 95%. |
+| *d* (Cohen's d) | an effect size: the difference between two means in standard-deviation units. 0.2 small, 0.5 medium, 0.8 large. |
+:::
+
+
+::: {.qproblem}
+**How do we report the program's effect on willingness honestly, so readers can trust it?**
+:::
+
+## Page 1: The garden of forking paths
+
+:::: {.qpage}
+::: {.qstep}
+Flip a coin and call "heads" only **after** you see how it lands. You'll be right every time, and it means nothing. Choosing your analysis after seeing the data is a quieter version of the same thing.
+:::
+
+::: {.qstep}
+Each small choice splits the path. Two outcomes × two outlier rules × two covariate sets × two subgroups = **16 analyses**:
+
+
+
+![](figures/ch25-o18_p1-1.png)
+
+
+:::
+
+::: {.qstep}
+Even if nothing is real, 16 tries give about a **56%** chance that at least one path crosses *p* < .05. Report only that one and it looks like a discovery. That's **p-hacking**, and it rarely feels like cheating in the moment.
+:::
+
+::: {.qformula}
+$$P(\text{at least one false alarm}) = 1 - (1 - \alpha)^k$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $\alpha$ | false-alarm rate per test | 0.05 |
+| $k$ | number of analyses tried | 16 |
+| result | chance at least one "works" by luck | 1 − 0.95¹⁶ = 0.56 |
+:::
+
+
+
+::: {.qback}
+We picked willingness and stigma as outcomes **before** looking, so we didn't wander the garden of forking paths.
+:::
+
+::: {.qnext}
+Many paths raise false alarms. Next: watch it happen with fake data.
+:::
+::::
+
+<details class="check"><summary>3 outcomes × 2 exclusion rules × 2 subgroups. How many analyses?</summary><div>3 × 2 × 2 = 12.</div></details>
+
+## Page 2: Going fishing
+
+:::: {.qpage}
+::: {.qstep}
+An experiment: give every student a **random** "group" by coin flip, so groups truly can't differ. Then test 20 outcomes:
+
+
+
+![](figures/ch25-o18_p2-1.png)
+
+
+:::
+
+::: {.qstep}
+2 of the 20 came out "significant" by luck alone. Publish just those and you've "found" an effect of a coin flip.
+:::
+
+::: {.qstep}
+The fix: **adjust** for the number of tests with `p.adjust()` (Holm or BH, Chapter 9). After adjusting, the smallest p-value here is 0.75: nothing survives.
+:::
+
+
+
+::: {.qback}
+If we had tested 20 outcomes and reported only the winners, we'd mislead readers.
+:::
+
+::: {.qnext}
+Fishing finds flukes. Next: so does peeking.
+:::
+::::
+
+<details class="check"><summary>A study tests 20 outcomes and reports the 1 that was significant. Why be skeptical?</summary><div>With 20 tests, about one "significant" result is expected by chance even if nothing is real.</div></details>
+
+## Page 3: Peeking at the data
+
+:::: {.qpage}
+::: {.qstep}
+**Optional stopping**: check the p-value every time 10 more students come in, and stop as soon as it dips below .05.
+:::
+
+::: {.qstep}
+We simulated 500 studies with **no** real effect, peeking after every 10 students:
+
+
+
+![](figures/ch25-o18_p3-1.png)
+
+
+
+The false-alarm rate jumps from 5% to about **23%**.
+:::
+
+::: {.qnote}
+**Fix:** decide the sample size in advance (a power analysis), or use a method built for checking as you go (sequential designs).
+:::
+
+
+
+::: {.qback}
+We fixed the sample size in advance; no peeking.
+:::
+
+::: {.qnext}
+Now you know the traps. Next: habits that keep you honest.
+:::
+::::
+
+<details class="check"><summary>Why does checking the p-value repeatedly inflate false alarms?</summary><div>The p-value wanders by chance as data come in; stopping the first time it dips below .05 catches those random dips.</div></details>
+
+## Page 4: How to stay honest
+
+:::: {.qpage}
+::: {.qstep}
+**Pre-register.** Write your hypotheses, outcomes, exclusions and analysis plan **before** seeing the data, with a timestamp. Like a magician's **sealed prediction envelope**: nobody can say you changed the plan after the trick.
+:::
+
+::: {.qstep}
+**Label your analyses.** **Confirmatory** = planned. **Exploratory** = found along the way. Exploring is fine; dressing exploration up as confirmation isn't.
+:::
+
+::: {.qstep}
+**Report everything** you measured and every test you ran. Lead with **effect sizes and CIs**. **Share data and code**. Show the result holds under other reasonable choices (**robustness checks**).
+:::
+
+::: {.qnote}
+**The replication crisis:** when big teams repeated famous psychology findings, many didn't come out the same, and the effects were usually smaller. These habits are the field's response.
+:::
+
+
+
+::: {.qback}
+We'd pre-register the plan, label anything extra as exploratory and share the code.
+:::
+
+::: {.qnext}
+Honest analysis needs honest reporting. Next: numbers and graphs.
+:::
+::::
+
+<details class="check"><summary>What's the difference between confirmatory and exploratory analyses?</summary><div>Confirmatory analyses were planned before seeing the data; exploratory ones were found along the way and should be labeled as such.</div></details>
+
+## Page 5: Honest numbers and honest graphs
+
+:::: {.qpage}
+::: {.qstep}
+**Absolute vs relative.** A program cuts a problem from 2% to 1%. "Risk **halved**!" (relative) sounds huge; "**1 percentage point** lower" (absolute) is the honest size. Give both. The **number needed to treat** here is 1 ÷ 0.01 = **100** students per prevented case.
+:::
+
+::: {.qformula}
+$$ARR = p_c - p_t$$
+
+$$RRR = \frac{p_c - p_t}{p_c}$$
+
+$$NNT = \frac{1}{ARR}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $p_c$ | rate in the control group | 0.02 |
+| $p_t$ | rate in the program group | 0.01 |
+| $ARR$ | absolute risk reduction | 0.01 (1 point) |
+| $RRR$ | relative risk reduction | 0.50 ("halved") |
+| $NNT$ | number needed to treat to prevent one case | 100 |
+:::
+
+::: {.qstep}
+**Bars start at zero.** Same two means, two pictures:
+
+
+
+![](figures/ch25-o18_p5-1.png)
+
+
+
+The cut-off axis makes a 0.6-point gap look enormous. Show the full scale and the uncertainty.
+:::
+
+
+
+::: {.qback}
+We'll show the full 1–7 scale with error bars, and give absolute numbers.
+:::
+
+::: {.qnext}
+Last page: significant isn't the same as important.
+:::
+::::
+
+<details class="check"><summary>Bars of 62% and 65% on an axis starting at 60%. How much bigger does the second bar look, and how much bigger is it?</summary><div>It looks 2.5 times bigger (5 vs 2) but is only about 5% bigger.</div></details>
+
+## Page 6: Significant isn't the same as important
+
+:::: {.qpage}
+::: {.qstep}
+A bathroom scale accurate to 0.01 pounds can reliably show you gained 0.05 pounds. Real, yes. Worth changing your life over? No.
+:::
+
+::: {.qstep}
+With 20,000 students per group, willingness of 4.50 vs 4.53 is "significant" (*p* (the p-value) ≈ .02) but *d* = 0.02: **meaningless**. Always ask: is it big enough to matter, and for whom?
+:::
+
+::: {.qstep}
+**Write the sentence like a weather report**: direction, size in real units, uncertainty, test.
+
+> Students in CRMHL schools reported more willingness to seek help than students in control schools (about 0.6 points higher on a 1–7 scale, 95% CI 0.4 to 0.8; *d* = 0.47).
+
+Compare "The program was significant (*p* < .001)," which tells the reader almost nothing.
+:::
+
+
+
+::: {.qsolved}
+**Problem solved — the honest sentence:** "Students in CRMHL schools reported more willingness to seek help than students in control schools (about 0.6 points higher on a 1–7 scale, 95% CI (confidence interval) 0.4 to 0.8; *d* = 0.47), a pre-registered primary outcome."
+:::
+
+::::
+
+<details class="check"><summary>Rewrite "The intervention was significant (p = .004)" given: means 3.9 vs 3.4 on a 1–5 scale, 95% CI (confidence interval) [0.17, 0.83], d = 0.45.</summary><div>"Students in the intervention reported a stronger sense of belonging (M = 3.9) than control students (M = 3.4), a difference of 0.5 points on a 1–5 scale, 95% CI (confidence interval) [0.17, 0.83], d = 0.45, p = .004."</div></details>
+
+## Do it in R
+
+
+
+```{.r}
+p5 <- c(0.003, 0.012, 0.020, 0.040, 0.300)
+rbind(holm = p.adjust(p5, "holm"), BH = p.adjust(p5, "BH"))
+```
+
+
+
+```{.output}
+      [,1]  [,2]       [,3] [,4] [,5]
+holm 0.015 0.048 0.06000000 0.08  0.3
+BH   0.015 0.030 0.03333333 0.05  0.3
+```
+
+
+
+```{.r}
+p_control <- 0.02; p_program <- 0.01
+c(relative = (p_control - p_program) / p_control, absolute = p_control - p_program,
+  NNT = 1 / (p_control - p_program))
+```
+
+
+
+```{.output}
+relative absolute      NNT 
+   5e-01    1e-02    1e+02 
+```
+
+
+
+::: {.box .code}
+Here's what each part does:
+
+- `p.adjust(p, "holm")` and `p.adjust(p, "BH")` correct a set of p-values for running several tests. `rbind()` shows them as two rows.
+- The last lines compute the **relative** reduction (50%), the **absolute** reduction (1 percentage point) and the **number needed to treat** (100).
+:::
+
+## Summary
+
+- **p-hacking**: steering analysis choices toward $p < .05$; it produces false findings even without bad intent.
+- Running $m$ tests: $P(\ge 1 \text{ false positive}) = 1 - 0.95^m$. Correct with **Holm**, **Bonferroni** or **FDR**.
+- **Optional stopping** inflates false positives unless planned.
+- Defenses: **pre-registration**, registered reports, labelling exploratory work, reporting everything, effect sizes, power analysis, open data and code, robustness checks.
+- Communicate **absolute** as well as relative effects; **NNT** = 1 / absolute risk difference.
+- Honest graphs: zero baselines for bars, show uncertainty.
+- **Statistical significance ≠ practical importance.** Write results with direction, size, uncertainty and test.
+
+::: {.qnext}
+**Next chapter:** Chapter 26 shows how to replace formulas with computer power (resampling).
+
+[Go to Chapter 26 →](26-resampling.html)
+:::

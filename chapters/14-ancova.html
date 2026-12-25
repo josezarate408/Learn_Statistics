@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14. Analysis of covariance (ANCOVA) — Learning Statistics with R</title>
+<link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/book.css">
+<script>try{var t=localStorage.getItem('bk-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head><body data-rel="../" data-ch="14">
+<a class="skip" href="#main">Skip to main content</a>
+<div class="bd-container">
+<nav id="sidebar" class="bd-sidebar-primary" aria-label="Book contents">
+<a class="navbar-brand" href="../index.html"><svg viewBox="0 0 120 80" width="150" aria-hidden="true"><rect x="6" y="52" width="16" height="22" rx="2" fill="#459db9"/><rect x="28" y="34" width="16" height="40" rx="2" fill="#459db9"/><rect x="50" y="16" width="16" height="58" rx="2" fill="#ee9040"/><rect x="72" y="30" width="16" height="44" rx="2" fill="#459db9"/><rect x="94" y="48" width="16" height="26" rx="2" fill="#459db9"/><path d="M4 66 Q32 6 58 10 Q86 14 116 64" fill="none" stroke="#323232" stroke-width="3"/></svg><span>Learning Statistics with R</span></a>
+<button class="sb-search" id="sbsearch"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><span>Search this book...</span><kbd>Ctrl</kbd><kbd>K</kbd></button>
+<div class="bd-toc-item"><a class="sb-home" href="../index.html">Welcome: how to use this book</a><p class="sb-part">Part 0: Before you start</p><ul><li><a href="../chapters/00a-why-statistics.html"><span class="cn">0.1.</span> Why do we learn statistics?</a></li><li><a href="../chapters/00b-getting-started-r.html"><span class="cn">0.2.</span> Getting started with R</a></li><li><a href="../chapters/00c-more-r.html"><span class="cn">0.3.</span> More R: data frames, scripts and projects</a></li><li><a href="../chapters/00d-cleaning.html"><span class="cn">0.4.</span> Data cleaning and data quality</a></li></ul><p class="sb-part">Part I: Describing data</p><ul><li><a href="../chapters/01-basic-concepts.html"><span class="cn">1.</span> Basic statistical concepts</a></li><li><a href="../chapters/02-descriptives.html"><span class="cn">2.</span> Descriptive statistics</a></li><li><a href="../chapters/03-standard-scores-normal.html"><span class="cn">3.</span> Standard scores and normal distributions</a></li><li><a href="../chapters/04-graphs.html"><span class="cn">4.</span> Graphs</a></li></ul><p class="sb-part">Part II: Relationships between variables</p><ul><li><a href="../chapters/05-pearson-correlation.html"><span class="cn">5.</span> Pearson correlation</a></li><li><a href="../chapters/06-linear-regression.html"><span class="cn">6.</span> Linear regression</a></li><li><a href="../chapters/07-partial-correlation.html"><span class="cn">7.</span> Partial correlation</a></li></ul><p class="sb-part">Part III: Probability and inference</p><ul><li><a href="../chapters/08-probability.html"><span class="cn">8.</span> Fundamentals of probability</a></li><li><a href="../chapters/09-sampling-inference.html"><span class="cn">9.</span> Sampling distributions and statistical inference</a></li><li><a href="../chapters/10-assumptions.html"><span class="cn">10.</span> Exploring assumptions</a></li><li><a href="../chapters/11-single-sample.html"><span class="cn">11.</span> Single-sample statistical inference</a></li><li><a href="../chapters/12-two-sample.html"><span class="cn">12.</span> Two-sample statistical inference</a></li></ul><p class="sb-part">Part IV: Comparing groups</p><ul><li><a href="../chapters/13-one-way-anova.html"><span class="cn">13.</span> One-way ANOVA</a></li><li class="on"><a href="../chapters/14-ancova.html"><span class="cn">14.</span> Analysis of covariance (ANCOVA)</a></li><li><a href="../chapters/15-two-way-anova.html"><span class="cn">15.</span> Two-way ANOVA</a></li><li><a href="../chapters/16-factorial-anova.html"><span class="cn">16.</span> Factorial ANOVA</a></li><li><a href="../chapters/17-repeated-measures-anova.html"><span class="cn">17.</span> Repeated-measures ANOVA</a></li><li><a href="../chapters/18-mixed-designs.html"><span class="cn">18.</span> Mixed designs</a></li><li><a href="../chapters/19-nonparametric.html"><span class="cn">19.</span> Non-parametric tests</a></li><li><a href="../chapters/20-chi-square.html"><span class="cn">20.</span> Chi-square tests</a></li></ul><p class="sb-part">Part V: Many variables at once</p><ul><li><a href="../chapters/21-manova.html"><span class="cn">21.</span> Multivariate analysis of variance (MANOVA)</a></li><li><a href="../chapters/22-factor-analysis.html"><span class="cn">22.</span> Exploratory factor analysis and reliability</a></li></ul><p class="sb-part">Part VI: Beyond the basics</p><ul><li><a href="../chapters/23-logistic.html"><span class="cn">23.</span> Logistic regression</a></li><li><a href="../chapters/24-bias-causation.html"><span class="cn">24.</span> Bias, confounding and causation</a></li><li><a href="../chapters/25-honest-analysis.html"><span class="cn">25.</span> P-hacking and honest analysis</a></li><li><a href="../chapters/26-resampling.html"><span class="cn">26.</span> Resampling: bootstrap and permutation</a></li><li><a href="../chapters/27-multilevel.html"><span class="cn">27.</span> Multilevel linear models</a></li><li><a href="../chapters/28-missing-measurement.html"><span class="cn">28.</span> Missing data, measurement and SEM</a></li><li><a href="../chapters/29-bayesian.html"><span class="cn">29.</span> Bayesian statistics</a></li></ul></div></nav>
+<div class="bd-main">
+<header class="bd-header-article"><button class="hb" id="navbtn" aria-label="Toggle primary sidebar" aria-expanded="true" title="Toggle primary sidebar"><svg viewBox="0 0 448 512" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M0 96c0-17.7 14.3-32 32-32h384c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zm0 160c0-17.7 14.3-32 32-32h384c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zm448 160c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32h384c17.7 0 32 14.3 32 32z"/></svg></button>
+<div class="hb-right"><a class="hb" href="https://github.com/josezarate408/Learn_Statistics/blob/main/book/src/14-ancova.Rmd" aria-label="Source repository" title="Source repository"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><div class="dropdown"><button class="hb" id="dlbtn" aria-label="Download this page" aria-haspopup="true" aria-expanded="false" title="Download this page"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32v242.7l-73.4-73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l128-128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L288 274.7V32zM64 352c-35.3 0-64 28.7-64 64v32c0 35.3 28.7 64 64 64h384c35.3 0 64-28.7 64-64v-32c0-35.3-28.7-64-64-64H346.5l-45.3 45.3c-25 25-65.5 25-90.5 0L165.5 352H64zm368 56a24 24 0 1 1 0 48 24 24 0 1 1 0-48z"/></svg></button><ul class="dd-menu" hidden><li><a href="https://raw.githubusercontent.com/josezarate408/Learn_Statistics/main/book/src/14-ancova.Rmd" download><span class="ext">.Rmd</span> Download source file</a></li><li><button id="printbtn"><span class="ext">.pdf</span> Print to PDF</button></li></ul></div>
+<button class="hb" id="fullbtn" aria-label="Fullscreen mode" title="Fullscreen mode"><svg viewBox="0 0 448 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M32 32C14.3 32 0 46.3 0 64v96c0 17.7 14.3 32 32 32s32-14.3 32-32V96h64c17.7 0 32-14.3 32-32s-14.3-32-32-32H32zm32 320c0-17.7-14.3-32-32-32S0 334.3 0 352v96c0 17.7 14.3 32 32 32h96c17.7 0 32-14.3 32-32s-14.3-32-32-32H64v-64zM320 32c-17.7 0-32 14.3-32 32s14.3 32 32 32h64v64c0 17.7 14.3 32 32 32s32-14.3 32-32V64c0-17.7-14.3-32-32-32h-96zm128 320c0-17.7-14.3-32-32-32s-32 14.3-32 32v64h-64c-17.7 0-32 14.3-32 32s14.3 32 32 32h96c17.7 0 32-14.3 32-32v-96z"/></svg></button>
+<button class="hb" id="themebtn" aria-label="Color mode" title="Light/Dark"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M448 256c0-106-86-192-192-192v384c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256 114.6 0 256 0s256 114.6 256 256z"/></svg></button>
+<button class="hb" id="searchbtn" aria-label="Search" title="Search"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></button>
+<button class="hb" id="tocbtn" aria-label="On this page" aria-expanded="false" title="Contents"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg></button></div></header>
+<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>14. Analysis of covariance (ANCOVA)<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><p>CRMHL students ended with lower stigma than control students. But what if some of them <strong>started</strong> lower? <strong>ANCOVA</strong> (analysis of covariance) compares groups while taking account of a <strong>covariate</strong>, a variable like the starting score that also predicts the outcome. It makes comparisons fairer and more precise.</p>
+<div class="qnote">
+<p><strong>The whole chapter in one breath:</strong> ANCOVA is an ANOVA with a continuous predictor (the <strong>covariate</strong>) added. It compares <strong>adjusted means</strong>: what each group’s mean would be if everyone had the same covariate score. It needs the covariate to be unaffected by the treatment and to relate to the outcome the same way in every group (<strong>homogeneity of regression slopes</strong>).</p>
+</div>
+<div class="qprev">
+<p>Chapter 13 compared group means. Chapter 14 compares them after accounting for a covariate.</p>
+</div>
+<div class="qkey">
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>In plain words</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>covariate</td>
+<td>a continuous variable that predicts the outcome, like the starting score.</td>
+</tr>
+<tr class="even">
+<td>adjusted mean</td>
+<td>a group’s mean if every group had the same covariate score.</td>
+</tr>
+<tr class="odd">
+<td>homogeneity of regression slopes</td>
+<td>the covariate–outcome line has the same slope in every group.</td>
+</tr>
+<tr class="even">
+<td>partial η²</td>
+<td>the share of the remaining spread an effect explains.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="qproblem">
+<p><strong>Did the program lower stigma, comparing students who started at the same level?</strong> We’ll adjust for stigma before the program.</p>
+</div>
+<h2 id="page-1-what-is-ancova"><span class="secno">14.1</span> Page 1: What is ANCOVA?<a class="hlink" href="#page-1-what-is-ancova" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>ANCOVA adds a <strong>covariate</strong> to an ANOVA. It does two jobs:</p>
+<ol type="1">
+<li><strong>Reduces noise.</strong> Much of why students differ in stigma <strong>after</strong> the program is simply where they <strong>started</strong>. Taking that out of the error makes the test of the program more precise.</li>
+<li><strong>Adjusts for differences at the start.</strong> If one group began a bit higher, ANCOVA compares the groups <strong>as if</strong> they had started at the same level.</li>
+</ol>
+<ul>
+<li><strong>Think of it like</strong> a race with a staggered start: to judge who ran fastest, you account for where each runner began.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><img loading="lazy" src="../figures/ch14-n14_scatter-1.png" /></p>
+<ul>
+<li><strong>What this means:</strong> students who started higher ended higher (both lines rise). The CRMHL line sits <strong>below</strong> the control line all the way along: at <strong>any</strong> starting level, CRMHL students ended lower. The vertical gap between the lines is the <strong>adjusted</strong> program effect.</li>
+<li><strong>ANCOVA as a GLM:</strong> it’s just a regression, stigma after = b<sub>0</sub> + b<sub>1</sub> × stigma before + b<sub>2</sub> × CRMHL.</li>
+</ul>
+</div>
+</div>
+<details class="check">
+<summary>
+What two jobs does a covariate do in ANCOVA?
+</summary>
+<div>
+It reduces error (noise) and adjusts the group comparison for differences on the covariate.
+</div>
+</details>
+<h2 id="page-2-assumptions-and-issues-in-ancova"><span class="secno">14.2</span> Page 2: Assumptions and issues in ANCOVA<a class="hlink" href="#page-2-assumptions-and-issues-in-ancova" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>ANCOVA needs the usual ANOVA assumptions (Chapter 10), plus two of its own.</p>
+<p><strong>1. Independence of the covariate and the treatment effect.</strong> The groups shouldn’t differ on the covariate because of the treatment, and ideally not at all.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(stigma_pre <span class="sc">~</span> condition, <span class="at">data =</span> ad)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+    Welch Two Sample t-test
+
+data:  stigma_pre by condition
+t = 1.3872, df = 558.49, p-value = 0.1659
+alternative hypothesis: true difference in means between group control and group CRMHL is not equal to 0
+95 percent confidence interval:
+ -0.03541449  0.20568598
+sample estimates:
+mean in group control   mean in group CRMHL 
+             2.921708              2.836572 </code></pre>
+<ul>
+<li><strong>What this means:</strong> before the program, the groups were similar (p-value = .17), as expected from random assignment. ANCOVA is on safe ground.</li>
+<li><strong>Why it matters:</strong> if groups differ on the covariate for reasons tied to the groups themselves (say, comparing anxious and non-anxious people while “controlling for” depression, which is part of anxiety), ANCOVA can’t fix it: it removes part of the very difference you care about.</li>
+<li><strong>The golden rule:</strong> measure the covariate <strong>before</strong> the treatment.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>2. Homogeneity of regression slopes.</strong> The covariate–outcome line should have the <strong>same slope</strong> in every group (parallel lines, as on the last page). Test it by adding the interaction:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(<span class="at">contrasts =</span> <span class="fu">c</span>(<span class="st">&quot;contr.sum&quot;</span>, <span class="st">&quot;contr.poly&quot;</span>))</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">Anova</span>(<span class="fu">lm</span>(stigma_post <span class="sc">~</span> stigma_pre <span class="sc">*</span> condition, <span class="at">data =</span> ad), <span class="at">type =</span> <span class="dv">3</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>Anova Table (Type III tests)
+
+Response: stigma_post
+                      Sum Sq  Df  F value  Pr(&gt;F)    
+(Intercept)           42.830   1 128.8620 &lt; 2e-16 ***
+stigma_pre            82.808   1 249.1401 &lt; 2e-16 ***
+condition              1.071   1   3.2210 0.07324 .  
+stigma_pre:condition   0.003   1   0.0105 0.91856    
+Residuals            186.130 560                     
+---
+Signif. codes:  
+0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<ul>
+<li><strong>What this means:</strong> the <code>stigma_pre:condition</code> interaction is not significant (p-value = .92): the slopes are parallel.</li>
+<li><strong>Why it matters:</strong> if the slopes differed, the program effect would depend on the starting level, and one adjusted difference couldn’t describe it.</li>
+</ul>
+</div>
+</div>
+<details class="check">
+<summary>
+The slope of the covariate differs a lot between groups. What does that mean for ANCOVA?
+</summary>
+<div>
+The homogeneity of regression slopes assumption is broken: the group difference depends on the covariate’s value, so a single adjusted effect is misleading.
+</div>
+</details>
+<h2 id="page-3-ancova-in-r-fitting-and-interpreting-the-model"><span class="secno">14.3</span> Page 3: ANCOVA in R: fitting and interpreting the model<a class="hlink" href="#page-3-ancova-in-r-fitting-and-interpreting-the-model" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p><strong>Packages:</strong> <strong>car</strong> (<code>Anova()</code> with Type III sums of squares), <strong>emmeans</strong> (adjusted means and follow-ups), <strong>ggplot2</strong>.</p>
+<p><strong>General procedure:</strong> enter data in long format (one row per person: group, covariate, outcome); explore (means per group, covariate–outcome plot); check independence of covariate and treatment and homogeneity of slopes; fit the model; get adjusted means; follow up; report.</p>
+</div>
+<div class="qstep">
+<p><strong>Fitting an ANCOVA model.</strong> Put the covariate first, then the group factor; use Type III sums of squares with sum-to-zero contrasts:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>anc <span class="ot">&lt;-</span> <span class="fu">lm</span>(stigma_post <span class="sc">~</span> stigma_pre <span class="sc">+</span> condition, <span class="at">data =</span> ad)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">Anova</span>(anc, <span class="at">type =</span> <span class="dv">3</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>Anova Table (Type III tests)
+
+Response: stigma_post
+             Sum Sq  Df F value    Pr(&gt;F)    
+(Intercept)  43.354   1 130.669 &lt; 2.2e-16 ***
+stigma_pre   83.385   1 251.321 &lt; 2.2e-16 ***
+condition    19.993   1  60.257 3.967e-14 ***
+Residuals   186.133 561                      
+---
+Signif. codes:  
+0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<ul>
+<li><strong>Interpreting the main model:</strong> condition F(1, 561) = 60.26, p-value &lt; .001. <strong>What this means:</strong> comparing students with the same starting stigma, the groups clearly differ afterwards.</li>
+<li><strong>Interpreting the covariate:</strong> stigma before, F = 251.32, p-value &lt; .001. Its slope (0.53) means each extra point of starting stigma goes with about 0.5 points more stigma afterwards.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Adjusted means:</strong> each group’s mean stigma <strong>if everyone had started at the average level</strong>:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">emmeans</span>(anc, <span class="sc">~</span> condition)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code> condition emmean     SE  df lower.CL upper.CL
+ control     2.84 0.0344 561     2.77     2.91
+ CRMHL       2.46 0.0343 561     2.40     2.53
+
+Confidence level used: 0.95 </code></pre>
+<ul>
+<li><strong>What this means:</strong> adjusted means of 2.84 (control) and 2.46 (CRMHL): an adjusted program effect of about −0.38 points.</li>
+<li><strong>Compared with no covariate:</strong> the simple t-test gives the same direction, but the ANCOVA’s standard error is smaller, so the estimate is more <strong>precise</strong>.</li>
+</ul>
+</div>
+</div>
+<details class="check">
+<summary>
+What does an adjusted mean in ANCOVA represent?
+</summary>
+<div>
+The group’s mean outcome if every group had the same (average) score on the covariate.
+</div>
+</details>
+<h2 id="page-4-planned-contrasts-and-post-hoc-tests-in-ancova"><span class="secno">14.4</span> Page 4: Planned contrasts and post hoc tests in ANCOVA<a class="hlink" href="#page-4-planned-contrasts-and-post-hoc-tests-in-ancova" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>With more than two groups, ANCOVA follows up just like ANOVA, but on the <strong>adjusted</strong> means. Our four groups (condition × family background), adjusting for starting stigma:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>anc4 <span class="ot">&lt;-</span> <span class="fu">lm</span>(stigma_post <span class="sc">~</span> stigma_pre <span class="sc">+</span> grp, <span class="at">data =</span> ad)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">Anova</span>(anc4, <span class="at">type =</span> <span class="dv">3</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>Anova Table (Type III tests)
+
+Response: stigma_post
+             Sum Sq  Df F value    Pr(&gt;F)    
+(Intercept)  43.618   1 131.886 &lt; 2.2e-16 ***
+stigma_pre   83.448   1 252.318 &lt; 2.2e-16 ***
+grp          21.251   3  21.419 3.817e-13 ***
+Residuals   184.875 559                      
+---
+Signif. codes:  
+0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+</div>
+<div class="qstep">
+<p><strong>Planned contrasts:</strong> set weights on the group factor before fitting (Chapter 13), or ask emmeans for a specific comparison:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">contrast</span>(<span class="fu">emmeans</span>(anc4, <span class="sc">~</span> grp), <span class="fu">list</span>(<span class="at">CRMHL_vs_control =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>) <span class="sc">/</span> <span class="dv">2</span>))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code> contrast         estimate     SE  df t.ratio p.value
+ CRMHL_vs_control   -0.367 0.0491 559  -7.472  &lt;.0001</code></pre>
+<ul>
+<li><strong>What this means:</strong> averaging over background, CRMHL students’ adjusted stigma is about 0.37 points lower.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Post hoc tests</strong> on all pairs of adjusted means:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pairs</span>(<span class="fu">emmeans</span>(anc4, <span class="sc">~</span> grp), <span class="at">adjust =</span> <span class="st">&quot;holm&quot;</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code> contrast                                           
+ (control, continuing-gen) - (control, first-gen)   
+ (control, continuing-gen) - (CRMHL, continuing-gen)
+ (control, continuing-gen) - (CRMHL, first-gen)     
+ (control, first-gen) - (CRMHL, continuing-gen)     
+ (control, first-gen) - (CRMHL, first-gen)          
+ (CRMHL, continuing-gen) - (CRMHL, first-gen)       
+ estimate     SE  df t.ratio p.value
+   0.0774 0.0687 559   1.128  0.2599
+   0.3499 0.0736 559   4.755  &lt;.0001
+   0.4611 0.0661 559   6.972  &lt;.0001
+   0.2724 0.0724 559   3.761  0.0006
+   0.3837 0.0649 559   5.909  &lt;.0001
+   0.1113 0.0700 559   1.591  0.2246
+
+P value adjustment: holm method for 6 tests </code></pre>
+<ul>
+<li><strong>What this means:</strong> every CRMHL group differs from every control group; within each condition, first-gen and continuing-gen students don’t differ.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Plots in ANCOVA.</strong> Plot the adjusted means with their confidence intervals:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">emmeans</span>(anc4, <span class="sc">~</span> grp)) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Adjusted mean stigma after&quot;</span>, <span class="at">y =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<p><img loading="lazy" src="../figures/ch14-n14_plotadj-1.png" /></p>
+</div>
+</div>
+<details class="check">
+<summary>
+In ANCOVA, are post hoc tests run on the raw group means or the adjusted means?
+</summary>
+<div>
+On the adjusted means.
+</div>
+</details>
+<h2 id="page-5-robust-ancova-effect-sizes-and-reporting"><span class="secno">14.5</span> Page 5: Robust ANCOVA, effect sizes and reporting<a class="hlink" href="#page-5-robust-ancova-effect-sizes-and-reporting" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p><strong>Some final remarks.</strong> ANCOVA is at its best in <strong>randomized</strong> studies like ours: randomization balances the covariate, and the covariate soaks up noise. In non-randomized comparisons, adjusting for a covariate can’t make groups truly comparable (Chapter 24).</p>
+</div>
+<div class="qstep">
+<p><strong>Robust ANCOVA.</strong> If the residuals are non-normal or their spread differs between groups, use robust (HC3) standard errors, or bootstrap the adjusted difference (Chapter 26). (The WRS2 package also offers a trimmed-mean ANCOVA.)</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">Anova</span>(anc, <span class="at">type =</span> <span class="dv">3</span>, <span class="at">white.adjust =</span> <span class="st">&quot;hc3&quot;</span>)</span></code></pre></div>
+<pre class="output msg"><code>Coefficient covariances computed by hccm()</code></pre>
+<pre class="output" aria-label="R output"><code>Analysis of Deviance Table (Type III tests)
+
+Response: stigma_post
+             Df       F    Pr(&gt;F)    
+(Intercept)   1 155.951 &lt; 2.2e-16 ***
+stigma_pre    1 305.440 &lt; 2.2e-16 ***
+condition     1  60.448 3.634e-14 ***
+Residuals   561                      
+---
+Signif. codes:  
+0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<ul>
+<li><strong>What this means:</strong> the program effect stays just as clear with robust standard errors.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Calculating the effect size.</strong> Partial η² for each effect:</p>
+<ul>
+<li>condition: 0.097. <strong>What this means:</strong> among the spread not explained by starting stigma, the program explains about 10%.</li>
+<li>stigma before: 0.309.</li>
+<li>For the group difference itself, report the adjusted difference and its confidence interval.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Reporting:</strong></p>
+<blockquote>
+<p>An ANCOVA compared stigma after the program between conditions, adjusting for stigma before the program. The covariate was related to stigma afterwards, <em>F</em>(1, 561) = 251.32, <em>p</em> &lt; .001, partial η² = .31. There was also a significant effect of condition, <em>F</em>(1, 561) = 60.26, <em>p</em> &lt; .001, partial η² = .10: adjusting for starting stigma, CRMHL students reported lower stigma (<em>M</em><sub>adj</sub> = 2.46) than control students (<em>M</em><sub>adj</sub> = 2.84). Regression slopes were homogeneous across conditions.</p>
+</blockquote>
+</div>
+</div>
+<details class="check">
+<summary>
+Why is ANCOVA most trustworthy in randomized studies?
+</summary>
+<div>
+Randomization makes the groups similar on the covariate, so the covariate only reduces noise rather than having to repair differences between groups.
+</div>
+</details>
+<h2 id="summary"><span class="secno">14.6</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>ANCOVA</strong> adds a continuous <strong>covariate</strong> to ANOVA. It reduces error and compares <strong>adjusted means</strong>: group means as if everyone had the same covariate score.</li>
+<li>Two special assumptions: the covariate is <strong>independent of the treatment</strong> (measure it before the treatment; randomization helps), and <strong>homogeneity of regression slopes</strong> (test the covariate × group interaction).</li>
+<li>Fit with <code>lm(outcome ~ covariate + group)</code> and <code>car::Anova(type = 3)</code> with sum-to-zero contrasts; get adjusted means with <code>emmeans()</code>.</li>
+<li>Follow up with contrasts or post hoc tests on the adjusted means; use robust standard errors or the bootstrap if assumptions wobble.</li>
+<li>Report F for the covariate and the group, partial η² and the adjusted means. Our data: adjusting for starting stigma, CRMHL students ended clearly lower.</li>
+</ul>
+<div class="qnext">
+<p><strong>Next chapter:</strong> Chapter 15 shows how to study two factors at once and how they combine (two-way ANOVA).</p>
+<p><a href="15-two-way-anova.html">Go to Chapter 15 →</a></p>
+</div>
+</article><nav class="prev-next-area"><a class="left-prev" href="../chapters/13-one-way-anova.html"><span class="chev">‹</span><span><small>previous</small>13. One-way ANOVA</span></a><a class="right-next" href="../chapters/15-two-way-anova.html"><span><small>next</small>15. Two-way ANOVA</span><span class="chev">›</span></a></nav>
+<footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-what-is-ancova">14.1 Page 1: What is ANCOVA?</a></li><li><a href="#page-2-assumptions-and-issues-in-ancova">14.2 Page 2: Assumptions and issues in ANCOVA</a></li><li><a href="#page-3-ancova-in-r-fitting-and-interpreting-the-model">14.3 Page 3: ANCOVA in R: fitting and interpreting the model</a></li><li><a href="#page-4-planned-contrasts-and-post-hoc-tests-in-ancova">14.4 Page 4: Planned contrasts and post hoc tests in ANCOVA</a></li><li><a href="#page-5-robust-ancova-effect-sizes-and-reporting">14.5 Page 5: Robust ANCOVA, effect sizes and reporting</a></li><li><a href="#summary">14.6 Summary</a></li></ul></aside>
+</div></div></div>
+<div id="scrim" hidden></div>
+<div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
+<script src="../assets/book.js" defer></script>
+</body></html>

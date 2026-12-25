@@ -1,0 +1,399 @@
+
+The program might change **several** outcomes at once: stigma, mental health knowledge and willingness to seek help. Testing each separately piles up false alarms and ignores how the outcomes relate. **MANOVA** (multivariate analysis of variance) tests group differences on **several outcomes together**.
+
+::: {.qnote}
+**The whole chapter in one breath:** MANOVA asks whether groups differ on a **combination** of outcomes. It compares the between-group and within-group spread of all outcomes at once (as matrices), summarized by **Pillai's trace** and its cousins. If it's significant, follow up with separate ANOVAs or, better, **discriminant analysis**, which shows which combination of outcomes separates the groups.
+:::
+
+::: {.qprev}
+Chapters 13–20 compared groups on one outcome at a time. Chapter 21 compares them on several outcomes together.
+:::
+
+::: {.qkey}
+| Word or symbol | In plain words |
+|---|---|
+| MANOVA | ANOVA with two or more outcomes analyzed together. |
+| dependent variables (DVs) | the outcomes; in MANOVA there are several. |
+| matrix | a table of numbers treated as one object. |
+| SSCP matrix | sums of squares (diagonal) and cross-products (off-diagonal) for all outcomes. |
+| H and E | the SSCP matrices for the model (between groups) and the error (within groups). |
+| Pillai's trace | the most robust MANOVA test statistic. |
+| discriminant analysis | finds the combination of outcomes that best separates the groups. |
+:::
+
+::: {.qproblem}
+**Do the four condition × background groups differ on stigma, knowledge and willingness taken together?** We'll test it with MANOVA and find which combination of outcomes separates them.
+:::
+
+## Page 1: When to use MANOVA, and how it differs from ANOVA
+
+:::: {.qpage}
+
+
+::: {.qstep}
+**When to use MANOVA:** when you have **several outcomes** that are conceptually related, and a theory about how groups differ on them.
+
+- **Why not separate ANOVAs?** Three ANOVAs at .05 give a much higher chance of at least one false alarm, and they ignore how the outcomes go together. MANOVA can detect a difference that lies in the **combination** of outcomes even when no single outcome shows it clearly.
+:::
+
+::: {.qstep}
+**Similarities to ANOVA:** groups are compared; between-group spread is compared with within-group spread. **Differences:** the "spread" is now a set of **matrices**, because it includes how the outcomes **co-vary**:
+
+
+
+```{.r}
+round(cor(Y), 2)
+```
+
+
+
+```{.output}
+            stigma_post mhl_post help_intent
+stigma_post        1.00    -0.08       -0.44
+mhl_post          -0.08     1.00        0.43
+help_intent       -0.44     0.43        1.00
+```
+
+
+
+- **What this means:** stigma, knowledge and willingness are moderately related (for example, stigma and willingness at −0.44). MANOVA uses those relationships.
+:::
+
+::: {.qstep}
+**Words of warning:**
+
+- Choose outcomes from **theory**; don't throw in everything you measured.
+- Outcomes that are very highly correlated (above about .9) add nothing new; outcomes that are unrelated are better analyzed separately.
+- A significant MANOVA says the groups differ somehow; you still need follow-ups to say **how**.
+:::
+::::
+
+<details class="check"><summary>Why run one MANOVA instead of three separate ANOVAs on three related outcomes?</summary><div>It controls the overall false-alarm rate and uses the relationships between outcomes, so it can detect differences in their combination.</div></details>
+
+## Page 2: Theory of MANOVA: matrices and the test statistic
+
+:::: {.qpage}
+::: {.qstep}
+**Introduction to matrices.** A **matrix** is a grid of numbers handled as one object. A correlation matrix is one example. MANOVA uses **SSCP matrices** (sums of squares and cross-products):
+
+- the **diagonal** holds each outcome's sum of squares (its spread), exactly as in ANOVA;
+- the **off-diagonal** cells hold cross-products: how two outcomes vary **together**.
+:::
+
+::: {.qstep}
+**Some important matrices.** Fit the MANOVA and look at its two key matrices:
+
+
+
+```{.r}
+mv <- manova(Y ~ grp, data = md)
+round(summary(mv)$SS$grp, 1)        # H: the model (between-group) SSCP
+```
+
+
+
+```{.output}
+            stigma_post mhl_post help_intent
+stigma_post        22.8   -127.6       -34.4
+mhl_post         -127.6    738.1       197.0
+help_intent       -34.4    197.0        52.7
+```
+
+
+
+```{.r}
+round(summary(mv)$SS$Residuals, 0)  # E: the error (within-group) SSCP
+```
+
+
+
+```{.output}
+            stigma_post mhl_post help_intent
+stigma_post         250       21        -182
+mhl_post             21     6339         891
+help_intent        -182      891         842
+```
+
+
+
+- **H** (hypothesis) is the between-group version of SS~M~; **E** (error) is the within-group version of SS~R~.
+- **What this means:** just as F compares SS~M~ with SS~R~, MANOVA compares H with E.
+:::
+
+::: {.qstep}
+**The principle of the MANOVA test statistic.** You can't divide one matrix by another, so MANOVA uses the matrix equivalent: **HE^−1^**. Its **eigenvalues** summarize how big the group differences are along each underlying dimension (a **variate**: a weighted combination of the outcomes).
+
+
+
+```{.r}
+Re(eigen(solve(summary(mv)$SS$Residuals) %*% summary(mv)$SS$grp)$values)
+```
+
+
+
+```{.output}
+[1] 2.096650e-01 1.850250e-03 5.393078e-07
+```
+
+
+
+- **What this means:** one large eigenvalue (0.210) and two near zero: the groups differ along essentially **one** combination of the outcomes.
+- **Calculating MANOVA by hand** means building H and E from each person's deviations, exactly as above; R does the arithmetic.
+:::
+::::
+
+<details class="check"><summary>What does the off-diagonal of an SSCP matrix capture?</summary><div>How pairs of outcomes vary together (their cross-products), which ANOVA ignores.</div></details>
+
+## Page 3: Practical issues: assumptions and choosing a test statistic
+
+:::: {.qpage}
+::: {.qstep}
+**Assumptions and how to check them:**
+
+- **Independence** and **random sampling**, as always.
+- **Multivariate normality:** the outcomes together are normal within each group. Check each outcome's Q-Q plot per group (Chapter 10); with large samples MANOVA is fairly robust.
+- **Homogeneity of covariance matrices:** each group has similar variances **and** correlations. **Box's M test** checks it:
+
+
+
+```{.r}
+rstatix::box_m(md[, c("stigma_post", "mhl_post", "help_intent")], md$grp)
+```
+
+
+
+```{.output}
+# A tibble: 1 × 4
+  statistic p.value parameter method                      
+      <dbl>   <dbl>     <dbl> <chr>                       
+1      13.0   0.791        18 Box's M-test for Homogeneit…
+```
+
+
+
+- **What this means:** p-value = 0.79: no evidence the covariance matrices differ. (Box's M is very sensitive in big samples, so many use p < .001 as the warning level.)
+:::
+
+::: {.qstep}
+**Choosing a test statistic.** R offers four, all built from the eigenvalues:
+
+
+
+```{.r}
+sapply(c("Pillai", "Wilks", "Hotelling-Lawley", "Roy"), function(t) round(summary(mv, test = t)$stats[1, 2:3], 3))
+```
+
+
+
+```{.output}
+         Pillai  Wilks Hotelling-Lawley    Roy
+Pillai    0.175  0.825            0.212  0.210
+approx F 10.976 11.756           12.401 37.111
+```
+
+
+
+- **Pillai's trace:** the most **robust**, especially with unequal groups or wobbly assumptions. A good default.
+- **Wilks's lambda:** the classic; the share of variance **not** explained (smaller = bigger effect).
+- **Hotelling's trace** and **Roy's largest root:** Roy's is most powerful when the groups differ along a **single** dimension (as here), but least robust.
+- **What this means:** all four agree here: the groups differ (p-value < .001).
+:::
+
+::: {.qstep}
+**Follow-up analysis.** Two options after a significant MANOVA:
+
+1. **Separate ANOVAs** on each outcome (with a correction): simple, but ignores how outcomes combine.
+2. **Discriminant analysis:** finds the combination of outcomes that separates the groups. Usually more informative (page after next).
+:::
+::::
+
+<details class="check"><summary>Which MANOVA statistic is the most robust when assumptions are shaky?</summary><div>Pillai's trace.</div></details>
+
+## Page 4: MANOVA using R
+
+:::: {.qpage}
+::: {.qstep}
+**Packages:** base R's `manova()`, **MASS** for discriminant analysis (`lda()`), **rstatix** for Box's M. **General procedure:** enter data (one row per person, one column per outcome, one group column) → explore → check assumptions → fit with `manova(cbind(y1, y2, y3) ~ group)` → choose a test statistic → follow up → report.
+:::
+
+::: {.qstep}
+**Exploring the data:** means of each outcome per group:
+
+
+
+```{.r}
+aggregate(cbind(stigma_post, mhl_post, help_intent) ~ grp, data = md, function(x) round(mean(x), 2))
+```
+
+
+
+```{.output}
+                      grp stigma_post mhl_post
+1 control, continuing-gen        2.91     9.53
+2      control, first-gen        2.79    10.64
+3   CRMHL, continuing-gen        2.45    11.97
+4        CRMHL, first-gen        2.44    12.49
+  help_intent
+1        4.33
+2        4.60
+3        5.00
+4        5.11
+```
+
+
+
+- **What this means:** CRMHL groups have lower stigma, more knowledge and more willingness than control groups.
+:::
+
+::: {.qstep}
+**The MANOVA model:**
+
+
+
+```{.r}
+mv <- manova(cbind(stigma_post, mhl_post, help_intent) ~ grp, data = md)
+summary(mv, test = "Pillai")
+```
+
+
+
+```{.output}
+           Df  Pillai approx F num Df den Df    Pr(>F)
+grp         3 0.17517   10.976      9   1593 < 2.2e-16
+Residuals 531                                         
+             
+grp       ***
+Residuals    
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+```
+
+
+
+- **What this means:** Pillai's trace V = 0.175, F(9, 1593) = 10.98, p-value < .001: the groups differ on the combination of outcomes.
+- **Setting contrasts:** as in ANOVA, set contrasts on `grp` before fitting to test planned comparisons across all outcomes at once.
+:::
+
+::: {.qstep}
+**Follow-up: univariate tests**, one ANOVA per outcome:
+
+
+
+```{.r}
+summary.aov(mv)
+```
+
+
+
+```{.output}
+ Response stigma_post :
+             Df  Sum Sq Mean Sq F value    Pr(>F)    
+grp           3  22.846  7.6152  16.187 4.415e-10 ***
+Residuals   531 249.804  0.4704                      
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+ Response mhl_post :
+             Df Sum Sq Mean Sq F value    Pr(>F)    
+grp           3  738.1 246.018  20.607 1.209e-12 ***
+Residuals   531 6339.4  11.939                      
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+ Response help_intent :
+             Df Sum Sq Mean Sq F value    Pr(>F)    
+grp           3  52.75 17.5827  11.087 4.544e-07 ***
+Residuals   531 842.10  1.5859                      
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+```
+
+
+
+- **What this means:** each outcome differs across groups on its own too. Apply a correction (for example Bonferroni: .05 ÷ 3) when judging these.
+:::
+::::
+
+<details class="check"><summary>How do you tell manova() that there are three outcomes?</summary><div>Combine them on the left of the formula with <code>cbind(y1, y2, y3)</code>.</div></details>
+
+## Page 5: Following up MANOVA with discriminant analysis
+
+:::: {.qpage}
+::: {.qstep}
+**Discriminant analysis** flips the question: which **weighted combination** of the outcomes best separates the groups? Each combination is a **discriminant function**.
+
+
+
+```{.r}
+da <- MASS::lda(grp ~ stigma_post + mhl_post + help_intent, data = md)
+round(da$scaling, 3)                  # weights for each function
+```
+
+
+
+```{.output}
+               LD1    LD2    LD3
+stigma_post -0.985 -1.225  0.398
+mhl_post     0.220 -0.150 -0.178
+help_intent -0.011 -0.244  0.925
+```
+
+
+
+```{.r}
+round(da$svd^2 / sum(da$svd^2), 3)    # share of separation per function
+```
+
+
+
+```{.output}
+[1] 0.991 0.009 0.000
+```
+
+
+:::
+
+::: {.qstep}
+- **What this means:** the first function does almost all the work (99% of the separation). Its biggest weights are on **stigma** (positive) and **knowledge** (negative): it's essentially a "high stigma, low knowledge" dimension, with control groups at the high end.
+- **Why it helps:** instead of three separate results, you learn that the groups differ mainly along **one combined dimension**.
+
+
+
+![](figures/ch21-n21_ldplot-1.png)
+
+
+:::
+
+::: {.qstep}
+**Robust MANOVA.** If assumptions are badly broken, Pillai's trace is the safest standard statistic; robust alternatives include rank-based and bootstrap MANOVA (for example in the WRS2 or MANOVA.RM packages).
+
+**Univariate ANOVA or discriminant analysis?** Use univariate ANOVAs when each outcome matters on its own; use discriminant analysis when the question is about the **combination**.
+:::
+
+::: {.qstep}
+**Reporting MANOVA and discriminant analysis:**
+
+> A one-way MANOVA showed that the four groups differed on stigma, knowledge and willingness taken together, Pillai's *V* = .18, *F*(9, 1593) = 10.98, *p* < .001. A follow-up discriminant analysis revealed one meaningful function, accounting for 99% of the between-group variance, which was defined mainly by higher stigma and lower knowledge and separated control from CRMHL students.
+:::
+::::
+
+<details class="check"><summary>A discriminant function has large weights on stigma (+) and knowledge (−). How would you describe a group with high scores on it?</summary><div>A group with relatively high stigma and low knowledge.</div></details>
+
+## Summary
+
+- **MANOVA** tests group differences on **several related outcomes** together, controlling false alarms and using how the outcomes co-vary.
+- It compares the between-group (**H**) and within-group (**E**) **SSCP matrices** through the eigenvalues of HE^−1^.
+- Four test statistics: **Pillai's trace** (most robust; a good default), Wilks's lambda, Hotelling's trace and Roy's largest root.
+- Assumptions: independence, multivariate normality and **homogeneous covariance matrices** (Box's M).
+- Follow up with corrected univariate ANOVAs or, better, **discriminant analysis**, which finds the combination of outcomes that separates the groups.
+- Our data: the groups differed along one dimension, mainly stigma and knowledge, separating CRMHL from control students.
+
+::: {.qnext}
+**Next chapter:** Chapter 22 shows how to find the hidden factors behind a set of questions, and check reliability.
+
+[Go to Chapter 22 →](22-factor-analysis.html)
+:::

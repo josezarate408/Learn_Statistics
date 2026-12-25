@@ -1,0 +1,516 @@
+```{r setup, include=FALSE}
+source("../book/src/_illus.R")
+```
+Every test in the rest of this book makes a few promises about your data: that scores are roughly bell-shaped, that groups are equally spread out, that students don't influence each other. These promises are called **assumptions**. This chapter shows how to check them, how to report the checks, and what to do when one breaks.
+
+::: {.qnote}
+**The whole chapter in one breath:** check assumptions mostly with **pictures** (histograms, Q-Q plots, box plots) and **sizes** (skew, variance ratios), not just with p-values. When an assumption fails, fix the data only if it's wrong, then reach for a sturdier tool: Welch's tests, rank tests, the bootstrap or a transformation.
+:::
+
+::: {.qprev}
+Chapter 9 explained p-values and confidence intervals. Before using them in real tests (Chapters 11–23 and beyond), we check that the tests' assumptions hold.
+:::
+
+::: {.qkey}
+| Word or symbol | In plain words |
+|---|---|
+| assumption | a condition a test needs for its p-values and intervals to be trustworthy. |
+| parametric test | a test built on the normal distribution (t-tests, ANOVA, regression). |
+| normality | values (or residuals) piling up in a rough bell shape. |
+| homogeneity of variance | groups having about the same spread. Its opposite is **heteroscedasticity**. |
+| independence | no student's score affects another's. |
+| outlier | a value far away from the rest. |
+| Shapiro–Wilk test | a test of whether data look normal. |
+| Levene's test | a test of whether groups have equal spreads. |
+| transformation | applying the same math (like a log) to every value to change the shape. |
+:::
+
+::: {.qproblem}
+**Can we trust a t-test on counselor visits?** By the end of the chapter we'll have checked every assumption for visits and for willingness, and chosen what to do about the problems.
+:::
+
+## Page 1: What are assumptions?
+
+:::: {.qpage}
+::: {.qstep}
+An **assumption** is a condition a test needs in order to give you the right answer.
+
+- **What this means:** a t-test's p-value is worked out from a formula, and the formula only works if certain things are true about the data.
+- **Why it matters:** if an assumption is badly broken, the p-value and confidence interval can be wrong, even though R prints them just the same.
+:::
+
+::: {.qstep}
+Think of a recipe that says "bake at 180°C." It **assumes** your oven's thermostat is accurate. If the oven actually runs at 230°C, following the recipe perfectly still burns the cake.
+
+- **What this means:** the test (the recipe) can be done perfectly and still mislead you if its assumptions (the oven) are off.
+- **Why it helps:** checking assumptions is checking the oven before you bake.
+:::
+
+::: {.qnote}
+**Remember:** an assumption being "a little off" usually doesn't matter, especially with large samples. What matters is **how badly** it's broken, which is why pictures and sizes beat yes/no tests.
+:::
+::::
+
+<details class="check"><summary>R printed a p-value without any warning. Does that mean the test's assumptions hold?</summary><div>No. R runs the formula regardless; it's up to you to check the assumptions.</div></details>
+
+## Page 2: Assumptions of parametric data
+
+:::: {.qpage}
+::: {.qstep}
+**Parametric tests** (t-tests, ANOVA, correlation, regression) are built on the normal distribution. They share four assumptions:
+
+1. **Normality:** the thing the test works with is roughly bell-shaped. Usually that's the **sampling distribution** of the mean or the **residuals**, not the raw data (more on this next page).
+2. **Homogeneity of variance:** groups have about the same spread (for regression: the residuals have the same spread at every predicted value).
+3. **Interval data:** the numbers are measured on a scale with equal steps, so a difference of 1 means the same everywhere.
+4. **Independence:** one student's score doesn't affect another's.
+:::
+
+::: {.qstep}
+**Which matter most?**
+
+- **Independence** is the most serious, and no plot or test can confirm it. You check it by thinking about the **design**: here, students sit in 20 schools, so schoolmates are a little alike (Chapter 27 handles this).
+- **Normality** matters most for **small** samples. With large samples, the central limit theorem (Chapter 9) makes means bell-shaped anyway.
+- **Equal spread** matters most when groups have **different sizes**.
+- **Interval data:** rating scales (1–7) are technically ordinal, but treating their averages as interval is standard practice when there are 5 or more options.
+:::
+
+::: {.qstep}
+**Packages used in this chapter:**
+
+- **ggplot2** for histograms, Q-Q plots and box plots;
+- **psych** for `describe()` and `describeBy()` (skew and kurtosis);
+- **car** for `leveneTest()`;
+- base R for `shapiro.test()`, `log()` and `sqrt()`.
+
+```r
+install.packages(c("ggplot2", "psych", "car"))   # once
+library(ggplot2); library(psych); library(car)    # every session
+```
+:::
+::::
+
+<details class="check"><summary>Which assumption can't be checked with a graph or a test?</summary><div>Independence. You judge it from how the data were collected (for example, whether students were grouped in schools).</div></details>
+
+## Page 3: The assumption of normality: checking it visually
+
+:::: {.qpage}
+::: {.qstep}
+**Normal of what?** The assumption is about the **sampling distribution** (how means would vary) or the **residuals** (each person's distance from their group's mean or from the line). For a single group, the scores themselves stand in for both.
+
+- **Why it matters:** checking the wrong thing (like all students mixed together, when you're comparing two groups) can make good data look bad.
+:::
+
+::: {.qstep}
+It's that frequency distribution again. Start with a **histogram** and a **Q-Q plot**, side by side:
+
+```{r n10_vis, fig.height=4.6}
+library(patchwork)
+h1 <- ggplot(survey, aes(sleep_hrs)) + geom_histogram(binwidth = 0.5, fill = blue, colour = cream) + labs(title = "Sleep: histogram", x = "Hours", y = NULL)
+q1 <- ggplot(survey, aes(sample = sleep_hrs)) + stat_qq(alpha = 0.4) + stat_qq_line(colour = red) + labs(title = "Sleep: Q-Q plot", x = "Expected if normal", y = "Actual")
+h2 <- ggplot(survey, aes(counselor_visits)) + geom_histogram(binwidth = 1, fill = orange, colour = cream) + labs(title = "Visits: histogram", x = "Visits", y = NULL)
+q2 <- ggplot(survey, aes(sample = counselor_visits)) + stat_qq(alpha = 0.4) + stat_qq_line(colour = red) + labs(title = "Visits: Q-Q plot", x = "Expected if normal", y = "Actual")
+(h1 + q1) / (h2 + q2)
+```
+:::
+
+::: {.qstep}
+How to read them:
+
+- **Sleep:** a symmetric hump, and the Q-Q dots hug the red line. **What this means:** roughly normal.
+- **Counselor visits:** most students at 0, with a long tail to the right, and the Q-Q dots curve away from the line. **What this means:** strongly **right-skewed**, not normal.
+- **How a Q-Q plot works:** it lines up your sorted values against where they'd be if the data were perfectly normal. On the line = normal; a curve = skew; dots peeling off at the ends = heavy tails or outliers.
+:::
+::::
+
+<details class="check"><summary>A Q-Q plot's dots bend upward at the right end. What does that suggest?</summary><div>A long right tail: more large values than a normal distribution would have (right skew).</div></details>
+
+## Page 4: Quantifying normality with numbers, and exploring groups
+
+:::: {.qpage}
+::: {.qstep}
+Two numbers describe the shape (Chapter 2):
+
+- **Skew:** lopsidedness. 0 = symmetric; positive = long right tail; negative = long left tail.
+- **Kurtosis:** heaviness of the tails. 0 = like a normal curve (psych reports "excess" kurtosis); positive = more extreme values than normal.
+
+```{r n10_desc}
+psych::describe(survey[, c("sleep_hrs", "counselor_visits")])[, c("n", "mean", "sd", "skew", "kurtosis")]
+```
+:::
+
+::: {.qstep}
+- **Sleep:** skew `r f(psych::describe(survey$sleep_hrs)$skew)`, kurtosis `r f(psych::describe(survey$sleep_hrs)$kurtosis)`. **What this means:** both close to 0, so roughly normal.
+- **Visits:** skew `r f(psych::describe(survey$counselor_visits)$skew)`, kurtosis `r f(psych::describe(survey$counselor_visits)$kurtosis)`. **What this means:** very lopsided with very heavy tails.
+- **A common rough guide:** skew beyond about ±2 or kurtosis beyond about ±7 signals a real departure from normal in large samples.
+- **Why numbers help:** they put a size on what the picture shows, which you can report.
+:::
+
+::: {.qstep}
+**Exploring groups of data.** When you compare groups, check the shape **inside each group**, not all students lumped together:
+
+```{r n10_groups}
+psych::describeBy(survey$help_intent, group = survey$condition, mat = TRUE)[, c("group1", "n", "mean", "sd", "skew", "kurtosis")]
+```
+
+```{r n10_groupplot, fig.height=2.6}
+ggplot(survey, aes(sample = help_intent)) + stat_qq(alpha = 0.3) + stat_qq_line(colour = red) +
+  facet_wrap(~condition) + labs(x = "Expected if normal", y = "Willingness")
+```
+
+- **What this means:** in both groups willingness is close to symmetric (skew near 0). The steps in the Q-Q plot come from the 1–7 scale, not from a problem.
+:::
+::::
+
+<details class="check"><summary>You're comparing two groups. Should you check normality for all students together or for each group?</summary><div>For each group (or the residuals), because the test assumes each group's scores are roughly normal.</div></details>
+
+## Page 5: Testing whether a distribution is normal
+
+:::: {.qpage}
+::: {.qstep}
+The **Shapiro–Wilk test** asks: "could these data have come from a normal distribution?"
+
+- **Null hypothesis:** the data are normal. So a **small** p-value (below .05) says "not normal."
+- **What R gives you:** *W*, between 0 and 1. Closer to 1 = closer to normal.
+:::
+
+::: {.qstep}
+Doing the Shapiro–Wilk test in R:
+
+```{r n10_sw}
+shapiro.test(survey$sleep_hrs)
+shapiro.test(survey$counselor_visits)
+```
+
+- **Sleep:** p-value = `r f(shapiro.test(survey$sleep_hrs)$p.value, 2)`, not significant. **What this means:** no evidence against normality.
+- **Visits:** W = `r f(shapiro.test(survey$counselor_visits)$statistic)`, p-value below .001. **What this means:** clearly not normal, which matches the picture.
+:::
+
+::: {.qstep}
+**For groups,** test each one: `tapply(survey$sleep_hrs, survey$condition, shapiro.test)`.
+
+**Reporting the Shapiro–Wilk test** (APA style):
+
+> Counselor visits were not normally distributed, *W* = `r nz(shapiro.test(survey$counselor_visits)$statistic, 2)`, *p* < .001, with strong positive skew (skew = `r f(psych::describe(survey$counselor_visits)$skew)`).
+:::
+
+::: {.qnote}
+**Watch out: the test depends on sample size.**
+
+- With **big** samples it flags tiny, harmless bumps. Willingness looks fine in the plots, yet with 535 students Shapiro–Wilk gives p-value `r pv(shapiro.test(survey$help_intent)$p.value)`.
+- With **small** samples it misses real problems. A random 30 students' sleep gives p-value = `r set.seed(1); f(shapiro.test(sample(na.omit(survey$sleep_hrs), 30))$p.value, 2)`.
+- **Best practice:** always look at the plots and the skew first. Use the test as a supporting detail, never on its own.
+:::
+::::
+
+<details class="check"><summary>Shapiro–Wilk gives p = .02 for 2,000 students, but the Q-Q plot is almost a straight line. Should you worry?</summary><div>Probably not. With huge samples the test flags tiny departures; the plot shows the shape is close to normal, and large samples protect the test anyway.</div></details>
+
+## Page 6: Testing for homogeneity of variance
+
+:::: {.qpage}
+::: {.qstep}
+**Homogeneity of variance** means each group has about the same spread. When spreads differ, it's called **heteroscedasticity**.
+
+- **Why it matters:** the classic t-test and ANOVA pool the groups' spreads into one number. If one group is much more spread out, that pooled number is wrong for everyone, like using one shoe size for a whole family.
+:::
+
+::: {.qstep}
+**Levene's test** asks: "are the groups' spreads different?" Null hypothesis: the spreads are equal. So a small p-value says "unequal spreads."
+
+```{r n10_lev}
+car::leveneTest(help_intent ~ condition, data = survey)
+```
+
+- **What R gives you:** F(`r car::leveneTest(help_intent ~ condition, data = survey)$Df[1]`, `r car::leveneTest(help_intent ~ condition, data = survey)$Df[2]`) = `r f(car::leveneTest(help_intent ~ condition, data = survey)[1, "F value"])`, p-value = `r f(car::leveneTest(help_intent ~ condition, data = survey)[1, "Pr(>F)"], 3)`.
+- **What this means:** no clear evidence that the two groups' spreads differ.
+- **Note:** `leveneTest()` uses the median by default (the Brown–Forsythe version), which is sturdier when data are skewed.
+:::
+
+::: {.qstep}
+**Reporting Levene's test:**
+
+> The variances of willingness were similar across conditions, *F*(`r car::leveneTest(help_intent ~ condition, data = survey)$Df[1]`, `r car::leveneTest(help_intent ~ condition, data = survey)$Df[2]`) = `r f(car::leveneTest(help_intent ~ condition, data = survey)[1, "F value"])`, *p* = `r nz(car::leveneTest(help_intent ~ condition, data = survey)[1, "Pr(>F)"], 3)`.
+:::
+
+::: {.qstep}
+**Hartley's F~max~: the variance ratio.** Divide the largest group variance by the smallest:
+
+```{r n10_fmax}
+v <- tapply(survey$help_intent, survey$condition, var, na.rm = TRUE)
+v
+max(v) / min(v)
+```
+
+- **What this means:** the ratio is `r f(max(tapply(survey$help_intent, survey$condition, var, na.rm = TRUE)) / min(tapply(survey$help_intent, survey$condition, var, na.rm = TRUE)))`. A common rough guide: under **2** is usually fine. (Hartley's table gives exact cut-offs, which get stricter as groups get bigger.)
+- **Why it helps:** it's a **size**, so unlike Levene's test it doesn't depend on sample size.
+:::
+
+::: {.qnote}
+**Best practice:** don't use Levene's test to *choose* between Student's and Welch's t-test; that two-step routine distorts p-values. Use **Welch's t-test** (R's default) and **Welch's ANOVA** routinely; they handle unequal spreads and lose almost nothing when spreads are equal.
+:::
+::::
+
+<details class="check"><summary>Group variances are 4.9 and 7.0. What is Hartley's Fmax, and is it worrying?</summary><div>7.0 ÷ 4.9 ≈ 1.4, under the rough guide of 2, so the spreads are similar enough.</div></details>
+
+## Page 7: Correcting problems: dealing with outliers
+
+:::: {.qpage}
+::: {.qstep}
+An **outlier** is a value far away from the rest. One outlier can drag a mean, a standard deviation or a regression line, like one billionaire raising a town's average income.
+
+**Spotting them:**
+
+- **Pictures:** dots beyond a box plot's whiskers, or a lonely bar in a histogram.
+- **Numbers:** convert to z-scores (Chapter 3). A common rule flags values more than **3.29** SDs from the mean (only 1 in 1,000 normal values are that far out).
+
+```{r n10_out}
+z <- as.numeric(scale(survey$counselor_visits))
+sum(abs(z) > 3.29, na.rm = TRUE)                    # how many outliers
+sort(survey$counselor_visits, decreasing = TRUE)[1:5] # the biggest values
+```
+
+- **What this means:** `r sum(abs(as.numeric(scale(survey$counselor_visits))) > 3.29, na.rm = TRUE)` students have unusually many visits (up to 20).
+:::
+
+::: {.qstep}
+**What to do, in order:**
+
+1. **Check it's real.** A typo (71 hours of sleep) gets fixed or set to missing (Chapter 0.4).
+2. **If it's real, keep it.** A student who visited the counselor 20 times is part of the story, not a mistake.
+3. **Reduce its pull** instead of deleting it: use a method that resists outliers (the median, rank tests, the bootstrap, robust regression), or a transformation (next page).
+4. **Report both ways** if a result depends on a few students: with and without them.
+
+- **Watch out:** deleting inconvenient values to get a nicer p-value is p-hacking (Chapter 25). Decide your outlier rule **before** looking at the results.
+:::
+::::
+
+<details class="check"><summary>A real student has a z-score of 4.1 on visits. Should you delete them?</summary><div>No. Real values stay. Use methods that resist outliers or a transformation, and report whether results change without them.</div></details>
+
+## Page 8: Correcting problems: non-normality, unequal variances and transformations
+
+:::: {.qpage}
+::: {.qstep}
+**Dealing with non-normality and unequal variances.** You have four kinds of fix, from gentlest to strongest:
+
+1. **Do nothing**, if the sample is large and the problem is mild. The central limit theorem protects tests of means.
+2. **Use a test that doesn't need the assumption:** Welch's t-test or Welch's ANOVA for unequal spreads; rank tests (Wilcoxon, Kruskal–Wallis) or the bootstrap (Chapter 26) for non-normal data.
+3. **Transform the data** (below).
+4. **Use a model built for that kind of data**, like a count model for visits.
+:::
+
+::: {.qstep}
+**Transforming the data in R.** A transformation applies the same math to every value. For right-skewed data, the most common ones pull in the long tail:
+
+- **log:** `log(x + 1)` (the +1 because log(0) doesn't exist);
+- **square root:** `sqrt(x)`;
+- **reciprocal:** `1 / (x + 1)`.
+
+```{r n10_trans, fig.height=2.6}
+survey$visits_log <- log(survey$counselor_visits + 1)
+library(patchwork)
+(ggplot(survey, aes(counselor_visits)) + geom_histogram(binwidth = 1, fill = orange, colour = cream) + labs(title = "Original", x = "Visits", y = NULL)) +
+(ggplot(survey, aes(visits_log)) + geom_histogram(bins = 12, fill = blue, colour = cream) + labs(title = "log(visits + 1)", x = "Log visits", y = NULL))
+```
+
+- **What this means:** skew drops from `r f(psych::describe(survey$counselor_visits)$skew)` to `r f(psych::describe(log(survey$counselor_visits + 1))$skew)`. Better, but still not normal: more than half the students have 0 visits, and no transformation can spread out a pile of identical zeros.
+:::
+
+::: {.qstep}
+**Watch out with transformations:**
+
+- Results are now in **transformed units** (log visits), which are harder to explain.
+- Apply the same transformation to **every** group and variable you compare.
+- A transformation changes the question: comparing means of log values is close to comparing **medians**, not means.
+:::
+
+::: {.qstep}
+**When it all goes horribly wrong**, and nothing fixes the data, don't force a test that doesn't fit. Use a tool that doesn't need the broken assumption:
+
+- **Bootstrap** confidence intervals (Chapter 21);
+- **Rank tests** (Chapter 12);
+- **Robust methods** (for example trimmed means, in the WRS2 package);
+- **Models for the data you have:** logistic regression for yes/no (Chapter 23), count models for visits, multilevel models for students in schools (Chapter 27).
+:::
+::::
+
+<details class="check"><summary>Why do we use log(x + 1) instead of log(x) for counselor visits?</summary><div>Because many students have 0 visits, and the log of 0 doesn't exist. Adding 1 first keeps every value usable.</div></details>
+
+## Page 9: Test-by-test checklist
+
+:::: {.qpage}
+::: {.qstep}
+Each test adds its own assumptions to the basic four. Tap a test to see its checklist: what to check, and what to do if it fails.
+:::
+
+<details class="deeper">
+<summary>Pearson correlation (Chapter 5)</summary>
+
+- **Linear.** As one variable goes up, the other goes up (or down) at a steady rate, not in a curve. *If it fails:* Use **Spearman's** correlation, or describe the curve (Chapter 6 fits curves).
+- **No extreme outliers.** No single student sits far away from everyone else. *If it fails:* Check the point is a real value (not a typo, Chapter 0.4). If it's real, report Spearman or report *r* with and without it.
+- **Independence.** Each student appears once, and students don't influence each other. *If it fails:* Use a multilevel model (Chapter 27) when you need an honest p-value.
+- **Roughly normal, only for the p-value.** Both variables are roughly bell-shaped. This matters only for `cor.test()`'s p-value and confidence interval, not for *r* itself. *If it fails:* Use Spearman, or a bootstrap confidence interval (Chapter 26).
+
+</details>
+
+<details class="deeper">
+<summary>Confidence intervals (Chapter 9)</summary>
+
+- **A random (representative) sample.** The students in the data are a fair picture of the students you want to talk about. *If it fails:* Say who the results apply to, or weight the data to match the population.
+- **Independence.** Students don't influence each other's answers. *If it fails:* A multilevel model (Chapter 27) gives an honest, wider interval.
+- **The average behaves like a bell curve.** If you drew many samples, their averages would pile up in a bell shape. This is true when the data are roughly symmetric **or** the sample is large (the central limit theorem). *If it fails:* Use the **bootstrap** (Chapters 9 and 26).
+- **For a percentage.** At least about **10 "yes" and 10 "no"** answers. *If it fails:* Use the Wilson interval, which `prop.test()` gives you.
+
+</details>
+
+<details class="deeper">
+<summary>The three t-tests (Chapters 11–12)</summary>
+
+- **Independence.** No student's answer affects another's. One row per student, and no hidden groups of people who are alike. *If it fails:* Use a **multilevel model** that knows students are grouped in schools (Chapter 27). It gives honest, wider uncertainty.
+- **Roughly normal, but of the right thing.** **One-sample:** the scores. **Paired:** each student's **change** (after − before). **Independent:** the scores in each group. *If it fails:* Use a rank-based test (next page).
+- **Equal spreads (only for the independent t-test).** The two groups have similar spreads. Unequal spreads are called **heteroscedasticity**. *If it fails:* Nothing to switch: Welch's t-test is R's default in `t.test()`.
+- **No extreme outliers.** No value is wildly far from the rest. *If it fails:* Rank-based tests (next page).
+
+</details>
+
+<details class="deeper">
+<summary>Independent t-test (Chapter 12)</summary>
+
+- **Independence.** No student's answer affects another's. One row per student, and no hidden groups of people who are alike. *If it fails:* Use a **multilevel model** that knows students are grouped in schools (Chapter 27). It gives honest, wider uncertainty.
+- **Roughly normal scores in each group.** Within each group, stigma scores pile up in a rough bell shape, without strong lopsidedness (skew). *If it fails:* With small, skewed groups, use the rank-based **Wilcoxon test** (Chapter 19).
+- **Equal spreads (homogeneity of variance).** The two groups have about the same spread (SD, standard deviation). When spreads differ, statisticians call it **heteroscedasticity** ("unequal scatter"). *If it fails:* Nothing to switch: R's `t.test()` already runs Welch's t-test by default.
+- **No extreme outliers.** No student is wildly far from the rest of their group. *If it fails:* Check for typos; if the values are real, use a rank-based test.
+
+</details>
+
+<details class="deeper">
+<summary>One-way ANOVA (Chapter 13)</summary>
+
+- **Independence.** No student's answer affects another's. One row per student, and no hidden groups of people who are alike. *If it fails:* Use a **multilevel model** that knows students are grouped in schools (Chapter 27). It gives honest, wider uncertainty.
+- **Roughly normal residuals.** A **residual** is each student's distance from their own group's mean. Those distances should pile up in a rough bell shape. *If it fails:* For small, skewed groups use **Kruskal–Wallis**, `kruskal.test()`, which uses ranks.
+- **Equal spreads in every group (homogeneity of variance).** Each group has about the same spread. Unequal spreads are **heteroscedasticity**. *If it fails:* Report **Welch's ANOVA** and use the Games–Howell follow-up instead of Tukey.
+
+</details>
+
+<details class="deeper">
+<summary>Two-way, factorial, repeated-measures and mixed ANOVA (Chapters 15–18)</summary>
+
+- **Independence.** No student's answer affects another's. One row per student, and no hidden groups of people who are alike. *If it fails:* Use a **multilevel model** that knows students are grouped in schools (Chapter 27). It gives honest, wider uncertainty.
+- **Roughly normal residuals.** Each student's distance from their cell's mean piles up in a rough bell shape. *If it fails:* Use a rank-based or bootstrap approach.
+- **Equal spreads in every cell (homogeneity of variance).** All four condition × generation cells have similar spreads. Unequal spreads are **heteroscedasticity**. *If it fails:* Use robust standard errors in a regression version of the model.
+- **Unequal cell sizes are handled.** Cells hold different numbers of students (here 120 to 180). *If it fails:* Use Type II (or Type III with proper contrasts).
+- **Sphericity (repeated measures only).** With three or more time points, the changes between every pair of times (before→after, after→6 months, before→6 months) have similar spreads. *If it fails:* Report the Greenhouse–Geisser-corrected results (afex does this automatically), or use a multilevel model for the repeated measures, which doesn't assume sphericity.
+
+</details>
+
+<details class="deeper">
+<summary>Linear regression (Chapter 6)</summary>
+
+- **L — Linear.** Each number predictor relates to the outcome in a straight line, not a curve. *If it fails:* Add a curve term, like `I(stigma_post^2)`, or transform the predictor.
+- **Independence.** No student's answer affects another's. One row per student, and no hidden groups of people who are alike. *If it fails:* Use a **multilevel model** that knows students are grouped in schools (Chapter 27). It gives honest, wider uncertainty.
+- **N — Normal residuals.** The residuals (each student's miss) pile up in a rough bell shape. *If it fails:* Use robust standard errors or a bootstrap (Chapter 26).
+- **E — Equal spread (homoscedasticity).** The residuals have the same spread at every predicted value. The opposite, **heteroscedasticity**, looks like a **funnel** in the residual plot: narrow on one side, wide on the other. *If it fails:* Use **robust (heteroscedasticity-consistent) standard errors**, the **HC3** type recommended by research: `lmtest::coeftest(fit2, vcov = sandwich::vcovHC(fit2, type = "HC3"))`. Here they barely change anything (the program's p-value stays about .006), another sign that spreads are fine.
+- **No multicollinearity.** The predictors aren't near-copies of each other. *If it fails:* Don't drop a predictor just because its VIF passes a cut-off. A high VIF only means that slope is less precise (wider confidence interval). Drop or combine predictors only if they truly measure the same thing.
+- **No overly influential students.** No single student pulls the line much by themselves. *If it fails:* Check the student's data for errors, and report results with and without them.
+
+</details>
+
+<details class="deeper">
+<summary>Logistic regression (Chapter 23)</summary>
+
+- **A yes/no outcome.** The outcome has exactly two categories, coded 1 (yes) and 0 (no). *If it fails:* Three or more ordered categories: ordinal regression. Unordered: multinomial regression.
+- **Independence.** No student's answer affects another's. One row per student, and no hidden groups of people who are alike. *If it fails:* Use a **multilevel model** that knows students are grouped in schools (Chapter 27). It gives honest, wider uncertainty.
+- **Straight line on the log-odds scale.** Each number predictor changes the log-odds (the model's internal scale) at a steady rate. *If it fails:* Add a curve term or split the predictor into groups.
+- **Enough yes and no cases.** A popular rule of thumb: at least **10 of the rarer outcome per predictor** ("events per variable"). Treat it as a rough guide only: simulation research found weak support for the exact number 10, and total sample size and separation (a predictor that perfectly splits yes from no) matter too. *If it fails:* Use fewer predictors or penalized (Firth) logistic regression.
+- **No multicollinearity.** The predictors aren't near-copies of each other. *If it fails:* Drop or combine overlapping predictors.
+- **No overly influential students.** No single student changes the results much. *If it fails:* Check for data errors; report results with and without the student.
+
+</details>
+
+<details class="deeper">
+<summary>Chi-square and proportion tests (Chapters 11 and 20)</summary>
+
+- **Independence.** Every student lands in exactly one cell of the table, and students don't influence each other. *If it fails:* Use a multilevel logistic model (Chapters 23 and 27).
+- **Big enough expected counts.** If nothing were going on, how many students would each cell be **expected** to hold? The classic guide (Cochran's rule): **no more than 20% of cells below 5, and none below 1**. Many textbooks simplify this to "every cell at least 5," which is stricter than needed. *If it fails:* Use **Fisher's exact test**, `fisher.test(tab)`, which works with any counts, or combine small categories when that makes sense.
+- **Separate groups, not the same people twice.** The groups being compared are different students. *If it fails:* For before/after yes-no data, use **McNemar's test**, `mcnemar.test()`.
+
+</details>
+
+<details class="deeper">
+<summary>ANCOVA (Chapter 14)</summary>
+
+- **The covariate was measured before the program.** The "before" score can't have been changed by the program. *If it fails:* Don't use that variable as a covariate.
+- **Linear link between covariate and outcome.** Before and after scores relate in a straight line. *If it fails:* Add a curve term for the covariate.
+- **Homogeneity of regression slopes.** The before→after line has the **same slope** in both groups. *If it fails:* Report the interaction model and describe the effect at several "before" values.
+- **Equal spread of residuals (homoscedasticity).** The residuals have similar spread across groups and predicted values. *If it fails:* Use HC3 robust standard errors: `lmtest::coeftest(m2, vcov = sandwich::vcovHC(m2, type = "HC3"))`.
+- **Independence.** No student's answer affects another's. One row per student, and no hidden groups of people who are alike. *If it fails:* Use a **multilevel model** that knows students are grouped in schools (Chapter 27). It gives honest, wider uncertainty.
+- **Roughly normal residuals.** The residuals pile up in a rough bell shape. *If it fails:* Use a bootstrap.
+
+</details>
+
+<details class="deeper">
+<summary>Bootstrap and permutation (Chapter 26)</summary>
+
+- **Independence (still needed!).** Each row is an independent draw. Resampling does **not** remove this assumption. *If it fails:* Resample **whole schools** (a cluster bootstrap), or use a multilevel model (Chapter 27).
+- **The sample represents the population.** Your sample looks like the population, so resampling it mimics drawing new samples. *If it fails:* Collect more or better data; small samples (under about 20) make bootstraps unreliable.
+- **Exchangeability (permutation tests).** If the program did nothing, the condition labels could be swapped between students without changing anything. *If it fails:* Permute at the level where the treatment was assigned (schools).
+- **Not needed.** Bootstraps and permutation tests don't assume bell-shaped data. *If it fails:* nothing to check.
+
+</details>
+
+<details class="deeper">
+<summary>Multilevel models (Chapter 27)</summary>
+
+- **Independence between schools.** Students within a school can be alike (that's what the model handles), but **schools** must be independent of each other. *If it fails:* Add another level (for example, districts).
+- **Roughly normal residuals at both levels.** Students' residuals **and** the schools' random effects (each school's bump up or down) are roughly bell-shaped. *If it fails:* Use robust standard errors or a bootstrap at the school level.
+- **Equal spread of residuals (homoscedasticity).** Students' residuals have similar spread in every school. *If it fails:* Model the spread by school (`nlme::lme` with `weights =`).
+- **Enough schools.** There are enough groups (schools) for the model to learn how much schools differ. *If it fails:* With very few schools (under about 10), consider a fixed-effects model or a Bayesian multilevel model.
+
+</details>
+
+<details class="deeper">
+<summary>Imputation, CFA and SEM (Chapter 28)</summary>
+
+- **Missing at random (MAR).** Whether an answer is missing can depend on things you **measured**, but not on the missing value itself. *If it fails:* Do a sensitivity analysis: see how results change if the missing values were systematically higher or lower.
+- **A good imputation model.** The imputation model includes the analysis variables and the variables that predict missingness. *If it fails:* Add the missing predictors to the imputation model.
+- **Enough imputations.** Enough completed datasets that the results don't change when you rerun. *If it fails:* Increase `m` in `mice()`.
+- **The model fits the data.** One hidden "stigma" factor explains why the four items go together. *If it fails:* Try a two-factor model, or drop items that don't fit.
+- **Items treated as continuous.** The default estimator treats the 1–5 answers as continuous numbers. *If it fails:* Report the ordered-category model (`ordered = TRUE`).
+- **Enough students and independence.** A rough guide is at least 200 people; each person answers independently. *If it fails:* Collect more data; use a multilevel CFA for clustering.
+- **The right order of causes.** The program comes before stigma, and stigma before willingness, in time. *If it fails:* Measure the mediator before the outcome in future studies.
+- **No hidden common cause of mediator and outcome.** Nothing unmeasured drives both stigma and willingness. *If it fails:* Add measured confounders; run a sensitivity analysis.
+- **The model fits, and missing data are MAR.** The model matches the data, and FIML (full information maximum likelihood, which uses all available answers) assumes data are missing at random. *If it fails:* Revise the model based on theory, not just fit.
+
+</details>
+
+<details class="deeper">
+<summary>Bayesian analysis (Chapter 29)</summary>
+
+- **The likelihood fits the data.** The model for the data matches how the data were produced. Here: each student either sought help or not, with some chance (a binomial model). *If it fails:* Choose a model that matches the data (for example, a normal model for scores).
+- **Independence.** No student's answer affects another's. One row per student, and no hidden groups of people who are alike. *If it fails:* Use a **multilevel model** that knows students are grouped in schools (Chapter 27). It gives honest, wider uncertainty.
+- **A sensible prior, checked for sensitivity.** The prior (your belief before the data) is reasonable, and the conclusion doesn't hinge on it. *If it fails:* Report results under several priors and explain the differences.
+
+</details>
+
+::::
+
+## Summary
+
+- **Assumptions** are conditions a test needs for trustworthy p-values. Parametric tests assume **normality**, **homogeneity of variance**, **interval data** and **independence**.
+- Check **normality** of the right thing (each group, or the residuals) with **histograms and Q-Q plots** first, then skew and kurtosis. **Shapiro–Wilk** is a supporting detail: it over-flags in big samples and misses problems in small ones.
+- Check **equal spreads** with SDs, **Hartley's F~max~** (variance ratio; under about 2 is usually fine) and **Levene's test**. Use **Welch's** t-test and ANOVA routinely rather than letting Levene's test choose.
+- **Independence** is judged from the design, not from the data.
+- **Outliers:** fix errors, keep real values, reduce their pull and report results with and without them.
+- **When assumptions fail:** large samples often protect you; otherwise use Welch's tests, rank tests, the bootstrap, a transformation (like `log(x + 1)`) or a model built for your kind of data.
+
+::: {.qrefs}
+**📚 Where these rules come from**
+
+- Delacre, M., Lakens, D., & Leys, C. (2017). Why psychologists should by default use Welch's *t*-test instead of Student's *t*-test. *International Review of Social Psychology, 30*(1), 92–101. https://doi.org/10.5334/irsp.82
+- Zimmerman, D. W. (2004). A note on preliminary tests of equality of variances. *British Journal of Mathematical and Statistical Psychology, 57*(1), 173–181.
+- Lumley, T., Diehr, P., Emerson, S., & Chen, L. (2002). The importance of the normality assumption in large public health data sets. *Annual Review of Public Health, 23*, 151–169.
+:::
+
+::: {.qnext}
+**Next chapter:** Chapter 11 shows how to test one group against a known value.
+
+[Go to Chapter 11 →](11-single-sample.html)
+:::

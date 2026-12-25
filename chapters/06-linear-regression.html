@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6. Linear regression — Learning Statistics with R</title>
+<link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/book.css">
+<script>try{var t=localStorage.getItem('bk-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head><body data-rel="../" data-ch="6">
+<a class="skip" href="#main">Skip to main content</a>
+<div class="bd-container">
+<nav id="sidebar" class="bd-sidebar-primary" aria-label="Book contents">
+<a class="navbar-brand" href="../index.html"><svg viewBox="0 0 120 80" width="150" aria-hidden="true"><rect x="6" y="52" width="16" height="22" rx="2" fill="#459db9"/><rect x="28" y="34" width="16" height="40" rx="2" fill="#459db9"/><rect x="50" y="16" width="16" height="58" rx="2" fill="#ee9040"/><rect x="72" y="30" width="16" height="44" rx="2" fill="#459db9"/><rect x="94" y="48" width="16" height="26" rx="2" fill="#459db9"/><path d="M4 66 Q32 6 58 10 Q86 14 116 64" fill="none" stroke="#323232" stroke-width="3"/></svg><span>Learning Statistics with R</span></a>
+<button class="sb-search" id="sbsearch"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><span>Search this book...</span><kbd>Ctrl</kbd><kbd>K</kbd></button>
+<div class="bd-toc-item"><a class="sb-home" href="../index.html">Welcome: how to use this book</a><p class="sb-part">Part 0: Before you start</p><ul><li><a href="../chapters/00a-why-statistics.html"><span class="cn">0.1.</span> Why do we learn statistics?</a></li><li><a href="../chapters/00b-getting-started-r.html"><span class="cn">0.2.</span> Getting started with R</a></li><li><a href="../chapters/00c-more-r.html"><span class="cn">0.3.</span> More R: data frames, scripts and projects</a></li><li><a href="../chapters/00d-cleaning.html"><span class="cn">0.4.</span> Data cleaning and data quality</a></li></ul><p class="sb-part">Part I: Describing data</p><ul><li><a href="../chapters/01-basic-concepts.html"><span class="cn">1.</span> Basic statistical concepts</a></li><li><a href="../chapters/02-descriptives.html"><span class="cn">2.</span> Descriptive statistics</a></li><li><a href="../chapters/03-standard-scores-normal.html"><span class="cn">3.</span> Standard scores and normal distributions</a></li><li><a href="../chapters/04-graphs.html"><span class="cn">4.</span> Graphs</a></li></ul><p class="sb-part">Part II: Relationships between variables</p><ul><li><a href="../chapters/05-pearson-correlation.html"><span class="cn">5.</span> Pearson correlation</a></li><li class="on"><a href="../chapters/06-linear-regression.html"><span class="cn">6.</span> Linear regression</a></li><li><a href="../chapters/07-partial-correlation.html"><span class="cn">7.</span> Partial correlation</a></li></ul><p class="sb-part">Part III: Probability and inference</p><ul><li><a href="../chapters/08-probability.html"><span class="cn">8.</span> Fundamentals of probability</a></li><li><a href="../chapters/09-sampling-inference.html"><span class="cn">9.</span> Sampling distributions and statistical inference</a></li><li><a href="../chapters/10-assumptions.html"><span class="cn">10.</span> Exploring assumptions</a></li><li><a href="../chapters/11-single-sample.html"><span class="cn">11.</span> Single-sample statistical inference</a></li><li><a href="../chapters/12-two-sample.html"><span class="cn">12.</span> Two-sample statistical inference</a></li></ul><p class="sb-part">Part IV: Comparing groups</p><ul><li><a href="../chapters/13-one-way-anova.html"><span class="cn">13.</span> One-way ANOVA</a></li><li><a href="../chapters/14-ancova.html"><span class="cn">14.</span> Analysis of covariance (ANCOVA)</a></li><li><a href="../chapters/15-two-way-anova.html"><span class="cn">15.</span> Two-way ANOVA</a></li><li><a href="../chapters/16-factorial-anova.html"><span class="cn">16.</span> Factorial ANOVA</a></li><li><a href="../chapters/17-repeated-measures-anova.html"><span class="cn">17.</span> Repeated-measures ANOVA</a></li><li><a href="../chapters/18-mixed-designs.html"><span class="cn">18.</span> Mixed designs</a></li><li><a href="../chapters/19-nonparametric.html"><span class="cn">19.</span> Non-parametric tests</a></li><li><a href="../chapters/20-chi-square.html"><span class="cn">20.</span> Chi-square tests</a></li></ul><p class="sb-part">Part V: Many variables at once</p><ul><li><a href="../chapters/21-manova.html"><span class="cn">21.</span> Multivariate analysis of variance (MANOVA)</a></li><li><a href="../chapters/22-factor-analysis.html"><span class="cn">22.</span> Exploratory factor analysis and reliability</a></li></ul><p class="sb-part">Part VI: Beyond the basics</p><ul><li><a href="../chapters/23-logistic.html"><span class="cn">23.</span> Logistic regression</a></li><li><a href="../chapters/24-bias-causation.html"><span class="cn">24.</span> Bias, confounding and causation</a></li><li><a href="../chapters/25-honest-analysis.html"><span class="cn">25.</span> P-hacking and honest analysis</a></li><li><a href="../chapters/26-resampling.html"><span class="cn">26.</span> Resampling: bootstrap and permutation</a></li><li><a href="../chapters/27-multilevel.html"><span class="cn">27.</span> Multilevel linear models</a></li><li><a href="../chapters/28-missing-measurement.html"><span class="cn">28.</span> Missing data, measurement and SEM</a></li><li><a href="../chapters/29-bayesian.html"><span class="cn">29.</span> Bayesian statistics</a></li></ul></div></nav>
+<div class="bd-main">
+<header class="bd-header-article"><button class="hb" id="navbtn" aria-label="Toggle primary sidebar" aria-expanded="true" title="Toggle primary sidebar"><svg viewBox="0 0 448 512" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M0 96c0-17.7 14.3-32 32-32h384c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zm0 160c0-17.7 14.3-32 32-32h384c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zm448 160c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32h384c17.7 0 32 14.3 32 32z"/></svg></button>
+<div class="hb-right"><a class="hb" href="https://github.com/josezarate408/Learn_Statistics/blob/main/book/src/06-linear-regression.Rmd" aria-label="Source repository" title="Source repository"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><div class="dropdown"><button class="hb" id="dlbtn" aria-label="Download this page" aria-haspopup="true" aria-expanded="false" title="Download this page"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32v242.7l-73.4-73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l128-128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L288 274.7V32zM64 352c-35.3 0-64 28.7-64 64v32c0 35.3 28.7 64 64 64h384c35.3 0 64-28.7 64-64v-32c0-35.3-28.7-64-64-64H346.5l-45.3 45.3c-25 25-65.5 25-90.5 0L165.5 352H64zm368 56a24 24 0 1 1 0 48 24 24 0 1 1 0-48z"/></svg></button><ul class="dd-menu" hidden><li><a href="https://raw.githubusercontent.com/josezarate408/Learn_Statistics/main/book/src/06-linear-regression.Rmd" download><span class="ext">.Rmd</span> Download source file</a></li><li><button id="printbtn"><span class="ext">.pdf</span> Print to PDF</button></li></ul></div>
+<button class="hb" id="fullbtn" aria-label="Fullscreen mode" title="Fullscreen mode"><svg viewBox="0 0 448 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M32 32C14.3 32 0 46.3 0 64v96c0 17.7 14.3 32 32 32s32-14.3 32-32V96h64c17.7 0 32-14.3 32-32s-14.3-32-32-32H32zm32 320c0-17.7-14.3-32-32-32S0 334.3 0 352v96c0 17.7 14.3 32 32 32h96c17.7 0 32-14.3 32-32s-14.3-32-32-32H64v-64zM320 32c-17.7 0-32 14.3-32 32s14.3 32 32 32h64v64c0 17.7 14.3 32 32 32s32-14.3 32-32V64c0-17.7-14.3-32-32-32h-96zm128 320c0-17.7-14.3-32-32-32s-32 14.3-32 32v64h-64c-17.7 0-32 14.3-32 32s14.3 32 32 32h96c17.7 0 32-14.3 32-32v-96z"/></svg></button>
+<button class="hb" id="themebtn" aria-label="Color mode" title="Light/Dark"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M448 256c0-106-86-192-192-192v384c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256 114.6 0 256 0s256 114.6 256 256z"/></svg></button>
+<button class="hb" id="searchbtn" aria-label="Search" title="Search"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></button>
+<button class="hb" id="tocbtn" aria-label="On this page" aria-expanded="false" title="Contents"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg></button></div></header>
+<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>6. Linear regression<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><p>Correlation says stigma and willingness move together. <strong>Regression</strong> goes further: it draws the best straight line through the data, says <strong>how much</strong> willingness changes for each point of stigma, <strong>predicts</strong> new students, and handles several predictors at once.</p>
+<div class="qnote">
+<p><strong>The whole chapter in one breath:</strong> regression fits the line that makes the squared misses as small as possible. Check <strong>how well</strong> it fits (R², the F-test), <strong>what each predictor adds</strong> (its slope, t-test and confidence interval), whether it’s <strong>accurate</strong> (outliers, influential cases, assumptions) and whether it will <strong>generalize</strong> to new people.</p>
+</div>
+<div class="qprev">
+<p>Chapter 5 measured how strongly two variables go together. Chapter 6 turns that into a prediction line, with as many predictors as you need.</p>
+</div>
+<div class="qkey">
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word or symbol</th>
+<th>In plain words</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>outcome (<em>Y</em>)</td>
+<td>the variable you’re predicting (willingness).</td>
+</tr>
+<tr class="even">
+<td>predictor (<em>X</em>)</td>
+<td>a variable you predict from (stigma, family support, condition).</td>
+</tr>
+<tr class="odd">
+<td>intercept (<em>b</em><sub>0</sub>)</td>
+<td>the predicted outcome when every predictor is 0.</td>
+</tr>
+<tr class="even">
+<td>slope (<em>b</em><sub>1</sub>)</td>
+<td>how much the predicted outcome changes for each 1-point rise in a predictor.</td>
+</tr>
+<tr class="odd">
+<td>residual</td>
+<td>a person’s actual score minus their predicted score: the miss.</td>
+</tr>
+<tr class="even">
+<td>R²</td>
+<td>the share of the outcome’s spread the model explains.</td>
+</tr>
+<tr class="odd">
+<td>adjusted R²</td>
+<td>R² with a penalty for each extra predictor.</td>
+</tr>
+<tr class="even">
+<td>standardized beta (β)</td>
+<td>a slope in standard-deviation units, for comparing predictors.</td>
+</tr>
+<tr class="odd">
+<td>dummy variable</td>
+<td>a 0/1 column that lets a category enter a regression.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="qproblem">
+<p><strong>What predicts willingness to seek help?</strong> By the end of the chapter we’ll have a tested model with stigma, family support and the program, checked and reported.</p>
+</div>
+<h2 id="page-1-an-introduction-to-regression-some-important-information-about-straight-lines"><span class="secno">6.1</span> Page 1: An introduction to regression: some important information about straight lines<a class="hlink" href="#page-1-an-introduction-to-regression-some-important-information-about-straight-lines" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Every straight line is described by just <strong>two numbers</strong>:</p>
+<ul>
+<li>the <strong>intercept</strong> (<em>b</em><sub>0</sub>): where the line crosses the y-axis, the predicted outcome when the predictor is 0;</li>
+<li>the <strong>slope</strong> (<em>b</em><sub>1</sub>, also called the <strong>gradient</strong>): how much the line rises (or falls) for each 1-step move to the right.</li>
+</ul>
+<p><strong>predicted outcome = b<sub>0</sub> + b<sub>1</sub> × predictor</strong></p>
+</div>
+<div class="qstep">
+<p><img loading="lazy" src="../figures/ch06-n06_lines-1.png" /></p>
+<ul>
+<li><strong>What this means:</strong> a <strong>positive</strong> slope rises, a <strong>negative</strong> slope falls, and a slope of <strong>0</strong> is flat (the predictor makes no difference). The intercept just moves the whole line up or down.</li>
+<li><strong>Why it helps:</strong> once you know these two numbers you can draw the line and predict anyone’s outcome.</li>
+</ul>
+</div>
+<div class="qnote">
+<p><strong>Remember:</strong> every prediction comes with a <strong>residual</strong>, the miss between the real score and the line. Real data never sit exactly on the line: outcome = b<sub>0</sub> + b<sub>1</sub> × predictor + residual.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+A regression line has slope 0. What does that say about the predictor?
+</summary>
+<div>
+The predicted outcome is the same at every value of the predictor, so it doesn’t help predict the outcome.
+</div>
+</details>
+<h2 id="page-2-the-method-of-least-squares"><span class="secno">6.2</span> Page 2: The method of least squares<a class="hlink" href="#page-2-the-method-of-least-squares" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Here are 12 students. Any line we draw misses each dot by some amount: the <span style="color:#d64545;font-weight:700">residuals</span> (red).</p>
+<p><img loading="lazy" src="../figures/ch06-o14_p2-1.png" /></p>
+</div>
+<div class="qstep">
+<p>The <strong>best</strong> line is the one whose misses are as small as possible overall: it makes the <strong>sum of the squared residuals</strong> as small as it can be.</p>
+<ul>
+<li><strong>What this means:</strong> no other straight line fits these dots better.</li>
+<li><strong>Why squared?</strong> So misses above and below the line both count, and big misses count extra. That’s why it’s called <strong>least squares</strong>.</li>
+</ul>
+</div>
+<div class="qformula">
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span></p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.6em;vertical-align:-0.55em;"></span><span class="mord text"><span class="mord">least squares makes </span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop op-symbol large-op" style="position:relative;top:0em;">∑</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-2.453em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span><span class="mord text"><span class="mord"> as small as possible</span></span></span></span></span></span></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>Means</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td>
+<td>one student’s actual willingness</td>
+<td>5</td>
+</tr>
+<tr class="even">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td>
+<td>“y-hat”: the line’s prediction for that student</td>
+<td>4.3</td>
+</tr>
+<tr class="odd">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td>
+<td>the residual (miss)</td>
+<td>5 − 4.3 = 0.7</td>
+</tr>
+<tr class="even">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0728em;vertical-align:-0.2587em;"></span><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-2.4413em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2587em;"><span></span></span></span></span></span></span></span></span></span></td>
+<td>all the squared misses added up</td>
+<td>the line R picks makes this smallest</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="qnote">
+<p><strong>Why square them?</strong> So misses above and below the line don’t cancel out, and big misses count extra.</p>
+</div>
+<div class="qback">
+<p>The least-squares line is our best single description of how willingness changes with stigma.</p>
+</div>
+<div class="qnext">
+<p>We have the line. Next: read what its slope means, one point at a time.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+A student’s actual willingness is 5 and the line predicts 4.3. What’s the residual?
+</summary>
+<div>
+5 − 4.3 = 0.7 (above the line).
+</div>
+</details>
+<h2 id="page-3-reading-the-line-1-point-more"><span class="secno">6.3</span> Page 3: Reading the line: 1 point more<a class="hlink" href="#page-3-reading-the-line-1-point-more" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>For all 535 students, R finds the line: <strong>predicted willingness = 6.86 + (−0.79 × stigma)</strong>. The <strong>slope</strong> is <strong>−0.79</strong>.</p>
+</div>
+<div class="qwhy">
+<p><strong>Why regression here?</strong></p>
+<ul>
+<li>✔ The predictor (stigma) is a <strong>number</strong>, not a group.</li>
+<li>✔ We want <strong>how much</strong> the outcome changes for each 1-point increase, and to <strong>predict</strong>.</li>
+</ul>
+<p><strong>Why not a correlation?</strong> <em>r</em> (the correlation) says how strongly two numbers move together. Regression adds the size of the change in real units and lets you add more predictors.</p>
+</div>
+<div class="qformula">
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal">x</span></span></span></span></span></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>Means</th>
+<th>Here</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span></span></span></span></td>
+<td>predicted willingness</td>
+<td>Jay: 4.49</td>
+</tr>
+<tr class="even">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td>
+<td>the intercept: prediction when <em>x</em> = 0</td>
+<td>6.86</td>
+</tr>
+<tr class="odd">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td>
+<td>the slope: change in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span></span></span></span> for <strong>each 1-point increase</strong> in <em>x</em></td>
+<td>−0.79</td>
+</tr>
+<tr class="even">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span></td>
+<td>the predictor (stigma)</td>
+<td>Jay: 3</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="qstep">
+<p>Meet <strong>Maria</strong> (stigma 2), <strong>Jay</strong> (3) and <strong>Sam</strong> (4). Each extra point of stigma <strong>adds −0.79</strong> to predicted willingness: the same step every time, like walking down a hill.</p>
+<ul>
+<li><strong>What this means:</strong> a student with 1 more point of stigma is predicted to be 0.79 points <strong>less</strong> willing to seek help.</li>
+<li><strong>Why it helps:</strong> one number describes the whole relationship, in the outcome’s own units.</li>
+</ul>
+<p><img loading="lazy" src="../figures/ch06-o14_p3-1.png" /></p>
+</div>
+<div class="qstep">
+<p><strong>Why is Jay lower if his stigma is higher?</strong> The slope is <strong>negative</strong>, so the two move in opposite directions. Students with more negative beliefs about mental health are less likely to ask for help.</p>
+</div>
+<div class="qnote">
+<p><strong>Careful:</strong> “predicted” = the line’s best guess for a typical student. “Goes with” ≠ “causes”: stigma might not <em>cause</em> lower willingness.</p>
+</div>
+<div class="qback">
+<p>Each 1-point increase in stigma goes with 0.79 points lower predicted willingness.</p>
+</div>
+<div class="qnext">
+<p>The slope tells the change. Next: the intercept, and using the line to predict.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+The slope is −0.79. What’s the predicted difference between students with stigma 1 and stigma 4?
+</summary>
+<div>
+3 points × −0.79 = −2.38: about 2.4 points less willing.
+</div>
+</details>
+<h2 id="page-4-the-intercept-and-using-the-model"><span class="secno">6.4</span> Page 4: The intercept, and using the model<a class="hlink" href="#page-4-the-intercept-and-using-the-model" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>The <strong>intercept</strong> (6.86) is the predicted willingness when stigma is <strong>0</strong>.</p>
+<ul>
+<li><strong>The problem:</strong> stigma runs from 1 to 5, so 0 is impossible here.</li>
+<li><strong>What this means:</strong> the intercept just anchors where the line starts; don’t interpret it on its own.</li>
+</ul>
+</div>
+<div class="qstep">
+<p>To <strong>predict</strong>, plug in a value. A student with stigma 2.5: 6.86 + (−0.79 × 2.5) = <strong>4.88</strong>. In R: <code>predict(fit, newdata = data.frame(stigma_post = 2.5))</code>.</p>
+<ul>
+<li><strong>What this means:</strong> a typical student with stigma 2.5 would score about 4.9 on willingness.</li>
+</ul>
+</div>
+<div class="qread">
+<pre class="output" aria-label="R output"><code>            Estimate Std. Error t value Pr(&gt;|t|)
+(Intercept)    6.864      0.194  35.448        0
+stigma_post   -0.793      0.071 -11.239        0</code></pre>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>R says</th>
+<th>In plain English</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>(Intercept) Estimate 6.86</td>
+<td>Predicted willingness for stigma 0 (not a real student: just where the line starts).</td>
+</tr>
+<tr class="even">
+<td>stigma_post Estimate −0.79</td>
+<td>Each 1-point increase in stigma goes with 0.79 points <strong>lower</strong> predicted willingness.</td>
+</tr>
+<tr class="odd">
+<td>Std. Error 0.071</td>
+<td><strong>Std. Error (standard error, SE):</strong> How much the slope would wobble from sample to sample.</td>
+</tr>
+<tr class="even">
+<td>t value −11.24</td>
+<td><strong>t value (the t-test value):</strong> Slope ÷ its SE: far from 0.</td>
+</tr>
+<tr class="odd">
+<td>Pr(&gt;| <strong>p-value:</strong> t|)</td>
+<td>The p-value: a slope this steep would almost never happen if stigma and willingness were unrelated.</td>
+</tr>
+<tr class="even">
+<td>R² = 0.19 (bottom of <code>summary()</code>)</td>
+<td>Stigma explains about 19% of the differences in willingness.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>In APA 7:</strong></p>
+<blockquote>
+<p>Stigma predicted willingness to seek help, <em>b</em> = −0.79, <em>SE</em> = 0.07, <em>t</em>(533) = −11.24, <em>p</em> &lt; .001, <em>R</em>² = .19: each one-point increase in stigma was associated with a 0.79-point decrease in predicted willingness.</p>
+</blockquote>
+</div>
+<div class="qstep">
+<ul>
+<li><strong>Watch out:</strong> real students scatter around that prediction. A prediction is a typical value, not a promise for one person. Page 8 shows how wide the scatter is.</li>
+</ul>
+</div>
+<div class="qback">
+<p>A student with stigma 2.5 is predicted at 4.88.</p>
+</div>
+<div class="qnext">
+<p>Next: assessing the goodness of fit: sums of squares, R and R².</p>
+</div>
+</div>
+<details class="check">
+<summary>
+Intercept 6.86, slope −0.79. Predict willingness for stigma 3.
+</summary>
+<div>
+6.86 − 0.79 × 3 = 4.49.
+</div>
+</details>
+<h2 id="page-5-assessing-the-goodness-of-fit-sums-of-squares-r-and-r²"><span class="secno">6.5</span> Page 5: Assessing the goodness of fit: sums of squares, R and R²<a class="hlink" href="#page-5-assessing-the-goodness-of-fit-sums-of-squares-r-and-r²" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Without any predictor, our best guess for everyone is the <strong>mean</strong> (green). With stigma, we use the <strong>fitted line</strong> (blue). Add up the squared misses for each:</p>
+<p><img loading="lazy" src="../figures/ch06-o14_p7-1.png" /></p>
+</div>
+<div class="qstep">
+<p>For all 535 students: misses from the mean = 895; misses from the line = 723. R² = (895 − 723) ÷ 895 = <strong>0.19</strong></p>
+<ul>
+<li><strong>What this means:</strong> the line cuts the squared misses by <strong>19%</strong>. Stigma explains about 19% of why students differ in willingness.</li>
+<li><strong>Why it helps:</strong> it says how much of the story the model tells, and how much it leaves out.</li>
+</ul>
+</div>
+<div class="qformula">
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8641em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.1963em;vertical-align:-0.836em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">mean</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">mean</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">fit</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.2472em;vertical-align:-0.3831em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-2.453em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">adj</span></span></span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3831em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:2.0908em;vertical-align:-0.7693em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mclose">)</span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>Means</th>
+<th>Here</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">mean</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td>
+<td>squared misses when you predict everyone with the mean</td>
+<td>895</td>
+</tr>
+<tr class="even">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">fit</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td>
+<td>squared misses from the fitted line</td>
+<td>723</td>
+</tr>
+<tr class="odd">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></td>
+<td>share of the misses the line removes</td>
+<td>0.19</td>
+</tr>
+<tr class="even">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">n</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span></span></span></span></td>
+<td>number of students and number of predictors</td>
+<td>535, 1</td>
+</tr>
+<tr class="odd">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.2333em;vertical-align:-0.4192em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-2.4169em;margin-left:-0.0077em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">adj</span></span></span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4192em;"><span></span></span></span></span></span></span></span></span></span></td>
+<td>R² with a small penalty for each extra predictor</td>
+<td>0.19</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="qstep">
+<p><strong>Is that more than luck?</strong> The <strong>F-test</strong> at the bottom of <code>summary()</code> asks whether the model beats the mean alone. Here its p-value is below .001.</p>
+<ul>
+<li><strong>With three predictors</strong>, R² rises to 0.21.</li>
+<li><strong>Watch out:</strong> R² always rises when you add predictors, even useless ones. Use <strong>adjusted R²</strong> to compare models with different numbers of predictors.</li>
+</ul>
+</div>
+<div class="qnote">
+<p><strong>Reminder:</strong> R² = (misses from mean − misses from line) ÷ misses from mean. 0 = the line is no better than the mean; 1 = perfect predictions.</p>
+</div>
+<div class="qback">
+<p>Stigma alone explains 19% of the differences in willingness; all three predictors explain 21%.</p>
+</div>
+<div class="qnext">
+<p>Next: assessing individual predictors, and the general procedure in R.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+Misses from the mean total 45.5 and misses from the line total 25.5. What’s R²?
+</summary>
+<div>
+(45.5 − 25.5) ÷ 45.5 = 0.44: the line explains 44% of the spread.
+</div>
+</details>
+<h2 id="page-6-assessing-individual-predictors-and-the-general-procedure-in-r"><span class="secno">6.6</span> Page 6: Assessing individual predictors, and the general procedure in R<a class="hlink" href="#page-6-assessing-individual-predictors-and-the-general-procedure-in-r" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p><strong>Packages:</strong> base R’s <code>lm()</code> fits the model; <strong>car</strong> adds diagnostics (<code>vif()</code>, <code>durbinWatsonTest()</code>); <strong>ggplot2</strong> draws the plots.</p>
+<p><strong>General procedure:</strong></p>
+<ol type="1">
+<li><strong>Look:</strong> scatterplots of each predictor with the outcome.</li>
+<li><strong>Fit:</strong> <code>model &lt;- lm(outcome ~ predictor, data = mydata)</code>.</li>
+<li><strong>Read:</strong> <code>summary(model)</code> for the fit and the slopes; <code>confint(model)</code> for their intervals.</li>
+<li><strong>Check:</strong> outliers, influential cases and assumptions (Pages 12–13).</li>
+<li><strong>Report.</strong></li>
+</ol>
+</div>
+<div class="qstep">
+<p><code>summary(fit1)</code> for the one-predictor model:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit1)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+Call:
+lm(formula = help_intent ~ stigma_post, data = d)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-4.2780 -0.6921 -0.0798  0.9114  2.7132 
+
+Coefficients:
+            Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)  6.86396    0.19364   35.45   &lt;2e-16 ***
+stigma_post -0.79296    0.07055  -11.24   &lt;2e-16 ***
+---
+Signif. codes:  
+0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
+
+Residual standard error: 1.165 on 533 degrees of freedom
+Multiple R-squared:  0.1916,    Adjusted R-squared:  0.1901 
+F-statistic: 126.3 on 1 and 533 DF,  p-value: &lt; 2.2e-16</code></pre>
+</div>
+<div class="qstep">
+<p><strong>Interpreting a simple regression</strong>, from the bottom up:</p>
+<ul>
+<li><strong>Overall fit of the model:</strong> F(1, 533) = 126.3, p-value &lt; .001. <strong>What this means:</strong> the line predicts willingness better than just guessing the mean for everyone.</li>
+<li><strong>R² = 0.19:</strong> stigma explains about 19% of the differences in willingness.</li>
+<li><strong>Model parameters:</strong> the <code>stigma_post</code> row. Its <strong>Estimate</strong> (−0.79) is the slope; its <strong>t value</strong> (−11.2) is the slope ÷ its standard error.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Assessing an individual predictor</strong> means asking: is its slope different from 0? The <strong>t-test</strong> does that, t = b ÷ SE(b).</p>
+<ul>
+<li><strong>What this means:</strong> a slope of 0 means “no relationship.” With t = −11.2 and p-value &lt; .001, stigma’s slope is clearly not 0.</li>
+<li><strong>The confidence interval</strong> gives the believable range for the true slope:</li>
+</ul>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">confint</span>(fit1)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>                 2.5 %     97.5 %
+(Intercept)  6.4835722  7.2443389
+stigma_post -0.9315578 -0.6543582</code></pre>
+<ul>
+<li><strong>Why it helps:</strong> each extra point of stigma lowers predicted willingness by somewhere between 0.65 and 0.93 points.</li>
+</ul>
+</div>
+</div>
+<details class="check">
+<summary>
+A predictor’s slope has a 95% confidence interval from −0.10 to 0.40. Is the predictor significant?
+</summary>
+<div>
+No: the interval includes 0, so a slope of zero (no relationship) is believable.
+</div>
+</details>
+<h2 id="page-7-multiple-regression-the-basics"><span class="secno">6.7</span> Page 7: Multiple regression: the basics<a class="hlink" href="#page-7-multiple-regression-the-basics" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Add family support and condition: <strong>multiple regression</strong>.</p>
+<ul>
+<li><strong>What this means:</strong> each slope now compares students who are <strong>alike on everything else</strong> in the model.</li>
+<li><strong>Why it helps:</strong> it’s a fairer comparison, like comparing apples with apples.</li>
+</ul>
+</div>
+<div class="qwhy">
+<p><strong>Why multiple regression here?</strong></p>
+<ul>
+<li>✔ <strong>Several</strong> predictors at once, mixing numbers and groups.</li>
+<li>✔ We want each predictor’s effect <strong>holding the others constant</strong> (comparing like with like).</li>
+</ul>
+</div>
+<div class="qstep">
+<p>The stigma slope shrinks from −0.79 to <strong>−0.72</strong>.</p>
+<ul>
+<li><strong>What this means:</strong> part of the first slope was really about the program. Students with more stigma were more often in control schools, so holding condition constant takes that piece out.</li>
+</ul>
+<p><img loading="lazy" src="../figures/ch06-o14_p5-1.png" /></p>
+</div>
+<div class="qstep">
+<p><strong>Ana</strong> (CRMHL) and <strong>Leo</strong> (control) have the same stigma (3) and family support. <code>conditionCRMHL</code> = <strong>0.29</strong>.</p>
+<ul>
+<li><strong>What this means:</strong> Ana is predicted to be 0.29 points more willing: 4.65 versus 4.36.</li>
+<li><strong>Why control matters here:</strong> control is the <strong>reference group</strong>, so the coefficient compares CRMHL <strong>with</strong> control.</li>
+</ul>
+</div>
+<div class="qformula">
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>Means</th>
+<th>Here</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td>
+<td>the predictors</td>
+<td>stigma, family support, CRMHL (1 = yes, 0 = control)</td>
+</tr>
+<tr class="even">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td>
+<td>change for 1 more point of stigma, others held constant</td>
+<td>−0.72</td>
+</tr>
+<tr class="odd">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td>
+<td>change for 1 more point of family support</td>
+<td>0.09</td>
+</tr>
+<tr class="even">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td>
+<td>CRMHL minus control, others held constant</td>
+<td>0.29</td>
+</tr>
+<tr class="odd">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td>
+<td>prediction when every predictor is 0 (a reference point)</td>
+<td>6.22</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="qread">
+<pre class="output" aria-label="R output"><code>               Estimate Std. Error t value Pr(&gt;|t|)
+(Intercept)       6.221      0.356  17.478    0.000
+stigma_post      -0.721      0.074  -9.780    0.000
+family_support    0.087      0.071   1.216    0.225
+conditionCRMHL    0.294      0.104   2.820    0.005</code></pre>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>R says</th>
+<th>In plain English</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>stigma_post −0.72</td>
+<td>Comparing students alike on family support and condition, 1 more point of stigma goes with 0.72 points lower willingness.</td>
+</tr>
+<tr class="even">
+<td>family_support 0.09</td>
+<td>1 more point of family support goes with 0.09 points higher willingness (p = 0.22: not clearly different from 0).</td>
+</tr>
+<tr class="odd">
+<td>conditionCRMHL 0.29</td>
+<td>CRMHL students are 0.29 points more willing than similar control students.</td>
+</tr>
+<tr class="even">
+<td>R² = 0.21</td>
+<td>Together, the three predictors explain about 21% of the differences in willingness.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>In APA 7:</strong></p>
+<blockquote>
+<p>A multiple regression with stigma, family support and condition explained 21% of the variance in willingness, <em>R</em>² = .21, <em>F</em>(3, 531) = 45.92, <em>p</em> &lt; .001. Holding the other predictors constant, stigma was negatively associated with willingness, <em>b</em> = −0.72, <em>p</em> &lt; .001, and students in CRMHL schools reported higher willingness, <em>b</em> = 0.29, <em>p</em> = .005.</p>
+</blockquote>
+</div>
+<!--THREE-->
+<div class="qthree">
+<p><strong>📖 One finding, three steps:</strong> how stigma predicts willingness</p>
+<p><span class="qthree-s">Step 1 · What R gives you first: the slope</span></p>
+<p>In <code>summary(fit2)</code>, the <code>Estimate</code> for <code>stigma_post</code> is <strong>−0.72</strong>.</p>
+<ul>
+<li><strong>What this means:</strong> for each extra point of stigma, predicted willingness is 0.72 points <strong>lower</strong>, comparing students with the same family support and condition.</li>
+<li><strong>The problem:</strong> one slope is abstract: what does it look like for real students?</li>
+</ul>
+<p><span class="qthree-s">Step 2 · Translate to real students</span></p>
+<p>Use the equation for two students who differ only in stigma:</p>
+<ul>
+<li><strong>What this means:</strong> a control student with stigma 2 has predicted willingness <strong>5.08</strong>; one with stigma 4 has <strong>3.64</strong>: 1.44 points apart on the 1–7 scale.</li>
+<li><strong>Why it helps:</strong> comparing two concrete students makes the slope visible.</li>
+</ul>
+<p><span class="qthree-s">Step 3 · Translate to the big picture: R²</span></p>
+<p>R² = <strong>0.21</strong>.</p>
+<ul>
+<li><strong>What this means:</strong> stigma, family support and the program together explain about 21% of the differences in willingness.</li>
+<li><strong>Why it helps:</strong> it says how much of the story the model tells, and how much it leaves out.</li>
+</ul>
+</div>
+<!--/THREE-->
+<div class="qback">
+<p>Holding family support and condition constant, the stigma slope is −0.72, and CRMHL adds 0.29 points.</p>
+</div>
+<div class="qnext">
+<p>Several predictors. Next: a routine to read every coefficient.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+What does “holding the other predictors constant” mean?
+</summary>
+<div>
+Comparing two students who are the same on every other predictor in the model and differ only on the one you’re reading.
+</div>
+</details>
+<h2 id="page-8-reading-every-coefficient"><span class="secno">6.8</span> Page 8: Reading every coefficient<a class="hlink" href="#page-8-reading-every-coefficient" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>The routine for any coefficient: <strong>1</strong> know the outcome’s unit (points of willingness); <strong>2</strong> a number predictor: 1 more point <strong>adds</strong> the coefficient; <strong>3</strong> a group predictor: compare with the reference group; <strong>4</strong> the sign gives the direction.</p>
+</div>
+<div class="qstep">
+<p>Think of a <strong>price per item</strong>. Apples at $0.50 each: 1 more apple adds $0.50, every time. A group predictor is a <strong>flat fee</strong>: the CRMHL “ticket” adds 0.29 points whatever else is true.</p>
+<table>
+<thead>
+<tr class="header">
+<th>1 more of…</th>
+<th>Predicted willingness</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>point of stigma</td>
+<td>add −0.72 (lower)</td>
+</tr>
+<tr class="even">
+<td>point of family support</td>
+<td>add 0.09 (higher)</td>
+</tr>
+<tr class="odd">
+<td>CRMHL instead of control</td>
+<td>add 0.29 (higher)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="qnote">
+<p><strong>Comparing predictors?</strong> Their units differ, so standardize them first (<strong>β</strong>, Chapter 3’s z-scores). A β is the change in SDs of the outcome per SD of the predictor.</p>
+</div>
+<div class="qback">
+<p>Every coefficient reads the same way: 1 more unit adds the coefficient to predicted willingness.</p>
+</div>
+<div class="qnext">
+<p>Next: multiple regression: fit, parsimony and methods.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+The family support coefficient is 0.09. What does 2 more points of family support do?
+</summary>
+<div>
+Adds 2 × 0.09 = 0.18 points of predicted willingness.
+</div>
+</details>
+<h2 id="page-9-multiple-regression-fit-parsimony-and-methods"><span class="secno">6.9</span> Page 9: Multiple regression: fit, parsimony and methods<a class="hlink" href="#page-9-multiple-regression-fit-parsimony-and-methods" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p><strong>Sums of squares, R and R².</strong> In multiple regression the logic is the same as with one predictor:</p>
+<ul>
+<li><strong>Total SS:</strong> misses from just guessing the mean.</li>
+<li><strong>Residual SS:</strong> misses left over from the model.</li>
+<li><strong>R² = (total − residual) ÷ total:</strong> the share of misses the model removes. For our three-predictor model, R² = <strong>0.206</strong>.</li>
+<li><strong>Multiple R</strong> = √R² = 0.45: the correlation between the predicted and the actual scores.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Parsimony-adjusted measures of fit.</strong> R² <strong>always</strong> creeps up when you add a predictor, even a useless one. Two fixes reward simpler (more <strong>parsimonious</strong>) models:</p>
+<ul>
+<li><strong>Adjusted R²</strong> = 0.202. <strong>What this means:</strong> R² with a penalty per predictor; it can go down when a predictor adds nothing.</li>
+<li><strong>AIC</strong> (Akaike information criterion): 1685.7 for stigma alone vs 1680.1 for three predictors. <strong>What this means:</strong> <strong>smaller is better</strong>, and only differences between models fitted to the same data mean anything.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Methods of regression</strong>: how predictors get into the model.</p>
+<ul>
+<li><strong>Hierarchical (blockwise) entry:</strong> you decide the order from theory, usually known predictors first, then new ones. <strong>Why it helps:</strong> it answers “does X add anything beyond what we already know?” (next page).</li>
+<li><strong>Forced entry:</strong> all predictors at once, chosen by theory. A good default.</li>
+<li><strong>Stepwise:</strong> the computer adds or drops predictors by p-value or AIC. <strong>Watch out:</strong> it capitalizes on chance and gives models that often don’t replicate. Avoid it for testing ideas.</li>
+</ul>
+</div>
+</div>
+<details class="check">
+<summary>
+Adding a fourth predictor raises R² from .206 to .207 but lowers adjusted R². What does that suggest?
+</summary>
+<div>
+The new predictor adds almost nothing; the tiny rise in R² is the kind any predictor would give by chance.
+</div>
+</details>
+<h2 id="page-10-comparing-models-and-standardized-betas"><span class="secno">6.10</span> Page 10: Comparing models, and standardized betas<a class="hlink" href="#page-10-comparing-models-and-standardized-betas" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p><strong>Comparing models (hierarchical regression).</strong> Model 1: stigma only. Model 2: add family support and condition. Does Model 2 explain more?</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(fit1, fit2)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>Analysis of Variance Table
+
+Model 1: help_intent ~ stigma_post
+Model 2: help_intent ~ stigma_post + family_support + condition
+  Res.Df    RSS Df Sum of Sq      F   Pr(&gt;F)   
+1    533 723.41                                
+2    531 710.52  2    12.896 4.8187 0.008434 **
+---
+Signif. codes:  
+0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<ul>
+<li><strong>What R gives you:</strong> F(2, 531) = 4.82, p-value = .008.</li>
+<li><strong>What this means:</strong> the two extra predictors improve the model beyond stigma alone. R² rises from 0.192 to 0.206 (<strong>ΔR²</strong> = 0.014).</li>
+<li><strong>Why it helps:</strong> it tests whether a set of new predictors is worth adding, as a block.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Standardized betas (β).</strong> Slopes depend on units, so stigma (1–5) and family support (1–5, but different spread) aren’t directly comparable. Standardize everything to z-scores first:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">lm</span>(<span class="fu">scale</span>(help_intent) <span class="sc">~</span> <span class="fu">scale</span>(stigma_post) <span class="sc">+</span> <span class="fu">scale</span>(family_support), <span class="at">data =</span> d))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>          (Intercept)    scale(stigma_post) 
+         8.538594e-16         -4.298361e-01 
+scale(family_support) 
+         5.080757e-02 </code></pre>
+<ul>
+<li><strong>What this means:</strong> β for stigma is about −0.43: a 1-SD rise in stigma goes with a 0.43-SD drop in willingness. Family support’s β is near 0.</li>
+<li><strong>Why it helps:</strong> it puts predictors on one ruler, so you can see which matters most.</li>
+</ul>
+</div>
+</div>
+<details class="check">
+<summary>
+What does anova(model1, model2) test?
+</summary>
+<div>
+Whether the predictors added in model 2 explain significantly more of the outcome than model 1 (the change in R²).
+</div>
+</details>
+<h2 id="page-11-how-accurate-is-my-model-outliers-and-influential-cases"><span class="secno">6.11</span> Page 11: How accurate is my model? Outliers and influential cases<a class="hlink" href="#page-11-how-accurate-is-my-model-outliers-and-influential-cases" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>A model can fit well overall and still be dragged around by a few students. Two different problems:</p>
+<ul>
+<li><strong>Outliers:</strong> students the model predicts badly (big residuals).</li>
+<li><strong>Influential cases:</strong> students who <strong>change</strong> the model a lot. Remove them and the line moves.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Outliers: standardized residuals.</strong> Each residual divided by its standard error, so it’s in z-score units.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>sr <span class="ot">&lt;-</span> <span class="fu">rstandard</span>(fit2)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">n =</span> <span class="fu">length</span>(sr), <span class="at">over2 =</span> <span class="fu">sum</span>(<span class="fu">abs</span>(sr) <span class="sc">&gt;</span> <span class="dv">2</span>), <span class="at">over2.5 =</span> <span class="fu">sum</span>(<span class="fu">abs</span>(sr) <span class="sc">&gt;</span> <span class="fl">2.5</span>), <span class="at">over3 =</span> <span class="fu">sum</span>(<span class="fu">abs</span>(sr) <span class="sc">&gt;</span> <span class="dv">3</span>))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>      n   over2 over2.5   over3 
+    535      16       3       1 </code></pre>
+<ul>
+<li><strong>The rules of thumb:</strong> in a normal sample, about 5% of cases exceed ±2, about 1% exceed ±2.5, and almost none exceed ±3.</li>
+<li><strong>What we found:</strong> 3.0% beyond ±2, 0.6% beyond ±2.5 and 1 beyond ±3. <strong>What this means:</strong> right in line with what chance produces.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Influential cases:</strong> three ways to measure how much one student moves the model.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">max_cook =</span> <span class="fu">max</span>(<span class="fu">cooks.distance</span>(fit2)), <span class="at">mean_leverage =</span> <span class="fu">mean</span>(<span class="fu">hatvalues</span>(fit2)), <span class="at">max_leverage =</span> <span class="fu">max</span>(<span class="fu">hatvalues</span>(fit2)))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>     max_cook mean_leverage  max_leverage 
+  0.021980896   0.007476636   0.027650911 </code></pre>
+<ul>
+<li><strong>Cook’s distance:</strong> how much <strong>all</strong> predictions change without this student. Above <strong>1</strong> is a concern. Ours peaks at 0.022.</li>
+<li><strong>Leverage (hat values):</strong> how unusual a student’s <strong>predictor</strong> values are. Average leverage is (predictors + 1) ÷ n = 0.0075; values above 2–3 times that deserve a look.</li>
+<li><strong>DFBeta:</strong> how much each <strong>slope</strong> changes without this student (<code>dfbeta(fit2)</code>).</li>
+<li><strong>What this means:</strong> nobody is pulling the model around.</li>
+</ul>
+</div>
+</div>
+<details class="check">
+<summary>
+A student has a large residual but tiny Cook’s distance. Outlier, influential case, both or neither?
+</summary>
+<div>
+An outlier (badly predicted) but not influential (removing them wouldn’t change the model much).
+</div>
+</details>
+<h2 id="page-12-testing-the-models-assumptions-and-what-to-do-if-they-fail"><span class="secno">6.12</span> Page 12: Testing the model’s assumptions, and what to do if they fail<a class="hlink" href="#page-12-testing-the-models-assumptions-and-what-to-do-if-they-fail" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p><strong>Independence of errors: the Durbin–Watson test.</strong> Are neighbouring residuals related (as when data are collected in order)?</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">durbinWatsonTest</span>(fit2)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code> lag Autocorrelation D-W Statistic p-value
+   1      0.02876429      1.941175   0.492
+ Alternative hypothesis: rho != 0</code></pre>
+<ul>
+<li><strong>How to read it:</strong> the statistic runs from 0 to 4; <strong>2</strong> means no correlation, and values below 1 or above 3 are a concern. Ours is 1.94.</li>
+<li><strong>Watch out:</strong> it only checks order effects. Students clustered in schools still break independence (Chapter 27).</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>No multicollinearity.</strong> Predictors shouldn’t be near-copies of each other.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">vif</span>(fit2)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>   stigma_post family_support      condition 
+      1.108725       1.025413       1.087681 </code></pre>
+<ul>
+<li><strong>How to read it:</strong> the <strong>VIF</strong> shows how much a slope’s uncertainty is inflated by overlap with the other predictors. Around 1 = no overlap; above about 10 (some say 5) deserves attention. <strong>Tolerance</strong> is 1 ÷ VIF (below about 0.2 is a concern).</li>
+<li><strong>What we found:</strong> all near 1.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Checking assumptions about the residuals</strong>: linearity, equal spread (homoscedasticity) and normality. One command draws the four standard plots:</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">2</span>)); <span class="fu">plot</span>(fit2); <span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span></code></pre></div>
+<p><img loading="lazy" src="../figures/ch06-n06_plots-1.png" /></p>
+<ul>
+<li><strong>Residuals vs Fitted:</strong> a shapeless band = linear with equal spread; a curve = not linear; a <strong>funnel</strong> = unequal spread (heteroscedasticity).</li>
+<li><strong>Q-Q plot:</strong> dots on the line = roughly normal residuals.</li>
+<li><strong>Scale-Location:</strong> a flat line = equal spread.</li>
+<li><strong>Residuals vs Leverage:</strong> points beyond the dashed Cook’s distance lines are influential.</li>
+<li><strong>What we found:</strong> all four look healthy. (Chapter 10 explains each assumption in depth.)</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>What if I violate an assumption? Robust regression: bootstrapping.</strong> Resample the students thousands of times, refit the model each time, and take the middle 95% of each slope (Chapter 26):</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>boots <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">replicate</span>(<span class="dv">2000</span>, <span class="fu">coef</span>(<span class="fu">lm</span>(help_intent <span class="sc">~</span> stigma_post <span class="sc">+</span> family_support <span class="sc">+</span> condition, <span class="at">data =</span> d[<span class="fu">sample</span>(<span class="fu">nrow</span>(d), <span class="at">replace =</span> <span class="cn">TRUE</span>), ]))))</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">apply</span>(boots, <span class="dv">2</span>, quantile, <span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.975</span>)), <span class="dv">2</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>      (Intercept) stigma_post family_support
+2.5%         5.56       -0.86          -0.06
+97.5%        6.90       -0.58           0.22
+      conditionCRMHL
+2.5%            0.10
+97.5%           0.49</code></pre>
+<ul>
+<li><strong>What this means:</strong> the bootstrap intervals almost match <code>confint(fit2)</code>, so the usual results are trustworthy here. When assumptions fail, trust the bootstrap intervals instead.</li>
+</ul>
+</div>
+</div>
+<details class="check">
+<summary>
+The Residuals vs Fitted plot fans out from narrow on the left to wide on the right. Which assumption is broken?
+</summary>
+<div>
+Equal spread of residuals (homoscedasticity): the spread grows with the predicted values.
+</div>
+</details>
+<h2 id="page-13-generalization-will-the-model-work-on-new-students"><span class="secno">6.13</span> Page 13: Generalization: will the model work on new students?<a class="hlink" href="#page-13-generalization-will-the-model-work-on-new-students" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>A model always fits its <strong>own</strong> data better than it fits new data, because it partly fits the noise in that sample.</p>
+<ul>
+<li><strong>The problem:</strong> R² from your sample is an <strong>overestimate</strong> of how well the model will predict new students.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Cross-validation</strong> checks this honestly.</p>
+<ul>
+<li><strong>Adjusted R²</strong> estimates how much would be explained in the <strong>population</strong> (0.202 here vs R² = 0.206).</li>
+<li><strong>Data splitting / k-fold cross-validation:</strong> fit the model on part of the data and test it on the rest, rotating (Chapter 26 shows 5-fold cross-validation for this very model).</li>
+<li><strong>What this means:</strong> the small gap here says the model isn’t overfitted.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Sample size.</strong> More predictors need more people. Common rules of thumb (Green, 1991), with <em>k</em> predictors:</p>
+<ul>
+<li><p>to test the <strong>overall</strong> model: at least <strong>50 + 8k</strong> people (here 50 + 8 × 3 = 74);</p></li>
+<li><p>to test <strong>each predictor</strong>: at least <strong>104 + k</strong> people (here 107).</p></li>
+<li><p><strong>What this means:</strong> our 535 students are plenty. A power analysis tailored to the effect size you expect is better still.</p></li>
+</ul>
+</div>
+</div>
+<details class="check">
+<summary>
+Why is R² from your own sample usually too optimistic?
+</summary>
+<div>
+The model is fitted to that sample, including its random noise, so it predicts new people less well.
+</div>
+</details>
+<h2 id="page-14-categorical-predictors-dummy-coding"><span class="secno">6.14</span> Page 14: Categorical predictors: dummy coding<a class="hlink" href="#page-14-categorical-predictors-dummy-coding" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Regression needs numbers. A category with <strong>two</strong> groups is easy: code it 0 and 1 (control = 0, CRMHL = 1). Its slope is then the difference between the groups’ means.</p>
+<p>With <strong>more than two</strong> groups, like home language (English, Spanish, Tagalog, Vietnamese, Other), make <strong>one 0/1 column per group except one</strong>. The group left out is the <strong>reference group</strong>.</p>
+</div>
+<div class="qstep">
+<table>
+<thead>
+<tr class="header">
+<th>Student’s language</th>
+<th>Spanish</th>
+<th>Tagalog</th>
+<th>Vietnamese</th>
+<th>Other</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>English (reference)</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>Spanish</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>Tagalog</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>What this means:</strong> each column asks “is this student in this group?” English speakers are 0 on all of them.</li>
+<li><strong>Why it helps:</strong> each slope compares one group <strong>with the reference group</strong>.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Regression with dummy variables.</strong> R makes the dummies for you when the predictor is a factor. Set the reference group with <code>relevel()</code>:</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>dl <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;help_intent&quot;</span>, <span class="st">&quot;home_language&quot;</span>)])</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>dl<span class="sc">$</span>home_language <span class="ot">&lt;-</span> <span class="fu">relevel</span>(<span class="fu">factor</span>(dl<span class="sc">$</span>home_language), <span class="at">ref =</span> <span class="st">&quot;English&quot;</span>)</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">coef</span>(<span class="fu">summary</span>(<span class="fu">lm</span>(help_intent <span class="sc">~</span> home_language, <span class="at">data =</span> dl))), <span class="dv">3</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>                        Estimate Std. Error t value
+(Intercept)                4.813      0.096  50.052
+home_languageOther        -0.020      0.196  -0.103
+home_languageSpanish      -0.049      0.138  -0.355
+home_languageTagalog      -0.247      0.193  -1.276
+home_languageVietnamese   -0.043      0.192  -0.222
+                        Pr(&gt;|t|)
+(Intercept)                0.000
+home_languageOther         0.918
+home_languageSpanish       0.723
+home_languageTagalog       0.202
+home_languageVietnamese    0.824</code></pre>
+<ul>
+<li><strong>What this means:</strong> the intercept (4.81) is the English speakers’ mean willingness. Each other row is that group’s mean <strong>minus</strong> the English mean; all are small and none is significant.</li>
+<li><strong>To test the whole category at once</strong>, use <code>anova(lm(help_intent ~ home_language, data = dl))</code>: F = 0.42, p-value = 0.79. Language doesn’t predict willingness.</li>
+</ul>
+</div>
+</div>
+<details class="check">
+<summary>
+A categorical predictor has 4 groups. How many dummy variables does the regression need?
+</summary>
+<div>
+3: one for each group except the reference group.
+</div>
+</details>
+<h2 id="page-15-how-to-report-multiple-regression"><span class="secno">6.15</span> Page 15: How to report multiple regression<a class="hlink" href="#page-15-how-to-report-multiple-regression" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Report three things: the <strong>overall model</strong>, <strong>each predictor</strong>, and the <strong>checks</strong>.</p>
+<blockquote>
+<p>A multiple regression predicted willingness to seek help from stigma, family support and condition. The model was significant, <em>F</em>(3, 531) = 45.92, <em>p</em> &lt; .001, <em>R</em>² = .21, adjusted <em>R</em>² = .20. Higher stigma predicted lower willingness, <em>b</em> = −0.72, 95% CI [−0.87, −0.58], <em>p</em> &lt; .001, and CRMHL students were more willing than control students, <em>b</em> = 0.29, 95% CI [0.09, 0.50], <em>p</em> = .005. Family support did not add significantly, <em>b</em> = 0.09, <em>p</em> = .22. Residual diagnostics showed no influential cases or assumption violations.</p>
+</blockquote>
+</div>
+<div class="qstep">
+<p>With several predictors, a <strong>table</strong> is clearer:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Predictor</th>
+<th><em>b</em></th>
+<th>95% CI</th>
+<th>SE</th>
+<th><em>t</em></th>
+<th><em>p</em></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Intercept</td>
+<td>6.22</td>
+<td>[5.52, 6.92]</td>
+<td>0.36</td>
+<td>17.48</td>
+<td>&lt; .001</td>
+</tr>
+<tr class="even">
+<td>Stigma</td>
+<td>−0.72</td>
+<td>[−0.87, −0.58]</td>
+<td>0.07</td>
+<td>−9.78</td>
+<td>&lt; .001</td>
+</tr>
+<tr class="odd">
+<td>Family support</td>
+<td>0.09</td>
+<td>[−0.05, 0.23]</td>
+<td>0.07</td>
+<td>1.22</td>
+<td>.22</td>
+</tr>
+<tr class="even">
+<td>CRMHL</td>
+<td>0.29</td>
+<td>[0.09, 0.50]</td>
+<td>0.10</td>
+<td>2.82</td>
+<td>.005</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Why it helps:</strong> readers can see every predictor’s size, precision and significance at a glance.</li>
+</ul>
+</div>
+</div>
+<details class="check">
+<summary>
+Which three parts belong in a regression write-up?
+</summary>
+<div>
+The overall model (F, p, R²), each predictor (b, CI, p) and the diagnostic checks.
+</div>
+</details>
+<h2 id="do-it-in-r"><span class="secno">6.16</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(help_intent <span class="sc">~</span> stigma_post <span class="sc">+</span> family_support <span class="sc">+</span> condition, <span class="at">data =</span> d)</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+Call:
+lm(formula = help_intent ~ stigma_post + family_support + condition, 
+    data = d)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-4.1078 -0.8075 -0.0084  0.8517  2.8286 
+
+Coefficients:
+               Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)     6.22073    0.35593  17.478  &lt; 2e-16 ***
+stigma_post    -0.72139    0.07376  -9.780  &lt; 2e-16 ***
+family_support  0.08681    0.07141   1.216  0.22466    
+conditionCRMHL  0.29421    0.10433   2.820  0.00498 ** 
+---
+Signif. codes:  
+0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
+
+Residual standard error: 1.157 on 531 degrees of freedom
+Multiple R-squared:  0.206, Adjusted R-squared:  0.2015 
+F-statistic: 45.92 on 3 and 531 DF,  p-value: &lt; 2.2e-16</code></pre>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">predict</span>(fit, <span class="at">newdata =</span> <span class="fu">data.frame</span>(<span class="at">stigma_post =</span> <span class="dv">3</span>, <span class="at">family_support =</span> <span class="fl">3.5</span>, <span class="at">condition =</span> <span class="st">&quot;CRMHL&quot;</span>),</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>        <span class="at">interval =</span> <span class="st">&quot;prediction&quot;</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>       fit      lwr      upr
+1 4.654597 2.376511 6.932683</code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li><code>lm(outcome ~ predictor1 + predictor2 + ..., data = d)</code> fits a linear regression. <code>d</code> holds students with no missing values on these variables.</li>
+<li><code>summary(fit)</code> prints the coefficients (<code>Estimate</code>), their SEs, <em>t</em> (the t-test value) and <em>p</em> (the p-value) values, R², adjusted R² and the overall F-test.</li>
+<li><code>predict(..., interval = "prediction")</code> predicts one new student and gives a 95% prediction interval. Use <code>interval = "confidence"</code> for the average of such students.</li>
+<li><code>plot(fit)</code> draws the assumption-checking plots.</li>
+</ul>
+</div>
+<h2 id="summary"><span class="secno">6.17</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>A straight line is an <strong>intercept</strong> plus a <strong>slope</strong>; regression finds the line with the smallest squared misses (<strong>least squares</strong>).</li>
+<li><strong>Goodness of fit:</strong> R² (share explained), the F-test (better than the mean?), adjusted R² and AIC (rewarding simpler models).</li>
+<li><strong>Each predictor:</strong> its slope, t-test (b ÷ SE) and confidence interval. Standardized betas compare predictors on one ruler.</li>
+<li><strong>Methods:</strong> forced entry or hierarchical entry by theory; compare models with <code>anova(m1, m2)</code>. Avoid stepwise for testing ideas.</li>
+<li><strong>Accuracy:</strong> standardized residuals (about 5% beyond ±2), Cook’s distance (above 1), leverage and DFBeta; Durbin–Watson for independence, VIF for multicollinearity and the four <code>plot(model)</code> panels for the residuals. If assumptions fail, bootstrap the slopes.</li>
+<li><strong>Generalization:</strong> cross-validate, and have enough people (about 50 + 8k for the model, 104 + k per predictor).</li>
+<li><strong>Categories</strong> enter as <strong>dummy variables</strong> (one per group except the reference).</li>
+</ul>
+<div class="qnext">
+<p><strong>Next chapter:</strong> Chapter 7 shows how to find the link between two variables while holding a third steady (partial correlation).</p>
+<p><a href="07-partial-correlation.html">Go to Chapter 7 →</a></p>
+</div>
+<h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Correlation (r)</dt><dd>A number from −1 to +1 for the strength and direction of a straight-line relationship.</dd></div><div><dt>Spearman's rho</dt><dd>A correlation computed on ranks; works for any steadily rising or falling pattern.</dd></div><div><dt>Regression line</dt><dd>ŷ = b₀ + b₁x, the line used to predict y from x.</dd></div><div><dt>Intercept (b₀)</dt><dd>The prediction when every predictor is 0.</dd></div><div><dt>Slope (b₁)</dt><dd>How much the prediction changes when the predictor goes up by 1.</dd></div><div><dt>Residual</dt><dd>Real value minus predicted value: the miss.</dd></div><div><dt>Least squares</dt><dd>Choosing the line that makes the sum of squared residuals as small as possible.</dd></div><div><dt>Multiple regression</dt><dd>Regression with several predictors; each slope holds the others constant.</dd></div><div><dt>Dummy variable</dt><dd>A 0/1 variable standing for a category.</dd></div><div><dt>R²</dt><dd>The share of variation in the outcome explained by the model.</dd></div><div><dt>Adjusted R²</dt><dd>R² with a penalty for predictors that don't help.</dd></div><div><dt>Homoscedasticity</dt><dd>Equal spread of residuals all along the line.</dd></div><div><dt>Multicollinearity / VIF</dt><dd>Predictors overlapping so much that their effects can't be separated; VIF measures it.</dd></div><div><dt>Prediction interval</dt><dd>A range for one new person's score; wider than a confidence interval for the average.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>A slope of −0.6 for stigma means…?</summary><div>Each 1-point increase in stigma predicts a 0.6-point decrease in the outcome.</div></details><details class="recall"><summary>What does least squares minimize?</summary><div>The sum of squared residuals.</div></details><details class="recall"><summary>With one predictor, how are R² and r related?</summary><div>R² = r².</div></details><details class="recall"><summary>What changes about a slope's meaning in multiple regression?</summary><div>It's the effect holding the other predictors constant.</div></details><details class="recall"><summary>What does LINE stand for?</summary><div>Linearity, Independence, Normal residuals, Equal variance.</div></details><details class="recall"><summary>Which is wider: a confidence or a prediction interval?</summary><div>Prediction: one person varies more than an average.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "r = \u22120.6 between screen time and sleep. This means:", "o": ["Screen time causes less sleep", "Students with more screen time tend to sleep less", "60% of students sleep less"], "a": 1, "w": "r describes an association. Causation needs a design that rules out other explanations."}, {"q": "r = 0.5. What share of variance is shared?", "o": ["5%", "25%", "50%"], "a": 1, "w": "r\u00b2 = 0.5\u00b2 = 0.25, or 25%."}, {"q": "A scatterplot shows a clear U shape, and r \u2248 0. The right conclusion is:", "o": ["The variables are unrelated", "There's a strong nonlinear relationship r can't capture", "The data contain errors"], "a": 1, "w": "Pearson's r only measures straight-line association."}, {"q": "\u0177 = 20 + 5x. Predict y when x = 7.", "o": ["27", "55", "140"], "a": 1, "w": "20 + 5 \u00d7 7 = 55."}, {"q": "In a multiple regression, the coefficient for sleep means:", "o": ["The correlation between sleep and attention", "The change in attention per hour of sleep, holding other predictors constant", "The share of variance sleep explains"], "a": 1, "w": "Each coefficient is a partial effect, with the other predictors held fixed."}, {"q": "R\u00b2 = 0.36 means:", "o": ["36% of points are on the line", "The model explains 36% of the variance in y", "r = 0.36"], "a": 1, "w": "R\u00b2 is the share of outcome variance explained. In simple regression, r = \u00b10.6 here."}, {"q": "A case has very high leverage but lies right on the regression line. Its Cook's distance will be:", "o": ["Large", "Small", "Exactly 1"], "a": 1, "w": "Cook's distance needs a large residual as well as leverage. On the line, the residual is near zero."}, {"q": "A predictor has VIF = 9. Its standard error is inflated by a factor of about:", "o": ["3", "9", "81"], "a": 0, "w": "The SE is inflated by \u221aVIF = 3."}, {"q": "Model A has AIC 1715.6 and model B has AIC 1687.4. Which is preferred?", "o": ["A", "B", "Can't tell without p-values"], "a": 1, "w": "Lower AIC is better, and a difference of 28 is large."}, {"q": "Why is stepwise selection risky for testing a program's effect?", "o": ["It's too slow", "It ignores the research question and can drop the effect of interest, with distorted p-values", "It always includes too many predictors"], "a": 1, "w": "Selection by p-values capitalizes on chance and knows nothing about causal structure."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Fit the line", "ask": "Fit intention on family support and read the slope.", "task": "<p><code>lm(outcome ~ predictor, data)<\/code>, then <code>coef()<\/code>.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nfit <- lm(help_intent ~ ___, data = survey)\nround(coef(fit), 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nfit <- lm(help_intent ~ family_support, data = survey)\nround(coef(fit), 3)\n", "check": "\nif (!exists(\"fit\") || !(\"family_support\" %in% names(coef(fit)))) \"Use family_support as the predictor.\" else TRUE\n", "hint": "The predictor goes after the <code>~<\/code>.", "win": "Intercept 4.00, slope 0.21."}, {"title": "Predict a student", "ask": "What does the model predict for a student with support = 5?", "task": "<p><code>predict()<\/code> needs a data frame with the predictor column.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nfit <- lm(help_intent ~ family_support, data = survey)\npred5 <- predict(fit, newdata = data.frame(family_support = ___))\nround(pred5, 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nfit <- lm(help_intent ~ family_support, data = survey)\npred5 <- predict(fit, newdata = data.frame(family_support = 5))\nround(pred5, 3)\n", "check": "\nif (!exists(\"pred5\") || abs(pred5 - (4.00102 + 5 * 0.213999)) > 0.001) \"Predict for family_support = 5.\" else TRUE\n", "hint": "Put 5 in the blank.", "win": "About 5.07: 4.00 + 5 \u00d7 0.21."}, {"title": "Holding things constant", "ask": "Add the program and baseline stigma. What happens to the support slope?", "task": "<p>Add predictors with <code>+<\/code>. Compare the family_support coefficient with Challenge 1.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nfit2 <- lm(help_intent ~ family_support + stigma_pre + ___, data = survey)\nround(coef(fit2), 3)\nround(summary(fit2)$r.squared, 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nfit2 <- lm(help_intent ~ family_support + stigma_pre + condition, data = survey)\nround(coef(fit2), 3)\nround(summary(fit2)$r.squared, 3)\n", "check": "\nif (!exists(\"fit2\") || !(\"conditioncontrol\" %in% names(coef(fit2)))) \"Add condition as the third predictor.\" else TRUE\n", "hint": "The program variable is <code>condition<\/code>.", "win": "The support slope drops to 0.12, and R\u00b2 rises from 0.01 to 0.09. Control schools score 0.56 lower, holding the rest constant."}, {"title": "R\u00b2 and the typical miss", "ask": "Give me R\u00b2 and the residual standard error.", "task": "<p><code>summary(fit)<\/code> stores both: <code>$r.squared<\/code> and <code>$sigma<\/code>.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nfit <- lm(help_intent ~ family_support + stigma_pre + condition, data = survey)\ns <- summary(fit)\nmiss <- s$___\nround(c(R2 = s$r.squared, typical_miss = miss), 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nfit <- lm(help_intent ~ family_support + stigma_pre + condition, data = survey)\ns <- summary(fit)\nmiss <- s$sigma\nround(c(R2 = s$r.squared, typical_miss = miss), 3)\n", "check": "\nif (!exists(\"miss\") || !exists(\"fit\") || !is.numeric(miss) || abs(miss - summary(fit)$sigma) > 1e-12) \"Pull out sigma from the summary.\" else TRUE\n", "hint": "The residual standard error is called <code>sigma<\/code>.", "win": "R\u00b2 \u2248 0.09 and a typical miss of about 1.2 points on a 1\u20137 scale."}, {"title": "Residual plot", "ask": "Do the leftovers have a pattern?", "task": "<p>Plot residuals against fitted values. You want a shapeless cloud around zero.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nfit <- lm(help_intent ~ family_support + stigma_pre + condition, data = survey)\nr <- ___(fit)\nplot(fitted(fit), r, pch = 16, col = \"#1d7a4c66\",\n     xlab = \"Fitted values\", ylab = \"Residuals\")\nabline(h = 0, lty = 2)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nfit <- lm(help_intent ~ family_support + stigma_pre + condition, data = survey)\nr <- resid(fit)\nplot(fitted(fit), r, pch = 16, col = \"#1d7a4c66\",\n     xlab = \"Fitted values\", ylab = \"Residuals\")\nabline(h = 0, lty = 2)\n", "check": "\nif (!exists(\"r\") || !exists(\"fit\") || !isTRUE(all.equal(r, resid(fit)))) \"Use resid() to get the residuals.\" else TRUE\n", "hint": "The function for residuals is <code>resid()<\/code>.", "win": "Diagonal stripes come from the 1\u20137 scale's whole numbers; otherwise no clear curve."}, {"title": "Confidence vs. prediction interval", "ask": "For a new CRMHL student with support 4 and stigma 3: how sure are we?", "task": "<p>Compare <code>interval = \"confidence\"<\/code> (the average student like this) with <code>\"prediction\"<\/code> (one student).<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nfit <- lm(help_intent ~ family_support + stigma_pre + condition, data = survey)\nnew <- data.frame(family_support = 4, stigma_pre = 3, condition = \"CRMHL\")\nci <- predict(fit, new, interval = \"confidence\")\npi <- predict(fit, new, interval = \"___\")\nround(rbind(confidence = ci, prediction = pi), 2)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nfit <- lm(help_intent ~ family_support + stigma_pre + condition, data = survey)\nnew <- data.frame(family_support = 4, stigma_pre = 3, condition = \"CRMHL\")\nci <- predict(fit, new, interval = \"confidence\")\npi <- predict(fit, new, interval = \"prediction\")\nround(rbind(confidence = ci, prediction = pi), 2)\n", "check": "\nif (!exists(\"pi\") || !is.matrix(pi) || (pi[1, \"upr\"] - pi[1, \"lwr\"]) < 3) \"Ask for interval = \\\"prediction\\\".\" else TRUE\n", "hint": "The word is <code>\"prediction\"<\/code>.", "win": "The average is pinned down to a few tenths; one student could land anywhere in a range almost 5 points wide."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/05-pearson-correlation.html"><span class="chev">‹</span><span><small>previous</small>5. Pearson correlation</span></a><a class="right-next" href="../chapters/07-partial-correlation.html"><span><small>next</small>7. Partial correlation</span><span class="chev">›</span></a></nav>
+<footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-an-introduction-to-regression-some-important-information-about-straight-lines">6.1 Page 1: An introduction to regression: some important information about straight lines</a></li><li><a href="#page-2-the-method-of-least-squares">6.2 Page 2: The method of least squares</a></li><li><a href="#page-3-reading-the-line-1-point-more">6.3 Page 3: Reading the line: 1 point more</a></li><li><a href="#page-4-the-intercept-and-using-the-model">6.4 Page 4: The intercept, and using the model</a></li><li><a href="#page-5-assessing-the-goodness-of-fit-sums-of-squares-r-and-r²">6.5 Page 5: Assessing the goodness of fit: sums of squares, R and R²</a></li><li><a href="#page-6-assessing-individual-predictors-and-the-general-procedure-in-r">6.6 Page 6: Assessing individual predictors, and the general procedure in R</a></li><li><a href="#page-7-multiple-regression-the-basics">6.7 Page 7: Multiple regression: the basics</a></li><li><a href="#page-8-reading-every-coefficient">6.8 Page 8: Reading every coefficient</a></li><li><a href="#page-9-multiple-regression-fit-parsimony-and-methods">6.9 Page 9: Multiple regression: fit, parsimony and methods</a></li><li><a href="#page-10-comparing-models-and-standardized-betas">6.10 Page 10: Comparing models, and standardized betas</a></li><li><a href="#page-11-how-accurate-is-my-model-outliers-and-influential-cases">6.11 Page 11: How accurate is my model? Outliers and influential cases</a></li><li><a href="#page-12-testing-the-models-assumptions-and-what-to-do-if-they-fail">6.12 Page 12: Testing the model’s assumptions, and what to do if they fail</a></li><li><a href="#page-13-generalization-will-the-model-work-on-new-students">6.13 Page 13: Generalization: will the model work on new students?</a></li><li><a href="#page-14-categorical-predictors-dummy-coding">6.14 Page 14: Categorical predictors: dummy coding</a></li><li><a href="#page-15-how-to-report-multiple-regression">6.15 Page 15: How to report multiple regression</a></li><li><a href="#do-it-in-r">6.16 Do it in R</a></li><li><a href="#summary">6.17 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+</div></div></div>
+<div id="scrim" hidden></div>
+<div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
+<script src="../assets/book.js" defer></script>
+</body></html>

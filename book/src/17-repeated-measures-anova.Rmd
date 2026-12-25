@@ -1,0 +1,271 @@
+```{r setup, include=FALSE}
+source("../book/src/_illus.R")
+```
+Did CRMHL students' stigma drop after the program, and did it **stay** down six months later? When the **same people** are measured three or more times, you need **repeated-measures ANOVA**. It's more sensitive than comparing separate groups, but it comes with one extra assumption: **sphericity**.
+
+::: {.qnote}
+**The whole chapter in one breath:** repeated-measures ANOVA removes the differences **between** people and tests whether the means change across conditions or times. Check **sphericity** with epsilon and correct the degrees of freedom (Greenhouse–Geisser), or use a multilevel model, which doesn't need it. Report the corrected F and generalized η².
+:::
+
+::: {.qprev}
+Chapters 13–16 compared groups of different people. Chapter 17 measures the same people repeatedly.
+:::
+
+::: {.qkey}
+| Word or symbol | In plain words |
+|---|---|
+| repeated measures (within subjects) | the same people measured under every condition or at every time. |
+| sphericity | the differences between every pair of conditions have about the same spread. |
+| epsilon (ε) | how far from sphericity the data are: 1 = perfect; lower = worse. |
+| Greenhouse–Geisser correction | shrinks the degrees of freedom by ε to fix a sphericity violation. |
+| SS~W~ (within-participant) | spread of each person's scores around their own mean. |
+| generalized η² (ges) | an effect size that can be compared across designs. |
+:::
+
+::: {.qproblem}
+**Did CRMHL students' stigma change over time, and did the change last?** We'll analyze stigma before, after and 6 months later for the same students.
+:::
+
+## Page 1: Introduction to repeated-measures designs
+
+:::: {.qpage}
+```{r n16_data, include=FALSE}
+fu16 <- read.csv("school_followup.csv")
+w16 <- na.omit(merge(survey[, c("student_id", "condition", "stigma_pre", "stigma_post")], fu16, by = "student_id"))
+w16 <- w16[w16$condition == "CRMHL", ]
+l16 <- data.frame(id = factor(rep(w16$student_id, 3)),
+                  time = factor(rep(c("Before", "After", "Later"), each = nrow(w16)), levels = c("Before", "After", "Later")),
+                  stigma = c(w16$stigma_pre, w16$stigma_post, w16$stigma_followup))
+```
+
+::: {.qstep}
+In a **repeated-measures** design, every person is measured under **every** condition. Here: `r nrow(w16)` CRMHL students, each measured **before** the program, right **after**, and **later** (6 months on).
+
+- **What this means:** each student is compared with themselves, like the paired t-test (Chapter 12) but with three or more measurements.
+- **Why it helps:** differences between students (some always hold more stigma) drop out of the error, so the test is more sensitive and needs fewer people.
+:::
+
+::: {.qstep}
+**Entering the data.** Data usually arrive **wide** (one row per student, one column per time). Most R tools need **long** format (one row per student per time):
+
+```{r n16_long}
+head(w16[, c("student_id", "stigma_pre", "stigma_post", "stigma_followup")], 3)   # wide
+head(l16[order(l16$id), ], 6)                                                     # long
+```
+
+- **What this means:** 3 measurements per student → 3 rows per student in long format. `tidyr::pivot_longer()` does the reshaping in one line.
+:::
+
+::: {.qstep}
+**Exploring the data:**
+
+```{r n16_plot, fig.height=2.6}
+ggplot(l16, aes(time, stigma, group = 1)) + stat_summary(fun = mean, geom = "line", colour = blue, linewidth = 1.2) +
+  stat_summary(fun.data = mean_cl_normal, geom = "pointrange", colour = blue) + labs(x = NULL, y = "Mean stigma (1–5)")
+```
+
+- **What this means:** stigma dropped after the program and rose only slightly by the follow-up. (These error bars include differences between students, so they overstate the uncertainty; see Chapter 12.)
+:::
+::::
+
+<details class="check"><summary>30 students are each measured at 4 times. How many rows does the long-format data have?</summary><div>30 × 4 = 120.</div></details>
+
+## Page 2: The assumption of sphericity
+
+:::: {.qpage}
+::: {.qstep}
+**What is sphericity?** Take every pair of times and work out each student's **difference** (after − before, later − after, later − before). Sphericity means those differences all have about the **same spread** (variance).
+
+```{r n16_vardiff}
+c(after_minus_before = var(w16$stigma_post - w16$stigma_pre),
+  later_minus_after  = var(w16$stigma_followup - w16$stigma_post),
+  later_minus_before = var(w16$stigma_followup - w16$stigma_pre))
+```
+
+- **What this means:** the variances are very different (about `r f(var(w16$stigma_followup - w16$stigma_post), 2)` up to `r f(var(w16$stigma_followup - w16$stigma_pre), 2)`), so sphericity is clearly broken. Students changed by different amounts from before to after, but barely changed between after and later.
+- **Why it matters:** like a ruler whose markings are evenly spaced at one end and stretched at the other, the F-test misjudges how much information it has.
+:::
+
+::: {.qstep}
+**How is sphericity measured?**
+
+- **Mauchly's test** tests it (p-value below .05 = violated). **Watch out:** it over-flags in big samples, misses problems in small ones and breaks down with non-normal data, so don't rely on it alone.
+- **Epsilon (ε)** measures **how severe** the violation is. 1 = perfect sphericity; the lowest possible is 1 ÷ (number of conditions − 1), here 0.5.
+  - **Greenhouse–Geisser ε:** the most common estimate; slightly conservative.
+  - **Huynh–Feldt ε:** slightly more liberal.
+:::
+
+::: {.qstep}
+**What is the effect of violating sphericity?** The F-test acts as if it had more information than it does, so it raises **too many false alarms**. The bigger the violation, the worse.
+
+**What do you do?**
+
+1. **Correct the degrees of freedom:** multiply both df by ε (Greenhouse–Geisser). R's afex package does this by default. A common guide: use Greenhouse–Geisser when ε is below about .75, Huynh–Feldt when it's above.
+2. **Use a multilevel model** (next pages), which doesn't assume sphericity.
+3. **Use a multivariate test (MANOVA)**, which also doesn't assume it.
+:::
+::::
+
+<details class="check"><summary>Greenhouse–Geisser ε = 0.98. Is sphericity a problem?</summary><div>No: ε close to 1 means the data are close to sphericity, so the correction barely changes anything.</div></details>
+
+## Page 3: Theory of one-way repeated-measures ANOVA
+
+:::: {.qpage}
+```{r n16_toy, include=FALSE}
+toy16 <- data.frame(id = factor(rep(1:5, 3)), time = factor(rep(c("T1", "T2", "T3"), each = 5)),
+                    score = c(8, 9, 6, 5, 7,  6, 8, 4, 4, 5,  5, 6, 3, 3, 3))
+gm16 <- mean(toy16$score); pm16 <- tapply(toy16$score, toy16$id, mean); tm16 <- tapply(toy16$score, toy16$time, mean)
+SST <- sum((toy16$score - gm16)^2); SSB <- 3 * sum((pm16 - gm16)^2); SSW <- SST - SSB
+SSM <- 5 * sum((tm16 - gm16)^2); SSR <- SSW - SSM
+```
+
+::: {.qstep}
+A small example: 5 students rate their stress at 3 times. Scores: T1 = 8, 9, 6, 5, 7; T2 = 6, 8, 4, 4, 5; T3 = 5, 6, 3, 3, 3.
+
+**The total sum of squares (SS~T~):** every score's squared distance from the grand mean (`r f(gm16)`): **`r f(SST)`**.
+
+**The between-participant sum of squares (SS~B~):** how much the **students' own averages** differ: `r f(SSB)`. **What this means:** individual differences (some students are just more stressed).
+:::
+
+::: {.qstep}
+**The within-participant sum of squares (SS~W~)** = SS~T~ − SS~B~ = `r f(SSW)`: each score's distance from **that student's own** mean. **What this means:** how much students change across the times. It splits in two:
+
+- **The model sum of squares (SS~M~):** how far the **time** means are from the grand mean: `r f(SSM)`. **What this means:** the change we're testing.
+- **The residual sum of squares (SS~R~)** = SS~W~ − SS~M~ = `r f(SSR)`: changes that differ from student to student. **What this means:** noise.
+- **Why it helps:** SS~B~ is removed from the noise entirely. That's what makes repeated measures so sensitive.
+:::
+
+::: {.qstep}
+**The mean squares and the F-ratio:**
+
+- MS~M~ = SS~M~ ÷ (conditions − 1) = `r f(SSM)` ÷ 2 = `r f(SSM / 2)`
+- MS~R~ = SS~R~ ÷ [(conditions − 1)(people − 1)] = `r f(SSR)` ÷ 8 = `r f(SSR / 8, 3)`
+- **F = MS~M~ ÷ MS~R~ = `r f((SSM / 2) / (SSR / 8), 1)`**
+
+```{r n16_toyaov}
+summary(aov(score ~ time + Error(id / time), data = toy16))
+```
+
+- **What this means:** R agrees: the change over time is large compared with the student-to-student noise in that change.
+:::
+
+::: {.qformula}
+$$SS_T = SS_B + SS_W, \qquad SS_W = SS_M + SS_R, \qquad F = \frac{SS_M / (k - 1)}{SS_R / [(k - 1)(n - 1)]}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $k$ | number of conditions or times | 3 |
+| $n$ | number of people | 5 |
+:::
+::::
+
+<details class="check"><summary>Why does removing SS_B make a repeated-measures test more sensitive than a between-groups test?</summary><div>Because differences between people no longer count as noise; only inconsistent changes within people do.</div></details>
+
+## Page 4: One-way repeated-measures ANOVA in R
+
+:::: {.qpage}
+::: {.qstep}
+**Packages:** **afex** (`aov_ez()`, which applies the sphericity correction automatically), **emmeans** (contrasts and follow-ups), **lme4**/**lmerTest** (the multilevel alternative).
+
+```{r n16_afex, message=FALSE}
+library(afex)
+rm16 <- aov_ez(id = "id", dv = "stigma", data = l16, within = "time")
+rm16
+summary(rm16)$pval.adjustments[, c("GG eps", "HF eps")]
+```
+
+- **What R gives you:** F with Greenhouse–Geisser-corrected df (`r f(rm16$anova_table$"num Df", 2)` and `r f(rm16$anova_table$"den Df", 1)` instead of 2 and `r 2 * (nrow(w16) - 1)`), and ε ≈ `r f(summary(rm16)$pval.adjustments[1, "GG eps"])`.
+- **What this means:** even after the correction, stigma clearly changed over time (p-value < .001). The **ges** column (generalized η² = `r f(rm16$anova_table$ges, 3)`) is the effect size.
+:::
+
+::: {.qstep}
+**Choosing contrasts.** With times, two natural follow-ups:
+
+```{r n16_contr}
+library(emmeans)
+pairs(emmeans(rm16, ~ time), adjust = "holm")   # every pair of times
+contrast(emmeans(rm16, ~ time), "poly")         # linear and quadratic trends
+```
+
+- **What this means:** stigma fell from before to after, rose slightly from after to later, and was still well below its starting point later. The strong **quadratic** trend is that "drop, then level off" shape.
+:::
+
+::: {.qstep}
+**Two ways to analyse repeated measures.** The multilevel model (Chapter 27) treats each student as having their own starting level and needs no sphericity:
+
+```{r n16_lmer, message=FALSE}
+m0 <- lme4::lmer(stigma ~ 1 + (1 | id), data = l16, REML = FALSE)
+m1 <- lme4::lmer(stigma ~ time + (1 | id), data = l16, REML = FALSE)
+anova(m0, m1)
+```
+
+- **What this means:** adding time improves the model enormously (χ²(2) = `r f(anova(m0, m1)$Chisq[2], 1)`, p-value < .001). Same conclusion, no sphericity assumption, and it copes with students who missed a time point.
+- **Robust options:** a rank-based **Friedman** test (Chapter on non-parametric tests) or trimmed-mean methods (WRS2's `rmanova()`).
+:::
+
+::: {.qstep}
+**Reporting a one-way repeated-measures ANOVA:**
+
+> Mauchly's test indicated that sphericity was violated, so degrees of freedom were corrected with Greenhouse–Geisser estimates (ε = `r nz(summary(rm16)$pval.adjustments[1, "GG eps"], 2)`). CRMHL students' stigma changed over time, *F*(`r f(rm16$anova_table$"num Df", 2)`, `r f(rm16$anova_table$"den Df", 1)`) = `r f(rm16$anova_table$F)`, *p* < .001, η²~G~ = `r nz(rm16$anova_table$ges, 2)`. Holm-corrected comparisons showed stigma fell from before to after the program and stayed below its starting level six months later.
+:::
+::::
+
+<details class="check"><summary>Which analysis of repeated measures doesn't assume sphericity and handles missing time points?</summary><div>A multilevel (mixed-effects) model.</div></details>
+
+## Page 5: Factorial repeated-measures designs
+
+:::: {.qpage}
+```{r n16_fdata, include=FALSE}
+set.seed(16)
+nn <- 30; fr <- expand.grid(id = factor(1:nn), format = c("Paper", "Screen"), length = c("Short", "Long"))
+pers <- rnorm(nn, 0, 1.2)
+fr$recall <- round(7 + pers[as.integer(fr$id)] - 0.4 * (fr$format == "Screen") - 1 * (fr$length == "Long") - 0.9 * (fr$format == "Screen" & fr$length == "Long") + rnorm(nrow(fr), 0, 0.8), 1)
+```
+
+::: {.qstep}
+A **factorial repeated-measures** design has **two or more within-person factors**. Our survey only has one (time), so here is a small made-up example: `r nn` students each read **four** texts: paper or screen × short or long, then recall what they read.
+
+- **What this means:** every student does every combination, so both factors and their interaction are tested within people.
+:::
+
+::: {.qstep}
+**Entering and exploring the data** (long format: one row per student per combination):
+
+```{r n16_fexplore, fig.height=2.6}
+head(fr, 4)
+ggplot(fr, aes(length, recall, colour = format, group = format)) + stat_summary(fun = mean, geom = "line", linewidth = 1.2) +
+  stat_summary(fun = mean, geom = "point", size = 2.5) + scale_colour_manual(values = c(blue, orange)) + labs(x = NULL, y = "Mean recall", colour = NULL)
+```
+:::
+
+::: {.qstep}
+**Factorial repeated-measures ANOVA:**
+
+```{r n16_faov, message=FALSE}
+frm <- afex::aov_ez(id = "id", dv = "recall", data = fr, within = c("format", "length"))
+frm
+```
+
+- **What this means:** each effect is tested against its **own** error term (how consistently students show that effect). Here, long texts are recalled worse, screens are worse, and the screen penalty is **bigger for long texts** (the interaction).
+- **Sphericity:** with only 2 levels per factor, sphericity can't be violated (there's only one difference), so no correction is needed.
+- **As a GLM:** the same model is a multilevel regression, `lmer(recall ~ format * length + (1 | id))`.
+- **Robust option:** bootstrap the effects, or use WRS2's trimmed-mean methods.
+:::
+::::
+
+<details class="check"><summary>A within-subjects factor has only 2 levels. Do you need to check sphericity for it?</summary><div>No. With 2 levels there's only one set of differences, so sphericity always holds.</div></details>
+
+## Summary
+
+- In **repeated-measures** designs every person is measured under every condition; differences **between** people (SS~B~) are removed from the error, so tests are more sensitive.
+- SS~T~ = SS~B~ + SS~W~, and SS~W~ = SS~M~ (the effect) + SS~R~ (inconsistent change). F = MS~M~ ÷ MS~R~.
+- **Sphericity:** the differences between every pair of conditions have equal variance. Judge it with **epsilon**, not just Mauchly's test, and correct the df with **Greenhouse–Geisser** (or Huynh–Feldt when ε > .75).
+- Alternatives that don't need sphericity: **multilevel models** and **MANOVA**; robust options include Friedman's test and trimmed means.
+- Follow up with corrected pairwise comparisons or **trend** contrasts; report the corrected F, ε and **generalized η²**.
+- **Factorial repeated-measures** designs test each effect against its own error term; 2-level factors never violate sphericity.
+
+::: {.qnext}
+**Next chapter:** Chapter 18 shows how to mix between-group and repeated-measures factors (mixed designs).
+
+[Go to Chapter 18 →](18-mixed-designs.html)
+:::

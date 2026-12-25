@@ -1,0 +1,640 @@
+
+Does the CRMHL program work equally well for first-generation and continuing-generation students? To answer, you need **two** grouping variables at once. **Two-way ANOVA** tests each one, and whether their effects **combine** or **interact**.
+
+::: {.qnote}
+**The whole chapter in one breath:** a two-way ANOVA splits the spread between groups into three parts: factor A, factor B and the **A × B interaction**. An interaction means one factor's effect **depends on** the other. Follow up with simple effects, read the interaction graph, and report partial η².
+:::
+
+::: {.qprev}
+Chapter 13 compared groups defined by one variable. Chapter 14 crosses two variables.
+:::
+
+::: {.qkey}
+| Word or symbol | In plain words |
+|---|---|
+| factor | a grouping variable (condition; family background). |
+| level | one group within a factor (control or CRMHL). |
+| main effect | a factor's overall effect, averaging over the other factor. |
+| interaction (A × B) | when one factor's effect depends on the level of the other. |
+| simple effect | one factor's effect within one level of the other factor. |
+| partial η² | the share of spread a factor explains, ignoring the other factors. |
+:::
+
+::: {.qproblem}
+**Does the program help first-generation students as much as continuing-generation students?** We'll test both factors and their interaction, then read the graph.
+:::
+
+## Page 1: Theory of factorial ANOVA: two factors at once
+
+:::: {.qpage}
+::: {.qstep}
+A tutoring study: students get **tutoring or not**, and they either **started behind** or were **on track**. Two factors with two levels each make **four cells**: a **2 × 2 design**.
+
+<svg class="qfig" viewBox="0 0 360 190" role="img" aria-label="A 2 by 2 grid of the four cells">
+<g font-family="Comic Neue, Comic Relief, sans-serif" font-size="14" text-anchor="middle">
+<text x="215" y="20" font-weight="700" fill="#e07b00">Tutoring?</text>
+<text x="160" y="44" fill="#646464">no</text><text x="270" y="44" fill="#646464">yes</text>
+<text x="40" y="100" font-weight="700" fill="#2f86b8">Started</text><text x="40" y="116" font-weight="700" fill="#2f86b8">…</text>
+<text x="85" y="88" fill="#646464" text-anchor="end">on track</text><text x="85" y="148" fill="#646464" text-anchor="end">behind</text>
+<rect x="105" y="55" width="110" height="55" rx="10" fill="#fff" stroke="#323232" stroke-width="2"/><rect x="215" y="55" width="110" height="55" rx="10" fill="#fff" stroke="#323232" stroke-width="2"/>
+<rect x="105" y="115" width="110" height="55" rx="10" fill="#fff" stroke="#323232" stroke-width="2"/><rect x="215" y="115" width="110" height="55" rx="10" fill="#fff" stroke="#323232" stroke-width="2"/>
+<text x="160" y="88">cell 1</text><text x="270" y="88">cell 2</text><text x="160" y="148">cell 3</text><text x="270" y="148">cell 4</text>
+</g></svg>
+:::
+
+::: {.qwhy}
+**Why a factorial (two-way) ANOVA here?**
+
+- ✔ A **number** outcome.
+- ✔ **Two grouping factors** at once (tutoring, starting point).
+- ✔ We want to know whether one factor's effect **depends on** the other (an interaction), which two separate tests can't tell you.
+:::
+
+::: {.qstep}
+Why not run two separate studies?
+
+- **Why it helps:** a factorial design answers a third question for free: **does tutoring help some students more than others?** That's called an **interaction**.
+:::
+
+::: {.qstep}
+The three questions:
+
+- **Main effect of tutoring**: does tutoring help, on average?
+- **Main effect of starting point**: do "behind" students score lower, on average?
+- **Interaction**: does tutoring's effect **depend on** where students started?
+:::
+
+
+
+::: {.qback}
+Factor 1: condition. Factor 2: generation status. Three questions: does each matter, and does the program's effect depend on generation status?
+:::
+
+::: {.qnext}
+Two factors, three questions. Next: what an interaction looks like.
+:::
+::::
+
+<details class="check"><summary>A study crosses 3 teaching methods with 2 class sizes. How many cells?</summary><div>3 × 2 = 6.</div></details>
+
+## Page 2: What an interaction looks like
+
+:::: {.qpage}
+::: {.qstep}
+Plot the four cell means with one line per group. Three possible results:
+
+
+
+![](figures/ch14-o15_p2-1.png)
+
+
+:::
+
+::: {.qstep}
+How to read the lines:
+
+- **Parallel lines** (left): tutoring adds the same 10 points for everyone. **What this means:** no interaction.
+- **Lines that converge or cross** (middle, right): the effect of tutoring **depends on** who you are. **What this means:** an interaction.
+:::
+
+::: {.qformula}
+$$y = \mu + \alpha_A + \beta_B + (\alpha\beta)_{AB} + e$$
+
+| Symbol | Means | In the tutoring study |
+|---|---|---|
+| $\mu$ | "mu": the overall average | everyone's mean score |
+| $\alpha_A$ | main effect of factor A | tutoring vs no tutoring |
+| $\beta_B$ | main effect of factor B | behind vs on track |
+| $(\alpha\beta)_{AB}$ | the interaction: an extra push only for certain combinations | tutoring helps "behind" students extra |
+| $e$ | each student's own leftover difference | noise |
+:::
+
+::: {.qnote}
+**Think of salt and sugar:** each adds flavor on its own, but how much you like extra sugar *depends on* how salty the dish already is. "It depends" = interaction.
+:::
+
+
+
+::: {.qback}
+Parallel lines would mean the program helps both groups equally; crossing lines would mean "it depends."
+:::
+
+::: {.qnext}
+We know the picture. Next: a real two-way ANOVA.
+:::
+::::
+
+<details class="check"><summary>The two lines on an interaction plot cross. What does that tell you?</summary><div>There's an interaction: the effect of one factor depends on the level of the other (even reversing direction).</div></details>
+
+## Page 3: Factorial ANOVA as regression
+
+:::: {.qpage}
+::: {.qstep}
+**Factorial designs.** Crossing two factors makes every combination a **cell**: 2 conditions × 2 backgrounds = 4 cells. Here, every student is in exactly one cell, so it's an **independent factorial design**.
+:::
+
+::: {.qstep}
+**An example with two independent variables.** Code each factor as 0/1 and add a third column: their **product**, the **interaction term**.
+
+| Cell | CRMHL (A) | first-gen (B) | A × B |
+|---|---|---|---|
+| control, continuing-gen | 0 | 0 | 0 |
+| control, first-gen | 0 | 1 | 0 |
+| CRMHL, continuing-gen | 1 | 0 | 0 |
+| CRMHL, first-gen | 1 | 1 | 1 |
+
+willingness = b~0~ + b~1~A + b~2~B + b~3~(A × B) + error
+:::
+
+::: {.qstep}
+
+
+```{.r}
+round(coef(lm(help_intent ~ condition * fg, data = survey)), 3)
+```
+
+
+
+```{.output}
+               (Intercept)             conditionCRMHL 
+                     4.333                      0.667 
+               fgfirst-gen conditionCRMHL:fgfirst-gen 
+                     0.267                     -0.159 
+```
+
+
+
+- **b~0~** (intercept): the control, continuing-gen mean.
+- **b~1~** (`conditionCRMHL`): the program effect **for continuing-gen students**.
+- **b~2~** (`fgfirst-gen`): the background difference **in control schools**.
+- **b~3~** (the interaction): how much **more** (or less) the program helps first-gen students than continuing-gen students. Here it's small (−0.16).
+- **Extending the model:** more factors add more columns and more products (Chapter 15 adds a third factor).
+:::
+::::
+
+<details class="check"><summary>In the regression version of a 2 × 2 ANOVA, which coefficient tests the interaction?</summary><div>The coefficient for the product term (A × B).</div></details>
+
+## Page 4: Two-way ANOVA: behind the scenes
+
+:::: {.qpage}
+
+
+::: {.qstep}
+A small example: 16 students, tutoring (no/yes) × prior achievement (low/high), 4 per cell. Cell means: low/no 50, low/yes 60, high/no 70, high/yes 90.
+
+**Total sum of squares (SS~T~):** every score's squared distance from the grand mean (67.5): **3532**. **What this means:** all the spread there is to explain.
+:::
+
+::: {.qstep}
+**The model sum of squares (SS~M~):** each **cell** mean's squared distance from the grand mean, times the cell size: **3500**. In a two-way ANOVA it splits into three pieces:
+
+- **SS~A~ (tutoring):** how far the tutoring means are from the grand mean: 900.
+- **SS~B~ (prior):** how far the prior-achievement means are: 2500.
+- **SS~A×B~ (interaction):** whatever cell differences are left after the two main effects: 100.
+:::
+
+::: {.qstep}
+**The residual sum of squares (SS~R~):** each student's distance from their **own cell's** mean: 32. **What this means:** differences the model can't explain.
+
+**The F-ratios:** divide each SS by its df to get a mean square, then divide by the residual mean square:
+
+
+
+```{.r}
+summary(aov(score ~ tutoring * prior, data = toy2))
+```
+
+
+
+```{.output}
+               Df Sum Sq Mean Sq F value   Pr(>F)    
+tutoring        1    900   900.0   337.5 3.75e-10 ***
+prior           1   2500  2500.0   937.5 9.24e-13 ***
+tutoring:prior  1    100   100.0    37.5 5.15e-05 ***
+Residuals      12     32     2.7                     
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+```
+
+
+
+- **What this means:** all three effects are large here. Tutoring helps, prior achievement matters, and tutoring helps the high-prior group **more** (10 points vs 20), which is the interaction.
+:::
+
+::: {.qformula}
+$$SS_T = SS_A + SS_B + SS_{A \times B} + SS_R, \qquad F_A = \frac{SS_A / df_A}{SS_R / df_R}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $df_A$, $df_B$ | levels − 1 for each factor | 1 and 1 |
+| $df_{A \times B}$ | $df_A \times df_B$ | 1 |
+| $df_R$ | people − number of cells | 16 − 4 = 12 |
+:::
+::::
+
+<details class="check"><summary>In a 3 × 2 design, how many degrees of freedom does the interaction have?</summary><div>(3 − 1) × (2 − 1) = 2.</div></details>
+
+## Page 5: Factorial ANOVA in R: procedure, data and contrasts
+
+:::: {.qpage}
+::: {.qstep}
+**Packages:** **car** (`Anova()` for Type II/III sums of squares), **emmeans** (simple effects and follow-ups), **ggplot2** (interaction plots).
+
+**General procedure:**
+
+1. **Enter the data:** long format, with one factor column per factor and one score column.
+2. **Explore:** cell means, SDs and sizes, and an interaction plot.
+3. **Choose contrasts** (and sums of squares type).
+4. **Fit the model** with `*` between the factors (main effects **and** interaction).
+5. **Interpret** the interaction first, then the main effects.
+6. **Follow up** with simple effects or post hoc tests, and **report**.
+:::
+
+::: {.qstep}
+**Exploring the data:**
+
+
+
+```{.r}
+with(survey, tapply(help_intent, list(condition, fg), mean, na.rm = TRUE))
+```
+
+
+
+```{.output}
+        continuing-gen first-gen
+control       4.333333  4.600000
+CRMHL         5.000000  5.107595
+```
+
+
+
+```{.r}
+with(survey, table(condition, fg))
+```
+
+
+
+```{.output}
+         fg
+condition continuing-gen first-gen
+  control            152       148
+  CRMHL              120       180
+```
+
+
+
+- **What this means:** CRMHL means are higher in both backgrounds, and the cells have unequal sizes, which matters for the next point.
+:::
+
+::: {.qstep}
+**Choosing contrasts and sums of squares.** With unequal cells, the order of factors changes R's default (Type I) results. Two safe options:
+
+- **Type II** (`car::Anova(fit, type = 2)`): tests each main effect after the other, assuming no interaction. Good when the interaction isn't significant.
+- **Type III** (`car::Anova(fit, type = 3)`): tests each effect after **all** others; requires **sum-to-zero contrasts**, set with `options(contrasts = c("contr.sum", "contr.poly"))`.
+- **Why it matters:** with Type III and R's default treatment contrasts, the main effects come out wrong.
+:::
+
+::: {.qnote}
+**Assumptions to check:** independence; roughly normal residuals; equal spreads in every cell. How to check each one: [Chapter 10, Exploring assumptions](10-assumptions.html).
+:::
+::::
+
+<details class="check"><summary>You want Type III sums of squares in R. What must you set first?</summary><div>Sum-to-zero contrasts, for example <code>options(contrasts = c("contr.sum", "contr.poly"))</code>.</div></details>
+
+## Page 6: Fitting and interpreting a two-way ANOVA
+
+:::: {.qpage}
+::: {.qstep}
+Willingness to seek help by **condition** and **family background**:
+
+
+
+![](figures/ch14-o15_p3-1.png)
+
+
+:::
+
+::: {.qstep}
+The lines are nearly **parallel**.
+
+- **What this means:** the program adds about 0.67 points for continuing-generation students and 0.51 for first-generation students: a similar boost for both.
+:::
+
+::: {.qstep}
+The ANOVA table agrees:
+
+- **Condition:** F(1, 531) = 29.75, p-value < .001. **What this means:** the program matters.
+- **Family background:** F (the F-test value) = 2.99, p-value = .085. **What this means:** no clear difference between first-gen and continuing-gen students overall.
+- **Interaction:** F = 0.52, p-value = .470. **What this means:** no evidence the program works differently for the two groups.
+:::
+
+::: {.qread}
+
+
+```{.output}
+              Df Sum Sq Mean Sq F value   Pr(>F)    
+condition      1   47.2   47.19  29.754 7.53e-08 ***
+fg             1    4.7    4.73   2.985   0.0846 .  
+condition:fg   1    0.8    0.83   0.522   0.4703    
+Residuals    531  842.1    1.59                     
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+65 observations deleted due to missingness
+```
+
+
+
+| R says | In plain English |
+|---|---|
+| condition: F = 29.75, Pr = 7.5e-08 | Averaging over family background, the program raised willingness. |
+| fg: F = 2.99, Pr = 0.085 | First-gen and continuing-gen students didn't clearly differ overall. |
+| condition:fg: F = 0.52, Pr = 0.470 | The program's boost was about the same for both groups (no interaction). |
+| Residuals Df = 531 | The second df for every *F*. |
+
+**In APA 7:**
+
+> A 2 (condition) × 2 (generation status) ANOVA showed a main effect of condition, *F*(1, 531) = 29.75, *p* < .001, η²~p~ = .053; no main effect of generation status, *F*(1, 531) = 2.99, *p* = .085; and no interaction, *F*(1, 531) = 0.52, *p* = .470.
+:::
+
+<!--THREE-->
+::: {.qthree}
+**📖 One finding, three steps:** does the program work differently for first-gen students?
+
+[Step 1 · What R gives you first: the interaction's F-test value]{.qthree-s}
+
+In the `condition:fg` row, F (the F-test value) = **0.52**.
+
+- **What this means:** this tests whether the program's effect **changes** depending on family background.
+- **The problem:** the number alone doesn't say what the pattern looks like.
+
+[Step 2 · Translate to the p-value]{.qthree-s}
+
+p-value **= .470**.
+
+- **What this means:** a difference in program effects this small could easily happen by luck.
+- **Why it helps:** it answers the key question: no evidence the program works differently for the two groups.
+
+[Step 3 · Translate to the four averages]{.qthree-s}
+
+Willingness: control continuing-gen 4.33, control first-gen 4.60, CRMHL continuing-gen 5.00, CRMHL first-gen 5.11.
+
+- **What this means:** the program raised willingness by roughly 0.7 points for continuing-generation students and 0.5 for first-generation students: similar gains.
+- **Why it helps:** the averages show what "no interaction" actually looks like: roughly parallel lines.
+
+:::
+<!--/THREE-->
+
+
+
+::: {.qnote}
+**Effect size:** partial η² (eta squared, an effect size) for condition is 0.053: the share of spread it explains, setting the other effects aside. Good news for equity: the program helps first-generation students just as much.
+:::
+
+::: {.qformula}
+$$\eta^2_p = \frac{SS_{\text{effect}}}{SS_{\text{effect}} + SS_{\text{error}}}$$
+
+| Symbol | Means | Here (condition) |
+|---|---|---|
+| $\eta^2_p$ | partial eta squared: share explained by one effect, setting the others aside | 0.053 |
+| $SS_{\text{effect}}$ | that effect's sum of squares | 47.2 |
+| $SS_{\text{error}}$ | the residual (within-cell) sum of squares | 842.1 |
+:::
+
+
+
+::: {.qback}
+The lines are nearly parallel: no interaction (*p* = 0.47).
+:::
+
+::: {.qnext}
+Real data done. Next: unequal groups, and what to do after a significant interaction.
+:::
+::::
+
+<details class="check"><summary>The interaction p-value is .52. What can you say?</summary><div>No evidence that the program's effect differs between first-generation and continuing-generation students.</div></details>
+
+## Page 7: Unequal groups
+
+:::: {.qpage}
+::: {.qstep}
+**The problem:** real cells rarely have equal numbers of students. Then the **order** you list factors in `aov()` changes the answer, because it uses "Type I" sums of squares.
+
+- **The fix:** use `car::Anova(..., type = 2)`, which doesn't care about order.
+:::
+
+::: {.qstep}
+**If the interaction is significant**, don't stop at the main effects: they'd hide the real story.
+
+- **What to do instead:** test **simple effects**, the effect of one factor **within each level** of the other. `emmeans` does this: "the program's effect for first-gen students" and "for continuing-gen students," separately.
+:::
+
+::: {.qnote}
+**Rule:** when lines cross, a main effect can be misleading. "Tutoring helps on average" hides "tutoring helps one group and hurts the other."
+:::
+
+
+
+::: {.qback}
+Our cells have unequal sizes, so we'd use Type II sums of squares; with no interaction, simple-effect follow-ups aren't needed.
+:::
+
+::: {.qnext}
+Groups were separate people. Next: the same people measured over time.
+:::
+::::
+
+<details class="check"><summary>Why can the order of factors change the results in aov()?</summary><div>With unequal cell sizes, aov() credits shared variance to whichever factor comes first. Type II sums of squares avoid that.</div></details>
+
+## Page 8: Simple effects analysis and post hoc tests
+
+:::: {.qpage}
+::: {.qstep}
+**Simple effects analysis** looks at one factor's effect **within each level** of the other. It's the natural follow-up to an interaction, and still informative when there isn't one.
+
+
+
+```{.r}
+library(emmeans)
+fit_lm <- lm(help_intent ~ condition * fg, data = survey)
+pairs(emmeans(fit_lm, ~ condition | fg))
+```
+
+
+
+```{.output}
+fg = continuing-gen:
+ contrast        estimate    SE  df t.ratio p.value
+ control - CRMHL   -0.667 0.165 531  -4.048  0.0001
+
+fg = first-gen:
+ contrast        estimate    SE  df t.ratio p.value
+ control - CRMHL   -0.508 0.146 531  -3.473  0.0006
+```
+
+
+
+- **What this means:** the program raised willingness by about 0.67 points for continuing-gen students and 0.51 for first-gen students, and **both** effects are significant.
+- **Why it helps:** it shows the program works in each group, not just on average.
+:::
+
+::: {.qstep}
+**Post hoc analysis.** To compare **every** cell with every other, ask emmeans for all pairs with a correction:
+
+
+
+```{.r}
+pairs(emmeans(fit_lm, ~ condition * fg), adjust = "holm")
+```
+
+
+
+```{.output}
+ contrast                                         
+ (control continuing-gen) - (CRMHL continuing-gen)
+ (control continuing-gen) - (control first-gen)   
+ (control continuing-gen) - (CRMHL first-gen)     
+ (CRMHL continuing-gen) - (control first-gen)     
+ (CRMHL continuing-gen) - (CRMHL first-gen)       
+ (control first-gen) - (CRMHL first-gen)          
+ estimate    SE  df t.ratio p.value
+   -0.667 0.165 531  -4.048  0.0003
+   -0.267 0.153 531  -1.745  0.1630
+   -0.774 0.148 531  -5.214  <.0001
+    0.400 0.163 531   2.460  0.0426
+   -0.108 0.159 531  -0.679  0.4977
+   -0.508 0.146 531  -3.473  0.0022
+
+P value adjustment: holm method for 6 tests 
+```
+
+
+
+- **What this means:** six comparisons. The significant ones compare CRMHL cells with control cells; same-condition cells don't differ.
+:::
+
+::: {.qstep}
+**Overall conclusions:** the program raises willingness; family background doesn't clearly matter; and the program's effect is similar for both groups (no interaction).
+:::
+::::
+
+<details class="check"><summary>The interaction is significant. Which follow-up tells you where the effect of factor A holds?</summary><div>A simple effects analysis: the effect of A within each level of B.</div></details>
+
+## Page 9: Interpreting interaction graphs
+
+:::: {.qpage}
+::: {.qstep}
+An **interaction graph** puts one factor on the x-axis and draws a separate line for each level of the other. The key is whether the lines are **parallel**.
+
+
+
+![](figures/ch14-n14_patterns-1.png)
+
+
+:::
+
+::: {.qstep}
+How to read each pattern:
+
+- **A, parallel lines:** the program adds the same amount for both groups. **No interaction.**
+- **B, same direction, different steepness:** the program helps both, but one group more. An interaction (**ordinal**).
+- **C, lines cross:** the program helps one group and hurts the other. A **crossover** (disordinal) interaction. Here the main effects alone would be badly misleading.
+- **D, one flat line:** the program helps only one group.
+:::
+
+::: {.qstep}
+**Plots in factorial ANOVA**, for our data:
+
+
+
+```{.r}
+ggplot(survey, aes(condition, help_intent, colour = fg, group = fg)) +
+  stat_summary(fun = mean, geom = "line", linewidth = 1.2) +
+  stat_summary(fun.data = mean_cl_normal, geom = "pointrange", position = position_dodge(0.1)) +
+  scale_colour_manual(values = c(blue, orange)) + labs(x = NULL, y = "Mean willingness", colour = NULL)
+```
+
+
+
+![](figures/ch14-n14_plot-1.png)
+
+
+
+- **What this means:** close to pattern A: nearly parallel lines, matching the non-significant interaction.
+- **Watch out:** judge interactions with the test, not just the picture; lines that look a little apart can easily be luck.
+:::
+::::
+
+<details class="check"><summary>The lines in an interaction plot cross in an X. What kind of interaction is that, and why does it matter?</summary><div>A crossover (disordinal) interaction: the effect reverses between groups, so the main effects alone would mislead.</div></details>
+
+## Page 10: Robust factorial ANOVA, effect sizes and reporting
+
+:::: {.qpage}
+::: {.qstep}
+**Robust factorial ANOVA.** If the residuals are badly non-normal or spreads differ a lot between cells:
+
+- use **robust (HC3) standard errors**: `car::Anova(fit_lm, type = 2, white.adjust = "hc3")`;
+- compare **trimmed means** with the WRS2 package (`t2way()`);
+- or **bootstrap** the effects (Chapter 21).
+
+
+
+```{.r}
+car::Anova(fit_lm, type = 2, white.adjust = "hc3")
+```
+
+
+
+```{.output .msg}
+Coefficient covariances computed by hccm()
+```
+
+
+
+```{.output}
+Analysis of Deviance Table (Type II tests)
+
+Response: help_intent
+              Df       F    Pr(>F)    
+condition      1 27.4220 2.361e-07 ***
+fg             1  2.8546    0.0917 .  
+condition:fg   1  0.5126    0.4743    
+Residuals    531                      
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+```
+
+
+
+- **What this means:** the same conclusions with robust standard errors, so unequal spreads aren't driving the result.
+:::
+
+::: {.qstep}
+**Effect sizes.** For each effect, **partial η²** = its SS ÷ (its SS + residual SS):
+
+- condition: 0.053; family background: 0.006; interaction: 0.001.
+- **What this means:** the program explains about 5% of the variance it could explain; the other two explain almost nothing.
+- **For the key comparisons,** report the difference and Cohen's *d* from the simple effects.
+:::
+
+::: {.qstep}
+**Reporting a two-way ANOVA:**
+
+> A 2 (condition) × 2 (family background) between-subjects ANOVA on willingness to seek help showed a main effect of condition, *F*(1, 531) = 29.75, *p* < .001, partial η² = .05, with CRMHL students more willing than control students. Neither the main effect of family background, *F*(1, 531) = 2.99, *p* = .085, nor the interaction, *F*(1, 531) = 0.52, *p* = .470, was significant. Simple effects showed the program raised willingness for both continuing-generation and first-generation students (both *p*s < .001).
+:::
+::::
+
+<details class="check"><summary>What does partial η² leave out of the denominator, compared with η²?</summary><div>The other effects' sums of squares: it's this effect's SS divided by (this effect's SS + residual SS).</div></details>
+
+## Summary
+
+- A **two-way ANOVA** crosses two factors and tests each **main effect** and their **interaction**. It's a regression with dummy variables and their product.
+- Behind the scenes: SS~T~ = SS~A~ + SS~B~ + SS~A×B~ + SS~R~; each F = (effect SS ÷ df) ÷ (residual SS ÷ df).
+- With unequal cells use **Type II** (or Type III with sum-to-zero contrasts) sums of squares.
+- **Interpret the interaction first.** Parallel lines = no interaction; different steepness = ordinal; crossing lines = crossover.
+- Follow up with **simple effects** (one factor within each level of the other) or corrected **post hoc** comparisons.
+- Report F, df, p and **partial η²** for each effect. Our data: a clear program effect for both backgrounds, and no interaction.
+

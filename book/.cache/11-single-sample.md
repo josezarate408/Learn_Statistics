@@ -1,0 +1,370 @@
+
+Do our students sleep enough? Do more of them seek help than the district's usual 25%? Both questions compare **one sample** with a **fixed number** from outside the data. This chapter covers the tests and intervals for that: the one-sample t-test for a mean and the one-proportion test for a percentage.
+
+::: {.qnote}
+**The whole chapter in one breath:** compare your sample's mean (or percentage) with a benchmark by dividing the gap by its standard error. Use the **t distribution** for means (because the spread is estimated from the sample) and report the gap with its **confidence interval**.
+:::
+
+::: {.qprev}
+Chapter 10 checked the assumptions tests need. Chapter 11 runs the simplest tests: one sample against a fixed number.
+:::
+
+::: {.qkey}
+| Word or symbol | In plain words |
+|---|---|
+| benchmark (μ~0~ or *p*~0~) | the fixed number you compare with, from outside your data. |
+| one-sample t-test | tests whether a mean differs from a benchmark. |
+| one-proportion test | tests whether a percentage differs from a benchmark. |
+| t distribution | a bell curve with fatter tails, used when the SD is estimated from the sample. |
+| p̂ ("p-hat") | the proportion in your sample. |
+| margin of error | half the width of a confidence interval. |
+:::
+
+::: {.qproblem}
+**How do our students compare with outside benchmarks?** We'll test their sleep against the recommended 9 hours and their help-seeking against the district's 25%.
+:::
+
+## Page 1: Pick the right t-test
+
+:::: {.qpage}
+::: {.qstep}
+Ask one question about your design, and it tells you which test to use:
+
+<svg class="qfig" viewBox="0 0 360 250" role="img" aria-label="Decision tree for choosing a t-test">
+<g font-family="Comic Neue, Comic Relief, sans-serif" font-size="14" text-anchor="middle">
+<rect x="70" y="8" width="220" height="40" rx="12" fill="#fff" stroke="#323232" stroke-width="2"/>
+<text x="180" y="33" font-weight="700">What are you comparing?</text>
+<path d="M120 48 Q70 70 60 100" fill="none" stroke="#323232" stroke-width="1.8" stroke-dasharray="4 4"/>
+<path d="M180 48 L180 100" fill="none" stroke="#323232" stroke-width="1.8" stroke-dasharray="4 4"/>
+<path d="M240 48 Q290 70 300 100" fill="none" stroke="#323232" stroke-width="1.8" stroke-dasharray="4 4"/>
+<text x="60" y="118" fill="#646464">one group vs</text><text x="60" y="134" fill="#646464">a fixed number</text>
+<text x="180" y="118" fill="#646464">same people,</text><text x="180" y="134" fill="#646464">measured twice</text>
+<text x="300" y="118" fill="#646464">two separate</text><text x="300" y="134" fill="#646464">groups</text>
+<rect x="8" y="150" width="104" height="52" rx="12" fill="#e9f3f9" stroke="#2f86b8" stroke-width="2.5"/>
+<rect x="128" y="150" width="104" height="52" rx="12" fill="#fdf1e3" stroke="#e07b00" stroke-width="2.5"/>
+<rect x="248" y="150" width="104" height="52" rx="12" fill="#e8f6ee" stroke="#1f9d55" stroke-width="2.5"/>
+<text x="60" y="173" font-weight="700" fill="#2f86b8">One-sample</text><text x="60" y="191" fill="#2f86b8">t-test</text>
+<text x="180" y="173" font-weight="700" fill="#e07b00">Paired</text><text x="180" y="191" fill="#e07b00">t-test</text>
+<text x="300" y="173" font-weight="700" fill="#1f9d55">Independent</text><text x="300" y="191" fill="#1f9d55">(Welch) t-test</text>
+<text x="60" y="226" font-size="12" fill="#646464">sleep vs 9 hours</text>
+<text x="180" y="226" font-size="12" fill="#646464">knowledge before</text><text x="180" y="241" font-size="12" fill="#646464">and after</text>
+<text x="300" y="226" font-size="12" fill="#646464">CRMHL vs control</text>
+</g></svg>
+:::
+
+::: {.qwhy}
+**Why a t-test at all?**
+
+- ✔ The outcome is a **number** (sleep hours, knowledge score, willingness 1–7).
+- ✔ We're comparing **averages**.
+- ✔ There are at most **two** groups or **two** time points.
+
+With three or more groups, use ANOVA (Ch 13); with a yes/no outcome, chi-square (Ch 11).
+:::
+
+::: {.qstep}
+All three compute the same thing: the **t-test value** = difference ÷ standard error of that difference.
+
+- **What this means:** each asks "how many times bigger than luck is this difference?"
+- **The only differences:** **which** difference they test, and **how** they measure its noise.
+:::
+
+
+
+::: {.qback}
+Our three checks: sleep vs a 9-hour benchmark (one-sample), knowledge before vs after (paired), willingness in CRMHL vs control (independent).
+:::
+
+::: {.qnext}
+You can pick the test. Next: the simplest one, one group vs a fixed number.
+:::
+::::
+
+<details class="check"><summary>Stigma measured before and after the program for the same students. Which t-test?</summary><div>Paired: the same people, measured twice.</div></details>
+
+## Page 2: One group vs a fixed number
+
+:::: {.qpage}
+::: {.qstep}
+Experts recommend about **9 hours** of sleep for teenagers. Our students average **7.91 hours**.
+
+
+
+![](figures/ch11-o12_p2-1.png)
+
+
+:::
+
+::: {.qwhy}
+**Why a one-sample t-test here?**
+
+- ✔ **One group** of students.
+- ✔ Compared with a **fixed number** (9 hours) that comes from outside the data.
+:::
+
+::: {.qstep}
+Signal: −1.09 hours. Noise: the standard error of the mean. R gives t(599) = −22.4, p-value below .001.
+
+- **What this means:** our students sleep clearly **less** than 9 hours, about 1.1 hours short. (The minus sign means "below 9.")
+- **Watch out:** this describes students in general, not a program effect.
+:::
+
+::: {.qformula}
+$$t = \frac{\bar{x} - \mu_0}{s / \sqrt{n}}$$
+
+$$df = n - 1$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $\bar{x}$ | your sample's mean | 7.91 hours |
+| $\mu_0$ | "mu-zero": the fixed number you compare with | 9 hours |
+| $s$ | the sample's standard deviation | 1.19 |
+| $n$ | sample size | 600 |
+| $s/\sqrt{n}$ | the standard error of the mean | 0.048 |
+:::
+
+::: {.qread}
+[One Sample t-test: t = −22.45, df = 599, p-value = 1.9e-81, 95% CI 7.82 to 8.01, mean of x = 7.91]{.rsays}
+
+| R says | In plain English |
+|---|---|
+| mean of x = 7.91 | Our students average 7.91 hours of sleep. |
+| t = −22.45 | **t (the t-test value):** That's 22 standard errors **below** 9 (minus = below). |
+| p-value | **p-value:** If students really averaged 9 hours, a sample this low would essentially never happen. |
+| 95% CI | **95% CI (confidence interval):** The true average is believably 7.82 to 8.01 hours: well short of 9. |
+
+**In APA 7:**
+
+> Students slept less than the recommended 9 hours (*M* = 7.91, *SD* = 1.19), *t*(599) = −22.45, *p* < .001, 95% CI [7.82, 8.01].
+:::
+
+::: {.qnote}
+**Why t and not z?** A z-test assumes you **know** the population's spread, which almost never happens. You estimate it from your sample, and the t distribution adds a little extra width for that guesswork, at **any** sample size.
+:::
+
+
+
+::: {.qback}
+First, a baseline fact about our students: they sleep less than the recommended 9 hours.
+:::
+
+::: {.qnext}
+Next: narrower intervals, and the t distribution.
+:::
+::::
+
+<details class="check"><summary>A one-sample t-test gives t (the t-test value) = −22.4. What does the minus sign mean?</summary><div>The sample mean is below the fixed number you compared it with.</div></details>
+
+## Page 3: Narrower intervals, and the t distribution
+
+
+
+
+:::: {.qpage}
+::: {.qstep}
+An interval gets **narrower** (more precise) with:
+
+- **more data** (the standard error shrinks);
+- **less spread** in the data;
+- **less confidence** (a 90% interval is narrower than a 95% one, but misses more often).
+:::
+
+::: {.qstep}
+We have to estimate the SD from the sample too, which adds a little extra uncertainty. So instead of the normal curve we use the **t distribution**, which has heavier tails for small samples.
+
+- **What this means:** the multiplier is about **2.78** with 5 students, **2.05** with 30, and **1.96** with 1,000.
+- **Why it helps:** small samples get the wider intervals they deserve; with big samples, it hardly matters.
+
+
+
+![](figures/ch11-o09_p6-1.png)
+
+
+
+:::
+
+
+
+
+::: {.qback}
+With 600 students, *t* (the t-test multiplier) is almost exactly 1.96; with a sample of 5 we'd need a much wider interval.
+:::
+
+::: {.qnext}
+Means are covered. Next: intervals for percentages, and how many people you need.
+:::
+::::
+
+<details class="check"><summary>Why is the t multiplier bigger for small samples?</summary><div>With few data, the SD estimate itself is shaky, so the interval needs extra width.</div></details>
+
+## Page 4: Intervals for proportions, and sample size
+
+:::: {.qpage}
+::: {.qstep}
+179 of 564 students sought help, so the sample proportion is **p̂ = 0.317** (about 32%). Its standard error is √(p̂(1 − p̂) ÷ n), and `prop.test()` gives a good interval:
+
+
+
+```{.r}
+prop.test(179, 564, correct = FALSE)$conf.int
+```
+
+
+
+```{.output}
+[1] 0.2803079 0.3569148
+attr(,"conf.level")
+[1] 0.95
+```
+
+
+
+:::
+
+::: {.qwhy}
+**Why a proportion interval here?**
+
+- ✔ The outcome is **yes or no** (sought help), so the number we estimate is a **percentage**, not an average of scores.
+:::
+
+
+::: {.qformula}
+$$\hat{p} \pm 1.96 \sqrt{\frac{\hat{p}(1 - \hat{p})}{n}}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $\hat{p}$ | the sample proportion | 0.317 |
+| $n$ | sample size | 564 |
+| square-root part | the standard error of a proportion | 0.020 |
+| $1.96$ | the 95% multiplier from the normal curve | |
+:::
+
+::: {.qread}
+
+[95 percent confidence interval: 0.2803 0.3569; sample estimate p = 0.3174]{.rsays}
+
+| R says | In plain English |
+|---|---|
+| p = 0.317 | 31.7% of students sought help. |
+| CI 0.280 to 0.357 | The true share is believably 28% to 36%. |
+
+**In APA 7:**
+
+> Of the 564 students, 179 (31.7%) sought help from a counselor, 95% CI [28.0%, 35.7%].
+:::
+
+::: {.qstep}
+**How many people do you need?** For a poll with a margin of error of ±3 percentage points: n = 1.96² × 0.5 × 0.5 ÷ 0.03² ≈ **1,068**.
+
+- **What this means:** to pin a percentage down to ±3 points, you need about 1,000 people.
+- **Why it helps:** it's why national polls survey about 1,000 people.
+:::
+
+
+
+
+::: {.qback}
+The same logic gives a 95% CI (confidence interval) for the share who sought help: 28% to 36%.
+:::
+
+::: {.qnext}
+Next: one proportion against a benchmark.
+:::
+::::
+
+<details class="check"><summary>To halve a poll's margin of error, how much bigger must the sample be?</summary><div>About 4 times bigger (the square root again).</div></details>
+
+## Page 5: One proportion against a benchmark
+
+
+
+
+:::: {.qpage}
+::: {.qstep}
+District records say about **25%** of students seek help from a counselor each year. In our sample, **179 of 564** did: **31.7%**.
+
+- **The question:** is 31.7% a real increase over 25%, or just luck?
+
+
+
+![](figures/ch11-o11_p1-1.png)
+
+
+
+:::
+
+::: {.qwhy}
+**Why a one-proportion test here?**
+
+- ✔ The outcome is **yes or no** (sought help), so we're working with a **percentage**.
+- ✔ We compare **one group** against a **known benchmark** (25%).
+
+**Why not a t-test?** A t-test compares averages of scores. Yes/no answers are counts, so we test the percentage.
+:::
+
+::: {.qstep}
+Think of a basketball player who usually makes **25%** of their three-pointers and this season is hitting **31.7%**. Hot streak or real improvement? Same logic as Chapter 9: signal ÷ noise.
+
+- **What R gives you:** the gap is 6.7 points and the noise (standard error) is 1.8 points, so z ≈ **3.7** and the p-value is below .001.
+- **What this means:** the gap is almost 4 times bigger than luck usually makes, so a jump this big would almost never happen by chance.
+:::
+
+::: {.qformula}
+
+$$z = \frac{\hat{p} - p_0}{SE}$$
+
+$$SE = \sqrt{\frac{p_0(1 - p_0)}{n}}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $\hat{p}$ | "p-hat": the share in your sample | 179 ÷ 564 = 0.317 |
+| $p_0$ | the benchmark you compare with | 0.25 |
+| $n$ | sample size | 564 |
+| $SE$ | how much a sample share wobbles if the benchmark is true | 0.018 |
+| $z$ | how many SEs your share is from the benchmark | 3.70 |
+:::
+
+::: {.qread}
+[prop.test(179, 564, p = 0.25): X-squared = 13.65, df = 1, p-value = 0.000, sample estimate p = 0.317]{.rsays}
+
+| R says | In plain English |
+|---|---|
+| p = 0.317 | 31.7% of our students sought help. |
+| X-squared = 13.65 | **X-squared (the chi-square value, χ²):** This is *z*² (3.70² ≈ 13.65): the same test written another way. |
+| p-value = 0.000 | **p-value:** If the true rate were 25%, a sample this high would be very rare. |
+
+**In APA 7:**
+
+> Of the 564 students, 179 (31.7%) sought help, more than the district benchmark of 25%, χ²(1, *N* = 564) = 13.65, *p* < .001.
+:::
+
+::: {.qstep}
+**Why it helps to look:** the error bar (the 95% confidence interval) sits entirely above 25%. That's what a significant result looks like.
+:::
+
+
+
+::: {.qback}
+Overall, 31.7% of our students sought help, more than the district's usual 25%.
+:::
+
+::: {.qnext}
+Last page. Next: putting it all together.
+:::
+::::
+
+<details class="check"><summary>A one-proportion test compares your sample's share with what?</summary><div>A known benchmark value, like the district's usual 25%.</div></details>
+
+## Summary
+
+- A **single-sample** test compares one sample with a fixed **benchmark** from outside the data.
+- **Mean:** the one-sample t-test, t = (sample mean − benchmark) ÷ (SD ÷ √n), with df = n − 1. Our students sleep clearly less than 9 hours.
+- **Percentage:** the one-proportion test, z = (p̂ − p~0~) ÷ its SE; `prop.test()` gives the test and a good interval. More of our students sought help than the district's 25%.
+- The **t distribution** gives intervals the extra width they need when the SD is estimated; intervals narrow with more data, less spread or lower confidence.
+- Plan sample size before collecting data: about 1,000 people pin a percentage to ±3 points.
+
+::: {.qnext}
+**Next chapter:** Chapter 12 shows how to compare two groups or two time points.
+
+[Go to Chapter 12 →](12-two-sample.html)
+:::

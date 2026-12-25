@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>29. Bayesian statistics — Learning Statistics with R</title>
+<link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/book.css">
+<script>try{var t=localStorage.getItem('bk-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head><body data-rel="../" data-ch="29">
+<a class="skip" href="#main">Skip to main content</a>
+<div class="bd-container">
+<nav id="sidebar" class="bd-sidebar-primary" aria-label="Book contents">
+<a class="navbar-brand" href="../index.html"><svg viewBox="0 0 120 80" width="150" aria-hidden="true"><rect x="6" y="52" width="16" height="22" rx="2" fill="#459db9"/><rect x="28" y="34" width="16" height="40" rx="2" fill="#459db9"/><rect x="50" y="16" width="16" height="58" rx="2" fill="#ee9040"/><rect x="72" y="30" width="16" height="44" rx="2" fill="#459db9"/><rect x="94" y="48" width="16" height="26" rx="2" fill="#459db9"/><path d="M4 66 Q32 6 58 10 Q86 14 116 64" fill="none" stroke="#323232" stroke-width="3"/></svg><span>Learning Statistics with R</span></a>
+<button class="sb-search" id="sbsearch"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><span>Search this book...</span><kbd>Ctrl</kbd><kbd>K</kbd></button>
+<div class="bd-toc-item"><a class="sb-home" href="../index.html">Welcome: how to use this book</a><p class="sb-part">Part 0: Before you start</p><ul><li><a href="../chapters/00a-why-statistics.html"><span class="cn">0.1.</span> Why do we learn statistics?</a></li><li><a href="../chapters/00b-getting-started-r.html"><span class="cn">0.2.</span> Getting started with R</a></li><li><a href="../chapters/00c-more-r.html"><span class="cn">0.3.</span> More R: data frames, scripts and projects</a></li><li><a href="../chapters/00d-cleaning.html"><span class="cn">0.4.</span> Data cleaning and data quality</a></li></ul><p class="sb-part">Part I: Describing data</p><ul><li><a href="../chapters/01-basic-concepts.html"><span class="cn">1.</span> Basic statistical concepts</a></li><li><a href="../chapters/02-descriptives.html"><span class="cn">2.</span> Descriptive statistics</a></li><li><a href="../chapters/03-standard-scores-normal.html"><span class="cn">3.</span> Standard scores and normal distributions</a></li><li><a href="../chapters/04-graphs.html"><span class="cn">4.</span> Graphs</a></li></ul><p class="sb-part">Part II: Relationships between variables</p><ul><li><a href="../chapters/05-pearson-correlation.html"><span class="cn">5.</span> Pearson correlation</a></li><li><a href="../chapters/06-linear-regression.html"><span class="cn">6.</span> Linear regression</a></li><li><a href="../chapters/07-partial-correlation.html"><span class="cn">7.</span> Partial correlation</a></li></ul><p class="sb-part">Part III: Probability and inference</p><ul><li><a href="../chapters/08-probability.html"><span class="cn">8.</span> Fundamentals of probability</a></li><li><a href="../chapters/09-sampling-inference.html"><span class="cn">9.</span> Sampling distributions and statistical inference</a></li><li><a href="../chapters/10-assumptions.html"><span class="cn">10.</span> Exploring assumptions</a></li><li><a href="../chapters/11-single-sample.html"><span class="cn">11.</span> Single-sample statistical inference</a></li><li><a href="../chapters/12-two-sample.html"><span class="cn">12.</span> Two-sample statistical inference</a></li></ul><p class="sb-part">Part IV: Comparing groups</p><ul><li><a href="../chapters/13-one-way-anova.html"><span class="cn">13.</span> One-way ANOVA</a></li><li><a href="../chapters/14-ancova.html"><span class="cn">14.</span> Analysis of covariance (ANCOVA)</a></li><li><a href="../chapters/15-two-way-anova.html"><span class="cn">15.</span> Two-way ANOVA</a></li><li><a href="../chapters/16-factorial-anova.html"><span class="cn">16.</span> Factorial ANOVA</a></li><li><a href="../chapters/17-repeated-measures-anova.html"><span class="cn">17.</span> Repeated-measures ANOVA</a></li><li><a href="../chapters/18-mixed-designs.html"><span class="cn">18.</span> Mixed designs</a></li><li><a href="../chapters/19-nonparametric.html"><span class="cn">19.</span> Non-parametric tests</a></li><li><a href="../chapters/20-chi-square.html"><span class="cn">20.</span> Chi-square tests</a></li></ul><p class="sb-part">Part V: Many variables at once</p><ul><li><a href="../chapters/21-manova.html"><span class="cn">21.</span> Multivariate analysis of variance (MANOVA)</a></li><li><a href="../chapters/22-factor-analysis.html"><span class="cn">22.</span> Exploratory factor analysis and reliability</a></li></ul><p class="sb-part">Part VI: Beyond the basics</p><ul><li><a href="../chapters/23-logistic.html"><span class="cn">23.</span> Logistic regression</a></li><li><a href="../chapters/24-bias-causation.html"><span class="cn">24.</span> Bias, confounding and causation</a></li><li><a href="../chapters/25-honest-analysis.html"><span class="cn">25.</span> P-hacking and honest analysis</a></li><li><a href="../chapters/26-resampling.html"><span class="cn">26.</span> Resampling: bootstrap and permutation</a></li><li><a href="../chapters/27-multilevel.html"><span class="cn">27.</span> Multilevel linear models</a></li><li><a href="../chapters/28-missing-measurement.html"><span class="cn">28.</span> Missing data, measurement and SEM</a></li><li class="on"><a href="../chapters/29-bayesian.html"><span class="cn">29.</span> Bayesian statistics</a></li></ul></div></nav>
+<div class="bd-main">
+<header class="bd-header-article"><button class="hb" id="navbtn" aria-label="Toggle primary sidebar" aria-expanded="true" title="Toggle primary sidebar"><svg viewBox="0 0 448 512" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M0 96c0-17.7 14.3-32 32-32h384c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zm0 160c0-17.7 14.3-32 32-32h384c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zm448 160c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32h384c17.7 0 32 14.3 32 32z"/></svg></button>
+<div class="hb-right"><a class="hb" href="https://github.com/josezarate408/Learn_Statistics/blob/main/book/src/29-bayesian.Rmd" aria-label="Source repository" title="Source repository"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><div class="dropdown"><button class="hb" id="dlbtn" aria-label="Download this page" aria-haspopup="true" aria-expanded="false" title="Download this page"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32v242.7l-73.4-73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l128-128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L288 274.7V32zM64 352c-35.3 0-64 28.7-64 64v32c0 35.3 28.7 64 64 64h384c35.3 0 64-28.7 64-64v-32c0-35.3-28.7-64-64-64H346.5l-45.3 45.3c-25 25-65.5 25-90.5 0L165.5 352H64zm368 56a24 24 0 1 1 0 48 24 24 0 1 1 0-48z"/></svg></button><ul class="dd-menu" hidden><li><a href="https://raw.githubusercontent.com/josezarate408/Learn_Statistics/main/book/src/29-bayesian.Rmd" download><span class="ext">.Rmd</span> Download source file</a></li><li><button id="printbtn"><span class="ext">.pdf</span> Print to PDF</button></li></ul></div>
+<button class="hb" id="fullbtn" aria-label="Fullscreen mode" title="Fullscreen mode"><svg viewBox="0 0 448 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M32 32C14.3 32 0 46.3 0 64v96c0 17.7 14.3 32 32 32s32-14.3 32-32V96h64c17.7 0 32-14.3 32-32s-14.3-32-32-32H32zm32 320c0-17.7-14.3-32-32-32S0 334.3 0 352v96c0 17.7 14.3 32 32 32h96c17.7 0 32-14.3 32-32s-14.3-32-32-32H64v-64zM320 32c-17.7 0-32 14.3-32 32s14.3 32 32 32h64v64c0 17.7 14.3 32 32 32s32-14.3 32-32V64c0-17.7-14.3-32-32-32h-96zm128 320c0-17.7-14.3-32-32-32s-32 14.3-32 32v64h-64c-17.7 0-32 14.3-32 32s14.3 32 32 32h96c17.7 0 32-14.3 32-32v-96z"/></svg></button>
+<button class="hb" id="themebtn" aria-label="Color mode" title="Light/Dark"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M448 256c0-106-86-192-192-192v384c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256 114.6 0 256 0s256 114.6 256 256z"/></svg></button>
+<button class="hb" id="searchbtn" aria-label="Search" title="Search"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></button>
+<button class="hb" id="tocbtn" aria-label="On this page" aria-expanded="false" title="Contents"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg></button></div></header>
+<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>29. Bayesian statistics<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><p>Everything so far has been <strong>frequentist</strong>: a p-value describes how surprising the data would be <strong>if</strong> nothing were going on. <strong>Bayesian</strong> statistics treats probability as <strong>how strongly you believe something</strong>, and updates those beliefs as data arrive. It answers the question people often wish p-values answered: “what’s the chance the program works?” Here it is in six illustrated pages.</p>
+<div class="qnote">
+<p><strong>The whole chapter in one breath:</strong> start with a <strong>prior</strong> belief, combine it with the <strong>data</strong>, and get a <strong>posterior</strong>: a whole distribution of believable values. Then make direct statements like “there’s a 99.9% chance the program helps.”</p>
+</div>
+<div class="qprev">
+<p>Chapter 28 finished the frequentist toolkit. The final chapter shows another way: Bayesian statistics.</p>
+</div>
+<div class="qkey">
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word or symbol</th>
+<th>In plain words</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>p-value (<em>p</em>)</td>
+<td>how often luck alone would give a result at least this big if nothing were going on. Small (below .05) = luck is a poor explanation.</td>
+</tr>
+<tr class="even">
+<td>CI (confidence interval)</td>
+<td>a range of believable values for the true effect, usually 95%.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="qproblem">
+<p><strong>How sure can we be that the CRMHL program raises help-seeking, stated as a direct probability?</strong></p>
+</div>
+<h2 id="page-1-updating-a-belief"><span class="secno">29.1</span> Page 1: Updating a belief<a class="hlink" href="#page-1-updating-a-belief" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>You’re new at a school and guess the cafeteria serves pizza about <strong>one day in five</strong> (your <strong>prior</strong>). Then you see pizza <strong>three days in a row</strong> (the <strong>data</strong>).</p>
+<ul>
+<li><strong>What this means:</strong> you don’t jump to “pizza every day,” but you revise your guess upward (your <strong>posterior</strong>).</li>
+<li><strong>Why it helps:</strong> that’s exactly how Bayesian statistics works: start with a belief, then update it with data.</li>
+</ul>
+</div>
+<div class="qstep">
+<p>That’s Bayes’ theorem: <strong>posterior</strong> ∝ <strong>likelihood</strong> × <strong>prior</strong>.</p>
+<ul>
+<li><strong>Likelihood:</strong> how well each possible value explains the data.</li>
+<li><strong>Prior:</strong> what you believed before.</li>
+<li><strong>What this means:</strong> your new belief combines both.</li>
+</ul>
+</div>
+<div class="qformula">
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.02778em;">θ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">data</span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.363em;vertical-align:-0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord text"><span class="mord">data</span></span><span class="mclose">)</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord text"><span class="mord">data</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">θ</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.02778em;">θ</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>Means</th>
+<th>In the example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">θ</span></span></span></span></td>
+<td>“theta”: the thing you’re unsure about</td>
+<td>“the program works”</td>
+</tr>
+<tr class="even">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.02778em;">θ</span><span class="mclose">)</span></span></span></span></td>
+<td>the prior: belief before the data</td>
+<td>0.50</td>
+</tr>
+<tr class="odd">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord text"><span class="mord">data</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">θ</span><span class="mclose">)</span></span></span></span></td>
+<td>the likelihood: how expected the data are if <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">θ</span></span></span></span> is true</td>
+<td>0.60</td>
+</tr>
+<tr class="even">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord text"><span class="mord">data</span></span><span class="mclose">)</span></span></span></span></td>
+<td>how likely the data are overall (all possibilities)</td>
+<td>0.30 + 0.10 = 0.40</td>
+</tr>
+<tr class="odd">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.02778em;">θ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">data</span></span><span class="mclose">)</span></span></span></span></td>
+<td>the posterior: belief after the data</td>
+<td>0.75</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="qstep">
+<p>Example: you think there’s a 50% chance a program works. Good results are 60% likely if it works, and 20% likely if it doesn’t. You see good results:</p>
+<ul>
+<li>works: 0.5 × 0.6 = 0.30; doesn’t: 0.5 × 0.2 = 0.10;</li>
+<li><strong>P(works) = 0.30 ÷ 0.40 = 75%</strong>.</li>
+<li><strong>What this means:</strong> the good results raised your belief from 50% to 75%.</li>
+</ul>
+</div>
+<div class="qnote">
+<p><strong>With lots of data</strong>, the data swamp your first guess: a whole term of lunches would override “one day in five.”</p>
+</div>
+<div class="qback">
+<p>We start with a belief about the program and update it with our data.</p>
+</div>
+<div class="qnext">
+<p>Belief updates with data. Next: a real example.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+Prior 50%; good results are 80% likely if a program works and 40% if not. After good results, what’s P(works)?
+</summary>
+<div>
+0.5 × 0.8 = 0.40; 0.5 × 0.4 = 0.20; 0.40 ÷ 0.60 = 67%.
+</div>
+</details>
+<h2 id="page-2-what-share-of-students-seek-help"><span class="secno">29.2</span> Page 2: What share of students seek help?<a class="hlink" href="#page-2-what-share-of-students-seek-help" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>In control schools, <strong>69 of 281</strong> students sought help. Start with two different priors and watch the data update each one:</p>
+<p><img loading="lazy" src="../figures/ch29-o22_p2-1.png" /></p>
+</div>
+<div class="qstep">
+<p>With 281 students, both priors end up in nearly the same place: a tall, narrow posterior around 25%.</p>
+<ul>
+<li><strong>What this means:</strong> with this much data, your starting belief hardly matters. The data did the talking.</li>
+</ul>
+</div>
+<div class="qstep">
+<p>The middle 95% of the posterior is a <strong>95% credible interval</strong>: [20%, 30%].</p>
+<ul>
+<li><strong>What this means:</strong> given the data and prior, there’s a <strong>95% probability</strong> that the true share is in this range.</li>
+<li><strong>Why it helps:</strong> it means exactly what it sounds like, which a confidence interval doesn’t quite.</li>
+</ul>
+</div>
+<div class="qformula">
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">prior: Beta</span></span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span></span></span></span></span></p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.201em;vertical-align:-0.35em;"></span><span class="mord"><span class="delimsizing mult"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.851em;"><span style="top:-2.251em;"><span class="pstrut" style="height:2.601em;"></span><span class="delimsizinginner delim-size1"><span>↓</span></span></span><span style="top:-2.843em;"><span class="pstrut" style="height:2.601em;"></span><span style="height:0.016em;width:0.6667em;"><svg xmlns="http://www.w3.org/2000/svg" width='0.6667em' height='0.016em' style='width:0.6667em' viewBox='0 0 666.67 16' preserveAspectRatio='xMinYMin'><path d='M312 0 H355 V16 H312z M312 0 H355 V16 H312z'/></svg></span></span><span style="top:-2.851em;"><span class="pstrut" style="height:2.601em;"></span><span class="delimsizinginner delim-size1"><span>⏐</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.35em;"><span></span></span></span></span></span></span></span></span></span></span></p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">posterior: Beta</span></span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mclose">)</span></span></span></span></span></p>
+<table>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>Means</th>
+<th>Here (flat prior)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span></span></span></span></td>
+<td>the prior’s “pretend” yeses and nos</td>
+<td>1 and 1 (no idea)</td>
+</tr>
+<tr class="even">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span></span></span></td>
+<td>yeses in the data</td>
+<td>69</td>
+</tr>
+<tr class="odd">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span></span></span></td>
+<td>nos in the data</td>
+<td>212</td>
+</tr>
+<tr class="even">
+<td>posterior mean</td>
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mclose">)</span><span class="mord">/</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">n</span><span class="mclose">)</span></span></span></span></td>
+<td>0.247</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="qread">
+<p><span class="rsays">mean = 0.247, lower = 0.199, upper = 0.299</span></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>R says</th>
+<th>In plain English</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>mean = 0.247</td>
+<td>Our best estimate: about 25% of control students seek help.</td>
+</tr>
+<tr class="even">
+<td>lower, upper</td>
+<td>There’s a 95% probability the true share is between 20% and 30%.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>In APA 7:</strong></p>
+<blockquote>
+<p>With a uniform Beta(1, 1) prior, the posterior mean proportion of control students who sought help was .25, 95% credible interval [.20, .30].</p>
+</blockquote>
+</div>
+<div class="qnote">
+<p><strong>Credible vs confidence interval:</strong> a confidence interval is about the <em>method</em> (95% of such intervals catch the truth). A credible interval is about <em>this</em> interval. With lots of data and flat priors, the numbers are often nearly the same.</p>
+</div>
+<div class="qback">
+<p>Control students’ help-seeking rate: about 25%, with a 95% credible interval.</p>
+</div>
+<div class="qnext">
+<p>One group done. Next: compare two groups directly.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+What does a 95% credible interval of [20%, 30%] mean?
+</summary>
+<div>
+Given the data and the prior, there’s a 95% probability the true value is between 20% and 30%.
+</div>
+</details>
+<h2 id="page-3-comparing-two-groups"><span class="secno">29.3</span> Page 3: Comparing two groups<a class="hlink" href="#page-3-comparing-two-groups" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Draw 20,000 believable values for each group’s help-seeking rate, and subtract. Each draw is one believable difference:</p>
+<pre class="output warn"><code>Warning: Removed 2 rows containing missing values
+(`geom_bar()`).</code></pre>
+<p><img loading="lazy" src="../figures/ch29-o22_p3-1.png" /></p>
+</div>
+<div class="qwhy">
+<p><strong>Why a Bayesian analysis here?</strong></p>
+<ul>
+<li>✔ We want a <strong>direct probability</strong>: “how likely is it that CRMHL students seek help more often?”</li>
+<li>✔ We want to state how <strong>big</strong> the difference probably is, with a credible interval.</li>
+</ul>
+<p><strong>Why not a p-value?</strong> A p-value only tells us how surprising the data would be if nothing were going on, not how likely the effect is.</p>
+</div>
+<div class="qnote">
+<p><strong>Assumptions to check:</strong> the likelihood fits the data; independence; a sensible prior, checked for sensitivity. How to check each one, and what to do if one fails: <a href="10-assumptions.html">Chapter 10, Exploring assumptions</a>.</p>
+</div>
+<div class="qstep">
+<p>Now you can say things a p-value can’t:</p>
+<ul>
+<li>The probability CRMHL students seek help more often: <strong>above 99.9%</strong>.</li>
+<li>The difference is most likely about <strong>14 percentage points</strong>, very probably between 7 and 22.</li>
+<li>The chance the program raises help-seeking by <strong>more than 10 points</strong>: 87%.</li>
+</ul>
+</div>
+<div class="qread">
+<p><span class="rsays">mean_diff = 0.143; 2.5% = 0.067; 97.5% = 0.218; prob_CRMHL_higher = 1.0000</span></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>R says</th>
+<th>In plain English</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>mean_diff = 0.143</td>
+<td>CRMHL students seek help about 14 percentage points more often.</td>
+</tr>
+<tr class="even">
+<td>2.5% to 97.5%</td>
+<td><strong>95% CI (confidence interval):</strong> There’s a 95% probability the true difference is between 7 and 22 points.</td>
+</tr>
+<tr class="odd">
+<td>prob_CRMHL_higher = 1.0000</td>
+<td>It’s practically certain that CRMHL students seek help more.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>In APA 7:</strong></p>
+<blockquote>
+<p>Using uniform priors, the posterior mean difference in help-seeking (CRMHL − control) was 14 percentage points, 95% credible interval [7, 22], and the posterior probability that CRMHL students sought help more often was greater than .999.</p>
+</blockquote>
+</div>
+<!--THREE-->
+<div class="qthree">
+<p><strong>📖 One finding, three steps:</strong> how likely is it that the program helps?</p>
+<p><span class="qthree-s">Step 1 · What R gives you first: 20,000 believable differences</span></p>
+<p>R drew 20,000 values for each group’s chance of seeking help and subtracted them.</p>
+<ul>
+<li><strong>What this means:</strong> together they show every believable size of the program effect, and how believable each one is (the posterior).</li>
+<li><strong>The problem:</strong> 20,000 numbers is too many to report.</li>
+</ul>
+<p><span class="qthree-s">Step 2 · Translate to a 95% credible interval</span></p>
+<p>The middle 95%: <strong>7% to 22%</strong> more students seeking help.</p>
+<ul>
+<li><strong>What this means:</strong> given the data, there’s a 95% probability the true difference is in this range.</li>
+<li><strong>Why it helps:</strong> unlike a confidence interval, it means exactly what it sounds like.</li>
+</ul>
+<p><span class="qthree-s">Step 3 · Translate to one probability</span></p>
+<p>The share of draws above 0: <strong>more than 99.9%</strong>.</p>
+<ul>
+<li><strong>What this means:</strong> there’s more than a 99.9% probability that CRMHL students are more likely to seek help than control students.</li>
+<li><strong>Why it helps:</strong> it answers the question people actually ask: “how likely is it that the program works?”</li>
+</ul>
+</div>
+<!--/THREE-->
+<div class="qback">
+<p>The probability that CRMHL students seek help more often is above 99.9%.</p>
+</div>
+<div class="qnext">
+<p>Results depend a little on the prior. Next: how to choose one.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+18,000 of 20,000 posterior draws of a difference are above 0. What’s the probability the difference is positive?
+</summary>
+<div>
+18,000 ÷ 20,000 = 90%.
+</div>
+</details>
+<h2 id="page-4-choosing-a-prior"><span class="secno">29.4</span> Page 4: Choosing a prior<a class="hlink" href="#page-4-choosing-a-prior" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>A prior is like a bookmaker’s <strong>starting odds</strong> before a game. Options:</p>
+<ul>
+<li><strong>Flat / weakly informative</strong>: “no idea,” just rule out absurd values.</li>
+<li><strong>Informative</strong>: built from earlier studies. Powerful with small samples, but you must justify it.</li>
+<li><strong>Skeptical</strong>: centred on “no effect,” so the data must work harder to convince you.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Priors matter most when data are scarce.</strong> Say last year’s big survey suggests about 20% (worth 100 students), and your new data are 3 of 10.</p>
+<ul>
+<li><strong>What this means:</strong> with only 10 students, the strong prior wins. With 1,000, the data would take over and both would agree.</li>
+<li><strong>Why it matters:</strong> always check how much your prior is steering the answer.</li>
+</ul>
+<p><img loading="lazy" src="../figures/ch29-o22_p4-1.png" /></p>
+</div>
+<div class="qnote">
+<p><strong>Always</strong> report your prior, justify it, and check whether other reasonable priors change the answer (a <strong>sensitivity analysis</strong>).</p>
+</div>
+<div class="qback">
+<p>With hundreds of students, any reasonable prior gives the same answer.</p>
+</div>
+<div class="qnext">
+<p>Next: compare whole hypotheses with Bayes factors.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+When does the choice of prior matter most?
+</summary>
+<div>
+When the data are scarce. With lots of data, reasonable priors lead to nearly the same posterior.
+</div>
+</details>
+<h2 id="page-5-bayes-factors"><span class="secno">29.5</span> Page 5: Bayes factors<a class="hlink" href="#page-5-bayes-factors" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>A <strong>Bayes factor</strong> scores two hypotheses like two weather forecasters: which one predicted the data better?</p>
+<ul>
+<li><strong>What this means:</strong> BF = 10 means the data were 10 times more likely under one hypothesis than the other.</li>
+<li><strong>Why it helps:</strong> unlike a p-value, it can also show evidence <strong>for</strong> “no effect.”</li>
+</ul>
+</div>
+<div class="qformula">
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">10</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.363em;vertical-align:-0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord text"><span class="mord">data</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.08125em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord text"><span class="mord">data</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.08125em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.938em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.938em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mopen mtight">(</span><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span><span class="mord mathnormal mtight" style="margin-right:0.07847em;">I</span><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.07153em;">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3173em;"><span style="top:-2.357em;margin-left:-0.0715em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span><span class="mbin mtight">−</span><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span><span class="mord mathnormal mtight" style="margin-right:0.07847em;">I</span><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.07153em;">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3173em;"><span style="top:-2.357em;margin-left:-0.0715em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span><span class="mclose mtight">)</span><span class="mord mtight">/2</span></span></span></span></span></span></span></span></span></span></span></span></span></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>Means</th>
+<th>Read it</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">10</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td>
+<td>Bayes factor for <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.08125em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> (an effect) over <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.08125em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0813em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> (no effect)</td>
+<td>above 1 favours an effect</td>
+</tr>
+<tr class="even">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord text"><span class="mord">data</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.08125em;">H</span><span class="mclose">)</span></span></span></span></td>
+<td>how well each hypothesis predicted the data</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0715em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td>
+<td>a fit score for each model (lower is better); gives a quick approximation</td>
+<td>from <code>BIC()</code> in R</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="qread">
+<p><span class="rsays">program_on_stigma = 3.5e+09; sleep_on_stigma = 0.06</span></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>R says</th>
+<th>In plain English</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>program_on_stigma</td>
+<td>The data were far more likely if the program affects stigma than if it doesn’t.</td>
+</tr>
+<tr class="even">
+<td>sleep_on_stigma = 0.06</td>
+<td>Below 1: the data were about 17 times more likely under <strong>no</strong> relationship.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>In APA 7:</strong></p>
+<blockquote>
+<p>A BIC-approximated Bayes factor showed very strong evidence that condition was related to stigma, <em>BF</em><sub>10</sub> &gt; 100, and moderate-to-strong evidence that sleep was not, <em>BF</em><sub>10</sub> = 0.06 (<em>BF</em><sub>01</sub> = 17.2).</p>
+</blockquote>
+</div>
+<div class="qstep">
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>Bayes factor</th>
+<th>Reads as</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Does the program affect stigma?</td>
+<td>more than 1,000</td>
+<td>Overwhelming evidence <strong>for</strong> an effect</td>
+</tr>
+<tr class="even">
+<td>Does sleep relate to stigma?</td>
+<td>0.06</td>
+<td>The data favour <strong>no</strong> relationship (about 17 to 1)</td>
+</tr>
+</tbody>
+</table>
+<p>A Bayes factor below 1 means the data favour the null.</p>
+</div>
+<div class="qnote">
+<p><strong>Unlike a p-value, a Bayes factor can support the null.</strong> Rough labels: 1–3 anecdotal, 3–10 moderate, 10–30 strong, above 30 very strong (and the reverse below 1).</p>
+</div>
+<div class="qback">
+<p>The Bayes factor overwhelmingly favours a program effect on stigma.</p>
+</div>
+<div class="qnext">
+<p>Last page: Bayesian models in practice, and which approach to use.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+A Bayes factor (effect vs no effect) is 0.2. What does it mean?
+</summary>
+<div>
+The data were 5 times more likely under “no effect” (1 ÷ 0.2): moderate evidence for the null.
+</div>
+</details>
+<h2 id="page-6-in-practice-and-which-to-use"><span class="secno">29.6</span> Page 6: In practice, and which to use<a class="hlink" href="#page-6-in-practice-and-which-to-use" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>For real models there’s no neat formula, so software uses <strong>MCMC</strong>: a random walk that produces thousands of draws from the posterior, like mapping a dark room by walking around with a flashlight and noting where you spend the most time.</p>
+<ul>
+<li><strong>What this means:</strong> you get a big pile of believable values, just like the 20,000 draws on Page 3.</li>
+</ul>
+<p>The <strong>brms</strong> package fits Bayesian versions of everything in this book with formulas you already know:</p>
+<p><code>brm(help_intent ~ condition + (1 | school_id), data = survey)</code></p>
+<p>Check that the chains <strong>converged</strong>: every R-hat close to 1.00.</p>
+</div>
+<div class="qstep">
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Frequentist</th>
+<th>Bayesian</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Probability means</td>
+<td>Long-run frequency</td>
+<td>Degree of belief</td>
+</tr>
+<tr class="even">
+<td>Main outputs</td>
+<td>p-values, confidence intervals</td>
+<td>Posteriors, credible intervals, Bayes factors</td>
+</tr>
+<tr class="odd">
+<td>Asks</td>
+<td>How surprising if nothing’s going on?</td>
+<td>Given the data, how likely is each value?</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="qnote">
+<p><strong>Both are legitimate</strong>, like two maps of the same city. With lots of data and weak priors, they usually tell the same story.</p>
+</div>
+<div class="qsolved">
+<p><strong>Problem solved:</strong> given our data, it’s practically certain (above 99.9%) that CRMHL students seek help more often, most likely by about 14 percentage points. That’s the same conclusion the frequentist tests reached, stated as a probability.</p>
+</div>
+<div class="qnext">
+<p>That’s the end of the book. You started with why small schools fool us and finished with two complete toolkits for learning from data. Go back to any page whenever you need it.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+A Bayesian model shows R-hat = 1.15 for one parameter. What should you do?
+</summary>
+<div>
+Don’t trust it yet: the chains haven’t converged. Run more iterations, use a better prior, or simplify the model.
+</div>
+</details>
+<h2 id="do-it-in-r"><span class="secno">29.7</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>p_ctl <span class="ot">&lt;-</span> <span class="fu">rbeta</span>(<span class="dv">20000</span>, <span class="dv">1</span> <span class="sc">+</span> <span class="fu">sum</span>(ctl), <span class="dv">1</span> <span class="sc">+</span> <span class="fu">length</span>(ctl) <span class="sc">-</span> <span class="fu">sum</span>(ctl))</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>p_trt <span class="ot">&lt;-</span> <span class="fu">rbeta</span>(<span class="dv">20000</span>, <span class="dv">1</span> <span class="sc">+</span> <span class="fu">sum</span>(trt), <span class="dv">1</span> <span class="sc">+</span> <span class="fu">length</span>(trt) <span class="sc">-</span> <span class="fu">sum</span>(trt))</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>delta <span class="ot">&lt;-</span> p_trt <span class="sc">-</span> p_ctl</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">mean_diff =</span> <span class="fu">mean</span>(delta), <span class="fu">quantile</span>(delta, <span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.975</span>)), <span class="at">prob_higher =</span> <span class="fu">mean</span>(delta <span class="sc">&gt;</span> <span class="dv">0</span>))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>  mean_diff        2.5%       97.5% prob_higher 
+  0.1415707   0.0671519   0.2165796   0.9999000 </code></pre>
+<div class="box code">
+<p>Here’s what each part does:</p>
+<ul>
+<li>With a flat prior, the posterior for a share is Beta(1 + yeses, 1 + nos). <code>rbeta(20000, ...)</code> draws 20,000 believable values from it.</li>
+<li><code>delta</code> is the difference for each pair of draws: 20,000 believable differences.</li>
+<li><code>mean(delta)</code> is the typical difference; <code>quantile(..., c(0.025, 0.975))</code> is the 95% credible interval; <code>mean(delta &gt; 0)</code> is the probability CRMHL is higher.</li>
+</ul>
+</div>
+<h2 id="reading-the-output-and-writing-it-in-apa-7"><span class="secno">29.8</span> Reading the output and writing it in APA 7<a class="hlink" href="#reading-the-output-and-writing-it-in-apa-7" aria-label="Link to this section">#</a></h2>
+<p>A Bayesian write-up answers different questions from a frequentist one, so it reports different numbers. The JARS-Quant standards include a separate module for Bayesian analyses (Appelbaum et al., 2018). At a minimum, describe the <strong>priors</strong> and why you chose them, say what software computed the posterior, and summarize the posterior with a central value and an interval.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>What your code produced</th>
+<th>What it means</th>
+<th>In APA</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>a_post / (a_post + b_post)</code></td>
+<td>Posterior mean</td>
+<td>Posterior mean = .25</td>
+</tr>
+<tr class="even">
+<td><code>qbeta(c(0.025, 0.975), …)</code></td>
+<td>2.5th and 97.5th percentiles of the posterior</td>
+<td>95% credible interval [LL, UL]</td>
+</tr>
+<tr class="odd">
+<td><code>mean(delta &gt; 0)</code></td>
+<td>Posterior probability that CRMHL is higher</td>
+<td>A direct probability statement</td>
+</tr>
+<tr class="even">
+<td><code>bf()</code></td>
+<td>Bayes factor comparing two models</td>
+<td><em>BF</em><sub>10</sub> = value</td>
+</tr>
+</tbody>
+</table>
+<p>Spell out “credible interval” the first time (some authors then use “CrI”), so readers don’t mistake it for a confidence interval.</p>
+<div class="box apa">
+<p>Using a flat Beta(1, 1) prior, the posterior mean share of control students who sought help was .25, 95% credible interval [.20, .30]. The posterior difference in help-seeking between CRMHL and control students averaged .14, 95% credible interval [.07, .22], and the posterior probability that CRMHL students sought help more often was &gt; .999.</p>
+</div>
+<div class="box mistake">
+<p>Don’t write <em>p</em> for a posterior probability. <em>p</em> means a frequentist <em>p</em> value; a posterior probability should be described in words, as above.</p>
+</div>
+<h3 id="what-the-numbers-mean-in-plain-words"><span class="secno">29.8.1</span> What the numbers mean in plain words<a class="hlink" href="#what-the-numbers-mean-in-plain-words" aria-label="Link to this section">#</a></h3>
+<div class="box meaning">
+<p>Here’s each number from the Bayesian analysis, decoded:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Number</th>
+<th>Plain-English meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Posterior mean = .25</td>
+<td>Our best single guess is that about 25% of control-school students seek help.</td>
+</tr>
+<tr class="even">
+<td>95% credible interval [.20, .30]</td>
+<td>Given the data and the flat prior, there’s a 95% probability the true share is between 20% and 30%. Unlike a confidence interval, you <strong>can</strong> say it this way.</td>
+</tr>
+<tr class="odd">
+<td>Difference = .14</td>
+<td>CRMHL schools’ help-seeking rate is about 14 <strong>percentage points</strong> higher.</td>
+</tr>
+<tr class="even">
+<td>P(CRMHL higher) &gt; .999</td>
+<td>It’s practically certain, given the data and prior, that CRMHL students seek help more often.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="box analogy">
+<p>A confidence interval is like a fishing net judged by how often that <strong>kind</strong> of net catches fish. A credible interval is like a weather forecast: “95% chance the temperature will be in this range.” Only the forecast lets you talk about <strong>this</strong> range directly.</p>
+<p><strong>Remember:</strong> a credible interval is a direct probability statement; a confidence interval describes the method.</p>
+</div>
+<div class="box readmore">
+<p><a href="https://doi.org/10.1111/cdev.12169">van de Schoot et al. (2014)</a> is a gentle introduction to Bayesian analysis without formulas, written for developmental researchers. It explains priors, how to interpret the results, and gives guidelines for reporting a Bayesian analysis.</p>
+<p><strong>Use it to read:</strong> the posterior summaries, credible intervals and priors in this chapter.</p>
+</div>
+<h3 id="sources-for-this-section"><span class="secno">29.8.2</span> Sources for this section<a class="hlink" href="#sources-for-this-section" aria-label="Link to this section">#</a></h3>
+<p>American Psychological Association. (2020). <em>Publication manual of the American Psychological Association</em> (7th ed.). https://doi.org/10.1037/0000165-000</p>
+<p>Appelbaum, M., Cooper, H., Kline, R. B., Mayo-Wilson, E., Nezu, A. M., &amp; Rao, S. M. (2018). Journal article reporting standards for quantitative research in psychology: The APA Publications and Communications Board task force report. <em>American Psychologist, 73</em>(1), 3–25. https://doi.org/10.1037/amp0000191</p>
+<p>van de Schoot, R., Kaplan, D., Denissen, J., Asendorpf, J. B., Neyer, F. J., &amp; van Aken, M. A. G. (2014). A gentle introduction to Bayesian analysis: Applications to developmental research. <em>Child Development, 85</em>(3), 842–860. https://doi.org/10.1111/cdev.12169</p>
+<h2 id="summary"><span class="secno">29.9</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>Bayesian</strong> inference treats probability as belief and updates it with data: <strong>posterior ∝ likelihood × prior</strong>.</li>
+<li>For proportions, a <strong>Beta(a, b)</strong> prior plus <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span></span></span> successes in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> gives a <strong>Beta(a + y, b + n − y)</strong> posterior.</li>
+<li>A <strong>95% credible interval</strong> contains the parameter with 95% probability, given data and prior.</li>
+<li>Simulating from posteriors lets you answer direct questions: P(effect &gt; 0), P(effect &gt; a meaningful size).</li>
+<li><strong>Priors</strong> should be stated, justified and checked with a sensitivity analysis; they matter most with little data.</li>
+<li><strong>Bayes factors</strong> compare how well hypotheses predicted the data and can support the null.</li>
+<li>Complex models use <strong>MCMC</strong> (brms, rstanarm); check convergence with <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9468em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.9468em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span></span><span style="top:-3.2523em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">^</span></span></span></span></span></span></span></span></span></span>.</li>
+</ul>
+<h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Bayesian statistics</dt><dd>Treats probability as degree of belief, updated with data.</dd></div><div><dt>Prior</dt><dd>What you believe about a parameter before seeing the data.</dd></div><div><dt>Likelihood</dt><dd>How probable the data are for each possible parameter value.</dd></div><div><dt>Posterior</dt><dd>Your updated belief after the data: prior × likelihood, rescaled.</dd></div><div><dt>Beta distribution</dt><dd>A distribution for proportions; Beta(a, b) acts like a pretend successes and b failures.</dd></div><div><dt>Credible interval</dt><dd>A range containing the parameter with a stated probability, given data and prior.</dd></div><div><dt>Weakly informative prior</dt><dd>A prior that rules out absurd values but lets the data dominate.</dd></div><div><dt>Prior sensitivity analysis</dt><dd>Checking whether conclusions change under other reasonable priors.</dd></div><div><dt>Bayes factor</dt><dd>How many times more likely the data are under one hypothesis than another.</dd></div><div><dt>MCMC</dt><dd>Markov chain Monte Carlo: simulation that draws from complicated posteriors.</dd></div><div><dt>R-hat</dt><dd>A convergence check for MCMC; should be close to 1.00.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>Fill in: posterior ∝ ___ × ___.</summary><div>Likelihood × prior.</div></details><details class="recall"><summary>Prior Beta(1, 1), data 30 yes out of 100. Posterior?</summary><div>Beta(31, 71).</div></details><details class="recall"><summary>How does a credible interval's meaning differ from a confidence interval's?</summary><div>It gives a direct probability for the parameter; a CI describes the long-run behaviour of the method.</div></details><details class="recall"><summary>When do priors matter most?</summary><div>When there is little data.</div></details><details class="recall"><summary>BF₁₀ = 0.2. What does that suggest?</summary><div>The data favour the null (about 5 to 1).</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "Prior Beta(2, 8), then 3 successes in 10 trials. The posterior is:", "o": ["Beta(5, 15)", "Beta(3, 7)", "Beta(5, 18)"], "a": 0, "w": "Add successes to a and failures to b: Beta(2 + 3, 8 + 7) = Beta(5, 15)."}, {"q": "As the amount of new data grows, the posterior is dominated by:", "o": ["The prior", "The data", "Neither"], "a": 1, "w": "The data's weight, n / (a + b + n), approaches 1."}, {"q": "A 95% credible interval for \u03b8 is [0.25, 0.41]. A correct reading is:", "o": ["95% of intervals built this way contain \u03b8", "Given the model and prior, \u03b8 is between 0.25 and 0.41 with 95% probability", "95% of students are in this range"], "a": 1, "w": "Credible intervals make a direct probability statement about the parameter."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Update a prior", "ask": "Start from a flat prior and add the CRMHL data: 110 yes, 173 no.", "task": "<p>Posterior = Beta(1 + successes, 1 + failures). Find its mean.<\/p>", "starter": "\na_post <- 1 + 110\nb_post <- 1 + ___\npost_mean <- a_post / (a_post + b_post)\nround(post_mean, 3)\n", "solution": "\na_post <- 1 + 110\nb_post <- 1 + 173\npost_mean <- a_post / (a_post + b_post)\nround(post_mean, 3)\n", "check": "\nif (!exists(\"post_mean\") || abs(post_mean - 111/285) > 1e-9) \"Failures: 173.\" else TRUE\n", "hint": "283 students, 110 sought help: 173 did not.", "win": "0.389: with a flat prior the posterior centers on the data.", "data": false}, {"title": "A 95% credible interval", "ask": "Where does the rate probably lie?", "task": "<p>The middle 95% of the posterior.<\/p>", "starter": "\ncri <- qbeta(c(0.025, ___), 111, 174)\nround(cri, 3)\n", "solution": "\ncri <- qbeta(c(0.025, 0.975), 111, 174)\nround(cri, 3)\n", "check": "\nif (!exists(\"cri\") || length(cri) != 2 || abs(cri[2] - qbeta(0.975, 111, 174)) > 1e-9) \"The upper cut is 0.975.\" else TRUE\n", "hint": "2.5% in each tail: 0.025 and 0.975.", "win": "About 0.33 to 0.45: \"there's a 95% probability the rate is in here,\" given the model and prior.", "data": false}, {"title": "Is CRMHL really higher?", "ask": "What's the probability the CRMHL rate beats the control rate?", "task": "<p>Draw 100,000 rates from each posterior and count how often CRMHL wins. Then try a skeptical prior, Beta(25, 75), for both.<\/p>", "starter": "\nset.seed(55)\na0 <- 1; b0 <- 1\ncrm <- rbeta(1e5, a0 + 110, b0 + 173)\nctl <- rbeta(1e5, a0 + 69, b0 + ___)\np_better <- mean(crm > ctl)\nround(p_better, 4)\n", "solution": "\nset.seed(55)\na0 <- 1; b0 <- 1\ncrm <- rbeta(1e5, a0 + 110, b0 + 173)\nctl <- rbeta(1e5, a0 + 69, b0 + 212)\np_better <- mean(crm > ctl)\nround(p_better, 4)\n", "check": "\nif (!exists(\"p_better\") || p_better < 0.99) \"Control failures: 281 - 69 = 212.\" else TRUE\n", "hint": "281 control students, 69 sought help.", "win": "Almost certainly higher. Even a skeptical prior barely moves it: the data are strong.", "data": false}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/28-missing-measurement.html"><span class="chev">‹</span><span><small>previous</small>28. Missing data, measurement and SEM</span></a><span></span></nav>
+<footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-updating-a-belief">29.1 Page 1: Updating a belief</a></li><li><a href="#page-2-what-share-of-students-seek-help">29.2 Page 2: What share of students seek help?</a></li><li><a href="#page-3-comparing-two-groups">29.3 Page 3: Comparing two groups</a></li><li><a href="#page-4-choosing-a-prior">29.4 Page 4: Choosing a prior</a></li><li><a href="#page-5-bayes-factors">29.5 Page 5: Bayes factors</a></li><li><a href="#page-6-in-practice-and-which-to-use">29.6 Page 6: In practice, and which to use</a></li><li><a href="#do-it-in-r">29.7 Do it in R</a></li><li><a href="#reading-the-output-and-writing-it-in-apa-7">29.8 Reading the output and writing it in APA 7</a><ul><li><a href="#what-the-numbers-mean-in-plain-words">29.8.1 What the numbers mean in plain words</a></li><li><a href="#sources-for-this-section">29.8.2 Sources for this section</a></li></ul></li><li><a href="#summary">29.9 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+</div></div></div>
+<div id="scrim" hidden></div>
+<div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
+<script src="../assets/book.js" defer></script>
+</body></html>

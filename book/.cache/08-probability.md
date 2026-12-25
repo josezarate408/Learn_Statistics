@@ -1,5 +1,4 @@
 
-
 Every tool in the rest of this book rests on **probability**: the language for "how likely?" This chapter covers what a probability is, the few rules you need, how conditional probability trips up even doctors, and the distributions (especially the normal curve) that describe how data spread, in eight illustrated pages.
 
 ::: {.qnote}
@@ -7,7 +6,7 @@ Every tool in the rest of this book rests on **probability**: the language for "
 :::
 
 ::: {.qprev}
-With clean data in hand (Chapter 7), we need the language of chance that every test uses: probability.
+Chapters 1–7 described data and relationships. Now we need the language of chance that every test uses: probability.
 :::
 
 ::: {.qkey}
@@ -24,9 +23,6 @@ With clean data in hand (Chapter 7), we need the language of chance that every t
 Pick one student at random from our survey. **How likely is it that they sought help, and how does that chance change once we know more about them?** Each page adds one probability tool.
 :::
 
-
-
-
 ## Page 1: What is a probability?
 
 :::: {.qpage}
@@ -35,7 +31,7 @@ Flip a coin. After 10 flips you might have 70% heads. Keep going:
 
 
 
-![](figures/ch08-p1-1.png)
+![](figures/ch08-o08_p1-1.png)
 
 
 :::
@@ -186,7 +182,7 @@ A depression screener catches 90% of students who have depression and wrongly fl
 
 
 
-![](figures/ch08-p4-1.png)
+![](figures/ch08-o08_p4-1.png)
 
 
 :::
@@ -236,7 +232,7 @@ If each student has a 32% chance of seeking help, how many out of 10 will? The *
 
 
 
-![](figures/ch08-p5-1.png)
+![](figures/ch08-o08_p5-1.png)
 
 
 
@@ -258,107 +254,13 @@ Among 10 random students (32% chance each), the binomial distribution says how m
 :::
 
 ::: {.qnext}
-Counts are discrete. Next: the normal curve, where probabilities are areas.
+Next: other distributions you'll meet.
 :::
 ::::
 
 <details class="check"><summary>A coin is flipped 5 times. Which distribution gives the chance of exactly 3 heads?</summary><div>The binomial: dbinom(3, size = 5, prob = 0.5).</div></details>
 
-## Page 6: The normal curve: probabilities are areas
-
-:::: {.qpage}
-::: {.qstep}
-Many things add up from lots of small random nudges, and that makes a **bell curve**. Sleep is roughly normal (mean 7.91, SD 1.19). The chance a student sleeps **less than 6 hours** is the **area** under the curve to the left of 6:
-
-
-
-![](figures/ch08-p6-1.png)
-
-
-
-In R: `pnorm(6, mean = 7.91, sd = 1.19)` = 0.054. The reverse, "what value marks the top 10%?": `qnorm(0.90, 7.91, 1.19)` = 9.4 hours.
-:::
-
-::: {.qstep}
-**The 68–95–99.7 rule:** about 68% of values fall within 1 SD of the mean, 95% within 2 SDs, and 99.7% within 3 SDs.
-
-- **Why it helps:** for sleep, that means about 95% of students sleep between 5.5 and 10.3 hours.
-
-
-
-![](figures/ch08-p6b-1.png)
-
-
-
-:::
-
-::: {.qnote}
-**Not bell-shaped?** **Chebyshev's guarantee** still promises at least 75% within 2 SD for **any** shape: a floor, like a used-car warranty.
-:::
-
-
-
-::: {.qback}
-For a number like sleep, chances are areas: about 5% of students sleep under 6 hours.
-:::
-
-::: {.qnext}
-The normal curve is handy, if data fit it. Next: how to check, and how z-scores help.
-:::
-::::
-
-<details class="check"><summary>Scores are normal with mean 100 and SD 15. About what share score between 70 and 130?</summary><div>95%: that's within 2 SDs of the mean.</div></details>
-
-## Page 7: Is it normal? z-scores
-
-:::: {.qpage}
-::: {.qstep}
-Check whether data are bell-shaped with a **Q-Q plot**.
-
-
-
-![](figures/ch08-p7-1.png)
-
-
-
-- **What this means:** points along the line = roughly normal; a curve = skewed.
-:::
-
-::: {.qstep}
-Any normal curve can be turned into the **standard normal** (mean 0, SD 1) with **z-scores**: z = (value − mean) ÷ SD. Then `pnorm(z)` gives the share of values below it.
-
-- **What this means:** z = 1.5 is 1.5 SDs above the mean, with 93% of values below it.
-- **Why it helps:** one table (or one R function) works for every normal curve.
-:::
-
-::: {.qformula}
-$$z = \frac{x - \mu}{\sigma}$$
-
-$$P(X < x) = \texttt{pnorm(z)}$$
-
-| Symbol | Means | Sleep |
-|---|---|---|
-| $x$ | a value | 6 hours |
-| $\mu$ | the mean of the normal curve | 7.91 |
-| $\sigma$ | its standard deviation | 1.19 |
-| $z$ | SDs from the mean | −1.61 |
-| `pnorm(z)` | share below *x* | 0.054 |
-:::
-
-
-
-::: {.qback}
-Sleep is close to normal, so z-scores and `pnorm()` give trustworthy answers for it.
-:::
-
-::: {.qnext}
-Last page: the other distributions you'll meet later in the book.
-:::
-::::
-
-<details class="check"><summary>A Q-Q plot bends upward sharply at the right end. What does that suggest?</summary><div>A long right tail: the data are right-skewed.</div></details>
-
-## Page 8: Other distributions you'll meet
+## Page 6: Other distributions you'll meet
 
 :::: {.qpage}
 ::: {.qstep}
@@ -366,30 +268,25 @@ Tools you'll open later, one for each job:
 
 
 
-![](figures/ch08-p8-1.png)
+![](figures/ch08-o08_p8-1.png)
 
 
 :::
 
 ::: {.qstep}
-- **t distribution:** like the normal but with heavier tails; used when the SD is estimated from the sample (Chapters 9, 12).
-- **χ² (chi-square):** skewed right; for categorical data (Chapter 11).
-- **F distribution:** a ratio of two variances; for ANOVA and regression (Chapters 13–14).
-- **Beta:** uncertainty about a proportion (Chapter 22).
+- **t distribution:** like the normal but with heavier tails; used when the SD is estimated from the sample (Chapters 9 and 11).
+- **χ² (chi-square):** skewed right; for categorical data (Chapter 20).
+- **F distribution:** a ratio of two variances; for ANOVA and regression (Chapters 6 and 13).
+- **Beta:** uncertainty about a proportion (Chapter 29).
 - Also **uniform** (every value equally likely) and **exponential** (waiting times).
 :::
 
 
 
 ::: {.qsolved}
-**Problem solved:** a random student has about a 32% chance of having sought help, but that rises to 39% if we know they're in a CRMHL school and falls to 25% for a control school. Whether that difference is more than luck is Chapter 10's job.
+**Problem solved:** a random student has about a 32% chance of having sought help, but that rises to 39% if we know they're in a CRMHL school and falls to 25% for a control school. Whether that difference is more than luck is Chapter 9's job.
 :::
 
-::: {.qnext}
-Next chapter: probability describes one sample's luck. Chapter 9 asks how good a sample's estimate of the truth is.
-
-[Go to Chapter 9 →](09-estimation.html)
-:::
 ::::
 
 <details class="check"><summary>Which distribution goes with a chi-square test of a 2 × 2 table?</summary><div>The χ² (chi-square) distribution.</div></details>
@@ -466,3 +363,9 @@ Here's what each part does:
 - For continuous variables, probabilities are **areas**: use `pnorm()` and `qnorm()`, not `dnorm()`.
 - **68–95–99.7** for bell-shaped data; **Chebyshev** gives a minimum for any shape. Check normality with histograms and Q-Q plots.
 - The **t**, **chi-square** and **F** distributions will power the tests in later chapters.
+
+::: {.qnext}
+**Next chapter:** Chapter 9 shows how to learn about a whole population from one sample.
+
+[Go to Chapter 9 →](09-sampling-inference.html)
+:::

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16. Factorial ANOVA — Learning Statistics with R</title>
+<link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/book.css">
+<script>try{var t=localStorage.getItem('bk-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head><body data-rel="../" data-ch="16">
+<a class="skip" href="#main">Skip to main content</a>
+<div class="bd-container">
+<nav id="sidebar" class="bd-sidebar-primary" aria-label="Book contents">
+<a class="navbar-brand" href="../index.html"><svg viewBox="0 0 120 80" width="150" aria-hidden="true"><rect x="6" y="52" width="16" height="22" rx="2" fill="#459db9"/><rect x="28" y="34" width="16" height="40" rx="2" fill="#459db9"/><rect x="50" y="16" width="16" height="58" rx="2" fill="#ee9040"/><rect x="72" y="30" width="16" height="44" rx="2" fill="#459db9"/><rect x="94" y="48" width="16" height="26" rx="2" fill="#459db9"/><path d="M4 66 Q32 6 58 10 Q86 14 116 64" fill="none" stroke="#323232" stroke-width="3"/></svg><span>Learning Statistics with R</span></a>
+<button class="sb-search" id="sbsearch"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><span>Search this book...</span><kbd>Ctrl</kbd><kbd>K</kbd></button>
+<div class="bd-toc-item"><a class="sb-home" href="../index.html">Welcome: how to use this book</a><p class="sb-part">Part 0: Before you start</p><ul><li><a href="../chapters/00a-why-statistics.html"><span class="cn">0.1.</span> Why do we learn statistics?</a></li><li><a href="../chapters/00b-getting-started-r.html"><span class="cn">0.2.</span> Getting started with R</a></li><li><a href="../chapters/00c-more-r.html"><span class="cn">0.3.</span> More R: data frames, scripts and projects</a></li><li><a href="../chapters/00d-cleaning.html"><span class="cn">0.4.</span> Data cleaning and data quality</a></li></ul><p class="sb-part">Part I: Describing data</p><ul><li><a href="../chapters/01-basic-concepts.html"><span class="cn">1.</span> Basic statistical concepts</a></li><li><a href="../chapters/02-descriptives.html"><span class="cn">2.</span> Descriptive statistics</a></li><li><a href="../chapters/03-standard-scores-normal.html"><span class="cn">3.</span> Standard scores and normal distributions</a></li><li><a href="../chapters/04-graphs.html"><span class="cn">4.</span> Graphs</a></li></ul><p class="sb-part">Part II: Relationships between variables</p><ul><li><a href="../chapters/05-pearson-correlation.html"><span class="cn">5.</span> Pearson correlation</a></li><li><a href="../chapters/06-linear-regression.html"><span class="cn">6.</span> Linear regression</a></li><li><a href="../chapters/07-partial-correlation.html"><span class="cn">7.</span> Partial correlation</a></li></ul><p class="sb-part">Part III: Probability and inference</p><ul><li><a href="../chapters/08-probability.html"><span class="cn">8.</span> Fundamentals of probability</a></li><li><a href="../chapters/09-sampling-inference.html"><span class="cn">9.</span> Sampling distributions and statistical inference</a></li><li><a href="../chapters/10-assumptions.html"><span class="cn">10.</span> Exploring assumptions</a></li><li><a href="../chapters/11-single-sample.html"><span class="cn">11.</span> Single-sample statistical inference</a></li><li><a href="../chapters/12-two-sample.html"><span class="cn">12.</span> Two-sample statistical inference</a></li></ul><p class="sb-part">Part IV: Comparing groups</p><ul><li><a href="../chapters/13-one-way-anova.html"><span class="cn">13.</span> One-way ANOVA</a></li><li><a href="../chapters/14-ancova.html"><span class="cn">14.</span> Analysis of covariance (ANCOVA)</a></li><li><a href="../chapters/15-two-way-anova.html"><span class="cn">15.</span> Two-way ANOVA</a></li><li class="on"><a href="../chapters/16-factorial-anova.html"><span class="cn">16.</span> Factorial ANOVA</a></li><li><a href="../chapters/17-repeated-measures-anova.html"><span class="cn">17.</span> Repeated-measures ANOVA</a></li><li><a href="../chapters/18-mixed-designs.html"><span class="cn">18.</span> Mixed designs</a></li><li><a href="../chapters/19-nonparametric.html"><span class="cn">19.</span> Non-parametric tests</a></li><li><a href="../chapters/20-chi-square.html"><span class="cn">20.</span> Chi-square tests</a></li></ul><p class="sb-part">Part V: Many variables at once</p><ul><li><a href="../chapters/21-manova.html"><span class="cn">21.</span> Multivariate analysis of variance (MANOVA)</a></li><li><a href="../chapters/22-factor-analysis.html"><span class="cn">22.</span> Exploratory factor analysis and reliability</a></li></ul><p class="sb-part">Part VI: Beyond the basics</p><ul><li><a href="../chapters/23-logistic.html"><span class="cn">23.</span> Logistic regression</a></li><li><a href="../chapters/24-bias-causation.html"><span class="cn">24.</span> Bias, confounding and causation</a></li><li><a href="../chapters/25-honest-analysis.html"><span class="cn">25.</span> P-hacking and honest analysis</a></li><li><a href="../chapters/26-resampling.html"><span class="cn">26.</span> Resampling: bootstrap and permutation</a></li><li><a href="../chapters/27-multilevel.html"><span class="cn">27.</span> Multilevel linear models</a></li><li><a href="../chapters/28-missing-measurement.html"><span class="cn">28.</span> Missing data, measurement and SEM</a></li><li><a href="../chapters/29-bayesian.html"><span class="cn">29.</span> Bayesian statistics</a></li></ul></div></nav>
+<div class="bd-main">
+<header class="bd-header-article"><button class="hb" id="navbtn" aria-label="Toggle primary sidebar" aria-expanded="true" title="Toggle primary sidebar"><svg viewBox="0 0 448 512" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M0 96c0-17.7 14.3-32 32-32h384c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zm0 160c0-17.7 14.3-32 32-32h384c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zm448 160c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32h384c17.7 0 32 14.3 32 32z"/></svg></button>
+<div class="hb-right"><a class="hb" href="https://github.com/josezarate408/Learn_Statistics/blob/main/book/src/16-factorial-anova.Rmd" aria-label="Source repository" title="Source repository"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><div class="dropdown"><button class="hb" id="dlbtn" aria-label="Download this page" aria-haspopup="true" aria-expanded="false" title="Download this page"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32v242.7l-73.4-73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l128-128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L288 274.7V32zM64 352c-35.3 0-64 28.7-64 64v32c0 35.3 28.7 64 64 64h384c35.3 0 64-28.7 64-64v-32c0-35.3-28.7-64-64-64H346.5l-45.3 45.3c-25 25-65.5 25-90.5 0L165.5 352H64zm368 56a24 24 0 1 1 0 48 24 24 0 1 1 0-48z"/></svg></button><ul class="dd-menu" hidden><li><a href="https://raw.githubusercontent.com/josezarate408/Learn_Statistics/main/book/src/16-factorial-anova.Rmd" download><span class="ext">.Rmd</span> Download source file</a></li><li><button id="printbtn"><span class="ext">.pdf</span> Print to PDF</button></li></ul></div>
+<button class="hb" id="fullbtn" aria-label="Fullscreen mode" title="Fullscreen mode"><svg viewBox="0 0 448 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M32 32C14.3 32 0 46.3 0 64v96c0 17.7 14.3 32 32 32s32-14.3 32-32V96h64c17.7 0 32-14.3 32-32s-14.3-32-32-32H32zm32 320c0-17.7-14.3-32-32-32S0 334.3 0 352v96c0 17.7 14.3 32 32 32h96c17.7 0 32-14.3 32-32s-14.3-32-32-32H64v-64zM320 32c-17.7 0-32 14.3-32 32s14.3 32 32 32h64v64c0 17.7 14.3 32 32 32s32-14.3 32-32V64c0-17.7-14.3-32-32-32h-96zm128 320c0-17.7-14.3-32-32-32s-32 14.3-32 32v64h-64c-17.7 0-32 14.3-32 32s14.3 32 32 32h96c17.7 0 32-14.3 32-32v-96z"/></svg></button>
+<button class="hb" id="themebtn" aria-label="Color mode" title="Light/Dark"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M448 256c0-106-86-192-192-192v384c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256 114.6 0 256 0s256 114.6 256 256z"/></svg></button>
+<button class="hb" id="searchbtn" aria-label="Search" title="Search"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></button>
+<button class="hb" id="tocbtn" aria-label="On this page" aria-expanded="false" title="Contents"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg></button></div></header>
+<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>16. Factorial ANOVA<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><p>Does the program work the same for first-generation and continuing-generation students, <strong>and</strong> for boys and girls? Questions like this need <strong>three</strong> factors at once. This chapter extends two-way ANOVA to three-way (and larger) factorial designs, and explains the hardest idea in ANOVA: the <strong>three-way interaction</strong>.</p>
+<div class="qnote">
+<p><strong>The whole chapter in one breath:</strong> a three-way ANOVA tests three main effects, three two-way interactions and one three-way interaction. A three-way interaction means a <strong>two-way interaction itself changes</strong> across the levels of the third factor. Follow it up by looking at the two-way pattern within each level of the third factor.</p>
+</div>
+<div class="qprev">
+<p>Chapter 15 crossed two factors. Chapter 16 adds a third, and shows how the same logic extends to any number.</p>
+</div>
+<div class="qkey">
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>In plain words</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>factorial design</td>
+<td>every level of every factor is combined with every level of the others.</td>
+</tr>
+<tr class="even">
+<td>cell</td>
+<td>one combination of factor levels (e.g. CRMHL, first-gen, girl).</td>
+</tr>
+<tr class="odd">
+<td>two-way interaction</td>
+<td>one factor’s effect depends on a second factor.</td>
+</tr>
+<tr class="even">
+<td>three-way interaction</td>
+<td>a two-way interaction that changes across the levels of a third factor.</td>
+</tr>
+<tr class="odd">
+<td>simple interaction</td>
+<td>a two-way interaction within one level of the third factor.</td>
+</tr>
+<tr class="even">
+<td>higher-order effect</td>
+<td>an interaction involving more factors; interpret these first.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="qproblem">
+<p><strong>Does the program’s effect depend on both family background and gender?</strong> We’ll fit a 2 × 2 × 2 ANOVA and read every effect.</p>
+</div>
+<h2 id="page-1-from-two-factors-to-three"><span class="secno">16.1</span> Page 1: From two factors to three<a class="hlink" href="#page-1-from-two-factors-to-three" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Our three factors: <strong>condition</strong> (control, CRMHL) × <strong>family background</strong> (continuing-gen, first-gen) × <strong>gender</strong> (boy, girl). That’s 2 × 2 × 2 = <strong>8 cells</strong>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ftable</span>(<span class="fu">table</span>(g3<span class="sc">$</span>condition, g3<span class="sc">$</span>fg, g3<span class="sc">$</span>gender))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>                        boy girl
+                                
+control continuing-gen   62   67
+        first-gen        60   76
+CRMHL   continuing-gen   49   53
+        first-gen        79   71</code></pre>
+<ul>
+<li><strong>What this means:</strong> every cell has around 50 to 80 students: enough for a stable analysis.</li>
+<li><strong>A note on gender:</strong> 22 students identify as nonbinary. That’s too few to fill four cells of their own, so this example uses boys and girls only. In a real study you’d report that choice, and look for other ways to include everyone (for example, a larger sample).</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>What a three-way ANOVA tests.</strong> Seven effects:</p>
+<ul>
+<li><p><strong>3 main effects:</strong> condition; background; gender.</p></li>
+<li><p><strong>3 two-way interactions:</strong> condition × background; condition × gender; background × gender.</p></li>
+<li><p><strong>1 three-way interaction:</strong> condition × background × gender.</p></li>
+<li><p><strong>What this means:</strong> every effect from Chapter 15, plus new ones. With four factors there’d be 15 effects, which is why designs beyond three factors get very hard to interpret.</p></li>
+</ul>
+</div>
+<div class="qnote">
+<p><strong>The rule:</strong> interpret from the <strong>top down</strong>. Start with the highest-order interaction; if it’s significant, the effects below it can’t be read on their own.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+A 3 × 2 × 2 design has how many cells?
+</summary>
+<div>
+12.
+</div>
+</details>
+<h2 id="page-2-fitting-a-three-way-anova-in-r"><span class="secno">16.2</span> Page 2: Fitting a three-way ANOVA in R<a class="hlink" href="#page-2-fitting-a-three-way-anova-in-r" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Unequal cells → use <strong>Type III</strong> sums of squares with <strong>sum-to-zero contrasts</strong> (Chapter 15):</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(<span class="at">contrasts =</span> <span class="fu">c</span>(<span class="st">&quot;contr.sum&quot;</span>, <span class="st">&quot;contr.poly&quot;</span>))</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>fit3 <span class="ot">&lt;-</span> <span class="fu">lm</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg <span class="sc">*</span> gender, <span class="at">data =</span> g3)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">Anova</span>(fit3, <span class="at">type =</span> <span class="dv">3</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>Anova Table (Type III tests)
+
+Response: help_intent
+                     Sum Sq  Df   F value    Pr(&gt;F)    
+(Intercept)         11427.9   1 7231.3364 &lt; 2.2e-16 ***
+condition              45.2   1   28.5820 1.358e-07 ***
+fg                      6.1   1    3.8309   0.05086 .  
+gender                  1.2   1    0.7645   0.38234    
+condition:fg            1.6   1    1.0118   0.31496    
+condition:gender        0.4   1    0.2280   0.63320    
+fg:gender               0.6   1    0.3983   0.52828    
+condition:fg:gender     5.0   1    3.1636   0.07589 .  
+Residuals             804.4 509                        
+---
+Signif. codes:  
+0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+</div>
+<div class="qstep">
+<p>Reading the table <strong>from the bottom up</strong>:</p>
+<ul>
+<li><strong>Three-way interaction:</strong> F(1, 509) = 3.16, p-value = .076. <strong>What this means:</strong> not significant, though close. The data hint that the condition × background pattern might differ between boys and girls, but that could easily be luck.</li>
+<li><strong>Two-way interactions:</strong> all p-values above .30. <strong>What this means:</strong> no evidence that any pair of factors combine.</li>
+<li><strong>Main effects:</strong> condition is clearly significant (p-value &lt; .001); background is borderline (p-value = .051); gender doesn’t matter (p-value = .38).</li>
+<li><strong>Overall:</strong> the program raises willingness, and there’s no solid evidence that its effect depends on background or gender.</li>
+</ul>
+</div>
+</div>
+<details class="check">
+<summary>
+Why should you look at the three-way interaction before the main effects?
+</summary>
+<div>
+If it’s significant, the main effects and two-way interactions change depending on the other factors, so they can’t be interpreted on their own.
+</div>
+</details>
+<h2 id="page-3-what-a-three-way-interaction-looks-like"><span class="secno">16.3</span> Page 3: What a three-way interaction looks like<a class="hlink" href="#page-3-what-a-three-way-interaction-looks-like" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>A three-way interaction means the <strong>two-way interaction graph looks different</strong> in each level of the third factor. Draw condition × background separately for boys and girls:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(g3, <span class="fu">aes</span>(condition, help_intent, <span class="at">colour =</span> fg, <span class="at">group =</span> fg)) <span class="sc">+</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_summary</span>(<span class="at">fun =</span> mean, <span class="at">geom =</span> <span class="st">&quot;line&quot;</span>, <span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_summary</span>(<span class="at">fun =</span> mean, <span class="at">geom =</span> <span class="st">&quot;point&quot;</span>, <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>gender) <span class="sc">+</span> <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(blue, orange)) <span class="sc">+</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Mean willingness&quot;</span>, <span class="at">colour =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<p><img loading="lazy" src="../figures/ch16-n15_plot-1.png" /></p>
+</div>
+<div class="qstep">
+<ul>
+<li><strong>Boys:</strong> the program line is much steeper for continuing-gen students than for first-gen students.</li>
+<li><strong>Girls:</strong> the reverse: slightly steeper for first-gen students.</li>
+<li><strong>What this means:</strong> the condition × background interaction <strong>flips</strong> between boys and girls. That’s the shape of a three-way interaction.</li>
+<li><strong>Watch out:</strong> the test said p-value = .076, so this pattern isn’t reliable. With 8 cell means, some patterns appear by chance. Don’t build a story on it without a new study to confirm it.</li>
+</ul>
+</div>
+</div>
+<details class="check">
+<summary>
+The A × B interaction plot looks the same for every level of C. Is there a three-way interaction?
+</summary>
+<div>
+No. A three-way interaction means the A × B pattern changes across levels of C.
+</div>
+</details>
+<h2 id="page-4-following-up-simple-interactions-and-simple-effects"><span class="secno">16.4</span> Page 4: Following up: simple interactions and simple effects<a class="hlink" href="#page-4-following-up-simple-interactions-and-simple-effects" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>If a three-way interaction <strong>were</strong> significant, you’d follow it up in two steps:</p>
+<ol type="1">
+<li><strong>Simple interactions:</strong> test the two-way interaction (condition × background) <strong>within each gender</strong>.</li>
+<li><strong>Simple effects:</strong> within each of those, test the program effect in each background.</li>
+</ol>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(emmeans)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>fit3b <span class="ot">&lt;-</span> <span class="fu">lm</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg <span class="sc">*</span> gender, <span class="at">data =</span> g3)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">joint_tests</span>(fit3b, <span class="at">by =</span> <span class="st">&quot;gender&quot;</span>)                      <span class="co"># step 1</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>gender = boy:
+ model term   df1 df2 F.ratio p.value
+ condition      1 509  11.418  0.0008
+ fg             1 509   0.847  0.3578
+ condition:fg   1 509   3.735  0.0538
+
+gender = girl:
+ model term   df1 df2 F.ratio p.value
+ condition      1 509  17.628  &lt;.0001
+ fg             1 509   3.482  0.0626
+ condition:fg   1 509   0.310  0.5777</code></pre>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pairs</span>(<span class="fu">emmeans</span>(fit3b, <span class="sc">~</span> condition <span class="sc">|</span> fg <span class="sc">*</span> gender))       <span class="co"># step 2</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>fg = continuing-gen, gender = boy:
+ contrast        estimate    SE  df t.ratio p.value
+ control - CRMHL   -0.857 0.240 509  -3.566  0.0004
+
+fg = first-gen, gender = boy:
+ contrast        estimate    SE  df t.ratio p.value
+ control - CRMHL   -0.233 0.215 509  -1.084  0.2789
+
+fg = continuing-gen, gender = girl:
+ contrast        estimate    SE  df t.ratio p.value
+ control - CRMHL   -0.565 0.231 509  -2.447  0.0147
+
+fg = first-gen, gender = girl:
+ contrast        estimate    SE  df t.ratio p.value
+ control - CRMHL   -0.739 0.207 509  -3.559  0.0004</code></pre>
+</div>
+<div class="qstep">
+<ul>
+<li><strong>Step 1, what this means:</strong> within each gender, the condition × background test shows whether the program’s effect depends on background for that gender.</li>
+<li><strong>Step 2, what this means:</strong> the program effect in each of the four background–gender groups. It’s largest for continuing-gen boys and first-gen girls, smallest for first-gen boys.</li>
+<li><strong>Watch out:</strong> these are 4 extra tests, so adjust for multiple comparisons, and remember the overall three-way interaction wasn’t significant: treat this as exploration, not proof.</li>
+</ul>
+</div>
+</div>
+<details class="check">
+<summary>
+What is a “simple interaction”?
+</summary>
+<div>
+A two-way interaction tested within one level of a third factor.
+</div>
+</details>
+<h2 id="page-5-effect-sizes-sample-size-and-reporting"><span class="secno">16.5</span> Page 5: Effect sizes, sample size and reporting<a class="hlink" href="#page-5-effect-sizes-sample-size-and-reporting" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p><strong>Effect sizes.</strong> Partial η² for each effect:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>ss3 <span class="ot">&lt;-</span> an3[[<span class="st">&quot;Sum Sq&quot;</span>]]; res <span class="ot">&lt;-</span> ss3[<span class="fu">length</span>(ss3)]</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">setNames</span>(ss3[<span class="dv">2</span><span class="sc">:</span><span class="dv">8</span>] <span class="sc">/</span> (ss3[<span class="dv">2</span><span class="sc">:</span><span class="dv">8</span>] <span class="sc">+</span> res), <span class="fu">rownames</span>(an3)[<span class="dv">2</span><span class="sc">:</span><span class="dv">8</span>]), <span class="dv">3</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>          condition                  fg 
+              0.053               0.007 
+             gender        condition:fg 
+              0.001               0.002 
+   condition:gender           fg:gender 
+              0.000               0.001 
+condition:fg:gender 
+              0.006 </code></pre>
+<ul>
+<li><strong>What this means:</strong> only condition explains a noticeable share (0.053); every interaction explains under 1%.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Sample size.</strong> Each factor you add multiplies the number of cells, and interactions need far more data than main effects to detect. A rough rule: to detect an interaction as reliably as a main effect of the same size, you need several times as many people.</p>
+<ul>
+<li><strong>Why it matters:</strong> a non-significant interaction in a small study is weak evidence that there’s no interaction.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Reporting:</strong></p>
+<blockquote>
+<p>A 2 (condition) × 2 (family background) × 2 (gender) between-subjects ANOVA on willingness to seek help showed a main effect of condition, <em>F</em>(1, 509) = 28.58, <em>p</em> &lt; .001, partial η² = .05. No two-way interaction was significant (all <em>p</em>s &gt; .30), and the three-way interaction did not reach significance, <em>F</em>(1, 509) = 3.16, <em>p</em> = .076.</p>
+</blockquote>
+</div>
+</div>
+<details class="check">
+<summary>
+Why are designs with four or more factors rarely used?
+</summary>
+<div>
+They have many interactions (15 effects with four factors) that are hard to interpret, and they need very large samples.
+</div>
+</details>
+<h2 id="summary"><span class="secno">16.6</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>A <strong>factorial ANOVA</strong> crosses three or more factors. A 2 × 2 × 2 design has 8 cells and 7 effects: 3 main effects, 3 two-way interactions and 1 three-way interaction.</li>
+<li>With unequal cells, use <strong>Type III</strong> sums of squares with <strong>sum-to-zero contrasts</strong>.</li>
+<li>Interpret <strong>from the top down</strong>: a significant higher-order interaction means lower effects can’t be read alone.</li>
+<li>A <strong>three-way interaction</strong> means a two-way interaction changes across the levels of the third factor. Follow it up with <strong>simple interactions</strong>, then <strong>simple effects</strong>, adjusting for the extra tests.</li>
+<li>Interactions need much larger samples than main effects. Our data: a clear program effect, with no reliable dependence on background or gender.</li>
+</ul>
+<div class="qnext">
+<p><strong>Next chapter:</strong> Chapter 17 shows how to analyze the same people measured several times (repeated-measures ANOVA).</p>
+<p><a href="17-repeated-measures-anova.html">Go to Chapter 17 →</a></p>
+</div>
+</article><nav class="prev-next-area"><a class="left-prev" href="../chapters/15-two-way-anova.html"><span class="chev">‹</span><span><small>previous</small>15. Two-way ANOVA</span></a><a class="right-next" href="../chapters/17-repeated-measures-anova.html"><span><small>next</small>17. Repeated-measures ANOVA</span><span class="chev">›</span></a></nav>
+<footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-from-two-factors-to-three">16.1 Page 1: From two factors to three</a></li><li><a href="#page-2-fitting-a-three-way-anova-in-r">16.2 Page 2: Fitting a three-way ANOVA in R</a></li><li><a href="#page-3-what-a-three-way-interaction-looks-like">16.3 Page 3: What a three-way interaction looks like</a></li><li><a href="#page-4-following-up-simple-interactions-and-simple-effects">16.4 Page 4: Following up: simple interactions and simple effects</a></li><li><a href="#page-5-effect-sizes-sample-size-and-reporting">16.5 Page 5: Effect sizes, sample size and reporting</a></li><li><a href="#summary">16.6 Summary</a></li></ul></aside>
+</div></div></div>
+<div id="scrim" hidden></div>
+<div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
+<script src="../assets/book.js" defer></script>
+</body></html>

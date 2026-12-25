@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15. Two-way ANOVA — Learning Statistics with R</title>
+<link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/book.css">
+<script>try{var t=localStorage.getItem('bk-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head><body data-rel="../" data-ch="15">
+<a class="skip" href="#main">Skip to main content</a>
+<div class="bd-container">
+<nav id="sidebar" class="bd-sidebar-primary" aria-label="Book contents">
+<a class="navbar-brand" href="../index.html"><svg viewBox="0 0 120 80" width="150" aria-hidden="true"><rect x="6" y="52" width="16" height="22" rx="2" fill="#459db9"/><rect x="28" y="34" width="16" height="40" rx="2" fill="#459db9"/><rect x="50" y="16" width="16" height="58" rx="2" fill="#ee9040"/><rect x="72" y="30" width="16" height="44" rx="2" fill="#459db9"/><rect x="94" y="48" width="16" height="26" rx="2" fill="#459db9"/><path d="M4 66 Q32 6 58 10 Q86 14 116 64" fill="none" stroke="#323232" stroke-width="3"/></svg><span>Learning Statistics with R</span></a>
+<button class="sb-search" id="sbsearch"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><span>Search this book...</span><kbd>Ctrl</kbd><kbd>K</kbd></button>
+<div class="bd-toc-item"><a class="sb-home" href="../index.html">Welcome: how to use this book</a><p class="sb-part">Part 0: Before you start</p><ul><li><a href="../chapters/00a-why-statistics.html"><span class="cn">0.1.</span> Why do we learn statistics?</a></li><li><a href="../chapters/00b-getting-started-r.html"><span class="cn">0.2.</span> Getting started with R</a></li><li><a href="../chapters/00c-more-r.html"><span class="cn">0.3.</span> More R: data frames, scripts and projects</a></li><li><a href="../chapters/00d-cleaning.html"><span class="cn">0.4.</span> Data cleaning and data quality</a></li></ul><p class="sb-part">Part I: Describing data</p><ul><li><a href="../chapters/01-basic-concepts.html"><span class="cn">1.</span> Basic statistical concepts</a></li><li><a href="../chapters/02-descriptives.html"><span class="cn">2.</span> Descriptive statistics</a></li><li><a href="../chapters/03-standard-scores-normal.html"><span class="cn">3.</span> Standard scores and normal distributions</a></li><li><a href="../chapters/04-graphs.html"><span class="cn">4.</span> Graphs</a></li></ul><p class="sb-part">Part II: Relationships between variables</p><ul><li><a href="../chapters/05-pearson-correlation.html"><span class="cn">5.</span> Pearson correlation</a></li><li><a href="../chapters/06-linear-regression.html"><span class="cn">6.</span> Linear regression</a></li><li><a href="../chapters/07-partial-correlation.html"><span class="cn">7.</span> Partial correlation</a></li></ul><p class="sb-part">Part III: Probability and inference</p><ul><li><a href="../chapters/08-probability.html"><span class="cn">8.</span> Fundamentals of probability</a></li><li><a href="../chapters/09-sampling-inference.html"><span class="cn">9.</span> Sampling distributions and statistical inference</a></li><li><a href="../chapters/10-assumptions.html"><span class="cn">10.</span> Exploring assumptions</a></li><li><a href="../chapters/11-single-sample.html"><span class="cn">11.</span> Single-sample statistical inference</a></li><li><a href="../chapters/12-two-sample.html"><span class="cn">12.</span> Two-sample statistical inference</a></li></ul><p class="sb-part">Part IV: Comparing groups</p><ul><li><a href="../chapters/13-one-way-anova.html"><span class="cn">13.</span> One-way ANOVA</a></li><li><a href="../chapters/14-ancova.html"><span class="cn">14.</span> Analysis of covariance (ANCOVA)</a></li><li class="on"><a href="../chapters/15-two-way-anova.html"><span class="cn">15.</span> Two-way ANOVA</a></li><li><a href="../chapters/16-factorial-anova.html"><span class="cn">16.</span> Factorial ANOVA</a></li><li><a href="../chapters/17-repeated-measures-anova.html"><span class="cn">17.</span> Repeated-measures ANOVA</a></li><li><a href="../chapters/18-mixed-designs.html"><span class="cn">18.</span> Mixed designs</a></li><li><a href="../chapters/19-nonparametric.html"><span class="cn">19.</span> Non-parametric tests</a></li><li><a href="../chapters/20-chi-square.html"><span class="cn">20.</span> Chi-square tests</a></li></ul><p class="sb-part">Part V: Many variables at once</p><ul><li><a href="../chapters/21-manova.html"><span class="cn">21.</span> Multivariate analysis of variance (MANOVA)</a></li><li><a href="../chapters/22-factor-analysis.html"><span class="cn">22.</span> Exploratory factor analysis and reliability</a></li></ul><p class="sb-part">Part VI: Beyond the basics</p><ul><li><a href="../chapters/23-logistic.html"><span class="cn">23.</span> Logistic regression</a></li><li><a href="../chapters/24-bias-causation.html"><span class="cn">24.</span> Bias, confounding and causation</a></li><li><a href="../chapters/25-honest-analysis.html"><span class="cn">25.</span> P-hacking and honest analysis</a></li><li><a href="../chapters/26-resampling.html"><span class="cn">26.</span> Resampling: bootstrap and permutation</a></li><li><a href="../chapters/27-multilevel.html"><span class="cn">27.</span> Multilevel linear models</a></li><li><a href="../chapters/28-missing-measurement.html"><span class="cn">28.</span> Missing data, measurement and SEM</a></li><li><a href="../chapters/29-bayesian.html"><span class="cn">29.</span> Bayesian statistics</a></li></ul></div></nav>
+<div class="bd-main">
+<header class="bd-header-article"><button class="hb" id="navbtn" aria-label="Toggle primary sidebar" aria-expanded="true" title="Toggle primary sidebar"><svg viewBox="0 0 448 512" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M0 96c0-17.7 14.3-32 32-32h384c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zm0 160c0-17.7 14.3-32 32-32h384c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zm448 160c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32h384c17.7 0 32 14.3 32 32z"/></svg></button>
+<div class="hb-right"><a class="hb" href="https://github.com/josezarate408/Learn_Statistics/blob/main/book/src/15-two-way-anova.Rmd" aria-label="Source repository" title="Source repository"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><div class="dropdown"><button class="hb" id="dlbtn" aria-label="Download this page" aria-haspopup="true" aria-expanded="false" title="Download this page"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32v242.7l-73.4-73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l128-128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L288 274.7V32zM64 352c-35.3 0-64 28.7-64 64v32c0 35.3 28.7 64 64 64h384c35.3 0 64-28.7 64-64v-32c0-35.3-28.7-64-64-64H346.5l-45.3 45.3c-25 25-65.5 25-90.5 0L165.5 352H64zm368 56a24 24 0 1 1 0 48 24 24 0 1 1 0-48z"/></svg></button><ul class="dd-menu" hidden><li><a href="https://raw.githubusercontent.com/josezarate408/Learn_Statistics/main/book/src/15-two-way-anova.Rmd" download><span class="ext">.Rmd</span> Download source file</a></li><li><button id="printbtn"><span class="ext">.pdf</span> Print to PDF</button></li></ul></div>
+<button class="hb" id="fullbtn" aria-label="Fullscreen mode" title="Fullscreen mode"><svg viewBox="0 0 448 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M32 32C14.3 32 0 46.3 0 64v96c0 17.7 14.3 32 32 32s32-14.3 32-32V96h64c17.7 0 32-14.3 32-32s-14.3-32-32-32H32zm32 320c0-17.7-14.3-32-32-32S0 334.3 0 352v96c0 17.7 14.3 32 32 32h96c17.7 0 32-14.3 32-32s-14.3-32-32-32H64v-64zM320 32c-17.7 0-32 14.3-32 32s14.3 32 32 32h64v64c0 17.7 14.3 32 32 32s32-14.3 32-32V64c0-17.7-14.3-32-32-32h-96zm128 320c0-17.7-14.3-32-32-32s-32 14.3-32 32v64h-64c-17.7 0-32 14.3-32 32s14.3 32 32 32h96c17.7 0 32-14.3 32-32v-96z"/></svg></button>
+<button class="hb" id="themebtn" aria-label="Color mode" title="Light/Dark"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M448 256c0-106-86-192-192-192v384c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256 114.6 0 256 0s256 114.6 256 256z"/></svg></button>
+<button class="hb" id="searchbtn" aria-label="Search" title="Search"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></button>
+<button class="hb" id="tocbtn" aria-label="On this page" aria-expanded="false" title="Contents"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg></button></div></header>
+<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>15. Two-way ANOVA<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><p>Does the CRMHL program work equally well for first-generation and continuing-generation students? To answer, you need <strong>two</strong> grouping variables at once. <strong>Two-way ANOVA</strong> tests each one, and whether their effects <strong>combine</strong> or <strong>interact</strong>.</p>
+<div class="qnote">
+<p><strong>The whole chapter in one breath:</strong> a two-way ANOVA splits the spread between groups into three parts: factor A, factor B and the <strong>A × B interaction</strong>. An interaction means one factor’s effect <strong>depends on</strong> the other. Follow up with simple effects, read the interaction graph, and report partial η².</p>
+</div>
+<div class="qprev">
+<p>Chapters 13 and 14 compared groups defined by one variable. Chapter 15 crosses two variables.</p>
+</div>
+<div class="qkey">
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word or symbol</th>
+<th>In plain words</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>factor</td>
+<td>a grouping variable (condition; family background).</td>
+</tr>
+<tr class="even">
+<td>level</td>
+<td>one group within a factor (control or CRMHL).</td>
+</tr>
+<tr class="odd">
+<td>main effect</td>
+<td>a factor’s overall effect, averaging over the other factor.</td>
+</tr>
+<tr class="even">
+<td>interaction (A × B)</td>
+<td>when one factor’s effect depends on the level of the other.</td>
+</tr>
+<tr class="odd">
+<td>simple effect</td>
+<td>one factor’s effect within one level of the other factor.</td>
+</tr>
+<tr class="even">
+<td>partial η²</td>
+<td>the share of spread a factor explains, ignoring the other factors.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="qproblem">
+<p><strong>Does the program help first-generation students as much as continuing-generation students?</strong> We’ll test both factors and their interaction, then read the graph.</p>
+</div>
+<h2 id="page-1-theory-of-factorial-anova-two-factors-at-once"><span class="secno">15.1</span> Page 1: Theory of factorial ANOVA: two factors at once<a class="hlink" href="#page-1-theory-of-factorial-anova-two-factors-at-once" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>A tutoring study: students get <strong>tutoring or not</strong>, and they either <strong>started behind</strong> or were <strong>on track</strong>. Two factors with two levels each make <strong>four cells</strong>: a <strong>2 × 2 design</strong>.</p>
+<svg class="qfig" viewBox="0 0 360 190" role="img" aria-label="A 2 by 2 grid of the four cells">
+<g font-family="Comic Neue, Comic Relief, sans-serif" font-size="14" text-anchor="middle"> <text x="215" y="20" font-weight="700" fill="#e07b00">Tutoring?</text> <text x="160" y="44" fill="#646464">no</text><text x="270" y="44" fill="#646464">yes</text> <text x="40" y="100" font-weight="700" fill="#2f86b8">Started</text><text x="40" y="116" font-weight="700" fill="#2f86b8">…</text> <text x="85" y="88" fill="#646464" text-anchor="end">on track</text><text x="85" y="148" fill="#646464" text-anchor="end">behind</text> <rect x="105" y="55" width="110" height="55" rx="10" fill="#fff" stroke="#323232" stroke-width="2"/><rect x="215" y="55" width="110" height="55" rx="10" fill="#fff" stroke="#323232" stroke-width="2"/> <rect x="105" y="115" width="110" height="55" rx="10" fill="#fff" stroke="#323232" stroke-width="2"/><rect x="215" y="115" width="110" height="55" rx="10" fill="#fff" stroke="#323232" stroke-width="2"/> <text x="160" y="88">cell 1</text><text x="270" y="88">cell 2</text><text x="160" y="148">cell 3</text><text x="270" y="148">cell 4</text> </g>
+</svg>
+</div>
+<div class="qwhy">
+<p><strong>Why a factorial (two-way) ANOVA here?</strong></p>
+<ul>
+<li>✔ A <strong>number</strong> outcome.</li>
+<li>✔ <strong>Two grouping factors</strong> at once (tutoring, starting point).</li>
+<li>✔ We want to know whether one factor’s effect <strong>depends on</strong> the other (an interaction), which two separate tests can’t tell you.</li>
+</ul>
+</div>
+<div class="qstep">
+<p>Why not run two separate studies?</p>
+<ul>
+<li><strong>Why it helps:</strong> a factorial design answers a third question for free: <strong>does tutoring help some students more than others?</strong> That’s called an <strong>interaction</strong>.</li>
+</ul>
+</div>
+<div class="qstep">
+<p>The three questions:</p>
+<ul>
+<li><strong>Main effect of tutoring</strong>: does tutoring help, on average?</li>
+<li><strong>Main effect of starting point</strong>: do “behind” students score lower, on average?</li>
+<li><strong>Interaction</strong>: does tutoring’s effect <strong>depend on</strong> where students started?</li>
+</ul>
+</div>
+<div class="qback">
+<p>Factor 1: condition. Factor 2: generation status. Three questions: does each matter, and does the program’s effect depend on generation status?</p>
+</div>
+<div class="qnext">
+<p>Two factors, three questions. Next: what an interaction looks like.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+A study crosses 3 teaching methods with 2 class sizes. How many cells?
+</summary>
+<div>
+3 × 2 = 6.
+</div>
+</details>
+<h2 id="page-2-what-an-interaction-looks-like"><span class="secno">15.2</span> Page 2: What an interaction looks like<a class="hlink" href="#page-2-what-an-interaction-looks-like" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Plot the four cell means with one line per group. Three possible results:</p>
+<p><img loading="lazy" src="../figures/ch15-o15_p2-1.png" /></p>
+</div>
+<div class="qstep">
+<p>How to read the lines:</p>
+<ul>
+<li><strong>Parallel lines</strong> (left): tutoring adds the same 10 points for everyone. <strong>What this means:</strong> no interaction.</li>
+<li><strong>Lines that converge or cross</strong> (middle, right): the effect of tutoring <strong>depends on</strong> who you are. <strong>What this means:</strong> an interaction.</li>
+</ul>
+</div>
+<div class="qformula">
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">μ</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0037em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">A</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05278em;">β</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0528em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">A</span><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">e</span></span></span></span></span></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>Means</th>
+<th>In the tutoring study</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">μ</span></span></span></span></td>
+<td>“mu”: the overall average</td>
+<td>everyone’s mean score</td>
+</tr>
+<tr class="even">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0037em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">A</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td>
+<td>main effect of factor A</td>
+<td>tutoring vs no tutoring</td>
+</tr>
+<tr class="odd">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05278em;">β</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0528em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td>
+<td>main effect of factor B</td>
+<td>behind vs on track</td>
+</tr>
+<tr class="even">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mord mathnormal" style="margin-right:0.05278em;">β</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">A</span><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td>
+<td>the interaction: an extra push only for certain combinations</td>
+<td>tutoring helps “behind” students extra</td>
+</tr>
+<tr class="odd">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">e</span></span></span></span></td>
+<td>each student’s own leftover difference</td>
+<td>noise</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="qnote">
+<p><strong>Think of salt and sugar:</strong> each adds flavor on its own, but how much you like extra sugar <em>depends on</em> how salty the dish already is. “It depends” = interaction.</p>
+</div>
+<div class="qback">
+<p>Parallel lines would mean the program helps both groups equally; crossing lines would mean “it depends.”</p>
+</div>
+<div class="qnext">
+<p>Next: factorial ANOVA as regression.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+The two lines on an interaction plot cross. What does that tell you?
+</summary>
+<div>
+There’s an interaction: the effect of one factor depends on the level of the other (even reversing direction).
+</div>
+</details>
+<h2 id="page-3-factorial-anova-as-regression"><span class="secno">15.3</span> Page 3: Factorial ANOVA as regression<a class="hlink" href="#page-3-factorial-anova-as-regression" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p><strong>Factorial designs.</strong> Crossing two factors makes every combination a <strong>cell</strong>: 2 conditions × 2 backgrounds = 4 cells. Here, every student is in exactly one cell, so it’s an <strong>independent factorial design</strong>.</p>
+</div>
+<div class="qstep">
+<p><strong>An example with two independent variables.</strong> Code each factor as 0/1 and add a third column: their <strong>product</strong>, the <strong>interaction term</strong>.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Cell</th>
+<th>CRMHL (A)</th>
+<th>first-gen (B)</th>
+<th>A × B</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>control, continuing-gen</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>control, first-gen</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>CRMHL, continuing-gen</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>CRMHL, first-gen</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>willingness = b<sub>0</sub> + b<sub>1</sub>A + b<sub>2</sub>B + b<sub>3</sub>(A × B) + error</p>
+</div>
+<div class="qstep">
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">coef</span>(<span class="fu">lm</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg, <span class="at">data =</span> survey)), <span class="dv">3</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>               (Intercept)             conditionCRMHL 
+                     4.333                      0.667 
+               fgfirst-gen conditionCRMHL:fgfirst-gen 
+                     0.267                     -0.159 </code></pre>
+<ul>
+<li><strong>b<sub>0</sub></strong> (intercept): the control, continuing-gen mean.</li>
+<li><strong>b<sub>1</sub></strong> (<code>conditionCRMHL</code>): the program effect <strong>for continuing-gen students</strong>.</li>
+<li><strong>b<sub>2</sub></strong> (<code>fgfirst-gen</code>): the background difference <strong>in control schools</strong>.</li>
+<li><strong>b<sub>3</sub></strong> (the interaction): how much <strong>more</strong> (or less) the program helps first-gen students than continuing-gen students. Here it’s small (−0.16).</li>
+<li><strong>Extending the model:</strong> more factors add more columns and more products (Chapter 16 adds a third factor).</li>
+</ul>
+</div>
+</div>
+<details class="check">
+<summary>
+In the regression version of a 2 × 2 ANOVA, which coefficient tests the interaction?
+</summary>
+<div>
+The coefficient for the product term (A × B).
+</div>
+</details>
+<h2 id="page-4-two-way-anova-behind-the-scenes"><span class="secno">15.4</span> Page 4: Two-way ANOVA: behind the scenes<a class="hlink" href="#page-4-two-way-anova-behind-the-scenes" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>A small example: 16 students, tutoring (no/yes) × prior achievement (low/high), 4 per cell. Cell means: low/no 50, low/yes 60, high/no 70, high/yes 90.</p>
+<p><strong>Total sum of squares (SS<sub>T</sub>):</strong> every score’s squared distance from the grand mean (67.5): <strong>3532</strong>. <strong>What this means:</strong> all the spread there is to explain.</p>
+</div>
+<div class="qstep">
+<p><strong>The model sum of squares (SS<sub>M</sub>):</strong> each <strong>cell</strong> mean’s squared distance from the grand mean, times the cell size: <strong>3500</strong>. In a two-way ANOVA it splits into three pieces:</p>
+<ul>
+<li><strong>SS<sub>A</sub> (tutoring):</strong> how far the tutoring means are from the grand mean: 900.</li>
+<li><strong>SS<sub>B</sub> (prior):</strong> how far the prior-achievement means are: 2500.</li>
+<li><strong>SS<sub>A×B</sub> (interaction):</strong> whatever cell differences are left after the two main effects: 100.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>The residual sum of squares (SS<sub>R</sub>):</strong> each student’s distance from their <strong>own cell’s</strong> mean: 32. <strong>What this means:</strong> differences the model can’t explain.</p>
+<p><strong>The F-ratios:</strong> divide each SS by its df to get a mean square, then divide by the residual mean square:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">aov</span>(score <span class="sc">~</span> tutoring <span class="sc">*</span> prior, <span class="at">data =</span> toy2))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>               Df Sum Sq Mean Sq F value   Pr(&gt;F)    
+tutoring        1    900   900.0   337.5 3.75e-10 ***
+prior           1   2500  2500.0   937.5 9.24e-13 ***
+tutoring:prior  1    100   100.0    37.5 5.15e-05 ***
+Residuals      12     32     2.7                     
+---
+Signif. codes:  
+0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<ul>
+<li><strong>What this means:</strong> all three effects are large here. Tutoring helps, prior achievement matters, and tutoring helps the high-prior group <strong>more</strong> (10 points vs 20), which is the interaction.</li>
+</ul>
+</div>
+<div class="qformula">
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">T</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">A</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8917em;vertical-align:-0.2083em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">A</span><span class="mbin mtight">×</span><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.00773em;">R</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">A</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.363em;vertical-align:-0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.00773em;">R</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord mathnormal">d</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.00773em;">R</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">A</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord mathnormal">d</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">A</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
+<table>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>Means</th>
+<th>Here</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">d</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">A</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">d</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td>
+<td>levels − 1 for each factor</td>
+<td>1 and 1</td>
+</tr>
+<tr class="even">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9028em;vertical-align:-0.2083em;"></span><span class="mord mathnormal">d</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">A</span><span class="mbin mtight">×</span><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span></span></span></span></td>
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">d</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">A</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">d</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">d</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.1076em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.00773em;">R</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td>
+<td>people − number of cells</td>
+<td>16 − 4 = 12</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<details class="check">
+<summary>
+In a 3 × 2 design, how many degrees of freedom does the interaction have?
+</summary>
+<div>
+(3 − 1) × (2 − 1) = 2.
+</div>
+</details>
+<h2 id="page-5-factorial-anova-in-r-procedure-data-and-contrasts"><span class="secno">15.5</span> Page 5: Factorial ANOVA in R: procedure, data and contrasts<a class="hlink" href="#page-5-factorial-anova-in-r-procedure-data-and-contrasts" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p><strong>Packages:</strong> <strong>car</strong> (<code>Anova()</code> for Type II/III sums of squares), <strong>emmeans</strong> (simple effects and follow-ups), <strong>ggplot2</strong> (interaction plots).</p>
+<p><strong>General procedure:</strong></p>
+<ol type="1">
+<li><strong>Enter the data:</strong> long format, with one factor column per factor and one score column.</li>
+<li><strong>Explore:</strong> cell means, SDs and sizes, and an interaction plot.</li>
+<li><strong>Choose contrasts</strong> (and sums of squares type).</li>
+<li><strong>Fit the model</strong> with <code>*</code> between the factors (main effects <strong>and</strong> interaction).</li>
+<li><strong>Interpret</strong> the interaction first, then the main effects.</li>
+<li><strong>Follow up</strong> with simple effects or post hoc tests, and <strong>report</strong>.</li>
+</ol>
+</div>
+<div class="qstep">
+<p><strong>Exploring the data:</strong></p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(survey, <span class="fu">tapply</span>(help_intent, <span class="fu">list</span>(condition, fg), mean, <span class="at">na.rm =</span> <span class="cn">TRUE</span>))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>        continuing-gen first-gen
+control       4.333333  4.600000
+CRMHL         5.000000  5.107595</code></pre>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(survey, <span class="fu">table</span>(condition, fg))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>         fg
+condition continuing-gen first-gen
+  control            152       148
+  CRMHL              120       180</code></pre>
+<ul>
+<li><strong>What this means:</strong> CRMHL means are higher in both backgrounds, and the cells have unequal sizes, which matters for the next point.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Choosing contrasts and sums of squares.</strong> With unequal cells, the order of factors changes R’s default (Type I) results. Two safe options:</p>
+<ul>
+<li><strong>Type II</strong> (<code>car::Anova(fit, type = 2)</code>): tests each main effect after the other, assuming no interaction. Good when the interaction isn’t significant.</li>
+<li><strong>Type III</strong> (<code>car::Anova(fit, type = 3)</code>): tests each effect after <strong>all</strong> others; requires <strong>sum-to-zero contrasts</strong>, set with <code>options(contrasts = c("contr.sum", "contr.poly"))</code>.</li>
+<li><strong>Why it matters:</strong> with Type III and R’s default treatment contrasts, the main effects come out wrong.</li>
+</ul>
+</div>
+<div class="qnote">
+<p><strong>Assumptions to check:</strong> independence; roughly normal residuals; equal spreads in every cell. How to check each one: <a href="10-assumptions.html">Chapter 10, Exploring assumptions</a>.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+You want Type III sums of squares in R. What must you set first?
+</summary>
+<div>
+Sum-to-zero contrasts, for example <code>options(contrasts = c(“contr.sum”, “contr.poly”))</code>.
+</div>
+</details>
+<h2 id="page-6-fitting-and-interpreting-a-two-way-anova"><span class="secno">15.6</span> Page 6: Fitting and interpreting a two-way ANOVA<a class="hlink" href="#page-6-fitting-and-interpreting-a-two-way-anova" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Willingness to seek help by <strong>condition</strong> and <strong>family background</strong>:</p>
+<p><img loading="lazy" src="../figures/ch15-o15_p3-1.png" /></p>
+</div>
+<div class="qstep">
+<p>The lines are nearly <strong>parallel</strong>.</p>
+<ul>
+<li><strong>What this means:</strong> the program adds about 0.67 points for continuing-generation students and 0.51 for first-generation students: a similar boost for both.</li>
+</ul>
+</div>
+<div class="qstep">
+<p>The ANOVA table agrees:</p>
+<ul>
+<li><strong>Condition:</strong> F(1, 531) = 29.75, p-value &lt; .001. <strong>What this means:</strong> the program matters.</li>
+<li><strong>Family background:</strong> F (the F-test value) = 2.99, p-value = .085. <strong>What this means:</strong> no clear difference between first-gen and continuing-gen students overall.</li>
+<li><strong>Interaction:</strong> F = 0.52, p-value = .470. <strong>What this means:</strong> no evidence the program works differently for the two groups.</li>
+</ul>
+</div>
+<div class="qread">
+<pre class="output" aria-label="R output"><code>              Df Sum Sq Mean Sq F value   Pr(&gt;F)    
+condition      1   47.2   47.19  29.754 7.53e-08 ***
+fg             1    4.7    4.73   2.985   0.0846 .  
+condition:fg   1    0.8    0.83   0.522   0.4703    
+Residuals    531  842.1    1.59                     
+---
+Signif. codes:  
+0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
+65 observations deleted due to missingness</code></pre>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>R says</th>
+<th>In plain English</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>condition: F = 29.75, Pr = 7.5e-08</td>
+<td>Averaging over family background, the program raised willingness.</td>
+</tr>
+<tr class="even">
+<td>fg: F = 2.99, Pr = 0.085</td>
+<td>First-gen and continuing-gen students didn’t clearly differ overall.</td>
+</tr>
+<tr class="odd">
+<td>condition:fg: F = 0.52, Pr = 0.470</td>
+<td>The program’s boost was about the same for both groups (no interaction).</td>
+</tr>
+<tr class="even">
+<td>Residuals Df = 531</td>
+<td>The second df for every <em>F</em>.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>In APA 7:</strong></p>
+<blockquote>
+<p>A 2 (condition) × 2 (generation status) ANOVA showed a main effect of condition, <em>F</em>(1, 531) = 29.75, <em>p</em> &lt; .001, η²<sub>p</sub> = .053; no main effect of generation status, <em>F</em>(1, 531) = 2.99, <em>p</em> = .085; and no interaction, <em>F</em>(1, 531) = 0.52, <em>p</em> = .470.</p>
+</blockquote>
+</div>
+<!--THREE-->
+<div class="qthree">
+<p><strong>📖 One finding, three steps:</strong> does the program work differently for first-gen students?</p>
+<p><span class="qthree-s">Step 1 · What R gives you first: the interaction’s F-test value</span></p>
+<p>In the <code>condition:fg</code> row, F (the F-test value) = <strong>0.52</strong>.</p>
+<ul>
+<li><strong>What this means:</strong> this tests whether the program’s effect <strong>changes</strong> depending on family background.</li>
+<li><strong>The problem:</strong> the number alone doesn’t say what the pattern looks like.</li>
+</ul>
+<p><span class="qthree-s">Step 2 · Translate to the p-value</span></p>
+<p>p-value <strong>= .470</strong>.</p>
+<ul>
+<li><strong>What this means:</strong> a difference in program effects this small could easily happen by luck.</li>
+<li><strong>Why it helps:</strong> it answers the key question: no evidence the program works differently for the two groups.</li>
+</ul>
+<p><span class="qthree-s">Step 3 · Translate to the four averages</span></p>
+<p>Willingness: control continuing-gen 4.33, control first-gen 4.60, CRMHL continuing-gen 5.00, CRMHL first-gen 5.11.</p>
+<ul>
+<li><strong>What this means:</strong> the program raised willingness by roughly 0.7 points for continuing-generation students and 0.5 for first-generation students: similar gains.</li>
+<li><strong>Why it helps:</strong> the averages show what “no interaction” actually looks like: roughly parallel lines.</li>
+</ul>
+</div>
+<!--/THREE-->
+<div class="qnote">
+<p><strong>Effect size:</strong> partial η² (eta squared, an effect size) for condition is 0.053: the share of spread it explains, setting the other effects aside. Good news for equity: the program helps first-generation students just as much.</p>
+</div>
+<div class="qformula">
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.2472em;vertical-align:-0.3831em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">η</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-2.453em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">p</span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3831em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.1963em;vertical-align:-0.836em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">effect</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">error</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">effect</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>Means</th>
+<th>Here (condition)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.1972em;vertical-align:-0.3831em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">η</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-2.453em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">p</span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3831em;"><span></span></span></span></span></span></span></span></span></span></td>
+<td>partial eta squared: share explained by one effect, setting the others aside</td>
+<td>0.053</td>
+</tr>
+<tr class="even">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">effect</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td>
+<td>that effect’s sum of squares</td>
+<td>47.2</td>
+</tr>
+<tr class="odd">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">error</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td>
+<td>the residual (within-cell) sum of squares</td>
+<td>842.1</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="qback">
+<p>The lines are nearly parallel: no interaction (<em>p</em> = 0.47).</p>
+</div>
+<div class="qnext">
+<p>Real data done. Next: unequal groups, and what to do after a significant interaction.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+The interaction p-value is .52. What can you say?
+</summary>
+<div>
+No evidence that the program’s effect differs between first-generation and continuing-generation students.
+</div>
+</details>
+<h2 id="page-7-unequal-groups"><span class="secno">15.7</span> Page 7: Unequal groups<a class="hlink" href="#page-7-unequal-groups" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p><strong>The problem:</strong> real cells rarely have equal numbers of students. Then the <strong>order</strong> you list factors in <code>aov()</code> changes the answer, because it uses “Type I” sums of squares.</p>
+<ul>
+<li><strong>The fix:</strong> use <code>car::Anova(..., type = 2)</code>, which doesn’t care about order.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>If the interaction is significant</strong>, don’t stop at the main effects: they’d hide the real story.</p>
+<ul>
+<li><strong>What to do instead:</strong> test <strong>simple effects</strong>, the effect of one factor <strong>within each level</strong> of the other. <code>emmeans</code> does this: “the program’s effect for first-gen students” and “for continuing-gen students,” separately.</li>
+</ul>
+</div>
+<div class="qnote">
+<p><strong>Rule:</strong> when lines cross, a main effect can be misleading. “Tutoring helps on average” hides “tutoring helps one group and hurts the other.”</p>
+</div>
+<div class="qback">
+<p>Our cells have unequal sizes, so we’d use Type II sums of squares; with no interaction, simple-effect follow-ups aren’t needed.</p>
+</div>
+<div class="qnext">
+<p>Next: simple effects analysis and post hoc tests.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+Why can the order of factors change the results in aov()?
+</summary>
+<div>
+With unequal cell sizes, aov() credits shared variance to whichever factor comes first. Type II sums of squares avoid that.
+</div>
+</details>
+<h2 id="page-8-simple-effects-analysis-and-post-hoc-tests"><span class="secno">15.8</span> Page 8: Simple effects analysis and post hoc tests<a class="hlink" href="#page-8-simple-effects-analysis-and-post-hoc-tests" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p><strong>Simple effects analysis</strong> looks at one factor’s effect <strong>within each level</strong> of the other. It’s the natural follow-up to an interaction, and still informative when there isn’t one.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(emmeans)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>fit_lm <span class="ot">&lt;-</span> <span class="fu">lm</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg, <span class="at">data =</span> survey)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">pairs</span>(<span class="fu">emmeans</span>(fit_lm, <span class="sc">~</span> condition <span class="sc">|</span> fg))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>fg = continuing-gen:
+ contrast        estimate    SE  df t.ratio p.value
+ control - CRMHL   -0.667 0.165 531  -4.048  0.0001
+
+fg = first-gen:
+ contrast        estimate    SE  df t.ratio p.value
+ control - CRMHL   -0.508 0.146 531  -3.473  0.0006</code></pre>
+<ul>
+<li><strong>What this means:</strong> the program raised willingness by about 0.67 points for continuing-gen students and 0.51 for first-gen students, and <strong>both</strong> effects are significant.</li>
+<li><strong>Why it helps:</strong> it shows the program works in each group, not just on average.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Post hoc analysis.</strong> To compare <strong>every</strong> cell with every other, ask emmeans for all pairs with a correction:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pairs</span>(<span class="fu">emmeans</span>(fit_lm, <span class="sc">~</span> condition <span class="sc">*</span> fg), <span class="at">adjust =</span> <span class="st">&quot;holm&quot;</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code> contrast                                         
+ (control continuing-gen) - (CRMHL continuing-gen)
+ (control continuing-gen) - (control first-gen)   
+ (control continuing-gen) - (CRMHL first-gen)     
+ (CRMHL continuing-gen) - (control first-gen)     
+ (CRMHL continuing-gen) - (CRMHL first-gen)       
+ (control first-gen) - (CRMHL first-gen)          
+ estimate    SE  df t.ratio p.value
+   -0.667 0.165 531  -4.048  0.0003
+   -0.267 0.153 531  -1.745  0.1630
+   -0.774 0.148 531  -5.214  &lt;.0001
+    0.400 0.163 531   2.460  0.0426
+   -0.108 0.159 531  -0.679  0.4977
+   -0.508 0.146 531  -3.473  0.0022
+
+P value adjustment: holm method for 6 tests </code></pre>
+<ul>
+<li><strong>What this means:</strong> six comparisons. The significant ones compare CRMHL cells with control cells; same-condition cells don’t differ.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Overall conclusions:</strong> the program raises willingness; family background doesn’t clearly matter; and the program’s effect is similar for both groups (no interaction).</p>
+</div>
+</div>
+<details class="check">
+<summary>
+The interaction is significant. Which follow-up tells you where the effect of factor A holds?
+</summary>
+<div>
+A simple effects analysis: the effect of A within each level of B.
+</div>
+</details>
+<h2 id="page-9-interpreting-interaction-graphs"><span class="secno">15.9</span> Page 9: Interpreting interaction graphs<a class="hlink" href="#page-9-interpreting-interaction-graphs" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>An <strong>interaction graph</strong> puts one factor on the x-axis and draws a separate line for each level of the other. The key is whether the lines are <strong>parallel</strong>.</p>
+<p><img loading="lazy" src="../figures/ch15-n14_patterns-1.png" /></p>
+</div>
+<div class="qstep">
+<p>How to read each pattern:</p>
+<ul>
+<li><strong>A, parallel lines:</strong> the program adds the same amount for both groups. <strong>No interaction.</strong></li>
+<li><strong>B, same direction, different steepness:</strong> the program helps both, but one group more. An interaction (<strong>ordinal</strong>).</li>
+<li><strong>C, lines cross:</strong> the program helps one group and hurts the other. A <strong>crossover</strong> (disordinal) interaction. Here the main effects alone would be badly misleading.</li>
+<li><strong>D, one flat line:</strong> the program helps only one group.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Plots in factorial ANOVA</strong>, for our data:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(survey, <span class="fu">aes</span>(condition, help_intent, <span class="at">colour =</span> fg, <span class="at">group =</span> fg)) <span class="sc">+</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_summary</span>(<span class="at">fun =</span> mean, <span class="at">geom =</span> <span class="st">&quot;line&quot;</span>, <span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_summary</span>(<span class="at">fun.data =</span> mean_cl_normal, <span class="at">geom =</span> <span class="st">&quot;pointrange&quot;</span>, <span class="at">position =</span> <span class="fu">position_dodge</span>(<span class="fl">0.1</span>)) <span class="sc">+</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(blue, orange)) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Mean willingness&quot;</span>, <span class="at">colour =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<p><img loading="lazy" src="../figures/ch15-n14_plot-1.png" /></p>
+<ul>
+<li><strong>What this means:</strong> close to pattern A: nearly parallel lines, matching the non-significant interaction.</li>
+<li><strong>Watch out:</strong> judge interactions with the test, not just the picture; lines that look a little apart can easily be luck.</li>
+</ul>
+</div>
+</div>
+<details class="check">
+<summary>
+The lines in an interaction plot cross in an X. What kind of interaction is that, and why does it matter?
+</summary>
+<div>
+A crossover (disordinal) interaction: the effect reverses between groups, so the main effects alone would mislead.
+</div>
+</details>
+<h2 id="page-10-robust-factorial-anova-effect-sizes-and-reporting"><span class="secno">15.10</span> Page 10: Robust factorial ANOVA, effect sizes and reporting<a class="hlink" href="#page-10-robust-factorial-anova-effect-sizes-and-reporting" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p><strong>Robust factorial ANOVA.</strong> If the residuals are badly non-normal or spreads differ a lot between cells:</p>
+<ul>
+<li>use <strong>robust (HC3) standard errors</strong>: <code>car::Anova(fit_lm, type = 2, white.adjust = "hc3")</code>;</li>
+<li>compare <strong>trimmed means</strong> with the WRS2 package (<code>t2way()</code>);</li>
+<li>or <strong>bootstrap</strong> the effects (Chapter 26).</li>
+</ul>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">Anova</span>(fit_lm, <span class="at">type =</span> <span class="dv">2</span>, <span class="at">white.adjust =</span> <span class="st">&quot;hc3&quot;</span>)</span></code></pre></div>
+<pre class="output msg"><code>Coefficient covariances computed by hccm()</code></pre>
+<pre class="output" aria-label="R output"><code>Analysis of Deviance Table (Type II tests)
+
+Response: help_intent
+              Df       F    Pr(&gt;F)    
+condition      1 27.4220 2.361e-07 ***
+fg             1  2.8546    0.0917 .  
+condition:fg   1  0.5126    0.4743    
+Residuals    531                      
+---
+Signif. codes:  
+0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<ul>
+<li><strong>What this means:</strong> the same conclusions with robust standard errors, so unequal spreads aren’t driving the result.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Effect sizes.</strong> For each effect, <strong>partial η²</strong> = its SS ÷ (its SS + residual SS):</p>
+<ul>
+<li>condition: 0.053; family background: 0.006; interaction: 0.001.</li>
+<li><strong>What this means:</strong> the program explains about 5% of the variance it could explain; the other two explain almost nothing.</li>
+<li><strong>For the key comparisons,</strong> report the difference and Cohen’s <em>d</em> from the simple effects.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Reporting a two-way ANOVA:</strong></p>
+<blockquote>
+<p>A 2 (condition) × 2 (family background) between-subjects ANOVA on willingness to seek help showed a main effect of condition, <em>F</em>(1, 531) = 29.75, <em>p</em> &lt; .001, partial η² = .05, with CRMHL students more willing than control students. Neither the main effect of family background, <em>F</em>(1, 531) = 2.99, <em>p</em> = .085, nor the interaction, <em>F</em>(1, 531) = 0.52, <em>p</em> = .470, was significant. Simple effects showed the program raised willingness for both continuing-generation and first-generation students (both <em>p</em>s &lt; .001).</p>
+</blockquote>
+</div>
+</div>
+<details class="check">
+<summary>
+What does partial η² leave out of the denominator, compared with η²?
+</summary>
+<div>
+The other effects’ sums of squares: it’s this effect’s SS divided by (this effect’s SS + residual SS).
+</div>
+</details>
+<h2 id="summary"><span class="secno">15.11</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>A <strong>two-way ANOVA</strong> crosses two factors and tests each <strong>main effect</strong> and their <strong>interaction</strong>. It’s a regression with dummy variables and their product.</li>
+<li>Behind the scenes: SS<sub>T</sub> = SS<sub>A</sub> + SS<sub>B</sub> + SS<sub>A×B</sub> + SS<sub>R</sub>; each F = (effect SS ÷ df) ÷ (residual SS ÷ df).</li>
+<li>With unequal cells use <strong>Type II</strong> (or Type III with sum-to-zero contrasts) sums of squares.</li>
+<li><strong>Interpret the interaction first.</strong> Parallel lines = no interaction; different steepness = ordinal; crossing lines = crossover.</li>
+<li>Follow up with <strong>simple effects</strong> (one factor within each level of the other) or corrected <strong>post hoc</strong> comparisons.</li>
+<li>Report F, df, p and <strong>partial η²</strong> for each effect. Our data: a clear program effect for both backgrounds, and no interaction.</li>
+</ul>
+<div class="qnext">
+<p><strong>Next chapter:</strong> Chapter 16 shows how to go further, to three or more factors (factorial ANOVA).</p>
+<p><a href="16-factorial-anova.html">Go to Chapter 16 →</a></p>
+</div>
+<h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Factorial design</dt><dd>A study with two or more grouping factors, crossing every level of each.</dd></div><div><dt>Cell</dt><dd>One combination of factor levels, such as CRMHL × first-gen.</dd></div><div><dt>Main effect</dt><dd>The effect of one factor, averaging over the other.</dd></div><div><dt>Interaction</dt><dd>When the effect of one factor depends on the level of another; non-parallel lines.</dd></div><div><dt>Partial eta squared</dt><dd>An effect's SS divided by (its SS + within SS).</dd></div><div><dt>Type I / II / III SS</dt><dd>Different ways of splitting variation when cells are unequal in size.</dd></div><div><dt>Simple effect</dt><dd>The effect of one factor at a single level of another.</dd></div><div><dt>Within-subjects factor</dt><dd>A factor where every person is measured at every level (e.g., time).</dd></div><div><dt>Between-subjects factor</dt><dd>A factor where each person is in only one level (e.g., condition).</dd></div><div><dt>Mixed ANOVA</dt><dd>An ANOVA with both within- and between-subjects factors.</dd></div><div><dt>Long format</dt><dd>One row per person per measurement.</dd></div><div><dt>Sphericity</dt><dd>Equal variance of the differences between every pair of time points.</dd></div><div><dt>Greenhouse–Geisser correction</dt><dd>Shrinks the degrees of freedom when sphericity is violated.</dd></div><div><dt>Friedman test</dt><dd>A rank-based alternative to one-way repeated-measures ANOVA.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>In a 2 × 3 design, how many cells are there?</summary><div>Six.</div></details><details class="recall"><summary>How do you spot an interaction in a plot?</summary><div>The lines aren't parallel.</div></details><details class="recall"><summary>Why can main effects mislead when there's an interaction?</summary><div>The 'average' effect can hide that a factor helps one group and not another.</div></details><details class="recall"><summary>Why are repeated-measures designs powerful?</summary><div>Each person acts as their own control, removing person-to-person differences.</div></details><details class="recall"><summary>What does the Greenhouse–Geisser correction fix?</summary><div>Violations of sphericity, by reducing the degrees of freedom.</div></details><details class="recall"><summary>What's the main limitation of repeated-measures ANOVA with missing data?</summary><div>It drops anyone missing any time point; mixed models don't.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "Which set of weights is a valid contrast for three groups?", "o": ["(1, 1, 1)", "(1, \u22120.5, \u22120.5)", "(1, 0, 0)"], "a": 1, "w": "Contrast weights must sum to zero."}, {"q": "In an unbalanced design, the Type I sum of squares for factor B changes when you enter B first instead of second. Why?", "o": ["Rounding error", "The factors are correlated, so they share explained variance", "R has a bug"], "a": 1, "w": "Unequal cells correlate the factors; Type I gives the shared part to whichever factor enters first."}, {"q": "SPSS and JASP report which type of sums of squares by default?", "o": ["Type I", "Type II", "Type III"], "a": 2, "w": "Type III, which in R requires sum-to-zero contrasts and drop1() or the car package."}, {"q": "There's a clear condition \u00d7 grade interaction. The best follow-up is:", "o": ["Interpret the main effect of condition", "Test the simple effects of condition within each grade", "Drop the interaction term"], "a": 1, "w": "With an interaction, the effect depends on grade, so examine it at each level."}, {"q": "In a repeated-measures ANOVA, what is removed from the error term?", "o": ["The time effect", "Stable differences between people", "The interaction"], "a": 1, "w": "The subjects' sum of squares (stable individual differences) is separated out, so the error is only within-person inconsistency."}, {"q": "Sphericity can't be violated when there are:", "o": ["Two time points", "Three time points", "More than 30 people"], "a": 0, "w": "With two time points there is only one difference, so there is nothing to compare."}, {"q": "Mauchly's test is significant. A common response is to:", "o": ["Abandon the analysis", "Report the Greenhouse\u2013Geisser corrected F test", "Use more decimal places"], "a": 1, "w": "The correction reduces the df so the F test keeps its error rate."}, {"q": "In a pre/post/follow-up study with a control group, the key test of whether the program worked is usually:", "o": ["The main effect of time", "The main effect of condition", "The time \u00d7 condition interaction"], "a": 2, "w": "The interaction asks whether the groups changed differently over time."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Two factors and their interaction", "ask": "Fit condition \u00d7 first_gen on post-program stigma.", "task": "<p><code>A * B<\/code> includes both main effects and their interaction.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nfit <- aov(stigma_post ~ condition ___ first_gen, data = survey)\nsummary(fit)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nfit <- aov(stigma_post ~ condition * first_gen, data = survey)\nsummary(fit)\n", "check": "\nif (!exists(\"fit\") || !(\"condition:first_gen\" %in% trimws(rownames(summary(fit)[[1]])))) \"Use * to include the interaction.\" else TRUE\n", "hint": "The star <code>*<\/code> gives main effects plus interaction.", "win": "Strong condition effect; interaction p \u2248 0.74: the program works about equally for first-gen students."}, {"title": "Cell means", "ask": "Show me the four group averages.", "task": "<p><code>tapply()<\/code> with a list of two factors gives a 2 \u00d7 2 table of means.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\ncells <- tapply(survey$stigma_post, list(survey$condition, survey$___), mean, na.rm = TRUE)\nround(cells, 2)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\ncells <- tapply(survey$stigma_post, list(survey$condition, survey$first_gen), mean, na.rm = TRUE)\nround(cells, 2)\n", "check": "\nif (!exists(\"cells\") || !all(dim(cells) == c(2, 2))) \"The second factor is first_gen.\" else TRUE\n", "hint": "The second factor is <code>first_gen<\/code>.", "win": "The program gap is about the same in both columns."}, {"title": "Draw the interaction plot", "ask": "Are the lines parallel?", "task": "<p><code>interaction.plot(x.factor, trace.factor, response)<\/code>.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nd <- survey[!is.na(survey$stigma_post), ]\ninteraction.plot(d$condition, d$first_gen, d$___, col = c(\"#2f6fe0\", \"#c2185b\"), lwd = 3,\n                 xlab = \"Condition\", ylab = \"Mean post-program stigma\", trace.label = \"First-gen\")\nok <- TRUE\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nd <- survey[!is.na(survey$stigma_post), ]\ninteraction.plot(d$condition, d$first_gen, d$stigma_post, col = c(\"#2f6fe0\", \"#c2185b\"), lwd = 3,\n                 xlab = \"Condition\", ylab = \"Mean post-program stigma\", trace.label = \"First-gen\")\nok <- TRUE\n", "check": "\nif (!exists(\"ok\")) \"Plot stigma_post as the response.\" else TRUE\n", "hint": "The response is <code>stigma_post<\/code>.", "win": "Nearly parallel lines: no meaningful interaction."}, {"title": "Join the follow-up data", "ask": "Attach the six-month scores to the main survey.", "task": "<p><code>merge()<\/code> joins two tables by a shared ID column.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nfu <- read.csv(\"school_followup.csv\")\nboth <- merge(survey, fu, by = \"___\")\nnrow(both)\nround(colMeans(both[, c(\"stigma_pre\", \"stigma_post\", \"stigma_followup\")], na.rm = TRUE), 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nfu <- read.csv(\"school_followup.csv\")\nboth <- merge(survey, fu, by = \"student_id\")\nnrow(both)\nround(colMeans(both[, c(\"stigma_pre\", \"stigma_post\", \"stigma_followup\")], na.rm = TRUE), 3)\n", "check": "\nif (!exists(\"both\") || !(\"stigma_followup\" %in% names(both)) || nrow(both) == 0) \"Join by student_id.\" else TRUE\n", "hint": "Both files share <code>student_id<\/code>.", "win": "Three time points per student, side by side.", "data": ["school_survey.csv", "school_followup.csv"]}, {"title": "Did the program effect last?", "ask": "Compare the conditions at follow-up.", "task": "<p>Welch t-test on the follow-up scores by condition.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nboth <- merge(survey, read.csv(\"school_followup.csv\"), by = \"student_id\")\nres <- t.test(stigma_followup ~ ___, data = both)\nround(c(res$estimate, p = res$p.value), 4)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nboth <- merge(survey, read.csv(\"school_followup.csv\"), by = \"student_id\")\nres <- t.test(stigma_followup ~ condition, data = both)\nround(c(res$estimate, p = res$p.value), 4)\n", "check": "\nif (!exists(\"res\") || !grepl(\"condition\", res$data.name)) \"Group by condition.\" else TRUE\n", "hint": "Compare by <code>condition<\/code>.", "win": "Compare the gap with the post-test gap of 0.42: has it held up?", "data": ["school_survey.csv", "school_followup.csv"]}, {"title": "Reshape to long format", "ask": "Stack the three time points into one column.", "task": "<p><code>reshape()<\/code> in base R turns wide data long. Fill in the direction.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nboth <- merge(survey, read.csv(\"school_followup.csv\"), by = \"student_id\")\nwide <- both[, c(\"student_id\", \"condition\", \"stigma_pre\", \"stigma_post\", \"stigma_followup\")]\nlong <- reshape(wide, direction = \"___\", varying = c(\"stigma_pre\", \"stigma_post\", \"stigma_followup\"),\n                v.names = \"stigma\", timevar = \"time\", times = c(\"pre\", \"post\", \"followup\"), idvar = \"student_id\")\nhead(long[order(long$student_id), ], 6)\naggregate(stigma ~ condition + time, data = long, FUN = mean)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nboth <- merge(survey, read.csv(\"school_followup.csv\"), by = \"student_id\")\nwide <- both[, c(\"student_id\", \"condition\", \"stigma_pre\", \"stigma_post\", \"stigma_followup\")]\nlong <- reshape(wide, direction = \"long\", varying = c(\"stigma_pre\", \"stigma_post\", \"stigma_followup\"),\n                v.names = \"stigma\", timevar = \"time\", times = c(\"pre\", \"post\", \"followup\"), idvar = \"student_id\")\nhead(long[order(long$student_id), ], 6)\naggregate(stigma ~ condition + time, data = long, FUN = mean)\n", "check": "\nif (!exists(\"long\") || nrow(long) != 3 * nrow(wide)) \"direction = \\\"long\\\".\" else TRUE\n", "hint": "You are going from wide to <code>\"long\"<\/code>.", "win": "Three rows per student: the shape that repeated-measures and mixed models expect.", "data": ["school_survey.csv", "school_followup.csv"]}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/14-ancova.html"><span class="chev">‹</span><span><small>previous</small>14. Analysis of covariance (ANCOVA)</span></a><a class="right-next" href="../chapters/16-factorial-anova.html"><span><small>next</small>16. Factorial ANOVA</span><span class="chev">›</span></a></nav>
+<footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-theory-of-factorial-anova-two-factors-at-once">15.1 Page 1: Theory of factorial ANOVA: two factors at once</a></li><li><a href="#page-2-what-an-interaction-looks-like">15.2 Page 2: What an interaction looks like</a></li><li><a href="#page-3-factorial-anova-as-regression">15.3 Page 3: Factorial ANOVA as regression</a></li><li><a href="#page-4-two-way-anova-behind-the-scenes">15.4 Page 4: Two-way ANOVA: behind the scenes</a></li><li><a href="#page-5-factorial-anova-in-r-procedure-data-and-contrasts">15.5 Page 5: Factorial ANOVA in R: procedure, data and contrasts</a></li><li><a href="#page-6-fitting-and-interpreting-a-two-way-anova">15.6 Page 6: Fitting and interpreting a two-way ANOVA</a></li><li><a href="#page-7-unequal-groups">15.7 Page 7: Unequal groups</a></li><li><a href="#page-8-simple-effects-analysis-and-post-hoc-tests">15.8 Page 8: Simple effects analysis and post hoc tests</a></li><li><a href="#page-9-interpreting-interaction-graphs">15.9 Page 9: Interpreting interaction graphs</a></li><li><a href="#page-10-robust-factorial-anova-effect-sizes-and-reporting">15.10 Page 10: Robust factorial ANOVA, effect sizes and reporting</a></li><li><a href="#summary">15.11 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+</div></div></div>
+<div id="scrim" hidden></div>
+<div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
+<script src="../assets/book.js" defer></script>
+</body></html>

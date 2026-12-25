@@ -14,7 +14,8 @@ OUT = os.path.join(ROOT, 'chapters')
 TOC = yaml.safe_load(open(os.path.join(BOOK, 'toc.yml')))
 CHS = [dict(c, part=p['name']) for p in TOC['parts'] for c in p['chapters']]
 for c in CHS:
-    c['file'] = f"{c['n']:02d}-{c['slug']}"
+    c['id'] = str(c.get('id') or f"{int(c['n']):02d}")
+    c['file'] = f"{c['id']}-{c['slug']}"
     c['src'] = os.path.join(SRC, c['file'] + '.Rmd')
     c['ready'] = os.path.exists(c['src'])
     c['href'] = f"chapters/{c['file']}.html"
@@ -34,11 +35,11 @@ opts_chunk$set(comment = "", fig.width = 6.4, fig.height = 4, dpi = 144, fig.ali
 
 
 def knit(c):
-    figdir = f"figures/ch{c['n']:02d}-"
+    figdir = f"figures/ch{c['id']}-"
     md = os.path.join(BOOK, '.cache', c['file'] + '.md')
     os.makedirs(os.path.dirname(md), exist_ok=True)
     for f in os.listdir(os.path.join(ROOT, 'figures')) if os.path.isdir(os.path.join(ROOT, 'figures')) else []:
-        if f.startswith(f"ch{c['n']:02d}-"):
+        if f.startswith(f"ch{c['id']}-"):
             os.remove(os.path.join(ROOT, 'figures', f))
     r = KNIT_SETUP + f'''
 opts_knit$set(base.dir = "{ROOT}/", root.dir = "{ROOT}/data")
@@ -147,7 +148,7 @@ def sidebar(cur, rel):
             if c['ready']:
                 s.append(f'<li{on}><a href="{rel}{c["href"]}"><span class="cn">{c["n"]}.</span> {html.escape(c["title"])}</a></li>')
             else:
-                s.append(f'<li class="soon"><a href="{rel}lessons/{c["legacy"][0]}.html" title="Being rewritten; opens the older lesson"><span class="cn">{c["n"]}.</span> {html.escape(c["title"])} <em>soon</em></a></li>')
+                s.append(f'<li class="soon"><span><span class="cn">{c["n"]}.</span> {html.escape(c["title"])} <em>soon</em></span></li>')
         s.append('</ul>')
     return ''.join(s)
 
@@ -264,7 +265,7 @@ def build_chapter(c, search):
         seg = parts[k + 1]
         ht = re.sub(r'<[^>]+>', '', seg.split('</h')[0]).replace('#', '').strip()
         tx = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', re.sub(r'<(span class="katex|pre).*?</(span|pre)>', ' ', seg, flags=re.S)))).strip()
-        search.append({'t': ht, 'c': f'{c["n"]}. {title}', 'u': f'{c["href"]}#{hid}', 'x': tx[:1500]})
+        search.append({'t': ht, 'c': f'{c["n"]}. {title}', 'k': c['id'], 'u': f'{c["href"]}#{hid}', 'x': tx[:1500]})
     print('built', c['file'], len(toc), 'sections')
 
 
@@ -277,7 +278,7 @@ def build_index():
             if c['ready']:
                 rows.append(f'<li><a href="{c["href"]}"><span class="cn">{c["n"]}.</span> {html.escape(c["title"])}</a><span class="prog" data-ch="{c["n"]}"></span></li>')
             else:
-                rows.append(f'<li class="soon"><a href="lessons/{c["legacy"][0]}.html"><span class="cn">{c["n"]}.</span> {html.escape(c["title"])} <em>being rewritten, opens the older lesson</em></a></li>')
+                rows.append(f'<li class="soon"><span><span class="cn">{c["n"]}.</span> {html.escape(c["title"])} <em>coming soon</em></span></li>')
         cards.append(f'<h3>{html.escape(p["name"])}</h3><ul class="toclist">{"".join(rows)}</ul>')
     body = f'''<h1>{html.escape(TOC['title'])}</h1><p class="lead">{html.escape(TOC['subtitle'])}</p>
 <p>This book starts from zero. You don't need any math beyond adding, multiplying and dividing, and you don't need to have used R before. Every idea is explained in plain English first, then with a small example you could work out on paper, then with the formula, and finally with R code you can copy and run.</p>
@@ -293,13 +294,16 @@ def build_index():
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
-    only = {int(a) for a in sys.argv[1:]}
+    only = set(sys.argv[1:])
+    sel = lambda c: not only or c['id'] in only or str(c['n']) in only
+    order = {c['id']: i for i, c in enumerate(CHS)}
     sp = os.path.join(ROOT, 'search.json')
-    search = [e for e in (json.load(open(sp)) if os.path.exists(sp) else []) if only and int(e['c'].split('.')[0]) not in only]
+    keep = {c['id'] for c in CHS if not sel(c)}
+    search = [e for e in (json.load(open(sp)) if os.path.exists(sp) else []) if only and e.get('k') in keep]
     for c in CHS:
-        if c['ready'] and (not only or c['n'] in only):
+        if c['ready'] and sel(c):
             build_chapter(c, search)
-    search.sort(key=lambda e: int(e['c'].split('.')[0]))
+    search.sort(key=lambda e: order.get(e.get('k'), 999))
     json.dump(search, open(sp, 'w'))
     build_index()
     print('index and search rebuilt;', len(search), 'search entries')

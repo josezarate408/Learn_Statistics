@@ -4,7 +4,6 @@ library(patchwork, warn.conflicts = FALSE)
 survey <- read.csv("school_survey.csv")
 survey$condition <- factor(survey$condition, levels = c("control", "CRMHL"))
 ```
-
 Every tool in the rest of this book rests on **probability**: the language for "how likely?" This chapter covers what a probability is, the few rules you need, how conditional probability trips up even doctors, and the distributions (especially the normal curve) that describe how data spread, in eight illustrated pages.
 
 ::: {.qnote}
@@ -12,7 +11,7 @@ Every tool in the rest of this book rests on **probability**: the language for "
 :::
 
 ::: {.qprev}
-With clean data in hand (Chapter 7), we need the language of chance that every test uses: probability.
+Chapters 1–7 described data and relationships. Now we need the language of chance that every test uses: probability.
 :::
 
 ::: {.qkey}
@@ -29,16 +28,13 @@ With clean data in hand (Chapter 7), we need the language of chance that every t
 Pick one student at random from our survey. **How likely is it that they sought help, and how does that chance change once we know more about them?** Each page adds one probability tool.
 :::
 
-
-
-
 ## Page 1: What is a probability?
 
 :::: {.qpage}
 ::: {.qstep}
 Flip a coin. After 10 flips you might have 70% heads. Keep going:
 
-```{r p1, echo=FALSE, fig.height=3}
+```{r o08_p1, echo=FALSE, fig.height=3}
 set.seed(7); flips <- sample(c("H", "T"), 1000, replace = TRUE); running <- cumsum(flips == "H") / seq_along(flips)
 ggplot(data.frame(flip = 1:1000, prop = running), aes(flip, prop)) + geom_hline(yintercept = 0.5, linetype = 2) + geom_line(colour = blue, linewidth = 1) +
   lab(150, 0.75, "wild at first…", red, 4.3) + lab(780, 0.58, "…settles near 50%", green, 4.3) + labs(x = "Number of flips", y = "Share of heads")
@@ -176,7 +172,7 @@ Knowing the student's school changes the answer: `r round(100 * prop.table(tab, 
 ::: {.qstep}
 A depression screener catches 90% of students who have depression and wrongly flags 10% who don't. 5% of students have depression. A student screens positive. How likely is it they have depression? Follow 1,000 students:
 
-```{r p4, echo=FALSE, fig.width=6, fig.height=3.2}
+```{r o08_p4, echo=FALSE, fig.width=6, fig.height=3.2}
 nodes <- data.frame(x = c(0, 1, 1, 2, 2, 2, 2), y = c(0, 1.2, -1.2, 1.8, 0.6, -0.6, -1.8),
   lab = c("1,000\nstudents", "50 have\ndepression", "950 don't", "45 screen +", "5 screen −", "95 screen +", "855 screen −"),
   f = c("white", "#fde3cc", "#e9f3f9", orange, "white", "#f4b183", "white"))
@@ -230,7 +226,7 @@ We've counted single events. Next: distributions that count many yeses.
 ::: {.qstep}
 If each student has a 32% chance of seeking help, how many out of 10 will? The **binomial distribution** gives the chance of every possible count:
 
-```{r p5, echo=FALSE, fig.height=2.8}
+```{r o08_p5, echo=FALSE, fig.height=2.8}
 k <- 0:10; probs <- dbinom(k, 10, 0.32)
 ggplot(data.frame(k, probs), aes(factor(k), probs, fill = k >= 6)) + geom_col() + scale_fill_manual(values = c(blue, orange), guide = "none") +
   lab(9, 0.2, paste0("6 or more: ", pc(1 - pbinom(5, 10, 0.32))), orange, 4.2) + labs(x = "Students out of 10 who seek help", y = "Probability")
@@ -254,114 +250,19 @@ Among 10 random students (32% chance each), the binomial distribution says how m
 :::
 
 ::: {.qnext}
-Counts are discrete. Next: the normal curve, where probabilities are areas.
+Next: other distributions you'll meet.
 :::
 ::::
 
 <details class="check"><summary>A coin is flipped 5 times. Which distribution gives the chance of exactly 3 heads?</summary><div>The binomial: dbinom(3, size = 5, prob = 0.5).</div></details>
 
-## Page 6: The normal curve: probabilities are areas
-
-:::: {.qpage}
-::: {.qstep}
-Many things add up from lots of small random nudges, and that makes a **bell curve**. Sleep is roughly normal (mean 7.91, SD 1.19). The chance a student sleeps **less than 6 hours** is the **area** under the curve to the left of 6:
-
-```{r p6, echo=FALSE, fig.height=2.8}
-x <- seq(3.5, 12.3, length.out = 400); dd <- data.frame(x, y = dnorm(x, 7.91, 1.19))
-ggplot(dd, aes(x, y)) + geom_area(data = subset(dd, x <= 6), fill = orange) + geom_line(linewidth = 1.2, colour = blue) +
-  lab(4.6, 0.12, paste0(pc(pnorm(6, 7.91, 1.19)), "\nsleep < 6 h"), orange, 4.3) + labs(x = "Hours of sleep", y = NULL) + theme(axis.text.y = element_blank())
-```
-
-In R: `pnorm(6, mean = 7.91, sd = 1.19)` = `r f(pnorm(6, 7.91, 1.19), 3)`. The reverse, "what value marks the top 10%?": `qnorm(0.90, 7.91, 1.19)` = `r f(qnorm(0.9, 7.91, 1.19), 1)` hours.
-:::
-
-::: {.qstep}
-**The 68–95–99.7 rule:** about 68% of values fall within 1 SD of the mean, 95% within 2 SDs, and 99.7% within 3 SDs.
-
-- **Why it helps:** for sleep, that means about 95% of students sleep between `r f(7.91 - 2 * 1.19, 1)` and `r f(7.91 + 2 * 1.19, 1)` hours.
-
-```{r p6b, echo=FALSE, fig.height=2.4}
-z <- seq(-3.6, 3.6, 0.01); zz <- data.frame(z, y = dnorm(z))
-ggplot(zz, aes(z, y)) + geom_area(data = subset(zz, abs(z) <= 2), fill = "#b9d6e8") + geom_area(data = subset(zz, abs(z) <= 1), fill = blue) +
-  geom_line(linewidth = 1) + lab(0, 0.17, "68%", "white", 5) + lab(1.5, 0.05, "95%", "#323232", 4.2) + lab(-1.5, 0.05, "", "#323232") +
-  scale_x_continuous(breaks = -3:3, labels = c("−3 SD", "−2", "−1", "mean", "+1", "+2", "+3 SD")) + labs(x = NULL, y = NULL) + theme(axis.text.y = element_blank())
-```
-
-:::
-
-::: {.qnote}
-**Not bell-shaped?** **Chebyshev's guarantee** still promises at least 75% within 2 SD for **any** shape: a floor, like a used-car warranty.
-:::
-
-
-
-::: {.qback}
-For a number like sleep, chances are areas: about `r round(100 * pnorm(6, 7.91, 1.19))`% of students sleep under 6 hours.
-:::
-
-::: {.qnext}
-The normal curve is handy, if data fit it. Next: how to check, and how z-scores help.
-:::
-::::
-
-<details class="check"><summary>Scores are normal with mean 100 and SD 15. About what share score between 70 and 130?</summary><div>95%: that's within 2 SDs of the mean.</div></details>
-
-## Page 7: Is it normal? z-scores
-
-:::: {.qpage}
-::: {.qstep}
-Check whether data are bell-shaped with a **Q-Q plot**.
-
-```{r p7, echo=FALSE, fig.height=2.9}
-qd <- rbind(data.frame(v = "Sleep: close to the line", y = survey$sleep_hrs), data.frame(v = "Counselor visits: curved", y = survey$counselor_visits))
-ggplot(qd, aes(sample = y)) + stat_qq(colour = blue, alpha = 0.4, size = 1) + stat_qq_line(colour = red, linewidth = 1) +
-  facet_wrap(~v, scales = "free_y") + labs(x = "Expected if normal", y = "Data") + theme(strip.text = element_text(family = "Comic Relief", size = 11))
-```
-
-- **What this means:** points along the line = roughly normal; a curve = skewed.
-:::
-
-::: {.qstep}
-Any normal curve can be turned into the **standard normal** (mean 0, SD 1) with **z-scores**: z = (value − mean) ÷ SD. Then `pnorm(z)` gives the share of values below it.
-
-- **What this means:** z = 1.5 is 1.5 SDs above the mean, with `r pc(pnorm(1.5))` of values below it.
-- **Why it helps:** one table (or one R function) works for every normal curve.
-:::
-
-::: {.qformula}
-$$z = \frac{x - \mu}{\sigma}$$
-
-$$P(X < x) = \texttt{pnorm(z)}$$
-
-| Symbol | Means | Sleep |
-|---|---|---|
-| $x$ | a value | 6 hours |
-| $\mu$ | the mean of the normal curve | 7.91 |
-| $\sigma$ | its standard deviation | 1.19 |
-| $z$ | SDs from the mean | −1.61 |
-| `pnorm(z)` | share below *x* | `r f(pnorm(-1.61), 3)` |
-:::
-
-
-
-::: {.qback}
-Sleep is close to normal, so z-scores and `pnorm()` give trustworthy answers for it.
-:::
-
-::: {.qnext}
-Last page: the other distributions you'll meet later in the book.
-:::
-::::
-
-<details class="check"><summary>A Q-Q plot bends upward sharply at the right end. What does that suggest?</summary><div>A long right tail: the data are right-skewed.</div></details>
-
-## Page 8: Other distributions you'll meet
+## Page 6: Other distributions you'll meet
 
 :::: {.qpage}
 ::: {.qstep}
 Tools you'll open later, one for each job:
 
-```{r p8, echo=FALSE, fig.width=6, fig.height=3.2}
+```{r o08_p8, echo=FALSE, fig.width=6, fig.height=3.2}
 mk <- function(x, y, n) data.frame(x, y, n)
 x1 <- seq(-4, 4, length.out = 300); x2 <- seq(0, 15, length.out = 300); x3 <- seq(0, 5, length.out = 300); x6 <- seq(0, 1, length.out = 300)
 g8 <- rbind(mk(x1, dt(x1, 3), "t: small-sample means"), mk(x2, dchisq(x2, 4), "χ²: counts in tables"), mk(x3, df(x3, 3, 30), "F: comparing groups"), mk(x6, dbeta(x6, 7, 3), "beta: uncertain shares"))
@@ -372,24 +273,19 @@ ggplot(g8, aes(x, y)) + geom_ribbon(aes(ymin = 0, ymax = y), fill = "#cfe2ee") +
 :::
 
 ::: {.qstep}
-- **t distribution:** like the normal but with heavier tails; used when the SD is estimated from the sample (Chapters 9, 12).
-- **χ² (chi-square):** skewed right; for categorical data (Chapter 11).
-- **F distribution:** a ratio of two variances; for ANOVA and regression (Chapters 13–14).
-- **Beta:** uncertainty about a proportion (Chapter 22).
+- **t distribution:** like the normal but with heavier tails; used when the SD is estimated from the sample (Chapters 9 and 11).
+- **χ² (chi-square):** skewed right; for categorical data (Chapter 20).
+- **F distribution:** a ratio of two variances; for ANOVA and regression (Chapters 6 and 13).
+- **Beta:** uncertainty about a proportion (Chapter 29).
 - Also **uniform** (every value equally likely) and **exponential** (waiting times).
 :::
 
 
 
 ::: {.qsolved}
-**Problem solved:** a random student has about a `r round(100 * mean(survey$sought_help, na.rm = TRUE))`% chance of having sought help, but that rises to `r round(100 * prop.table(tab, 1)["CRMHL", "1"])`% if we know they're in a CRMHL school and falls to `r round(100 * prop.table(tab, 1)["control", "1"])`% for a control school. Whether that difference is more than luck is Chapter 10's job.
+**Problem solved:** a random student has about a `r round(100 * mean(survey$sought_help, na.rm = TRUE))`% chance of having sought help, but that rises to `r round(100 * prop.table(tab, 1)["CRMHL", "1"])`% if we know they're in a CRMHL school and falls to `r round(100 * prop.table(tab, 1)["control", "1"])`% for a control school. Whether that difference is more than luck is Chapter 9's job.
 :::
 
-::: {.qnext}
-Next chapter: probability describes one sample's luck. Chapter 9 asks how good a sample's estimate of the truth is.
-
-[Go to Chapter 9 →](09-estimation.html)
-:::
 ::::
 
 <details class="check"><summary>Which distribution goes with a chi-square test of a 2 × 2 table?</summary><div>The χ² (chi-square) distribution.</div></details>
@@ -423,3 +319,9 @@ Here's what each part does:
 - For continuous variables, probabilities are **areas**: use `pnorm()` and `qnorm()`, not `dnorm()`.
 - **68–95–99.7** for bell-shaped data; **Chebyshev** gives a minimum for any shape. Check normality with histograms and Q-Q plots.
 - The **t**, **chi-square** and **F** distributions will power the tests in later chapters.
+
+::: {.qnext}
+**Next chapter:** Chapter 9 shows how to learn about a whole population from one sample.
+
+[Go to Chapter 9 →](09-sampling-inference.html)
+:::
