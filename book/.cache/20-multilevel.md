@@ -521,6 +521,11 @@ The Guide Cymru trial analyzed pupils nested in schools with multilevel models a
 
 ### What the numbers mean in plain words
 
+
+
+Not sure what "1 point" is on a scale? Chapter 2's section *What does "1 point" mean?* translates every scale in this study into answer steps, hours or questions.
+
+
 ::: {.box .meaning}
 Here's each number from the multilevel model, decoded:
 
@@ -532,6 +537,7 @@ Here's each number from the multilevel model, decoded:
 | School *SD* = 0.16 | Typical schools' average stigma sits within about 0.16 points of the overall average. |
 | Residual *SD* = 0.68 | Students within the same school differ by about 0.68 points: much more than schools differ from each other. |
 | ICC = .05 | About 5% of all the differences in stigma lie **between** schools; the other 95% lie between students in the same school. |
+| What 0.42 points means | As in Chapter 10: about 1.7 answer steps spread across the four stigma statements, or about 0.59 of a student-level *SD*. |
 :::
 
 ### Practice

@@ -690,6 +690,11 @@ Published papers often write α with a leading zero. A Canadian school study rep
 
 ### What the numbers mean in plain words
 
+
+
+Not sure what "1 point" is on a scale? Chapter 2's section *What does "1 point" mean?* translates every scale in this study into answer steps, hours or questions.
+
+
 ::: {.box .analogy}
 An indirect effect is a **relay race**. The program hands the baton to stigma (path *a*), and stigma hands it to willingness (path *b*). The indirect effect, *a* × *b*, is how far the baton travels through that route. The direct effect, *c*, is the program's effect through every other route.
 
@@ -709,6 +714,8 @@ Here's each number from this chapter's models, decoded:
 | Indirect = 0.39 | *a* × *b* = (−0.43) × (−0.91) = 0.39. The program raised willingness by about 0.39 points **by lowering stigma**. Positive because lowering something harmful helps. |
 | Direct = 0.22 | The program also raised willingness by about 0.22 points through routes other than stigma. |
 | Pooled *b* = 0.63 (multiple imputation) | Read like any regression coefficient: CRMHL students were about 0.63 points more willing, with the missing answers accounted for. |
+| What 1 unit of latent stigma means | lavaan sets the latent scale to the first item (`stig1`), so one unit is roughly one answer step on that statement (e.g., "neutral" → "agree"). |
+| What 0.39 points means | The indirect effect is in willingness points: about two-fifths of one answer step on the 1–7 question. |
 :::
 
 ::: {.box .mistake}

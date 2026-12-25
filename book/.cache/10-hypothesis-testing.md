@@ -853,6 +853,11 @@ Never write "there was no difference": write "did not differ significantly," and
 
 ### What the numbers mean in plain words
 
+
+
+Not sure what "1 point" is on a scale? Chapter 2's section *What does "1 point" mean?* translates every scale in this study into answer steps, hours or questions.
+
+
 ::: {.box .meaning}
 Here's how to say each part of a test result in plain English:
 
@@ -863,6 +868,7 @@ Here's how to say each part of a test result in plain English:
 | *p* < .001 | If the program truly did nothing, a gap this big would almost never happen by chance. It is **not** the chance that the program does nothing. |
 | *d* = 0.61 | The gap is about 0.61 of a standard deviation: a medium-sized difference. The average CRMHL student had lower stigma than about 73% of control students. |
 | Sleep: *p* = .594, CI [−0.14, 0.24] | No clear difference. The CI includes 0, so the true difference could be slightly positive, zero or slightly negative. |
+| What 0.42 points means | Stigma is the average of four statements (1 = strongly disagree to 5 = strongly agree), so 0.42 points is about 0.42 × 4 ≈ 1.7 answer steps spread across the four statements. Control students averaged 2.86 (close to "neutral"); CRMHL students averaged 2.44, closer to "disagree." |
 :::
 
 The last row of *d* uses a handy translation: for a difference of *d* SDs, the average person in one group scores beyond about `pnorm(d)` × 100% of the other group (assuming roughly normal scores).
