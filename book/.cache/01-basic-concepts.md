@@ -36,7 +36,7 @@ So how do you study something invisible? You pick something you **can** record t
 :::
 
 ::: {.qstep}
-**Think of it like…** a parent checking a child for a fever. You can't see "sick," so you grab a thermometer. "Sick" is the construct; the number on the thermometer is the measure.
+Think of it like a parent checking a child for a fever. You can't see "sick," so you grab a thermometer. "Sick" is the construct; the number on the thermometer is the measure.
 
 Every stand-in has trade-offs. Asking people how much they slept is cheap, but people misremember (we all think we slept more than we did). A fitness tracker is precise, but it only knows whether you were moving, not whether you were asleep. There's no perfect measure, only a well-chosen one.
 :::
@@ -125,6 +125,7 @@ Three ways to check consistency:
 - **Test–retest:** measure the same people twice, a little apart. Similar scores = consistent.
 - **Inter-rater:** have two people score the same thing (say, two teachers grading the same essay). Agreement = consistent.
 - **Internal consistency:** check whether the questions on a survey agree with each other, since they're supposed to measure the same thing.
+
 :::
 
 ::: {.qstep}
@@ -133,6 +134,7 @@ Three ways to check consistency:
 - **Construct validity:** does your "stress survey" actually measure stress, or just how much someone likes to complain?
 - **Internal validity:** if you find a difference, did your program really **cause** it, or did something else? (Random assignment, on Page 6, is the hero here.)
 - **External validity:** would the results hold for other people, other places, other years?
+
 :::
 
 ::: {.qnote}
@@ -189,7 +191,7 @@ How you scoop the spoonful matters. Here are four ways to choose 8 students out 
 
 
 
-![](figures/ch01-o02_p7-1.png)
+![Four ways of choosing 8 students from 40 (orange = chosen).](figures/ch01-o02_p7-1.png)
 
 
 :::
@@ -318,6 +320,7 @@ Even a fair comparison has booby traps. Here's your field guide to the usual sus
 - **Maturation:** people change on their own as they grow up.
 - **Attrition:** people drop out, and the ones who leave aren't random.
 - **Placebo and demand effects:** people behave differently just because they know they're in a study.
+
 :::
 
 ::: {.qstep}
@@ -327,7 +330,7 @@ Watch it happen. Pick the 10% most stressed students in September. Give them **a
 
 
 
-![](figures/ch01-o02_p6-1.png)
+![Regression to the mean: the most stressed students in September score lower in May, with no help at all.](figures/ch01-o02_p6-1.png)
 
 
 
@@ -335,7 +338,7 @@ They "improved" by about 9 points. With no help. By luck alone. If you'd given t
 :::
 
 ::: {.qnote}
-**Think of it like…** a basketball player's career-best 45-point game. That night took skill **plus** a lucky streak, so the next game will probably be lower, not because they got worse, but because the luck ran out. **Remember:** whenever people are picked **because** they scored extremely high or low, ask: compared with what?
+Think of it like a basketball player's career-best 45-point game. That night took skill **plus** a lucky streak, so the next game will probably be lower, not because they got worse, but because the luck ran out. **Remember:** whenever people are picked **because** they scored extremely high or low, ask: compared with what?
 :::
 
 
@@ -362,7 +365,7 @@ Last page: two kinds of mistakes, and two kinds of "random." Picture throwing da
 
 
 
-![](figures/ch01-o02_p8-1.png)
+![Random error (scattered darts) versus bias (darts clustered in the wrong place).](figures/ch01-o02_p8-1.png)
 
 
 
@@ -436,6 +439,7 @@ Here's what each part does:
 
 - `survey[, c(...)]` picks those columns; `str()` shows each column's type: `chr` = text, `int` = whole numbers, `num` = decimals, `logi` = TRUE/FALSE.
 - The **mean of a 0/1 variable is the proportion of 1s**: here, the share of students who sought help. `na.rm = TRUE` skips missing answers.
+
 :::
 
 ## Summary

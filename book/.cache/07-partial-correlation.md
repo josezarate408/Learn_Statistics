@@ -67,7 +67,9 @@ help_intent              0.12       -0.44        1.00
 - Family support and willingness: 0.12 (a small positive link).
 - Family support and stigma: −0.15: more support, less stigma.
 - Stigma and willingness: −0.44: more stigma, less willingness.
-- **The problem:** some of family support's link with willingness might travel **through** stigma.
+
+The problem is that some of family support's link with willingness might travel **through** stigma.
+
 :::
 
 ::: {.qstep}
@@ -75,15 +77,19 @@ Picture each variable's spread as a circle. Where two circles overlap, the varia
 
 
 
-![](figures/ch07-n07_venn-1.png)
+![Shared variance as overlapping circles. Area A is family support's link with willingness that doesn't run through stigma; area B is shared with stigma.](figures/ch07-n07_venn-1.png)
 
 
 
 - **A** is what family support shares with willingness **only**.
 - **B** is what all three share: the part that might just be stigma.
-- **What this means:** the plain correlation counts A **and** B. Partial and part correlations remove B.
+
+The plain correlation counts A **and** B. Partial and part correlations remove B.
+
 - **The classic example:** ice cream sales and drownings rise and fall together. But both go up in **hot weather**. Compare only days with the **same temperature**, and the link between ice cream and drowning disappears. That's exactly what a partial correlation does: it "holds temperature constant," leveling the playing field.
-- **Think of it like…** two friends who both like a band. Do they like each other, or do they just keep turning up at the same concerts? Removing B is like asking how close they'd be if the band didn't exist.
+
+Think of it like two friends who both like a band. Do they like each other, or do they just keep turning up at the same concerts? Removing B is like asking how close they'd be if the band didn't exist.
+
 :::
 
 ::: {.qstep}
@@ -91,6 +97,7 @@ Picture each variable's spread as a circle. Where two circles overlap, the varia
 
 - **Partial correlation:** remove stigma from **both** family support and willingness, then correlate what's left. **What this means:** "comparing students with the same stigma, does family support still go with willingness?"
 - **Semi-partial (part) correlation:** remove stigma from family support **only**. **What this means:** "how much of all the differences in willingness does family support explain uniquely?"
+
 :::
 ::: {.qnext}
 A partial correlation removes a third variable's overlap from both variables. Next: computing it in R.
@@ -128,8 +135,8 @@ cor(fs_left, hw_left)
 - The second line does the same for willingness.
 - `cor(fs_left, hw_left)` correlates the two leftovers.
 
-- **Think of it like…** comparing two runners' times after adjusting for wind. You take out the part of each time that the wind explains, then compare what's left.
-- **What this means:** after removing stigma from both, the correlation drops from 0.12 to **0.06**.
+Think of it like comparing two runners' times after adjusting for wind. You take out the part of each time that the wind explains, then compare what's left. After removing stigma from both, the correlation drops from 0.12 to **0.06**.
+
 :::
 
 ::: {.qstep}
@@ -191,10 +198,10 @@ c(partial_r = rp_fw, t = t_p, df = dfp, p = p_p)
 
 
 
-**Reading the code:** it computes the t-test value from the partial correlation and its degrees of freedom (`dfp`), then `pt()` looks up the two-sided p-value from the t distribution. The last line prints all four numbers together.
+In the code, it computes the t-test value from the partial correlation and its degrees of freedom (`dfp`), then `pt()` looks up the two-sided p-value from the t distribution. The last line prints all four numbers together. The plain correlation of 0.12 was significant (p-value = .007), but the partial correlation of 0.06 is **not** (p-value = 0.20).
 
-- **What this means:** the plain correlation of 0.12 was significant (p-value = .007), but the partial correlation of 0.06 is **not** (p-value = 0.20).
 - **The answer to our problem:** once you compare students with the same stigma, family support no longer clearly goes with willingness. Much of its link was traveling through stigma.
+
 :::
 ::: {.qnext}
 Here, controlling for a third variable changed the result. Next: what it means when controlling changes nothing.
@@ -247,12 +254,14 @@ cor(k_left, hw_left)               # partial, controlling for stigma
 
 
 
-- **What this means:** the correlation barely moves (0.43 → 0.45).
+The correlation barely moves (0.43 → 0.45).
+
 - **Why:** knowledge and stigma are almost unrelated (r = −0.08), so there's no shared area B to remove. Knowledge goes with willingness in its own right.
+
 :::
 
 ::: {.qnote}
-**The rule:** controlling for Z only changes the correlation when Z is related to **both** X and Y. The stronger those two links, the bigger the change.
+The rule of thumb: controlling for Z only changes the correlation when Z is related to **both** X and Y. The stronger those two links, the bigger the change.
 :::
 
 ::: {.qstep}
@@ -275,7 +284,8 @@ help_intent              0.06        1.00
 
 
 
-- **Watch out:** each control costs one degree of freedom (a little less information for the test), and controlling for a variable that's actually caused by X (a mediator) or by both X and Y (a collider) can mislead you (Chapter 24).
+Be careful, though: each control costs one degree of freedom (a little less information for the test), and controlling for a variable that's actually caused by X (a mediator) or by both X and Y (a collider) can mislead you (Chapter 24).
+
 :::
 ::: {.qnext}
 Next: a close cousin, the semi-partial correlation, which removes the third variable from only **one** of the two.
@@ -304,8 +314,8 @@ cor(fs_left, pd$help_intent)
 
 
 
-- **Think of it like…** asking what one ingredient adds to a soup that already has everything else in it. You judge the whole soup (all of willingness), but count only the flavor that ingredient brings on its own.
-- **What this means:** *sr* = 0.05. Squared, it's the share of **all** the differences in willingness that family support explains **on its own**: 0.003, under 1%.
+Think of it like asking what one ingredient adds to a soup that already has everything else in it. You judge the whole soup (all of willingness), but count only the flavor that ingredient brings on its own. *sr* = 0.05. Squared, it's the share of **all** the differences in willingness that family support explains **on its own**: 0.003, under 1%.
+
 :::
 
 ::: {.qstep}
@@ -316,7 +326,8 @@ cor(fs_left, pd$help_intent)
 | Partial | both X and Y | "Among students alike on Z, do X and Y go together?" |
 | Semi-partial | X only | "How much of **all** of Y does X explain uniquely?" |
 
-- **Why it matters:** the semi-partial is always the same size or smaller than the partial, and it's the one used in regression (Chapter 6).
+This matters because the semi-partial is always the same size or smaller than the partial, and it's the one used in regression (Chapter 6).
+
 :::
 
 ::: {.qstep}
@@ -339,8 +350,8 @@ c(R2_change = r2_2 - r2_1, sr_squared = cor(fs_left, pd$help_intent)^2)
 
 
 
-- **What this means:** both are 0.0025. Adding family support explains almost nothing beyond stigma.
-- **Why it helps:** it shows that "unique contribution" in regression **is** a semi-partial correlation.
+Both are 0.0025. Adding family support explains almost nothing beyond stigma. This helps because it shows that "unique contribution" in regression **is** a semi-partial correlation.
+
 :::
 ::: {.qnext}
 Last page: reporting partial and semi-partial correlations.
@@ -359,8 +370,9 @@ Report the plain correlation, the partial correlation, what you controlled for, 
 :::
 
 ::: {.qstep}
-- **What this means:** the sentence tells the reader the link existed, what you controlled for, and that it shrank.
-- **Watch out:** a partial correlation still isn't proof of cause; it only removes the variables you measured and chose to control.
+
+The sentence tells the reader the link existed, what you controlled for, and that it shrank. Be careful, though: a partial correlation still isn't proof of cause; it only removes the variables you measured and chose to control.
+
 :::
 ::::
 

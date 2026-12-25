@@ -304,7 +304,7 @@ Get values out with **square brackets** and their **position**:
 
 
 
-![](figures/ch00b-o03_p5-1.png)
+![A vector: many numbers kept together in one object.](figures/ch00b-o03_p5-1.png)
 
 
 

@@ -56,12 +56,12 @@ A tutoring study: students get **tutoring or not**, and they either **started be
 - ✔ A **number** outcome.
 - ✔ **Two grouping factors** at once (tutoring, starting point).
 - ✔ We want to know whether one factor's effect **depends on** the other (an interaction), which two separate tests can't tell you.
+
 :::
 
 ::: {.qstep}
-Why not run two separate studies?
+Why not run two separate studies? This helps because a factorial design answers a third question for free: **does tutoring help some students more than others?** That's called an **interaction**.
 
-- **Why it helps:** a factorial design answers a third question for free: **does tutoring help some students more than others?** That's called an **interaction**.
 :::
 
 ::: {.qstep}
@@ -70,6 +70,7 @@ The three questions:
 - **Main effect of tutoring**: does tutoring help, on average?
 - **Main effect of starting point**: do "behind" students score lower, on average?
 - **Interaction**: does tutoring's effect **depend on** where students started?
+
 :::
 
 
@@ -100,7 +101,7 @@ Plot the four cell means with one line per group. Three possible results:
 
 
 
-![](figures/ch15-o15_p2-1.png)
+![An interaction: tutoring helps one group of students more than the other.](figures/ch15-o15_p2-1.png)
 
 
 :::
@@ -110,6 +111,7 @@ How to read the lines:
 
 - **Parallel lines** (left): tutoring adds the same 10 points for everyone. **What this means:** no interaction.
 - **Lines that converge or cross** (middle, right): the effect of tutoring **depends on** who you are. **What this means:** an interaction.
+
 :::
 
 ::: {.qformula}
@@ -151,7 +153,7 @@ Interactions show up as lines that aren't parallel. Next: the common interaction
 
 
 
-![](figures/ch15-n14_patterns-1.png)
+![Four common interaction patterns.](figures/ch15-n14_patterns-1.png)
 
 
 :::
@@ -163,7 +165,9 @@ How to read each pattern:
 - **B, same direction, different steepness:** the program helps both, but one group more. An interaction (**ordinal**).
 - **C, lines cross:** the program helps one group and hurts the other. A **crossover** (disordinal) interaction. Here the main effects alone would be badly misleading.
 - **D, one flat line:** the program helps only one group.
-- **Think of it like…** sunscreen and skin type. If sunscreen cuts sunburn by the same amount for everyone, the lines are parallel. If it helps fair-skinned people much more, the lines spread apart: the effect of sunscreen **depends on** skin type.
+
+Think of it like sunscreen and skin type. If sunscreen cuts sunburn by the same amount for everyone, the lines are parallel. If it helps fair-skinned people much more, the lines spread apart: the effect of sunscreen **depends on** skin type.
+
 :::
 
 ::: {.qstep}
@@ -180,14 +184,12 @@ ggplot(survey, aes(condition, help_intent, colour = fg, group = fg)) +
 
 
 
-![](figures/ch15-n14_plot-1.png)
+![Mean willingness by condition and family background. The nearly parallel lines suggest no interaction.](figures/ch15-n14_plot-1.png)
 
 
 
-**Reading the code:** `colour = fg, group = fg` draws one line per family background. The first `stat_summary()` joins the means with lines; the second adds each mean's confidence interval, and `position_dodge(0.1)` nudges the two groups' bars sideways so they don't hide each other.
+In the code, `colour = fg, group = fg` draws one line per family background. The first `stat_summary()` joins the means with lines; the second adds each mean's confidence interval, and `position_dodge(0.1)` nudges the two groups' bars sideways so they don't hide each other. Close to pattern A: nearly parallel lines, matching the non-significant interaction. Be careful, though: judge interactions with the test, not just the picture; lines that look a little apart can easily be luck.
 
-- **What this means:** close to pattern A: nearly parallel lines, matching the non-significant interaction.
-- **Watch out:** judge interactions with the test, not just the picture; lines that look a little apart can easily be luck.
 :::
 ::: {.qnext}
 We can see an interaction. Next: how a two-factor ANOVA is built as a regression, so the interaction becomes a number we can test.
@@ -216,6 +218,7 @@ We can see an interaction. Next: how a two-factor ANOVA is built as a regression
 willingness = b~0~ + b~1~A + b~2~B + b~3~(A × B) + error
 
 - **Why a product?** A × B is 1 only for students who are **both** in CRMHL **and** first-gen. Its coefficient captures anything special about that combination: the extra boost (or shortfall) that the two factors don't explain separately.
+
 :::
 
 ::: {.qstep}
@@ -236,13 +239,14 @@ round(coef(lm(help_intent ~ condition * fg, data = survey)), 3)
 
 
 
-**Reading the code:** `condition * fg` means "condition, family background **and** their interaction" (`fg` is our family-background factor). `coef()` prints the four coefficients.
+In the code, `condition * fg` means "condition, family background **and** their interaction" (`fg` is our family-background factor). `coef()` prints the four coefficients.
 
 - **b~0~** (intercept): the control, continuing-gen mean.
 - **b~1~** (`conditionCRMHL`): the program effect **for continuing-gen students**.
 - **b~2~** (`fgfirst-gen`): the background difference **in control schools**.
 - **b~3~** (the interaction): how much **more** (or less) the program helps first-gen students than continuing-gen students. Here it's small (−0.16).
 - **Extending the model:** more factors add more columns and more products (Chapter 16 adds a third factor).
+
 :::
 ::: {.qnext}
 Next: how the two-way ANOVA splits the spread into pieces, one for each question.
@@ -270,12 +274,13 @@ A small example: 16 students, tutoring (no/yes) × prior achievement (low/high),
 - **SS~A~ (tutoring):** how far the tutoring means are from the grand mean: 900.
 - **SS~B~ (prior):** how far the prior-achievement means are: 2500.
 - **SS~A×B~ (interaction):** whatever cell differences are left after the two main effects (the part that only makes sense by looking at the **combination** of the two factors): 100.
+
 :::
 
 ::: {.qstep}
 **The residual sum of squares (SS~R~):** each student's distance from their **own cell's** mean: 32. **What this means:** differences the model can't explain.
 
-**Think of it like…** splitting a restaurant bill. The total (SS~T~) is divided into what each person ordered (each effect) plus a leftover tip that nobody claims (the residual).
+Think of it like splitting a restaurant bill. The total (SS~T~) is divided into what each person ordered (each effect) plus a leftover tip that nobody claims (the residual).
 
 **The F-ratios:** divide each SS by its df (degrees of freedom) to get a mean square, an average amount of spread, then divide by the residual mean square:
 
@@ -300,7 +305,8 @@ Signif. codes:
 
 
 
-- **What this means:** all three effects are large here. Tutoring helps, prior achievement matters, and tutoring helps the high-prior group **more** (10 points vs 20), which is the interaction.
+All three effects are large here. Tutoring helps, prior achievement matters, and tutoring helps the high-prior group **more** (10 points vs 20), which is the interaction.
+
 :::
 
 ::: {.qformula}
@@ -381,7 +387,8 @@ condition continuing-gen first-gen
 
 
 
-- **What this means:** CRMHL means are higher in both backgrounds, and the cells have unequal sizes, which matters for the next point.
+CRMHL means are higher in both backgrounds, and the cells have unequal sizes, which matters for the next point.
+
 :::
 
 ::: {.qstep}
@@ -389,7 +396,9 @@ condition continuing-gen first-gen
 
 - **Type II** (`car::Anova(fit, type = 2)`): tests each main effect after the other, assuming no interaction. Good when the interaction isn't significant.
 - **Type III** (`car::Anova(fit, type = 3)`): tests each effect after **all** others; requires **sum-to-zero contrasts**, set with `options(contrasts = c("contr.sum", "contr.poly"))`.
-- **Why it matters:** with Type III and R's default treatment contrasts, the main effects come out wrong.
+
+This matters because with Type III and R's default treatment contrasts, the main effects come out wrong.
+
 :::
 
 ::: {.qnote}
@@ -410,15 +419,14 @@ Willingness to seek help by **condition** and **family background**:
 
 
 
-![](figures/ch15-o15_p3-1.png)
+![Willingness to seek help by condition and family background.](figures/ch15-o15_p3-1.png)
 
 
 :::
 
 ::: {.qstep}
-The lines are nearly **parallel**.
+The lines are nearly **parallel**. The program adds about 0.67 points for continuing-generation students and 0.51 for first-generation students: a similar boost for both.
 
-- **What this means:** the program adds about 0.67 points for continuing-generation students and 0.51 for first-generation students: a similar boost for both.
 :::
 
 ::: {.qstep}
@@ -427,6 +435,7 @@ The ANOVA table agrees:
 - **Condition:** F(1, 531) = 29.75, p-value < .001. **What this means:** the program matters.
 - **Family background:** F (the F-test value) = 2.99, p-value = .085. **What this means:** no clear difference between first-gen and continuing-gen students overall.
 - **Interaction:** F = 0.52, p-value = .470. **What this means:** no evidence the program works differently for the two groups.
+
 :::
 
 ::: {.qread}
@@ -464,24 +473,15 @@ Signif. codes:
 
 [Step 1 · What R gives you first: the interaction's F-test value]{.qthree-s}
 
-In the `condition:fg` row, F (the F-test value) = **0.52**.
-
-- **What this means:** this tests whether the program's effect **changes** depending on family background.
-- **The problem:** the number alone doesn't say what the pattern looks like.
+In the `condition:fg` row, F (the F-test value) = **0.52**. This tests whether the program's effect **changes** depending on family background. The problem is that the number alone doesn't say what the pattern looks like.
 
 [Step 2 · Translate to the p-value]{.qthree-s}
 
-p-value **= .470**.
-
-- **What this means:** a difference in program effects this small could easily happen by luck.
-- **Why it helps:** it answers the key question: no evidence the program works differently for the two groups.
+p-value **= .470**. A difference in program effects this small could easily happen by luck. This helps because it answers the key question: no evidence the program works differently for the two groups.
 
 [Step 3 · Translate to the four averages]{.qthree-s}
 
-Willingness: control continuing-gen 4.33, control first-gen 4.60, CRMHL continuing-gen 5.00, CRMHL first-gen 5.11.
-
-- **What this means:** the program raised willingness by roughly 0.7 points for continuing-generation students and 0.5 for first-generation students: similar gains.
-- **Why it helps:** the averages show what "no interaction" actually looks like: roughly parallel lines.
+Willingness: control continuing-gen 4.33, control first-gen 4.60, CRMHL continuing-gen 5.00, CRMHL first-gen 5.11. The program raised willingness by roughly 0.7 points for continuing-generation students and 0.5 for first-generation students: similar gains. This helps because the averages show what "no interaction" actually looks like: roughly parallel lines.
 
 :::
 <!--/THREE-->
@@ -521,15 +521,17 @@ Real data done. Next: unequal groups, and what to do after a significant interac
 
 :::: {.qpage}
 ::: {.qstep}
-**The problem:** real cells rarely have equal numbers of students. Then the **order** you list factors in `aov()` changes the answer, because it uses "Type I" sums of squares.
+The problem is that real cells rarely have equal numbers of students. Then the **order** you list factors in `aov()` changes the answer, because it uses "Type I" sums of squares.
 
 - **The fix:** use `car::Anova(..., type = 2)`, which doesn't care about order.
+
 :::
 
 ::: {.qstep}
 **If the interaction is significant**, don't stop at the main effects: they'd hide the real story.
 
 - **What to do instead:** test **simple effects**, the effect of one factor **within each level** of the other. `emmeans` does this: "the program's effect for first-gen students" and "for continuing-gen students," separately.
+
 :::
 
 ::: {.qnote}
@@ -557,7 +559,7 @@ We have the main effects and the interaction. Next: zooming in on each group wit
 
 A **simple effects analysis** looks at one factor's effect **within each level** of the other: "Did the program help **continuing-gen** students? Did it help **first-gen** students?" It's the natural follow-up to an interaction, and still informative when there isn't one.
 
-**Think of it like…** a weather report. "It rained 2 inches across the state" is the main effect. "It rained 4 inches in the north and none in the south" is the simple effects: the same total, broken down by region.
+Think of it like a weather report. "It rained 2 inches across the state" is the main effect. "It rained 4 inches in the north and none in the south" is the simple effects: the same total, broken down by region.
 
 R's **emmeans** package does this. Its name stands for **estimated marginal means**: the group means the model predicts, which you can then compare.
 
@@ -583,8 +585,8 @@ fg = first-gen:
 
 
 
-- **What this means:** the program raised willingness by about 0.67 points for continuing-gen students and 0.51 for first-gen students, and **both** effects are significant.
-- **Why it helps:** it shows the program works in each group, not just on average.
+The program raised willingness by about 0.67 points for continuing-gen students and 0.51 for first-gen students, and **both** effects are significant. This helps because it shows the program works in each group, not just on average.
+
 :::
 
 ::: {.qstep}
@@ -619,7 +621,8 @@ P value adjustment: holm method for 6 tests
 
 
 
-- **What this means:** six comparisons. The significant ones compare CRMHL cells with control cells; same-condition cells don't differ.
+Six comparisons. The significant ones compare CRMHL cells with control cells; same-condition cells don't differ.
+
 :::
 
 ::: {.qstep}
@@ -672,15 +675,19 @@ Signif. codes:
 
 
 
-- **What this means:** the same conclusions with robust standard errors, so unequal spreads aren't driving the result.
+The same conclusions with robust standard errors, so unequal spreads aren't driving the result.
+
 :::
 
 ::: {.qstep}
 **Effect sizes.** For each effect, **partial η²** = its SS ÷ (its SS + residual SS):
 
 - condition: 0.053; family background: 0.006; interaction: 0.001.
-- **What this means:** the program explains about 5% of the variance it could explain; the other two explain almost nothing.
+
+The program explains about 5% of the variance it could explain; the other two explain almost nothing.
+
 - **For the key comparisons,** report the difference and Cohen's *d* from the simple effects.
+
 :::
 
 ::: {.qstep}

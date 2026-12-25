@@ -39,7 +39,7 @@ Chapter 19 compared groups with ranks. Chapter 20 turns to outcomes that are cat
 ::: {.qstep}
 Picture a bag of candy. The company promises equal colors, so in 60 candies you **expect** 20 of each. You open it and **see** 25, 20 and 15.
 
-```{r o11_p3, echo=FALSE, fig.height=3.2}
+```{r o11_p3, echo=FALSE, fig.height=3.2, fig.cap="Saw versus expected: candy colors in a bag compared with the company's claim."}
 cd <- data.frame(col = rep(c("Red", "Green", "Blue"), 2), type = rep(c("saw", "expected"), each = 3), n = c(25, 20, 15, 20, 20, 20))
 cd$col <- factor(cd$col, levels = c("Red", "Green", "Blue"))
 ggplot(cd, aes(col, n, fill = type)) + geom_col(position = position_dodge(0.7), width = 0.6) +
@@ -54,6 +54,7 @@ For each color, square the miss and divide by what you expected. Then add them u
 
 - **Why square?** So every miss counts as positive.
 - **Why divide by "expected"?** A miss of 5 is a big deal when you expected 20, and tiny when you expected 2,000.
+
 :::
 
 ::: {.qformula}
@@ -72,8 +73,8 @@ $$\chi^2 = \sum \frac{(O - E)^2}{E}$$
 ::: {.qstep}
 Now read the result:
 
-- **What this means:** a **small** χ² says the bag matches the promise; a **big** χ² says it doesn't.
-- **The problem:** is 2.5 big or small? The **p-value** answers that: it's how often luck gives a χ² this big. Here p = .29, so this bag could easily be a fair one.
+A **small** χ² says the bag matches the promise; a **big** χ² says it doesn't. The problem is that is 2.5 big or small? The **p-value** answers that: it's how often luck gives a χ² this big. Here p = .29, so this bag could easily be a fair one.
+
 :::
 
 ::: {.qnote}
@@ -105,7 +106,7 @@ To test that gap with χ² (chi-square), we compare the counts we saw with the c
 ::: {.qstep}
 Does our sample's mix of home languages match the district's? The district says 35% English, 30% Spanish, 10% Tagalog, 10% Vietnamese, 15% other. With 600 students, that's what we'd **expect**:
 
-```{r o11_p4, echo=FALSE, fig.height=3.4}
+```{r o11_p4, echo=FALSE, fig.height=3.4, fig.cap="Does the sample match? Observed and expected counts."}
 gd <- data.frame(lang = rep(names(obsL), 2), type = rep(c("saw", "expected"), each = 5), n = c(as.numeric(obsL), 600 * district))
 gd$lang <- factor(gd$lang, levels = names(obsL))
 ggplot(gd, aes(lang, n, fill = type)) + geom_col(position = position_dodge(0.75), width = 0.7) +
@@ -119,13 +120,14 @@ ggplot(gd, aes(lang, n, fill = type)) + geom_col(position = position_dodge(0.75)
 
 - ✔ **One** categorical variable (home language) with **several categories**.
 - ✔ We compare it with a **known mix** (the district's percentages).
+
 :::
 
 ::: {.qstep}
-Add up (saw − expected)² ÷ expected across the five languages: χ²(`r gof$parameter`) = `r f(gof$statistic)`, p-value `r if (gof$p.value < .001) "< .001" else paste("=", f(gof$p.value, 3))`.
+Add up (saw − expected)² ÷ expected across the five languages: χ²(`r gof$parameter`) = `r f(gof$statistic)`, p-value `r if (gof$p.value < .001) "< .001" else paste("=", f(gof$p.value, 3))`. `r if (gof$p.value < .05) "our sample's mix of languages differs from the district's by more than luck would explain" else "our sample's mix of languages is close enough to the district's"`.
 
-- **What this means:** `r if (gof$p.value < .05) "our sample's mix of languages differs from the district's by more than luck would explain" else "our sample's mix of languages is close enough to the district's"`.
 - **The df (degrees of freedom)** is the number of categories minus 1: once you know four of the five counts, the fifth is fixed.
+
 :::
 
 ::: {.qformula}
@@ -156,7 +158,9 @@ $$E = N \times \text{expected share}$$
 :::
 
 ::: {.qstep}
+
 - **Why the picture helps:** the test only says **whether** the sample differs from the district. The bars show **where**.
+
 :::
 
 
@@ -196,12 +200,13 @@ Is **condition** related to **seeking help**? Make a table of counts:
 - ✔ **Two categorical variables** (condition and sought help).
 - ✔ We ask whether they're **related**: does knowing one tell you about the other?
 - ✔ Every **expected count is at least 5** (otherwise use Fisher's exact test, Page 6).
+
 :::
 
 ::: {.qstep}
 If the two were **unrelated**, both groups would seek help at the same overall rate (`r pc(mean(survey$sought_help, na.rm = TRUE), 1)`). Multiply that rate by each group's size to get the **expected** count in each cell:
 
-```{r o11_p5, echo=FALSE, fig.height=3.2}
+```{r o11_p5, echo=FALSE, fig.height=3.2, fig.cap="Sought help by condition: the counts behind the chi-square test."}
 ed <- data.frame(cell = rep(c("Control:\nno", "Control:\nyes", "CRMHL:\nno", "CRMHL:\nyes"), 2), type = rep(c("saw", "expected"), each = 4),
                  n = c(tab[1, 1], tab[1, 2], tab[2, 1], tab[2, 2], chi$expected[1, 1], chi$expected[1, 2], chi$expected[2, 1], chi$expected[2, 2]))
 ed$cell <- factor(ed$cell, levels = unique(ed$cell))
@@ -229,10 +234,8 @@ $$df = (r - 1)(c - 1)$$
 :::
 
 ::: {.qstep}
-CRMHL students sought help **more** than expected; control students **less**. Add up the four misses: χ²(1) = `r f(chi$statistic)`, p-value below .001.
+CRMHL students sought help **more** than expected; control students **less**. Add up the four misses: χ²(1) = `r f(chi$statistic)`, p-value below .001. Condition and help-seeking **are related**: knowing a student's school type tells you something about whether they sought help. The problem is that χ² (chi-square) says *that* they're related, not *where* or *how strongly*. The next two pages answer those.
 
-- **What this means:** condition and help-seeking **are related**: knowing a student's school type tells you something about whether they sought help.
-- **The problem:** χ² (chi-square) says *that* they're related, not *where* or *how strongly*. The next two pages answer those.
 :::
 
 ::: {.qread}
@@ -256,24 +259,15 @@ CRMHL students sought help **more** than expected; control students **less**. Ad
 
 [Step 1 · What R gives you first: the chi-square value]{.qthree-s}
 
-R says χ² (chi-square) = **`r f(chi$statistic)`**.
-
-- **What this means:** this adds up how far each cell's count is from what we'd expect if the program made no difference.
-- **The problem:** the number has no units, and it grows with sample size, so you can't read its size directly.
+R says χ² (chi-square) = **`r f(chi$statistic)`**. This adds up how far each cell's count is from what we'd expect if the program made no difference. The problem is that the number has no units, and it grows with sample size, so you can't read its size directly.
 
 [Step 2 · Translate to the p-value]{.qthree-s}
 
-R turns it into p-value **`r pv(chi$p.value)`**.
-
-- **What this means:** if the program made no difference, counts this far from expected would almost never happen by luck.
-- **Why it helps:** it answers "real or luck?" Here: real.
+R turns it into p-value **`r pv(chi$p.value)`**. If the program made no difference, counts this far from expected would almost never happen by luck. This helps because it answers "real or luck?" Here: real.
 
 [Step 3 · Translate to percentages]{.qthree-s}
 
-**`r pc(pr["CRMHL"])`** of CRMHL students sought help versus **`r pc(pr["control"])`** of control students (Cramér's V = `r f(V)`).
-
-- **What this means:** about `r round(100 * (pr["CRMHL"] - pr["control"]))` more students in every 100 sought help in CRMHL schools, a small-to-modest effect.
-- **Why it helps:** percentages are what everyone understands; this is the sentence for the school board.
+**`r pc(pr["CRMHL"])`** of CRMHL students sought help versus **`r pc(pr["control"])`** of control students (Cramér's V = `r f(V)`). About `r round(100 * (pr["CRMHL"] - pr["control"]))` more students in every 100 sought help in CRMHL schools, a small-to-modest effect. This helps because percentages are what everyone understands; this is the sentence for the school board.
 
 :::
 <!--/THREE-->
@@ -371,7 +365,7 @@ The two variables are related. Next: which cells drive it?
 ::: {.qstep}
 χ² (chi-square) says the table differs from "unrelated," but not **where**. The **standardized residuals** tell you: each cell's miss, measured in standard errors.
 
-```{r o11_p6, echo=FALSE, fig.height=2.8}
+```{r o11_p6, echo=FALSE, fig.height=2.8, fig.cap="Which cells matter: standardized residuals for each cell."}
 sr <- as.data.frame(as.table(round(chi$stdres, 2))); names(sr) <- c("group", "sought", "res")
 sr$sought <- ifelse(sr$sought == "1", "sought help", "didn't")
 ggplot(sr, aes(sought, group, fill = res)) + geom_tile(colour = cream, linewidth = 2) +
@@ -382,8 +376,11 @@ ggplot(sr, aes(sought, group, fill = res)) + geom_tile(colour = cream, linewidth
 :::
 
 ::: {.qstep}
-- **What this means:** beyond **±2** is a cell that stands out. Positive = more students than expected; negative = fewer.
+
+Beyond **±2** is a cell that stands out. Positive = more students than expected; negative = fewer.
+
 - **Here:** CRMHL students who sought help are well above expected, and control students who sought help are well below.
+
 :::
 
 
@@ -408,12 +405,9 @@ We know where. Next: how strong is the relationship?
 :::
 
 ::: {.qstep}
-**Cramér's V** fixes that by adjusting for the crowd. It runs from **0** (no relationship) to **1** (perfect). Ours is **V = `r f(V)`**.
+**Cramér's V** fixes that by adjusting for the crowd. It runs from **0** (no relationship) to **1** (perfect). Ours is **V = `r f(V)`**. A real but **small** relationship. This helps because unlike χ², you can compare it across studies of different sizes.
 
-- **What this means:** a real but **small** relationship.
-- **Why it helps:** unlike χ², you can compare it across studies of different sizes.
-
-```{r o11_p7, echo=FALSE, fig.height=1.9}
+```{r o11_p7, echo=FALSE, fig.height=1.9, fig.cap="Cramér's V on a scale from no relationship (0) to perfect (1)."}
 ggplot() + annotate("rect", xmin = c(0, 0.1, 0.3, 0.5), xmax = c(0.1, 0.3, 0.5, 1), ymin = 0, ymax = 1, fill = c("#eef2f5", "#dbe8f1", "#b9d6e8", "#8dbdd9")) +
   annotate("text", x = c(0.05, 0.2, 0.4, 0.75), y = 0.5, label = c("tiny", "small", "medium", "large"), family = "Comic Relief", size = 4.4) +
   geom_point(aes(V, 1.25), colour = orange, size = 4) + lab(V, 1.7, paste("ours:", f(V)), orange) +
@@ -437,7 +431,9 @@ $$V = \sqrt{\frac{\chi^2}{N \times (m - 1)}}$$
 :::
 
 ::: {.qstep}
+
 - **Why percentages help most:** always pair V with the numbers people understand: `r pc(pr["CRMHL"])` versus `r pc(pr["control"])` sought help.
+
 :::
 
 
@@ -491,6 +487,7 @@ Here's what each part does:
 - `table(a, b)` counts every combination of two categorical variables.
 - `chisq.test(tab)` runs the test of independence. `$expected` shows the expected counts and `$stdres` the standardized residuals.
 - For goodness of fit, give one set of counts and the expected shares: `chisq.test(counts, p = shares)`. For small counts, use `fisher.test(tab)`.
+
 :::
 
 ## Reading the output and writing it in APA 7

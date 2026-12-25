@@ -47,7 +47,7 @@ Chapter 21 analyzed several outcomes together. Chapter 22 asks how several **ite
 ::: {.qstep}
 **Where we're going.** A questionnaire often asks several questions (**items**) about the same idea. "I'd feel embarrassed to see a counselor" and "People would think less of me if I got help" both tap **stigma**. **Factor analysis** looks at how the items correlate and finds the hidden ideas (**factors**) that explain why some items go together.
 
-**Think of it like…** sorting a pile of songs into playlists without knowing the genres. Songs that people tend to like together end up in the same playlist, and only afterwards do you look inside and name each playlist ("rock," "jazz"). Factors are the playlists; items are the songs.
+Think of it like sorting a pile of songs into playlists without knowing the genres. Songs that people tend to like together end up in the same playlist, and only afterwards do you look inside and name each playlist ("rock," "jazz"). Factors are the playlists; items are the songs.
 
 **When to use factor analysis:**
 
@@ -63,10 +63,10 @@ Our data: 12 items answered by the same 600 students on a 1–5 scale. They were
 
 **Mathematically,** each item is modeled as a weighted sum of the factors plus its own unique part:
 
-item = loading~1~ × factor~1~ + loading~2~ × factor~2~ + … + unique error
+item = loading~1~ × factor~1~ + loading~2~ × factor~2~ + … + unique error A high loading = the item is a good indicator of that factor.
 
-- **What this means:** a high loading = the item is a good indicator of that factor.
 - **Factor scores:** each student's estimated position on each factor, which can be used in later analyses.
+
 :::
 
 ::: {.qstep}
@@ -98,12 +98,13 @@ Factors are hidden ideas behind groups of items. Next: the main choices you make
 - **PCA** simply repackages **all** the spread into a few components, with no model of hidden causes. Use it to reduce data.
 - **Theory behind PCA:** it finds the combination of items with the most variance (the first component), then the next combination uncorrelated with it, and so on. The variance of each component is its **eigenvalue**: how much of the items' shared story that one component tells. An eigenvalue of 3 means the factor carries as much information as 3 items' worth.
 - In practice they often give similar answers; for questionnaires, factor analysis is the usual choice.
+
 :::
 
 ::: {.qstep}
 **Factor extraction: eigenvalues and the scree plot.** How many factors to keep? ("Extraction" just means pulling the factors out of the correlations.)
 
-**Reading the code:** `cor(att)` correlates all 12 items; `eigen(...)$values` gets the eigenvalues, one per possible factor; the rest plots them in order, with a dashed line at 1.
+In the code, `cor(att)` correlates all 12 items; `eigen(...)$values` gets the eigenvalues, one per possible factor; the rest plots them in order, with a dashed line at 1.
 
 
 
@@ -115,22 +116,24 @@ ggplot(data.frame(k = 1:12, ev = ev), aes(k, ev)) + geom_line(colour = blue) + g
 
 
 
-![](figures/ch22-n22_scree-1.png)
+![The scree plot: keep the factors before the curve flattens.](figures/ch22-n22_scree-1.png)
 
 
 
 - **Kaiser's rule:** keep factors with eigenvalues above 1 (here 3). Simple, but often keeps too many.
 - **The scree plot** ("scree" is the rubble at the bottom of a cliff): keep the factors before the curve flattens (the "elbow", after factor 3).
 - **Parallel analysis** (best practice): keep factors whose eigenvalues beat those from random data. `fa.parallel(att, fa = "fa")` suggests 3 factors.
+
 :::
 
 ::: {.qstep}
 **Improving interpretation: factor rotation.** Unrotated factors are hard to read because most items load on the first one. Rotation turns the axes so each item loads strongly on **one** factor.
 
-**Think of it like…** turning a photo until the people in it line up neatly in rows. Nothing about the people changes; you're just looking from a better angle, so it's easy to see who belongs with whom.
+Think of it like turning a photo until the people in it line up neatly in rows. Nothing about the people changes; you're just looking from a better angle, so it's easy to see who belongs with whom.
 
 - **Orthogonal rotation** (varimax): keeps factors uncorrelated.
 - **Oblique rotation** (oblimin, promax): lets factors **correlate**. In psychology, constructs like stigma and openness usually do correlate, so oblique is usually more realistic.
+
 :::
 ::: {.qnext}
 Next: our example questionnaire, and checks that its data suit factor analysis.
@@ -177,11 +180,12 @@ cortest.bartlett(cor(att), n = nrow(att))$p.value
 
 
 
-**Reading the code:** `KMO(att)$MSA` gives the overall KMO value; `cortest.bartlett()` runs Bartlett's test on the correlation matrix and we keep just its p-value.
+In the code, `KMO(att)$MSA` gives the overall KMO value; `cortest.bartlett()` runs Bartlett's test on the correlation matrix and we keep just its p-value.
 
 - **KMO** (Kaiser–Meyer–Olkin, a "measure of sampling adequacy" from 0 to 1): 0.77. Values above about .6 are acceptable, above .8 good. **What this means:** the items share enough to be factored.
 - **Bartlett's test:** p-value < .001. **What this means:** the items aren't all unrelated. (It's almost always significant in big samples, so it's a minimal check.)
 - Also check for items correlating above about .9 with another (near-duplicates).
+
 :::
 
 ::: {.qstep}
@@ -265,7 +269,9 @@ Cumulative Var 0.129 0.256 0.373
 - One factor gathers `stig1`–`stig4` → name it **Stigma**.
 - One gathers `open1`–`open3` with **positive** loadings and `open4` with a **negative** one → **Openness to help**. The negative loading is the reverse-worded item behaving correctly.
 - One gathers `peer1`–`peer4` → **Peer support**.
-- **What this means:** the questionnaire measures the three ideas it was written for, and every item loads clearly on one factor only.
+
+The questionnaire measures the three ideas it was written for, and every item loads clearly on one factor only.
+
 :::
 
 ::: {.qstep}
@@ -305,6 +311,7 @@ ML2 -0.2  0.15  1.00
 
 - **Communalities:** `stig4` and `open4` are the weakest items (about .2–.25): most of their spread is unique.
 - **Factor correlations:** stigma correlates negatively with openness (−0.30 or similar) and with peer support. **What this means:** the factors are related, which is why an oblique rotation fits.
+
 :::
 
 ::: {.qstep}
@@ -327,7 +334,8 @@ head(round(efa$scores, 2), 3)
 
 
 
-- **Watch out:** many researchers simply average each subscale's items instead (after reversing reversed items); that's simpler and usually correlates almost perfectly with factor scores.
+Be careful, though: many researchers simply average each subscale's items instead (after reversing reversed items); that's simpler and usually correlates almost perfectly with factor scores.
+
 :::
 ::: {.qnext}
 Next: how to write up a factor analysis.
@@ -357,11 +365,12 @@ We know which items belong together. Last page: are the items in each group cons
 ::: {.qstep}
 **Measures of reliability.** A reliable scale gives consistent results.
 
-**Think of it like…** a bathroom scale. A reliable one shows nearly the same weight if you step on it three times in a row. A questionnaire subscale is reliable when its items "agree" with each other, giving a consistent reading of the same idea. For questionnaires, the usual measure is **internal consistency**: do the items of a subscale agree with each other?
+Think of it like a bathroom scale. A reliable one shows nearly the same weight if you step on it three times in a row. A questionnaire subscale is reliable when its items "agree" with each other, giving a consistent reading of the same idea. For questionnaires, the usual measure is **internal consistency**: do the items of a subscale agree with each other?
 
 - **Split-half reliability:** split the items in two and correlate the halves; but it depends on how you split.
 - **Cronbach's α:** in effect the average of all possible split-halves. From 0 to 1; about .70 or above is usually acceptable.
 - **McDonald's ω (omega):** a modern alternative that doesn't assume all items are equally good indicators.
+
 :::
 
 ::: {.qstep}
@@ -406,7 +415,8 @@ op$total$raw_alpha
 
 
 
-- **What this means:** α jumps from 0.22 to 0.70. Forgetting to reverse items is the most common reliability mistake.
+Α jumps from 0.22 to 0.70. Forgetting to reverse items is the most common reliability mistake.
+
 :::
 
 ::: {.qstep}
@@ -430,7 +440,8 @@ open4-             0.69   0.39
 
 
 
-- **What this means:** dropping any single item would lower α (only barely for `open4`, the weakest item), and every item correlates reasonably with the rest (r.drop), so all four earn their place.
+Dropping any single item would lower α (only barely for `open4`, the weakest item), and every item correlates reasonably with the rest (r.drop), so all four earn their place.
+
 :::
 
 ::: {.qstep}
@@ -440,6 +451,7 @@ open4-             0.69   0.39
 - A high α does **not** prove the items measure **one** thing; check that with factor analysis.
 - α above about .90 can mean redundant, near-duplicate items.
 - Compute α **separately for each subscale**, never for a whole multi-factor questionnaire.
+
 :::
 
 ::: {.qstep}

@@ -4,6 +4,8 @@ from xref import remap_v1, NEXT, QPREV
 from bridges import B as BRIDGES
 from patches import WRONG, PATCH
 from plainformulas import PLAIN
+from prosify import prosify
+from captions import CAP
 from patches import TIP
 from plan import PLAN
 TOC = yaml.safe_load(open('toc.yml'))
@@ -142,6 +144,13 @@ def compose(cid):
                     out.append(remap_v1(relabel(sec, o)))
     setup = first_setup if first_setup is not None else 'source("../book/src/_illus.R")'
     body = re.sub(r'::: \{\.qnext\}\nNext chapter:.*?\n:::\n', '', ''.join(out), flags=re.S)
+    body = prosify(body)
+    def addcap(m):
+        lab, rest = m.group(1), m.group(2)
+        if lab in CAP and 'fig.cap' not in rest:
+            return '```{r ' + lab + rest + ', fig.cap="' + CAP[lab].replace('"', "'") + '"}'
+        return m.group(0)
+    body = re.sub(r'```\{r ([A-Za-z0-9_.-]+)([^}]*)\}', addcap, body)
     body = apply_bridges(body, cid)
     for a, b in PATCH.get(cid, []):
         assert body.count(a) == 1, (cid, a[:50]); body = body.replace(a, b)

@@ -40,10 +40,8 @@ Let's **pretend** our 600 students are the whole population, so we know the trut
 :::
 
 ::: {.qstep}
-One sample of 25 gave a mean of `r f(means25[1])` hours. Another gave `r f(means25[2])`. Another `r f(means25[3])`.
+One sample of 25 gave a mean of `r f(means25[1])` hours. Another gave `r f(means25[2])`. Another `r f(means25[3])`. Every sample tells a slightly different story, just by the luck of who got picked. The problem is that in real life you only get **one** sample. How far off might it be?
 
-- **What this means:** every sample tells a slightly different story, just by the luck of who got picked.
-- **The problem:** in real life you only get **one** sample. How far off might it be?
 :::
 
 ::: {.qnote}
@@ -69,7 +67,7 @@ Every sample tells a different story. Next: pile up those stories and see their 
 ::: {.qstep}
 Take 4,000 samples of 25, compute each mean, and pile them up:
 
-```{r o09_p2, echo=FALSE, fig.height=3}
+```{r o09_p2, echo=FALSE, fig.height=3, fig.cap="The sampling distribution: means of many random samples of 25 students."}
 ggplot(data.frame(m = means25), aes(m)) + geom_histogram(binwidth = 0.05, fill = blue, colour = cream) +
   geom_vline(xintercept = mu, linetype = 2, linewidth = 1) + lab(mu + 0.05, 330, "true mean", hjust = 0, size = 4.2) +
   labs(x = "Sample mean (n = 25)", y = "Samples")
@@ -77,10 +75,8 @@ ggplot(data.frame(m = means25), aes(m)) + geom_histogram(binwidth = 0.05, fill =
 :::
 
 ::: {.qstep}
-This pile is the **sampling distribution**: every mean you *could* have gotten.
+This pile is the **sampling distribution**: every mean you *could* have gotten. It's **centered on the truth** (samples aren't biased up or down), and it's **much narrower** than the spread of individual students (SD `r f(sd(means25))` vs `r f(sd(survey$sleep_hrs))`). This helps because averages are calmer than individuals, so one sample mean is usually close to the truth.
 
-- **What this means:** it's **centered on the truth** (samples aren't biased up or down), and it's **much narrower** than the spread of individual students (SD `r f(sd(means25))` vs `r f(sd(survey$sleep_hrs))`).
-- **Why it helps:** averages are calmer than individuals, so one sample mean is usually close to the truth.
 :::
 
 
@@ -100,10 +96,8 @@ The pile has a spread. Next: measure it with one number, the standard error.
 
 :::: {.qpage}
 ::: {.qstep}
-The spread of that pile has a name: the **standard error**. It's the typical distance between a sample's average and the truth. You don't need 4,000 samples to find it: **SE (standard error) = SD ÷ √n** = `r f(sd(survey$sleep_hrs))` ÷ √25 = **`r f(sd(survey$sleep_hrs) / 5, 3)`** hours.
+The spread of that pile has a name: the **standard error**. It's the typical distance between a sample's average and the truth. You don't need 4,000 samples to find it: **SE (standard error) = SD ÷ √n** = `r f(sd(survey$sleep_hrs))` ÷ √25 = **`r f(sd(survey$sleep_hrs) / 5, 3)`** hours. A sample of 25 students usually lands within about `r f(sd(survey$sleep_hrs) / 5, 2)` hours of the true average. This helps because it puts a size on the luck of sampling, from just one sample.
 
-- **What this means:** a sample of 25 students usually lands within about `r f(sd(survey$sleep_hrs) / 5, 2)` hours of the true average.
-- **Why it helps:** it puts a size on the luck of sampling, from just one sample.
 :::
 
 ::: {.qformula}
@@ -122,7 +116,7 @@ $$SE = \frac{s}{\sqrt{n}}$$
 ::: {.qstep}
 Bigger samples, smaller error:
 
-```{r o09_p3, echo=FALSE, fig.height=3}
+```{r o09_p3, echo=FALSE, fig.height=3, fig.cap="Means of small and large samples. Bigger samples give means that wobble less."}
 sims <- do.call(rbind, lapply(c(5, 25, 100), function(n) data.frame(n = paste("n =", n), m = replicate(2500, mean(sample(survey$sleep_hrs, n))))))
 sims$n <- factor(sims$n, levels = c("n = 5", "n = 25", "n = 100"))
 ggplot(sims, aes(m, fill = n)) + geom_density(alpha = 0.55, colour = NA) + geom_vline(xintercept = mu, linetype = 2) +
@@ -159,7 +153,7 @@ The SE (standard error) shrinks with sample size. Next: why the pile is bell-sha
 ::: {.qstep}
 Counselor visits are wildly skewed. But look at the **means** of samples of 30:
 
-```{r o09_p4, echo=FALSE, fig.width=6, fig.height=2.8}
+```{r o09_p4, echo=FALSE, fig.width=6, fig.height=2.8, fig.cap="The central limit theorem: counselor visits are very skewed, but means of samples of 30 form a bell shape."}
 s4 <- rbind(data.frame(n = "Individual students", m = survey$counselor_visits), data.frame(n = "Means of 30 students", m = replicate(4000, mean(sample(survey$counselor_visits, 30)))))
 ggplot(s4, aes(m)) + geom_histogram(bins = 30, fill = blue, colour = cream) + facet_wrap(~n, scales = "free") +
   labs(x = "Counselor visits", y = NULL) + theme(axis.text.y = element_blank(), strip.text = element_text(family = "Comic Relief", size = 12))
@@ -167,10 +161,8 @@ ggplot(s4, aes(m)) + geom_histogram(bins = 30, fill = blue, colour = cream) + fa
 :::
 
 ::: {.qstep}
-This is the **central limit theorem**: whatever shape the data have, **averages of enough values** pile up in a bell curve.
+This is the **central limit theorem**: whatever shape the data have, **averages of enough values** pile up in a bell curve. Even though counselor visits are lopsided, their sample averages are bell-shaped. This helps because it's why the bell curve (and the tests built on it) works even when the data themselves aren't bell-shaped.
 
-- **What this means:** even though counselor visits are lopsided, their sample averages are bell-shaped.
-- **Why it helps:** it's why the bell curve (and the tests built on it) works even when the data themselves aren't bell-shaped.
 :::
 
 ::: {.qnote}
@@ -206,10 +198,7 @@ Means are bell-shaped. Next: turn that into a range that catches the truth.
 
 :::: {.qpage}
 ::: {.qstep}
-About 95% of sample means land within **2 standard errors** of the truth. So if you go 2 SEs either way from your estimate, you'll catch the truth about 95% of the time. That range, **estimate ± 2 SE (standard error)**, is a **95% confidence interval**.
-
-- **What this means:** it's a range of believable values for the true average.
-- **Why it helps:** a single number hides its uncertainty; a range shows it.
+About 95% of sample means land within **2 standard errors** of the truth. So if you go 2 SEs either way from your estimate, you'll catch the truth about 95% of the time. That range, **estimate ± 2 SE (standard error)**, is a **95% confidence interval**. It's a range of believable values for the true average. This helps because a single number hides its uncertainty; a range shows it.
 
 ```{r}
 t.test(survey$sleep_hrs)$conf.int
@@ -264,24 +253,15 @@ $$\bar{x} \pm t^{*} \times \frac{s}{\sqrt{n}}$$
 
 [Step 1 · What R gives you first: the sample average]{.qthree-s}
 
-R says the mean is **`r f(mean(survey$sleep_hrs))`** hours.
-
-- **What this means:** the 600 students in our sample slept about `r f(mean(survey$sleep_hrs), 1)` hours on average.
-- **The problem:** a different 600 students would give a slightly different average. How far off could ours be?
+R says the mean is **`r f(mean(survey$sleep_hrs))`** hours. The 600 students in our sample slept about `r f(mean(survey$sleep_hrs), 1)` hours on average. The problem is that a different 600 students would give a slightly different average. How far off could ours be?
 
 [Step 2 · Translate to the standard error]{.qthree-s}
 
-R works out SE (standard error) = SD ÷ √n = `r f(sd(survey$sleep_hrs) / sqrt(600), 3)` hours.
-
-- **What this means:** averages from samples this size typically miss the true average by about `r f(sd(survey$sleep_hrs) / sqrt(600) * 60, 0)` minutes.
-- **Why it helps:** it puts a size on the luck of sampling.
+R works out SE (standard error) = SD ÷ √n = `r f(sd(survey$sleep_hrs) / sqrt(600), 3)` hours. Averages from samples this size typically miss the true average by about `r f(sd(survey$sleep_hrs) / sqrt(600) * 60, 0)` minutes. This helps because it puts a size on the luck of sampling.
 
 [Step 3 · Translate to a range: the 95% confidence interval]{.qthree-s}
 
-About 2 SEs either side: **`r f(t.test(survey$sleep_hrs)$conf.int[1])` to `r f(t.test(survey$sleep_hrs)$conf.int[2])`** hours.
-
-- **What this means:** the true average for students like these is very likely between about `r f(t.test(survey$sleep_hrs)$conf.int[1], 1)` and `r f(t.test(survey$sleep_hrs)$conf.int[2], 1)` hours.
-- **Why it helps:** a range is honest: it says both what we think and how sure we are.
+About 2 SEs either side: **`r f(t.test(survey$sleep_hrs)$conf.int[1])` to `r f(t.test(survey$sleep_hrs)$conf.int[2])`** hours. The true average for students like these is very likely between about `r f(t.test(survey$sleep_hrs)$conf.int[1], 1)` and `r f(t.test(survey$sleep_hrs)$conf.int[2], 1)` hours. This helps because a range is honest: it says both what we think and how sure we are.
 
 :::
 <!--/THREE-->
@@ -289,9 +269,9 @@ About 2 SEs either side: **`r f(t.test(survey$sleep_hrs)$conf.int[1])` to `r f(t
 
 
 ::: {.qstep}
-**Watch out:** "95% confident" describes the **method**, not one interval. Here are 100 intervals from 100 samples of 30. About 95 catch the true mean (blue) and about 5 miss (orange):
+Be careful, though: "95% confident" describes the **method**, not one interval. Here are 100 intervals from 100 samples of 30. About 95 catch the true mean (blue) and about 5 miss (orange):.
 
-```{r o09_p5, echo=FALSE, fig.height=3.6}
+```{r o09_p5, echo=FALSE, fig.height=3.6, fig.cap="Confidence intervals from 50 samples. About 95% of them catch the true mean."}
 set.seed(4); ci <- t(replicate(100, { x <- sample(survey$sleep_hrs, 30); t.test(x)$conf.int }))
 ci <- data.frame(id = 1:100, lo = ci[, 1], hi = ci[, 2]); ci$hit <- ci$lo <= mu & ci$hi >= mu
 ggplot(ci, aes(y = id, xmin = lo, xmax = hi, colour = hit)) + geom_errorbarh(height = 0, linewidth = 0.8) + geom_vline(xintercept = mu, linetype = 2) +
@@ -329,13 +309,13 @@ Confidence intervals for means use the t distribution. Next: meet the t distribu
 ::: {.qstep}
 Every test turns your result into a **test statistic**: a result measured against its noise. Then it asks: **if nothing were going on, how often would luck give a statistic this big?** To answer, each statistic has its own **distribution**: the pile of values luck alone would produce.
 
-**Think of it like…** a "normal range" on a medical test. A doctor knows what values healthy people usually get; a result far outside that range stands out. Each distribution below is the "normal range" for a test statistic when nothing is going on, so we can see whether our result stands out.
+Think of it like a "normal range" on a medical test. A doctor knows what values healthy people usually get; a result far outside that range stands out. Each distribution below is the "normal range" for a test statistic when nothing is going on, so we can see whether our result stands out.
 
 Three distributions cover almost every test in this book.
 :::
 
 ::: {.qstep}
-```{r n09_dists, echo=FALSE, fig.height=6.6}
+```{r n09_dists, echo=FALSE, fig.height=6.6, fig.cap="The t, chi-square and F distributions, which describe what luck alone produces."}
 library(patchwork)
 tt <- t.test(stigma_post ~ condition, data = survey)
 ch <- chisq.test(table(survey$condition, survey$sought_help), correct = FALSE)
@@ -365,6 +345,7 @@ How they differ:
 - **F:** only positive values, skewed right; it's a ratio of two variances. **Used for:** comparing several means (ANOVA) and comparing models.
 - **Reading the graphs:** the higher a curve at some value, the more often luck alone produces that value. In the top panel, the grey dashed line is the normal curve; the t curves look like it but with more room in the tails.
 - **Degrees of freedom (df)** set each curve's exact shape. They come from the sample size and the number of groups.
+
 :::
 
 ::: {.qstep}
@@ -373,7 +354,9 @@ How they differ:
 - the stigma gap: t(`r f(tt$parameter, 0)`) = `r f(abs(tt$statistic))`. **What this means:** far out in the tail, where luck almost never reaches, so p-value < .001.
 - seeking help by condition: χ²(1) = `r f(ch$statistic)`, also deep in the tail: p-value < .001.
 - willingness across four groups: F(`r aa$Df[1]`, `r aa$Df[2]`) = `r f(aa$F[1])`: p-value < .001.
-- **Why it helps:** every test in the book works the same way. Only the distribution changes.
+
+This helps because every test in the book works the same way. Only the distribution changes.
+
 :::
 
 ::: {.qnote}
@@ -409,7 +392,7 @@ sp <- unname(sqrt(((n[1] - 1) * s[1]^2 + (n[2] - 1) * s[2]^2) / (sum(n) - 2))); 
 ::: {.qstep}
 Two groups of students, two averages. <span class="k-odds">CRMHL schools</span> averaged `r f(m["CRMHL"])` on stigma; <span class="k-no">control schools</span> averaged `r f(m["control"])`. The gap is **`r f(gap)` points**.
 
-```{r o10_p1, echo=FALSE}
+```{r o10_p1, echo=FALSE, fig.cap="Stigma after the program in control and CRMHL schools."}
 ggplot(dd, aes(stigma_post, fill = condition, colour = condition)) + geom_density(alpha = 0.25, linewidth = 1, adjust = 1.4) +
   geom_vline(xintercept = m, colour = c(grey, blue), linewidth = 1.2, linetype = 2) +
   scale_fill_manual(values = c(grey, blue), guide = "none") + scale_colour_manual(values = c(grey, blue), guide = "none") +
@@ -420,17 +403,15 @@ ggplot(dd, aes(stigma_post, fill = condition, colour = condition)) + geom_densit
 :::
 
 ::: {.qstep}
-But any two groups differ a little just by luck: which students happened to land in each one.
+But any two groups differ a little just by luck: which students happened to land in each one. The problem is that a gap of `r f(gap)` could be a real program effect, or just luck.
 
-- **The problem:** a gap of `r f(gap)` could be a real program effect, or just luck.
 - **The question:** is `r f(gap)` **bigger than luck** would produce?
+
 :::
 
 ::: {.qstep}
-Hypothesis testing works like a **courtroom**. Start by assuming innocence: the <span class="k-no">null hypothesis</span> (H~0~) says the program does **nothing**. Then ask how surprising the evidence would be if that were true.
+Hypothesis testing works like a **courtroom**. Start by assuming innocence: the <span class="k-no">null hypothesis</span> (H~0~) says the program does **nothing**. Then ask how surprising the evidence would be if that were true. We don't try to prove the program works; we check whether "it does nothing" is hard to believe. The rule of thumb: very surprising evidence → reject "innocent."
 
-- **What this means:** we don't try to prove the program works; we check whether "it does nothing" is hard to believe.
-- **The rule:** very surprising evidence → reject "innocent." 
 :::
 
 ::: {.qnote}
@@ -462,11 +443,9 @@ Picture hearing a friend at a loud concert. What matters isn't how loud your fri
 :::
 
 ::: {.qstep}
-The <span class="k-yes">signal</span> is the gap we found: `r f(gap)` points. The <span class="k-no">noise</span> is the **standard error**: how much a gap would wobble from sample to sample by luck alone (`r f(se, 3)` points).
+The <span class="k-yes">signal</span> is the gap we found: `r f(gap)` points. The <span class="k-no">noise</span> is the **standard error**: how much a gap would wobble from sample to sample by luck alone (`r f(se, 3)` points). The noise tells us how big a gap luck usually makes.
 
-- **What this means:** the noise tells us how big a gap luck usually makes.
-
-```{r o10_p2, echo=FALSE, fig.height=3}
+```{r o10_p2, echo=FALSE, fig.height=3, fig.cap="A test statistic is signal divided by noise."}
 sn <- data.frame(what = factor(c("Noise (SE)", "Signal (gap)"), levels = c("Noise (SE)", "Signal (gap)")), v = c(se, gap))
 ggplot(sn, aes(v, what, fill = what)) + geom_col(width = 0.5) + scale_fill_manual(values = c(grey, orange), guide = "none") +
   geom_text(aes(label = f(v, 2)), hjust = -0.2, family = "Comic Relief", size = 5) + scale_x_continuous(limits = c(0, 0.55)) +
@@ -476,10 +455,8 @@ ggplot(sn, aes(v, what, fill = what)) + geom_col(width = 0.5) + scale_fill_manua
 :::
 
 ::: {.qstep}
-Divide signal by noise and you get the **t-test value**: t = `r f(gap)` ÷ `r f(se, 3)` = **`r f(gap / se, 1)`**.
+Divide signal by noise and you get the **t-test value**: t = `r f(gap)` ÷ `r f(se, 3)` = **`r f(gap / se, 1)`**. The gap is about `r round(gap / se)` times bigger than the gap luck usually makes. That's a loud, clear voice over the crowd. The problem is that "`r f(gap / se, 1)`" still doesn't say how *unlikely* that is. The next page turns it into a chance.
 
-- **What this means:** the gap is about `r round(gap / se)` times bigger than the gap luck usually makes. That's a loud, clear voice over the crowd.
-- **The problem:** "`r f(gap / se, 1)`" still doesn't say how *unlikely* that is. The next page turns it into a chance.
 :::
 
 ::: {.qformula}
@@ -531,7 +508,7 @@ If the program did **nothing**, the "CRMHL" and "control" labels would be meanin
 ::: {.qstep}
 Do it thousands of times. The grey pile shows every gap luck produced. The <span class="k-yes">real gap</span> is way out on its own:
 
-```{r o10_p3, echo=FALSE}
+```{r o10_p3, echo=FALSE, fig.cap="Gaps between groups after shuffling the labels many times. The real gap is far out in the tail."}
 set.seed(1); obs <- unname(diff(tapply(dd$stigma_post, dd$condition, mean)))
 sh <- replicate(3000, diff(tapply(dd$stigma_post, sample(dd$condition), mean)))
 ggplot(data.frame(sh), aes(sh)) + geom_histogram(bins = 35, fill = grey, colour = cream) +
@@ -543,10 +520,8 @@ ggplot(data.frame(sh), aes(sh)) + geom_histogram(bins = 35, fill = grey, colour 
 :::
 
 ::: {.qstep}
-The **p-value** is the share of luck-gaps at least as big as the real one. Here: **none of 3,000**.
+The **p-value** is the share of luck-gaps at least as big as the real one. Here: **none of 3,000**. If the program did nothing, a gap this big would almost never happen. This helps because it turns "how surprising?" into a number between 0 and 1. Small = surprising.
 
-- **What this means:** if the program did nothing, a gap this big would almost never happen.
-- **Why it helps:** it turns "how surprising?" into a number between 0 and 1. Small = surprising.
 :::
 
 ::: {.qformula}
@@ -604,7 +579,7 @@ tt
 - ✔ There are exactly **two groups** (CRMHL and control).
 - ✔ They're **separate students**, not the same students measured twice.
 
-**Think of it like…** picking a kitchen tool: a measuring cup for milk, a scale for flour. Each test is the right tool for one kind of question.
+Think of it like picking a kitchen tool: a measuring cup for milk, a scale for flour. Each test is the right tool for one kind of question.
 
 | Your question | Outcome | The right tool |
 |---|---|---|
@@ -629,6 +604,7 @@ Read the three key lines:
 - **t (the t-test value) = `r f(tt$statistic)`:** signal ÷ noise. It's positive only because R subtracted control − CRMHL (control is listed first), so say the direction in words.
 - **p-value = `r rp(tt$p.value)`:** tiny. Write it as p < .001. **What this means:** a gap this big would almost never happen by luck.
 - **95% CI (confidence interval) `r f(tt$conf.int[1])` to `r f(tt$conf.int[2])`:** the range of believable gaps. **Why it helps:** it doesn't include 0, and it shows how big the gap could be.
+
 :::
 
 ::: {.qread}
@@ -653,25 +629,15 @@ Read the three key lines:
 
 [Step 1 · What R gives you first: the t-test value]{.qthree-s}
 
-R says t (the t-test value) = **`r f(tt$statistic)`**.
-
-- **What this means:** the gap between the groups is about `r round(abs(tt$statistic))` times bigger than the gap that luck alone usually produces (its standard error).
-- **The problem:** "`r f(tt$statistic)`" isn't in any unit you care about, and on its own it doesn't say "real" or "luck."
+R says t (the t-test value) = **`r f(tt$statistic)`**. The gap between the groups is about `r round(abs(tt$statistic))` times bigger than the gap that luck alone usually produces (its standard error). The problem is that "`r f(tt$statistic)`" isn't in any unit you care about, and on its own it doesn't say "real" or "luck."
 
 [Step 2 · Translate to the p-value]{.qthree-s}
 
-R turns the t-test value into p-value **`r pv(tt$p.value)`**.
-
-- **What this means:** if the program did nothing, a gap this big would almost never happen just by luck.
-- **Why it helps:** it answers the yes/no question: real or luck? Here: real.
-- **Watch out:** a tiny p-value says the gap is real, not that it's **big**.
+R turns the t-test value into p-value **`r pv(tt$p.value)`**. If the program did nothing, a gap this big would almost never happen just by luck. This helps because it answers the yes/no question: real or luck? Here: real. Be careful, though: a tiny p-value says the gap is real, not that it's **big**.
 
 [Step 3 · Translate to the size of the gap]{.qthree-s}
 
-Control students averaged **`r f(m["control"])`**, CRMHL students **`r f(m["CRMHL"])`**: a gap of **`r f(gap)`** points on the 1–5 scale (95% CI (confidence interval) `r f(tt$conf.int[1])` to `r f(tt$conf.int[2])`), Cohen's d = `r f(dz)`.
-
-- **What this means:** CRMHL students ended with stigma about `r f(gap)` points lower, a medium-sized difference.
-- **Why it helps:** a gap in real points (plus its range) is what a principal can understand and act on.
+Control students averaged **`r f(m["control"])`**, CRMHL students **`r f(m["CRMHL"])`**: a gap of **`r f(gap)`** points on the 1–5 scale (95% CI (confidence interval) `r f(tt$conf.int[1])` to `r f(tt$conf.int[2])`), Cohen's d = `r f(dz)`. CRMHL students ended with stigma about `r f(gap)` points lower, a medium-sized difference. This helps because a gap in real points (plus its range) is what a principal can understand and act on.
 
 :::
 <!--/THREE-->
@@ -709,13 +675,15 @@ To make a yes/no call, pick a cutoff **before** seeing the data: the **significa
 
 - **p below 0.05** → **statistically significant**: reject "no effect."
 - **p of 0.05 or more** → not significant: the data are consistent with no effect.
-- **Watch out:** "not significant" doesn't **prove** there's no effect; it means we couldn't tell.
+
+Be careful, though: "not significant" doesn't **prove** there's no effect; it means we couldn't tell.
+
 :::
 
 ::: {.qstep}
 **Why 0.05 is the false-alarm rate:** these are p-values from 3,000 fake studies where **nothing** was going on. They're spread evenly, so about <span class="k-yes">5%</span> land under 0.05 just by luck:
 
-```{r o10_p5, echo=FALSE}
+```{r o10_p5, echo=FALSE, fig.cap="p-values from many studies when nothing is going on: about 5% fall below .05 by chance."}
 set.seed(2); pn <- replicate(3000, t.test(rnorm(30), rnorm(30))$p.value)
 ggplot(data.frame(p = pn), aes(p, fill = p < 0.05)) + geom_histogram(binwidth = 0.05, boundary = 0, colour = cream) +
   scale_fill_manual(values = c(grey, orange), guide = "none") + lab(0.2, 205, paste0(pc(mean(pn < 0.05)), " false alarms"), orange, hjust = 0) +
@@ -737,10 +705,8 @@ $$\text{reject } H_0 \text{ if } p < \alpha$$
 :::
 
 ::: {.qstep}
-**One tail or two?** A **two-tailed** test watches both doors: the program might lower *or* raise stigma.
+**One tail or two?** A **two-tailed** test watches both doors: the program might lower *or* raise stigma. The rule of thumb: use two tails unless you chose one direction **before** seeing the data. Be careful, though: switching to one tail afterward doubles your false alarms.
 
-- **The rule:** use two tails unless you chose one direction **before** seeing the data.
-- **Watch out:** switching to one tail afterward doubles your false alarms.
 :::
 
 ::: {.qnote}
@@ -782,7 +748,7 @@ Think of a **smoke alarm**.
 ::: {.qstep}
 **Power** is the chance of catching an effect that's really there. Aim for at least 80%. Power grows with **bigger effects** and **more students**:
 
-```{r o10_p6, echo=FALSE}
+```{r o10_p6, echo=FALSE, fig.cap="Power: the chance of detecting a real effect grows with effect size and sample size."}
 g <- expand.grid(d = seq(0, 1, by = 0.02), n = c(20, 50, 200))
 g$power <- mapply(function(d, n) power.t.test(n = n, delta = d, sd = 1)$power, g$d, g$n)
 ggplot(g, aes(d, power, colour = factor(n))) + geom_hline(yintercept = 0.8, linetype = 2) + geom_line(linewidth = 1.4) +
@@ -810,6 +776,7 @@ $$\text{power} = 1 - \beta$$
 
 - **The fix:** plan the sample size **before** collecting data with `power.t.test()`.
 - **What this means in practice:** for a medium effect (0.5 SD), you need about **64 students per group**.
+
 :::
 
 
@@ -838,7 +805,7 @@ One test has a 5% false-alarm rate. Next: what happens when you run many.
 ::: {.qstep}
 α = 0.05 protects **one** test. **The problem:** run many tests and false alarms pile up, like buying lots of lottery tickets:
 
-```{r o10_p7, echo=FALSE, fig.height=3.2}
+```{r o10_p7, echo=FALSE, fig.height=3.2, fig.cap="The chance of at least one false alarm grows quickly with the number of tests."}
 k <- 1:20
 ggplot(data.frame(k, p = 1 - 0.95^k), aes(k, p)) + geom_line(colour = red, linewidth = 1.4) + geom_point(colour = red, size = 2.4) +
   lab(14, 0.17, "20 tests: 64% chance\nof at least one\nfalse alarm", red, 4.4) +
@@ -864,7 +831,9 @@ $$P(\text{at least one false alarm}) = 1 - (1 - \alpha)^k$$
 
 - **Holm:** strict and simple. A good default.
 - **False discovery rate (BH):** gentler, for exploring many outcomes.
-- **Why it helps:** the whole set of tests keeps its false-alarm rate near 5%.
+
+This helps because the whole set of tests keeps its false-alarm rate near 5%.
+
 :::
 
 
@@ -886,13 +855,9 @@ Last page: a p-value says whether, not how big, and what it doesn't mean.
 ::: {.qstep}
 A p-value says **whether** there's an effect, not **how big** it is. With huge samples, tiny useless gaps become "significant." So always report an **effect size**.
 
-**Cohen's d** is the gap measured in standard deviations: here d = **`r f(dz)`**.
+**Cohen's d** is the gap measured in standard deviations: here d = **`r f(dz)`**. The groups' averages are about `r f(dz, 1)` SDs apart, a medium effect (rough guide: 0.2 small, 0.5 medium, 0.8 large). This helps because it lets you compare effects across studies and scales. Be careful, though: even a medium effect leaves the two groups **overlapping a lot**.
 
-- **What this means:** the groups' averages are about `r f(dz, 1)` SDs apart, a medium effect (rough guide: 0.2 small, 0.5 medium, 0.8 large).
-- **Why it helps:** it lets you compare effects across studies and scales.
-- **Watch out:** even a medium effect leaves the two groups **overlapping a lot**.
-
-```{r o10_p8, echo=FALSE, fig.height=3}
+```{r o10_p8, echo=FALSE, fig.height=3, fig.cap="The stigma difference between conditions, in standard-deviation units."}
 x <- seq(-3.5, 4.5, 0.02)
 ggplot() + geom_area(aes(x, dnorm(x)), fill = blue, alpha = 0.3) + geom_area(aes(x, dnorm(x, dz)), fill = grey, alpha = 0.35) +
   geom_line(aes(x, dnorm(x)), colour = blue, linewidth = 1) + geom_line(aes(x, dnorm(x, dz)), colour = grey, linewidth = 1) +
@@ -930,10 +895,8 @@ And p > 0.05 does **not** prove "no effect."
 :::
 
 ::: {.qstep}
-A **confidence interval** answers both questions at once.
+A **confidence interval** answers both questions at once. If 0 is outside the interval, the effect is significant; the interval's width shows how big the effect could be. This helps because it gives you the test **and** the size. Lead with it.
 
-- **What this means:** if 0 is outside the interval, the effect is significant; the interval's width shows how big the effect could be.
-- **Why it helps:** it gives you the test **and** the size. Lead with it.
 :::
 
 
@@ -964,6 +927,7 @@ Here's what each part does:
 - `t.test(outcome ~ group, data = ...)` compares the outcome between two groups. Read `~` as "by." It prints *t*, df (degrees of freedom), the p-value, a 95% CI (confidence interval) and the group means.
 - `power.t.test()` solves for whatever you leave out. Here `n` is missing, so it gives the students needed per group to detect a 0.5-SD effect with 80% power.
 - `p.adjust(p, method = "holm")` corrects a set of p-values for running several tests. Compare each adjusted value with 0.05.
+
 :::
 
 ## Reading the output and writing it in APA 7

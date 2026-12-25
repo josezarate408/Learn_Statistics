@@ -64,7 +64,7 @@ Chapter 27 modeled the structure. Now the data's flaws: missing answers and impe
 ::: {.qstep}
 Count the holes in every variable:
 
-```{r o21_p1, echo=FALSE, fig.height=3}
+```{r o21_p1, echo=FALSE, fig.height=3, fig.cap="Missing answers for each question."}
 md <- data.frame(v = names(miss), n = as.numeric(miss)); md$v <- reorder(md$v, md$n)
 ggplot(md, aes(n, v)) + geom_col(fill = orange, width = 0.6) + geom_text(aes(label = n), hjust = -0.3, family = "Comic Relief", size = 4.2) +
   scale_x_continuous(limits = c(0, 80)) + labs(x = "Missing answers (of 600)", y = NULL) + theme(axis.text.y = element_text(size = 10))
@@ -72,9 +72,8 @@ ggplot(md, aes(n, v)) + geom_col(fill = orange, width = 0.6) + geom_text(aes(lab
 :::
 
 ::: {.qstep}
-Only **`r pc(mean(complete.cases(survey)))`** of students have every answer.
+Only **`r pc(mean(complete.cases(survey)))`** of students have every answer. The problem is that dropping everyone with any gap ("complete-case analysis") would throw away `r round(100 * (1 - mean(complete.cases(survey))))`% of the sample, and maybe not a random `r round(100 * (1 - mean(complete.cases(survey))))`%.
 
-- **The problem:** dropping everyone with any gap ("complete-case analysis") would throw away `r round(100 * (1 - mean(complete.cases(survey))))`% of the sample, and maybe not a random `r round(100 * (1 - mean(complete.cases(survey))))`%.
 :::
 
 
@@ -105,6 +104,7 @@ Think of a teacher collecting homework:
 - **MCAR** (missing completely at random): a few pages **blew out the window**. Pure chance.
 - **MAR** (missing at random): students on the **late bus** missed collection. Explained by something you **know**.
 - **MNAR** (missing not at random): students who didn't finish **hid** their homework. Missing *because of* the very thing you wanted to measure.
+
 :::
 
 ::: {.qstep}
@@ -138,7 +138,7 @@ The reason matters. Next: who is missing here?
 ::: {.qstep}
 Compare the students who skipped the willingness question with those who answered:
 
-```{r o21_p3, echo=FALSE, fig.height=2.7}
+```{r o21_p3, echo=FALSE, fig.height=2.7, fig.cap="Students who skipped a question differ from those who answered."}
 ggplot(data.frame(g = factor(c("Answered", "Skipped"), levels = c("Skipped", "Answered")), m = c(fsk["FALSE"], fsk["TRUE"])), aes(m, g, fill = g)) +
   geom_col(width = 0.5) + scale_fill_manual(values = c(orange, blue), guide = "none") + geom_text(aes(label = f(m)), hjust = -0.2, family = "Comic Relief", size = 5) +
   scale_x_continuous(limits = c(0, 4.3)) + labs(x = "Average family support", y = NULL)
@@ -146,10 +146,8 @@ ggplot(data.frame(g = factor(c("Answered", "Skipped"), levels = c("Skipped", "An
 :::
 
 ::: {.qstep}
-Students who skipped had **less family support**.
+Students who skipped had **less family support**. The gaps aren't pure chance, but they're linked to something we **measured**. That points toward **MAR**. This helps because MAR is fixable, as long as we use family support when filling the gaps.
 
-- **What this means:** the gaps aren't pure chance, but they're linked to something we **measured**. That points toward **MAR**.
-- **Why it helps:** MAR is fixable, as long as we use family support when filling the gaps.
 :::
 
 
@@ -171,7 +169,7 @@ We know who. Next: the tempting fixes to avoid.
 ::: {.qstep}
 **Mean imputation** (filling every hole with the average) is like filling empty seats in a class photo with **cardboard cutouts of the average student**:
 
-```{r o21_p4, echo=FALSE, fig.width=6, fig.height=2.9}
+```{r o21_p4, echo=FALSE, fig.width=6, fig.height=2.9, fig.cap="Real answers (left) and the same data after mean imputation (right): the spread collapses."}
 h1 <- ggplot(data.frame(v = x[!is.na(x)]), aes(v)) + geom_bar(fill = blue) + labs(x = "Willingness", y = "Students", title = "Real answers") + theme(plot.title = element_text(size = 13))
 h2d <- data.frame(v = round(x_mean, 1), imp = is.na(x))
 h2 <- ggplot(h2d, aes(v, fill = imp)) + geom_bar() + scale_fill_manual(values = c(blue, orange), guide = "none") +
@@ -182,9 +180,8 @@ h1 + h2
 :::
 
 ::: {.qstep}
-The class looks full, but everyone looks more alike: the SD drops from `r f(sd(x, na.rm = TRUE), 3)` to `r f(sd(x_mean), 3)`.
+The class looks full, but everyone looks more alike: the SD drops from `r f(sd(x, na.rm = TRUE), 3)` to `r f(sd(x_mean), 3)`. The problem is that correlations weaken, and results look **more certain than they are**.
 
-- **The problem:** correlations weaken, and results look **more certain than they are**.
 :::
 
 ::: {.qnote}
@@ -220,7 +217,7 @@ Mean imputation fails. Next: multiple imputation works.
 ::: {.qstep}
 Fill each hole with a **plausible** value (using the other variables), **several times**, with a bit of randomness each time. Then analyze each completed data set and **pool** the answers:
 
-```{r o21_p5, echo=FALSE, fig.width=6.2, fig.height=2.4}
+```{r o21_p5, echo=FALSE, fig.width=6.2, fig.height=2.4, fig.cap="Multiple imputation: several filled-in copies, analyzed and then combined."}
 b <- data.frame(x = c(0.5, 2.5, 2.5, 2.5, 4.5, 4.5, 4.5, 6.5), y = c(1, 1.8, 1, 0.2, 1.8, 1, 0.2, 1),
   lab = c("Data with\nholes", "Filled 1", "Filled 2", "Filled 20", "Analysis 1", "Analysis 2", "Analysis 20", "Pooled\nresult"), fill = c("a", "b", "b", "b", "c", "c", "c", "d"))
 e <- data.frame(x = c(1.2, 1.2, 1.2, 3.2, 3.2, 3.2, 5.3, 5.3, 5.3), y = c(1, 1, 1, 1.8, 1, 0.2, 1.8, 1, 0.2), xend = c(1.8, 1.8, 1.8, 3.7, 3.7, 3.7, 5.9, 5.9, 5.9), yend = c(1.8, 1, 0.2, 1.8, 1, 0.2, 1, 1, 1))
@@ -236,6 +233,7 @@ ggplot() + geom_segment(data = e, aes(x, y, xend = xend, yend = yend), colour = 
 
 - ✔ Some answers are **missing**, and the reason is linked to things we **measured** (MAR).
 - ✔ Dropping incomplete students or filling in the average would bias results or overstate certainty.
+
 :::
 
 ::: {.qnote}
@@ -246,10 +244,8 @@ ggplot() + geom_segment(data = e, aes(x, y, xend = xend, yend = yend), colour = 
 
 
 ::: {.qstep}
-The spread **between** the 20 answers captures our uncertainty about the missing values.
+The spread **between** the 20 answers captures our uncertainty about the missing values. Standard errors stay honest. Here the program effect on willingness is `r f(summary(pooled)$estimate[2])` (standard error `r f(summary(pooled)$std.error[2])`) after imputation. This helps because we keep every student and still get honest uncertainty.
 
-- **What this means:** standard errors stay honest. Here the program effect on willingness is `r f(summary(pooled)$estimate[2])` (standard error `r f(summary(pooled)$std.error[2])`) after imputation.
-- **Why it helps:** we keep every student and still get honest uncertainty.
 :::
 
 
@@ -292,7 +288,7 @@ Missing data handled. Next: is the measure itself consistent?
 ::: {.qstep}
 Stigma was measured with **four items**. Think of four friends rating the same movie: if they mostly agree, their average is trustworthy.
 
-```{r o21_p6, echo=FALSE, fig.height=2.9}
+```{r o21_p6, echo=FALSE, fig.height=2.9, fig.cap="How much the four stigma items agree with each other."}
 cr <- as.data.frame(as.table(round(cor(items), 2))); names(cr) <- c("a", "b", "r")
 ggplot(cr, aes(a, b, fill = r)) + geom_tile(colour = cream, linewidth = 1.5) + geom_text(aes(label = f(r)), family = "Comic Relief", size = 4.4) +
   scale_fill_gradient(low = "white", high = blue, limits = c(0, 1), guide = "none") + labs(x = NULL, y = NULL, title = "How much the items agree") + theme(plot.title = element_text(size = 13))
@@ -300,10 +296,8 @@ ggplot(cr, aes(a, b, fill = r)) + geom_tile(colour = cream, linewidth = 1.5) + g
 :::
 
 ::: {.qstep}
-**Cronbach's alpha** sums up how much the items agree. Ours is **α = `r f(a$total$raw_alpha)`**.
+**Cronbach's alpha** sums up how much the items agree. Ours is **α = `r f(a$total$raw_alpha)`**. The four items mostly agree, so their average is a trustworthy stigma score (about .70 or above is usually acceptable). Be careful, though: above .90 can mean the items are near-copies of each other.
 
-- **What this means:** the four items mostly agree, so their average is a trustworthy stigma score (about .70 or above is usually acceptable).
-- **Watch out:** above .90 can mean the items are near-copies of each other.
 :::
 
 
@@ -343,7 +337,7 @@ Consistent, but is it right? Next: validity.
 ::: {.qstep}
 Picture darts. **Reliable** = the darts land close together. **Valid** = they land on the bullseye. You need both:
 
-```{r o21_p7, echo=FALSE, fig.width=6, fig.height=2.4}
+```{r o21_p7, echo=FALSE, fig.width=6, fig.height=2.4, fig.cap="Validity: whether a measure hits its target."}
 set.seed(8); tg <- expand.grid(r = c(1, 0.66, 0.33), p = 1:3)
 dts <- rbind(data.frame(p = 1, x = rnorm(8, 0.45, 0.07), y = rnorm(8, 0.45, 0.07)), data.frame(p = 2, x = rnorm(8, 0, 0.4), y = rnorm(8, 0, 0.4)), data.frame(p = 3, x = rnorm(8, 0, 0.07), y = rnorm(8, 0, 0.07)))
 circ <- do.call(rbind, lapply(1:3, function(p) do.call(rbind, lapply(c(1, 0.66, 0.33), function(r) data.frame(p, r, t = seq(0, 2 * pi, length.out = 60))))))
@@ -361,6 +355,7 @@ Kinds of evidence that a stigma scale is **valid**:
 - **Construct**: stigma correlates `r f(cor(survey$stigma_post, survey$help_intent, use = "pairwise"))` with willingness (as theory predicts) and only `r f(cor(survey$stigma_post, survey$sleep_hrs, use = "pairwise"))` with sleep (unrelated, as it should be).
 - **Structure**: do the items group as expected? (Page 8.)
 - **Cross-cultural invariance**: does the scale mean the same thing in different groups? Essential for culturally relevant research.
+
 :::
 
 
@@ -382,7 +377,7 @@ Next: factor analysis models the hidden thing a set of items measures (Chapter 2
 ::: {.qstep}
 We can't see "stigma" directly; we see four answers. **Factor analysis** treats stigma as a **latent** (hidden) variable that causes all four answers:
 
-```{r o21_p8, echo=FALSE, fig.height=2.9}
+```{r o21_p8, echo=FALSE, fig.height=2.9, fig.cap="Factor analysis: one hidden factor behind several items."}
 it <- data.frame(x = 1:4, y = 0, lab = paste0("item ", 1:4), ld = ld)
 ggplot() + geom_segment(data = it, aes(x = 2.5, y = 1.5, xend = x, yend = 0.27), arrow = arrow(length = unit(0.22, "cm"), type = "closed"), colour = grey, linewidth = 0.9) +
   geom_text(data = it, aes(x = (2.5 + x) / 2 + c(-0.15, -0.1, 0.1, 0.15), y = 0.95, label = f(ld)), family = "Comic Relief", size = 4, colour = orange) +
@@ -399,6 +394,7 @@ The orange numbers are **loadings**: how strongly each item reflects the factor.
 
 - ✔ The thing we care about (stigma) is **hidden**; we only see answers to four items.
 - ✔ We want to check that the items really measure **one** shared thing.
+
 :::
 
 ::: {.qnote}
@@ -409,10 +405,8 @@ The orange numbers are **loadings**: how strongly each item reflects the factor.
 
 
 ::: {.qstep}
-**Fit indices** say whether one factor explains how the items go together. Ours: CFI = `r f(fm["cfi"], 3)` (good above .95), SRMR = `r f(fm["srmr"], 3)` (good below .08), RMSEA = `r f(fm["rmsea"], 3)`.
+**Fit indices** say whether one factor explains how the items go together. Ours: CFI = `r f(fm["cfi"], 3)` (good above .95), SRMR = `r f(fm["srmr"], 3)` (good below .08), RMSEA = `r f(fm["rmsea"], 3)`. The one-factor model fits very well: one hidden "stigma" explains all four answers. Be careful, though: with only 4 items, RMSEA is unreliable, so lean on CFI and SRMR (see the assumptions card).
 
-- **What this means:** the one-factor model fits very well: one hidden "stigma" explains all four answers.
-- **Watch out:** with only 4 items, RMSEA is unreliable, so lean on CFI and SRMR (see the assumptions card).
 :::
 
 ::: {.qformula}
@@ -478,6 +472,7 @@ Last page: put measurement and paths together in SEM.
 
 - ✔ We want a **chain** of effects: program → stigma → willingness (mediation).
 - ✔ Stigma is **latent** (measured by items), and SEM handles that and missing data in one model.
+
 :::
 
 ::: {.qnote}
@@ -490,9 +485,8 @@ Last page: put measurement and paths together in SEM.
 ::: {.qstep}
 Follow the dominoes. **a** is negative: the program **lowers** stigma. **b** is negative: more stigma means less willingness, so **less** stigma means **more** willingness.
 
-Two "downs" make an "up": **indirect effect** = a × b = `r f(ps["a", "est"])` × `r f(ps["b", "est"])` = **`r f(ps["indirect", "est"])`**, 95% confidence interval [`r f(ps["indirect", "ci.lower"])`, `r f(ps["indirect", "ci.upper"])`].
+Two "downs" make an "up": **indirect effect** = a × b = `r f(ps["a", "est"])` × `r f(ps["b", "est"])` = **`r f(ps["indirect", "est"])`**, 95% confidence interval [`r f(ps["indirect", "ci.lower"])`, `r f(ps["indirect", "ci.upper"])`]. Part of the program's effect on willingness travels through lowering stigma.
 
-- **What this means:** part of the program's effect on willingness travels through lowering stigma.
 :::
 
 ::: {.qformula}
@@ -561,6 +555,7 @@ Here's what each part does:
 - `psych::alpha(items)` gives Cronbach's alpha for the four stigma items.
 - `cfa("stigma =~ stig1 + ...")` fits a one-factor model: `=~` means "is measured by." `fitMeasures()` prints the fit indices.
 - The SEM (Page 9) uses `sem(model, data = survey, missing = "fiml")`, where `~` adds regression paths and `:=` defines the indirect effect a × b.
+
 :::
 
 ## Reading the output and writing it in APA 7

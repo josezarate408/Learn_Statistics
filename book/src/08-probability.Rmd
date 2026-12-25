@@ -34,7 +34,7 @@ Pick one student at random from our survey. **How likely is it that they sought 
 ::: {.qstep}
 Flip a coin. After 10 flips you might have 70% heads. Keep going:
 
-```{r o08_p1, echo=FALSE, fig.height=3}
+```{r o08_p1, echo=FALSE, fig.height=3, fig.cap="The share of heads settles down near one half as the number of flips grows."}
 set.seed(7); flips <- sample(c("H", "T"), 1000, replace = TRUE); running <- cumsum(flips == "H") / seq_along(flips)
 ggplot(data.frame(flip = 1:1000, prop = running), aes(flip, prop)) + geom_hline(yintercept = 0.5, linetype = 2) + geom_line(colour = blue, linewidth = 1) +
   lab(150, 0.75, "wild at first…", red, 4.3) + lab(780, 0.58, "…settles near 50%", green, 4.3) + labs(x = "Number of flips", y = "Share of heads")
@@ -42,16 +42,13 @@ ggplot(data.frame(flip = 1:1000, prop = running), aes(flip, prop)) + geom_hline(
 :::
 
 ::: {.qstep}
-A **probability** is the share of times something happens **in the long run**, from 0 (never) to 1 (always).
+A **probability** is the share of times something happens **in the long run**, from 0 (never) to 1 (always). A coin's chance of heads is 0.5 because, over thousands of flips, about half come up heads. Be careful, though: small samples bounce around; big ones settle down. That's the **law of large numbers**.
 
-- **What this means:** a coin's chance of heads is 0.5 because, over thousands of flips, about half come up heads.
-- **Watch out:** small samples bounce around; big ones settle down. That's the **law of large numbers**.
 :::
 
 ::: {.qstep}
-From data, a probability is just a proportion. `r round(100 * mean(survey$sought_help, na.rm = TRUE))`% of our students sought help.
+From data, a probability is just a proportion. `r round(100 * mean(survey$sought_help, na.rm = TRUE))`% of our students sought help. If you picked a student at random, the chance they sought help is about `r f(mean(survey$sought_help, na.rm = TRUE))`.
 
-- **What this means:** if you picked a student at random, the chance they sought help is about `r f(mean(survey$sought_help, na.rm = TRUE))`.
 :::
 
 
@@ -76,6 +73,7 @@ With a deck of 52 cards (13 hearts, 4 kings):
 - **Not** subtracts from 1: P(not a heart) = 1 − 13/52 = **0.75**.
 - **Or** adds, minus the overlap: P(heart or king) = 13/52 + 4/52 − 1/52 = **0.31**. (Don't count the king of hearts twice.)
 - **And** multiplies, for **independent** events: P(two heads) = 0.5 × 0.5 = **0.25**.
+
 :::
 
 ::: {.qformula}
@@ -133,9 +131,8 @@ tab <- table(survey$condition, survey$sought_help)
 round(prop.table(tab, margin = 1), 2)
 ```
 
-Given a student was in a CRMHL school, P(sought help) = `r f(prop.table(tab, 1)["CRMHL", "1"])`. Given control: `r f(prop.table(tab, 1)["control", "1"])`.
+Given a student was in a CRMHL school, P(sought help) = `r f(prop.table(tab, 1)["CRMHL", "1"])`. Given control: `r f(prop.table(tab, 1)["control", "1"])`. This helps because comparing the two is how we compare groups.
 
-- **Why it helps:** comparing the two is how we compare groups.
 :::
 
 ::: {.qformula}
@@ -152,9 +149,8 @@ $$P(A \mid B) = \frac{P(A \text{ and } B)}{P(B)}$$
 :::
 
 ::: {.qstep}
-**Watch out: the order matters.** P(speaks Spanish | lives in Mexico) is high. P(lives in Mexico | speaks Spanish) is much lower: plenty of Spanish speakers live elsewhere.
+**Watch out: the order matters.** P(speaks Spanish | lives in Mexico) is high. P(lives in Mexico | speaks Spanish) is much lower: plenty of Spanish speakers live elsewhere. This matters because mixing these up is one of the most common mistakes in reading statistics.
 
-- **Why it matters:** mixing these up is one of the most common mistakes in reading statistics.
 :::
 
 
@@ -186,7 +182,7 @@ Knowing the student's school changes the answer: `r round(100 * prop.table(tab, 
 ::: {.qstep}
 A depression screener catches 90% of students who have depression and wrongly flags 10% who don't. 5% of students have depression. A student screens positive. How likely is it they have depression? Follow 1,000 students:
 
-```{r o08_p4, echo=FALSE, fig.width=6, fig.height=3.2}
+```{r o08_p4, echo=FALSE, fig.width=6, fig.height=3.2, fig.cap="Out of 1,000 students: why most positive screens can be false alarms when a condition is uncommon."}
 nodes <- data.frame(x = c(0, 1, 1, 2, 2, 2, 2), y = c(0, 1.2, -1.2, 1.8, 0.6, -0.6, -1.8),
   lab = c("1,000\nstudents", "50 have\ndepression", "950 don't", "45 screen +", "5 screen −", "95 screen +", "855 screen −"),
   f = c("white", "#fde3cc", "#e9f3f9", orange, "white", "#f4b183", "white"))
@@ -198,10 +194,10 @@ ggplot() + geom_segment(data = edges, aes(x + 0.3, y, xend = xend - 0.32, yend =
 :::
 
 ::: {.qstep}
-45 + 95 = 140 students screen positive, but only **45** of them have depression: 45 ÷ 140 = **32%**.
+45 + 95 = 140 students screen positive, but only **45** of them have depression: 45 ÷ 140 = **32%**. Most positive screens are false alarms.
 
-- **What this means:** most positive screens are false alarms.
 - **Why:** depression is rare (5%), so the 10% of mistakes among the many students without it outnumber the true cases.
+
 :::
 
 ::: {.qformula}
@@ -242,14 +238,16 @@ We've counted single events. Next: distributions that count many yeses.
 ::: {.qstep}
 If each student has a 32% chance of seeking help, how many out of 10 will? The **binomial distribution** gives the chance of every possible count:
 
-```{r o08_p5, echo=FALSE, fig.height=2.8}
+```{r o08_p5, echo=FALSE, fig.height=2.8, fig.cap="The binomial distribution: how many of 10 students seek help."}
 k <- 0:10; probs <- dbinom(k, 10, 0.32)
 ggplot(data.frame(k, probs), aes(factor(k), probs, fill = k >= 6)) + geom_col() + scale_fill_manual(values = c(blue, orange), guide = "none") +
   lab(9, 0.2, paste0("6 or more: ", pc(1 - pbinom(5, 10, 0.32))), orange, 4.2) + labs(x = "Students out of 10 who seek help", y = "Probability")
 ```
 
-- **What this means:** each bar is the chance of exactly that many students out of 10.
+Each bar is the chance of exactly that many students out of 10.
+
 - **In R:** `dbinom(3, size = 10, prob = 0.32)` for exactly 3; `1 - pbinom(5, 10, 0.32)` for 6 or more.
+
 :::
 
 
@@ -257,6 +255,7 @@ ggplot(data.frame(k, probs), aes(factor(k), probs, fill = k >= 6)) + geom_col() 
 The **Poisson distribution** counts events in a stretch of time with no fixed maximum, like walk-ins to the counselor's office per hour.
 
 - **In R:** `dpois(0:4, lambda = 1.5)` when the average is 1.5 per hour.
+
 :::
 
 
@@ -285,7 +284,7 @@ Those distributions count things. Last page: the other distributions you'll meet
 ::: {.qstep}
 Tools you'll open later, one for each job:
 
-```{r o08_p8, echo=FALSE, fig.width=6, fig.height=3.2}
+```{r o08_p8, echo=FALSE, fig.width=6, fig.height=3.2, fig.cap="Other distributions you'll meet later in the book."}
 mk <- function(x, y, n) data.frame(x, y, n)
 x1 <- seq(-4, 4, length.out = 300); x2 <- seq(0, 15, length.out = 300); x3 <- seq(0, 5, length.out = 300); x6 <- seq(0, 1, length.out = 300)
 g8 <- rbind(mk(x1, dt(x1, 3), "t: small-sample means"), mk(x2, dchisq(x2, 4), "χ²: counts in tables"), mk(x3, df(x3, 3, 30), "F: comparing groups"), mk(x6, dbeta(x6, 7, 3), "beta: uncertain shares"))
@@ -296,11 +295,13 @@ ggplot(g8, aes(x, y)) + geom_ribbon(aes(ymin = 0, ymax = y), fill = "#cfe2ee") +
 :::
 
 ::: {.qstep}
+
 - **t distribution:** like the normal but with heavier tails; used when the SD is estimated from the sample (Chapters 9 and 11).
 - **χ² (chi-square):** skewed right; for categorical data (Chapter 20).
 - **F distribution:** a ratio of two variances; for ANOVA and regression (Chapters 6 and 13).
 - **Beta:** uncertainty about a proportion (Chapter 29).
 - Also **uniform** (every value equally likely) and **exponential** (waiting times).
+
 :::
 
 
@@ -333,6 +334,7 @@ Here's what each part does:
 - `pnorm(x, mean, sd)`: the area to the **left** of `x` under a normal curve (the share below `x`).
 - `qnorm(p, mean, sd)`: the reverse: the value with share `p` below it.
 - `pnorm(1) - pnorm(-1)`: the share within 1 SD of the mean on the standard normal (about 0.68).
+
 :::
 
 ## Summary

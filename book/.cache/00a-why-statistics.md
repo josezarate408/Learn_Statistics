@@ -25,7 +25,7 @@ Here are 500 made-up schools where size makes **no difference at all**: every st
 
 
 
-![](figures/ch00a-o01_p1-1.png)
+![Average scores of schools of different sizes. The smallest schools land at both extremes, by chance alone.](figures/ch00a-o01_p1-1.png)
 
 
 :::
@@ -88,7 +88,7 @@ Westfield graduates **78%** of its students; Eastbrook only **70%**. Westfield i
 
 
 
-![](figures/ch00a-o01_p3-1.png)
+![Graduation rates overall and within each group: the pattern reverses once groups are separated (Simpson's paradox).](figures/ch00a-o01_p3-1.png)
 
 
 :::
@@ -175,7 +175,7 @@ Step 4 catches beginners. A wiggly curve (orange) hugs the 10 students it learne
 
 
 
-![](figures/ch00a-o01_p5-1.png)
+![A model that fits every wiggle of the data (overfitting) versus a simple line.](figures/ch00a-o01_p5-1.png)
 
 
 :::
@@ -212,7 +212,7 @@ A program truly helps a **little** (0.2 SD). 1,000 small teams test it. Only the
 
 
 
-![](figures/ch00a-o01_p6-1.png)
+![Estimated effects from many small studies. Only the lucky, exaggerated ones reach significance and get published.](figures/ch00a-o01_p6-1.png)
 
 
 :::
@@ -326,6 +326,7 @@ Here's what each part does:
 - `data.frame()` builds a table; each `name = values` pair is one column. `rep(x, each = 2)` repeats each value twice.
 - `grad$rate <- ...` adds a new column: the graduation percentage, rounded with `round()`.
 - Typing `grad` on its own prints the table.
+
 :::
 
 ## Summary

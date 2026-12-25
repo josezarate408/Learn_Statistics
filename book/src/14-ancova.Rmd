@@ -49,19 +49,22 @@ ANCOVA adds a covariate to an ANOVA. It does two jobs:
 1. **Reduces noise.** Much of why students differ in stigma **after** the program is simply where they **started**. Taking that out of the error makes the test of the program more precise.
 2. **Adjusts for differences at the start.** If one group began a bit higher, ANCOVA compares the groups **as if** they had started at the same level.
 
-- **Think of it like** a race with a staggered start: to judge who ran fastest, you account for where each runner began.
+Think of it like a race with a staggered start: to judge who ran fastest, you account for where each runner began.
+
 :::
 
 ::: {.qstep}
-```{r n14_scatter, echo=FALSE, fig.height=3}
+```{r n14_scatter, echo=FALSE, fig.height=3, fig.cap="Stigma before and after the program in each condition, with a best-fit line for each."}
 ggplot(ad, aes(stigma_pre, stigma_post, colour = condition)) + geom_jitter(width = 0.06, height = 0.06, alpha = 0.3) +
   geom_smooth(method = "lm", se = FALSE, linewidth = 1.3, formula = y ~ x) +
   scale_colour_manual(values = c(control = grey, CRMHL = blue)) + labs(x = "Stigma before", y = "Stigma after", colour = NULL)
 ```
 
-- **What this means:** students who started higher ended higher (both lines rise). The CRMHL line sits **below** the control line all the way along: at **any** starting level, CRMHL students ended lower. The vertical gap between the lines is the **adjusted** program effect.
+Students who started higher ended higher (both lines rise). The CRMHL line sits **below** the control line all the way along: at **any** starting level, CRMHL students ended lower. The vertical gap between the lines is the **adjusted** program effect.
+
 - **Reading the graph:** each dot is a student (stigma before across, stigma after up). Each line is the best-fit line for one condition.
 - **ANCOVA as a GLM** (general linear model, Chapter 12): it's just a regression, stigma after = b~0~ + b~1~ × stigma before + b~2~ × CRMHL.
+
 :::
 ::: {.qnext}
 ANCOVA compares groups after accounting for a covariate. Next: the conditions it needs to give a fair answer.
@@ -91,11 +94,10 @@ ANCOVA needs the usual ANOVA assumptions (Chapter 10), plus two of its own. Both
 t.test(stigma_pre ~ condition, data = ad)
 ```
 
-**Reading the code:** an ordinary t-test (Chapter 12) comparing **starting** stigma between the conditions.
+In the code, an ordinary t-test (Chapter 12) comparing **starting** stigma between the conditions. Before the program, the groups were similar (p-value = `r nz(t.test(stigma_pre ~ condition, data = ad)$p.value, 2)`), as expected from random assignment. ANCOVA is on safe ground. This matters because if groups differ on the covariate for reasons tied to the groups themselves (say, comparing anxious and non-anxious people while "controlling for" depression, which is part of anxiety), ANCOVA can't fix it: it removes part of the very difference you care about.
 
-- **What this means:** before the program, the groups were similar (p-value = `r nz(t.test(stigma_pre ~ condition, data = ad)$p.value, 2)`), as expected from random assignment. ANCOVA is on safe ground.
-- **Why it matters:** if groups differ on the covariate for reasons tied to the groups themselves (say, comparing anxious and non-anxious people while "controlling for" depression, which is part of anxiety), ANCOVA can't fix it: it removes part of the very difference you care about.
 - **The golden rule:** measure the covariate **before** the treatment.
+
 :::
 
 ::: {.qstep}
@@ -106,8 +108,8 @@ options(contrasts = c("contr.sum", "contr.poly"))
 car::Anova(lm(stigma_post ~ stigma_pre * condition, data = ad), type = 3)
 ```
 
-- **What this means:** the `stigma_pre:condition` interaction is not significant (p-value = `r nz(car::Anova(lm(stigma_post ~ stigma_pre * condition, data = ad), type = 3)[4, "Pr(>F)"], 2)`): the slopes are parallel.
-- **Why it matters:** if the slopes differed, the program effect would depend on the starting level, and one adjusted difference couldn't describe it.
+The `stigma_pre:condition` interaction is not significant (p-value = `r nz(car::Anova(lm(stigma_post ~ stigma_pre * condition, data = ad), type = 3)[4, "Pr(>F)"], 2)`): the slopes are parallel. This matters because if the slopes differed, the program effect would depend on the starting level, and one adjusted difference couldn't describe it.
+
 :::
 ::: {.qnext}
 Our data meet them. Next: fitting the ANCOVA in R and reading the adjusted means.
@@ -149,20 +151,22 @@ aa <- car::Anova(anc, type = 3); pes14 <- aa[["Sum Sq"]][2:3] / (aa[["Sum Sq"]][
 
 - **Interpreting the main model:** condition F(1, `r aa$Df[4]`) = `r f(aa[3, "F value"])`, p-value < .001. **What this means:** comparing students with the same starting stigma, the groups clearly differ afterwards.
 - **Interpreting the covariate:** stigma before, F = `r f(aa[2, "F value"])`, p-value < .001. Its slope (`r f(coef(anc)[2])`) means each extra point of starting stigma goes with about `r f(coef(anc)[2], 1)` points more stigma afterwards.
+
 :::
 
 ::: {.qstep}
 **Adjusted means:** each group's mean stigma **if everyone had started at the average level**. `emmeans()` (estimated marginal means) calculates them from the model:
 
-**Think of it like…** comparing two classes' test scores after giving the class that started further behind credit for where it began.
+Think of it like comparing two classes' test scores after giving the class that started further behind credit for where it began.
 
 ```{r n14_emm}
 emmeans(anc, ~ condition)
 ```
 
-- **Reading the output:** `emmean` is the adjusted mean, `SE` its standard error, and `lower.CL`/`upper.CL` its 95% confidence interval.
-- **What this means:** adjusted means of `r f(summary(emmeans(anc, ~ condition))$emmean[1])` (control) and `r f(summary(emmeans(anc, ~ condition))$emmean[2])` (CRMHL): an adjusted program effect of about `r f(diff(summary(emmeans(anc, ~ condition))$emmean))` points.
+In the output, `emmean` is the adjusted mean, `SE` its standard error, and `lower.CL`/`upper.CL` its 95% confidence interval. Adjusted means of `r f(summary(emmeans(anc, ~ condition))$emmean[1])` (control) and `r f(summary(emmeans(anc, ~ condition))$emmean[2])` (CRMHL): an adjusted program effect of about `r f(diff(summary(emmeans(anc, ~ condition))$emmean))` points.
+
 - **Compared with no covariate:** the simple t-test gives the same direction, but the ANCOVA's standard error is smaller, so the estimate is more **precise**.
+
 :::
 ::: {.qnext}
 The adjusted groups differ. Next: as with ANOVA, finding **which** groups differ: contrasts and post hoc tests.
@@ -190,7 +194,8 @@ car::Anova(anc4, type = 3)
 contrast(emmeans(anc4, ~ grp), list(CRMHL_vs_control = c(-1, -1, 1, 1) / 2))
 ```
 
-- **What this means:** averaging over background, CRMHL students' adjusted stigma is about `r f(abs(summary(contrast(emmeans(anc4, ~ grp), list(a = c(-1, -1, 1, 1) / 2)))$estimate))` points lower.
+Averaging over background, CRMHL students' adjusted stigma is about `r f(abs(summary(contrast(emmeans(anc4, ~ grp), list(a = c(-1, -1, 1, 1) / 2)))$estimate))` points lower.
+
 :::
 
 ::: {.qstep}
@@ -200,7 +205,8 @@ contrast(emmeans(anc4, ~ grp), list(CRMHL_vs_control = c(-1, -1, 1, 1) / 2))
 pairs(emmeans(anc4, ~ grp), adjust = "holm")
 ```
 
-- **What this means:** every CRMHL group differs from every control group; within each condition, first-gen and continuing-gen students don't differ.
+Every CRMHL group differs from every control group; within each condition, first-gen and continuing-gen students don't differ.
+
 :::
 
 ::: {.qstep}
@@ -208,7 +214,7 @@ pairs(emmeans(anc4, ~ grp), adjust = "holm")
 
 Each dot is a group's adjusted mean, and each bar its confidence interval:
 
-```{r n14_plotadj, fig.height=2.8}
+```{r n14_plotadj, fig.height=2.8, fig.cap="Adjusted mean stigma after the program for the four groups, with 95% confidence intervals."}
 plot(emmeans(anc4, ~ grp)) + labs(x = "Adjusted mean stigma after", y = NULL)
 ```
 :::
@@ -243,7 +249,8 @@ Last page: a robust check, the effect size, and the write-up.
 car::Anova(anc, type = 3, white.adjust = "hc3")
 ```
 
-- **What this means:** the program effect stays just as clear with robust standard errors.
+The program effect stays just as clear with robust standard errors.
+
 :::
 
 ::: {.qstep}
@@ -252,6 +259,7 @@ car::Anova(anc, type = 3, white.adjust = "hc3")
 - condition: `r f(pes14[2], 3)`. **What this means:** among the spread not explained by starting stigma, the program explains about `r round(100 * pes14[2])`%.
 - stigma before: `r f(pes14[1], 3)`.
 - For the group difference itself, report the adjusted difference and its confidence interval.
+
 :::
 
 ::: {.qstep}

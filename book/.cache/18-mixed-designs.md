@@ -37,12 +37,10 @@ Chapter 17 measured the same people repeatedly. Chapter 18 adds groups of differ
 ::: {.qstep}
 **Where we're going.** A **mixed design** mixes the two kinds of factor you've met: **between-groups** factors (different people in each group, Chapters 13–16) and **repeated-measures** (within-person) factors (the same people measured several times, Chapter 17).
 
-**Think of it like…** a weight-loss study: people are split into a diet group and a no-diet group (between), and everyone is weighed every month (within). The question is whether the two groups' weights **change differently** over time.
+Think of it like a weight-loss study: people are split into a diet group and a no-diet group (between), and everyone is weighed every month (within). The question is whether the two groups' weights **change differently** over time.
 
-**Our design:** 2 (condition: between) × 2 (family background: between) × 3 (time: within), for 520 students with all three stigma scores.
+**Our design:** 2 (condition: between) × 2 (family background: between) × 3 (time: within), for 520 students with all three stigma scores. Each student is in **one** condition and **one** background group, but is measured at **all three** times. This helps because it answers the program question directly: did the two conditions change differently?
 
-- **What this means:** each student is in **one** condition and **one** background group, but is measured at **all three** times.
-- **Why it helps:** it answers the program question directly: did the two conditions change differently?
 :::
 
 ::: {.qstep}
@@ -85,12 +83,14 @@ ggplot(l18, aes(time, stigma, colour = condition, group = condition)) +
 
 
 
-![](figures/ch18-n18_plot-1.png)
+![Mean stigma over time by condition, for each family background.](figures/ch18-n18_plot-1.png)
 
 
 
 - **Reading the graph:** one panel per family background; in each, one line per condition, joining the mean stigma at the three times.
-- **What this means:** in both background groups, CRMHL stigma drops after the program and stays lower, while control barely moves. The lines aren't parallel: a condition × time interaction is likely.
+
+In both background groups, CRMHL stigma drops after the program and stays lower, while control barely moves. The lines aren't parallel: a condition × time interaction is likely.
+
 :::
 ::: {.qnext}
 The graph suggests the groups changed differently. Next: testing that with a mixed ANOVA.
@@ -146,10 +146,11 @@ Sphericity correction method: GG
 
 
 - **How it's built:** between effects (condition, background and their interaction) are tested against how much **students** differ from each other. Time and every interaction with time are tested against **inconsistent change within students**, with Greenhouse–Geisser-corrected df (ε shrinks the df from 2 and 1032 to 1.28 and 658.8).
+
 :::
 
 ::: {.qstep}
-**Reading the output:** each row is one effect. `num Df` and `den Df` are the two degrees of freedom, `F` the F-test value, `ges` the effect size (generalized eta squared) and `Pr(>F)` the p-value. A colon (`:`) marks an interaction: `condition:time` is condition × time.
+In the output, each row is one effect. `num Df` and `den Df` are the two degrees of freedom, `F` the F-test value, `ges` the effect size (generalized eta squared) and `Pr(>F)` the p-value. A colon (`:`) marks an interaction: `condition:time` is condition × time.
 
 Reading from the **top down**:
 
@@ -157,6 +158,7 @@ Reading from the **top down**:
 - **Condition × time:** F = 16.01, p-value < .001. **What this means:** the key result. The two conditions **changed differently** over time.
 - **Background × time:** p-value = .085, and **condition × background:** p-value = .270. Neither is significant.
 - **Main effects:** condition (p-value < .001) and time (p-value < .001) are significant, but the interaction tells the fuller story; background (p-value = .417) isn't.
+
 :::
 ::: {.qnext}
 The key result is the interaction. Next: the same model as a regression, and how to follow it up.
@@ -217,9 +219,8 @@ Signif. codes:
 
 
 
-**Reading the code:** `condition * fg * time` fits all three factors and their interactions; `(1 | id)` gives each student their own starting level. `anova()` prints an F-test for each effect.
+In the code, `condition * fg * time` fits all three factors and their interactions; `(1 | id)` gives each student their own starting level. `anova()` prints an F-test for each effect. The same pattern of results: a strong condition × time interaction, nothing involving background. **Why it helps:** it doesn't assume sphericity and handles students who missed a time point.
 
-- **What this means:** the same pattern of results: a strong condition × time interaction, nothing involving background. **Why it helps:** it doesn't assume sphericity and handles students who missed a time point.
 :::
 
 ::: {.qstep}
@@ -255,6 +256,7 @@ Results are averaged over the levels of: fg
 - **After:** CRMHL stigma about 0.42 points lower.
 - **Later:** still about 0.32 points lower.
 - **Conclusions:** the program lowered stigma, the effect lasted six months (shrinking a little), and it worked the same for first-generation and continuing-generation students.
+
 :::
 ::: {.qnext}
 Last page: effect sizes, the write-up and a robust check.
@@ -270,7 +272,9 @@ Last page: effect sizes, the write-up and a robust check.
 **Calculating effect sizes** (how big each effect is, beyond whether it's significant). afex reports **generalized η²** (ges), designed to be comparable across between and within effects:
 
 - condition × time: 0.007; condition: 0.036; time: 0.019.
-- **What this means:** small numbers, because generalized η² counts all sources of spread, including the large differences between students. For the key comparisons, also report the differences between conditions at each time with their confidence intervals.
+
+Small numbers, because generalized η² counts all sources of spread, including the large differences between students. For the key comparisons, also report the differences between conditions at each time with their confidence intervals.
+
 :::
 
 ::: {.qstep}
@@ -284,6 +288,7 @@ Last page: effect sizes, the write-up and a robust check.
 
 - the **multilevel model** (previous page) already avoids sphericity; add robust standard errors if residual spreads differ;
 - trimmed-mean methods (WRS2's `bwtrim()`; a trimmed mean drops a few of the most extreme scores before averaging) or the **bootstrap** (Chapter 26) avoid normality assumptions.
+
 :::
 ::::
 

@@ -36,11 +36,8 @@ Chapters 13–16 compared groups of different people. Chapter 17 measures the sa
 
 
 ::: {.qstep}
-In a **repeated-measures** design, every person is measured under **every** condition. Here: 266 CRMHL students, each measured **before** the program, right **after**, and **later** (6 months on).
+In a **repeated-measures** design, every person is measured under **every** condition. Here: 266 CRMHL students, each measured **before** the program, right **after**, and **later** (6 months on). Each student is compared with themselves, like the paired t-test (Chapter 12) but with three or more measurements. Think of it like tracking your own weight on the same scale every week instead of comparing yourself with other people. Your own starting point is built in, so even small changes show up. This helps because differences between students (some always hold more stigma) drop out of the error, so the test is more sensitive and needs fewer people.
 
-- **What this means:** each student is compared with themselves, like the paired t-test (Chapter 12) but with three or more measurements.
-- **Think of it like…** tracking your own weight on the same scale every week instead of comparing yourself with other people. Your own starting point is built in, so even small changes show up.
-- **Why it helps:** differences between students (some always hold more stigma) drop out of the error, so the test is more sensitive and needs fewer people.
 :::
 
 ::: {.qstep}
@@ -81,9 +78,8 @@ head(l16[order(l16$id), ], 6)                                                   
 
 
 
-**Reading the code:** `head(..., 3)` shows the first 3 rows of the wide data; `head(l16[order(l16$id), ], 6)` sorts the long data by student and shows the first 6 rows (2 students × 3 times).
+In the code, `head(..., 3)` shows the first 3 rows of the wide data; `head(l16[order(l16$id), ], 6)` sorts the long data by student and shows the first 6 rows (2 students × 3 times). 3 measurements per student → 3 rows per student in long format. `tidyr::pivot_longer()` does the reshaping in one line.
 
-- **What this means:** 3 measurements per student → 3 rows per student in long format. `tidyr::pivot_longer()` does the reshaping in one line.
 :::
 
 ::: {.qstep}
@@ -98,11 +94,12 @@ ggplot(l16, aes(time, stigma, group = 1)) + stat_summary(fun = mean, geom = "lin
 
 
 
-![](figures/ch17-n16_plot-1.png)
+![CRMHL students' mean stigma before, after and six months after the program.](figures/ch17-n16_plot-1.png)
 
 
 
-- **What this means:** stigma dropped after the program and rose only slightly by the follow-up. (These error bars include differences between students, so they overstate the uncertainty; see Chapter 12.)
+Stigma dropped after the program and rose only slightly by the follow-up. (These error bars include differences between students, so they overstate the uncertainty; see Chapter 12.)
+
 :::
 ::: {.qnext}
 Measuring the same students repeatedly lets us remove the differences between students. Next: how the ANOVA does that, step by step with a tiny example.
@@ -131,7 +128,9 @@ A small example: 5 students rate their stress at 3 times. Scores: T1 = 8, 9, 6, 
 
 - **The model sum of squares (SS~M~):** how far the **time** means are from the grand mean: 22.53. **What this means:** the change we're testing.
 - **The residual sum of squares (SS~R~)** = SS~W~ − SS~M~ = 1.47: changes that differ from student to student. **What this means:** noise.
-- **Why it helps:** SS~B~ is removed from the noise entirely. That's what makes repeated measures so sensitive.
+
+This helps because SS~B~ is removed from the noise entirely. That's what makes repeated measures so sensitive.
+
 :::
 
 ::: {.qstep}
@@ -141,7 +140,7 @@ A small example: 5 students rate their stress at 3 times. Scores: T1 = 8, 9, 6, 
 - MS~R~ = SS~R~ ÷ [(conditions − 1)(people − 1)] = 1.47 ÷ 8 = 0.183
 - **F = MS~M~ ÷ MS~R~ = 61.5**
 
-**Reading the code:** `Error(id / time)` is how `aov()` is told that each student (`id`) was measured at several times: it makes R separate the between-student piece from the rest.
+In the code, `Error(id / time)` is how `aov()` is told that each student (`id`) was measured at several times: it makes R separate the between-student piece from the rest.
 
 
 
@@ -168,7 +167,8 @@ Signif. codes:
 
 
 
-- **What this means:** R agrees: the change over time is large compared with the student-to-student noise in that change.
+R agrees: the change over time is large compared with the student-to-student noise in that change.
+
 :::
 
 ::: {.qformula}
@@ -227,8 +227,8 @@ after_minus_before  later_minus_after later_minus_before
 
 
 
-- **What this means:** the variances are very different (about 0.11 up to 0.56), so sphericity is clearly broken. Students changed by different amounts from before to after, but barely changed between after and later.
-- **Why it matters:** like a ruler whose markings are evenly spaced at one end and stretched at the other, the F-test misjudges how much information it has.
+The variances are very different (about 0.11 up to 0.56), so sphericity is clearly broken. Students changed by different amounts from before to after, but barely changed between after and later. This matters because like a ruler whose markings are evenly spaced at one end and stretched at the other, the F-test misjudges how much information it has.
+
 :::
 
 ::: {.qstep}
@@ -314,8 +314,8 @@ summary(rm16)$pval.adjustments[, c("GG eps", "HF eps")]
 
 
 
-- **What R gives you:** F with Greenhouse–Geisser-corrected df (1.32 and 349.7 instead of 2 and 530), and ε ≈ 0.66.
-- **What this means:** even after the correction, stigma clearly changed over time (p-value < .001). The **ges** column (generalized eta squared, an effect size: the share of the spread explained by time, about 0.049) is the effect size.
+R gives you F with Greenhouse–Geisser-corrected df (1.32 and 349.7 instead of 2 and 530), and ε ≈ 0.66. Even after the correction, stigma clearly changed over time (p-value < .001). The **ges** column (generalized eta squared, an effect size: the share of the spread explained by time, about 0.049) is the effect size.
+
 :::
 
 ::: {.qstep}
@@ -355,7 +355,8 @@ contrast(emmeans(rm16, ~ time), "poly")         # linear and quadratic trends
 
 
 
-- **What this means:** stigma fell from before to after, rose slightly from after to later, and was still well below its starting point later. The strong **quadratic** trend is that "drop, then level off" shape.
+Stigma fell from before to after, rose slightly from after to later, and was still well below its starting point later. The strong **quadratic** trend is that "drop, then level off" shape.
+
 :::
 
 ::: {.qstep}
@@ -389,8 +390,10 @@ Signif. codes:
 
 
 
-- **What this means:** adding time improves the model enormously (χ²(2) = 111.0, p-value < .001). Same conclusion, no sphericity assumption, and it copes with students who missed a time point.
+Adding time improves the model enormously (χ²(2) = 111.0, p-value < .001). Same conclusion, no sphericity assumption, and it copes with students who missed a time point.
+
 - **Robust options:** a rank-based **Friedman** test (Chapter on non-parametric tests) or trimmed-mean methods (WRS2's `rmanova()`).
+
 :::
 
 ::: {.qstep}
@@ -411,10 +414,8 @@ Last page: designs with two repeated-measures factors.
 
 
 ::: {.qstep}
-A **factorial repeated-measures** design has **two or more within-person factors**. Our survey only has one (time), so here is a small made-up example: 30 students each read **four** texts: paper or screen × short or long, then recall what they read.
+A **factorial repeated-measures** design has **two or more within-person factors**. Our survey only has one (time), so here is a small made-up example: 30 students each read **four** texts: paper or screen × short or long, then recall what they read. Think of it like a taste test where every judge tries every dish, rather than each judge tasting only one. Every student does every combination, so both factors and their interaction are tested within people.
 
-- **Think of it like…** a taste test where every judge tries every dish, rather than each judge tasting only one.
-- **What this means:** every student does every combination, so both factors and their interaction are tested within people.
 :::
 
 ::: {.qstep}
@@ -445,7 +446,7 @@ ggplot(fr, aes(length, recall, colour = format, group = format)) + stat_summary(
 
 
 
-![](figures/ch17-n16_fexplore-1.png)
+![Mean recall for paper and screen reading of short and long texts.](figures/ch17-n16_fexplore-1.png)
 
 
 :::
@@ -477,10 +478,12 @@ Signif. codes:
 
 
 
-- **What this means:** each effect is tested against its **own** error term (how consistently students show that effect). Here, long texts are recalled worse, screens are worse, and the screen penalty is **bigger for long texts** (the interaction).
+Each effect is tested against its **own** error term (how consistently students show that effect). Here, long texts are recalled worse, screens are worse, and the screen penalty is **bigger for long texts** (the interaction).
+
 - **Sphericity:** with only 2 levels per factor, sphericity can't be violated (there's only one difference), so no correction is needed.
 - **As a GLM** (general linear model): the same model is a multilevel regression (Chapter 27), `lmer(recall ~ format * length + (1 | id))`.
 - **Robust option:** bootstrap the effects, or use WRS2's trimmed-mean methods.
+
 :::
 ::::
 

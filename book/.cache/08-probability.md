@@ -31,22 +31,19 @@ Flip a coin. After 10 flips you might have 70% heads. Keep going:
 
 
 
-![](figures/ch08-o08_p1-1.png)
+![The share of heads settles down near one half as the number of flips grows.](figures/ch08-o08_p1-1.png)
 
 
 :::
 
 ::: {.qstep}
-A **probability** is the share of times something happens **in the long run**, from 0 (never) to 1 (always).
+A **probability** is the share of times something happens **in the long run**, from 0 (never) to 1 (always). A coin's chance of heads is 0.5 because, over thousands of flips, about half come up heads. Be careful, though: small samples bounce around; big ones settle down. That's the **law of large numbers**.
 
-- **What this means:** a coin's chance of heads is 0.5 because, over thousands of flips, about half come up heads.
-- **Watch out:** small samples bounce around; big ones settle down. That's the **law of large numbers**.
 :::
 
 ::: {.qstep}
-From data, a probability is just a proportion. 32% of our students sought help.
+From data, a probability is just a proportion. 32% of our students sought help. If you picked a student at random, the chance they sought help is about 0.32.
 
-- **What this means:** if you picked a student at random, the chance they sought help is about 0.32.
 :::
 
 
@@ -71,6 +68,7 @@ With a deck of 52 cards (13 hearts, 4 kings):
 - **Not** subtracts from 1: P(not a heart) = 1 − 13/52 = **0.75**.
 - **Or** adds, minus the overlap: P(heart or king) = 13/52 + 4/52 − 1/52 = **0.31**. (Don't count the king of hearts twice.)
 - **And** multiplies, for **independent** events: P(two heads) = 0.5 × 0.5 = **0.25**.
+
 :::
 
 ::: {.qformula}
@@ -141,9 +139,8 @@ round(prop.table(tab, margin = 1), 2)
 
 
 
-Given a student was in a CRMHL school, P(sought help) = 0.39. Given control: 0.25.
+Given a student was in a CRMHL school, P(sought help) = 0.39. Given control: 0.25. This helps because comparing the two is how we compare groups.
 
-- **Why it helps:** comparing the two is how we compare groups.
 :::
 
 ::: {.qformula}
@@ -160,9 +157,8 @@ $$P(A \mid B) = \frac{P(A \text{ and } B)}{P(B)}$$
 :::
 
 ::: {.qstep}
-**Watch out: the order matters.** P(speaks Spanish | lives in Mexico) is high. P(lives in Mexico | speaks Spanish) is much lower: plenty of Spanish speakers live elsewhere.
+**Watch out: the order matters.** P(speaks Spanish | lives in Mexico) is high. P(lives in Mexico | speaks Spanish) is much lower: plenty of Spanish speakers live elsewhere. This matters because mixing these up is one of the most common mistakes in reading statistics.
 
-- **Why it matters:** mixing these up is one of the most common mistakes in reading statistics.
 :::
 
 
@@ -196,16 +192,16 @@ A depression screener catches 90% of students who have depression and wrongly fl
 
 
 
-![](figures/ch08-o08_p4-1.png)
+![Out of 1,000 students: why most positive screens can be false alarms when a condition is uncommon.](figures/ch08-o08_p4-1.png)
 
 
 :::
 
 ::: {.qstep}
-45 + 95 = 140 students screen positive, but only **45** of them have depression: 45 ÷ 140 = **32%**.
+45 + 95 = 140 students screen positive, but only **45** of them have depression: 45 ÷ 140 = **32%**. Most positive screens are false alarms.
 
-- **What this means:** most positive screens are false alarms.
 - **Why:** depression is rare (5%), so the 10% of mistakes among the many students without it outnumber the true cases.
+
 :::
 
 ::: {.qformula}
@@ -248,12 +244,14 @@ If each student has a 32% chance of seeking help, how many out of 10 will? The *
 
 
 
-![](figures/ch08-o08_p5-1.png)
+![The binomial distribution: how many of 10 students seek help.](figures/ch08-o08_p5-1.png)
 
 
 
-- **What this means:** each bar is the chance of exactly that many students out of 10.
+Each bar is the chance of exactly that many students out of 10.
+
 - **In R:** `dbinom(3, size = 10, prob = 0.32)` for exactly 3; `1 - pbinom(5, 10, 0.32)` for 6 or more.
+
 :::
 
 
@@ -261,6 +259,7 @@ If each student has a 32% chance of seeking help, how many out of 10 will? The *
 The **Poisson distribution** counts events in a stretch of time with no fixed maximum, like walk-ins to the counselor's office per hour.
 
 - **In R:** `dpois(0:4, lambda = 1.5)` when the average is 1.5 per hour.
+
 :::
 
 
@@ -291,17 +290,19 @@ Tools you'll open later, one for each job:
 
 
 
-![](figures/ch08-o08_p8-1.png)
+![Other distributions you'll meet later in the book.](figures/ch08-o08_p8-1.png)
 
 
 :::
 
 ::: {.qstep}
+
 - **t distribution:** like the normal but with heavier tails; used when the SD is estimated from the sample (Chapters 9 and 11).
 - **χ² (chi-square):** skewed right; for categorical data (Chapter 20).
 - **F distribution:** a ratio of two variances; for ANOVA and regression (Chapters 6 and 13).
 - **Beta:** uncertainty about a proportion (Chapter 29).
 - Also **uniform** (every value equally likely) and **exponential** (waiting times).
+
 :::
 
 
@@ -377,6 +378,7 @@ Here's what each part does:
 - `pnorm(x, mean, sd)`: the area to the **left** of `x` under a normal curve (the share below `x`).
 - `qnorm(p, mean, sd)`: the reverse: the value with share `p` below it.
 - `pnorm(1) - pnorm(-1)`: the share within 1 SD of the mean on the standard normal (about 0.68).
+
 :::
 
 ## Summary

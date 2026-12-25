@@ -39,19 +39,24 @@ help_intent              0.12       -0.44        1.00</code></pre>
 <li>Family support and willingness: 0.12 (a small positive link).</li>
 <li>Family support and stigma: −0.15: more support, less stigma.</li>
 <li>Stigma and willingness: −0.44: more stigma, less willingness.</li>
-<li><strong>The problem:</strong> some of family support’s link with willingness might travel <strong>through</strong> stigma.</li>
 </ul>
+<p>The problem is that some of family support’s link with willingness might travel <strong>through</strong> stigma.</p>
 </div>
 <div class="qstep">
 <p>Picture each variable’s spread as a circle. Where two circles overlap, the variables share <span class="gl" tabindex="0" role="button" data-t="Variance" data-d="The standard deviation squared: another way of measuring spread, used inside many formulas.">variance</span> (that’s <em>r</em>²).</p>
-<p><img loading="lazy" src="../figures/ch07-n07_venn-1.png" /></p>
+<figure>
+<img loading="lazy" src="../figures/ch07-n07_venn-1.png" alt="Shared variance as overlapping circles. Area A is family support’s link with willingness that doesn’t run through stigma; area B is shared with stigma." />
+<figcaption><span class="caption-number">Figure 7.1: </span>Shared variance as overlapping circles. Area A is family support’s link with willingness that doesn’t run through stigma; area B is shared with stigma.</figcaption>
+</figure>
 <ul>
 <li><strong>A</strong> is what family support shares with willingness <strong>only</strong>.</li>
 <li><strong>B</strong> is what all three share: the part that might just be stigma.</li>
-<li><strong>What this means:</strong> the plain correlation counts A <strong>and</strong> B. Partial and part correlations remove B.</li>
-<li><strong>The classic example:</strong> ice cream sales and drownings rise and fall together. But both go up in <strong>hot weather</strong>. Compare only days with the <strong>same temperature</strong>, and the link between ice cream and drowning disappears. That’s exactly what a <span class="gl" tabindex="0" role="button" data-t="Partial correlation" data-d="The correlation between two variables after removing the overlap that each shares with a third.">partial correlation</span> does: it “holds temperature constant,” leveling the playing field.</li>
-<li><strong>Think of it like…</strong> two friends who both like a band. Do they like each other, or do they just keep turning up at the same concerts? Removing B is like asking how close they’d be if the band didn’t exist.</li>
 </ul>
+<p>The plain correlation counts A <strong>and</strong> B. Partial and part correlations remove B.</p>
+<ul>
+<li><strong>The classic example:</strong> ice cream sales and drownings rise and fall together. But both go up in <strong>hot weather</strong>. Compare only days with the <strong>same temperature</strong>, and the link between ice cream and drowning disappears. That’s exactly what a <span class="gl" tabindex="0" role="button" data-t="Partial correlation" data-d="The correlation between two variables after removing the overlap that each shares with a third.">partial correlation</span> does: it “holds temperature constant,” leveling the playing field.</li>
+</ul>
+<p>Think of it like two friends who both like a band. Do they like each other, or do they just keep turning up at the same concerts? Removing B is like asking how close they’d be if the band didn’t exist.</p>
 </div>
 <div class="qstep">
 <p><strong>Two ways to remove B:</strong></p>
@@ -82,13 +87,12 @@ The overlap between X and Y that isn’t shared with the control variable (area 
 <pre class="output" aria-label="R output"><code>[1] 0.05582697</code></pre>
 <p><strong>Reading the code:</strong></p>
 <ul>
-<li><p><code>lm(family_support ~ stigma_post, data = pd)</code> predicts family support from stigma.</p></li>
-<li><p><code>resid(...)</code> keeps each student’s <strong>residual</strong>: the part of their family support that stigma couldn’t predict. That’s family support “with stigma taken out.”</p></li>
-<li><p>The second line does the same for willingness.</p></li>
-<li><p><code>cor(fs_left, hw_left)</code> correlates the two leftovers.</p></li>
-<li><p><strong>Think of it like…</strong> comparing two runners’ times after adjusting for wind. You take out the part of each time that the wind explains, then compare what’s left.</p></li>
-<li><p><strong>What this means:</strong> after removing stigma from both, the correlation drops from 0.12 to <strong>0.06</strong>.</p></li>
+<li><code>lm(family_support ~ stigma_post, data = pd)</code> predicts family support from stigma.</li>
+<li><code>resid(...)</code> keeps each student’s <strong>residual</strong>: the part of their family support that stigma couldn’t predict. That’s family support “with stigma taken out.”</li>
+<li>The second line does the same for willingness.</li>
+<li><code>cor(fs_left, hw_left)</code> correlates the two leftovers.</li>
 </ul>
+<p>Think of it like comparing two runners’ times after adjusting for wind. You take out the part of each time that the wind explains, then compare what’s left. After removing stigma from both, the correlation drops from 0.12 to <strong>0.06</strong>.</p>
 </div>
 <div class="qstep">
 <p><strong>The shortcut.</strong> The same number straight from the three correlations, or from the <strong>psych</strong> package. In <code>partial.r()</code>, <code>x =</code> lists the two variables to correlate and <code>y =</code> lists the variable(s) to control for. (Lines starting with <code>#</code> are comments: they show code you could run, but it isn’t run here.)</p>
@@ -157,9 +161,8 @@ M1001 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">partial_r =</span> rp_fw, <span class="at">t =</span> t_p, <span class="at">df =</span> dfp, <span class="at">p =</span> p_p)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>   partial_r            t           df            p 
   0.05582697   1.28966727 532.00000000   0.19772657 </code></pre>
-<p><strong>Reading the code:</strong> it computes the <span class="gl" tabindex="0" role="button" data-t="t-test" data-d="A test that compares two means (or one mean with a fixed number).">t-test</span> value from the partial correlation and its <span class="gl" tabindex="0" role="button" data-t="Degrees of freedom (df)" data-d="Roughly, how much independent information a test has, set by the sample size and number of groups.">degrees of freedom</span> (<code>dfp</code>), then <code>pt()</code> looks up the two-sided <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> from the t <span class="gl" tabindex="0" role="button" data-t="Distribution" data-d="The pattern of all the values: which ones are common and which are rare, often drawn as a histogram.">distribution</span>. The last line prints all four numbers together.</p>
+<p>In the code, it computes the <span class="gl" tabindex="0" role="button" data-t="t-test" data-d="A test that compares two means (or one mean with a fixed number).">t-test</span> value from the partial correlation and its <span class="gl" tabindex="0" role="button" data-t="Degrees of freedom (df)" data-d="Roughly, how much independent information a test has, set by the sample size and number of groups.">degrees of freedom</span> (<code>dfp</code>), then <code>pt()</code> looks up the two-sided <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> from the t <span class="gl" tabindex="0" role="button" data-t="Distribution" data-d="The pattern of all the values: which ones are common and which are rare, often drawn as a histogram.">distribution</span>. The last line prints all four numbers together. The plain correlation of 0.12 was <span class="gl" tabindex="0" role="button" data-t="Statistically significant" data-d="The p-value is below the cut-off (usually .05), so luck alone is an unlikely explanation. It doesn&#x27;t mean big or important.">significant</span> (p-value = .007), but the partial correlation of 0.06 is <strong>not</strong> (p-value = 0.20).</p>
 <ul>
-<li><strong>What this means:</strong> the plain correlation of 0.12 was <span class="gl" tabindex="0" role="button" data-t="Statistically significant" data-d="The p-value is below the cut-off (usually .05), so luck alone is an unlikely explanation. It doesn&#x27;t mean big or important.">significant</span> (p-value = .007), but the partial correlation of 0.06 is <strong>not</strong> (p-value = 0.20).</li>
 <li><strong>The answer to our problem:</strong> once you compare students with the same stigma, family support no longer clearly goes with willingness. Much of its link was traveling through stigma.</li>
 </ul>
 </div>
@@ -187,13 +190,13 @@ That most of the relationship between X and Y is shared with Z: X and Y move tog
 <pre class="output" aria-label="R output"><code>[1] 0.4324532</code></pre>
 <div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(k_left, hw_left)               <span class="co"># partial, controlling for stigma</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.4450099</code></pre>
+<p>The correlation barely moves (0.43 → 0.45).</p>
 <ul>
-<li><strong>What this means:</strong> the correlation barely moves (0.43 → 0.45).</li>
 <li><strong>Why:</strong> knowledge and stigma are almost unrelated (r = −0.08), so there’s no shared area B to remove. Knowledge goes with willingness in its own right.</li>
 </ul>
 </div>
 <div class="qnote">
-<p><strong>The rule:</strong> controlling for Z only changes the correlation when Z is related to <strong>both</strong> X and Y. The stronger those two links, the bigger the change.</p>
+<p>The rule of thumb: controlling for Z only changes the correlation when Z is related to <strong>both</strong> X and Y. The stronger those two links, the bigger the change.</p>
 </div>
 <div class="qstep">
 <p><strong>Controlling for more than one variable.</strong> List them all as <code>y =</code> in <code>partial.r()</code> (a “second-order” partial controls for two variables):</p>
@@ -202,9 +205,7 @@ That most of the relationship between X and Y is shared with Z: X and Y move tog
                family_support help_intent
 family_support           1.00        0.06
 help_intent              0.06        1.00</code></pre>
-<ul>
-<li><strong>Watch out:</strong> each control costs one degree of freedom (a little less information for the test), and controlling for a variable that’s actually caused by X (a <span class="gl" tabindex="0" role="button" data-t="Mediator" data-d="A variable on the path between cause and outcome (X causes M, M causes Y).">mediator</span>) or by both X and Y (a <span class="gl" tabindex="0" role="button" data-t="Collider" data-d="A variable caused by both things you&#x27;re studying; controlling for it creates a fake link.">collider</span>) can mislead you (Chapter 24).</li>
-</ul>
+<p>Be careful, though: each control costs one degree of freedom (a little less information for the test), and controlling for a variable that’s actually caused by X (a <span class="gl" tabindex="0" role="button" data-t="Mediator" data-d="A variable on the path between cause and outcome (X causes M, M causes Y).">mediator</span>) or by both X and Y (a <span class="gl" tabindex="0" role="button" data-t="Collider" data-d="A variable caused by both things you&#x27;re studying; controlling for it creates a fake link.">collider</span>) can mislead you (Chapter 24).</p>
 </div>
 <div class="qnext">
 <p>Next: a close cousin, the <span class="gl" tabindex="0" role="button" data-t="Semi-partial correlation" data-d="The correlation after removing a third variable from only one of the two variables.">semi-partial</span> correlation, which removes the third variable from only <strong>one</strong> of the two.</p>
@@ -224,10 +225,7 @@ Not much in the partial correlation; it changes most when Z relates to both X an
 <p><strong>A close cousin.</strong> The partial correlation removed stigma from <strong>both</strong> variables. A <strong>semi-partial (part) correlation</strong> removes stigma from family support <strong>only</strong>, then correlates that leftover with <strong>all</strong> of willingness:</p>
 <div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(fs_left, pd<span class="sc">$</span>help_intent)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.05019518</code></pre>
-<ul>
-<li><strong>Think of it like…</strong> asking what one ingredient adds to a soup that already has everything else in it. You judge the whole soup (all of willingness), but count only the flavor that ingredient brings on its own.</li>
-<li><strong>What this means:</strong> <em>sr</em> = 0.05. Squared, it’s the share of <strong>all</strong> the differences in willingness that family support explains <strong>on its own</strong>: 0.003, under 1%.</li>
-</ul>
+<p>Think of it like asking what one ingredient adds to a soup that already has everything else in it. You judge the whole soup (all of willingness), but count only the flavor that ingredient brings on its own. <em>sr</em> = 0.05. Squared, it’s the share of <strong>all</strong> the differences in willingness that family support explains <strong>on its own</strong>: 0.003, under 1%.</p>
 </div>
 <div class="qstep">
 <p><strong>Partial vs semi-partial:</strong></p>
@@ -257,9 +255,7 @@ Not much in the partial correlation; it changes most when Z relates to both X an
 </tr>
 </tbody>
 </table>
-<ul>
-<li><strong>Why it matters:</strong> the semi-partial is always the same size or smaller than the partial, and it’s the one used in regression (Chapter 6).</li>
-</ul>
+<p>This matters because the semi-partial is always the same size or smaller than the partial, and it’s the one used in regression (Chapter 6).</p>
 </div>
 <div class="qstep">
 <p><strong>The link to regression.</strong> Fit willingness from stigma, then add family support. The rise in <span class="gl" tabindex="0" role="button" data-t="R²" data-d="The share of the outcome&#x27;s differences that the model explains, from 0 to 1 (0% to 100%).">R²</span> equals the squared semi-partial correlation:</p>
@@ -268,10 +264,7 @@ Not much in the partial correlation; it changes most when Z relates to both X an
 <span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">R2_change =</span> r2_2 <span class="sc">-</span> r2_1, <span class="at">sr_squared =</span> <span class="fu">cor</span>(fs_left, pd<span class="sc">$</span>help_intent)<span class="sc">^</span><span class="dv">2</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>  R2_change  sr_squared 
 0.002519556 0.002519556 </code></pre>
-<ul>
-<li><strong>What this means:</strong> both are 0.0025. Adding family support explains almost nothing beyond stigma.</li>
-<li><strong>Why it helps:</strong> it shows that “unique contribution” in regression <strong>is</strong> a semi-partial correlation.</li>
-</ul>
+<p>Both are 0.0025. Adding family support explains almost nothing beyond stigma. This helps because it shows that “unique contribution” in regression <strong>is</strong> a semi-partial correlation.</p>
 </div>
 <div class="qnext">
 <p>Last page: reporting partial and semi-partial correlations.</p>
@@ -294,10 +287,7 @@ The semi-partial (part) correlation: its square is the rise in R² when that <sp
 </blockquote>
 </div>
 <div class="qstep">
-<ul>
-<li><strong>What this means:</strong> the sentence tells the reader the link existed, what you controlled for, and that it shrank.</li>
-<li><strong>Watch out:</strong> a partial correlation still isn’t proof of cause; it only removes the variables you measured and chose to control.</li>
-</ul>
+<p>The sentence tells the reader the link existed, what you controlled for, and that it shrank. Be careful, though: a partial correlation still isn’t proof of cause; it only removes the variables you measured and chose to control.</p>
 </div>
 </div>
 <details class="check">
@@ -323,9 +313,9 @@ Which variables were controlled for, and degrees of freedom reduced by one for e
 <p><strong>Next chapter:</strong> Chapter 8 shows how to learn the language of chance: <span class="gl" tabindex="0" role="button" data-t="Probability" data-d="How likely something is, from 0 (never) to 1 (always).">probability</span>.</p>
 <p><a href="08-probability.html">Go to Chapter 8 →</a></p>
 </div>
-<h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Partial correlation</dt><dd>The correlation between two variables after removing the overlap that each shares with a third.</dd></div><div><dt>Semi-partial correlation</dt><dd>The correlation after removing a third variable from only one of the two variables.</dd></div><div><dt>Mediator</dt><dd>A variable on the path between cause and outcome (X causes M, M causes Y).</dd></div><div><dt>Collider</dt><dd>A variable caused by both things you&#x27;re studying; controlling for it creates a fake link.</dd></div></dl></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/06-linear-regression.html"><span class="chev">‹</span><span><small>previous</small>6. Linear regression</span></a><a class="right-next" href="../chapters/08-probability.html"><span><small>next</small>8. Fundamentals of probability</span><span class="chev">›</span></a></nav>
+<h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Partial correlation</dt><dd>The correlation between two variables after removing the overlap that each shares with a third.</dd></div><div><dt>Semi-partial correlation</dt><dd>The correlation after removing a third variable from only one of the two variables.</dd></div><div><dt>Mediator</dt><dd>A variable on the path between cause and outcome (X causes M, M causes Y).</dd></div><div><dt>Collider</dt><dd>A variable caused by both things you&#x27;re studying; controlling for it creates a fake link.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>Why can partial correlation not prove causation?</summary><div>It only removes the variables you measured. A hidden cause you didn't measure can still create the link.</div></details><details class="recall"><summary>What does a first-order partial correlation control for?</summary><div>Exactly one other variable.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "Ice cream sales and drownings are correlated. What does a partial correlation controlling for temperature do?", "o": ["Removes temperature's influence from both, then correlates what's left", "Adds temperature as a third outcome", "Proves ice cream causes drowning"], "a": 0, "w": "Partial correlation strips the third variable out of both variables, then checks whether any connection remains. Here it shrinks to about zero."}, {"q": "What's the difference between a partial and a semi-partial (part) correlation?", "o": ["Partial removes the control variable from both variables; semi-partial removes it from only the predictor", "They are the same thing", "Semi-partial removes it from both"], "a": 0, "w": "The semi-partial removes the control variable from the predictor only, so it shows the unique share of the whole outcome."}, {"q": "A correlation of r = \u22120.50 drops to \u22120.45 after controlling for family support. What does that tell you?", "o": ["Most of the link doesn't run through family support", "Family support explains the whole link", "The link has become positive"], "a": 0, "w": "The relationship barely changes, so family support was not driving it."}, {"q": "What is a zero-order correlation?", "o": ["The ordinary correlation, with nothing controlled", "A correlation of exactly zero", "A correlation controlling for two variables"], "a": 0, "w": "\"Zero-order\" means zero variables controlled. It's the plain Pearson r."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/06-linear-regression.html"><span class="chev">‹</span><span><small>previous</small>6. Linear regression</span></a><a class="right-next" href="../chapters/08-probability.html"><span><small>next</small>8. Fundamentals of probability</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-the-theory-behind-part-and-partial-correlation">7.1 The theory behind part and partial correlation</a></li><li><a href="#page-2-partial-correlation-using-r">7.2 Partial correlation using R</a></li><li><a href="#page-3-when-controlling-changes-nothing">7.3 When controlling changes nothing</a></li><li><a href="#page-4-semi-partial-part-correlations">7.4 Semi-partial (part) correlations</a></li><li><a href="#page-5-reporting-partial-correlations">7.5 Reporting partial correlations</a></li><li><a href="#summary">7.6 Summary</a></li><li><a href="#key-terms">Key terms</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-the-theory-behind-part-and-partial-correlation">7.1 The theory behind part and partial correlation</a></li><li><a href="#page-2-partial-correlation-using-r">7.2 Partial correlation using R</a></li><li><a href="#page-3-when-controlling-changes-nothing">7.3 When controlling changes nothing</a></li><li><a href="#page-4-semi-partial-part-correlations">7.4 Semi-partial (part) correlations</a></li><li><a href="#page-5-reporting-partial-correlations">7.5 Reporting partial correlations</a></li><li><a href="#summary">7.6 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>

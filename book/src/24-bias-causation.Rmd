@@ -47,6 +47,7 @@ Towns that send more firefighters to a fire have more damage. Do firefighters ca
 
 - **What's really going on:** **bigger fires** bring more firefighters **and** cause more damage.
 - **The lesson:** two things moving together doesn't mean one causes the other.
+
 :::
 
 ::: {.qstep}
@@ -96,15 +97,17 @@ A made-up world where tutoring does **nothing**. But **motivated** students are 
 ::: {.qstep}
 Compare tutored with untutored students and tutoring **looks** like it adds points. Now compare students with the **same motivation**:
 
-```{r o17_p2, echo=FALSE, fig.height=2.8}
+```{r o17_p2, echo=FALSE, fig.height=2.8, fig.cap="A confounder makes tutoring look effective when it isn't."}
 cb <- data.frame(what = factor(c("Ignoring motivation", "Same motivation"), levels = c("Ignoring motivation", "Same motivation")), b = c(naive, adj))
 ggplot(cb, aes(b, what, fill = what)) + geom_col(width = 0.5) + scale_fill_manual(values = c(red, blue), guide = "none") +
   geom_text(aes(label = paste(f(b, 1), "points")), hjust = -0.15, family = "Comic Relief", size = 5) + geom_vline(xintercept = 0) +
   scale_x_continuous(limits = c(-0.5, 9), breaks = c(0, 3, 6)) + labs(x = "Apparent tutoring effect", y = NULL)
 ```
 
-- **What this means:** the "effect" vanishes. Motivation was doing all the work.
+The "effect" vanishes. Motivation was doing all the work.
+
 - **The lesson:** that's **confounding**: a hidden cause makes a fake effect.
+
 :::
 
 ::: {.qnote}
@@ -130,7 +133,7 @@ Adjusting fixes confounding. Next: draw the causes first to know what to adjust 
 ::: {.qstep}
 Before you choose what to adjust for, draw arrows for what causes what. Three shapes matter:
 
-```{r o17_p3, echo=FALSE, fig.width=5.6, fig.height=2.8}
+```{r o17_p3, echo=FALSE, fig.width=5.6, fig.height=2.8, fig.cap="A causal diagram: draw the causes before deciding what to adjust for."}
 nodes <- data.frame(panel = rep(c("Confounder", "Mediator", "Collider"), each = 3),
   lab = c("Motivation", "Tutoring", "Grades", "Literacy", "Program", "Help-seeking", "Admitted", "Test", "Essay"),
   x = c(1, 0, 2, 1, 0, 2, 1, 0, 2), y = c(1, 0, 0, 1, 0, 0, -0.1, 1, 1), key = c(TRUE, FALSE, FALSE, TRUE, FALSE, FALSE, TRUE, FALSE, FALSE))
@@ -150,6 +153,7 @@ What to do with each shape:
 - **Confounder** (causes both): **adjust** for it. **Why:** otherwise it creates a fake effect.
 - **Mediator** (the path from X to Y): **don't** adjust if you want X's total effect. **Why:** you'd erase the very thing you're measuring.
 - **Collider** (caused by both): **never** adjust for it. **Why:** doing so creates a fake link (next page).
+
 :::
 
 
@@ -175,7 +179,7 @@ One shape, the collider, creates fake links. Next: watch it happen.
 ::: {.qstep}
 Test scores and essay scores are **unrelated** for all applicants. A college admits students whose test + essay is high enough. Now look only at the **admitted** students:
 
-```{r o17_p4, echo=FALSE}
+```{r o17_p4, echo=FALSE, fig.cap="Collider bias: selecting on a combined score creates a fake negative link."}
 set.seed(3); test <- rnorm(800); essay <- rnorm(800); admitted <- (test + essay) > 1.2
 ggplot(data.frame(test, essay, admitted), aes(test, essay, colour = admitted)) + geom_point(alpha = 0.55, size = 1.6) +
   geom_smooth(data = data.frame(test, essay)[admitted, ], aes(test, essay), method = "lm", formula = y ~ x, se = FALSE, colour = red, inherit.aes = FALSE, linewidth = 1.3) +
@@ -186,10 +190,10 @@ ggplot(data.frame(test, essay, admitted), aes(test, essay, colour = admitted)) +
 :::
 
 ::: {.qstep}
-Among admitted students, a strong **negative** link appears.
+Among admitted students, a strong **negative** link appears. To get in with a low test score you needed a great essay, and vice versa.
 
-- **What this means:** to get in with a low test score you needed a great essay, and vice versa.
 - **The lesson:** selecting on "admitted" (the collider) created a link that doesn't exist among all applicants.
+
 :::
 
 ::: {.qnote}
@@ -213,30 +217,27 @@ Adjusting has limits. Next: randomization, which beats them all.
 
 :::: {.qpage}
 ::: {.qstep}
-Flip a coin to decide who gets the program, and **every** confounder (motivation, family, even things you never measured) is balanced on average.
+Flip a coin to decide who gets the program, and **every** confounder (motivation, family, even things you never measured) is balanced on average. This helps because any difference afterward can be credited to the program. That's why the CRMHL study **randomly** assigned schools.
 
-- **Why it helps:** any difference afterward can be credited to the program. That's why the CRMHL study **randomly** assigned schools.
 :::
 
 ::: {.qstep}
-With randomization, the simple difference estimates the causal effect: CRMHL lowered stigma by `r f(abs(c1[1]))` points.
+With randomization, the simple difference estimates the causal effect: CRMHL lowered stigma by `r f(abs(c1[1]))` points. We can say the program **caused** the drop, not just that the two go together.
 
-- **What this means:** we can say the program **caused** the drop, not just that the two go together.
 :::
 
 ::: {.qstep}
-**ANCOVA** adds the **before** score to the model.
+**ANCOVA** adds the **before** score to the model. It doesn't fix bias (randomization already did that); it reduces **noise**.
 
-- **What this means:** it doesn't fix bias (randomization already did that); it reduces **noise**.
-
-```{r o17_p5, echo=FALSE, fig.height=2.7}
+```{r o17_p5, echo=FALSE, fig.height=2.7, fig.cap="Randomization gets the program effect right on average."}
 an <- data.frame(m = factor(c("Simple difference", "Adjusting for\nbefore score"), levels = c("Simple difference", "Adjusting for\nbefore score")), b = abs(c(c1[1], c2[1])), se = c(c1[2], c2[2]))
 ggplot(an, aes(b, m)) + geom_errorbarh(aes(xmin = b - 1.96 * se, xmax = b + 1.96 * se), height = 0.2, linewidth = 1.3, colour = blue) +
   geom_point(size = 4, colour = orange) + geom_text(aes(label = paste0(f(b), " ± ", f(1.96 * se))), vjust = -1.2, family = "Comic Relief", size = 4.3) +
   scale_x_continuous(limits = c(0.2, 0.6)) + labs(x = "Effect on stigma", y = NULL)
 ```
 
-- **Why it helps:** a similar estimate, with a **narrower** interval.
+This helps because a similar estimate, with a **narrower** interval.
+
 :::
 
 <!--THREE-->
@@ -245,23 +246,13 @@ ggplot(an, aes(b, m)) + geom_errorbarh(aes(xmin = b - 1.96 * se, xmax = b + 1.96
 
 [Step 1 · What R gives you first: the simple gap]{.qthree-s}
 
-Without the before score, the `conditionCRMHL` estimate is **`r f(c1[1])`** (SE (standard error) `r f(c1[2], 3)`).
-
-- **What this means:** CRMHL students ended with stigma about `r f(abs(c1[1]))` points lower than control students.
-- **The problem:** maybe the CRMHL schools just started lower. The simple gap can't tell.
+Without the before score, the `conditionCRMHL` estimate is **`r f(c1[1])`** (SE (standard error) `r f(c1[2], 3)`). CRMHL students ended with stigma about `r f(abs(c1[1]))` points lower than control students. The problem is that maybe the CRMHL schools just started lower. The simple gap can't tell.
 
 [Step 2 · Translate to the adjusted gap (ANCOVA)]{.qthree-s}
 
-Adding stigma before: **`r f(c2[1])`** (SE (standard error) `r f(c2[2], 3)`).
+Adding stigma before: **`r f(c2[1])`** (SE (standard error) `r f(c2[2], 3)`). Comparing students who started at the **same** stigma level, CRMHL students ended about `r f(abs(c2[1]))` points lower. This helps because it removes the head start, so the comparison is fair, and the smaller SE means a more precise estimate.
 
-- **What this means:** comparing students who started at the **same** stigma level, CRMHL students ended about `r f(abs(c2[1]))` points lower.
-- **Why it helps:** it removes the head start, so the comparison is fair, and the smaller SE means a more precise estimate.
-
-[Step 3 · Translate to plain words]{.qthree-s}
-
-- **What this means:** the program lowered stigma by about `r f(abs(c2[1]), 1)` points on the 1–5 scale, even after accounting for where students started.
-- **Why it helps:** this is the version you can defend to a skeptical reader.
-- **Watch out:** adjusting only fixes differences you **measured**; randomization is what protects against the rest.
+[Step 3 · Translate to plain words]{.qthree-s} The program lowered stigma by about `r f(abs(c2[1]), 1)` points on the 1–5 scale, even after accounting for where students started. This is the version you can defend to a skeptical reader. Be careful, though: adjusting only fixes differences you **measured**; randomization is what protects against the rest.
 
 :::
 <!--/THREE-->
@@ -274,6 +265,7 @@ Adding stigma before: **`r f(c2[1])`** (SE (standard error) `r f(c2[2], 3)`).
 - ✔ A **number** outcome compared between **groups**.
 - ✔ We also have a **before** score (covariate) that predicts the outcome.
 - ✔ Including it **removes noise**, so the program effect is estimated more precisely.
+
 :::
 
 ::: {.qnote}
@@ -314,7 +306,7 @@ Randomization isn't always possible. Next: designs that mimic it.
 ::: {.qstep}
 You can't assign students to be first-generation. Researchers look for designs that **mimic** a coin flip. One is **difference-in-differences**: School A moves to a later start time; School B doesn't.
 
-```{r o17_p6, echo=FALSE, fig.height=3.1}
+```{r o17_p6, echo=FALSE, fig.height=3.1, fig.cap="Comparing groups when you can't randomize."}
 dd6 <- data.frame(school = rep(c("School A (later start)", "School B"), each = 2), t = rep(c("Before", "After"), 2), y = c(6.8, 7.5, 6.9, 7.1))
 dd6$t <- factor(dd6$t, levels = c("Before", "After"))
 ggplot(dd6, aes(t, y, colour = school, group = school)) + geom_line(linewidth = 1.4) + geom_point(size = 3.5) +
@@ -326,10 +318,8 @@ ggplot(dd6, aes(t, y, colour = school, group = school)) + geom_line(linewidth = 
 :::
 
 ::: {.qstep}
-A rose 0.7 hours; B rose 0.2 (what would have happened anyway). Effect ≈ 0.7 − 0.2 = **0.5 hours**.
+A rose 0.7 hours; B rose 0.2 (what would have happened anyway). Effect ≈ 0.7 − 0.2 = **0.5 hours**. The later start time added about half an hour of sleep. Be careful, though: this assumes both schools would otherwise have changed in parallel.
 
-- **What this means:** the later start time added about half an hour of sleep.
-- **Watch out:** this assumes both schools would otherwise have changed in parallel.
 :::
 
 ::: {.qformula}
@@ -365,23 +355,24 @@ Last page: biases hidden in the data before any analysis.
 
 :::: {.qpage}
 ::: {.qstep}
-In World War II, planes came back with bullet holes in some places. Should armor go there? No: the planes hit **elsewhere** never came back to be counted.
+In World War II, planes came back with bullet holes in some places. Should armor go there? No: the planes hit **elsewhere** never came back to be counted. That's **survivorship bias**: you only see who made it through.
 
-- **What this means:** that's **survivorship bias**: you only see who made it through.
 - **The lesson:** always ask **who's missing**.
+
 :::
 
 ::: {.qstep}
 1,000 students get a stigma survey; half are high-stigma. Low-stigma students respond 80% of the time, high-stigma students only 40%:
 
-```{r o17_p7, echo=FALSE, fig.height=2.6}
+```{r o17_p7, echo=FALSE, fig.height=2.6, fig.cap="Biases built into the data before any analysis."}
 nr <- data.frame(g = factor(c("All students", "Who responded"), levels = c("Who responded", "All students")), high = c(0.5, 200 / 600))
 ggplot(nr) + geom_col(aes(1, g), fill = grey, width = 0.55) + geom_col(aes(high, g), fill = orange, width = 0.55) +
   geom_text(aes(high / 2, g, label = paste0(round(100 * high), "% high")), family = "Comic Relief", size = 3.9, colour = "white") +
   labs(x = NULL, y = NULL) + theme(axis.text.x = element_blank(), panel.grid = element_blank())
 ```
 
-- **What this means:** the people who answered look less stigmatized than students really are. That's **non-response bias**.
+The people who answered look less stigmatized than students really are. That's **non-response bias**.
+
 :::
 
 ::: {.qstep}
@@ -417,6 +408,7 @@ Here's what each part does:
 - `m1` estimates the program effect as a simple difference; `m2` adds the before score (ANCOVA).
 - `summary(...)$coefficients["conditionCRMHL", 1:2]` pulls the estimate and its standard error. `rbind()` stacks them so you can compare: similar estimates, smaller SE (standard error) with the adjustment.
 - To adjust for a confounder in observational data, add it the same way: `lm(outcome ~ treatment + confounder)`.
+
 :::
 
 ## Summary

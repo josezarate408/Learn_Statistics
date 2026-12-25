@@ -29,22 +29,28 @@
 <div class="qstep">
 <p><strong>Where we’re going.</strong> This chapter is about one question: when one variable goes up, does another tend to go up or down with it? That’s called a <strong>relationship</strong> (or an <strong>association</strong>). Here, our question is: do students with more stigma tend to be less willing to seek help?</p>
 <p>Always <strong>look</strong> first. Each dot is one student: stigma across, willingness up.</p>
-<p><img loading="lazy" src="../figures/ch05-n05_look-1.png" /></p>
+<figure>
+<img loading="lazy" src="../figures/ch05-n05_look-1.png" alt="Stigma and willingness to seek help for each student. The cloud slopes downhill." />
+<figcaption><span class="caption-number">Figure 5.1: </span>Stigma and willingness to seek help for each student. The cloud slopes downhill.</figcaption>
+</figure>
 <p>A <span class="gl" tabindex="0" role="button" data-t="Scatterplot" data-d="A graph with one dot per person, placing two measurements against each other.">scatterplot</span> shows three things:</p>
 <ul>
 <li><strong>Direction:</strong> the cloud <span class="gl" tabindex="0" role="button" data-t="Slope" data-d="How much the predicted outcome changes when the predictor goes up by 1.">slopes</span> <strong>down</strong>, so more stigma goes with less willingness (a <strong>negative</strong> relationship).</li>
 <li><strong>Strength:</strong> the dots form a loose cloud, not a tight line, so the link is moderate.</li>
 <li><strong>Form:</strong> roughly a straight line, not a curve.</li>
-<li><strong>Think of it like…</strong> two dancers. If one steps forward whenever the other steps forward, they move together (positive). If one steps back whenever the other steps forward, they move in opposite directions (negative). If their steps have nothing to do with each other, there’s no relationship.</li>
 </ul>
+<p>Think of it like two dancers. If one steps forward whenever the other steps forward, they move together (positive). If one steps back whenever the other steps forward, they move in opposite directions (negative). If their steps have nothing to do with each other, there’s no relationship.</p>
 </div>
 <div class="qstep">
 <p>The three basic patterns:</p>
-<p><img loading="lazy" src="../figures/ch05-n05_patterns-1.png" /></p>
+<figure>
+<img loading="lazy" src="../figures/ch05-n05_patterns-1.png" alt="Positive, no and negative relationships." />
+<figcaption><span class="caption-number">Figure 5.2: </span>Positive, no and negative relationships.</figcaption>
+</figure>
 <ul>
 <li><strong>Reading the three panels:</strong> in “Positive,” higher x goes with higher y. In “None,” the dots form a shapeless blob. In “Negative,” higher x goes with lower y, like our stigma and willingness.</li>
-<li><strong>Why it helps:</strong> the number we build next (the correlation) only makes sense once you’ve seen which pattern you have, and that it’s a straight line rather than a curve.</li>
 </ul>
+<p>This helps because the number we build next (the correlation) only makes sense once you’ve seen which pattern you have, and that it’s a straight line rather than a curve.</p>
 </div>
 <div class="qstep">
 <p><strong>Why you must always plot first.</strong> Here is a made-up pattern that is very strong but <strong>curved</strong>: a U-shape, like how anxiety and performance are sometimes described (too little or too much both hurt).</p>
@@ -54,9 +60,12 @@
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(u<span class="sc">$</span>x, u<span class="sc">$</span>y)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] -0.0007122842</code></pre>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(u, <span class="fu">aes</span>(x, y)) <span class="sc">+</span> <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.5</span>, <span class="at">colour =</span> purple) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;X&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Y&quot;</span>)</span></code></pre></div>
-<p><img loading="lazy" src="../figures/ch05-n05_ushape-1.png" /></p>
+<figure>
+<img loading="lazy" src="../figures/ch05-n05_ushape-1.png" alt="A strong U-shaped pattern whose correlation is about zero." />
+<figcaption><span class="caption-number">Figure 5.3: </span>A strong U-shaped pattern whose correlation is about zero.</figcaption>
+</figure>
+<p>The dots follow a clear, tight U, yet the correlation is about −0.00, essentially <strong>zero</strong>.</p>
 <ul>
-<li><strong>What this means:</strong> the dots follow a clear, tight U, yet the correlation is about −0.00, essentially <strong>zero</strong>.</li>
 <li><strong>Why:</strong> <span class="gl" tabindex="0" role="button" data-t="Pearson&#x27;s r" data-d="The usual correlation, for two numeric variables with a straight-line relationship.">Pearson’s r</span> only measures <strong>straight-line</strong> togetherness. On the left half Y falls as X rises; on the right half Y rises. The two halves cancel out.</li>
 <li><strong>The lesson:</strong> r = 0 means “no straight-line relationship,” not “no relationship.” Look at the picture before you trust the number.</li>
 </ul>
@@ -94,10 +103,7 @@ Positive (both go up together) and strong (a tight band).
 <p>Average the cross-products (dividing by <em>n</em> − 1, the number of students minus 1, for the same reason as the standard deviation in Chapter 2) and you get the <strong>covariance</strong> (“co-variance”: how two variables vary <strong>together</strong>). In R, <code>cov()</code> does all of this in one step:</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cov</span>(cd<span class="sc">$</span>stigma_post, cd<span class="sc">$</span>help_intent)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] -0.4048689</code></pre>
-<ul>
-<li><strong>What this means:</strong> it’s negative, so most students who are above average on one are below average on the other.</li>
-<li><strong>The problem:</strong> its size depends on the <strong>units</strong>. Measure willingness on a 1–100 scale instead of 1–7 and the covariance gets much bigger, even though the relationship is exactly the same. <strong>Think of it like…</strong> comparing prices in different currencies: 100 yen and 100 dollars are the same number but very different amounts. The covariance has the same problem: its size depends on the units. So you can’t tell whether −0.40 is strong or weak.</li>
-</ul>
+<p>It’s negative, so most students who are above average on one are below average on the other. The problem is that its size depends on the <strong>units</strong>. Measure willingness on a 1–100 scale instead of 1–7 and the covariance gets much bigger, even though the relationship is exactly the same. <strong>Think of it like…</strong> comparing prices in different currencies: 100 yen and 100 dollars are the same number but very different amounts. The covariance has the same problem: its size depends on the units. So you can’t tell whether −0.40 is strong or weak.</p>
 </div>
 <div class="qformula">
 <p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">cov</span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.1963em;vertical-align:-0.7693em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.5678em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">x</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.2222em;"><span class="mord">ˉ</span></span></span></span></span></span></span><span class="mclose">)</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.5678em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">ˉ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
@@ -156,11 +162,7 @@ Because the covariance depends on the units; the same relationship gives differe
 <div class="qstep">
 <p>To remove the units, divide the covariance by both standard deviations. That’s <strong>standardizing</strong>, just like <span class="gl" tabindex="0" role="button" data-t="z-score" data-d="How many standard deviations a value is above (+) or below (−) the mean.">z-scores</span> in Chapter 3. The result is <strong>Pearson’s correlation coefficient</strong>, <em>r</em>:</p>
 <p>r = covariance ÷ (SD of stigma × SD of willingness) = −0.405 ÷ (0.715 × 1.295) = <strong>−0.44</strong></p>
-<ul>
-<li><strong>What this means:</strong> it’s the same relationship as the covariance, now on a fixed scale from <strong>−1 to +1</strong>. Think of r as a <strong>togetherness score</strong>: +1 = the two always move up together, −1 = one always goes down as the other goes up, 0 = no straight-line togetherness at all.</li>
-<li><strong>Think of it like…</strong> converting every price into one currency before comparing. Dividing by the standard deviations converts the covariance into a “universal currency” that doesn’t depend on the units.</li>
-<li><strong>Why it helps:</strong> you can compare it across studies and units.</li>
-</ul>
+<p>It’s the same relationship as the covariance, now on a fixed scale from <strong>−1 to +1</strong>. Think of r as a <strong>togetherness score</strong>: +1 = the two always move up together, −1 = one always goes down as the other goes up, 0 = no straight-line togetherness at all. Think of it like converting every price into one currency before comparing. Dividing by the standard deviations converts the covariance into a “universal currency” that doesn’t depend on the units. This helps because you can compare it across studies and units.</p>
 </div>
 <div class="qstep">
 <p>Reading <em>r</em>:</p>
@@ -171,7 +173,10 @@ Because the covariance depends on the units; the same relationship gives differe
 <li><strong>Here:</strong> −0.44 is a moderate negative relationship.</li>
 <li><strong>Reading the five panels below:</strong> each shows 120 made-up dots with a different r. The closer r is to ±1, the more tightly the dots hug a line.</li>
 </ul>
-<p><img loading="lazy" src="../figures/ch05-n05_rgrid-1.png" /></p>
+<figure>
+<img loading="lazy" src="../figures/ch05-n05_rgrid-1.png" alt="What correlations from −0.9 to +0.9 look like." />
+<figcaption><span class="caption-number">Figure 5.4: </span>What correlations from −0.9 to +0.9 look like.</figcaption>
+</figure>
 </div>
 <div class="qformula">
 <p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.3991em;vertical-align:-0.9721em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">x</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03588em;">y</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">cov</span></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.9721em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
@@ -388,11 +393,7 @@ stigma_post             -0.15
 help_intent              0.12
 mhl_post                 0.01
 family_support           1.00</code></pre>
-<p><strong>Reading the code:</strong> <code>cd[, c(...)]</code> picks four columns from our data (<code>mhl_post</code> is mental health literacy after the program; <code>family_support</code> is how supported students feel at home). <code>cor()</code> correlates every pair, and <code>round(..., 2)</code> rounds to two decimals so the table is readable.</p>
-<ul>
-<li><strong>What this means:</strong> each cell is the correlation between its row and column. For example, find the <code>stigma_post</code> row and the <code>help_intent</code> column to read the correlation between them. The diagonal is 1 (each variable with itself), and the table is a mirror image across it.</li>
-<li><strong>Why it helps:</strong> you see every relationship at once. <code>psych::corr.test()</code> adds a p-value for each.</li>
-</ul>
+<p>In the code, <code>cd[, c(...)]</code> picks four columns from our data (<code>mhl_post</code> is mental health literacy after the program; <code>family_support</code> is how supported students feel at home). <code>cor()</code> correlates every pair, and <code>round(..., 2)</code> rounds to two decimals so the table is readable. Each cell is the correlation between its row and column. For example, find the <code>stigma_post</code> row and the <code>help_intent</code> column to read the correlation between them. The diagonal is 1 (each variable with itself), and the table is a mirror image across it. This helps because you see every relationship at once. <code>psych::corr.test()</code> adds a p-value for each.</p>
 </div>
 <div class="qnote">
 <p><strong>Missing values:</strong> <code>cor()</code> returns NA if any value is missing. Add <code>use = "complete.obs"</code> (only students with every score) or <code>use = "pairwise.complete.obs"</code> (each pair uses everyone who answered both).</p>
@@ -413,7 +414,10 @@ Each variable correlated with itself, which is always exactly 1.
 <div class="qpage">
 <div class="qstep">
 <p>The <strong>correlation</strong>, written r, summarizes how two number variables move together, on a scale from −1 to +1:</p>
-<p><img loading="lazy" src="../figures/ch05-o05_p8-1.png" /></p>
+<figure>
+<img loading="lazy" src="../figures/ch05-o05_p8-1.png" alt="Stigma and willingness to seek help, with the correlation between them." />
+<figcaption><span class="caption-number">Figure 5.5: </span>Stigma and willingness to seek help, with the correlation between them.</figcaption>
+</figure>
 </div>
 <div class="qwhy">
 <p><strong>Why a Pearson correlation here?</strong></p>
@@ -423,7 +427,7 @@ Each variable correlated with itself, which is always exactly 1.
 <li>✔ The pattern is roughly a <strong>straight line</strong>.</li>
 </ul>
 <p><strong>Why not something else?</strong> If one variable were a group (CRMHL vs control), we’d compare means with a <span class="gl" tabindex="0" role="button" data-t="t-test" data-d="A test that compares two means (or one mean with a fixed number).">t-test</span>. If the data were very skewed or ranked, we’d use Spearman (Page 8).</p>
-<p><strong>Think of it like…</strong> a dance-partner score: are two people moving in step? <em>r</em> (the correlation) says how in step, not who leads.</p>
+<p>Think of it like a dance-partner score: are two people moving in step? <em>r</em> (the correlation) says how in step, not who leads.</p>
 </div>
 <div class="qnote">
 <p><strong>Assumptions to check:</strong> linear; no extreme outliers; <span class="gl" tabindex="0" role="button" data-t="Independence" data-d="Each person&#x27;s score is not influenced by anyone else&#x27;s in the data.">independence</span>; roughly normal, only for the p-value. How to check each one, and what to do if one fails: <a href="10-assumptions.html">Chapter 10, Exploring assumptions</a>.</p>
@@ -433,8 +437,8 @@ Each variable correlated with itself, which is always exactly 1.
 <ul>
 <li><strong>What the sign means:</strong> minus = as one goes up, the other goes down. Students with more stigma tend to be less willing.</li>
 <li><strong>What the size means:</strong> near 0 = no link; near ±1 = the dots form a tight line. −0.44 is a moderate link.</li>
-<li><strong>Watch out:</strong> a correlation shows that two things move together, not that one causes the other.</li>
 </ul>
+<p>Be careful, though: a correlation shows that two things move together, not that one causes the other.</p>
 </div>
 <div class="qformula">
 <p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.1963em;vertical-align:-0.7693em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">x</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03588em;">y</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
@@ -521,23 +525,10 @@ sample estimates:
 <div class="qthree">
 <p><strong>📖 One finding, three steps:</strong> how stigma and willingness move together</p>
 <p><span class="qthree-s">Step 1 · What R gives you first: the correlation</span></p>
-<p>R says <em>r</em> = −0.44.</p>
-<ul>
-<li><strong>What this means:</strong> as stigma goes up, willingness tends to go <strong>down</strong> (the minus sign), and the link is moderate (0 = none, ±1 = perfect).</li>
-<li><strong>The problem:</strong> “−0.44” isn’t a unit anyone uses. Is that a lot or a little?</li>
-</ul>
+<p>R says <em>r</em> = −0.44. As stigma goes up, willingness tends to go <strong>down</strong> (the minus sign), and the link is moderate (0 = none, ±1 = perfect). The problem is that “−0.44” isn’t a unit anyone uses. Is that a lot or a little?</p>
 <p><span class="qthree-s">Step 2 · Translate to shared spread: <em>r</em>²</span></p>
-<p>Square it: −0.44 × −0.44 = 0.19.</p>
-<ul>
-<li><strong>What this means:</strong> about 19% of the differences in willingness go along with differences in stigma.</li>
-<li><strong>Why it helps:</strong> a percentage is easier to picture: a real link, but most of what makes students willing lies elsewhere.</li>
-</ul>
-<p><span class="qthree-s">Step 3 · Translate to plain words</span></p>
-<ul>
-<li><strong>What this means:</strong> students who hold more stigma tend to be less willing to seek help, and the p-value (&lt; .001) says the link is too strong to be luck.</li>
-<li><strong>Why it helps:</strong> this is the sentence you’d tell a teacher.</li>
-<li><strong>Watch out:</strong> a correlation doesn’t show that stigma <strong>causes</strong> lower willingness (Chapter 24).</li>
-</ul>
+<p>Square it: −0.44 × −0.44 = 0.19. About 19% of the differences in willingness go along with differences in stigma. This helps because a percentage is easier to picture: a real link, but most of what makes students willing lies elsewhere.</p>
+<p><span class="qthree-s">Step 3 · Translate to plain words</span> Students who hold more stigma tend to be less willing to seek help, and the p-value (&lt; .001) says the link is too strong to be luck. This is the sentence you’d tell a teacher. Be careful, though: a correlation doesn’t show that stigma <strong>causes</strong> lower willingness (Chapter 24).</p>
 </div>
 <!--/THREE-->
 <div class="qnote">
@@ -565,11 +556,13 @@ A strong negative relationship: students with more absences tend to have lower g
 <div class="qpage">
 <div class="qstep">
 <p><strong>The significance of r.</strong> Could a correlation of −0.44 happen by luck if stigma and willingness were really unrelated?</p>
-<p><strong>Think of it like…</strong> flipping a coin 10 times and getting 7 heads. Is the coin unfair, or was that luck? Even if stigma and willingness had <strong>no</strong> relationship at all among all students, a sample would rarely show exactly r = 0; it would wobble a bit above or below by chance. The test asks: is our r bigger than that wobble?</p>
+<p>Think of it like flipping a coin 10 times and getting 7 heads. Is the coin unfair, or was that luck? Even if stigma and willingness had <strong>no</strong> relationship at all among all students, a sample would rarely show exactly r = 0; it would wobble a bit above or below by chance. The test asks: is our r bigger than that wobble?</p>
 <p>R turns <em>r</em> into a <strong>t-test value</strong> (a signal-to-noise ratio, Chapter 9): t = r × √(n − 2) ÷ √(1 − <span class="gl" tabindex="0" role="button" data-t="R²" data-d="The share of the outcome&#x27;s differences that the model explains, from 0 to 1 (0% to 100%).">r²</span>) = <strong>−11.24</strong>, with 533 <span class="gl" tabindex="0" role="button" data-t="Degrees of freedom (df)" data-d="Roughly, how much independent information a test has, set by the sample size and number of groups.">degrees of freedom</span>.</p>
 <ul>
 <li><strong>Reading the formula in words:</strong> bigger correlations (r) and more students (n) both make t bigger. The <strong>degrees of freedom</strong> (n − 2) are roughly the amount of independent information: we lose 2 because the calculation uses the two means.</li>
-<li><strong>What this means:</strong> the correlation is about 11 times bigger than luck usually makes.</li>
+</ul>
+<p>The correlation is about 11 times bigger than luck usually makes.</p>
+<ul>
 <li><strong>Translate to the p-value:</strong> &lt; .001. A correlation this strong would almost never appear by chance in 535 students.</li>
 </ul>
 </div>
@@ -636,13 +629,12 @@ sample estimates:
 -0.4377007 </code></pre>
 <p><strong>Reading the output, line by line:</strong></p>
 <ul>
-<li><p><code>t = …, df = …, p-value &lt; …</code>: the test described above.</p></li>
-<li><p><code>alternative hypothesis: true correlation is not equal to 0</code>: R tested whether the correlation differs from zero in either direction.</p></li>
-<li><p><code>95 percent confidence interval</code>: the range of believable values for the true correlation.</p></li>
-<li><p><code>cor</code>: the correlation in our sample, r.</p></li>
-<li><p><strong>What this means:</strong> the true correlation is very likely between −0.50 and −0.37: clearly negative, and moderate.</p></li>
-<li><p><strong>Why it helps:</strong> the interval shows how precisely we know <em>r</em>. With fewer students it would be much wider.</p></li>
+<li><code>t = …, df = …, p-value &lt; …</code>: the test described above.</li>
+<li><code>alternative hypothesis: true correlation is not equal to 0</code>: R tested whether the correlation differs from zero in either direction.</li>
+<li><code>95 percent confidence interval</code>: the range of believable values for the true correlation.</li>
+<li><code>cor</code>: the correlation in our sample, r.</li>
 </ul>
+<p>The true correlation is very likely between −0.50 and −0.37: clearly negative, and moderate. This helps because the interval shows how precisely we know <em>r</em>. With fewer students it would be much wider.</p>
 </div>
 <div class="qnext">
 <p>The correlation is real, not luck. Next: an important warning: real doesn’t mean that one variable <strong>causes</strong> the other.</p>
@@ -659,9 +651,8 @@ No. It means the data can’t rule out zero; the confidence interval would be w
 <h2 id="page-8-a-word-of-warning-correlation-and-causality"><span class="secno">5.8</span> A word of warning: correlation and causality<a class="hlink" href="#page-8-a-word-of-warning-correlation-and-causality" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p>Ice cream sales and drownings rise and fall together. Does ice cream cause drowning? No: <strong>hot weather</strong> brings more ice cream <strong>and</strong> more swimming.</p>
+<p>Ice cream sales and drownings rise and fall together. Does ice cream cause drowning? No: <strong>hot weather</strong> brings more ice cream <strong>and</strong> more swimming. A correlation shows that two things move together, never <strong>why</strong>.</p>
 <ul>
-<li><strong>What this means:</strong> a correlation shows that two things move together, never <strong>why</strong>.</li>
 <li><strong>Causation</strong> means changing one thing would actually change the other. A correlation alone can’t show that.</li>
 </ul>
 </div>
@@ -670,8 +661,8 @@ No. It means the data can’t rule out zero; the confidence interval would be w
 <ul>
 <li><strong>The third-variable problem:</strong> something else drives both. Maybe students with supportive families have less stigma <strong>and</strong> more willingness.</li>
 <li><strong>Direction of causality:</strong> even if one causes the other, the correlation can’t say which way. Does stigma lower willingness, or does being unwilling to seek help feed stigma?</li>
-<li><strong>Why it matters:</strong> to claim a cause you need a design that rules these out, like <strong>randomly assigning</strong> schools to the program (letting chance decide which schools get it, so the two groups start out alike). Chapter 24 covers this in depth.</li>
 </ul>
+<p>This matters because to claim a cause you need a design that rules these out, like <strong>randomly assigning</strong> schools to the program (letting chance decide which schools get it, so the two groups start out alike). Chapter 24 covers this in depth.</p>
 </div>
 <div class="qnote">
 <p><strong>Remember:</strong> say “stigma <strong>is associated with</strong> lower willingness,” not “stigma <strong>causes</strong> lower willingness,” unless the design supports a causal claim.</p>
@@ -694,7 +685,7 @@ For example, a calmer home life could lead to both more sleep and better grades.
 <p><strong>Why another correlation?</strong> Pearson’s r works on the actual scores, so one extreme score, or a very lopsided (skewed) variable, can pull it around. <span class="gl" tabindex="0" role="button" data-t="Ranks" data-d="Replacing each score with its place in line (1st, 2nd, 3rd…).">Rank-based</span> correlations solve that.</p>
 <p><strong>Spearman’s correlation</strong> (<em>r</em><sub>s</sub>, “rho”) replaces each value with its <strong>rank</strong> (1st, 2nd, 3rd…) and then computes Pearson’s <em>r</em> on the ranks.</p>
 <p><strong>A tiny example:</strong> scores of 2, 5, 9 and 100 become ranks 1, 2, 3 and 4. The 100 is simply “4th”: it no longer counts as 90 points bigger than the next score.</p>
-<p><strong>Think of it like…</strong> a race result. Ranks record who finished 1st, 2nd and 3rd, not by how many seconds. A runner who finishes an hour behind is still just “last.”</p>
+<p>Think of it like a race result. Ranks record who finished 1st, 2nd and 3rd, not by how many seconds. A runner who finishes an hour behind is still just “last.”</p>
 <p>In the code, <code>method = "spearman"</code> switches to Spearman, and <code>exact = FALSE</code> tells R to use a quick approximation for the p-value, which is needed when several students share the same score (ties):</p>
 <div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor.test</span>(cd<span class="sc">$</span>stigma_post, cd<span class="sc">$</span>help_intent, <span class="at">method =</span> <span class="st">&quot;spearman&quot;</span>, <span class="at">exact =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
@@ -706,17 +697,14 @@ alternative hypothesis: true rho is not equal to 0
 sample estimates:
      rho 
 -0.41356 </code></pre>
-<ul>
-<li><strong>What this means:</strong> <em>r</em><sub>s</sub> = −0.41, very close to Pearson’s −0.44.</li>
-<li><strong>Why it helps:</strong> ranks ignore exact distances, so outliers and skew can’t pull it around, and it catches any steady up-or-down pattern, not just straight lines. When Pearson and Spearman agree, as here, a curve or outlier isn’t distorting things.</li>
-</ul>
+<p><em>r</em><sub>s</sub> = −0.41, very close to Pearson’s −0.44. This helps because ranks ignore exact distances, so outliers and skew can’t pull it around, and it catches any steady up-or-down pattern, not just straight lines. When Pearson and Spearman agree, as here, a curve or outlier isn’t distorting things.</p>
 </div>
 <div class="qstep">
 <p><strong>Kendall’s tau</strong> (τ, the Greek letter “tau”) also uses ranks, but counts pairs of students: does the student with more stigma also have less willingness? It’s the share of pairs that agree minus the share that disagree.</p>
 <div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(cd<span class="sc">$</span>stigma_post, cd<span class="sc">$</span>help_intent, <span class="at">method =</span> <span class="st">&quot;kendall&quot;</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] -0.3242826</code></pre>
+<p>Τ = −0.32. Kendall’s values are naturally smaller than Pearson’s or Spearman’s, so don’t compare them directly.</p>
 <ul>
-<li><strong>What this means:</strong> τ = −0.32. Kendall’s values are naturally smaller than Pearson’s or Spearman’s, so don’t compare them directly.</li>
 <li><strong>When to use it:</strong> small samples with many tied scores (like rating scales). Run it with <code>cor.test(..., method = "kendall")</code>.</li>
 </ul>
 </div>
@@ -740,7 +728,7 @@ A rank correlation (Spearman or Kendall): the student is simply ranked first, ho
 <div class="qstep">
 <p>The usual confidence interval for <em>r</em> assumes roughly normal data. The <strong>bootstrap</strong> (Chapter 26) doesn’t: resample the students with replacement thousands of times, compute <em>r</em> each time, and keep the middle 95%.</p>
 <p><strong>What “resample with replacement” means:</strong> imagine each student’s two scores on a slip of paper in a hat. Draw a slip, write it down, <strong>put it back</strong>, and repeat until you have as many slips as students. Some students get drawn twice, some not at all. That new pretend sample gives a slightly different r. Do it 2,000 times and you see how much r wobbles.</p>
-<p><strong>Think of it like…</strong> pulling yourself up by your own bootstraps: you use only your own data to judge how uncertain your answer is, with no formula.</p>
+<p>Think of it like pulling yourself up by your own bootstraps: you use only your own data to judge how uncertain your answer is, with no formula.</p>
 <p><strong>Reading the code:</strong></p>
 <ul>
 <li><code>set.seed(1)</code> makes the random draws repeatable, so you get the same answer every time you run it.</li>
@@ -759,12 +747,14 @@ A rank correlation (Spearman or Kendall): the student is simply ranked first, ho
 -0.5056977 -0.3649950 </code></pre>
 </div>
 <div class="qstep">
-<p><img loading="lazy" src="../figures/ch05-n05_bootplot-1.png" /></p>
+<figure>
+<img loading="lazy" src="../figures/ch05-n05_bootplot-1.png" alt="Correlations from 2,000 bootstrap samples. The dashed lines mark the middle 95%." />
+<figcaption><span class="caption-number">Figure 5.6: </span>Correlations from 2,000 bootstrap samples. The dashed lines mark the middle 95%.</figcaption>
+</figure>
 <ul>
 <li><strong>Reading the graph:</strong> each bar counts how many of the 2,000 pretend samples gave an r in that range. The dashed orange lines mark the middle 95%.</li>
-<li><strong>What this means:</strong> the bootstrap interval, −0.51 to −0.36, almost matches the formula’s −0.50 to −0.37.</li>
-<li><strong>Why it helps:</strong> when the data are skewed or the sample is small, the bootstrap still gives an honest range, and it works for Spearman and Kendall too.</li>
 </ul>
+<p>The bootstrap interval, −0.51 to −0.36, almost matches the formula’s −0.50 to −0.37. This helps because when the data are skewed or the sample is small, the bootstrap still gives an honest range, and it works for Spearman and Kendall too.</p>
 </div>
 <div class="qnext">
 <p>So far both variables were numbers. Next: what to do when one of them is a two-group category.</p>
@@ -801,8 +791,8 @@ alternative hypothesis: true correlation is not equal to 0
 sample estimates:
       cor 
 0.2296324 </code></pre>
+<p><em>r</em><sub>pb</sub> = 0.23: being in a CRMHL school goes with higher willingness.</p>
 <ul>
-<li><strong>What this means:</strong> <em>r</em><sub>pb</sub> = 0.23: being in a CRMHL school goes with higher willingness.</li>
 <li><strong>A useful fact:</strong> this test gives exactly the same p-value as the Student’s t-test comparing the two groups (Chapter 12). They’re the same analysis, written two ways.</li>
 </ul>
 </div>
@@ -814,12 +804,7 @@ sample estimates:
 <div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>psych<span class="sc">::</span><span class="fu">biserial</span>(cd<span class="sc">$</span>stigma_post, willing)   <span class="co"># biserial: corrected</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>           [,1]
 [1,] -0.4014034</code></pre>
-<p><strong>Reading the code:</strong> <code>cd$help_intent &gt;= 5</code> labels each student TRUE (willingness 5 or more) or FALSE. The second line correlates stigma with that yes/no split the ordinary way; the third uses the <strong>psych</strong> package’s <code>biserial()</code> to correct it.</p>
-<ul>
-<li><strong>Think of it like…</strong> describing the weather as only “hot” or “cold” instead of giving the temperature: you lose detail, so relationships look weaker than they are.</li>
-<li><strong>What this means:</strong> −0.32 becomes −0.40, close to the full-scale correlation of −0.44.</li>
-<li><strong>Watch out:</strong> better still, don’t cut continuous scales in the first place; you lose information and power.</li>
-</ul>
+<p>In the code, <code>cd$help_intent &gt;= 5</code> labels each student TRUE (willingness 5 or more) or FALSE. The second line correlates stigma with that yes/no split the ordinary way; the third uses the <strong>psych</strong> package’s <code>biserial()</code> to correct it. Think of it like describing the weather as only “hot” or “cold” instead of giving the temperature: you lose detail, so relationships look weaker than they are. −0.32 becomes −0.40, close to the full-scale correlation of −0.44. Be careful, though: better still, don’t cut continuous scales in the first place; you lose information and power.</p>
 </div>
 <div class="qnext">
 <p>We can now correlate almost anything. Next: how to tell whether two correlations really differ from each other.</p>
@@ -849,11 +834,7 @@ Call:psych::r.test(n = n_by[[&quot;control&quot;]], r12 = r_by[[&quot;control&qu
     r34 = r_by[[&quot;CRMHL&quot;]], n2 = n_by[[&quot;CRMHL&quot;]])
 Test of difference between two independent correlations 
  z value 0.64    with probability  0.52</code></pre>
-<p><strong>Reading the code:</strong> <code>split(cd, cd$condition)</code> splits the data into a control part and a CRMHL part; <code>sapply(..., function(x) cor(...))</code> computes the correlation inside each part. <code>table()</code> counts the students in each condition. <code>psych::r.test()</code> then tests whether the two correlations differ, given each one’s sample size (<code>n</code>, <code>n2</code>) and value (<code>r12</code>, <code>r34</code>).</p>
-<ul>
-<li><strong>What this means:</strong> −0.42 in control and −0.38 in CRMHL. The test (which uses Fisher’s z) gives z = 0.64, p-value = 0.52: no evidence they differ.</li>
-<li><strong>Why it helps:</strong> the relationship holds about equally in both kinds of school.</li>
-</ul>
+<p>In the code, <code>split(cd, cd$condition)</code> splits the data into a control part and a CRMHL part; <code>sapply(..., function(x) cor(...))</code> computes the correlation inside each part. <code>table()</code> counts the students in each condition. <code>psych::r.test()</code> then tests whether the two correlations differ, given each one’s sample size (<code>n</code>, <code>n2</code>) and value (<code>r12</code>, <code>r34</code>). −0.42 in control and −0.38 in CRMHL. The test (which uses Fisher’s z) gives z = 0.64, p-value = 0.52: no evidence they differ. This helps because the relationship holds about equally in both kinds of school.</p>
 </div>
 <div class="qstep">
 <p><strong>Comparing dependent rs.</strong> “Dependent” here means the two correlations are connected, because they come from the same people. Does willingness go more with stigma or with mental health knowledge? Both correlations come from the <strong>same students</strong>, and they share a variable (willingness), so they’re linked.</p>
@@ -865,8 +846,8 @@ Test of difference between two independent correlations
 Call:[1] &quot;r.test(n =  535 ,  r12 =  0.437700709327132 ,  r23 =  0.0765588306870381 ,  r13 =  0.432453168712973 )&quot;
 Test of difference between two correlated  correlations 
  t value 0.1    with probability &lt; 0.92</code></pre>
+<p>The stigma link (−0.44) and the knowledge link (0.43) are almost equally strong in size, and the test (t = 0.10) finds no difference.</p>
 <ul>
-<li><strong>What this means:</strong> the stigma link (−0.44) and the knowledge link (0.43) are almost equally strong in size, and the test (t = 0.10) finds no difference.</li>
 <li><strong>Note:</strong> we compared their <strong>sizes</strong>, so we flipped stigma’s sign; the code uses <code>abs()</code> and <code>-r_sk</code> to do that.</li>
 </ul>
 </div>
@@ -895,12 +876,7 @@ Independent, because the two correlations come from different students.
 <p>So −0.44 is a <strong>medium-to-large</strong> relationship.</p>
 </div>
 <div class="qstep">
-<p><strong>r² (the coefficient of determination)</strong> is simply r multiplied by itself: = −0.44² = <strong>0.19</strong>.</p>
-<ul>
-<li><strong>What this means:</strong> about 19% of the differences in willingness go along with differences in stigma; the other 81% come from everything else.</li>
-<li><strong>Think of it like…</strong> a pie chart of all the differences in willingness between students. r² is the slice that lines up with stigma; the rest of the pie is everything else (family, friends, past experiences).</li>
-<li><strong>Watch out:</strong> “goes along with,” not “is caused by.”</li>
-</ul>
+<p><strong>r² (the coefficient of determination)</strong> is simply r multiplied by itself: = −0.44² = <strong>0.19</strong>. About 19% of the differences in willingness go along with differences in stigma; the other 81% come from everything else. Think of it like a pie chart of all the differences in willingness between students. r² is the slice that lines up with stigma; the rest of the pie is everything else (family, friends, past experiences). Be careful, though: “goes along with,” not “is caused by.”</p>
 </div>
 <div class="qstep">
 <p><strong>How to report</strong> in APA style (the American Psychological Association’s format, used across the social sciences). Give <em>r</em> (no leading zero, since it can’t exceed 1), the degrees of freedom (<em>n</em> − 2), the p-value and the confidence interval:</p>

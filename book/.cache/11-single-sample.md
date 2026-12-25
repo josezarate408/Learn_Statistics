@@ -63,10 +63,10 @@ With three or more groups, use ANOVA (Ch 13); with a yes/no outcome, chi-square 
 :::
 
 ::: {.qstep}
-All three compute the same thing: the **t-test value** = difference ÷ standard error of that difference.
+All three compute the same thing: the **t-test value** = difference ÷ standard error of that difference. Each asks "how many times bigger than luck is this difference?"
 
-- **What this means:** each asks "how many times bigger than luck is this difference?"
 - **The only differences:** **which** difference they test, and **how** they measure its noise.
+
 :::
 
 
@@ -90,7 +90,7 @@ Experts recommend about **9 hours** of sleep for teenagers. Our students average
 
 
 
-![](figures/ch11-o12_p2-1.png)
+![Our students' sleep compared with a benchmark.](figures/ch11-o12_p2-1.png)
 
 
 :::
@@ -100,13 +100,12 @@ Experts recommend about **9 hours** of sleep for teenagers. Our students average
 
 - ✔ **One group** of students.
 - ✔ Compared with a **fixed number** (9 hours) that comes from outside the data.
+
 :::
 
 ::: {.qstep}
-Signal: −1.09 hours. Noise: the standard error of the mean. R gives t(599) = −22.4, p-value below .001.
+Signal: −1.09 hours. Noise: the standard error of the mean. R gives t(599) = −22.4, p-value below .001. Our students sleep clearly **less** than 9 hours, about 1.1 hours short. (The minus sign means "below 9.") Be careful, though: this describes students in general, not a program effect.
 
-- **What this means:** our students sleep clearly **less** than 9 hours, about 1.1 hours short. (The minus sign means "below 9.")
-- **Watch out:** this describes students in general, not a program effect.
 :::
 
 ::: {.qformula}
@@ -244,17 +243,15 @@ An interval gets **narrower** (more precise) with:
 - **more data** (the standard error shrinks);
 - **less spread** in the data;
 - **less confidence** (a 90% interval is narrower than a 95% one, but misses more often).
+
 :::
 
 ::: {.qstep}
-We have to estimate the SD from the sample too, which adds a little extra uncertainty. So instead of the normal curve we use the **t distribution**, which has heavier tails for small samples.
-
-- **What this means:** the multiplier is about **2.78** with 5 students, **2.05** with 30, and **1.96** with 1,000.
-- **Why it helps:** small samples get the wider intervals they deserve; with big samples, it hardly matters.
+We have to estimate the SD from the sample too, which adds a little extra uncertainty. So instead of the normal curve we use the **t distribution**, which has heavier tails for small samples. The multiplier is about **2.78** with 5 students, **2.05** with 30, and **1.96** with 1,000. This helps because small samples get the wider intervals they deserve; with big samples, it hardly matters.
 
 
 
-![](figures/ch11-o09_p6-1.png)
+![The t distribution has fatter tails than the normal curve when samples are small.](figures/ch11-o09_p6-1.png)
 
 
 
@@ -302,6 +299,7 @@ attr(,"conf.level")
 **Why a proportion interval here?**
 
 - ✔ The outcome is **yes or no** (sought help), so the number we estimate is a **percentage**, not an average of scores.
+
 :::
 
 
@@ -331,10 +329,8 @@ $$\hat{p} \pm 1.96 \sqrt{\frac{\hat{p}(1 - \hat{p})}{n}}$$
 :::
 
 ::: {.qstep}
-**How many people do you need?** For a poll with a margin of error of ±3 percentage points: n = 1.96² × 0.5 × 0.5 ÷ 0.03² ≈ **1,068**.
+**How many people do you need?** For a poll with a margin of error of ±3 percentage points: n = 1.96² × 0.5 × 0.5 ÷ 0.03² ≈ **1,068**. To pin a percentage down to ±3 points, you need about 1,000 people. This helps because it's why national polls survey about 1,000 people.
 
-- **What this means:** to pin a percentage down to ±3 points, you need about 1,000 people.
-- **Why it helps:** it's why national polls survey about 1,000 people.
 :::
 
 
@@ -364,7 +360,7 @@ District records say about **25%** of students seek help from a counselor each y
 
 
 
-![](figures/ch11-o11_p1-1.png)
+![The share of students who sought help, compared with a benchmark.](figures/ch11-o11_p1-1.png)
 
 
 
@@ -380,10 +376,8 @@ District records say about **25%** of students seek help from a counselor each y
 :::
 
 ::: {.qstep}
-Think of a basketball player who usually makes **25%** of their three-pointers and this season is hitting **31.7%**. Hot streak or real improvement? Same logic as Chapter 9: signal ÷ noise.
+Think of a basketball player who usually makes **25%** of their three-pointers and this season is hitting **31.7%**. Hot streak or real improvement? Same logic as Chapter 9: signal ÷ noise. R gives you the gap is 6.7 points and the noise (standard error) is 1.8 points, so z ≈ **3.7** and the p-value is below .001. The gap is almost 4 times bigger than luck usually makes, so a jump this big would almost never happen by chance.
 
-- **What R gives you:** the gap is 6.7 points and the noise (standard error) is 1.8 points, so z ≈ **3.7** and the p-value is below .001.
-- **What this means:** the gap is almost 4 times bigger than luck usually makes, so a jump this big would almost never happen by chance.
 :::
 
 ::: {.qformula}

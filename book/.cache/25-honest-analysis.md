@@ -34,7 +34,7 @@ Each small choice splits the path. Two outcomes × two outlier rules × two cova
 
 
 
-![](figures/ch25-o18_p1-1.png)
+![The garden of forking paths: many analysis choices, many chances for a fluke.](figures/ch25-o18_p1-1.png)
 
 
 :::
@@ -76,7 +76,7 @@ An experiment: give every student a **random** "group" by coin flip, so groups t
 
 
 
-![](figures/ch25-o18_p2-1.png)
+![Testing 20 outcomes when nothing is going on: one or two look significant by chance.](figures/ch25-o18_p2-1.png)
 
 
 :::
@@ -114,7 +114,7 @@ We simulated 500 studies with **no** real effect, peeking after every 10 student
 
 
 
-![](figures/ch25-o18_p3-1.png)
+![Peeking at the data and stopping when p < .05 inflates false alarms.](figures/ch25-o18_p3-1.png)
 
 
 
@@ -204,7 +204,7 @@ $$NNT = \frac{1}{ARR}$$
 
 
 
-![](figures/ch25-o18_p5-1.png)
+![The same data drawn misleadingly (left) and honestly (right).](figures/ch25-o18_p5-1.png)
 
 
 
@@ -296,6 +296,7 @@ Here's what each part does:
 
 - `p.adjust(p, "holm")` and `p.adjust(p, "BH")` correct a set of p-values for running several tests. `rbind()` shows them as two rows.
 - The last lines compute the **relative** reduction (50%), the **absolute** reduction (1 percentage point) and the **number needed to treat** (100).
+
 :::
 
 ## Summary

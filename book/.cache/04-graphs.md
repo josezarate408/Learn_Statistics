@@ -178,7 +178,7 @@ Here `"#2f86b8"` is a **hex code**, a precise way to name a color (this one is a
 :::
 
 ::: {.qnote}
-**Watch out:** writing `aes(colour = "blue")` puts a fixed word inside `aes()`, so R treats "blue" as if it were a category in your data. You get a legend that says "blue" and, to add insult to injury, red dots.
+Be careful, though: writing `aes(colour = "blue")` puts a fixed word inside `aes()`, so R treats "blue" as if it were a category in your data. You get a legend that says "blue" and, to add insult to injury, red dots.
 :::
 ::: {.qnext}
 You can pick a shape and map variables onto it. Next: the full ggplot() recipe, including the summaries (stats) a geom can calculate for you.
@@ -366,7 +366,7 @@ First, `geom_jitter()` nudges each dot a tiny random distance (here up to 0.1 le
 :::
 
 ::: {.qnote}
-**Watch out:** jitter only moves the dots in the **picture**; it never changes your data. Keep the nudge small so every dot stays close to its true value.
+Be careful, though: jitter only moves the dots in the **picture**; it never changes your data. Keep the nudge small so every dot stays close to its true value.
 :::
 ::: {.qnext}
 Clear dots make honest scatterplots. Next: graphs for **one** number at a time, starting with the histogram, which shows a variable's shape.
@@ -527,7 +527,7 @@ The CRMHL curve sits further to the left, so CRMHL students tend to have lower s
 :::
 
 ::: {.qnote}
-**Watch out:** the y-axis ("density") is not a count of students, so don't read it as one. And `adjust =` controls how smooth the curve is, much like bin width: too smooth and you hide real detail.
+Be careful, though: the y-axis ("density") is not a count of students, so don't read it as one. And `adjust =` controls how smooth the curve is, much like bin width: too smooth and you hide real detail.
 :::
 ::: {.qnext}
 We've seen each group's whole spread. Next: graphs of group **means**, with error bars showing how sure we are of each mean.
@@ -569,7 +569,7 @@ The CRMHL bar is taller, and the two error bars don't overlap, which hints that 
 :::
 
 ::: {.qnote}
-**Watch out:** bars hide the data. These two bars look very different, yet the density plot on the previous page showed how much the groups overlap. Show the spread too, or show the dots.
+Be careful, though: bars hide the data. These two bars look very different, yet the density plot on the previous page showed how much the groups overlap. Show the spread too, or show the dots.
 :::
 
 ::: {.qstep}

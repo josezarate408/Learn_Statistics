@@ -49,7 +49,7 @@ Always **look** first. Each dot is one student: stigma across, willingness up.
 
 
 
-![](figures/ch05-n05_look-1.png)
+![Stigma and willingness to seek help for each student. The cloud slopes downhill.](figures/ch05-n05_look-1.png)
 
 
 
@@ -58,7 +58,9 @@ A scatterplot shows three things:
 - **Direction:** the cloud slopes **down**, so more stigma goes with less willingness (a **negative** relationship).
 - **Strength:** the dots form a loose cloud, not a tight line, so the link is moderate.
 - **Form:** roughly a straight line, not a curve.
-- **Think of it like…** two dancers. If one steps forward whenever the other steps forward, they move together (positive). If one steps back whenever the other steps forward, they move in opposite directions (negative). If their steps have nothing to do with each other, there's no relationship.
+
+Think of it like two dancers. If one steps forward whenever the other steps forward, they move together (positive). If one steps back whenever the other steps forward, they move in opposite directions (negative). If their steps have nothing to do with each other, there's no relationship.
+
 :::
 
 ::: {.qstep}
@@ -66,12 +68,14 @@ The three basic patterns:
 
 
 
-![](figures/ch05-n05_patterns-1.png)
+![Positive, no and negative relationships.](figures/ch05-n05_patterns-1.png)
 
 
 
 - **Reading the three panels:** in "Positive," higher x goes with higher y. In "None," the dots form a shapeless blob. In "Negative," higher x goes with lower y, like our stigma and willingness.
-- **Why it helps:** the number we build next (the correlation) only makes sense once you've seen which pattern you have, and that it's a straight line rather than a curve.
+
+This helps because the number we build next (the correlation) only makes sense once you've seen which pattern you have, and that it's a straight line rather than a curve.
+
 :::
 
 ::: {.qstep}
@@ -100,13 +104,15 @@ ggplot(u, aes(x, y)) + geom_point(alpha = 0.5, colour = purple) + labs(x = "X", 
 
 
 
-![](figures/ch05-n05_ushape-1.png)
+![A strong U-shaped pattern whose correlation is about zero.](figures/ch05-n05_ushape-1.png)
 
 
 
-- **What this means:** the dots follow a clear, tight U, yet the correlation is about −0.00, essentially **zero**.
+The dots follow a clear, tight U, yet the correlation is about −0.00, essentially **zero**.
+
 - **Why:** Pearson's r only measures **straight-line** togetherness. On the left half Y falls as X rises; on the right half Y rises. The two halves cancel out.
 - **The lesson:** r = 0 means "no straight-line relationship," not "no relationship." Look at the picture before you trust the number.
+
 :::
 ::: {.qnext}
 A scatterplot shows a relationship by eye. Next: how to turn that picture into a number, starting with the covariance.
@@ -139,6 +145,7 @@ Most cross-products here are negative, so overall the two variables move in **op
 
 - **Same signs** (both above, or both below average) → a **positive** cross-product.
 - **Opposite signs** → a **negative** cross-product.
+
 :::
 
 ::: {.qstep}
@@ -158,8 +165,8 @@ cov(cd$stigma_post, cd$help_intent)
 
 
 
-- **What this means:** it's negative, so most students who are above average on one are below average on the other.
-- **The problem:** its size depends on the **units**. Measure willingness on a 1–100 scale instead of 1–7 and the covariance gets much bigger, even though the relationship is exactly the same. **Think of it like…** comparing prices in different currencies: 100 yen and 100 dollars are the same number but very different amounts. The covariance has the same problem: its size depends on the units. So you can't tell whether −0.40 is strong or weak.
+It's negative, so most students who are above average on one are below average on the other. The problem is that its size depends on the **units**. Measure willingness on a 1–100 scale instead of 1–7 and the covariance gets much bigger, even though the relationship is exactly the same. **Think of it like…** comparing prices in different currencies: 100 yen and 100 dollars are the same number but very different amounts. The covariance has the same problem: its size depends on the units. So you can't tell whether −0.40 is strong or weak.
+
 :::
 
 ::: {.qformula}
@@ -195,9 +202,8 @@ To remove the units, divide the covariance by both standard deviations. That's *
 
 r = covariance ÷ (SD of stigma × SD of willingness) = −0.405 ÷ (0.715 × 1.295) = **−0.44**
 
-- **What this means:** it's the same relationship as the covariance, now on a fixed scale from **−1 to +1**. Think of r as a **togetherness score**: +1 = the two always move up together, −1 = one always goes down as the other goes up, 0 = no straight-line togetherness at all.
-- **Think of it like…** converting every price into one currency before comparing. Dividing by the standard deviations converts the covariance into a "universal currency" that doesn't depend on the units.
-- **Why it helps:** you can compare it across studies and units.
+It's the same relationship as the covariance, now on a fixed scale from **−1 to +1**. Think of r as a **togetherness score**: +1 = the two always move up together, −1 = one always goes down as the other goes up, 0 = no straight-line togetherness at all. Think of it like converting every price into one currency before comparing. Dividing by the standard deviations converts the covariance into a "universal currency" that doesn't depend on the units. This helps because you can compare it across studies and units.
+
 :::
 
 ::: {.qstep}
@@ -211,7 +217,7 @@ Reading *r*:
 
 
 
-![](figures/ch05-n05_rgrid-1.png)
+![What correlations from −0.9 to +0.9 look like.](figures/ch05-n05_rgrid-1.png)
 
 
 :::
@@ -334,6 +340,7 @@ You can calculate r by hand. Next: the routine for running a correlation analysi
 - base R: `cor()` and `cor.test()`;
 - **psych**: `corr.test()` for whole tables of correlations with p-values, plus `r.test()` and `biserial()`;
 - **ggplot2**: scatterplots.
+
 :::
 
 ::: {.qstep}
@@ -371,10 +378,8 @@ family_support           1.00
 
 
 
-**Reading the code:** `cd[, c(...)]` picks four columns from our data (`mhl_post` is mental health literacy after the program; `family_support` is how supported students feel at home). `cor()` correlates every pair, and `round(..., 2)` rounds to two decimals so the table is readable.
+In the code, `cd[, c(...)]` picks four columns from our data (`mhl_post` is mental health literacy after the program; `family_support` is how supported students feel at home). `cor()` correlates every pair, and `round(..., 2)` rounds to two decimals so the table is readable. Each cell is the correlation between its row and column. For example, find the `stigma_post` row and the `help_intent` column to read the correlation between them. The diagonal is 1 (each variable with itself), and the table is a mirror image across it. This helps because you see every relationship at once. `psych::corr.test()` adds a p-value for each.
 
-- **What this means:** each cell is the correlation between its row and column. For example, find the `stigma_post` row and the `help_intent` column to read the correlation between them. The diagonal is 1 (each variable with itself), and the table is a mirror image across it.
-- **Why it helps:** you see every relationship at once. `psych::corr.test()` adds a p-value for each.
 :::
 
 ::: {.qnote}
@@ -403,7 +408,7 @@ The **correlation**, written r, summarizes how two number variables move togethe
 
 
 
-![](figures/ch05-o05_p8-1.png)
+![Stigma and willingness to seek help, with the correlation between them.](figures/ch05-o05_p8-1.png)
 
 
 
@@ -419,7 +424,7 @@ The **correlation**, written r, summarizes how two number variables move togethe
 
 **Why not something else?** If one variable were a group (CRMHL vs control), we'd compare means with a t-test. If the data were very skewed or ranked, we'd use Spearman (Page 8).
 
-**Think of it like…** a dance-partner score: are two people moving in step? *r* (the correlation) says how in step, not who leads.
+Think of it like a dance-partner score: are two people moving in step? *r* (the correlation) says how in step, not who leads.
 :::
 
 ::: {.qnote}
@@ -434,7 +439,9 @@ Stigma and willingness to seek help: r = **−0.44**.
 
 - **What the sign means:** minus = as one goes up, the other goes down. Students with more stigma tend to be less willing.
 - **What the size means:** near 0 = no link; near ±1 = the dots form a tight line. −0.44 is a moderate link.
-- **Watch out:** a correlation shows that two things move together, not that one causes the other.
+
+Be careful, though: a correlation shows that two things move together, not that one causes the other.
+
 :::
 
 ::: {.qformula}
@@ -484,23 +491,13 @@ sample estimates:
 
 [Step 1 · What R gives you first: the correlation]{.qthree-s}
 
-R says *r* = −0.44.
-
-- **What this means:** as stigma goes up, willingness tends to go **down** (the minus sign), and the link is moderate (0 = none, ±1 = perfect).
-- **The problem:** "−0.44" isn't a unit anyone uses. Is that a lot or a little?
+R says *r* = −0.44. As stigma goes up, willingness tends to go **down** (the minus sign), and the link is moderate (0 = none, ±1 = perfect). The problem is that "−0.44" isn't a unit anyone uses. Is that a lot or a little?
 
 [Step 2 · Translate to shared spread: *r*²]{.qthree-s}
 
-Square it: −0.44 × −0.44 = 0.19.
+Square it: −0.44 × −0.44 = 0.19. About 19% of the differences in willingness go along with differences in stigma. This helps because a percentage is easier to picture: a real link, but most of what makes students willing lies elsewhere.
 
-- **What this means:** about 19% of the differences in willingness go along with differences in stigma.
-- **Why it helps:** a percentage is easier to picture: a real link, but most of what makes students willing lies elsewhere.
-
-[Step 3 · Translate to plain words]{.qthree-s}
-
-- **What this means:** students who hold more stigma tend to be less willing to seek help, and the p-value (< .001) says the link is too strong to be luck.
-- **Why it helps:** this is the sentence you'd tell a teacher.
-- **Watch out:** a correlation doesn't show that stigma **causes** lower willingness (Chapter 24).
+[Step 3 · Translate to plain words]{.qthree-s} Students who hold more stigma tend to be less willing to seek help, and the p-value (< .001) says the link is too strong to be luck. This is the sentence you'd tell a teacher. Be careful, though: a correlation doesn't show that stigma **causes** lower willingness (Chapter 24).
 
 :::
 <!--/THREE-->
@@ -542,13 +539,16 @@ We have r for our sample. Next: could a correlation this big be luck? The p-valu
 ::: {.qstep}
 **The significance of r.** Could a correlation of −0.44 happen by luck if stigma and willingness were really unrelated?
 
-**Think of it like…** flipping a coin 10 times and getting 7 heads. Is the coin unfair, or was that luck? Even if stigma and willingness had **no** relationship at all among all students, a sample would rarely show exactly r = 0; it would wobble a bit above or below by chance. The test asks: is our r bigger than that wobble?
+Think of it like flipping a coin 10 times and getting 7 heads. Is the coin unfair, or was that luck? Even if stigma and willingness had **no** relationship at all among all students, a sample would rarely show exactly r = 0; it would wobble a bit above or below by chance. The test asks: is our r bigger than that wobble?
 
 R turns *r* into a **t-test value** (a signal-to-noise ratio, Chapter 9): t = r × √(n − 2) ÷ √(1 − r²) = **−11.24**, with 533 degrees of freedom.
 
 - **Reading the formula in words:** bigger correlations (r) and more students (n) both make t bigger. The **degrees of freedom** (n − 2) are roughly the amount of independent information: we lose 2 because the calculation uses the two means.
-- **What this means:** the correlation is about 11 times bigger than luck usually makes.
+
+The correlation is about 11 times bigger than luck usually makes.
+
 - **Translate to the p-value:** < .001. A correlation this strong would almost never appear by chance in 535 students.
+
 :::
 
 ::: {.qformula}
@@ -596,8 +596,8 @@ sample estimates:
 - `95 percent confidence interval`: the range of believable values for the true correlation.
 - `cor`: the correlation in our sample, r.
 
-- **What this means:** the true correlation is very likely between −0.50 and −0.37: clearly negative, and moderate.
-- **Why it helps:** the interval shows how precisely we know *r*. With fewer students it would be much wider.
+The true correlation is very likely between −0.50 and −0.37: clearly negative, and moderate. This helps because the interval shows how precisely we know *r*. With fewer students it would be much wider.
+
 :::
 ::: {.qnext}
 The correlation is real, not luck. Next: an important warning: real doesn't mean that one variable **causes** the other.
@@ -610,10 +610,10 @@ The correlation is real, not luck. Next: an important warning: real doesn't mean
 
 :::: {.qpage}
 ::: {.qstep}
-Ice cream sales and drownings rise and fall together. Does ice cream cause drowning? No: **hot weather** brings more ice cream **and** more swimming.
+Ice cream sales and drownings rise and fall together. Does ice cream cause drowning? No: **hot weather** brings more ice cream **and** more swimming. A correlation shows that two things move together, never **why**.
 
-- **What this means:** a correlation shows that two things move together, never **why**.
 - **Causation** means changing one thing would actually change the other. A correlation alone can't show that.
+
 :::
 
 ::: {.qstep}
@@ -621,7 +621,9 @@ Two reasons a correlation can mislead:
 
 - **The third-variable problem:** something else drives both. Maybe students with supportive families have less stigma **and** more willingness.
 - **Direction of causality:** even if one causes the other, the correlation can't say which way. Does stigma lower willingness, or does being unwilling to seek help feed stigma?
-- **Why it matters:** to claim a cause you need a design that rules these out, like **randomly assigning** schools to the program (letting chance decide which schools get it, so the two groups start out alike). Chapter 24 covers this in depth.
+
+This matters because to claim a cause you need a design that rules these out, like **randomly assigning** schools to the program (letting chance decide which schools get it, so the two groups start out alike). Chapter 24 covers this in depth.
+
 :::
 
 ::: {.qnote}
@@ -650,7 +652,7 @@ Keep cause and correlation apart. Pearson's r also assumes roughly normal data i
 
 **A tiny example:** scores of 2, 5, 9 and 100 become ranks 1, 2, 3 and 4. The 100 is simply "4th": it no longer counts as 90 points bigger than the next score.
 
-**Think of it like…** a race result. Ranks record who finished 1st, 2nd and 3rd, not by how many seconds. A runner who finishes an hour behind is still just "last."
+Think of it like a race result. Ranks record who finished 1st, 2nd and 3rd, not by how many seconds. A runner who finishes an hour behind is still just "last."
 
 In the code, `method = "spearman"` switches to Spearman, and `exact = FALSE` tells R to use a quick approximation for the p-value, which is needed when several students share the same score (ties):
 
@@ -676,8 +678,8 @@ sample estimates:
 
 
 
-- **What this means:** *r*~s~ = −0.41, very close to Pearson's −0.44.
-- **Why it helps:** ranks ignore exact distances, so outliers and skew can't pull it around, and it catches any steady up-or-down pattern, not just straight lines. When Pearson and Spearman agree, as here, a curve or outlier isn't distorting things.
+*r*~s~ = −0.41, very close to Pearson's −0.44. This helps because ranks ignore exact distances, so outliers and skew can't pull it around, and it catches any steady up-or-down pattern, not just straight lines. When Pearson and Spearman agree, as here, a curve or outlier isn't distorting things.
+
 :::
 
 ::: {.qstep}
@@ -697,8 +699,10 @@ cor(cd$stigma_post, cd$help_intent, method = "kendall")
 
 
 
-- **What this means:** τ = −0.32. Kendall's values are naturally smaller than Pearson's or Spearman's, so don't compare them directly.
+Τ = −0.32. Kendall's values are naturally smaller than Pearson's or Spearman's, so don't compare them directly.
+
 - **When to use it:** small samples with many tied scores (like rating scales). Run it with `cor.test(..., method = "kendall")`.
+
 :::
 
 ::: {.qnote}
@@ -725,7 +729,7 @@ The usual confidence interval for *r* assumes roughly normal data. The **bootstr
 
 **What "resample with replacement" means:** imagine each student's two scores on a slip of paper in a hat. Draw a slip, write it down, **put it back**, and repeat until you have as many slips as students. Some students get drawn twice, some not at all. That new pretend sample gives a slightly different r. Do it 2,000 times and you see how much r wobbles.
 
-**Think of it like…** pulling yourself up by your own bootstraps: you use only your own data to judge how uncertain your answer is, with no formula.
+Think of it like pulling yourself up by your own bootstraps: you use only your own data to judge how uncertain your answer is, with no formula.
 
 **Reading the code:**
 
@@ -759,13 +763,14 @@ quantile(boot_r, c(0.025, 0.975))
 ::: {.qstep}
 
 
-![](figures/ch05-n05_bootplot-1.png)
+![Correlations from 2,000 bootstrap samples. The dashed lines mark the middle 95%.](figures/ch05-n05_bootplot-1.png)
 
 
 
 - **Reading the graph:** each bar counts how many of the 2,000 pretend samples gave an r in that range. The dashed orange lines mark the middle 95%.
-- **What this means:** the bootstrap interval, −0.51 to −0.36, almost matches the formula's −0.50 to −0.37.
-- **Why it helps:** when the data are skewed or the sample is small, the bootstrap still gives an honest range, and it works for Spearman and Kendall too.
+
+The bootstrap interval, −0.51 to −0.36, almost matches the formula's −0.50 to −0.37. This helps because when the data are skewed or the sample is small, the bootstrap still gives an honest range, and it works for Spearman and Kendall too.
+
 :::
 ::: {.qnext}
 So far both variables were numbers. Next: what to do when one of them is a two-group category.
@@ -782,6 +787,7 @@ What if one variable has only **two** categories?
 
 - A **true** two-category variable, like condition (CRMHL or control), uses the **point-biserial** correlation, *r*~pb~.
 - A two-category variable made by **cutting** a continuous scale, like "willing" (5 or more) vs "not willing," uses the **biserial** correlation, *r*~b~.
+
 :::
 
 ::: {.qstep}
@@ -811,8 +817,10 @@ sample estimates:
 
 
 
-- **What this means:** *r*~pb~ = 0.23: being in a CRMHL school goes with higher willingness.
+*r*~pb~ = 0.23: being in a CRMHL school goes with higher willingness.
+
 - **A useful fact:** this test gives exactly the same p-value as the Student's t-test comparing the two groups (Chapter 12). They're the same analysis, written two ways.
+
 :::
 
 ::: {.qstep}
@@ -847,11 +855,8 @@ psych::biserial(cd$stigma_post, willing)   # biserial: corrected
 
 
 
-**Reading the code:** `cd$help_intent >= 5` labels each student TRUE (willingness 5 or more) or FALSE. The second line correlates stigma with that yes/no split the ordinary way; the third uses the **psych** package's `biserial()` to correct it.
+In the code, `cd$help_intent >= 5` labels each student TRUE (willingness 5 or more) or FALSE. The second line correlates stigma with that yes/no split the ordinary way; the third uses the **psych** package's `biserial()` to correct it. Think of it like describing the weather as only "hot" or "cold" instead of giving the temperature: you lose detail, so relationships look weaker than they are. −0.32 becomes −0.40, close to the full-scale correlation of −0.44. Be careful, though: better still, don't cut continuous scales in the first place; you lose information and power.
 
-- **Think of it like…** describing the weather as only "hot" or "cold" instead of giving the temperature: you lose detail, so relationships look weaker than they are.
-- **What this means:** −0.32 becomes −0.40, close to the full-scale correlation of −0.44.
-- **Watch out:** better still, don't cut continuous scales in the first place; you lose information and power.
 :::
 ::: {.qnext}
 We can now correlate almost anything. Next: how to tell whether two correlations really differ from each other.
@@ -901,10 +906,8 @@ Test of difference between two independent correlations
 
 
 
-**Reading the code:** `split(cd, cd$condition)` splits the data into a control part and a CRMHL part; `sapply(..., function(x) cor(...))` computes the correlation inside each part. `table()` counts the students in each condition. `psych::r.test()` then tests whether the two correlations differ, given each one's sample size (`n`, `n2`) and value (`r12`, `r34`).
+In the code, `split(cd, cd$condition)` splits the data into a control part and a CRMHL part; `sapply(..., function(x) cor(...))` computes the correlation inside each part. `table()` counts the students in each condition. `psych::r.test()` then tests whether the two correlations differ, given each one's sample size (`n`, `n2`) and value (`r12`, `r34`). −0.42 in control and −0.38 in CRMHL. The test (which uses Fisher's z) gives z = 0.64, p-value = 0.52: no evidence they differ. This helps because the relationship holds about equally in both kinds of school.
 
-- **What this means:** −0.42 in control and −0.38 in CRMHL. The test (which uses Fisher's z) gives z = 0.64, p-value = 0.52: no evidence they differ.
-- **Why it helps:** the relationship holds about equally in both kinds of school.
 :::
 
 ::: {.qstep}
@@ -930,8 +933,10 @@ Test of difference between two correlated  correlations
 
 
 
-- **What this means:** the stigma link (−0.44) and the knowledge link (0.43) are almost equally strong in size, and the test (t = 0.10) finds no difference.
+The stigma link (−0.44) and the knowledge link (0.43) are almost equally strong in size, and the test (t = 0.10) finds no difference.
+
 - **Note:** we compared their **sizes**, so we flipped stigma's sign; the code uses `abs()` and `-r_sk` to do that.
+
 :::
 ::: {.qnext}
 Last page: how big a correlation is (its effect size) and how to write it up in APA style.
@@ -962,11 +967,8 @@ So −0.44 is a **medium-to-large** relationship.
 :::
 
 ::: {.qstep}
-**r² (the coefficient of determination)** is simply r multiplied by itself: = −0.44² = **0.19**.
+**r² (the coefficient of determination)** is simply r multiplied by itself: = −0.44² = **0.19**. About 19% of the differences in willingness go along with differences in stigma; the other 81% come from everything else. Think of it like a pie chart of all the differences in willingness between students. r² is the slice that lines up with stigma; the rest of the pie is everything else (family, friends, past experiences). Be careful, though: "goes along with," not "is caused by."
 
-- **What this means:** about 19% of the differences in willingness go along with differences in stigma; the other 81% come from everything else.
-- **Think of it like…** a pie chart of all the differences in willingness between students. r² is the slice that lines up with stigma; the rest of the pie is everything else (family, friends, past experiences).
-- **Watch out:** "goes along with," not "is caused by."
 :::
 
 ::: {.qstep}

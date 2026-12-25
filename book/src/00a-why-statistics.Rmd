@@ -32,7 +32,7 @@ Researchers noticed the **best**-scoring schools were mostly **small**. Break bi
 ::: {.qstep}
 Here are 500 made-up schools where size makes **no difference at all**: every student has the same chance of a high score.
 
-```{r o01_p1, echo=FALSE}
+```{r o01_p1, echo=FALSE, fig.cap="Average scores of schools of different sizes. The smallest schools land at both extremes, by chance alone."}
 ggplot(schools, aes(size, avg)) + geom_point(colour = blue, alpha = 0.6) + geom_hline(yintercept = 70, linetype = 2) +
   lab(300, 75.5, "small schools swing\nhigh AND low", red, 4.3, hjust = 0) + arr(290, 75.5, 60, 75.6, red, 0.2) +
   labs(x = "Students in the school", y = "School's average score")
@@ -95,7 +95,7 @@ Fair rules protect us from our biases. Next, a puzzle where even accurate number
 ::: {.qstep}
 Westfield graduates **78%** of its students; Eastbrook only **70%**. Westfield is better, right? Look inside the groups:
 
-```{r o01_p3, echo=FALSE}
+```{r o01_p3, echo=FALSE, fig.cap="Graduation rates overall and within each group: the pattern reverses once groups are separated (Simpson's paradox)."}
 d3 <- rbind(grad[, c("school", "group", "rate")], data.frame(school = c("Westfield", "Eastbrook"), group = "Overall", rate = c(78, 70)))
 d3$group <- factor(d3$group, levels = c("Learning English", "Fluent in English", "Overall"), labels = c("Learning\nEnglish", "Fluent in\nEnglish", "Overall"))
 ggplot(d3, aes(group, rate, fill = school)) + geom_col(position = "dodge", width = 0.7) +
@@ -185,7 +185,7 @@ Almost every study: **1** ask a focused question, **2** collect data from a samp
 ::: {.qstep}
 Step 4 catches beginners. A wiggly curve (orange) hugs the 10 students it learned from, then misses badly on new students. The simple line (blue) holds up:
 
-```{r o01_p5, echo=FALSE, fig.width=6.2, fig.height=3}
+```{r o01_p5, echo=FALSE, fig.width=6.2, fig.height=3, fig.cap="A model that fits every wiggle of the data (overfitting) versus a simple line."}
 set.seed(5); mk <- function(n) { x <- runif(n, 1, 7); data.frame(x, y = 2 + 0.5 * x + rnorm(n, 0, 0.8)) }
 tr <- mk(10); te <- mk(60); wig <- lm(y ~ poly(x, 7), data = tr); lin <- lm(y ~ x, data = tr)
 g <- data.frame(x = seq(min(tr$x), max(tr$x), length.out = 200)); g$wig <- predict(wig, g); g$lin <- predict(lin, g)
@@ -228,7 +228,7 @@ Even a good plan can be fooled by luck. Next, what happens when only the lucky s
 ::: {.qstep}
 A program truly helps a **little** (0.2 SD). 1,000 small teams test it. Only the lucky ones reach "significance" and get published:
 
-```{r o01_p6, echo=FALSE}
+```{r o01_p6, echo=FALSE, fig.cap="Estimated effects from many small studies. Only the lucky, exaggerated ones reach significance and get published."}
 d6 <- data.frame(est, sig = ifelse(sig, "published", "file drawer"))
 ggplot(d6, aes(est, fill = sig)) + geom_histogram(binwidth = 0.08, colour = cream) + geom_vline(xintercept = 0.2, linetype = 2) +
   scale_fill_manual(values = c(`file drawer` = grey, published = orange), name = NULL) + lab(0.25, 95, "true effect", size = 4, hjust = 0) +
@@ -331,6 +331,7 @@ Here's what each part does:
 - `data.frame()` builds a table; each `name = values` pair is one column. `rep(x, each = 2)` repeats each value twice.
 - `grad$rate <- ...` adds a new column: the graduation percentage, rounded with `round()`.
 - Typing `grad` on its own prints the table.
+
 :::
 
 ## Summary

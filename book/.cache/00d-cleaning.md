@@ -559,7 +559,7 @@ Last page: screen the clean data for outliers and missing values.
 
 
 
-![](figures/ch00d-o07_p9-1.png)
+![Screening reaction times for outliers.](figures/ch00d-o07_p9-1.png)
 
 
 :::

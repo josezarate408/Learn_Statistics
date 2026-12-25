@@ -40,23 +40,25 @@ Y <- as.matrix(md[, c("stigma_post", "mhl_post", "help_intent")])
 ::: {.qstep}
 **Where we're going.** Every test so far had **one** outcome. But the program might change several things at once: stigma, mental health knowledge and willingness to seek help. **MANOVA** (multivariate analysis of variance; "multivariate" = several outcome variables) compares groups on all of them **together**.
 
-**Think of it like…** judging a decathlete. You could compare athletes event by event, but some athletes are good all-rounders: no single event stands out, yet together they add up. MANOVA looks at the whole set at once.
+Think of it like judging a decathlete. You could compare athletes event by event, but some athletes are good all-rounders: no single event stands out, yet together they add up. MANOVA looks at the whole set at once.
 
 **When to use MANOVA:** when you have **several outcomes** that are conceptually related, and a theory about how groups differ on them.
 
 - **Why not separate ANOVAs?** Three ANOVAs at .05 give a much higher chance of at least one false alarm, and they ignore how the outcomes go together. MANOVA can detect a difference that lies in the **combination** of outcomes even when no single outcome shows it clearly.
+
 :::
 
 ::: {.qstep}
 **Similarities to ANOVA:** groups are compared; between-group spread is compared with within-group spread. **Differences:** the "spread" is now a set of **matrices**, because it includes how the outcomes **co-vary**:
 
-**Reading the code:** `Y` holds the three outcomes as columns; `cor(Y)` shows how they correlate with each other.
+In the code, `Y` holds the three outcomes as columns; `cor(Y)` shows how they correlate with each other.
 
 ```{r n21_cor}
 round(cor(Y), 2)
 ```
 
-- **What this means:** stigma, knowledge and willingness are moderately related (for example, stigma and willingness at `r f(cor(Y)[1, 3])`). MANOVA uses those relationships.
+Stigma, knowledge and willingness are moderately related (for example, stigma and willingness at `r f(cor(Y)[1, 3])`). MANOVA uses those relationships.
+
 :::
 
 ::: {.qstep}
@@ -65,6 +67,7 @@ round(cor(Y), 2)
 - Choose outcomes from **theory**; don't throw in everything you measured.
 - Outcomes that are very highly correlated (above about .9) add nothing new; outcomes that are unrelated are better analyzed separately.
 - A significant MANOVA says the groups differ somehow; you still need follow-ups to say **how**.
+
 :::
 ::: {.qnext}
 MANOVA tests several outcomes together. Next: how it does that, under the hood.
@@ -91,6 +94,7 @@ MANOVA tests several outcomes together. Next: how it does that, under the hood.
 
 - the **diagonal** holds each outcome's sum of squares (its spread), exactly as in ANOVA;
 - the **off-diagonal** cells hold cross-products: how two outcomes vary **together**.
+
 :::
 
 ::: {.qstep}
@@ -103,20 +107,24 @@ round(summary(mv)$SS$Residuals, 0)  # E: the error (within-group) SSCP
 ```
 
 - **H** (hypothesis) is the between-group version of SS~M~; **E** (error) is the within-group version of SS~R~.
-- **What this means:** just as F compares the spread explained by the groups (SS~M~) with the leftover spread (SS~R~), MANOVA compares H with E. Same signal ÷ noise idea, just with several outcomes at once.
+
+Just as F compares the spread explained by the groups (SS~M~) with the leftover spread (SS~R~), MANOVA compares H with E. Same signal ÷ noise idea, just with several outcomes at once.
+
 :::
 
 ::: {.qstep}
 **The principle of the MANOVA test statistic.** You can't divide one matrix by another, so MANOVA uses the matrix equivalent: **HE^−1^**. Its **eigenvalues** summarize how big the group differences are along each underlying dimension (a **variate**: a weighted combination of the outcomes).
 
-**Think of it like…** looking at a crowd from different angles. From one angle the two groups stand clearly apart; from another they're all mixed together. Each eigenvalue says how far apart the groups look from one angle (one variate). A big eigenvalue = an angle where the groups separate well.
+Think of it like looking at a crowd from different angles. From one angle the two groups stand clearly apart; from another they're all mixed together. Each eigenvalue says how far apart the groups look from one angle (one variate). A big eigenvalue = an angle where the groups separate well.
 
 ```{r n21_eig}
 Re(eigen(solve(summary(mv)$SS$Residuals) %*% summary(mv)$SS$grp)$values)
 ```
 
-- **What this means:** one large eigenvalue (`r f(Re(eigen(solve(summary(mv)$SS$Residuals) %*% summary(mv)$SS$grp)$values)[1], 3)`) and two near zero: the groups differ along essentially **one** combination of the outcomes.
+One large eigenvalue (`r f(Re(eigen(solve(summary(mv)$SS$Residuals) %*% summary(mv)$SS$grp)$values)[1], 3)`) and two near zero: the groups differ along essentially **one** combination of the outcomes.
+
 - **Calculating MANOVA by hand** means building H and E from each person's deviations, exactly as above; R does the arithmetic.
+
 :::
 ::: {.qnext}
 Next: the practical side: its assumptions, and which of its four test statistics to report.
@@ -149,7 +157,8 @@ Next: the practical side: its assumptions, and which of its four test statistics
 rstatix::box_m(md[, c("stigma_post", "mhl_post", "help_intent")], md$grp)
 ```
 
-- **What this means:** p-value = `r f(rstatix::box_m(md[, c("stigma_post", "mhl_post", "help_intent")], md$grp)$p.value, 2)`: no evidence the covariance matrices differ. (Box's M is very sensitive in big samples, so many use p < .001 as the warning level.)
+P-value = `r f(rstatix::box_m(md[, c("stigma_post", "mhl_post", "help_intent")], md$grp)$p.value, 2)`: no evidence the covariance matrices differ. (Box's M is very sensitive in big samples, so many use p < .001 as the warning level.)
+
 :::
 
 ::: {.qstep}
@@ -162,7 +171,9 @@ sapply(c("Pillai", "Wilks", "Hotelling-Lawley", "Roy"), function(t) round(summar
 - **Pillai's trace:** the most **robust**, especially with unequal groups or wobbly assumptions. A good default.
 - **Wilks's lambda:** the classic; the share of variance **not** explained (smaller = bigger effect).
 - **Hotelling's trace** and **Roy's largest root:** Roy's is most powerful when the groups differ along a **single** dimension (as here), but least robust.
-- **What this means:** all four agree here: the groups differ (p-value < .001).
+
+All four agree here: the groups differ (p-value < .001).
+
 :::
 
 ::: {.qstep}
@@ -192,7 +203,8 @@ Next: running MANOVA in R.
 aggregate(cbind(stigma_post, mhl_post, help_intent) ~ grp, data = md, function(x) round(mean(x), 2))
 ```
 
-- **What this means:** CRMHL groups have lower stigma, more knowledge and more willingness than control groups.
+CRMHL groups have lower stigma, more knowledge and more willingness than control groups.
+
 :::
 
 ::: {.qstep}
@@ -203,9 +215,10 @@ mv <- manova(cbind(stigma_post, mhl_post, help_intent) ~ grp, data = md)
 summary(mv, test = "Pillai")
 ```
 
-- **Reading the output:** `Pillai` is the test statistic (from 0 to the number of outcomes; bigger = more separation), `approx F` turns it into an F-test value, `num Df` and `den Df` are its degrees of freedom, and `Pr(>F)` is the p-value.
-- **What this means:** Pillai's trace V = `r f(summary(mv, test = "Pillai")$stats[1, 2], 3)`, F(`r summary(mv)$stats[1, 4]`, `r summary(mv)$stats[1, 5]`) = `r f(summary(mv)$stats[1, 3])`, p-value < .001: the groups differ on the combination of outcomes.
+In the output, `Pillai` is the test statistic (from 0 to the number of outcomes; bigger = more separation), `approx F` turns it into an F-test value, `num Df` and `den Df` are its degrees of freedom, and `Pr(>F)` is the p-value. Pillai's trace V = `r f(summary(mv, test = "Pillai")$stats[1, 2], 3)`, F(`r summary(mv)$stats[1, 4]`, `r summary(mv)$stats[1, 5]`) = `r f(summary(mv)$stats[1, 3])`, p-value < .001: the groups differ on the combination of outcomes.
+
 - **Setting contrasts:** as in ANOVA, set contrasts on `grp` before fitting to test planned comparisons across all outcomes at once.
+
 :::
 
 ::: {.qstep}
@@ -215,7 +228,8 @@ summary(mv, test = "Pillai")
 summary.aov(mv)
 ```
 
-- **What this means:** each outcome differs across groups on its own too. Apply a correction (for example Bonferroni: .05 ÷ 3) when judging these.
+Each outcome differs across groups on its own too. Apply a correction (for example Bonferroni: .05 ÷ 3) when judging these.
+
 :::
 ::: {.qnext}
 The groups differ on the outcomes together. Last page: discriminant analysis shows **how**.
@@ -230,9 +244,9 @@ The groups differ on the outcomes together. Last page: discriminant analysis sho
 ::: {.qstep}
 **Discriminant analysis** ("discriminate" = tell apart) flips the question: which **weighted combination** of the outcomes best separates the groups? Each combination is a **discriminant function**.
 
-**Think of it like…** a recipe for a single "separation score": take this much stigma, minus that much knowledge, plus a pinch of willingness. The recipe is chosen to push the groups' scores as far apart as possible.
+Think of it like a recipe for a single "separation score": take this much stigma, minus that much knowledge, plus a pinch of willingness. The recipe is chosen to push the groups' scores as far apart as possible.
 
-**Reading the code:** `MASS::lda()` runs linear discriminant analysis, predicting group from the three outcomes. `da$scaling` shows each function's recipe (the weight on each outcome). `da$svd^2 / sum(da$svd^2)` is the share of the total separation each function provides.
+In the code, `MASS::lda()` runs linear discriminant analysis, predicting group from the three outcomes. `da$scaling` shows each function's recipe (the weight on each outcome). `da$svd^2 / sum(da$svd^2)` is the share of the total separation each function provides.
 
 ```{r n21_lda}
 da <- MASS::lda(grp ~ stigma_post + mhl_post + help_intent, data = md)
@@ -242,10 +256,10 @@ round(da$svd^2 / sum(da$svd^2), 3)    # share of separation per function
 :::
 
 ::: {.qstep}
-- **What this means:** the first function does almost all the work (`r pc(da$svd[1]^2 / sum(da$svd^2), 0)` of the separation). Its biggest weights are on **stigma** (positive) and **knowledge** (negative): it's essentially a "high stigma, low knowledge" dimension, with control groups at the high end.
-- **Why it helps:** instead of three separate results, you learn that the groups differ mainly along **one combined dimension**.
 
-```{r n21_ldplot, echo=FALSE, fig.height=2.6}
+The first function does almost all the work (`r pc(da$svd[1]^2 / sum(da$svd^2), 0)` of the separation). Its biggest weights are on **stigma** (positive) and **knowledge** (negative): it's essentially a "high stigma, low knowledge" dimension, with control groups at the high end. This helps because instead of three separate results, you learn that the groups differ mainly along **one combined dimension**.
+
+```{r n21_ldplot, echo=FALSE, fig.height=2.6, fig.cap="Scores on the first discriminant function for the four groups."}
 ldp <- data.frame(LD1 = predict(da)$x[, 1], grp = md$grp)
 ggplot(ldp, aes(LD1, fill = grp)) + geom_density(alpha = 0.4) + labs(x = "Discriminant function 1 (high = more stigma, less knowledge)", y = NULL, fill = NULL) +
   scale_fill_manual(values = c(grey, "#5d6873", blue, orange)) + theme(legend.position = "bottom") + guides(fill = guide_legend(nrow = 2))

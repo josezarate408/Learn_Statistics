@@ -57,10 +57,8 @@ Chapter 26 said to respect the design. Our design has students inside schools, s
 :::
 
 ::: {.qstep}
-Every school is entirely one condition.
+Every school is entirely one condition. For the program, we really have **20** randomized units, not 600. This matters because treating 600 students as independent would make us far too confident.
 
-- **What this means:** for the program, we really have **20** randomized units, not 600.
-- **Why it matters:** treating 600 students as independent would make us far too confident.
 :::
 
 ::: {.qnote}
@@ -94,16 +92,14 @@ Each school's average stigma (with 95% CI (confidence interval)). Schools differ
 
 
 
-![](figures/ch27-o20_p2-1.png)
+![Mean stigma in each of the 20 schools.](figures/ch27-o20_p2-1.png)
 
 
 :::
 
 ::: {.qstep}
-The **intraclass correlation** (ICC (intraclass correlation)) is the share of all the spread that lies **between** schools. Ours: **ICC = 0.054**.
+The **intraclass correlation** (ICC (intraclass correlation)) is the share of all the spread that lies **between** schools. Ours: **ICC = 0.054**. About 5% of the differences in stigma come from which school a student attends. This matters because even a small ICC adds up when each school has 30 students (next page).
 
-- **What this means:** about 5% of the differences in stigma come from which school a student attends.
-- **Why it matters:** even a small ICC adds up when each school has 30 students (next page).
 :::
 
 ::: {.qformula}
@@ -141,7 +137,8 @@ The ICC (intraclass correlation) is small. Next: why it still matters.
 ::: {.qstep}
 30 schoolmates partly **echo** each other. The **design effect** measures how much that costs: DEFF = 1 + (students per school − 1) × ICC (intraclass correlation) = 1 + 29 × 0.054 = **2.58**
 
-- **What this means:** clustering makes the uncertainty about 2.6 times bigger (in variance) than it would be with independent students.
+Clustering makes the uncertainty about 2.6 times bigger (in variance) than it would be with independent students.
+
 :::
 
 ::: {.qformula}
@@ -160,14 +157,11 @@ $$n_{\text{eff}} = \frac{n}{DEFF}$$
 :::
 
 ::: {.qstep}
-Divide your sample by it to get the **effective sample size**.
-
-- **What this means:** 600 clustered students carry about as much information as **233** independent ones.
-- **Why it helps:** it shows, in students, what ignoring schools would hide.
+Divide your sample by it to get the **effective sample size**. 600 clustered students carry about as much information as **233** independent ones. This helps because it shows, in students, what ignoring schools would hide.
 
 
 
-![](figures/ch27-o20_p3-1.png)
+![Clustered students carry less information than the same number of independent students.](figures/ch27-o20_p3-1.png)
 
 
 
@@ -199,6 +193,7 @@ Ignoring schools makes us overconfident. Next: what multilevel models offer, and
 - **Missing data are fine:** a student missing one time point still contributes the others.
 - **Questions at several levels:** how much do schools differ? Does a predictor matter more in some schools?
 - **No sphericity assumption** for repeated measures (Chapter 17).
+
 :::
 
 ::: {.qstep}
@@ -207,8 +202,8 @@ Ignoring schools makes us overconfident. Next: what multilevel models offer, and
 - A **fixed** coefficient is one number for everyone: "the program lowers stigma by 0.42 points."
 - A **random** coefficient is allowed to **vary across groups**, and the model estimates how much it varies:
   - a **random intercept:** each school has its own starting level;
-  - a **random slope:** each school has its own effect of a predictor.
-- **What this means:** random effects describe the **spread** across schools, not each school separately. The model estimates one number for "how much do schools typically differ," instead of 20 separate school effects. Think of a fixed effect as the average route for a delivery company and the random effect as how much each driver's route usually differs from it.
+  - a **random slope:** each school has its own effect of a predictor. Random effects describe the **spread** across schools, not each school separately. The model estimates one number for "how much do schools typically differ," instead of 20 separate school effects. Think of a fixed effect as the average route for a delivery company and the random effect as how much each driver's route usually differs from it.
+
 :::
 
 ::: {.qstep}
@@ -216,7 +211,9 @@ Ignoring schools makes us overconfident. Next: what multilevel models offer, and
 
 - **Level 1 (students):** stigma~ij~ = b~0j~ + b~1~ × CRMHL~j~ + error~ij~
 - **Level 2 (schools):** b~0j~ = γ~00~ + u~0j~, where u~0j~ is school *j*'s bump up or down.
-- **What this means:** each school's intercept is the overall intercept plus its own random deviation. In plain words: every school starts from the overall average, then gets nudged up or down by its own amount.
+
+Each school's intercept is the overall intercept plus its own random deviation. In plain words: every school starts from the overall average, then gets nudged up or down by its own amount.
+
 :::
 ::: {.qnext}
 Next: the multilevel model itself, fitted to our data.
@@ -233,12 +230,12 @@ A multilevel model lets **each school have its own starting level** (a **random 
 
 
 
-![](figures/ch27-o20_p4-1.png)
+![A multilevel model: each school gets its own starting level.](figures/ch27-o20_p4-1.png)
 
 
 
-- **What this means:** each blue line is a school: same slope, different starting height.
-- **Why it helps:** the model knows which students share a school.
+Each blue line is a school: same slope, different starting height. This helps because the model knows which students share a school.
+
 :::
 
 ::: {.qwhy}
@@ -298,22 +295,21 @@ Compare ordinary regression (which pretends students are independent) with the m
 
 
 
-![](figures/ch27-o20_p5-1.png)
+![The program effect from an ordinary regression and from a multilevel model.](figures/ch27-o20_p5-1.png)
 
 
 :::
 
 ::: {.qstep}
-The estimate barely changes (−0.42 vs −0.42), but the **standard error grows** from 0.06 to 0.09.
+The estimate barely changes (−0.42 vs −0.42), but the **standard error grows** from 0.06 to 0.09. The program effect is the same size; we're just more honest about how sure we are.
 
-- **What this means:** the program effect is the same size; we're just more honest about how sure we are.
 - **The problem it fixes:** the ordinary analysis was **overconfident**.
+
 :::
 
 ::: {.qstep}
-And the real comparison is 20 schools, so the test has about 18 degrees of freedom: t(18) = −4.60, p-value below .001.
+And the real comparison is 20 schools, so the test has about 18 degrees of freedom: t(18) = −4.60, p-value below .001. Still clearly significant, now honestly so.
 
-- **What this means:** still clearly significant, now honestly so.
 :::
 
 ::: {.qread}
@@ -356,20 +352,13 @@ conditionCRMHL   -0.424      0.092  -4.604
 
 `lmer()` gives `conditionCRMHL` = **−0.42** with SE (standard error) **0.092**.
 
-- **What this means:** the program effect is the same size as before (about 0.42 points lower stigma).
-- **The problem:** why is the SE (standard error) bigger than ordinary regression's (0.058)?
+The program effect is the same size as before (about 0.42 points lower stigma). The problem is that why is the SE (standard error) bigger than ordinary regression's (0.058)?
 
 [Step 2 · Translate the bigger SE: schoolmates are alike]{.qthree-s}
 
-The ICC (intraclass correlation) is **0.05**.
+The ICC (intraclass correlation) is **0.05**. About 5% of the spread in stigma is between schools, so 30 students from one school carry less new information than 30 strangers. This helps because it explains why the honest uncertainty is larger: the program was given to whole schools, so the real sample for it is 20 schools.
 
-- **What this means:** about 5% of the spread in stigma is between schools, so 30 students from one school carry less new information than 30 strangers.
-- **Why it helps:** it explains why the honest uncertainty is larger: the program was given to whole schools, so the real sample for it is 20 schools.
-
-[Step 3 · Translate to plain words]{.qthree-s}
-
-- **What this means:** even counting schools honestly, CRMHL schools had stigma about 0.4 points lower, and the effect is still clearly real (t-test value about 4.6).
-- **Why it helps:** this is the version a reviewer will trust.
+[Step 3 · Translate to plain words]{.qthree-s} Even counting schools honestly, CRMHL schools had stigma about 0.4 points lower, and the effect is still clearly real (t-test value about 4.6). This is the version a reviewer will trust.
 
 :::
 <!--/THREE-->
@@ -401,16 +390,14 @@ A new restaurant has **3 reviews** averaging 5 stars. Another has **500** averag
 
 
 
-![](figures/ch27-o20_p6-1.png)
+![Shrinkage: each school's estimate is pulled toward the overall mean, more so for small schools.](figures/ch27-o20_p6-1.png)
 
 
 :::
 
 ::: {.qstep}
-Open circles: each school's raw average. Filled circles: the model's estimate, pulled toward its condition's average (dashed).
+Open circles: each school's raw average. Filled circles: the model's estimate, pulled toward its condition's average (dashed). The most extreme schools move the most, because their averages are the least trustworthy. This **partial pooling** gives better estimates for every school, especially small or unusual ones.
 
-- **What this means:** the most extreme schools move the most, because their averages are the least trustworthy.
-- **Why it helps:** this **partial pooling** gives better estimates for every school, especially small or unusual ones.
 :::
 
 
@@ -437,13 +424,11 @@ Next: letting not just starting levels but **effects** vary from school to schoo
 
 :::: {.qpage}
 ::: {.qstep}
-Schools can differ not only in starting level but also in **how strongly** a predictor matters. That's a **random slope**. In R: `(1 + predictor | school_id)`.
-
-- **What this means:** the program (or stigma) could matter more in some schools than others, and the model can measure that.
+Schools can differ not only in starting level but also in **how strongly** a predictor matters. That's a **random slope**. In R: `(1 + predictor | school_id)`. The program (or stigma) could matter more in some schools than others, and the model can measure that.
 
 
 
-![](figures/ch27-o20_p7-1.png)
+![Random slopes: the effect of a predictor differs from school to school.](figures/ch27-o20_p7-1.png)
 
 
 
@@ -485,7 +470,7 @@ We have the ideas. Next: how to judge and compare multilevel models.
 - **−2 log-likelihood** (the deviance): smaller = better;
 - **AIC** and **BIC**: smaller = better, penalizing extra parameters.
 
-**Think of it like…** comparing two explanations of the same story: the one that explains the facts better wins, unless it needs many more assumptions to do it.
+Think of it like comparing two explanations of the same story: the one that explains the facts better wins, unless it needs many more assumptions to do it.
 
 **Comparing models:** for two **nested** models (one is the other plus extra terms), the drop in −2LL is a **likelihood-ratio** χ² test, with df = number of extra parameters. Fit models with `REML = FALSE` (ML) when comparing **fixed** effects; REML (the default) gives better variance estimates for the final model.
 :::
@@ -496,8 +481,9 @@ We have the ideas. Next: how to judge and compare multilevel models.
 - **Variance components** (independent random effects): the simplest.
 - **Unstructured:** random intercepts and slopes can correlate (lme4's default for `(1 + x | group)`).
 - **For repeated measures:** structures like **AR(1)** (measurements closer in time correlate more), available in the **nlme** package.
-- **In plain words:** a covariance structure is a rule about which measurements or effects are allowed to go together, and how strongly.
-- **What this means:** pick the simplest structure that fits; compare options with AIC or likelihood-ratio tests.
+
+A covariance structure is a rule about which measurements or effects are allowed to go together, and how strongly. Pick the simplest structure that fits; compare options with AIC or likelihood-ratio tests.
+
 :::
 ::: {.qnext}
 Next: practical issues: assumptions, sample size, and centring predictors so 0 means something.
@@ -525,6 +511,7 @@ Next: practical issues: assumptions, sample size, and centring predictors so 0 m
 - fixed effects can be estimated with fairly few groups, but school-level variances and their standard errors need many (about 50 groups for good accuracy);
 - with few groups (like our 20), use REML and the **Kenward–Roger** correction for p-values;
 - power for a school-level effect (like the program) depends mostly on the number of schools.
+
 :::
 
 ::: {.qstep}
@@ -552,9 +539,8 @@ round(colMeans(mld[, c("pre_gm", "pre_cwc")]), 3)
 
 
 
-**Reading the code:** `mld` keeps students with all four columns. `pre_gm` subtracts the overall mean; `ave()` computes each school's mean (`pre_school`); `pre_cwc` subtracts that school mean ("centred within cluster"). The last line checks that both centred versions average 0.
+In the code, `mld` keeps students with all four columns. `pre_gm` subtracts the overall mean; `ave()` computes each school's mean (`pre_school`); `pre_cwc` subtracts that school mean ("centred within cluster"). The last line checks that both centred versions average 0. Both centred versions average 0, so the intercept describes a typical student.
 
-- **What this means:** both centred versions average 0, so the intercept describes a typical student.
 :::
 ::: {.qnext}
 Next: building a multilevel model in R, one step at a time.
@@ -611,7 +597,8 @@ round(coef(summary(lm(stigma_post ~ condition + stigma_pre, data = mld)))[2, ], 
 
 
 
-- **What this means:** both treat the 564 students as independent, so their standard errors are too small if schools matter.
+Both treat the 564 students as independent, so their standard errors are too small if schools matter.
+
 :::
 
 ::: {.qstep}
@@ -645,7 +632,8 @@ Signif. codes:
 
 
 
-- **What this means:** letting schools have their own intercepts improves the fit (χ²(1) = 44.0, p-value < .001). Schools differ, so a multilevel model is needed.
+Letting schools have their own intercepts improves the fit (χ²(1) = 44.0, p-value < .001). Schools differ, so a multilevel model is needed.
+
 :::
 
 ::: {.qstep}
@@ -694,6 +682,7 @@ Signif. codes:
 - **A random slope** for starting stigma (mm3) adds nothing: schools don't differ in how strongly starting stigma predicts later stigma. R may warn of a **singular fit**, meaning a variance was estimated at 0: simplify the model.
 - **The interaction** (mm4) adds nothing either: the program helped students at every starting level.
 - **A notable result:** once starting stigma is in the model, the schools' own variance drops to about 0. School differences in stigma afterwards were mostly differences in where their students **started**.
+
 :::
 ::: {.qnext}
 Students inside schools is one kind of grouping. Next: measurements inside students, which lets us model change over time.
@@ -720,7 +709,7 @@ A **growth model** is a multilevel model for **change over time**: measurements 
 
 **Restructuring the data:** wide → long, one row per student per time (Chapter 17). Time is coded 0, 1, 2 so that the intercept is the starting point (before the program).
 
-**Think of it like…** each student drawing their own line (or curve) through their three scores; the model finds the average line and how much students' lines differ.
+Think of it like each student drawing their own line (or curve) through their three scores; the model finds the average line and how much students' lines differ.
 :::
 
 ::: {.qstep}
@@ -766,6 +755,7 @@ Signif. codes:
 - **Random slopes** (gr2): students change at different rates, a big improvement.
 - **Quadratic term** (gr3): change isn't a straight line; it bends.
 - **Condition × time** (gr4): the shape of change differs by condition. The best model by far.
+
 :::
 
 ::: {.qstep}
@@ -789,10 +779,12 @@ conditionCRMHL:I(time^2)    0.211      0.032    0.000
 
 
 
-- **What this means:** control students barely changed (time and time² near 0). For CRMHL students, the **linear** term is strongly negative (stigma fell) and the **quadratic** term is positive (the fall levelled off): drop, then flatten.
+Control students barely changed (time and time² near 0). For CRMHL students, the **linear** term is strongly negative (stigma fell) and the **quadratic** term is positive (the fall levelled off): drop, then flatten.
+
 - **Modelling the covariance structure:** with more time points you could compare structures like AR(1) using **nlme**; with three points, random intercepts and slopes are enough.
 - **Higher-order polynomials:** with 3 time points, a quadratic is the most you can fit; more points allow cubic curves.
 - **Further analysis:** add predictors of **who** changed more (for example, family support) as interactions with time.
+
 :::
 ::: {.qnext}
 Last page: how to report a multilevel model.
@@ -811,8 +803,11 @@ Report the structure, how you built the model, the fixed effects and the random 
 :::
 
 ::: {.qstep}
+
 - **Also report:** the estimation method (ML or REML), how p-values were obtained (for example Satterthwaite or Kenward–Roger), the random-effect variances and any convergence or singular-fit warnings.
-- **Why it helps:** readers can judge whether the structure was handled properly.
+
+This helps because readers can judge whether the structure was handled properly.
+
 :::
 ::::
 
@@ -864,6 +859,7 @@ Here's what each part does:
 - `lmer()` (from `lme4`) fits a multilevel model. `(1 | school_id)` gives each school its own intercept.
 - `summary(m)$coefficients` shows the program effect and its (honest) standard error.
 - `VarCorr(m)` holds the between-school and within-school variances; the first divided by their total is the **ICC (intraclass correlation)**.
+
 :::
 
 ## Reading the output and writing it in APA 7

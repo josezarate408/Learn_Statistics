@@ -51,14 +51,13 @@ Our outcome is **yes or no**, coded <span class="k-yes">1 = yes</span> and <span
 :::
 
 ::: {.qstep}
-A <span class="k-no">straight line</span> (grey) keeps going forever.
+A <span class="k-no">straight line</span> (grey) keeps going forever. The problem is that it predicts impossible chances: **below 0%** for students with little tutoring and **above 100%** for students with a lot.
 
-- **The problem:** it predicts impossible chances: **below 0%** for students with little tutoring and **above 100%** for students with a lot.
 - **The fix:** the <span class="k-yes">S-curve</span> (orange) bends so it always stays between 0% and 100%.
 
 
 
-![](figures/ch23-o16_p1-1.png)
+![A straight line predicts impossible chances below 0 and above 1; logistic regression's S-curve doesn't.](figures/ch23-o16_p1-1.png)
 
 
 
@@ -102,6 +101,7 @@ Two ways to describe the same group:
 
 - The <span class="k-chance">chance</span> (probability) compares the yeses with **everyone**: 1 out of 4 = **25%**.
 - The <span class="k-odds">odds</span> compare the yeses with the **nos**: 1 yes for every 3 no = 1 ÷ 3 = **0.33**.
+
 :::
 
 ::: {.qformula}
@@ -125,7 +125,8 @@ Think of a team's **win–loss record**. "Won 25% of games" is the chance. "1 wi
 | 50% | 1 | 1 yes for every 1 no (even) |
 | 75% | 3 | 3 yes for every 1 no |
 
-- **What this means:** odds of 1 = even; above 1 = more yeses than nos; below 1 = more nos.
+Odds of 1 = even; above 1 = more yeses than nos; below 1 = more nos.
+
 :::
 
 ::: {.qnote}
@@ -197,6 +198,7 @@ Think of it like **converting money**: dollars to euros to yen, and back again. 
 
 - <span class="k-chance">Chance</span> is stuck between 0% and 100%, and <span class="k-odds">odds</span> can't go below 0.
 - <span class="k-log">Log odds</span> can be **any number**, positive or negative. **Why it helps:** on that scale a **straight line** works, just like ordinary regression (Chapter 6). R fits the straight line there, then bends it back into the S-curve for chances.
+
 :::
 
 ::: {.qstep}
@@ -204,6 +206,7 @@ That's why R's `Estimate` column is in log odds. You only need two things from i
 
 - its **sign**: plus = more likely, minus = less likely;
 - `exp()`, to turn it into an odds ratio (next page).
+
 :::
 
 ::: {.qnote}
@@ -361,26 +364,22 @@ Meet three control students with the same family support: **Maria** has stigma 2
 ::: {.qstep}
 **What R gives you first: <span class="k-log">log odds</span>**
 
-In `summary(fit)`, the slope for `stigma_pre` is **−0.30**.
-
-- **What this means:** each extra point of stigma **lowers the log odds** of seeking help by 0.30, every single time, like a straight staircase:
+In `summary(fit)`, the slope for `stigma_pre` is **−0.30**. Each extra point of stigma **lowers the log odds** of seeking help by 0.30, every single time, like a straight staircase:.
 
 
 
-![](figures/ch23-o16_p4a-1.png)
+![On the log-odds scale, the relationship with stigma is a straight line.](figures/ch23-o16_p4a-1.png)
 
 
 
-- **The problem:** nobody thinks in log odds. The minus sign tells you "less likely," but you can't picture what "−0.30 log odds" looks like in real life.
+The problem is that nobody thinks in log odds. The minus sign tells you "less likely," but you can't picture what "−0.30 log odds" looks like in real life.
+
 :::
 
 ::: {.qstep}
 **Then translate to <span class="k-odds">odds</span>: the odds ratio**
 
-Run `exp(coef(fit))`. R takes e^−0.30^, which equals **0.74**.
-
-- **What this means:** for every extra point of stigma, a student's **odds** of seeking help are **multiplied by 0.74**, that is, about **26% lower**.
-- **Why it helps:** "each point of stigma cuts the odds of seeking help by about a quarter" is much clearer than talking about log odds.
+Run `exp(coef(fit))`. R takes e^−0.30^, which equals **0.74**. For every extra point of stigma, a student's **odds** of seeking help are **multiplied by 0.74**, that is, about **26% lower**. This helps because "each point of stigma cuts the odds of seeking help by about a quarter" is much clearer than talking about log odds.
 
 | | Maria (2) | Jay (3) | Sam (4) |
 |---|---|---|---|
@@ -423,15 +422,11 @@ $$\text{percent change in odds} = (OR - 1) \times 100$$
 ::: {.qstep}
 **Finally, translate to <span class="k-chance">chances</span>: predicted probabilities**
 
-Odds still aren't everyday percentages, so ask R for chances: `predict(fit, type = "response")`.
-
-- **What this means:** Maria (stigma 2) has a **30%** chance of seeking help, Jay (3) **24%**, and Sam (4) **19%**.
-- **Why it helps:** everyone understands percentages. This is the version you tell a principal or a parent.
-- **Watch out:** the drops get smaller as the curve flattens toward 0%, so never say "each point lowers the chance by X%." Compare real students instead.
+Odds still aren't everyday percentages, so ask R for chances: `predict(fit, type = "response")`. Maria (stigma 2) has a **30%** chance of seeking help, Jay (3) **24%**, and Sam (4) **19%**. This helps because everyone understands percentages. This is the version you tell a principal or a parent. Be careful, though: the drops get smaller as the curve flattens toward 0%, so never say "each point lowers the chance by X%." Compare real students instead.
 
 
 
-![](figures/ch23-o16_p4b-1.png)
+![The same model on the chance scale: an S-shaped curve.](figures/ch23-o16_p4b-1.png)
 
 
 :::
@@ -457,29 +452,24 @@ We can read one coefficient on three scales. Next: the same reading for our main
 ::: {.qstep}
 **Ana** goes to a CRMHL school; **Leo** goes to a control school. Same stigma (3), same family support.
 
-**What R gives you first:** `conditionCRMHL` = **0.64** in log odds.
-
-- **What this means:** plus, so CRMHL students are more likely to seek help. Control is the **reference group**, so the number compares CRMHL **with** control.
-:::
-
-::: {.qstep}
-**Then translate to odds:** e^0.64^ = **1.90**.
-
-- **What this means:** Ana's odds are Leo's odds **× 1.90**, about 90% higher, and that gives her the higher chance:
-
-
-
-![](figures/ch23-o16_p5-1.png)
-
-
+**What R gives you first:** `conditionCRMHL` = **0.64** in log odds. Plus, so CRMHL students are more likely to seek help. Control is the **reference group**, so the number compares CRMHL **with** control.
 
 :::
 
 ::: {.qstep}
-**Finally, translate to chances:** **24%** for Leo versus **37%** for Ana.
+**Then translate to odds:** e^0.64^ = **1.90**. Ana's odds are Leo's odds **× 1.90**, about 90% higher, and that gives her the higher chance:.
 
-- **Why it helps:** this is the version people understand.
-- **Watch out:** an odds ratio of 1.90 does **not** mean "1.9 times as likely." Ana's chance is about 1.6 times Leo's.
+
+
+![Predicted chance of seeking help for a control and a CRMHL student.](figures/ch23-o16_p5-1.png)
+
+
+
+:::
+
+::: {.qstep}
+**Finally, translate to chances:** **24%** for Leo versus **37%** for Ana. This is the version people understand. Be careful, though: an odds ratio of 1.90 does **not** mean "1.9 times as likely." Ana's chance is about 1.6 times Leo's.
+
 :::
 
 ::: {.qread}
@@ -534,15 +524,17 @@ We have odds ratios. Next: are they real, or could they be luck?
 Each odds ratio comes with a **95% confidence interval**: the range of odds ratios that fit the data. The key number is **1**.
 
 - **What 1 means:** "no difference": the odds are multiplied by 1, so they don't change.
+
 :::
 
 ::: {.qstep}
+
 - **If the interval doesn't touch 1:** the effect is statistically significant (p-value below .05).
 - **If it crosses 1:** the data can't tell "more likely" from "less likely." 
 
 
 
-![](figures/ch23-o16_p6-1.png)
+![Odds ratios with 95% confidence intervals. Intervals that cross 1 are not significant.](figures/ch23-o16_p6-1.png)
 
 
 
@@ -550,9 +542,8 @@ Each odds ratio comes with a **95% confidence interval**: the range of odds rati
 
 
 ::: {.qstep}
-Here CRMHL ([1.32, 2.74]) and stigma ([0.58, 0.96]) miss 1. Family support ([0.85, 1.43]) crosses 1.
+Here CRMHL ([1.32, 2.74]) and stigma ([0.58, 0.96]) miss 1. Family support ([0.85, 1.43]) crosses 1. The program and stigma clearly matter; we can't say family support does once the other two are in the model.
 
-- **What this means:** the program and stigma clearly matter; we can't say family support does once the other two are in the model.
 :::
 
 ::: {.qnote}
@@ -586,11 +577,11 @@ The effects are real. Next: how good is the **whole** model? R² works different
 ::: {.qstep}
 **Where we are.** We can read single coefficients. Now: how good is the whole model? In ordinary regression, fit is judged by squared misses. Logistic regression uses **likelihood** instead: how probable the actual yes/no answers are under the model.
 
-**A tiny example.** The model gives student A a 70% chance of seeking help, and A did seek help: the model gave A's real answer a probability of 0.7. It gives student B a 20% chance, and B didn't: the probability of B's real answer is 0.8. A good model gives high probabilities to what actually happened.
+**A tiny example.** The model gives student A a 70% chance of seeking help, and A did seek help: the model gave A's real answer a probability of 0.7. It gives student B a 20% chance, and B didn't: the probability of B's real answer is 0.8. A good model gives high probabilities to what actually happened. Think of it like a weather forecaster's track record: one who said "90% rain" on the days it rained, and "10% rain" on dry days, earns a high likelihood.
 
-- **Think of it like…** a weather forecaster's track record: one who said "90% rain" on the days it rained, and "10% rain" on dry days, earns a high likelihood.
 - **The log-likelihood** (LL) adds up the log of the probability the model gave each student's actual answer. It's always negative; **closer to 0 = better fit**. Ours: −342.3.
 - **The deviance** = −2 × LL = 684.5. **What this means:** the logistic version of "leftover misses": smaller = better.
+
 :::
 
 ::: {.qstep}
@@ -621,7 +612,8 @@ Signif. codes:
 
 
 
-- **What this means:** condition alone improves on no predictors (χ²(1) = 13.43, p-value < .001), and adding stigma and family support improves it again (χ²(2) = 6.91, p-value = .032).
+Condition alone improves on no predictors (χ²(1) = 13.43, p-value < .001), and adding stigma and family support improves it again (χ²(2) = 6.91, p-value = .032).
+
 :::
 
 ::: {.qstep}
@@ -642,10 +634,12 @@ round(r2s(fit), 3)
 
 
 
-**Reading the code:** `r2s()` is a small function defined (hidden) at the top of this page that calculates the three versions from the model's deviances.
+In the code, `r2s()` is a small function defined (hidden) at the top of this page that calculates the three versions from the model's deviances.
 
 - **Hosmer–Lemeshow R²~L~:** the share of the deviance removed. **Cox–Snell:** never reaches 1, even for a perfect model. **Nagelkerke:** Cox–Snell rescaled to reach 1.
-- **What this means:** all are small (Nagelkerke 0.05): the predictors are real but explain only a little of who sought help. That's common for behaviors with many causes.
+
+All are small (Nagelkerke 0.05): the predictors are real but explain only a little of who sought help. That's common for behaviors with many causes.
+
 :::
 
 ::: {.qstep}
@@ -686,10 +680,8 @@ family_support    0.097      0.132   0.735    0.462
 
 
 
-**Reading the output:** `Estimate` is each coefficient (on the log-odds scale), `Std. Error` its standard error, `z value` the z-statistic and `Pr(>|z|)` the p-value.
+In the output, `Estimate` is each coefficient (on the log-odds scale), `Std. Error` its standard error, `z value` the z-statistic and `Pr(>|z|)` the p-value. Condition (z = 3.46) and stigma (z = −2.31) are significant; family support (z = 0.73) is not. Be careful, though: when a coefficient is very large, its SE inflates and z becomes too **small** (a known flaw). If in doubt, test that predictor with a likelihood-ratio test (previous page), which is more trustworthy.
 
-- **What this means:** condition (z = 3.46) and stigma (z = −2.31) are significant; family support (z = 0.73) is not.
-- **Watch out:** when a coefficient is very large, its SE inflates and z becomes too **small** (a known flaw). If in doubt, test that predictor with a likelihood-ratio test (previous page), which is more trustworthy.
 :::
 
 ::: {.qstep}
@@ -698,6 +690,7 @@ family_support    0.097      0.132   0.735    0.462
 - **Forced entry:** all predictors at once, chosen by theory. A good default.
 - **Hierarchical:** add predictors in blocks by theory (condition first, then stigma and family support), comparing models with likelihood-ratio tests.
 - **Stepwise:** let the computer choose by AIC. **Watch out:** it capitalizes on chance; avoid it for testing ideas.
+
 :::
 ::: {.qnext}
 Next: a worked example that builds the model in two steps, condition first and then stigma and family support.
@@ -746,7 +739,8 @@ exp(coef(m1))
 
 
 
-- **What this means:** CRMHL students' odds of seeking help were 1.95 times control students' odds. Converted to chances: 39% vs 25%.
+CRMHL students' odds of seeking help were 1.95 times control students' odds. Converted to chances: 39% vs 25%.
+
 :::
 
 ::: {.qstep}
@@ -771,8 +765,11 @@ family_support 1.10  0.85   1.43
 
 
 - **How to read an odds ratio:** 1 = no effect; above 1 = higher odds (1.5 = 50% higher); below 1 = lower odds (0.74 = 26% lower).
-- **What this means:** holding the other predictors constant, CRMHL raises the odds by about 90%, each extra point of starting stigma lowers them by about 26%, and family support makes no clear difference (its interval includes 1).
+
+Holding the other predictors constant, CRMHL raises the odds by about 90%, each extra point of starting stigma lowers them by about 26%, and family support makes no clear difference (its interval includes 1).
+
 - **Did model 2 help?** Yes: the likelihood-ratio test showed a significant improvement (χ²(2) = 6.91, p-value = .032).
+
 :::
 ::: {.qnext}
 Next: the assumptions and pitfalls of logistic regression.
@@ -791,6 +788,7 @@ Next: the assumptions and pitfalls of logistic regression.
 - **Independence of errors:** each case is independent (students in schools bend this; Chapter 27).
 - **No multicollinearity:** predictors aren't near-copies.
 - **Not needed:** normal residuals or equal spread.
+
 :::
 
 ::: {.qstep}
@@ -811,7 +809,7 @@ car::vif(fit)
 
 
 
-- **What this means:** all VIFs near 1: no overlap problem.
+All VIFs near 1: no overlap problem.
 
 **Testing for linearity of the logit (Box–Tidwell):** add each number predictor × its own log (an extra term that can only matter if the relationship curves); a significant term means the relationship bends.
 
@@ -832,7 +830,8 @@ f_log    0.314      0.927   0.339    0.735
 
 
 
-- **What this means:** neither bend term is significant, so linearity of the logit holds. (Box–Tidwell needs positive values, and can miss small bends.)
+Neither bend term is significant, so linearity of the logit holds. (Box–Tidwell needs positive values, and can miss small bends.)
+
 :::
 
 ::: {.qstep}
@@ -861,7 +860,8 @@ x               51.1    96598.2       0        1
 
 
 
-- **What this means:** an absurd coefficient with an enormous SE. The fix: Firth's penalized logistic regression (the logistf package) or a simpler model.
+An absurd coefficient with an enormous SE. The fix: Firth's penalized logistic regression (the logistf package) or a simpler model.
+
 :::
 ::: {.qnext}
 Next: checking individual students who don't fit, and the effect size.
@@ -898,7 +898,9 @@ c(over2 = mean(abs(rstandard(fit)) > 2), max_cook = max(cooks.distance(fit)),
 - **Cook's distance:** above 1 is a concern; ours peaks at 0.011.
 - **Leverage:** values above 2–3 times the average (0.0071) deserve a look.
 - **DFBeta:** above 1 is a concern.
-- **What this means:** no student is badly predicted in an unusual way or pulls the model around.
+
+No student is badly predicted in an unusual way or pulls the model around.
+
 :::
 
 ::: {.qstep}
@@ -921,7 +923,7 @@ A school might use the model to **flag** students for a counselor. Pick a **thre
 
 
 
-![](figures/ch23-o16_p8-1.png)
+![Predicted chances of seeking help, used to flag students.](figures/ch23-o16_p8-1.png)
 
 
 :::
@@ -937,13 +939,14 @@ Compare the flags with what really happened. There are four outcomes:
 - **Recall** = caught ÷ all who sought help = 118 ÷ 179 = **0.66**.
 - **Precision** = caught ÷ all flagged = 118 ÷ 299 = **0.39**.
 - **Accuracy** can fool you: 68% didn't seek help, so always guessing "no" is 68% accurate and useless.
+
 :::
 
 ::: {.qstep}
-**Move the threshold** and you trade one for the other.
+**Move the threshold** and you trade one for the other. Lower it and you catch more (recall up) but get more false alarms (precision down), like turning up a baby monitor.
 
-- **What this means:** lower it and you catch more (recall up) but get more false alarms (precision down), like turning up a baby monitor.
 - **The AUC** sums up every threshold at once: it's the chance the model ranks a random help-seeker above a random non-seeker. 0.5 is a coin flip and 1.0 is perfect; ours is **0.62**. **What this means:** the model is better than guessing, but only modestly.
+
 :::
 
 ::: {.qnote}
@@ -996,7 +999,7 @@ Last page: outcomes with more than two categories.
 ::: {.qstep}
 **So far the outcome had two answers** (sought help: yes or no). When the outcome has **three or more unordered categories**, **multinomial** logistic regression compares each category with a **reference** category. Example: willingness grouped as low (1–3), medium (4–5) or high (6–7), with "low" as the reference:
 
-**Reading the code:** `cut()` (hidden, above) sorts each student's willingness into low, medium or high. `table()` counts each category. `nnet::multinom()` fits the model (`trace = FALSE` hides the fitting messages). `exp(coef(mn))` gives odds ratios; dividing each coefficient by its standard error gives z values (beyond about ±2 = significant).
+In the code, `cut()` (hidden, above) sorts each student's willingness into low, medium or high. `table()` counts each category. `nnet::multinom()` fits the model (`trace = FALSE` hides the fitting messages). `exp(coef(mn))` gives odds ratios; dividing each coefficient by its standard error gives z values (beyond about ±2 = significant).
 
 
 
@@ -1049,8 +1052,9 @@ high          4.10           4.25      -4.35
 
 - **Medium vs low:** CRMHL students had 2.27 times the odds of being "medium" rather than "low."
 - **High vs low:** CRMHL students had 3.45 times the odds of being "high" rather than "low"; each point of stigma multiplied those odds by 0.42.
-- **What this means:** the program shifted students upward, and stigma held them back, most strongly at the high end.
-- **Watch out:** since these categories are **ordered**, an **ordinal** logistic regression (`MASS::polr()`) would be simpler; multinomial is for unordered categories (like which kind of help a student chose).
+
+The program shifted students upward, and stigma held them back, most strongly at the high end. Be careful, though: since these categories are **ordered**, an **ordinal** logistic regression (`MASS::polr()`) would be simpler; multinomial is for unordered categories (like which kind of help a student chose).
+
 :::
 ::::
 
@@ -1104,6 +1108,7 @@ Here's what each part does:
 - `glm(..., family = binomial)` fits a logistic regression for a yes/no (1/0) outcome. Add predictors with `+`.
 - `exp(coef(fit))` turns R's log-odds numbers into **odds ratios**; `exp(confint.default(fit))` gives their 95% CIs. `cbind()` puts them side by side.
 - `new` describes two students who differ only in condition. `predict(..., type = "response")` gives their **chances** (without `type = "response"` you'd get log odds).
+
 :::
 
 To compare models, and to make yes/no predictions with a threshold:
@@ -1154,6 +1159,7 @@ Here's what each part does:
 - `anova(smaller, bigger, test = "Chisq")` runs a likelihood-ratio test: do stigma and family support improve on condition alone?
 - `predict(fit, type = "response")` gives every student's chance; `p >= 0.3` flags those at or above 30%, and `as.integer()` turns TRUE/FALSE into 1/0.
 - `table()` crosses the flags with what really happened: the confusion matrix from Page 12.
+
 :::
 
 ## Reading the output and writing it in APA 7

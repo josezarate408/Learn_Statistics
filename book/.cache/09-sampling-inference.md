@@ -35,10 +35,8 @@ Let's **pretend** our 600 students are the whole population, so we know the trut
 :::
 
 ::: {.qstep}
-One sample of 25 gave a mean of 7.87 hours. Another gave 7.99. Another 7.76.
+One sample of 25 gave a mean of 7.87 hours. Another gave 7.99. Another 7.76. Every sample tells a slightly different story, just by the luck of who got picked. The problem is that in real life you only get **one** sample. How far off might it be?
 
-- **What this means:** every sample tells a slightly different story, just by the luck of who got picked.
-- **The problem:** in real life you only get **one** sample. How far off might it be?
 :::
 
 ::: {.qnote}
@@ -66,16 +64,14 @@ Take 4,000 samples of 25, compute each mean, and pile them up:
 
 
 
-![](figures/ch09-o09_p2-1.png)
+![The sampling distribution: means of many random samples of 25 students.](figures/ch09-o09_p2-1.png)
 
 
 :::
 
 ::: {.qstep}
-This pile is the **sampling distribution**: every mean you *could* have gotten.
+This pile is the **sampling distribution**: every mean you *could* have gotten. It's **centered on the truth** (samples aren't biased up or down), and it's **much narrower** than the spread of individual students (SD 0.23 vs 1.19). This helps because averages are calmer than individuals, so one sample mean is usually close to the truth.
 
-- **What this means:** it's **centered on the truth** (samples aren't biased up or down), and it's **much narrower** than the spread of individual students (SD 0.23 vs 1.19).
-- **Why it helps:** averages are calmer than individuals, so one sample mean is usually close to the truth.
 :::
 
 
@@ -95,10 +91,8 @@ The pile has a spread. Next: measure it with one number, the standard error.
 
 :::: {.qpage}
 ::: {.qstep}
-The spread of that pile has a name: the **standard error**. It's the typical distance between a sample's average and the truth. You don't need 4,000 samples to find it: **SE (standard error) = SD ÷ √n** = 1.19 ÷ √25 = **0.237** hours.
+The spread of that pile has a name: the **standard error**. It's the typical distance between a sample's average and the truth. You don't need 4,000 samples to find it: **SE (standard error) = SD ÷ √n** = 1.19 ÷ √25 = **0.237** hours. A sample of 25 students usually lands within about 0.24 hours of the true average. This helps because it puts a size on the luck of sampling, from just one sample.
 
-- **What this means:** a sample of 25 students usually lands within about 0.24 hours of the true average.
-- **Why it helps:** it puts a size on the luck of sampling, from just one sample.
 :::
 
 ::: {.qformula}
@@ -119,7 +113,7 @@ Bigger samples, smaller error:
 
 
 
-![](figures/ch09-o09_p3-1.png)
+![Means of small and large samples. Bigger samples give means that wobble less.](figures/ch09-o09_p3-1.png)
 
 
 :::
@@ -155,16 +149,14 @@ Counselor visits are wildly skewed. But look at the **means** of samples of 30:
 
 
 
-![](figures/ch09-o09_p4-1.png)
+![The central limit theorem: counselor visits are very skewed, but means of samples of 30 form a bell shape.](figures/ch09-o09_p4-1.png)
 
 
 :::
 
 ::: {.qstep}
-This is the **central limit theorem**: whatever shape the data have, **averages of enough values** pile up in a bell curve.
+This is the **central limit theorem**: whatever shape the data have, **averages of enough values** pile up in a bell curve. Even though counselor visits are lopsided, their sample averages are bell-shaped. This helps because it's why the bell curve (and the tests built on it) works even when the data themselves aren't bell-shaped.
 
-- **What this means:** even though counselor visits are lopsided, their sample averages are bell-shaped.
-- **Why it helps:** it's why the bell curve (and the tests built on it) works even when the data themselves aren't bell-shaped.
 :::
 
 ::: {.qnote}
@@ -200,10 +192,7 @@ Means are bell-shaped. Next: turn that into a range that catches the truth.
 
 :::: {.qpage}
 ::: {.qstep}
-About 95% of sample means land within **2 standard errors** of the truth. So if you go 2 SEs either way from your estimate, you'll catch the truth about 95% of the time. That range, **estimate ± 2 SE (standard error)**, is a **95% confidence interval**.
-
-- **What this means:** it's a range of believable values for the true average.
-- **Why it helps:** a single number hides its uncertainty; a range shows it.
+About 95% of sample means land within **2 standard errors** of the truth. So if you go 2 SEs either way from your estimate, you'll catch the truth about 95% of the time. That range, **estimate ± 2 SE (standard error)**, is a **95% confidence interval**. It's a range of believable values for the true average. This helps because a single number hides its uncertainty; a range shows it.
 
 
 
@@ -270,24 +259,15 @@ $$\bar{x} \pm t^{*} \times \frac{s}{\sqrt{n}}$$
 
 [Step 1 · What R gives you first: the sample average]{.qthree-s}
 
-R says the mean is **7.91** hours.
-
-- **What this means:** the 600 students in our sample slept about 7.9 hours on average.
-- **The problem:** a different 600 students would give a slightly different average. How far off could ours be?
+R says the mean is **7.91** hours. The 600 students in our sample slept about 7.9 hours on average. The problem is that a different 600 students would give a slightly different average. How far off could ours be?
 
 [Step 2 · Translate to the standard error]{.qthree-s}
 
-R works out SE (standard error) = SD ÷ √n = 0.048 hours.
-
-- **What this means:** averages from samples this size typically miss the true average by about 3 minutes.
-- **Why it helps:** it puts a size on the luck of sampling.
+R works out SE (standard error) = SD ÷ √n = 0.048 hours. Averages from samples this size typically miss the true average by about 3 minutes. This helps because it puts a size on the luck of sampling.
 
 [Step 3 · Translate to a range: the 95% confidence interval]{.qthree-s}
 
-About 2 SEs either side: **7.82 to 8.01** hours.
-
-- **What this means:** the true average for students like these is very likely between about 7.8 and 8.0 hours.
-- **Why it helps:** a range is honest: it says both what we think and how sure we are.
+About 2 SEs either side: **7.82 to 8.01** hours. The true average for students like these is very likely between about 7.8 and 8.0 hours. This helps because a range is honest: it says both what we think and how sure we are.
 
 :::
 <!--/THREE-->
@@ -295,11 +275,11 @@ About 2 SEs either side: **7.82 to 8.01** hours.
 
 
 ::: {.qstep}
-**Watch out:** "95% confident" describes the **method**, not one interval. Here are 100 intervals from 100 samples of 30. About 95 catch the true mean (blue) and about 5 miss (orange):
+Be careful, though: "95% confident" describes the **method**, not one interval. Here are 100 intervals from 100 samples of 30. About 95 catch the true mean (blue) and about 5 miss (orange):.
 
 
 
-![](figures/ch09-o09_p5-1.png)
+![Confidence intervals from 50 samples. About 95% of them catch the true mean.](figures/ch09-o09_p5-1.png)
 
 
 
@@ -334,7 +314,7 @@ Confidence intervals for means use the t distribution. Next: meet the t distribu
 ::: {.qstep}
 Every test turns your result into a **test statistic**: a result measured against its noise. Then it asks: **if nothing were going on, how often would luck give a statistic this big?** To answer, each statistic has its own **distribution**: the pile of values luck alone would produce.
 
-**Think of it like…** a "normal range" on a medical test. A doctor knows what values healthy people usually get; a result far outside that range stands out. Each distribution below is the "normal range" for a test statistic when nothing is going on, so we can see whether our result stands out.
+Think of it like a "normal range" on a medical test. A doctor knows what values healthy people usually get; a result far outside that range stands out. Each distribution below is the "normal range" for a test statistic when nothing is going on, so we can see whether our result stands out.
 
 Three distributions cover almost every test in this book.
 :::
@@ -342,7 +322,7 @@ Three distributions cover almost every test in this book.
 ::: {.qstep}
 
 
-![](figures/ch09-n09_dists-1.png)
+![The t, chi-square and F distributions, which describe what luck alone produces.](figures/ch09-n09_dists-1.png)
 
 
 :::
@@ -355,6 +335,7 @@ How they differ:
 - **F:** only positive values, skewed right; it's a ratio of two variances. **Used for:** comparing several means (ANOVA) and comparing models.
 - **Reading the graphs:** the higher a curve at some value, the more often luck alone produces that value. In the top panel, the grey dashed line is the normal curve; the t curves look like it but with more room in the tails.
 - **Degrees of freedom (df)** set each curve's exact shape. They come from the sample size and the number of groups.
+
 :::
 
 ::: {.qstep}
@@ -363,7 +344,9 @@ How they differ:
 - the stigma gap: t(562) = 7.24. **What this means:** far out in the tail, where luck almost never reaches, so p-value < .001.
 - seeking help by condition: χ²(1) = 13.33, also deep in the tail: p-value < .001.
 - willingness across four groups: F(3, 531) = 11.09: p-value < .001.
-- **Why it helps:** every test in the book works the same way. Only the distribution changes.
+
+This helps because every test in the book works the same way. Only the distribution changes.
+
 :::
 
 ::: {.qnote}
@@ -393,23 +376,21 @@ Two groups of students, two averages. <span class="k-odds">CRMHL schools</span> 
 
 
 
-![](figures/ch09-o10_p1-1.png)
+![Stigma after the program in control and CRMHL schools.](figures/ch09-o10_p1-1.png)
 
 
 :::
 
 ::: {.qstep}
-But any two groups differ a little just by luck: which students happened to land in each one.
+But any two groups differ a little just by luck: which students happened to land in each one. The problem is that a gap of 0.42 could be a real program effect, or just luck.
 
-- **The problem:** a gap of 0.42 could be a real program effect, or just luck.
 - **The question:** is 0.42 **bigger than luck** would produce?
+
 :::
 
 ::: {.qstep}
-Hypothesis testing works like a **courtroom**. Start by assuming innocence: the <span class="k-no">null hypothesis</span> (H~0~) says the program does **nothing**. Then ask how surprising the evidence would be if that were true.
+Hypothesis testing works like a **courtroom**. Start by assuming innocence: the <span class="k-no">null hypothesis</span> (H~0~) says the program does **nothing**. Then ask how surprising the evidence would be if that were true. We don't try to prove the program works; we check whether "it does nothing" is hard to believe. The rule of thumb: very surprising evidence → reject "innocent."
 
-- **What this means:** we don't try to prove the program works; we check whether "it does nothing" is hard to believe.
-- **The rule:** very surprising evidence → reject "innocent." 
 :::
 
 ::: {.qnote}
@@ -441,23 +422,19 @@ Picture hearing a friend at a loud concert. What matters isn't how loud your fri
 :::
 
 ::: {.qstep}
-The <span class="k-yes">signal</span> is the gap we found: 0.42 points. The <span class="k-no">noise</span> is the **standard error**: how much a gap would wobble from sample to sample by luck alone (0.058 points).
-
-- **What this means:** the noise tells us how big a gap luck usually makes.
+The <span class="k-yes">signal</span> is the gap we found: 0.42 points. The <span class="k-no">noise</span> is the **standard error**: how much a gap would wobble from sample to sample by luck alone (0.058 points). The noise tells us how big a gap luck usually makes.
 
 
 
-![](figures/ch09-o10_p2-1.png)
+![A test statistic is signal divided by noise.](figures/ch09-o10_p2-1.png)
 
 
 
 :::
 
 ::: {.qstep}
-Divide signal by noise and you get the **t-test value**: t = 0.42 ÷ 0.058 = **7.2**.
+Divide signal by noise and you get the **t-test value**: t = 0.42 ÷ 0.058 = **7.2**. The gap is about 7 times bigger than the gap luck usually makes. That's a loud, clear voice over the crowd. The problem is that "7.2" still doesn't say how *unlikely* that is. The next page turns it into a chance.
 
-- **What this means:** the gap is about 7 times bigger than the gap luck usually makes. That's a loud, clear voice over the crowd.
-- **The problem:** "7.2" still doesn't say how *unlikely* that is. The next page turns it into a chance.
 :::
 
 ::: {.qformula}
@@ -539,16 +516,14 @@ Warning: Removed 1 rows containing missing values
 
 
 
-![](figures/ch09-o10_p3-1.png)
+![Gaps between groups after shuffling the labels many times. The real gap is far out in the tail.](figures/ch09-o10_p3-1.png)
 
 
 :::
 
 ::: {.qstep}
-The **p-value** is the share of luck-gaps at least as big as the real one. Here: **none of 3,000**.
+The **p-value** is the share of luck-gaps at least as big as the real one. Here: **none of 3,000**. If the program did nothing, a gap this big would almost never happen. This helps because it turns "how surprising?" into a number between 0 and 1. Small = surprising.
 
-- **What this means:** if the program did nothing, a gap this big would almost never happen.
-- **Why it helps:** it turns "how surprising?" into a number between 0 and 1. Small = surprising.
 :::
 
 ::: {.qformula}
@@ -620,7 +595,7 @@ sample estimates:
 - ✔ There are exactly **two groups** (CRMHL and control).
 - ✔ They're **separate students**, not the same students measured twice.
 
-**Think of it like…** picking a kitchen tool: a measuring cup for milk, a scale for flour. Each test is the right tool for one kind of question.
+Think of it like picking a kitchen tool: a measuring cup for milk, a scale for flour. Each test is the right tool for one kind of question.
 
 | Your question | Outcome | The right tool |
 |---|---|---|
@@ -645,6 +620,7 @@ Read the three key lines:
 - **t (the t-test value) = −7.24:** signal ÷ noise. It's positive only because R subtracted control − CRMHL (control is listed first), so say the direction in words.
 - **p-value = 1.5e-12:** tiny. Write it as p < .001. **What this means:** a gap this big would almost never happen by luck.
 - **95% CI (confidence interval) −0.54 to −0.31:** the range of believable gaps. **Why it helps:** it doesn't include 0, and it shows how big the gap could be.
+
 :::
 
 ::: {.qread}
@@ -669,25 +645,15 @@ Read the three key lines:
 
 [Step 1 · What R gives you first: the t-test value]{.qthree-s}
 
-R says t (the t-test value) = **−7.24**.
-
-- **What this means:** the gap between the groups is about 7 times bigger than the gap that luck alone usually produces (its standard error).
-- **The problem:** "−7.24" isn't in any unit you care about, and on its own it doesn't say "real" or "luck."
+R says t (the t-test value) = **−7.24**. The gap between the groups is about 7 times bigger than the gap that luck alone usually produces (its standard error). The problem is that "−7.24" isn't in any unit you care about, and on its own it doesn't say "real" or "luck."
 
 [Step 2 · Translate to the p-value]{.qthree-s}
 
-R turns the t-test value into p-value **< .001**.
-
-- **What this means:** if the program did nothing, a gap this big would almost never happen just by luck.
-- **Why it helps:** it answers the yes/no question: real or luck? Here: real.
-- **Watch out:** a tiny p-value says the gap is real, not that it's **big**.
+R turns the t-test value into p-value **< .001**. If the program did nothing, a gap this big would almost never happen just by luck. This helps because it answers the yes/no question: real or luck? Here: real. Be careful, though: a tiny p-value says the gap is real, not that it's **big**.
 
 [Step 3 · Translate to the size of the gap]{.qthree-s}
 
-Control students averaged **2.86**, CRMHL students **2.44**: a gap of **0.42** points on the 1–5 scale (95% CI (confidence interval) −0.54 to −0.31), Cohen's d = 0.61.
-
-- **What this means:** CRMHL students ended with stigma about 0.42 points lower, a medium-sized difference.
-- **Why it helps:** a gap in real points (plus its range) is what a principal can understand and act on.
+Control students averaged **2.86**, CRMHL students **2.44**: a gap of **0.42** points on the 1–5 scale (95% CI (confidence interval) −0.54 to −0.31), Cohen's d = 0.61. CRMHL students ended with stigma about 0.42 points lower, a medium-sized difference. This helps because a gap in real points (plus its range) is what a principal can understand and act on.
 
 :::
 <!--/THREE-->
@@ -725,7 +691,9 @@ To make a yes/no call, pick a cutoff **before** seeing the data: the **significa
 
 - **p below 0.05** → **statistically significant**: reject "no effect."
 - **p of 0.05 or more** → not significant: the data are consistent with no effect.
-- **Watch out:** "not significant" doesn't **prove** there's no effect; it means we couldn't tell.
+
+Be careful, though: "not significant" doesn't **prove** there's no effect; it means we couldn't tell.
+
 :::
 
 ::: {.qstep}
@@ -733,7 +701,7 @@ To make a yes/no call, pick a cutoff **before** seeing the data: the **significa
 
 
 
-![](figures/ch09-o10_p5-1.png)
+![p-values from many studies when nothing is going on: about 5% fall below .05 by chance.](figures/ch09-o10_p5-1.png)
 
 
 
@@ -752,10 +720,8 @@ $$\text{reject } H_0 \text{ if } p < \alpha$$
 :::
 
 ::: {.qstep}
-**One tail or two?** A **two-tailed** test watches both doors: the program might lower *or* raise stigma.
+**One tail or two?** A **two-tailed** test watches both doors: the program might lower *or* raise stigma. The rule of thumb: use two tails unless you chose one direction **before** seeing the data. Be careful, though: switching to one tail afterward doubles your false alarms.
 
-- **The rule:** use two tails unless you chose one direction **before** seeing the data.
-- **Watch out:** switching to one tail afterward doubles your false alarms.
 :::
 
 ::: {.qnote}
@@ -799,7 +765,7 @@ Think of a **smoke alarm**.
 
 
 
-![](figures/ch09-o10_p6-1.png)
+![Power: the chance of detecting a real effect grows with effect size and sample size.](figures/ch09-o10_p6-1.png)
 
 
 
@@ -822,6 +788,7 @@ $$\text{power} = 1 - \beta$$
 
 - **The fix:** plan the sample size **before** collecting data with `power.t.test()`.
 - **What this means in practice:** for a medium effect (0.5 SD), you need about **64 students per group**.
+
 :::
 
 
@@ -852,7 +819,7 @@ One test has a 5% false-alarm rate. Next: what happens when you run many.
 
 
 
-![](figures/ch09-o10_p7-1.png)
+![The chance of at least one false alarm grows quickly with the number of tests.](figures/ch09-o10_p7-1.png)
 
 
 
@@ -875,7 +842,9 @@ $$P(\text{at least one false alarm}) = 1 - (1 - \alpha)^k$$
 
 - **Holm:** strict and simple. A good default.
 - **False discovery rate (BH):** gentler, for exploring many outcomes.
-- **Why it helps:** the whole set of tests keeps its false-alarm rate near 5%.
+
+This helps because the whole set of tests keeps its false-alarm rate near 5%.
+
 :::
 
 
@@ -897,15 +866,11 @@ Last page: a p-value says whether, not how big, and what it doesn't mean.
 ::: {.qstep}
 A p-value says **whether** there's an effect, not **how big** it is. With huge samples, tiny useless gaps become "significant." So always report an **effect size**.
 
-**Cohen's d** is the gap measured in standard deviations: here d = **0.61**.
-
-- **What this means:** the groups' averages are about 0.6 SDs apart, a medium effect (rough guide: 0.2 small, 0.5 medium, 0.8 large).
-- **Why it helps:** it lets you compare effects across studies and scales.
-- **Watch out:** even a medium effect leaves the two groups **overlapping a lot**.
+**Cohen's d** is the gap measured in standard deviations: here d = **0.61**. The groups' averages are about 0.6 SDs apart, a medium effect (rough guide: 0.2 small, 0.5 medium, 0.8 large). This helps because it lets you compare effects across studies and scales. Be careful, though: even a medium effect leaves the two groups **overlapping a lot**.
 
 
 
-![](figures/ch09-o10_p8-1.png)
+![The stigma difference between conditions, in standard-deviation units.](figures/ch09-o10_p8-1.png)
 
 
 
@@ -938,10 +903,8 @@ And p > 0.05 does **not** prove "no effect."
 :::
 
 ::: {.qstep}
-A **confidence interval** answers both questions at once.
+A **confidence interval** answers both questions at once. If 0 is outside the interval, the effect is significant; the interval's width shows how big the effect could be. This helps because it gives you the test **and** the size. Lead with it.
 
-- **What this means:** if 0 is outside the interval, the effect is significant; the interval's width shows how big the effect could be.
-- **Why it helps:** it gives you the test **and** the size. Lead with it.
 :::
 
 
@@ -1014,6 +977,7 @@ Here's what each part does:
 - `t.test(outcome ~ group, data = ...)` compares the outcome between two groups. Read `~` as "by." It prints *t*, df (degrees of freedom), the p-value, a 95% CI (confidence interval) and the group means.
 - `power.t.test()` solves for whatever you leave out. Here `n` is missing, so it gives the students needed per group to detect a 0.5-SD effect with 80% power.
 - `p.adjust(p, method = "holm")` corrects a set of p-values for running several tests. Compare each adjusted value with 0.05.
+
 :::
 
 ## Reading the output and writing it in APA 7

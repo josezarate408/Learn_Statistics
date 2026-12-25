@@ -47,10 +47,8 @@ Chapter 28 finished the frequentist toolkit. The final chapter shows another way
 
 :::: {.qpage}
 ::: {.qstep}
-You're new at a school and guess the cafeteria serves pizza about **one day in five** (your **prior**). Then you see pizza **three days in a row** (the **data**).
+You're new at a school and guess the cafeteria serves pizza about **one day in five** (your **prior**). Then you see pizza **three days in a row** (the **data**). You don't jump to "pizza every day," but you revise your guess upward (your **posterior**). This helps because that's exactly how Bayesian statistics works: start with a belief, then update it with data.
 
-- **What this means:** you don't jump to "pizza every day," but you revise your guess upward (your **posterior**).
-- **Why it helps:** that's exactly how Bayesian statistics works: start with a belief, then update it with data.
 :::
 
 ::: {.qstep}
@@ -58,7 +56,9 @@ That's Bayes' theorem: **posterior** ∝ **likelihood** × **prior**.
 
 - **Likelihood:** how well each possible value explains the data.
 - **Prior:** what you believed before.
-- **What this means:** your new belief combines both.
+
+Your new belief combines both.
+
 :::
 
 ::: {.qformula}
@@ -80,7 +80,9 @@ Example: you think there's a 50% chance a program works. Good results are 60% li
 
 - works: 0.5 × 0.6 = 0.30; doesn't: 0.5 × 0.2 = 0.10;
 - **P(works) = 0.30 ÷ 0.40 = 75%**.
-- **What this means:** the good results raised your belief from 50% to 75%.
+
+The good results raised your belief from 50% to 75%.
+
 :::
 
 ::: {.qnote}
@@ -108,22 +110,19 @@ In control schools, **69 of 281** students sought help. Start with two different
 
 
 
-![](figures/ch29-o22_p2-1.png)
+![Prior and posterior beliefs about the share of students who seek help.](figures/ch29-o22_p2-1.png)
 
 
 :::
 
 ::: {.qstep}
-With 281 students, both priors end up in nearly the same place: a tall, narrow posterior around 25%.
+With 281 students, both priors end up in nearly the same place: a tall, narrow posterior around 25%. With this much data, your starting belief hardly matters. The data did the talking.
 
-- **What this means:** with this much data, your starting belief hardly matters. The data did the talking.
 :::
 
 ::: {.qstep}
-The middle 95% of the posterior is a **95% credible interval**: [20%, 30%].
+The middle 95% of the posterior is a **95% credible interval**: [20%, 30%]. Given the data and prior, there's a **95% probability** that the true share is in this range. This helps because it means exactly what it sounds like, which a confidence interval doesn't quite.
 
-- **What this means:** given the data and prior, there's a **95% probability** that the true share is in this range.
-- **Why it helps:** it means exactly what it sounds like, which a confidence interval doesn't quite.
 :::
 
 ::: {.qformula}
@@ -186,7 +185,7 @@ Warning: Removed 2 rows containing missing values
 
 
 
-![](figures/ch29-o22_p3-1.png)
+![The posterior for the difference between CRMHL and control.](figures/ch29-o22_p3-1.png)
 
 
 :::
@@ -213,6 +212,7 @@ Now you can say things a p-value can't:
 - The probability CRMHL students seek help more often: **above 99.9%**.
 - The difference is most likely about **14 percentage points**, very probably between 7 and 22.
 - The chance the program raises help-seeking by **more than 10 points**: 87%.
+
 :::
 
 ::: {.qread}
@@ -235,24 +235,15 @@ Now you can say things a p-value can't:
 
 [Step 1 · What R gives you first: 20,000 believable differences]{.qthree-s}
 
-R drew 20,000 values for each group's chance of seeking help and subtracted them.
-
-- **What this means:** together they show every believable size of the program effect, and how believable each one is (the posterior).
-- **The problem:** 20,000 numbers is too many to report.
+R drew 20,000 values for each group's chance of seeking help and subtracted them. Together they show every believable size of the program effect, and how believable each one is (the posterior). The problem is that 20,000 numbers is too many to report.
 
 [Step 2 · Translate to a 95% credible interval]{.qthree-s}
 
-The middle 95%: **7% to 22%** more students seeking help.
-
-- **What this means:** given the data, there's a 95% probability the true difference is in this range.
-- **Why it helps:** unlike a confidence interval, it means exactly what it sounds like.
+The middle 95%: **7% to 22%** more students seeking help. Given the data, there's a 95% probability the true difference is in this range. This helps because unlike a confidence interval, it means exactly what it sounds like.
 
 [Step 3 · Translate to one probability]{.qthree-s}
 
-The share of draws above 0: **more than 99.9%**.
-
-- **What this means:** there's more than a 99.9% probability that CRMHL students are more likely to seek help than control students.
-- **Why it helps:** it answers the question people actually ask: "how likely is it that the program works?"
+The share of draws above 0: **more than 99.9%**. There's more than a 99.9% probability that CRMHL students are more likely to seek help than control students. This helps because it answers the question people actually ask: "how likely is it that the program works?"
 
 :::
 <!--/THREE-->
@@ -285,17 +276,15 @@ A prior is like a bookmaker's **starting odds** before a game. Options:
 - **Flat / weakly informative**: "no idea," just rule out absurd values.
 - **Informative**: built from earlier studies. Powerful with small samples, but you must justify it.
 - **Skeptical**: centred on "no effect," so the data must work harder to convince you.
+
 :::
 
 ::: {.qstep}
-**Priors matter most when data are scarce.** Say last year's big survey suggests about 20% (worth 100 students), and your new data are 3 of 10.
-
-- **What this means:** with only 10 students, the strong prior wins. With 1,000, the data would take over and both would agree.
-- **Why it matters:** always check how much your prior is steering the answer.
+**Priors matter most when data are scarce.** Say last year's big survey suggests about 20% (worth 100 students), and your new data are 3 of 10. With only 10 students, the strong prior wins. With 1,000, the data would take over and both would agree. This matters because always check how much your prior is steering the answer.
 
 
 
-![](figures/ch29-o22_p4-1.png)
+![How the choice of prior affects the posterior.](figures/ch29-o22_p4-1.png)
 
 
 
@@ -328,10 +317,8 @@ Next: comparing two whole hypotheses with a Bayes factor.
 
 :::: {.qpage}
 ::: {.qstep}
-A **Bayes factor** scores two hypotheses like two weather forecasters: which one predicted the data better?
+A **Bayes factor** scores two hypotheses like two weather forecasters: which one predicted the data better? BF = 10 means the data were 10 times more likely under one hypothesis than the other. This helps because unlike a p-value, it can also show evidence **for** "no effect."
 
-- **What this means:** BF = 10 means the data were 10 times more likely under one hypothesis than the other.
-- **Why it helps:** unlike a p-value, it can also show evidence **for** "no effect." 
 :::
 
 ::: {.qformula}
@@ -387,9 +374,7 @@ Last page: Bayesian models in practice, and which approach to use.
 
 :::: {.qpage}
 ::: {.qstep}
-For real models there's no neat formula, so software uses **MCMC**: a random walk that produces thousands of draws from the posterior, like mapping a dark room by walking around with a flashlight and noting where you spend the most time.
-
-- **What this means:** you get a big pile of believable values, just like the 20,000 draws on Page 3.
+For real models there's no neat formula, so software uses **MCMC**: a random walk that produces thousands of draws from the posterior, like mapping a dark room by walking around with a flashlight and noting where you spend the most time. You get a big pile of believable values, just like the 20,000 draws on Page 3.
 
 The **brms** package fits Bayesian versions of everything in this book with formulas you already know:
 
@@ -453,6 +438,7 @@ Here's what each part does:
 - With a flat prior, the posterior for a share is Beta(1 + yeses, 1 + nos). `rbeta(20000, ...)` draws 20,000 believable values from it.
 - `delta` is the difference for each pair of draws: 20,000 believable differences.
 - `mean(delta)` is the typical difference; `quantile(..., c(0.025, 0.975))` is the 95% credible interval; `mean(delta > 0)` is the probability CRMHL is higher.
+
 :::
 
 ## Reading the output and writing it in APA 7

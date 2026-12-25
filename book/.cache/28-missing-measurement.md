@@ -40,15 +40,14 @@ Count the holes in every variable:
 
 
 
-![](figures/ch28-o21_p1-1.png)
+![Missing answers for each question.](figures/ch28-o21_p1-1.png)
 
 
 :::
 
 ::: {.qstep}
-Only **89%** of students have every answer.
+Only **89%** of students have every answer. The problem is that dropping everyone with any gap ("complete-case analysis") would throw away 11% of the sample, and maybe not a random 11%.
 
-- **The problem:** dropping everyone with any gap ("complete-case analysis") would throw away 11% of the sample, and maybe not a random 11%.
 :::
 
 
@@ -79,6 +78,7 @@ Think of a teacher collecting homework:
 - **MCAR** (missing completely at random): a few pages **blew out the window**. Pure chance.
 - **MAR** (missing at random): students on the **late bus** missed collection. Explained by something you **know**.
 - **MNAR** (missing not at random): students who didn't finish **hid** their homework. Missing *because of* the very thing you wanted to measure.
+
 :::
 
 ::: {.qstep}
@@ -114,16 +114,14 @@ Compare the students who skipped the willingness question with those who answere
 
 
 
-![](figures/ch28-o21_p3-1.png)
+![Students who skipped a question differ from those who answered.](figures/ch28-o21_p3-1.png)
 
 
 :::
 
 ::: {.qstep}
-Students who skipped had **less family support**.
+Students who skipped had **less family support**. The gaps aren't pure chance, but they're linked to something we **measured**. That points toward **MAR**. This helps because MAR is fixable, as long as we use family support when filling the gaps.
 
-- **What this means:** the gaps aren't pure chance, but they're linked to something we **measured**. That points toward **MAR**.
-- **Why it helps:** MAR is fixable, as long as we use family support when filling the gaps.
 :::
 
 
@@ -147,15 +145,14 @@ We know who. Next: the tempting fixes to avoid.
 
 
 
-![](figures/ch28-o21_p4-1.png)
+![Real answers (left) and the same data after mean imputation (right): the spread collapses.](figures/ch28-o21_p4-1.png)
 
 
 :::
 
 ::: {.qstep}
-The class looks full, but everyone looks more alike: the SD drops from 1.295 to 1.222.
+The class looks full, but everyone looks more alike: the SD drops from 1.295 to 1.222. The problem is that correlations weaken, and results look **more certain than they are**.
 
-- **The problem:** correlations weaken, and results look **more certain than they are**.
 :::
 
 ::: {.qnote}
@@ -193,7 +190,7 @@ Fill each hole with a **plausible** value (using the other variables), **several
 
 
 
-![](figures/ch28-o21_p5-1.png)
+![Multiple imputation: several filled-in copies, analyzed and then combined.](figures/ch28-o21_p5-1.png)
 
 
 :::
@@ -203,6 +200,7 @@ Fill each hole with a **plausible** value (using the other variables), **several
 
 - ✔ Some answers are **missing**, and the reason is linked to things we **measured** (MAR).
 - ✔ Dropping incomplete students or filling in the average would bias results or overstate certainty.
+
 :::
 
 ::: {.qnote}
@@ -213,10 +211,8 @@ Fill each hole with a **plausible** value (using the other variables), **several
 
 
 ::: {.qstep}
-The spread **between** the 20 answers captures our uncertainty about the missing values.
+The spread **between** the 20 answers captures our uncertainty about the missing values. Standard errors stay honest. Here the program effect on willingness is 0.63 (standard error 0.11) after imputation. This helps because we keep every student and still get honest uncertainty.
 
-- **What this means:** standard errors stay honest. Here the program effect on willingness is 0.63 (standard error 0.11) after imputation.
-- **Why it helps:** we keep every student and still get honest uncertainty.
 :::
 
 
@@ -267,16 +263,14 @@ Stigma was measured with **four items**. Think of four friends rating the same m
 
 
 
-![](figures/ch28-o21_p6-1.png)
+![How much the four stigma items agree with each other.](figures/ch28-o21_p6-1.png)
 
 
 :::
 
 ::: {.qstep}
-**Cronbach's alpha** sums up how much the items agree. Ours is **α = 0.82**.
+**Cronbach's alpha** sums up how much the items agree. Ours is **α = 0.82**. The four items mostly agree, so their average is a trustworthy stigma score (about .70 or above is usually acceptable). Be careful, though: above .90 can mean the items are near-copies of each other.
 
-- **What this means:** the four items mostly agree, so their average is a trustworthy stigma score (about .70 or above is usually acceptable).
-- **Watch out:** above .90 can mean the items are near-copies of each other.
 :::
 
 
@@ -318,7 +312,7 @@ Picture darts. **Reliable** = the darts land close together. **Valid** = they la
 
 
 
-![](figures/ch28-o21_p7-1.png)
+![Validity: whether a measure hits its target.](figures/ch28-o21_p7-1.png)
 
 
 :::
@@ -330,6 +324,7 @@ Kinds of evidence that a stigma scale is **valid**:
 - **Construct**: stigma correlates −0.44 with willingness (as theory predicts) and only −0.03 with sleep (unrelated, as it should be).
 - **Structure**: do the items group as expected? (Page 8.)
 - **Cross-cultural invariance**: does the scale mean the same thing in different groups? Essential for culturally relevant research.
+
 :::
 
 
@@ -353,7 +348,7 @@ We can't see "stigma" directly; we see four answers. **Factor analysis** treats 
 
 
 
-![](figures/ch28-o21_p8-1.png)
+![Factor analysis: one hidden factor behind several items.](figures/ch28-o21_p8-1.png)
 
 
 
@@ -365,6 +360,7 @@ The orange numbers are **loadings**: how strongly each item reflects the factor.
 
 - ✔ The thing we care about (stigma) is **hidden**; we only see answers to four items.
 - ✔ We want to check that the items really measure **one** shared thing.
+
 :::
 
 ::: {.qnote}
@@ -375,10 +371,8 @@ The orange numbers are **loadings**: how strongly each item reflects the factor.
 
 
 ::: {.qstep}
-**Fit indices** say whether one factor explains how the items go together. Ours: CFI = 1.000 (good above .95), SRMR = 0.004 (good below .08), RMSEA = 0.000.
+**Fit indices** say whether one factor explains how the items go together. Ours: CFI = 1.000 (good above .95), SRMR = 0.004 (good below .08), RMSEA = 0.000. The one-factor model fits very well: one hidden "stigma" explains all four answers. Be careful, though: with only 4 items, RMSEA is unreliable, so lean on CFI and SRMR (see the assumptions card).
 
-- **What this means:** the one-factor model fits very well: one hidden "stigma" explains all four answers.
-- **Watch out:** with only 4 items, RMSEA is unreliable, so lean on CFI and SRMR (see the assumptions card).
 :::
 
 ::: {.qformula}
@@ -444,6 +438,7 @@ Last page: put measurement and paths together in SEM.
 
 - ✔ We want a **chain** of effects: program → stigma → willingness (mediation).
 - ✔ Stigma is **latent** (measured by items), and SEM handles that and missing data in one model.
+
 :::
 
 ::: {.qnote}
@@ -456,9 +451,8 @@ Last page: put measurement and paths together in SEM.
 ::: {.qstep}
 Follow the dominoes. **a** is negative: the program **lowers** stigma. **b** is negative: more stigma means less willingness, so **less** stigma means **more** willingness.
 
-Two "downs" make an "up": **indirect effect** = a × b = −0.43 × −0.91 = **0.39**, 95% confidence interval [0.26, 0.52].
+Two "downs" make an "up": **indirect effect** = a × b = −0.43 × −0.91 = **0.39**, 95% confidence interval [0.26, 0.52]. Part of the program's effect on willingness travels through lowering stigma.
 
-- **What this means:** part of the program's effect on willingness travels through lowering stigma.
 :::
 
 ::: {.qformula}
@@ -573,6 +567,7 @@ Here's what each part does:
 - `psych::alpha(items)` gives Cronbach's alpha for the four stigma items.
 - `cfa("stigma =~ stig1 + ...")` fits a one-factor model: `=~` means "is measured by." `fitMeasures()` prints the fit indices.
 - The SEM (Page 9) uses `sem(model, data = survey, missing = "fiml")`, where `~` adds regression paths and `:=` defines the indirect effect a × b.
+
 :::
 
 ## Reading the output and writing it in APA 7

@@ -32,7 +32,7 @@ Picture a bag of candy. The company promises equal colors, so in 60 candies you 
 
 
 
-![](figures/ch20-o11_p3-1.png)
+![Saw versus expected: candy colors in a bag compared with the company's claim.](figures/ch20-o11_p3-1.png)
 
 
 :::
@@ -42,6 +42,7 @@ For each color, square the miss and divide by what you expected. Then add them u
 
 - **Why square?** So every miss counts as positive.
 - **Why divide by "expected"?** A miss of 5 is a big deal when you expected 20, and tiny when you expected 2,000.
+
 :::
 
 ::: {.qformula}
@@ -60,8 +61,8 @@ $$\chi^2 = \sum \frac{(O - E)^2}{E}$$
 ::: {.qstep}
 Now read the result:
 
-- **What this means:** a **small** χ² says the bag matches the promise; a **big** χ² says it doesn't.
-- **The problem:** is 2.5 big or small? The **p-value** answers that: it's how often luck gives a χ² this big. Here p = .29, so this bag could easily be a fair one.
+A **small** χ² says the bag matches the promise; a **big** χ² says it doesn't. The problem is that is 2.5 big or small? The **p-value** answers that: it's how often luck gives a χ² this big. Here p = .29, so this bag could easily be a fair one.
+
 :::
 
 ::: {.qnote}
@@ -95,7 +96,7 @@ Does our sample's mix of home languages match the district's? The district says 
 
 
 
-![](figures/ch20-o11_p4-1.png)
+![Does the sample match? Observed and expected counts.](figures/ch20-o11_p4-1.png)
 
 
 :::
@@ -105,13 +106,14 @@ Does our sample's mix of home languages match the district's? The district says 
 
 - ✔ **One** categorical variable (home language) with **several categories**.
 - ✔ We compare it with a **known mix** (the district's percentages).
+
 :::
 
 ::: {.qstep}
-Add up (saw − expected)² ÷ expected across the five languages: χ²(4) = 9.78, p-value = 0.044.
+Add up (saw − expected)² ÷ expected across the five languages: χ²(4) = 9.78, p-value = 0.044. our sample's mix of languages differs from the district's by more than luck would explain.
 
-- **What this means:** our sample's mix of languages differs from the district's by more than luck would explain.
 - **The df (degrees of freedom)** is the number of categories minus 1: once you know four of the five counts, the fifth is fixed.
+
 :::
 
 ::: {.qformula}
@@ -142,7 +144,9 @@ $$E = N \times \text{expected share}$$
 :::
 
 ::: {.qstep}
+
 - **Why the picture helps:** the test only says **whether** the sample differs from the district. The bars show **where**.
+
 :::
 
 
@@ -182,6 +186,7 @@ Is **condition** related to **seeking help**? Make a table of counts:
 - ✔ **Two categorical variables** (condition and sought help).
 - ✔ We ask whether they're **related**: does knowing one tell you about the other?
 - ✔ Every **expected count is at least 5** (otherwise use Fisher's exact test, Page 6).
+
 :::
 
 ::: {.qstep}
@@ -189,7 +194,7 @@ If the two were **unrelated**, both groups would seek help at the same overall r
 
 
 
-![](figures/ch20-o11_p5-1.png)
+![Sought help by condition: the counts behind the chi-square test.](figures/ch20-o11_p5-1.png)
 
 
 
@@ -212,10 +217,8 @@ $$df = (r - 1)(c - 1)$$
 :::
 
 ::: {.qstep}
-CRMHL students sought help **more** than expected; control students **less**. Add up the four misses: χ²(1) = 13.33, p-value below .001.
+CRMHL students sought help **more** than expected; control students **less**. Add up the four misses: χ²(1) = 13.33, p-value below .001. Condition and help-seeking **are related**: knowing a student's school type tells you something about whether they sought help. The problem is that χ² (chi-square) says *that* they're related, not *where* or *how strongly*. The next two pages answer those.
 
-- **What this means:** condition and help-seeking **are related**: knowing a student's school type tells you something about whether they sought help.
-- **The problem:** χ² (chi-square) says *that* they're related, not *where* or *how strongly*. The next two pages answer those.
 :::
 
 ::: {.qread}
@@ -239,24 +242,15 @@ CRMHL students sought help **more** than expected; control students **less**. Ad
 
 [Step 1 · What R gives you first: the chi-square value]{.qthree-s}
 
-R says χ² (chi-square) = **13.33**.
-
-- **What this means:** this adds up how far each cell's count is from what we'd expect if the program made no difference.
-- **The problem:** the number has no units, and it grows with sample size, so you can't read its size directly.
+R says χ² (chi-square) = **13.33**. This adds up how far each cell's count is from what we'd expect if the program made no difference. The problem is that the number has no units, and it grows with sample size, so you can't read its size directly.
 
 [Step 2 · Translate to the p-value]{.qthree-s}
 
-R turns it into p-value **< .001**.
-
-- **What this means:** if the program made no difference, counts this far from expected would almost never happen by luck.
-- **Why it helps:** it answers "real or luck?" Here: real.
+R turns it into p-value **< .001**. If the program made no difference, counts this far from expected would almost never happen by luck. This helps because it answers "real or luck?" Here: real.
 
 [Step 3 · Translate to percentages]{.qthree-s}
 
-**39%** of CRMHL students sought help versus **25%** of control students (Cramér's V = 0.15).
-
-- **What this means:** about 14 more students in every 100 sought help in CRMHL schools, a small-to-modest effect.
-- **Why it helps:** percentages are what everyone understands; this is the sentence for the school board.
+**39%** of CRMHL students sought help versus **25%** of control students (Cramér's V = 0.15). About 14 more students in every 100 sought help in CRMHL schools, a small-to-modest effect. This helps because percentages are what everyone understands; this is the sentence for the school board.
 
 :::
 <!--/THREE-->
@@ -366,15 +360,18 @@ The two variables are related. Next: which cells drive it?
 
 
 
-![](figures/ch20-o11_p6-1.png)
+![Which cells matter: standardized residuals for each cell.](figures/ch20-o11_p6-1.png)
 
 
 
 :::
 
 ::: {.qstep}
-- **What this means:** beyond **±2** is a cell that stands out. Positive = more students than expected; negative = fewer.
+
+Beyond **±2** is a cell that stands out. Positive = more students than expected; negative = fewer.
+
 - **Here:** CRMHL students who sought help are well above expected, and control students who sought help are well below.
+
 :::
 
 
@@ -399,14 +396,11 @@ We know where. Next: how strong is the relationship?
 :::
 
 ::: {.qstep}
-**Cramér's V** fixes that by adjusting for the crowd. It runs from **0** (no relationship) to **1** (perfect). Ours is **V = 0.15**.
-
-- **What this means:** a real but **small** relationship.
-- **Why it helps:** unlike χ², you can compare it across studies of different sizes.
+**Cramér's V** fixes that by adjusting for the crowd. It runs from **0** (no relationship) to **1** (perfect). Ours is **V = 0.15**. A real but **small** relationship. This helps because unlike χ², you can compare it across studies of different sizes.
 
 
 
-![](figures/ch20-o11_p7-1.png)
+![Cramér's V on a scale from no relationship (0) to perfect (1).](figures/ch20-o11_p7-1.png)
 
 
 
@@ -426,7 +420,9 @@ $$V = \sqrt{\frac{\chi^2}{N \times (m - 1)}}$$
 :::
 
 ::: {.qstep}
+
 - **Why percentages help most:** always pair V with the numbers people understand: 39% versus 25% sought help.
+
 :::
 
 
@@ -544,6 +540,7 @@ Here's what each part does:
 - `table(a, b)` counts every combination of two categorical variables.
 - `chisq.test(tab)` runs the test of independence. `$expected` shows the expected counts and `$stdres` the standardized residuals.
 - For goodness of fit, give one set of counts and the expected shares: `chisq.test(counts, p = shares)`. For small counts, use `fisher.test(tab)`.
+
 :::
 
 ## Reading the output and writing it in APA 7

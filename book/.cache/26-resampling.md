@@ -37,7 +37,7 @@ You can't repeat your study, so **pretend your sample is the population** and dr
 
 
 
-![](figures/ch26-o19_p1-1.png)
+![The bootstrap: resampling your own data, with replacement.](figures/ch26-o19_p1-1.png)
 
 
 
@@ -50,6 +50,7 @@ You can't repeat your study, so **pretend your sample is the population** and dr
 
 - ✔ We want an interval for a statistic with **no simple formula** (like a median), or
 - ✔ we don't trust the formula's assumptions (skewed data).
+
 :::
 
 ::: {.qnote}
@@ -60,10 +61,8 @@ You can't repeat your study, so **pretend your sample is the population** and dr
 
 
 ::: {.qstep}
-Compute your statistic (a mean, a median…) on each resample, and do it **thousands** of times.
+Compute your statistic (a mean, a median…) on each resample, and do it **thousands** of times. The spread of those results shows how much your estimate would wobble if you could repeat the study. This helps because you get the uncertainty from your own data, without a formula.
 
-- **What this means:** the spread of those results shows how much your estimate would wobble if you could repeat the study.
-- **Why it helps:** you get the uncertainty from your own data, without a formula.
 :::
 
 ::: {.qnote}
@@ -91,16 +90,16 @@ There's no simple formula for the uncertainty of a **median**. The bootstrap doe
 
 
 
-![](figures/ch26-o19_p2-1.png)
+![Bootstrap medians of sleep, with the middle 95% marked.](figures/ch26-o19_p2-1.png)
 
 
 :::
 
 ::: {.qstep}
-Cut off the lowest and highest 2.5%. What's left is the **95% percentile confidence interval**: [7.8, 8.0] hours, around the median of 7.9.
+Cut off the lowest and highest 2.5%. What's left is the **95% percentile confidence interval**: [7.8, 8.0] hours, around the median of 7.9. The true median sleep is very likely in that range.
 
-- **What this means:** the true median sleep is very likely in that range.
 - **Why the shape is lumpy:** sleep was recorded to one decimal, so medians can only take a few values. That's honest, not a mistake.
+
 :::
 
 
@@ -137,16 +136,14 @@ Resample the CRMHL students and the control students **separately**, and compute
 
 
 
-![](figures/ch26-o19_p3-1.png)
+![Bootstrap differences between the conditions.](figures/ch26-o19_p3-1.png)
 
 
 :::
 
 ::: {.qstep}
-The 95% bootstrap confidence interval is [−0.54, −0.31].
+The 95% bootstrap confidence interval is [−0.54, −0.31]. CRMHL students' stigma is very likely between 0.31 and 0.54 points lower, and the range is nowhere near 0. This helps because it's almost identical to the t-test's interval. When a formula's assumptions hold, both agree; when they don't, the bootstrap still works.
 
-- **What this means:** CRMHL students' stigma is very likely between 0.31 and 0.54 points lower, and the range is nowhere near 0.
-- **Why it helps:** it's almost identical to the t-test's interval. When a formula's assumptions hold, both agree; when they don't, the bootstrap still works.
 :::
 
 ::: {.qread}
@@ -168,23 +165,13 @@ The 95% bootstrap confidence interval is [−0.54, −0.31].
 
 [Step 1 · What R gives you first: 5,000 bootstrap differences]{.qthree-s}
 
-R resampled the students 5,000 times and computed the CRMHL − control gap each time.
-
-- **What this means:** each of those numbers is what the gap might have been with a slightly different sample.
-- **The problem:** 5,000 numbers is too many to report.
+R resampled the students 5,000 times and computed the CRMHL − control gap each time. Each of those numbers is what the gap might have been with a slightly different sample. The problem is that 5,000 numbers is too many to report.
 
 [Step 2 · Translate to the middle 95%]{.qthree-s}
 
-The 2.5th and 97.5th percentiles: **−0.54 to −0.31**.
+The 2.5th and 97.5th percentiles: **−0.54 to −0.31**. 95% of the bootstrap gaps fall in this range: our 95% confidence interval. This helps because one range summarizes all 5,000, without assuming a bell curve.
 
-- **What this means:** 95% of the bootstrap gaps fall in this range: our 95% confidence interval.
-- **Why it helps:** one range summarizes all 5,000, without assuming a bell curve.
-
-[Step 3 · Translate to plain words]{.qthree-s}
-
-- **What this means:** CRMHL students' stigma is very likely between 0.31 and 0.54 points lower, and the range never gets close to 0.
-- **Why it helps:** a plain range is what readers can use.
-- **Watch out:** the bootstrap still assumes students are independent; school clustering makes this range a bit too narrow.
+[Step 3 · Translate to plain words]{.qthree-s} CRMHL students' stigma is very likely between 0.31 and 0.54 points lower, and the range never gets close to 0. This helps because a plain range is what readers can use. Be careful, though: the bootstrap still assumes students are independent; school clustering makes this range a bit too narrow.
 
 :::
 <!--/THREE-->
@@ -212,9 +199,8 @@ The bootstrap shows uncertainty. Next: shuffling labels tests 'no effect.'
 
 :::: {.qpage}
 ::: {.qstep}
-If the program did nothing, the condition labels would be meaningless. So **shuffle them**, recompute the difference, and repeat 5,000 times.
+If the program did nothing, the condition labels would be meaningless. So **shuffle them**, recompute the difference, and repeat 5,000 times. The shuffled differences show what "no effect" looks like. (You saw this in Chapter 9.)
 
-- **What this means:** the shuffled differences show what "no effect" looks like. (You saw this in Chapter 9.)
 :::
 
 ::: {.qwhy}
@@ -222,6 +208,7 @@ If the program did nothing, the condition labels would be meaningless. So **shuf
 
 - ✔ We test "no effect" **without** assuming a bell curve.
 - ✔ The design randomly assigned conditions, so shuffling the labels mimics the study itself.
+
 :::
 
 ::: {.qstep}
@@ -229,15 +216,14 @@ Do CRMHL students visit the counselor more?
 
 
 
-![](figures/ch26-o19_p4-1.png)
+![Differences after shuffling the labels, with the real difference marked.](figures/ch26-o19_p4-1.png)
 
 
 :::
 
 ::: {.qstep}
-CRMHL students averaged 0.17 more visits, but 40% of shuffles gave a gap at least that big: p-value = 0.40.
+CRMHL students averaged 0.17 more visits, but 40% of shuffles gave a gap at least that big: p-value = 0.40. A gap that common under pure luck isn't convincing evidence that the program changed counselor visits.
 
-- **What this means:** a gap that common under pure luck isn't convincing evidence that the program changed counselor visits.
 :::
 
 ::: {.qformula}
@@ -284,29 +270,24 @@ Bootstrap and permutation judge uncertainty and luck. Next: a third resampling i
 
 :::: {.qpage}
 ::: {.qstep}
-How well will a model predict **new** students?
-
-- **The problem:** judging it on the students it learned from is like studying with the answer key: you'll think you're ready when you aren't.
-:::
-
-::: {.qstep}
-**The fix: 5-fold cross-validation.** Split the data into 5 parts. Fit the model on 4 parts and test it on the 5th. Rotate until every part has been the test once.
-
-- **Why it helps:** every prediction is made on students the model hadn't seen.
-
-
-
-![](figures/ch26-o19_p5-1.png)
-
-
+How well will a model predict **new** students? The problem is that judging it on the students it learned from is like studying with the answer key: you'll think you're ready when you aren't.
 
 :::
 
 ::: {.qstep}
-The prediction error on students the model **hadn't seen** was 1.159 points, slightly worse than the 1.157 it scores on its own training data.
+**The fix: 5-fold cross-validation.** Split the data into 5 parts. Fit the model on 4 parts and test it on the 5th. Rotate until every part has been the test once. This helps because every prediction is made on students the model hadn't seen.
 
-- **What this means:** expect predictions for new students to miss by about 1.2 points on the 1–7 scale.
-- **Why it helps:** that honest number is what you'd actually get with new students.
+
+
+![Five-fold cross-validation: each part of the data takes a turn as the test set.](figures/ch26-o19_p5-1.png)
+
+
+
+:::
+
+::: {.qstep}
+The prediction error on students the model **hadn't seen** was 1.159 points, slightly worse than the 1.157 it scores on its own training data. Expect predictions for new students to miss by about 1.2 points on the 1–7 scale. This helps because that honest number is what you'd actually get with new students.
+
 :::
 
 
@@ -327,9 +308,8 @@ Last page: what resampling can't fix.
 
 :::: {.qpage}
 ::: {.qstep}
-**Garbage in, garbage out.** The bootstrap only resamples what you have.
+**Garbage in, garbage out.** The bootstrap only resamples what you have. It can't fix a biased sample.
 
-- **What this means:** it can't fix a biased sample.
 :::
 
 ::: {.qstep}
@@ -337,9 +317,8 @@ Last page: what resampling can't fix.
 :::
 
 ::: {.qstep}
-**Respect the design.** When whole **schools** were sampled or randomized, resample (or shuffle) whole schools, not individual students.
+**Respect the design.** When whole **schools** were sampled or randomized, resample (or shuffle) whole schools, not individual students. This matters because otherwise the interval is too narrow, just like an ordinary test that ignores schools.
 
-- **Why it matters:** otherwise the interval is too narrow, just like an ordinary test that ignores schools.
 :::
 
 ::: {.qnote}
@@ -402,6 +381,7 @@ Here's what each part does:
 - `quantile(..., c(0.025, 0.975))` gives the 95% percentile CI (confidence interval).
 - `sample(cv$condition)` shuffles the labels; each repetition recomputes the difference.
 - `mean(abs(perm) >= abs(obs))` is the permutation p-value: the share of shuffles at least as extreme as the real difference (`obs`).
+
 :::
 
 ## Reading the output and writing it in APA 7

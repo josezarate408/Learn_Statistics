@@ -38,12 +38,14 @@
 <p><strong>Why not ordinary regression?</strong> It could predict impossible chances below 0% or above 100%. <strong>Why not chi-square?</strong> <span class="gl" tabindex="0" role="button" data-t="Chi-square (χ²)" data-d="A test for counts in categories: how far the counts you saw are from the counts you&#x27;d expect by chance.">Chi-square</span> can’t handle a number <span class="gl" tabindex="0" role="button" data-t="Predictor" data-d="A variable used to predict or explain the outcome (also called an independent variable).">predictor</span> or hold other predictors constant.</p>
 </div>
 <div class="qstep">
-<p>A <span class="k-no">straight line</span> (grey) keeps going forever.</p>
+<p>A <span class="k-no">straight line</span> (grey) keeps going forever. The problem is that it predicts impossible chances: <strong>below 0%</strong> for students with little tutoring and <strong>above 100%</strong> for students with a lot.</p>
 <ul>
-<li><strong>The problem:</strong> it predicts impossible chances: <strong>below 0%</strong> for students with little tutoring and <strong>above 100%</strong> for students with a lot.</li>
 <li><strong>The fix:</strong> the <span class="k-yes">S-curve</span> (orange) bends so it always stays between 0% and 100%.</li>
 </ul>
-<p><img loading="lazy" src="../figures/ch23-o16_p1-1.png" /></p>
+<figure>
+<img loading="lazy" src="../figures/ch23-o16_p1-1.png" alt="A straight line predicts impossible chances below 0 and above 1; logistic regression’s S-curve doesn’t." />
+<figcaption><span class="caption-number">Figure 23.1: </span>A straight line predicts impossible chances below 0 and above 1; logistic regression’s S-curve doesn’t.</figcaption>
+</figure>
 </div>
 <div class="qstep">
 <p>So logistic <span class="gl" tabindex="0" role="button" data-t="Regression" data-d="A model that draws the best line through the data to predict one variable from others.">regression</span> fits an <strong>S-curve</strong> to the chance of “yes.” To build that curve, it works with <strong>odds</strong>, which is the next page.</p>
@@ -136,9 +138,7 @@ A chance can’t be above 100%. Logistic regression bends the line into an S-cur
 </tr>
 </tbody>
 </table>
-<ul>
-<li><strong>What this means:</strong> odds of 1 = even; above 1 = more yeses than nos; below 1 = more nos.</li>
-</ul>
+<p>Odds of 1 = even; above 1 = more yeses than nos; below 1 = more nos.</p>
 </div>
 <div class="qnote">
 <p><strong>Reminder:</strong> odds = chance ÷ (1 − chance). Back again: chance = odds ÷ (1 + odds). <strong>Odds of 1 = even; above 1 = more yeses; below 1 = more nos.</strong></p>
@@ -363,22 +363,16 @@ The minus sign means the predictor goes with a <b>lower</b> chance of “yes.”
 </div>
 <div class="qstep">
 <p><strong>What R gives you first: <span class="k-log">log odds</span></strong></p>
-<p>In <code>summary(fit)</code>, the <span class="gl" tabindex="0" role="button" data-t="Slope" data-d="How much the predicted outcome changes when the predictor goes up by 1.">slope</span> for <code>stigma_pre</code> is <strong>−0.30</strong>.</p>
-<ul>
-<li><strong>What this means:</strong> each extra point of stigma <strong>lowers the log odds</strong> of seeking help by 0.30, every single time, like a straight staircase:</li>
-</ul>
-<p><img loading="lazy" src="../figures/ch23-o16_p4a-1.png" /></p>
-<ul>
-<li><strong>The problem:</strong> nobody thinks in log odds. The minus sign tells you “less likely,” but you can’t picture what “−0.30 log odds” looks like in real life.</li>
-</ul>
+<p>In <code>summary(fit)</code>, the <span class="gl" tabindex="0" role="button" data-t="Slope" data-d="How much the predicted outcome changes when the predictor goes up by 1.">slope</span> for <code>stigma_pre</code> is <strong>−0.30</strong>. Each extra point of stigma <strong>lowers the log odds</strong> of seeking help by 0.30, every single time, like a straight staircase:.</p>
+<figure>
+<img loading="lazy" src="../figures/ch23-o16_p4a-1.png" alt="On the log-odds scale, the relationship with stigma is a straight line." />
+<figcaption><span class="caption-number">Figure 23.2: </span>On the log-odds scale, the relationship with stigma is a straight line.</figcaption>
+</figure>
+<p>The problem is that nobody thinks in log odds. The minus sign tells you “less likely,” but you can’t picture what “−0.30 log odds” looks like in real life.</p>
 </div>
 <div class="qstep">
 <p><strong>Then translate to <span class="k-odds">odds</span>: the odds ratio</strong></p>
-<p>Run <code>exp(coef(fit))</code>. R takes e<sup>−0.30</sup>, which equals <strong>0.74</strong>.</p>
-<ul>
-<li><strong>What this means:</strong> for every extra point of stigma, a student’s <strong>odds</strong> of seeking help are <strong>multiplied by 0.74</strong>, that is, about <strong>26% lower</strong>.</li>
-<li><strong>Why it helps:</strong> “each point of stigma cuts the odds of seeking help by about a quarter” is much clearer than talking about log odds.</li>
-</ul>
+<p>Run <code>exp(coef(fit))</code>. R takes e<sup>−0.30</sup>, which equals <strong>0.74</strong>. For every extra point of stigma, a student’s <strong>odds</strong> of seeking help are <strong>multiplied by 0.74</strong>, that is, about <strong>26% lower</strong>. This helps because “each point of stigma cuts the odds of seeking help by about a quarter” is much clearer than talking about log odds.</p>
 <table>
 <thead>
 <tr class="header">
@@ -459,13 +453,11 @@ Show me why adding on the log-odds scale turns into multiplying the odds
 </details>
 <div class="qstep">
 <p><strong>Finally, translate to <span class="k-chance">chances</span>: predicted probabilities</strong></p>
-<p>Odds still aren’t everyday percentages, so ask R for chances: <code>predict(fit, type = "response")</code>.</p>
-<ul>
-<li><strong>What this means:</strong> Maria (stigma 2) has a <strong>30%</strong> chance of seeking help, Jay (3) <strong>24%</strong>, and Sam (4) <strong>19%</strong>.</li>
-<li><strong>Why it helps:</strong> everyone understands percentages. This is the version you tell a principal or a parent.</li>
-<li><strong>Watch out:</strong> the drops get smaller as the curve flattens toward 0%, so never say “each point lowers the chance by X%.” Compare real students instead.</li>
-</ul>
-<p><img loading="lazy" src="../figures/ch23-o16_p4b-1.png" /></p>
+<p>Odds still aren’t everyday percentages, so ask R for chances: <code>predict(fit, type = "response")</code>. Maria (stigma 2) has a <strong>30%</strong> chance of seeking help, Jay (3) <strong>24%</strong>, and Sam (4) <strong>19%</strong>. This helps because everyone understands percentages. This is the version you tell a principal or a parent. Be careful, though: the drops get smaller as the curve flattens toward 0%, so never say “each point lowers the chance by X%.” Compare real students instead.</p>
+<figure>
+<img loading="lazy" src="../figures/ch23-o16_p4b-1.png" alt="The same model on the chance scale: an S-shaped curve." />
+<figcaption><span class="caption-number">Figure 23.3: </span>The same model on the chance scale: an S-shaped curve.</figcaption>
+</figure>
 </div>
 <div class="qnote">
 <p><strong>Why is Jay lower if his stigma is higher?</strong> The coefficient is <strong>negative</strong>, so stigma and help-seeking move in <strong>opposite</strong> directions. Students who hold more negative beliefs about mental health are less likely to ask for help.</p>
@@ -489,24 +481,17 @@ The stigma odds ratio is 0.74. What happens to the odds for 1 point more stigma?
 <div class="qpage">
 <div class="qstep">
 <p><strong>Ana</strong> goes to a CRMHL school; <strong>Leo</strong> goes to a control school. Same stigma (3), same family support.</p>
-<p><strong>What R gives you first:</strong> <code>conditionCRMHL</code> = <strong>0.64</strong> in log odds.</p>
-<ul>
-<li><strong>What this means:</strong> plus, so CRMHL students are more likely to seek help. Control is the <strong>reference group</strong>, so the number compares CRMHL <strong>with</strong> control.</li>
-</ul>
+<p><strong>What R gives you first:</strong> <code>conditionCRMHL</code> = <strong>0.64</strong> in log odds. Plus, so CRMHL students are more likely to seek help. Control is the <strong>reference group</strong>, so the number compares CRMHL <strong>with</strong> control.</p>
 </div>
 <div class="qstep">
-<p><strong>Then translate to odds:</strong> e<sup>0.64</sup> = <strong>1.90</strong>.</p>
-<ul>
-<li><strong>What this means:</strong> Ana’s odds are Leo’s odds <strong>× 1.90</strong>, about 90% higher, and that gives her the higher chance:</li>
-</ul>
-<p><img loading="lazy" src="../figures/ch23-o16_p5-1.png" /></p>
+<p><strong>Then translate to odds:</strong> e<sup>0.64</sup> = <strong>1.90</strong>. Ana’s odds are Leo’s odds <strong>× 1.90</strong>, about 90% higher, and that gives her the higher chance:.</p>
+<figure>
+<img loading="lazy" src="../figures/ch23-o16_p5-1.png" alt="Predicted chance of seeking help for a control and a CRMHL student." />
+<figcaption><span class="caption-number">Figure 23.4: </span>Predicted chance of seeking help for a control and a CRMHL student.</figcaption>
+</figure>
 </div>
 <div class="qstep">
-<p><strong>Finally, translate to chances:</strong> <strong>24%</strong> for Leo versus <strong>37%</strong> for Ana.</p>
-<ul>
-<li><strong>Why it helps:</strong> this is the version people understand.</li>
-<li><strong>Watch out:</strong> an odds ratio of 1.90 does <strong>not</strong> mean “1.9 times as likely.” Ana’s chance is about 1.6 times Leo’s.</li>
-</ul>
+<p><strong>Finally, translate to chances:</strong> <strong>24%</strong> for Leo versus <strong>37%</strong> for Ana. This is the version people understand. Be careful, though: an odds ratio of 1.90 does <strong>not</strong> mean “1.9 times as likely.” Ana’s chance is about 1.6 times Leo’s.</p>
 </div>
 <div class="qread">
 <pre class="output" aria-label="R output"><code>                 OR 2.5 % 97.5 %
@@ -581,13 +566,13 @@ Smaller: 1 ÷ 1.90 = 0.53. Control students’ odds would be 0.53 times CRMHL st
 <li><strong>If the interval doesn’t touch 1:</strong> the effect is <span class="gl" tabindex="0" role="button" data-t="Statistically significant" data-d="The p-value is below the cut-off (usually .05), so luck alone is an unlikely explanation. It doesn&#x27;t mean big or important.">statistically significant</span> (<span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> below .05).</li>
 <li><strong>If it crosses 1:</strong> the data can’t tell “more likely” from “less likely.”</li>
 </ul>
-<p><img loading="lazy" src="../figures/ch23-o16_p6-1.png" /></p>
+<figure>
+<img loading="lazy" src="../figures/ch23-o16_p6-1.png" alt="Odds ratios with 95% confidence intervals. Intervals that cross 1 are not significant." />
+<figcaption><span class="caption-number">Figure 23.5: </span>Odds ratios with 95% confidence intervals. Intervals that cross 1 are not significant.</figcaption>
+</figure>
 </div>
 <div class="qstep">
-<p>Here CRMHL ([1.32, 2.74]) and stigma ([0.58, 0.96]) miss 1. Family support ([0.85, 1.43]) crosses 1.</p>
-<ul>
-<li><strong>What this means:</strong> the program and stigma clearly matter; we can’t say family support does once the other two are in the model.</li>
-</ul>
+<p>Here CRMHL ([1.32, 2.74]) and stigma ([0.58, 0.96]) miss 1. Family support ([0.85, 1.43]) crosses 1. The program and stigma clearly matter; we can’t say family support does once the other two are in the model.</p>
 </div>
 <div class="qnote">
 <p><strong>Two more tests you’ll see:</strong> each coefficient’s <code>z value</code> and <code>Pr(&gt;|z|)</code> in <code>summary()</code> test the same question as the CI (<span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span>). And <code>anova(small_model, big_model, test = "Chisq")</code> (a <span class="gl" tabindex="0" role="button" data-t="Likelihood-ratio test" data-d="A test comparing a simpler and a bigger model: does the extra part improve the fit by more than chance?">likelihood-ratio test</span>) asks whether adding predictors improves the model. Logistic regression has no true <em>R</em>²; “pseudo-<em>R</em>²” values are rough guides only.</p>
@@ -611,9 +596,8 @@ No: the interval includes 1, so the data are consistent with no difference.
 <div class="qpage">
 <div class="qstep">
 <p><strong>Where we are.</strong> We can read single coefficients. Now: how good is the whole model? In ordinary regression, fit is judged by squared misses. Logistic regression uses <strong>likelihood</strong> instead: how probable the actual yes/no answers are under the model.</p>
-<p><strong>A tiny example.</strong> The model gives student A a 70% chance of seeking help, and A did seek help: the model gave A’s real answer a probability of 0.7. It gives student B a 20% chance, and B didn’t: the probability of B’s real answer is 0.8. A good model gives high probabilities to what actually happened.</p>
+<p><strong>A tiny example.</strong> The model gives student A a 70% chance of seeking help, and A did seek help: the model gave A’s real answer a probability of 0.7. It gives student B a 20% chance, and B didn’t: the probability of B’s real answer is 0.8. A good model gives high probabilities to what actually happened. Think of it like a weather forecaster’s track record: one who said “90% rain” on the days it rained, and “10% rain” on dry days, earns a high likelihood.</p>
 <ul>
-<li><strong>Think of it like…</strong> a weather forecaster’s track record: one who said “90% rain” on the days it rained, and “10% rain” on dry days, earns a high likelihood.</li>
 <li><strong>The log-likelihood</strong> (LL) adds up the log of the probability the model gave each student’s actual answer. It’s always negative; <strong>closer to 0 = better fit</strong>. Ours: −342.3.</li>
 <li><strong>The deviance</strong> = −2 × LL = 684.5. <strong>What this means:</strong> the logistic version of “leftover misses”: smaller = better.</li>
 </ul>
@@ -633,20 +617,18 @@ Model 3: sought_help ~ condition + stigma_pre + family_support
 ---
 Signif. codes:  
 0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
-<ul>
-<li><strong>What this means:</strong> condition alone improves on no predictors (χ²(1) = 13.43, p-value &lt; .001), and adding stigma and family support improves it again (χ²(2) = 6.91, p-value = .032).</li>
-</ul>
+<p>Condition alone improves on no predictors (χ²(1) = 13.43, p-value &lt; .001), and adding stigma and family support improves it again (χ²(2) = 6.91, p-value = .032).</p>
 </div>
 <div class="qstep">
 <p><strong>R and R² for logistic regression.</strong> There’s no single R²; three common versions:</p>
 <div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">r2s</span>(fit), <span class="dv">3</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>   HL    CS    NK 
 0.029 0.035 0.050 </code></pre>
-<p><strong>Reading the code:</strong> <code>r2s()</code> is a small function defined (hidden) at the top of this page that calculates the three versions from the model’s deviances.</p>
+<p>In the code, <code>r2s()</code> is a small function defined (hidden) at the top of this page that calculates the three versions from the model’s deviances.</p>
 <ul>
 <li><strong>Hosmer–Lemeshow R²<sub>L</sub>:</strong> the share of the deviance removed. <strong>Cox–Snell:</strong> never reaches 1, even for a perfect model. <strong>Nagelkerke:</strong> Cox–Snell rescaled to reach 1.</li>
-<li><strong>What this means:</strong> all are small (Nagelkerke 0.05): the predictors are real but explain only a little of who sought help. That’s common for behaviors with many causes.</li>
 </ul>
+<p>All are small (Nagelkerke 0.05): the predictors are real but explain only a little of who sought help. That’s common for behaviors with many causes.</p>
 </div>
 <div class="qstep">
 <p><strong>Information criteria.</strong> <strong>AIC</strong> and <strong>BIC</strong> penalize extra predictors; smaller is better, and only differences between models on the same data matter. Model with condition only: <span class="gl" tabindex="0" role="button" data-t="AIC and BIC" data-d="Fit scores that reward good fit but penalize extra complexity; smaller is better.">AIC</span> = 695.4; full model: AIC = 692.5. <strong>What this means:</strong> AIC prefers the full model; BIC, which penalizes extra predictors more, slightly prefers the simpler one (704.1 vs 709.9).</p>
@@ -676,11 +658,7 @@ A likelihood-ratio test: the drop of 10 is compared with a χ² distribution wit
 conditionCRMHL    0.643      0.186   3.458    0.001
 stigma_pre       -0.299      0.129  -2.314    0.021
 family_support    0.097      0.132   0.735    0.462</code></pre>
-<p><strong>Reading the output:</strong> <code>Estimate</code> is each coefficient (on the log-odds scale), <code>Std. Error</code> its standard error, <code>z value</code> the z-statistic and <code>Pr(&gt;|z|)</code> the p-value.</p>
-<ul>
-<li><strong>What this means:</strong> condition (z = 3.46) and stigma (z = −2.31) are significant; family support (z = 0.73) is not.</li>
-<li><strong>Watch out:</strong> when a coefficient is very large, its SE inflates and z becomes too <strong>small</strong> (a known flaw). If in doubt, test that predictor with a likelihood-ratio test (previous page), which is more trustworthy.</li>
-</ul>
+<p>In the output, <code>Estimate</code> is each coefficient (on the log-odds scale), <code>Std. Error</code> its standard error, <code>z value</code> the z-statistic and <code>Pr(&gt;|z|)</code> the p-value. Condition (z = 3.46) and stigma (z = −2.31) are significant; family support (z = 0.73) is not. Be careful, though: when a coefficient is very large, its SE inflates and z becomes too <strong>small</strong> (a known flaw). If in doubt, test that predictor with a likelihood-ratio test (previous page), which is more trustworthy.</p>
 </div>
 <div class="qstep">
 <p><strong>Methods of logistic regression.</strong> As in linear regression (Chapter 6):</p>
@@ -717,9 +695,7 @@ conditionCRMHL 2.862104e-04</code></pre>
 <div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(<span class="fu">coef</span>(m1))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>   (Intercept) conditionCRMHL 
      0.3254717      1.9535897 </code></pre>
-<ul>
-<li><strong>What this means:</strong> CRMHL students’ odds of seeking help were 1.95 times control students’ odds. Converted to chances: 39% vs 25%.</li>
-</ul>
+<p>CRMHL students’ odds of seeking help were 1.95 times control students’ odds. Converted to chances: 39% vs 25%.</p>
 </div>
 <div class="qstep">
 <p><strong>Model 2: intervention plus stigma and family support.</strong> The code puts each odds ratio (<code>OR</code>) next to its 95% confidence interval. <code>cbind()</code> joins the columns, and <code>confint.default()</code> gives the intervals on the log-odds scale, which <code>exp()</code> converts:</p>
@@ -731,7 +707,9 @@ stigma_pre     0.74  0.58   0.96
 family_support 1.10  0.85   1.43</code></pre>
 <ul>
 <li><strong>How to read an odds ratio:</strong> 1 = no effect; above 1 = higher odds (1.5 = 50% higher); below 1 = lower odds (0.74 = 26% lower).</li>
-<li><strong>What this means:</strong> holding the other predictors constant, CRMHL raises the odds by about 90%, each extra point of starting stigma lowers them by about 26%, and family support makes no clear difference (its interval includes 1).</li>
+</ul>
+<p>Holding the other predictors constant, CRMHL raises the odds by about 90%, each extra point of starting stigma lowers them by about 26%, and family support makes no clear difference (its interval includes 1).</p>
+<ul>
 <li><strong>Did model 2 help?</strong> Yes: the likelihood-ratio test showed a significant improvement (χ²(2) = 6.91, p-value = .032).</li>
 </ul>
 </div>
@@ -763,18 +741,14 @@ Each one-unit increase multiplies the odds of “yes” by 0.70 (30% lower odds)
 <div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">vif</span>(fit)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>     condition     stigma_pre family_support 
       1.002408       1.038780       1.039510 </code></pre>
-<ul>
-<li><strong>What this means:</strong> all VIFs near 1: no overlap problem.</li>
-</ul>
+<p>All VIFs near 1: no overlap problem.</p>
 <p><strong>Testing for linearity of the logit (Box–Tidwell):</strong> add each number predictor × its own log (an extra term that can only matter if the relationship curves); a significant term means the relationship bends.</p>
 <div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>db <span class="ot">&lt;-</span> d; db<span class="sc">$</span>s_log <span class="ot">&lt;-</span> db<span class="sc">$</span>stigma_pre <span class="sc">*</span> <span class="fu">log</span>(db<span class="sc">$</span>stigma_pre); db<span class="sc">$</span>f_log <span class="ot">&lt;-</span> db<span class="sc">$</span>family_support <span class="sc">*</span> <span class="fu">log</span>(db<span class="sc">$</span>family_support)</span>
 <span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">coef</span>(<span class="fu">summary</span>(<span class="fu">glm</span>(sought_help <span class="sc">~</span> condition <span class="sc">+</span> stigma_pre <span class="sc">+</span> family_support <span class="sc">+</span> s_log <span class="sc">+</span> f_log, <span class="at">family =</span> binomial, <span class="at">data =</span> db)))[<span class="dv">5</span><span class="sc">:</span><span class="dv">6</span>, ], <span class="dv">3</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>      Estimate Std. Error z value Pr(&gt;|z|)
 s_log    0.199      0.682   0.292    0.770
 f_log    0.314      0.927   0.339    0.735</code></pre>
-<ul>
-<li><strong>What this means:</strong> neither bend term is significant, so linearity of the logit holds. (Box–Tidwell needs positive values, and can miss small bends.)</li>
-</ul>
+<p>Neither bend term is significant, so linearity of the logit holds. (Box–Tidwell needs positive values, and can miss small bends.)</p>
 </div>
 <div class="qstep">
 <p><strong>Incomplete information from the predictors.</strong> If some combinations of predictor values have very few (or no) cases, for example no control students with very high family support who sought help, estimates for those combinations become unstable with huge standard errors. Check crosstabs of categorical predictors with the outcome before modeling.</p>
@@ -787,9 +761,7 @@ f_log    0.314      0.927   0.339    0.735</code></pre>
 <pre class="output" aria-label="R output"><code>            Estimate Std. Error z value Pr(&gt;|z|)
 (Intercept)    -25.6    68305.2       0        1
 x               51.1    96598.2       0        1</code></pre>
-<ul>
-<li><strong>What this means:</strong> an absurd coefficient with an enormous SE. The fix: Firth’s penalized logistic regression (the logistf package) or a simpler model.</li>
-</ul>
+<p>An absurd coefficient with an enormous SE. The fix: Firth’s penalized logistic regression (the logistf package) or a simpler model.</p>
 </div>
 <div class="qnext">
 <p>Next: checking individual students who don’t fit, and the <span class="gl" tabindex="0" role="button" data-t="Effect size" data-d="How big a difference or relationship is, in a form you can compare across studies (like Cohen&#x27;s d).">effect size</span>.</p>
@@ -818,8 +790,8 @@ Complete (or quasi-complete) separation: the predictor perfectly splits the outc
 <li><strong>Cook’s distance:</strong> above 1 is a concern; ours peaks at 0.011.</li>
 <li><strong>Leverage:</strong> values above 2–3 times the average (0.0071) deserve a look.</li>
 <li><strong>DFBeta:</strong> above 1 is a concern.</li>
-<li><strong>What this means:</strong> no student is badly predicted in an unusual way or pulls the model around.</li>
 </ul>
+<p>No student is badly predicted in an unusual way or pulls the model around.</p>
 </div>
 <div class="qstep">
 <p><strong>Calculating the effect size.</strong> The <strong>odds ratio</strong> is the usual effect size for each predictor (with its CI); for the whole model, report a pseudo-R² (Nagelkerke = 0.05) and, for classification, the AUC (next page).</p>
@@ -840,7 +812,10 @@ Its odds ratio, with a 95% confidence interval.
 <div class="qpage">
 <div class="qstep">
 <p>A school might use the model to <strong>flag</strong> students for a counselor. Pick a <strong>threshold</strong>: flag everyone whose predicted chance is at least 30%. Each dot below is a student:</p>
-<p><img loading="lazy" src="../figures/ch23-o16_p8-1.png" /></p>
+<figure>
+<img loading="lazy" src="../figures/ch23-o16_p8-1.png" alt="Predicted chances of seeking help, used to flag students." />
+<figcaption><span class="caption-number">Figure 23.6: </span>Predicted chances of seeking help, used to flag students.</figcaption>
+</figure>
 </div>
 <div class="qstep">
 <p>Compare the flags with what really happened. There are four outcomes:</p>
@@ -872,9 +847,8 @@ Its odds ratio, with a 95% confidence interval.
 </ul>
 </div>
 <div class="qstep">
-<p><strong>Move the threshold</strong> and you trade one for the other.</p>
+<p><strong>Move the threshold</strong> and you trade one for the other. Lower it and you catch more (recall up) but get more false alarms (precision down), like turning up a baby monitor.</p>
 <ul>
-<li><strong>What this means:</strong> lower it and you catch more (recall up) but get more false alarms (precision down), like turning up a baby monitor.</li>
 <li><strong>The AUC</strong> sums up every threshold at once: it’s the chance the model ranks a random help-seeker above a random non-seeker. 0.5 is a coin flip and 1.0 is perfect; ours is <strong>0.62</strong>. <strong>What this means:</strong> the model is better than guessing, but only modestly.</li>
 </ul>
 </div>
@@ -957,7 +931,7 @@ The odds ratio and its 95% confidence interval.
 <div class="qpage">
 <div class="qstep">
 <p><strong>So far the outcome had two answers</strong> (sought help: yes or no). When the outcome has <strong>three or more unordered categories</strong>, <strong>multinomial</strong> logistic regression compares each category with a <strong>reference</strong> category. Example: willingness grouped as low (1–3), medium (4–5) or high (6–7), with “low” as the reference:</p>
-<p><strong>Reading the code:</strong> <code>cut()</code> (hidden, above) sorts each student’s willingness into low, medium or high. <code>table()</code> counts each category. <code>nnet::multinom()</code> fits the model (<code>trace = FALSE</code> hides the fitting messages). <code>exp(coef(mn))</code> gives odds ratios; dividing each coefficient by its standard error gives z values (beyond about ±2 = significant).</p>
+<p>In the code, <code>cut()</code> (hidden, above) sorts each student’s willingness into low, medium or high. <code>table()</code> counts each category. <code>nnet::multinom()</code> fits the model (<code>trace = FALSE</code> hides the fitting messages). <code>exp(coef(mn))</code> gives odds ratios; dividing each coefficient by its standard error gives z values (beyond about ±2 = significant).</p>
 <div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(dm<span class="sc">$</span>will3)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
    low medium   high 
@@ -977,9 +951,8 @@ high          4.10           4.25      -4.35</code></pre>
 <ul>
 <li><strong>Medium vs low:</strong> CRMHL students had 2.27 times the odds of being “medium” rather than “low.”</li>
 <li><strong>High vs low:</strong> CRMHL students had 3.45 times the odds of being “high” rather than “low”; each point of stigma multiplied those odds by 0.42.</li>
-<li><strong>What this means:</strong> the program shifted students upward, and stigma held them back, most strongly at the high end.</li>
-<li><strong>Watch out:</strong> since these categories are <strong>ordered</strong>, an <strong>ordinal</strong> logistic regression (<code>MASS::polr()</code>) would be simpler; multinomial is for unordered categories (like which kind of help a student chose).</li>
 </ul>
+<p>The program shifted students upward, and stigma held them back, most strongly at the high end. Be careful, though: since these categories are <strong>ordered</strong>, an <strong>ordinal</strong> logistic regression (<code>MASS::polr()</code>) would be simpler; multinomial is for unordered categories (like which kind of help a student chose).</p>
 </div>
 </div>
 <details class="check">

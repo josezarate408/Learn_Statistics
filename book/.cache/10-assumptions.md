@@ -31,17 +31,13 @@ Chapter 9 explained p-values and confidence intervals. Before using them in real
 
 :::: {.qpage}
 ::: {.qstep}
-An **assumption** is a condition a test needs in order to give you the right answer.
+An **assumption** is a condition a test needs in order to give you the right answer. A t-test's p-value is worked out from a formula, and the formula only works if certain things are true about the data. This matters because if an assumption is badly broken, the p-value and confidence interval can be wrong, even though R prints them just the same.
 
-- **What this means:** a t-test's p-value is worked out from a formula, and the formula only works if certain things are true about the data.
-- **Why it matters:** if an assumption is badly broken, the p-value and confidence interval can be wrong, even though R prints them just the same.
 :::
 
 ::: {.qstep}
-Think of a recipe that says "bake at 180°C." It **assumes** your oven's thermostat is accurate. If the oven actually runs at 230°C, following the recipe perfectly still burns the cake.
+Think of a recipe that says "bake at 180°C." It **assumes** your oven's thermostat is accurate. If the oven actually runs at 230°C, following the recipe perfectly still burns the cake. The test (the recipe) can be done perfectly and still mislead you if its assumptions (the oven) are off. This helps because checking assumptions is checking the oven before you bake.
 
-- **What this means:** the test (the recipe) can be done perfectly and still mislead you if its assumptions (the oven) are off.
-- **Why it helps:** checking assumptions is checking the oven before you bake.
 :::
 
 ::: {.qnote}
@@ -79,6 +75,7 @@ Assumptions are the conditions a test needs. Next: the four assumptions shared b
 - **Normality** matters most for **small** samples. With large samples, the central limit theorem (Chapter 9) makes means bell-shaped anyway.
 - **Equal spread** matters most when groups have **different sizes**.
 - **Interval data:** rating scales (1–7) are technically **ordinal** (in order, but the steps may not be equal: is "agree" to "strongly agree" the same jump as "neutral" to "agree"?), but treating their averages as interval is standard practice when there are 5 or more options.
+
 :::
 
 ::: {.qstep}
@@ -107,16 +104,14 @@ Normality is the one people check most. Next: how to check it by eye, with graph
 
 :::: {.qpage}
 ::: {.qstep}
-**Normal of what?** The assumption is about the **sampling distribution** (how means would vary) or the **residuals** (each person's distance from their group's mean or from the line). For a single group, the scores themselves stand in for both.
+**Normal of what?** The assumption is about the **sampling distribution** (how means would vary) or the **residuals** (each person's distance from their group's mean or from the line). For a single group, the scores themselves stand in for both. If you're comparing two groups, check whether each **group's** scores look roughly normal, not all students lumped together. Lumping two groups with different averages can create a two-humped shape even when each group is perfectly normal. This matters because checking the wrong thing (like all students mixed together, when you're comparing two groups) can make good data look bad.
 
-- **In plain words:** if you're comparing two groups, check whether each **group's** scores look roughly normal, not all students lumped together. Lumping two groups with different averages can create a two-humped shape even when each group is perfectly normal.
-- **Why it matters:** checking the wrong thing (like all students mixed together, when you're comparing two groups) can make good data look bad.
 :::
 
 ::: {.qstep}
 It's that frequency distribution again. Start with a **histogram** and a **Q-Q plot** (quantile–quantile plot), side by side.
 
-**Reading the code:** it builds four graphs: a histogram and a Q-Q plot for sleep, and the same two for counselor visits. In the Q-Q plots, `aes(sample = …)` names the variable to check, `stat_qq()` draws the dots and `stat_qq_line()` draws the red reference line. The last line uses **patchwork** to arrange them: `+` puts graphs side by side and `/` stacks rows.
+In the code, it builds four graphs: a histogram and a Q-Q plot for sleep, and the same two for counselor visits. In the Q-Q plots, `aes(sample = …)` names the variable to check, `stat_qq()` draws the dots and `stat_qq_line()` draws the red reference line. The last line uses **patchwork** to arrange them: `+` puts graphs side by side and `/` stacks rows.
 
 
 
@@ -131,7 +126,7 @@ q2 <- ggplot(survey, aes(sample = counselor_visits)) + stat_qq(alpha = 0.4) + st
 
 
 
-![](figures/ch10-n10_vis-1.png)
+![Histograms and Q-Q plots for sleep (roughly normal) and counselor visits (strongly right-skewed).](figures/ch10-n10_vis-1.png)
 
 
 :::
@@ -141,8 +136,11 @@ How to read them:
 
 - **Sleep:** a symmetric hump, and the Q-Q dots hug the red line. **What this means:** roughly normal.
 - **Counselor visits:** most students at 0, with a long tail to the right, and the Q-Q dots curve away from the line. **What this means:** strongly **right-skewed**, not normal.
-- **Think of it like…** lining students up by height and comparing each one with where they'd stand if heights were perfectly bell-shaped. If everyone is where they "should" be, the dots fall on the line.
+
+Think of it like lining students up by height and comparing each one with where they'd stand if heights were perfectly bell-shaped. If everyone is where they "should" be, the dots fall on the line.
+
 - **How a Q-Q plot works:** it lines up your sorted values against where they'd be if the data were perfectly normal. On the line = normal; a curve = skew; dots peeling off at the ends = heavy tails or outliers.
+
 :::
 ::: {.qnext}
 Graphs give a picture. Next: numbers that describe a shape, and how to check each group separately.
@@ -160,7 +158,7 @@ Two numbers describe the shape (Chapter 2):
 - **Skew:** lopsidedness. 0 = symmetric; positive = long right tail; negative = long left tail.
 - **Kurtosis:** heaviness of the tails. 0 = like a normal curve (psych reports "excess" kurtosis); positive = more extreme values than normal.
 
-**Reading the code:** `psych::describe()` summarizes each column; the square brackets keep only the five columns we need (`n` = number of students, then the mean, SD, skew and kurtosis).
+In the code, `psych::describe()` summarizes each column; the square brackets keep only the five columns we need (`n` = number of students, then the mean, SD, skew and kurtosis).
 
 
 
@@ -180,10 +178,12 @@ counselor_visits 600 1.37 2.44 3.13    13.21
 :::
 
 ::: {.qstep}
+
 - **Sleep:** skew 0.18, kurtosis −0.13. **What this means:** both close to 0, so roughly normal.
 - **Visits:** skew 3.13, kurtosis 13.21. **What this means:** very lopsided with very heavy tails.
 - **A common rough guide:** skew beyond about ±2 or kurtosis beyond about ±7 signals a real departure from normal in large samples.
 - **Why numbers help:** they put a size on what the picture shows, which you can report.
+
 :::
 
 ::: {.qstep}
@@ -228,11 +228,12 @@ Warning: Removed 65 rows containing non-finite values
 
 
 
-![](figures/ch10-n10_groupplot-1.png)
+![Q-Q plots of willingness within each condition.](figures/ch10-n10_groupplot-1.png)
 
 
 
-- **What this means:** in both groups willingness is close to symmetric (skew near 0). The steps in the Q-Q plot come from the 1–7 scale, not from a problem.
+In both groups willingness is close to symmetric (skew near 0). The steps in the Q-Q plot come from the 1–7 scale, not from a problem.
+
 :::
 ::: {.qnext}
 Next: a formal test of normality, and why you shouldn't trust it on its own.
@@ -255,11 +256,12 @@ Next: a formal test of normality, and why you shouldn't trust it on its own.
 
 :::: {.qpage}
 ::: {.qstep}
-The **Shapiro–Wilk test** asks: "could these data have come from a normal distribution?"
+The **Shapiro–Wilk test** asks: "could these data have come from a normal distribution?" Think of it like a smoke detector for non-normality: it beeps (small p-value) when the data stray from a bell shape.
 
-- **Think of it like…** a smoke detector for non-normality: it beeps (small p-value) when the data stray from a bell shape.
 - **Null hypothesis** (the starting assumption the test tries to rule out): the data are normal. So a **small** p-value (below .05) says "not normal."
-- **What R gives you:** *W*, between 0 and 1. Closer to 1 = closer to normal.
+
+R gives you *W*, between 0 and 1. Closer to 1 = closer to normal.
+
 :::
 
 ::: {.qstep}
@@ -301,6 +303,7 @@ W = 0.60947, p-value < 2.2e-16
 
 - **Sleep:** p-value = 0.12, not significant. **What this means:** no evidence against normality.
 - **Visits:** W = 0.61, p-value below .001. **What this means:** clearly not normal, which matches the picture.
+
 :::
 
 ::: {.qstep}
@@ -317,6 +320,7 @@ W = 0.60947, p-value < 2.2e-16
 - With **big** samples it flags tiny, harmless bumps. Willingness looks fine in the plots, yet with 535 students Shapiro–Wilk gives p-value < .001.
 - With **small** samples it misses real problems. A random 30 students' sleep gives p-value = 0.95.
 - **Best practice:** always look at the plots and the skew first. Use the test as a supporting detail, never on its own.
+
 :::
 ::: {.qnext}
 That's normality. Next: the second big assumption, equal spreads across groups.
@@ -335,9 +339,8 @@ That's normality. Next: the second big assumption, equal spreads across groups.
 
 :::: {.qpage}
 ::: {.qstep}
-**Homogeneity of variance** means each group has about the same spread. When spreads differ, it's called **heteroscedasticity**.
+**Homogeneity of variance** means each group has about the same spread. When spreads differ, it's called **heteroscedasticity**. This matters because the classic t-test and ANOVA pool the groups' spreads into one number. If one group is much more spread out, that pooled number is wrong for everyone, like using one shoe size for a whole family.
 
-- **Why it matters:** the classic t-test and ANOVA pool the groups' spreads into one number. If one group is much more spread out, that pooled number is wrong for everyone, like using one shoe size for a whole family.
 :::
 
 ::: {.qstep}
@@ -363,11 +366,10 @@ Signif. codes:
 
 
 
-**Reading the code:** `help_intent ~ condition` means "willingness, split by condition." `car::` tells R to use `leveneTest()` from the **car** package.
+In the code, `help_intent ~ condition` means "willingness, split by condition." `car::` tells R to use `leveneTest()` from the **car** package. R gives you F(1, 533) = 2.74, p-value = 0.098. No clear evidence that the two groups' spreads differ.
 
-- **What R gives you:** F(1, 533) = 2.74, p-value = 0.098.
-- **What this means:** no clear evidence that the two groups' spreads differ.
 - **Note:** `leveneTest()` uses the median by default (the Brown–Forsythe version), which is sturdier when data are skewed.
+
 :::
 
 ::: {.qstep}
@@ -407,8 +409,8 @@ max(v) / min(v)
 
 
 
-- **What this means:** the ratio is 1.10. A common rough guide: under **2** is usually fine. (Hartley's table gives exact cut-offs, which get stricter as groups get bigger.)
-- **Why it helps:** it's a **size**, so unlike Levene's test it doesn't depend on sample size.
+The ratio is 1.10. A common rough guide: under **2** is usually fine. (Hartley's table gives exact cut-offs, which get stricter as groups get bigger.) This helps because it's a **size**, so unlike Levene's test it doesn't depend on sample size.
+
 :::
 
 ::: {.qnote}
@@ -438,7 +440,7 @@ An **outlier** is a value far away from the rest. One outlier can drag a mean, a
 - **Pictures:** dots beyond a box plot's whiskers, or a lonely bar in a histogram.
 - **Numbers:** convert to z-scores (Chapter 3). A common rule flags values more than **3.29** SDs from the mean (only 1 in 1,000 normal values are that far out).
 
-**Reading the code:** `scale()` turns visits into z-scores, and `as.numeric()` turns the result into a plain list of numbers. `abs(z) > 3.29` marks each student TRUE if their z-score is beyond ±3.29, and `sum()` counts the TRUEs. `sort(..., decreasing = TRUE)[1:5]` lists the five biggest values.
+In the code, `scale()` turns visits into z-scores, and `as.numeric()` turns the result into a plain list of numbers. `abs(z) > 3.29` marks each student TRUE if their z-score is beyond ±3.29, and `sum()` counts the TRUEs. `sort(..., decreasing = TRUE)[1:5]` lists the five biggest values.
 
 
 
@@ -467,7 +469,8 @@ sort(survey$counselor_visits, decreasing = TRUE)[1:5] # the biggest values
 
 
 
-- **What this means:** 13 students have unusually many visits (up to 20).
+13 students have unusually many visits (up to 20).
+
 :::
 
 ::: {.qstep}
@@ -478,7 +481,8 @@ sort(survey$counselor_visits, decreasing = TRUE)[1:5] # the biggest values
 3. **Reduce its pull** instead of deleting it: use a method that resists outliers (the median, rank tests, the bootstrap, robust regression), or a transformation (next page).
 4. **Report both ways** if a result depends on a few students: with and without them.
 
-- **Watch out:** deleting inconvenient values to get a nicer p-value is **p-hacking** (tweaking an analysis until the p-value drops below .05) (Chapter 25). Decide your outlier rule **before** looking at the results.
+Be careful, though: deleting inconvenient values to get a nicer p-value is **p-hacking** (tweaking an analysis until the p-value drops below .05) (Chapter 25). Decide your outlier rule **before** looking at the results.
+
 :::
 ::: {.qnext}
 Outliers handled. Next: fixes for non-normal data and unequal spreads.
@@ -524,13 +528,12 @@ library(patchwork)
 
 
 
-![](figures/ch10-n10_trans-1.png)
+![Counselor visits before and after a log transformation.](figures/ch10-n10_trans-1.png)
 
 
 
-- **Think of it like…** zooming out on a map: far-away places get pulled closer together, so the long tail of the map fits on the page.
-- **Reading the code:** the first line makes a new column, `visits_log`, holding log(visits + 1) for every student. The rest draws the original and the transformed histograms side by side.
-- **What this means:** skew drops from 3.13 to 1.05. Better, but still not normal: more than half the students have 0 visits, and no transformation can spread out a pile of identical zeros.
+Think of it like zooming out on a map: far-away places get pulled closer together, so the long tail of the map fits on the page. In the code, the first line makes a new column, `visits_log`, holding log(visits + 1) for every student. The rest draws the original and the transformed histograms side by side. Skew drops from 3.13 to 1.05. Better, but still not normal: more than half the students have 0 visits, and no transformation can spread out a pile of identical zeros.
+
 :::
 
 ::: {.qstep}
@@ -539,6 +542,7 @@ library(patchwork)
 - Results are now in **transformed units** (log visits), which are harder to explain.
 - Apply the same transformation to **every** group and variable you compare.
 - A transformation changes the question: comparing means of log values is close to comparing **medians**, not means.
+
 :::
 
 ::: {.qstep}
@@ -548,6 +552,7 @@ library(patchwork)
 - **Rank tests** (Chapter 19);
 - **Robust methods** (for example trimmed means, in the WRS2 package);
 - **Models for the data you have:** logistic regression for yes/no (Chapter 23), count models for visits, multilevel models for students in schools (Chapter 27).
+
 :::
 ::: {.qnext}
 Last page: a checklist of each test's assumptions, to come back to whenever you run one.
@@ -735,6 +740,7 @@ Each test adds its own assumptions to the basic four. Tap a test to see its chec
 - Delacre, M., Lakens, D., & Leys, C. (2017). Why psychologists should by default use Welch's *t*-test instead of Student's *t*-test. *International Review of Social Psychology, 30*(1), 92–101. https://doi.org/10.5334/irsp.82
 - Zimmerman, D. W. (2004). A note on preliminary tests of equality of variances. *British Journal of Mathematical and Statistical Psychology, 57*(1), 173–181.
 - Lumley, T., Diehr, P., Emerson, S., & Chen, L. (2002). The importance of the normality assumption in large public health data sets. *Annual Review of Public Health, 23*, 151–169.
+
 :::
 
 ::: {.qnext}

@@ -42,8 +42,8 @@ There are two ways to collect data for comparing two conditions:
 - **Independent design:** **different** people in each condition (CRMHL students vs control students).
 - **Repeated measures:** the **same** people in both conditions (each student's knowledge before **and** after).
 
-- **Think of it like…** testing two running shoes. You could give shoe A to one group of runners and shoe B to another (independent), or have every runner try both shoes (repeated measures). Trying both is fairer, because each runner is compared with themselves.
-- **Why it matters:** the two designs need different t-tests, and different error bars.
+Think of it like testing two running shoes. You could give shoe A to one group of runners and shoe B to another (independent), or have every runner try both shoes (repeated measures). Trying both is fairer, because each runner is compared with themselves. This matters because the two designs need different t-tests, and different error bars.
+
 :::
 
 ::: {.qstep}
@@ -58,19 +58,19 @@ Warning: Removed 65 rows containing non-finite values
 
 
 
-![](figures/ch12-n12_eb-1.png)
+![Mean willingness to seek help in each condition, with 95% confidence intervals.](figures/ch12-n12_eb-1.png)
 
 
 
 - **Reading the graph:** each dot is a group's mean willingness; the line through it is the 95% confidence interval, the range where the group's true mean probably lies.
-- **What this means:** the CRMHL mean is higher, and the two intervals don't overlap.
+
+The CRMHL mean is higher, and the two intervals don't overlap.
+
 :::
 
 ::: {.qstep}
-**Sampling distributions and the standard error, again.** If the program did nothing, the difference between two sample means would still bounce around zero by luck. The spread of those luck-differences is the **standard error of the difference**.
+**Sampling distributions and the standard error, again.** If the program did nothing, the difference between two sample means would still bounce around zero by luck. The spread of those luck-differences is the **standard error of the difference**. It's the yardstick for "how big a difference does luck usually make?" If luck usually makes differences of about 0.2 points, a difference of 1 point stands out; a difference of 0.1 doesn't. This helps because every t-test is just **difference ÷ standard error of the difference**. The two designs only differ in how they measure that standard error.
 
-- **What this means:** it's the yardstick for "how big a difference does luck usually make?" If luck usually makes differences of about 0.2 points, a difference of 1 point stands out; a difference of 0.1 doesn't.
-- **Why it helps:** every t-test is just **difference ÷ standard error of the difference**. The two designs only differ in how they measure that standard error.
 :::
 ::: {.qnext}
 Two groups differ in this sample, but is it more than luck? Next: the logic of the t-test that answers that.
@@ -110,9 +110,8 @@ conditionCRMHL    0.594      0.109   5.447        0
 
 
 
-- **What this means:** the intercept (4.47) is the control mean. The slope (0.59) is the **difference** between the means, and its t value (5.45) is exactly the Student's t-test.
-- **Think of it like…** a Swiss Army knife: one tool that folds out into many. A **general linear model** is that tool, and the t-test is one of its blades.
-- **Why it helps:** t-tests, ANOVA and regression are all the **same model** (outcome = model + error). Learn it once and every later chapter is a variation.
+The intercept (4.47) is the control mean. The slope (0.59) is the **difference** between the means, and its t value (5.45) is exactly the Student's t-test. Think of it like a Swiss Army knife: one tool that folds out into many. A **general linear model** is that tool, and the t-test is one of its blades. This helps because t-tests, ANOVA and regression are all the **same model** (outcome = model + error). Learn it once and every later chapter is a variation.
+
 :::
 
 ::: {.qnote}
@@ -139,7 +138,7 @@ Willingness to seek help (1–7) in each condition. Dots are students, the box s
 
 
 
-![](figures/ch12-o12_p4-1.png)
+![Willingness to seek help in control and CRMHL schools.](figures/ch12-o12_p4-1.png)
 
 
 :::
@@ -150,12 +149,12 @@ Willingness to seek help (1–7) in each condition. Dots are students, the box s
 - ✔ **Two separate groups** of students (CRMHL and control).
 - ✔ A **number** outcome (willingness 1–7).
 - ✔ **Welch's** version doesn't assume the groups have equal spreads, so it's the safe default.
+
 :::
 
 ::: {.qstep}
-CRMHL students are **0.59 points** more willing. Welch's t(532.87) = 5.45, p-value below .001, 95% confidence interval [0.38, 0.81].
+CRMHL students are **0.59 points** more willing. Welch's t(532.87) = 5.45, p-value below .001, 95% confidence interval [0.38, 0.81]. On the 1–7 scale, CRMHL students are about half a point more willing to seek help, and luck almost never makes a gap that big.
 
-- **What this means:** on the 1–7 scale, CRMHL students are about half a point more willing to seek help, and luck almost never makes a gap that big.
 :::
 
 ::: {.qformula}
@@ -190,24 +189,15 @@ $$t = \frac{\bar{x}_1 - \bar{x}_2}{\sqrt{\dfrac{s_1^2}{n_1} + \dfrac{s_2^2}{n_2}
 
 [Step 1 · What R gives you first: the t-test value]{.qthree-s}
 
-R says t (the t-test value) = **−5.45**.
-
-- **What this means:** the gap in willingness is about 5 times bigger than the gap luck usually creates. (The minus sign just means R subtracted CRMHL from control.)
-- **The problem:** it's not in any unit you care about.
+R says t (the t-test value) = **−5.45**. The gap in willingness is about 5 times bigger than the gap luck usually creates. (The minus sign just means R subtracted CRMHL from control.) The problem is that it's not in any unit you care about.
 
 [Step 2 · Translate to the p-value]{.qthree-s}
 
-p-value **< .001**.
-
-- **What this means:** a gap this big would almost never happen by luck if the program did nothing.
-- **Why it helps:** it answers "real or luck?" Here: real.
+p-value **< .001**. A gap this big would almost never happen by luck if the program did nothing. This helps because it answers "real or luck?" Here: real.
 
 [Step 3 · Translate to the size of the gap]{.qthree-s}
 
-Control averaged **4.47**, CRMHL **5.06** on the 1–7 scale, Cohen's d = 0.47.
-
-- **What this means:** CRMHL students were about 0.6 points more willing to seek help, a small-to-medium effect.
-- **Why it helps:** points on the real scale are what people can picture.
+Control averaged **4.47**, CRMHL **5.06** on the 1–7 scale, Cohen's d = 0.47. CRMHL students were about 0.6 points more willing to seek help, a small-to-medium effect. This helps because points on the real scale are what people can picture.
 
 :::
 <!--/THREE-->
@@ -215,7 +205,9 @@ Control averaged **4.47**, CRMHL **5.06** on the 1–7 scale, Cohen's d = 0.47.
 
 
 ::: {.qstep}
-- **Watch out:** R printed t (the t-test value) = −5.45 with a **minus** sign. That's only because it subtracted control − CRMHL (control is listed first). Say the direction in words.
+
+Be careful, though: R printed t (the t-test value) = −5.45 with a **minus** sign. That's only because it subtracted control − CRMHL (control is listed first). Say the direction in words.
+
 :::
 
 ::: {.qnote}
@@ -244,7 +236,9 @@ The top of the equation is the **signal**: the difference between the two means.
 - **Bigger difference** → bigger t.
 - **More spread** within groups → bigger noise → smaller t.
 - **More people** → smaller noise → bigger t.
-- **Think of it like…** hearing a friend across a room. The difference is their voice (signal); the chatter around you is the noise. A louder voice or a quieter room makes them easier to hear.
+
+Think of it like hearing a friend across a room. The difference is their voice (signal); the chatter around you is the noise. A louder voice or a quieter room makes them easier to hear.
+
 :::
 
 ::: {.qstep}
@@ -299,9 +293,8 @@ mean in group control   mean in group CRMHL
 
 
 
-**Reading the code:** `help_intent ~ condition` compares willingness between the conditions. `var.equal = TRUE` switches to Student's version. Everything after `#` is a comment.
+In the code, `help_intent ~ condition` compares willingness between the conditions. `var.equal = TRUE` switches to Student's version. Everything after `#` is a comment. Here the two versions agree (t = −5.45 vs −5.45), because the spreads are similar. When they're not, Welch is the one to trust.
 
-- **What this means:** here the two versions agree (t = −5.45 vs −5.45), because the spreads are similar. When they're not, Welch is the one to trust.
 :::
 
 ::: {.qformula}
@@ -413,17 +406,17 @@ A p-value says **whether** there's a difference. **Cohen's d** says **how big**:
 
 
 
-![](figures/ch12-o12_p5-1.png)
+![Cohen's d: the gap between the groups in standard-deviation units.](figures/ch12-o12_p5-1.png)
 
 
 
 :::
 
 ::: {.qstep}
-For willingness, d = **0.47**.
+For willingness, d = **0.47**. The groups' averages are about half a standard deviation apart, a small-to-medium difference (rough guide: 0.2 small, 0.5 medium, 0.8 large).
 
-- **What this means:** the groups' averages are about half a standard deviation apart, a small-to-medium difference (rough guide: 0.2 small, 0.5 medium, 0.8 large).
 - **Why context helps:** in school prevention research, 0.2 to 0.3 is typical, so this is a solid effect for a program like this.
+
 :::
 
 ::: {.qformula}
@@ -439,7 +432,9 @@ $$d = \frac{\bar{x}_2 - \bar{x}_1}{s_{\text{pooled}}}$$
 :::
 
 ::: {.qstep}
-- **Watch out:** the curves **overlap** a lot. Plenty of control students are more willing than plenty of CRMHL students. A difference in averages isn't a difference in every person.
+
+Be careful, though: the curves **overlap** a lot. Plenty of control students are more willing than plenty of CRMHL students. A difference in averages isn't a difference in every person.
+
 :::
 
 
@@ -473,7 +468,7 @@ Each line is one student's knowledge score **before** and **after** the program 
 
 
 
-![](figures/ch12-o12_p3-1.png)
+![Knowledge scores for the same students before and after the program.](figures/ch12-o12_p3-1.png)
 
 
 :::
@@ -488,16 +483,13 @@ Each line is one student's knowledge score **before** and **after** the program 
 :::
 
 ::: {.qstep}
-Because it's the **same** students, compare each student with **themselves**: work out each one's change, then test whether the average change is 0.
+Because it's the **same** students, compare each student with **themselves**: work out each one's change, then test whether the average change is 0. Each student is their own comparison. This helps because differences between students (some just know more) drop out, so the test is more sensitive. Like weighing yourself before and after a vacation: what matters is **your** change.
 
-- **What this means:** each student is their own comparison.
-- **Why it helps:** differences between students (some just know more) drop out, so the test is more sensitive. Like weighing yourself before and after a vacation: what matters is **your** change.
 :::
 
 ::: {.qstep}
-Knowledge rose by **1.45 questions** on average, 95% confidence interval [1.25, 1.64], t(563) = 14.7, p-value below .001.
+Knowledge rose by **1.45 questions** on average, 95% confidence interval [1.25, 1.64], t(563) = 14.7, p-value below .001. Students answered about 1.4 more questions correctly after the program, and the interval stays well above 0.
 
-- **What this means:** students answered about 1.4 more questions correctly after the program, and the interval stays well above 0.
 :::
 
 ::: {.qformula}
@@ -552,12 +544,12 @@ Knowledge before and after the program, for the **same** 564 students, drawn wit
 
 
 
-![](figures/ch12-n12_raw-1.png)
+![Knowledge before and after the program, with ordinary error bars.](figures/ch12-n12_raw-1.png)
 
 
 
-- **Think of it like…** judging whether a diet worked by comparing the average weight of a room before and after. People's weights differ hugely from each other, so the room's average looks fuzzy. But if you compare each person with their own earlier weight, a small loss shows up clearly.
-- **The problem:** these error bars include the big differences **between** students (some just know more than others). But a repeated-measures test removes those, because each student is compared with themselves. So the bars look far more uncertain than the test really is.
+Think of it like judging whether a diet worked by comparing the average weight of a room before and after. People's weights differ hugely from each other, so the room's average looks fuzzy. But if you compare each person with their own earlier weight, a small loss shows up clearly. The problem is that these error bars include the big differences **between** students (some just know more than others). But a repeated-measures test removes those, because each student is compared with themselves. So the bars look far more uncertain than the test really is.
+
 :::
 
 ::: {.qstep}
@@ -593,12 +585,12 @@ c(mean(pre_adj), mean(post_adj))                       # the means don't change
 ::: {.qstep}
 
 
-![](figures/ch12-n12_adjplot-1.png)
+![The same means with adjusted (within-student) error bars.](figures/ch12-n12_adjplot-1.png)
 
 
 
-- **What this means:** each student now has the same personal average, so the differences **between** students are gone. The means are unchanged, but the error bars shrink to show the uncertainty that actually matters for the before–after comparison.
-- **Why it helps:** the picture now agrees with the paired t-test (next page).
+Each student now has the same personal average, so the differences **between** students are gone. The means are unchanged, but the error bars shrink to show the uncertainty that actually matters for the before–after comparison. This helps because the picture now agrees with the paired t-test (next page).
+
 :::
 ::: {.qnext}
 Next: what's inside the paired t-test value, and why it's usually more powerful.
@@ -616,6 +608,7 @@ Next: what's inside the paired t-test value, and why it's usually more powerful.
 - **Signal:** the mean difference, 1.45 questions.
 - **Noise:** the standard error of the differences = SD of the differences ÷ √n = 2.33 ÷ √564 = 0.098.
 - **t** = 1.45 ÷ 0.098 = **14.74**, with df = n − 1 = 563.
+
 :::
 
 ::: {.qstep}
@@ -643,10 +636,10 @@ mean difference
 
 
 
-**Reading the code:** the first two arguments are the after and before scores; `paired = TRUE` tells R to pair each student's two scores rather than treat them as separate groups. In the output, `mean difference` (or `mean of the differences`) is the average change.
+In the code, the first two arguments are the after and before scores; `paired = TRUE` tells R to pair each student's two scores rather than treat them as separate groups. In the output, `mean difference` (or `mean of the differences`) is the average change. Knowledge rose by about 1.4 questions, and a rise that big would essentially never happen by luck (p-value < .001).
 
-- **What this means:** knowledge rose by about 1.4 questions, and a rise that big would essentially never happen by luck (p-value < .001).
 - **Why the differences matter:** students who knew a lot before tended to know a lot after (r = 0.77), so their differences vary much less than their raw scores do. Less noise → a more sensitive test.
+
 :::
 ::: {.qnext}
 Next: the paired t-test by hand, step by step, with eight students measured before and after.
@@ -755,7 +748,7 @@ Did more students seek help in CRMHL schools? <span class="k-odds">110 of 283</s
 
 
 
-![](figures/ch12-o11_p2-1.png)
+![The share of students who sought help in each condition.](figures/ch12-o11_p2-1.png)
 
 
 :::
@@ -765,13 +758,16 @@ Did more students seek help in CRMHL schools? <span class="k-odds">110 of 283</s
 
 - ✔ The outcome is **yes or no**.
 - ✔ There are **two separate groups**, and we compare their **percentages**.
+
 :::
 
 ::: {.qstep}
 `prop.test()` checks whether that 14-point gap is bigger than luck: z ≈ 3.7, p-value below .001.
 
-- **What this means:** about 14 more students in every 100 sought help in CRMHL schools, and luck almost never makes a gap that big.
+About 14 more students in every 100 sought help in CRMHL schools, and luck almost never makes a gap that big.
+
 - **Why the picture helps:** the two error bars barely overlap.
+
 :::
 
 ::: {.qformula}
@@ -908,10 +904,8 @@ c(paired = unname(t.test(both$mhl_post, both$mhl_pre, paired = TRUE)$statistic),
 
 
 
-**Reading the code:** it runs both tests on the same data and keeps only each test's t value (`$statistic`); `unname()` just tidies the labels. The `c()` puts the two numbers side by side.
+In the code, it runs both tests on the same data and keeps only each test's t value (`$statistic`); `unname()` just tidies the labels. The `c()` puts the two numbers side by side. The same data give t = 14.7 with the right test but only 7.3 with the wrong one. Ignoring the pairing throws away the fact that each student is their own comparison. The rule of thumb: let the **design** choose the test, never the result.
 
-- **What this means:** the same data give t = 14.7 with the right test but only 7.3 with the wrong one. Ignoring the pairing throws away the fact that each student is their own comparison.
-- **The rule:** let the **design** choose the test, never the result.
 :::
 
 ::: {.qstep}
@@ -919,7 +913,9 @@ c(paired = unname(t.test(both$mhl_post, both$mhl_pre, paired = TRUE)$statistic),
 
 - **Repeated measures** need fewer people and are more sensitive, because differences between people drop out. **The catch:** practice, tiredness or the order of conditions can affect the second measurement.
 - **Independent groups** avoid order effects and suit things you can't undo (like a program), but need more people.
-- **Why it helps:** knowing the trade-off lets you plan the strongest study for your question.
+
+This helps because knowing the trade-off lets you plan the strongest study for your question.
+
 :::
 ::::
 
@@ -1027,6 +1023,7 @@ Here's what each part does:
 - `both` keeps students who have an after score. `t.test(after, before, paired = TRUE)`: paired t-test on each student's change (after − before).
 - `t.test(y ~ group, data = ...)`: Welch's independent-samples t-test. Read `~` as "by."
 - `wilcox.test(y ~ group)`: the rank-based version for skewed data.
+
 :::
 
 ## Reading the output and writing it in APA 7

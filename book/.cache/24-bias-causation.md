@@ -40,6 +40,7 @@ Towns that send more firefighters to a fire have more damage. Do firefighters ca
 
 - **What's really going on:** **bigger fires** bring more firefighters **and** cause more damage.
 - **The lesson:** two things moving together doesn't mean one causes the other.
+
 :::
 
 ::: {.qstep}
@@ -91,12 +92,14 @@ Compare tutored with untutored students and tutoring **looks** like it adds poin
 
 
 
-![](figures/ch24-o17_p2-1.png)
+![A confounder makes tutoring look effective when it isn't.](figures/ch24-o17_p2-1.png)
 
 
 
-- **What this means:** the "effect" vanishes. Motivation was doing all the work.
+The "effect" vanishes. Motivation was doing all the work.
+
 - **The lesson:** that's **confounding**: a hidden cause makes a fake effect.
+
 :::
 
 ::: {.qnote}
@@ -124,7 +127,7 @@ Before you choose what to adjust for, draw arrows for what causes what. Three sh
 
 
 
-![](figures/ch24-o17_p3-1.png)
+![A causal diagram: draw the causes before deciding what to adjust for.](figures/ch24-o17_p3-1.png)
 
 
 :::
@@ -135,6 +138,7 @@ What to do with each shape:
 - **Confounder** (causes both): **adjust** for it. **Why:** otherwise it creates a fake effect.
 - **Mediator** (the path from X to Y): **don't** adjust if you want X's total effect. **Why:** you'd erase the very thing you're measuring.
 - **Collider** (caused by both): **never** adjust for it. **Why:** doing so creates a fake link (next page).
+
 :::
 
 
@@ -162,16 +166,16 @@ Test scores and essay scores are **unrelated** for all applicants. A college adm
 
 
 
-![](figures/ch24-o17_p4-1.png)
+![Collider bias: selecting on a combined score creates a fake negative link.](figures/ch24-o17_p4-1.png)
 
 
 :::
 
 ::: {.qstep}
-Among admitted students, a strong **negative** link appears.
+Among admitted students, a strong **negative** link appears. To get in with a low test score you needed a great essay, and vice versa.
 
-- **What this means:** to get in with a low test score you needed a great essay, and vice versa.
 - **The lesson:** selecting on "admitted" (the collider) created a link that doesn't exist among all applicants.
+
 :::
 
 ::: {.qnote}
@@ -195,29 +199,26 @@ Adjusting has limits. Next: randomization, which beats them all.
 
 :::: {.qpage}
 ::: {.qstep}
-Flip a coin to decide who gets the program, and **every** confounder (motivation, family, even things you never measured) is balanced on average.
+Flip a coin to decide who gets the program, and **every** confounder (motivation, family, even things you never measured) is balanced on average. This helps because any difference afterward can be credited to the program. That's why the CRMHL study **randomly** assigned schools.
 
-- **Why it helps:** any difference afterward can be credited to the program. That's why the CRMHL study **randomly** assigned schools.
 :::
 
 ::: {.qstep}
-With randomization, the simple difference estimates the causal effect: CRMHL lowered stigma by 0.42 points.
+With randomization, the simple difference estimates the causal effect: CRMHL lowered stigma by 0.42 points. We can say the program **caused** the drop, not just that the two go together.
 
-- **What this means:** we can say the program **caused** the drop, not just that the two go together.
 :::
 
 ::: {.qstep}
-**ANCOVA** adds the **before** score to the model.
-
-- **What this means:** it doesn't fix bias (randomization already did that); it reduces **noise**.
+**ANCOVA** adds the **before** score to the model. It doesn't fix bias (randomization already did that); it reduces **noise**.
 
 
 
-![](figures/ch24-o17_p5-1.png)
+![Randomization gets the program effect right on average.](figures/ch24-o17_p5-1.png)
 
 
 
-- **Why it helps:** a similar estimate, with a **narrower** interval.
+This helps because a similar estimate, with a **narrower** interval.
+
 :::
 
 <!--THREE-->
@@ -226,23 +227,13 @@ With randomization, the simple difference estimates the causal effect: CRMHL low
 
 [Step 1 · What R gives you first: the simple gap]{.qthree-s}
 
-Without the before score, the `conditionCRMHL` estimate is **−0.42** (SE (standard error) 0.058).
-
-- **What this means:** CRMHL students ended with stigma about 0.42 points lower than control students.
-- **The problem:** maybe the CRMHL schools just started lower. The simple gap can't tell.
+Without the before score, the `conditionCRMHL` estimate is **−0.42** (SE (standard error) 0.058). CRMHL students ended with stigma about 0.42 points lower than control students. The problem is that maybe the CRMHL schools just started lower. The simple gap can't tell.
 
 [Step 2 · Translate to the adjusted gap (ANCOVA)]{.qthree-s}
 
-Adding stigma before: **−0.38** (SE (standard error) 0.049).
+Adding stigma before: **−0.38** (SE (standard error) 0.049). Comparing students who started at the **same** stigma level, CRMHL students ended about 0.38 points lower. This helps because it removes the head start, so the comparison is fair, and the smaller SE means a more precise estimate.
 
-- **What this means:** comparing students who started at the **same** stigma level, CRMHL students ended about 0.38 points lower.
-- **Why it helps:** it removes the head start, so the comparison is fair, and the smaller SE means a more precise estimate.
-
-[Step 3 · Translate to plain words]{.qthree-s}
-
-- **What this means:** the program lowered stigma by about 0.4 points on the 1–5 scale, even after accounting for where students started.
-- **Why it helps:** this is the version you can defend to a skeptical reader.
-- **Watch out:** adjusting only fixes differences you **measured**; randomization is what protects against the rest.
+[Step 3 · Translate to plain words]{.qthree-s} The program lowered stigma by about 0.4 points on the 1–5 scale, even after accounting for where students started. This is the version you can defend to a skeptical reader. Be careful, though: adjusting only fixes differences you **measured**; randomization is what protects against the rest.
 
 :::
 <!--/THREE-->
@@ -255,6 +246,7 @@ Adding stigma before: **−0.38** (SE (standard error) 0.049).
 - ✔ A **number** outcome compared between **groups**.
 - ✔ We also have a **before** score (covariate) that predicts the outcome.
 - ✔ Including it **removes noise**, so the program effect is estimated more precisely.
+
 :::
 
 ::: {.qnote}
@@ -297,16 +289,14 @@ You can't assign students to be first-generation. Researchers look for designs t
 
 
 
-![](figures/ch24-o17_p6-1.png)
+![Comparing groups when you can't randomize.](figures/ch24-o17_p6-1.png)
 
 
 :::
 
 ::: {.qstep}
-A rose 0.7 hours; B rose 0.2 (what would have happened anyway). Effect ≈ 0.7 − 0.2 = **0.5 hours**.
+A rose 0.7 hours; B rose 0.2 (what would have happened anyway). Effect ≈ 0.7 − 0.2 = **0.5 hours**. The later start time added about half an hour of sleep. Be careful, though: this assumes both schools would otherwise have changed in parallel.
 
-- **What this means:** the later start time added about half an hour of sleep.
-- **Watch out:** this assumes both schools would otherwise have changed in parallel.
 :::
 
 ::: {.qformula}
@@ -342,10 +332,10 @@ Last page: biases hidden in the data before any analysis.
 
 :::: {.qpage}
 ::: {.qstep}
-In World War II, planes came back with bullet holes in some places. Should armor go there? No: the planes hit **elsewhere** never came back to be counted.
+In World War II, planes came back with bullet holes in some places. Should armor go there? No: the planes hit **elsewhere** never came back to be counted. That's **survivorship bias**: you only see who made it through.
 
-- **What this means:** that's **survivorship bias**: you only see who made it through.
 - **The lesson:** always ask **who's missing**.
+
 :::
 
 ::: {.qstep}
@@ -353,11 +343,12 @@ In World War II, planes came back with bullet holes in some places. Should armor
 
 
 
-![](figures/ch24-o17_p7-1.png)
+![Biases built into the data before any analysis.](figures/ch24-o17_p7-1.png)
 
 
 
-- **What this means:** the people who answered look less stigmatized than students really are. That's **non-response bias**.
+The people who answered look less stigmatized than students really are. That's **non-response bias**.
+
 :::
 
 ::: {.qstep}
@@ -405,6 +396,7 @@ Here's what each part does:
 - `m1` estimates the program effect as a simple difference; `m2` adds the before score (ANCOVA).
 - `summary(...)$coefficients["conditionCRMHL", 1:2]` pulls the estimate and its standard error. `rbind()` stacks them so you can compare: similar estimates, smaller SE (standard error) with the adjustment.
 - To adjust for a confounder in observational data, add it the same way: `lm(outcome ~ treatment + confounder)`.
+
 :::
 
 ## Summary

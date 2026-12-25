@@ -45,7 +45,7 @@ Flip a coin and call "heads" only **after** you see how it lands. You'll be righ
 ::: {.qstep}
 Each small choice splits the path. Two outcomes × two outlier rules × two covariate sets × two subgroups = **16 analyses**:
 
-```{r o18_p1, echo=FALSE, fig.height=3}
+```{r o18_p1, echo=FALSE, fig.height=3, fig.cap="The garden of forking paths: many analysis choices, many chances for a fluke."}
 tr <- expand.grid(a = 1:2, b = 1:2, c = 1:2, d = 1:2)
 seg <- rbind(data.frame(x = 0, y = 8.5, xe = 1, ye = c(4.5, 12.5)),
   data.frame(x = 1, y = rep(c(4.5, 12.5), each = 2), xe = 2, ye = c(2.5, 6.5, 10.5, 14.5)),
@@ -95,7 +95,7 @@ Many paths raise false alarms. Next: watch it happen with fake data.
 ::: {.qstep}
 An experiment: give every student a **random** "group" by coin flip, so groups truly can't differ. Then test 20 outcomes:
 
-```{r o18_p2, echo=FALSE, fig.height=3.2}
+```{r o18_p2, echo=FALSE, fig.height=3.2, fig.cap="Testing 20 outcomes when nothing is going on: one or two look significant by chance."}
 pd <- data.frame(o = factor(names(pvals), levels = names(sort(pvals))), p = pvals)
 ggplot(pd, aes(o, p, fill = p < 0.05)) + geom_col() + geom_hline(yintercept = 0.05, colour = red, linetype = 2) +
   scale_fill_manual(values = c(grey, orange), guide = "none") + lab(14, 0.09, "p = .05", red, 4) +
@@ -134,7 +134,7 @@ Fishing finds flukes. Next: so does peeking.
 ::: {.qstep}
 We simulated 500 studies with **no** real effect, peeking after every 10 students:
 
-```{r o18_p3, echo=FALSE, fig.height=2.6}
+```{r o18_p3, echo=FALSE, fig.height=2.6, fig.cap="Peeking at the data and stopping when p < .05 inflates false alarms."}
 ggplot(data.frame(w = factor(c("Plan once (correct)", "Peek and stop"), levels = c("Peek and stop", "Plan once (correct)")), r = c(0.05, rate)), aes(r, w, fill = w)) +
   geom_col(width = 0.5) + scale_fill_manual(values = c(red, blue), guide = "none") +
   geom_text(aes(label = pc(r)), hjust = -0.2, family = "Comic Relief", size = 5) + scale_x_continuous(limits = c(0, 0.4), labels = function(v) paste0(round(100 * v), "%")) +
@@ -225,7 +225,7 @@ $$NNT = \frac{1}{ARR}$$
 ::: {.qstep}
 **Bars start at zero.** Same two means, two pictures:
 
-```{r o18_p5, echo=FALSE, fig.width=6, fig.height=3}
+```{r o18_p5, echo=FALSE, fig.width=6, fig.height=3, fig.cap="The same data drawn misleadingly (left) and honestly (right)."}
 mm <- aggregate(help_intent ~ condition, survey, mean)
 se <- aggregate(help_intent ~ condition, survey, function(x) sd(x) / sqrt(length(x)))$help_intent
 q1 <- ggplot(mm, aes(condition, help_intent)) + geom_col(fill = red, width = 0.6) + coord_cartesian(ylim = c(4.4, 5.1)) + labs(x = NULL, y = "Willingness", title = "Misleading") + theme(plot.title = element_text(colour = red, size = 14))
@@ -298,6 +298,7 @@ Here's what each part does:
 
 - `p.adjust(p, "holm")` and `p.adjust(p, "BH")` correct a set of p-values for running several tests. `rbind()` shows them as two rows.
 - The last lines compute the **relative** reduction (50%), the **absolute** reduction (1 percentage point) and the **number needed to treat** (100).
+
 :::
 
 ## Summary

@@ -40,6 +40,7 @@ Use a non-parametric test when:
 - you care about the **typical** value (median-like) more than the mean.
 
 - **Why ranks help:** ranking is like judging a race by finishing places instead of times. One runner who takes three hours is simply last; they can't drag the result.
+
 :::
 
 ::: {.qstep}
@@ -75,10 +76,10 @@ Rank tests swap scores for their place in line. Next: the rank version of the in
 ::: {.qstep}
 **Theory.** This is the rank version of the independent t-test (Chapter 12). Put all students from both groups in one line, sorted by counselor visits, and rank them (ties share the average rank). Then add up the ranks in each group.
 
-**A tiny example:** control students score 1, 3, 4 and CRMHL students 2, 5, 6. In one line: 1 (control) gets rank 1, 2 (CRMHL) rank 2, 3 rank 3, 4 rank 4, 5 rank 5, 6 rank 6. Control's rank sum = 1 + 3 + 4 = 8; CRMHL's = 2 + 5 + 6 = 13. CRMHL's ranks are higher, but with so few students that could easily be luck.
+**A tiny example:** control students score 1, 3, 4 and CRMHL students 2, 5, 6. In one line: 1 (control) gets rank 1, 2 (CRMHL) rank 2, 3 rank 3, 4 rank 4, 5 rank 5, 6 rank 6. Control's rank sum = 1 + 3 + 4 = 8; CRMHL's = 2 + 5 + 6 = 13. CRMHL's ranks are higher, but with so few students that could easily be luck. If the program made no difference, both groups' ranks would be mixed together and their rank sums would match their sizes. If one group's ranks are mostly high, its sum is too big to be luck.
 
-- **What this means:** if the program made no difference, both groups' ranks would be mixed together and their rank sums would match their sizes. If one group's ranks are mostly high, its sum is too big to be luck.
 - R reports *W*, a rank-sum statistic (the same test is also called the **Mann–Whitney** test).
+
 :::
 
 ::: {.qstep}
@@ -134,7 +135,8 @@ alternative hypothesis: true location shift is not equal to 0
 
 
 
-- **What this means:** W = 43,969.5, p-value = 0.60. No evidence the program changed how often students visited the counselor; both groups' medians are 0.
+W = 43,969.5, p-value = 0.60. No evidence the program changed how often students visited the counselor; both groups' medians are 0.
+
 :::
 
 ::: {.qstep}
@@ -154,7 +156,7 @@ z <- qnorm(wr$p.value / 2); abs(z) / sqrt(nrow(survey))
 
 
 
-- **What this means:** *r* = 0.02, essentially zero.
+*r* = 0.02, essentially zero.
 
 **Writing the results:**
 
@@ -177,9 +179,8 @@ Next: the rank version of the paired t-test, for the same people measured twice.
 ::: {.qstep}
 **Theory.** This is the rank version of the paired t-test (Chapter 12). For each student, compute the **difference** (after − before). Drop zero differences, rank the rest by **size** (ignoring the sign), then add up the ranks of the positive differences and of the negative ones.
 
-**A tiny example:** differences of +3, −1, +2 and +4 rank by size (ignoring signs) as 1 → rank 1, 2 → rank 2, 3 → rank 3, 4 → rank 4. Positive ranks: 3 + 2 + 4 = 9; negative ranks: 1. The ups clearly outweigh the downs.
+**A tiny example:** differences of +3, −1, +2 and +4 rank by size (ignoring signs) as 1 → rank 1, 2 → rank 2, 3 → rank 3, 4 → rank 4. Positive ranks: 3 + 2 + 4 = 9; negative ranks: 1. The ups clearly outweigh the downs. If the program did nothing, ups and downs would be equally common and equally big, so the two sums would be similar. R reports *V*, the sum of the positive ranks.
 
-- **What this means:** if the program did nothing, ups and downs would be equally common and equally big, so the two sums would be similar. R reports *V*, the sum of the positive ranks.
 :::
 
 ::: {.qstep}
@@ -218,7 +219,8 @@ median(kb$mhl_post - kb$mhl_pre)
 
 
 
-- **What this means:** V = 93,708, p-value < .001. Knowledge clearly rose; the typical student gained 1 question.
+V = 93,708, p-value < .001. Knowledge clearly rose; the typical student gained 1 question.
+
 :::
 
 ::: {.qstep}
@@ -238,7 +240,7 @@ z2 <- qnorm(ws$p.value / 2); abs(z2) / sqrt(2 * nrow(kb))
 
 
 
-- **What this means:** *r* = 0.38, a medium effect.
+*r* = 0.38, a medium effect.
 
 **Writing the results:**
 
@@ -261,9 +263,8 @@ Next: three or more separate groups, the rank version of one-way ANOVA.
 
 :::: {.qpage}
 ::: {.qstep}
-**Theory.** This is the rank version of one-way ANOVA (Chapter 13), for three or more separate groups. Rank everyone together, then compare each group's **average rank**. The statistic *H* grows as the groups' average ranks move apart; it follows a χ² distribution with (groups − 1) df.
+**Theory.** This is the rank version of one-way ANOVA (Chapter 13), for three or more separate groups. Rank everyone together, then compare each group's **average rank**. The statistic *H* grows as the groups' average ranks move apart; it follows a χ² distribution with (groups − 1) df. It's a one-way ANOVA on ranks. Here: willingness (a 1–7 rating) across the four condition × background groups.
 
-- **What this means:** it's a one-way ANOVA on ranks. Here: willingness (a 1–7 rating) across the four condition × background groups.
 :::
 
 ::: {.qstep}
@@ -304,9 +305,8 @@ control, continuing-gen      control, first-gen
 
 
 
-**Reading the code:** `kruskal.test(help_intent ~ grp, ...)` runs the test across the four groups. The long second line ranks everyone's willingness (`rank()`), leaving out missing answers, then averages the ranks within each group.
+In the code, `kruskal.test(help_intent ~ grp, ...)` runs the test across the four groups. The long second line ranks everyone's willingness (`rank()`), leaving out missing answers, then averages the ranks within each group. H(3) = 29.82, p-value < .001: the groups differ. The two CRMHL groups have the higher mean ranks.
 
-- **What this means:** H(3) = 29.82, p-value < .001: the groups differ. The two CRMHL groups have the higher mean ranks.
 :::
 
 ::: {.qstep}
@@ -344,7 +344,8 @@ P value adjustment method: holm
 
 
 
-- **What this means:** the significant pairs are CRMHL vs control groups, matching the ANOVA in Chapter 13. (Dunn's test, in the FSA or rstatix packages, is another common choice.)
+The significant pairs are CRMHL vs control groups, matching the ANOVA in Chapter 13. (Dunn's test, in the FSA or rstatix packages, is another common choice.)
+
 :::
 
 ::: {.qstep}
@@ -373,7 +374,8 @@ mean(abs(perm - mean(perm)) >= abs(obs - mean(perm)))   # two-sided p-value
 
 
 
-- **What this means:** p-value = 0.35: no trend in stigma across grades.
+P-value = 0.35: no trend in stigma across grades.
+
 :::
 
 ::: {.qstep}
@@ -398,9 +400,8 @@ Last page: three or more measurements of the same people, the rank version of re
 ::: {.qstep}
 **Theory.** This is the rank version of repeated-measures ANOVA (Chapter 17). Rank each student's scores **within that student** (1 = their lowest, 3 = their highest), then compare the **average rank** of each time. If nothing changed, each time would average a rank of about 2.
 
-**A tiny example:** a student scores 3.5 before, 2.0 after and 2.5 later. Their ranks are 3, 1 and 2: highest before, lowest after.
+**A tiny example:** a student scores 3.5 before, 2.0 after and 2.5 later. Their ranks are 3, 1 and 2: highest before, lowest after. It's a repeated-measures ANOVA on within-person ranks, so it needs no sphericity or normality.
 
-- **What this means:** it's a repeated-measures ANOVA on within-person ranks, so it needs no sphericity or normality.
 :::
 
 ::: {.qstep}
@@ -439,9 +440,8 @@ colMeans(t(apply(m19, 1, rank)))   # average within-student rank at each time
 
 
 
-**Reading the code:** `friedman.test(m19)` runs the test on the matrix (one row per CRMHL student, columns = before, after, later). The second line ranks each student's three scores (`apply(m19, 1, rank)` works row by row), then averages the ranks for each time.
+In the code, `friedman.test(m19)` runs the test on the matrix (one row per CRMHL student, columns = before, after, later). The second line ranks each student's three scores (`apply(m19, 1, rank)` works row by row), then averages the ranks for each time. Χ²~F~(2) = 68.71, p-value < .001: CRMHL students' stigma changed over time. "Before" has the highest average rank.
 
-- **What this means:** χ²~F~(2) = 68.71, p-value < .001: CRMHL students' stigma changed over time. "Before" has the highest average rank.
 :::
 
 ::: {.qstep}
@@ -470,7 +470,8 @@ P value adjustment method: holm
 
 
 
-- **What this means:** stigma fell from before to after, rose slightly from after to later, and stayed below its starting point: the same story as the repeated-measures ANOVA (Chapter 17).
+Stigma fell from before to after, rose slightly from after to later, and stayed below its starting point: the same story as the repeated-measures ANOVA (Chapter 17).
+
 :::
 
 ::: {.qstep}

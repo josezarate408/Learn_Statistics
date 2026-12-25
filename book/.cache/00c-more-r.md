@@ -189,12 +189,13 @@ A data frame is a spreadsheet: one **row** per student, one **column** per varia
 
 
 
-![](figures/ch00c-o04_p4-1.png)
+![Rows and columns of a data frame, and how to pick them out.](figures/ch00c-o04_p4-1.png)
 
 
 :::
 
 ::: {.qstep}
+
 - `survey$sleep_hrs`: one **column** (a vector), with `$`.
 - `survey[2, ]`: **row** 2, all columns. `[row, column]`; leave one blank to mean "all."
 - `survey[survey$grade == 8, ]`: only the rows where grade is 8.

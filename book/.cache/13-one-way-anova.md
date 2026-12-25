@@ -50,7 +50,7 @@ Three study methods, four students each, one quiz:
 
 
 
-![](figures/ch13-o13_p1-1.png)
+![Quiz scores in three groups.](figures/ch13-o13_p1-1.png)
 
 
 :::
@@ -61,19 +61,19 @@ Three study methods, four students each, one quiz:
 - ✔ The outcome is a **number** (quiz score; later, willingness).
 - ✔ There are **three or more groups**.
 - ✔ We want **one** test of "do any groups differ?" instead of many t-tests that pile up false alarms.
+
 :::
 
 ::: {.qstep}
-You *could* run a t-test for every pair: 3 tests.
+You *could* run a t-test for every pair: 3 tests. The problem is that every test is a lottery ticket for a false alarm. 3 tests at 0.05 give about a **14%** chance of at least one.
 
-- **The problem:** every test is a lottery ticket for a false alarm. 3 tests at 0.05 give about a **14%** chance of at least one.
 - **Why ANOVA helps:** it asks **one** question about all the groups at once, so the false-alarm chance stays at 5%.
+
 :::
 
 ::: {.qstep}
-The <span class="k-no">null hypothesis</span>: every group has the same true average. The alternative: **at least one** differs.
+The <span class="k-no">null hypothesis</span>: every group has the same true average. The alternative: **at least one** differs. Be careful, though: ANOVA won't say *which* group differs; that comes later in this chapter (planned contrasts and post hoc tests, Pages 9–12).
 
-- **Watch out:** ANOVA won't say *which* group differs; that comes later in this chapter (planned contrasts and post hoc tests, Pages 9–12).
 :::
 
 
@@ -97,7 +97,7 @@ Each student's distance from **everyone's average** splits into two parts:
 
 
 
-![](figures/ch13-o13_p2-1.png)
+![Splitting the spread: differences between group means versus differences within groups.](figures/ch13-o13_p2-1.png)
 
 
 :::
@@ -107,14 +107,14 @@ Two parts:
 
 - <span style="color:#d64545;font-weight:700">Between groups</span>: how far your **group's** average is from everyone's. **What this means:** the part the study method explains.
 - <span class="k-no">Within groups</span>: how far **you** are from your own group's average. **What this means:** noise. Students differ even when they study the same way.
+
 :::
 
 ::: {.qstep}
 Think of commute times. Part of the difference is **which neighborhood** you live in (between), and part is personal: when you leave, which route you take (within).
 
-Square and add the distances and you get **sums of squares**. Here: between = 32, within = 6, total = 38.
+Square and add the distances and you get **sums of squares**. Here: between = 32, within = 6, total = 38. Most of the spread (32 of 38) comes from which method students used.
 
-- **What this means:** most of the spread (32 of 38) comes from which method students used.
 :::
 
 ::: {.qformula}
@@ -183,12 +183,14 @@ $$df_{\text{within}} = N - k$$
 :::
 
 ::: {.qstep}
-- **What this means:** it's signal ÷ noise again. If the method didn't matter, the two would be about the same size and **F ≈ 1**. Here the groups are 24 times more spread out than the noise inside them.
+
+It's signal ÷ noise again. If the method didn't matter, the two would be about the same size and **F ≈ 1**. Here the groups are 24 times more spread out than the noise inside them.
+
 - **Translate to the p-value:** below .001. Differences this big almost never happen by luck.
 
 
 
-![](figures/ch13-o13_p3-1.png)
+![The F distribution, with our F-test value marked.](figures/ch13-o13_p3-1.png)
 
 
 
@@ -290,16 +292,13 @@ You can calculate F by hand. Next: a surprise. ANOVA is just regression in disgu
 
 :::: {.qpage}
 ::: {.qstep}
-With **two** groups, ANOVA and the t-test are the same test: **F (the F-test value) = t²**. For stigma by condition, 52.4 = 7.24².
+With **two** groups, ANOVA and the t-test are the same test: **F (the F-test value) = t²**. For stigma by condition, 52.4 = 7.24². You'd reach the same conclusion either way.
 
-- **What this means:** you'd reach the same conclusion either way.
 :::
 
 ::: {.qstep}
-With more groups, ANOVA is a regression with **one dummy variable per group** (except the reference group).
+With more groups, ANOVA is a regression with **one dummy variable per group** (except the reference group). Each coefficient is that group's average minus the reference group's average. This helps because one tool (regression) covers t-tests, ANOVA and more. Chapter 6 builds on this.
 
-- **What this means:** each coefficient is that group's average minus the reference group's average.
-- **Why it helps:** one tool (regression) covers t-tests, ANOVA and more. Chapter 6 builds on this.
 :::
 
 ::: {.qnote}
@@ -379,9 +378,8 @@ aggregate(help_intent ~ group, data = survey, function(x) c(mean = mean(x), sd =
 
 
 
-**Reading the code:** `aggregate(help_intent ~ group, ...)` splits willingness by group and applies the function at the end to each piece; that function returns the mean, SD and number of students (`length()`).
+In the code, `aggregate(help_intent ~ group, ...)` splits willingness by group and applies the function at the end to each piece; that function returns the mean, SD and number of students (`length()`). The two CRMHL groups have higher means, and all four SDs are similar (about 1.2 to 1.4), a good sign for the equal-spread assumption.
 
-- **What this means:** the two CRMHL groups have higher means, and all four SDs are similar (about 1.2 to 1.4), a good sign for the equal-spread assumption.
 :::
 
 ::: {.qstep}
@@ -408,7 +406,7 @@ Signif. codes:
 
 
 
-**Reading the code:** `aov()` ("analysis of variance") fits the ANOVA, and we store it as `fit`. `summary(fit)` prints the ANOVA table: the `group` row holds the spread between the groups, the `Residuals` row the spread inside them, and `F value` with `Pr(>F)` the test. The next pages read this table line by line.
+In the code, `aov()` ("analysis of variance") fits the ANOVA, and we store it as `fit`. `summary(fit)` prints the ANOVA table: the `group` row holds the spread between the groups, the `Residuals` row the spread inside them, and `F value` with `Pr(>F)` the test. The next pages read this table line by line.
 :::
 ::: {.qnext}
 That's the plan. Next: following it with our real data.
@@ -432,16 +430,16 @@ Willingness to seek help (1–7) in four groups. Dots are means; bars are 95% CI
 
 
 
-![](figures/ch13-o13_p4-1.png)
+![Mean willingness to seek help in the four groups, with 95% confidence intervals.](figures/ch13-o13_p4-1.png)
 
 
 :::
 
 ::: {.qstep}
-The ANOVA: F(3, 531) = 11.09, p-value below .001.
+The ANOVA: F(3, 531) = 11.09, p-value below .001. At least one group's average willingness differs from the others, by more than luck would explain.
 
-- **What this means:** at least one group's average willingness differs from the others, by more than luck would explain.
 - **The picture adds:** the two CRMHL groups seem to sit higher.
+
 :::
 
 ::: {.qread}
@@ -478,25 +476,15 @@ Signif. codes:
 
 [Step 1 · What R gives you first: the F-test value]{.qthree-s}
 
-R says F (the F-test value) = **11.09**.
-
-- **What this means:** the spread **between** the four group averages is about 11 times the spread you'd expect from differences **inside** the groups.
-- **The problem:** it says nothing about **which** groups differ, or by how much.
+R says F (the F-test value) = **11.09**. The spread **between** the four group averages is about 11 times the spread you'd expect from differences **inside** the groups. The problem is that it says nothing about **which** groups differ, or by how much.
 
 [Step 2 · Translate to the p-value]{.qthree-s}
 
-p-value **< .001**.
-
-- **What this means:** differences this big among four group averages would almost never happen by luck.
-- **Why it helps:** it tells you there's something real to look for.
-- **Watch out:** "at least one group differs" is all it says.
+p-value **< .001**. Differences this big among four group averages would almost never happen by luck. This helps because it tells you there's something real to look for. Be careful, though: "at least one group differs" is all it says.
 
 [Step 3 · Translate to group averages and size]{.qthree-s}
 
-Averages: control, continuing-gen 4.33; control, first-gen 4.60; CRMHL, continuing-gen 5.00; CRMHL, first-gen 5.11. η² (eta squared, an effect size) = 0.06.
-
-- **What this means:** the two CRMHL groups are more willing than the two control groups, and group membership explains about 6% of the differences in willingness (Tukey's test on Page 12 shows exactly which pairs differ).
-- **Why it helps:** averages and a percentage are what readers can actually use.
+Averages: control, continuing-gen 4.33; control, first-gen 4.60; CRMHL, continuing-gen 5.00; CRMHL, first-gen 5.11. η² (eta squared, an effect size) = 0.06. The two CRMHL groups are more willing than the two control groups, and group membership explains about 6% of the differences in willingness (Tukey's test on Page 12 shows exactly which pairs differ). This helps because averages and a percentage are what readers can actually use.
 
 :::
 <!--/THREE-->
@@ -532,8 +520,9 @@ We have F and its p-value. Next: what F does and doesn't tell you, and how well 
 
 - **What it tells you:** at least one group differs from at least one other, by more than luck would explain.
 - **What it doesn't tell you:** **which** groups differ, or by how much. That's the job of planned contrasts and post hoc tests (next pages).
-- **Think of it like…** a car's "check engine" light: it tells you something is wrong somewhere, not which part.
-- **Watch out:** a non-significant F doesn't prove the means are equal. It only says the data can't show a difference; with more students, one might appear.
+
+Think of it like a car's "check engine" light: it tells you something is wrong somewhere, not which part. Be careful, though: a non-significant F doesn't prove the means are equal. It only says the data can't show a difference; with more students, one might appear.
+
 :::
 
 ::: {.qstep}
@@ -542,6 +531,7 @@ We have F and its p-value. Next: what F does and doesn't tell you, and how well 
 - **Non-normality:** fairly robust, especially with equal group sizes and decent samples (the central limit theorem helps).
 - **Unequal spreads:** much less robust when group sizes **differ**. The F-test can raise too many false alarms (if the bigger groups have smaller spreads) or miss real effects.
 - **Independence:** not robust at all. Clustered data (students grouped in schools) need a multilevel model (Chapter 27).
+
 :::
 
 ::: {.qstep}
@@ -567,7 +557,8 @@ p-value = 5.357e-07
 
 
 
-- **What this means:** Welch's F (11.26) matches the ordinary F (11.09). Same conclusion, so the equal-spread assumption isn't driving the result.
+Welch's F (11.26) matches the ordinary F (11.09). Same conclusion, so the equal-spread assumption isn't driving the result.
+
 :::
 
 ::: {.qnote}
@@ -588,7 +579,7 @@ F says groups differ. Next: by how much? Eta squared measures the size of the ef
 
 
 
-![](figures/ch13-o13_p5-1.png)
+![Eta squared: the share of all the spread in willingness explained by group.](figures/ch13-o13_p5-1.png)
 
 
 
@@ -607,8 +598,9 @@ $$\eta^2 = \frac{SS_{\text{between}}}{SS_{\text{total}}}$$
 :::
 
 ::: {.qstep}
-- **What this means:** about 6% of why students differ in willingness comes from which group they're in; the rest is everything else about them.
-- **Why it helps:** the p-value said the differences are real; η² (eta squared, an effect size) says how much they matter. Rough guide: .01 small, .06 medium, .14 large.
+
+About 6% of why students differ in willingness comes from which group they're in; the rest is everything else about them. This helps because the p-value said the differences are real; η² (eta squared, an effect size) says how much they matter. Rough guide: .01 small, .06 medium, .14 large.
+
 :::
 
 
@@ -639,10 +631,10 @@ We still don't know **which** groups differ. Next: the first way to find out, pl
 1. **Planned contrasts** (this page): you decide, **before** looking at the data, the few specific comparisons your hypotheses are about.
 2. **Post hoc tests** (a few pages on): you compare **every** pair afterwards, because you had no specific prediction.
 
-**Think of it like…** shopping with a list vs wandering every aisle. With a list (planned contrasts) you check only the shelves you came for. Wandering every aisle (post hoc tests) means you'll see more, but you're also more likely to pick up something you didn't need: a false alarm.
+Think of it like shopping with a list vs wandering every aisle. With a list (planned contrasts) you check only the shelves you came for. Wandering every aisle (post hoc tests) means you'll see more, but you're also more likely to pick up something you didn't need: a false alarm. This helps because testing only a few planned questions keeps **power** high (you're more likely to find a real effect) and keeps false alarms low, because you run fewer tests.
 
-- **Why it helps:** testing only a few planned questions keeps **power** high (you're more likely to find a real effect) and keeps false alarms low, because you run fewer tests.
 - **Our four groups:** control continuing-gen, control first-gen, CRMHL continuing-gen and CRMHL first-gen ("first-gen" = first in their family to go to college).
+
 :::
 
 ::: {.qstep}
@@ -653,6 +645,7 @@ We still don't know **which** groups differ. Next: the first way to find out, pl
 3. **First-gen vs continuing-gen, within CRMHL.**
 
 - **The rules:** each contrast compares **two chunks**; once a group has been singled out it isn't used again; and with k groups you get **k − 1** contrasts (here 3).
+
 :::
 
 ::: {.qstep}
@@ -668,6 +661,7 @@ We still don't know **which** groups differ. Next: the first way to find out, pl
 - **The rules:** groups in one chunk get positive weights, the other chunk negative; groups left out get **0**; and the weights **add up to 0**.
 - **Why add up to 0?** Think of a see-saw. The plus side and the minus side must balance, so that if every group had the same mean, the contrast would come out as exactly 0: "no difference." A contrast that isn't balanced would show a "difference" even when there isn't one.
 - **Orthogonal (independent) contrasts:** multiply the weights of two contrasts group by group and add them up. If you get 0, the two contrasts ask separate questions. These three are all orthogonal.
+
 :::
 
 ::: {.qstep}
@@ -694,6 +688,7 @@ groupGenInCRMHL        0.054      0.079   0.679    0.498
 
 - **Contrast 1:** t = 5.33, p-value < .001. **What this means:** CRMHL students are more willing than control students.
 - **Contrasts 2 and 3:** both p-values above .05. **What this means:** within each condition, first-gen and continuing-gen students don't clearly differ.
+
 :::
 
 
@@ -714,9 +709,8 @@ Next: more kinds of contrasts, including R's ready-made ones and trends across o
 
 :::: {.qpage}
 ::: {.qstep}
-**Orthogonal** contrasts (last page) each ask a **separate** question, like cutting a cake into slices that don't overlap. **Non-orthogonal** comparisons overlap: they reuse the same groups, so their answers aren't independent (for example, comparing each CRMHL group with the **same** control group means that control group is used twice).
+**Orthogonal** contrasts (last page) each ask a **separate** question, like cutting a cake into slices that don't overlap. **Non-orthogonal** comparisons overlap: they reuse the same groups, so their answers aren't independent (for example, comparing each CRMHL group with the **same** control group means that control group is used twice). They're fine to run, but the more overlapping tests you do, the more false alarms pile up, so adjust the p-values (for example with Holm's method).
 
-- **What this means:** they're fine to run, but the more overlapping tests you do, the more false alarms pile up, so adjust the p-values (for example with Holm's method).
 :::
 
 ::: {.qstep}
@@ -726,13 +720,15 @@ Next: more kinds of contrasts, including R's ready-made ones and trends across o
 - **Helmert** `contr.helmert`: each group vs the average of the ones before it.
 - **Sum (deviation)** `contr.sum`: each group vs the grand mean.
 - **Polynomial** `contr.poly`: trends across **ordered** groups (below).
-- **Why it helps:** you don't have to type weights for common questions.
+
+This helps because you don't have to type weights for common questions.
+
 :::
 
 ::: {.qstep}
 **Polynomial contrasts: trend analysis.** When groups have a natural **order**, like grade 6, 7, 8, you can ask about the **shape** of the change, not just whether groups differ. ("Polynomial" just means a line that can be straight or curved.)
 
-**Think of it like…** describing a hike: is the trail a steady climb (linear), or does it go up and then down again (quadratic)?
+Think of it like describing a hike: is the trail a steady climb (linear), or does it go up and then down again (quadratic)?
 
 - **Linear trend:** a steady rise or fall.
 - **Quadratic trend:** one bend (up then down, or down then up).
@@ -755,8 +751,8 @@ grade_o.Q      0.122      0.097   1.249    0.212
 
 
 
-- **What R gives you:** `.L` is the linear trend and `.Q` the quadratic trend.
-- **What this means:** neither is significant, so willingness doesn't change steadily or bend across grades 6–8.
+R gives you `.L` is the linear trend and `.Q` the quadratic trend. Neither is significant, so willingness doesn't change steadily or bend across grades 6–8.
+
 :::
 
 
@@ -770,7 +766,7 @@ Removed 65 rows containing non-finite values
 
 
 
-![](figures/ch13-n13_trendplot-1.png)
+![Mean willingness to seek help across grades 6, 7 and 8.](figures/ch13-n13_trendplot-1.png)
 
 
 ::: {.qnext}
@@ -801,7 +797,7 @@ Contrasts need predictions made in advance. Next: what to do when you had none: 
 
 A **post hoc test** compares those pairs. "Post hoc" is Latin for **"after this"**: you run these tests **after** the ANOVA, when you had no specific prediction about which pairs would differ.
 
-**Think of it like…** a smoke alarm. The ANOVA is the alarm: it tells you there's smoke somewhere in the house. Post hoc tests walk from room to room to find the fire.
+Think of it like a smoke alarm. The ANOVA is the alarm: it tells you there's smoke somewhere in the house. Post hoc tests walk from room to room to find the fire.
 :::
 
 ::: {.qstep}
@@ -811,9 +807,8 @@ A **post hoc test** compares those pairs. "Post hoc" is Latin for **"after this"
 - chance of no false alarm in six tests = 0.95 × 0.95 × 0.95 × 0.95 × 0.95 × 0.95 ≈ 0.74
 - so the chance of **at least one** false alarm ≈ 1 − 0.74 = **0.26**, or about 26%.
 
-**Think of it like…** buying lottery tickets. One ticket rarely wins. Buy six and your chance of "winning" (here, a false alarm) goes way up.
+Think of it like buying lottery tickets. One ticket rarely wins. Buy six and your chance of "winning" (here, a false alarm) goes way up. If you test every pair at .05 with no correction, about one study in four would report a "difference" that isn't there.
 
-- **What this means:** if you test every pair at .05 with no correction, about one study in four would report a "difference" that isn't there.
 :::
 
 ::: {.qstep}
@@ -873,10 +868,8 @@ P value adjustment method: holm
 
 
 
-**How to read it:** it's a grid. Find one group along the side and another along the top; the number where they meet is the **adjusted p-value** for that pair.
+Here's how to read it: it's a grid. Find one group along the side and another along the top; the number where they meet is the **adjusted p-value** for that pair. The pairs below .05 are all **CRMHL vs control** pairs. Within each condition, first-gen and continuing-gen students don't differ. The program made the difference; family background didn't.
 
-- **What this means:** the pairs below .05 are all **CRMHL vs control** pairs. Within each condition, first-gen and continuing-gen students don't differ.
-- **In plain words:** the program made the difference; family background didn't.
 :::
 ::: {.qnext}
 Next: the most popular post hoc test, Tukey's HSD, step by step in R.
@@ -895,7 +888,7 @@ A big F is a **smoke alarm**: there's smoke somewhere in the house. **Post hoc t
 
 
 
-![](figures/ch13-o13_p6-1.png)
+![Tukey's HSD: each pair of groups' difference with its 95% confidence interval.](figures/ch13-o13_p6-1.png)
 
 
 
@@ -906,13 +899,14 @@ A big F is a **smoke alarm**: there's smoke somewhere in the house. **Post hoc t
 
 - ✔ ANOVA said **something** differs, and now we compare **every pair**.
 - ✔ Tukey keeps the false-alarm rate at 5% across all those comparisons.
+
 :::
 
 ::: {.qstep}
-Each row is one pair (first group minus second).
+Each row is one pair (first group minus second). <span class="k-odds">blue</span> intervals miss 0: a real difference. <span class="k-no">Grey</span> ones cross 0: can't tell.
 
-- **What this means:** <span class="k-odds">blue</span> intervals miss 0: a real difference. <span class="k-no">Grey</span> ones cross 0: can't tell.
 - **Here:** three pairs are clearly different, all CRMHL vs control. Within the same condition, first-generation and continuing-generation students barely differ.
+
 :::
 
 ::: {.qread}
@@ -974,8 +968,11 @@ Last page: a better effect size for small samples, and how to report the whole a
 
 - **η² (eta squared)** = between-group SS ÷ total SS = 0.059: the share of spread explained in **this** sample.
 - **ω² (omega squared)** = 0.054: a less biased estimate for the **population**, slightly smaller than η².
-- **What this means:** group membership explains about 5% of the differences in willingness: a small-to-medium effect (rough guide: .01 small, .06 medium, .14 large).
+
+Group membership explains about 5% of the differences in willingness: a small-to-medium effect (rough guide: .01 small, .06 medium, .14 large).
+
 - **For a contrast or pair,** report Cohen's *d* or *r*.
+
 :::
 
 ::: {.qformula}
@@ -1096,6 +1093,7 @@ Here's what each part does:
 - `aov(outcome ~ group, data = ...)` fits a one-way ANOVA. `summary()` prints the table: the `group` row is between groups, `Residuals` is within.
 - `TukeyHSD(fit)` compares every pair of groups: `diff` is the difference, `lwr`/`upr` the 95% CI (confidence interval), `p adj` the adjusted p-value.
 - `oneway.test()` is Welch's ANOVA for unequal spreads. `kruskal.test()` is the rank-based version.
+
 :::
 
 ## Reading the output and writing it in APA 7

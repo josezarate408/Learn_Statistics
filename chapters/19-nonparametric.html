@@ -94,9 +94,8 @@ Because it just gets the highest (or lowest) rank, the same as it would if it we
 <div class="qpage">
 <div class="qstep">
 <p><strong>Theory.</strong> This is the rank version of the independent t-test (Chapter 12). Put all students from both groups in one line, sorted by counselor visits, and rank them (ties share the average rank). Then add up the ranks in each group.</p>
-<p><strong>A tiny example:</strong> control students score 1, 3, 4 and CRMHL students 2, 5, 6. In one line: 1 (control) gets rank 1, 2 (CRMHL) rank 2, 3 rank 3, 4 rank 4, 5 rank 5, 6 rank 6. Control’s rank sum = 1 + 3 + 4 = 8; CRMHL’s = 2 + 5 + 6 = 13. CRMHL’s ranks are higher, but with so few students that could easily be luck.</p>
+<p><strong>A tiny example:</strong> control students score 1, 3, 4 and CRMHL students 2, 5, 6. In one line: 1 (control) gets rank 1, 2 (CRMHL) rank 2, 3 rank 3, 4 rank 4, 5 rank 5, 6 rank 6. Control’s rank sum = 1 + 3 + 4 = 8; CRMHL’s = 2 + 5 + 6 = 13. CRMHL’s ranks are higher, but with so few students that could easily be luck. If the program made no difference, both groups’ ranks would be mixed together and their rank sums would match their sizes. If one group’s ranks are mostly high, its sum is too big to be luck.</p>
 <ul>
-<li><strong>What this means:</strong> if the program made no difference, both groups’ ranks would be mixed together and their rank sums would match their sizes. If one group’s ranks are mostly high, its sum is too big to be luck.</li>
 <li>R reports <em>W</em>, a rank-sum statistic (the same test is also called the <strong>Mann–Whitney</strong> test).</li>
 </ul>
 </div>
@@ -117,17 +116,13 @@ Because it just gets the highest (or lowest) rank, the same as it would if it we
 data:  counselor_visits by condition
 W = 43970, p-value = 0.595
 alternative hypothesis: true location shift is not equal to 0</code></pre>
-<ul>
-<li><strong>What this means:</strong> W = 43,969.5, p-value = 0.60. No evidence the program changed how often students visited the counselor; both groups’ medians are 0.</li>
-</ul>
+<p>W = 43,969.5, p-value = 0.60. No evidence the program changed how often students visited the counselor; both groups’ medians are 0.</p>
 </div>
 <div class="qstep">
 <p><strong>Calculating an effect size:</strong> turn the p-value into a <span class="gl" tabindex="0" role="button" data-t="z-score" data-d="How many standard deviations a value is above (+) or below (−) the mean.">z-score</span>, then <em>r</em> = z ÷ √N (N = total number of students). <code>qnorm()</code> finds the z-score that matches a <span class="gl" tabindex="0" role="button" data-t="Probability" data-d="How likely something is, from 0 (never) to 1 (always).">probability</span>; dividing the p-value by 2 handles the two tails:</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">qnorm</span>(wr<span class="sc">$</span>p.value <span class="sc">/</span> <span class="dv">2</span>); <span class="fu">abs</span>(z) <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">nrow</span>(survey))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.02170048</code></pre>
-<ul>
-<li><strong>What this means:</strong> <em>r</em> = 0.02, essentially zero.</li>
-</ul>
+<p><em>r</em> = 0.02, essentially zero.</p>
 <p><strong>Writing the results:</strong></p>
 <blockquote>
 <p>Counselor visits did not differ between CRMHL (<em>Mdn</em> = 0) and control students (<em>Mdn</em> = 0), <em>W</em> = 43,969.5, <em>p</em> = .60, <em>r</em> = .02.</p>
@@ -152,10 +147,7 @@ The median, since the test is based on ranks rather than means.
 <div class="qpage">
 <div class="qstep">
 <p><strong>Theory.</strong> This is the rank version of the paired t-test (Chapter 12). For each student, compute the <strong>difference</strong> (after − before). Drop zero differences, rank the rest by <strong>size</strong> (ignoring the sign), then add up the ranks of the positive differences and of the negative ones.</p>
-<p><strong>A tiny example:</strong> differences of +3, −1, +2 and +4 rank by size (ignoring signs) as 1 → rank 1, 2 → rank 2, 3 → rank 3, 4 → rank 4. Positive ranks: 3 + 2 + 4 = 9; negative ranks: 1. The ups clearly outweigh the downs.</p>
-<ul>
-<li><strong>What this means:</strong> if the program did nothing, ups and downs would be equally common and equally big, so the two sums would be similar. R reports <em>V</em>, the sum of the positive ranks.</li>
-</ul>
+<p><strong>A tiny example:</strong> differences of +3, −1, +2 and +4 rank by size (ignoring signs) as 1 → rank 1, 2 → rank 2, 3 → rank 3, 4 → rank 4. Positive ranks: 3 + 2 + 4 = 9; negative ranks: 1. The ups clearly outweigh the downs. If the program did nothing, ups and downs would be equally common and equally big, so the two sums would be similar. R reports <em>V</em>, the sum of the positive ranks.</p>
 </div>
 <div class="qstep">
 <p><strong>Running the analysis</strong>: knowledge before and after, for the same students. <code>paired = TRUE</code> tells R the two columns belong to the same students:</p>
@@ -170,17 +162,13 @@ V = 93708, p-value &lt; 2.2e-16
 alternative hypothesis: true location shift is not equal to 0</code></pre>
 <div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">median</span>(kb<span class="sc">$</span>mhl_post <span class="sc">-</span> kb<span class="sc">$</span>mhl_pre)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 1</code></pre>
-<ul>
-<li><strong>What this means:</strong> V = 93,708, p-value &lt; .001. Knowledge clearly rose; the typical student gained 1 question.</li>
-</ul>
+<p>V = 93,708, p-value &lt; .001. Knowledge clearly rose; the typical student gained 1 question.</p>
 </div>
 <div class="qstep">
 <p><strong>Calculating an effect size:</strong> <em>r</em> = z ÷ √N, where N is the number of <strong>observations</strong> (2 per student):</p>
 <div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>z2 <span class="ot">&lt;-</span> <span class="fu">qnorm</span>(ws<span class="sc">$</span>p.value <span class="sc">/</span> <span class="dv">2</span>); <span class="fu">abs</span>(z2) <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="dv">2</span> <span class="sc">*</span> <span class="fu">nrow</span>(kb))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.3758935</code></pre>
-<ul>
-<li><strong>What this means:</strong> <em>r</em> = 0.38, a medium effect.</li>
-</ul>
+<p><em>r</em> = 0.38, a medium effect.</p>
 <p><strong>Writing the results:</strong></p>
 <blockquote>
 <p>Knowledge scores were higher after the program (<em>Mdn</em> = 11) than before (<em>Mdn</em> = 10), <em>V</em> = 93,708, <em>p</em> &lt; .001, <em>r</em> = .38.</p>
@@ -201,10 +189,7 @@ It drops their zero differences before ranking.
 <h2 id="page-4-differences-between-several-independent-groups-the-kruskalwallis-test"><span class="secno">19.4</span> Differences between several independent groups: the Kruskal–Wallis test<a class="hlink" href="#page-4-differences-between-several-independent-groups-the-kruskalwallis-test" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p><strong>Theory.</strong> This is the rank version of one-way ANOVA (Chapter 13), for three or more separate groups. Rank everyone together, then compare each group’s <strong>average rank</strong>. The statistic <em>H</em> grows as the groups’ average ranks move apart; it follows a <span class="gl" tabindex="0" role="button" data-t="Chi-square (χ²)" data-d="A test for counts in categories: how far the counts you saw are from the counts you&#x27;d expect by chance.">χ²</span> <span class="gl" tabindex="0" role="button" data-t="Distribution" data-d="The pattern of all the values: which ones are common and which are rare, often drawn as a histogram.">distribution</span> with (groups − 1) df.</p>
-<ul>
-<li><strong>What this means:</strong> it’s a one-way ANOVA on ranks. Here: willingness (a 1–7 rating) across the four condition × background groups.</li>
-</ul>
+<p><strong>Theory.</strong> This is the rank version of one-way ANOVA (Chapter 13), for three or more separate groups. Rank everyone together, then compare each group’s <strong>average rank</strong>. The statistic <em>H</em> grows as the groups’ average ranks move apart; it follows a <span class="gl" tabindex="0" role="button" data-t="Chi-square (χ²)" data-d="A test for counts in categories: how far the counts you saw are from the counts you&#x27;d expect by chance.">χ²</span> <span class="gl" tabindex="0" role="button" data-t="Distribution" data-d="The pattern of all the values: which ones are common and which are rare, often drawn as a histogram.">distribution</span> with (groups − 1) df. It’s a one-way ANOVA on ranks. Here: willingness (a 1–7 rating) across the four condition × background groups.</p>
 </div>
 <div class="qstep">
 <p><strong>Running the analysis:</strong></p>
@@ -221,10 +206,7 @@ p-value = 1.503e-06</code></pre>
                218.6288                250.8393 
   CRMHL, continuing-gen        CRMHL, first-gen 
                294.2000                307.0411 </code></pre>
-<p><strong>Reading the code:</strong> <code>kruskal.test(help_intent ~ grp, ...)</code> runs the test across the four groups. The long second line ranks everyone’s willingness (<code>rank()</code>), leaving out missing answers, then averages the ranks within each group.</p>
-<ul>
-<li><strong>What this means:</strong> H(3) = 29.82, p-value &lt; .001: the groups differ. The two CRMHL groups have the higher mean ranks.</li>
-</ul>
+<p>In the code, <code>kruskal.test(help_intent ~ grp, ...)</code> runs the test across the four groups. The long second line ranks everyone’s willingness (<code>rank()</code>), leaving out missing answers, then averages the ranks within each group. H(3) = 29.82, p-value &lt; .001: the groups differ. The two CRMHL groups have the higher mean ranks.</p>
 </div>
 <div class="qstep">
 <p><strong>Post hoc tests</strong> (which pairs differ? Chapter 13): pairwise rank-sum tests with <span class="gl" tabindex="0" role="button" data-t="Holm correction" data-d="A step-by-step version of Bonferroni that keeps false alarms down but misses fewer real effects.">Holm</span>’s correction for running many tests:</p>
@@ -248,9 +230,7 @@ CRMHL, continuing-gen -
 CRMHL, first-gen      0.5302               
 
 P value adjustment method: holm </code></pre>
-<ul>
-<li><strong>What this means:</strong> the <span class="gl" tabindex="0" role="button" data-t="Statistically significant" data-d="The p-value is below the cut-off (usually .05), so luck alone is an unlikely explanation. It doesn&#x27;t mean big or important.">significant</span> pairs are CRMHL vs control groups, matching the ANOVA in Chapter 13. (Dunn’s test, in the FSA or rstatix packages, is another common choice.)</li>
-</ul>
+<p>The <span class="gl" tabindex="0" role="button" data-t="Statistically significant" data-d="The p-value is below the cut-off (usually .05), so luck alone is an unlikely explanation. It doesn&#x27;t mean big or important.">significant</span> pairs are CRMHL vs control groups, matching the ANOVA in Chapter 13. (Dunn’s test, in the FSA or rstatix packages, is another common choice.)</p>
 </div>
 <div class="qstep">
 <p><strong>Testing for trends: the Jonckheere–Terpstra test.</strong> When groups have a natural <strong>order</strong> (grade 6 → 7 → 8), this test asks whether scores tend to rise (or fall) <strong>across</strong> the order, which is more powerful than <span class="gl" tabindex="0" role="button" data-t="Kruskal–Wallis test" data-d="A rank-based replacement for one-way ANOVA.">Kruskal–Wallis</span> for that question. It counts, for every pair of groups, how often a student in the later group scores higher. Here we get its p-value by shuffling the grade labels (a <strong>permutation test</strong>, Chapter 26): if grade made no difference, shuffling the labels wouldn’t change anything, so we see how often shuffled data give a count as extreme as ours.</p>
@@ -264,9 +244,7 @@ P value adjustment method: holm </code></pre>
 <span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>); perm <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">1000</span>, <span class="fu">jt</span>(dd<span class="sc">$</span>stigma_post, <span class="fu">sample</span>(dd<span class="sc">$</span>grade)))</span>
 <span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(<span class="fu">abs</span>(perm <span class="sc">-</span> <span class="fu">mean</span>(perm)) <span class="sc">&gt;=</span> <span class="fu">abs</span>(obs <span class="sc">-</span> <span class="fu">mean</span>(perm)))   <span class="co"># two-sided p-value</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.349</code></pre>
-<ul>
-<li><strong>What this means:</strong> p-value = 0.35: no trend in stigma across grades.</li>
-</ul>
+<p>P-value = 0.35: no trend in stigma across grades.</p>
 </div>
 <div class="qstep">
 <p><strong>Calculating an effect size:</strong> <span class="gl" tabindex="0" role="button" data-t="Eta squared (η²)" data-d="An effect size: the share of all the spread that the groups explain.">η²</span><sub>H</sub> = (H − groups + 1) ÷ (N − groups) = 0.051, a small effect.</p>
@@ -291,10 +269,7 @@ The Jonckheere–Terpstra test, which tests for an ordered trend.
 <div class="qpage">
 <div class="qstep">
 <p><strong>Theory.</strong> This is the rank version of repeated-measures ANOVA (Chapter 17). Rank each student’s scores <strong>within that student</strong> (1 = their lowest, 3 = their highest), then compare the <strong>average rank</strong> of each time. If nothing changed, each time would average a rank of about 2.</p>
-<p><strong>A tiny example:</strong> a student scores 3.5 before, 2.0 after and 2.5 later. Their ranks are 3, 1 and 2: highest before, lowest after.</p>
-<ul>
-<li><strong>What this means:</strong> it’s a repeated-measures ANOVA on within-person ranks, so it needs no <span class="gl" tabindex="0" role="button" data-t="Sphericity" data-d="Repeated-measures ANOVA&#x27;s assumption that the differences between every pair of time points are equally spread.">sphericity</span> or normality.</li>
-</ul>
+<p><strong>A tiny example:</strong> a student scores 3.5 before, 2.0 after and 2.5 later. Their ranks are 3, 1 and 2: highest before, lowest after. It’s a repeated-measures ANOVA on within-person ranks, so it needs no <span class="gl" tabindex="0" role="button" data-t="Sphericity" data-d="Repeated-measures ANOVA&#x27;s assumption that the differences between every pair of time points are equally spread.">sphericity</span> or normality.</p>
 </div>
 <div class="qstep">
 <p><strong>Inputting data:</strong> <code>friedman.test()</code> takes a <strong>wide</strong> <span class="gl" tabindex="0" role="button" data-t="Matrix" data-d="A grid of numbers handled as one object, like a small spreadsheet.">matrix</span>: one row per person, one column per time.</p>
@@ -309,10 +284,7 @@ Friedman chi-squared = 68.714, df = 2, p-value =
 <div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colMeans</span>(<span class="fu">t</span>(<span class="fu">apply</span>(m19, <span class="dv">1</span>, rank)))   <span class="co"># average within-student rank at each time</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>     stigma_pre     stigma_post stigma_followup 
        2.379699        1.736842        1.883459 </code></pre>
-<p><strong>Reading the code:</strong> <code>friedman.test(m19)</code> runs the test on the matrix (one row per CRMHL student, columns = before, after, later). The second line ranks each student’s three scores (<code>apply(m19, 1, rank)</code> works row by row), then averages the ranks for each time.</p>
-<ul>
-<li><strong>What this means:</strong> χ²<sub>F</sub>(2) = 68.71, p-value &lt; .001: CRMHL students’ stigma changed over time. “Before” has the highest average rank.</li>
-</ul>
+<p>In the code, <code>friedman.test(m19)</code> runs the test on the matrix (one row per CRMHL student, columns = before, after, later). The second line ranks each student’s three scores (<code>apply(m19, 1, rank)</code> works row by row), then averages the ranks for each time. Χ²<sub>F</sub>(2) = 68.71, p-value &lt; .001: CRMHL students’ stigma changed over time. “Before” has the highest average rank.</p>
 </div>
 <div class="qstep">
 <p><strong>Post hoc tests:</strong> paired signed-rank tests between each pair of times, with a correction:</p>
@@ -327,9 +299,7 @@ Before 7.1e-16 -
 Later  0.0045  3.0e-11
 
 P value adjustment method: holm </code></pre>
-<ul>
-<li><strong>What this means:</strong> stigma fell from before to after, rose slightly from after to later, and stayed below its starting point: the same story as the repeated-measures ANOVA (Chapter 17).</li>
-</ul>
+<p>Stigma fell from before to after, rose slightly from after to later, and stayed below its starting point: the same story as the repeated-measures ANOVA (Chapter 17).</p>
 </div>
 <div class="qstep">
 <p><strong>Calculating an effect size: Kendall’s W</strong> (for “<span class="gl" tabindex="0" role="button" data-t="Coefficient" data-d="A number in a model that tells how much one predictor changes the prediction (b).">coefficient</span> of concordance”: how much students agree in their pattern of change) = χ²<sub>F</sub> ÷ [N × (k − 1)] = 0.13, from 0 (no change) to 1 (everyone changes the same way). <strong>What this means:</strong> a small-to-moderate effect.</p>
@@ -363,9 +333,9 @@ Within each person, across the conditions or times.
 <p><strong>Next chapter:</strong> Chapter 20 shows how to test categories and counts with chi-square.</p>
 <p><a href="20-chi-square.html">Go to Chapter 20 →</a></p>
 </div>
-<h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Mann–Whitney test</dt><dd>Another name for the Wilcoxon rank-sum test for two separate groups.</dd></div><div><dt>Permutation test</dt><dd>A test that shuffles group labels many times to see how often chance alone gives a result this big.</dd></div></dl></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/18-mixed-designs.html"><span class="chev">‹</span><span><small>previous</small>18. Mixed designs</span></a><a class="right-next" href="../chapters/20-chi-square.html"><span><small>next</small>20. Chi-square tests</span><span class="chev">›</span></a></nav>
+<h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Mann–Whitney test</dt><dd>Another name for the Wilcoxon rank-sum test for two separate groups.</dd></div><div><dt>Permutation test</dt><dd>A test that shuffles group labels many times to see how often chance alone gives a result this big.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>Which test replaces the paired t-test?</summary><div>The Wilcoxon signed-rank test.</div></details><details class="recall"><summary>Which effect size often goes with rank tests?</summary><div>r = z ÷ √N (or the rank-biserial correlation).</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "What do most non-parametric tests work with instead of the raw scores?", "o": ["Ranks", "Means", "Standard deviations"], "a": 0, "w": "They sort everyone and use positions (1st, 2nd, \u2026), so extreme values lose their pull."}, {"q": "Which test is the non-parametric partner of the independent-samples t-test?", "o": ["Mann\u2013Whitney U (Wilcoxon rank-sum)", "Wilcoxon signed-rank", "Kruskal\u2013Wallis"], "a": 0, "w": "Two separate groups \u2192 Mann\u2013Whitney (R: wilcox.test)."}, {"q": "Which test replaces one-way ANOVA with three or more independent groups?", "o": ["Kruskal\u2013Wallis", "Friedman", "Spearman"], "a": 0, "w": "Kruskal\u2013Wallis ranks everyone and compares the groups' average ranks."}, {"q": "What's a trade-off of non-parametric tests?", "o": ["They can have a little less power when the data really are normal", "They always need larger alpha", "They can't give p-values"], "a": 0, "w": "With well-behaved data, the parametric test can be slightly better at spotting real effects."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/18-mixed-designs.html"><span class="chev">‹</span><span><small>previous</small>18. Mixed designs</span></a><a class="right-next" href="../chapters/20-chi-square.html"><span><small>next</small>20. Chi-square tests</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-when-to-use-non-parametric-tests">19.1 When to use non-parametric tests</a></li><li><a href="#page-2-comparing-two-independent-conditions-the-wilcoxon-rank-sum-test">19.2 Comparing two independent conditions: the Wilcoxon rank-sum test</a></li><li><a href="#page-3-comparing-two-related-conditions-the-wilcoxon-signed-rank-test">19.3 Comparing two related conditions: the Wilcoxon signed-rank test</a></li><li><a href="#page-4-differences-between-several-independent-groups-the-kruskalwallis-test">19.4 Differences between several independent groups: the Kruskal–Wallis test</a></li><li><a href="#page-5-differences-between-several-related-groups-friedmans-anova">19.5 Differences between several related groups: Friedman’s ANOVA</a></li><li><a href="#summary">19.6 Summary</a></li><li><a href="#key-terms">Key terms</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-when-to-use-non-parametric-tests">19.1 When to use non-parametric tests</a></li><li><a href="#page-2-comparing-two-independent-conditions-the-wilcoxon-rank-sum-test">19.2 Comparing two independent conditions: the Wilcoxon rank-sum test</a></li><li><a href="#page-3-comparing-two-related-conditions-the-wilcoxon-signed-rank-test">19.3 Comparing two related conditions: the Wilcoxon signed-rank test</a></li><li><a href="#page-4-differences-between-several-independent-groups-the-kruskalwallis-test">19.4 Differences between several independent groups: the Kruskal–Wallis test</a></li><li><a href="#page-5-differences-between-several-related-groups-friedmans-anova">19.5 Differences between several related groups: Friedman’s ANOVA</a></li><li><a href="#summary">19.6 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>

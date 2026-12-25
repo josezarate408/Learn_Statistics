@@ -47,12 +47,10 @@ l18 <- data.frame(id = factor(rep(w18$student_id, 3)), condition = rep(w18$condi
 ::: {.qstep}
 **Where we're going.** A **mixed design** mixes the two kinds of factor you've met: **between-groups** factors (different people in each group, Chapters 13–16) and **repeated-measures** (within-person) factors (the same people measured several times, Chapter 17).
 
-**Think of it like…** a weight-loss study: people are split into a diet group and a no-diet group (between), and everyone is weighed every month (within). The question is whether the two groups' weights **change differently** over time.
+Think of it like a weight-loss study: people are split into a diet group and a no-diet group (between), and everyone is weighed every month (within). The question is whether the two groups' weights **change differently** over time.
 
-**Our design:** 2 (condition: between) × 2 (family background: between) × 3 (time: within), for `r nrow(w18)` students with all three stigma scores.
+**Our design:** 2 (condition: between) × 2 (family background: between) × 3 (time: within), for `r nrow(w18)` students with all three stigma scores. Each student is in **one** condition and **one** background group, but is measured at **all three** times. This helps because it answers the program question directly: did the two conditions change differently?
 
-- **What this means:** each student is in **one** condition and **one** background group, but is measured at **all three** times.
-- **Why it helps:** it answers the program question directly: did the two conditions change differently?
 :::
 
 ::: {.qstep}
@@ -68,7 +66,7 @@ head(l18[order(l18$id), ], 6)
 ::: {.qstep}
 **Exploring the data:**
 
-```{r n18_plot, fig.height=3}
+```{r n18_plot, fig.height=3, fig.cap="Mean stigma over time by condition, for each family background."}
 ggplot(l18, aes(time, stigma, colour = condition, group = condition)) +
   stat_summary(fun = mean, geom = "line", linewidth = 1.2) + stat_summary(fun = mean, geom = "point", size = 2.4) +
   facet_wrap(~fg) + scale_colour_manual(values = c(control = grey, CRMHL = blue)) +
@@ -76,7 +74,9 @@ ggplot(l18, aes(time, stigma, colour = condition, group = condition)) +
 ```
 
 - **Reading the graph:** one panel per family background; in each, one line per condition, joining the mean stigma at the three times.
-- **What this means:** in both background groups, CRMHL stigma drops after the program and stays lower, while control barely moves. The lines aren't parallel: a condition × time interaction is likely.
+
+In both background groups, CRMHL stigma drops after the program and stays lower, while control barely moves. The lines aren't parallel: a condition × time interaction is likely.
+
 :::
 ::: {.qnext}
 The graph suggests the groups changed differently. Next: testing that with a mixed ANOVA.
@@ -102,10 +102,11 @@ pr18 <- function(e) if (mt[e, "Pr(>F)"] < .001) "< .001" else paste("=", nz(mt[e
 ```
 
 - **How it's built:** between effects (condition, background and their interaction) are tested against how much **students** differ from each other. Time and every interaction with time are tested against **inconsistent change within students**, with Greenhouse–Geisser-corrected df (ε shrinks the df from 2 and `r 2 * (nrow(w18) - 4)` to `r f(mt["time", "num Df"], 2)` and `r f(mt["time", "den Df"], 1)`).
+
 :::
 
 ::: {.qstep}
-**Reading the output:** each row is one effect. `num Df` and `den Df` are the two degrees of freedom, `F` the F-test value, `ges` the effect size (generalized eta squared) and `Pr(>F)` the p-value. A colon (`:`) marks an interaction: `condition:time` is condition × time.
+In the output, each row is one effect. `num Df` and `den Df` are the two degrees of freedom, `F` the F-test value, `ges` the effect size (generalized eta squared) and `Pr(>F)` the p-value. A colon (`:`) marks an interaction: `condition:time` is condition × time.
 
 Reading from the **top down**:
 
@@ -113,6 +114,7 @@ Reading from the **top down**:
 - **Condition × time:** F = `r f(mt["condition:time", "F"])`, p-value `r pr18("condition:time")`. **What this means:** the key result. The two conditions **changed differently** over time.
 - **Background × time:** p-value `r pr18("fg:time")`, and **condition × background:** p-value `r pr18("condition:fg")`. Neither is significant.
 - **Main effects:** condition (p-value `r pr18("condition")`) and time (p-value `r pr18("time")`) are significant, but the interaction tells the fuller story; background (p-value `r pr18("fg")`) isn't.
+
 :::
 ::: {.qnext}
 The key result is the interaction. Next: the same model as a regression, and how to follow it up.
@@ -144,9 +146,8 @@ mx_lmm <- lmer(stigma ~ condition * fg * time + (1 | id), data = l18)
 anova(mx_lmm)
 ```
 
-**Reading the code:** `condition * fg * time` fits all three factors and their interactions; `(1 | id)` gives each student their own starting level. `anova()` prints an F-test for each effect.
+In the code, `condition * fg * time` fits all three factors and their interactions; `(1 | id)` gives each student their own starting level. `anova()` prints an F-test for each effect. The same pattern of results: a strong condition × time interaction, nothing involving background. **Why it helps:** it doesn't assume sphericity and handles students who missed a time point.
 
-- **What this means:** the same pattern of results: a strong condition × time interaction, nothing involving background. **Why it helps:** it doesn't assume sphericity and handles students who missed a time point.
 :::
 
 ::: {.qstep}
@@ -160,6 +161,7 @@ pairs(emmeans(mx, ~ condition | time), adjust = "holm")
 - **After:** CRMHL stigma about `r f(abs(summary(pairs(emmeans(mx, ~ condition | time)))$estimate[2]))` points lower.
 - **Later:** still about `r f(abs(summary(pairs(emmeans(mx, ~ condition | time)))$estimate[3]))` points lower.
 - **Conclusions:** the program lowered stigma, the effect lasted six months (shrinking a little), and it worked the same for first-generation and continuing-generation students.
+
 :::
 ::: {.qnext}
 Last page: effect sizes, the write-up and a robust check.
@@ -175,7 +177,9 @@ Last page: effect sizes, the write-up and a robust check.
 **Calculating effect sizes** (how big each effect is, beyond whether it's significant). afex reports **generalized η²** (ges), designed to be comparable across between and within effects:
 
 - condition × time: `r f(mt["condition:time", "ges"], 3)`; condition: `r f(mt["condition", "ges"], 3)`; time: `r f(mt["time", "ges"], 3)`.
-- **What this means:** small numbers, because generalized η² counts all sources of spread, including the large differences between students. For the key comparisons, also report the differences between conditions at each time with their confidence intervals.
+
+Small numbers, because generalized η² counts all sources of spread, including the large differences between students. For the key comparisons, also report the differences between conditions at each time with their confidence intervals.
+
 :::
 
 ::: {.qstep}
@@ -189,6 +193,7 @@ Last page: effect sizes, the write-up and a robust check.
 
 - the **multilevel model** (previous page) already avoids sphericity; add robust standard errors if residual spreads differ;
 - trimmed-mean methods (WRS2's `bwtrim()`; a trimmed mean drops a few of the most extreme scores before averaging) or the **bootstrap** (Chapter 26) avoid normality assumptions.
+
 :::
 ::::
 
