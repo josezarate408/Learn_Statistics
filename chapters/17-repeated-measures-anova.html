@@ -113,7 +113,7 @@
 </ul>
 </div>
 <div class="qnext">
-<p>Measuring the same students repeatedly gives more power, but needs one extra assumption. Next: that assumption, sphericity.</p>
+<p>Measuring the same students repeatedly lets us remove the differences between students. Next: how the ANOVA does that, step by step with a tiny example.</p>
 </div>
 </div>
 <details class="check">
@@ -124,64 +124,7 @@
 30 × 4 = 120.
 </div>
 </details>
-<h2 id="page-2-the-assumption-of-sphericity"><span class="secno">17.2</span> Page 2: The assumption of sphericity<a class="hlink" href="#page-2-the-assumption-of-sphericity" aria-label="Link to this section">#</a></h2>
-<div class="qwords">
-<p><strong>New words on this page</strong></p>
-<ul>
-<li><strong>Mauchly’s test:</strong> A test of sphericity. A small p-value says the assumption is broken.</li>
-<li><strong>Greenhouse–Geisser correction:</strong> A fix for broken sphericity that shrinks the degrees of freedom, making the test more cautious.</li>
-<li><strong>Huynh–Feldt correction:</strong> A milder fix for broken sphericity than Greenhouse–Geisser.</li>
-<li><strong>MANOVA:</strong> Multivariate ANOVA: compares groups on several outcomes at once.</li>
-<li><strong>Epsilon (ε):</strong> How badly sphericity is broken, from 1 (not at all) down to its lowest possible value; used to shrink the degrees of freedom.</li>
-</ul>
-</div>
-<div class="qpage">
-<div class="qstep">
-<p><strong>Where we are.</strong> Repeated-measures ANOVA has one extra assumption that ordinary ANOVA doesn’t: <strong>sphericity</strong>. It sounds intimidating, but the idea is simple.</p>
-<p><strong>What is sphericity?</strong> Take every pair of times and work out each student’s <strong>difference</strong> (after − before, later − after, later − before). Sphericity means those differences all have about the <strong>same spread</strong> (<span class="gl" tabindex="0" role="button" data-t="Variance" data-d="The standard deviation squared: another way of measuring spread, used inside many formulas.">variance</span>).</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">after_minus_before =</span> <span class="fu">var</span>(w16<span class="sc">$</span>stigma_post <span class="sc">-</span> w16<span class="sc">$</span>stigma_pre),</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">later_minus_after  =</span> <span class="fu">var</span>(w16<span class="sc">$</span>stigma_followup <span class="sc">-</span> w16<span class="sc">$</span>stigma_post),</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">later_minus_before =</span> <span class="fu">var</span>(w16<span class="sc">$</span>stigma_followup <span class="sc">-</span> w16<span class="sc">$</span>stigma_pre))</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>after_minus_before  later_minus_after later_minus_before 
-         0.4584808          0.1120310          0.5569513 </code></pre>
-<ul>
-<li><strong>What this means:</strong> the variances are very different (about 0.11 up to 0.56), so sphericity is clearly broken. Students changed by different amounts from before to after, but barely changed between after and later.</li>
-<li><strong>Why it matters:</strong> like a ruler whose markings are evenly spaced at one end and stretched at the other, the <span class="gl" tabindex="0" role="button" data-t="F" data-d="The number ANOVA produces: spread between groups ÷ spread within groups. Near 1 = no difference.">F-test</span> misjudges how much information it has.</li>
-</ul>
-</div>
-<div class="qstep">
-<p><strong>How is sphericity measured?</strong></p>
-<ul>
-<li><strong>Mauchly’s test</strong> tests it (<span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> below .05 = violated). <strong>Watch out:</strong> it over-flags in big <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">samples</span>, misses problems in small ones and breaks down with non-normal data, so don’t rely on it alone.</li>
-<li><strong>Epsilon (ε)</strong>, a Greek letter, measures <strong>how severe</strong> the violation is. 1 = perfect sphericity; the lowest possible is 1 ÷ (number of conditions − 1), here 0.5. Think of ε as a “trust score” for the F-test: 1 = trust it fully, 0.5 = trust it much less.
-<ul>
-<li><strong>Greenhouse–Geisser ε:</strong> the most common estimate; slightly <strong>conservative</strong> (cautious: it may correct a bit too much).</li>
-<li><strong>Huynh–Feldt ε:</strong> slightly more <strong>liberal</strong> (less cautious: it may correct a bit too little).</li>
-</ul></li>
-</ul>
-</div>
-<div class="qstep">
-<p><strong>What is the effect of violating sphericity?</strong> The F-test acts as if it had more information than it does, so it raises <strong>too many false alarms</strong>. The bigger the violation, the worse.</p>
-<p><strong>What do you do?</strong></p>
-<ol type="1">
-<li><strong>Correct the degrees of freedom:</strong> multiply both df (degrees of freedom, the test’s “amount of information”) by ε (Greenhouse–Geisser). Fewer degrees of freedom make the test more cautious, which cancels out its overconfidence. R’s afex package does this by default. A common guide: use Greenhouse–Geisser when ε is below about .75, Huynh–Feldt when it’s above.</li>
-<li><strong>Use a multilevel model</strong> (next pages), which doesn’t assume sphericity.</li>
-<li><strong>Use a multivariate test (MANOVA)</strong>, which also doesn’t assume it.</li>
-</ol>
-</div>
-<div class="qnext">
-<p>We know how to check and correct sphericity. Next: how repeated-measures ANOVA splits the spread.</p>
-</div>
-</div>
-<details class="check">
-<summary>
-Greenhouse–Geisser ε = 0.98. Is sphericity a problem?
-</summary>
-<div>
-No: ε close to 1 means the data are close to sphericity, so the correction barely changes anything.
-</div>
-</details>
-<h2 id="page-3-theory-of-one-way-repeated-measures-anova"><span class="secno">17.3</span> Page 3: Theory of one-way repeated-measures ANOVA<a class="hlink" href="#page-3-theory-of-one-way-repeated-measures-anova" aria-label="Link to this section">#</a></h2>
+<h2 id="page-2-theory-of-one-way-repeated-measures-anova"><span class="secno">17.2</span> Page 2: Theory of one-way repeated-measures ANOVA<a class="hlink" href="#page-2-theory-of-one-way-repeated-measures-anova" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
 <p><strong>A page about what happens inside</strong>, using a tiny example so you can follow every number. The big idea: split all the differences between scores into pieces, and throw the “some students are just different” piece away.</p>
@@ -205,7 +148,7 @@ No: ε close to 1 means the data are close to sphericity, so the correction bare
 <li><strong>F = MS<sub>M</sub> ÷ MS<sub>R</sub> = 61.5</strong></li>
 </ul>
 <p><strong>Reading the code:</strong> <code>Error(id / time)</code> is how <code>aov()</code> is told that each student (<code>id</code>) was measured at several times: it makes R separate the between-student piece from the rest.</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">aov</span>(score <span class="sc">~</span> time <span class="sc">+</span> <span class="fu">Error</span>(id <span class="sc">/</span> time), <span class="at">data =</span> toy16))</span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">aov</span>(score <span class="sc">~</span> time <span class="sc">+</span> <span class="fu">Error</span>(id <span class="sc">/</span> time), <span class="at">data =</span> toy16))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
 Error: id
           Df Sum Sq Mean Sq F value Pr(&gt;F)
@@ -247,7 +190,7 @@ Signif. codes:
 </table>
 </div>
 <div class="qnext">
-<p>Next: running the whole analysis in R.</p>
+<p>That design brings one extra assumption. Next: sphericity, what it means and how to correct for it.</p>
 </div>
 </div>
 <details class="check">
@@ -256,6 +199,63 @@ Why does removing SS_B make a repeated-measures test more sensitive than a betwe
 </summary>
 <div>
 Because differences between people no longer count as noise; only inconsistent changes within people do.
+</div>
+</details>
+<h2 id="page-3-the-assumption-of-sphericity"><span class="secno">17.3</span> Page 3: The assumption of sphericity<a class="hlink" href="#page-3-the-assumption-of-sphericity" aria-label="Link to this section">#</a></h2>
+<div class="qwords">
+<p><strong>New words on this page</strong></p>
+<ul>
+<li><strong>Mauchly’s test:</strong> A test of sphericity. A small p-value says the assumption is broken.</li>
+<li><strong>Greenhouse–Geisser correction:</strong> A fix for broken sphericity that shrinks the degrees of freedom, making the test more cautious.</li>
+<li><strong>Huynh–Feldt correction:</strong> A milder fix for broken sphericity than Greenhouse–Geisser.</li>
+<li><strong>MANOVA:</strong> Multivariate ANOVA: compares groups on several outcomes at once.</li>
+<li><strong>Epsilon (ε):</strong> How badly sphericity is broken, from 1 (not at all) down to its lowest possible value; used to shrink the degrees of freedom.</li>
+</ul>
+</div>
+<div class="qpage">
+<div class="qstep">
+<p><strong>Where we are.</strong> Repeated-measures ANOVA has one extra assumption that ordinary ANOVA doesn’t: <strong>sphericity</strong>. It sounds intimidating, but the idea is simple.</p>
+<p><strong>What is sphericity?</strong> Take every pair of times and work out each student’s <strong>difference</strong> (after − before, later − after, later − before). Sphericity means those differences all have about the <strong>same spread</strong> (<span class="gl" tabindex="0" role="button" data-t="Variance" data-d="The standard deviation squared: another way of measuring spread, used inside many formulas.">variance</span>).</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">after_minus_before =</span> <span class="fu">var</span>(w16<span class="sc">$</span>stigma_post <span class="sc">-</span> w16<span class="sc">$</span>stigma_pre),</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">later_minus_after  =</span> <span class="fu">var</span>(w16<span class="sc">$</span>stigma_followup <span class="sc">-</span> w16<span class="sc">$</span>stigma_post),</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">later_minus_before =</span> <span class="fu">var</span>(w16<span class="sc">$</span>stigma_followup <span class="sc">-</span> w16<span class="sc">$</span>stigma_pre))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>after_minus_before  later_minus_after later_minus_before 
+         0.4584808          0.1120310          0.5569513 </code></pre>
+<ul>
+<li><strong>What this means:</strong> the variances are very different (about 0.11 up to 0.56), so sphericity is clearly broken. Students changed by different amounts from before to after, but barely changed between after and later.</li>
+<li><strong>Why it matters:</strong> like a ruler whose markings are evenly spaced at one end and stretched at the other, the <span class="gl" tabindex="0" role="button" data-t="F" data-d="The number ANOVA produces: spread between groups ÷ spread within groups. Near 1 = no difference.">F-test</span> misjudges how much information it has.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>How is sphericity measured?</strong></p>
+<ul>
+<li><strong>Mauchly’s test</strong> tests it (<span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> below .05 = violated). <strong>Watch out:</strong> it over-flags in big <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">samples</span>, misses problems in small ones and breaks down with non-normal data, so don’t rely on it alone.</li>
+<li><strong>Epsilon (ε)</strong>, a Greek letter, measures <strong>how severe</strong> the violation is. 1 = perfect sphericity; the lowest possible is 1 ÷ (number of conditions − 1), here 0.5. Think of ε as a “trust score” for the F-test: 1 = trust it fully, 0.5 = trust it much less.
+<ul>
+<li><strong>Greenhouse–Geisser ε:</strong> the most common estimate; slightly <strong>conservative</strong> (cautious: it may correct a bit too much).</li>
+<li><strong>Huynh–Feldt ε:</strong> slightly more <strong>liberal</strong> (less cautious: it may correct a bit too little).</li>
+</ul></li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>What is the effect of violating sphericity?</strong> The F-test acts as if it had more information than it does, so it raises <strong>too many false alarms</strong>. The bigger the violation, the worse.</p>
+<p><strong>What do you do?</strong></p>
+<ol type="1">
+<li><strong>Correct the degrees of freedom:</strong> multiply both df (degrees of freedom, the test’s “amount of information”) by ε (Greenhouse–Geisser). Fewer degrees of freedom make the test more cautious, which cancels out its overconfidence. R’s afex package does this by default. A common guide: use Greenhouse–Geisser when ε is below about .75, Huynh–Feldt when it’s above.</li>
+<li><strong>Use a multilevel model</strong> (next pages), which doesn’t assume sphericity.</li>
+<li><strong>Use a multivariate test (MANOVA)</strong>, which also doesn’t assume it.</li>
+</ol>
+</div>
+<div class="qnext">
+<p>We know how to check and correct sphericity. Next: running the whole analysis in R.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+Greenhouse–Geisser ε = 0.98. Is sphericity a problem?
+</summary>
+<div>
+No: ε close to 1 means the data are close to sphericity, so the correction barely changes anything.
 </div>
 </details>
 <h2 id="page-4-one-way-repeated-measures-anova-in-r"><span class="secno">17.4</span> Page 4: One-way repeated-measures ANOVA in R<a class="hlink" href="#page-4-one-way-repeated-measures-anova-in-r" aria-label="Link to this section">#</a></h2>
@@ -425,7 +425,7 @@ No. With 2 levels there’s only one set of differences, so sphericity always h
 </div>
 <h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Sphericity</dt><dd>Repeated-measures ANOVA&#x27;s assumption that the differences between every pair of time points are equally spread.</dd></div><div><dt>Mauchly&#x27;s test</dt><dd>A test of sphericity. A small p-value says the assumption is broken.</dd></div><div><dt>Greenhouse–Geisser correction</dt><dd>A fix for broken sphericity that shrinks the degrees of freedom, making the test more cautious.</dd></div><div><dt>Huynh–Feldt correction</dt><dd>A milder fix for broken sphericity than Greenhouse–Geisser.</dd></div><div><dt>MANOVA</dt><dd>Multivariate ANOVA: compares groups on several outcomes at once.</dd></div><div><dt>Epsilon (ε)</dt><dd>How badly sphericity is broken, from 1 (not at all) down to its lowest possible value; used to shrink the degrees of freedom.</dd></div><div><dt>Non-parametric test</dt><dd>A test that works with ranks instead of raw scores, so it doesn&#x27;t need normal data.</dd></div><div><dt>Friedman&#x27;s ANOVA</dt><dd>A rank-based replacement for repeated-measures ANOVA.</dd></div><div><dt>Generalized eta squared</dt><dd>An effect size for repeated-measures designs that can be compared across different study designs.</dd></div></dl></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/16-factorial-anova.html"><span class="chev">‹</span><span><small>previous</small>16. Factorial ANOVA</span></a><a class="right-next" href="../chapters/18-mixed-designs.html"><span><small>next</small>18. Mixed designs</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-introduction-to-repeated-measures-designs">17.1 Page 1: Introduction to repeated-measures designs</a></li><li><a href="#page-2-the-assumption-of-sphericity">17.2 Page 2: The assumption of sphericity</a></li><li><a href="#page-3-theory-of-one-way-repeated-measures-anova">17.3 Page 3: Theory of one-way repeated-measures ANOVA</a></li><li><a href="#page-4-one-way-repeated-measures-anova-in-r">17.4 Page 4: One-way repeated-measures ANOVA in R</a></li><li><a href="#page-5-factorial-repeated-measures-designs">17.5 Page 5: Factorial repeated-measures designs</a></li><li><a href="#summary">17.6 Summary</a></li><li><a href="#key-terms">Key terms</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-introduction-to-repeated-measures-designs">17.1 Page 1: Introduction to repeated-measures designs</a></li><li><a href="#page-2-theory-of-one-way-repeated-measures-anova">17.2 Page 2: Theory of one-way repeated-measures ANOVA</a></li><li><a href="#page-3-the-assumption-of-sphericity">17.3 Page 3: The assumption of sphericity</a></li><li><a href="#page-4-one-way-repeated-measures-anova-in-r">17.4 Page 4: One-way repeated-measures ANOVA in R</a></li><li><a href="#page-5-factorial-repeated-measures-designs">17.5 Page 5: Factorial repeated-measures designs</a></li><li><a href="#summary">17.6 Summary</a></li><li><a href="#key-terms">Key terms</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>

@@ -134,13 +134,66 @@ Parallel lines would mean the program helps both groups equally; crossing lines 
 :::
 
 ::: {.qnext}
-Interactions show up as lines that aren't parallel. Next: how a two-factor ANOVA is built as a regression.
+Interactions show up as lines that aren't parallel. Next: the common interaction patterns side by side, and the graph for our own data.
 :::
 ::::
 
 <details class="check"><summary>The two lines on an interaction plot cross. What does that tell you?</summary><div>There's an interaction: the effect of one factor depends on the level of the other (even reversing direction).</div></details>
 
-## Page 3: Factorial ANOVA as regression
+## Page 3: Interpreting interaction graphs
+
+:::: {.qpage}
+::: {.qstep}
+**Why graphs?** Interactions are much easier to see than to read from a table. An **interaction graph** puts one factor on the x-axis and draws a separate line for each **level** (group) of the other. The key is whether the lines are **parallel**.
+
+
+
+![](figures/ch15-n14_patterns-1.png)
+
+
+:::
+
+::: {.qstep}
+How to read each pattern:
+
+- **A, parallel lines:** the program adds the same amount for both groups. **No interaction.**
+- **B, same direction, different steepness:** the program helps both, but one group more. An interaction (**ordinal**).
+- **C, lines cross:** the program helps one group and hurts the other. A **crossover** (disordinal) interaction. Here the main effects alone would be badly misleading.
+- **D, one flat line:** the program helps only one group.
+- **Think of it like…** sunscreen and skin type. If sunscreen cuts sunburn by the same amount for everyone, the lines are parallel. If it helps fair-skinned people much more, the lines spread apart: the effect of sunscreen **depends on** skin type.
+:::
+
+::: {.qstep}
+**Plots in factorial ANOVA**, for our data:
+
+
+
+```{.r}
+ggplot(survey, aes(condition, help_intent, colour = fg, group = fg)) +
+  stat_summary(fun = mean, geom = "line", linewidth = 1.2) +
+  stat_summary(fun.data = mean_cl_normal, geom = "pointrange", position = position_dodge(0.1)) +
+  scale_colour_manual(values = c(blue, orange)) + labs(x = NULL, y = "Mean willingness", colour = NULL)
+```
+
+
+
+![](figures/ch15-n14_plot-1.png)
+
+
+
+**Reading the code:** `colour = fg, group = fg` draws one line per family background. The first `stat_summary()` joins the means with lines; the second adds each mean's confidence interval, and `position_dodge(0.1)` nudges the two groups' bars sideways so they don't hide each other.
+
+- **What this means:** close to pattern A: nearly parallel lines, matching the non-significant interaction.
+- **Watch out:** judge interactions with the test, not just the picture; lines that look a little apart can easily be luck.
+:::
+::: {.qnext}
+We can see an interaction. Next: how a two-factor ANOVA is built as a regression, so the interaction becomes a number we can test.
+:::
+::::
+
+<details class="check"><summary>The lines in an interaction plot cross in an X. What kind of interaction is that, and why does it matter?</summary><div>A crossover (disordinal) interaction: the effect reverses between groups, so the main effects alone would mislead.</div></details>
+
+## Page 4: Factorial ANOVA as regression
 
 :::: {.qpage}
 ::: {.qstep}
@@ -195,7 +248,7 @@ Next: how the two-way ANOVA splits the spread into pieces, one for each question
 
 <details class="check"><summary>In the regression version of a 2 × 2 ANOVA, which coefficient tests the interaction?</summary><div>The coefficient for the product term (A × B).</div></details>
 
-## Page 4: Two-way ANOVA: behind the scenes
+## Page 5: Two-way ANOVA: behind the scenes
 
 :::: {.qpage}
 
@@ -263,7 +316,7 @@ We know what each piece means. Next: the routine for running it in R.
 
 <details class="check"><summary>In a 3 × 2 design, how many degrees of freedom does the interaction have?</summary><div>(3 − 1) × (2 − 1) = 2.</div></details>
 
-## Page 5: Factorial ANOVA in R: procedure, data and contrasts
+## Page 6: Factorial ANOVA in R: procedure, data and contrasts
 
 ::: {.qwords}
 **New words on this page**
@@ -340,7 +393,7 @@ Next: fitting the model to our data and reading the table.
 
 <details class="check"><summary>You want Type III sums of squares in R. What must you set first?</summary><div>Sum-to-zero contrasts, for example <code>options(contrasts = c("contr.sum", "contr.poly"))</code>.</div></details>
 
-## Page 6: Fitting and interpreting a two-way ANOVA
+## Page 7: Fitting and interpreting a two-way ANOVA
 
 :::: {.qpage}
 ::: {.qstep}
@@ -453,7 +506,7 @@ Real data done. Next: unequal groups, and what to do after a significant interac
 
 <details class="check"><summary>The interaction p-value is .52. What can you say?</summary><div>No evidence that the program's effect differs between first-generation and continuing-generation students.</div></details>
 
-## Page 7: Unequal groups
+## Page 8: Unequal groups
 
 :::: {.qpage}
 ::: {.qstep}
@@ -485,7 +538,7 @@ We have the main effects and the interaction. Next: zooming in on each group wit
 
 <details class="check"><summary>Why can the order of factors change the results in aov()?</summary><div>With unequal cell sizes, aov() credits shared variance to whichever factor comes first. Type II sums of squares avoid that.</div></details>
 
-## Page 8: Simple effects analysis and post hoc tests
+## Page 9: Simple effects analysis and post hoc tests
 
 :::: {.qpage}
 ::: {.qstep}
@@ -562,64 +615,11 @@ P value adjustment: holm method for 6 tests
 **Overall conclusions:** the program raises willingness; family background doesn't clearly matter; and the program's effect is similar for both groups (no interaction).
 :::
 ::: {.qnext}
-Next: reading interaction graphs, which often tell the story faster than the numbers.
-:::
-::::
-
-<details class="check"><summary>The interaction is significant. Which follow-up tells you where the effect of factor A holds?</summary><div>A simple effects analysis: the effect of A within each level of B.</div></details>
-
-## Page 9: Interpreting interaction graphs
-
-:::: {.qpage}
-::: {.qstep}
-**Why graphs?** Interactions are much easier to see than to read from a table. An **interaction graph** puts one factor on the x-axis and draws a separate line for each **level** (group) of the other. The key is whether the lines are **parallel**.
-
-
-
-![](figures/ch15-n14_patterns-1.png)
-
-
-:::
-
-::: {.qstep}
-How to read each pattern:
-
-- **A, parallel lines:** the program adds the same amount for both groups. **No interaction.**
-- **B, same direction, different steepness:** the program helps both, but one group more. An interaction (**ordinal**).
-- **C, lines cross:** the program helps one group and hurts the other. A **crossover** (disordinal) interaction. Here the main effects alone would be badly misleading.
-- **D, one flat line:** the program helps only one group.
-- **Think of it like…** sunscreen and skin type. If sunscreen cuts sunburn by the same amount for everyone, the lines are parallel. If it helps fair-skinned people much more, the lines spread apart: the effect of sunscreen **depends on** skin type.
-:::
-
-::: {.qstep}
-**Plots in factorial ANOVA**, for our data:
-
-
-
-```{.r}
-ggplot(survey, aes(condition, help_intent, colour = fg, group = fg)) +
-  stat_summary(fun = mean, geom = "line", linewidth = 1.2) +
-  stat_summary(fun.data = mean_cl_normal, geom = "pointrange", position = position_dodge(0.1)) +
-  scale_colour_manual(values = c(blue, orange)) + labs(x = NULL, y = "Mean willingness", colour = NULL)
-```
-
-
-
-![](figures/ch15-n14_plot-1.png)
-
-
-
-**Reading the code:** `colour = fg, group = fg` draws one line per family background. The first `stat_summary()` joins the means with lines; the second adds each mean's confidence interval, and `position_dodge(0.1)` nudges the two groups' bars sideways so they don't hide each other.
-
-- **What this means:** close to pattern A: nearly parallel lines, matching the non-significant interaction.
-- **Watch out:** judge interactions with the test, not just the picture; lines that look a little apart can easily be luck.
-:::
-::: {.qnext}
 Last page: a robust check, effect sizes and the write-up.
 :::
 ::::
 
-<details class="check"><summary>The lines in an interaction plot cross in an X. What kind of interaction is that, and why does it matter?</summary><div>A crossover (disordinal) interaction: the effect reverses between groups, so the main effects alone would mislead.</div></details>
+<details class="check"><summary>The interaction is significant. Which follow-up tells you where the effect of factor A holds?</summary><div>A simple effects analysis: the effect of A within each level of B.</div></details>
 
 ## Page 10: Robust factorial ANOVA, effect sizes and reporting
 

@@ -291,97 +291,13 @@ A random intercept for school lets each school start at its own level.
 :::
 
 ::: {.qnext}
-Next: how to judge and compare multilevel models.
+We've fitted it. Next: the payoff: the same program effect, now with honest uncertainty.
 :::
 ::::
 
 <details class="check"><summary>What does (1 | school_id) mean in lmer()?</summary><div>Give each school its own intercept (starting level), drawn from a distribution of schools.</div></details>
 
-## Page 6: Assessing fit, comparing models and covariance structures
-
-::: {.qwords}
-**New words on this page**
-
-- **Nested:** Each lower-level unit belongs to one higher-level unit, like students inside schools.
-- **REML:** Restricted maximum likelihood: a fitting method for multilevel models that gives better estimates of the random effects.
-:::
-
-:::: {.qpage}
-::: {.qstep}
-**Assessing the fit.** Multilevel models are fitted by **maximum likelihood** (finding the numbers that make the observed data most likely; Chapter 23 introduced it), so fit is judged with:
-
-- **−2 log-likelihood** (the deviance): smaller = better;
-- **AIC** and **BIC**: smaller = better, penalizing extra parameters.
-
-**Think of it like…** comparing two explanations of the same story: the one that explains the facts better wins, unless it needs many more assumptions to do it.
-
-**Comparing models:** for two **nested** models (one is the other plus extra terms), the drop in −2LL is a **likelihood-ratio** χ² test, with df = number of extra parameters. Fit models with `REML = FALSE` (ML) when comparing **fixed** effects; REML (the default) gives better variance estimates for the final model.
-:::
-
-::: {.qstep}
-**Types of covariance structures** describe how random effects (or repeated measurements) relate:
-
-- **Variance components** (independent random effects): the simplest.
-- **Unstructured:** random intercepts and slopes can correlate (lme4's default for `(1 + x | group)`).
-- **For repeated measures:** structures like **AR(1)** (measurements closer in time correlate more), available in the **nlme** package.
-- **In plain words:** a covariance structure is a rule about which measurements or effects are allowed to go together, and how strongly.
-- **What this means:** pick the simplest structure that fits; compare options with AIC or likelihood-ratio tests.
-:::
-::: {.qnext}
-Next: practical issues: assumptions, sample size, and centring predictors so 0 means something.
-:::
-::::
-
-<details class="check"><summary>When comparing two models with different fixed effects, should you fit them with REML or ML?</summary><div>ML (REML = FALSE): REML likelihoods aren't comparable across different fixed effects.</div></details>
-
-## Page 7: Practical issues: assumptions, sample size and centring
-
-::: {.qwords}
-**New words on this page**
-
-- **Centring:** Subtracting a mean from a predictor so that 0 means 'average'.
-- **Kenward–Roger / Satterthwaite:** Ways of working out degrees of freedom (and p-values) in multilevel models.
-:::
-
-:::: {.qpage}
-::: {.qstep}
-**Assumptions.** The same as regression (linearity, normal residuals, equal spread) at **each level**, plus random effects that are roughly normal, and independence **between** the highest-level groups. How to check them: [Chapter 10, Exploring assumptions](10-assumptions.html), and the checklist there.
-:::
-
-::: {.qstep}
-**Sample size and power.** What matters most is the number of **groups** (schools), not just people:
-
-- fixed effects can be estimated with fairly few groups, but school-level variances and their standard errors need many (about 50 groups for good accuracy);
-- with few groups (like our 20), use REML and the **Kenward–Roger** correction for p-values;
-- power for a school-level effect (like the program) depends mostly on the number of schools.
-:::
-
-::: {.qstep}
-**Centring variables.** Shifting a predictor so that 0 means something. Why bother? The intercept is the prediction when every predictor is 0, but nobody has a starting stigma of 0 (the scale runs from 1 to 5), so the intercept describes an impossible student. Centring fixes that:
-
-- **Grand-mean centring:** subtract the overall mean. The intercept becomes "the predicted outcome for an average student." Doesn't change the slopes.
-- **Group-mean centring:** subtract each **school's** mean. Separates the **within-school** effect (a student higher than their schoolmates) from the **between-school** effect (add the school means as a separate predictor).
-
-```{r n27_center}
-mld <- na.omit(survey[, c("stigma_post", "stigma_pre", "condition", "school_id")])
-mld$pre_gm <- mld$stigma_pre - mean(mld$stigma_pre)                 # grand-mean centred
-mld$pre_school <- ave(mld$stigma_pre, mld$school_id)                # each school's mean
-mld$pre_cwc <- mld$stigma_pre - mld$pre_school                      # group-mean centred
-round(colMeans(mld[, c("pre_gm", "pre_cwc")]), 3)
-```
-
-**Reading the code:** `mld` keeps students with all four columns. `pre_gm` subtracts the overall mean; `ave()` computes each school's mean (`pre_school`); `pre_cwc` subtracts that school mean ("centred within cluster"). The last line checks that both centred versions average 0.
-
-- **What this means:** both centred versions average 0, so the intercept describes a typical student.
-:::
-::: {.qnext}
-Next: back to our program effect, now with honest uncertainty.
-:::
-::::
-
-<details class="check"><summary>What does group-mean centring separate?</summary><div>The within-group effect (relative to your group) from the between-group effect (differences between group averages).</div></details>
-
-## Page 8: Same effect, honest uncertainty
+## Page 6: Same effect, honest uncertainty
 
 :::: {.qpage}
 ::: {.qstep}
@@ -468,7 +384,7 @@ Uncertainty is honest now. Next: how schools borrow strength from each other.
 
 <details class="check"><summary>Ignoring clustering usually makes p-values too small or too large?</summary><div>Too small: the standard errors are too small, so results look more certain than they are.</div></details>
 
-## Page 9: Shrinkage: borrowing strength
+## Page 7: Shrinkage: borrowing strength
 
 :::: {.qpage}
 ::: {.qstep}
@@ -505,7 +421,14 @@ Next: letting not just starting levels but **effects** vary from school to schoo
 
 <details class="check"><summary>Which schools get pulled toward the average the most?</summary><div>Small or noisy schools, and those far from the average.</div></details>
 
-## Page 10: Random slopes and more
+## Page 8: Random slopes and more
+
+::: {.qwords}
+**New words on this page**
+
+- **Nested:** Each lower-level unit belongs to one higher-level unit, like students inside schools.
+- **Centring:** Subtracting a mean from a predictor so that 0 means 'average'.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -539,11 +462,93 @@ Other uses: **repeated measures** (times nested in people, keeping people with m
 :::
 
 ::: {.qnext}
-We have the ideas. Next: building a multilevel model in R, one step at a time.
+We have the ideas. Next: how to judge and compare multilevel models.
 :::
 ::::
 
 <details class="check"><summary>A student's support is 4.0, their school's average 3.2, the district's 3.5. Split it into within- and between-school parts.</summary><div>Within: 4.0 − 3.2 = +0.8. Between: 3.2 − 3.5 = −0.3.</div></details>
+
+## Page 9: Assessing fit, comparing models and covariance structures
+
+::: {.qwords}
+**New words on this page**
+
+- **REML:** Restricted maximum likelihood: a fitting method for multilevel models that gives better estimates of the random effects.
+:::
+
+:::: {.qpage}
+::: {.qstep}
+**Assessing the fit.** Multilevel models are fitted by **maximum likelihood** (finding the numbers that make the observed data most likely; Chapter 23 introduced it), so fit is judged with:
+
+- **−2 log-likelihood** (the deviance): smaller = better;
+- **AIC** and **BIC**: smaller = better, penalizing extra parameters.
+
+**Think of it like…** comparing two explanations of the same story: the one that explains the facts better wins, unless it needs many more assumptions to do it.
+
+**Comparing models:** for two **nested** models (one is the other plus extra terms), the drop in −2LL is a **likelihood-ratio** χ² test, with df = number of extra parameters. Fit models with `REML = FALSE` (ML) when comparing **fixed** effects; REML (the default) gives better variance estimates for the final model.
+:::
+
+::: {.qstep}
+**Types of covariance structures** describe how random effects (or repeated measurements) relate:
+
+- **Variance components** (independent random effects): the simplest.
+- **Unstructured:** random intercepts and slopes can correlate (lme4's default for `(1 + x | group)`).
+- **For repeated measures:** structures like **AR(1)** (measurements closer in time correlate more), available in the **nlme** package.
+- **In plain words:** a covariance structure is a rule about which measurements or effects are allowed to go together, and how strongly.
+- **What this means:** pick the simplest structure that fits; compare options with AIC or likelihood-ratio tests.
+:::
+::: {.qnext}
+Next: practical issues: assumptions, sample size, and centring predictors so 0 means something.
+:::
+::::
+
+<details class="check"><summary>When comparing two models with different fixed effects, should you fit them with REML or ML?</summary><div>ML (REML = FALSE): REML likelihoods aren't comparable across different fixed effects.</div></details>
+
+## Page 10: Practical issues: assumptions, sample size and centring
+
+::: {.qwords}
+**New words on this page**
+
+- **Kenward–Roger / Satterthwaite:** Ways of working out degrees of freedom (and p-values) in multilevel models.
+:::
+
+:::: {.qpage}
+::: {.qstep}
+**Assumptions.** The same as regression (linearity, normal residuals, equal spread) at **each level**, plus random effects that are roughly normal, and independence **between** the highest-level groups. How to check them: [Chapter 10, Exploring assumptions](10-assumptions.html), and the checklist there.
+:::
+
+::: {.qstep}
+**Sample size and power.** What matters most is the number of **groups** (schools), not just people:
+
+- fixed effects can be estimated with fairly few groups, but school-level variances and their standard errors need many (about 50 groups for good accuracy);
+- with few groups (like our 20), use REML and the **Kenward–Roger** correction for p-values;
+- power for a school-level effect (like the program) depends mostly on the number of schools.
+:::
+
+::: {.qstep}
+**Centring variables.** Shifting a predictor so that 0 means something. Why bother? The intercept is the prediction when every predictor is 0, but nobody has a starting stigma of 0 (the scale runs from 1 to 5), so the intercept describes an impossible student. Centring fixes that:
+
+- **Grand-mean centring:** subtract the overall mean. The intercept becomes "the predicted outcome for an average student." Doesn't change the slopes.
+- **Group-mean centring:** subtract each **school's** mean. Separates the **within-school** effect (a student higher than their schoolmates) from the **between-school** effect (add the school means as a separate predictor).
+
+```{r n27_center}
+mld <- na.omit(survey[, c("stigma_post", "stigma_pre", "condition", "school_id")])
+mld$pre_gm <- mld$stigma_pre - mean(mld$stigma_pre)                 # grand-mean centred
+mld$pre_school <- ave(mld$stigma_pre, mld$school_id)                # each school's mean
+mld$pre_cwc <- mld$stigma_pre - mld$pre_school                      # group-mean centred
+round(colMeans(mld[, c("pre_gm", "pre_cwc")]), 3)
+```
+
+**Reading the code:** `mld` keeps students with all four columns. `pre_gm` subtracts the overall mean; `ave()` computes each school's mean (`pre_school`); `pre_cwc` subtracts that school mean ("centred within cluster"). The last line checks that both centred versions average 0.
+
+- **What this means:** both centred versions average 0, so the intercept describes a typical student.
+:::
+::: {.qnext}
+Next: building a multilevel model in R, one step at a time.
+:::
+::::
+
+<details class="check"><summary>What does group-mean centring separate?</summary><div>The within-group effect (relative to your group) from the between-group effect (differences between group averages).</div></details>
 
 ## Page 11: Multilevel modelling in R, step by step
 
@@ -557,7 +562,7 @@ We have the ideas. Next: building a multilevel model in R, one step at a time.
 ::: {.qstep}
 **Now we build a multilevel model in R, one step at a time**, checking at each step whether the new piece earns its place.
 
-**Packages:** **lme4** (`lmer()`, "linear mixed-effects regression"), **lmerTest** (adds p-values), **ggplot2**. **Entering the data:** long format, one row per student, with a school ID column. **Picturing the data:** each school's mean (Page 6 showed them).
+**Packages:** **lme4** (`lmer()`, "linear mixed-effects regression"), **lmerTest** (adds p-values), **ggplot2**. **Entering the data:** long format, one row per student, with a school ID column. **Picturing the data:** each school's mean (Page 7 showed them).
 
 **Ignoring the data structure** first, for comparison:
 

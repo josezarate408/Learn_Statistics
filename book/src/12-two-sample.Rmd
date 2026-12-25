@@ -323,116 +323,19 @@ That willingness gap is Cohen's *d* = `r f(dw)`: small-to-medium.
 :::
 
 ::: {.qnext}
-That was for averages. Next: the same comparison for percentages, like the share who sought help.
+So far the two groups were different people. Next: the same people measured twice, which needs a different t-test.
 :::
 ::::
 
 <details class="check"><summary>Group A averages 7.6, group B 5.8, pooled SD 1.0. What's Cohen's d?</summary><div>(7.6 − 5.8) ÷ 1.0 = 1.8, a very large difference.</div></details>
 
-## Page 6: Comparing two groups' percentages
-
-```{r o11-setup-6, include=FALSE}
-source("../book/src/_illus.R")
-tab <- table(survey$condition, survey$sought_help)
-chi <- chisq.test(tab, correct = FALSE)
-V <- unname(sqrt(chi$statistic / (sum(tab) * (min(dim(tab)) - 1))))
-pr <- prop.table(tab, 1)[, "1"]
-obsL <- table(factor(survey$home_language, levels = c("English", "Spanish", "Tagalog", "Vietnamese", "Other")))
-district <- c(0.35, 0.30, 0.10, 0.10, 0.15)
-gof <- chisq.test(obsL, p = district)
-```
-
-
-:::: {.qpage}
-::: {.qstep}
-Did more students seek help in CRMHL schools? <span class="k-odds">110 of 283</span> CRMHL students (`r pc(pr["CRMHL"])`) versus <span class="k-no">69 of 281</span> control students (`r pc(pr["control"])`).
-
-```{r o11_p2, echo=FALSE, fig.height=3.2}
-r <- data.frame(condition = factor(c("control", "CRMHL"), levels = c("control", "CRMHL")), x = c(69, 110), n = c(281, 283))
-ci <- t(mapply(function(x, n) prop.test(x, n, correct = FALSE)$conf.int, r$x, r$n)); r$p <- r$x / r$n
-ggplot(r, aes(condition, p, fill = condition)) + geom_col(width = 0.5) + scale_fill_manual(values = c(grey, blue), guide = "none") +
-  geom_errorbar(aes(ymin = ci[, 1], ymax = ci[, 2]), width = 0.12, linewidth = 1) +
-  geom_text(aes(y = ci[, 2] + 0.035, label = pc(p)), family = "Comic Relief", size = 5) +
-  annotate("curve", x = 1.2, y = 0.36, xend = 1.8, yend = 0.5, curvature = -0.3, colour = orange, arrow = arrow(length = unit(.08, "in"))) +
-  lab(1.3, 0.5, "+14 points", orange) +
-  scale_y_continuous(labels = function(v) paste0(round(100 * v), "%"), limits = c(0, 0.56)) + labs(x = NULL, y = "Sought help")
-```
-:::
-
-::: {.qwhy}
-**Why a two-proportion test here?**
-
-- ✔ The outcome is **yes or no**.
-- ✔ There are **two separate groups**, and we compare their **percentages**.
-:::
-
-::: {.qstep}
-`prop.test()` checks whether that 14-point gap is bigger than luck: z ≈ 3.7, p-value below .001.
-
-- **What this means:** about 14 more students in every 100 sought help in CRMHL schools, and luck almost never makes a gap that big.
-- **Why the picture helps:** the two error bars barely overlap.
-:::
-
-::: {.qformula}
-```{r o11_c11b, include=FALSE}
-p2t <- prop.test(c(110, 69), c(283, 281), correct = FALSE)
-```
-$$z = \frac{\hat{p}_1 - \hat{p}_2}{\sqrt{\bar{p}(1 - \bar{p})\left(\frac{1}{n_1} + \frac{1}{n_2}\right)}}$$
-
-| Symbol | Means | Here |
-|---|---|---|
-| $\hat{p}_1, \hat{p}_2$ | each group's share | `r f(110/283, 3)` (CRMHL), `r f(69/281, 3)` (control) |
-| $\bar{p}$ | "p-bar": the share for both groups combined | 179 ÷ 564 = `r f(179/564, 3)` |
-| $n_1, n_2$ | group sizes | 283, 281 |
-:::
-
-::: {.qread}
-[X-squared = `r f(p2t$statistic)`, df = 1, p-value = `r rp(p2t$p.value)`, 95% CI `r f(p2t$conf.int[1], 3)` to `r f(p2t$conf.int[2], 3)`, prop 1 = `r f(p2t$estimate[1], 3)`, prop 2 = `r f(p2t$estimate[2], 3)`]{.rsays}
-
-| R says | In plain English |
-|---|---|
-| prop 1, prop 2 | `r pc(p2t$estimate[1])` of CRMHL students and `r pc(p2t$estimate[2])` of control students sought help. |
-| 95% CI | **95% CI (confidence interval):** The real gap is believably between `r round(100 * p2t$conf.int[1])` and `r round(100 * p2t$conf.int[2])` percentage points. |
-| p-value = `r rp(p2t$p.value)` | **p-value:** A gap this big would almost never happen if the program made no difference. |
-
-**In APA 7:**
-
-> More students sought help in CRMHL schools (`r pc(p2t$estimate[1], 1)`) than in control schools (`r pc(p2t$estimate[2], 1)`), χ²(1, *N* = 564) = `r f(p2t$statistic)`, *p* `r pv(p2t$p.value)`, difference = `r round(100 * diff(rev(p2t$estimate)))` percentage points, 95% CI [`r round(100 * p2t$conf.int[1])`, `r round(100 * p2t$conf.int[2])`].
-:::
-
-
-
-::: {.qback}
-Splitting by condition: 39% of CRMHL students vs 25% of control students sought help.
-:::
-
-::: {.qnext}
-So far the two groups were different people. Next: the same people measured twice, which needs a different t-test.
-:::
-::::
-
-<details class="check"><summary>45 of 100 students in one group and 30 of 100 in another sought help. What's the difference in percentage points?</summary><div>45% − 30% = 15 percentage points.</div></details>
-
-## Page 7: The dependent (paired) t-test
+## Page 6: The dependent (paired) t-test
 
 ::: {.qwords}
 **New words on this page**
 
 - **Paired t-test:** Compares two means from the same people (like before and after).
 :::
-
-```{r o12-setup-7, include=FALSE}
-source("../book/src/_illus.R")
-both <- survey[!is.na(survey$mhl_post), ]
-ts1 <- t.test(survey$sleep_hrs, mu = 9)
-tp <- t.test(both$mhl_post, both$mhl_pre, paired = TRUE)
-ti <- t.test(help_intent ~ condition, data = survey)
-mi <- tapply(survey$help_intent, survey$condition, mean, na.rm = TRUE)
-cohens_d <- function(y, g) { ok <- !is.na(y); y <- y[ok]; g <- droplevels(factor(g[ok]))
-  m <- tapply(y, g, mean); s <- tapply(y, g, sd); n <- tapply(y, g, length); unname((m[2] - m[1]) / sqrt(sum((n - 1) * s^2) / (sum(n) - 2))) }
-dw <- cohens_d(survey$help_intent, survey$condition)
-```
-
 
 :::: {.qpage}
 ::: {.qstep}
@@ -513,7 +416,7 @@ Paired data need special care in graphs too. Next: why ordinary error bars misle
 
 <details class="check"><summary>Why would an independent-samples t-test be wrong for before/after scores from the same students?</summary><div>The two sets of scores aren't independent: they come from the same people. The paired test uses each student's own change.</div></details>
 
-## Page 8: A problem with error bars for repeated measures
+## Page 7: A problem with error bars for repeated measures
 
 :::: {.qpage}
 ::: {.qstep}
@@ -567,7 +470,7 @@ Next: what's inside the paired t-test value, and why it's usually more powerful.
 
 <details class="check"><summary>Why do ordinary error bars overstate the uncertainty in a repeated-measures design?</summary><div>Because they include the differences between people, which a repeated-measures comparison removes by comparing each person with themselves.</div></details>
 
-## Page 9: The dependent t-test equation explained
+## Page 8: The dependent t-test equation explained
 
 :::: {.qpage}
 ::: {.qstep}
@@ -589,11 +492,95 @@ t.test(both$mhl_post, both$mhl_pre, paired = TRUE)
 - **Why the differences matter:** students who knew a lot before tended to know a lot after (r = `r f(cor(both$mhl_pre, both$mhl_post))`), so their differences vary much less than their raw scores do. Less noise → a more sensitive test.
 :::
 ::: {.qnext}
-Last page: how to decide which t-test your design needs.
+So far the outcome was a score. Next: comparing two groups on a yes/no outcome, as a percentage.
 :::
 ::::
 
 <details class="check"><summary>A paired t-test is really which simpler test, done on the differences?</summary><div>A one-sample t-test of whether the mean difference is 0.</div></details>
+
+## Page 9: Comparing two groups' percentages
+
+```{r o11-setup-9, include=FALSE}
+source("../book/src/_illus.R")
+tab <- table(survey$condition, survey$sought_help)
+chi <- chisq.test(tab, correct = FALSE)
+V <- unname(sqrt(chi$statistic / (sum(tab) * (min(dim(tab)) - 1))))
+pr <- prop.table(tab, 1)[, "1"]
+obsL <- table(factor(survey$home_language, levels = c("English", "Spanish", "Tagalog", "Vietnamese", "Other")))
+district <- c(0.35, 0.30, 0.10, 0.10, 0.15)
+gof <- chisq.test(obsL, p = district)
+```
+
+
+:::: {.qpage}
+::: {.qstep}
+Did more students seek help in CRMHL schools? <span class="k-odds">110 of 283</span> CRMHL students (`r pc(pr["CRMHL"])`) versus <span class="k-no">69 of 281</span> control students (`r pc(pr["control"])`).
+
+```{r o11_p2, echo=FALSE, fig.height=3.2}
+r <- data.frame(condition = factor(c("control", "CRMHL"), levels = c("control", "CRMHL")), x = c(69, 110), n = c(281, 283))
+ci <- t(mapply(function(x, n) prop.test(x, n, correct = FALSE)$conf.int, r$x, r$n)); r$p <- r$x / r$n
+ggplot(r, aes(condition, p, fill = condition)) + geom_col(width = 0.5) + scale_fill_manual(values = c(grey, blue), guide = "none") +
+  geom_errorbar(aes(ymin = ci[, 1], ymax = ci[, 2]), width = 0.12, linewidth = 1) +
+  geom_text(aes(y = ci[, 2] + 0.035, label = pc(p)), family = "Comic Relief", size = 5) +
+  annotate("curve", x = 1.2, y = 0.36, xend = 1.8, yend = 0.5, curvature = -0.3, colour = orange, arrow = arrow(length = unit(.08, "in"))) +
+  lab(1.3, 0.5, "+14 points", orange) +
+  scale_y_continuous(labels = function(v) paste0(round(100 * v), "%"), limits = c(0, 0.56)) + labs(x = NULL, y = "Sought help")
+```
+:::
+
+::: {.qwhy}
+**Why a two-proportion test here?**
+
+- ✔ The outcome is **yes or no**.
+- ✔ There are **two separate groups**, and we compare their **percentages**.
+:::
+
+::: {.qstep}
+`prop.test()` checks whether that 14-point gap is bigger than luck: z ≈ 3.7, p-value below .001.
+
+- **What this means:** about 14 more students in every 100 sought help in CRMHL schools, and luck almost never makes a gap that big.
+- **Why the picture helps:** the two error bars barely overlap.
+:::
+
+::: {.qformula}
+```{r o11_c11b, include=FALSE}
+p2t <- prop.test(c(110, 69), c(283, 281), correct = FALSE)
+```
+$$z = \frac{\hat{p}_1 - \hat{p}_2}{\sqrt{\bar{p}(1 - \bar{p})\left(\frac{1}{n_1} + \frac{1}{n_2}\right)}}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $\hat{p}_1, \hat{p}_2$ | each group's share | `r f(110/283, 3)` (CRMHL), `r f(69/281, 3)` (control) |
+| $\bar{p}$ | "p-bar": the share for both groups combined | 179 ÷ 564 = `r f(179/564, 3)` |
+| $n_1, n_2$ | group sizes | 283, 281 |
+:::
+
+::: {.qread}
+[X-squared = `r f(p2t$statistic)`, df = 1, p-value = `r rp(p2t$p.value)`, 95% CI `r f(p2t$conf.int[1], 3)` to `r f(p2t$conf.int[2], 3)`, prop 1 = `r f(p2t$estimate[1], 3)`, prop 2 = `r f(p2t$estimate[2], 3)`]{.rsays}
+
+| R says | In plain English |
+|---|---|
+| prop 1, prop 2 | `r pc(p2t$estimate[1])` of CRMHL students and `r pc(p2t$estimate[2])` of control students sought help. |
+| 95% CI | **95% CI (confidence interval):** The real gap is believably between `r round(100 * p2t$conf.int[1])` and `r round(100 * p2t$conf.int[2])` percentage points. |
+| p-value = `r rp(p2t$p.value)` | **p-value:** A gap this big would almost never happen if the program made no difference. |
+
+**In APA 7:**
+
+> More students sought help in CRMHL schools (`r pc(p2t$estimate[1], 1)`) than in control schools (`r pc(p2t$estimate[2], 1)`), χ²(1, *N* = 564) = `r f(p2t$statistic)`, *p* `r pv(p2t$p.value)`, difference = `r round(100 * diff(rev(p2t$estimate)))` percentage points, 95% CI [`r round(100 * p2t$conf.int[1])`, `r round(100 * p2t$conf.int[2])`].
+:::
+
+
+
+::: {.qback}
+Splitting by condition: 39% of CRMHL students vs 25% of control students sought help.
+:::
+
+::: {.qnext}
+Last page: how to decide which comparison your design needs.
+:::
+::::
+
+<details class="check"><summary>45 of 100 students in one group and 30 of 100 in another sought help. What's the difference in percentage points?</summary><div>45% − 30% = 15 percentage points.</div></details>
 
 ## Page 10: Between groups or repeated measures?
 
@@ -628,6 +615,19 @@ c(paired = unname(t.test(both$mhl_post, both$mhl_pre, paired = TRUE)$statistic),
 :::
 
 ## Do it in R
+
+```{r o12_o12-setup-11, include=FALSE}
+source("../book/src/_illus.R")
+both <- survey[!is.na(survey$mhl_post), ]
+ts1 <- t.test(survey$sleep_hrs, mu = 9)
+tp <- t.test(both$mhl_post, both$mhl_pre, paired = TRUE)
+ti <- t.test(help_intent ~ condition, data = survey)
+mi <- tapply(survey$help_intent, survey$condition, mean, na.rm = TRUE)
+cohens_d <- function(y, g) { ok <- !is.na(y); y <- y[ok]; g <- droplevels(factor(g[ok]))
+  m <- tapply(y, g, mean); s <- tapply(y, g, sd); n <- tapply(y, g, length); unname((m[2] - m[1]) / sqrt(sum((n - 1) * s^2) / (sum(n) - 2))) }
+dw <- cohens_d(survey$help_intent, survey$condition)
+```
+
 
 ```{r}
 t.test(survey$sleep_hrs, mu = 9)

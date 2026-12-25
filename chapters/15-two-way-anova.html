@@ -190,7 +190,7 @@ A study crosses 3 teaching methods with 2 class sizes. How many cells?
 <p>Parallel lines would mean the program helps both groups equally; crossing lines would mean “it depends.”</p>
 </div>
 <div class="qnext">
-<p>Interactions show up as lines that aren’t parallel. Next: how a two-factor ANOVA is built as a <span class="gl" tabindex="0" role="button" data-t="Regression" data-d="A model that draws the best line through the data to predict one variable from others.">regression</span>.</p>
+<p>Interactions show up as lines that aren’t parallel. Next: the common interaction patterns side by side, and the graph for our own data.</p>
 </div>
 </div>
 <details class="check">
@@ -201,7 +201,48 @@ The two lines on an interaction plot cross. What does that tell you?
 There’s an interaction: the effect of one factor depends on the level of the other (even reversing direction).
 </div>
 </details>
-<h2 id="page-3-factorial-anova-as-regression"><span class="secno">15.3</span> Page 3: Factorial ANOVA as regression<a class="hlink" href="#page-3-factorial-anova-as-regression" aria-label="Link to this section">#</a></h2>
+<h2 id="page-3-interpreting-interaction-graphs"><span class="secno">15.3</span> Page 3: Interpreting interaction graphs<a class="hlink" href="#page-3-interpreting-interaction-graphs" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p><strong>Why graphs?</strong> Interactions are much easier to see than to read from a table. An <strong>interaction graph</strong> puts one factor on the x-axis and draws a separate line for each <strong>level</strong> (group) of the other. The key is whether the lines are <strong>parallel</strong>.</p>
+<p><img loading="lazy" src="../figures/ch15-n14_patterns-1.png" /></p>
+</div>
+<div class="qstep">
+<p>How to read each pattern:</p>
+<ul>
+<li><strong>A, parallel lines:</strong> the program adds the same amount for both groups. <strong>No interaction.</strong></li>
+<li><strong>B, same direction, different steepness:</strong> the program helps both, but one group more. An interaction (<strong>ordinal</strong>).</li>
+<li><strong>C, lines cross:</strong> the program helps one group and hurts the other. A <strong>crossover</strong> (disordinal) interaction. Here the main effects alone would be badly misleading.</li>
+<li><strong>D, one flat line:</strong> the program helps only one group.</li>
+<li><strong>Think of it like…</strong> sunscreen and skin type. If sunscreen cuts sunburn by the same amount for everyone, the lines are parallel. If it helps fair-skinned people much more, the lines spread apart: the effect of sunscreen <strong>depends on</strong> skin type.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Plots in factorial ANOVA</strong>, for our data:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(survey, <span class="fu">aes</span>(condition, help_intent, <span class="at">colour =</span> fg, <span class="at">group =</span> fg)) <span class="sc">+</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_summary</span>(<span class="at">fun =</span> mean, <span class="at">geom =</span> <span class="st">&quot;line&quot;</span>, <span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_summary</span>(<span class="at">fun.data =</span> mean_cl_normal, <span class="at">geom =</span> <span class="st">&quot;pointrange&quot;</span>, <span class="at">position =</span> <span class="fu">position_dodge</span>(<span class="fl">0.1</span>)) <span class="sc">+</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(blue, orange)) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Mean willingness&quot;</span>, <span class="at">colour =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<p><img loading="lazy" src="../figures/ch15-n14_plot-1.png" /></p>
+<p><strong>Reading the code:</strong> <code>colour = fg, group = fg</code> draws one line per family background. The first <code>stat_summary()</code> joins the means with lines; the second adds each mean’s <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span>, and <code>position_dodge(0.1)</code> nudges the two groups’ bars sideways so they don’t hide each other.</p>
+<ul>
+<li><strong>What this means:</strong> close to pattern A: nearly parallel lines, matching the non-significant interaction.</li>
+<li><strong>Watch out:</strong> judge interactions with the test, not just the picture; lines that look a little apart can easily be luck.</li>
+</ul>
+</div>
+<div class="qnext">
+<p>We can see an interaction. Next: how a two-factor ANOVA is built as a <span class="gl" tabindex="0" role="button" data-t="Regression" data-d="A model that draws the best line through the data to predict one variable from others.">regression</span>, so the interaction becomes a number we can test.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+The lines in an interaction plot cross in an X. What kind of interaction is that, and why does it matter?
+</summary>
+<div>
+A crossover (disordinal) interaction: the effect reverses between groups, so the main effects alone would mislead.
+</div>
+</details>
+<h2 id="page-4-factorial-anova-as-regression"><span class="secno">15.4</span> Page 4: Factorial ANOVA as regression<a class="hlink" href="#page-4-factorial-anova-as-regression" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
 <p><strong>Factorial designs.</strong> A <strong>factor</strong> is a grouping variable, like condition (control or CRMHL) or family background (continuing-gen or first-gen). Crossing two factors makes every combination a <strong>cell</strong>: 2 conditions × 2 backgrounds = 4 cells. Here, every student is in exactly one cell, so it’s an <strong>independent factorial design</strong>.</p>
@@ -250,7 +291,7 @@ There’s an interaction: the effect of one factor depends on the level of the o
 </ul>
 </div>
 <div class="qstep">
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">coef</span>(<span class="fu">lm</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg, <span class="at">data =</span> survey)), <span class="dv">3</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">coef</span>(<span class="fu">lm</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg, <span class="at">data =</span> survey)), <span class="dv">3</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>               (Intercept)             conditionCRMHL 
                      4.333                      0.667 
                fgfirst-gen conditionCRMHL:fgfirst-gen 
@@ -276,7 +317,7 @@ In the regression version of a 2 × 2 ANOVA, which coefficient tests the interac
 The coefficient for the product term (A × B).
 </div>
 </details>
-<h2 id="page-4-two-way-anova-behind-the-scenes"><span class="secno">15.4</span> Page 4: Two-way ANOVA: behind the scenes<a class="hlink" href="#page-4-two-way-anova-behind-the-scenes" aria-label="Link to this section">#</a></h2>
+<h2 id="page-5-two-way-anova-behind-the-scenes"><span class="secno">15.5</span> Page 5: Two-way ANOVA: behind the scenes<a class="hlink" href="#page-5-two-way-anova-behind-the-scenes" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
 <p><strong>A page about what happens inside.</strong> Like one-way ANOVA (Chapter 13), a two-way ANOVA splits all the differences between students into pieces, one for each question. We’ll use a tiny made-up example so you can see the pieces clearly.</p>
@@ -295,7 +336,7 @@ The coefficient for the product term (A × B).
 <p><strong>The residual sum of squares (SS<sub>R</sub>):</strong> each student’s distance from their <strong>own cell’s</strong> mean: 32. <strong>What this means:</strong> differences the model can’t explain.</p>
 <p><strong>Think of it like…</strong> splitting a restaurant bill. The total (SS<sub>T</sub>) is divided into what each person ordered (each effect) plus a leftover tip that nobody claims (the <span class="gl" tabindex="0" role="button" data-t="Residual" data-d="A prediction error: a person&#x27;s actual score minus the score the model predicted.">residual</span>).</p>
 <p><strong>The F-ratios:</strong> divide each SS by its df (<span class="gl" tabindex="0" role="button" data-t="Degrees of freedom (df)" data-d="Roughly, how much independent information a test has, set by the sample size and number of groups.">degrees of freedom</span>) to get a <span class="gl" tabindex="0" role="button" data-t="Mean square (MS)" data-d="A sum of squares divided by its degrees of freedom: an average amount of spread.">mean square</span>, an average amount of spread, then divide by the residual mean square:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">aov</span>(score <span class="sc">~</span> tutoring <span class="sc">*</span> prior, <span class="at">data =</span> toy2))</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">aov</span>(score <span class="sc">~</span> tutoring <span class="sc">*</span> prior, <span class="at">data =</span> toy2))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>               Df Sum Sq Mean Sq F value   Pr(&gt;F)    
 tutoring        1    900   900.0   337.5 3.75e-10 ***
 prior           1   2500  2500.0   937.5 9.24e-13 ***
@@ -349,7 +390,7 @@ In a 3 × 2 design, how many degrees of freedom does the interaction have?
 (3 − 1) × (2 − 1) = 2.
 </div>
 </details>
-<h2 id="page-5-factorial-anova-in-r-procedure-data-and-contrasts"><span class="secno">15.5</span> Page 5: Factorial ANOVA in R: procedure, data and contrasts<a class="hlink" href="#page-5-factorial-anova-in-r-procedure-data-and-contrasts" aria-label="Link to this section">#</a></h2>
+<h2 id="page-6-factorial-anova-in-r-procedure-data-and-contrasts"><span class="secno">15.6</span> Page 6: Factorial ANOVA in R: procedure, data and contrasts<a class="hlink" href="#page-6-factorial-anova-in-r-procedure-data-and-contrasts" aria-label="Link to this section">#</a></h2>
 <div class="qwords">
 <p><strong>New words on this page</strong></p>
 <ul>
@@ -371,11 +412,11 @@ In a 3 × 2 design, how many degrees of freedom does the interaction have?
 </div>
 <div class="qstep">
 <p><strong>Exploring the data.</strong> <code>with(survey, ...)</code> lets us name columns without writing <code>survey$</code> each time. <code>tapply(help_intent, list(condition, fg), mean, na.rm = TRUE)</code> makes a table of mean willingness for each cell; <code>table(condition, fg)</code> counts students in each cell:</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(survey, <span class="fu">tapply</span>(help_intent, <span class="fu">list</span>(condition, fg), mean, <span class="at">na.rm =</span> <span class="cn">TRUE</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(survey, <span class="fu">tapply</span>(help_intent, <span class="fu">list</span>(condition, fg), mean, <span class="at">na.rm =</span> <span class="cn">TRUE</span>))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>        continuing-gen first-gen
 control       4.333333  4.600000
 CRMHL         5.000000  5.107595</code></pre>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(survey, <span class="fu">table</span>(condition, fg))</span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(survey, <span class="fu">table</span>(condition, fg))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>         fg
 condition continuing-gen first-gen
   control            152       148
@@ -407,7 +448,7 @@ You want Type III sums of squares in R. What must you set first?
 <span class="gl" tabindex="0" role="button" data-t="Contrast coding" data-d="How R turns a category into numbers for a model; sum-to-zero coding is needed for Type III tests.">Sum-to-zero</span> contrasts, for example <code>options(contrasts = c(“contr.sum”, “contr.poly”))</code>.
 </div>
 </details>
-<h2 id="page-6-fitting-and-interpreting-a-two-way-anova"><span class="secno">15.6</span> Page 6: Fitting and interpreting a two-way ANOVA<a class="hlink" href="#page-6-fitting-and-interpreting-a-two-way-anova" aria-label="Link to this section">#</a></h2>
+<h2 id="page-7-fitting-and-interpreting-a-two-way-anova"><span class="secno">15.7</span> Page 7: Fitting and interpreting a two-way ANOVA<a class="hlink" href="#page-7-fitting-and-interpreting-a-two-way-anova" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
 <p>Willingness to seek help by <strong>condition</strong> and <strong>family background</strong>:</p>
@@ -547,7 +588,7 @@ The interaction p-value is .52. What can you say?
 No evidence that the program’s effect differs between first-generation and continuing-generation students.
 </div>
 </details>
-<h2 id="page-7-unequal-groups"><span class="secno">15.7</span> Page 7: Unequal groups<a class="hlink" href="#page-7-unequal-groups" aria-label="Link to this section">#</a></h2>
+<h2 id="page-8-unequal-groups"><span class="secno">15.8</span> Page 8: Unequal groups<a class="hlink" href="#page-8-unequal-groups" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
 <p><strong>The problem:</strong> real cells rarely have equal numbers of students. Then the <strong>order</strong> you list factors in <code>aov()</code> changes the answer, because it uses “Type I” sums of squares.</p>
@@ -579,16 +620,16 @@ Why can the order of factors change the results in aov()?
 With unequal cell sizes, aov() credits shared <span class="gl" tabindex="0" role="button" data-t="Variance" data-d="The standard deviation squared: another way of measuring spread, used inside many formulas.">variance</span> to whichever factor comes first. Type II sums of squares avoid that.
 </div>
 </details>
-<h2 id="page-8-simple-effects-analysis-and-post-hoc-tests"><span class="secno">15.8</span> Page 8: Simple effects analysis and post hoc tests<a class="hlink" href="#page-8-simple-effects-analysis-and-post-hoc-tests" aria-label="Link to this section">#</a></h2>
+<h2 id="page-9-simple-effects-analysis-and-post-hoc-tests"><span class="secno">15.9</span> Page 9: Simple effects analysis and post hoc tests<a class="hlink" href="#page-9-simple-effects-analysis-and-post-hoc-tests" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
 <p><strong>Where we are.</strong> The two-way ANOVA told us about each factor on average (the main effects) and whether they combine (the interaction). Now we zoom in.</p>
 <p>A <strong>simple effects analysis</strong> looks at one factor’s effect <strong>within each level</strong> of the other: “Did the program help <strong>continuing-gen</strong> students? Did it help <strong>first-gen</strong> students?” It’s the natural follow-up to an interaction, and still informative when there isn’t one.</p>
 <p><strong>Think of it like…</strong> a weather report. “It rained 2 inches across the state” is the main effect. “It rained 4 inches in the north and none in the south” is the simple effects: the same total, broken down by region.</p>
 <p>R’s <strong>emmeans</strong> package does this. Its name stands for <strong>estimated marginal means</strong>: the group means the model predicts, which you can then compare.</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(emmeans)</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>fit_lm <span class="ot">&lt;-</span> <span class="fu">lm</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg, <span class="at">data =</span> survey)</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">pairs</span>(<span class="fu">emmeans</span>(fit_lm, <span class="sc">~</span> condition <span class="sc">|</span> fg))</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(emmeans)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>fit_lm <span class="ot">&lt;-</span> <span class="fu">lm</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg, <span class="at">data =</span> survey)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">pairs</span>(<span class="fu">emmeans</span>(fit_lm, <span class="sc">~</span> condition <span class="sc">|</span> fg))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>fg = continuing-gen:
  contrast        estimate    SE  df t.ratio p.value
  control - CRMHL   -0.667 0.165 531  -4.048  0.0001
@@ -603,7 +644,7 @@ fg = first-gen:
 </div>
 <div class="qstep">
 <p><strong>Post hoc analysis.</strong> Each combination of the two factors (like “CRMHL, first-gen”) is called a <strong>cell</strong>. With 2 × 2 = 4 cells, there are 6 pairs. To compare <strong>every</strong> cell with every other, ask <span class="gl" tabindex="0" role="button" data-t="Estimated marginal means" data-d="The group means a model predicts (after any adjustments), which you can then compare; R&#x27;s emmeans package computes them.">emmeans</span> for all pairs, with a correction for running many tests (Chapter 13):</p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pairs</span>(<span class="fu">emmeans</span>(fit_lm, <span class="sc">~</span> condition <span class="sc">*</span> fg), <span class="at">adjust =</span> <span class="st">&quot;holm&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pairs</span>(<span class="fu">emmeans</span>(fit_lm, <span class="sc">~</span> condition <span class="sc">*</span> fg), <span class="at">adjust =</span> <span class="st">&quot;holm&quot;</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code> contrast                                         
  (control continuing-gen) - (CRMHL continuing-gen)
  (control continuing-gen) - (control first-gen)   
@@ -628,7 +669,7 @@ P value adjustment: holm method for 6 tests </code></pre>
 <p><strong>Overall conclusions:</strong> the program raises willingness; family background doesn’t clearly matter; and the program’s effect is similar for both groups (no interaction).</p>
 </div>
 <div class="qnext">
-<p>Next: reading interaction graphs, which often tell the story faster than the numbers.</p>
+<p>Last page: a <span class="gl" tabindex="0" role="button" data-t="Robust" data-d="Still gives trustworthy answers when an assumption is broken.">robust</span> check, effect sizes and the write-up.</p>
 </div>
 </div>
 <details class="check">
@@ -637,47 +678,6 @@ The interaction is significant. Which follow-up tells you where the effect of fa
 </summary>
 <div>
 A simple effects analysis: the effect of A within each level of B.
-</div>
-</details>
-<h2 id="page-9-interpreting-interaction-graphs"><span class="secno">15.9</span> Page 9: Interpreting interaction graphs<a class="hlink" href="#page-9-interpreting-interaction-graphs" aria-label="Link to this section">#</a></h2>
-<div class="qpage">
-<div class="qstep">
-<p><strong>Why graphs?</strong> Interactions are much easier to see than to read from a table. An <strong>interaction graph</strong> puts one factor on the x-axis and draws a separate line for each <strong>level</strong> (group) of the other. The key is whether the lines are <strong>parallel</strong>.</p>
-<p><img loading="lazy" src="../figures/ch15-n14_patterns-1.png" /></p>
-</div>
-<div class="qstep">
-<p>How to read each pattern:</p>
-<ul>
-<li><strong>A, parallel lines:</strong> the program adds the same amount for both groups. <strong>No interaction.</strong></li>
-<li><strong>B, same direction, different steepness:</strong> the program helps both, but one group more. An interaction (<strong>ordinal</strong>).</li>
-<li><strong>C, lines cross:</strong> the program helps one group and hurts the other. A <strong>crossover</strong> (disordinal) interaction. Here the main effects alone would be badly misleading.</li>
-<li><strong>D, one flat line:</strong> the program helps only one group.</li>
-<li><strong>Think of it like…</strong> sunscreen and skin type. If sunscreen cuts sunburn by the same amount for everyone, the lines are parallel. If it helps fair-skinned people much more, the lines spread apart: the effect of sunscreen <strong>depends on</strong> skin type.</li>
-</ul>
-</div>
-<div class="qstep">
-<p><strong>Plots in factorial ANOVA</strong>, for our data:</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(survey, <span class="fu">aes</span>(condition, help_intent, <span class="at">colour =</span> fg, <span class="at">group =</span> fg)) <span class="sc">+</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_summary</span>(<span class="at">fun =</span> mean, <span class="at">geom =</span> <span class="st">&quot;line&quot;</span>, <span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_summary</span>(<span class="at">fun.data =</span> mean_cl_normal, <span class="at">geom =</span> <span class="st">&quot;pointrange&quot;</span>, <span class="at">position =</span> <span class="fu">position_dodge</span>(<span class="fl">0.1</span>)) <span class="sc">+</span></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(blue, orange)) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Mean willingness&quot;</span>, <span class="at">colour =</span> <span class="cn">NULL</span>)</span></code></pre></div>
-<p><img loading="lazy" src="../figures/ch15-n14_plot-1.png" /></p>
-<p><strong>Reading the code:</strong> <code>colour = fg, group = fg</code> draws one line per family background. The first <code>stat_summary()</code> joins the means with lines; the second adds each mean’s <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span>, and <code>position_dodge(0.1)</code> nudges the two groups’ bars sideways so they don’t hide each other.</p>
-<ul>
-<li><strong>What this means:</strong> close to pattern A: nearly parallel lines, matching the non-significant interaction.</li>
-<li><strong>Watch out:</strong> judge interactions with the test, not just the picture; lines that look a little apart can easily be luck.</li>
-</ul>
-</div>
-<div class="qnext">
-<p>Last page: a <span class="gl" tabindex="0" role="button" data-t="Robust" data-d="Still gives trustworthy answers when an assumption is broken.">robust</span> check, effect sizes and the write-up.</p>
-</div>
-</div>
-<details class="check">
-<summary>
-The lines in an interaction plot cross in an X. What kind of interaction is that, and why does it matter?
-</summary>
-<div>
-A crossover (disordinal) interaction: the effect reverses between groups, so the main effects alone would mislead.
 </div>
 </details>
 <h2 id="page-10-robust-factorial-anova-effect-sizes-and-reporting"><span class="secno">15.10</span> Page 10: Robust factorial ANOVA, effect sizes and reporting<a class="hlink" href="#page-10-robust-factorial-anova-effect-sizes-and-reporting" aria-label="Link to this section">#</a></h2>
@@ -747,7 +747,7 @@ The other effects’ sums of squares: it’s this effect’s SS divided by (this
 </div>
 <h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Factorial design</dt><dd>A study with two or more grouping factors, crossing every level of each.</dd></div><div><dt>Cell</dt><dd>One combination of factor levels, such as CRMHL × first-gen.</dd></div><div><dt>Main effect</dt><dd>The effect of one factor, averaging over the other.</dd></div><div><dt>Interaction</dt><dd>When the effect of one factor depends on the level of another; non-parallel lines.</dd></div><div><dt>Partial eta squared</dt><dd>An effect's SS divided by (its SS + within SS).</dd></div><div><dt>Type I / II / III SS</dt><dd>Different ways of splitting variation when cells are unequal in size.</dd></div><div><dt>Simple effect</dt><dd>The effect of one factor at a single level of another.</dd></div><div><dt>Within-subjects factor</dt><dd>A factor where every person is measured at every level (e.g., time).</dd></div><div><dt>Between-subjects factor</dt><dd>A factor where each person is in only one level (e.g., condition).</dd></div><div><dt>Mixed ANOVA</dt><dd>An ANOVA with both within- and between-subjects factors.</dd></div><div><dt>Long format</dt><dd>One row per person per measurement.</dd></div><div><dt>Sphericity</dt><dd>Equal variance of the differences between every pair of time points.</dd></div><div><dt>Greenhouse–Geisser correction</dt><dd>Shrinks the degrees of freedom when sphericity is violated.</dd></div><div><dt>Friedman test</dt><dd>A rank-based alternative to one-way repeated-measures ANOVA.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>In a 2 × 3 design, how many cells are there?</summary><div>Six.</div></details><details class="recall"><summary>How do you spot an interaction in a plot?</summary><div>The lines aren't parallel.</div></details><details class="recall"><summary>Why can main effects mislead when there's an interaction?</summary><div>The 'average' effect can hide that a factor helps one group and not another.</div></details><details class="recall"><summary>Why are repeated-measures designs powerful?</summary><div>Each person acts as their own control, removing person-to-person differences.</div></details><details class="recall"><summary>What does the Greenhouse–Geisser correction fix?</summary><div>Violations of sphericity, by reducing the degrees of freedom.</div></details><details class="recall"><summary>What's the main limitation of repeated-measures ANOVA with missing data?</summary><div>It drops anyone missing any time point; mixed models don't.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "Which set of weights is a valid contrast for three groups?", "o": ["(1, 1, 1)", "(1, \u22120.5, \u22120.5)", "(1, 0, 0)"], "a": 1, "w": "Contrast weights must sum to zero."}, {"q": "In an unbalanced design, the Type I sum of squares for factor B changes when you enter B first instead of second. Why?", "o": ["Rounding error", "The factors are correlated, so they share explained variance", "R has a bug"], "a": 1, "w": "Unequal cells correlate the factors; Type I gives the shared part to whichever factor enters first."}, {"q": "SPSS and JASP report which type of sums of squares by default?", "o": ["Type I", "Type II", "Type III"], "a": 2, "w": "Type III, which in R requires sum-to-zero contrasts and drop1() or the car package."}, {"q": "There's a clear condition \u00d7 grade interaction. The best follow-up is:", "o": ["Interpret the main effect of condition", "Test the simple effects of condition within each grade", "Drop the interaction term"], "a": 1, "w": "With an interaction, the effect depends on grade, so examine it at each level."}, {"q": "In a repeated-measures ANOVA, what is removed from the error term?", "o": ["The time effect", "Stable differences between people", "The interaction"], "a": 1, "w": "The subjects' sum of squares (stable individual differences) is separated out, so the error is only within-person inconsistency."}, {"q": "Sphericity can't be violated when there are:", "o": ["Two time points", "Three time points", "More than 30 people"], "a": 0, "w": "With two time points there is only one difference, so there is nothing to compare."}, {"q": "Mauchly's test is significant. A common response is to:", "o": ["Abandon the analysis", "Report the Greenhouse\u2013Geisser corrected F test", "Use more decimal places"], "a": 1, "w": "The correction reduces the df so the F test keeps its error rate."}, {"q": "In a pre/post/follow-up study with a control group, the key test of whether the program worked is usually:", "o": ["The main effect of time", "The main effect of condition", "The time \u00d7 condition interaction"], "a": 2, "w": "The interaction asks whether the groups changed differently over time."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Two factors and their interaction", "ask": "Fit condition \u00d7 first_gen on post-program stigma.", "task": "<p><code>A * B<\/code> includes both main effects and their interaction.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nfit <- aov(stigma_post ~ condition ___ first_gen, data = survey)\nsummary(fit)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nfit <- aov(stigma_post ~ condition * first_gen, data = survey)\nsummary(fit)\n", "check": "\nif (!exists(\"fit\") || !(\"condition:first_gen\" %in% trimws(rownames(summary(fit)[[1]])))) \"Use * to include the interaction.\" else TRUE\n", "hint": "The star <code>*<\/code> gives main effects plus interaction.", "win": "Strong condition effect; interaction p \u2248 0.74: the program works about equally for first-gen students."}, {"title": "Cell means", "ask": "Show me the four group averages.", "task": "<p><code>tapply()<\/code> with a list of two factors gives a 2 \u00d7 2 table of means.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\ncells <- tapply(survey$stigma_post, list(survey$condition, survey$___), mean, na.rm = TRUE)\nround(cells, 2)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\ncells <- tapply(survey$stigma_post, list(survey$condition, survey$first_gen), mean, na.rm = TRUE)\nround(cells, 2)\n", "check": "\nif (!exists(\"cells\") || !all(dim(cells) == c(2, 2))) \"The second factor is first_gen.\" else TRUE\n", "hint": "The second factor is <code>first_gen<\/code>.", "win": "The program gap is about the same in both columns."}, {"title": "Draw the interaction plot", "ask": "Are the lines parallel?", "task": "<p><code>interaction.plot(x.factor, trace.factor, response)<\/code>.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nd <- survey[!is.na(survey$stigma_post), ]\ninteraction.plot(d$condition, d$first_gen, d$___, col = c(\"#2f6fe0\", \"#c2185b\"), lwd = 3,\n                 xlab = \"Condition\", ylab = \"Mean post-program stigma\", trace.label = \"First-gen\")\nok <- TRUE\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nd <- survey[!is.na(survey$stigma_post), ]\ninteraction.plot(d$condition, d$first_gen, d$stigma_post, col = c(\"#2f6fe0\", \"#c2185b\"), lwd = 3,\n                 xlab = \"Condition\", ylab = \"Mean post-program stigma\", trace.label = \"First-gen\")\nok <- TRUE\n", "check": "\nif (!exists(\"ok\")) \"Plot stigma_post as the response.\" else TRUE\n", "hint": "The response is <code>stigma_post<\/code>.", "win": "Nearly parallel lines: no meaningful interaction."}, {"title": "Join the follow-up data", "ask": "Attach the six-month scores to the main survey.", "task": "<p><code>merge()<\/code> joins two tables by a shared ID column.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nfu <- read.csv(\"school_followup.csv\")\nboth <- merge(survey, fu, by = \"___\")\nnrow(both)\nround(colMeans(both[, c(\"stigma_pre\", \"stigma_post\", \"stigma_followup\")], na.rm = TRUE), 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nfu <- read.csv(\"school_followup.csv\")\nboth <- merge(survey, fu, by = \"student_id\")\nnrow(both)\nround(colMeans(both[, c(\"stigma_pre\", \"stigma_post\", \"stigma_followup\")], na.rm = TRUE), 3)\n", "check": "\nif (!exists(\"both\") || !(\"stigma_followup\" %in% names(both)) || nrow(both) == 0) \"Join by student_id.\" else TRUE\n", "hint": "Both files share <code>student_id<\/code>.", "win": "Three time points per student, side by side.", "data": ["school_survey.csv", "school_followup.csv"]}, {"title": "Did the program effect last?", "ask": "Compare the conditions at follow-up.", "task": "<p>Welch t-test on the follow-up scores by condition.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nboth <- merge(survey, read.csv(\"school_followup.csv\"), by = \"student_id\")\nres <- t.test(stigma_followup ~ ___, data = both)\nround(c(res$estimate, p = res$p.value), 4)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nboth <- merge(survey, read.csv(\"school_followup.csv\"), by = \"student_id\")\nres <- t.test(stigma_followup ~ condition, data = both)\nround(c(res$estimate, p = res$p.value), 4)\n", "check": "\nif (!exists(\"res\") || !grepl(\"condition\", res$data.name)) \"Group by condition.\" else TRUE\n", "hint": "Compare by <code>condition<\/code>.", "win": "Compare the gap with the post-test gap of 0.42: has it held up?", "data": ["school_survey.csv", "school_followup.csv"]}, {"title": "Reshape to long format", "ask": "Stack the three time points into one column.", "task": "<p><code>reshape()<\/code> in base R turns wide data long. Fill in the direction.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nboth <- merge(survey, read.csv(\"school_followup.csv\"), by = \"student_id\")\nwide <- both[, c(\"student_id\", \"condition\", \"stigma_pre\", \"stigma_post\", \"stigma_followup\")]\nlong <- reshape(wide, direction = \"___\", varying = c(\"stigma_pre\", \"stigma_post\", \"stigma_followup\"),\n                v.names = \"stigma\", timevar = \"time\", times = c(\"pre\", \"post\", \"followup\"), idvar = \"student_id\")\nhead(long[order(long$student_id), ], 6)\naggregate(stigma ~ condition + time, data = long, FUN = mean)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nboth <- merge(survey, read.csv(\"school_followup.csv\"), by = \"student_id\")\nwide <- both[, c(\"student_id\", \"condition\", \"stigma_pre\", \"stigma_post\", \"stigma_followup\")]\nlong <- reshape(wide, direction = \"long\", varying = c(\"stigma_pre\", \"stigma_post\", \"stigma_followup\"),\n                v.names = \"stigma\", timevar = \"time\", times = c(\"pre\", \"post\", \"followup\"), idvar = \"student_id\")\nhead(long[order(long$student_id), ], 6)\naggregate(stigma ~ condition + time, data = long, FUN = mean)\n", "check": "\nif (!exists(\"long\") || nrow(long) != 3 * nrow(wide)) \"direction = \\\"long\\\".\" else TRUE\n", "hint": "You are going from wide to <code>\"long\"<\/code>.", "win": "Three rows per student: the shape that repeated-measures and mixed models expect.", "data": ["school_survey.csv", "school_followup.csv"]}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/14-ancova.html"><span class="chev">‹</span><span><small>previous</small>14. Analysis of covariance (ANCOVA)</span></a><a class="right-next" href="../chapters/16-factorial-anova.html"><span><small>next</small>16. Factorial ANOVA</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-theory-of-factorial-anova-two-factors-at-once">15.1 Page 1: Theory of factorial ANOVA: two factors at once</a></li><li><a href="#page-2-what-an-interaction-looks-like">15.2 Page 2: What an interaction looks like</a></li><li><a href="#page-3-factorial-anova-as-regression">15.3 Page 3: Factorial ANOVA as regression</a></li><li><a href="#page-4-two-way-anova-behind-the-scenes">15.4 Page 4: Two-way ANOVA: behind the scenes</a></li><li><a href="#page-5-factorial-anova-in-r-procedure-data-and-contrasts">15.5 Page 5: Factorial ANOVA in R: procedure, data and contrasts</a></li><li><a href="#page-6-fitting-and-interpreting-a-two-way-anova">15.6 Page 6: Fitting and interpreting a two-way ANOVA</a></li><li><a href="#page-7-unequal-groups">15.7 Page 7: Unequal groups</a></li><li><a href="#page-8-simple-effects-analysis-and-post-hoc-tests">15.8 Page 8: Simple effects analysis and post hoc tests</a></li><li><a href="#page-9-interpreting-interaction-graphs">15.9 Page 9: Interpreting interaction graphs</a></li><li><a href="#page-10-robust-factorial-anova-effect-sizes-and-reporting">15.10 Page 10: Robust factorial ANOVA, effect sizes and reporting</a></li><li><a href="#summary">15.11 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-theory-of-factorial-anova-two-factors-at-once">15.1 Page 1: Theory of factorial ANOVA: two factors at once</a></li><li><a href="#page-2-what-an-interaction-looks-like">15.2 Page 2: What an interaction looks like</a></li><li><a href="#page-3-interpreting-interaction-graphs">15.3 Page 3: Interpreting interaction graphs</a></li><li><a href="#page-4-factorial-anova-as-regression">15.4 Page 4: Factorial ANOVA as regression</a></li><li><a href="#page-5-two-way-anova-behind-the-scenes">15.5 Page 5: Two-way ANOVA: behind the scenes</a></li><li><a href="#page-6-factorial-anova-in-r-procedure-data-and-contrasts">15.6 Page 6: Factorial ANOVA in R: procedure, data and contrasts</a></li><li><a href="#page-7-fitting-and-interpreting-a-two-way-anova">15.7 Page 7: Fitting and interpreting a two-way ANOVA</a></li><li><a href="#page-8-unequal-groups">15.8 Page 8: Unequal groups</a></li><li><a href="#page-9-simple-effects-analysis-and-post-hoc-tests">15.9 Page 9: Simple effects analysis and post hoc tests</a></li><li><a href="#page-10-robust-factorial-anova-effect-sizes-and-reporting">15.10 Page 10: Robust factorial ANOVA, effect sizes and reporting</a></li><li><a href="#summary">15.11 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>

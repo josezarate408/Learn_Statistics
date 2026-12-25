@@ -219,125 +219,18 @@ ggplot(survey, aes(x = condition, y = help_intent)) +
 ```
 :::
 ::: {.qnext}
-You know the recipe. Next: a common problem with real data, too many dots piled on top of each other, and how to fix it.
+You know the recipe. Now we use it, starting with the graph for **two** numbers: the scatterplot.
 :::
 ::::
 
 <details class="check"><summary>Why don't you need to count students yourself before drawing a histogram?</summary><div>Because <code>geom_histogram()</code> has a built-in stat that counts the values in each bin.</div></details>
 
-## Page 4: Avoiding overplotting
+## Page 4: Graphing relationships: the scatterplot
 
 ::: {.qwords}
 **New words on this page**
 
 - **Slope:** How much the predicted outcome changes when the predictor goes up by 1.
-:::
-
-:::: {.qpage}
-::: {.qstep}
-Stigma and willingness are whole or half points, so many students share **exactly** the same pair of scores. Their dots land on top of each other:
-
-```{r n04_over1, fig.height=2.6}
-ggplot(survey, aes(x = stigma_post, y = help_intent)) + geom_point()
-```
-
-- **What this means:** one dot might be 1 student or 20. You can't tell.
-- **The problem:** the graph hides where most students are. This is **overplotting** ("over" + "plotting": points plotted over each other).
-- **Think of it like…** a photo of a crowd taken from straight above: you see the tops of the front row's heads, and everyone standing behind them disappears.
-:::
-
-::: {.qstep}
-Three fixes, often used together:
-
-```{r n04_over2, fig.height=2.8}
-ggplot(survey, aes(x = stigma_post, y = help_intent)) +
-  geom_jitter(width = 0.1, height = 0.15, alpha = 0.35, size = 1.5)
-```
-
-**Reading the code:** `geom_jitter()` replaces `geom_point()`. `width = 0.1` and `height = 0.15` set how far (at most) each dot may be nudged left–right and up–down, in the units of each axis. `alpha = 0.35` makes the dots 35% solid (65% see-through).
-
-- **Jitter** (`geom_jitter()`): nudges each dot a tiny random distance so stacked dots spread out.
-- **Transparency** (`alpha =`, from 0 to 1): see-through dots, so piles look darker.
-- **Smaller points** (`size =`).
-- **Why it helps:** now you can see that most students sit in the middle, and that the cloud slopes downhill.
-:::
-
-::: {.qnote}
-**Watch out:** jitter moves dots for the **picture only**; it never changes your data. Keep the nudge small (here 0.1) so dots stay close to their true values.
-:::
-::: {.qnext}
-Clear dots make honest plots. Next: how to save a graph for a paper, and how all the pieces fit together.
-:::
-::::
-
-<details class="check"><summary>Your scatterplot of two 1–5 rating scales shows just 25 dots for 600 students. What's going on, and what's the fix?</summary><div>Overplotting: students with the same pair of ratings share one dot. Use <code>geom_jitter()</code> and <code>alpha</code>.</div></details>
-
-## Page 5: Saving graphs, and putting it all together
-
-::: {.qwords}
-**New words on this page**
-
-- **Boxplot:** A graph showing the median, the middle half of the data (the box) and any outliers.
-:::
-
-:::: {.qpage}
-::: {.qstep}
-**Saving.** `ggsave()` saves the last graph you drew:
-
-```r
-ggsave("output/stigma_by_condition.png", width = 6, height = 4, dpi = 300)
-```
-
-- **What each part means:** the file name (its ending picks the format: `.png` makes a PNG image), the size in inches, and the sharpness (`dpi`, "dots per inch": 300 for print). `output/` is a folder inside your project; R saves the file there.
-- **Why the code has no `{r}`:** the grey box shows code without running it here, because saving files isn't needed to read this page.
-- **Which format?** PNG for documents and slides; PDF or SVG stay sharp at any size, which journals often want.
-:::
-
-::: {.qstep}
-**Putting it all together: a quick tutorial.** Build one graph, step by step: willingness by condition.
-
-1. **Data and axes:** `ggplot(survey, aes(x = condition, y = help_intent))`
-2. **A geom:** `+ geom_boxplot()`
-3. **The real data on top:** `+ geom_jitter(width = 0.15, alpha = 0.3)`
-4. **Labels:** `+ labs(x = NULL, y = "Willingness to seek help (1–7)")`
-5. **A theme:** `+ theme_minimal()`
-6. **Save:** `ggsave("willingness.png", width = 5, height = 4)`
-:::
-
-::: {.qstep}
-All six steps together:
-
-```{r n04_tutorial, fig.height=3, warning=FALSE}
-ggplot(survey, aes(x = condition, y = help_intent)) +
-  geom_boxplot(outlier.shape = NA, fill = "#e8f3fa") +
-  geom_jitter(width = 0.15, height = 0.1, alpha = 0.3, colour = "#2f86b8") +
-  labs(x = NULL, y = "Willingness to seek help (1–7)",
-       title = "CRMHL students were more willing to seek help") +
-  theme_minimal()
-```
-
-**Reading the new pieces of code:**
-
-- `outlier.shape = NA` tells the boxplot not to draw its own outlier dots, because the jittered dots already show every student (`NA` means "nothing").
-- `fill = "#e8f3fa"` colors the inside of the boxes a pale blue.
-- `x = NULL` removes the bottom axis title, since "control" and "CRMHL" already say what the groups are.
-- `theme_minimal()` swaps the grey background for a clean white one.
-
-- **What this means:** the CRMHL box sits higher, so the typical CRMHL student is more willing to seek help. (The line in the middle of each box is the **median**: half the students in that group score above it.)
-- **Why the title helps:** it states the **finding**, not just the variable names.
-:::
-::: {.qnext}
-You have the whole toolkit. Now we use it, starting with the graph for **two** numbers: the scatterplot.
-:::
-::::
-
-<details class="check"><summary>Which ggsave() setting makes a graph sharp enough for printing?</summary><div><code>dpi = 300</code>.</div></details>
-
-## Page 6: Graphing relationships: the scatterplot
-
-::: {.qwords}
-**New words on this page**
-
 - **Standard error (SE):** How much an estimate would wobble from sample to sample: its typical error.
 :::
 
@@ -387,13 +280,54 @@ ggplot(survey, aes(x = stigma_post, y = help_intent, colour = condition)) +
 - **Why it helps:** you can see whether a relationship is the same in every group, or different.
 :::
 ::: {.qnext}
-Scatterplots show how two numbers relate. Next: graphs for **one** number at a time, starting with the histogram, which shows a variable's shape.
+Real scatterplots often have a problem: dots piled on top of each other. Next: how to fix it.
 :::
 ::::
 
 <details class="check"><summary>What does adding <code>colour = condition</code> inside aes() do to geom_smooth()?</summary><div>It fits a separate line for each condition, in its own color.</div></details>
 
-## Page 7: Histograms: a good way to spot obvious problems
+## Page 5: Avoiding overplotting
+
+:::: {.qpage}
+::: {.qstep}
+Stigma and willingness are whole or half points, so many students share **exactly** the same pair of scores. Their dots land on top of each other:
+
+```{r n04_over1, fig.height=2.6}
+ggplot(survey, aes(x = stigma_post, y = help_intent)) + geom_point()
+```
+
+- **What this means:** one dot might be 1 student or 20. You can't tell.
+- **The problem:** the graph hides where most students are. This is **overplotting** ("over" + "plotting": points plotted over each other).
+- **Think of it like…** a photo of a crowd taken from straight above: you see the tops of the front row's heads, and everyone standing behind them disappears.
+:::
+
+::: {.qstep}
+Three fixes, often used together:
+
+```{r n04_over2, fig.height=2.8}
+ggplot(survey, aes(x = stigma_post, y = help_intent)) +
+  geom_jitter(width = 0.1, height = 0.15, alpha = 0.35, size = 1.5)
+```
+
+**Reading the code:** `geom_jitter()` replaces `geom_point()`. `width = 0.1` and `height = 0.15` set how far (at most) each dot may be nudged left–right and up–down, in the units of each axis. `alpha = 0.35` makes the dots 35% solid (65% see-through).
+
+- **Jitter** (`geom_jitter()`): nudges each dot a tiny random distance so stacked dots spread out.
+- **Transparency** (`alpha =`, from 0 to 1): see-through dots, so piles look darker.
+- **Smaller points** (`size =`).
+- **Why it helps:** now you can see that most students sit in the middle, and that the cloud slopes downhill.
+:::
+
+::: {.qnote}
+**Watch out:** jitter moves dots for the **picture only**; it never changes your data. Keep the nudge small (here 0.1) so dots stay close to their true values.
+:::
+::: {.qnext}
+Clear dots make honest scatterplots. Next: graphs for **one** number at a time, starting with the histogram, which shows a variable's shape.
+:::
+::::
+
+<details class="check"><summary>Your scatterplot of two 1–5 rating scales shows just 25 dots for 600 students. What's going on, and what's the fix?</summary><div>Overplotting: students with the same pair of ratings share one dot. Use <code>geom_jitter()</code> and <code>alpha</code>.</div></details>
+
+## Page 6: Histograms: a good way to spot obvious problems
 
 :::: {.qpage}
 ::: {.qstep}
@@ -445,7 +379,13 @@ A histogram shows one variable's shape. Next: the boxplot, which squeezes that s
 
 <details class="check"><summary>A histogram of age shows a bar at 150. What should you do?</summary><div>Treat it as a data error: check the original record and fix it or mark it missing before any analysis.</div></details>
 
-## Page 8: Boxplots (box-whisker diagrams)
+## Page 7: Boxplots (box-whisker diagrams)
+
+::: {.qwords}
+**New words on this page**
+
+- **Boxplot:** A graph showing the median, the middle half of the data (the box) and any outliers.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -480,7 +420,7 @@ Boxplots compare medians and spreads. Next: the density plot, a smooth version o
 
 <details class="check"><summary>Why add the dots behind a box plot?</summary><div>A box hides how many people there are and how they're spread; dots show the real data.</div></details>
 
-## Page 9: Density plots
+## Page 8: Density plots
 
 :::: {.qpage}
 ::: {.qstep}
@@ -523,7 +463,7 @@ We've seen each group's whole spread. Next: graphs of group **means**, with erro
 
 <details class="check"><summary>Two density curves overlap almost completely. What does that say about the two groups?</summary><div>Their distributions are very similar: any difference in averages is small compared with how much individuals vary.</div></details>
 
-## Page 10: Graphing means: bar charts with error bars, and line graphs
+## Page 9: Graphing means: bar charts with error bars, and line graphs
 
 ::: {.qwords}
 **New words on this page**
@@ -584,7 +524,7 @@ Bars and lines show means. Next: bars for a different job, counting how many peo
 
 <details class="check"><summary>When should you join means with a line instead of drawing bars?</summary><div>When the x-axis is ordered in time (or another meaningful order), so the line shows change.</div></details>
 
-## Page 11: Bar charts for counting categories
+## Page 10: Bar charts for counting categories
 
 :::: {.qpage}
 ::: {.qstep}
@@ -625,7 +565,7 @@ You can now draw every common graph. Next: themes and options that make a graph 
 
 <details class="check"><summary>What does position = "fill" do in a bar chart?</summary><div>It stretches every bar to 100%, so you compare percentages instead of counts.</div></details>
 
-## Page 12: Themes and options
+## Page 11: Themes and options
 
 :::: {.qpage}
 ::: {.qstep}
@@ -662,11 +602,66 @@ A readable graph has:
 - **Why it helps:** readers get the point in a glance, and the graph survives being printed or photocopied.
 :::
 ::: {.qnext}
-Your graphs look professional. Last page: how graphs can mislead, so you can spot (and avoid) the tricks.
+Your graphs look professional. Next: how to save them for a paper or slides, with the whole recipe in one place.
 :::
 ::::
 
 <details class="check"><summary>Which built-in theme is closest to APA style?</summary><div><code>theme_classic()</code>: white background, axis lines, no gridlines.</div></details>
+
+## Page 12: Saving graphs, and putting it all together
+
+:::: {.qpage}
+::: {.qstep}
+**Saving.** `ggsave()` saves the last graph you drew:
+
+```r
+ggsave("output/stigma_by_condition.png", width = 6, height = 4, dpi = 300)
+```
+
+- **What each part means:** the file name (its ending picks the format: `.png` makes a PNG image), the size in inches, and the sharpness (`dpi`, "dots per inch": 300 for print). `output/` is a folder inside your project; R saves the file there.
+- **Why the code has no `{r}`:** the grey box shows code without running it here, because saving files isn't needed to read this page.
+- **Which format?** PNG for documents and slides; PDF or SVG stay sharp at any size, which journals often want.
+:::
+
+::: {.qstep}
+**Putting it all together: a quick tutorial.** Build one graph, step by step: willingness by condition.
+
+1. **Data and axes:** `ggplot(survey, aes(x = condition, y = help_intent))`
+2. **A geom:** `+ geom_boxplot()`
+3. **The real data on top:** `+ geom_jitter(width = 0.15, alpha = 0.3)`
+4. **Labels:** `+ labs(x = NULL, y = "Willingness to seek help (1–7)")`
+5. **A theme:** `+ theme_minimal()`
+6. **Save:** `ggsave("willingness.png", width = 5, height = 4)`
+:::
+
+::: {.qstep}
+All six steps together:
+
+```{r n04_tutorial, fig.height=3, warning=FALSE}
+ggplot(survey, aes(x = condition, y = help_intent)) +
+  geom_boxplot(outlier.shape = NA, fill = "#e8f3fa") +
+  geom_jitter(width = 0.15, height = 0.1, alpha = 0.3, colour = "#2f86b8") +
+  labs(x = NULL, y = "Willingness to seek help (1–7)",
+       title = "CRMHL students were more willing to seek help") +
+  theme_minimal()
+```
+
+**Reading the new pieces of code:**
+
+- `outlier.shape = NA` tells the boxplot not to draw its own outlier dots, because the jittered dots already show every student (`NA` means "nothing").
+- `fill = "#e8f3fa"` colors the inside of the boxes a pale blue.
+- `x = NULL` removes the bottom axis title, since "control" and "CRMHL" already say what the groups are.
+- `theme_minimal()` swaps the grey background for a clean white one.
+
+- **What this means:** the CRMHL box sits higher, so the typical CRMHL student is more willing to seek help. (The line in the middle of each box is the **median**: half the students in that group score above it.)
+- **Why the title helps:** it states the **finding**, not just the variable names.
+:::
+::: {.qnext}
+You can now make, polish and save every common graph. Last page: how graphs can mislead, so you can spot (and avoid) the tricks.
+:::
+::::
+
+<details class="check"><summary>Which ggsave() setting makes a graph sharp enough for printing?</summary><div><code>dpi = 300</code>.</div></details>
 
 ## Page 13: How graphs mislead
 

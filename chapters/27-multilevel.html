@@ -372,7 +372,7 @@ A random <span class="gl" tabindex="0" role="button" data-t="Slope" data-d="How 
 <p>A random intercept for school lets each school start at its own level.</p>
 </div>
 <div class="qnext">
-<p>Next: how to judge and compare multilevel models.</p>
+<p>We’ve fitted it. Next: the payoff: the same program effect, now with honest uncertainty.</p>
 </div>
 </div>
 <details class="check">
@@ -383,100 +383,10 @@ What does (1 | school_id) mean in lmer()?
 Give each school its own intercept (starting level), drawn from a <span class="gl" tabindex="0" role="button" data-t="Distribution" data-d="The pattern of all the values: which ones are common and which are rare, often drawn as a histogram.">distribution</span> of schools.
 </div>
 </details>
-<h2 id="page-6-assessing-fit-comparing-models-and-covariance-structures"><span class="secno">27.6</span> Page 6: Assessing fit, comparing models and covariance structures<a class="hlink" href="#page-6-assessing-fit-comparing-models-and-covariance-structures" aria-label="Link to this section">#</a></h2>
-<div class="qwords">
-<p><strong>New words on this page</strong></p>
-<ul>
-<li><strong>Nested:</strong> Each lower-level unit belongs to one higher-level unit, like students inside schools.</li>
-<li><strong>REML:</strong> Restricted maximum likelihood: a fitting method for multilevel models that gives better estimates of the random effects.</li>
-</ul>
-</div>
+<h2 id="page-6-same-effect-honest-uncertainty"><span class="secno">27.6</span> Page 6: Same effect, honest uncertainty<a class="hlink" href="#page-6-same-effect-honest-uncertainty" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p><strong>Assessing the fit.</strong> Multilevel models are fitted by <strong>maximum likelihood</strong> (finding the numbers that make the observed data most likely; Chapter 23 introduced it), so fit is judged with:</p>
-<ul>
-<li><strong>−2 log-likelihood</strong> (the <span class="gl" tabindex="0" role="button" data-t="Log-likelihood / deviance" data-d="Measures of how badly a model fits; smaller deviance = better fit.">deviance</span>): smaller = better;</li>
-<li><strong>AIC</strong> and <strong>BIC</strong>: smaller = better, penalizing extra parameters.</li>
-</ul>
-<p><strong>Think of it like…</strong> comparing two explanations of the same story: the one that explains the facts better wins, unless it needs many more <span class="gl" tabindex="0" role="button" data-t="Assumption" data-d="A condition a test needs to be true (like roughly normal data) for its p-value to be trustworthy.">assumptions</span> to do it.</p>
-<p><strong>Comparing models:</strong> for two <strong>nested</strong> models (one is the other plus extra terms), the drop in −2LL is a <strong>likelihood-ratio</strong> <span class="gl" tabindex="0" role="button" data-t="Chi-square (χ²)" data-d="A test for counts in categories: how far the counts you saw are from the counts you&#x27;d expect by chance.">χ²</span> test, with df = number of extra parameters. Fit models with <code>REML = FALSE</code> (ML) when comparing <strong>fixed</strong> effects; REML (the default) gives better variance estimates for the final model.</p>
-</div>
-<div class="qstep">
-<p><strong>Types of covariance structures</strong> describe how random effects (or repeated measurements) relate:</p>
-<ul>
-<li><strong>Variance components</strong> (independent random effects): the simplest.</li>
-<li><strong>Unstructured:</strong> random intercepts and slopes can correlate (lme4’s default for <code>(1 + x | group)</code>).</li>
-<li><strong>For repeated measures:</strong> structures like <strong>AR(1)</strong> (measurements closer in time correlate more), available in the <strong>nlme</strong> package.</li>
-<li><strong>In plain words:</strong> a <span class="gl" tabindex="0" role="button" data-t="Covariance" data-d="How much two measurements move up and down together, in their raw units (correlation is its standardized version).">covariance</span> structure is a rule about which measurements or effects are allowed to go together, and how strongly.</li>
-<li><strong>What this means:</strong> pick the simplest structure that fits; compare options with <span class="gl" tabindex="0" role="button" data-t="AIC and BIC" data-d="Fit scores that reward good fit but penalize extra complexity; smaller is better.">AIC</span> or likelihood-ratio tests.</li>
-</ul>
-</div>
-<div class="qnext">
-<p>Next: practical issues: assumptions, sample size, and <span class="gl" tabindex="0" role="button" data-t="Centring" data-d="Subtracting a mean from a predictor so that 0 means &#x27;average&#x27;.">centring</span> predictors so 0 means something.</p>
-</div>
-</div>
-<details class="check">
-<summary>
-When comparing two models with different fixed effects, should you fit them with REML or ML?
-</summary>
-<div>
-ML (REML = FALSE): REML likelihoods aren’t comparable across different fixed effects.
-</div>
-</details>
-<h2 id="page-7-practical-issues-assumptions-sample-size-and-centring"><span class="secno">27.7</span> Page 7: Practical issues: assumptions, sample size and centring<a class="hlink" href="#page-7-practical-issues-assumptions-sample-size-and-centring" aria-label="Link to this section">#</a></h2>
-<div class="qwords">
-<p><strong>New words on this page</strong></p>
-<ul>
-<li><strong>Centring:</strong> Subtracting a mean from a predictor so that 0 means ‘average’.</li>
-<li><strong>Kenward–Roger / Satterthwaite:</strong> Ways of working out degrees of freedom (and p-values) in multilevel models.</li>
-</ul>
-</div>
-<div class="qpage">
-<div class="qstep">
-<p><strong>Assumptions.</strong> The same as <span class="gl" tabindex="0" role="button" data-t="Regression" data-d="A model that draws the best line through the data to predict one variable from others.">regression</span> (linearity, normal residuals, equal spread) at <strong>each level</strong>, plus random effects that are roughly normal, and independence <strong>between</strong> the highest-level groups. How to check them: <a href="10-assumptions.html">Chapter 10, Exploring assumptions</a>, and the checklist there.</p>
-</div>
-<div class="qstep">
-<p><strong>Sample size and power.</strong> What matters most is the number of <strong>groups</strong> (schools), not just people:</p>
-<ul>
-<li>fixed effects can be estimated with fairly few groups, but school-level variances and their standard errors need many (about 50 groups for good accuracy);</li>
-<li>with few groups (like our 20), use REML and the <strong>Kenward–Roger</strong> correction for p-values;</li>
-<li>power for a school-level effect (like the program) depends mostly on the number of schools.</li>
-</ul>
-</div>
-<div class="qstep">
-<p><strong>Centring variables.</strong> Shifting a predictor so that 0 means something. Why bother? The intercept is the prediction when every predictor is 0, but nobody has a starting stigma of 0 (the scale runs from 1 to 5), so the intercept describes an impossible student. Centring fixes that:</p>
-<ul>
-<li><strong>Grand-mean centring:</strong> subtract the overall mean. The intercept becomes “the predicted <span class="gl" tabindex="0" role="button" data-t="Outcome" data-d="The variable you are trying to predict or explain (also called the dependent variable).">outcome</span> for an average student.” Doesn’t change the slopes.</li>
-<li><strong>Group-mean centring:</strong> subtract each <strong>school’s</strong> mean. Separates the <strong>within-school</strong> effect (a student higher than their schoolmates) from the <strong>between-school</strong> effect (add the school means as a separate predictor).</li>
-</ul>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>mld <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;stigma_pre&quot;</span>, <span class="st">&quot;condition&quot;</span>, <span class="st">&quot;school_id&quot;</span>)])</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>mld<span class="sc">$</span>pre_gm <span class="ot">&lt;-</span> mld<span class="sc">$</span>stigma_pre <span class="sc">-</span> <span class="fu">mean</span>(mld<span class="sc">$</span>stigma_pre)                 <span class="co"># grand-mean centred</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>mld<span class="sc">$</span>pre_school <span class="ot">&lt;-</span> <span class="fu">ave</span>(mld<span class="sc">$</span>stigma_pre, mld<span class="sc">$</span>school_id)                <span class="co"># each school&#39;s mean</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>mld<span class="sc">$</span>pre_cwc <span class="ot">&lt;-</span> mld<span class="sc">$</span>stigma_pre <span class="sc">-</span> mld<span class="sc">$</span>pre_school                      <span class="co"># group-mean centred</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">colMeans</span>(mld[, <span class="fu">c</span>(<span class="st">&quot;pre_gm&quot;</span>, <span class="st">&quot;pre_cwc&quot;</span>)]), <span class="dv">3</span>)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code> pre_gm pre_cwc 
-      0       0 </code></pre>
-<p><strong>Reading the code:</strong> <code>mld</code> keeps students with all four columns. <code>pre_gm</code> subtracts the overall mean; <code>ave()</code> computes each school’s mean (<code>pre_school</code>); <code>pre_cwc</code> subtracts that school mean (“centred within cluster”). The last line checks that both centred versions average 0.</p>
-<ul>
-<li><strong>What this means:</strong> both centred versions average 0, so the intercept describes a typical student.</li>
-</ul>
-</div>
-<div class="qnext">
-<p>Next: back to our program effect, now with honest uncertainty.</p>
-</div>
-</div>
-<details class="check">
-<summary>
-What does group-mean centring separate?
-</summary>
-<div>
-The <span class="gl" tabindex="0" role="button" data-t="Within-groups" data-d="About differences inside: a design measuring the same people more than once, or (in ANOVA) the spread of scores inside each group.">within-group</span> effect (relative to your group) from the <span class="gl" tabindex="0" role="button" data-t="Between-groups" data-d="About differences between separate groups: a design with different people in each group, or (in ANOVA) the spread between the group means.">between-group</span> effect (differences between group averages).
-</div>
-</details>
-<h2 id="page-8-same-effect-honest-uncertainty"><span class="secno">27.8</span> Page 8: Same effect, honest uncertainty<a class="hlink" href="#page-8-same-effect-honest-uncertainty" aria-label="Link to this section">#</a></h2>
-<div class="qpage">
-<div class="qstep">
-<p>Compare ordinary regression (which pretends students are independent) with the multilevel model:</p>
+<p>Compare ordinary <span class="gl" tabindex="0" role="button" data-t="Regression" data-d="A model that draws the best line through the data to predict one variable from others.">regression</span> (which pretends students are independent) with the multilevel model:</p>
 <p><img loading="lazy" src="../figures/ch27-o20_p5-1.png" /></p>
 </div>
 <div class="qstep">
@@ -575,7 +485,7 @@ Ignoring clustering usually makes p-values too small or too large?
 Too small: the standard errors are too small, so results look more certain than they are.
 </div>
 </details>
-<h2 id="page-9-shrinkage-borrowing-strength"><span class="secno">27.9</span> Page 9: Shrinkage: borrowing strength<a class="hlink" href="#page-9-shrinkage-borrowing-strength" aria-label="Link to this section">#</a></h2>
+<h2 id="page-7-shrinkage-borrowing-strength"><span class="secno">27.7</span> Page 7: Shrinkage: borrowing strength<a class="hlink" href="#page-7-shrinkage-borrowing-strength" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
 <p>A new restaurant has <strong>3 reviews</strong> averaging 5 stars. Another has <strong>500</strong> averaging 4.3. A sensible guess pulls the new place toward the typical restaurant. Multilevel models do the same with schools:</p>
@@ -603,7 +513,14 @@ Which schools get pulled toward the average the most?
 Small or noisy schools, and those far from the average.
 </div>
 </details>
-<h2 id="page-10-random-slopes-and-more"><span class="secno">27.10</span> Page 10: Random slopes and more<a class="hlink" href="#page-10-random-slopes-and-more" aria-label="Link to this section">#</a></h2>
+<h2 id="page-8-random-slopes-and-more"><span class="secno">27.8</span> Page 8: Random slopes and more<a class="hlink" href="#page-8-random-slopes-and-more" aria-label="Link to this section">#</a></h2>
+<div class="qwords">
+<p><strong>New words on this page</strong></p>
+<ul>
+<li><strong>Nested:</strong> Each lower-level unit belongs to one higher-level unit, like students inside schools.</li>
+<li><strong>Centring:</strong> Subtracting a mean from a predictor so that 0 means ‘average’.</li>
+</ul>
+</div>
 <div class="qpage">
 <div class="qstep">
 <p>Schools can differ not only in starting level but also in <strong>how strongly</strong> a predictor matters. That’s a <strong>random slope</strong>. In R: <code>(1 + predictor | school_id)</code>.</p>
@@ -622,7 +539,7 @@ Small or noisy schools, and those far from the average.
 <p><strong>Problem solved:</strong> yes. Even counting schools honestly, CRMHL lowered stigma by about 0.42 points (<em>p</em> &lt; .001). Ignoring the schools would have made us overconfident, but not wrong about the direction.</p>
 </div>
 <div class="qnext">
-<p>We have the ideas. Next: building a multilevel model in R, one step at a time.</p>
+<p>We have the ideas. Next: how to judge and compare multilevel models.</p>
 </div>
 </div>
 <details class="check">
@@ -631,6 +548,94 @@ A student’s support is 4.0, their school’s average 3.2, the district’s 3.5
 </summary>
 <div>
 Within: 4.0 − 3.2 = +0.8. Between: 3.2 − 3.5 = −0.3.
+</div>
+</details>
+<h2 id="page-9-assessing-fit-comparing-models-and-covariance-structures"><span class="secno">27.9</span> Page 9: Assessing fit, comparing models and covariance structures<a class="hlink" href="#page-9-assessing-fit-comparing-models-and-covariance-structures" aria-label="Link to this section">#</a></h2>
+<div class="qwords">
+<p><strong>New words on this page</strong></p>
+<ul>
+<li><strong>REML:</strong> Restricted maximum likelihood: a fitting method for multilevel models that gives better estimates of the random effects.</li>
+</ul>
+</div>
+<div class="qpage">
+<div class="qstep">
+<p><strong>Assessing the fit.</strong> Multilevel models are fitted by <strong>maximum likelihood</strong> (finding the numbers that make the observed data most likely; Chapter 23 introduced it), so fit is judged with:</p>
+<ul>
+<li><strong>−2 log-likelihood</strong> (the <span class="gl" tabindex="0" role="button" data-t="Log-likelihood / deviance" data-d="Measures of how badly a model fits; smaller deviance = better fit.">deviance</span>): smaller = better;</li>
+<li><strong>AIC</strong> and <strong>BIC</strong>: smaller = better, penalizing extra parameters.</li>
+</ul>
+<p><strong>Think of it like…</strong> comparing two explanations of the same story: the one that explains the facts better wins, unless it needs many more <span class="gl" tabindex="0" role="button" data-t="Assumption" data-d="A condition a test needs to be true (like roughly normal data) for its p-value to be trustworthy.">assumptions</span> to do it.</p>
+<p><strong>Comparing models:</strong> for two <strong>nested</strong> models (one is the other plus extra terms), the drop in −2LL is a <strong>likelihood-ratio</strong> <span class="gl" tabindex="0" role="button" data-t="Chi-square (χ²)" data-d="A test for counts in categories: how far the counts you saw are from the counts you&#x27;d expect by chance.">χ²</span> test, with df = number of extra parameters. Fit models with <code>REML = FALSE</code> (ML) when comparing <strong>fixed</strong> effects; REML (the default) gives better variance estimates for the final model.</p>
+</div>
+<div class="qstep">
+<p><strong>Types of covariance structures</strong> describe how random effects (or repeated measurements) relate:</p>
+<ul>
+<li><strong>Variance components</strong> (independent random effects): the simplest.</li>
+<li><strong>Unstructured:</strong> random intercepts and slopes can correlate (lme4’s default for <code>(1 + x | group)</code>).</li>
+<li><strong>For repeated measures:</strong> structures like <strong>AR(1)</strong> (measurements closer in time correlate more), available in the <strong>nlme</strong> package.</li>
+<li><strong>In plain words:</strong> a <span class="gl" tabindex="0" role="button" data-t="Covariance" data-d="How much two measurements move up and down together, in their raw units (correlation is its standardized version).">covariance</span> structure is a rule about which measurements or effects are allowed to go together, and how strongly.</li>
+<li><strong>What this means:</strong> pick the simplest structure that fits; compare options with <span class="gl" tabindex="0" role="button" data-t="AIC and BIC" data-d="Fit scores that reward good fit but penalize extra complexity; smaller is better.">AIC</span> or likelihood-ratio tests.</li>
+</ul>
+</div>
+<div class="qnext">
+<p>Next: practical issues: assumptions, sample size, and centring predictors so 0 means something.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+When comparing two models with different fixed effects, should you fit them with REML or ML?
+</summary>
+<div>
+ML (REML = FALSE): REML likelihoods aren’t comparable across different fixed effects.
+</div>
+</details>
+<h2 id="page-10-practical-issues-assumptions-sample-size-and-centring"><span class="secno">27.10</span> Page 10: Practical issues: assumptions, sample size and centring<a class="hlink" href="#page-10-practical-issues-assumptions-sample-size-and-centring" aria-label="Link to this section">#</a></h2>
+<div class="qwords">
+<p><strong>New words on this page</strong></p>
+<ul>
+<li><strong>Kenward–Roger / Satterthwaite:</strong> Ways of working out degrees of freedom (and p-values) in multilevel models.</li>
+</ul>
+</div>
+<div class="qpage">
+<div class="qstep">
+<p><strong>Assumptions.</strong> The same as regression (linearity, normal residuals, equal spread) at <strong>each level</strong>, plus random effects that are roughly normal, and independence <strong>between</strong> the highest-level groups. How to check them: <a href="10-assumptions.html">Chapter 10, Exploring assumptions</a>, and the checklist there.</p>
+</div>
+<div class="qstep">
+<p><strong>Sample size and power.</strong> What matters most is the number of <strong>groups</strong> (schools), not just people:</p>
+<ul>
+<li>fixed effects can be estimated with fairly few groups, but school-level variances and their standard errors need many (about 50 groups for good accuracy);</li>
+<li>with few groups (like our 20), use REML and the <strong>Kenward–Roger</strong> correction for p-values;</li>
+<li>power for a school-level effect (like the program) depends mostly on the number of schools.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Centring variables.</strong> Shifting a predictor so that 0 means something. Why bother? The intercept is the prediction when every predictor is 0, but nobody has a starting stigma of 0 (the scale runs from 1 to 5), so the intercept describes an impossible student. Centring fixes that:</p>
+<ul>
+<li><strong>Grand-mean centring:</strong> subtract the overall mean. The intercept becomes “the predicted <span class="gl" tabindex="0" role="button" data-t="Outcome" data-d="The variable you are trying to predict or explain (also called the dependent variable).">outcome</span> for an average student.” Doesn’t change the slopes.</li>
+<li><strong>Group-mean centring:</strong> subtract each <strong>school’s</strong> mean. Separates the <strong>within-school</strong> effect (a student higher than their schoolmates) from the <strong>between-school</strong> effect (add the school means as a separate predictor).</li>
+</ul>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>mld <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;stigma_pre&quot;</span>, <span class="st">&quot;condition&quot;</span>, <span class="st">&quot;school_id&quot;</span>)])</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>mld<span class="sc">$</span>pre_gm <span class="ot">&lt;-</span> mld<span class="sc">$</span>stigma_pre <span class="sc">-</span> <span class="fu">mean</span>(mld<span class="sc">$</span>stigma_pre)                 <span class="co"># grand-mean centred</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>mld<span class="sc">$</span>pre_school <span class="ot">&lt;-</span> <span class="fu">ave</span>(mld<span class="sc">$</span>stigma_pre, mld<span class="sc">$</span>school_id)                <span class="co"># each school&#39;s mean</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>mld<span class="sc">$</span>pre_cwc <span class="ot">&lt;-</span> mld<span class="sc">$</span>stigma_pre <span class="sc">-</span> mld<span class="sc">$</span>pre_school                      <span class="co"># group-mean centred</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">colMeans</span>(mld[, <span class="fu">c</span>(<span class="st">&quot;pre_gm&quot;</span>, <span class="st">&quot;pre_cwc&quot;</span>)]), <span class="dv">3</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code> pre_gm pre_cwc 
+      0       0 </code></pre>
+<p><strong>Reading the code:</strong> <code>mld</code> keeps students with all four columns. <code>pre_gm</code> subtracts the overall mean; <code>ave()</code> computes each school’s mean (<code>pre_school</code>); <code>pre_cwc</code> subtracts that school mean (“centred within cluster”). The last line checks that both centred versions average 0.</p>
+<ul>
+<li><strong>What this means:</strong> both centred versions average 0, so the intercept describes a typical student.</li>
+</ul>
+</div>
+<div class="qnext">
+<p>Next: building a multilevel model in R, one step at a time.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+What does group-mean centring separate?
+</summary>
+<div>
+The <span class="gl" tabindex="0" role="button" data-t="Within-groups" data-d="About differences inside: a design measuring the same people more than once, or (in ANOVA) the spread of scores inside each group.">within-group</span> effect (relative to your group) from the <span class="gl" tabindex="0" role="button" data-t="Between-groups" data-d="About differences between separate groups: a design with different people in each group, or (in ANOVA) the spread between the group means.">between-group</span> effect (differences between group averages).
 </div>
 </details>
 <h2 id="page-11-multilevel-modelling-in-r-step-by-step"><span class="secno">27.11</span> Page 11: Multilevel modelling in R, step by step<a class="hlink" href="#page-11-multilevel-modelling-in-r-step-by-step" aria-label="Link to this section">#</a></h2>
@@ -643,7 +648,7 @@ Within: 4.0 − 3.2 = +0.8. Between: 3.2 − 3.5 = −0.3.
 <div class="qpage">
 <div class="qstep">
 <p><strong>Now we build a multilevel model in R, one step at a time</strong>, checking at each step whether the new piece earns its place.</p>
-<p><strong>Packages:</strong> <strong>lme4</strong> (<code>lmer()</code>, “linear mixed-effects regression”), <strong>lmerTest</strong> (adds p-values), <strong>ggplot2</strong>. <strong>Entering the data:</strong> <span class="gl" tabindex="0" role="button" data-t="Long format" data-d="A data layout with one row per measurement (so a student measured 3 times gets 3 rows).">long format</span>, one row per student, with a school ID column. <strong>Picturing the data:</strong> each school’s mean (Page 6 showed them).</p>
+<p><strong>Packages:</strong> <strong>lme4</strong> (<code>lmer()</code>, “linear mixed-effects regression”), <strong>lmerTest</strong> (adds p-values), <strong>ggplot2</strong>. <strong>Entering the data:</strong> <span class="gl" tabindex="0" role="button" data-t="Long format" data-d="A data layout with one row per measurement (so a student measured 3 times gets 3 rows).">long format</span>, one row per student, with a school ID column. <strong>Picturing the data:</strong> each school’s mean (Page 7 showed them).</p>
 <p><strong>Ignoring the data structure</strong> first, for comparison:</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">aov</span>(stigma_post <span class="sc">~</span> condition, <span class="at">data =</span> mld))                    <span class="co"># ANOVA</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>             Df Sum Sq Mean Sq F value   Pr(&gt;F)    
@@ -1039,7 +1044,7 @@ condtnCRMHL -0.708</code></pre>
 </div>
 <h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Nested (clustered) data</dt><dd>Observations grouped inside larger units, like students in schools.</dd></div><div><dt>Multilevel model</dt><dd>A regression with effects at more than one level; also called mixed-effects or hierarchical.</dd></div><div><dt>Intraclass correlation (ICC)</dt><dd>The share of variation that lies between clusters.</dd></div><div><dt>Design effect</dt><dd>1 + (m − 1) × ICC: how much clustering inflates variance.</dd></div><div><dt>Effective sample size</dt><dd>n ÷ design effect: how many independent observations your data are worth.</dd></div><div><dt>Fixed effect</dt><dd>An average effect estimated for everyone.</dd></div><div><dt>Random intercept</dt><dd>Each cluster gets its own starting level.</dd></div><div><dt>Random slope</dt><dd>Each cluster gets its own effect of a predictor.</dd></div><div><dt>Partial pooling / shrinkage</dt><dd>Cluster estimates pulled toward the overall average, more so when noisy.</dd></div><div><dt>Singular fit</dt><dd>A variance estimated at zero; usually a sign the model is too complex for the data.</dd></div><div><dt>Group-mean centering</dt><dd>Subtracting each cluster's mean to separate within- from between-cluster effects.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>Why does clustering matter?</summary><div>Observations in a cluster are alike, so they carry less independent information; ignoring this underestimates SEs.</div></details><details class="recall"><summary>ICC = 0.05 with 30 students per school. Design effect?</summary><div>1 + 29 × 0.05 = 2.45.</div></details><details class="recall"><summary>The program was randomized across 20 schools. What's your real sample size for the program effect?</summary><div>About 20 schools, not 600 students.</div></details><details class="recall"><summary>What does (1 | school_id) mean in lmer?</summary><div>A random intercept for each school.</div></details><details class="recall"><summary>Which schools get shrunk most toward the average?</summary><div>Those with the least or noisiest data.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "\u03c4\u00b2 = 4 and \u03c3\u00b2 = 36. The ICC is:", "o": ["0.10", "0.11", "0.25"], "a": 0, "w": "ICC = 4 / (4 + 36) = 0.10."}, {"q": "ICC = 0.10 with 21 students per school. The design effect is:", "o": ["1.1", "3.0", "21"], "a": 1, "w": "DEFF = 1 + (21 \u2212 1) \u00d7 0.10 = 3.0."}, {"q": "In a cluster-randomized trial, which usually increases power most?", "o": ["More students per school", "More schools", "A smaller \u03b1"], "a": 1, "w": "Clustering limits the information each school adds, so adding schools helps much more than adding students within them."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "School means", "ask": "How much do schools differ in post-program stigma?", "task": "<p><code>aggregate()<\/code> gives one mean per school. Then look at their spread.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nsch <- aggregate(stigma_post ~ school_id + condition, data = survey, FUN = ___)\nhead(sch)\nround(tapply(sch$stigma_post, sch$condition, sd), 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nsch <- aggregate(stigma_post ~ school_id + condition, data = survey, FUN = mean)\nhead(sch)\nround(tapply(sch$stigma_post, sch$condition, sd), 3)\n", "check": "\nif (!exists(\"sch\") || nrow(sch) != 20) \"Use FUN = mean to get 20 school means.\" else TRUE\n", "hint": "One average per school: <code>mean<\/code>.", "win": "Twenty school means, each a small sample of its own."}, {"title": "The honest school-level test", "ask": "Compare the conditions using schools as the unit.", "task": "<p>A t-test on the 20 school means respects the design: 10 schools per arm.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nsch <- aggregate(stigma_post ~ school_id + condition, data = survey, FUN = mean)\nstudent_level <- t.test(stigma_post ~ condition, data = survey)$p.value\nschool_level  <- t.test(stigma_post ~ condition, data = ___)$p.value\nc(students_as_units = student_level, schools_as_units = school_level)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nsch <- aggregate(stigma_post ~ school_id + condition, data = survey, FUN = mean)\nstudent_level <- t.test(stigma_post ~ condition, data = survey)$p.value\nschool_level  <- t.test(stigma_post ~ condition, data = sch)$p.value\nc(students_as_units = student_level, schools_as_units = school_level)\n", "check": "\nif (!exists(\"school_level\") || school_level < student_level) \"Use the school means, sch, as the data.\" else TRUE\n", "hint": "The school-means table is <code>sch<\/code>.", "win": "Still significant, but the p-value is far larger once schools are the unit."}, {"title": "A random-intercept model", "ask": "Fit a proper multilevel model.", "task": "<p><code>(1 | school_id)<\/code> gives each school its own intercept. The first run installs lme4, which takes a minute.<\/p>", "starter": "\nlibrary(lme4)\nsurvey <- read.csv(\"school_survey.csv\")\nfit <- lmer(stigma_post ~ condition + (1 | ___), data = survey)\nsummary(fit)$coefficients\nvc <- as.data.frame(VarCorr(fit))\nicc <- vc$vcov[1] / sum(vc$vcov)\nround(icc, 3)\n", "solution": "\nlibrary(lme4)\nsurvey <- read.csv(\"school_survey.csv\")\nfit <- lmer(stigma_post ~ condition + (1 | school_id), data = survey)\nsummary(fit)$coefficients\nvc <- as.data.frame(VarCorr(fit))\nicc <- vc$vcov[1] / sum(vc$vcov)\nround(icc, 3)\n", "check": "\nif (!exists(\"fit\") || !inherits(fit, \"merMod\")) \"Group by school_id.\" else TRUE\n", "hint": "The grouping variable is <code>school_id<\/code>.", "win": "The condition effect with an honest standard error, plus the ICC: how much of the variance sits between schools.", "pkgs": ["lme4"]}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/26-resampling.html"><span class="chev">‹</span><span><small>previous</small>26. Resampling: bootstrap and permutation</span></a><a class="right-next" href="../chapters/28-missing-measurement.html"><span><small>next</small>28. Missing data, measurement and SEM</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-data-in-groups">27.1 Page 1: Data in groups</a></li><li><a href="#page-2-how-alike-are-schoolmates">27.2 Page 2: How alike are schoolmates?</a></li><li><a href="#page-3-the-cost-of-the-echo">27.3 Page 3: The cost of the echo</a></li><li><a href="#page-4-benefits-of-multilevel-models-and-fixed-vs-random-coefficients">27.4 Page 4: Benefits of multilevel models, and fixed vs random coefficients</a></li><li><a href="#page-5-the-multilevel-model">27.5 Page 5: The multilevel model</a></li><li><a href="#page-6-assessing-fit-comparing-models-and-covariance-structures">27.6 Page 6: Assessing fit, comparing models and covariance structures</a></li><li><a href="#page-7-practical-issues-assumptions-sample-size-and-centring">27.7 Page 7: Practical issues: assumptions, sample size and centring</a></li><li><a href="#page-8-same-effect-honest-uncertainty">27.8 Page 8: Same effect, honest uncertainty</a></li><li><a href="#page-9-shrinkage-borrowing-strength">27.9 Page 9: Shrinkage: borrowing strength</a></li><li><a href="#page-10-random-slopes-and-more">27.10 Page 10: Random slopes and more</a></li><li><a href="#page-11-multilevel-modelling-in-r-step-by-step">27.11 Page 11: Multilevel modelling in R, step by step</a></li><li><a href="#page-12-growth-models">27.12 Page 12: Growth models</a></li><li><a href="#page-13-how-to-report-a-multilevel-model">27.13 Page 13: How to report a multilevel model</a></li><li><a href="#do-it-in-r">27.14 Do it in R</a></li><li><a href="#reading-the-output-and-writing-it-in-apa-7">27.15 Reading the output and writing it in APA 7</a><ul><li><a href="#reading-summarylmer">27.15.1 Reading summary(lmer())</a></li><li><a href="#what-the-numbers-mean-in-plain-words">27.15.2 What the numbers mean in plain words</a></li><li><a href="#practice">27.15.3 Practice</a></li><li><a href="#sources-for-this-section">27.15.4 Sources for this section</a></li></ul></li><li><a href="#summary">27.16 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-data-in-groups">27.1 Page 1: Data in groups</a></li><li><a href="#page-2-how-alike-are-schoolmates">27.2 Page 2: How alike are schoolmates?</a></li><li><a href="#page-3-the-cost-of-the-echo">27.3 Page 3: The cost of the echo</a></li><li><a href="#page-4-benefits-of-multilevel-models-and-fixed-vs-random-coefficients">27.4 Page 4: Benefits of multilevel models, and fixed vs random coefficients</a></li><li><a href="#page-5-the-multilevel-model">27.5 Page 5: The multilevel model</a></li><li><a href="#page-6-same-effect-honest-uncertainty">27.6 Page 6: Same effect, honest uncertainty</a></li><li><a href="#page-7-shrinkage-borrowing-strength">27.7 Page 7: Shrinkage: borrowing strength</a></li><li><a href="#page-8-random-slopes-and-more">27.8 Page 8: Random slopes and more</a></li><li><a href="#page-9-assessing-fit-comparing-models-and-covariance-structures">27.9 Page 9: Assessing fit, comparing models and covariance structures</a></li><li><a href="#page-10-practical-issues-assumptions-sample-size-and-centring">27.10 Page 10: Practical issues: assumptions, sample size and centring</a></li><li><a href="#page-11-multilevel-modelling-in-r-step-by-step">27.11 Page 11: Multilevel modelling in R, step by step</a></li><li><a href="#page-12-growth-models">27.12 Page 12: Growth models</a></li><li><a href="#page-13-how-to-report-a-multilevel-model">27.13 Page 13: How to report a multilevel model</a></li><li><a href="#do-it-in-r">27.14 Do it in R</a></li><li><a href="#reading-the-output-and-writing-it-in-apa-7">27.15 Reading the output and writing it in APA 7</a><ul><li><a href="#reading-summarylmer">27.15.1 Reading summary(lmer())</a></li><li><a href="#what-the-numbers-mean-in-plain-words">27.15.2 What the numbers mean in plain words</a></li><li><a href="#practice">27.15.3 Practice</a></li><li><a href="#sources-for-this-section">27.15.4 Sources for this section</a></li></ul></li><li><a href="#summary">27.16 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>

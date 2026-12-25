@@ -367,90 +367,19 @@ That willingness gap is Cohen's *d* = 0.47: small-to-medium.
 :::
 
 ::: {.qnext}
-That was for averages. Next: the same comparison for percentages, like the share who sought help.
+So far the two groups were different people. Next: the same people measured twice, which needs a different t-test.
 :::
 ::::
 
 <details class="check"><summary>Group A averages 7.6, group B 5.8, pooled SD 1.0. What's Cohen's d?</summary><div>(7.6 − 5.8) ÷ 1.0 = 1.8, a very large difference.</div></details>
 
-## Page 6: Comparing two groups' percentages
-
-
-
-
-:::: {.qpage}
-::: {.qstep}
-Did more students seek help in CRMHL schools? <span class="k-odds">110 of 283</span> CRMHL students (39%) versus <span class="k-no">69 of 281</span> control students (25%).
-
-
-
-![](figures/ch12-o11_p2-1.png)
-
-
-:::
-
-::: {.qwhy}
-**Why a two-proportion test here?**
-
-- ✔ The outcome is **yes or no**.
-- ✔ There are **two separate groups**, and we compare their **percentages**.
-:::
-
-::: {.qstep}
-`prop.test()` checks whether that 14-point gap is bigger than luck: z ≈ 3.7, p-value below .001.
-
-- **What this means:** about 14 more students in every 100 sought help in CRMHL schools, and luck almost never makes a gap that big.
-- **Why the picture helps:** the two error bars barely overlap.
-:::
-
-::: {.qformula}
-
-$$z = \frac{\hat{p}_1 - \hat{p}_2}{\sqrt{\bar{p}(1 - \bar{p})\left(\frac{1}{n_1} + \frac{1}{n_2}\right)}}$$
-
-| Symbol | Means | Here |
-|---|---|---|
-| $\hat{p}_1, \hat{p}_2$ | each group's share | 0.389 (CRMHL), 0.246 (control) |
-| $\bar{p}$ | "p-bar": the share for both groups combined | 179 ÷ 564 = 0.317 |
-| $n_1, n_2$ | group sizes | 283, 281 |
-:::
-
-::: {.qread}
-[X-squared = 13.33, df = 1, p-value = 0.000, 95% CI 0.067 to 0.219, prop 1 = 0.389, prop 2 = 0.246]{.rsays}
-
-| R says | In plain English |
-|---|---|
-| prop 1, prop 2 | 39% of CRMHL students and 25% of control students sought help. |
-| 95% CI | **95% CI (confidence interval):** The real gap is believably between 7 and 22 percentage points. |
-| p-value = 0.000 | **p-value:** A gap this big would almost never happen if the program made no difference. |
-
-**In APA 7:**
-
-> More students sought help in CRMHL schools (38.9%) than in control schools (24.6%), χ²(1, *N* = 564) = 13.33, *p* < .001, difference = 14 percentage points, 95% CI [7, 22].
-:::
-
-
-
-::: {.qback}
-Splitting by condition: 39% of CRMHL students vs 25% of control students sought help.
-:::
-
-::: {.qnext}
-So far the two groups were different people. Next: the same people measured twice, which needs a different t-test.
-:::
-::::
-
-<details class="check"><summary>45 of 100 students in one group and 30 of 100 in another sought help. What's the difference in percentage points?</summary><div>45% − 30% = 15 percentage points.</div></details>
-
-## Page 7: The dependent (paired) t-test
+## Page 6: The dependent (paired) t-test
 
 ::: {.qwords}
 **New words on this page**
 
 - **Paired t-test:** Compares two means from the same people (like before and after).
 :::
-
-
-
 
 :::: {.qpage}
 ::: {.qstep}
@@ -529,7 +458,7 @@ Paired data need special care in graphs too. Next: why ordinary error bars misle
 
 <details class="check"><summary>Why would an independent-samples t-test be wrong for before/after scores from the same students?</summary><div>The two sets of scores aren't independent: they come from the same people. The paired test uses each student's own change.</div></details>
 
-## Page 8: A problem with error bars for repeated measures
+## Page 7: A problem with error bars for repeated measures
 
 :::: {.qpage}
 ::: {.qstep}
@@ -592,7 +521,7 @@ Next: what's inside the paired t-test value, and why it's usually more powerful.
 
 <details class="check"><summary>Why do ordinary error bars overstate the uncertainty in a repeated-measures design?</summary><div>Because they include the differences between people, which a repeated-measures comparison removes by comparing each person with themselves.</div></details>
 
-## Page 9: The dependent t-test equation explained
+## Page 8: The dependent t-test equation explained
 
 :::: {.qpage}
 ::: {.qstep}
@@ -634,11 +563,79 @@ mean difference
 - **Why the differences matter:** students who knew a lot before tended to know a lot after (r = 0.77), so their differences vary much less than their raw scores do. Less noise → a more sensitive test.
 :::
 ::: {.qnext}
-Last page: how to decide which t-test your design needs.
+So far the outcome was a score. Next: comparing two groups on a yes/no outcome, as a percentage.
 :::
 ::::
 
 <details class="check"><summary>A paired t-test is really which simpler test, done on the differences?</summary><div>A one-sample t-test of whether the mean difference is 0.</div></details>
+
+## Page 9: Comparing two groups' percentages
+
+
+
+
+:::: {.qpage}
+::: {.qstep}
+Did more students seek help in CRMHL schools? <span class="k-odds">110 of 283</span> CRMHL students (39%) versus <span class="k-no">69 of 281</span> control students (25%).
+
+
+
+![](figures/ch12-o11_p2-1.png)
+
+
+:::
+
+::: {.qwhy}
+**Why a two-proportion test here?**
+
+- ✔ The outcome is **yes or no**.
+- ✔ There are **two separate groups**, and we compare their **percentages**.
+:::
+
+::: {.qstep}
+`prop.test()` checks whether that 14-point gap is bigger than luck: z ≈ 3.7, p-value below .001.
+
+- **What this means:** about 14 more students in every 100 sought help in CRMHL schools, and luck almost never makes a gap that big.
+- **Why the picture helps:** the two error bars barely overlap.
+:::
+
+::: {.qformula}
+
+$$z = \frac{\hat{p}_1 - \hat{p}_2}{\sqrt{\bar{p}(1 - \bar{p})\left(\frac{1}{n_1} + \frac{1}{n_2}\right)}}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $\hat{p}_1, \hat{p}_2$ | each group's share | 0.389 (CRMHL), 0.246 (control) |
+| $\bar{p}$ | "p-bar": the share for both groups combined | 179 ÷ 564 = 0.317 |
+| $n_1, n_2$ | group sizes | 283, 281 |
+:::
+
+::: {.qread}
+[X-squared = 13.33, df = 1, p-value = 0.000, 95% CI 0.067 to 0.219, prop 1 = 0.389, prop 2 = 0.246]{.rsays}
+
+| R says | In plain English |
+|---|---|
+| prop 1, prop 2 | 39% of CRMHL students and 25% of control students sought help. |
+| 95% CI | **95% CI (confidence interval):** The real gap is believably between 7 and 22 percentage points. |
+| p-value = 0.000 | **p-value:** A gap this big would almost never happen if the program made no difference. |
+
+**In APA 7:**
+
+> More students sought help in CRMHL schools (38.9%) than in control schools (24.6%), χ²(1, *N* = 564) = 13.33, *p* < .001, difference = 14 percentage points, 95% CI [7, 22].
+:::
+
+
+
+::: {.qback}
+Splitting by condition: 39% of CRMHL students vs 25% of control students sought help.
+:::
+
+::: {.qnext}
+Last page: how to decide which comparison your design needs.
+:::
+::::
+
+<details class="check"><summary>45 of 100 students in one group and 30 of 100 in another sought help. What's the difference in percentage points?</summary><div>45% − 30% = 15 percentage points.</div></details>
 
 ## Page 10: Between groups or repeated measures?
 
@@ -684,6 +681,9 @@ c(paired = unname(t.test(both$mhl_post, both$mhl_pre, paired = TRUE)$statistic),
 :::
 
 ## Do it in R
+
+
+
 
 
 

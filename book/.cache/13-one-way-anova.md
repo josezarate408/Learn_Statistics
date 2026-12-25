@@ -37,6 +37,13 @@ Chapter 12 compared two groups. Now we compare three or more with one test: ANOV
 
 ## Page 1: One question for many groups
 
+::: {.qwords}
+**New words on this page**
+
+- **Post hoc test:** Latin for 'after this': tests run after a significant ANOVA to find which groups differ, with a correction for doing many comparisons.
+- **Planned contrast:** A specific comparison you decide on before seeing the data, like 'CRMHL vs both control groups'.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
 Three study methods, four students each, one quiz:
@@ -66,7 +73,7 @@ You *could* run a t-test for every pair: 3 tests.
 ::: {.qstep}
 The <span class="k-no">null hypothesis</span>: every group has the same true average. The alternative: **at least one** differs.
 
-- **Watch out:** ANOVA won't say *which* group differs; that comes on Page 6.
+- **Watch out:** ANOVA won't say *which* group differs; that comes later in this chapter (planned contrasts and post hoc tests, Pages 9–12).
 :::
 
 
@@ -238,8 +245,6 @@ We understand what ANOVA does. Next: the routine for running one in R, from data
 ::: {.qwords}
 **New words on this page**
 
-- **Post hoc test:** Latin for 'after this': tests run after a significant ANOVA to find which groups differ, with a correction for doing many comparisons.
-- **Planned contrast:** A specific comparison you decide on before seeing the data, like 'CRMHL vs both control groups'.
 - **Estimated marginal means:** The group means a model predicts (after any adjustments), which you can then compare; R's emmeans package computes them.
 :::
 
@@ -411,7 +416,7 @@ p-value **< .001**.
 
 Averages: control, continuing-gen 4.33; control, first-gen 4.60; CRMHL, continuing-gen 5.00; CRMHL, first-gen 5.11. η² (eta squared, an effect size) = 0.06.
 
-- **What this means:** the two CRMHL groups are more willing than the two control groups, and group membership explains about 6% of the differences in willingness (Tukey's test on Page 6 shows exactly which pairs differ).
+- **What this means:** the two CRMHL groups are more willing than the two control groups, and group membership explains about 6% of the differences in willingness (Tukey's test on Page 12 shows exactly which pairs differ).
 - **Why it helps:** averages and a percentage are what readers can actually use.
 
 :::

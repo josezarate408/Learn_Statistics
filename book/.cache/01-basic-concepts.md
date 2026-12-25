@@ -116,7 +116,7 @@ Knowing the type tells you what math you can do. Next: is the measure consistent
 **Validity** = measuring and concluding the **right** thing:
 
 - **Construct**: does the "stress survey" measure stress, or just willingness to complain?
-- **Internal**: did the predictor really **cause** the change? (Random assignment, Page 5.)
+- **Internal**: did the predictor really **cause** the change? (Random assignment, Page 6.)
 - **External**: do results apply to other people, places, times?
 :::
 
@@ -131,122 +131,13 @@ We'll check that the four stigma questions agree (reliability) and that the scal
 :::
 
 ::: {.qnext}
-A good measure needs a clear job. Next: which variables are the knobs, and which is the outcome?
+A good measure is consistent and hits its target. Next: **who** we measure: the difference between the population we care about and the sample we actually study.
 :::
 ::::
 
 <details class="check"><summary>Two teachers grade the same essays and agree closely. Which kind of reliability is that?</summary><div>Inter-rater reliability.</div></details>
 
-## Page 4: Knobs and outcomes
-
-:::: {.qpage}
-::: {.qstep}
-Think of a shower. The **knobs** are the **predictors**: what you change or look at. The **water temperature** is the **outcome**: what responds.
-
-| Name here | Other names | Example |
-|---|---|---|
-| **Predictor** | independent variable (IV), factor | Did the school get the program? |
-| **Outcome** | dependent variable (DV), response | Students' stigma afterward |
-:::
-
-::: {.qstep}
-"Dependent" makes sense once you hear it: the outcome *depends on* the predictor (or so we think).
-:::
-
-
-
-::: {.qback}
-Condition is the predictor (the knob we turn); stigma after the program is the outcome.
-:::
-
-::: {.qnext}
-Knobs and outcomes need a fair comparison. Next: how random assignment makes one.
-:::
-::::
-
-<details class="check"><summary>A study asks whether hours of sleep predict grades. Which is the outcome?</summary><div>Grades.</div></details>
-
-## Page 5: Fair comparisons
-
-:::: {.qpage}
-::: {.qstep}
-In an **experiment**, the researcher decides who gets the treatment, ideally **at random**. Like picking recess teams: if a captain chooses, the best players end up together; if a **coin** decides, talent splits evenly.
-
-<svg class="qfig" viewBox="0 0 360 120" role="img" aria-label="A coin splits mixed students into two similar groups">
-<g font-family="Comic Neue, Comic Relief, sans-serif" font-size="13" text-anchor="middle">
-<defs><marker id="b02" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#323232"/></marker></defs>
-<g><circle cx="30" cy="40" r="7" fill="#e07b00"/><circle cx="50" cy="40" r="7" fill="#2f86b8"/><circle cx="70" cy="40" r="7" fill="#1f9d55"/><circle cx="30" cy="62" r="7" fill="#2f86b8"/><circle cx="50" cy="62" r="7" fill="#e07b00"/><circle cx="70" cy="62" r="7" fill="#1f9d55"/><circle cx="40" cy="84" r="7" fill="#1f9d55"/><circle cx="60" cy="84" r="7" fill="#e07b00"/></g>
-<text x="50" y="112" fill="#646464">all kinds of students</text>
-<circle cx="160" cy="60" r="20" fill="#f6d365" stroke="#323232" stroke-width="2"/><text x="160" y="65" font-weight="700">coin</text>
-<path d="M90 60 L136 60" stroke="#323232" stroke-width="1.8" marker-end="url(#b02)"/><path d="M182 50 L240 30" stroke="#323232" stroke-width="1.8" marker-end="url(#b02)"/><path d="M182 70 L240 92" stroke="#323232" stroke-width="1.8" marker-end="url(#b02)"/>
-<g><circle cx="260" cy="25" r="7" fill="#e07b00"/><circle cx="280" cy="25" r="7" fill="#2f86b8"/><circle cx="300" cy="25" r="7" fill="#1f9d55"/><circle cx="320" cy="25" r="7" fill="#e07b00"/></g>
-<g><circle cx="260" cy="95" r="7" fill="#2f86b8"/><circle cx="280" cy="95" r="7" fill="#1f9d55"/><circle cx="300" cy="95" r="7" fill="#e07b00"/><circle cx="320" cy="95" r="7" fill="#1f9d55"/></g>
-<text x="290" y="48" fill="#2f86b8" font-weight="700">program</text><text x="290" y="80" fill="#7a8794" font-weight="700">control</text>
-</g></svg>
-
-The two groups end up alike in **everything except the treatment**, including things you never measured.
-:::
-
-::: {.qstep}
-When random assignment is impossible or unethical (you can't assign students to be first-generation), researchers become **detectives**: **observational** studies, **quasi-experiments** (two schools, one adopted a curriculum), **case studies**. They find a comparison instead of setting one up, and must rule out other suspects.
-:::
-
-
-
-::: {.qback}
-We'll randomly assign **schools** to CRMHL or control, so the two groups start out alike in everything except the program.
-:::
-
-::: {.qnext}
-Even fair comparisons have traps. Next: the threats to watch for, including the sneakiest one.
-:::
-::::
-
-<details class="check"><summary>Students choose whether to join a workshop, and joiners get better grades. Why can't you conclude the workshop worked?</summary><div>Joiners were probably more motivated to begin with. Without random assignment, motivation is a rival explanation.</div></details>
-
-## Page 6: Threats, and regression to the mean
-
-::: {.qwords}
-**New words on this page**
-
-- **Confounder:** A third variable that causes both things you're studying, creating a link that isn't cause and effect.
-:::
-
-:::: {.qpage}
-::: {.qstep}
-A field guide to things that make a study say something false: **confounding** (a third thing causes both), **selection** (groups differed from the start), **history** (something else happened), **maturation** (people change anyway), **attrition** (people drop out), **placebo** and **demand effects** (people act differently because they're being studied).
-:::
-
-::: {.qstep}
-The sneakiest: **regression to the mean**. Pick the 10% most stressed students in September. With **no help at all**, in May:
-
-
-
-![](figures/ch01-o02_p6-1.png)
-
-
-
-They "improved" by about 9 points, by luck alone.
-:::
-
-::: {.qnote}
-**Like a basketball player's career-best 45-point game:** it took skill **plus** luck, so the next game is probably lower. Whenever people are chosen **because** they scored extremely, ask: **compared with what?**
-:::
-
-
-
-::: {.qback}
-We'll measure every student before and after, and compare with control schools, so maturation and regression to the mean affect both groups equally.
-:::
-
-::: {.qnext}
-We've compared groups fairly. Next: who are we learning about, and how do we choose them?
-:::
-::::
-
-<details class="check"><summary>The lowest-scoring 5% of readers get a tutor and improve the next term. Why isn't that proof the tutor worked?</summary><div>Regression to the mean: extreme scorers tend to move toward average anyway. You need a comparison group.</div></details>
-
-## Page 7: Samples and populations
+## Page 4: Samples and populations
 
 :::: {.qpage}
 ::: {.qstep}
@@ -289,11 +180,120 @@ Our population is middle school students in districts like ours; we'll sample 20
 :::
 
 ::: {.qnext}
-Last page: two kinds of error, and two kinds of 'random' that do very different jobs.
+We know who we're learning about. Next: inside a study, which variables are the knobs we change, and which is the outcome we watch?
 :::
 ::::
 
 <details class="check"><summary>A survey sent only through a parent app. Who might be missing?</summary><div>Families without the app, smartphones or reliable internet: a gap in the sampling frame.</div></details>
+
+## Page 5: Knobs and outcomes
+
+:::: {.qpage}
+::: {.qstep}
+Think of a shower. The **knobs** are the **predictors**: what you change or look at. The **water temperature** is the **outcome**: what responds.
+
+| Name here | Other names | Example |
+|---|---|---|
+| **Predictor** | independent variable (IV), factor | Did the school get the program? |
+| **Outcome** | dependent variable (DV), response | Students' stigma afterward |
+:::
+
+::: {.qstep}
+"Dependent" makes sense once you hear it: the outcome *depends on* the predictor (or so we think).
+:::
+
+
+
+::: {.qback}
+Condition is the predictor (the knob we turn); stigma after the program is the outcome.
+:::
+
+::: {.qnext}
+Knobs and outcomes need a fair comparison. Next: how random assignment makes one.
+:::
+::::
+
+<details class="check"><summary>A study asks whether hours of sleep predict grades. Which is the outcome?</summary><div>Grades.</div></details>
+
+## Page 6: Fair comparisons
+
+:::: {.qpage}
+::: {.qstep}
+In an **experiment**, the researcher decides who gets the treatment, ideally **at random**. Like picking recess teams: if a captain chooses, the best players end up together; if a **coin** decides, talent splits evenly.
+
+<svg class="qfig" viewBox="0 0 360 120" role="img" aria-label="A coin splits mixed students into two similar groups">
+<g font-family="Comic Neue, Comic Relief, sans-serif" font-size="13" text-anchor="middle">
+<defs><marker id="b02" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#323232"/></marker></defs>
+<g><circle cx="30" cy="40" r="7" fill="#e07b00"/><circle cx="50" cy="40" r="7" fill="#2f86b8"/><circle cx="70" cy="40" r="7" fill="#1f9d55"/><circle cx="30" cy="62" r="7" fill="#2f86b8"/><circle cx="50" cy="62" r="7" fill="#e07b00"/><circle cx="70" cy="62" r="7" fill="#1f9d55"/><circle cx="40" cy="84" r="7" fill="#1f9d55"/><circle cx="60" cy="84" r="7" fill="#e07b00"/></g>
+<text x="50" y="112" fill="#646464">all kinds of students</text>
+<circle cx="160" cy="60" r="20" fill="#f6d365" stroke="#323232" stroke-width="2"/><text x="160" y="65" font-weight="700">coin</text>
+<path d="M90 60 L136 60" stroke="#323232" stroke-width="1.8" marker-end="url(#b02)"/><path d="M182 50 L240 30" stroke="#323232" stroke-width="1.8" marker-end="url(#b02)"/><path d="M182 70 L240 92" stroke="#323232" stroke-width="1.8" marker-end="url(#b02)"/>
+<g><circle cx="260" cy="25" r="7" fill="#e07b00"/><circle cx="280" cy="25" r="7" fill="#2f86b8"/><circle cx="300" cy="25" r="7" fill="#1f9d55"/><circle cx="320" cy="25" r="7" fill="#e07b00"/></g>
+<g><circle cx="260" cy="95" r="7" fill="#2f86b8"/><circle cx="280" cy="95" r="7" fill="#1f9d55"/><circle cx="300" cy="95" r="7" fill="#e07b00"/><circle cx="320" cy="95" r="7" fill="#1f9d55"/></g>
+<text x="290" y="48" fill="#2f86b8" font-weight="700">program</text><text x="290" y="80" fill="#7a8794" font-weight="700">control</text>
+</g></svg>
+
+The two groups end up alike in **everything except the treatment**, including things you never measured.
+:::
+
+::: {.qstep}
+When random assignment is impossible or unethical (you can't assign students to be first-generation), researchers become **detectives**: **observational** studies, **quasi-experiments** (two schools, one adopted a curriculum), **case studies**. They find a comparison instead of setting one up, and must rule out other suspects.
+:::
+
+
+
+::: {.qback}
+We'll randomly assign **schools** to CRMHL or control, so the two groups start out alike in everything except the program.
+:::
+
+::: {.qnext}
+Even fair comparisons have traps. Next: the threats to watch for, including the sneakiest one.
+:::
+::::
+
+<details class="check"><summary>Students choose whether to join a workshop, and joiners get better grades. Why can't you conclude the workshop worked?</summary><div>Joiners were probably more motivated to begin with. Without random assignment, motivation is a rival explanation.</div></details>
+
+## Page 7: Threats, and regression to the mean
+
+::: {.qwords}
+**New words on this page**
+
+- **Confounder:** A third variable that causes both things you're studying, creating a link that isn't cause and effect.
+:::
+
+:::: {.qpage}
+::: {.qstep}
+A field guide to things that make a study say something false: **confounding** (a third thing causes both), **selection** (groups differed from the start), **history** (something else happened), **maturation** (people change anyway), **attrition** (people drop out), **placebo** and **demand effects** (people act differently because they're being studied).
+:::
+
+::: {.qstep}
+The sneakiest: **regression to the mean**. Pick the 10% most stressed students in September. With **no help at all**, in May:
+
+
+
+![](figures/ch01-o02_p6-1.png)
+
+
+
+They "improved" by about 9 points, by luck alone.
+:::
+
+::: {.qnote}
+**Like a basketball player's career-best 45-point game:** it took skill **plus** luck, so the next game is probably lower. Whenever people are chosen **because** they scored extremely, ask: **compared with what?**
+:::
+
+
+
+::: {.qback}
+We'll measure every student before and after, and compare with control schools, so maturation and regression to the mean affect both groups equally.
+:::
+
+::: {.qnext}
+Most of those threats are about bias. Last page: the two kinds of error (bias and random error), and the two different jobs randomness does: choosing who is in the sample, and deciding who gets the program.
+:::
+::::
+
+<details class="check"><summary>The lowest-scoring 5% of readers get a tutor and improve the next term. Why isn't that proof the tutor worked?</summary><div>Regression to the mean: extreme scorers tend to move toward average anyway. You need a comparison group.</div></details>
 
 ## Page 8: Bias vs random error, sampling vs assignment
 

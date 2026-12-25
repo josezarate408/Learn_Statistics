@@ -441,19 +441,139 @@ Each extra point of baseline stigma lowers the odds by about 26%.
 :::
 
 ::: {.qnext}
-We can read one coefficient. Next: how to judge the whole logistic model, since R² works differently here.
+We can read one coefficient on three scales. Next: the same reading for our main question, CRMHL vs control.
 :::
 ::::
 
 <details class="check"><summary>The stigma odds ratio is 0.74. What happens to the odds for 1 point more stigma? For 2 points more?</summary><div>1 point: odds × 0.74 (26% lower). 2 points: multiply twice, 0.74 × 0.74 = 0.55 (45% lower), not 52%.</div></details>
 
-## Page 5: Assessing the model: log-likelihood, deviance, R² and information criteria
+## Page 5: Comparing two groups
+
+:::: {.qpage}
+::: {.qstep}
+**Ana** goes to a CRMHL school; **Leo** goes to a control school. Same stigma (3), same family support.
+
+**What R gives you first:** `conditionCRMHL` = **0.64** in log odds.
+
+- **What this means:** plus, so CRMHL students are more likely to seek help. Control is the **reference group**, so the number compares CRMHL **with** control.
+:::
+
+::: {.qstep}
+**Then translate to odds:** e^0.64^ = **1.90**.
+
+- **What this means:** Ana's odds are Leo's odds **× 1.90**, about 90% higher, and that gives her the higher chance:
+
+
+
+![](figures/ch23-o16_p5-1.png)
+
+
+
+:::
+
+::: {.qstep}
+**Finally, translate to chances:** **24%** for Leo versus **37%** for Ana.
+
+- **Why it helps:** this is the version people understand.
+- **Watch out:** an odds ratio of 1.90 does **not** mean "1.9 times as likely." Ana's chance is about 1.6 times Leo's.
+:::
+
+::: {.qread}
+
+
+```{.output}
+                 OR 2.5 % 97.5 %
+(Intercept)    0.55  0.15   2.01
+conditionCRMHL 1.90  1.32   2.74
+stigma_pre     0.74  0.58   0.96
+family_support 1.10  0.85   1.43
+```
+
+
+
+| R says | In plain English |
+|---|---|
+| (Intercept) 0.55 | Odds for the reference student (control, all numbers 0). Not interpreted on its own. |
+| conditionCRMHL 1.90 [1.32, 2.74] | CRMHL students' odds of seeking help were 1.90 times control students', about 90% higher. The CI misses 1. |
+| stigma_pre 0.74 [0.58, 0.96] | Each extra point of baseline stigma multiplied the odds by 0.74: 26% lower. |
+| family_support 1.10 [0.85, 1.43] | The CI crosses 1: no clear effect. |
+| predicted chances (from `predict()`) | A typical control student: 24%; a typical CRMHL student: 37%. |
+
+**In APA 7:**
+
+> Holding baseline stigma and family support constant, students in CRMHL schools had higher odds of seeking help than students in control schools, OR = 1.90, 95% CI [1.32, 2.74], *p* < .001, and each one-point increase in baseline stigma lowered the odds, OR = 0.74, 95% CI [0.58, 0.96], *p* = .021. For a typical student, the predicted probability of seeking help was 24% in control schools and 37% in CRMHL schools.
+:::
+
+
+
+::: {.qback}
+CRMHL multiplies the odds by 1.90: 24% vs 37% chance for a typical student.
+:::
+
+::: {.qnext}
+We have odds ratios. Next: are they real, or could they be luck?
+:::
+::::
+
+<details class="check"><summary>If R had used CRMHL as the reference group, would the odds ratio be bigger or smaller than 1?</summary><div>Smaller: 1 ÷ 1.90 = 0.53. Control students' odds would be 0.53 times CRMHL students' odds. Same finding, told from the other side.</div></details>
+
+## Page 6: Is the effect real?
+
+::: {.qwords}
+**New words on this page**
+
+- **Likelihood-ratio test:** A test comparing a simpler and a bigger model: does the extra part improve the fit by more than chance?
+:::
+
+:::: {.qpage}
+::: {.qstep}
+Each odds ratio comes with a **95% confidence interval**: the range of odds ratios that fit the data. The key number is **1**.
+
+- **What 1 means:** "no difference": the odds are multiplied by 1, so they don't change.
+:::
+
+::: {.qstep}
+- **If the interval doesn't touch 1:** the effect is statistically significant (p-value below .05).
+- **If it crosses 1:** the data can't tell "more likely" from "less likely." 
+
+
+
+![](figures/ch23-o16_p6-1.png)
+
+
+
+:::
+
+
+::: {.qstep}
+Here CRMHL ([1.32, 2.74]) and stigma ([0.58, 0.96]) miss 1. Family support ([0.85, 1.43]) crosses 1.
+
+- **What this means:** the program and stigma clearly matter; we can't say family support does once the other two are in the model.
+:::
+
+::: {.qnote}
+**Two more tests you'll see:** each coefficient's `z value` and `Pr(>|z|)` in `summary()` test the same question as the CI (confidence interval). And `anova(small_model, big_model, test = "Chisq")` (a likelihood-ratio test) asks whether adding predictors improves the model. Logistic regression has no true *R*²; "pseudo-*R*²" values are rough guides only.
+:::
+
+
+
+::: {.qback}
+The CRMHL and stigma odds ratios have CIs that miss 1; family support's doesn't.
+:::
+
+::: {.qnext}
+The effects are real. Next: how good is the **whole** model? R² works differently in logistic regression.
+:::
+::::
+
+<details class="check"><summary>An odds ratio is 1.40 with 95% CI (confidence interval) [0.90, 2.18]. Is it significant?</summary><div>No: the interval includes 1, so the data are consistent with no difference.</div></details>
+
+## Page 7: Assessing the model: log-likelihood, deviance, R² and information criteria
 
 ::: {.qwords}
 **New words on this page**
 
 - **Log-likelihood / deviance:** Measures of how badly a model fits; smaller deviance = better fit.
-- **Likelihood-ratio test:** A test comparing a simpler and a bigger model: does the extra part improve the fit by more than chance?
 :::
 
 :::: {.qpage}
@@ -528,13 +648,13 @@ round(r2s(fit), 3)
 **Information criteria.** **AIC** and **BIC** penalize extra predictors; smaller is better, and only differences between models on the same data matter. Model with condition only: AIC = 695.4; full model: AIC = 692.5. **What this means:** AIC prefers the full model; BIC, which penalizes extra predictors more, slightly prefers the simpler one (704.1 vs 709.9).
 :::
 ::: {.qnext}
-The model fits better than nothing. Next: testing each predictor, and the ways to choose predictors.
+The model fits better than no model. Next: more on testing each predictor, and on choosing which predictors to include.
 :::
 ::::
 
 <details class="check"><summary>Model A has deviance 640 and model B (one extra predictor) has deviance 630. How do you test whether B is better?</summary><div>A likelihood-ratio test: the drop of 10 is compared with a χ² distribution with 1 df (p < .01).</div></details>
 
-## Page 6: Assessing each predictor: the z-statistic, and methods of logistic regression
+## Page 8: Assessing each predictor: the z-statistic, and methods of logistic regression
 
 :::: {.qpage}
 ::: {.qstep}
@@ -572,13 +692,13 @@ family_support    0.097      0.132   0.735    0.462
 - **Stepwise:** let the computer choose by AIC. **Watch out:** it capitalizes on chance; avoid it for testing ideas.
 :::
 ::: {.qnext}
-Next: a worked example with two models, one with condition and one adding stigma.
+Next: a worked example that builds the model in two steps, condition first and then stigma and family support.
 :::
 ::::
 
 <details class="check"><summary>A predictor has b = 20 and z = 0.1. Should you conclude it doesn't matter?</summary><div>Not necessarily: very large coefficients inflate the standard error and shrink z. Check with a likelihood-ratio test (and look for separation).</div></details>
 
-## Page 7: A worked example: model 1 and model 2
+## Page 9: A worked example: model 1 and model 2
 
 :::: {.qpage}
 ::: {.qstep}
@@ -647,126 +767,11 @@ family_support 1.10  0.85   1.43
 - **Did model 2 help?** Yes: the likelihood-ratio test showed a significant improvement (χ²(2) = 6.91, p-value = .032).
 :::
 ::: {.qnext}
-Next: turning those coefficients into chances you can tell people, comparing the two groups.
+Next: the assumptions and pitfalls of logistic regression.
 :::
 ::::
 
 <details class="check"><summary>The odds ratio for a predictor is 0.70 with a 95% CI of 0.55 to 0.89. Interpret it.</summary><div>Each one-unit increase multiplies the odds of "yes" by 0.70 (30% lower odds), and the interval excludes 1, so the effect is significant.</div></details>
-
-## Page 8: Comparing two groups
-
-:::: {.qpage}
-::: {.qstep}
-**Ana** goes to a CRMHL school; **Leo** goes to a control school. Same stigma (3), same family support.
-
-**What R gives you first:** `conditionCRMHL` = **0.64** in log odds.
-
-- **What this means:** plus, so CRMHL students are more likely to seek help. Control is the **reference group**, so the number compares CRMHL **with** control.
-:::
-
-::: {.qstep}
-**Then translate to odds:** e^0.64^ = **1.90**.
-
-- **What this means:** Ana's odds are Leo's odds **× 1.90**, about 90% higher, and that gives her the higher chance:
-
-
-
-![](figures/ch23-o16_p5-1.png)
-
-
-
-:::
-
-::: {.qstep}
-**Finally, translate to chances:** **24%** for Leo versus **37%** for Ana.
-
-- **Why it helps:** this is the version people understand.
-- **Watch out:** an odds ratio of 1.90 does **not** mean "1.9 times as likely." Ana's chance is about 1.6 times Leo's.
-:::
-
-::: {.qread}
-
-
-```{.output}
-                 OR 2.5 % 97.5 %
-(Intercept)    0.55  0.15   2.01
-conditionCRMHL 1.90  1.32   2.74
-stigma_pre     0.74  0.58   0.96
-family_support 1.10  0.85   1.43
-```
-
-
-
-| R says | In plain English |
-|---|---|
-| (Intercept) 0.55 | Odds for the reference student (control, all numbers 0). Not interpreted on its own. |
-| conditionCRMHL 1.90 [1.32, 2.74] | CRMHL students' odds of seeking help were 1.90 times control students', about 90% higher. The CI misses 1. |
-| stigma_pre 0.74 [0.58, 0.96] | Each extra point of baseline stigma multiplied the odds by 0.74: 26% lower. |
-| family_support 1.10 [0.85, 1.43] | The CI crosses 1: no clear effect. |
-| predicted chances (from `predict()`) | A typical control student: 24%; a typical CRMHL student: 37%. |
-
-**In APA 7:**
-
-> Holding baseline stigma and family support constant, students in CRMHL schools had higher odds of seeking help than students in control schools, OR = 1.90, 95% CI [1.32, 2.74], *p* < .001, and each one-point increase in baseline stigma lowered the odds, OR = 0.74, 95% CI [0.58, 0.96], *p* = .021. For a typical student, the predicted probability of seeking help was 24% in control schools and 37% in CRMHL schools.
-:::
-
-
-
-::: {.qback}
-CRMHL multiplies the odds by 1.90: 24% vs 37% chance for a typical student.
-:::
-
-::: {.qnext}
-We have odds ratios. Next: are they real?
-:::
-::::
-
-<details class="check"><summary>If R had used CRMHL as the reference group, would the odds ratio be bigger or smaller than 1?</summary><div>Smaller: 1 ÷ 1.90 = 0.53. Control students' odds would be 0.53 times CRMHL students' odds. Same finding, told from the other side.</div></details>
-
-## Page 9: Is the effect real?
-
-:::: {.qpage}
-::: {.qstep}
-Each odds ratio comes with a **95% confidence interval**: the range of odds ratios that fit the data. The key number is **1**.
-
-- **What 1 means:** "no difference": the odds are multiplied by 1, so they don't change.
-:::
-
-::: {.qstep}
-- **If the interval doesn't touch 1:** the effect is statistically significant (p-value below .05).
-- **If it crosses 1:** the data can't tell "more likely" from "less likely." 
-
-
-
-![](figures/ch23-o16_p6-1.png)
-
-
-
-:::
-
-
-::: {.qstep}
-Here CRMHL ([1.32, 2.74]) and stigma ([0.58, 0.96]) miss 1. Family support ([0.85, 1.43]) crosses 1.
-
-- **What this means:** the program and stigma clearly matter; we can't say family support does once the other two are in the model.
-:::
-
-::: {.qnote}
-**Two more tests you'll see:** each coefficient's `z value` and `Pr(>|z|)` in `summary()` test the same question as the CI (confidence interval). And `anova(small_model, big_model, test = "Chisq")` (a likelihood-ratio test) asks whether adding predictors improves the model. Logistic regression has no true *R*²; "pseudo-*R*²" values are rough guides only.
-:::
-
-
-
-::: {.qback}
-The CRMHL and stigma odds ratios have CIs that miss 1; family support's doesn't.
-:::
-
-::: {.qnext}
-The effects are real. Next: the assumptions and pitfalls of logistic regression.
-:::
-::::
-
-<details class="check"><summary>An odds ratio is 1.40 with 95% CI (confidence interval) [0.90, 2.18]. Is it significant?</summary><div>No: the interval includes 1, so the data are consistent with no difference.</div></details>
 
 ## Page 10: Assumptions and things that can go wrong
 
@@ -1140,7 +1145,7 @@ Here's what each part does:
 
 - `anova(smaller, bigger, test = "Chisq")` runs a likelihood-ratio test: do stigma and family support improve on condition alone?
 - `predict(fit, type = "response")` gives every student's chance; `p >= 0.3` flags those at or above 30%, and `as.integer()` turns TRUE/FALSE into 1/0.
-- `table()` crosses the flags with what really happened: the confusion matrix from Page 8.
+- `table()` crosses the flags with what really happened: the confusion matrix from Page 12.
 :::
 
 ## Reading the output and writing it in APA 7

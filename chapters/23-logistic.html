@@ -530,7 +530,7 @@ Show me why adding on the log-odds scale turns into multiplying the odds
 <p>Each extra point of baseline stigma lowers the odds by about 26%.</p>
 </div>
 <div class="qnext">
-<p>We can read one coefficient. Next: how to judge the whole logistic model, since <span class="gl" tabindex="0" role="button" data-t="R²" data-d="The share of the outcome&#x27;s differences that the model explains, from 0 to 1 (0% to 100%).">R²</span> works differently here.</p>
+<p>We can read one coefficient on three scales. Next: the same reading for our main question, CRMHL vs control.</p>
 </div>
 </div>
 <details class="check">
@@ -541,151 +541,7 @@ The stigma odds ratio is 0.74. What happens to the odds for 1 point more stigma?
 1 point: odds × 0.74 (26% lower). 2 points: multiply twice, 0.74 × 0.74 = 0.55 (45% lower), not 52%.
 </div>
 </details>
-<h2 id="page-5-assessing-the-model-log-likelihood-deviance-r²-and-information-criteria"><span class="secno">23.5</span> Page 5: Assessing the model: log-likelihood, deviance, R² and information criteria<a class="hlink" href="#page-5-assessing-the-model-log-likelihood-deviance-r²-and-information-criteria" aria-label="Link to this section">#</a></h2>
-<div class="qwords">
-<p><strong>New words on this page</strong></p>
-<ul>
-<li><strong>Log-likelihood / deviance:</strong> Measures of how badly a model fits; smaller deviance = better fit.</li>
-<li><strong>Likelihood-ratio test:</strong> A test comparing a simpler and a bigger model: does the extra part improve the fit by more than chance?</li>
-</ul>
-</div>
-<div class="qpage">
-<div class="qstep">
-<p><strong>Where we are.</strong> We can read single coefficients. Now: how good is the whole model? In ordinary regression, fit is judged by squared misses. Logistic regression uses <strong>likelihood</strong> instead: how probable the actual yes/no answers are under the model.</p>
-<p><strong>A tiny example.</strong> The model gives student A a 70% chance of seeking help, and A did seek help: the model gave A’s real answer a probability of 0.7. It gives student B a 20% chance, and B didn’t: the probability of B’s real answer is 0.8. A good model gives high probabilities to what actually happened.</p>
-<ul>
-<li><strong>Think of it like…</strong> a weather forecaster’s track record: one who said “90% rain” on the days it rained, and “10% rain” on dry days, earns a high likelihood.</li>
-<li><strong>The log-likelihood</strong> (LL) adds up the log of the probability the model gave each student’s actual answer. It’s always negative; <strong>closer to 0 = better fit</strong>. Ours: −342.3.</li>
-<li><strong>The deviance</strong> = −2 × LL = 684.5. <strong>What this means:</strong> the logistic version of “leftover misses”: smaller = better.</li>
-</ul>
-</div>
-<div class="qstep">
-<p><strong>Comparing models with the deviance.</strong> <code>m0</code> has no predictors (it gives everyone the same chance), <code>m1</code> adds condition, and <code>fit</code> adds stigma and family support too. The drop in deviance from a simpler model to a fuller one follows a χ² <span class="gl" tabindex="0" role="button" data-t="Distribution" data-d="The pattern of all the values: which ones are common and which are rare, often drawn as a histogram.">distribution</span> (the <strong>likelihood-ratio test</strong>):</p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(m0, m1, fit, <span class="at">test =</span> <span class="st">&quot;Chisq&quot;</span>)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>Analysis of Deviance Table
-
-Model 1: sought_help ~ 1
-Model 2: sought_help ~ condition
-Model 3: sought_help ~ condition + stigma_pre + family_support
-  Resid. Df Resid. Dev Df Deviance  Pr(&gt;Chi)    
-1       563     704.86                          
-2       562     691.43  1  13.4253 0.0002483 ***
-3       560     684.53  2   6.9064 0.0316450 *  
----
-Signif. codes:  
-0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
-<ul>
-<li><strong>What this means:</strong> condition alone improves on no predictors (χ²(1) = 13.43, <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> &lt; .001), and adding stigma and family support improves it again (χ²(2) = 6.91, p-value = .032).</li>
-</ul>
-</div>
-<div class="qstep">
-<p><strong>R and R² for logistic regression.</strong> There’s no single R²; three common versions:</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">r2s</span>(fit), <span class="dv">3</span>)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>   HL    CS    NK 
-0.029 0.035 0.050 </code></pre>
-<p><strong>Reading the code:</strong> <code>r2s()</code> is a small function defined (hidden) at the top of this page that calculates the three versions from the model’s deviances.</p>
-<ul>
-<li><strong>Hosmer–Lemeshow R²<sub>L</sub>:</strong> the share of the deviance removed. <strong>Cox–Snell:</strong> never reaches 1, even for a perfect model. <strong>Nagelkerke:</strong> Cox–Snell rescaled to reach 1.</li>
-<li><strong>What this means:</strong> all are small (Nagelkerke 0.05): the predictors are real but explain only a little of who sought help. That’s common for behaviors with many causes.</li>
-</ul>
-</div>
-<div class="qstep">
-<p><strong>Information criteria.</strong> <strong>AIC</strong> and <strong>BIC</strong> penalize extra predictors; smaller is better, and only differences between models on the same data matter. Model with condition only: <span class="gl" tabindex="0" role="button" data-t="AIC and BIC" data-d="Fit scores that reward good fit but penalize extra complexity; smaller is better.">AIC</span> = 695.4; full model: AIC = 692.5. <strong>What this means:</strong> AIC prefers the full model; BIC, which penalizes extra predictors more, slightly prefers the simpler one (704.1 vs 709.9).</p>
-</div>
-<div class="qnext">
-<p>The model fits better than nothing. Next: testing each predictor, and the ways to choose predictors.</p>
-</div>
-</div>
-<details class="check">
-<summary>
-Model A has deviance 640 and model B (one extra predictor) has deviance 630. How do you test whether B is better?
-</summary>
-<div>
-A likelihood-ratio test: the drop of 10 is compared with a χ² distribution with 1 df (p &lt; .01).
-</div>
-</details>
-<h2 id="page-6-assessing-each-predictor-the-z-statistic-and-methods-of-logistic-regression"><span class="secno">23.6</span> Page 6: Assessing each predictor: the z-statistic, and methods of logistic regression<a class="hlink" href="#page-6-assessing-each-predictor-the-z-statistic-and-methods-of-logistic-regression" aria-label="Link to this section">#</a></h2>
-<div class="qpage">
-<div class="qstep">
-<p><strong>The z-statistic</strong> (also called the Wald statistic) tests whether each predictor’s coefficient differs from 0: z = b ÷ SE. It’s the logistic version of the <span class="gl" tabindex="0" role="button" data-t="t-test" data-d="A test that compares two means (or one mean with a fixed number).">t-test</span> value in ordinary regression: the coefficient divided by its typical wobble (<span class="gl" tabindex="0" role="button" data-t="Standard error (SE)" data-d="How much an estimate would wobble from sample to sample: its typical error.">standard error</span>).</p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">coef</span>(<span class="fu">summary</span>(fit)), <span class="dv">3</span>)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>               Estimate Std. Error z value Pr(&gt;|z|)
-(Intercept)      -0.600      0.661  -0.907    0.364
-conditionCRMHL    0.643      0.186   3.458    0.001
-stigma_pre       -0.299      0.129  -2.314    0.021
-family_support    0.097      0.132   0.735    0.462</code></pre>
-<p><strong>Reading the output:</strong> <code>Estimate</code> is each coefficient (on the log-odds scale), <code>Std. Error</code> its standard error, <code>z value</code> the z-statistic and <code>Pr(&gt;|z|)</code> the p-value.</p>
-<ul>
-<li><strong>What this means:</strong> condition (z = 3.46) and stigma (z = −2.31) are <span class="gl" tabindex="0" role="button" data-t="Statistically significant" data-d="The p-value is below the cut-off (usually .05), so luck alone is an unlikely explanation. It doesn&#x27;t mean big or important.">significant</span>; family support (z = 0.73) is not.</li>
-<li><strong>Watch out:</strong> when a coefficient is very large, its SE inflates and z becomes too <strong>small</strong> (a known flaw). If in doubt, test that predictor with a likelihood-ratio test (previous page), which is more trustworthy.</li>
-</ul>
-</div>
-<div class="qstep">
-<p><strong>Methods of logistic regression.</strong> As in linear regression (Chapter 6):</p>
-<ul>
-<li><strong>Forced entry:</strong> all predictors at once, chosen by theory. A good default.</li>
-<li><strong>Hierarchical:</strong> add predictors in blocks by theory (condition first, then stigma and family support), comparing models with likelihood-ratio tests.</li>
-<li><strong>Stepwise:</strong> let the computer choose by AIC. <strong>Watch out:</strong> it capitalizes on chance; avoid it for testing ideas.</li>
-</ul>
-</div>
-<div class="qnext">
-<p>Next: a worked example with two models, one with condition and one adding stigma.</p>
-</div>
-</div>
-<details class="check">
-<summary>
-A predictor has b = 20 and z = 0.1. Should you conclude it doesn’t matter?
-</summary>
-<div>
-Not necessarily: very large coefficients inflate the standard error and shrink z. Check with a likelihood-ratio test (and look for separation).
-</div>
-</details>
-<h2 id="page-7-a-worked-example-model-1-and-model-2"><span class="secno">23.7</span> Page 7: A worked example: model 1 and model 2<a class="hlink" href="#page-7-a-worked-example-model-1-and-model-2" aria-label="Link to this section">#</a></h2>
-<div class="qpage">
-<div class="qstep">
-<p><strong>Preparing the data:</strong> the outcome must be coded 0/1 (or a factor whose <strong>second</strong> level is “yes”); predictors can be numbers or factors. Our outcome: <code>sought_help</code> (1 = yes).</p>
-<p><strong>Model 1: intervention only.</strong> <code>summary(m1)$coefficients</code> shows the coefficients on the log-odds scale; <code>exp(coef(m1))</code> converts them to <strong>odds ratios</strong> (<code>exp()</code> undoes the log, Chapter 23 Page 3):</p>
-<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(m1)<span class="sc">$</span>coefficients</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>                 Estimate Std. Error   z value
-(Intercept)    -1.1224798  0.1385991 -8.098754
-conditionCRMHL  0.6696685  0.1846103  3.627471
-                   Pr(&gt;|z|)
-(Intercept)    5.552493e-16
-conditionCRMHL 2.862104e-04</code></pre>
-<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(<span class="fu">coef</span>(m1))</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>   (Intercept) conditionCRMHL 
-     0.3254717      1.9535897 </code></pre>
-<ul>
-<li><strong>What this means:</strong> CRMHL students’ odds of seeking help were 1.95 times control students’ odds. Converted to chances: 39% vs 25%.</li>
-</ul>
-</div>
-<div class="qstep">
-<p><strong>Model 2: intervention plus stigma and family support.</strong> The code puts each odds ratio (<code>OR</code>) next to its 95% <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span>. <code>cbind()</code> joins the columns, and <code>confint.default()</code> gives the intervals on the log-odds scale, which <code>exp()</code> converts:</p>
-<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cbind</span>(<span class="at">OR =</span> <span class="fu">exp</span>(<span class="fu">coef</span>(fit)), <span class="fu">exp</span>(<span class="fu">confint.default</span>(fit))), <span class="dv">2</span>)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>                 OR 2.5 % 97.5 %
-(Intercept)    0.55  0.15   2.01
-conditionCRMHL 1.90  1.32   2.74
-stigma_pre     0.74  0.58   0.96
-family_support 1.10  0.85   1.43</code></pre>
-<ul>
-<li><strong>How to read an odds ratio:</strong> 1 = no effect; above 1 = higher odds (1.5 = 50% higher); below 1 = lower odds (0.74 = 26% lower).</li>
-<li><strong>What this means:</strong> holding the other predictors constant, CRMHL raises the odds by about 90%, each extra point of starting stigma lowers them by about 26%, and family support makes no clear difference (its interval includes 1).</li>
-<li><strong>Did model 2 help?</strong> Yes: the likelihood-ratio test showed a significant improvement (χ²(2) = 6.91, p-value = .032).</li>
-</ul>
-</div>
-<div class="qnext">
-<p>Next: turning those coefficients into chances you can tell people, comparing the two groups.</p>
-</div>
-</div>
-<details class="check">
-<summary>
-The odds ratio for a predictor is 0.70 with a 95% CI of 0.55 to 0.89. Interpret it.
-</summary>
-<div>
-Each one-unit increase multiplies the odds of “yes” by 0.70 (30% lower odds), and the interval excludes 1, so the effect is significant.
-</div>
-</details>
-<h2 id="page-8-comparing-two-groups"><span class="secno">23.8</span> Page 8: Comparing two groups<a class="hlink" href="#page-8-comparing-two-groups" aria-label="Link to this section">#</a></h2>
+<h2 id="page-5-comparing-two-groups"><span class="secno">23.5</span> Page 5: Comparing two groups<a class="hlink" href="#page-5-comparing-two-groups" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
 <p><strong>Ana</strong> goes to a CRMHL school; <strong>Leo</strong> goes to a control school. Same stigma (3), same family support.</p>
@@ -757,7 +613,7 @@ family_support 1.10  0.85   1.43</code></pre>
 <p>CRMHL multiplies the odds by 1.90: 24% vs 37% chance for a typical student.</p>
 </div>
 <div class="qnext">
-<p>We have odds ratios. Next: are they real?</p>
+<p>We have odds ratios. Next: are they real, or could they be luck?</p>
 </div>
 </div>
 <details class="check">
@@ -768,7 +624,13 @@ If R had used CRMHL as the reference group, would the odds ratio be bigger or sm
 Smaller: 1 ÷ 1.90 = 0.53. Control students’ odds would be 0.53 times CRMHL students’ odds. Same finding, told from the other side.
 </div>
 </details>
-<h2 id="page-9-is-the-effect-real"><span class="secno">23.9</span> Page 9: Is the effect real?<a class="hlink" href="#page-9-is-the-effect-real" aria-label="Link to this section">#</a></h2>
+<h2 id="page-6-is-the-effect-real"><span class="secno">23.6</span> Page 6: Is the effect real?<a class="hlink" href="#page-6-is-the-effect-real" aria-label="Link to this section">#</a></h2>
+<div class="qwords">
+<p><strong>New words on this page</strong></p>
+<ul>
+<li><strong>Likelihood-ratio test:</strong> A test comparing a simpler and a bigger model: does the extra part improve the fit by more than chance?</li>
+</ul>
+</div>
 <div class="qpage">
 <div class="qstep">
 <p>Each odds ratio comes with a <strong>95% confidence interval</strong>: the range of odds ratios that fit the data. The key number is <strong>1</strong>.</p>
@@ -778,7 +640,7 @@ Smaller: 1 ÷ 1.90 = 0.53. Control students’ odds would be 0.53 times CRMHL st
 </div>
 <div class="qstep">
 <ul>
-<li><strong>If the interval doesn’t touch 1:</strong> the effect is statistically significant (p-value below .05).</li>
+<li><strong>If the interval doesn’t touch 1:</strong> the effect is <span class="gl" tabindex="0" role="button" data-t="Statistically significant" data-d="The p-value is below the cut-off (usually .05), so luck alone is an unlikely explanation. It doesn&#x27;t mean big or important.">statistically significant</span> (<span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> below .05).</li>
 <li><strong>If it crosses 1:</strong> the data can’t tell “more likely” from “less likely.”</li>
 </ul>
 <p><img loading="lazy" src="../figures/ch23-o16_p6-1.png" /></p>
@@ -790,13 +652,13 @@ Smaller: 1 ÷ 1.90 = 0.53. Control students’ odds would be 0.53 times CRMHL st
 </ul>
 </div>
 <div class="qnote">
-<p><strong>Two more tests you’ll see:</strong> each coefficient’s <code>z value</code> and <code>Pr(&gt;|z|)</code> in <code>summary()</code> test the same question as the CI (confidence interval). And <code>anova(small_model, big_model, test = "Chisq")</code> (a likelihood-ratio test) asks whether adding predictors improves the model. Logistic regression has no true <em>R</em>²; “pseudo-<em>R</em>²” values are rough guides only.</p>
+<p><strong>Two more tests you’ll see:</strong> each coefficient’s <code>z value</code> and <code>Pr(&gt;|z|)</code> in <code>summary()</code> test the same question as the CI (<span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span>). And <code>anova(small_model, big_model, test = "Chisq")</code> (a likelihood-ratio test) asks whether adding predictors improves the model. Logistic regression has no true <em>R</em>²; “pseudo-<em>R</em>²” values are rough guides only.</p>
 </div>
 <div class="qback">
 <p>The CRMHL and stigma odds ratios have CIs that miss 1; family support’s doesn’t.</p>
 </div>
 <div class="qnext">
-<p>The effects are real. Next: the <span class="gl" tabindex="0" role="button" data-t="Assumption" data-d="A condition a test needs to be true (like roughly normal data) for its p-value to be trustworthy.">assumptions</span> and pitfalls of logistic regression.</p>
+<p>The effects are real. Next: how good is the <strong>whole</strong> model? <span class="gl" tabindex="0" role="button" data-t="R²" data-d="The share of the outcome&#x27;s differences that the model explains, from 0 to 1 (0% to 100%).">R²</span> works differently in logistic regression.</p>
 </div>
 </div>
 <details class="check">
@@ -805,6 +667,149 @@ An odds ratio is 1.40 with 95% CI (confidence interval) [0.90, 2.18]. Is it sign
 </summary>
 <div>
 No: the interval includes 1, so the data are consistent with no difference.
+</div>
+</details>
+<h2 id="page-7-assessing-the-model-log-likelihood-deviance-r²-and-information-criteria"><span class="secno">23.7</span> Page 7: Assessing the model: log-likelihood, deviance, R² and information criteria<a class="hlink" href="#page-7-assessing-the-model-log-likelihood-deviance-r²-and-information-criteria" aria-label="Link to this section">#</a></h2>
+<div class="qwords">
+<p><strong>New words on this page</strong></p>
+<ul>
+<li><strong>Log-likelihood / deviance:</strong> Measures of how badly a model fits; smaller deviance = better fit.</li>
+</ul>
+</div>
+<div class="qpage">
+<div class="qstep">
+<p><strong>Where we are.</strong> We can read single coefficients. Now: how good is the whole model? In ordinary regression, fit is judged by squared misses. Logistic regression uses <strong>likelihood</strong> instead: how probable the actual yes/no answers are under the model.</p>
+<p><strong>A tiny example.</strong> The model gives student A a 70% chance of seeking help, and A did seek help: the model gave A’s real answer a probability of 0.7. It gives student B a 20% chance, and B didn’t: the probability of B’s real answer is 0.8. A good model gives high probabilities to what actually happened.</p>
+<ul>
+<li><strong>Think of it like…</strong> a weather forecaster’s track record: one who said “90% rain” on the days it rained, and “10% rain” on dry days, earns a high likelihood.</li>
+<li><strong>The log-likelihood</strong> (LL) adds up the log of the probability the model gave each student’s actual answer. It’s always negative; <strong>closer to 0 = better fit</strong>. Ours: −342.3.</li>
+<li><strong>The deviance</strong> = −2 × LL = 684.5. <strong>What this means:</strong> the logistic version of “leftover misses”: smaller = better.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Comparing models with the deviance.</strong> <code>m0</code> has no predictors (it gives everyone the same chance), <code>m1</code> adds condition, and <code>fit</code> adds stigma and family support too. The drop in deviance from a simpler model to a fuller one follows a χ² <span class="gl" tabindex="0" role="button" data-t="Distribution" data-d="The pattern of all the values: which ones are common and which are rare, often drawn as a histogram.">distribution</span> (the <strong>likelihood-ratio test</strong>):</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(m0, m1, fit, <span class="at">test =</span> <span class="st">&quot;Chisq&quot;</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>Analysis of Deviance Table
+
+Model 1: sought_help ~ 1
+Model 2: sought_help ~ condition
+Model 3: sought_help ~ condition + stigma_pre + family_support
+  Resid. Df Resid. Dev Df Deviance  Pr(&gt;Chi)    
+1       563     704.86                          
+2       562     691.43  1  13.4253 0.0002483 ***
+3       560     684.53  2   6.9064 0.0316450 *  
+---
+Signif. codes:  
+0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<ul>
+<li><strong>What this means:</strong> condition alone improves on no predictors (χ²(1) = 13.43, p-value &lt; .001), and adding stigma and family support improves it again (χ²(2) = 6.91, p-value = .032).</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>R and R² for logistic regression.</strong> There’s no single R²; three common versions:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">r2s</span>(fit), <span class="dv">3</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>   HL    CS    NK 
+0.029 0.035 0.050 </code></pre>
+<p><strong>Reading the code:</strong> <code>r2s()</code> is a small function defined (hidden) at the top of this page that calculates the three versions from the model’s deviances.</p>
+<ul>
+<li><strong>Hosmer–Lemeshow R²<sub>L</sub>:</strong> the share of the deviance removed. <strong>Cox–Snell:</strong> never reaches 1, even for a perfect model. <strong>Nagelkerke:</strong> Cox–Snell rescaled to reach 1.</li>
+<li><strong>What this means:</strong> all are small (Nagelkerke 0.05): the predictors are real but explain only a little of who sought help. That’s common for behaviors with many causes.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Information criteria.</strong> <strong>AIC</strong> and <strong>BIC</strong> penalize extra predictors; smaller is better, and only differences between models on the same data matter. Model with condition only: <span class="gl" tabindex="0" role="button" data-t="AIC and BIC" data-d="Fit scores that reward good fit but penalize extra complexity; smaller is better.">AIC</span> = 695.4; full model: AIC = 692.5. <strong>What this means:</strong> AIC prefers the full model; BIC, which penalizes extra predictors more, slightly prefers the simpler one (704.1 vs 709.9).</p>
+</div>
+<div class="qnext">
+<p>The model fits better than no model. Next: more on testing each predictor, and on choosing which predictors to include.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+Model A has deviance 640 and model B (one extra predictor) has deviance 630. How do you test whether B is better?
+</summary>
+<div>
+A likelihood-ratio test: the drop of 10 is compared with a χ² distribution with 1 df (p &lt; .01).
+</div>
+</details>
+<h2 id="page-8-assessing-each-predictor-the-z-statistic-and-methods-of-logistic-regression"><span class="secno">23.8</span> Page 8: Assessing each predictor: the z-statistic, and methods of logistic regression<a class="hlink" href="#page-8-assessing-each-predictor-the-z-statistic-and-methods-of-logistic-regression" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p><strong>The z-statistic</strong> (also called the Wald statistic) tests whether each predictor’s coefficient differs from 0: z = b ÷ SE. It’s the logistic version of the <span class="gl" tabindex="0" role="button" data-t="t-test" data-d="A test that compares two means (or one mean with a fixed number).">t-test</span> value in ordinary regression: the coefficient divided by its typical wobble (<span class="gl" tabindex="0" role="button" data-t="Standard error (SE)" data-d="How much an estimate would wobble from sample to sample: its typical error.">standard error</span>).</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">coef</span>(<span class="fu">summary</span>(fit)), <span class="dv">3</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>               Estimate Std. Error z value Pr(&gt;|z|)
+(Intercept)      -0.600      0.661  -0.907    0.364
+conditionCRMHL    0.643      0.186   3.458    0.001
+stigma_pre       -0.299      0.129  -2.314    0.021
+family_support    0.097      0.132   0.735    0.462</code></pre>
+<p><strong>Reading the output:</strong> <code>Estimate</code> is each coefficient (on the log-odds scale), <code>Std. Error</code> its standard error, <code>z value</code> the z-statistic and <code>Pr(&gt;|z|)</code> the p-value.</p>
+<ul>
+<li><strong>What this means:</strong> condition (z = 3.46) and stigma (z = −2.31) are significant; family support (z = 0.73) is not.</li>
+<li><strong>Watch out:</strong> when a coefficient is very large, its SE inflates and z becomes too <strong>small</strong> (a known flaw). If in doubt, test that predictor with a likelihood-ratio test (previous page), which is more trustworthy.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Methods of logistic regression.</strong> As in linear regression (Chapter 6):</p>
+<ul>
+<li><strong>Forced entry:</strong> all predictors at once, chosen by theory. A good default.</li>
+<li><strong>Hierarchical:</strong> add predictors in blocks by theory (condition first, then stigma and family support), comparing models with likelihood-ratio tests.</li>
+<li><strong>Stepwise:</strong> let the computer choose by AIC. <strong>Watch out:</strong> it capitalizes on chance; avoid it for testing ideas.</li>
+</ul>
+</div>
+<div class="qnext">
+<p>Next: a worked example that builds the model in two steps, condition first and then stigma and family support.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+A predictor has b = 20 and z = 0.1. Should you conclude it doesn’t matter?
+</summary>
+<div>
+Not necessarily: very large coefficients inflate the standard error and shrink z. Check with a likelihood-ratio test (and look for separation).
+</div>
+</details>
+<h2 id="page-9-a-worked-example-model-1-and-model-2"><span class="secno">23.9</span> Page 9: A worked example: model 1 and model 2<a class="hlink" href="#page-9-a-worked-example-model-1-and-model-2" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p><strong>Preparing the data:</strong> the outcome must be coded 0/1 (or a factor whose <strong>second</strong> level is “yes”); predictors can be numbers or factors. Our outcome: <code>sought_help</code> (1 = yes).</p>
+<p><strong>Model 1: intervention only.</strong> <code>summary(m1)$coefficients</code> shows the coefficients on the log-odds scale; <code>exp(coef(m1))</code> converts them to <strong>odds ratios</strong> (<code>exp()</code> undoes the log, Chapter 23 Page 3):</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(m1)<span class="sc">$</span>coefficients</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>                 Estimate Std. Error   z value
+(Intercept)    -1.1224798  0.1385991 -8.098754
+conditionCRMHL  0.6696685  0.1846103  3.627471
+                   Pr(&gt;|z|)
+(Intercept)    5.552493e-16
+conditionCRMHL 2.862104e-04</code></pre>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(<span class="fu">coef</span>(m1))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>   (Intercept) conditionCRMHL 
+     0.3254717      1.9535897 </code></pre>
+<ul>
+<li><strong>What this means:</strong> CRMHL students’ odds of seeking help were 1.95 times control students’ odds. Converted to chances: 39% vs 25%.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Model 2: intervention plus stigma and family support.</strong> The code puts each odds ratio (<code>OR</code>) next to its 95% confidence interval. <code>cbind()</code> joins the columns, and <code>confint.default()</code> gives the intervals on the log-odds scale, which <code>exp()</code> converts:</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cbind</span>(<span class="at">OR =</span> <span class="fu">exp</span>(<span class="fu">coef</span>(fit)), <span class="fu">exp</span>(<span class="fu">confint.default</span>(fit))), <span class="dv">2</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>                 OR 2.5 % 97.5 %
+(Intercept)    0.55  0.15   2.01
+conditionCRMHL 1.90  1.32   2.74
+stigma_pre     0.74  0.58   0.96
+family_support 1.10  0.85   1.43</code></pre>
+<ul>
+<li><strong>How to read an odds ratio:</strong> 1 = no effect; above 1 = higher odds (1.5 = 50% higher); below 1 = lower odds (0.74 = 26% lower).</li>
+<li><strong>What this means:</strong> holding the other predictors constant, CRMHL raises the odds by about 90%, each extra point of starting stigma lowers them by about 26%, and family support makes no clear difference (its interval includes 1).</li>
+<li><strong>Did model 2 help?</strong> Yes: the likelihood-ratio test showed a significant improvement (χ²(2) = 6.91, p-value = .032).</li>
+</ul>
+</div>
+<div class="qnext">
+<p>Next: the <span class="gl" tabindex="0" role="button" data-t="Assumption" data-d="A condition a test needs to be true (like roughly normal data) for its p-value to be trustworthy.">assumptions</span> and pitfalls of logistic regression.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+The odds ratio for a predictor is 0.70 with a 95% CI of 0.55 to 0.89. Interpret it.
+</summary>
+<div>
+Each one-unit increase multiplies the odds of “yes” by 0.70 (30% lower odds), and the interval excludes 1, so the effect is significant.
 </div>
 </details>
 <h2 id="page-10-assumptions-and-things-that-can-go-wrong"><span class="secno">23.10</span> Page 10: Assumptions and things that can go wrong<a class="hlink" href="#page-10-assumptions-and-things-that-can-go-wrong" aria-label="Link to this section">#</a></h2>
@@ -1099,7 +1104,7 @@ Flagged   0   1
 <ul>
 <li><code>anova(smaller, bigger, test = "Chisq")</code> runs a likelihood-ratio test: do stigma and family support improve on condition alone?</li>
 <li><code>predict(fit, type = "response")</code> gives every student’s chance; <code>p &gt;= 0.3</code> flags those at or above 30%, and <code>as.integer()</code> turns TRUE/FALSE into 1/0.</li>
-<li><code>table()</code> crosses the flags with what really happened: the confusion <span class="gl" tabindex="0" role="button" data-t="Matrix" data-d="A grid of numbers handled as one object, like a small spreadsheet.">matrix</span> from Page 8.</li>
+<li><code>table()</code> crosses the flags with what really happened: the confusion <span class="gl" tabindex="0" role="button" data-t="Matrix" data-d="A grid of numbers handled as one object, like a small spreadsheet.">matrix</span> from Page 12.</li>
 </ul>
 </div>
 <h2 id="reading-the-output-and-writing-it-in-apa-7"><span class="secno">23.16</span> Reading the output and writing it in APA 7<a class="hlink" href="#reading-the-output-and-writing-it-in-apa-7" aria-label="Link to this section">#</a></h2>
@@ -1281,7 +1286,7 @@ Number of Fisher Scoring iterations: 4</code></pre>
 </div>
 <h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Logistic regression</dt><dd>Regression for a yes/no outcome, modelling the log-odds.</dd></div><div><dt>Odds</dt><dd>p / (1 − p): the chance of yes compared with the chance of no.</dd></div><div><dt>Log-odds (logit)</dt><dd>The natural log of the odds; can be any number.</dd></div><div><dt>Odds ratio (OR)</dt><dd>exp(coefficient): how many times the odds multiply; 1 means no effect.</dd></div><div><dt>Risk ratio</dt><dd>One probability divided by another; not the same as an odds ratio.</dd></div><div><dt>Likelihood-ratio test</dt><dd>Compares nested logistic models (anova(..., test = 'Chisq')).</dd></div><div><dt>Threshold</dt><dd>The cutoff probability for predicting 'yes'.</dd></div><div><dt>Confusion matrix</dt><dd>A table of predictions against reality: TP, FP, FN, TN.</dd></div><div><dt>Recall (sensitivity)</dt><dd>TP / (TP + FN): the share of real cases you catch.</dd></div><div><dt>Precision</dt><dd>TP / (TP + FP): the share of flagged cases that are real.</dd></div><div><dt>Specificity</dt><dd>TN / (TN + FP): the share of non-cases correctly left alone.</dd></div><div><dt>ROC curve / AUC</dt><dd>Recall vs false-positive rate across all thresholds; AUC 0.5 = guessing, 1 = perfect.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>Convert p = 0.2 to odds.</summary><div>0.2 / 0.8 = 0.25.</div></details><details class="recall"><summary>What does exp(coefficient) give you?</summary><div>An odds ratio.</div></details><details class="recall"><summary>An OR of 0.5 for stigma means…?</summary><div>Each one-point increase in stigma halves the odds of the outcome.</div></details><details class="recall"><summary>Why can accuracy be misleading?</summary><div>If one outcome is rare, always predicting the common one looks accurate but finds nothing.</div></details><details class="recall"><summary>What happens to recall and precision when you lower the threshold?</summary><div>Recall goes up; precision usually goes down.</div></details><details class="recall"><summary>What does an AUC of 0.5 mean?</summary><div>The model does no better than a coin flip.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "A probability of 0.75 corresponds to odds of:", "o": ["0.75", "3", "4"], "a": 1, "w": "0.75 / 0.25 = 3, or 3 to 1."}, {"q": "\u03b2\u2081 = 0.69 for a predictor. The odds ratio is about:", "o": ["0.69", "1.69", "2"], "a": 2, "w": "e^0.69 \u2248 2, so each unit doubles the odds."}, {"q": "Which GLM fits the number of counseling visits per student?", "o": ["Logistic", "Poisson", "Linear with a normal outcome"], "a": 1, "w": "Counts are non-negative integers, which suits a Poisson (or negative binomial) model."}, {"q": "Lowering the threshold usually:", "o": ["Raises recall and lowers precision", "Raises both", "Lowers both"], "a": 0, "w": "More students are flagged: more true and more false positives."}, {"q": "An AUC of 0.5 means:", "o": ["Perfect ranking", "No better than random ranking", "50% accuracy"], "a": 1, "w": "The model is as likely to rank a negative above a positive as the reverse."}, {"q": "Why test a classifier on held-out data?", "o": ["To make it run faster", "Because training-data performance overstates how it will do on new cases", "It is required for AUC"], "a": 1, "w": "Models fit their own sample's noise."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Fit a logistic regression", "ask": "Model help-seeking by condition.", "task": "<p><code>glm()<\/code> with <code>family = binomial<\/code> fits logistic regression.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nfit <- glm(sought_help ~ condition, family = ___, data = survey)\nround(coef(fit), 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nfit <- glm(sought_help ~ condition, family = binomial, data = survey)\nround(coef(fit), 3)\n", "check": "\nif (!exists(\"fit\") || !inherits(fit, \"glm\") || fit$family$family != \"binomial\") \"Use family = binomial.\" else TRUE\n", "hint": "The family for yes/no outcomes is <code>binomial<\/code>.", "win": "The control coefficient is \u22120.67 on the log-odds scale."}, {"title": "Turn it into an odds ratio", "ask": "Say it in odds, please.", "task": "<p><code>exp()<\/code> undoes the log.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nfit <- glm(sought_help ~ condition, family = binomial, data = survey)\nor <- ___(coef(fit))\nround(or, 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nfit <- glm(sought_help ~ condition, family = binomial, data = survey)\nor <- exp(coef(fit))\nround(or, 3)\n", "check": "\nif (!exists(\"or\") || abs(or[[\"conditioncontrol\"]] - 0.5119) > 0.001) \"Exponentiate the coefficients with exp().\" else TRUE\n", "hint": "The inverse of the natural log is <code>exp()<\/code>.", "win": "Control students have about 0.51 times the odds of seeking help."}, {"title": "Back to probabilities", "ask": "What is the predicted chance of seeking help in each condition?", "task": "<p><code>predict(..., type = \"response\")<\/code> returns probabilities. Compare with the raw shares.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nfit <- glm(sought_help ~ condition, family = binomial, data = survey)\nprobs <- predict(fit, newdata = data.frame(condition = c(\"CRMHL\", \"control\")), type = \"___\")\nround(probs, 3)\nround(tapply(survey$sought_help, survey$condition, mean, na.rm = TRUE), 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nfit <- glm(sought_help ~ condition, family = binomial, data = survey)\nprobs <- predict(fit, newdata = data.frame(condition = c(\"CRMHL\", \"control\")), type = \"response\")\nround(probs, 3)\nround(tapply(survey$sought_help, survey$condition, mean, na.rm = TRUE), 3)\n", "check": "\nif (!exists(\"probs\") || abs(probs[1] - 110/283) > 1e-4) \"Use type = \\\"response\\\".\" else TRUE\n", "hint": "The probability scale is called <code>\"response\"<\/code>.", "win": "0.389 and 0.246, matching the raw shares exactly for a single-predictor model."}, {"title": "Build a confusion matrix", "ask": "Fit the model and cross-tabulate predictions with reality.", "task": "<p>Predict \"yes\" when the probability is at least 0.3, then make the table.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nd <- na.omit(survey[, c(\"sought_help\", \"condition\", \"stigma_pre\", \"family_support\")])\nfit <- glm(sought_help ~ condition + stigma_pre + family_support, family = binomial, data = d)\np <- predict(fit, type = \"response\")\npred <- as.integer(p >= ___)\ncm <- table(observed = d$sought_help, predicted = pred)\ncm\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nd <- na.omit(survey[, c(\"sought_help\", \"condition\", \"stigma_pre\", \"family_support\")])\nfit <- glm(sought_help ~ condition + stigma_pre + family_support, family = binomial, data = d)\np <- predict(fit, type = \"response\")\npred <- as.integer(p >= 0.3)\ncm <- table(observed = d$sought_help, predicted = pred)\ncm\n", "check": "\nif (!exists(\"pred\") || !exists(\"p\") || !identical(pred, as.integer(p >= 0.3))) \"Use a threshold of 0.3.\" else TRUE\n", "hint": "The threshold is 0.3.", "win": "Rows are reality, columns are predictions. The off-diagonal cells are the mistakes."}, {"title": "Precision and recall", "ask": "Of the students we flag, how many really seek help? And how many do we catch?", "task": "<p>Precision = TP / (TP + FP). Recall = TP / (TP + FN). Fill in the recall denominator.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nd <- na.omit(survey[, c(\"sought_help\", \"condition\", \"stigma_pre\", \"family_support\")])\nfit <- glm(sought_help ~ condition + stigma_pre + family_support, family = binomial, data = d)\npred <- as.integer(predict(fit, type = \"response\") >= 0.3)\nTP <- sum(pred == 1 & d$sought_help == 1); FP <- sum(pred == 1 & d$sought_help == 0)\nFN <- sum(pred == 0 & d$sought_help == 1)\nprecision <- TP / (TP + FP)\nrecall <- TP / (TP + ___)\nround(c(precision = precision, recall = recall), 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nd <- na.omit(survey[, c(\"sought_help\", \"condition\", \"stigma_pre\", \"family_support\")])\nfit <- glm(sought_help ~ condition + stigma_pre + family_support, family = binomial, data = d)\npred <- as.integer(predict(fit, type = \"response\") >= 0.3)\nTP <- sum(pred == 1 & d$sought_help == 1); FP <- sum(pred == 1 & d$sought_help == 0)\nFN <- sum(pred == 0 & d$sought_help == 1)\nprecision <- TP / (TP + FP)\nrecall <- TP / (TP + FN)\nround(c(precision = precision, recall = recall), 3)\n", "check": "\nif (!exists(\"recall\") || length(recall) != 1 || abs(recall - TP / (TP + FN)) > 1e-12) \"Recall divides by everyone who truly sought help: TP + FN.\" else TRUE\n", "hint": "Everyone who really sought help: caught (TP) plus missed (FN).", "win": "Now you can see both kinds of performance instead of one blurry accuracy number."}, {"title": "Move the threshold", "ask": "What happens to recall as the threshold drops?", "task": "<p>Compute recall for thresholds 0.5, 0.4, 0.3 and 0.2 in one go with <code>sapply()<\/code>.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nd <- na.omit(survey[, c(\"sought_help\", \"condition\", \"stigma_pre\", \"family_support\")])\nfit <- glm(sought_help ~ condition + stigma_pre + family_support, family = binomial, data = d)\np <- predict(fit, type = \"response\")\nths <- c(0.5, 0.4, 0.3, ___)\nrecalls <- sapply(ths, function(t) mean(p[d$sought_help == 1] >= t))\nround(rbind(threshold = ths, recall = recalls), 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nd <- na.omit(survey[, c(\"sought_help\", \"condition\", \"stigma_pre\", \"family_support\")])\nfit <- glm(sought_help ~ condition + stigma_pre + family_support, family = binomial, data = d)\np <- predict(fit, type = \"response\")\nths <- c(0.5, 0.4, 0.3, 0.2)\nrecalls <- sapply(ths, function(t) mean(p[d$sought_help == 1] >= t))\nround(rbind(threshold = ths, recall = recalls), 3)\n", "check": "\nif (!exists(\"recalls\") || length(recalls) != 4 || is.unsorted(recalls)) \"Add 0.2 as the fourth threshold.\" else TRUE\n", "hint": "The missing threshold is 0.2.", "win": "Recall climbs as the threshold drops. The price is more false alarms."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/22-factor-analysis.html"><span class="chev">‹</span><span><small>previous</small>22. Exploratory factor analysis and reliability</span></a><a class="right-next" href="../chapters/24-bias-causation.html"><span><small>next</small>24. Bias, confounding and causation</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-why-a-straight-line-fails">23.1 Page 1: Why a straight line fails</a></li><li><a href="#page-2-chance-and-odds">23.2 Page 2: Chance and odds</a></li><li><a href="#page-3-three-ways-to-say-the-same-thing">23.3 Page 3: Three ways to say the same thing</a></li><li><a href="#page-4-one-finding-three-steps">23.4 Page 4: One finding, three steps</a></li><li><a href="#page-5-assessing-the-model-log-likelihood-deviance-r²-and-information-criteria">23.5 Page 5: Assessing the model: log-likelihood, deviance, R² and information criteria</a></li><li><a href="#page-6-assessing-each-predictor-the-z-statistic-and-methods-of-logistic-regression">23.6 Page 6: Assessing each predictor: the z-statistic, and methods of logistic regression</a></li><li><a href="#page-7-a-worked-example-model-1-and-model-2">23.7 Page 7: A worked example: model 1 and model 2</a></li><li><a href="#page-8-comparing-two-groups">23.8 Page 8: Comparing two groups</a></li><li><a href="#page-9-is-the-effect-real">23.9 Page 9: Is the effect real?</a></li><li><a href="#page-10-assumptions-and-things-that-can-go-wrong">23.10 Page 10: Assumptions and things that can go wrong</a></li><li><a href="#page-11-casewise-diagnostics-and-effect-size">23.11 Page 11: Casewise diagnostics and effect size</a></li><li><a href="#page-12-from-chances-to-decisions">23.12 Page 12: From chances to decisions</a></li><li><a href="#page-13-how-to-report-logistic-regression">23.13 Page 13: How to report logistic regression</a></li><li><a href="#page-14-predicting-several-categories-multinomial-logistic-regression">23.14 Page 14: Predicting several categories: multinomial logistic regression</a></li><li><a href="#do-it-in-r">23.15 Do it in R</a></li><li><a href="#reading-the-output-and-writing-it-in-apa-7">23.16 Reading the output and writing it in APA 7</a><ul><li><a href="#reading-summaryglm">23.16.1 Reading summary(glm())</a></li><li><a href="#an-apa-logistic-regression-table">23.16.2 An APA logistic regression table</a></li><li><a href="#practice">23.16.3 Practice</a></li><li><a href="#sources-for-this-section">23.16.4 Sources for this section</a></li></ul></li><li><a href="#summary">23.17 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-why-a-straight-line-fails">23.1 Page 1: Why a straight line fails</a></li><li><a href="#page-2-chance-and-odds">23.2 Page 2: Chance and odds</a></li><li><a href="#page-3-three-ways-to-say-the-same-thing">23.3 Page 3: Three ways to say the same thing</a></li><li><a href="#page-4-one-finding-three-steps">23.4 Page 4: One finding, three steps</a></li><li><a href="#page-5-comparing-two-groups">23.5 Page 5: Comparing two groups</a></li><li><a href="#page-6-is-the-effect-real">23.6 Page 6: Is the effect real?</a></li><li><a href="#page-7-assessing-the-model-log-likelihood-deviance-r²-and-information-criteria">23.7 Page 7: Assessing the model: log-likelihood, deviance, R² and information criteria</a></li><li><a href="#page-8-assessing-each-predictor-the-z-statistic-and-methods-of-logistic-regression">23.8 Page 8: Assessing each predictor: the z-statistic, and methods of logistic regression</a></li><li><a href="#page-9-a-worked-example-model-1-and-model-2">23.9 Page 9: A worked example: model 1 and model 2</a></li><li><a href="#page-10-assumptions-and-things-that-can-go-wrong">23.10 Page 10: Assumptions and things that can go wrong</a></li><li><a href="#page-11-casewise-diagnostics-and-effect-size">23.11 Page 11: Casewise diagnostics and effect size</a></li><li><a href="#page-12-from-chances-to-decisions">23.12 Page 12: From chances to decisions</a></li><li><a href="#page-13-how-to-report-logistic-regression">23.13 Page 13: How to report logistic regression</a></li><li><a href="#page-14-predicting-several-categories-multinomial-logistic-regression">23.14 Page 14: Predicting several categories: multinomial logistic regression</a></li><li><a href="#do-it-in-r">23.15 Do it in R</a></li><li><a href="#reading-the-output-and-writing-it-in-apa-7">23.16 Reading the output and writing it in APA 7</a><ul><li><a href="#reading-summaryglm">23.16.1 Reading summary(glm())</a></li><li><a href="#an-apa-logistic-regression-table">23.16.2 An APA logistic regression table</a></li><li><a href="#practice">23.16.3 Practice</a></li><li><a href="#sources-for-this-section">23.16.4 Sources for this section</a></li></ul></li><li><a href="#summary">23.17 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>

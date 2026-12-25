@@ -76,66 +76,13 @@ ggplot(l16, aes(time, stigma, group = 1)) + stat_summary(fun = mean, geom = "lin
 - **What this means:** stigma dropped after the program and rose only slightly by the follow-up. (These error bars include differences between students, so they overstate the uncertainty; see Chapter 12.)
 :::
 ::: {.qnext}
-Measuring the same students repeatedly gives more power, but needs one extra assumption. Next: that assumption, sphericity.
+Measuring the same students repeatedly lets us remove the differences between students. Next: how the ANOVA does that, step by step with a tiny example.
 :::
 ::::
 
 <details class="check"><summary>30 students are each measured at 4 times. How many rows does the long-format data have?</summary><div>30 × 4 = 120.</div></details>
 
-## Page 2: The assumption of sphericity
-
-::: {.qwords}
-**New words on this page**
-
-- **Mauchly's test:** A test of sphericity. A small p-value says the assumption is broken.
-- **Greenhouse–Geisser correction:** A fix for broken sphericity that shrinks the degrees of freedom, making the test more cautious.
-- **Huynh–Feldt correction:** A milder fix for broken sphericity than Greenhouse–Geisser.
-- **MANOVA:** Multivariate ANOVA: compares groups on several outcomes at once.
-- **Epsilon (ε):** How badly sphericity is broken, from 1 (not at all) down to its lowest possible value; used to shrink the degrees of freedom.
-:::
-
-:::: {.qpage}
-::: {.qstep}
-**Where we are.** Repeated-measures ANOVA has one extra assumption that ordinary ANOVA doesn't: **sphericity**. It sounds intimidating, but the idea is simple.
-
-**What is sphericity?** Take every pair of times and work out each student's **difference** (after − before, later − after, later − before). Sphericity means those differences all have about the **same spread** (variance).
-
-```{r n16_vardiff}
-c(after_minus_before = var(w16$stigma_post - w16$stigma_pre),
-  later_minus_after  = var(w16$stigma_followup - w16$stigma_post),
-  later_minus_before = var(w16$stigma_followup - w16$stigma_pre))
-```
-
-- **What this means:** the variances are very different (about `r f(var(w16$stigma_followup - w16$stigma_post), 2)` up to `r f(var(w16$stigma_followup - w16$stigma_pre), 2)`), so sphericity is clearly broken. Students changed by different amounts from before to after, but barely changed between after and later.
-- **Why it matters:** like a ruler whose markings are evenly spaced at one end and stretched at the other, the F-test misjudges how much information it has.
-:::
-
-::: {.qstep}
-**How is sphericity measured?**
-
-- **Mauchly's test** tests it (p-value below .05 = violated). **Watch out:** it over-flags in big samples, misses problems in small ones and breaks down with non-normal data, so don't rely on it alone.
-- **Epsilon (ε)**, a Greek letter, measures **how severe** the violation is. 1 = perfect sphericity; the lowest possible is 1 ÷ (number of conditions − 1), here 0.5. Think of ε as a "trust score" for the F-test: 1 = trust it fully, 0.5 = trust it much less.
-  - **Greenhouse–Geisser ε:** the most common estimate; slightly **conservative** (cautious: it may correct a bit too much).
-  - **Huynh–Feldt ε:** slightly more **liberal** (less cautious: it may correct a bit too little).
-:::
-
-::: {.qstep}
-**What is the effect of violating sphericity?** The F-test acts as if it had more information than it does, so it raises **too many false alarms**. The bigger the violation, the worse.
-
-**What do you do?**
-
-1. **Correct the degrees of freedom:** multiply both df (degrees of freedom, the test's "amount of information") by ε (Greenhouse–Geisser). Fewer degrees of freedom make the test more cautious, which cancels out its overconfidence. R's afex package does this by default. A common guide: use Greenhouse–Geisser when ε is below about .75, Huynh–Feldt when it's above.
-2. **Use a multilevel model** (next pages), which doesn't assume sphericity.
-3. **Use a multivariate test (MANOVA)**, which also doesn't assume it.
-:::
-::: {.qnext}
-We know how to check and correct sphericity. Next: how repeated-measures ANOVA splits the spread.
-:::
-::::
-
-<details class="check"><summary>Greenhouse–Geisser ε = 0.98. Is sphericity a problem?</summary><div>No: ε close to 1 means the data are close to sphericity, so the correction barely changes anything.</div></details>
-
-## Page 3: Theory of one-way repeated-measures ANOVA
+## Page 2: Theory of one-way repeated-measures ANOVA
 
 :::: {.qpage}
 ```{r n16_toy, include=FALSE}
@@ -189,11 +136,64 @@ $$SS_T = SS_B + SS_W, \qquad SS_W = SS_M + SS_R, \qquad F = \frac{SS_M / (k - 1)
 | $n$ | number of people | 5 |
 :::
 ::: {.qnext}
-Next: running the whole analysis in R.
+That design brings one extra assumption. Next: sphericity, what it means and how to correct for it.
 :::
 ::::
 
 <details class="check"><summary>Why does removing SS_B make a repeated-measures test more sensitive than a between-groups test?</summary><div>Because differences between people no longer count as noise; only inconsistent changes within people do.</div></details>
+
+## Page 3: The assumption of sphericity
+
+::: {.qwords}
+**New words on this page**
+
+- **Mauchly's test:** A test of sphericity. A small p-value says the assumption is broken.
+- **Greenhouse–Geisser correction:** A fix for broken sphericity that shrinks the degrees of freedom, making the test more cautious.
+- **Huynh–Feldt correction:** A milder fix for broken sphericity than Greenhouse–Geisser.
+- **MANOVA:** Multivariate ANOVA: compares groups on several outcomes at once.
+- **Epsilon (ε):** How badly sphericity is broken, from 1 (not at all) down to its lowest possible value; used to shrink the degrees of freedom.
+:::
+
+:::: {.qpage}
+::: {.qstep}
+**Where we are.** Repeated-measures ANOVA has one extra assumption that ordinary ANOVA doesn't: **sphericity**. It sounds intimidating, but the idea is simple.
+
+**What is sphericity?** Take every pair of times and work out each student's **difference** (after − before, later − after, later − before). Sphericity means those differences all have about the **same spread** (variance).
+
+```{r n16_vardiff}
+c(after_minus_before = var(w16$stigma_post - w16$stigma_pre),
+  later_minus_after  = var(w16$stigma_followup - w16$stigma_post),
+  later_minus_before = var(w16$stigma_followup - w16$stigma_pre))
+```
+
+- **What this means:** the variances are very different (about `r f(var(w16$stigma_followup - w16$stigma_post), 2)` up to `r f(var(w16$stigma_followup - w16$stigma_pre), 2)`), so sphericity is clearly broken. Students changed by different amounts from before to after, but barely changed between after and later.
+- **Why it matters:** like a ruler whose markings are evenly spaced at one end and stretched at the other, the F-test misjudges how much information it has.
+:::
+
+::: {.qstep}
+**How is sphericity measured?**
+
+- **Mauchly's test** tests it (p-value below .05 = violated). **Watch out:** it over-flags in big samples, misses problems in small ones and breaks down with non-normal data, so don't rely on it alone.
+- **Epsilon (ε)**, a Greek letter, measures **how severe** the violation is. 1 = perfect sphericity; the lowest possible is 1 ÷ (number of conditions − 1), here 0.5. Think of ε as a "trust score" for the F-test: 1 = trust it fully, 0.5 = trust it much less.
+  - **Greenhouse–Geisser ε:** the most common estimate; slightly **conservative** (cautious: it may correct a bit too much).
+  - **Huynh–Feldt ε:** slightly more **liberal** (less cautious: it may correct a bit too little).
+:::
+
+::: {.qstep}
+**What is the effect of violating sphericity?** The F-test acts as if it had more information than it does, so it raises **too many false alarms**. The bigger the violation, the worse.
+
+**What do you do?**
+
+1. **Correct the degrees of freedom:** multiply both df (degrees of freedom, the test's "amount of information") by ε (Greenhouse–Geisser). Fewer degrees of freedom make the test more cautious, which cancels out its overconfidence. R's afex package does this by default. A common guide: use Greenhouse–Geisser when ε is below about .75, Huynh–Feldt when it's above.
+2. **Use a multilevel model** (next pages), which doesn't assume sphericity.
+3. **Use a multivariate test (MANOVA)**, which also doesn't assume it.
+:::
+::: {.qnext}
+We know how to check and correct sphericity. Next: running the whole analysis in R.
+:::
+::::
+
+<details class="check"><summary>Greenhouse–Geisser ε = 0.98. Is sphericity a problem?</summary><div>No: ε close to 1 means the data are close to sphericity, so the correction barely changes anything.</div></details>
 
 ## Page 4: One-way repeated-measures ANOVA in R
 

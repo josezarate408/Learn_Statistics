@@ -416,137 +416,13 @@ Each extra point of baseline stigma lowers the odds by about 26%.
 :::
 
 ::: {.qnext}
-We can read one coefficient. Next: how to judge the whole logistic model, since R² works differently here.
+We can read one coefficient on three scales. Next: the same reading for our main question, CRMHL vs control.
 :::
 ::::
 
 <details class="check"><summary>The stigma odds ratio is 0.74. What happens to the odds for 1 point more stigma? For 2 points more?</summary><div>1 point: odds × 0.74 (26% lower). 2 points: multiply twice, 0.74 × 0.74 = 0.55 (45% lower), not 52%.</div></details>
 
-## Page 5: Assessing the model: log-likelihood, deviance, R² and information criteria
-
-::: {.qwords}
-**New words on this page**
-
-- **Log-likelihood / deviance:** Measures of how badly a model fits; smaller deviance = better fit.
-- **Likelihood-ratio test:** A test comparing a simpler and a bigger model: does the extra part improve the fit by more than chance?
-:::
-
-:::: {.qpage}
-```{r n23_models, include=FALSE}
-m0 <- glm(sought_help ~ 1, family = binomial, data = d)
-m1 <- glm(sought_help ~ condition, family = binomial, data = d)
-r2s <- function(m) { n <- nrow(d); chi <- m$null.deviance - m$deviance
-  c(HL = chi / m$null.deviance, CS = 1 - exp(-chi / n), NK = (1 - exp(-chi / n)) / (1 - exp(-m$null.deviance / n))) }
-```
-
-::: {.qstep}
-**Where we are.** We can read single coefficients. Now: how good is the whole model? In ordinary regression, fit is judged by squared misses. Logistic regression uses **likelihood** instead: how probable the actual yes/no answers are under the model.
-
-**A tiny example.** The model gives student A a 70% chance of seeking help, and A did seek help: the model gave A's real answer a probability of 0.7. It gives student B a 20% chance, and B didn't: the probability of B's real answer is 0.8. A good model gives high probabilities to what actually happened.
-
-- **Think of it like…** a weather forecaster's track record: one who said "90% rain" on the days it rained, and "10% rain" on dry days, earns a high likelihood.
-- **The log-likelihood** (LL) adds up the log of the probability the model gave each student's actual answer. It's always negative; **closer to 0 = better fit**. Ours: `r f(as.numeric(logLik(fit)), 1)`.
-- **The deviance** = −2 × LL = `r f(deviance(fit), 1)`. **What this means:** the logistic version of "leftover misses": smaller = better.
-:::
-
-::: {.qstep}
-**Comparing models with the deviance.** `m0` has no predictors (it gives everyone the same chance), `m1` adds condition, and `fit` adds stigma and family support too. The drop in deviance from a simpler model to a fuller one follows a χ² distribution (the **likelihood-ratio test**):
-
-```{r n23_lr}
-anova(m0, m1, fit, test = "Chisq")
-```
-
-- **What this means:** condition alone improves on no predictors (χ²(1) = `r f(m0$deviance - m1$deviance)`, p-value < .001), and adding stigma and family support improves it again (χ²(2) = `r f(m1$deviance - fit$deviance)`, p-value = `r nz(anova(m1, fit, test = "Chisq")[2, "Pr(>Chi)"], 3)`).
-:::
-
-::: {.qstep}
-**R and R² for logistic regression.** There's no single R²; three common versions:
-
-```{r n23_r2}
-round(r2s(fit), 3)
-```
-
-**Reading the code:** `r2s()` is a small function defined (hidden) at the top of this page that calculates the three versions from the model's deviances.
-
-- **Hosmer–Lemeshow R²~L~:** the share of the deviance removed. **Cox–Snell:** never reaches 1, even for a perfect model. **Nagelkerke:** Cox–Snell rescaled to reach 1.
-- **What this means:** all are small (Nagelkerke `r f(r2s(fit)["NK"], 2)`): the predictors are real but explain only a little of who sought help. That's common for behaviors with many causes.
-:::
-
-::: {.qstep}
-**Information criteria.** **AIC** and **BIC** penalize extra predictors; smaller is better, and only differences between models on the same data matter. Model with condition only: AIC = `r f(AIC(m1), 1)`; full model: AIC = `r f(AIC(fit), 1)`. **What this means:** AIC prefers the full model; BIC, which penalizes extra predictors more, slightly prefers the simpler one (`r f(BIC(m1), 1)` vs `r f(BIC(fit), 1)`).
-:::
-::: {.qnext}
-The model fits better than nothing. Next: testing each predictor, and the ways to choose predictors.
-:::
-::::
-
-<details class="check"><summary>Model A has deviance 640 and model B (one extra predictor) has deviance 630. How do you test whether B is better?</summary><div>A likelihood-ratio test: the drop of 10 is compared with a χ² distribution with 1 df (p < .01).</div></details>
-
-## Page 6: Assessing each predictor: the z-statistic, and methods of logistic regression
-
-:::: {.qpage}
-::: {.qstep}
-**The z-statistic** (also called the Wald statistic) tests whether each predictor's coefficient differs from 0: z = b ÷ SE. It's the logistic version of the t-test value in ordinary regression: the coefficient divided by its typical wobble (standard error).
-
-```{r n23_z}
-round(coef(summary(fit)), 3)
-```
-
-**Reading the output:** `Estimate` is each coefficient (on the log-odds scale), `Std. Error` its standard error, `z value` the z-statistic and `Pr(>|z|)` the p-value.
-
-- **What this means:** condition (z = `r f(sf[2, 3])`) and stigma (z = `r f(sf[3, 3])`) are significant; family support (z = `r f(sf[4, 3])`) is not.
-- **Watch out:** when a coefficient is very large, its SE inflates and z becomes too **small** (a known flaw). If in doubt, test that predictor with a likelihood-ratio test (previous page), which is more trustworthy.
-:::
-
-::: {.qstep}
-**Methods of logistic regression.** As in linear regression (Chapter 6):
-
-- **Forced entry:** all predictors at once, chosen by theory. A good default.
-- **Hierarchical:** add predictors in blocks by theory (condition first, then stigma and family support), comparing models with likelihood-ratio tests.
-- **Stepwise:** let the computer choose by AIC. **Watch out:** it capitalizes on chance; avoid it for testing ideas.
-:::
-::: {.qnext}
-Next: a worked example with two models, one with condition and one adding stigma.
-:::
-::::
-
-<details class="check"><summary>A predictor has b = 20 and z = 0.1. Should you conclude it doesn't matter?</summary><div>Not necessarily: very large coefficients inflate the standard error and shrink z. Check with a likelihood-ratio test (and look for separation).</div></details>
-
-## Page 7: A worked example: model 1 and model 2
-
-:::: {.qpage}
-::: {.qstep}
-**Preparing the data:** the outcome must be coded 0/1 (or a factor whose **second** level is "yes"); predictors can be numbers or factors. Our outcome: `sought_help` (1 = yes).
-
-**Model 1: intervention only.** `summary(m1)$coefficients` shows the coefficients on the log-odds scale; `exp(coef(m1))` converts them to **odds ratios** (`exp()` undoes the log, Chapter 23 Page 3):
-
-```{r n23_m1}
-summary(m1)$coefficients
-exp(coef(m1))
-```
-
-- **What this means:** CRMHL students' odds of seeking help were `r f(exp(coef(m1))[2])` times control students' odds. Converted to chances: `r pc(plogis(sum(coef(m1))))` vs `r pc(plogis(coef(m1)[1]))`.
-:::
-
-::: {.qstep}
-**Model 2: intervention plus stigma and family support.** The code puts each odds ratio (`OR`) next to its 95% confidence interval. `cbind()` joins the columns, and `confint.default()` gives the intervals on the log-odds scale, which `exp()` converts:
-
-```{r n23_m2}
-round(cbind(OR = exp(coef(fit)), exp(confint.default(fit))), 2)
-```
-
-- **How to read an odds ratio:** 1 = no effect; above 1 = higher odds (1.5 = 50% higher); below 1 = lower odds (0.74 = 26% lower).
-- **What this means:** holding the other predictors constant, CRMHL raises the odds by about `r round(100 * (orr[2] - 1))`%, each extra point of starting stigma lowers them by about `r round(100 * (1 - orr[3]))`%, and family support makes no clear difference (its interval includes 1).
-- **Did model 2 help?** Yes: the likelihood-ratio test showed a significant improvement (χ²(2) = `r f(m1$deviance - fit$deviance)`, p-value = `r nz(anova(m1, fit, test = "Chisq")[2, "Pr(>Chi)"], 3)`).
-:::
-::: {.qnext}
-Next: turning those coefficients into chances you can tell people, comparing the two groups.
-:::
-::::
-
-<details class="check"><summary>The odds ratio for a predictor is 0.70 with a 95% CI of 0.55 to 0.89. Interpret it.</summary><div>Each one-unit increase multiplies the odds of "yes" by 0.70 (30% lower odds), and the interval excludes 1, so the effect is significant.</div></details>
-
-## Page 8: Comparing two groups
+## Page 5: Comparing two groups
 
 :::: {.qpage}
 ::: {.qstep}
@@ -605,13 +481,19 @@ CRMHL multiplies the odds by `r f(orr[2])`: 24% vs 37% chance for a typical stud
 :::
 
 ::: {.qnext}
-We have odds ratios. Next: are they real?
+We have odds ratios. Next: are they real, or could they be luck?
 :::
 ::::
 
 <details class="check"><summary>If R had used CRMHL as the reference group, would the odds ratio be bigger or smaller than 1?</summary><div>Smaller: 1 ÷ `r f(orr["conditionCRMHL"])` = `r f(1 / orr["conditionCRMHL"])`. Control students' odds would be `r f(1 / orr["conditionCRMHL"])` times CRMHL students' odds. Same finding, told from the other side.</div></details>
 
-## Page 9: Is the effect real?
+## Page 6: Is the effect real?
+
+::: {.qwords}
+**New words on this page**
+
+- **Likelihood-ratio test:** A test comparing a simpler and a bigger model: does the extra part improve the fit by more than chance?
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -657,11 +539,134 @@ The CRMHL and stigma odds ratios have CIs that miss 1; family support's doesn't.
 :::
 
 ::: {.qnext}
-The effects are real. Next: the assumptions and pitfalls of logistic regression.
+The effects are real. Next: how good is the **whole** model? R² works differently in logistic regression.
 :::
 ::::
 
 <details class="check"><summary>An odds ratio is 1.40 with 95% CI (confidence interval) [0.90, 2.18]. Is it significant?</summary><div>No: the interval includes 1, so the data are consistent with no difference.</div></details>
+
+## Page 7: Assessing the model: log-likelihood, deviance, R² and information criteria
+
+::: {.qwords}
+**New words on this page**
+
+- **Log-likelihood / deviance:** Measures of how badly a model fits; smaller deviance = better fit.
+:::
+
+:::: {.qpage}
+```{r n23_models, include=FALSE}
+m0 <- glm(sought_help ~ 1, family = binomial, data = d)
+m1 <- glm(sought_help ~ condition, family = binomial, data = d)
+r2s <- function(m) { n <- nrow(d); chi <- m$null.deviance - m$deviance
+  c(HL = chi / m$null.deviance, CS = 1 - exp(-chi / n), NK = (1 - exp(-chi / n)) / (1 - exp(-m$null.deviance / n))) }
+```
+
+::: {.qstep}
+**Where we are.** We can read single coefficients. Now: how good is the whole model? In ordinary regression, fit is judged by squared misses. Logistic regression uses **likelihood** instead: how probable the actual yes/no answers are under the model.
+
+**A tiny example.** The model gives student A a 70% chance of seeking help, and A did seek help: the model gave A's real answer a probability of 0.7. It gives student B a 20% chance, and B didn't: the probability of B's real answer is 0.8. A good model gives high probabilities to what actually happened.
+
+- **Think of it like…** a weather forecaster's track record: one who said "90% rain" on the days it rained, and "10% rain" on dry days, earns a high likelihood.
+- **The log-likelihood** (LL) adds up the log of the probability the model gave each student's actual answer. It's always negative; **closer to 0 = better fit**. Ours: `r f(as.numeric(logLik(fit)), 1)`.
+- **The deviance** = −2 × LL = `r f(deviance(fit), 1)`. **What this means:** the logistic version of "leftover misses": smaller = better.
+:::
+
+::: {.qstep}
+**Comparing models with the deviance.** `m0` has no predictors (it gives everyone the same chance), `m1` adds condition, and `fit` adds stigma and family support too. The drop in deviance from a simpler model to a fuller one follows a χ² distribution (the **likelihood-ratio test**):
+
+```{r n23_lr}
+anova(m0, m1, fit, test = "Chisq")
+```
+
+- **What this means:** condition alone improves on no predictors (χ²(1) = `r f(m0$deviance - m1$deviance)`, p-value < .001), and adding stigma and family support improves it again (χ²(2) = `r f(m1$deviance - fit$deviance)`, p-value = `r nz(anova(m1, fit, test = "Chisq")[2, "Pr(>Chi)"], 3)`).
+:::
+
+::: {.qstep}
+**R and R² for logistic regression.** There's no single R²; three common versions:
+
+```{r n23_r2}
+round(r2s(fit), 3)
+```
+
+**Reading the code:** `r2s()` is a small function defined (hidden) at the top of this page that calculates the three versions from the model's deviances.
+
+- **Hosmer–Lemeshow R²~L~:** the share of the deviance removed. **Cox–Snell:** never reaches 1, even for a perfect model. **Nagelkerke:** Cox–Snell rescaled to reach 1.
+- **What this means:** all are small (Nagelkerke `r f(r2s(fit)["NK"], 2)`): the predictors are real but explain only a little of who sought help. That's common for behaviors with many causes.
+:::
+
+::: {.qstep}
+**Information criteria.** **AIC** and **BIC** penalize extra predictors; smaller is better, and only differences between models on the same data matter. Model with condition only: AIC = `r f(AIC(m1), 1)`; full model: AIC = `r f(AIC(fit), 1)`. **What this means:** AIC prefers the full model; BIC, which penalizes extra predictors more, slightly prefers the simpler one (`r f(BIC(m1), 1)` vs `r f(BIC(fit), 1)`).
+:::
+::: {.qnext}
+The model fits better than no model. Next: more on testing each predictor, and on choosing which predictors to include.
+:::
+::::
+
+<details class="check"><summary>Model A has deviance 640 and model B (one extra predictor) has deviance 630. How do you test whether B is better?</summary><div>A likelihood-ratio test: the drop of 10 is compared with a χ² distribution with 1 df (p < .01).</div></details>
+
+## Page 8: Assessing each predictor: the z-statistic, and methods of logistic regression
+
+:::: {.qpage}
+::: {.qstep}
+**The z-statistic** (also called the Wald statistic) tests whether each predictor's coefficient differs from 0: z = b ÷ SE. It's the logistic version of the t-test value in ordinary regression: the coefficient divided by its typical wobble (standard error).
+
+```{r n23_z}
+round(coef(summary(fit)), 3)
+```
+
+**Reading the output:** `Estimate` is each coefficient (on the log-odds scale), `Std. Error` its standard error, `z value` the z-statistic and `Pr(>|z|)` the p-value.
+
+- **What this means:** condition (z = `r f(sf[2, 3])`) and stigma (z = `r f(sf[3, 3])`) are significant; family support (z = `r f(sf[4, 3])`) is not.
+- **Watch out:** when a coefficient is very large, its SE inflates and z becomes too **small** (a known flaw). If in doubt, test that predictor with a likelihood-ratio test (previous page), which is more trustworthy.
+:::
+
+::: {.qstep}
+**Methods of logistic regression.** As in linear regression (Chapter 6):
+
+- **Forced entry:** all predictors at once, chosen by theory. A good default.
+- **Hierarchical:** add predictors in blocks by theory (condition first, then stigma and family support), comparing models with likelihood-ratio tests.
+- **Stepwise:** let the computer choose by AIC. **Watch out:** it capitalizes on chance; avoid it for testing ideas.
+:::
+::: {.qnext}
+Next: a worked example that builds the model in two steps, condition first and then stigma and family support.
+:::
+::::
+
+<details class="check"><summary>A predictor has b = 20 and z = 0.1. Should you conclude it doesn't matter?</summary><div>Not necessarily: very large coefficients inflate the standard error and shrink z. Check with a likelihood-ratio test (and look for separation).</div></details>
+
+## Page 9: A worked example: model 1 and model 2
+
+:::: {.qpage}
+::: {.qstep}
+**Preparing the data:** the outcome must be coded 0/1 (or a factor whose **second** level is "yes"); predictors can be numbers or factors. Our outcome: `sought_help` (1 = yes).
+
+**Model 1: intervention only.** `summary(m1)$coefficients` shows the coefficients on the log-odds scale; `exp(coef(m1))` converts them to **odds ratios** (`exp()` undoes the log, Chapter 23 Page 3):
+
+```{r n23_m1}
+summary(m1)$coefficients
+exp(coef(m1))
+```
+
+- **What this means:** CRMHL students' odds of seeking help were `r f(exp(coef(m1))[2])` times control students' odds. Converted to chances: `r pc(plogis(sum(coef(m1))))` vs `r pc(plogis(coef(m1)[1]))`.
+:::
+
+::: {.qstep}
+**Model 2: intervention plus stigma and family support.** The code puts each odds ratio (`OR`) next to its 95% confidence interval. `cbind()` joins the columns, and `confint.default()` gives the intervals on the log-odds scale, which `exp()` converts:
+
+```{r n23_m2}
+round(cbind(OR = exp(coef(fit)), exp(confint.default(fit))), 2)
+```
+
+- **How to read an odds ratio:** 1 = no effect; above 1 = higher odds (1.5 = 50% higher); below 1 = lower odds (0.74 = 26% lower).
+- **What this means:** holding the other predictors constant, CRMHL raises the odds by about `r round(100 * (orr[2] - 1))`%, each extra point of starting stigma lowers them by about `r round(100 * (1 - orr[3]))`%, and family support makes no clear difference (its interval includes 1).
+- **Did model 2 help?** Yes: the likelihood-ratio test showed a significant improvement (χ²(2) = `r f(m1$deviance - fit$deviance)`, p-value = `r nz(anova(m1, fit, test = "Chisq")[2, "Pr(>Chi)"], 3)`).
+:::
+::: {.qnext}
+Next: the assumptions and pitfalls of logistic regression.
+:::
+::::
+
+<details class="check"><summary>The odds ratio for a predictor is 0.70 with a 95% CI of 0.55 to 0.89. Interpret it.</summary><div>Each one-unit increase multiplies the odds of "yes" by 0.70 (30% lower odds), and the interval excludes 1, so the effect is significant.</div></details>
 
 ## Page 10: Assumptions and things that can go wrong
 
@@ -902,7 +907,7 @@ Here's what each part does:
 
 - `anova(smaller, bigger, test = "Chisq")` runs a likelihood-ratio test: do stigma and family support improve on condition alone?
 - `predict(fit, type = "response")` gives every student's chance; `p >= 0.3` flags those at or above 30%, and `as.integer()` turns TRUE/FALSE into 1/0.
-- `table()` crosses the flags with what really happened: the confusion matrix from Page 8.
+- `table()` crosses the flags with what really happened: the confusion matrix from Page 12.
 :::
 
 ## Reading the output and writing it in APA 7

@@ -243,7 +243,7 @@ round(summary(fit1)$coefficients, 3)
 :::
 
 ::: {.qstep}
-- **Watch out:** real students scatter around that prediction. A prediction is a typical value, not a promise for one person. Page 8 shows how wide the scatter is.
+- **Watch out:** real students scatter around that prediction. A prediction is a typical value, not a promise for one person. The goodness-of-fit page (next) shows how much students scatter around the line.
 :::
 
 
@@ -498,13 +498,63 @@ Holding family support and condition constant, the stigma slope is `r f(co2["sti
 :::
 
 ::: {.qnext}
-Several predictors. Next: a routine to read every coefficient.
+One of our predictors, condition, is a category (control or CRMHL), not a number. Next: how categories get into a regression (dummy coding), before we read every coefficient.
 :::
 ::::
 
 <details class="check"><summary>What does "holding the other predictors constant" mean?</summary><div>Comparing two students who are the same on every other predictor in the model and differ only on the one you're reading.</div></details>
 
-## Page 8: Reading every coefficient
+## Page 8: Categorical predictors: dummy coding
+
+::: {.qwords}
+**New words on this page**
+
+- **Dummy variable:** A 0/1 column that lets a category (like control vs CRMHL) go into a regression.
+:::
+
+:::: {.qpage}
+::: {.qstep}
+**The problem.** Regression works with numbers, but many predictors are **categories** (also called categorical variables): condition, home language, gender. How do you put "Spanish" into an equation?
+
+A category with **two** groups is easy: code it 0 and 1 (control = 0, CRMHL = 1). Its slope is then the difference between the groups' means.
+
+With **more than two** groups, like home language (English, Spanish, Tagalog, Vietnamese, Other), make **one 0/1 column per group except one**. The group left out is the **reference group**.
+:::
+
+::: {.qstep}
+| Student's language | Spanish | Tagalog | Vietnamese | Other |
+|---|---|---|---|---|
+| English (reference) | 0 | 0 | 0 | 0 |
+| Spanish | 1 | 0 | 0 | 0 |
+| Tagalog | 0 | 1 | 0 | 0 |
+
+- **Think of it like…** a row of light switches, one per group. Each switch is on (1) or off (0). For an English speaker, every switch is off: that's how the model knows they're in the reference group.
+- **What this means:** each column asks "is this student in this group?" English speakers are 0 on all of them.
+- **Why it helps:** each slope compares one group **with the reference group**.
+:::
+
+::: {.qstep}
+**Regression with dummy variables.** R makes the dummies for you when the predictor is a factor. Set the reference group with `relevel()`:
+
+```{r n06_dummy}
+dl <- na.omit(survey[, c("help_intent", "home_language")])
+dl$home_language <- relevel(factor(dl$home_language), ref = "English")
+round(coef(summary(lm(help_intent ~ home_language, data = dl))), 3)
+```
+
+**Reading the code:** `na.omit()` keeps only students who answered both questions. `factor()` tells R that home language is a category, and `relevel(..., ref = "English")` makes English the reference group. `coef(summary(...))` prints just the coefficient table, and `round(..., 3)` rounds to 3 decimals.
+
+- **What this means:** the intercept (`r f(coef(lm(help_intent ~ relevel(factor(home_language), "English"), data = dl))[1])`) is the English speakers' mean willingness. Each other row is that group's mean **minus** the English mean; all are small and none is significant.
+- **To test the whole category at once**, use `anova(lm(help_intent ~ home_language, data = dl))`: F = `r f(anova(lm(help_intent ~ home_language, data = dl))$F[1])`, p-value = `r f(anova(lm(help_intent ~ home_language, data = dl))[1, "Pr(>F)"], 2)`. Language doesn't predict willingness.
+:::
+::: {.qnext}
+Now every kind of predictor is covered. Next: reading each coefficient in a multiple regression, one at a time.
+:::
+::::
+
+<details class="check"><summary>A categorical predictor has 4 groups. How many dummy variables does the regression need?</summary><div>3: one for each group except the reference group.</div></details>
+
+## Page 9: Reading every coefficient
 
 ::: {.qwords}
 **New words on this page**
@@ -544,7 +594,7 @@ Each coefficient is read the same way. Next: how to judge the whole multiple reg
 
 <details class="check"><summary>The family support coefficient is 0.09. What does 2 more points of family support do?</summary><div>Adds 2 × 0.09 = 0.18 points of predicted willingness.</div></details>
 
-## Page 9: Multiple regression: fit, parsimony and methods
+## Page 10: Multiple regression: fit, parsimony and methods
 
 ::: {.qwords}
 **New words on this page**
@@ -586,7 +636,7 @@ We can build models. Next: how to compare two models, and how to compare predict
 
 <details class="check"><summary>Adding a fourth predictor raises R² from .206 to .207 but lowers adjusted R². What does that suggest?</summary><div>The new predictor adds almost nothing; the tiny rise in R² is the kind any predictor would give by chance.</div></details>
 
-## Page 10: Comparing models, and standardized betas
+## Page 11: Comparing models, and standardized betas
 
 :::: {.qpage}
 ::: {.qstep}
@@ -622,7 +672,7 @@ We have a model we like. Next: can a few unusual students be driving the results
 
 <details class="check"><summary>What does anova(model1, model2) test?</summary><div>Whether the predictors added in model 2 explain significantly more of the outcome than model 1 (the change in R²).</div></details>
 
-## Page 11: How accurate is my model? Outliers and influential cases
+## Page 12: How accurate is my model? Outliers and influential cases
 
 ::: {.qwords}
 **New words on this page**
@@ -674,7 +724,7 @@ No single student is pulling the line. Next: checking the assumptions that the p
 
 <details class="check"><summary>A student has a large residual but tiny Cook's distance. Outlier, influential case, both or neither?</summary><div>An outlier (badly predicted) but not influential (removing them wouldn't change the model much).</div></details>
 
-## Page 12: Testing the model's assumptions, and what to do if they fail
+## Page 13: Testing the model's assumptions, and what to do if they fail
 
 ::: {.qwords}
 **New words on this page**
@@ -746,7 +796,7 @@ The model is sound for these students. Next: would it work as well for **new** s
 
 <details class="check"><summary>The Residuals vs Fitted plot fans out from narrow on the left to wide on the right. Which assumption is broken?</summary><div>Equal spread of residuals (homoscedasticity): the spread grows with the predicted values.</div></details>
 
-## Page 13: Generalization: will the model work on new students?
+## Page 14: Generalization: will the model work on new students?
 
 ::: {.qwords}
 **New words on this page**
@@ -779,61 +829,11 @@ A model always fits its **own** data better than it fits new data, because it pa
 - **What this means:** our `r nrow(d)` students are plenty. A **power analysis** works out how many people you need to have a good chance of detecting an effect of the size you expect; it's better still than these rules of thumb. A power analysis tailored to the effect size you expect is better still.
 :::
 ::: {.qnext}
-So far every predictor was a number. Next: how to put categories, like condition or school type, into a regression.
-:::
-::::
-
-<details class="check"><summary>Why is R² from your own sample usually too optimistic?</summary><div>The model is fitted to that sample, including its random noise, so it predicts new people less well.</div></details>
-
-## Page 14: Categorical predictors: dummy coding
-
-::: {.qwords}
-**New words on this page**
-
-- **Dummy variable:** A 0/1 column that lets a category (like control vs CRMHL) go into a regression.
-:::
-
-:::: {.qpage}
-::: {.qstep}
-**The problem.** Regression works with numbers, but many predictors are **categories** (also called categorical variables): condition, home language, gender. How do you put "Spanish" into an equation?
-
-A category with **two** groups is easy: code it 0 and 1 (control = 0, CRMHL = 1). Its slope is then the difference between the groups' means.
-
-With **more than two** groups, like home language (English, Spanish, Tagalog, Vietnamese, Other), make **one 0/1 column per group except one**. The group left out is the **reference group**.
-:::
-
-::: {.qstep}
-| Student's language | Spanish | Tagalog | Vietnamese | Other |
-|---|---|---|---|---|
-| English (reference) | 0 | 0 | 0 | 0 |
-| Spanish | 1 | 0 | 0 | 0 |
-| Tagalog | 0 | 1 | 0 | 0 |
-
-- **Think of it like…** a row of light switches, one per group. Each switch is on (1) or off (0). For an English speaker, every switch is off: that's how the model knows they're in the reference group.
-- **What this means:** each column asks "is this student in this group?" English speakers are 0 on all of them.
-- **Why it helps:** each slope compares one group **with the reference group**.
-:::
-
-::: {.qstep}
-**Regression with dummy variables.** R makes the dummies for you when the predictor is a factor. Set the reference group with `relevel()`:
-
-```{r n06_dummy}
-dl <- na.omit(survey[, c("help_intent", "home_language")])
-dl$home_language <- relevel(factor(dl$home_language), ref = "English")
-round(coef(summary(lm(help_intent ~ home_language, data = dl))), 3)
-```
-
-**Reading the code:** `na.omit()` keeps only students who answered both questions. `factor()` tells R that home language is a category, and `relevel(..., ref = "English")` makes English the reference group. `coef(summary(...))` prints just the coefficient table, and `round(..., 3)` rounds to 3 decimals.
-
-- **What this means:** the intercept (`r f(coef(lm(help_intent ~ relevel(factor(home_language), "English"), data = dl))[1])`) is the English speakers' mean willingness. Each other row is that group's mean **minus** the English mean; all are small and none is significant.
-- **To test the whole category at once**, use `anova(lm(help_intent ~ home_language, data = dl))`: F = `r f(anova(lm(help_intent ~ home_language, data = dl))$F[1])`, p-value = `r f(anova(lm(help_intent ~ home_language, data = dl))[1, "Pr(>F)"], 2)`. Language doesn't predict willingness.
-:::
-::: {.qnext}
 Last page: putting it all together in an APA write-up.
 :::
 ::::
 
-<details class="check"><summary>A categorical predictor has 4 groups. How many dummy variables does the regression need?</summary><div>3: one for each group except the reference group.</div></details>
+<details class="check"><summary>Why is R² from your own sample usually too optimistic?</summary><div>The model is fitted to that sample, including its random noise, so it predicts new people less well.</div></details>
 
 ## Page 15: How to report multiple regression
 

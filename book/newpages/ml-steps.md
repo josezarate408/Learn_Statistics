@@ -4,7 +4,7 @@
 ::: {.qstep}
 **Now we build a multilevel model in R, one step at a time**, checking at each step whether the new piece earns its place.
 
-**Packages:** **lme4** (`lmer()`, "linear mixed-effects regression"), **lmerTest** (adds p-values), **ggplot2**. **Entering the data:** long format, one row per student, with a school ID column. **Picturing the data:** each school's mean (Page 6 showed them).
+**Packages:** **lme4** (`lmer()`, "linear mixed-effects regression"), **lmerTest** (adds p-values), **ggplot2**. **Entering the data:** long format, one row per student, with a school ID column. **Picturing the data:** each school's mean (Page 7 showed them).
 
 **Ignoring the data structure** first, for comparison:
 

@@ -208,22 +208,82 @@ $$r = \frac{\text{cov}(x, y)}{s_x \, s_y}$$
 | $r$ | Pearson's correlation | `r f(cor(cd$stigma_post, cd$help_intent))` |
 :::
 ::: {.qnext}
-r runs from −1 to +1, whatever the units. Next: getting r from R with one line of code.
+r runs from −1 to +1, whatever the units. Next: the routine for running a correlation analysis in R, from data to write-up.
 :::
 ::::
 
 <details class="check"><summary>Converting willingness from a 1–7 scale to a 1–100 scale changes the covariance. Does it change r?</summary><div>No. Dividing by the standard deviations removes the units, so r stays the same.</div></details>
 
-## Page 4: Pearson's correlation in R
+## Page 4: Data entry and the general procedure in R
 
 ::: {.qwords}
 **New words on this page**
 
 - **p-value:** How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.
+- **Spearman's correlation:** A correlation computed on ranks, so it handles skewed data, outliers and curved (but steady) relationships.
+- **Kendall's tau:** Another rank-based correlation, better for small samples with many tied scores.
+- **Matrix:** A grid of numbers handled as one object, like a small spreadsheet.
+:::
+
+:::: {.qpage}
+::: {.qstep}
+**Data entry.** For a correlation, each **row is one person** and each **variable is a column**, so the two scores you're correlating sit side by side:
+
+| student_id | stigma_post | help_intent |
+|---|---|---|
+| ID001 | 2.75 | 4 |
+| ID002 | 3.25 | 5 |
+| … | … | … |
+:::
+
+::: {.qstep}
+**Packages for correlation in R** (a package is an add-on toolkit; load one with `library(name)`, or use one function from it with `name::function()`):
+
+- base R: `cor()` and `cor.test()`;
+- **psych**: `corr.test()` for whole tables of correlations with p-values, plus `r.test()` and `biserial()`;
+- **ggplot2**: scatterplots.
+:::
+
+::: {.qstep}
+**The general procedure:**
+
+1. **Look:** draw a scatterplot (straight line? outliers?).
+2. **Pick the coefficient:** Pearson for roughly normal numbers; Spearman or Kendall for ranks, skew or outliers.
+3. **Run it:** `cor.test(x, y)` for one pair, `psych::corr.test(data)` for many.
+4. **Report** *r*, its confidence interval and p-value, and *r*² (end of chapter).
+:::
+
+::: {.qstep}
+`cor()` on several columns gives a **correlation matrix**: every pair at once.
+
+```{r n05_mat}
+round(cor(cd[, c("stigma_post", "help_intent", "mhl_post", "family_support")]), 2)
+```
+
+**Reading the code:** `cd[, c(...)]` picks four columns from our data (`mhl_post` is mental health literacy after the program; `family_support` is how supported students feel at home). `cor()` correlates every pair, and `round(..., 2)` rounds to two decimals so the table is readable.
+
+- **What this means:** each cell is the correlation between its row and column. For example, find the `stigma_post` row and the `help_intent` column to read the correlation between them. The diagonal is 1 (each variable with itself), and the table is a mirror image across it.
+- **Why it helps:** you see every relationship at once. `psych::corr.test()` adds a p-value for each.
+:::
+
+::: {.qnote}
+**Missing values:** `cor()` returns NA if any value is missing. Add `use = "complete.obs"` (only students with every score) or `use = "pairwise.complete.obs"` (each pair uses everyone who answered both).
+:::
+::: {.qnext}
+That's the plan. Next: following it, and getting r from R with one line of code.
+:::
+::::
+
+<details class="check"><summary>In a correlation matrix, what do the 1s on the diagonal mean?</summary><div>Each variable correlated with itself, which is always exactly 1.</div></details>
+
+## Page 5: Pearson's correlation in R
+
+::: {.qwords}
+**New words on this page**
+
 - **Assumption:** A condition a test needs to be true (like roughly normal data) for its p-value to be trustworthy.
 - **Independence:** Each person's score is not influenced by anyone else's in the data.
 - **t-test:** A test that compares two means (or one mean with a fixed number).
-- **Spearman's correlation:** A correlation computed on ranks, so it handles skewed data, outliers and curved (but steady) relationships.
 :::
 
 :::: {.qpage}
@@ -248,7 +308,7 @@ ggplot(cg, aes(x, y)) + geom_point(colour = blue, size = 0.9, alpha = 0.7) + fac
 - ✔ We want **how strongly they move together**, not whether groups differ.
 - ✔ The pattern is roughly a **straight line**.
 
-**Why not something else?** If one variable were a group (CRMHL vs control), we'd compare means with a t-test. If the data were very skewed or ranked, we'd use Spearman (next page).
+**Why not something else?** If one variable were a group (CRMHL vs control), we'd compare means with a t-test. If the data were very skewed or ranked, we'd use Spearman (Page 8).
 
 **Think of it like…** a dance-partner score: are two people moving in step? *r* (the correlation) says how in step, not who leads.
 :::
@@ -341,7 +401,7 @@ We have r for our sample. Next: could a correlation this big be luck? The p-valu
 
 <details class="check"><summary>r = −0.8 between absences and grades. Describe it.</summary><div>A strong negative relationship: students with more absences tend to have lower grades.</div></details>
 
-## Page 5: Is r significant? And its confidence interval
+## Page 6: Is r significant? And its confidence interval
 
 ::: {.qwords}
 **New words on this page**
@@ -398,7 +458,7 @@ The correlation is real, not luck. Next: an important warning: real doesn't mean
 
 <details class="check"><summary>A study of 20 people finds r = .30, p = .20. Does that show there's no relationship?</summary><div>No. It means the data can't rule out zero; the confidence interval would be wide, including both zero and fairly strong correlations.</div></details>
 
-## Page 6: A word of warning: correlation and causality
+## Page 7: A word of warning: correlation and causality
 
 :::: {.qpage}
 ::: {.qstep}
@@ -420,71 +480,11 @@ Two reasons a correlation can mislead:
 **Remember:** say "stigma **is associated with** lower willingness," not "stigma **causes** lower willingness," unless the design supports a causal claim.
 :::
 ::: {.qnext}
-Keep cause and correlation apart. Next: the routine for running any correlation analysis in R, step by step.
+Keep cause and correlation apart. Pearson's r also assumes roughly normal data in a straight line. Next: two correlations that relax that, Spearman's and Kendall's, which use ranks.
 :::
 ::::
 
 <details class="check"><summary>Students who sleep more have higher grades (r = .30). Give one third-variable explanation.</summary><div>For example, a calmer home life could lead to both more sleep and better grades.</div></details>
-
-## Page 7: Data entry and the general procedure in R
-
-::: {.qwords}
-**New words on this page**
-
-- **Kendall's tau:** Another rank-based correlation, better for small samples with many tied scores.
-- **Matrix:** A grid of numbers handled as one object, like a small spreadsheet.
-:::
-
-:::: {.qpage}
-::: {.qstep}
-**Data entry.** For a correlation, each **row is one person** and each **variable is a column**, so the two scores you're correlating sit side by side:
-
-| student_id | stigma_post | help_intent |
-|---|---|---|
-| ID001 | 2.75 | 4 |
-| ID002 | 3.25 | 5 |
-| … | … | … |
-:::
-
-::: {.qstep}
-**Packages for correlation in R** (a package is an add-on toolkit; load one with `library(name)`, or use one function from it with `name::function()`):
-
-- base R: `cor()` and `cor.test()`;
-- **psych**: `corr.test()` for whole tables of correlations with p-values, plus `r.test()` and `biserial()`;
-- **ggplot2**: scatterplots.
-:::
-
-::: {.qstep}
-**The general procedure:**
-
-1. **Look:** draw a scatterplot (straight line? outliers?).
-2. **Pick the coefficient:** Pearson for roughly normal numbers; Spearman or Kendall for ranks, skew or outliers.
-3. **Run it:** `cor.test(x, y)` for one pair, `psych::corr.test(data)` for many.
-4. **Report** *r*, its confidence interval and p-value, and *r*² (end of chapter).
-:::
-
-::: {.qstep}
-`cor()` on several columns gives a **correlation matrix**: every pair at once.
-
-```{r n05_mat}
-round(cor(cd[, c("stigma_post", "help_intent", "mhl_post", "family_support")]), 2)
-```
-
-**Reading the code:** `cd[, c(...)]` picks four columns from our data (`mhl_post` is mental health literacy after the program; `family_support` is how supported students feel at home). `cor()` correlates every pair, and `round(..., 2)` rounds to two decimals so the table is readable.
-
-- **What this means:** each cell is the correlation between its row and column. For example, find the `stigma_post` row and the `help_intent` column to read the correlation between them. The diagonal is 1 (each variable with itself), and the table is a mirror image across it.
-- **Why it helps:** you see every relationship at once. `psych::corr.test()` adds a p-value for each.
-:::
-
-::: {.qnote}
-**Missing values:** `cor()` returns NA if any value is missing. Add `use = "complete.obs"` (only students with every score) or `use = "pairwise.complete.obs"` (each pair uses everyone who answered both).
-:::
-::: {.qnext}
-Pearson's r assumes roughly normal data in a straight line. Next: two correlations for ranks and skewed data, Spearman's and Kendall's.
-:::
-::::
-
-<details class="check"><summary>In a correlation matrix, what do the 1s on the diagonal mean?</summary><div>Each variable correlated with itself, which is always exactly 1.</div></details>
 
 ## Page 8: Spearman's correlation and Kendall's tau
 

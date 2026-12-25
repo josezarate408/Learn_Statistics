@@ -53,3 +53,12 @@ Translate both into z-scores. Using round numbers for the example, say the SAT h
 - **What this means:** Jordan is 1.6 SDs above average and Maya 1.25, so Jordan did relatively better, even though 28 looks like a much smaller number than 1300.
 :::""")],
 }
+
+PATCH.setdefault('01', []).append(("(Random assignment, Page 5.)", "(Random assignment, Page 6.)"))
+PATCH.setdefault('06', []).append(("A prediction is a typical value, not a promise for one person. Page 8 shows how wide the scatter is.", "A prediction is a typical value, not a promise for one person. The goodness-of-fit page (next) shows how much students scatter around the line."))
+PATCH.setdefault('09', []).append(("we use a proportion interval (Page 7). For a **median**, the bootstrap (Page 8).", "we use a proportion interval (Chapter 11). For a **median**, the bootstrap (Chapter 26)."))
+PATCH.setdefault('13', []).extend([("ANOVA won't say *which* group differs; that comes on Page 6.", "ANOVA won't say *which* group differs; that comes later in this chapter (planned contrasts and post hoc tests, Pages 9–12)."),
+                                    ("(Tukey's test on Page 6 shows exactly which pairs", "(Tukey's test on Page 12 shows exactly which pairs")])
+PATCH.setdefault('20', []).append(("(otherwise use Fisher's exact test, Page 8)", "(otherwise use Fisher's exact test, Page 6)"))
+PATCH.setdefault('23', []).append(("the confusion matrix from Page 8.", "the confusion matrix from Page 12."))
+PATCH.setdefault('05', []).append(("we'd use Spearman (next page).", "we'd use Spearman (Page 8)."))
