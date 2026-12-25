@@ -824,11 +824,6 @@ The Guide Cymru trial reported its *t* tests in nearly the same pattern: "*t*(75
 
 ### What the numbers mean in plain words
 
-
-
-Not sure what "1 point" is on a scale? Chapter 2's section *What does "1 point" mean?* translates every scale in this study into answer steps, hours or questions.
-
-
 ::: {.box .meaning}
 Here's each number from the three tests, decoded:
 
@@ -840,8 +835,6 @@ Here's each number from the three tests, decoded:
 | Paired: mean difference = 1.45 | Students' mental health literacy rose by 1.45 points on average from before to after. Positive because R computed after − before (the first column minus the second). |
 | *d*~z~ = 0.62 | The typical student's change was 0.62 times the spread of changes, a sizeable and consistent improvement. |
 | Wilcoxon *p* = .595 | No clear difference in counselor visits; students in the two conditions had similar ranks. |
-| What 0.59 points means | Willingness is one question with seven answer steps, so 0.59 points is a bit more than half a step. Control students averaged 4.47 (just above "not sure"); CRMHL students averaged 5.06 (about "somewhat likely"). |
-| What 1.45 points means (paired) | The knowledge test has 20 questions, so a point is one correct answer: students got about one and a half more questions right after the program. |
 :::
 
 ::: {.box .analogy}

@@ -272,7 +272,7 @@ Here's what each part does:
 Here is how to read the key parts:
 
 - **Intercept** (6.86): the predicted willingness for a student with a stigma score of 0. Stigma is measured from 1 to 5, so 0 isn't a real score; the intercept is just where the line starts.
-- **Slope** for `stigma_post` (-0.79): each 1-point increase in stigma goes with a 0.79-point **decrease** in predicted willingness. A point of stigma is one answer step on all four stigma statements (e.g., "neutral" → "agree" on each), and a point of willingness is one answer step on the 1–7 question, so a student who agrees with the stigma statements instead of feeling neutral is predicted to be about 0.79 of an answer step less willing to seek help.
+- **Slope** for `stigma_post` (-0.79): each 1-point increase in stigma goes with a 0.79-point **decrease** in predicted willingness.
 - **Std. Error, t value, Pr(>|t|)**: a t-test of whether the slope is 0 in the population. Here p is tiny.
 - **Multiple R-squared** (0.19): the share of variation in willingness the line explains. With one predictor, $R^2 = r^2$ (-0.44² = 0.19).
 - **Residual standard error** (1.17): the typical size of a miss, in the outcome's units.
@@ -852,11 +852,6 @@ APA's sample regression table puts *LL* and *UL* side by side under one spanning
 
 
 
-Not sure what "1 point" is on a scale? Chapter 2's section *What does "1 point" mean?* translates every scale in this study into answer steps, hours or questions.
-
-
-
-
 ::: {.box .analogy}
 A slope is a **price tag**. If apples cost \$0.72 each, one more apple adds \$0.72 to the bill and one fewer takes \$0.72 off. In regression, the "item" is one unit of the predictor and the "price" is the change in the outcome. A **negative** price works like a coupon: each extra unit takes points **off**.
 
@@ -883,10 +878,6 @@ Here's each number from the model, decoded:
 | β = −0.40 for stigma | In SD units: students 1 SD higher in stigma were about 0.40 SD lower in willingness. Use β to compare predictors measured on different scales. |
 | *R*² = .21 | The three predictors together explain about 21% of the differences in willingness between students. The other 79% comes from things not in the model. |
 | 95% CI for stigma [−0.87, −0.58] | The true slope is plausibly anywhere from 0.58 to 0.87 points lower per point of stigma. Both ends are negative, so the direction is clear. |
-| What "1 point of stigma" means | One answer step on **all four** stigma statements (e.g., "neutral" → "agree" on every one). That's bigger than a typical difference between students (*SD* = 0.71). |
-| What 0.72 points of willingness means | About three-quarters of one answer step on the 1–7 question (e.g., from "somewhat likely" most of the way to "likely"). |
-| A realistic difference | Two students 1 *SD* apart in stigma (0.71 points) differ in predicted willingness by 0.72 × 0.71 = 0.52 points: about half an answer step. |
-| What 0.29 points (CRMHL) means | About a third of one answer step on the willingness question. |
 :::
 
 **Check it with a prediction.** Take two control students who both have family support of 3.5. One has stigma 2, the other stigma 3. The model predicts 5.08 and 4.36: a difference of exactly 0.72 points, the size of the stigma slope. That's what "per 1-point increase" means.

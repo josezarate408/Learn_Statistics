@@ -2452,11 +2452,6 @@ When you write for an APA journal, follow APA 7, even if the papers you're readi
 
 ### What the numbers mean in plain words
 
-
-
-Not sure what "1 point" is on a scale? Chapter 2's section *What does "1 point" mean?* translates every scale in this study into answer steps, hours or questions.
-
-
 ::: {.box .analogy}
 A correlation is a **compass**, not a ruler. It tells you which way two variables point together (the sign) and how consistently (the size), but it has no units, so it can't tell you "how many points per point." That's the regression slope's job (Chapter 14).
 
@@ -2474,7 +2469,6 @@ Here's each number from the correlation output, decoded:
 | *r*² = .19 | Stigma and willingness share about 19% of their variation; the other 81% is unrelated to stigma. |
 | 95% CI [−.50, −.37] | The true correlation is plausibly anywhere in this range. All of it is negative, so the direction is clear. |
 | *M* = 4.76, *SD* = 1.29 (willingness) | A typical student scored around 4.76 on the 1–7 scale. If scores are roughly bell-shaped, about two-thirds of students fall within 1.29 points of that (Chapter 8's 68% rule). |
-| What 4.76 means | On the willingness question, 4 = "not sure" and 5 = "somewhat likely," so the typical student was between unsure and somewhat likely to seek help. One point on this question is one answer step. |
 :::
 
 ::: {.box .mistake}

@@ -732,7 +732,7 @@ P value adjustment: holm method for 3 tests
 :::
 
 
-In the CRMHL group, stigma drops by about 0.39 points from Before to After, creeps back up by about 0.06 by 6 months, and is still about 0.33 points lower than Before. Because stigma averages four statements, a 0.39-point drop is about 1.5 answer steps spread across them, like moving from "agree" to "neutral" on one or two statements. Some fade-out, but most of the effect lasts. The control group drifts down only slightly (about 0.1 point over the whole period), a common pattern when students simply get used to a questionnaire.
+In the CRMHL group, stigma drops by about 0.39 points from Before to After, creeps back up by about 0.06 by 6 months, and is still about 0.33 points lower than Before. Some fade-out, but most of the effect lasts. The control group drifts down only slightly (about 0.1 point over the whole period), a common pattern when students simply get used to a questionnaire.
 
 ::: {.box .worked}
 **Problem.** Which weeks differ? Use paired t-tests (and remember to correct for multiple comparisons, e.g. with `p.adjust(..., "holm")`).
@@ -931,11 +931,6 @@ Report the **corrected** df when you use Greenhouse–Geisser. Writing *F*(2, 10
 
 
 
-Not sure what "1 point" is on a scale? Chapter 2's section *What does "1 point" mean?* translates every scale in this study into answer steps, hours or questions.
-
-
-
-
 ::: {.box .analogy}
 An interaction is a **difference between differences**. Imagine a fertilizer that adds 5 inches to plants in the sun and 1 inch in the shade. The interaction is 5 − 1 = 4 inches: how much the fertilizer's effect **changes** from one setting to the other.
 
@@ -953,7 +948,6 @@ Here's each part of the two-way and mixed designs, decoded:
 | Main effect of condition | Averaging over family background, CRMHL students were more willing to seek help. Safe to say **because** the interaction was small. |
 | η²~p~ = .053 for condition | Condition explains about 5% of the variation left over after family background is accounted for. |
 | Mixed ANOVA interaction | Stigma in control schools: 2.94 → 2.88 → 2.83. In CRMHL schools: 2.84 → 2.45 → 2.51. The significant condition × time interaction means these two paths differ: CRMHL dropped, control barely moved. |
-| What these points mean | Willingness gaps of 0.67 and 0.51 points are about half to two-thirds of one answer step on the 1–7 question. In the mixed ANOVA, CRMHL students' stigma moved from about 2.84 (between "disagree" and "neutral," nearer neutral) to 2.45: about 1.5 answer steps across the four statements. |
 :::
 
 ::: {.box .mistake}

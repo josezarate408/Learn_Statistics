@@ -788,11 +788,6 @@ With several groups, put the descriptives in a table and the *F* test in the tex
 
 ### What the numbers mean in plain words
 
-
-
-Not sure what "1 point" is on a scale? Chapter 2's section *What does "1 point" mean?* translates every scale in this study into answer steps, hours or questions.
-
-
 ::: {.box .meaning}
 Here's each number from the ANOVA and Tukey tests, decoded:
 
@@ -803,7 +798,6 @@ Here's each number from the ANOVA and Tukey tests, decoded:
 | Tukey `diff` = 0.67 | CRMHL continuing-generation students scored 0.67 points **higher** than control continuing-generation students. Tukey's `diff` is always the first-named group minus the second. |
 | Its CI [0.24, 1.09] | The true gap is plausibly in this range; it doesn't include 0, so the difference is clear. |
 | A pair with `p adj` above .05 | No clear difference between those two groups, which isn't proof they're identical. |
-| What 0.67 points means | Two-thirds of one answer step on the 1–7 willingness question, e.g. from "not sure" most of the way to "somewhat likely." |
 :::
 
 ### Practice

@@ -806,11 +806,6 @@ An odds ratio is **not** a risk ratio. OR = 1.90 means the **odds** nearly doubl
 
 
 
-Not sure what "1 point" is on a scale? Chapter 2's section *What does "1 point" mean?* translates every scale in this study into answer steps, hours or questions.
-
-
-
-
 Logistic regression is where "a 1-point increase means…" gets confusing, because R gives you numbers on three different scales. Here's how to move between them.
 
 ::: {.box .analogy}
@@ -831,7 +826,6 @@ Here's each number, from the raw output to plain English:
 | Flip it: a 1-point **decrease** | odds ratio | Divide instead: 1 ÷ 0.74 = 1.35. A 1-point **decrease** in stigma makes the odds 35% **higher**, not 26%. |
 | Scale it: a 2-point increase | odds ratio | Multiply twice: 0.74 × 0.74 = 0.55, so the odds are 45% lower, not 2 × 26% = 52%. |
 | Predicted probabilities | probability | For a control student with family support 3.5, raising stigma from 2 to 3 lowers the predicted chance of seeking help from 30% to 24%, a drop of 6 **percentage points**. |
-| What "1 point of baseline stigma" means | One answer step on all four statements: a big change, larger than the typical difference between students (*SD* = 0.73). For a more realistic 1-*SD* difference, the odds multiply by 0.74 raised to the power 0.73, which is 0.80, i.e. 20% lower. |
 :::
 
 **How to turn an OR into a percentage.** Subtract 1 and multiply by 100:

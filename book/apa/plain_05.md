@@ -1,13 +1,5 @@
 ### What the numbers mean in plain words
 
-```{r units-05, include=FALSE}
-lab7 <- function(x) c("very unlikely", "unlikely", "somewhat unlikely", "not sure", "somewhat likely", "likely", "very likely")[round(x)]
-lab5 <- function(x) c("strongly disagree", "disagree", "neutral", "agree", "strongly agree")[round(x)]
-```
-
-Not sure what "1 point" is on a scale? Chapter 2's section *What does "1 point" mean?* translates every scale in this study into answer steps, hours or questions.
-
-
 ::: {.box .analogy}
 A correlation is a **compass**, not a ruler. It tells you which way two variables point together (the sign) and how consistently (the size), but it has no units, so it can't tell you "how many points per point." That's the regression slope's job (Chapter 14).
 
@@ -25,7 +17,6 @@ Here's each number from the correlation output, decoded:
 | *r*² = `r nz(ct$estimate^2)` | Stigma and willingness share about `r round(100 * ct$estimate^2)`% of their variation; the other `r 100 - round(100 * ct$estimate^2)`% is unrelated to stigma. |
 | 95% CI [`r nz(ct$conf.int[1])`, `r nz(ct$conf.int[2])`] | The true correlation is plausibly anywhere in this range. All of it is negative, so the direction is clear. |
 | *M* = `r f(mean(survey$help_intent, na.rm = TRUE))`, *SD* = `r f(sd(survey$help_intent, na.rm = TRUE))` (willingness) | A typical student scored around `r f(mean(survey$help_intent, na.rm = TRUE))` on the 1–7 scale. If scores are roughly bell-shaped, about two-thirds of students fall within `r f(sd(survey$help_intent, na.rm = TRUE))` points of that (Chapter 8's 68% rule). |
-| What 4.76 means | On the willingness question, 4 = "not sure" and 5 = "somewhat likely," so the typical student was between unsure and somewhat likely to seek help. One point on this question is one answer step. |
 :::
 
 ::: {.box .mistake}
