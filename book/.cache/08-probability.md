@@ -229,16 +229,6 @@ If each student has a 32% chance of seeking help, how many out of 10 will? The *
 In R: `dbinom(3, size = 10, prob = 0.32)` for exactly 3; `1 - pbinom(5, 10, 0.32)` for 6 or more.
 :::
 
-::: {.qformula}
-$$P(X = k) = \binom{n}{k} p^k (1 - p)^{n - k}$$
-
-| Symbol | Means | Here |
-|---|---|---|
-| $n$ | number of tries | 10 students |
-| $k$ | number of yeses you ask about | e.g., 3 |
-| $p$ | chance of yes on each try | 0.32 |
-| $\binom{n}{k}$ | "n choose k": how many ways to pick which *k* say yes | `choose(10, 3)` = 120 |
-:::
 
 ::: {.qstep}
 The **Poisson distribution** counts events in a stretch of time with no fixed maximum, like walk-ins to the counselor's office per hour: `dpois(0:4, lambda = 1.5)` when the average is 1.5.

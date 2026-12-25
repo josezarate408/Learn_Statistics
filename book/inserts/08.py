@@ -38,16 +38,6 @@ $$P(D \mid +) = \frac{P(+ \mid D)\, P(D)}{P(+ \mid D)\,P(D) + P(+ \mid \text{no 
 :::
 """),
 ("If each student has a 32% chance of seeking help", r"""
-::: {.qformula}
-$$P(X = k) = \binom{n}{k} p^k (1 - p)^{n - k}$$
-
-| Symbol | Means | Here |
-|---|---|---|
-| $n$ | number of tries | 10 students |
-| $k$ | number of yeses you ask about | e.g., 3 |
-| $p$ | chance of yes on each try | 0.32 |
-| $\binom{n}{k}$ | "n choose k": how many ways to pick which *k* say yes | `choose(10, 3)` = 120 |
-:::
 """),
 ("Any normal curve can be turned into the **standard normal**", r"""
 ::: {.qformula}

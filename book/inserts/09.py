@@ -48,14 +48,6 @@ $$\bar{x} \pm t^{*} \times \frac{s}{\sqrt{n}}$$
 :::
 """),
 ("The multiplier is about", r"""
-::: {.qformula}
-$$df = n - 1, \qquad t^{*} = \texttt{qt(0.975, df)}$$
-
-| Symbol | Means | Examples |
-|---|---|---|
-| $df$ | degrees of freedom | 5 students → 4 |
-| $t^{*}$ | the 95% multiplier from the t distribution | `r f(qt(0.975, 4), 2)` (df 4), `r f(qt(0.975, 29), 2)` (df 29), `r f(qt(0.975, 999), 2)` (df 999) |
-:::
 """),
 ("179 of 564 students sought help", r"""
 ::: {.qformula}
@@ -86,25 +78,7 @@ pt9c <- prop.test(179, 564, correct = FALSE)
 :::
 """),
 ("**How many people do you need?**", r"""
-::: {.qformula}
-$$n = \frac{z^2 \, p(1 - p)}{E^2}$$
-
-| Symbol | Means | Poll example |
-|---|---|---|
-| $n$ | the sample size you need | about 1,068 |
-| $z$ | the multiplier for your confidence level | 1.96 for 95% |
-| $p$ | your best guess of the proportion (0.5 is the safest) | 0.5 |
-| $E$ | the margin of error you want | 0.03 (±3 points) |
-:::
 """),
 ("That's the **bootstrap**", r"""
-::: {.qformula}
-$$95\%\ \text{CI} = [\,2.5\text{th percentile},\ 97.5\text{th percentile}\,] \text{ of the bootstrap results}$$
-
-| Symbol | Means | Here |
-|---|---|---|
-| bootstrap results | the statistic from each of thousands of resamples | 5,000 medians |
-| 2.5th / 97.5th percentile | cut off the lowest and highest 2.5% | `quantile(results, c(0.025, 0.975))` |
-:::
 """),
 ]

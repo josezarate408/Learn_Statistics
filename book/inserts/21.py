@@ -1,17 +1,5 @@
 A = [
 ("The spread **between** the 20 answers", r"""
-::: {.qformula}
-$$\bar{Q} = \frac{1}{m}\sum Q_j, \qquad T = \bar{W} + \left(1 + \frac{1}{m}\right) B$$
-
-| Symbol | Means | Here |
-|---|---|---|
-| $m$ | number of imputed data sets | 20 |
-| $Q_j$ | the estimate from data set *j* | 20 program effects |
-| $\bar{Q}$ | the pooled estimate: their average | `r f(summary(pooled)$estimate[2])` |
-| $\bar{W}$ | average uncertainty **within** each data set | |
-| $B$ | how much the 20 estimates differ **between** data sets | uncertainty about the missing values |
-| $T$ | total variance; its square root is the pooled SE | SE = `r f(summary(pooled)$std.error[2])` |
-:::
 
 ::: {.qread}
 ```{r c21a, echo=FALSE}
@@ -30,16 +18,6 @@ s21 <- summary(pooled); s21[, c("term", "estimate", "std.error", "p.value")]
 :::
 """),
 ("sums up how much the items agree", r"""
-::: {.qformula}
-$$\alpha = \frac{k}{k - 1}\left(1 - \frac{\sum s^2_{\text{item}}}{s^2_{\text{total}}}\right)$$
-
-| Symbol | Means | Here |
-|---|---|---|
-| $\alpha$ | Cronbach's alpha: how consistently the items measure one thing | `r f(a$total$raw_alpha)` |
-| $k$ | number of items | 4 |
-| $s^2_{\text{item}}$ | each item's variance | added up over the 4 items |
-| $s^2_{\text{total}}$ | variance of the total score | big when items move together |
-:::
 
 ::: {.qread}
 [psych::alpha(items): raw_alpha = `r f(a$total$raw_alpha, 3)`, std.alpha = `r f(a$total$std.alpha, 3)`, average_r = `r f(a$total$average_r, 3)`]{.rsays}

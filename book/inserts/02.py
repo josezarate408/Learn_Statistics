@@ -12,14 +12,5 @@ $$\bar{x} \text{ estimates } \mu, \qquad s \text{ estimates } \sigma, \qquad \ha
 :::
 """),
 ("Darts again.", r"""
-::: {.qformula}
-$$\text{estimate} = \text{truth} + \text{bias} + \text{random error}$$
-
-| Symbol | Means | Fix |
-|---|---|---|
-| truth | the population value you want | (the bullseye) |
-| bias | a systematic miss in one direction | better design, not more data |
-| random error | luck of the draw; shrinks as *n* grows | bigger sample |
-:::
 """),
 ]

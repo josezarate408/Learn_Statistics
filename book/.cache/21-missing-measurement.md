@@ -177,18 +177,6 @@ Fill each hole with a **plausible** value (using the other variables), **several
 The spread **between** the 20 answers captures our uncertainty about the missing values, so standard errors stay honest. Here the program effect on willingness is 0.63 (SE (standard error) 0.11) after imputation.
 :::
 
-::: {.qformula}
-$$\bar{Q} = \frac{1}{m}\sum Q_j, \qquad T = \bar{W} + \left(1 + \frac{1}{m}\right) B$$
-
-| Symbol | Means | Here |
-|---|---|---|
-| $m$ | number of imputed data sets | 20 |
-| $Q_j$ | the estimate from data set *j* | 20 program effects |
-| $\bar{Q}$ | the pooled estimate: their average | 0.63 |
-| $\bar{W}$ | average uncertainty **within** each data set | |
-| $B$ | how much the 20 estimates differ **between** data sets | uncertainty about the missing values |
-| $T$ | total variance; its square root is the pooled SE | SE = 0.11 |
-:::
 
 ::: {.qread}
 
@@ -246,16 +234,6 @@ Stigma was measured with **four items**. Think of four friends rating the same m
 **Cronbach's alpha** sums up how much the items agree. Ours is **α = 0.82**. About .70 or above is usually acceptable; above .90 can mean the items are near-copies.
 :::
 
-::: {.qformula}
-$$\alpha = \frac{k}{k - 1}\left(1 - \frac{\sum s^2_{\text{item}}}{s^2_{\text{total}}}\right)$$
-
-| Symbol | Means | Here |
-|---|---|---|
-| $\alpha$ | Cronbach's alpha: how consistently the items measure one thing | 0.82 |
-| $k$ | number of items | 4 |
-| $s^2_{\text{item}}$ | each item's variance | added up over the 4 items |
-| $s^2_{\text{total}}$ | variance of the total score | big when items move together |
-:::
 
 ::: {.qread}
 [psych::alpha(items): raw_alpha = 0.817, std.alpha = 0.817, average_r = 0.528]{.rsays}

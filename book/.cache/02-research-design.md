@@ -287,15 +287,6 @@ Darts again. **Random error** = the darts scatter (luck of the draw); a bigger s
 A huge biased sample (1,200 replies to a social-media poll) gives a very precise **wrong** answer.
 :::
 
-::: {.qformula}
-$$\text{estimate} = \text{truth} + \text{bias} + \text{random error}$$
-
-| Symbol | Means | Fix |
-|---|---|---|
-| truth | the population value you want | (the bullseye) |
-| bias | a systematic miss in one direction | better design, not more data |
-| random error | luck of the draw; shrinks as *n* grows | bigger sample |
-:::
 
 ::: {.qstep}
 Two "randoms" with different jobs. Think of a party:

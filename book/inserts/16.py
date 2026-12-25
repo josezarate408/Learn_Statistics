@@ -54,15 +54,5 @@ round(cbind(OR = exp(coef(fit)), exp(confint.default(fit))), 2)
 :::
 """),
 ("If the interval **doesn't touch 1**", r"""
-::: {.qformula}
-$$95\%\ \text{CI for } OR = e^{\,b \,\pm\, 1.96 \times SE}$$
-
-| Symbol | Means | Here (CRMHL) |
-|---|---|---|
-| $b$ | the coefficient | `r f(b[2])` |
-| $SE$ | its standard error | `r f(sf[2, 2])` |
-| $1.96$ | how many SEs cover the middle 95% | |
-| result | the CI for the odds ratio | [`r f(ci[2, 1])`, `r f(ci[2, 2])`] |
-:::
 """),
 ]

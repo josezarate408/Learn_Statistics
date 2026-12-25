@@ -125,15 +125,6 @@ $$E = \frac{\text{row total} \times \text{column total}}{N}, \qquad df = (r - 1)
 :::
 """),
 ("Rule of thumb: beyond **±2** is a cell that stands out.", r"""
-::: {.qformula}
-$$\text{residual} = \frac{O - E}{\sqrt{E\,(1 - \text{row share})(1 - \text{column share})}}$$
-
-| Symbol | Means | Read it |
-|---|---|---|
-| $O - E$ | how many more (or fewer) people than expected | positive = more |
-| bottom part | the standard error of that miss | puts every cell on the same scale |
-| residual | the miss in standard-error units | beyond ±2 = stands out |
-:::
 """),
 ("**Cramér's V** adjusts for the crowd.", r"""
 ::: {.qformula}

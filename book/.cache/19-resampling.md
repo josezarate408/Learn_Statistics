@@ -79,15 +79,6 @@ There's no simple formula for the uncertainty of a **median**. The bootstrap doe
 Cut off the lowest and highest 2.5%: the **95% percentile CI (confidence interval)** is [7.8, 8.0] hours around the median of 7.9. The lumpy shape is honest: sleep was recorded to one decimal, so medians can only take a few values.
 :::
 
-::: {.qformula}
-$$\text{95\% percentile CI} = \left[\, \theta^{*}_{(2.5\%)},\ \theta^{*}_{(97.5\%)} \,\right]$$
-
-| Symbol | Means | Here |
-|---|---|---|
-| $\theta^{*}$ | "theta-star": the statistic computed on one bootstrap resample | one bootstrap median |
-| $\theta^{*}_{(2.5\%)}$ | the value 2.5% of the way up the sorted bootstrap results | 7.8 |
-| $\theta^{*}_{(97.5\%)}$ | the value 97.5% of the way up | 8.0 |
-:::
 
 ::: {.qread}
 [quantile(boot_med, c(0.025, 0.975)):  2.5% = 7.8   97.5% = 8]{.rsays}
@@ -239,15 +230,6 @@ How well will a model predict **new** students? Judging it on the students it le
 The prediction error on students the model **hadn't seen** was 1.159, slightly worse than the 1.157 it scores on its own training data. That honest number is what to expect with new students.
 :::
 
-::: {.qformula}
-$$RMSE = \sqrt{\frac{\sum (y - \hat{y})^2}{n}}$$
-
-| Symbol | Means | Here |
-|---|---|---|
-| $RMSE$ | root mean squared error: typical size of a prediction miss | 1.159 points (new students) |
-| $y - \hat{y}$ | actual minus predicted willingness | |
-| $n$ | students in the test part | about 107 |
-:::
 
 
 

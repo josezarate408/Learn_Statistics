@@ -1,14 +1,5 @@
 A = [
 ("Cut off the lowest and highest 2.5%", r"""
-::: {.qformula}
-$$\text{95\% percentile CI} = \left[\, \theta^{*}_{(2.5\%)},\ \theta^{*}_{(97.5\%)} \,\right]$$
-
-| Symbol | Means | Here |
-|---|---|---|
-| $\theta^{*}$ | "theta-star": the statistic computed on one bootstrap resample | one bootstrap median |
-| $\theta^{*}_{(2.5\%)}$ | the value 2.5% of the way up the sorted bootstrap results | `r f(qm[1], 1)` |
-| $\theta^{*}_{(97.5\%)}$ | the value 97.5% of the way up | `r f(qm[2], 1)` |
-:::
 
 ::: {.qread}
 [quantile(boot_med, c(0.025, 0.975)):  2.5% = `r qm[1]`   97.5% = `r qm[2]`]{.rsays}
@@ -61,14 +52,5 @@ $$p = \frac{\#\{\,|\text{shuffled difference}| \ge |\text{observed difference}|\
 :::
 """),
 ("The prediction error on students the model", r"""
-::: {.qformula}
-$$RMSE = \sqrt{\frac{\sum (y - \hat{y})^2}{n}}$$
-
-| Symbol | Means | Here |
-|---|---|---|
-| $RMSE$ | root mean squared error: typical size of a prediction miss | `r f(mean(cv_rmse), 3)` points (new students) |
-| $y - \hat{y}$ | actual minus predicted willingness | |
-| $n$ | students in the test part | about `r round(nrow(d) / 5)` |
-:::
 """),
 ]

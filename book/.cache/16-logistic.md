@@ -330,16 +330,6 @@ If the interval **doesn't touch 1**, the effect is statistically significant (*p
 
 :::
 
-::: {.qformula}
-$$95\%\ \text{CI for } OR = e^{\,b \,\pm\, 1.96 \times SE}$$
-
-| Symbol | Means | Here (CRMHL) |
-|---|---|---|
-| $b$ | the coefficient | 0.64 |
-| $SE$ | its standard error | 0.19 |
-| $1.96$ | how many SEs cover the middle 95% | |
-| result | the CI for the odds ratio | [1.32, 2.74] |
-:::
 
 ::: {.qstep}
 Here CRMHL ([1.32, 2.74]) and stigma ([0.58, 0.96]) miss 1. Family support ([0.85, 1.43]) crosses 1, so we can't say it matters once the other two are in the model.

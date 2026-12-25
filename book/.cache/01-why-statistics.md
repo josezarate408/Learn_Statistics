@@ -38,16 +38,6 @@ Here are 500 made-up schools where size makes **no difference at all**: every st
 A **funnel**: small schools are scattered wildly; big ones sit near the true 70. Like free throws: a player who's taken **3 shots** can easily be 100% or 0%; after **300 shots** they sit near their true skill.
 :::
 
-::: {.qformula}
-$$\bar{x} = \frac{\sum x}{n}$$
-
-| Symbol | Means | In a school |
-|---|---|---|
-| $\bar{x}$ | "x-bar": the average (mean) | the school's average score |
-| $x$ | one value | one student's score |
-| $\sum$ | "sigma": add them all up | every student's score |
-| $n$ | how many values | students in the school; small *n* → one student moves the average a lot |
-:::
 
 ::: {.qnote}
 **Remember:** small groups swing to extremes at **both** ends. When the best *and* the worst are both small, suspect luck before you suspect a cause.
@@ -111,15 +101,6 @@ Westfield graduates **78%** of its students; Eastbrook only **70%**. Westfield i
 Eastbrook does better in **both** groups, yet worse overall! Why? Eastbrook serves far more students who are **learning English** (600 vs 100), the group facing the hardest path. That mix drags its overall rate down.
 :::
 
-::: {.qformula}
-$$\text{rate} = \frac{\text{graduated}}{\text{students}} \times 100, \qquad \text{overall rate} = \frac{\sum \text{graduated}}{\sum \text{students}} \times 100$$
-
-| Symbol | Means | Eastbrook |
-|---|---|---|
-| graduated | students who graduated on time in a group | 348 + 352 |
-| students | students in that group | 600 + 400 |
-| overall rate | all graduates ÷ all students: depends on the **mix** of groups | 700 ÷ 1,000 = 70% |
-:::
 
 ::: {.qnote}
 **Like two basketball players:** Ana makes more of her easy **and** hard shots than Bea, but Bea has the better overall percentage because she took mostly easy shots. **Before you compare totals, check the mix.**
