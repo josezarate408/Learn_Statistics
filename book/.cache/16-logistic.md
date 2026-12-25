@@ -335,9 +335,9 @@ Summary for this model:
 
 | Change | Log odds | Odds | Percent |
 |---|---|---|---|
-| +1 point stigma | add −0.30 | × 0.74 | 26% lower odds |
-| +1 point family support | add 0.10 | × 1.10 | 10% higher odds |
-| CRMHL instead of control | add 0.64 | × 1.90 | 90% higher odds |
+| +1 point stigma | Log odds: add −0.30 | Odds: × 0.74 | 26% lower odds |
+| +1 point family support | Log odds: add 0.10 | Odds: × 1.10 | 10% higher odds |
+| CRMHL instead of control | Log odds: add 0.64 | Odds: × 1.90 | 90% higher odds |
 :::
 
 ::: {.box .analogy}
