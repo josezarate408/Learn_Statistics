@@ -33,6 +33,12 @@ Chapter 4 drew scatterplots. Chapter 5 turns a scatterplot into one number, and 
 
 ## Page 1: Looking at relationships
 
+::: {.qwords}
+**New words on this page**
+
+- **Pearson's r:** The usual correlation, for two numeric variables with a straight-line relationship.
+:::
+
 :::: {.qpage}
 
 
@@ -66,6 +72,41 @@ The three basic patterns:
 
 - **Reading the three panels:** in "Positive," higher x goes with higher y. In "None," the dots form a shapeless blob. In "Negative," higher x goes with lower y, like our stigma and willingness.
 - **Why it helps:** the number we build next (the correlation) only makes sense once you've seen which pattern you have, and that it's a straight line rather than a curve.
+:::
+
+::: {.qstep}
+**Why you must always plot first.** Here is a made-up pattern that is very strong but **curved**: a U-shape, like how anxiety and performance are sometimes described (too little or too much both hurt).
+
+
+
+```{.r}
+set.seed(8)
+u <- data.frame(x = seq(-2, 2, length.out = 150))
+u$y <- u$x^2 + rnorm(150, 0, 0.3)
+cor(u$x, u$y)
+```
+
+
+
+```{.output}
+[1] -0.0007122842
+```
+
+
+
+```{.r}
+ggplot(u, aes(x, y)) + geom_point(alpha = 0.5, colour = purple) + labs(x = "X", y = "Y")
+```
+
+
+
+![](figures/ch05-n05_ushape-1.png)
+
+
+
+- **What this means:** the dots follow a clear, tight U, yet the correlation is about −0.00, essentially **zero**.
+- **Why:** Pearson's r only measures **straight-line** togetherness. On the left half Y falls as X rises; on the right half Y rises. The two halves cancel out.
+- **The lesson:** r = 0 means "no straight-line relationship," not "no relationship." Look at the picture before you trust the number.
 :::
 ::: {.qnext}
 A scatterplot shows a relationship by eye. Next: how to turn that picture into a number, starting with the covariance.
@@ -144,7 +185,6 @@ The covariance shows whether two variables move together, but its size depends o
 **New words on this page**
 
 - **Coefficient:** A number in a model that tells how much one predictor changes the prediction (b).
-- **Pearson's r:** The usual correlation, for two numeric variables with a straight-line relationship.
 :::
 
 :::: {.qpage}
@@ -153,7 +193,7 @@ To remove the units, divide the covariance by both standard deviations. That's *
 
 r = covariance ÷ (SD of stigma × SD of willingness) = −0.405 ÷ (0.715 × 1.295) = **−0.44**
 
-- **What this means:** it's the same relationship as the covariance, now on a fixed scale from **−1 to +1**.
+- **What this means:** it's the same relationship as the covariance, now on a fixed scale from **−1 to +1**. Think of r as a **togetherness score**: +1 = the two always move up together, −1 = one always goes down as the other goes up, 0 = no straight-line togetherness at all.
 - **Think of it like…** converting every price into one currency before comparing. Dividing by the standard deviations converts the covariance into a "universal currency" that doesn't depend on the units.
 - **Why it helps:** you can compare it across studies and units.
 :::
@@ -859,6 +899,10 @@ For Spearman: *r*~s~(533) = −.41, *p* < .001. For Kendall: τ = −.32, *p* < 
 ::::
 
 <details class="check"><summary>r = .40. What share of the spread in one variable goes along with the other?</summary><div>r² = .16, about 16%.</div></details>
+
+::: {.qwrong}
+**What could go wrong?** **Trusting r without looking at the scatterplot.** A strong curved pattern can give r ≈ 0, and one outlier can create a big r out of nothing. Always plot first, and remember that correlation isn't causation.
+:::
 
 ## Summary
 

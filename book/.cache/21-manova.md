@@ -424,6 +424,10 @@ round(da$svd^2 / sum(da$svd^2), 3)    # share of separation per function
 
 <details class="check"><summary>A discriminant function has large weights on stigma (+) and knowledge (−). How would you describe a group with high scores on it?</summary><div>A group with relatively high stigma and low knowledge.</div></details>
 
+::: {.qwrong}
+**What could go wrong?** **Throwing every outcome you measured into a MANOVA.** Choose outcomes from theory. Unrelated or near-duplicate outcomes make the analysis weaker and harder to interpret.
+:::
+
 ## Summary
 
 - **MANOVA** tests group differences on **several related outcomes** together, controlling false alarms and using how the outcomes co-vary.

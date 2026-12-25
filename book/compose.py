@@ -2,6 +2,7 @@
 import re, glob, sys, yaml, os
 from xref import remap_v1, NEXT, QPREV
 from bridges import B as BRIDGES
+from patches import WRONG, PATCH
 from plan import PLAN
 TOC = yaml.safe_load(open('toc.yml'))
 CH = {str(c.get('id') or f"{int(c['n']):02d}"): c for p in TOC['parts'] for c in p['chapters']}
@@ -140,6 +141,14 @@ def compose(cid):
     setup = first_setup if first_setup is not None else 'source("../book/src/_illus.R")'
     body = re.sub(r'::: \{\.qnext\}\nNext chapter:.*?\n:::\n', '', ''.join(out), flags=re.S)
     body = apply_bridges(body, cid)
+    for a, b in PATCH.get(cid, []):
+        assert body.count(a) == 1, (cid, a[:50]); body = body.replace(a, b)
+    if cid in WRONG:
+        box = '::: {.qwrong}\n**What could go wrong?** ' + WRONG[cid] + '\n:::\n\n'
+        pages = [m.start() for m in re.finditer(r'(?m)^## Page \d+:', body)]
+        tail = re.search(r'(?m)^## (?!Page)', body[pages[-1]:]) if pages else None
+        pos = pages[-1] + tail.start() if tail else len(body)
+        body = body[:pos].rstrip('\n') + '\n\n' + box + body[pos:]
     if cid in QPREV:
         body = re.sub(r'(::: \{\.qprev\}\n).*?(\n:::)', lambda m: m.group(1) + QPREV[cid] + m.group(2), body, count=1, flags=re.S)
     txt = f'```{{r setup, include=FALSE}}\n{setup}\n```\n' + strip_assume(body).rstrip() + chapter_end(cid)

@@ -295,6 +295,14 @@ def build_index():
                      + (f'<p class="pintro">{html.escape(intro)}</p>' if intro else '') + f'<ul class="toclist">{"".join(rows)}</ul>')
     body = f'''<h1>{html.escape(TOC['title'])}</h1><p class="lead">{html.escape(TOC['subtitle'])}</p>
 <p>This book starts from zero. You don't need any math beyond adding, multiplying and dividing, and you don't need to have used R before. Every idea is explained in plain English first, then with a small example you could work out on paper, then with the formula, and finally with R code you can copy and run.</p>
+<h2 id="each-chapter">How every chapter works</h2>
+<p>Every chapter follows the same five steps, so you always know what's coming:</p>
+<ol class="howto"><li><b>The human question.</b> A plain-English question anyone might ask, like "Do students with more stigma seek help less?"</li>
+<li><b>The picture.</b> A graph that shows the idea before any formula.</li>
+<li><b>The mechanics, slowly.</b> A tiny example with a handful of numbers you could work out by hand, so the formula stops looking like magic.</li>
+<li><b>The R translation.</b> The few lines of R code that do the same thing for you, with every piece of the code and the output explained.</li>
+<li><b>What could go wrong?</b> A red box near the end of each chapter with the most common beginner mistake, and how to avoid it.</li></ol>
+<p>All the chapters use the same practice data (a made-up study of students' mental health attitudes), so you only learn the story once and can focus on how each new tool builds on the last.</p>
 <h2 id="how-to-use">How to use this book</h2>
 <ul class="howto"><li><b>Read a section, then stop at each <span class="chip check">Quick check</span>.</b> Try to answer before you open it.</li>
 <li><b>Look for the boxes.</b> <span class="chip plain">In plain English</span> boxes translate formulas into words, <span class="chip mistake">Watch out</span> boxes flag common mistakes, and <span class="chip remember">Remember</span> boxes hold the one idea to keep.</li>

@@ -41,6 +41,7 @@ ggplot(cc, aes(x, y, fill = v)) + geom_polygon(alpha = 0.3, colour = "grey30") +
 - **A** is what family support shares with willingness **only**.
 - **B** is what all three share: the part that might just be stigma.
 - **What this means:** the plain correlation counts A **and** B. Partial and part correlations remove B.
+- **The classic example:** ice cream sales and drownings rise and fall together. But both go up in **hot weather**. Compare only days with the **same temperature**, and the link between ice cream and drowning disappears. That's exactly what a partial correlation does: it "holds temperature constant," leveling the playing field.
 - **Think of it like…** two friends who both like a band. Do they like each other, or do they just keep turning up at the same concerts? Removing B is like asking how close they'd be if the band didn't exist.
 :::
 

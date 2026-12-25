@@ -374,6 +374,10 @@ Last page: when χ² (chi-square) works, and what to use when it doesn't.
 
 <details class="check"><summary>A 2 × 2 table has an expected count of 3 in one cell. Which test should you use?</summary><div>Fisher's exact test.</div></details>
 
+::: {.qwrong}
+**What could go wrong?** **Using chi-square with tiny expected counts, or counting the same person twice.** Check that expected counts are about 5 or more, and that each person appears in only one cell.
+:::
+
 ## Do it in R
 
 

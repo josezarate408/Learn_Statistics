@@ -413,6 +413,10 @@ Signif. codes:
 
 <details class="check"><summary>Why is ANCOVA most trustworthy in randomized studies?</summary><div>Randomization makes the groups similar on the covariate, so the covariate only reduces noise rather than having to repair differences between groups.</div></details>
 
+::: {.qwrong}
+**What could go wrong?** **Adjusting for a covariate measured after the program.** The program may have changed it, so adjusting for it can remove part of the very effect you're testing. Measure covariates before the program.
+:::
+
 ## Summary
 
 - **ANCOVA** adds a continuous **covariate** to ANOVA. It reduces error and compares **adjusted means**: group means as if everyone had the same covariate score.

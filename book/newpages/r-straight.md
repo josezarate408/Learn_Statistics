@@ -7,7 +7,7 @@
 Every straight line is described by just **two numbers**:
 
 - the **intercept** (*b*~0~): where the line crosses the y-axis, the predicted outcome when the predictor is 0;
-- the **slope** (*b*~1~, also called the **gradient**): how much the line rises (or falls) for each 1-step move to the right.
+- the **slope** (*b*~1~, also called the **gradient**): how much the line rises (or falls) for each 1-step move to the right. Think of it as the line's **step size**: every time X goes up by 1, Y takes one step of this size (up if positive, down if negative).
 
 **predicted outcome = b~0~ + b~1~ × predictor**
 

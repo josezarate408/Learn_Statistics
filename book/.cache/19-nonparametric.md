@@ -480,6 +480,10 @@ P value adjustment method: holm
 
 <details class="check"><summary>In Friedman's ANOVA, are scores ranked across all people or within each person?</summary><div>Within each person, across the conditions or times.</div></details>
 
+::: {.qwrong}
+**What could go wrong?** **Thinking rank tests compare means.** They compare ranks (roughly, typical values), so report medians, not means.
+:::
+
 ## Summary
 
 - **Non-parametric tests** work on **ranks**, so skew, outliers and ordinal scales can't distort them. They lose a little power when data are normal.

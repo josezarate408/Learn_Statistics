@@ -511,6 +511,10 @@ set.seed(42); sample(1:10, 3)
 
 <details class="check"><summary>Why use set.seed() before a simulation?</summary><div>So anyone who reruns your code gets exactly the same "random" results.</div></details>
 
+::: {.qwrong}
+**What could go wrong?** **Fixing the data by hand in a spreadsheet.** The change is invisible and can't be repeated, so nobody (including future you) knows it happened. Keep the raw file untouched and make every change in your script.
+:::
+
 ## Summary
 
 - Keep your work in a **script**; run lines with Ctrl/Cmd + Enter. A good script runs top to bottom on a fresh start.

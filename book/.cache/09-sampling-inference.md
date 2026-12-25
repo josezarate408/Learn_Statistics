@@ -934,6 +934,10 @@ A **confidence interval** answers both questions at once.
 
 <details class="check"><summary>A news story says p = 0.03 means "only a 3% chance the result is due to chance." What's wrong?</summary><div>The p-value is the chance of data this extreme <b>if</b> nothing were going on, not the chance that nothing is going on.</div></details>
 
+::: {.qwrong}
+**What could go wrong?** **Misreading the p-value.** It is **not** the chance that the null hypothesis is true, and p > .05 does **not** mean "no effect" (it can simply mean too little data). A p-value says how surprising your data would be if nothing were going on.
+:::
+
 ## Do it in R
 
 

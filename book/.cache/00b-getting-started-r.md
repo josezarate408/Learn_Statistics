@@ -529,6 +529,12 @@ Last page: what to do when R complains, and how to add new tools.
 
 ## Page 8: Errors, warnings and packages
 
+::: {.qwords}
+**New words on this page**
+
+- **Missing data:** Answers that weren't given. Why they're missing (at random or not) decides how to handle them.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
 An **error** stops R. Read the **last line**, then check the usual suspects: a typo in a name, a missing bracket or quote, or the wrong type of data.
@@ -595,6 +601,10 @@ Warning: NAs introduced by coercion
 ::::
 
 <details class="check"><summary>R says "could not find function 'Mean'". What's wrong?</summary><div>R is case-sensitive: the function is mean, lowercase.</div></details>
+
+::: {.qwrong}
+**What could go wrong?** **Forgetting `na.rm = TRUE`.** `mean(x)` gives `NA` if even one value is missing. R isn't broken; it's warning you there's a hole in the data. Decide on purpose how to handle missing values.
+:::
 
 ## Summary
 

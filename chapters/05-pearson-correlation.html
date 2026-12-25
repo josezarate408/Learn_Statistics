@@ -78,6 +78,12 @@
 </ul>
 </div>
 <h2 id="page-1-looking-at-relationships"><span class="secno">5.1</span> Page 1: Looking at relationships<a class="hlink" href="#page-1-looking-at-relationships" aria-label="Link to this section">#</a></h2>
+<div class="qwords">
+<p><strong>New words on this page</strong></p>
+<ul>
+<li><strong>Pearson’s r:</strong> The usual correlation, for two numeric variables with a straight-line relationship.</li>
+</ul>
+</div>
 <div class="qpage">
 <div class="qstep">
 <p><strong>Where we’re going.</strong> This chapter is about one question: when one variable goes up, does another tend to go up or down with it? That’s called a <strong>relationship</strong> (or an <strong>association</strong>). Here, our question is: do students with more stigma tend to be less willing to seek help?</p>
@@ -97,6 +103,21 @@
 <ul>
 <li><strong>Reading the three panels:</strong> in “Positive,” higher x goes with higher y. In “None,” the dots form a shapeless blob. In “Negative,” higher x goes with lower y, like our stigma and willingness.</li>
 <li><strong>Why it helps:</strong> the number we build next (the correlation) only makes sense once you’ve seen which pattern you have, and that it’s a straight line rather than a curve.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Why you must always plot first.</strong> Here is a made-up pattern that is very strong but <strong>curved</strong>: a U-shape, like how anxiety and performance are sometimes described (too little or too much both hurt).</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">8</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>u <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x =</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">2</span>, <span class="dv">2</span>, <span class="at">length.out =</span> <span class="dv">150</span>))</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>u<span class="sc">$</span>y <span class="ot">&lt;-</span> u<span class="sc">$</span>x<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">150</span>, <span class="dv">0</span>, <span class="fl">0.3</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(u<span class="sc">$</span>x, u<span class="sc">$</span>y)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] -0.0007122842</code></pre>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(u, <span class="fu">aes</span>(x, y)) <span class="sc">+</span> <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.5</span>, <span class="at">colour =</span> purple) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;X&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Y&quot;</span>)</span></code></pre></div>
+<p><img loading="lazy" src="../figures/ch05-n05_ushape-1.png" /></p>
+<ul>
+<li><strong>What this means:</strong> the dots follow a clear, tight U, yet the correlation is about −0.00, essentially <strong>zero</strong>.</li>
+<li><strong>Why:</strong> <span class="gl" tabindex="0" role="button" data-t="Pearson&#x27;s r" data-d="The usual correlation, for two numeric variables with a straight-line relationship.">Pearson’s r</span> only measures <strong>straight-line</strong> togetherness. On the left half Y falls as X rises; on the right half Y rises. The two halves cancel out.</li>
+<li><strong>The lesson:</strong> r = 0 means “no straight-line relationship,” not “no relationship.” Look at the picture before you trust the number.</li>
 </ul>
 </div>
 <div class="qnext">
@@ -136,7 +157,7 @@ Positive (both go up together) and strong (a tight band).
 </div>
 <div class="qstep">
 <p>Average the cross-products (dividing by <em>n</em> − 1, the number of students minus 1, for the same reason as the standard deviation in Chapter 2) and you get the <strong>covariance</strong> (“co-variance”: how two variables vary <strong>together</strong>). In R, <code>cov()</code> does all of this in one step:</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cov</span>(cd<span class="sc">$</span>stigma_post, cd<span class="sc">$</span>help_intent)</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cov</span>(cd<span class="sc">$</span>stigma_post, cd<span class="sc">$</span>help_intent)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] -0.4048689</code></pre>
 <ul>
 <li><strong>What this means:</strong> it’s negative, so most students who are above average on one are below average on the other.</li>
@@ -199,7 +220,6 @@ Because the covariance depends on the units; the same relationship gives differe
 <p><strong>New words on this page</strong></p>
 <ul>
 <li><strong>Coefficient:</strong> A number in a model that tells how much one predictor changes the prediction (b).</li>
-<li><strong>Pearson’s r:</strong> The usual correlation, for two numeric variables with a straight-line relationship.</li>
 </ul>
 </div>
 <div class="qpage">
@@ -207,7 +227,7 @@ Because the covariance depends on the units; the same relationship gives differe
 <p>To remove the units, divide the covariance by both standard deviations. That’s <strong>standardizing</strong>, just like <span class="gl" tabindex="0" role="button" data-t="z-score" data-d="How many standard deviations a value is above (+) or below (−) the mean.">z-scores</span> in Chapter 3. The result is <strong>Pearson’s correlation coefficient</strong>, <em>r</em>:</p>
 <p>r = covariance ÷ (SD of stigma × SD of willingness) = −0.405 ÷ (0.715 × 1.295) = <strong>−0.44</strong></p>
 <ul>
-<li><strong>What this means:</strong> it’s the same relationship as the covariance, now on a fixed scale from <strong>−1 to +1</strong>.</li>
+<li><strong>What this means:</strong> it’s the same relationship as the covariance, now on a fixed scale from <strong>−1 to +1</strong>. Think of r as a <strong>togetherness score</strong>: +1 = the two always move up together, −1 = one always goes down as the other goes up, 0 = no straight-line togetherness at all.</li>
 <li><strong>Think of it like…</strong> converting every price into one currency before comparing. Dividing by the standard deviations converts the covariance into a “universal currency” that doesn’t depend on the units.</li>
 <li><strong>Why it helps:</strong> you can compare it across studies and units.</li>
 </ul>
@@ -492,7 +512,7 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 </div>
 <div class="qstep">
 <p><strong>Confidence intervals for r.</strong> The range of believable values for the true correlation. Because <em>r</em> can’t go past ±1, R first stretches it onto an unlimited scale (<strong>Fisher’s z</strong>), builds the interval there, then converts back.</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor.test</span>(cd<span class="sc">$</span>stigma_post, cd<span class="sc">$</span>help_intent)</span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor.test</span>(cd<span class="sc">$</span>stigma_post, cd<span class="sc">$</span>help_intent)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Pearson&#39;s product-moment correlation
 
@@ -615,7 +635,7 @@ For example, a calmer home life could lead to both more sleep and better grades.
 </div>
 <div class="qstep">
 <p><code>cor()</code> on several columns gives a <strong>correlation matrix</strong>: every pair at once.</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cor</span>(cd[, <span class="fu">c</span>(<span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;help_intent&quot;</span>, <span class="st">&quot;mhl_post&quot;</span>, <span class="st">&quot;family_support&quot;</span>)]), <span class="dv">2</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cor</span>(cd[, <span class="fu">c</span>(<span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;help_intent&quot;</span>, <span class="st">&quot;mhl_post&quot;</span>, <span class="st">&quot;family_support&quot;</span>)]), <span class="dv">2</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>               stigma_post help_intent mhl_post
 stigma_post           1.00       -0.44    -0.08
 help_intent          -0.44        1.00     0.43
@@ -636,7 +656,7 @@ family_support           1.00</code></pre>
 <p><strong>Missing values:</strong> <code>cor()</code> returns NA if any value is missing. Add <code>use = "complete.obs"</code> (only students with every score) or <code>use = "pairwise.complete.obs"</code> (each pair uses everyone who answered both).</p>
 </div>
 <div class="qnext">
-<p><span class="gl" tabindex="0" role="button" data-t="Pearson&#x27;s r" data-d="The usual correlation, for two numeric variables with a straight-line relationship.">Pearson’s r</span> assumes roughly normal data in a straight line. Next: two correlations for ranks and skewed data, Spearman’s and Kendall’s.</p>
+<p>Pearson’s r assumes roughly normal data in a straight line. Next: two correlations for ranks and skewed data, Spearman’s and Kendall’s.</p>
 </div>
 </div>
 <details class="check">
@@ -661,7 +681,7 @@ Each variable correlated with itself, which is always exactly 1.
 <p><strong>A tiny example:</strong> scores of 2, 5, 9 and 100 become ranks 1, 2, 3 and 4. The 100 is simply “4th”: it no longer counts as 90 points bigger than the next score.</p>
 <p><strong>Think of it like…</strong> a race result. Ranks record who finished 1st, 2nd and 3rd, not by how many seconds. A runner who finishes an hour behind is still just “last.”</p>
 <p>In the code, <code>method = "spearman"</code> switches to Spearman, and <code>exact = FALSE</code> tells R to use a quick approximation for the p-value, which is needed when several students share the same score (ties):</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor.test</span>(cd<span class="sc">$</span>stigma_post, cd<span class="sc">$</span>help_intent, <span class="at">method =</span> <span class="st">&quot;spearman&quot;</span>, <span class="at">exact =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor.test</span>(cd<span class="sc">$</span>stigma_post, cd<span class="sc">$</span>help_intent, <span class="at">method =</span> <span class="st">&quot;spearman&quot;</span>, <span class="at">exact =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Spearman&#39;s rank correlation rho
 
@@ -678,7 +698,7 @@ sample estimates:
 </div>
 <div class="qstep">
 <p><strong>Kendall’s tau</strong> (τ, the Greek letter “tau”) also uses ranks, but counts pairs of students: does the student with more stigma also have less willingness? It’s the share of pairs that agree minus the share that disagree.</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(cd<span class="sc">$</span>stigma_post, cd<span class="sc">$</span>help_intent, <span class="at">method =</span> <span class="st">&quot;kendall&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(cd<span class="sc">$</span>stigma_post, cd<span class="sc">$</span>help_intent, <span class="at">method =</span> <span class="st">&quot;kendall&quot;</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] -0.3242826</code></pre>
 <ul>
 <li><strong>What this means:</strong> τ = −0.32. Kendall’s values are naturally smaller than Pearson’s or Spearman’s, so don’t compare them directly.</li>
@@ -720,12 +740,12 @@ A rank correlation (Spearman or Kendall): the student is simply ranked first, ho
 <li><code>cor(...[i], ...[i])</code> computes r for that pretend sample.</li>
 <li><code>quantile(boot_r, c(0.025, 0.975))</code> finds the values that cut off the lowest 2.5% and highest 2.5%, leaving the middle 95%: the confidence interval.</li>
 </ul>
-<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>boot_r <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">2000</span>, {</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  i <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">nrow</span>(cd), <span class="at">replace =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cor</span>(cd<span class="sc">$</span>stigma_post[i], cd<span class="sc">$</span>help_intent[i])</span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>})</span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(boot_r, <span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.975</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>boot_r <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">2000</span>, {</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  i <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">nrow</span>(cd), <span class="at">replace =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cor</span>(cd<span class="sc">$</span>stigma_post[i], cd<span class="sc">$</span>help_intent[i])</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(boot_r, <span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.975</span>))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>      2.5%      97.5% 
 -0.5056977 -0.3649950 </code></pre>
 </div>
@@ -760,7 +780,7 @@ Because the data are well-behaved and the sample is large, so the formula’s as
 </div>
 <div class="qstep">
 <p><strong>Point-biserial:</strong> code the groups 0 and 1, then run an ordinary Pearson correlation. In the code, <code>cd$condition == "CRMHL"</code> gives TRUE for CRMHL students and FALSE for others, and <code>as.numeric()</code> turns TRUE/FALSE into 1/0.</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor.test</span>(<span class="fu">as.numeric</span>(cd<span class="sc">$</span>condition <span class="sc">==</span> <span class="st">&quot;CRMHL&quot;</span>), cd<span class="sc">$</span>help_intent)</span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor.test</span>(<span class="fu">as.numeric</span>(cd<span class="sc">$</span>condition <span class="sc">==</span> <span class="st">&quot;CRMHL&quot;</span>), cd<span class="sc">$</span>help_intent)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Pearson&#39;s product-moment correlation
 
@@ -779,10 +799,10 @@ sample estimates:
 </div>
 <div class="qstep">
 <p><strong>Biserial:</strong> a <strong>continuous</strong> scale is one with many possible values in between, like willingness from 1 to 7. When you’ve split a continuous scale into two, the point-biserial <strong>underestimates</strong> the real relationship, because cutting throws information away. The biserial correlation corrects for that:</p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>willing <span class="ot">&lt;-</span> cd<span class="sc">$</span>help_intent <span class="sc">&gt;=</span> <span class="dv">5</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(cd<span class="sc">$</span>stigma_post, <span class="fu">as.numeric</span>(willing))   <span class="co"># point-biserial: too small</span></span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>willing <span class="ot">&lt;-</span> cd<span class="sc">$</span>help_intent <span class="sc">&gt;=</span> <span class="dv">5</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(cd<span class="sc">$</span>stigma_post, <span class="fu">as.numeric</span>(willing))   <span class="co"># point-biserial: too small</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] -0.3182389</code></pre>
-<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>psych<span class="sc">::</span><span class="fu">biserial</span>(cd<span class="sc">$</span>stigma_post, willing)   <span class="co"># biserial: corrected</span></span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>psych<span class="sc">::</span><span class="fu">biserial</span>(cd<span class="sc">$</span>stigma_post, willing)   <span class="co"># biserial: corrected</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>           [,1]
 [1,] -0.4014034</code></pre>
 <p><strong>Reading the code:</strong> <code>cd$help_intent &gt;= 5</code> labels each student TRUE (willingness 5 or more) or FALSE. The second line correlates stigma with that yes/no split the ordinary way; the third uses the <strong>psych</strong> package’s <code>biserial()</code> to correct it.</p>
@@ -809,12 +829,12 @@ Point-biserial, because the two categories aren’t a cut of an underlying scale
 <div class="qstep">
 <p><strong>Why compare correlations?</strong> Sometimes the question isn’t “is there a relationship?” but “is the relationship <strong>stronger</strong> in one place than another?” Two correlations always differ a little by chance, so we need a test.</p>
 <p><strong>Comparing independent rs.</strong> Is the stigma–willingness link the same in CRMHL and control schools? They’re <strong>different students</strong>, so the two correlations are independent.</p>
-<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>r_by <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">split</span>(cd, cd<span class="sc">$</span>condition), <span class="cf">function</span>(x) <span class="fu">cor</span>(x<span class="sc">$</span>stigma_post, x<span class="sc">$</span>help_intent))</span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>n_by <span class="ot">&lt;-</span> <span class="fu">table</span>(cd<span class="sc">$</span>condition)</span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(r_by, <span class="dv">2</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>r_by <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">split</span>(cd, cd<span class="sc">$</span>condition), <span class="cf">function</span>(x) <span class="fu">cor</span>(x<span class="sc">$</span>stigma_post, x<span class="sc">$</span>help_intent))</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>n_by <span class="ot">&lt;-</span> <span class="fu">table</span>(cd<span class="sc">$</span>condition)</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(r_by, <span class="dv">2</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>  CRMHL control 
   -0.38   -0.42 </code></pre>
-<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>psych<span class="sc">::</span><span class="fu">r.test</span>(<span class="at">n =</span> n_by[[<span class="st">&quot;control&quot;</span>]], <span class="at">r12 =</span> r_by[[<span class="st">&quot;control&quot;</span>]], <span class="at">n2 =</span> n_by[[<span class="st">&quot;CRMHL&quot;</span>]], <span class="at">r34 =</span> r_by[[<span class="st">&quot;CRMHL&quot;</span>]])</span></code></pre></div>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>psych<span class="sc">::</span><span class="fu">r.test</span>(<span class="at">n =</span> n_by[[<span class="st">&quot;control&quot;</span>]], <span class="at">r12 =</span> r_by[[<span class="st">&quot;control&quot;</span>]], <span class="at">n2 =</span> n_by[[<span class="st">&quot;CRMHL&quot;</span>]], <span class="at">r34 =</span> r_by[[<span class="st">&quot;CRMHL&quot;</span>]])</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>Correlation tests 
 Call:psych::r.test(n = n_by[[&quot;control&quot;]], r12 = r_by[[&quot;control&quot;]], 
     r34 = r_by[[&quot;CRMHL&quot;]], n2 = n_by[[&quot;CRMHL&quot;]])
@@ -828,10 +848,10 @@ Test of difference between two independent correlations
 </div>
 <div class="qstep">
 <p><strong>Comparing dependent rs.</strong> “Dependent” here means the two correlations are connected, because they come from the same people. Does willingness go more with stigma or with mental health knowledge? Both correlations come from the <strong>same students</strong>, and they share a variable (willingness), so they’re linked.</p>
-<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>r_sw <span class="ot">&lt;-</span> <span class="fu">cor</span>(cd<span class="sc">$</span>stigma_post, cd<span class="sc">$</span>help_intent)   <span class="co"># stigma–willingness</span></span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>r_kw <span class="ot">&lt;-</span> <span class="fu">cor</span>(cd<span class="sc">$</span>mhl_post, cd<span class="sc">$</span>help_intent)      <span class="co"># knowledge–willingness</span></span>
-<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>r_sk <span class="ot">&lt;-</span> <span class="fu">cor</span>(cd<span class="sc">$</span>stigma_post, cd<span class="sc">$</span>mhl_post)      <span class="co"># stigma–knowledge</span></span>
-<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>psych<span class="sc">::</span><span class="fu">r.test</span>(<span class="at">n =</span> <span class="fu">nrow</span>(cd), <span class="at">r12 =</span> <span class="fu">abs</span>(r_sw), <span class="at">r13 =</span> r_kw, <span class="at">r23 =</span> <span class="sc">-</span>r_sk)</span></code></pre></div>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>r_sw <span class="ot">&lt;-</span> <span class="fu">cor</span>(cd<span class="sc">$</span>stigma_post, cd<span class="sc">$</span>help_intent)   <span class="co"># stigma–willingness</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>r_kw <span class="ot">&lt;-</span> <span class="fu">cor</span>(cd<span class="sc">$</span>mhl_post, cd<span class="sc">$</span>help_intent)      <span class="co"># knowledge–willingness</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>r_sk <span class="ot">&lt;-</span> <span class="fu">cor</span>(cd<span class="sc">$</span>stigma_post, cd<span class="sc">$</span>mhl_post)      <span class="co"># stigma–knowledge</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>psych<span class="sc">::</span><span class="fu">r.test</span>(<span class="at">n =</span> <span class="fu">nrow</span>(cd), <span class="at">r12 =</span> <span class="fu">abs</span>(r_sw), <span class="at">r13 =</span> r_kw, <span class="at">r23 =</span> <span class="sc">-</span>r_sk)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>Correlation tests 
 Call:[1] &quot;r.test(n =  535 ,  r12 =  0.437700709327132 ,  r23 =  0.0765588306870381 ,  r13 =  0.432453168712973 )&quot;
 Test of difference between two correlated  correlations 
@@ -896,6 +916,9 @@ r = .40. What share of the spread in one variable goes along with the other?
 r² = .16, about 16%.
 </div>
 </details>
+<div class="qwrong">
+<p><strong>What could go wrong?</strong> <strong>Trusting r without looking at the scatterplot.</strong> A strong curved pattern can give r ≈ 0, and one outlier can create a big r out of nothing. Always plot first, and remember that correlation isn’t causation.</p>
+</div>
 <h2 id="summary"><span class="secno">5.13</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
 <ul>
 <li>Look first: a scatterplot shows <strong>direction</strong>, <strong>strength</strong> and <strong>form</strong>.</li>

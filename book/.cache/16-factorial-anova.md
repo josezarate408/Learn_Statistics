@@ -306,6 +306,10 @@ condition:fg:gender
 
 <details class="check"><summary>Why are designs with four or more factors rarely used?</summary><div>They have many interactions (15 effects with four factors) that are hard to interpret, and they need very large samples.</div></details>
 
+::: {.qwrong}
+**What could go wrong?** **Over-reading a three-way interaction graph.** With 8 cell means, some pattern always appears by chance. Trust the test, and confirm surprising patterns with new data.
+:::
+
 ## Summary
 
 - A **factorial ANOVA** crosses three or more factors. A 2 × 2 × 2 design has 8 cells and 7 effects: 3 main effects, 3 two-way interactions and 1 three-way interaction.

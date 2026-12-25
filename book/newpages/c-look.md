@@ -39,6 +39,22 @@ ggplot(pp, aes(x, y)) + geom_point(alpha = 0.5, colour = purple, size = 1) + fac
 - **Reading the three panels:** in "Positive," higher x goes with higher y. In "None," the dots form a shapeless blob. In "Negative," higher x goes with lower y, like our stigma and willingness.
 - **Why it helps:** the number we build next (the correlation) only makes sense once you've seen which pattern you have, and that it's a straight line rather than a curve.
 :::
+
+::: {.qstep}
+**Why you must always plot first.** Here is a made-up pattern that is very strong but **curved**: a U-shape, like how anxiety and performance are sometimes described (too little or too much both hurt).
+
+```{r n05_ushape, fig.height=2.6}
+set.seed(8)
+u <- data.frame(x = seq(-2, 2, length.out = 150))
+u$y <- u$x^2 + rnorm(150, 0, 0.3)
+cor(u$x, u$y)
+ggplot(u, aes(x, y)) + geom_point(alpha = 0.5, colour = purple) + labs(x = "X", y = "Y")
+```
+
+- **What this means:** the dots follow a clear, tight U, yet the correlation is about `r set.seed(8); u2 <- data.frame(x = seq(-2, 2, length.out = 150)); u2$y <- u2$x^2 + rnorm(150, 0, 0.3); f(cor(u2$x, u2$y))`, essentially **zero**.
+- **Why:** Pearson's r only measures **straight-line** togetherness. On the left half Y falls as X rises; on the right half Y rises. The two halves cancel out.
+- **The lesson:** r = 0 means "no straight-line relationship," not "no relationship." Look at the picture before you trust the number.
+:::
 ::::
 
 <details class="check"><summary>A scatterplot's dots rise from bottom left to top right in a tight band. Describe the relationship.</summary><div>Positive (both go up together) and strong (a tight band).</div></details>

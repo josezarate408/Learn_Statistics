@@ -6,7 +6,7 @@ To remove the units, divide the covariance by both standard deviations. That's *
 
 r = covariance ÷ (SD of stigma × SD of willingness) = `r f(cov(cd$stigma_post, cd$help_intent), 3)` ÷ (`r f(sd(cd$stigma_post), 3)` × `r f(sd(cd$help_intent), 3)`) = **`r f(cor(cd$stigma_post, cd$help_intent))`**
 
-- **What this means:** it's the same relationship as the covariance, now on a fixed scale from **−1 to +1**.
+- **What this means:** it's the same relationship as the covariance, now on a fixed scale from **−1 to +1**. Think of r as a **togetherness score**: +1 = the two always move up together, −1 = one always goes down as the other goes up, 0 = no straight-line togetherness at all.
 - **Think of it like…** converting every price into one currency before comparing. Dividing by the standard deviations converts the covariance into a "universal currency" that doesn't depend on the units.
 - **Why it helps:** you can compare it across studies and units.
 :::

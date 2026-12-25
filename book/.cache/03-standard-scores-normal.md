@@ -122,6 +122,7 @@ $$z = \frac{x - \bar{x}}{s}$$
 :::
 
 ::: {.qstep}
+- **Think of it like…** a universal translator: whatever the original scale, a z-score says the same thing, "how many standard deviations above or below average?"
 - **Why it helps:** z-scores put different scales on one ruler. A student who's z = +1 in math and z = −0.5 in reading is relatively stronger in math, even if the two tests had different point totals. In R: `scale(x)`.
 :::
 
@@ -129,6 +130,17 @@ $$z = \frac{x - \bar{x}}{s}$$
 
 ::: {.qback}
 A student sleeping 9 hours is 0.92 SDs above average: a bit more than most, not extreme.
+:::
+
+::: {.qstep}
+**The classic example: SAT vs ACT.** Maya scored **1300** on the SAT. Jordan scored **28** on the ACT. Who did better? The raw numbers can't be compared: the SAT runs from 400 to 1600 and the ACT from 1 to 36.
+
+Translate both into z-scores. Using round numbers for the example, say the SAT has a mean of 1050 and an SD of 200, and the ACT a mean of 20 and an SD of 5:
+
+- **Maya:** z = (1300 − 1050) ÷ 200 = 250 ÷ 200 = **1.25**
+- **Jordan:** z = (28 − 20) ÷ 5 = 8 ÷ 5 = **1.6**
+
+- **What this means:** Jordan is 1.6 SDs above average and Maya 1.25, so Jordan did relatively better, even though 28 looks like a much smaller number than 1300.
 :::
 
 ::: {.qnext}
@@ -240,6 +252,10 @@ Last page. Next: putting it all together.
 ::::
 
 <details class="check"><summary>A Q-Q plot bends upward sharply at the right end. What does that suggest?</summary><div>A long right tail: the data are right-skewed.</div></details>
+
+::: {.qwrong}
+**What could go wrong?** **Using bell-curve percentages on data that aren't bell-shaped.** The 68–95–99.7% rule fails for skewed data like counselor visits. Check the shape before you use the normal curve.
+:::
 
 ## Summary
 

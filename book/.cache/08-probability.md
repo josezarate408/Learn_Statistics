@@ -304,6 +304,10 @@ Tools you'll open later, one for each job:
 
 <details class="check"><summary>Which distribution goes with a chi-square test of a 2 × 2 table?</summary><div>The χ² (chi-square) distribution.</div></details>
 
+::: {.qwrong}
+**What could go wrong?** **The gambler's fallacy.** After five heads in a row, tails is not "due." A coin has no memory: each flip is still 50–50.
+:::
+
 ## Do it in R
 
 

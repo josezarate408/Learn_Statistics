@@ -21,12 +21,6 @@ Chapter 0.3 loaded whole data files. Real files are messy, so here's how to clea
 Turn the messy raw survey file into a clean file that can answer **"does CRMHL lower stigma?"** Every page fixes the next problem in the same file.
 :::
 
-::: {.qwords}
-**New words on this page**
-
-- **Missing data:** Answers that weren't given. Why they're missing (at random or not) decides how to handle them.
-:::
-
 ## Page 1: Cleaning has an order
 
 :::: {.qpage}
@@ -578,6 +572,10 @@ Last page: screen the clean data for outliers and missing values.
 ::::
 
 <details class="check"><summary>A student's reaction time is flagged as an outlier but it's real. Should you delete it?</summary><div>Not automatically. Keep real values; if they matter, report results with and without them.</div></details>
+
+::: {.qwrong}
+**What could go wrong?** **Deleting every row that has any missing value.** You can lose a big chunk of students, and the ones left may not be typical. First check how many you'd drop and who they are (Chapter 28 shows better options).
+:::
 
 ## Cheat sheet: cleaning commands
 

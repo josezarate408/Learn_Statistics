@@ -447,6 +447,10 @@ open4-             0.69   0.39
 
 <details class="check"><summary>A 40-item questionnaire covering four different topics has α = .93. Does that show the items measure one thing?</summary><div>No. Alpha rises with the number of items and doesn't test whether items measure a single construct; compute it per subscale and use factor analysis for structure.</div></details>
 
+::: {.qwrong}
+**What could go wrong?** **Forgetting to reverse-score reverse-worded items before computing α.** One unreversed item can make a good scale look unreliable.
+:::
+
 ## Summary
 
 - **Factor analysis** finds hidden **factors** that explain why items go together; **PCA** reduces data without a model of hidden causes.

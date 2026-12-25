@@ -366,6 +366,10 @@ Also watch for **selection** (who got into the sample), **measurement** (a scale
 
 <details class="check"><summary>A newsletter profiles graduates who succeeded after a program. What bias makes the program look better than it is?</summary><div>Survivorship bias: students who dropped out or struggled never appear.</div></details>
 
+::: {.qwrong}
+**What could go wrong?** **Calling a link a cause because it's "significant."** Significance says the link probably isn't luck, not that one thing causes the other.
+:::
+
 ## Do it in R
 
 

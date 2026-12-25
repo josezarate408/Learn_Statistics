@@ -509,6 +509,10 @@ So part of why CRMHL students were more willing to seek help is that the program
 
 <details class="check"><summary>a = −0.5 and b = −0.8. What's the indirect effect, and is it positive or negative?</summary><div>(−0.5) × (−0.8) = +0.40: positive.</div></details>
 
+::: {.qwrong}
+**What could go wrong?** **Filling in missing answers with the average.** It makes the data look less spread out and more certain than they are. Use multiple imputation or FIML instead.
+:::
+
 ## Do it in R
 
 
