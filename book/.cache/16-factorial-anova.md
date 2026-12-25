@@ -32,6 +32,8 @@ Chapter 15 crossed two factors. Chapter 16 adds a third, and shows how the same 
 ::: {.qstep}
 Our three factors: **condition** (control, CRMHL) × **family background** (continuing-gen, first-gen) × **gender** (boy, girl). That's 2 × 2 × 2 = **8 cells**:
 
+**Reading the code:** `table()` counts students in every combination of the three factors, and `ftable()` ("flat table") prints that three-way count as a readable grid.
+
 
 
 ```{.r}
@@ -62,10 +64,12 @@ CRMHL   continuing-gen   49   53
 - **3 two-way interactions:** condition × background; condition × gender; background × gender.
 - **1 three-way interaction:** condition × background × gender.
 
-- **What this means:** every effect from Chapter 15, plus new ones. With four factors there'd be 15 effects, which is why designs beyond three factors get very hard to interpret.
+- **What this means:** every effect from Chapter 15, plus new ones. A **three-way interaction** means that a two-way interaction itself changes across the third factor; for example, the program might help first-gen girls much more than it helps first-gen boys, while making no such difference for continuing-gen students. With four factors there'd be 15 effects, which is why designs beyond three factors get very hard to interpret.
 :::
 
 ::: {.qnote}
+**Think of it like…** a recipe where the oven temperature matters more for some cake sizes, but only with certain flours: once the three ingredients interact, you can't talk about any one of them alone.
+
 **The rule:** interpret from the **top down**. Start with the highest-order interaction; if it's significant, the effects below it can't be read on their own.
 :::
 ::: {.qnext}
@@ -79,7 +83,9 @@ Three factors mean seven effects to test. Next: fitting the three-way ANOVA in R
 
 :::: {.qpage}
 ::: {.qstep}
-Unequal cells → use **Type III** sums of squares with **sum-to-zero contrasts** (Chapter 15):
+The cells hold different numbers of students, so we use **Type III** sums of squares with **sum-to-zero contrasts** (Chapter 15 explains why).
+
+**Reading the code:** the `options()` line sets up the sum-to-zero coding. `condition * fg * gender` fits all three factors **and** every interaction between them (all seven effects). `car::Anova(fit3, type = 3)` prints the table; each row is one effect, with its F value and p-value.
 
 
 
@@ -116,7 +122,7 @@ Signif. codes:
 :::
 
 ::: {.qstep}
-Reading the table **from the bottom up**:
+Reading the table **from the bottom up** (highest-order interaction first):
 
 - **Three-way interaction:** F(1, 509) = 3.16, p-value = .076. **What this means:** not significant, though close. The data hint that the condition × background pattern might differ between boys and girls, but that could easily be luck.
 - **Two-way interactions:** all p-values above .30. **What this means:** no evidence that any pair of factors combine.
@@ -134,7 +140,7 @@ Next: what a three-way interaction would look like, if we had one.
 
 :::: {.qpage}
 ::: {.qstep}
-A three-way interaction means the **two-way interaction graph looks different** in each level of the third factor. Draw condition × background separately for boys and girls:
+A three-way interaction means the **two-way interaction graph looks different** in each level of the third factor. Draw condition × background separately for boys and girls. `facet_wrap(~gender)` makes one panel per gender:
 
 
 
@@ -157,6 +163,7 @@ ggplot(g3, aes(condition, help_intent, colour = fg, group = fg)) +
 - **Boys:** the program line is much steeper for continuing-gen students than for first-gen students.
 - **Girls:** the reverse: slightly steeper for first-gen students.
 - **What this means:** the condition × background interaction **flips** between boys and girls. That's the shape of a three-way interaction.
+- **Think of it like…** clouds that look like animals. With 8 cell means, the eye always finds some pattern; the test tells us whether it's more than chance.
 - **Watch out:** the test said p-value = .076, so this pattern isn't reliable. With 8 cell means, some patterns appear by chance. Don't build a story on it without a new study to confirm it.
 :::
 ::: {.qnext}
@@ -180,6 +187,10 @@ If a three-way interaction **were** significant, you'd follow it up in two steps
 
 1. **Simple interactions:** test the two-way interaction (condition × background) **within each gender**.
 2. **Simple effects:** within each of those, test the program effect in each background.
+
+**Reading the code:** `joint_tests(fit3b, by = "gender")` re-tests the model's effects separately for boys and for girls (step 1). `pairs(emmeans(fit3b, ~ condition | fg * gender))` compares control with CRMHL within each background–gender combination (step 2); the `|` means "separately for each."
+
+**Think of it like…** zooming in on a map in stages: first to the country (gender), then to the city (background) inside it.
 
 
 
@@ -237,7 +248,7 @@ fg = first-gen, gender = girl:
 ::: {.qstep}
 - **Step 1, what this means:** within each gender, the condition × background test shows whether the program's effect depends on background for that gender.
 - **Step 2, what this means:** the program effect in each of the four background–gender groups. It's largest for continuing-gen boys and first-gen girls, smallest for first-gen boys.
-- **Watch out:** these are 4 extra tests, so adjust for multiple comparisons, and remember the overall three-way interaction wasn't significant: treat this as exploration, not proof.
+- **Watch out:** these are 4 extra tests, so adjust for multiple comparisons (Chapter 13), and remember the overall three-way interaction wasn't significant: treat this as exploration, not proof.
 :::
 ::: {.qnext}
 Last page: effect sizes, how many people a three-factor study needs, and the write-up.
@@ -251,6 +262,8 @@ Last page: effect sizes, how many people a three-factor study needs, and the wri
 :::: {.qpage}
 ::: {.qstep}
 **Effect sizes.** Partial η² for each effect:
+
+**Reading the code:** it takes the sums of squares from the ANOVA table (`ss3`), the residual SS (the last one), and computes each effect's SS ÷ (its SS + residual SS). `setNames()` labels each number with its effect.
 
 
 
@@ -280,6 +293,7 @@ condition:fg:gender
 ::: {.qstep}
 **Sample size.** Each factor you add multiplies the number of cells, and interactions need far more data than main effects to detect. A rough rule: to detect an interaction as reliably as a main effect of the same size, you need several times as many people.
 
+- **Think of it like…** hearing a quiet conversation in a noisy room: an interaction is usually a "quieter" signal than a main effect, so you need more data (a quieter room) to hear it.
 - **Why it matters:** a non-significant interaction in a small study is weak evidence that there's no interaction.
 :::
 

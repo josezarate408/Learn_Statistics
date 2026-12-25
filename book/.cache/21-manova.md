@@ -31,6 +31,10 @@ Chapters 13–20 compared groups on one outcome at a time. Chapter 21 compares t
 
 
 ::: {.qstep}
+**Where we're going.** Every test so far had **one** outcome. But the program might change several things at once: stigma, mental health knowledge and willingness to seek help. **MANOVA** (multivariate analysis of variance; "multivariate" = several outcome variables) compares groups on all of them **together**.
+
+**Think of it like…** judging a decathlete. You could compare athletes event by event, but some athletes are good all-rounders: no single event stands out, yet together they add up. MANOVA looks at the whole set at once.
+
 **When to use MANOVA:** when you have **several outcomes** that are conceptually related, and a theory about how groups differ on them.
 
 - **Why not separate ANOVAs?** Three ANOVAs at .05 give a much higher chance of at least one false alarm, and they ignore how the outcomes go together. MANOVA can detect a difference that lies in the **combination** of outcomes even when no single outcome shows it clearly.
@@ -38,6 +42,8 @@ Chapters 13–20 compared groups on one outcome at a time. Chapter 21 compares t
 
 ::: {.qstep}
 **Similarities to ANOVA:** groups are compared; between-group spread is compared with within-group spread. **Differences:** the "spread" is now a set of **matrices**, because it includes how the outcomes **co-vary**:
+
+**Reading the code:** `Y` holds the three outcomes as columns; `cor(Y)` shows how they correlate with each other.
 
 
 
@@ -175,8 +181,8 @@ Next: the practical side: its assumptions, and which of its four test statistics
 **Assumptions and how to check them:**
 
 - **Independence** and **random sampling**, as always.
-- **Multivariate normality:** the outcomes together are normal within each group. Check each outcome's Q-Q plot per group (Chapter 10); with large samples MANOVA is fairly robust.
-- **Homogeneity of covariance matrices:** each group has similar variances **and** correlations. **Box's M test** checks it:
+- **Multivariate normality:** the outcomes together are normal within each group (each outcome roughly bell-shaped, and their combinations too). Check each outcome's Q-Q plot per group (Chapter 10); with large samples MANOVA is fairly robust.
+- **Homogeneity of covariance matrices:** each group has similar variances **and** correlations. (This is the several-outcome version of "equal spreads" from Chapter 10. A **covariance matrix** is a grid holding each outcome's spread and how each pair of outcomes moves together.) **Box's M test** checks it:
 
 
 
@@ -199,7 +205,7 @@ rstatix::box_m(md[, c("stigma_post", "mhl_post", "help_intent")], md$grp)
 :::
 
 ::: {.qstep}
-**Choosing a test statistic.** R offers four, all built from the eigenvalues:
+**Choosing a test statistic.** With one outcome, ANOVA gives one F. With several outcomes, there's more than one sensible way to sum up "how different are the groups," so R offers four, all built from the eigenvalues (last page). The code runs the MANOVA summary with each and keeps the statistic and its approximate F:
 
 
 
@@ -244,7 +250,7 @@ Next: running MANOVA in R.
 :::
 
 ::: {.qstep}
-**Exploring the data:** means of each outcome per group:
+**Exploring the data:** means of each outcome per group. `cbind()` binds the three outcomes together into one block, so `aggregate()` summarizes all three at once:
 
 
 
@@ -273,7 +279,7 @@ aggregate(cbind(stigma_post, mhl_post, help_intent) ~ grp, data = md, function(x
 :::
 
 ::: {.qstep}
-**The MANOVA model:**
+**The MANOVA model.** `manova(cbind(...) ~ grp, ...)` fits all three outcomes against the four groups; `summary(mv, test = "Pillai")` reports Pillai's trace:
 
 
 
@@ -298,12 +304,13 @@ Signif. codes:
 
 
 
+- **Reading the output:** `Pillai` is the test statistic (from 0 to the number of outcomes; bigger = more separation), `approx F` turns it into an F-test value, `num Df` and `den Df` are its degrees of freedom, and `Pr(>F)` is the p-value.
 - **What this means:** Pillai's trace V = 0.175, F(9, 1593) = 10.98, p-value < .001: the groups differ on the combination of outcomes.
 - **Setting contrasts:** as in ANOVA, set contrasts on `grp` before fitting to test planned comparisons across all outcomes at once.
 :::
 
 ::: {.qstep}
-**Follow-up: univariate tests**, one ANOVA per outcome:
+**Follow-up: univariate tests** ("univariate" = one outcome at a time), one ANOVA per outcome. `summary.aov(mv)` prints them all:
 
 
 
@@ -354,7 +361,11 @@ The groups differ on the outcomes together. Last page: discriminant analysis sho
 
 :::: {.qpage}
 ::: {.qstep}
-**Discriminant analysis** flips the question: which **weighted combination** of the outcomes best separates the groups? Each combination is a **discriminant function**.
+**Discriminant analysis** ("discriminate" = tell apart) flips the question: which **weighted combination** of the outcomes best separates the groups? Each combination is a **discriminant function**.
+
+**Think of it like…** a recipe for a single "separation score": take this much stigma, minus that much knowledge, plus a pinch of willingness. The recipe is chosen to push the groups' scores as far apart as possible.
+
+**Reading the code:** `MASS::lda()` runs linear discriminant analysis, predicting group from the three outcomes. `da$scaling` shows each function's recipe (the weight on each outcome). `da$svd^2 / sum(da$svd^2)` is the share of the total separation each function provides.
 
 
 

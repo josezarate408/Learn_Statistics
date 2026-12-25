@@ -12,7 +12,10 @@ ggplot(survey, aes(x = condition, y = help_intent, fill = condition)) +
   labs(x = NULL, y = "Mean willingness (1–7)")
 ```
 
+**Reading the code:** there are two `stat_summary()` layers. The first calculates each group's mean (`fun = mean`) and draws it as a bar. The second uses `mean_cl_normal` (the mean with its confidence limits, based on the normal curve) and draws those limits as an error bar. `guide = "none"` hides the legend, since the x-axis already names the groups.
+
 - **What this means:** CRMHL's mean is higher, and the two error bars don't overlap, a hint the difference is real.
+- **Think of it like…** a weather forecast that says "around 70°F, give or take 3." The bar is the best guess; the error bar is the "give or take." 
 - **Why it helps:** the error bar shows **how sure** we are about each mean.
 :::
 
@@ -36,6 +39,8 @@ ggplot(long, aes(x = time, y = stigma, colour = condition, group = condition)) +
   scale_colour_manual(values = c(control = "#9aa5b1", CRMHL = "#2f86b8")) +
   labs(x = NULL, y = "Mean stigma (1–5)", colour = NULL)
 ```
+
+**Reading the code:** most of it reshapes the data. `merge()` joins the main survey to the follow-up file by student ID, so each student's three stigma scores sit in one row. `data.frame(...)` then stacks those scores into **long format**: one row per student per time point, with a `time` column saying which. `factor(..., levels = ...)` puts the times in the right order (otherwise R sorts them alphabetically). In the graph, `group = condition` tells ggplot which points to join with a line, and `"pointrange"` draws each mean as a dot with its confidence interval.
 
 - **What this means:** CRMHL stigma dropped after the program and stayed lower; control barely moved.
 - **Why lines help:** the slope of each line shows **change**, and lines that aren't parallel show that groups changed differently (Chapter 17).

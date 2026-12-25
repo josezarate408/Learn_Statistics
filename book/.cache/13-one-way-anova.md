@@ -240,7 +240,6 @@ We understand what ANOVA does. Next: the routine for running one in R, from data
 
 - **Post hoc test:** Latin for 'after this': tests run after a significant ANOVA to find which groups differ, with a correction for doing many comparisons.
 - **Planned contrast:** A specific comparison you decide on before seeing the data, like 'CRMHL vs both control groups'.
-- **Long format:** A data layout with one row per measurement (so a student measured 3 times gets 3 rows).
 - **Estimated marginal means:** The group means a model predicts (after any adjustments), which you can then compare; R's emmeans package computes them.
 :::
 
@@ -248,7 +247,9 @@ We understand what ANOVA does. Next: the routine for running one in R, from data
 ::: {.qstep}
 **Packages:** base R's `aov()`, `lm()` and `oneway.test()`; **car** for `leveneTest()` and `Anova()`; **emmeans** for contrasts and follow-ups.
 
-**General procedure:**
+**Our data.** Four groups of students: control and CRMHL schools, each split into continuing-generation and first-generation students (first in their family to go to college). The outcome is willingness to seek help (1–7).
+
+**General procedure** (the same six steps for any ANOVA in this book):
 
 1. **Enter the data** in **long format**: one row per student, one column saying which group they're in, one column for the score.
 2. **Explore:** each group's mean, SD and size, plus a plot.
@@ -259,7 +260,7 @@ We understand what ANOVA does. Next: the routine for running one in R, from data
 :::
 
 ::: {.qstep}
-**Entering the data.** Long format looks like this; `group` must be a **factor**:
+**Entering the data.** Long format looks like this; `group` must be a **factor** (R's word for a category with a fixed set of levels, like the four groups):
 
 | student_id | group | help_intent |
 |---|---|---|
@@ -294,6 +295,8 @@ aggregate(help_intent ~ group, data = survey, function(x) c(mean = mean(x), sd =
 
 
 
+**Reading the code:** `aggregate(help_intent ~ group, ...)` splits willingness by group and applies the function at the end to each piece; that function returns the mean, SD and number of students (`length()`).
+
 - **What this means:** the two CRMHL groups have higher means, and all four SDs are similar (about 1.2 to 1.4), a good sign for the equal-spread assumption.
 :::
 
@@ -321,7 +324,7 @@ Signif. codes:
 
 
 
-The next pages read this table line by line.
+**Reading the code:** `aov()` ("analysis of variance") fits the ANOVA, and we store it as `fit`. `summary(fit)` prints the ANOVA table: the `group` row holds the spread between the groups, the `Residuals` row the spread inside them, and `F value` with `Pr(>F)` the test. The next pages read this table line by line.
 :::
 ::: {.qnext}
 That's the plan. Next: following it with our real data.
@@ -441,7 +444,8 @@ We have F and its p-value. Next: what F does and doesn't tell you, and how well 
 
 - **What it tells you:** at least one group differs from at least one other, by more than luck would explain.
 - **What it doesn't tell you:** **which** groups differ, or by how much. That's the job of planned contrasts and post hoc tests (next pages).
-- **Watch out:** a non-significant F doesn't prove the means are equal.
+- **Think of it like…** a car's "check engine" light: it tells you something is wrong somewhere, not which part.
+- **Watch out:** a non-significant F doesn't prove the means are equal. It only says the data can't show a difference; with more students, one might appear.
 :::
 
 ::: {.qstep}
@@ -449,11 +453,11 @@ We have F and its p-value. Next: what F does and doesn't tell you, and how well 
 
 - **Non-normality:** fairly robust, especially with equal group sizes and decent samples (the central limit theorem helps).
 - **Unequal spreads:** much less robust when group sizes **differ**. The F-test can raise too many false alarms (if the bigger groups have smaller spreads) or miss real effects.
-- **Independence:** not robust at all. Clustered data need a multilevel model (Chapter 22).
+- **Independence:** not robust at all. Clustered data (students grouped in schools) need a multilevel model (Chapter 27).
 :::
 
 ::: {.qstep}
-**The safeguard: Welch's ANOVA** doesn't assume equal spreads.
+**The safeguard: Welch's ANOVA** doesn't assume equal spreads. It's the ANOVA version of Welch's t-test (Chapter 12), and `oneway.test()` runs it:
 
 
 
@@ -876,6 +880,8 @@ Last page: a better effect size for small samples, and how to report the whole a
 ::: {.qstep}
 **Effect sizes for ANOVA:**
 
+**Why an effect size?** The p-value says the groups differ; the effect size says by **how much**. With hundreds of students, even a trivial difference can be significant.
+
 - **η² (eta squared)** = between-group SS ÷ total SS = 0.059: the share of spread explained in **this** sample.
 - **ω² (omega squared)** = 0.054: a less biased estimate for the **population**, slightly smaller than η².
 - **What this means:** group membership explains about 5% of the differences in willingness: a small-to-medium effect (rough guide: .01 small, .06 medium, .14 large).
@@ -894,7 +900,7 @@ $$\omega^2 = \frac{SS_{\text{between}} - df_{\text{between}} \times MS_{\text{wi
 :::
 
 ::: {.qstep}
-**Reporting:**
+**Reporting** in APA style. *F*(3, df) is the F-test value with its two degrees of freedom (groups − 1, and students − groups):
 
 > Willingness to seek help differed across the four groups, *F*(3, 531) = 11.09, *p* < .001, ω² = .05. A planned contrast showed that CRMHL students were more willing than control students, *t*(531) = 5.33, *p* < .001, whereas first-generation and continuing-generation students did not differ within either condition (both *p*s > .05).
 :::

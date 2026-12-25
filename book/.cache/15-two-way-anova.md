@@ -144,7 +144,7 @@ Interactions show up as lines that aren't parallel. Next: how a two-factor ANOVA
 
 :::: {.qpage}
 ::: {.qstep}
-**Factorial designs.** Crossing two factors makes every combination a **cell**: 2 conditions × 2 backgrounds = 4 cells. Here, every student is in exactly one cell, so it's an **independent factorial design**.
+**Factorial designs.** A **factor** is a grouping variable, like condition (control or CRMHL) or family background (continuing-gen or first-gen). Crossing two factors makes every combination a **cell**: 2 conditions × 2 backgrounds = 4 cells. Here, every student is in exactly one cell, so it's an **independent factorial design**.
 :::
 
 ::: {.qstep}
@@ -158,6 +158,8 @@ Interactions show up as lines that aren't parallel. Next: how a two-factor ANOVA
 | CRMHL, first-gen | 1 | 1 | 1 |
 
 willingness = b~0~ + b~1~A + b~2~B + b~3~(A × B) + error
+
+- **Why a product?** A × B is 1 only for students who are **both** in CRMHL **and** first-gen. Its coefficient captures anything special about that combination: the extra boost (or shortfall) that the two factors don't explain separately.
 :::
 
 ::: {.qstep}
@@ -178,6 +180,8 @@ round(coef(lm(help_intent ~ condition * fg, data = survey)), 3)
 
 
 
+**Reading the code:** `condition * fg` means "condition, family background **and** their interaction" (`fg` is our family-background factor). `coef()` prints the four coefficients.
+
 - **b~0~** (intercept): the control, continuing-gen mean.
 - **b~1~** (`conditionCRMHL`): the program effect **for continuing-gen students**.
 - **b~2~** (`fgfirst-gen`): the background difference **in control schools**.
@@ -197,6 +201,8 @@ Next: how the two-way ANOVA splits the spread into pieces, one for each question
 
 
 ::: {.qstep}
+**A page about what happens inside.** Like one-way ANOVA (Chapter 13), a two-way ANOVA splits all the differences between students into pieces, one for each question. We'll use a tiny made-up example so you can see the pieces clearly.
+
 A small example: 16 students, tutoring (no/yes) × prior achievement (low/high), 4 per cell. Cell means: low/no 50, low/yes 60, high/no 70, high/yes 90.
 
 **Total sum of squares (SS~T~):** every score's squared distance from the grand mean (67.5): **3532**. **What this means:** all the spread there is to explain.
@@ -207,13 +213,15 @@ A small example: 16 students, tutoring (no/yes) × prior achievement (low/high),
 
 - **SS~A~ (tutoring):** how far the tutoring means are from the grand mean: 900.
 - **SS~B~ (prior):** how far the prior-achievement means are: 2500.
-- **SS~A×B~ (interaction):** whatever cell differences are left after the two main effects: 100.
+- **SS~A×B~ (interaction):** whatever cell differences are left after the two main effects (the part that only makes sense by looking at the **combination** of the two factors): 100.
 :::
 
 ::: {.qstep}
 **The residual sum of squares (SS~R~):** each student's distance from their **own cell's** mean: 32. **What this means:** differences the model can't explain.
 
-**The F-ratios:** divide each SS by its df to get a mean square, then divide by the residual mean square:
+**Think of it like…** splitting a restaurant bill. The total (SS~T~) is divided into what each person ordered (each effect) plus a leftover tip that nobody claims (the residual).
+
+**The F-ratios:** divide each SS by its df (degrees of freedom) to get a mean square, an average amount of spread, then divide by the residual mean square:
 
 
 
@@ -278,7 +286,7 @@ We know what each piece means. Next: the routine for running it in R.
 :::
 
 ::: {.qstep}
-**Exploring the data:**
+**Exploring the data.** `with(survey, ...)` lets us name columns without writing `survey$` each time. `tapply(help_intent, list(condition, fg), mean, na.rm = TRUE)` makes a table of mean willingness for each cell; `table(condition, fg)` counts students in each cell:
 
 
 
@@ -315,7 +323,7 @@ condition continuing-gen first-gen
 :::
 
 ::: {.qstep}
-**Choosing contrasts and sums of squares.** With unequal cells, the order of factors changes R's default (Type I) results. Two safe options:
+**Choosing contrasts and sums of squares.** This is a technical point, so here's the gist: when cells have different numbers of students, the two factors overlap a little, and there's more than one way to split the spread between them. The "type" of sums of squares is which way you choose. With unequal cells, the order of factors changes R's default (Type I) results. Two safe options:
 
 - **Type II** (`car::Anova(fit, type = 2)`): tests each main effect after the other, assuming no interaction. Good when the interaction isn't significant.
 - **Type III** (`car::Anova(fit, type = 3)`): tests each effect after **all** others; requires **sum-to-zero contrasts**, set with `options(contrasts = c("contr.sum", "contr.poly"))`.
@@ -564,7 +572,7 @@ Next: reading interaction graphs, which often tell the story faster than the num
 
 :::: {.qpage}
 ::: {.qstep}
-An **interaction graph** puts one factor on the x-axis and draws a separate line for each level of the other. The key is whether the lines are **parallel**.
+**Why graphs?** Interactions are much easier to see than to read from a table. An **interaction graph** puts one factor on the x-axis and draws a separate line for each **level** (group) of the other. The key is whether the lines are **parallel**.
 
 
 
@@ -580,6 +588,7 @@ How to read each pattern:
 - **B, same direction, different steepness:** the program helps both, but one group more. An interaction (**ordinal**).
 - **C, lines cross:** the program helps one group and hurts the other. A **crossover** (disordinal) interaction. Here the main effects alone would be badly misleading.
 - **D, one flat line:** the program helps only one group.
+- **Think of it like…** sunscreen and skin type. If sunscreen cuts sunburn by the same amount for everyone, the lines are parallel. If it helps fair-skinned people much more, the lines spread apart: the effect of sunscreen **depends on** skin type.
 :::
 
 ::: {.qstep}
@@ -600,6 +609,8 @@ ggplot(survey, aes(condition, help_intent, colour = fg, group = fg)) +
 
 
 
+**Reading the code:** `colour = fg, group = fg` draws one line per family background. The first `stat_summary()` joins the means with lines; the second adds each mean's confidence interval, and `position_dodge(0.1)` nudges the two groups' bars sideways so they don't hide each other.
+
 - **What this means:** close to pattern A: nearly parallel lines, matching the non-significant interaction.
 - **Watch out:** judge interactions with the test, not just the picture; lines that look a little apart can easily be luck.
 :::
@@ -614,9 +625,9 @@ Last page: a robust check, effect sizes and the write-up.
 
 :::: {.qpage}
 ::: {.qstep}
-**Robust factorial ANOVA.** If the residuals are badly non-normal or spreads differ a lot between cells:
+**Robust factorial ANOVA.** (Robust = trustworthy even when assumptions are bent; residuals = each student's distance from their cell's mean.) If the residuals are badly non-normal or spreads differ a lot between cells:
 
-- use **robust (HC3) standard errors**: `car::Anova(fit_lm, type = 2, white.adjust = "hc3")`;
+- use **robust (HC3) standard errors**, which don't assume equal spreads: `car::Anova(fit_lm, type = 2, white.adjust = "hc3")`;
 - compare **trimmed means** with the WRS2 package (`t2way()`);
 - or **bootstrap** the effects (Chapter 26).
 
@@ -662,7 +673,7 @@ Signif. codes:
 :::
 
 ::: {.qstep}
-**Reporting a two-way ANOVA:**
+**Reporting a two-way ANOVA.** "Between-subjects" means each student is in only one cell:
 
 > A 2 (condition) × 2 (family background) between-subjects ANOVA on willingness to seek help showed a main effect of condition, *F*(1, 531) = 29.75, *p* < .001, partial η² = .05, with CRMHL students more willing than control students. Neither the main effect of family background, *F*(1, 531) = 2.99, *p* = .085, nor the interaction, *F*(1, 531) = 0.52, *p* = .470, was significant. Simple effects showed the program raised willingness for both continuing-generation and first-generation students (both *p*s < .001).
 :::

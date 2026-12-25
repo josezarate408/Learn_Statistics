@@ -8,7 +8,8 @@
 ggsave("output/stigma_by_condition.png", width = 6, height = 4, dpi = 300)
 ```
 
-- **What each part means:** the file name (its ending picks the format), the size in inches, and the sharpness (`dpi`, 300 for print).
+- **What each part means:** the file name (its ending picks the format: `.png` makes a PNG image), the size in inches, and the sharpness (`dpi`, "dots per inch": 300 for print). `output/` is a folder inside your project; R saves the file there.
+- **Why the code has no `{r}`:** the grey box shows code without running it here, because saving files isn't needed to read this page.
 - **Which format?** PNG for documents and slides; PDF or SVG stay sharp at any size, which journals often want.
 :::
 
@@ -35,7 +36,14 @@ ggplot(survey, aes(x = condition, y = help_intent)) +
   theme_minimal()
 ```
 
-- **What this means:** the CRMHL box sits higher, so the typical CRMHL student is more willing to seek help.
+**Reading the new pieces of code:**
+
+- `outlier.shape = NA` tells the boxplot not to draw its own outlier dots, because the jittered dots already show every student (`NA` means "nothing").
+- `fill = "#e8f3fa"` colors the inside of the boxes a pale blue.
+- `x = NULL` removes the bottom axis title, since "control" and "CRMHL" already say what the groups are.
+- `theme_minimal()` swaps the grey background for a clean white one.
+
+- **What this means:** the CRMHL box sits higher, so the typical CRMHL student is more willing to seek help. (The line in the middle of each box is the **median**: half the students in that group score above it.)
 - **Why the title helps:** it states the **finding**, not just the variable names.
 :::
 ::::

@@ -72,6 +72,8 @@
 <h2 id="page-1-mixed-designs-entering-and-exploring-the-data"><span class="secno">18.1</span> Page 1: Mixed designs: entering and exploring the data<a class="hlink" href="#page-1-mixed-designs-entering-and-exploring-the-data" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
+<p><strong>Where we’re going.</strong> A <strong>mixed design</strong> mixes the two kinds of factor you’ve met: <strong>between-groups</strong> factors (different people in each group, Chapters 13–16) and <strong>repeated-measures</strong> (within-person) factors (the same people measured several times, Chapter 17).</p>
+<p><strong>Think of it like…</strong> a weight-loss study: people are split into a diet group and a no-diet group (between), and everyone is weighed every month (within). The question is whether the two groups’ weights <strong>change differently</strong> over time.</p>
 <p><strong>Our design:</strong> 2 (condition: between) × 2 (family background: between) × 3 (time: within), for 520 students with all three stigma scores.</p>
 <ul>
 <li><strong>What this means:</strong> each student is in <strong>one</strong> condition and <strong>one</strong> background group, but is measured at <strong>all three</strong> times.</li>
@@ -80,7 +82,7 @@
 </div>
 <div class="qstep">
 <p><strong>Packages and procedure:</strong> <strong>afex</strong> for the mixed ANOVA (with automatic sphericity correction), <strong>emmeans</strong> for follow-ups, <strong>lme4</strong>/<strong>lmerTest</strong> for the <span class="gl" tabindex="0" role="button" data-t="Multilevel model" data-d="A model for grouped data (students in schools) that knows schoolmates are a bit alike.">multilevel</span> version. Procedure: long-format data → explore → fit → interpret from the highest interaction down → follow up → report.</p>
-<p><strong>Entering the data:</strong> <span class="gl" tabindex="0" role="button" data-t="Long format" data-d="A data layout with one row per measurement (so a student measured 3 times gets 3 rows).">long format</span>, one row per student per time, with the between factors repeated on each row:</p>
+<p><strong>Entering the data:</strong> <span class="gl" tabindex="0" role="button" data-t="Long format" data-d="A data layout with one row per measurement (so a student measured 3 times gets 3 rows).">long format</span>, one row per student per time, with the between factors repeated on each row (a student’s condition doesn’t change, so it appears on all three of their rows):</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(l18[<span class="fu">order</span>(l18<span class="sc">$</span>id), ], <span class="dv">6</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>        id condition             fg   time stigma
 1    ID001   control      first-gen Before   3.00
@@ -98,6 +100,7 @@
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Mean stigma (1–5)&quot;</span>, <span class="at">colour =</span> <span class="cn">NULL</span>)</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch18-n18_plot-1.png" /></p>
 <ul>
+<li><strong>Reading the graph:</strong> one panel per family background; in each, one line per condition, joining the <span class="gl" tabindex="0" role="button" data-t="Mean" data-d="The average: add the values and divide by how many there are.">mean</span> stigma at the three times.</li>
 <li><strong>What this means:</strong> in both background groups, CRMHL stigma drops after the program and stays lower, while control barely moves. The lines aren’t parallel: a condition × time interaction is likely.</li>
 </ul>
 </div>
@@ -116,6 +119,7 @@ Condition: each student is in only one condition, but appears at every time.
 <h2 id="page-2-mixed-anova"><span class="secno">18.2</span> Page 2: Mixed ANOVA<a class="hlink" href="#page-2-mixed-anova" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
+<p><strong>Fitting the mixed ANOVA.</strong> <code>aov_ez()</code> takes the person column (<code>id</code>), the <span class="gl" tabindex="0" role="button" data-t="Outcome" data-d="The variable you are trying to predict or explain (also called the dependent variable).">outcome</span> (<code>dv</code>), the <strong>between</strong> factors and the <strong>within</strong> factor:</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>mx <span class="ot">&lt;-</span> <span class="fu">aov_ez</span>(<span class="at">id =</span> <span class="st">&quot;id&quot;</span>, <span class="at">dv =</span> <span class="st">&quot;stigma&quot;</span>, <span class="at">data =</span> l18, <span class="at">between =</span> <span class="fu">c</span>(<span class="st">&quot;condition&quot;</span>, <span class="st">&quot;fg&quot;</span>), <span class="at">within =</span> <span class="st">&quot;time&quot;</span>)</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>mx</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>Anova Table (Type 3 tests)
@@ -147,9 +151,10 @@ Sphericity correction method: GG </code></pre>
 </ul>
 </div>
 <div class="qstep">
+<p><strong>Reading the output:</strong> each row is one effect. <code>num Df</code> and <code>den Df</code> are the two <span class="gl" tabindex="0" role="button" data-t="Degrees of freedom (df)" data-d="Roughly, how much independent information a test has, set by the sample size and number of groups.">degrees of freedom</span>, <code>F</code> the <span class="gl" tabindex="0" role="button" data-t="F" data-d="The number ANOVA produces: spread between groups ÷ spread within groups. Near 1 = no difference.">F-test</span> value, <code>ges</code> the <span class="gl" tabindex="0" role="button" data-t="Effect size" data-d="How big a difference or relationship is, in a form you can compare across studies (like Cohen&#x27;s d).">effect size</span> (<span class="gl" tabindex="0" role="button" data-t="Generalized eta squared" data-d="An effect size for repeated-measures designs that can be compared across different study designs.">generalized eta squared</span>) and <code>Pr(&gt;F)</code> the <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span>. A colon (<code>:</code>) marks an interaction: <code>condition:time</code> is condition × time.</p>
 <p>Reading from the <strong>top down</strong>:</p>
 <ul>
-<li><strong>Condition × background × time:</strong> F = 1.10, <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> = .310. <strong>What this means:</strong> the program’s pattern over time was the same for both backgrounds.</li>
+<li><strong>Condition × background × time:</strong> F = 1.10, p-value = .310. <strong>What this means:</strong> the program’s pattern over time was the same for both backgrounds.</li>
 <li><strong>Condition × time:</strong> F = 16.01, p-value &lt; .001. <strong>What this means:</strong> the key result. The two conditions <strong>changed differently</strong> over time.</li>
 <li><strong>Background × time:</strong> p-value = .085, and <strong>condition × background:</strong> p-value = .270. Neither is <span class="gl" tabindex="0" role="button" data-t="Statistically significant" data-d="The p-value is below the cut-off (usually .05), so luck alone is an unlikely explanation. It doesn&#x27;t mean big or important.">significant</span>.</li>
 <li><strong>Main effects:</strong> condition (p-value &lt; .001) and time (p-value &lt; .001) are significant, but the interaction tells the fuller story; background (p-value = .417) isn’t.</li>
@@ -177,7 +182,7 @@ The interaction: it says the condition difference changes over time, so the <spa
 </div>
 <div class="qpage">
 <div class="qstep">
-<p><strong>Mixed designs as a GLM.</strong> The same analysis is a <strong>multilevel regression</strong>: each student gets their own starting level (a random <span class="gl" tabindex="0" role="button" data-t="Intercept" data-d="The predicted outcome when every predictor is 0: where the line starts.">intercept</span>), and the factors and interactions are fixed effects.</p>
+<p><strong>Mixed designs as a GLM.</strong> The same analysis is a <strong>multilevel regression</strong> (Chapter 27 covers these fully): each student gets their own starting level (a random <span class="gl" tabindex="0" role="button" data-t="Intercept" data-d="The predicted outcome when every predictor is 0: where the line starts.">intercept</span>), and the factors and interactions are fixed effects.</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lmerTest)</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>mx_lmm <span class="ot">&lt;-</span> <span class="fu">lmer</span>(stigma <span class="sc">~</span> condition <span class="sc">*</span> fg <span class="sc">*</span> time <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> id), <span class="at">data =</span> l18)</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(mx_lmm)</span></code></pre></div>
@@ -201,12 +206,13 @@ condition:fg:time   0.33313
 ---
 Signif. codes:  
 0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<p><strong>Reading the code:</strong> <code>condition * fg * time</code> fits all three factors and their interactions; <code>(1 | id)</code> gives each student their own starting level. <code>anova()</code> prints an F-test for each effect.</p>
 <ul>
 <li><strong>What this means:</strong> the same pattern of results: a strong condition × time interaction, nothing involving background. <strong>Why it helps:</strong> it doesn’t assume sphericity and handles students who missed a time point.</li>
 </ul>
 </div>
 <div class="qstep">
-<p><strong>Setting contrasts and following up the interaction.</strong> Compare the conditions <strong>at each time</strong> (a <span class="gl" tabindex="0" role="button" data-t="Simple effect" data-d="The effect of one factor within just one level of another, used to unpack an interaction.">simple effects</span> analysis):</p>
+<p><strong>Setting contrasts and following up the interaction.</strong> Compare the conditions <strong>at each time</strong> (a <span class="gl" tabindex="0" role="button" data-t="Simple effect" data-d="The effect of one factor within just one level of another, used to unpack an interaction.">simple effects</span> analysis, Chapter 15). <code>condition | time</code> means “compare conditions, separately at each time”:</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pairs</span>(<span class="fu">emmeans</span>(mx, <span class="sc">~</span> condition <span class="sc">|</span> time), <span class="at">adjust =</span> <span class="st">&quot;holm&quot;</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>time = Before:
  contrast        estimate     SE  df t.ratio p.value
@@ -229,7 +235,7 @@ Results are averaged over the levels of: fg </code></pre>
 </ul>
 </div>
 <div class="qnext">
-<p>Last page: <span class="gl" tabindex="0" role="button" data-t="Effect size" data-d="How big a difference or relationship is, in a form you can compare across studies (like Cohen&#x27;s d).">effect sizes</span>, the write-up and a <span class="gl" tabindex="0" role="button" data-t="Robust" data-d="Still gives trustworthy answers when an assumption is broken.">robust</span> check.</p>
+<p>Last page: effect sizes, the write-up and a <span class="gl" tabindex="0" role="button" data-t="Robust" data-d="Still gives trustworthy answers when an assumption is broken.">robust</span> check.</p>
 </div>
 </div>
 <details class="check">
@@ -243,7 +249,7 @@ It shows the groups started out similar, so later differences can be credited to
 <h2 id="page-4-effect-sizes-reporting-and-robust-analysis"><span class="secno">18.4</span> Page 4: Effect sizes, reporting and robust analysis<a class="hlink" href="#page-4-effect-sizes-reporting-and-robust-analysis" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p><strong>Calculating effect sizes.</strong> afex reports <strong>generalized η²</strong> (ges), designed to be comparable across between and within effects:</p>
+<p><strong>Calculating effect sizes</strong> (how big each effect is, beyond whether it’s significant). afex reports <strong>generalized η²</strong> (ges), designed to be comparable across between and within effects:</p>
 <ul>
 <li>condition × time: 0.007; condition: 0.036; time: 0.019.</li>
 <li><strong>What this means:</strong> small numbers, because generalized <span class="gl" tabindex="0" role="button" data-t="Eta squared (η²)" data-d="An effect size: the share of all the spread that the groups explain.">η²</span> counts all sources of spread, including the large differences between students. For the key comparisons, also report the differences between conditions at each time with their <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence intervals</span>.</li>
@@ -259,7 +265,7 @@ It shows the groups started out similar, so later differences can be credited to
 <p><strong>Robust analysis for mixed designs.</strong> If <span class="gl" tabindex="0" role="button" data-t="Assumption" data-d="A condition a test needs to be true (like roughly normal data) for its p-value to be trustworthy.">assumptions</span> are badly broken:</p>
 <ul>
 <li>the <strong>multilevel model</strong> (previous page) already avoids sphericity; add robust <span class="gl" tabindex="0" role="button" data-t="Standard error (SE)" data-d="How much an estimate would wobble from sample to sample: its typical error.">standard errors</span> if <span class="gl" tabindex="0" role="button" data-t="Residual" data-d="A prediction error: a person&#x27;s actual score minus the score the model predicted.">residual</span> spreads differ;</li>
-<li>trimmed-mean methods (WRS2’s <code>bwtrim()</code>) or the <strong>bootstrap</strong> (Chapter 26) avoid normality assumptions.</li>
+<li>trimmed-mean methods (WRS2’s <code>bwtrim()</code>; a <span class="gl" tabindex="0" role="button" data-t="Trimmed mean" data-d="The mean after dropping a small percentage of the smallest and largest scores; resists outliers.">trimmed mean</span> drops a few of the most extreme scores before averaging) or the <strong>bootstrap</strong> (Chapter 26) avoid normality assumptions.</li>
 </ul>
 </div>
 </div>
@@ -283,7 +289,7 @@ Because the denominator includes all sources of variation, including large diffe
 <p><strong>Next chapter:</strong> Chapter 19 shows how to use tests that rely on ranks when assumptions fail (<span class="gl" tabindex="0" role="button" data-t="Non-parametric test" data-d="A test that works with ranks instead of raw scores, so it doesn&#x27;t need normal data.">non-parametric</span> tests).</p>
 <p><a href="19-nonparametric.html">Go to Chapter 19 →</a></p>
 </div>
-<h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Mixed design</dt><dd>A design with at least one between-groups factor and one repeated-measures factor.**New words on this page**</dd></div><div><dt>Fixed effect</dt><dd>An effect that is one number for everyone, like the program&#x27;s average effect.</dd></div><div><dt>Random effect</dt><dd>An effect allowed to differ from group to group (like each school&#x27;s own starting level); the model estimates how much it varies.</dd></div></dl></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/17-repeated-measures-anova.html"><span class="chev">‹</span><span><small>previous</small>17. Repeated-measures ANOVA</span></a><a class="right-next" href="../chapters/19-nonparametric.html"><span><small>next</small>19. Non-parametric tests</span><span class="chev">›</span></a></nav>
+<h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Mixed design</dt><dd>A design with at least one between-groups factor and one repeated-measures factor.</dd></div><div><dt>Fixed effect</dt><dd>An effect that is one number for everyone, like the program&#x27;s average effect.</dd></div><div><dt>Random effect</dt><dd>An effect allowed to differ from group to group (like each school&#x27;s own starting level); the model estimates how much it varies.</dd></div></dl></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/17-repeated-measures-anova.html"><span class="chev">‹</span><span><small>previous</small>17. Repeated-measures ANOVA</span></a><a class="right-next" href="../chapters/19-nonparametric.html"><span><small>next</small>19. Non-parametric tests</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
 <aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-mixed-designs-entering-and-exploring-the-data">18.1 Page 1: Mixed designs: entering and exploring the data</a></li><li><a href="#page-2-mixed-anova">18.2 Page 2: Mixed ANOVA</a></li><li><a href="#page-3-mixed-designs-as-a-glm-and-following-up">18.3 Page 3: Mixed designs as a GLM, and following up</a></li><li><a href="#page-4-effect-sizes-reporting-and-robust-analysis">18.4 Page 4: Effect sizes, reporting and robust analysis</a></li><li><a href="#summary">18.5 Summary</a></li><li><a href="#key-terms">Key terms</a></li></ul></aside>
 </div></div></div>

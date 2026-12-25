@@ -46,6 +46,10 @@ r_fw <- cor(pd$family_support, pd$help_intent); r_fs <- cor(pd$family_support, p
 ```
 
 ::: {.qstep}
+**Where we're going.** Sometimes two variables are linked only because a third variable is linked to both. **Partial correlation** asks: if we take that third variable out of the picture, is there still a link?
+
+**Our question:** students with more family support are a bit more willing to seek help. Is that because of family support itself, or because supported students have less stigma, and less stigma means more willingness?
+
 The three plain correlations:
 
 ```{r n07_mat}
@@ -76,6 +80,7 @@ ggplot(cc, aes(x, y, fill = v)) + geom_polygon(alpha = 0.3, colour = "grey30") +
 - **A** is what family support shares with willingness **only**.
 - **B** is what all three share: the part that might just be stigma.
 - **What this means:** the plain correlation counts A **and** B. Partial and part correlations remove B.
+- **Think of it like…** two friends who both like a band. Do they like each other, or do they just keep turning up at the same concerts? Removing B is like asking how close they'd be if the band didn't exist.
 :::
 
 ::: {.qstep}
@@ -103,11 +108,19 @@ hw_left <- resid(lm(help_intent ~ stigma_post, data = pd))      # willingness wi
 cor(fs_left, hw_left)
 ```
 
+**Reading the code:**
+
+- `lm(family_support ~ stigma_post, data = pd)` predicts family support from stigma.
+- `resid(...)` keeps each student's **residual**: the part of their family support that stigma couldn't predict. That's family support "with stigma taken out."
+- The second line does the same for willingness.
+- `cor(fs_left, hw_left)` correlates the two leftovers.
+
+- **Think of it like…** comparing two runners' times after adjusting for wind. You take out the part of each time that the wind explains, then compare what's left.
 - **What this means:** after removing stigma from both, the correlation drops from `r f(r_fw)` to **`r f(cor(resid(lm(family_support ~ stigma_post, data = pd)), resid(lm(help_intent ~ stigma_post, data = pd))))`**.
 :::
 
 ::: {.qstep}
-**The shortcut.** The same number straight from the three correlations, or from **psych**:
+**The shortcut.** The same number straight from the three correlations, or from the **psych** package. In `partial.r()`, `x =` lists the two variables to correlate and `y =` lists the variable(s) to control for. (Lines starting with `#` are comments: they show code you could run, but it isn't run here.)
 
 ```{r n07_psych}
 psych::partial.r(pd, x = c("family_support", "help_intent"), y = "stigma_post")
@@ -131,13 +144,15 @@ $$r_{XY \cdot Z} = \frac{r_{XY} - r_{XZ}\, r_{YZ}}{\sqrt{(1 - r_{XZ}^2)(1 - r_{Y
 :::
 
 ::: {.qstep}
-**Is it significant?** Test it like an ordinary correlation, but with one fewer degree of freedom for each control variable: df = n − 2 − (number of controls) = `r nrow(pd) - 3`.
+**Is it significant?** We test whether the partial correlation could be zero among all students. Test it like an ordinary correlation, but with one fewer degree of freedom for each control variable: df = n − 2 − (number of controls) = `r nrow(pd) - 3`.
 
 ```{r n07_test}
 rp_fw <- cor(fs_left, hw_left); dfp <- nrow(pd) - 3
 t_p <- rp_fw * sqrt(dfp / (1 - rp_fw^2)); p_p <- 2 * pt(-abs(t_p), dfp)
 c(partial_r = rp_fw, t = t_p, df = dfp, p = p_p)
 ```
+
+**Reading the code:** it computes the t-test value from the partial correlation and its degrees of freedom (`dfp`), then `pt()` looks up the two-sided p-value from the t distribution. The last line prints all four numbers together.
 
 - **What this means:** the plain correlation of `r f(r_fw)` was significant (p-value `r pv(cor.test(pd$family_support, pd$help_intent)$p.value)`), but the partial correlation of `r f(rp_fw)` is **not** (p-value = `r f(p_p, 2)`).
 - **The answer to our problem:** once you compare students with the same stigma, family support no longer clearly goes with willingness. Much of its link was traveling through stigma.
@@ -160,7 +175,7 @@ Here, controlling for a third variable changed the result. Next: what it means w
 
 :::: {.qpage}
 ::: {.qstep}
-Now mental health **knowledge** and willingness: *r* = `r f(cor(pd$mhl_post, pd$help_intent))`. Does that link also travel through stigma?
+**A contrasting case.** Controlling for a third variable doesn't always change things. Now mental health **knowledge** and willingness: *r* = `r f(cor(pd$mhl_post, pd$help_intent))`. Does that link also travel through stigma?
 
 ```{r n07_know}
 k_left <- resid(lm(mhl_post ~ stigma_post, data = pd))
@@ -183,7 +198,7 @@ cor(k_left, hw_left)               # partial, controlling for stigma
 psych::partial.r(pd, x = c("family_support", "help_intent"), y = c("stigma_post", "mhl_post"))
 ```
 
-- **Watch out:** each control costs one degree of freedom, and controlling for a variable that's actually caused by X (a mediator) or by both X and Y (a collider) can mislead you (Chapter 24).
+- **Watch out:** each control costs one degree of freedom (a little less information for the test), and controlling for a variable that's actually caused by X (a mediator) or by both X and Y (a collider) can mislead you (Chapter 24).
 :::
 ::: {.qnext}
 Next: a close cousin, the semi-partial correlation, which removes the third variable from only **one** of the two.
@@ -196,12 +211,13 @@ Next: a close cousin, the semi-partial correlation, which removes the third vari
 
 :::: {.qpage}
 ::: {.qstep}
-A **semi-partial (part) correlation** removes stigma from family support **only**, then correlates that leftover with **all** of willingness:
+**A close cousin.** The partial correlation removed stigma from **both** variables. A **semi-partial (part) correlation** removes stigma from family support **only**, then correlates that leftover with **all** of willingness:
 
 ```{r n07_semi}
 cor(fs_left, pd$help_intent)
 ```
 
+- **Think of it like…** asking what one ingredient adds to a soup that already has everything else in it. You judge the whole soup (all of willingness), but count only the flavor that ingredient brings on its own.
 - **What this means:** *sr* = `r f(cor(fs_left, pd$help_intent))`. Squared, it's the share of **all** the differences in willingness that family support explains **on its own**: `r f(cor(fs_left, pd$help_intent)^2, 3)`, under 1%.
 :::
 

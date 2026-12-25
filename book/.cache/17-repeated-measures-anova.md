@@ -39,6 +39,7 @@ Chapters 13–16 compared groups of different people. Chapter 17 measures the sa
 In a **repeated-measures** design, every person is measured under **every** condition. Here: 266 CRMHL students, each measured **before** the program, right **after**, and **later** (6 months on).
 
 - **What this means:** each student is compared with themselves, like the paired t-test (Chapter 12) but with three or more measurements.
+- **Think of it like…** tracking your own weight on the same scale every week instead of comparing yourself with other people. Your own starting point is built in, so even small changes show up.
 - **Why it helps:** differences between students (some always hold more stigma) drop out of the error, so the test is more sensitive and needs fewer people.
 :::
 
@@ -79,6 +80,8 @@ head(l16[order(l16$id), ], 6)                                                   
 ```
 
 
+
+**Reading the code:** `head(..., 3)` shows the first 3 rows of the wide data; `head(l16[order(l16$id), ], 6)` sorts the long data by student and shows the first 6 rows (2 students × 3 times).
 
 - **What this means:** 3 measurements per student → 3 rows per student in long format. `tidyr::pivot_longer()` does the reshaping in one line.
 :::
@@ -178,6 +181,8 @@ We know how to check and correct sphericity. Next: how repeated-measures ANOVA s
 
 
 ::: {.qstep}
+**A page about what happens inside**, using a tiny example so you can follow every number. The big idea: split all the differences between scores into pieces, and throw the "some students are just different" piece away.
+
 A small example: 5 students rate their stress at 3 times. Scores: T1 = 8, 9, 6, 5, 7; T2 = 6, 8, 4, 4, 5; T3 = 5, 6, 3, 3, 3.
 
 **The total sum of squares (SS~T~):** every score's squared distance from the grand mean (5.47): **51.73**.
@@ -199,6 +204,8 @@ A small example: 5 students rate their stress at 3 times. Scores: T1 = 8, 9, 6, 
 - MS~M~ = SS~M~ ÷ (conditions − 1) = 22.53 ÷ 2 = 11.27
 - MS~R~ = SS~R~ ÷ [(conditions − 1)(people − 1)] = 1.47 ÷ 8 = 0.183
 - **F = MS~M~ ÷ MS~R~ = 61.5**
+
+**Reading the code:** `Error(id / time)` is how `aov()` is told that each student (`id`) was measured at several times: it makes R separate the between-student piece from the rest.
 
 
 
@@ -400,6 +407,7 @@ Last page: designs with two repeated-measures factors.
 ::: {.qstep}
 A **factorial repeated-measures** design has **two or more within-person factors**. Our survey only has one (time), so here is a small made-up example: 30 students each read **four** texts: paper or screen × short or long, then recall what they read.
 
+- **Think of it like…** a taste test where every judge tries every dish, rather than each judge tasting only one.
 - **What this means:** every student does every combination, so both factors and their interaction are tested within people.
 :::
 
@@ -437,7 +445,7 @@ ggplot(fr, aes(length, recall, colour = format, group = format)) + stat_summary(
 :::
 
 ::: {.qstep}
-**Factorial repeated-measures ANOVA:**
+**Factorial repeated-measures ANOVA.** In `aov_ez()`, `id` names the person column, `dv` (dependent variable) the outcome, and `within` the repeated-measures factors:
 
 
 
@@ -465,7 +473,7 @@ Signif. codes:
 
 - **What this means:** each effect is tested against its **own** error term (how consistently students show that effect). Here, long texts are recalled worse, screens are worse, and the screen penalty is **bigger for long texts** (the interaction).
 - **Sphericity:** with only 2 levels per factor, sphericity can't be violated (there's only one difference), so no correction is needed.
-- **As a GLM:** the same model is a multilevel regression, `lmer(recall ~ format * length + (1 | id))`.
+- **As a GLM** (general linear model): the same model is a multilevel regression (Chapter 27), `lmer(recall ~ format * length + (1 | id))`.
 - **Robust option:** bootstrap the effects, or use WRS2's trimmed-mean methods.
 :::
 ::::

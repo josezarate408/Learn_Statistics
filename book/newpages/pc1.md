@@ -7,6 +7,10 @@ r_fw <- cor(pd$family_support, pd$help_intent); r_fs <- cor(pd$family_support, p
 ```
 
 ::: {.qstep}
+**Where we're going.** Sometimes two variables are linked only because a third variable is linked to both. **Partial correlation** asks: if we take that third variable out of the picture, is there still a link?
+
+**Our question:** students with more family support are a bit more willing to seek help. Is that because of family support itself, or because supported students have less stigma, and less stigma means more willingness?
+
 The three plain correlations:
 
 ```{r n07_mat}
@@ -37,6 +41,7 @@ ggplot(cc, aes(x, y, fill = v)) + geom_polygon(alpha = 0.3, colour = "grey30") +
 - **A** is what family support shares with willingness **only**.
 - **B** is what all three share: the part that might just be stigma.
 - **What this means:** the plain correlation counts A **and** B. Partial and part correlations remove B.
+- **Think of it like…** two friends who both like a band. Do they like each other, or do they just keep turning up at the same concerts? Removing B is like asking how close they'd be if the band didn't exist.
 :::
 
 ::: {.qstep}

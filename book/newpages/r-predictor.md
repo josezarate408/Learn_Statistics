@@ -2,7 +2,7 @@
 
 :::: {.qpage}
 ::: {.qstep}
-**Packages:** base R's `lm()` fits the model; **car** adds diagnostics (`vif()`, `durbinWatsonTest()`); **ggplot2** draws the plots.
+**Packages:** base R's `lm()` ("linear model") fits the model; **car** adds diagnostics (`vif()`, `durbinWatsonTest()`); **ggplot2** draws the plots.
 
 **General procedure:**
 
@@ -14,7 +14,7 @@
 :::
 
 ::: {.qstep}
-`summary(fit1)` for the one-predictor model:
+`fit1` is the one-predictor model from earlier in this chapter: `lm(help_intent ~ stigma_post, data = …)`. The `~` (tilde) means "is predicted by": willingness is predicted by stigma. `summary()` prints everything about it:
 
 ```{r n06_sum}
 summary(fit1)
@@ -22,16 +22,17 @@ summary(fit1)
 :::
 
 ::: {.qstep}
-**Interpreting a simple regression**, from the bottom up:
+**Interpreting a simple regression**, from the bottom of the output up. (Don't worry about every line; these three parts are the ones you'll use.)
 
 - **Overall fit of the model:** F(1, `r fit1$df.residual`) = `r f(summary(fit1)$fstatistic[1], 1)`, p-value < .001. **What this means:** the line predicts willingness better than just guessing the mean for everyone.
 - **R² = `r f(summary(fit1)$r.squared)`:** stigma explains about `r round(100 * summary(fit1)$r.squared)`% of the differences in willingness.
-- **Model parameters:** the `stigma_post` row. Its **Estimate** (`r f(co1[2])`) is the slope; its **t value** (`r f(coef(summary(fit1))[2, 3], 1)`) is the slope ÷ its standard error.
+- **Model parameters:** the `Coefficients` table. The `(Intercept)` row is the predicted willingness for a student with stigma 0 (not very meaningful here, since stigma runs from 1 to 5). The `stigma_post` row. Its **Estimate** (`r f(co1[2])`) is the slope; its **t value** (`r f(coef(summary(fit1))[2, 3], 1)`) is the slope ÷ its standard error.
 :::
 
 ::: {.qstep}
 **Assessing an individual predictor** means asking: is its slope different from 0? The **t-test** does that, t = b ÷ SE(b).
 
+- **Think of it like…** asking whether the taxi really charges per mile, or whether the "$2 per mile" was just random variation in a few fares. SE(b), the **standard error**, is how much the slope would wobble from sample to sample; t compares the slope with that wobble.
 - **What this means:** a slope of 0 means "no relationship." With t = `r f(coef(summary(fit1))[2, 3], 1)` and p-value < .001, stigma's slope is clearly not 0.
 - **The confidence interval** gives the believable range for the true slope:
 

@@ -2,6 +2,8 @@
 
 :::: {.qpage}
 ::: {.qstep}
+**Fitting the mixed ANOVA.** `aov_ez()` takes the person column (`id`), the outcome (`dv`), the **between** factors and the **within** factor:
+
 ```{r n18_fit, message=FALSE}
 mx <- aov_ez(id = "id", dv = "stigma", data = l18, between = c("condition", "fg"), within = "time")
 mx
@@ -16,6 +18,8 @@ pr18 <- function(e) if (mt[e, "Pr(>F)"] < .001) "< .001" else paste("=", nz(mt[e
 :::
 
 ::: {.qstep}
+**Reading the output:** each row is one effect. `num Df` and `den Df` are the two degrees of freedom, `F` the F-test value, `ges` the effect size (generalized eta squared) and `Pr(>F)` the p-value. A colon (`:`) marks an interaction: `condition:time` is condition × time.
+
 Reading from the **top down**:
 
 - **Condition × background × time:** F = `r f(mt["condition:fg:time", "F"])`, p-value `r pr18("condition:fg:time")`. **What this means:** the program's pattern over time was the same for both backgrounds.

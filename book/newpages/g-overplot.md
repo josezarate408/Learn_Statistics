@@ -9,7 +9,8 @@ ggplot(survey, aes(x = stigma_post, y = help_intent)) + geom_point()
 ```
 
 - **What this means:** one dot might be 1 student or 20. You can't tell.
-- **The problem:** the graph hides where most students are. This is **overplotting**.
+- **The problem:** the graph hides where most students are. This is **overplotting** ("over" + "plotting": points plotted over each other).
+- **Think of it like…** a photo of a crowd taken from straight above: you see the tops of the front row's heads, and everyone standing behind them disappears.
 :::
 
 ::: {.qstep}
@@ -19,6 +20,8 @@ Three fixes, often used together:
 ggplot(survey, aes(x = stigma_post, y = help_intent)) +
   geom_jitter(width = 0.1, height = 0.15, alpha = 0.35, size = 1.5)
 ```
+
+**Reading the code:** `geom_jitter()` replaces `geom_point()`. `width = 0.1` and `height = 0.15` set how far (at most) each dot may be nudged left–right and up–down, in the units of each axis. `alpha = 0.35` makes the dots 35% solid (65% see-through).
 
 - **Jitter** (`geom_jitter()`): nudges each dot a tiny random distance so stacked dots spread out.
 - **Transparency** (`alpha =`, from 0 to 1): see-through dots, so piles look darker.

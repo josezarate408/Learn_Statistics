@@ -11,6 +11,7 @@ ggplot(DATA, aes(x = COLUMN, y = COLUMN)) +   # the bread: data and axes
   THEME()                                     # the look (optional)
 ```
 
+- **Reading the template:** the lines starting with `#` after the code are **comments**: notes for humans that R ignores. `THEME()` is optional, so many graphs stop after the labels.
 - **What this means:** you only ever fill in the capital-letter blanks. Learn the template once and you can make any graph in this chapter.
 :::
 
@@ -21,6 +22,11 @@ You can **save** a graph in an object and keep adding to it:
 p <- ggplot(survey, aes(x = sleep_hrs))
 p + geom_histogram(binwidth = 0.5, fill = "#2f86b8", colour = "white")
 ```
+
+**Reading the code:**
+
+- `p <- ggplot(...)` stores the base of the graph in an object called `p`. The arrow `<-` means "store this under this name" (Chapter 0.2).
+- `p + geom_histogram(...)` takes that base and adds a histogram layer. `binwidth = 0.5` makes each bar cover half an hour of sleep; `fill` sets the inside color of the bars and `colour` their outline.
 
 - **Why it helps:** you can try different layers on the same base without retyping it.
 :::
@@ -38,7 +44,7 @@ p + geom_histogram(binwidth = 0.5, fill = "#2f86b8", colour = "white")
 :::
 
 ::: {.qstep}
-For example, `stat_summary()` draws each condition's average willingness straight from the raw data:
+For example, `stat_summary()` draws each condition's average willingness straight from the raw data. In the code, `fun = mean` says which summary to calculate (the mean), `geom = "point"` says to draw it as a dot, and `size = 4` makes the dot big:
 
 ```{r n04_stat, fig.height=2.6}
 ggplot(survey, aes(x = condition, y = help_intent)) +

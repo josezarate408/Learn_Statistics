@@ -31,12 +31,6 @@ Chapter 25 warned about flexible analyses. Now a sturdy, assumption-light toolki
 
 ## Page 1: The bootstrap: pull yourself up
 
-::: {.qwords}
-**New words on this page**
-
-- **Permutation test:** A test that shuffles group labels many times to see how often chance alone gives a result this big.
-:::
-
 :::: {.qpage}
 ::: {.qstep}
 You can't repeat your study, so **pretend your sample is the population** and draw new samples from it, **with replacement**: the same student can be picked twice, and others not at all. <span class="k-yes">Orange</span> = picked more than once.

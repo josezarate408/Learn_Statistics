@@ -7,7 +7,9 @@ dm$will3 <- cut(dm$help_intent, c(0, 3, 5, 7), labels = c("low", "medium", "high
 ```
 
 ::: {.qstep}
-When the outcome has **three or more unordered categories**, **multinomial** logistic regression compares each category with a **reference** category. Example: willingness grouped as low (1–3), medium (4–5) or high (6–7), with "low" as the reference:
+**So far the outcome had two answers** (sought help: yes or no). When the outcome has **three or more unordered categories**, **multinomial** logistic regression compares each category with a **reference** category. Example: willingness grouped as low (1–3), medium (4–5) or high (6–7), with "low" as the reference:
+
+**Reading the code:** `cut()` (hidden, above) sorts each student's willingness into low, medium or high. `table()` counts each category. `nnet::multinom()` fits the model (`trace = FALSE` hides the fitting messages). `exp(coef(mn))` gives odds ratios; dividing each coefficient by its standard error gives z values (beyond about ±2 = significant).
 
 ```{r n23_multi}
 table(dm$will3)

@@ -4,7 +4,8 @@
 ::: {.qstep}
 The **Shapiro–Wilk test** asks: "could these data have come from a normal distribution?"
 
-- **Null hypothesis:** the data are normal. So a **small** p-value (below .05) says "not normal."
+- **Think of it like…** a smoke detector for non-normality: it beeps (small p-value) when the data stray from a bell shape.
+- **Null hypothesis** (the starting assumption the test tries to rule out): the data are normal. So a **small** p-value (below .05) says "not normal."
 - **What R gives you:** *W*, between 0 and 1. Closer to 1 = closer to normal.
 :::
 
@@ -21,7 +22,7 @@ shapiro.test(survey$counselor_visits)
 :::
 
 ::: {.qstep}
-**For groups,** test each one: `tapply(survey$sleep_hrs, survey$condition, shapiro.test)`.
+**For groups,** test each one. `tapply()` runs a function (here `shapiro.test`) separately for each group: `tapply(survey$sleep_hrs, survey$condition, shapiro.test)`.
 
 **Reporting the Shapiro–Wilk test** (APA style):
 

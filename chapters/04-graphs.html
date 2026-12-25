@@ -86,22 +86,26 @@
 <li><strong>Labels:</strong> axis titles, a title, a legend.</li>
 <li><strong>The look:</strong> background, gridlines, fonts.</li>
 </ul>
-<p><strong>ggplot2</strong> lets you build a graph by adding these parts one at a time.</p>
+<p><strong>ggplot2</strong> is an R <strong>package</strong> (an add-on toolkit) for making graphs. It lets you build a graph by adding these parts one at a time. The “gg” stands for “grammar of graphics”: the idea that every graph is made of the same building blocks, the way every sentence is made of nouns and verbs.</p>
 </div>
 <div class="qstep">
 <p>Think of it like making a <strong>sandwich</strong>: the bread first (the data and the axes), then each filling as a separate layer, then the toppings (labels and look). Each <code>+</code> adds one layer:</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(survey, <span class="fu">aes</span>(<span class="at">x =</span> stigma_post, <span class="at">y =</span> help_intent))</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch04-n04_build1-1.png" /></p>
+<p><strong>Reading the code, piece by piece:</strong></p>
 <ul>
-<li><strong>What this means:</strong> just the bread. R knows the data and the axes, but nothing is drawn yet.</li>
+<li><p><code>ggplot(...)</code> starts a new graph.</p></li>
+<li><p><code>survey</code> is the data: our table with one row per student.</p></li>
+<li><p><code>aes(...)</code> stands for <strong>aesthetics</strong>: it says which columns go where. Here <code>x = stigma_post</code> puts each student’s stigma score (after the program) along the bottom, and <code>y = help_intent</code> puts their willingness to seek help up the side.</p></li>
+<li><p><strong>What this means:</strong> just the bread. R knows the data and the axes, but nothing is drawn yet: we haven’t told it <strong>what shape</strong> to draw.</p></li>
 </ul>
 </div>
 <div class="qstep">
-<p>Add the filling: a layer of points.</p>
+<p>Add the filling: a layer of points. <code>geom_point()</code> means “draw one dot per student.” <strong>Geom</strong> is short for geometric object: the shape used to show the data.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(survey, <span class="fu">aes</span>(<span class="at">x =</span> stigma_post, <span class="at">y =</span> help_intent)) <span class="sc">+</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>()</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch04-n04_build2-1.png" /></p>
-<p>Add the toppings: labels.</p>
+<p>Add the toppings: labels. <code>labs()</code> sets the axis titles, so readers know what each axis measures and on what scale (stigma runs from 1 to 5, willingness from 1 to 7).</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(survey, <span class="fu">aes</span>(<span class="at">x =</span> stigma_post, <span class="at">y =</span> help_intent)) <span class="sc">+</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Stigma (1–5)&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Willingness to seek help (1–7)&quot;</span>)</span></code></pre></div>
@@ -178,6 +182,7 @@ A geom layer, such as <code>+ geom_point()</code>.
 </table>
 <ul>
 <li><strong>What this means:</strong> the geom is the “type” of graph. Swap the geom and the same data become a different picture.</li>
+<li><strong>Think of it like…</strong> choosing a container for leftovers: a jar for soup, a box for pizza. The food (the data) is the same; the container (the geom) has to fit it.</li>
 </ul>
 </div>
 <div class="qstep">
@@ -185,8 +190,9 @@ A geom layer, such as <code>+ geom_point()</code>.
 <div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(survey, <span class="fu">aes</span>(<span class="at">x =</span> stigma_post, <span class="at">y =</span> help_intent, <span class="at">colour =</span> condition)) <span class="sc">+</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>()</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch04-n04_aes-1.png" /></p>
+<p><strong>Reading the code:</strong> it’s the scatterplot from the last page, with one addition inside <code>aes()</code>: <code>colour = condition</code>. (R accepts both the British spelling <code>colour</code> and the American <code>color</code>.)</p>
 <ul>
-<li><strong>What this means:</strong> <code>colour = condition</code> tells R to color each dot by its student’s condition, and to add a legend.</li>
+<li><strong>What this means:</strong> <code>colour = condition</code> tells R to color each dot by its student’s condition (control or CRMHL), and to add a <strong>legend</strong>, the little key that says which color is which.</li>
 <li><strong>Why it helps:</strong> one more column of information, shown without another graph.</li>
 </ul>
 </div>
@@ -200,6 +206,7 @@ A geom layer, such as <code>+ geom_point()</code>.
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">colour =</span> <span class="st">&quot;#2f86b8&quot;</span>, <span class="at">size =</span> <span class="dv">2</span>)</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch04-n04_fixed-1.png" /></p>
 <ul>
+<li><strong>Reading the code:</strong> <code>"#2f86b8"</code> is a <strong>hex code</strong>, a precise way to name a color (this one is a medium blue); plain names like <code>"blue"</code> work too. <code>size = 2</code> makes every dot a bit bigger than the default.</li>
 <li><strong>Watch out:</strong> writing <code>aes(colour = "blue")</code> makes R treat “blue” as a category name, so you get a legend that says “blue” and dots that are red.</li>
 </ul>
 </div>
@@ -216,6 +223,12 @@ Outside: <code>geom_histogram(fill = “orange”)</code>. Inside <code>aes()</c
 </div>
 </details>
 <h2 id="page-3-the-anatomy-of-the-ggplot-function-and-stats"><span class="secno">4.3</span> Page 3: The anatomy of the ggplot() function, and stats<a class="hlink" href="#page-3-the-anatomy-of-the-ggplot-function-and-stats" aria-label="Link to this section">#</a></h2>
+<div class="qwords">
+<p><strong>New words on this page</strong></p>
+<ul>
+<li><strong>Histogram:</strong> A bar graph showing how many values fall in each range.</li>
+</ul>
+</div>
 <div class="qpage">
 <div class="qstep">
 <p>Every ggplot follows the same template:</p>
@@ -224,6 +237,7 @@ Outside: <code>geom_histogram(fill = “orange”)</code>. Inside <code>aes()</c
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;...&quot;</span>, <span class="at">y =</span> <span class="st">&quot;...&quot;</span>, <span class="at">title =</span> <span class="st">&quot;...&quot;</span>) <span class="sc">+</span> <span class="co"># labels</span></span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">THEME</span>()                                     <span class="co"># the look (optional)</span></span></code></pre></div>
 <ul>
+<li><strong>Reading the template:</strong> the lines starting with <code>#</code> after the code are <strong>comments</strong>: notes for humans that R ignores. <code>THEME()</code> is optional, so many graphs stop after the labels.</li>
 <li><strong>What this means:</strong> you only ever fill in the capital-letter blanks. Learn the template once and you can make any graph in this chapter.</li>
 </ul>
 </div>
@@ -232,8 +246,11 @@ Outside: <code>geom_histogram(fill = “orange”)</code>. Inside <code>aes()</c
 <div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(survey, <span class="fu">aes</span>(<span class="at">x =</span> sleep_hrs))</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>p <span class="sc">+</span> <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="fl">0.5</span>, <span class="at">fill =</span> <span class="st">&quot;#2f86b8&quot;</span>, <span class="at">colour =</span> <span class="st">&quot;white&quot;</span>)</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch04-n04_obj-1.png" /></p>
+<p><strong>Reading the code:</strong></p>
 <ul>
-<li><strong>Why it helps:</strong> you can try different layers on the same base without retyping it.</li>
+<li><p><code>p &lt;- ggplot(...)</code> stores the base of the graph in an object called <code>p</code>. The arrow <code>&lt;-</code> means “store this under this name” (Chapter 0.2).</p></li>
+<li><p><code>p + geom_histogram(...)</code> takes that base and adds a histogram layer. <code>binwidth = 0.5</code> makes each bar cover half an hour of sleep; <code>fill</code> sets the inside color of the bars and <code>colour</code> their outline.</p></li>
+<li><p><strong>Why it helps:</strong> you can try different layers on the same base without retyping it.</p></li>
 </ul>
 </div>
 <div class="qstep">
@@ -248,7 +265,7 @@ Outside: <code>geom_histogram(fill = “orange”)</code>. Inside <code>aes()</c
 </ul>
 </div>
 <div class="qstep">
-<p>For example, <code>stat_summary()</code> draws each condition’s average willingness straight from the raw data:</p>
+<p>For example, <code>stat_summary()</code> draws each condition’s average willingness straight from the raw data. In the code, <code>fun = mean</code> says which summary to calculate (the mean), <code>geom = "point"</code> says to draw it as a dot, and <code>size = 4</code> makes the dot big:</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(survey, <span class="fu">aes</span>(<span class="at">x =</span> condition, <span class="at">y =</span> help_intent)) <span class="sc">+</span></span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_summary</span>(<span class="at">fun =</span> mean, <span class="at">geom =</span> <span class="st">&quot;point&quot;</span>, <span class="at">size =</span> <span class="dv">4</span>, <span class="at">colour =</span> <span class="st">&quot;#e07b00&quot;</span>)</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch04-n04_stat-1.png" /></p>
@@ -279,7 +296,8 @@ Because <code>geom_histogram()</code> has a built-in stat that counts the values
 <p><img loading="lazy" src="../figures/ch04-n04_over1-1.png" /></p>
 <ul>
 <li><strong>What this means:</strong> one dot might be 1 student or 20. You can’t tell.</li>
-<li><strong>The problem:</strong> the graph hides where most students are. This is <strong>overplotting</strong>.</li>
+<li><strong>The problem:</strong> the graph hides where most students are. This is <strong>overplotting</strong> (“over” + “plotting”: points plotted over each other).</li>
+<li><strong>Think of it like…</strong> a photo of a crowd taken from straight above: you see the tops of the front row’s heads, and everyone standing behind them disappears.</li>
 </ul>
 </div>
 <div class="qstep">
@@ -287,6 +305,7 @@ Because <code>geom_histogram()</code> has a built-in stat that counts the values
 <div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(survey, <span class="fu">aes</span>(<span class="at">x =</span> stigma_post, <span class="at">y =</span> help_intent)) <span class="sc">+</span></span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_jitter</span>(<span class="at">width =</span> <span class="fl">0.1</span>, <span class="at">height =</span> <span class="fl">0.15</span>, <span class="at">alpha =</span> <span class="fl">0.35</span>, <span class="at">size =</span> <span class="fl">1.5</span>)</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch04-n04_over2-1.png" /></p>
+<p><strong>Reading the code:</strong> <code>geom_jitter()</code> replaces <code>geom_point()</code>. <code>width = 0.1</code> and <code>height = 0.15</code> set how far (at most) each dot may be nudged left–right and up–down, in the units of each axis. <code>alpha = 0.35</code> makes the dots 35% solid (65% see-through).</p>
 <ul>
 <li><strong>Jitter</strong> (<code>geom_jitter()</code>): nudges each dot a tiny random distance so stacked dots spread out.</li>
 <li><strong>Transparency</strong> (<code>alpha =</code>, from 0 to 1): see-through dots, so piles look darker.</li>
@@ -310,12 +329,19 @@ Overplotting: students with the same pair of ratings share one dot. Use <code>ge
 </div>
 </details>
 <h2 id="page-5-saving-graphs-and-putting-it-all-together"><span class="secno">4.5</span> Page 5: Saving graphs, and putting it all together<a class="hlink" href="#page-5-saving-graphs-and-putting-it-all-together" aria-label="Link to this section">#</a></h2>
+<div class="qwords">
+<p><strong>New words on this page</strong></p>
+<ul>
+<li><strong>Boxplot:</strong> A graph showing the median, the middle half of the data (the box) and any outliers.</li>
+</ul>
+</div>
 <div class="qpage">
 <div class="qstep">
 <p><strong>Saving.</strong> <code>ggsave()</code> saves the last graph you drew:</p>
 <div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">&quot;output/stigma_by_condition.png&quot;</span>, <span class="at">width =</span> <span class="dv">6</span>, <span class="at">height =</span> <span class="dv">4</span>, <span class="at">dpi =</span> <span class="dv">300</span>)</span></code></pre></div>
 <ul>
-<li><strong>What each part means:</strong> the file name (its ending picks the format), the size in inches, and the sharpness (<code>dpi</code>, 300 for print).</li>
+<li><strong>What each part means:</strong> the file name (its ending picks the format: <code>.png</code> makes a PNG image), the size in inches, and the sharpness (<code>dpi</code>, “dots per inch”: 300 for print). <code>output/</code> is a folder inside your project; R saves the file there.</li>
+<li><strong>Why the code has no <code>{r}</code>:</strong> the grey box shows code without running it here, because saving files isn’t needed to read this page.</li>
 <li><strong>Which format?</strong> PNG for documents and slides; PDF or SVG stay sharp at any size, which journals often want.</li>
 </ul>
 </div>
@@ -339,9 +365,14 @@ Overplotting: students with the same pair of ratings share one dot. Use <code>ge
 <span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>       <span class="at">title =</span> <span class="st">&quot;CRMHL students were more willing to seek help&quot;</span>) <span class="sc">+</span></span>
 <span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch04-n04_tutorial-1.png" /></p>
+<p><strong>Reading the new pieces of code:</strong></p>
 <ul>
-<li><strong>What this means:</strong> the CRMHL box sits higher, so the typical CRMHL student is more willing to seek help.</li>
-<li><strong>Why the title helps:</strong> it states the <strong>finding</strong>, not just the variable names.</li>
+<li><p><code>outlier.shape = NA</code> tells the boxplot not to draw its own <span class="gl" tabindex="0" role="button" data-t="Outlier" data-d="A value far away from most of the others.">outlier</span> dots, because the jittered dots already show every student (<code>NA</code> means “nothing”).</p></li>
+<li><p><code>fill = "#e8f3fa"</code> colors the inside of the boxes a pale blue.</p></li>
+<li><p><code>x = NULL</code> removes the bottom axis title, since “control” and “CRMHL” already say what the groups are.</p></li>
+<li><p><code>theme_minimal()</code> swaps the grey background for a clean white one.</p></li>
+<li><p><strong>What this means:</strong> the CRMHL box sits higher, so the typical CRMHL student is more willing to seek help. (The line in the middle of each box is the <strong>median</strong>: half the students in that group score above it.)</p></li>
+<li><p><strong>Why the title helps:</strong> it states the <strong>finding</strong>, not just the variable names.</p></li>
 </ul>
 </div>
 <div class="qnext">
@@ -357,6 +388,12 @@ Which ggsave() setting makes a graph sharp enough for printing?
 </div>
 </details>
 <h2 id="page-6-graphing-relationships-the-scatterplot"><span class="secno">4.6</span> Page 6: Graphing relationships: the scatterplot<a class="hlink" href="#page-6-graphing-relationships-the-scatterplot" aria-label="Link to this section">#</a></h2>
+<div class="qwords">
+<p><strong>New words on this page</strong></p>
+<ul>
+<li><strong>Standard error (SE):</strong> How much an estimate would wobble from sample to sample: its typical error.</li>
+</ul>
+</div>
 <div class="qpage">
 <div class="qstep">
 <p><strong>Simple scatterplot.</strong> One dot per student: stigma across, willingness up.</p>
@@ -365,6 +402,7 @@ Which ggsave() setting makes a graph sharp enough for printing?
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Stigma (1–5)&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Willingness (1–7)&quot;</span>)</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch04-n04_sc1-1.png" /></p>
 <ul>
+<li><strong>How to read a scatterplot:</strong> each dot is one student. Find a dot, look straight down to read their stigma score, then straight left to read their willingness.</li>
 <li><strong>What this means:</strong> the cloud slopes downhill. Students with more stigma tend to be less willing to seek help.</li>
 <li><strong>Why it helps:</strong> you see the direction, the strength and any odd students in one glance.</li>
 </ul>
@@ -377,7 +415,7 @@ Which ggsave() setting makes a graph sharp enough for printing?
 <span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Stigma (1–5)&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Willingness (1–7)&quot;</span>)</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch04-n04_sc2-1.png" /></p>
 <ul>
-<li><strong>What this means:</strong> <code>method = "lm"</code> draws the <strong>straight</strong> best-fit line (Chapter 6). The grey band shows its uncertainty: narrow where there are lots of students, wider at the ends.</li>
+<li><strong>What this means:</strong> <code>method = "lm"</code> draws the <strong>straight</strong> best-fit line (“lm” stands for “linear model”; Chapter 6 explains how the line is chosen). The grey band shows its uncertainty: narrow where there are lots of students, wider at the ends.</li>
 <li><strong>Tip:</strong> leave out <code>method = "lm"</code> and R draws a flexible curve instead, which is useful for checking whether a straight line is fair.</li>
 </ul>
 </div>
@@ -389,6 +427,7 @@ Which ggsave() setting makes a graph sharp enough for printing?
 <span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">control =</span> <span class="st">&quot;#9aa5b1&quot;</span>, <span class="at">CRMHL =</span> <span class="st">&quot;#2f86b8&quot;</span>)) <span class="sc">+</span></span>
 <span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Stigma (1–5)&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Willingness (1–7)&quot;</span>, <span class="at">colour =</span> <span class="cn">NULL</span>)</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch04-n04_sc3-1.png" /></p>
+<p><strong>Reading the new pieces of code:</strong> <code>se = FALSE</code> hides the grey uncertainty bands so the two lines are easier to compare (se = standard error). <code>linewidth = 1.2</code> makes the lines thicker. <code>scale_colour_manual()</code> picks the colors yourself instead of using R’s defaults: grey for control, blue for CRMHL. <code>colour = NULL</code> inside <code>labs()</code> removes the legend’s title.</p>
 <ul>
 <li><strong>What this means:</strong> two roughly parallel lines, with CRMHL higher. At <strong>any</strong> stigma level, CRMHL students tend to be more willing.</li>
 <li><strong>Why it helps:</strong> you can see whether a relationship is the same in every group, or different.</li>
@@ -407,15 +446,11 @@ It fits a separate line for each condition, in its own color.
 </div>
 </details>
 <h2 id="page-7-histograms-a-good-way-to-spot-obvious-problems"><span class="secno">4.7</span> Page 7: Histograms: a good way to spot obvious problems<a class="hlink" href="#page-7-histograms-a-good-way-to-spot-obvious-problems" aria-label="Link to this section">#</a></h2>
-<div class="qwords">
-<p><strong>New words on this page</strong></p>
-<ul>
-<li><strong>Histogram:</strong> A bar graph showing how many values fall in each range.</li>
-</ul>
-</div>
 <div class="qpage">
 <div class="qstep">
-<p>A <strong>histogram</strong> drops values into bins and counts how many fall in each:</p>
+<p>A <strong>histogram</strong> drops values into <strong>bins</strong> (ranges, like “7 to 7.5 hours”) and counts how many students fall in each. Each bar’s height is that count.</p>
+<p><strong>Think of it like…</strong> sorting mail into pigeonholes: each slot holds one range of values, and the tallest pile shows where most values are.</p>
+<p>In the code, <code>binwidth = 0.5</code> makes each bin half an hour wide, <code>fill</code> colors the bars and <code>colour = "white"</code> draws thin white gaps between them so the bars are easy to tell apart:</p>
 <div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(survey, <span class="fu">aes</span>(<span class="at">x =</span> sleep_hrs)) <span class="sc">+</span></span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="fl">0.5</span>, <span class="at">fill =</span> <span class="st">&quot;#2f86b8&quot;</span>, <span class="at">colour =</span> <span class="st">&quot;white&quot;</span>) <span class="sc">+</span></span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Hours of sleep&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Students&quot;</span>)</span></code></pre></div>
@@ -434,6 +469,7 @@ It fits a separate line for each condition, in its own color.
 <span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="dv">1</span>, <span class="at">fill =</span> <span class="st">&quot;#d64545&quot;</span>, <span class="at">colour =</span> <span class="st">&quot;white&quot;</span>) <span class="sc">+</span></span>
 <span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Hours of sleep (raw file)&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Students&quot;</span>)</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch04-n04_h2-1.png" /></p>
+<p><strong>Reading the code:</strong> the first line reads the raw (messy) survey file; <code>colClasses = "character"</code> reads every column as text, and <code>[-(1:2), ]</code> drops the first two rows, which hold question wording rather than answers. The second line turns the sleep answers into numbers (<code>as.numeric()</code>); answers that aren’t numbers, like “about 8”, become missing, and <code>suppressWarnings()</code> stops R from complaining about them.</p>
 <ul>
 <li><strong>What this means:</strong> a lonely bar near <strong>71 hours</strong> and another near <strong>25</strong>. Nobody sleeps that long in a night: those are typos or wrong units.</li>
 <li><strong>Why it helps:</strong> one picture catches mistakes a table of averages would hide. Always draw a histogram of every number variable <strong>before</strong> analyzing it.</li>
@@ -447,7 +483,7 @@ It fits a separate line for each condition, in its own color.
 </ul>
 </div>
 <div class="qnext">
-<p>A histogram shows one variable’s shape. Next: the <span class="gl" tabindex="0" role="button" data-t="Boxplot" data-d="A graph showing the median, the middle half of the data (the box) and any outliers.">boxplot</span>, which squeezes that shape into a summary that’s easy to compare across groups.</p>
+<p>A histogram shows one variable’s shape. Next: the boxplot, which squeezes that shape into a summary that’s easy to compare across groups.</p>
 </div>
 </div>
 <details class="check">
@@ -459,12 +495,6 @@ Treat it as a data error: check the original record and fix it or mark it missin
 </div>
 </details>
 <h2 id="page-8-boxplots-box-whisker-diagrams"><span class="secno">4.8</span> Page 8: Boxplots (box-whisker diagrams)<a class="hlink" href="#page-8-boxplots-box-whisker-diagrams" aria-label="Link to this section">#</a></h2>
-<div class="qwords">
-<p><strong>New words on this page</strong></p>
-<ul>
-<li><strong>Boxplot:</strong> A graph showing the median, the middle half of the data (the box) and any outliers.</li>
-</ul>
-</div>
 <div class="qpage">
 <div class="qstep">
 <p>A box plot shows each group’s <span class="gl" tabindex="0" role="button" data-t="Median" data-d="The middle value once the data are lined up from smallest to largest.">median</span>, middle half and extremes, side by side. Add the dots so readers see the <strong>real data</strong>:</p>
@@ -479,7 +509,7 @@ Treat it as a data error: check the original record and fix it or mark it missin
 </ul>
 </div>
 <div class="qstep">
-<p><code>geom_jitter()</code> spreads the dots sideways a little so they don’t pile up. <code>outlier.shape = NA</code> stops the box plot from drawing <span class="gl" tabindex="0" role="button" data-t="Outlier" data-d="A value far away from most of the others.">outliers</span> twice.</p>
+<p><code>geom_jitter()</code> spreads the dots sideways a little so they don’t pile up. <code>outlier.shape = NA</code> stops the box plot from drawing outliers twice.</p>
 </div>
 <div class="qback">
 <p>A box plot with dots compares stigma in CRMHL and control schools: CRMHL sits lower.</p>
@@ -505,7 +535,8 @@ A box hides how many people there are and how they’re spread; dots show the re
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Hours of sleep&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Density&quot;</span>)</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch04-n04_d1-1.png" /></p>
 <ul>
-<li><strong>What this means:</strong> high parts of the curve = common values; low parts = rare ones. The total area under the curve is 1 (100% of students).</li>
+<li><strong>What this means:</strong> high parts of the curve = common values; low parts = rare ones. The total area under the curve is 1 (100% of students), so the area over any stretch of the x-axis is the share of students in that range.</li>
+<li><strong>Think of it like…</strong> pouring sand over the histogram’s bars and letting it settle into a smooth hill: the bumps disappear but the overall shape stays.</li>
 <li><strong>Why it helps:</strong> it shows the shape without the jaggedness that bins create.</li>
 </ul>
 </div>
@@ -516,6 +547,7 @@ A box hides how many people there are and how they’re spread; dots show the re
 <span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">control =</span> <span class="st">&quot;#9aa5b1&quot;</span>, <span class="at">CRMHL =</span> <span class="st">&quot;#2f86b8&quot;</span>)) <span class="sc">+</span></span>
 <span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Stigma after the program (1–5)&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Density&quot;</span>, <span class="at">fill =</span> <span class="cn">NULL</span>)</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch04-n04_d2-1.png" /></p>
+<p><strong>Reading the code:</strong> <code>fill = condition</code> inside <code>aes()</code> draws one curve per condition, each filled with its own color. <code>alpha = 0.45</code> makes them see-through so you can see where they overlap. <code>adjust = 1.5</code> makes the curves a little smoother than R’s default.</p>
 <ul>
 <li><strong>What this means:</strong> the CRMHL curve sits further left: lower stigma. But the curves <strong>overlap a lot</strong>, so many control students have less stigma than many CRMHL students.</li>
 <li><strong>Why it helps:</strong> it shows a group difference <strong>and</strong> how much individuals overlap, which a bar of two means can’t.</li>
@@ -541,6 +573,7 @@ Their distributions are very similar: any difference in averages is small compar
 <p><strong>New words on this page</strong></p>
 <ul>
 <li><strong>Confidence interval (CI):</strong> A range of believable values for the true answer, usually 95%.</li>
+<li><strong>Long format:</strong> A data layout with one row per measurement (so a student measured 3 times gets 3 rows).</li>
 </ul>
 </div>
 <div class="qpage">
@@ -552,8 +585,10 @@ Their distributions are very similar: any difference in averages is small compar
 <span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">control =</span> <span class="st">&quot;#9aa5b1&quot;</span>, <span class="at">CRMHL =</span> <span class="st">&quot;#2f86b8&quot;</span>), <span class="at">guide =</span> <span class="st">&quot;none&quot;</span>) <span class="sc">+</span></span>
 <span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Mean willingness (1–7)&quot;</span>)</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch04-n04_m1-1.png" /></p>
+<p><strong>Reading the code:</strong> there are two <code>stat_summary()</code> layers. The first calculates each group’s mean (<code>fun = mean</code>) and draws it as a bar. The second uses <code>mean_cl_normal</code> (the mean with its confidence limits, based on the <span class="gl" tabindex="0" role="button" data-t="Normal distribution" data-d="The symmetric bell-shaped pattern where most values sit near the middle and fewer sit far out.">normal curve</span>) and draws those limits as an error bar. <code>guide = "none"</code> hides the legend, since the x-axis already names the groups.</p>
 <ul>
 <li><strong>What this means:</strong> CRMHL’s <span class="gl" tabindex="0" role="button" data-t="Mean" data-d="The average: add the values and divide by how many there are.">mean</span> is higher, and the two error bars don’t overlap, a hint the difference is real.</li>
+<li><strong>Think of it like…</strong> a weather forecast that says “around 70°F, give or take 3.” The bar is the best guess; the error bar is the “give or take.”</li>
 <li><strong>Why it helps:</strong> the error bar shows <strong>how sure</strong> we are about each mean.</li>
 </ul>
 </div>
@@ -574,6 +609,7 @@ Their distributions are very similar: any difference in averages is small compar
 <span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">control =</span> <span class="st">&quot;#9aa5b1&quot;</span>, <span class="at">CRMHL =</span> <span class="st">&quot;#2f86b8&quot;</span>)) <span class="sc">+</span></span>
 <span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Mean stigma (1–5)&quot;</span>, <span class="at">colour =</span> <span class="cn">NULL</span>)</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch04-n04_m2-1.png" /></p>
+<p><strong>Reading the code:</strong> most of it reshapes the data. <code>merge()</code> joins the main survey to the follow-up file by student ID, so each student’s three stigma scores sit in one row. <code>data.frame(...)</code> then stacks those scores into <strong>long format</strong>: one row per student per time point, with a <code>time</code> column saying which. <code>factor(..., levels = ...)</code> puts the times in the right order (otherwise R sorts them alphabetically). In the graph, <code>group = condition</code> tells ggplot which points to join with a line, and <code>"pointrange"</code> draws each mean as a dot with its confidence interval.</p>
 <ul>
 <li><strong>What this means:</strong> CRMHL stigma dropped after the program and stayed lower; control barely moved.</li>
 <li><strong>Why lines help:</strong> the slope of each line shows <strong>change</strong>, and lines that aren’t parallel show that groups changed differently (Chapter 17).</li>
@@ -634,6 +670,7 @@ It stretches every bar to 100%, so you compare percentages instead of counts.
 <span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>(base <span class="sc">+</span> <span class="fu">theme_grey</span>() <span class="sc">+</span> <span class="fu">ggtitle</span>(<span class="st">&quot;theme_grey()&quot;</span>)) <span class="sc">+</span> (base <span class="sc">+</span> <span class="fu">theme_minimal</span>() <span class="sc">+</span> <span class="fu">ggtitle</span>(<span class="st">&quot;theme_minimal()&quot;</span>)) <span class="sc">+</span></span>
 <span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  (base <span class="sc">+</span> <span class="fu">theme_classic</span>() <span class="sc">+</span> <span class="fu">ggtitle</span>(<span class="st">&quot;theme_classic()&quot;</span>)) <span class="sc">+</span> (base <span class="sc">+</span> <span class="fu">theme_bw</span>() <span class="sc">+</span> <span class="fu">ggtitle</span>(<span class="st">&quot;theme_bw()&quot;</span>))</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch04-n04_t1-1.png" /></p>
+<p><strong>Reading the code:</strong> <code>base</code> stores one boxplot; each of the four copies adds a different theme and a title (<code>ggtitle()</code>). The <code>+</code> signs between the four copies come from the <strong>patchwork</strong> package, which places graphs side by side.</p>
 <ul>
 <li><strong>What this means:</strong> same graph, four looks. <code>theme_classic()</code> (white background, no gridlines) is close to APA style.</li>
 </ul>
@@ -641,7 +678,7 @@ It stretches every bar to 100%, so you compare percentages instead of counts.
 <div class="qstep">
 <p><strong>Options</strong> you’ll use most:</p>
 <ul>
-<li><strong>Labels:</strong> <code>labs(x = , y = , title = , colour = )</code>. Always include units.</li>
+<li><strong>Labels:</strong> <code>labs(x = , y = , title = , colour = )</code>. Always include units (like “hours” or “1–7”).</li>
 <li><strong>Colors:</strong> <code>scale_colour_manual(values = c(...))</code> and <code>scale_fill_manual()</code>.</li>
 <li><strong>Axis range:</strong> <code>coord_cartesian(ylim = c(1, 7))</code> zooms without dropping data.</li>
 <li><strong>Small multiples:</strong> <code>facet_wrap(~ grade)</code> draws one panel per grade.</li>

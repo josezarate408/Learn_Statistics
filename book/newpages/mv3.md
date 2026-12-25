@@ -5,8 +5,8 @@
 **Assumptions and how to check them:**
 
 - **Independence** and **random sampling**, as always.
-- **Multivariate normality:** the outcomes together are normal within each group. Check each outcome's Q-Q plot per group (Chapter 10); with large samples MANOVA is fairly robust.
-- **Homogeneity of covariance matrices:** each group has similar variances **and** correlations. **Box's M test** checks it:
+- **Multivariate normality:** the outcomes together are normal within each group (each outcome roughly bell-shaped, and their combinations too). Check each outcome's Q-Q plot per group (Chapter 10); with large samples MANOVA is fairly robust.
+- **Homogeneity of covariance matrices:** each group has similar variances **and** correlations. (This is the several-outcome version of "equal spreads" from Chapter 10. A **covariance matrix** is a grid holding each outcome's spread and how each pair of outcomes moves together.) **Box's M test** checks it:
 
 ```{r n21_box}
 rstatix::box_m(md[, c("stigma_post", "mhl_post", "help_intent")], md$grp)
@@ -16,7 +16,7 @@ rstatix::box_m(md[, c("stigma_post", "mhl_post", "help_intent")], md$grp)
 :::
 
 ::: {.qstep}
-**Choosing a test statistic.** R offers four, all built from the eigenvalues:
+**Choosing a test statistic.** With one outcome, ANOVA gives one F. With several outcomes, there's more than one sensible way to sum up "how different are the groups," so R offers four, all built from the eigenvalues (last page). The code runs the MANOVA summary with each and keeps the statistic and its approximate F:
 
 ```{r n21_tests}
 sapply(c("Pillai", "Wilks", "Hotelling-Lawley", "Roy"), function(t) round(summary(mv, test = t)$stats[1, 2:3], 3))

@@ -64,11 +64,11 @@ Assumptions are the conditions a test needs. Next: the four assumptions shared b
 
 :::: {.qpage}
 ::: {.qstep}
-**Parametric tests** (t-tests, ANOVA, correlation, regression) are built on the normal distribution. They share four assumptions:
+**Parametric tests** (t-tests, ANOVA, correlation, regression) are built on the normal distribution. "Parametric" comes from **parameters**, the numbers that describe a distribution, like its mean and standard deviation: these tests assume the data follow a shape that those few numbers can describe. They share four assumptions:
 
 1. **Normality:** the thing the test works with is roughly bell-shaped. Usually that's the **sampling distribution** of the mean or the **residuals**, not the raw data (more on this next page).
 2. **Homogeneity of variance:** groups have about the same spread (for regression: the residuals have the same spread at every predicted value).
-3. **Interval data:** the numbers are measured on a scale with equal steps, so a difference of 1 means the same everywhere.
+3. **Interval data:** the numbers are measured on a scale with equal steps, so a difference of 1 means the same everywhere (going from 2 to 3 is the same size as going from 6 to 7, like degrees on a thermometer).
 4. **Independence:** one student's score doesn't affect another's.
 :::
 
@@ -78,7 +78,7 @@ Assumptions are the conditions a test needs. Next: the four assumptions shared b
 - **Independence** is the most serious, and no plot or test can confirm it. You check it by thinking about the **design**: here, students sit in 20 schools, so schoolmates are a little alike (Chapter 27 handles this).
 - **Normality** matters most for **small** samples. With large samples, the central limit theorem (Chapter 9) makes means bell-shaped anyway.
 - **Equal spread** matters most when groups have **different sizes**.
-- **Interval data:** rating scales (1–7) are technically ordinal, but treating their averages as interval is standard practice when there are 5 or more options.
+- **Interval data:** rating scales (1–7) are technically **ordinal** (in order, but the steps may not be equal: is "agree" to "strongly agree" the same jump as "neutral" to "agree"?), but treating their averages as interval is standard practice when there are 5 or more options.
 :::
 
 ::: {.qstep}
@@ -88,6 +88,8 @@ Assumptions are the conditions a test needs. Next: the four assumptions shared b
 - **psych** for `describe()` and `describeBy()` (skew and kurtosis);
 - **car** for `leveneTest()`;
 - base R for `shapiro.test()`, `log()` and `sqrt()`.
+
+`install.packages()` downloads a package onto your computer (do it once); `library()` switches it on (do it every time you open R):
 
 ```r
 install.packages(c("ggplot2", "psych", "car"))   # once
@@ -107,11 +109,14 @@ Normality is the one people check most. Next: how to check it by eye, with graph
 ::: {.qstep}
 **Normal of what?** The assumption is about the **sampling distribution** (how means would vary) or the **residuals** (each person's distance from their group's mean or from the line). For a single group, the scores themselves stand in for both.
 
+- **In plain words:** if you're comparing two groups, check whether each **group's** scores look roughly normal, not all students lumped together. Lumping two groups with different averages can create a two-humped shape even when each group is perfectly normal.
 - **Why it matters:** checking the wrong thing (like all students mixed together, when you're comparing two groups) can make good data look bad.
 :::
 
 ::: {.qstep}
-It's that frequency distribution again. Start with a **histogram** and a **Q-Q plot**, side by side:
+It's that frequency distribution again. Start with a **histogram** and a **Q-Q plot** (quantile–quantile plot), side by side.
+
+**Reading the code:** it builds four graphs: a histogram and a Q-Q plot for sleep, and the same two for counselor visits. In the Q-Q plots, `aes(sample = …)` names the variable to check, `stat_qq()` draws the dots and `stat_qq_line()` draws the red reference line. The last line uses **patchwork** to arrange them: `+` puts graphs side by side and `/` stacks rows.
 
 
 
@@ -136,6 +141,7 @@ How to read them:
 
 - **Sleep:** a symmetric hump, and the Q-Q dots hug the red line. **What this means:** roughly normal.
 - **Counselor visits:** most students at 0, with a long tail to the right, and the Q-Q dots curve away from the line. **What this means:** strongly **right-skewed**, not normal.
+- **Think of it like…** lining students up by height and comparing each one with where they'd stand if heights were perfectly bell-shaped. If everyone is where they "should" be, the dots fall on the line.
 - **How a Q-Q plot works:** it lines up your sorted values against where they'd be if the data were perfectly normal. On the line = normal; a curve = skew; dots peeling off at the ends = heavy tails or outliers.
 :::
 ::: {.qnext}
@@ -153,6 +159,8 @@ Two numbers describe the shape (Chapter 2):
 
 - **Skew:** lopsidedness. 0 = symmetric; positive = long right tail; negative = long left tail.
 - **Kurtosis:** heaviness of the tails. 0 = like a normal curve (psych reports "excess" kurtosis); positive = more extreme values than normal.
+
+**Reading the code:** `psych::describe()` summarizes each column; the square brackets keep only the five columns we need (`n` = number of students, then the mean, SD, skew and kurtosis).
 
 
 
@@ -179,7 +187,7 @@ counselor_visits 600 1.37 2.44 3.13    13.21
 :::
 
 ::: {.qstep}
-**Exploring groups of data.** When you compare groups, check the shape **inside each group**, not all students lumped together:
+**Exploring groups of data.** `describeBy()` does the same summary **separately for each group** (`group = survey$condition`; `mat = TRUE` returns a neat table). `facet_wrap(~condition)` draws one Q-Q panel per group. When you compare groups, check the shape **inside each group**, not all students lumped together:
 
 
 
@@ -245,7 +253,8 @@ Next: a formal test of normality, and why you shouldn't trust it on its own.
 ::: {.qstep}
 The **Shapiro–Wilk test** asks: "could these data have come from a normal distribution?"
 
-- **Null hypothesis:** the data are normal. So a **small** p-value (below .05) says "not normal."
+- **Think of it like…** a smoke detector for non-normality: it beeps (small p-value) when the data stray from a bell shape.
+- **Null hypothesis** (the starting assumption the test tries to rule out): the data are normal. So a **small** p-value (below .05) says "not normal."
 - **What R gives you:** *W*, between 0 and 1. Closer to 1 = closer to normal.
 :::
 
@@ -291,7 +300,7 @@ W = 0.60947, p-value < 2.2e-16
 :::
 
 ::: {.qstep}
-**For groups,** test each one: `tapply(survey$sleep_hrs, survey$condition, shapiro.test)`.
+**For groups,** test each one. `tapply()` runs a function (here `shapiro.test`) separately for each group: `tapply(survey$sleep_hrs, survey$condition, shapiro.test)`.
 
 **Reporting the Shapiro–Wilk test** (APA style):
 
@@ -328,7 +337,7 @@ That's normality. Next: the second big assumption, equal spreads across groups.
 :::
 
 ::: {.qstep}
-**Levene's test** asks: "are the groups' spreads different?" Null hypothesis: the spreads are equal. So a small p-value says "unequal spreads."
+**Levene's test** (named after the statistician Howard Levene) asks: "are the groups' spreads different?" Null hypothesis: the spreads are equal. So a small p-value says "unequal spreads."
 
 
 
@@ -350,6 +359,8 @@ Signif. codes:
 
 
 
+**Reading the code:** `help_intent ~ condition` means "willingness, split by condition." `car::` tells R to use `leveneTest()` from the **car** package.
+
 - **What R gives you:** F(1, 533) = 2.74, p-value = 0.098.
 - **What this means:** no clear evidence that the two groups' spreads differ.
 - **Note:** `leveneTest()` uses the median by default (the Brown–Forsythe version), which is sturdier when data are skewed.
@@ -362,7 +373,7 @@ Signif. codes:
 :::
 
 ::: {.qstep}
-**Hartley's F~max~: the variance ratio.** Divide the largest group variance by the smallest:
+**Hartley's F~max~: the variance ratio.** Divide the largest group variance by the smallest. (The **variance** is the SD squared.) In the code, `tapply(..., var, na.rm = TRUE)` computes each group's variance while skipping missing answers:
 
 
 
@@ -411,7 +422,6 @@ We can now spot problems. Next: what to do about them, starting with outliers.
 ::: {.qwords}
 **New words on this page**
 
-- **Ranks:** Replacing each score with its place in line (1st, 2nd, 3rd…).
 - **Transformation:** Applying the same math (like a log or square root) to every score to change the data's shape.
 :::
 
@@ -423,6 +433,8 @@ An **outlier** is a value far away from the rest. One outlier can drag a mean, a
 
 - **Pictures:** dots beyond a box plot's whiskers, or a lonely bar in a histogram.
 - **Numbers:** convert to z-scores (Chapter 3). A common rule flags values more than **3.29** SDs from the mean (only 1 in 1,000 normal values are that far out).
+
+**Reading the code:** `scale()` turns visits into z-scores, and `as.numeric()` turns the result into a plain list of numbers. `abs(z) > 3.29` marks each student TRUE if their z-score is beyond ±3.29, and `sum()` counts the TRUEs. `sort(..., decreasing = TRUE)[1:5]` lists the five biggest values.
 
 
 
@@ -462,7 +474,7 @@ sort(survey$counselor_visits, decreasing = TRUE)[1:5] # the biggest values
 3. **Reduce its pull** instead of deleting it: use a method that resists outliers (the median, rank tests, the bootstrap, robust regression), or a transformation (next page).
 4. **Report both ways** if a result depends on a few students: with and without them.
 
-- **Watch out:** deleting inconvenient values to get a nicer p-value is p-hacking (Chapter 25). Decide your outlier rule **before** looking at the results.
+- **Watch out:** deleting inconvenient values to get a nicer p-value is **p-hacking** (tweaking an analysis until the p-value drops below .05) (Chapter 25). Decide your outlier rule **before** looking at the results.
 :::
 ::: {.qnext}
 Outliers handled. Next: fixes for non-normal data and unequal spreads.
@@ -493,7 +505,7 @@ Outliers handled. Next: fixes for non-normal data and unequal spreads.
 ::: {.qstep}
 **Transforming the data in R.** A transformation applies the same math to every value. For right-skewed data, the most common ones pull in the long tail:
 
-- **log:** `log(x + 1)` (the +1 because log(0) doesn't exist);
+- **log:** `log(x + 1)` (the +1 because log(0) doesn't exist). A log squeezes big numbers much more than small ones: on a log scale, 1, 10 and 100 become equally spaced, so a long tail of big values gets pulled in;
 - **square root:** `sqrt(x)`;
 - **reciprocal:** `1 / (x + 1)`.
 
@@ -512,6 +524,8 @@ library(patchwork)
 
 
 
+- **Think of it like…** zooming out on a map: far-away places get pulled closer together, so the long tail of the map fits on the page.
+- **Reading the code:** the first line makes a new column, `visits_log`, holding log(visits + 1) for every student. The rest draws the original and the transformed histograms side by side.
 - **What this means:** skew drops from 3.13 to 1.05. Better, but still not normal: more than half the students have 0 visits, and no transformation can spread out a pile of identical zeros.
 :::
 
@@ -524,10 +538,10 @@ library(patchwork)
 :::
 
 ::: {.qstep}
-**When it all goes horribly wrong**, and nothing fixes the data, don't force a test that doesn't fit. Use a tool that doesn't need the broken assumption:
+**When it all goes horribly wrong**, and nothing fixes the data (a **robust** method is one that still gives trustworthy answers when an assumption is broken), don't force a test that doesn't fit. Use a tool that doesn't need the broken assumption:
 
-- **Bootstrap** confidence intervals (Chapter 21);
-- **Rank tests** (Chapter 12);
+- **Bootstrap** confidence intervals (Chapter 26);
+- **Rank tests** (Chapter 19);
 - **Robust methods** (for example trimmed means, in the WRS2 package);
 - **Models for the data you have:** logistic regression for yes/no (Chapter 23), count models for visits, multilevel models for students in schools (Chapter 27).
 :::

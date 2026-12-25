@@ -2,7 +2,11 @@
 
 :::: {.qpage}
 ::: {.qstep}
-**Discriminant analysis** flips the question: which **weighted combination** of the outcomes best separates the groups? Each combination is a **discriminant function**.
+**Discriminant analysis** ("discriminate" = tell apart) flips the question: which **weighted combination** of the outcomes best separates the groups? Each combination is a **discriminant function**.
+
+**Think of it like…** a recipe for a single "separation score": take this much stigma, minus that much knowledge, plus a pinch of willingness. The recipe is chosen to push the groups' scores as far apart as possible.
+
+**Reading the code:** `MASS::lda()` runs linear discriminant analysis, predicting group from the three outcomes. `da$scaling` shows each function's recipe (the weight on each outcome). `da$svd^2 / sum(da$svd^2)` is the share of the total separation each function provides.
 
 ```{r n21_lda}
 da <- MASS::lda(grp ~ stigma_post + mhl_post + help_intent, data = md)

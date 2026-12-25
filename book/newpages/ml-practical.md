@@ -14,7 +14,7 @@
 :::
 
 ::: {.qstep}
-**Centring variables.** Shifting a predictor so that 0 means something:
+**Centring variables.** Shifting a predictor so that 0 means something. Why bother? The intercept is the prediction when every predictor is 0, but nobody has a starting stigma of 0 (the scale runs from 1 to 5), so the intercept describes an impossible student. Centring fixes that:
 
 - **Grand-mean centring:** subtract the overall mean. The intercept becomes "the predicted outcome for an average student." Doesn't change the slopes.
 - **Group-mean centring:** subtract each **school's** mean. Separates the **within-school** effect (a student higher than their schoolmates) from the **between-school** effect (add the school means as a separate predictor).
@@ -26,6 +26,8 @@ mld$pre_school <- ave(mld$stigma_pre, mld$school_id)                # each schoo
 mld$pre_cwc <- mld$stigma_pre - mld$pre_school                      # group-mean centred
 round(colMeans(mld[, c("pre_gm", "pre_cwc")]), 3)
 ```
+
+**Reading the code:** `mld` keeps students with all four columns. `pre_gm` subtracts the overall mean; `ave()` computes each school's mean (`pre_school`); `pre_cwc` subtracts that school mean ("centred within cluster"). The last line checks that both centred versions average 0.
 
 - **What this means:** both centred versions average 0, so the intercept describes a typical student.
 :::

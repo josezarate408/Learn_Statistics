@@ -6,6 +6,8 @@ cd <- na.omit(survey[, c("stigma_post", "help_intent", "mhl_post", "condition", 
 ```
 
 ::: {.qstep}
+**Where we're going.** This chapter is about one question: when one variable goes up, does another tend to go up or down with it? That's called a **relationship** (or an **association**). Here, our question is: do students with more stigma tend to be less willing to seek help?
+
 Always **look** first. Each dot is one student: stigma across, willingness up.
 
 ```{r n05_look, echo=FALSE, fig.height=3}
@@ -18,6 +20,7 @@ A scatterplot shows three things:
 - **Direction:** the cloud slopes **down**, so more stigma goes with less willingness (a **negative** relationship).
 - **Strength:** the dots form a loose cloud, not a tight line, so the link is moderate.
 - **Form:** roughly a straight line, not a curve.
+- **Think of it like…** two dancers. If one steps forward whenever the other steps forward, they move together (positive). If one steps back whenever the other steps forward, they move in opposite directions (negative). If their steps have nothing to do with each other, there's no relationship.
 :::
 
 ::: {.qstep}
@@ -33,6 +36,7 @@ ggplot(pp, aes(x, y)) + geom_point(alpha = 0.5, colour = purple, size = 1) + fac
   labs(x = NULL, y = NULL) + theme(axis.text = element_blank())
 ```
 
+- **Reading the three panels:** in "Positive," higher x goes with higher y. In "None," the dots form a shapeless blob. In "Negative," higher x goes with lower y, like our stigma and willingness.
 - **Why it helps:** the number we build next (the correlation) only makes sense once you've seen which pattern you have, and that it's a straight line rather than a curve.
 :::
 ::::

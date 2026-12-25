@@ -44,12 +44,16 @@ Chapter 5 measured how strongly two variables go together. Chapter 6 turns that 
 
 :::: {.qpage}
 ::: {.qstep}
+**Where we're going.** A correlation says how strongly two variables move together. **Regression** goes one step further: it draws the line that best fits the dots, so you can **predict** one variable (the **outcome**, here willingness to seek help) from another (the **predictor**, here stigma).
+
 Every straight line is described by just **two numbers**:
 
 - the **intercept** (*b*~0~): where the line crosses the y-axis, the predicted outcome when the predictor is 0;
 - the **slope** (*b*~1~, also called the **gradient**): how much the line rises (or falls) for each 1-step move to the right.
 
 **predicted outcome = b~0~ + b~1~ × predictor**
+
+**A tiny example.** A taxi charges $3 to get in plus $2 per mile. The fare is: fare = 3 + 2 × miles. The **intercept** is 3 (what you pay for 0 miles) and the **slope** is 2 (each extra mile adds $2). A 5-mile ride costs 3 + 2 × 5 = $13. A regression line works exactly the same way.
 :::
 
 ::: {.qstep}
@@ -59,6 +63,7 @@ Every straight line is described by just **two numbers**:
 
 
 
+- **Reading the graph:** the left panel shows three lines that all start at the same point (same intercept) but tilt differently (different slopes). The right panel shows three lines with the same tilt, shifted up or down (different intercepts).
 - **What this means:** a **positive** slope rises, a **negative** slope falls, and a slope of **0** is flat (the predictor makes no difference). The intercept just moves the whole line up or down.
 - **Why it helps:** once you know these two numbers you can draw the line and predict anyone's outcome.
 :::
@@ -186,12 +191,6 @@ The slope tells the change. Next: the intercept, and using the line to predict.
 <details class="check"><summary>The slope is −0.79. What's the predicted difference between students with stigma 1 and stigma 4?</summary><div>3 points × −0.79 = −2.38: about 2.4 points less willing.</div></details>
 
 ## Page 4: The intercept, and using the model
-
-::: {.qwords}
-**New words on this page**
-
-- **Standard error (SE):** How much an estimate would wobble from sample to sample: its typical error.
-:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -326,7 +325,7 @@ We know how well the whole model fits. Next: is each predictor's slope really di
 
 :::: {.qpage}
 ::: {.qstep}
-**Packages:** base R's `lm()` fits the model; **car** adds diagnostics (`vif()`, `durbinWatsonTest()`); **ggplot2** draws the plots.
+**Packages:** base R's `lm()` ("linear model") fits the model; **car** adds diagnostics (`vif()`, `durbinWatsonTest()`); **ggplot2** draws the plots.
 
 **General procedure:**
 
@@ -338,7 +337,7 @@ We know how well the whole model fits. Next: is each predictor's slope really di
 :::
 
 ::: {.qstep}
-`summary(fit1)` for the one-predictor model:
+`fit1` is the one-predictor model from earlier in this chapter: `lm(help_intent ~ stigma_post, data = …)`. The `~` (tilde) means "is predicted by": willingness is predicted by stigma. `summary()` prints everything about it:
 
 
 
@@ -374,16 +373,17 @@ F-statistic: 126.3 on 1 and 533 DF,  p-value: < 2.2e-16
 :::
 
 ::: {.qstep}
-**Interpreting a simple regression**, from the bottom up:
+**Interpreting a simple regression**, from the bottom of the output up. (Don't worry about every line; these three parts are the ones you'll use.)
 
 - **Overall fit of the model:** F(1, 533) = 126.3, p-value < .001. **What this means:** the line predicts willingness better than just guessing the mean for everyone.
 - **R² = 0.19:** stigma explains about 19% of the differences in willingness.
-- **Model parameters:** the `stigma_post` row. Its **Estimate** (−0.79) is the slope; its **t value** (−11.2) is the slope ÷ its standard error.
+- **Model parameters:** the `Coefficients` table. The `(Intercept)` row is the predicted willingness for a student with stigma 0 (not very meaningful here, since stigma runs from 1 to 5). The `stigma_post` row. Its **Estimate** (−0.79) is the slope; its **t value** (−11.2) is the slope ÷ its standard error.
 :::
 
 ::: {.qstep}
 **Assessing an individual predictor** means asking: is its slope different from 0? The **t-test** does that, t = b ÷ SE(b).
 
+- **Think of it like…** asking whether the taxi really charges per mile, or whether the "$2 per mile" was just random variation in a few fares. SE(b), the **standard error**, is how much the slope would wobble from sample to sample; t compares the slope with that wobble.
 - **What this means:** a slope of 0 means "no relationship." With t = −11.2 and p-value < .001, stigma's slope is clearly not 0.
 - **The confidence interval** gives the believable range for the true slope:
 
@@ -587,6 +587,8 @@ Each coefficient is read the same way. Next: how to judge the whole multiple reg
 ::: {.qstep}
 **Sums of squares, R and R².** In multiple regression the logic is the same as with one predictor:
 
+**SS** stands for **sum of squares**: take each student's miss (actual score minus predicted score), square it so negatives don't cancel positives, and add them all up. It's a total amount of "wrongness."
+
 - **Total SS:** misses from just guessing the mean.
 - **Residual SS:** misses left over from the model.
 - **R² = (total − residual) ÷ total:** the share of misses the model removes. For our three-predictor model, R² = **0.206**.
@@ -597,7 +599,8 @@ Each coefficient is read the same way. Next: how to judge the whole multiple reg
 **Parsimony-adjusted measures of fit.** R² **always** creeps up when you add a predictor, even a useless one. Two fixes reward simpler (more **parsimonious**) models:
 
 - **Adjusted R²** = 0.202. **What this means:** R² with a penalty per predictor; it can go down when a predictor adds nothing.
-- **AIC** (Akaike information criterion): 1685.7 for stigma alone vs 1680.1 for three predictors. **What this means:** **smaller is better**, and only differences between models fitted to the same data mean anything.
+- **Think of it like…** packing for a trip: every extra item might come in handy, but a lighter bag is easier to carry. Parsimony means keeping only the predictors that earn their place.
+- **AIC** (Akaike information criterion, named after the statistician Hirotugu Akaike): 1685.7 for stigma alone vs 1680.1 for three predictors. **What this means:** **smaller is better**, and only differences between models fitted to the same data mean anything.
 :::
 
 ::: {.qstep}
@@ -605,7 +608,7 @@ Each coefficient is read the same way. Next: how to judge the whole multiple reg
 
 - **Hierarchical (blockwise) entry:** you decide the order from theory, usually known predictors first, then new ones. **Why it helps:** it answers "does X add anything beyond what we already know?" (next page).
 - **Forced entry:** all predictors at once, chosen by theory. A good default.
-- **Stepwise:** the computer adds or drops predictors by p-value or AIC. **Watch out:** it capitalizes on chance and gives models that often don't replicate. Avoid it for testing ideas.
+- **Stepwise:** the computer adds or drops predictors one at a time by p-value or AIC. **Watch out:** it capitalizes on chance and gives models that often don't replicate. Avoid it for testing ideas.
 :::
 ::: {.qnext}
 We can build models. Next: how to compare two models, and how to compare predictors measured in different units.
@@ -618,7 +621,9 @@ We can build models. Next: how to compare two models, and how to compare predict
 
 :::: {.qpage}
 ::: {.qstep}
-**Comparing models (hierarchical regression).** Model 1: stigma only. Model 2: add family support and condition. Does Model 2 explain more?
+**Comparing models (hierarchical regression).** Model 1 (`fit1`): stigma only. Model 2 (`fit2`): add family support and condition. Does Model 2 explain more? `anova()` compares two models fitted to the same students:
+
+**Think of it like…** hiring a second employee. They'll always get *some* work done, but are they worth the cost? The test asks whether the extra predictors explain more than extra predictors would by chance alone.
 
 
 
@@ -644,12 +649,13 @@ Signif. codes:
 
 
 - **What R gives you:** F(2, 531) = 4.82, p-value = .008.
-- **What this means:** the two extra predictors improve the model beyond stigma alone. R² rises from 0.192 to 0.206 (**ΔR²** = 0.014).
+- **Reading the output:** row 1 is Model 1 and row 2 is Model 2. `RSS` is each model's residual sum of squares (total squared misses; smaller = better), `Df` is how many predictors were added, and `F` with `Pr(>F)` tests whether the drop in misses is bigger than chance.
+- **What this means:** the two extra predictors improve the model beyond stigma alone. (**Δ**, the Greek letter delta, means "change in.") R² rises from 0.192 to 0.206 (**ΔR²** = 0.014).
 - **Why it helps:** it tests whether a set of new predictors is worth adding, as a block.
 :::
 
 ::: {.qstep}
-**Standardized betas (β).** Slopes depend on units, so stigma (1–5) and family support (1–5, but different spread) aren't directly comparable. Standardize everything to z-scores first:
+**Standardized betas (β).** Slopes depend on units, so stigma (1–5) and family support (1–5, but different spread) aren't directly comparable. Standardize everything to z-scores first. In the code, `scale()` turns each variable into z-scores (mean 0, SD 1), and `coef()` prints just the coefficients:
 
 
 
@@ -669,6 +675,7 @@ scale(family_support)
 
 
 - **What this means:** β for stigma is about −0.43: a 1-SD rise in stigma goes with a 0.43-SD drop in willingness. Family support's β is near 0.
+- **Think of it like…** comparing a runner's 100-meter time with a swimmer's 100-meter time. The raw numbers aren't comparable, but "how many SDs faster than average" is.
 - **Why it helps:** it puts predictors on one ruler, so you can see which matters most.
 :::
 ::: {.qnext}
@@ -680,12 +687,19 @@ We have a model we like. Next: can a few unusual students be driving the results
 
 ## Page 11: How accurate is my model? Outliers and influential cases
 
+::: {.qwords}
+**New words on this page**
+
+- **Power:** The chance a study finds an effect that is really there. More people = more power.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
 A model can fit well overall and still be dragged around by a few students. Two different problems:
 
 - **Outliers:** students the model predicts badly (big residuals).
 - **Influential cases:** students who **change** the model a lot. Remove them and the line moves.
+- **Think of it like…** a see-saw. A student far out on the end (an unusual predictor value) has more power to tip the line than a student near the middle, just as a child at the end of a see-saw has more pull than one near the pivot.
 :::
 
 ::: {.qstep}
@@ -706,6 +720,8 @@ c(n = length(sr), over2 = sum(abs(sr) > 2), over2.5 = sum(abs(sr) > 2.5), over3 
 ```
 
 
+
+**Reading the code:** `rstandard()` gives each student's standardized residual; `sum(abs(sr) > 2)` counts how many are more than 2 away from 0 in either direction (`abs()` drops the minus signs).
 
 - **The rules of thumb:** in a normal sample, about 5% of cases exceed ±2, about 1% exceed ±2.5, and almost none exceed ±3.
 - **What we found:** 3.0% beyond ±2, 0.6% beyond ±2.5 and 1 beyond ±3. **What this means:** right in line with what chance produces.
@@ -728,6 +744,8 @@ c(max_cook = max(cooks.distance(fit2)), mean_leverage = mean(hatvalues(fit2)), m
 ```
 
 
+
+**Reading the code:** `cooks.distance()` and `hatvalues()` compute the measures below for every student; `max()` and `mean()` summarize them.
 
 - **Cook's distance:** how much **all** predictions change without this student. Above **1** is a concern. Ours peaks at 0.022.
 - **Leverage (hat values):** how unusual a student's **predictor** values are. Average leverage is (predictors + 1) ÷ n = 0.0075; values above 2–3 times that deserve a look.
@@ -755,7 +773,9 @@ No single student is pulling the line. Next: checking the assumptions that the p
 
 :::: {.qpage}
 ::: {.qstep}
-**Independence of errors: the Durbin–Watson test.** Are neighbouring residuals related (as when data are collected in order)?
+**Why check assumptions?** The p-values and confidence intervals from a regression are only trustworthy if certain conditions hold. Think of them as the safety checks before a flight: the plane might fly fine without them, but you want to know. (Chapter 10 covers assumptions in depth; here we check them for this model.)
+
+**Independence of errors: the Durbin–Watson test.** The "errors" are the residuals (each student's miss). Are neighbouring residuals related (as when data are collected in order)?
 
 
 
@@ -795,12 +815,13 @@ car::vif(fit2)
 
 
 
-- **How to read it:** the **VIF** shows how much a slope's uncertainty is inflated by overlap with the other predictors. Around 1 = no overlap; above about 10 (some say 5) deserves attention. **Tolerance** is 1 ÷ VIF (below about 0.2 is a concern).
+- **Think of it like…** two witnesses who always tell the same story. Hearing both adds little, and you can't tell which one you're really relying on. Overlapping predictors cause the same confusion for the model.
+- **How to read it:** the **VIF** (variance inflation factor) shows how much a slope's uncertainty is inflated by overlap with the other predictors. Around 1 = no overlap; above about 10 (some say 5) deserves attention. **Tolerance** is 1 ÷ VIF (below about 0.2 is a concern).
 - **What we found:** all near 1.
 :::
 
 ::: {.qstep}
-**Checking assumptions about the residuals**: linearity, equal spread (homoscedasticity) and normality. One command draws the four standard plots:
+**Checking assumptions about the residuals**: linearity, equal spread (homoscedasticity) and normality. One command draws the four standard plots. In the code, `par(mfrow = c(2, 2))` arranges the next plots in a 2 × 2 grid, `plot(fit2)` draws the four checks, and `par(mfrow = c(1, 1))` puts the layout back to one plot at a time:
 
 
 
@@ -845,6 +866,8 @@ round(apply(boots, 2, quantile, c(0.025, 0.975)), 2)
 
 
 
+**Reading the code:** each of the 2,000 repeats draws a pretend sample of students (`sample(..., replace = TRUE)`), refits the same model and keeps its coefficients. `t()` flips the result so each column is one coefficient. `apply(boots, 2, quantile, c(0.025, 0.975))` finds the middle 95% of each column.
+
 - **What this means:** the bootstrap intervals almost match `confint(fit2)`, so the usual results are trustworthy here. When assumptions fail, trust the bootstrap intervals instead.
 :::
 ::: {.qnext}
@@ -859,7 +882,6 @@ The model is sound for these students. Next: would it work as well for **new** s
 ::: {.qwords}
 **New words on this page**
 
-- **Power:** The chance a study finds an effect that is really there. More people = more power.
 - **Cross-validation:** Testing a model on data it wasn't fitted to, to see how well it predicts new people.
 :::
 
@@ -867,6 +889,7 @@ The model is sound for these students. Next: would it work as well for **new** s
 ::: {.qstep}
 A model always fits its **own** data better than it fits new data, because it partly fits the noise in that sample.
 
+- **Think of it like…** a student who memorizes last year's exam answers. They ace that exam but do worse on a new one, because they learned the specific questions, not the subject. A model can "memorize" its sample's quirks in the same way; this is called **overfitting**.
 - **The problem:** R² from your sample is an **overestimate** of how well the model will predict new students.
 :::
 
@@ -874,7 +897,7 @@ A model always fits its **own** data better than it fits new data, because it pa
 **Cross-validation** checks this honestly.
 
 - **Adjusted R²** estimates how much would be explained in the **population** (0.202 here vs R² = 0.206).
-- **Data splitting / k-fold cross-validation:** fit the model on part of the data and test it on the rest, rotating (Chapter 26 shows 5-fold cross-validation for this very model).
+- **Data splitting / k-fold cross-validation** (k is the number of pieces, often 5 or 10): fit the model on part of the data and test it on the rest, rotating (Chapter 26 shows 5-fold cross-validation for this very model).
 - **What this means:** the small gap here says the model isn't overfitted.
 :::
 
@@ -884,7 +907,7 @@ A model always fits its **own** data better than it fits new data, because it pa
 - to test the **overall** model: at least **50 + 8k** people (here 50 + 8 × 3 = 74);
 - to test **each predictor**: at least **104 + k** people (here 107).
 
-- **What this means:** our 535 students are plenty. A power analysis tailored to the effect size you expect is better still.
+- **What this means:** our 535 students are plenty. A **power analysis** works out how many people you need to have a good chance of detecting an effect of the size you expect; it's better still than these rules of thumb. A power analysis tailored to the effect size you expect is better still.
 :::
 ::: {.qnext}
 So far every predictor was a number. Next: how to put categories, like condition or school type, into a regression.
@@ -903,7 +926,9 @@ So far every predictor was a number. Next: how to put categories, like condition
 
 :::: {.qpage}
 ::: {.qstep}
-Regression needs numbers. A category with **two** groups is easy: code it 0 and 1 (control = 0, CRMHL = 1). Its slope is then the difference between the groups' means.
+**The problem.** Regression works with numbers, but many predictors are **categories** (also called categorical variables): condition, home language, gender. How do you put "Spanish" into an equation?
+
+A category with **two** groups is easy: code it 0 and 1 (control = 0, CRMHL = 1). Its slope is then the difference between the groups' means.
 
 With **more than two** groups, like home language (English, Spanish, Tagalog, Vietnamese, Other), make **one 0/1 column per group except one**. The group left out is the **reference group**.
 :::
@@ -915,6 +940,7 @@ With **more than two** groups, like home language (English, Spanish, Tagalog, Vi
 | Spanish | 1 | 0 | 0 | 0 |
 | Tagalog | 0 | 1 | 0 | 0 |
 
+- **Think of it like…** a row of light switches, one per group. Each switch is on (1) or off (0). For an English speaker, every switch is off: that's how the model knows they're in the reference group.
 - **What this means:** each column asks "is this student in this group?" English speakers are 0 on all of them.
 - **Why it helps:** each slope compares one group **with the reference group**.
 :::
@@ -949,6 +975,8 @@ home_languageVietnamese    0.824
 
 
 
+**Reading the code:** `na.omit()` keeps only students who answered both questions. `factor()` tells R that home language is a category, and `relevel(..., ref = "English")` makes English the reference group. `coef(summary(...))` prints just the coefficient table, and `round(..., 3)` rounds to 3 decimals.
+
 - **What this means:** the intercept (4.81) is the English speakers' mean willingness. Each other row is that group's mean **minus** the English mean; all are small and none is significant.
 - **To test the whole category at once**, use `anova(lm(help_intent ~ home_language, data = dl))`: F = 0.42, p-value = 0.79. Language doesn't predict willingness.
 :::
@@ -964,6 +992,8 @@ Last page: putting it all together in an APA write-up.
 :::: {.qpage}
 ::: {.qstep}
 Report three things: the **overall model**, **each predictor**, and the **checks**.
+
+**Decoding the symbols:** *F*(3, df) is the test of the whole model, with 3 predictors; *R*² is the share of differences explained; *b* is each predictor's slope (in raw units); 95% CI is the believable range for each slope; *p* is each p-value; SE is the standard error; *t* is the slope ÷ its SE.
 
 > A multiple regression predicted willingness to seek help from stigma, family support and condition. The model was significant, *F*(3, 531) = 45.92, *p* < .001, *R*² = .21, adjusted *R*² = .20. Higher stigma predicted lower willingness, *b* = −0.72, 95% CI [−0.87, −0.58], *p* < .001, and CRMHL students were more willing than control students, *b* = 0.29, 95% CI [0.09, 0.50], *p* = .005. Family support did not add significantly, *b* = 0.09, *p* = .22. Residual diagnostics showed no influential cases or assumption violations.
 :::

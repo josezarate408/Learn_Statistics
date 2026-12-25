@@ -2,12 +2,16 @@
 
 :::: {.qpage}
 ::: {.qstep}
+**Where we're going.** A correlation says how strongly two variables move together. **Regression** goes one step further: it draws the line that best fits the dots, so you can **predict** one variable (the **outcome**, here willingness to seek help) from another (the **predictor**, here stigma).
+
 Every straight line is described by just **two numbers**:
 
 - the **intercept** (*b*~0~): where the line crosses the y-axis, the predicted outcome when the predictor is 0;
 - the **slope** (*b*~1~, also called the **gradient**): how much the line rises (or falls) for each 1-step move to the right.
 
 **predicted outcome = b~0~ + b~1~ × predictor**
+
+**A tiny example.** A taxi charges $3 to get in plus $2 per mile. The fare is: fare = 3 + 2 × miles. The **intercept** is 3 (what you pay for 0 miles) and the **slope** is 2 (each extra mile adds $2). A 5-mile ride costs 3 + 2 × 5 = $13. A regression line works exactly the same way.
 :::
 
 ::: {.qstep}
@@ -19,6 +23,7 @@ ggplot(ln, aes(x, y, colour = g)) + geom_line(linewidth = 1.2) + facet_wrap(~p) 
   theme(legend.position = "bottom")
 ```
 
+- **Reading the graph:** the left panel shows three lines that all start at the same point (same intercept) but tilt differently (different slopes). The right panel shows three lines with the same tilt, shifted up or down (different intercepts).
 - **What this means:** a **positive** slope rises, a **negative** slope falls, and a slope of **0** is flat (the predictor makes no difference). The intercept just moves the whole line up or down.
 - **Why it helps:** once you know these two numbers you can draw the line and predict anyone's outcome.
 :::

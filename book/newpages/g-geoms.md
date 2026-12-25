@@ -14,6 +14,7 @@ A **geom** (geometric object) is the **shape** that shows your data. Pick it by 
 | a trend | `geom_smooth()`: a fitted line |
 
 - **What this means:** the geom is the "type" of graph. Swap the geom and the same data become a different picture.
+- **Think of it like…** choosing a container for leftovers: a jar for soup, a box for pizza. The food (the data) is the same; the container (the geom) has to fit it.
 :::
 
 ::: {.qstep}
@@ -24,7 +25,9 @@ ggplot(survey, aes(x = stigma_post, y = help_intent, colour = condition)) +
   geom_point()
 ```
 
-- **What this means:** `colour = condition` tells R to color each dot by its student's condition, and to add a legend.
+**Reading the code:** it's the scatterplot from the last page, with one addition inside `aes()`: `colour = condition`. (R accepts both the British spelling `colour` and the American `color`.)
+
+- **What this means:** `colour = condition` tells R to color each dot by its student's condition (control or CRMHL), and to add a **legend**, the little key that says which color is which.
 - **Why it helps:** one more column of information, shown without another graph.
 :::
 
@@ -39,6 +42,7 @@ ggplot(survey, aes(x = stigma_post, y = help_intent)) +
   geom_point(colour = "#2f86b8", size = 2)
 ```
 
+- **Reading the code:** `"#2f86b8"` is a **hex code**, a precise way to name a color (this one is a medium blue); plain names like `"blue"` work too. `size = 2` makes every dot a bit bigger than the default.
 - **Watch out:** writing `aes(colour = "blue")` makes R treat "blue" as a category name, so you get a legend that says "blue" and dots that are red.
 :::
 ::::

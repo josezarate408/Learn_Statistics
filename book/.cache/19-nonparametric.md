@@ -31,6 +31,8 @@ Chapter 18 combined between and within factors in ANOVA. Chapter 19 covers the r
 
 
 ::: {.qstep}
+**Where we're going.** Every test so far (t-tests, ANOVA) works with the actual scores and assumes they're roughly bell-shaped. **Non-parametric tests** work with **ranks** instead (each score's place in line: 1st, 2nd, 3rd…), so they don't need that assumption.
+
 Use a non-parametric test when:
 
 - data are **badly skewed** or have **outliers**, especially in **small** samples;
@@ -41,7 +43,7 @@ Use a non-parametric test when:
 :::
 
 ::: {.qstep}
-**The cost:** ranks throw away some information, so when the data **are** roughly normal, non-parametric tests are slightly less powerful. With large samples and mild skew, t-tests and ANOVA are usually fine (Chapter 10).
+**The cost:** ranks throw away some information (how far apart the scores were), so when the data **are** roughly normal, non-parametric tests are slightly less powerful. With large samples and mild skew, t-tests and ANOVA are usually fine (Chapter 10).
 
 | Design | Parametric test | Non-parametric test |
 |---|---|---|
@@ -71,14 +73,16 @@ Rank tests swap scores for their place in line. Next: the rank version of the in
 
 :::: {.qpage}
 ::: {.qstep}
-**Theory.** Put all students from both groups in one line, sorted by counselor visits, and rank them (ties share the average rank). Then add up the ranks in each group.
+**Theory.** This is the rank version of the independent t-test (Chapter 12). Put all students from both groups in one line, sorted by counselor visits, and rank them (ties share the average rank). Then add up the ranks in each group.
+
+**A tiny example:** control students score 1, 3, 4 and CRMHL students 2, 5, 6. In one line: 1 (control) gets rank 1, 2 (CRMHL) rank 2, 3 rank 3, 4 rank 4, 5 rank 5, 6 rank 6. Control's rank sum = 1 + 3 + 4 = 8; CRMHL's = 2 + 5 + 6 = 13. CRMHL's ranks are higher, but with so few students that could easily be luck.
 
 - **What this means:** if the program made no difference, both groups' ranks would be mixed together and their rank sums would match their sizes. If one group's ranks are mostly high, its sum is too big to be luck.
 - R reports *W*, a rank-sum statistic (the same test is also called the **Mann–Whitney** test).
 :::
 
 ::: {.qstep}
-**Inputting data and provisional analysis.** Long format (group column + score column). Look at the medians first:
+**Inputting data and provisional analysis.** Long format (group column + score column). Look at the medians first; `tapply()` calculates a summary for each group. (Counselor visits are very skewed: most students have 0, a few have many, which is exactly when ranks help.)
 
 
 
@@ -108,7 +112,7 @@ tapply(survey$counselor_visits, survey$condition, mean)
 
 
 
-**Running the analysis:**
+**Running the analysis.** `wilcox.test()` runs it; `exact = FALSE` uses a quick approximation for the p-value, needed when many students share the same score:
 
 
 
@@ -134,7 +138,7 @@ alternative hypothesis: true location shift is not equal to 0
 :::
 
 ::: {.qstep}
-**Calculating an effect size:** turn the p-value into a z-score, then *r* = z ÷ √N:
+**Calculating an effect size:** turn the p-value into a z-score, then *r* = z ÷ √N (N = total number of students). `qnorm()` finds the z-score that matches a probability; dividing the p-value by 2 handles the two tails:
 
 
 
@@ -167,13 +171,15 @@ Next: the rank version of the paired t-test, for the same people measured twice.
 
 :::: {.qpage}
 ::: {.qstep}
-**Theory.** For each student, compute the **difference** (after − before). Drop zero differences, rank the rest by **size** (ignoring the sign), then add up the ranks of the positive differences and of the negative ones.
+**Theory.** This is the rank version of the paired t-test (Chapter 12). For each student, compute the **difference** (after − before). Drop zero differences, rank the rest by **size** (ignoring the sign), then add up the ranks of the positive differences and of the negative ones.
+
+**A tiny example:** differences of +3, −1, +2 and +4 rank by size (ignoring signs) as 1 → rank 1, 2 → rank 2, 3 → rank 3, 4 → rank 4. Positive ranks: 3 + 2 + 4 = 9; negative ranks: 1. The ups clearly outweigh the downs.
 
 - **What this means:** if the program did nothing, ups and downs would be equally common and equally big, so the two sums would be similar. R reports *V*, the sum of the positive ranks.
 :::
 
 ::: {.qstep}
-**Running the analysis**: knowledge before and after, for the same students:
+**Running the analysis**: knowledge before and after, for the same students. `paired = TRUE` tells R the two columns belong to the same students:
 
 
 
@@ -243,9 +249,15 @@ Next: three or more separate groups, the rank version of one-way ANOVA.
 
 ## Page 4: Differences between several independent groups: the Kruskal–Wallis test
 
+::: {.qwords}
+**New words on this page**
+
+- **Permutation test:** A test that shuffles group labels many times to see how often chance alone gives a result this big.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
-**Theory.** Rank everyone together, then compare each group's **average rank**. The statistic *H* grows as the groups' average ranks move apart; it follows a χ² distribution with (groups − 1) df.
+**Theory.** This is the rank version of one-way ANOVA (Chapter 13), for three or more separate groups. Rank everyone together, then compare each group's **average rank**. The statistic *H* grows as the groups' average ranks move apart; it follows a χ² distribution with (groups − 1) df.
 
 - **What this means:** it's a one-way ANOVA on ranks. Here: willingness (a 1–7 rating) across the four condition × background groups.
 :::
@@ -288,11 +300,13 @@ control, continuing-gen      control, first-gen
 
 
 
+**Reading the code:** `kruskal.test(help_intent ~ grp, ...)` runs the test across the four groups. The long second line ranks everyone's willingness (`rank()`), leaving out missing answers, then averages the ranks within each group.
+
 - **What this means:** H(3) = 29.82, p-value < .001: the groups differ. The two CRMHL groups have the higher mean ranks.
 :::
 
 ::: {.qstep}
-**Post hoc tests:** pairwise rank-sum tests with a correction:
+**Post hoc tests** (which pairs differ? Chapter 13): pairwise rank-sum tests with Holm's correction for running many tests:
 
 
 
@@ -330,7 +344,9 @@ P value adjustment method: holm
 :::
 
 ::: {.qstep}
-**Testing for trends: the Jonckheere–Terpstra test.** When groups have a natural **order** (grade 6 → 7 → 8), this test asks whether scores tend to rise (or fall) **across** the order, which is more powerful than Kruskal–Wallis for that question. It counts, for every pair of groups, how often a student in the later group scores higher. Here we get its p-value by shuffling the grade labels:
+**Testing for trends: the Jonckheere–Terpstra test.** When groups have a natural **order** (grade 6 → 7 → 8), this test asks whether scores tend to rise (or fall) **across** the order, which is more powerful than Kruskal–Wallis for that question. It counts, for every pair of groups, how often a student in the later group scores higher. Here we get its p-value by shuffling the grade labels (a **permutation test**, Chapter 26): if grade made no difference, shuffling the labels wouldn't change anything, so we see how often shuffled data give a count as extreme as ours.
+
+**Reading the code (you don't need to follow every line):** `jt()` is a small home-made function that does the counting. `obs` is the count for the real data; `perm` repeats the count for 1,000 shuffles (`sample(dd$grade)` mixes up the grades); the last line is the share of shuffles at least as extreme as the real count: the p-value.
 
 
 
@@ -376,7 +392,9 @@ Last page: three or more measurements of the same people, the rank version of re
 
 
 ::: {.qstep}
-**Theory.** Rank each student's scores **within that student** (1 = their lowest, 3 = their highest), then compare the **average rank** of each time. If nothing changed, each time would average a rank of about 2.
+**Theory.** This is the rank version of repeated-measures ANOVA (Chapter 17). Rank each student's scores **within that student** (1 = their lowest, 3 = their highest), then compare the **average rank** of each time. If nothing changed, each time would average a rank of about 2.
+
+**A tiny example:** a student scores 3.5 before, 2.0 after and 2.5 later. Their ranks are 3, 1 and 2: highest before, lowest after.
 
 - **What this means:** it's a repeated-measures ANOVA on within-person ranks, so it needs no sphericity or normality.
 :::
@@ -417,6 +435,8 @@ colMeans(t(apply(m19, 1, rank)))   # average within-student rank at each time
 
 
 
+**Reading the code:** `friedman.test(m19)` runs the test on the matrix (one row per CRMHL student, columns = before, after, later). The second line ranks each student's three scores (`apply(m19, 1, rank)` works row by row), then averages the ranks for each time.
+
 - **What this means:** χ²~F~(2) = 68.71, p-value < .001: CRMHL students' stigma changed over time. "Before" has the highest average rank.
 :::
 
@@ -450,7 +470,7 @@ P value adjustment method: holm
 :::
 
 ::: {.qstep}
-**Calculating an effect size: Kendall's W** = χ²~F~ ÷ [N × (k − 1)] = 0.13, from 0 (no change) to 1 (everyone changes the same way). **What this means:** a small-to-moderate effect.
+**Calculating an effect size: Kendall's W** (for "coefficient of concordance": how much students agree in their pattern of change) = χ²~F~ ÷ [N × (k − 1)] = 0.13, from 0 (no change) to 1 (everyone changes the same way). **What this means:** a small-to-moderate effect.
 
 **Writing and interpreting the results:**
 

@@ -440,14 +440,17 @@ r2s <- function(m) { n <- nrow(d); chi <- m$null.deviance - m$deviance
 ```
 
 ::: {.qstep}
-In ordinary regression, fit is judged by squared misses. Logistic regression uses **likelihood** instead: how probable the actual yes/no answers are under the model.
+**Where we are.** We can read single coefficients. Now: how good is the whole model? In ordinary regression, fit is judged by squared misses. Logistic regression uses **likelihood** instead: how probable the actual yes/no answers are under the model.
 
+**A tiny example.** The model gives student A a 70% chance of seeking help, and A did seek help: the model gave A's real answer a probability of 0.7. It gives student B a 20% chance, and B didn't: the probability of B's real answer is 0.8. A good model gives high probabilities to what actually happened.
+
+- **Think of it like…** a weather forecaster's track record: one who said "90% rain" on the days it rained, and "10% rain" on dry days, earns a high likelihood.
 - **The log-likelihood** (LL) adds up the log of the probability the model gave each student's actual answer. It's always negative; **closer to 0 = better fit**. Ours: `r f(as.numeric(logLik(fit)), 1)`.
 - **The deviance** = −2 × LL = `r f(deviance(fit), 1)`. **What this means:** the logistic version of "leftover misses": smaller = better.
 :::
 
 ::: {.qstep}
-**Comparing models with the deviance.** The drop in deviance from a simpler model to a fuller one follows a χ² distribution (the **likelihood-ratio test**):
+**Comparing models with the deviance.** `m0` has no predictors (it gives everyone the same chance), `m1` adds condition, and `fit` adds stigma and family support too. The drop in deviance from a simpler model to a fuller one follows a χ² distribution (the **likelihood-ratio test**):
 
 ```{r n23_lr}
 anova(m0, m1, fit, test = "Chisq")
@@ -462,6 +465,8 @@ anova(m0, m1, fit, test = "Chisq")
 ```{r n23_r2}
 round(r2s(fit), 3)
 ```
+
+**Reading the code:** `r2s()` is a small function defined (hidden) at the top of this page that calculates the three versions from the model's deviances.
 
 - **Hosmer–Lemeshow R²~L~:** the share of the deviance removed. **Cox–Snell:** never reaches 1, even for a perfect model. **Nagelkerke:** Cox–Snell rescaled to reach 1.
 - **What this means:** all are small (Nagelkerke `r f(r2s(fit)["NK"], 2)`): the predictors are real but explain only a little of who sought help. That's common for behaviors with many causes.
@@ -481,11 +486,13 @@ The model fits better than nothing. Next: testing each predictor, and the ways t
 
 :::: {.qpage}
 ::: {.qstep}
-**The z-statistic** (also called the Wald statistic) tests whether each predictor's coefficient differs from 0: z = b ÷ SE.
+**The z-statistic** (also called the Wald statistic) tests whether each predictor's coefficient differs from 0: z = b ÷ SE. It's the logistic version of the t-test value in ordinary regression: the coefficient divided by its typical wobble (standard error).
 
 ```{r n23_z}
 round(coef(summary(fit)), 3)
 ```
+
+**Reading the output:** `Estimate` is each coefficient (on the log-odds scale), `Std. Error` its standard error, `z value` the z-statistic and `Pr(>|z|)` the p-value.
 
 - **What this means:** condition (z = `r f(sf[2, 3])`) and stigma (z = `r f(sf[3, 3])`) are significant; family support (z = `r f(sf[4, 3])`) is not.
 - **Watch out:** when a coefficient is very large, its SE inflates and z becomes too **small** (a known flaw). If in doubt, test that predictor with a likelihood-ratio test (previous page), which is more trustworthy.
@@ -511,7 +518,7 @@ Next: a worked example with two models, one with condition and one adding stigma
 ::: {.qstep}
 **Preparing the data:** the outcome must be coded 0/1 (or a factor whose **second** level is "yes"); predictors can be numbers or factors. Our outcome: `sought_help` (1 = yes).
 
-**Model 1: intervention only.**
+**Model 1: intervention only.** `summary(m1)$coefficients` shows the coefficients on the log-odds scale; `exp(coef(m1))` converts them to **odds ratios** (`exp()` undoes the log, Chapter 23 Page 3):
 
 ```{r n23_m1}
 summary(m1)$coefficients
@@ -522,12 +529,13 @@ exp(coef(m1))
 :::
 
 ::: {.qstep}
-**Model 2: intervention plus stigma and family support.**
+**Model 2: intervention plus stigma and family support.** The code puts each odds ratio (`OR`) next to its 95% confidence interval. `cbind()` joins the columns, and `confint.default()` gives the intervals on the log-odds scale, which `exp()` converts:
 
 ```{r n23_m2}
 round(cbind(OR = exp(coef(fit)), exp(confint.default(fit))), 2)
 ```
 
+- **How to read an odds ratio:** 1 = no effect; above 1 = higher odds (1.5 = 50% higher); below 1 = lower odds (0.74 = 26% lower).
 - **What this means:** holding the other predictors constant, CRMHL raises the odds by about `r round(100 * (orr[2] - 1))`%, each extra point of starting stigma lowers them by about `r round(100 * (1 - orr[3]))`%, and family support makes no clear difference (its interval includes 1).
 - **Did model 2 help?** Yes: the likelihood-ratio test showed a significant improvement (χ²(2) = `r f(m1$deviance - fit$deviance)`, p-value = `r nz(anova(m1, fit, test = "Chisq")[2, "Pr(>Chi)"], 3)`).
 :::
@@ -661,7 +669,7 @@ The effects are real. Next: the assumptions and pitfalls of logistic regression.
 ::: {.qstep}
 **Assumptions** of logistic regression:
 
-- **Linearity of the logit:** each number predictor relates to the **log odds** in a straight line.
+- **Linearity of the logit:** each number predictor relates to the **log odds** in a straight line. (The **logit** is another name for the log odds; Page 3 explains it. The model draws a straight line on that scale, so the predictor's effect must be steady there.)
 - **Independence of errors:** each case is independent (students in schools bend this; Chapter 27).
 - **No multicollinearity:** predictors aren't near-copies.
 - **Not needed:** normal residuals or equal spread.
@@ -676,7 +684,7 @@ car::vif(fit)
 
 - **What this means:** all VIFs near 1: no overlap problem.
 
-**Testing for linearity of the logit (Box–Tidwell):** add each number predictor × its own log; a significant term means the relationship bends.
+**Testing for linearity of the logit (Box–Tidwell):** add each number predictor × its own log (an extra term that can only matter if the relationship curves); a significant term means the relationship bends.
 
 ```{r n23_bt}
 db <- d; db$s_log <- db$stigma_pre * log(db$stigma_pre); db$f_log <- db$family_support * log(db$family_support)
@@ -691,7 +699,9 @@ round(coef(summary(glm(sought_help ~ condition + stigma_pre + family_support + s
 :::
 
 ::: {.qstep}
-**Complete separation.** If a predictor **perfectly** splits yes from no, the model can't find a finite coefficient:
+**Complete separation.** If a predictor **perfectly** splits yes from no (say, every student who did X sought help and no one else did), the model can't find a finite coefficient: it keeps making the effect bigger forever, because "infinitely likely" fits the data best.
+
+In this made-up example, `y` is a copy of `x`, so `x` predicts `y` perfectly:
 
 ```{r n23_sep, warning=FALSE}
 x <- c(rep(0, 10), rep(1, 10)); y <- x      # y is perfectly predicted by x
@@ -711,7 +721,7 @@ Next: checking individual students who don't fit, and the effect size.
 
 :::: {.qpage}
 ::: {.qstep}
-**Casewise diagnostics**, as in linear regression (Chapter 6):
+**Casewise diagnostics**, as in linear regression (Chapter 6): checks on individual students ("cases") who are badly predicted or who pull the model around. The code computes each measure for every student and summarizes it:
 
 ```{r n23_diag}
 c(over2 = mean(abs(rstandard(fit)) > 2), max_cook = max(cooks.distance(fit)),
@@ -800,7 +810,7 @@ Next: how to report logistic regression in APA style.
 
 :::: {.qpage}
 ::: {.qstep}
-Report the model comparison, the fit and each predictor's odds ratio:
+Report the model comparison, the fit and each predictor's odds ratio (*OR*), each with its 95% confidence interval:
 
 > A logistic regression predicted seeking help from condition (step 1), then starting stigma and family support (step 2). Step 2 improved the model, χ²(2) = `r f(m1$deviance - fit$deviance)`, *p* = `r nz(anova(m1, fit, test = "Chisq")[2, "Pr(>Chi)"], 3)`; Nagelkerke *R*² = `r nz(r2s(fit)["NK"], 2)`. CRMHL students had higher odds of seeking help, *OR* = `r f(orr[2])`, 95% CI [`r f(ci[2, 1])`, `r f(ci[2, 2])`], and each point of starting stigma lowered the odds, *OR* = `r f(orr[3])`, 95% CI [`r f(ci[3, 1])`, `r f(ci[3, 2])`]. Family support was not a significant predictor, *OR* = `r f(orr[4])`, 95% CI [`r f(ci[4, 1])`, `r f(ci[4, 2])`].
 :::
@@ -830,7 +840,9 @@ dm$will3 <- cut(dm$help_intent, c(0, 3, 5, 7), labels = c("low", "medium", "high
 ```
 
 ::: {.qstep}
-When the outcome has **three or more unordered categories**, **multinomial** logistic regression compares each category with a **reference** category. Example: willingness grouped as low (1–3), medium (4–5) or high (6–7), with "low" as the reference:
+**So far the outcome had two answers** (sought help: yes or no). When the outcome has **three or more unordered categories**, **multinomial** logistic regression compares each category with a **reference** category. Example: willingness grouped as low (1–3), medium (4–5) or high (6–7), with "low" as the reference:
+
+**Reading the code:** `cut()` (hidden, above) sorts each student's willingness into low, medium or high. `table()` counts each category. `nnet::multinom()` fits the model (`trace = FALSE` hides the fitting messages). `exp(coef(mn))` gives odds ratios; dividing each coefficient by its standard error gives z values (beyond about ±2 = significant).
 
 ```{r n23_multi}
 table(dm$will3)

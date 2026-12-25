@@ -2,7 +2,7 @@
 
 :::: {.qpage}
 ::: {.qstep}
-**Calculating effect sizes.** afex reports **generalized η²** (ges), designed to be comparable across between and within effects:
+**Calculating effect sizes** (how big each effect is, beyond whether it's significant). afex reports **generalized η²** (ges), designed to be comparable across between and within effects:
 
 - condition × time: `r f(mt["condition:time", "ges"], 3)`; condition: `r f(mt["condition", "ges"], 3)`; time: `r f(mt["time", "ges"], 3)`.
 - **What this means:** small numbers, because generalized η² counts all sources of spread, including the large differences between students. For the key comparisons, also report the differences between conditions at each time with their confidence intervals.
@@ -18,7 +18,7 @@
 **Robust analysis for mixed designs.** If assumptions are badly broken:
 
 - the **multilevel model** (previous page) already avoids sphericity; add robust standard errors if residual spreads differ;
-- trimmed-mean methods (WRS2's `bwtrim()`) or the **bootstrap** (Chapter 26) avoid normality assumptions.
+- trimmed-mean methods (WRS2's `bwtrim()`; a trimmed mean drops a few of the most extreme scores before averaging) or the **bootstrap** (Chapter 26) avoid normality assumptions.
 :::
 ::::
 

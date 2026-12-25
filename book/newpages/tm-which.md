@@ -9,6 +9,8 @@ c(paired = unname(t.test(both$mhl_post, both$mhl_pre, paired = TRUE)$statistic),
   independent = unname(t.test(both$mhl_post, both$mhl_pre)$statistic))
 ```
 
+**Reading the code:** it runs both tests on the same data and keeps only each test's t value (`$statistic`); `unname()` just tidies the labels. The `c()` puts the two numbers side by side.
+
 - **What this means:** the same data give t = `r f(tp$statistic, 1)` with the right test but only `r f(t.test(both$mhl_post, both$mhl_pre)$statistic, 1)` with the wrong one. Ignoring the pairing throws away the fact that each student is their own comparison.
 - **The rule:** let the **design** choose the test, never the result.
 :::

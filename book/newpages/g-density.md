@@ -10,7 +10,8 @@ ggplot(survey, aes(x = sleep_hrs)) +
   labs(x = "Hours of sleep", y = "Density")
 ```
 
-- **What this means:** high parts of the curve = common values; low parts = rare ones. The total area under the curve is 1 (100% of students).
+- **What this means:** high parts of the curve = common values; low parts = rare ones. The total area under the curve is 1 (100% of students), so the area over any stretch of the x-axis is the share of students in that range.
+- **Think of it like…** pouring sand over the histogram's bars and letting it settle into a smooth hill: the bumps disappear but the overall shape stays.
 - **Why it helps:** it shows the shape without the jaggedness that bins create.
 :::
 
@@ -23,6 +24,8 @@ ggplot(survey, aes(x = stigma_post, fill = condition)) +
   scale_fill_manual(values = c(control = "#9aa5b1", CRMHL = "#2f86b8")) +
   labs(x = "Stigma after the program (1–5)", y = "Density", fill = NULL)
 ```
+
+**Reading the code:** `fill = condition` inside `aes()` draws one curve per condition, each filled with its own color. `alpha = 0.45` makes them see-through so you can see where they overlap. `adjust = 1.5` makes the curves a little smoother than R's default.
 
 - **What this means:** the CRMHL curve sits further left: lower stigma. But the curves **overlap a lot**, so many control students have less stigma than many CRMHL students.
 - **Why it helps:** it shows a group difference **and** how much individuals overlap, which a bar of two means can't.

@@ -74,6 +74,8 @@
 <h2 id="page-1-when-to-use-manova-and-how-it-differs-from-anova"><span class="secno">21.1</span> Page 1: When to use MANOVA, and how it differs from ANOVA<a class="hlink" href="#page-1-when-to-use-manova-and-how-it-differs-from-anova" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
+<p><strong>Where we’re going.</strong> Every test so far had <strong>one</strong> outcome. But the program might change several things at once: stigma, mental health knowledge and willingness to seek help. <strong>MANOVA</strong> (multivariate analysis of variance; “multivariate” = several outcome <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variables</span>) compares groups on all of them <strong>together</strong>.</p>
+<p><strong>Think of it like…</strong> judging a decathlete. You could compare athletes event by event, but some athletes are good all-rounders: no single event stands out, yet together they add up. MANOVA looks at the whole set at once.</p>
 <p><strong>When to use MANOVA:</strong> when you have <strong>several outcomes</strong> that are conceptually related, and a theory about how groups differ on them.</p>
 <ul>
 <li><strong>Why not separate ANOVAs?</strong> Three ANOVAs at .05 give a much higher chance of at least one false alarm, and they ignore how the outcomes go together. MANOVA can detect a difference that lies in the <strong>combination</strong> of outcomes even when no single outcome shows it clearly.</li>
@@ -81,6 +83,7 @@
 </div>
 <div class="qstep">
 <p><strong>Similarities to ANOVA:</strong> groups are compared; between-group spread is compared with within-group spread. <strong>Differences:</strong> the “spread” is now a set of <strong>matrices</strong>, because it includes how the outcomes <strong>co-vary</strong>:</p>
+<p><strong>Reading the code:</strong> <code>Y</code> holds the three outcomes as columns; <code>cor(Y)</code> shows how they correlate with each other.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cor</span>(Y), <span class="dv">2</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>            stigma_post mhl_post help_intent
 stigma_post        1.00    -0.08       -0.44
@@ -180,8 +183,8 @@ How pairs of outcomes vary together (their cross-products), which ANOVA ignores.
 <p><strong>Assumptions and how to check them:</strong></p>
 <ul>
 <li><strong>Independence</strong> and <strong>random sampling</strong>, as always.</li>
-<li><strong>Multivariate normality:</strong> the outcomes together are normal within each group. Check each outcome’s <span class="gl" tabindex="0" role="button" data-t="Q-Q plot" data-d="A graph comparing your data with a perfect bell curve: dots on the line = normal.">Q-Q plot</span> per group (Chapter 10); with large <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">samples</span> MANOVA is fairly <span class="gl" tabindex="0" role="button" data-t="Robust" data-d="Still gives trustworthy answers when an assumption is broken.">robust</span>.</li>
-<li><strong>Homogeneity of covariance matrices:</strong> each group has similar variances <strong>and</strong> correlations. <strong>Box’s M test</strong> checks it:</li>
+<li><strong>Multivariate normality:</strong> the outcomes together are normal within each group (each outcome roughly bell-shaped, and their combinations too). Check each outcome’s <span class="gl" tabindex="0" role="button" data-t="Q-Q plot" data-d="A graph comparing your data with a perfect bell curve: dots on the line = normal.">Q-Q plot</span> per group (Chapter 10); with large <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">samples</span> MANOVA is fairly <span class="gl" tabindex="0" role="button" data-t="Robust" data-d="Still gives trustworthy answers when an assumption is broken.">robust</span>.</li>
+<li><strong>Homogeneity of covariance matrices:</strong> each group has similar variances <strong>and</strong> correlations. (This is the several-outcome version of “equal spreads” from Chapter 10. A <strong>covariance matrix</strong> is a grid holding each outcome’s spread and how each pair of outcomes moves together.) <strong>Box’s M test</strong> checks it:</li>
 </ul>
 <div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>rstatix<span class="sc">::</span><span class="fu">box_m</span>(md[, <span class="fu">c</span>(<span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;mhl_post&quot;</span>, <span class="st">&quot;help_intent&quot;</span>)], md<span class="sc">$</span>grp)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code># A tibble: 1 × 4
@@ -193,7 +196,7 @@ How pairs of outcomes vary together (their cross-products), which ANOVA ignores.
 </ul>
 </div>
 <div class="qstep">
-<p><strong>Choosing a test statistic.</strong> R offers four, all built from the eigenvalues:</p>
+<p><strong>Choosing a test statistic.</strong> With one outcome, ANOVA gives one F. With several outcomes, there’s more than one sensible way to sum up “how different are the groups,” so R offers four, all built from the eigenvalues (last page). The code runs the MANOVA summary with each and keeps the statistic and its approximate F:</p>
 <div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sapply</span>(<span class="fu">c</span>(<span class="st">&quot;Pillai&quot;</span>, <span class="st">&quot;Wilks&quot;</span>, <span class="st">&quot;Hotelling-Lawley&quot;</span>, <span class="st">&quot;Roy&quot;</span>), <span class="cf">function</span>(t) <span class="fu">round</span>(<span class="fu">summary</span>(mv, <span class="at">test =</span> t)<span class="sc">$</span>stats[<span class="dv">1</span>, <span class="dv">2</span><span class="sc">:</span><span class="dv">3</span>], <span class="dv">3</span>))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>         Pillai  Wilks Hotelling-Lawley    Roy
 Pillai    0.175  0.825            0.212  0.210
@@ -230,7 +233,7 @@ Pillai’s trace.
 <p><strong>Packages:</strong> base R’s <code>manova()</code>, <strong>MASS</strong> for discriminant analysis (<code>lda()</code>), <strong>rstatix</strong> for Box’s M. <strong>General procedure:</strong> enter data (one row per person, one column per outcome, one group column) → explore → check assumptions → fit with <code>manova(cbind(y1, y2, y3) ~ group)</code> → choose a test statistic → follow up → report.</p>
 </div>
 <div class="qstep">
-<p><strong>Exploring the data:</strong> <span class="gl" tabindex="0" role="button" data-t="Mean" data-d="The average: add the values and divide by how many there are.">means</span> of each outcome per group:</p>
+<p><strong>Exploring the data:</strong> <span class="gl" tabindex="0" role="button" data-t="Mean" data-d="The average: add the values and divide by how many there are.">means</span> of each outcome per group. <code>cbind()</code> binds the three outcomes together into one block, so <code>aggregate()</code> summarizes all three at once:</p>
 <div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">aggregate</span>(<span class="fu">cbind</span>(stigma_post, mhl_post, help_intent) <span class="sc">~</span> grp, <span class="at">data =</span> md, <span class="cf">function</span>(x) <span class="fu">round</span>(<span class="fu">mean</span>(x), <span class="dv">2</span>))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>                      grp stigma_post mhl_post
 1 control, continuing-gen        2.91     9.53
@@ -247,7 +250,7 @@ Pillai’s trace.
 </ul>
 </div>
 <div class="qstep">
-<p><strong>The MANOVA model:</strong></p>
+<p><strong>The MANOVA model.</strong> <code>manova(cbind(...) ~ grp, ...)</code> fits all three outcomes against the four groups; <code>summary(mv, test = "Pillai")</code> reports Pillai’s trace:</p>
 <div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>mv <span class="ot">&lt;-</span> <span class="fu">manova</span>(<span class="fu">cbind</span>(stigma_post, mhl_post, help_intent) <span class="sc">~</span> grp, <span class="at">data =</span> md)</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(mv, <span class="at">test =</span> <span class="st">&quot;Pillai&quot;</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>           Df  Pillai approx F num Df den Df    Pr(&gt;F)
@@ -260,12 +263,13 @@ Residuals
 Signif. codes:  
 0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
 <ul>
+<li><strong>Reading the output:</strong> <code>Pillai</code> is the test statistic (from 0 to the number of outcomes; bigger = more separation), <code>approx F</code> turns it into an <span class="gl" tabindex="0" role="button" data-t="F" data-d="The number ANOVA produces: spread between groups ÷ spread within groups. Near 1 = no difference.">F-test</span> value, <code>num Df</code> and <code>den Df</code> are its <span class="gl" tabindex="0" role="button" data-t="Degrees of freedom (df)" data-d="Roughly, how much independent information a test has, set by the sample size and number of groups.">degrees of freedom</span>, and <code>Pr(&gt;F)</code> is the p-value.</li>
 <li><strong>What this means:</strong> Pillai’s trace V = 0.175, F(9, 1593) = 10.98, p-value &lt; .001: the groups differ on the combination of outcomes.</li>
 <li><strong>Setting contrasts:</strong> as in ANOVA, set contrasts on <code>grp</code> before fitting to test planned comparisons across all outcomes at once.</li>
 </ul>
 </div>
 <div class="qstep">
-<p><strong>Follow-up: univariate tests</strong>, one ANOVA per outcome:</p>
+<p><strong>Follow-up: univariate tests</strong> (“univariate” = one outcome at a time), one ANOVA per outcome. <code>summary.aov(mv)</code> prints them all:</p>
 <div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary.aov</span>(mv)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code> Response stigma_post :
              Df  Sum Sq Mean Sq F value    Pr(&gt;F)    
@@ -309,7 +313,9 @@ Combine them on the left of the formula with <code>cbind(y1, y2, y3)</code>.
 <h2 id="page-5-following-up-manova-with-discriminant-analysis"><span class="secno">21.5</span> Page 5: Following up MANOVA with discriminant analysis<a class="hlink" href="#page-5-following-up-manova-with-discriminant-analysis" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p><strong>Discriminant analysis</strong> flips the question: which <strong>weighted combination</strong> of the outcomes best separates the groups? Each combination is a <strong>discriminant function</strong>.</p>
+<p><strong>Discriminant analysis</strong> (“discriminate” = tell apart) flips the question: which <strong>weighted combination</strong> of the outcomes best separates the groups? Each combination is a <strong>discriminant function</strong>.</p>
+<p><strong>Think of it like…</strong> a recipe for a single “separation score”: take this much stigma, minus that much knowledge, plus a pinch of willingness. The recipe is chosen to push the groups’ scores as far apart as possible.</p>
+<p><strong>Reading the code:</strong> <code>MASS::lda()</code> runs linear discriminant analysis, predicting group from the three outcomes. <code>da$scaling</code> shows each function’s recipe (the weight on each outcome). <code>da$svd^2 / sum(da$svd^2)</code> is the share of the total separation each function provides.</p>
 <div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>da <span class="ot">&lt;-</span> MASS<span class="sc">::</span><span class="fu">lda</span>(grp <span class="sc">~</span> stigma_post <span class="sc">+</span> mhl_post <span class="sc">+</span> help_intent, <span class="at">data =</span> md)</span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(da<span class="sc">$</span>scaling, <span class="dv">3</span>)                  <span class="co"># weights for each function</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>               LD1    LD2    LD3
@@ -358,7 +364,7 @@ A group with relatively high stigma and low knowledge.
 <p><strong>Next chapter:</strong> Chapter 22 shows how to find the hidden factors behind a set of questions, and check <span class="gl" tabindex="0" role="button" data-t="Reliability (Cronbach&#x27;s α)" data-d="How consistently a set of items measures the same thing, from 0 to 1 (about .70 or higher is acceptable).">reliability</span>.</p>
 <p><a href="22-factor-analysis.html">Go to Chapter 22 →</a></p>
 </div>
-<h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Eigenvalue</dt><dd>How much of the items&#x27; shared variation a factor explains; used to decide how many factors to keep.</dd></div><div><dt>Variate</dt><dd>A weighted combination of several variables, like a recipe that mixes outcomes into one score.**New words on this page**</dd></div><div><dt>MANOVA test statistics</dt><dd>Four ways (Pillai&#x27;s trace, Wilks&#x27; lambda, Hotelling&#x27;s trace, Roy&#x27;s root) of summarizing group differences across several outcomes. Pillai&#x27;s is the most robust.</dd></div><div><dt>Discriminant analysis</dt><dd>Finds the combination of outcomes that best separates the groups; a common follow-up to MANOVA.</dd></div></dl></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/20-chi-square.html"><span class="chev">‹</span><span><small>previous</small>20. Chi-square tests</span></a><a class="right-next" href="../chapters/22-factor-analysis.html"><span><small>next</small>22. Exploratory factor analysis and reliability</span><span class="chev">›</span></a></nav>
+<h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Eigenvalue</dt><dd>How much of the items&#x27; shared variation a factor explains; used to decide how many factors to keep.</dd></div><div><dt>Variate</dt><dd>A weighted combination of several variables, like a recipe that mixes outcomes into one score.</dd></div><div><dt>MANOVA test statistics</dt><dd>Four ways (Pillai&#x27;s trace, Wilks&#x27; lambda, Hotelling&#x27;s trace, Roy&#x27;s root) of summarizing group differences across several outcomes. Pillai&#x27;s is the most robust.</dd></div><div><dt>Discriminant analysis</dt><dd>Finds the combination of outcomes that best separates the groups; a common follow-up to MANOVA.</dd></div></dl></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/20-chi-square.html"><span class="chev">‹</span><span><small>previous</small>20. Chi-square tests</span></a><a class="right-next" href="../chapters/22-factor-analysis.html"><span><small>next</small>22. Exploratory factor analysis and reliability</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
 <aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-when-to-use-manova-and-how-it-differs-from-anova">21.1 Page 1: When to use MANOVA, and how it differs from ANOVA</a></li><li><a href="#page-2-theory-of-manova-matrices-and-the-test-statistic">21.2 Page 2: Theory of MANOVA: matrices and the test statistic</a></li><li><a href="#page-3-practical-issues-assumptions-and-choosing-a-test-statistic">21.3 Page 3: Practical issues: assumptions and choosing a test statistic</a></li><li><a href="#page-4-manova-using-r">21.4 Page 4: MANOVA using R</a></li><li><a href="#page-5-following-up-manova-with-discriminant-analysis">21.5 Page 5: Following up MANOVA with discriminant analysis</a></li><li><a href="#summary">21.6 Summary</a></li><li><a href="#key-terms">Key terms</a></li></ul></aside>
 </div></div></div>

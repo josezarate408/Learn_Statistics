@@ -4,7 +4,9 @@
 ::: {.qstep}
 **Packages:** base R's `aov()`, `lm()` and `oneway.test()`; **car** for `leveneTest()` and `Anova()`; **emmeans** for contrasts and follow-ups.
 
-**General procedure:**
+**Our data.** Four groups of students: control and CRMHL schools, each split into continuing-generation and first-generation students (first in their family to go to college). The outcome is willingness to seek help (1–7).
+
+**General procedure** (the same six steps for any ANOVA in this book):
 
 1. **Enter the data** in **long format**: one row per student, one column saying which group they're in, one column for the score.
 2. **Explore:** each group's mean, SD and size, plus a plot.
@@ -15,7 +17,7 @@
 :::
 
 ::: {.qstep}
-**Entering the data.** Long format looks like this; `group` must be a **factor**:
+**Entering the data.** Long format looks like this; `group` must be a **factor** (R's word for a category with a fixed set of levels, like the four groups):
 
 | student_id | group | help_intent |
 |---|---|---|
@@ -31,6 +33,8 @@
 aggregate(help_intent ~ group, data = survey, function(x) c(mean = mean(x), sd = sd(x), n = length(x)))
 ```
 
+**Reading the code:** `aggregate(help_intent ~ group, ...)` splits willingness by group and applies the function at the end to each piece; that function returns the mean, SD and number of students (`length()`).
+
 - **What this means:** the two CRMHL groups have higher means, and all four SDs are similar (about 1.2 to 1.4), a good sign for the equal-spread assumption.
 :::
 
@@ -42,7 +46,7 @@ fit <- aov(help_intent ~ group, data = survey)
 summary(fit)
 ```
 
-The next pages read this table line by line.
+**Reading the code:** `aov()` ("analysis of variance") fits the ANOVA, and we store it as `fit`. `summary(fit)` prints the ANOVA table: the `group` row holds the spread between the groups, the `Residuals` row the spread inside them, and `F value` with `Pr(>F)` the test. The next pages read this table line by line.
 :::
 ::::
 

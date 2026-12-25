@@ -12,7 +12,7 @@
 :::
 
 ::: {.qstep}
-**Packages for correlation in R:**
+**Packages for correlation in R** (a package is an add-on toolkit; load one with `library(name)`, or use one function from it with `name::function()`):
 
 - base R: `cor()` and `cor.test()`;
 - **psych**: `corr.test()` for whole tables of correlations with p-values, plus `r.test()` and `biserial()`;
@@ -35,7 +35,9 @@
 round(cor(cd[, c("stigma_post", "help_intent", "mhl_post", "family_support")]), 2)
 ```
 
-- **What this means:** each cell is the correlation between its row and column. The diagonal is 1 (each variable with itself), and the table is a mirror image across it.
+**Reading the code:** `cd[, c(...)]` picks four columns from our data (`mhl_post` is mental health literacy after the program; `family_support` is how supported students feel at home). `cor()` correlates every pair, and `round(..., 2)` rounds to two decimals so the table is readable.
+
+- **What this means:** each cell is the correlation between its row and column. For example, find the `stigma_post` row and the `help_intent` column to read the correlation between them. The diagonal is 1 (each variable with itself), and the table is a mirror image across it.
 - **Why it helps:** you see every relationship at once. `psych::corr.test()` adds a p-value for each.
 :::
 

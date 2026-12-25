@@ -71,6 +71,7 @@
 <div class="qpage">
 <div class="qstep">
 <p>Our three factors: <strong>condition</strong> (control, CRMHL) × <strong>family background</strong> (continuing-gen, first-gen) × <strong>gender</strong> (boy, girl). That’s 2 × 2 × 2 = <strong>8 cells</strong>:</p>
+<p><strong>Reading the code:</strong> <code>table()</code> counts students in every combination of the three factors, and <code>ftable()</code> (“flat table”) prints that three-way count as a readable grid.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ftable</span>(<span class="fu">table</span>(g3<span class="sc">$</span>condition, g3<span class="sc">$</span>fg, g3<span class="sc">$</span>gender))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>                        boy girl
                                 
@@ -89,10 +90,11 @@ CRMHL   continuing-gen   49   53
 <li><p><strong>3 main effects:</strong> condition; background; gender.</p></li>
 <li><p><strong>3 two-way interactions:</strong> condition × background; condition × gender; background × gender.</p></li>
 <li><p><strong>1 three-way interaction:</strong> condition × background × gender.</p></li>
-<li><p><strong>What this means:</strong> every effect from Chapter 15, plus new ones. With four factors there’d be 15 effects, which is why designs beyond three factors get very hard to interpret.</p></li>
+<li><p><strong>What this means:</strong> every effect from Chapter 15, plus new ones. A <strong>three-way interaction</strong> means that a two-way interaction itself changes across the third factor; for example, the program might help first-gen girls much more than it helps first-gen boys, while making no such difference for continuing-gen students. With four factors there’d be 15 effects, which is why designs beyond three factors get very hard to interpret.</p></li>
 </ul>
 </div>
 <div class="qnote">
+<p><strong>Think of it like…</strong> a recipe where the oven temperature matters more for some cake sizes, but only with certain flours: once the three ingredients interact, you can’t talk about any one of them alone.</p>
 <p><strong>The rule:</strong> interpret from the <strong>top down</strong>. Start with the highest-order interaction; if it’s <span class="gl" tabindex="0" role="button" data-t="Statistically significant" data-d="The p-value is below the cut-off (usually .05), so luck alone is an unlikely explanation. It doesn&#x27;t mean big or important.">significant</span>, the effects below it can’t be read on their own.</p>
 </div>
 <div class="qnext">
@@ -110,7 +112,8 @@ A 3 × 2 × 2 design has how many cells?
 <h2 id="page-2-fitting-a-three-way-anova-in-r"><span class="secno">16.2</span> Page 2: Fitting a three-way ANOVA in R<a class="hlink" href="#page-2-fitting-a-three-way-anova-in-r" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p>Unequal cells → use <strong>Type III</strong> <span class="gl" tabindex="0" role="button" data-t="Sum of squares (SS)" data-d="Total squared distance from a mean: ANOVA&#x27;s way of measuring how much spread there is to explain.">sums of squares</span> with <strong>sum-to-zero contrasts</strong> (Chapter 15):</p>
+<p>The cells hold different numbers of students, so we use <strong>Type III</strong> <span class="gl" tabindex="0" role="button" data-t="Sum of squares (SS)" data-d="Total squared distance from a mean: ANOVA&#x27;s way of measuring how much spread there is to explain.">sums of squares</span> with <strong>sum-to-zero contrasts</strong> (Chapter 15 explains why).</p>
+<p><strong>Reading the code:</strong> the <code>options()</code> line sets up the <span class="gl" tabindex="0" role="button" data-t="Contrast coding" data-d="How R turns a category into numbers for a model; sum-to-zero coding is needed for Type III tests.">sum-to-zero</span> coding. <code>condition * fg * gender</code> fits all three factors <strong>and</strong> every interaction between them (all seven effects). <code>car::Anova(fit3, type = 3)</code> prints the table; each row is one effect, with its F value and <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span>.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(<span class="at">contrasts =</span> <span class="fu">c</span>(<span class="st">&quot;contr.sum&quot;</span>, <span class="st">&quot;contr.poly&quot;</span>))</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>fit3 <span class="ot">&lt;-</span> <span class="fu">lm</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg <span class="sc">*</span> gender, <span class="at">data =</span> g3)</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">Anova</span>(fit3, <span class="at">type =</span> <span class="dv">3</span>)</span></code></pre></div>
@@ -132,9 +135,9 @@ Signif. codes:
 0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
 </div>
 <div class="qstep">
-<p>Reading the table <strong>from the bottom up</strong>:</p>
+<p>Reading the table <strong>from the bottom up</strong> (highest-order interaction first):</p>
 <ul>
-<li><strong>Three-way interaction:</strong> F(1, 509) = 3.16, <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> = .076. <strong>What this means:</strong> not significant, though close. The data hint that the condition × background pattern might differ between boys and girls, but that could easily be luck.</li>
+<li><strong>Three-way interaction:</strong> F(1, 509) = 3.16, p-value = .076. <strong>What this means:</strong> not significant, though close. The data hint that the condition × background pattern might differ between boys and girls, but that could easily be luck.</li>
 <li><strong>Two-way interactions:</strong> all p-values above .30. <strong>What this means:</strong> no evidence that any pair of factors combine.</li>
 <li><strong>Main effects:</strong> condition is clearly significant (p-value &lt; .001); background is borderline (p-value = .051); gender doesn’t matter (p-value = .38).</li>
 <li><strong>Overall:</strong> the program raises willingness, and there’s no solid evidence that its effect depends on background or gender.</li>
@@ -155,7 +158,7 @@ If it’s significant, the main effects and two-way interactions change dependin
 <h2 id="page-3-what-a-three-way-interaction-looks-like"><span class="secno">16.3</span> Page 3: What a three-way interaction looks like<a class="hlink" href="#page-3-what-a-three-way-interaction-looks-like" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p>A three-way interaction means the <strong>two-way interaction graph looks different</strong> in each level of the third factor. Draw condition × background separately for boys and girls:</p>
+<p>A three-way interaction means the <strong>two-way interaction graph looks different</strong> in each level of the third factor. Draw condition × background separately for boys and girls. <code>facet_wrap(~gender)</code> makes one panel per gender:</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(g3, <span class="fu">aes</span>(condition, help_intent, <span class="at">colour =</span> fg, <span class="at">group =</span> fg)) <span class="sc">+</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_summary</span>(<span class="at">fun =</span> mean, <span class="at">geom =</span> <span class="st">&quot;line&quot;</span>, <span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_summary</span>(<span class="at">fun =</span> mean, <span class="at">geom =</span> <span class="st">&quot;point&quot;</span>, <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
@@ -168,6 +171,7 @@ If it’s significant, the main effects and two-way interactions change dependin
 <li><strong>Boys:</strong> the program line is much steeper for continuing-gen students than for first-gen students.</li>
 <li><strong>Girls:</strong> the reverse: slightly steeper for first-gen students.</li>
 <li><strong>What this means:</strong> the condition × background interaction <strong>flips</strong> between boys and girls. That’s the shape of a three-way interaction.</li>
+<li><strong>Think of it like…</strong> clouds that look like animals. With 8 cell means, the eye always finds some pattern; the test tells us whether it’s more than chance.</li>
 <li><strong>Watch out:</strong> the test said p-value = .076, so this pattern isn’t reliable. With 8 cell means, some patterns appear by chance. Don’t build a story on it without a new study to confirm it.</li>
 </ul>
 </div>
@@ -197,6 +201,8 @@ No. A three-way interaction means the A × B pattern changes across levels of C
 <li><strong>Simple interactions:</strong> test the two-way interaction (condition × background) <strong>within each gender</strong>.</li>
 <li><strong>Simple effects:</strong> within each of those, test the program effect in each background.</li>
 </ol>
+<p><strong>Reading the code:</strong> <code>joint_tests(fit3b, by = "gender")</code> re-tests the model’s effects separately for boys and for girls (step 1). <code>pairs(emmeans(fit3b, ~ condition | fg * gender))</code> compares control with CRMHL within each background–gender combination (step 2); the <code>|</code> means “separately for each.”</p>
+<p><strong>Think of it like…</strong> zooming in on a map in stages: first to the country (gender), then to the city (background) inside it.</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(emmeans)</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>fit3b <span class="ot">&lt;-</span> <span class="fu">lm</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg <span class="sc">*</span> gender, <span class="at">data =</span> g3)</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">joint_tests</span>(fit3b, <span class="at">by =</span> <span class="st">&quot;gender&quot;</span>)                      <span class="co"># step 1</span></span></code></pre></div>
@@ -232,7 +238,7 @@ fg = first-gen, gender = girl:
 <ul>
 <li><strong>Step 1, what this means:</strong> within each gender, the condition × background test shows whether the program’s effect depends on background for that gender.</li>
 <li><strong>Step 2, what this means:</strong> the program effect in each of the four background–gender groups. It’s largest for continuing-gen boys and first-gen girls, smallest for first-gen boys.</li>
-<li><strong>Watch out:</strong> these are 4 extra tests, so adjust for multiple comparisons, and remember the overall three-way interaction wasn’t significant: treat this as exploration, not proof.</li>
+<li><strong>Watch out:</strong> these are 4 extra tests, so adjust for multiple comparisons (Chapter 13), and remember the overall three-way interaction wasn’t significant: treat this as exploration, not proof.</li>
 </ul>
 </div>
 <div class="qnext">
@@ -251,6 +257,7 @@ A two-way interaction tested within one level of a third factor.
 <div class="qpage">
 <div class="qstep">
 <p><strong>Effect sizes.</strong> <span class="gl" tabindex="0" role="button" data-t="Partial eta squared" data-d="Eta squared for one effect, leaving out the spread explained by the other effects.">Partial η²</span> for each effect:</p>
+<p><strong>Reading the code:</strong> it takes the sums of squares from the ANOVA table (<code>ss3</code>), the <span class="gl" tabindex="0" role="button" data-t="Residual" data-d="A prediction error: a person&#x27;s actual score minus the score the model predicted.">residual</span> SS (the last one), and computes each effect’s SS ÷ (its SS + residual SS). <code>setNames()</code> labels each number with its effect.</p>
 <div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>ss3 <span class="ot">&lt;-</span> an3[[<span class="st">&quot;Sum Sq&quot;</span>]]; res <span class="ot">&lt;-</span> ss3[<span class="fu">length</span>(ss3)]</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">setNames</span>(ss3[<span class="dv">2</span><span class="sc">:</span><span class="dv">8</span>] <span class="sc">/</span> (ss3[<span class="dv">2</span><span class="sc">:</span><span class="dv">8</span>] <span class="sc">+</span> res), <span class="fu">rownames</span>(an3)[<span class="dv">2</span><span class="sc">:</span><span class="dv">8</span>]), <span class="dv">3</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>          condition                  fg 
@@ -268,6 +275,7 @@ condition:fg:gender
 <div class="qstep">
 <p><strong>Sample size.</strong> Each factor you add multiplies the number of cells, and interactions need far more data than main effects to detect. A rough rule: to detect an interaction as reliably as a main effect of the same size, you need several times as many people.</p>
 <ul>
+<li><strong>Think of it like…</strong> hearing a quiet conversation in a noisy room: an interaction is usually a “quieter” signal than a main effect, so you need more data (a quieter room) to hear it.</li>
 <li><strong>Why it matters:</strong> a non-significant interaction in a small study is weak evidence that there’s no interaction.</li>
 </ul>
 </div>

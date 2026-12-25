@@ -6,6 +6,8 @@
 :::
 
 ::: {.qstep}
+**Before running a factor analysis, check the data are suitable**, like checking the ingredients before baking.
+
 **Correlations between variables.** Items must correlate enough to share factors, but not so much that they're duplicates.
 
 ```{r n22_kmo}
@@ -13,13 +15,15 @@ KMO(att)$MSA                                   # overall sampling adequacy
 cortest.bartlett(cor(att), n = nrow(att))$p.value
 ```
 
-- **KMO** (Kaiser–Meyer–Olkin): `r f(KMO(att)$MSA)`. Values above about .6 are acceptable, above .8 good. **What this means:** the items share enough to be factored.
+**Reading the code:** `KMO(att)$MSA` gives the overall KMO value; `cortest.bartlett()` runs Bartlett's test on the correlation matrix and we keep just its p-value.
+
+- **KMO** (Kaiser–Meyer–Olkin, a "measure of sampling adequacy" from 0 to 1): `r f(KMO(att)$MSA)`. Values above about .6 are acceptable, above .8 good. **What this means:** the items share enough to be factored.
 - **Bartlett's test:** p-value < .001. **What this means:** the items aren't all unrelated. (It's almost always significant in big samples, so it's a minimal check.)
 - Also check for items correlating above about .9 with another (near-duplicates).
 :::
 
 ::: {.qstep}
-**The distribution of data.** Look at each item's histogram (Chapter 10). With 5-point items that are roughly symmetric, maximum likelihood is fine; with very skewed items, use principal axis factoring or a polychoric correlation matrix (`fa(..., cor = "poly")`).
+**The distribution of data.** Look at each item's histogram (Chapter 10). With 5-point items that are roughly symmetric, maximum likelihood is fine; with very skewed items, use principal axis factoring or a polychoric correlation matrix (a type of correlation designed for rating-scale answers) (`fa(..., cor = "poly")`).
 :::
 ::::
 

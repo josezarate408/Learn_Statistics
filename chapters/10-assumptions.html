@@ -119,11 +119,11 @@ No. R runs the formula regardless; it’s up to you to check the assumptions.
 </div>
 <div class="qpage">
 <div class="qstep">
-<p><strong>Parametric tests</strong> (t-tests, <span class="gl" tabindex="0" role="button" data-t="ANOVA" data-d="Analysis of variance: a test of whether three or more group means differ, by comparing spread between groups with spread within groups.">ANOVA</span>, <span class="gl" tabindex="0" role="button" data-t="Correlation" data-d="A number from −1 to +1 for how strongly two measurements move together in a straight line.">correlation</span>, <span class="gl" tabindex="0" role="button" data-t="Regression" data-d="A model that draws the best line through the data to predict one variable from others.">regression</span>) are built on the <span class="gl" tabindex="0" role="button" data-t="Normal distribution" data-d="The symmetric bell-shaped pattern where most values sit near the middle and fewer sit far out.">normal distribution</span>. They share four assumptions:</p>
+<p><strong>Parametric tests</strong> (t-tests, <span class="gl" tabindex="0" role="button" data-t="ANOVA" data-d="Analysis of variance: a test of whether three or more group means differ, by comparing spread between groups with spread within groups.">ANOVA</span>, <span class="gl" tabindex="0" role="button" data-t="Correlation" data-d="A number from −1 to +1 for how strongly two measurements move together in a straight line.">correlation</span>, <span class="gl" tabindex="0" role="button" data-t="Regression" data-d="A model that draws the best line through the data to predict one variable from others.">regression</span>) are built on the <span class="gl" tabindex="0" role="button" data-t="Normal distribution" data-d="The symmetric bell-shaped pattern where most values sit near the middle and fewer sit far out.">normal distribution</span>. “Parametric” comes from <strong>parameters</strong>, the numbers that describe a <span class="gl" tabindex="0" role="button" data-t="Distribution" data-d="The pattern of all the values: which ones are common and which are rare, often drawn as a histogram.">distribution</span>, like its mean and <span class="gl" tabindex="0" role="button" data-t="Standard deviation (SD)" data-d="The typical distance of scores from the mean. Small = scores bunched together; big = spread out.">standard deviation</span>: these tests assume the data follow a shape that those few numbers can describe. They share four assumptions:</p>
 <ol type="1">
 <li><strong>Normality:</strong> the thing the test works with is roughly bell-shaped. Usually that’s the <strong>sampling distribution</strong> of the mean or the <strong>residuals</strong>, not the raw data (more on this next page).</li>
 <li><strong>Homogeneity of variance:</strong> groups have about the same spread (for regression: the <span class="gl" tabindex="0" role="button" data-t="Residual" data-d="A prediction error: a person&#x27;s actual score minus the score the model predicted.">residuals</span> have the same spread at every predicted value).</li>
-<li><strong>Interval data:</strong> the numbers are measured on a scale with equal steps, so a difference of 1 means the same everywhere.</li>
+<li><strong>Interval data:</strong> the numbers are measured on a scale with equal steps, so a difference of 1 means the same everywhere (going from 2 to 3 is the same size as going from 6 to 7, like degrees on a thermometer).</li>
 <li><strong>Independence:</strong> one student’s score doesn’t affect another’s.</li>
 </ol>
 </div>
@@ -133,7 +133,7 @@ No. R runs the formula regardless; it’s up to you to check the assumptions.
 <li><strong>Independence</strong> is the most serious, and no plot or test can confirm it. You check it by thinking about the <strong>design</strong>: here, students sit in 20 schools, so schoolmates are a little alike (Chapter 27 handles this).</li>
 <li><strong>Normality</strong> matters most for <strong>small</strong> samples. With large samples, the <span class="gl" tabindex="0" role="button" data-t="Central limit theorem" data-d="The fact that sample means form a bell shape when samples are big enough, even if the raw data aren&#x27;t bell-shaped.">central limit theorem</span> (Chapter 9) makes means bell-shaped anyway.</li>
 <li><strong>Equal spread</strong> matters most when groups have <strong>different sizes</strong>.</li>
-<li><strong>Interval data:</strong> rating scales (1–7) are technically ordinal, but treating their averages as interval is standard practice when there are 5 or more options.</li>
+<li><strong>Interval data:</strong> rating scales (1–7) are technically <strong>ordinal</strong> (in order, but the steps may not be equal: is “agree” to “strongly agree” the same jump as “neutral” to “agree”?), but treating their averages as interval is standard practice when there are 5 or more options.</li>
 </ul>
 </div>
 <div class="qstep">
@@ -144,6 +144,7 @@ No. R runs the formula regardless; it’s up to you to check the assumptions.
 <li><strong>car</strong> for <code>leveneTest()</code>;</li>
 <li>base R for <code>shapiro.test()</code>, <code>log()</code> and <code>sqrt()</code>.</li>
 </ul>
+<p><code>install.packages()</code> downloads a package onto your computer (do it once); <code>library()</code> switches it on (do it every time you open R):</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">&quot;ggplot2&quot;</span>, <span class="st">&quot;psych&quot;</span>, <span class="st">&quot;car&quot;</span>))   <span class="co"># once</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2); <span class="fu">library</span>(psych); <span class="fu">library</span>(car)    <span class="co"># every session</span></span></code></pre></div>
 </div>
@@ -164,11 +165,13 @@ Which assumption can’t be checked with a graph or a test?
 <div class="qstep">
 <p><strong>Normal of what?</strong> The assumption is about the <strong>sampling distribution</strong> (how means would vary) or the <strong>residuals</strong> (each person’s distance from their group’s mean or from the line). For a single group, the scores themselves stand in for both.</p>
 <ul>
+<li><strong>In plain words:</strong> if you’re comparing two groups, check whether each <strong>group’s</strong> scores look roughly normal, not all students lumped together. Lumping two groups with different averages can create a two-humped shape even when each group is perfectly normal.</li>
 <li><strong>Why it matters:</strong> checking the wrong thing (like all students mixed together, when you’re comparing two groups) can make good data look bad.</li>
 </ul>
 </div>
 <div class="qstep">
-<p>It’s that frequency <span class="gl" tabindex="0" role="button" data-t="Distribution" data-d="The pattern of all the values: which ones are common and which are rare, often drawn as a histogram.">distribution</span> again. Start with a <strong>histogram</strong> and a <strong>Q-Q plot</strong>, side by side:</p>
+<p>It’s that frequency distribution again. Start with a <strong>histogram</strong> and a <strong>Q-Q plot</strong> (quantile–quantile plot), side by side.</p>
+<p><strong>Reading the code:</strong> it builds four graphs: a histogram and a Q-Q plot for sleep, and the same two for counselor visits. In the Q-Q plots, <code>aes(sample = …)</code> names the <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variable</span> to check, <code>stat_qq()</code> draws the dots and <code>stat_qq_line()</code> draws the red reference line. The last line uses <strong>patchwork</strong> to arrange them: <code>+</code> puts graphs side by side and <code>/</code> stacks rows.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(patchwork)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>h1 <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(survey, <span class="fu">aes</span>(sleep_hrs)) <span class="sc">+</span> <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="fl">0.5</span>, <span class="at">fill =</span> blue, <span class="at">colour =</span> cream) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">&quot;Sleep: histogram&quot;</span>, <span class="at">x =</span> <span class="st">&quot;Hours&quot;</span>, <span class="at">y =</span> <span class="cn">NULL</span>)</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>q1 <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(survey, <span class="fu">aes</span>(<span class="at">sample =</span> sleep_hrs)) <span class="sc">+</span> <span class="fu">stat_qq</span>(<span class="at">alpha =</span> <span class="fl">0.4</span>) <span class="sc">+</span> <span class="fu">stat_qq_line</span>(<span class="at">colour =</span> red) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">&quot;Sleep: Q-Q plot&quot;</span>, <span class="at">x =</span> <span class="st">&quot;Expected if normal&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Actual&quot;</span>)</span>
@@ -182,6 +185,7 @@ Which assumption can’t be checked with a graph or a test?
 <ul>
 <li><strong>Sleep:</strong> a symmetric hump, and the Q-Q dots hug the red line. <strong>What this means:</strong> roughly normal.</li>
 <li><strong>Counselor visits:</strong> most students at 0, with a long tail to the right, and the Q-Q dots curve away from the line. <strong>What this means:</strong> strongly <strong>right-skewed</strong>, not normal.</li>
+<li><strong>Think of it like…</strong> lining students up by height and comparing each one with where they’d stand if heights were perfectly bell-shaped. If everyone is where they “should” be, the dots fall on the line.</li>
 <li><strong>How a Q-Q plot works:</strong> it lines up your sorted values against where they’d be if the data were perfectly normal. On the line = normal; a curve = skew; dots peeling off at the ends = heavy tails or <span class="gl" tabindex="0" role="button" data-t="Outlier" data-d="A value far away from most of the others.">outliers</span>.</li>
 </ul>
 </div>
@@ -205,6 +209,7 @@ A long right tail: more large values than a normal distribution would have (righ
 <li><strong>Skew:</strong> lopsidedness. 0 = symmetric; positive = long right tail; negative = long left tail.</li>
 <li><strong>Kurtosis:</strong> heaviness of the tails. 0 = like a normal curve (psych reports “excess” kurtosis); positive = more extreme values than normal.</li>
 </ul>
+<p><strong>Reading the code:</strong> <code>psych::describe()</code> summarizes each column; the square brackets keep only the five columns we need (<code>n</code> = number of students, then the mean, SD, skew and kurtosis).</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>psych<span class="sc">::</span><span class="fu">describe</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;sleep_hrs&quot;</span>, <span class="st">&quot;counselor_visits&quot;</span>)])[, <span class="fu">c</span>(<span class="st">&quot;n&quot;</span>, <span class="st">&quot;mean&quot;</span>, <span class="st">&quot;sd&quot;</span>, <span class="st">&quot;skew&quot;</span>, <span class="st">&quot;kurtosis&quot;</span>)]</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>                   n mean   sd skew kurtosis
 sleep_hrs        600 7.91 1.19 0.18    -0.13
@@ -219,7 +224,7 @@ counselor_visits 600 1.37 2.44 3.13    13.21</code></pre>
 </ul>
 </div>
 <div class="qstep">
-<p><strong>Exploring groups of data.</strong> When you compare groups, check the shape <strong>inside each group</strong>, not all students lumped together:</p>
+<p><strong>Exploring groups of data.</strong> <code>describeBy()</code> does the same summary <strong>separately for each group</strong> (<code>group = survey$condition</code>; <code>mat = TRUE</code> returns a neat table). <code>facet_wrap(~condition)</code> draws one Q-Q panel per group. When you compare groups, check the shape <strong>inside each group</strong>, not all students lumped together:</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>psych<span class="sc">::</span><span class="fu">describeBy</span>(survey<span class="sc">$</span>help_intent, <span class="at">group =</span> survey<span class="sc">$</span>condition, <span class="at">mat =</span> <span class="cn">TRUE</span>)[, <span class="fu">c</span>(<span class="st">&quot;group1&quot;</span>, <span class="st">&quot;n&quot;</span>, <span class="st">&quot;mean&quot;</span>, <span class="st">&quot;sd&quot;</span>, <span class="st">&quot;skew&quot;</span>, <span class="st">&quot;kurtosis&quot;</span>)]</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>     group1   n     mean       sd        skew   kurtosis
 X11 control 272 4.470588 1.291135 -0.06854911 -0.4467846
@@ -258,7 +263,8 @@ For each group (or the residuals), because the test assumes each group’s score
 <div class="qstep">
 <p>The <strong>Shapiro–Wilk test</strong> asks: “could these data have come from a normal distribution?”</p>
 <ul>
-<li><strong>Null hypothesis:</strong> the data are normal. So a <strong>small</strong> p-value (below .05) says “not normal.”</li>
+<li><strong>Think of it like…</strong> a smoke detector for non-normality: it beeps (small p-value) when the data stray from a bell shape.</li>
+<li><strong>Null hypothesis</strong> (the starting assumption the test tries to rule out): the data are normal. So a <strong>small</strong> p-value (below .05) says “not normal.”</li>
 <li><strong>What R gives you:</strong> <em>W</em>, between 0 and 1. Closer to 1 = closer to normal.</li>
 </ul>
 </div>
@@ -282,7 +288,7 @@ W = 0.60947, p-value &lt; 2.2e-16</code></pre>
 </ul>
 </div>
 <div class="qstep">
-<p><strong>For groups,</strong> test each one: <code>tapply(survey$sleep_hrs, survey$condition, shapiro.test)</code>.</p>
+<p><strong>For groups,</strong> test each one. <code>tapply()</code> runs a function (here <code>shapiro.test</code>) separately for each group: <code>tapply(survey$sleep_hrs, survey$condition, shapiro.test)</code>.</p>
 <p><strong>Reporting the Shapiro–Wilk test</strong> (APA style):</p>
 <blockquote>
 <p>Counselor visits were not normally distributed, <em>W</em> = .61, <em>p</em> &lt; .001, with strong positive skew (skew = 3.13).</p>
@@ -323,7 +329,7 @@ Probably not. With huge samples the test flags tiny departures; the plot shows t
 </ul>
 </div>
 <div class="qstep">
-<p><strong>Levene’s test</strong> asks: “are the groups’ spreads different?” <span class="gl" tabindex="0" role="button" data-t="Null hypothesis" data-d="The &#x27;nothing is going on&#x27; starting assumption (no difference, no relationship) that a test tries to rule out.">Null hypothesis</span>: the spreads are equal. So a small p-value says “unequal spreads.”</p>
+<p><strong>Levene’s test</strong> (named after the statistician Howard Levene) asks: “are the groups’ spreads different?” <span class="gl" tabindex="0" role="button" data-t="Null hypothesis" data-d="The &#x27;nothing is going on&#x27; starting assumption (no difference, no relationship) that a test tries to rule out.">Null hypothesis</span>: the spreads are equal. So a small p-value says “unequal spreads.”</p>
 <div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">leveneTest</span>(help_intent <span class="sc">~</span> condition, <span class="at">data =</span> survey)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>Levene&#39;s Test for Homogeneity of Variance (center = median)
        Df F value Pr(&gt;F)  
@@ -332,6 +338,7 @@ group   1  2.7425 0.0983 .
 ---
 Signif. codes:  
 0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<p><strong>Reading the code:</strong> <code>help_intent ~ condition</code> means “willingness, split by condition.” <code>car::</code> tells R to use <code>leveneTest()</code> from the <strong>car</strong> package.</p>
 <ul>
 <li><strong>What R gives you:</strong> F(1, 533) = 2.74, p-value = 0.098.</li>
 <li><strong>What this means:</strong> no clear evidence that the two groups’ spreads differ.</li>
@@ -345,7 +352,7 @@ Signif. codes:
 </blockquote>
 </div>
 <div class="qstep">
-<p><strong>Hartley’s F<sub>max</sub>: the variance ratio.</strong> Divide the largest group variance by the smallest:</p>
+<p><strong>Hartley’s F<sub>max</sub>: the variance ratio.</strong> Divide the largest group variance by the smallest. (The <strong>variance</strong> is the SD squared.) In the code, <code>tapply(..., var, na.rm = TRUE)</code> computes each group’s variance while skipping missing answers:</p>
 <div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>v <span class="ot">&lt;-</span> <span class="fu">tapply</span>(survey<span class="sc">$</span>help_intent, survey<span class="sc">$</span>condition, var, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>v</span></code></pre></div>
 <pre class="output" aria-label="R output"><code> control    CRMHL 
@@ -376,18 +383,18 @@ Group variances are 4.9 and 7.0. What is Hartley’s Fmax, and is it worrying?
 <div class="qwords">
 <p><strong>New words on this page</strong></p>
 <ul>
-<li><strong>Ranks:</strong> Replacing each score with its place in line (1st, 2nd, 3rd…).</li>
 <li><strong>Transformation:</strong> Applying the same math (like a log or square root) to every score to change the data’s shape.</li>
 </ul>
 </div>
 <div class="qpage">
 <div class="qstep">
-<p>An <strong>outlier</strong> is a value far away from the rest. One outlier can drag a mean, a <span class="gl" tabindex="0" role="button" data-t="Standard deviation (SD)" data-d="The typical distance of scores from the mean. Small = scores bunched together; big = spread out.">standard deviation</span> or a regression line, like one billionaire raising a town’s average income.</p>
+<p>An <strong>outlier</strong> is a value far away from the rest. One outlier can drag a mean, a standard deviation or a regression line, like one billionaire raising a town’s average income.</p>
 <p><strong>Spotting them:</strong></p>
 <ul>
 <li><strong>Pictures:</strong> dots beyond a box plot’s whiskers, or a lonely bar in a histogram.</li>
 <li><strong>Numbers:</strong> convert to <span class="gl" tabindex="0" role="button" data-t="z-score" data-d="How many standard deviations a value is above (+) or below (−) the mean.">z-scores</span> (Chapter 3). A common rule flags values more than <strong>3.29</strong> SDs from the mean (only 1 in 1,000 normal values are that far out).</li>
 </ul>
+<p><strong>Reading the code:</strong> <code>scale()</code> turns visits into z-scores, and <code>as.numeric()</code> turns the result into a plain list of numbers. <code>abs(z) &gt; 3.29</code> marks each student TRUE if their z-score is beyond ±3.29, and <code>sum()</code> counts the TRUEs. <code>sort(..., decreasing = TRUE)[1:5]</code> lists the five biggest values.</p>
 <div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">scale</span>(survey<span class="sc">$</span>counselor_visits))</span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">abs</span>(z) <span class="sc">&gt;</span> <span class="fl">3.29</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)                    <span class="co"># how many outliers</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 13</code></pre>
@@ -406,7 +413,7 @@ Group variances are 4.9 and 7.0. What is Hartley’s Fmax, and is it worrying?
 <li><strong>Report both ways</strong> if a result depends on a few students: with and without them.</li>
 </ol>
 <ul>
-<li><strong>Watch out:</strong> deleting inconvenient values to get a nicer p-value is p-hacking (Chapter 25). Decide your outlier rule <strong>before</strong> looking at the results.</li>
+<li><strong>Watch out:</strong> deleting inconvenient values to get a nicer p-value is <strong>p-hacking</strong> (tweaking an analysis until the p-value drops below .05) (Chapter 25). Decide your outlier rule <strong>before</strong> looking at the results.</li>
 </ul>
 </div>
 <div class="qnext">
@@ -442,7 +449,7 @@ No. Real values stay. Use methods that resist outliers or a transformation, and
 <div class="qstep">
 <p><strong>Transforming the data in R.</strong> A transformation applies the same math to every value. For right-skewed data, the most common ones pull in the long tail:</p>
 <ul>
-<li><strong>log:</strong> <code>log(x + 1)</code> (the +1 because log(0) doesn’t exist);</li>
+<li><strong>log:</strong> <code>log(x + 1)</code> (the +1 because log(0) doesn’t exist). A log squeezes big numbers much more than small ones: on a log scale, 1, 10 and 100 become equally spaced, so a long tail of big values gets pulled in;</li>
 <li><strong>square root:</strong> <code>sqrt(x)</code>;</li>
 <li><strong>reciprocal:</strong> <code>1 / (x + 1)</code>.</li>
 </ul>
@@ -452,6 +459,8 @@ No. Real values stay. Use methods that resist outliers or a transformation, and
 <span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>(<span class="fu">ggplot</span>(survey, <span class="fu">aes</span>(visits_log)) <span class="sc">+</span> <span class="fu">geom_histogram</span>(<span class="at">bins =</span> <span class="dv">12</span>, <span class="at">fill =</span> blue, <span class="at">colour =</span> cream) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">&quot;log(visits + 1)&quot;</span>, <span class="at">x =</span> <span class="st">&quot;Log visits&quot;</span>, <span class="at">y =</span> <span class="cn">NULL</span>))</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch10-n10_trans-1.png" /></p>
 <ul>
+<li><strong>Think of it like…</strong> zooming out on a map: far-away places get pulled closer together, so the long tail of the map fits on the page.</li>
+<li><strong>Reading the code:</strong> the first line makes a new column, <code>visits_log</code>, holding log(visits + 1) for every student. The rest draws the original and the transformed histograms side by side.</li>
 <li><strong>What this means:</strong> skew drops from 3.13 to 1.05. Better, but still not normal: more than half the students have 0 visits, and no transformation can spread out a pile of identical zeros.</li>
 </ul>
 </div>
@@ -459,15 +468,15 @@ No. Real values stay. Use methods that resist outliers or a transformation, and
 <p><strong>Watch out with transformations:</strong></p>
 <ul>
 <li>Results are now in <strong>transformed units</strong> (log visits), which are harder to explain.</li>
-<li>Apply the same transformation to <strong>every</strong> group and <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variable</span> you compare.</li>
+<li>Apply the same transformation to <strong>every</strong> group and variable you compare.</li>
 <li>A transformation changes the question: comparing <span class="gl" tabindex="0" role="button" data-t="Mean" data-d="The average: add the values and divide by how many there are.">means</span> of log values is close to comparing <strong>medians</strong>, not means.</li>
 </ul>
 </div>
 <div class="qstep">
-<p><strong>When it all goes horribly wrong</strong>, and nothing fixes the data, don’t force a test that doesn’t fit. Use a tool that doesn’t need the broken assumption:</p>
+<p><strong>When it all goes horribly wrong</strong>, and nothing fixes the data (a <strong>robust</strong> method is one that still gives trustworthy answers when an assumption is broken), don’t force a test that doesn’t fit. Use a tool that doesn’t need the broken assumption:</p>
 <ul>
-<li><strong>Bootstrap</strong> confidence intervals (Chapter 21);</li>
-<li><strong>Rank tests</strong> (Chapter 12);</li>
+<li><strong>Bootstrap</strong> confidence intervals (Chapter 26);</li>
+<li><strong>Rank tests</strong> (Chapter 19);</li>
 <li><strong>Robust methods</strong> (for example <span class="gl" tabindex="0" role="button" data-t="Trimmed mean" data-d="The mean after dropping a small percentage of the smallest and largest scores; resists outliers.">trimmed means</span>, in the WRS2 package);</li>
 <li><strong>Models for the data you have:</strong> <span class="gl" tabindex="0" role="button" data-t="Logistic regression" data-d="Regression for a yes/no outcome; it predicts the chance of &#x27;yes&#x27;.">logistic regression</span> for yes/no (Chapter 23), count models for visits, <span class="gl" tabindex="0" role="button" data-t="Multilevel model" data-d="A model for grouped data (students in schools) that knows schoolmates are a bit alike.">multilevel</span> models for students in schools (Chapter 27).</li>
 </ul>
@@ -675,7 +684,7 @@ Bayesian analysis (Chapter 29)
 <p><strong>Next chapter:</strong> Chapter 11 shows how to test one group against a known value.</p>
 <p><a href="11-single-sample.html">Go to Chapter 11 →</a></p>
 </div>
-<h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Parametric test</dt><dd>A test that assumes the data follow a particular shape, usually normal (like the t-test or ANOVA).**New words on this page**</dd></div><div><dt>Shapiro–Wilk test</dt><dd>A test of whether data look normal. A small p-value says they don&#x27;t (but with big samples it flags tiny, harmless departures).**New words on this page**</dd></div><div><dt>Levene&#x27;s test</dt><dd>A test of whether groups have equal spreads. A small p-value says the spreads differ.**New words on this page**</dd></div><div><dt>Ranks</dt><dd>Replacing each score with its place in line (1st, 2nd, 3rd…).</dd></div><div><dt>Transformation</dt><dd>Applying the same math (like a log or square root) to every score to change the data&#x27;s shape.**New words on this page**</dd></div><div><dt>Wilcoxon test</dt><dd>A rank-based test that replaces the t-test (rank-sum for two groups, signed-rank for paired scores).</dd></div><div><dt>Kruskal–Wallis test</dt><dd>A rank-based replacement for one-way ANOVA.</dd></div></dl></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/09-sampling-inference.html"><span class="chev">‹</span><span><small>previous</small>9. Sampling distributions and statistical inference</span></a><a class="right-next" href="../chapters/11-single-sample.html"><span><small>next</small>11. Single-sample statistical inference</span><span class="chev">›</span></a></nav>
+<h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Parametric test</dt><dd>A test that assumes the data follow a particular shape, usually normal (like the t-test or ANOVA).</dd></div><div><dt>Shapiro–Wilk test</dt><dd>A test of whether data look normal. A small p-value says they don&#x27;t (but with big samples it flags tiny, harmless departures).</dd></div><div><dt>Levene&#x27;s test</dt><dd>A test of whether groups have equal spreads. A small p-value says the spreads differ.</dd></div><div><dt>Transformation</dt><dd>Applying the same math (like a log or square root) to every score to change the data&#x27;s shape.</dd></div><div><dt>Wilcoxon test</dt><dd>A rank-based test that replaces the t-test (rank-sum for two groups, signed-rank for paired scores).</dd></div><div><dt>Kruskal–Wallis test</dt><dd>A rank-based replacement for one-way ANOVA.</dd></div></dl></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/09-sampling-inference.html"><span class="chev">‹</span><span><small>previous</small>9. Sampling distributions and statistical inference</span></a><a class="right-next" href="../chapters/11-single-sample.html"><span><small>next</small>11. Single-sample statistical inference</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
 <aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-what-are-assumptions">10.1 Page 1: What are assumptions?</a></li><li><a href="#page-2-assumptions-of-parametric-data">10.2 Page 2: Assumptions of parametric data</a></li><li><a href="#page-3-the-assumption-of-normality-checking-it-visually">10.3 Page 3: The assumption of normality: checking it visually</a></li><li><a href="#page-4-quantifying-normality-with-numbers-and-exploring-groups">10.4 Page 4: Quantifying normality with numbers, and exploring groups</a></li><li><a href="#page-5-testing-whether-a-distribution-is-normal">10.5 Page 5: Testing whether a distribution is normal</a></li><li><a href="#page-6-testing-for-homogeneity-of-variance">10.6 Page 6: Testing for homogeneity of variance</a></li><li><a href="#page-7-correcting-problems-dealing-with-outliers">10.7 Page 7: Correcting problems: dealing with outliers</a></li><li><a href="#page-8-correcting-problems-non-normality-unequal-variances-and-transformations">10.8 Page 8: Correcting problems: non-normality, unequal variances and transformations</a></li><li><a href="#page-9-test-by-test-checklist">10.9 Page 9: Test-by-test checklist</a></li><li><a href="#summary">10.10 Summary</a></li><li><a href="#key-terms">Key terms</a></li></ul></aside>
 </div></div></div>

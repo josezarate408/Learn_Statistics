@@ -9,6 +9,8 @@ kb <- survey[!is.na(survey$mhl_post), ]
 ```
 
 ::: {.qstep}
+**Where we're going.** Every test so far (t-tests, ANOVA) works with the actual scores and assumes they're roughly bell-shaped. **Non-parametric tests** work with **ranks** instead (each score's place in line: 1st, 2nd, 3rd…), so they don't need that assumption.
+
 Use a non-parametric test when:
 
 - data are **badly skewed** or have **outliers**, especially in **small** samples;
@@ -19,7 +21,7 @@ Use a non-parametric test when:
 :::
 
 ::: {.qstep}
-**The cost:** ranks throw away some information, so when the data **are** roughly normal, non-parametric tests are slightly less powerful. With large samples and mild skew, t-tests and ANOVA are usually fine (Chapter 10).
+**The cost:** ranks throw away some information (how far apart the scores were), so when the data **are** roughly normal, non-parametric tests are slightly less powerful. With large samples and mild skew, t-tests and ANOVA are usually fine (Chapter 10).
 
 | Design | Parametric test | Non-parametric test |
 |---|---|---|

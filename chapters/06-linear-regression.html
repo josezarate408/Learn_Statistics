@@ -95,16 +95,19 @@
 </div>
 <div class="qpage">
 <div class="qstep">
+<p><strong>Where we’re going.</strong> A correlation says how strongly two variables move together. <strong>Regression</strong> goes one step further: it draws the line that best fits the dots, so you can <strong>predict</strong> one variable (the <strong>outcome</strong>, here willingness to seek help) from another (the <strong>predictor</strong>, here stigma).</p>
 <p>Every straight line is described by just <strong>two numbers</strong>:</p>
 <ul>
 <li>the <strong>intercept</strong> (<em>b</em><sub>0</sub>): where the line crosses the y-axis, the predicted <span class="gl" tabindex="0" role="button" data-t="Outcome" data-d="The variable you are trying to predict or explain (also called the dependent variable).">outcome</span> when the predictor is 0;</li>
 <li>the <strong>slope</strong> (<em>b</em><sub>1</sub>, also called the <strong>gradient</strong>): how much the line rises (or falls) for each 1-step move to the right.</li>
 </ul>
 <p><strong>predicted outcome = b<sub>0</sub> + b<sub>1</sub> × predictor</strong></p>
+<p><strong>A tiny example.</strong> A taxi charges $3 to get in plus $2 per mile. The fare is: fare = 3 + 2 × miles. The <strong>intercept</strong> is 3 (what you pay for 0 miles) and the <strong>slope</strong> is 2 (each extra mile adds $2). A 5-mile ride costs 3 + 2 × 5 = $13. A regression line works exactly the same way.</p>
 </div>
 <div class="qstep">
 <p><img loading="lazy" src="../figures/ch06-n06_lines-1.png" /></p>
 <ul>
+<li><strong>Reading the graph:</strong> the left panel shows three lines that all start at the same point (same intercept) but tilt differently (different slopes). The right panel shows three lines with the same tilt, shifted up or down (different intercepts).</li>
 <li><strong>What this means:</strong> a <strong>positive</strong> slope rises, a <strong>negative</strong> slope falls, and a slope of <strong>0</strong> is flat (the predictor makes no difference). The intercept just moves the whole line up or down.</li>
 <li><strong>Why it helps:</strong> once you know these two numbers you can draw the line and predict anyone’s outcome.</li>
 </ul>
@@ -277,12 +280,6 @@ The slope is −0.79. What’s the predicted difference between students with st
 </div>
 </details>
 <h2 id="page-4-the-intercept-and-using-the-model"><span class="secno">6.4</span> Page 4: The intercept, and using the model<a class="hlink" href="#page-4-the-intercept-and-using-the-model" aria-label="Link to this section">#</a></h2>
-<div class="qwords">
-<p><strong>New words on this page</strong></p>
-<ul>
-<li><strong>Standard error (SE):</strong> How much an estimate would wobble from sample to sample: its typical error.</li>
-</ul>
-</div>
 <div class="qpage">
 <div class="qstep">
 <p>The <strong>intercept</strong> (6.86) is the predicted willingness when stigma is <strong>0</strong>.</p>
@@ -465,7 +462,7 @@ Misses from the mean total 45.5 and misses from the line total 25.5. What’s R�
 </div>
 <div class="qpage">
 <div class="qstep">
-<p><strong>Packages:</strong> base R’s <code>lm()</code> fits the model; <strong>car</strong> adds diagnostics (<code>vif()</code>, <code>durbinWatsonTest()</code>); <strong>ggplot2</strong> draws the plots.</p>
+<p><strong>Packages:</strong> base R’s <code>lm()</code> (“linear model”) fits the model; <strong>car</strong> adds diagnostics (<code>vif()</code>, <code>durbinWatsonTest()</code>); <strong>ggplot2</strong> draws the plots.</p>
 <p><strong>General procedure:</strong></p>
 <ol type="1">
 <li><strong>Look:</strong> <span class="gl" tabindex="0" role="button" data-t="Scatterplot" data-d="A graph with one dot per person, placing two measurements against each other.">scatterplots</span> of each predictor with the outcome.</li>
@@ -476,7 +473,7 @@ Misses from the mean total 45.5 and misses from the line total 25.5. What’s R�
 </ol>
 </div>
 <div class="qstep">
-<p><code>summary(fit1)</code> for the one-predictor model:</p>
+<p><code>fit1</code> is the one-predictor model from earlier in this chapter: <code>lm(help_intent ~ stigma_post, data = …)</code>. The <code>~</code> (tilde) means “is predicted by”: willingness is predicted by stigma. <code>summary()</code> prints everything about it:</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit1)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
 Call:
@@ -499,16 +496,17 @@ Multiple R-squared:  0.1916,    Adjusted R-squared:  0.1901
 F-statistic: 126.3 on 1 and 533 DF,  p-value: &lt; 2.2e-16</code></pre>
 </div>
 <div class="qstep">
-<p><strong>Interpreting a simple regression</strong>, from the bottom up:</p>
+<p><strong>Interpreting a simple regression</strong>, from the bottom of the output up. (Don’t worry about every line; these three parts are the ones you’ll use.)</p>
 <ul>
 <li><strong>Overall fit of the model:</strong> F(1, 533) = 126.3, p-value &lt; .001. <strong>What this means:</strong> the line predicts willingness better than just guessing the <span class="gl" tabindex="0" role="button" data-t="Mean" data-d="The average: add the values and divide by how many there are.">mean</span> for everyone.</li>
 <li><strong>R² = 0.19:</strong> stigma explains about 19% of the differences in willingness.</li>
-<li><strong>Model parameters:</strong> the <code>stigma_post</code> row. Its <strong>Estimate</strong> (−0.79) is the slope; its <strong>t value</strong> (−11.2) is the slope ÷ its standard error.</li>
+<li><strong>Model parameters:</strong> the <code>Coefficients</code> table. The <code>(Intercept)</code> row is the predicted willingness for a student with stigma 0 (not very meaningful here, since stigma runs from 1 to 5). The <code>stigma_post</code> row. Its <strong>Estimate</strong> (−0.79) is the slope; its <strong>t value</strong> (−11.2) is the slope ÷ its <span class="gl" tabindex="0" role="button" data-t="Standard error (SE)" data-d="How much an estimate would wobble from sample to sample: its typical error.">standard error</span>.</li>
 </ul>
 </div>
 <div class="qstep">
 <p><strong>Assessing an individual predictor</strong> means asking: is its slope different from 0? The <strong>t-test</strong> does that, t = b ÷ SE(b).</p>
 <ul>
+<li><strong>Think of it like…</strong> asking whether the taxi really charges per mile, or whether the “$2 per mile” was just random variation in a few fares. SE(b), the <strong>standard error</strong>, is how much the slope would wobble from <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">sample</span> to sample; t compares the slope with that wobble.</li>
 <li><strong>What this means:</strong> a slope of 0 means “no relationship.” With t = −11.2 and p-value &lt; .001, stigma’s slope is clearly not 0.</li>
 <li><strong>The confidence interval</strong> gives the believable range for the true slope:</li>
 </ul>
@@ -755,6 +753,7 @@ Adds 2 × 0.09 = 0.18 points of predicted willingness.
 <div class="qpage">
 <div class="qstep">
 <p><strong>Sums of squares, R and R².</strong> In multiple regression the logic is the same as with one predictor:</p>
+<p><strong>SS</strong> stands for <strong>sum of squares</strong>: take each student’s miss (actual score minus predicted score), square it so negatives don’t cancel positives, and add them all up. It’s a total amount of “wrongness.”</p>
 <ul>
 <li><strong>Total SS:</strong> misses from just guessing the mean.</li>
 <li><strong>Residual SS:</strong> misses left over from the model.</li>
@@ -766,7 +765,8 @@ Adds 2 × 0.09 = 0.18 points of predicted willingness.
 <p><strong>Parsimony-adjusted measures of fit.</strong> R² <strong>always</strong> creeps up when you add a predictor, even a useless one. Two fixes reward simpler (more <strong>parsimonious</strong>) models:</p>
 <ul>
 <li><strong>Adjusted R²</strong> = 0.202. <strong>What this means:</strong> R² with a penalty per predictor; it can go down when a predictor adds nothing.</li>
-<li><strong>AIC</strong> (Akaike information criterion): 1685.7 for stigma alone vs 1680.1 for three predictors. <strong>What this means:</strong> <strong>smaller is better</strong>, and only differences between models fitted to the same data mean anything.</li>
+<li><strong>Think of it like…</strong> packing for a trip: every extra item might come in handy, but a lighter bag is easier to carry. Parsimony means keeping only the predictors that earn their place.</li>
+<li><strong>AIC</strong> (Akaike information criterion, named after the statistician Hirotugu Akaike): 1685.7 for stigma alone vs 1680.1 for three predictors. <strong>What this means:</strong> <strong>smaller is better</strong>, and only differences between models fitted to the same data mean anything.</li>
 </ul>
 </div>
 <div class="qstep">
@@ -774,7 +774,7 @@ Adds 2 × 0.09 = 0.18 points of predicted willingness.
 <ul>
 <li><strong>Hierarchical (blockwise) entry:</strong> you decide the order from theory, usually known predictors first, then new ones. <strong>Why it helps:</strong> it answers “does X add anything beyond what we already know?” (next page).</li>
 <li><strong>Forced entry:</strong> all predictors at once, chosen by theory. A good default.</li>
-<li><strong>Stepwise:</strong> the computer adds or drops predictors by p-value or AIC. <strong>Watch out:</strong> it capitalizes on chance and gives models that often don’t replicate. Avoid it for testing ideas.</li>
+<li><strong>Stepwise:</strong> the computer adds or drops predictors one at a time by p-value or AIC. <strong>Watch out:</strong> it capitalizes on chance and gives models that often don’t replicate. Avoid it for testing ideas.</li>
 </ul>
 </div>
 <div class="qnext">
@@ -792,7 +792,8 @@ The new predictor adds almost nothing; the tiny rise in R² is the kind any pred
 <h2 id="page-10-comparing-models-and-standardized-betas"><span class="secno">6.10</span> Page 10: Comparing models, and standardized betas<a class="hlink" href="#page-10-comparing-models-and-standardized-betas" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p><strong>Comparing models (hierarchical regression).</strong> Model 1: stigma only. Model 2: add family support and condition. Does Model 2 explain more?</p>
+<p><strong>Comparing models (hierarchical regression).</strong> Model 1 (<code>fit1</code>): stigma only. Model 2 (<code>fit2</code>): add family support and condition. Does Model 2 explain more? <code>anova()</code> compares two models fitted to the same students:</p>
+<p><strong>Think of it like…</strong> hiring a second employee. They’ll always get <em>some</em> work done, but are they worth the cost? The test asks whether the extra predictors explain more than extra predictors would by chance alone.</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(fit1, fit2)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>Analysis of Variance Table
 
@@ -806,12 +807,13 @@ Signif. codes:
 0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
 <ul>
 <li><strong>What R gives you:</strong> F(2, 531) = 4.82, p-value = .008.</li>
-<li><strong>What this means:</strong> the two extra predictors improve the model beyond stigma alone. R² rises from 0.192 to 0.206 (<strong>ΔR²</strong> = 0.014).</li>
+<li><strong>Reading the output:</strong> row 1 is Model 1 and row 2 is Model 2. <code>RSS</code> is each model’s residual sum of squares (total squared misses; smaller = better), <code>Df</code> is how many predictors were added, and <code>F</code> with <code>Pr(&gt;F)</code> tests whether the drop in misses is bigger than chance.</li>
+<li><strong>What this means:</strong> the two extra predictors improve the model beyond stigma alone. (<strong>Δ</strong>, the Greek letter delta, means “change in.”) R² rises from 0.192 to 0.206 (<strong>ΔR²</strong> = 0.014).</li>
 <li><strong>Why it helps:</strong> it tests whether a set of new predictors is worth adding, as a block.</li>
 </ul>
 </div>
 <div class="qstep">
-<p><strong>Standardized betas (β).</strong> Slopes depend on units, so stigma (1–5) and family support (1–5, but different spread) aren’t directly comparable. Standardize everything to z-scores first:</p>
+<p><strong>Standardized betas (β).</strong> Slopes depend on units, so stigma (1–5) and family support (1–5, but different spread) aren’t directly comparable. Standardize everything to z-scores first. In the code, <code>scale()</code> turns each variable into z-scores (mean 0, SD 1), and <code>coef()</code> prints just the coefficients:</p>
 <div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">lm</span>(<span class="fu">scale</span>(help_intent) <span class="sc">~</span> <span class="fu">scale</span>(stigma_post) <span class="sc">+</span> <span class="fu">scale</span>(family_support), <span class="at">data =</span> d))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>          (Intercept)    scale(stigma_post) 
          8.538594e-16         -4.298361e-01 
@@ -819,6 +821,7 @@ scale(family_support)
          5.080757e-02 </code></pre>
 <ul>
 <li><strong>What this means:</strong> β for stigma is about −0.43: a 1-SD rise in stigma goes with a 0.43-SD drop in willingness. Family support’s β is near 0.</li>
+<li><strong>Think of it like…</strong> comparing a runner’s 100-meter time with a swimmer’s 100-meter time. The raw numbers aren’t comparable, but “how many SDs faster than average” is.</li>
 <li><strong>Why it helps:</strong> it puts predictors on one ruler, so you can see which matters most.</li>
 </ul>
 </div>
@@ -835,12 +838,19 @@ Whether the predictors added in model 2 explain significantly more of the outcom
 </div>
 </details>
 <h2 id="page-11-how-accurate-is-my-model-outliers-and-influential-cases"><span class="secno">6.11</span> Page 11: How accurate is my model? Outliers and influential cases<a class="hlink" href="#page-11-how-accurate-is-my-model-outliers-and-influential-cases" aria-label="Link to this section">#</a></h2>
+<div class="qwords">
+<p><strong>New words on this page</strong></p>
+<ul>
+<li><strong>Power:</strong> The chance a study finds an effect that is really there. More people = more power.</li>
+</ul>
+</div>
 <div class="qpage">
 <div class="qstep">
 <p>A model can fit well overall and still be dragged around by a few students. Two different problems:</p>
 <ul>
 <li><strong>Outliers:</strong> students the model predicts badly (big residuals).</li>
 <li><strong>Influential cases:</strong> students who <strong>change</strong> the model a lot. Remove them and the line moves.</li>
+<li><strong>Think of it like…</strong> a see-saw. A student far out on the end (an unusual predictor value) has more power to tip the line than a student near the middle, just as a child at the end of a see-saw has more pull than one near the pivot.</li>
 </ul>
 </div>
 <div class="qstep">
@@ -849,8 +859,9 @@ Whether the predictors added in model 2 explain significantly more of the outcom
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">n =</span> <span class="fu">length</span>(sr), <span class="at">over2 =</span> <span class="fu">sum</span>(<span class="fu">abs</span>(sr) <span class="sc">&gt;</span> <span class="dv">2</span>), <span class="at">over2.5 =</span> <span class="fu">sum</span>(<span class="fu">abs</span>(sr) <span class="sc">&gt;</span> <span class="fl">2.5</span>), <span class="at">over3 =</span> <span class="fu">sum</span>(<span class="fu">abs</span>(sr) <span class="sc">&gt;</span> <span class="dv">3</span>))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>      n   over2 over2.5   over3 
     535      16       3       1 </code></pre>
+<p><strong>Reading the code:</strong> <code>rstandard()</code> gives each student’s standardized residual; <code>sum(abs(sr) &gt; 2)</code> counts how many are more than 2 away from 0 in either direction (<code>abs()</code> drops the minus signs).</p>
 <ul>
-<li><strong>The rules of thumb:</strong> in a normal <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">sample</span>, about 5% of cases exceed ±2, about 1% exceed ±2.5, and almost none exceed ±3.</li>
+<li><strong>The rules of thumb:</strong> in a normal sample, about 5% of cases exceed ±2, about 1% exceed ±2.5, and almost none exceed ±3.</li>
 <li><strong>What we found:</strong> 3.0% beyond ±2, 0.6% beyond ±2.5 and 1 beyond ±3. <strong>What this means:</strong> right in line with what chance produces.</li>
 </ul>
 </div>
@@ -859,6 +870,7 @@ Whether the predictors added in model 2 explain significantly more of the outcom
 <div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">max_cook =</span> <span class="fu">max</span>(<span class="fu">cooks.distance</span>(fit2)), <span class="at">mean_leverage =</span> <span class="fu">mean</span>(<span class="fu">hatvalues</span>(fit2)), <span class="at">max_leverage =</span> <span class="fu">max</span>(<span class="fu">hatvalues</span>(fit2)))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>     max_cook mean_leverage  max_leverage 
   0.021980896   0.007476636   0.027650911 </code></pre>
+<p><strong>Reading the code:</strong> <code>cooks.distance()</code> and <code>hatvalues()</code> compute the measures below for every student; <code>max()</code> and <code>mean()</code> summarize them.</p>
 <ul>
 <li><strong>Cook’s distance:</strong> how much <strong>all</strong> predictions change without this student. Above <strong>1</strong> is a concern. Ours peaks at 0.022.</li>
 <li><strong>Leverage (hat values):</strong> how unusual a student’s <strong>predictor</strong> values are. Average leverage is (predictors + 1) ÷ n = 0.0075; values above 2–3 times that deserve a look.</li>
@@ -891,7 +903,8 @@ An outlier (badly predicted) but not influential (removing them wouldn’t chang
 </div>
 <div class="qpage">
 <div class="qstep">
-<p><strong>Independence of errors: the Durbin–Watson test.</strong> Are neighbouring residuals related (as when data are collected in order)?</p>
+<p><strong>Why check assumptions?</strong> The p-values and confidence intervals from a regression are only trustworthy if certain conditions hold. Think of them as the safety checks before a flight: the plane might fly fine without them, but you want to know. (Chapter 10 covers assumptions in depth; here we check them for this model.)</p>
+<p><strong>Independence of errors: the Durbin–Watson test.</strong> The “errors” are the residuals (each student’s miss). Are neighbouring residuals related (as when data are collected in order)?</p>
 <div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">durbinWatsonTest</span>(fit2)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code> lag Autocorrelation D-W Statistic p-value
    1      0.02876429      1.941175   0.492
@@ -907,12 +920,13 @@ An outlier (badly predicted) but not influential (removing them wouldn’t chang
 <pre class="output" aria-label="R output"><code>   stigma_post family_support      condition 
       1.108725       1.025413       1.087681 </code></pre>
 <ul>
-<li><strong>How to read it:</strong> the <strong>VIF</strong> shows how much a slope’s uncertainty is inflated by overlap with the other predictors. Around 1 = no overlap; above about 10 (some say 5) deserves attention. <strong>Tolerance</strong> is 1 ÷ VIF (below about 0.2 is a concern).</li>
+<li><strong>Think of it like…</strong> two witnesses who always tell the same story. Hearing both adds little, and you can’t tell which one you’re really relying on. Overlapping predictors cause the same confusion for the model.</li>
+<li><strong>How to read it:</strong> the <strong>VIF</strong> (variance inflation factor) shows how much a slope’s uncertainty is inflated by overlap with the other predictors. Around 1 = no overlap; above about 10 (some say 5) deserves attention. <strong>Tolerance</strong> is 1 ÷ VIF (below about 0.2 is a concern).</li>
 <li><strong>What we found:</strong> all near 1.</li>
 </ul>
 </div>
 <div class="qstep">
-<p><strong>Checking assumptions about the residuals</strong>: linearity, equal spread (homoscedasticity) and normality. One command draws the four standard plots:</p>
+<p><strong>Checking assumptions about the residuals</strong>: linearity, equal spread (homoscedasticity) and normality. One command draws the four standard plots. In the code, <code>par(mfrow = c(2, 2))</code> arranges the next plots in a 2 × 2 grid, <code>plot(fit2)</code> draws the four checks, and <code>par(mfrow = c(1, 1))</code> puts the layout back to one plot at a time:</p>
 <div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">2</span>)); <span class="fu">plot</span>(fit2); <span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch06-n06_plots-1.png" /></p>
 <ul>
@@ -934,6 +948,7 @@ An outlier (badly predicted) but not influential (removing them wouldn’t chang
       conditionCRMHL
 2.5%            0.10
 97.5%           0.49</code></pre>
+<p><strong>Reading the code:</strong> each of the 2,000 repeats draws a pretend sample of students (<code>sample(..., replace = TRUE)</code>), refits the same model and keeps its coefficients. <code>t()</code> flips the result so each column is one coefficient. <code>apply(boots, 2, quantile, c(0.025, 0.975))</code> finds the middle 95% of each column.</p>
 <ul>
 <li><strong>What this means:</strong> the <span class="gl" tabindex="0" role="button" data-t="Bootstrap" data-d="Resampling your own data thousands of times to see how much an estimate wobbles, without formulas.">bootstrap</span> intervals almost match <code>confint(fit2)</code>, so the usual results are trustworthy here. When assumptions fail, trust the bootstrap intervals instead.</li>
 </ul>
@@ -954,7 +969,6 @@ Equal spread of residuals (homoscedasticity): the spread grows with the predicte
 <div class="qwords">
 <p><strong>New words on this page</strong></p>
 <ul>
-<li><strong>Power:</strong> The chance a study finds an effect that is really there. More people = more power.</li>
 <li><strong>Cross-validation:</strong> Testing a model on data it wasn’t fitted to, to see how well it predicts new people.</li>
 </ul>
 </div>
@@ -962,6 +976,7 @@ Equal spread of residuals (homoscedasticity): the spread grows with the predicte
 <div class="qstep">
 <p>A model always fits its <strong>own</strong> data better than it fits new data, because it partly fits the noise in that sample.</p>
 <ul>
+<li><strong>Think of it like…</strong> a student who memorizes last year’s exam answers. They ace that exam but do worse on a new one, because they learned the specific questions, not the subject. A model can “memorize” its sample’s quirks in the same way; this is called <strong>overfitting</strong>.</li>
 <li><strong>The problem:</strong> R² from your sample is an <strong>overestimate</strong> of how well the model will predict new students.</li>
 </ul>
 </div>
@@ -969,7 +984,7 @@ Equal spread of residuals (homoscedasticity): the spread grows with the predicte
 <p><strong>Cross-validation</strong> checks this honestly.</p>
 <ul>
 <li><strong>Adjusted R²</strong> estimates how much would be explained in the <strong>population</strong> (0.202 here vs R² = 0.206).</li>
-<li><strong>Data splitting / k-fold cross-validation:</strong> fit the model on part of the data and test it on the rest, rotating (Chapter 26 shows 5-fold cross-validation for this very model).</li>
+<li><strong>Data splitting / k-fold cross-validation</strong> (k is the number of pieces, often 5 or 10): fit the model on part of the data and test it on the rest, rotating (Chapter 26 shows 5-fold cross-validation for this very model).</li>
 <li><strong>What this means:</strong> the small gap here says the model isn’t overfitted.</li>
 </ul>
 </div>
@@ -978,7 +993,7 @@ Equal spread of residuals (homoscedasticity): the spread grows with the predicte
 <ul>
 <li><p>to test the <strong>overall</strong> model: at least <strong>50 + 8k</strong> people (here 50 + 8 × 3 = 74);</p></li>
 <li><p>to test <strong>each predictor</strong>: at least <strong>104 + k</strong> people (here 107).</p></li>
-<li><p><strong>What this means:</strong> our 535 students are plenty. A power analysis tailored to the <span class="gl" tabindex="0" role="button" data-t="Effect size" data-d="How big a difference or relationship is, in a form you can compare across studies (like Cohen&#x27;s d).">effect size</span> you expect is better still.</p></li>
+<li><p><strong>What this means:</strong> our 535 students are plenty. A <strong>power analysis</strong> works out how many people you need to have a good chance of detecting an effect of the size you expect; it’s better still than these rules of thumb. A power analysis tailored to the <span class="gl" tabindex="0" role="button" data-t="Effect size" data-d="How big a difference or relationship is, in a form you can compare across studies (like Cohen&#x27;s d).">effect size</span> you expect is better still.</p></li>
 </ul>
 </div>
 <div class="qnext">
@@ -1002,7 +1017,8 @@ The model is fitted to that sample, including its random noise, so it predicts n
 </div>
 <div class="qpage">
 <div class="qstep">
-<p>Regression needs numbers. A category with <strong>two</strong> groups is easy: code it 0 and 1 (control = 0, CRMHL = 1). Its slope is then the difference between the groups’ means.</p>
+<p><strong>The problem.</strong> Regression works with numbers, but many predictors are <strong>categories</strong> (also called categorical variables): condition, home language, gender. How do you put “Spanish” into an equation?</p>
+<p>A category with <strong>two</strong> groups is easy: code it 0 and 1 (control = 0, CRMHL = 1). Its slope is then the difference between the groups’ means.</p>
 <p>With <strong>more than two</strong> groups, like home language (English, Spanish, Tagalog, Vietnamese, Other), make <strong>one 0/1 column per group except one</strong>. The group left out is the <strong>reference group</strong>.</p>
 </div>
 <div class="qstep">
@@ -1041,6 +1057,7 @@ The model is fitted to that sample, including its random noise, so it predicts n
 </tbody>
 </table>
 <ul>
+<li><strong>Think of it like…</strong> a row of light switches, one per group. Each switch is on (1) or off (0). For an English speaker, every switch is off: that’s how the model knows they’re in the reference group.</li>
 <li><strong>What this means:</strong> each column asks “is this student in this group?” English speakers are 0 on all of them.</li>
 <li><strong>Why it helps:</strong> each slope compares one group <strong>with the reference group</strong>.</li>
 </ul>
@@ -1062,6 +1079,7 @@ home_languageOther         0.918
 home_languageSpanish       0.723
 home_languageTagalog       0.202
 home_languageVietnamese    0.824</code></pre>
+<p><strong>Reading the code:</strong> <code>na.omit()</code> keeps only students who answered both questions. <code>factor()</code> tells R that home language is a category, and <code>relevel(..., ref = "English")</code> makes English the reference group. <code>coef(summary(...))</code> prints just the coefficient table, and <code>round(..., 3)</code> rounds to 3 decimals.</p>
 <ul>
 <li><strong>What this means:</strong> the intercept (4.81) is the English speakers’ mean willingness. Each other row is that group’s mean <strong>minus</strong> the English mean; all are small and none is <span class="gl" tabindex="0" role="button" data-t="Statistically significant" data-d="The p-value is below the cut-off (usually .05), so luck alone is an unlikely explanation. It doesn&#x27;t mean big or important.">significant</span>.</li>
 <li><strong>To test the whole category at once</strong>, use <code>anova(lm(help_intent ~ home_language, data = dl))</code>: F = 0.42, p-value = 0.79. Language doesn’t predict willingness.</li>
@@ -1083,6 +1101,7 @@ A categorical predictor has 4 groups. How many dummy variables does the regressi
 <div class="qpage">
 <div class="qstep">
 <p>Report three things: the <strong>overall model</strong>, <strong>each predictor</strong>, and the <strong>checks</strong>.</p>
+<p><strong>Decoding the symbols:</strong> <em>F</em>(3, df) is the test of the whole model, with 3 predictors; <em>R</em>² is the share of differences explained; <em>b</em> is each predictor’s slope (in raw units); 95% CI is the believable range for each slope; <em>p</em> is each p-value; SE is the standard error; <em>t</em> is the slope ÷ its SE.</p>
 <blockquote>
 <p>A multiple regression predicted willingness to seek help from stigma, family support and condition. The model was significant, <em>F</em>(3, 531) = 45.92, <em>p</em> &lt; .001, <em>R</em>² = .21, adjusted <em>R</em>² = .20. Higher stigma predicted lower willingness, <em>b</em> = −0.72, 95% CI [−0.87, −0.58], <em>p</em> &lt; .001, and CRMHL students were more willing than control students, <em>b</em> = 0.29, 95% CI [0.09, 0.50], <em>p</em> = .005. Family support did not add significantly, <em>b</em> = 0.09, <em>p</em> = .22. Residual diagnostics showed no influential cases or assumption violations.</p>
 </blockquote>

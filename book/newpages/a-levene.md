@@ -8,11 +8,13 @@
 :::
 
 ::: {.qstep}
-**Levene's test** asks: "are the groups' spreads different?" Null hypothesis: the spreads are equal. So a small p-value says "unequal spreads."
+**Levene's test** (named after the statistician Howard Levene) asks: "are the groups' spreads different?" Null hypothesis: the spreads are equal. So a small p-value says "unequal spreads."
 
 ```{r n10_lev}
 car::leveneTest(help_intent ~ condition, data = survey)
 ```
+
+**Reading the code:** `help_intent ~ condition` means "willingness, split by condition." `car::` tells R to use `leveneTest()` from the **car** package.
 
 - **What R gives you:** F(`r car::leveneTest(help_intent ~ condition, data = survey)$Df[1]`, `r car::leveneTest(help_intent ~ condition, data = survey)$Df[2]`) = `r f(car::leveneTest(help_intent ~ condition, data = survey)[1, "F value"])`, p-value = `r f(car::leveneTest(help_intent ~ condition, data = survey)[1, "Pr(>F)"], 3)`.
 - **What this means:** no clear evidence that the two groups' spreads differ.
@@ -26,7 +28,7 @@ car::leveneTest(help_intent ~ condition, data = survey)
 :::
 
 ::: {.qstep}
-**Hartley's F~max~: the variance ratio.** Divide the largest group variance by the smallest:
+**Hartley's F~max~: the variance ratio.** Divide the largest group variance by the smallest. (The **variance** is the SD squared.) In the code, `tapply(..., var, na.rm = TRUE)` computes each group's variance while skipping missing answers:
 
 ```{r n10_fmax}
 v <- tapply(survey$help_intent, survey$condition, var, na.rm = TRUE)

@@ -9,6 +9,10 @@ Y <- as.matrix(md[, c("stigma_post", "mhl_post", "help_intent")])
 ```
 
 ::: {.qstep}
+**Where we're going.** Every test so far had **one** outcome. But the program might change several things at once: stigma, mental health knowledge and willingness to seek help. **MANOVA** (multivariate analysis of variance; "multivariate" = several outcome variables) compares groups on all of them **together**.
+
+**Think of it like…** judging a decathlete. You could compare athletes event by event, but some athletes are good all-rounders: no single event stands out, yet together they add up. MANOVA looks at the whole set at once.
+
 **When to use MANOVA:** when you have **several outcomes** that are conceptually related, and a theory about how groups differ on them.
 
 - **Why not separate ANOVAs?** Three ANOVAs at .05 give a much higher chance of at least one false alarm, and they ignore how the outcomes go together. MANOVA can detect a difference that lies in the **combination** of outcomes even when no single outcome shows it clearly.
@@ -16,6 +20,8 @@ Y <- as.matrix(md[, c("stigma_post", "mhl_post", "help_intent")])
 
 ::: {.qstep}
 **Similarities to ANOVA:** groups are compared; between-group spread is compared with within-group spread. **Differences:** the "spread" is now a set of **matrices**, because it includes how the outcomes **co-vary**:
+
+**Reading the code:** `Y` holds the three outcomes as columns; `cor(Y)` shows how they correlate with each other.
 
 ```{r n21_cor}
 round(cor(Y), 2)

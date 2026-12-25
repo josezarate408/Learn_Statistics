@@ -27,12 +27,6 @@ Chapter 8 introduced probability and distributions. Chapter 9 uses them to learn
 **Is the 0.42-point stigma gap between CRMHL and control students real, or luck?** We'll build every tool needed to answer that, and answer it.
 :::
 
-::: {.qwords}
-**New words on this page**
-
-- **Hypothesis:** A specific, testable claim, like 'the program lowers stigma'.
-:::
-
 ## Page 1: The truth is unknown
 
 :::: {.qpage}
@@ -336,6 +330,8 @@ Confidence intervals for means use the t distribution. Next: meet the t distribu
 ::: {.qstep}
 Every test turns your result into a **test statistic**: a result measured against its noise. Then it asks: **if nothing were going on, how often would luck give a statistic this big?** To answer, each statistic has its own **distribution**: the pile of values luck alone would produce.
 
+**Think of it like…** a "normal range" on a medical test. A doctor knows what values healthy people usually get; a result far outside that range stands out. Each distribution below is the "normal range" for a test statistic when nothing is going on, so we can see whether our result stands out.
+
 Three distributions cover almost every test in this book.
 :::
 
@@ -353,11 +349,12 @@ How they differ:
 - **t:** symmetric like the normal curve, but with **fatter tails** when samples are small, because the spread is estimated from the data. With large samples it's almost the normal curve. **Used for:** comparing one or two means, correlations and regression slopes.
 - **χ² (chi-square):** only positive values, skewed right. **Used for:** counts in categories (Chapter 20).
 - **F:** only positive values, skewed right; it's a ratio of two variances. **Used for:** comparing several means (ANOVA) and comparing models.
+- **Reading the graphs:** the higher a curve at some value, the more often luck alone produces that value. In the top panel, the grey dashed line is the normal curve; the t curves look like it but with more room in the tails.
 - **Degrees of freedom (df)** set each curve's exact shape. They come from the sample size and the number of groups.
 :::
 
 ::: {.qstep}
-**The p-value is a tail area.** Our real results, placed on their distributions:
+**The p-value is a tail area.** The **tail** is the thin end of a curve, far from the middle. The p-value is the share of the curve's area that lies beyond your result: the share of "luck-only" results that would be at least as extreme as yours. Our real results, placed on their distributions:
 
 - the stigma gap: t(562) = 7.24. **What this means:** far out in the tail, where luck almost never reaches, so p-value < .001.
 - seeking help by condition: χ²(1) = 13.33, also deep in the tail: p-value < .001.

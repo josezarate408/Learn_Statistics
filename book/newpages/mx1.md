@@ -12,6 +12,10 @@ l18 <- data.frame(id = factor(rep(w18$student_id, 3)), condition = rep(w18$condi
 ```
 
 ::: {.qstep}
+**Where we're going.** A **mixed design** mixes the two kinds of factor you've met: **between-groups** factors (different people in each group, Chapters 13–16) and **repeated-measures** (within-person) factors (the same people measured several times, Chapter 17).
+
+**Think of it like…** a weight-loss study: people are split into a diet group and a no-diet group (between), and everyone is weighed every month (within). The question is whether the two groups' weights **change differently** over time.
+
 **Our design:** 2 (condition: between) × 2 (family background: between) × 3 (time: within), for `r nrow(w18)` students with all three stigma scores.
 
 - **What this means:** each student is in **one** condition and **one** background group, but is measured at **all three** times.
@@ -21,7 +25,7 @@ l18 <- data.frame(id = factor(rep(w18$student_id, 3)), condition = rep(w18$condi
 ::: {.qstep}
 **Packages and procedure:** **afex** for the mixed ANOVA (with automatic sphericity correction), **emmeans** for follow-ups, **lme4**/**lmerTest** for the multilevel version. Procedure: long-format data → explore → fit → interpret from the highest interaction down → follow up → report.
 
-**Entering the data:** long format, one row per student per time, with the between factors repeated on each row:
+**Entering the data:** long format, one row per student per time, with the between factors repeated on each row (a student's condition doesn't change, so it appears on all three of their rows):
 
 ```{r n18_head}
 head(l18[order(l18$id), ], 6)
@@ -38,6 +42,7 @@ ggplot(l18, aes(time, stigma, colour = condition, group = condition)) +
   labs(x = NULL, y = "Mean stigma (1–5)", colour = NULL)
 ```
 
+- **Reading the graph:** one panel per family background; in each, one line per condition, joining the mean stigma at the three times.
 - **What this means:** in both background groups, CRMHL stigma drops after the program and stays lower, while control barely moves. The lines aren't parallel: a condition × time interaction is likely.
 :::
 ::::

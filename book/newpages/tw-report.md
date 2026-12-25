@@ -2,9 +2,9 @@
 
 :::: {.qpage}
 ::: {.qstep}
-**Robust factorial ANOVA.** If the residuals are badly non-normal or spreads differ a lot between cells:
+**Robust factorial ANOVA.** (Robust = trustworthy even when assumptions are bent; residuals = each student's distance from their cell's mean.) If the residuals are badly non-normal or spreads differ a lot between cells:
 
-- use **robust (HC3) standard errors**: `car::Anova(fit_lm, type = 2, white.adjust = "hc3")`;
+- use **robust (HC3) standard errors**, which don't assume equal spreads: `car::Anova(fit_lm, type = 2, white.adjust = "hc3")`;
 - compare **trimmed means** with the WRS2 package (`t2way()`);
 - or **bootstrap** the effects (Chapter 26).
 
@@ -24,7 +24,7 @@ car::Anova(fit_lm, type = 2, white.adjust = "hc3")
 :::
 
 ::: {.qstep}
-**Reporting a two-way ANOVA:**
+**Reporting a two-way ANOVA.** "Between-subjects" means each student is in only one cell:
 
 > A 2 (condition) × 2 (family background) between-subjects ANOVA on willingness to seek help showed a main effect of condition, *F*(1, `r tb$Df[4]`) = `r f(tb[["F value"]][1])`, *p* < .001, partial η² = `r nz(pes[1], 2)`, with CRMHL students more willing than control students. Neither the main effect of family background, *F*(1, `r tb$Df[4]`) = `r f(tb[["F value"]][2])`, *p* `r pf(tb[["Pr(>F)"]][2])`, nor the interaction, *F*(1, `r tb$Df[4]`) = `r f(tb[["F value"]][3])`, *p* `r pf(tb[["Pr(>F)"]][3])`, was significant. Simple effects showed the program raised willingness for both continuing-generation and first-generation students (both *p*s < .001).
 :::

@@ -4,7 +4,7 @@
 ::: {.qstep}
 **Packages:** **psych** (`fa()`, `fa.parallel()`, `KMO()`, `alpha()`, `omega()`) and **GPArotation** (for oblique rotations).
 
-**Factor extraction and rotation:**
+**Factor extraction and rotation.** In `fa()`, `nfactors = 3` asks for three factors (what parallel analysis suggested), `rotate = "oblimin"` lets the factors correlate, and `fm = "ml"` uses maximum likelihood. `print(..., cutoff = 0.3, sort = TRUE)` hides small loadings and sorts items by factor, so the pattern is easy to see:
 
 ```{r n22_fa}
 efa <- fa(att, nfactors = 3, rotate = "oblimin", fm = "ml")
@@ -13,7 +13,7 @@ print(efa$loadings, cutoff = 0.3, sort = TRUE)
 :::
 
 ::: {.qstep}
-**Reading the loadings** (loadings below .3 are hidden):
+**Reading the loadings** (loadings below .3 are hidden). The columns `ML1`, `ML2` and `ML3` are the three factors (R names them by method; their order doesn't matter). Each row is an item, and the numbers show how strongly it loads on each factor:
 
 - One factor gathers `stig1`–`stig4` → name it **Stigma**.
 - One gathers `open1`–`open3` with **positive** loadings and `open4` with a **negative** one → **Openness to help**. The negative loading is the reverse-worded item behaving correctly.
@@ -22,7 +22,7 @@ print(efa$loadings, cutoff = 0.3, sort = TRUE)
 :::
 
 ::: {.qstep}
-**Communalities and factor correlations:**
+**Communalities and factor correlations.** `efa$communality` holds each item's communality; `efa$Phi` (the Greek letter phi) holds the correlations between the factors:
 
 ```{r n22_comm}
 round(efa$communality, 2)
@@ -34,7 +34,7 @@ round(efa$Phi, 2)
 :::
 
 ::: {.qstep}
-**Factor scores** for each student, ready to use in other analyses:
+**Factor scores** for each student, ready to use in other analyses (each student's estimated position on each factor, in z-score units: 0 = average):
 
 ```{r n22_scores}
 head(round(efa$scores, 2), 3)

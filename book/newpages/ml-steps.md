@@ -2,7 +2,9 @@
 
 :::: {.qpage}
 ::: {.qstep}
-**Packages:** **lme4** (`lmer()`), **lmerTest** (p-values), **ggplot2**. **Entering the data:** long format, one row per student, with a school ID column. **Picturing the data:** each school's mean (Page 6 showed them).
+**Now we build a multilevel model in R, one step at a time**, checking at each step whether the new piece earns its place.
+
+**Packages:** **lme4** (`lmer()`, "linear mixed-effects regression"), **lmerTest** (adds p-values), **ggplot2**. **Entering the data:** long format, one row per student, with a school ID column. **Picturing the data:** each school's mean (Page 6 showed them).
 
 **Ignoring the data structure** first, for comparison:
 
@@ -15,7 +17,7 @@ round(coef(summary(lm(stigma_post ~ condition + stigma_pre, data = mld)))[2, ], 
 :::
 
 ::: {.qstep}
-**Assessing the need for a multilevel model:** compare an intercept-only regression with an intercept-only multilevel model:
+**Assessing the need for a multilevel model:** compare an intercept-only regression (no predictors, everyone gets the same prediction) with an intercept-only multilevel model (each school gets its own average). In `lmer()`, `(1 | school_id)` means "let the intercept (`1`) differ by school"; `REML = FALSE` uses ordinary maximum likelihood so the models can be compared:
 
 ```{r n27_need, message=FALSE}
 l0 <- lm(stigma_post ~ 1, data = mld)
@@ -27,7 +29,7 @@ anova(mm0, l0)
 :::
 
 ::: {.qstep}
-**Adding fixed effects, random slopes and an interaction**, one at a time:
+**Adding fixed effects, random slopes and an interaction**, one at a time. `(1 + pre_gm | school_id)` lets both the intercept **and** the effect of starting stigma differ by school (a random slope); `condition * pre_gm` adds their interaction. `anova()` compares the five models in order:
 
 ```{r n27_build, message=FALSE, warning=FALSE}
 mm1 <- lmer(stigma_post ~ condition + (1 | school_id), data = mld, REML = FALSE)

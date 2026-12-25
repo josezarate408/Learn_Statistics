@@ -35,11 +35,14 @@ Chapter 11 compared one sample with a fixed number. Chapter 12 compares two samp
 
 :::: {.qpage}
 ::: {.qstep}
+**Where we're going.** This chapter compares **two** groups or two time points: do CRMHL students differ from control students? Did students change from before to after the program?
+
 There are two ways to collect data for comparing two conditions:
 
 - **Independent design:** **different** people in each condition (CRMHL students vs control students).
 - **Repeated measures:** the **same** people in both conditions (each student's knowledge before **and** after).
 
+- **Think of it like…** testing two running shoes. You could give shoe A to one group of runners and shoe B to another (independent), or have every runner try both shoes (repeated measures). Trying both is fairer, because each runner is compared with themselves.
 - **Why it matters:** the two designs need different t-tests, and different error bars.
 :::
 
@@ -59,13 +62,14 @@ Warning: Removed 65 rows containing non-finite values
 
 
 
+- **Reading the graph:** each dot is a group's mean willingness; the line through it is the 95% confidence interval, the range where the group's true mean probably lies.
 - **What this means:** the CRMHL mean is higher, and the two intervals don't overlap.
 :::
 
 ::: {.qstep}
 **Sampling distributions and the standard error, again.** If the program did nothing, the difference between two sample means would still bounce around zero by luck. The spread of those luck-differences is the **standard error of the difference**.
 
-- **What this means:** it's the yardstick for "how big a difference does luck usually make?"
+- **What this means:** it's the yardstick for "how big a difference does luck usually make?" If luck usually makes differences of about 0.2 points, a difference of 1 point stands out; a difference of 0.1 doesn't.
 - **Why it helps:** every t-test is just **difference ÷ standard error of the difference**. The two designs only differ in how they measure that standard error.
 :::
 ::: {.qnext}
@@ -84,11 +88,11 @@ Two groups differ in this sample, but is it more than luck? Next: the logic of t
 1. Two samples give two means; they'll differ a little even if the program did nothing.
 2. Work out how much they'd usually differ by luck: the **standard error of the difference**.
 3. Divide the real difference by it: **t = difference ÷ standard error**.
-4. Look up how often luck alone gives a t that big (the t distribution, Chapter 9): the **p-value**.
+4. Look up how often luck alone gives a t that big. A t of 1 means the difference is the size luck typically makes; a t of 5 means five times that. Then look it up (the t distribution, Chapter 9): the **p-value**.
 :::
 
 ::: {.qstep}
-**The t-test as a general linear model.** Code the groups as 0 (control) and 1 (CRMHL) and fit a regression:
+**The t-test as a general linear model.** Here's a surprise that will save you a lot of learning later. Code the groups as 0 (control) and 1 (CRMHL) and fit a regression (Chapter 6). R does the 0/1 coding itself when the predictor is a category:
 
 
 
@@ -107,6 +111,7 @@ conditionCRMHL    0.594      0.109   5.447        0
 
 
 - **What this means:** the intercept (4.47) is the control mean. The slope (0.59) is the **difference** between the means, and its t value (5.45) is exactly the Student's t-test.
+- **Think of it like…** a Swiss Army knife: one tool that folds out into many. A **general linear model** is that tool, and the t-test is one of its blades.
 - **Why it helps:** t-tests, ANOVA and regression are all the **same model** (outcome = model + error). Learn it once and every later chapter is a variation.
 :::
 
@@ -239,12 +244,13 @@ The top of the equation is the **signal**: the difference between the two means.
 - **Bigger difference** → bigger t.
 - **More spread** within groups → bigger noise → smaller t.
 - **More people** → smaller noise → bigger t.
+- **Think of it like…** hearing a friend across a room. The difference is their voice (signal); the chatter around you is the noise. A louder voice or a quieter room makes them easier to hear.
 :::
 
 ::: {.qstep}
 **Two versions of the noise:**
 
-- **Student's t-test** pools the two groups' variances into one, so it **assumes equal spreads**. df = n~1~ + n~2~ − 2.
+- **Student's t-test** ("Student" was the pen name of William Gosset, who invented it while testing beer at the Guinness brewery) pools the two groups' variances into one, so it **assumes equal spreads**. df = n~1~ + n~2~ − 2.
 - **Welch's t-test** keeps each group's variance separate (the formula below) and adjusts the df. It's accurate whether or not the spreads are equal, which is why it's R's default.
 
 
@@ -293,6 +299,8 @@ mean in group control   mean in group CRMHL
 
 
 
+**Reading the code:** `help_intent ~ condition` compares willingness between the conditions. `var.equal = TRUE` switches to Student's version. Everything after `#` is a comment.
+
 - **What this means:** here the two versions agree (t = −5.45 vs −5.45), because the spreads are similar. When they're not, Welch is the one to trust.
 :::
 
@@ -307,6 +315,8 @@ $$t_{\text{Student}} = \frac{\bar{x}_1 - \bar{x}_2}{\sqrt{s_p^2\left(\dfrac{1}{n
 | $s_1^2, s_2^2$ | each group's variance | |
 | $n_1, n_2$ | each group's size | |
 | $s_p^2$ | the pooled variance: both groups' variances averaged, weighted by size | |
+
+**Reading the Welch formula in words:** the difference between the means, divided by the square root of (group 1's variance ÷ its size + group 2's variance ÷ its size).
 :::
 ::: {.qnext}
 The difference is real. Next: how **big** is it? Cohen's d answers in standard-deviation units.
@@ -531,6 +541,7 @@ Knowledge before and after the program, for the **same** 564 students, drawn wit
 
 
 
+- **Think of it like…** judging whether a diet worked by comparing the average weight of a room before and after. People's weights differ hugely from each other, so the room's average looks fuzzy. But if you compare each person with their own earlier weight, a small loss shows up clearly.
 - **The problem:** these error bars include the big differences **between** students (some just know more than others). But a repeated-measures test removes those, because each student is compared with themselves. So the bars look far more uncertain than the test really is.
 :::
 
@@ -541,6 +552,8 @@ Knowledge before and after the program, for the **same** 564 students, drawn wit
 2. **The grand mean:** everyone's average across both times (10.56).
 3. **The adjustment factor** for each student: grand mean − their own mean.
 4. **Adjusted values:** add the adjustment to each of that student's scores.
+
+**A tiny example:** suppose the grand mean is 10. A student who scored 6 before and 8 after has a personal mean of 7, so their adjustment is 10 − 7 = +3: their scores become 9 and 11. Their **change** (+2) is untouched; only their overall level moves to match everyone else's.
 
 
 
@@ -583,7 +596,7 @@ Next: what's inside the paired t-test value, and why it's usually more powerful.
 
 :::: {.qpage}
 ::: {.qstep}
-The dependent (paired) t-test turns two columns into one: each student's **difference** (after − before). Then it's a one-sample t-test asking whether the average difference is 0.
+**The key idea:** the dependent (paired) t-test turns two columns into one: each student's **difference** (after − before). Then it's a one-sample t-test asking whether the average difference is 0.
 
 - **Signal:** the mean difference, 1.45 questions.
 - **Noise:** the standard error of the differences = SD of the differences ÷ √n = 2.33 ÷ √564 = 0.098.
@@ -614,6 +627,8 @@ mean difference
 ```
 
 
+
+**Reading the code:** the first two arguments are the after and before scores; `paired = TRUE` tells R to pair each student's two scores rather than treat them as separate groups. In the output, `mean difference` (or `mean of the differences`) is the average change.
 
 - **What this means:** knowledge rose by about 1.4 questions, and a rise that big would essentially never happen by luck (p-value < .001).
 - **Why the differences matter:** students who knew a lot before tended to know a lot after (r = 0.77), so their differences vary much less than their raw scores do. Less noise → a more sensitive test.
@@ -646,6 +661,8 @@ c(paired = unname(t.test(both$mhl_post, both$mhl_pre, paired = TRUE)$statistic),
 ```
 
 
+
+**Reading the code:** it runs both tests on the same data and keeps only each test's t value (`$statistic`); `unname()` just tidies the labels. The `c()` puts the two numbers side by side.
 
 - **What this means:** the same data give t = 14.7 with the right test but only 7.3 with the wrong one. Ignoring the pairing throws away the fact that each student is their own comparison.
 - **The rule:** let the **design** choose the test, never the result.

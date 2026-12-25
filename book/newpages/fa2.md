@@ -11,7 +11,9 @@
 :::
 
 ::: {.qstep}
-**Factor extraction: eigenvalues and the scree plot.** How many factors to keep?
+**Factor extraction: eigenvalues and the scree plot.** How many factors to keep? ("Extraction" just means pulling the factors out of the correlations.)
+
+**Reading the code:** `cor(att)` correlates all 12 items; `eigen(...)$values` gets the eigenvalues, one per possible factor; the rest plots them in order, with a dashed line at 1.
 
 ```{r n22_scree, fig.height=2.8}
 ev <- eigen(cor(att))$values
@@ -20,7 +22,7 @@ ggplot(data.frame(k = 1:12, ev = ev), aes(k, ev)) + geom_line(colour = blue) + g
 ```
 
 - **Kaiser's rule:** keep factors with eigenvalues above 1 (here 3). Simple, but often keeps too many.
-- **The scree plot:** keep the factors before the curve flattens (the "elbow", after factor 3).
+- **The scree plot** ("scree" is the rubble at the bottom of a cliff): keep the factors before the curve flattens (the "elbow", after factor 3).
 - **Parallel analysis** (best practice): keep factors whose eigenvalues beat those from random data. `fa.parallel(att, fa = "fa")` suggests `r set.seed(1); suppressMessages(fa.parallel(att, fm = "ml", fa = "fa", plot = FALSE))$nfact` factors.
 :::
 

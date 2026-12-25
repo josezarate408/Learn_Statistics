@@ -47,7 +47,7 @@ Every graph has the same parts, whatever it shows:
 - **Labels:** axis titles, a title, a legend.
 - **The look:** background, gridlines, fonts.
 
-**ggplot2** lets you build a graph by adding these parts one at a time.
+**ggplot2** is an R **package** (an add-on toolkit) for making graphs. It lets you build a graph by adding these parts one at a time. The "gg" stands for "grammar of graphics": the idea that every graph is made of the same building blocks, the way every sentence is made of nouns and verbs.
 :::
 
 ::: {.qstep}
@@ -57,18 +57,24 @@ Think of it like making a **sandwich**: the bread first (the data and the axes),
 ggplot(survey, aes(x = stigma_post, y = help_intent))
 ```
 
-- **What this means:** just the bread. R knows the data and the axes, but nothing is drawn yet.
+**Reading the code, piece by piece:**
+
+- `ggplot(...)` starts a new graph.
+- `survey` is the data: our table with one row per student.
+- `aes(...)` stands for **aesthetics**: it says which columns go where. Here `x = stigma_post` puts each student's stigma score (after the program) along the bottom, and `y = help_intent` puts their willingness to seek help up the side.
+
+- **What this means:** just the bread. R knows the data and the axes, but nothing is drawn yet: we haven't told it **what shape** to draw.
 :::
 
 ::: {.qstep}
-Add the filling: a layer of points.
+Add the filling: a layer of points. `geom_point()` means "draw one dot per student." **Geom** is short for geometric object: the shape used to show the data.
 
 ```{r n04_build2, fig.height=2.6}
 ggplot(survey, aes(x = stigma_post, y = help_intent)) +
   geom_point()
 ```
 
-Add the toppings: labels.
+Add the toppings: labels. `labs()` sets the axis titles, so readers know what each axis measures and on what scale (stigma runs from 1 to 5, willingness from 1 to 7).
 
 ```{r n04_build3, fig.height=2.6}
 ggplot(survey, aes(x = stigma_post, y = help_intent)) +
@@ -115,6 +121,7 @@ A **geom** (geometric object) is the **shape** that shows your data. Pick it by 
 | a trend | `geom_smooth()`: a fitted line |
 
 - **What this means:** the geom is the "type" of graph. Swap the geom and the same data become a different picture.
+- **Think of it like…** choosing a container for leftovers: a jar for soup, a box for pizza. The food (the data) is the same; the container (the geom) has to fit it.
 :::
 
 ::: {.qstep}
@@ -125,7 +132,9 @@ ggplot(survey, aes(x = stigma_post, y = help_intent, colour = condition)) +
   geom_point()
 ```
 
-- **What this means:** `colour = condition` tells R to color each dot by its student's condition, and to add a legend.
+**Reading the code:** it's the scatterplot from the last page, with one addition inside `aes()`: `colour = condition`. (R accepts both the British spelling `colour` and the American `color`.)
+
+- **What this means:** `colour = condition` tells R to color each dot by its student's condition (control or CRMHL), and to add a **legend**, the little key that says which color is which.
 - **Why it helps:** one more column of information, shown without another graph.
 :::
 
@@ -140,6 +149,7 @@ ggplot(survey, aes(x = stigma_post, y = help_intent)) +
   geom_point(colour = "#2f86b8", size = 2)
 ```
 
+- **Reading the code:** `"#2f86b8"` is a **hex code**, a precise way to name a color (this one is a medium blue); plain names like `"blue"` work too. `size = 2` makes every dot a bit bigger than the default.
 - **Watch out:** writing `aes(colour = "blue")` makes R treat "blue" as a category name, so you get a legend that says "blue" and dots that are red.
 :::
 ::: {.qnext}
@@ -150,6 +160,12 @@ You can pick a shape and map variables onto it. Next: the full ggplot() recipe, 
 <details class="check"><summary>You want every bar in a histogram to be orange. Inside or outside aes()?</summary><div>Outside: <code>geom_histogram(fill = "orange")</code>. Inside <code>aes()</code> is only for colors that depend on a column.</div></details>
 
 ## Page 3: The anatomy of the ggplot() function, and stats
+
+::: {.qwords}
+**New words on this page**
+
+- **Histogram:** A bar graph showing how many values fall in each range.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -162,6 +178,7 @@ ggplot(DATA, aes(x = COLUMN, y = COLUMN)) +   # the bread: data and axes
   THEME()                                     # the look (optional)
 ```
 
+- **Reading the template:** the lines starting with `#` after the code are **comments**: notes for humans that R ignores. `THEME()` is optional, so many graphs stop after the labels.
 - **What this means:** you only ever fill in the capital-letter blanks. Learn the template once and you can make any graph in this chapter.
 :::
 
@@ -172,6 +189,11 @@ You can **save** a graph in an object and keep adding to it:
 p <- ggplot(survey, aes(x = sleep_hrs))
 p + geom_histogram(binwidth = 0.5, fill = "#2f86b8", colour = "white")
 ```
+
+**Reading the code:**
+
+- `p <- ggplot(...)` stores the base of the graph in an object called `p`. The arrow `<-` means "store this under this name" (Chapter 0.2).
+- `p + geom_histogram(...)` takes that base and adds a histogram layer. `binwidth = 0.5` makes each bar cover half an hour of sleep; `fill` sets the inside color of the bars and `colour` their outline.
 
 - **Why it helps:** you can try different layers on the same base without retyping it.
 :::
@@ -189,7 +211,7 @@ p + geom_histogram(binwidth = 0.5, fill = "#2f86b8", colour = "white")
 :::
 
 ::: {.qstep}
-For example, `stat_summary()` draws each condition's average willingness straight from the raw data:
+For example, `stat_summary()` draws each condition's average willingness straight from the raw data. In the code, `fun = mean` says which summary to calculate (the mean), `geom = "point"` says to draw it as a dot, and `size = 4` makes the dot big:
 
 ```{r n04_stat, fig.height=2.6}
 ggplot(survey, aes(x = condition, y = help_intent)) +
@@ -220,7 +242,8 @@ ggplot(survey, aes(x = stigma_post, y = help_intent)) + geom_point()
 ```
 
 - **What this means:** one dot might be 1 student or 20. You can't tell.
-- **The problem:** the graph hides where most students are. This is **overplotting**.
+- **The problem:** the graph hides where most students are. This is **overplotting** ("over" + "plotting": points plotted over each other).
+- **Think of it like…** a photo of a crowd taken from straight above: you see the tops of the front row's heads, and everyone standing behind them disappears.
 :::
 
 ::: {.qstep}
@@ -230,6 +253,8 @@ Three fixes, often used together:
 ggplot(survey, aes(x = stigma_post, y = help_intent)) +
   geom_jitter(width = 0.1, height = 0.15, alpha = 0.35, size = 1.5)
 ```
+
+**Reading the code:** `geom_jitter()` replaces `geom_point()`. `width = 0.1` and `height = 0.15` set how far (at most) each dot may be nudged left–right and up–down, in the units of each axis. `alpha = 0.35` makes the dots 35% solid (65% see-through).
 
 - **Jitter** (`geom_jitter()`): nudges each dot a tiny random distance so stacked dots spread out.
 - **Transparency** (`alpha =`, from 0 to 1): see-through dots, so piles look darker.
@@ -249,6 +274,12 @@ Clear dots make honest plots. Next: how to save a graph for a paper, and how all
 
 ## Page 5: Saving graphs, and putting it all together
 
+::: {.qwords}
+**New words on this page**
+
+- **Boxplot:** A graph showing the median, the middle half of the data (the box) and any outliers.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
 **Saving.** `ggsave()` saves the last graph you drew:
@@ -257,7 +288,8 @@ Clear dots make honest plots. Next: how to save a graph for a paper, and how all
 ggsave("output/stigma_by_condition.png", width = 6, height = 4, dpi = 300)
 ```
 
-- **What each part means:** the file name (its ending picks the format), the size in inches, and the sharpness (`dpi`, 300 for print).
+- **What each part means:** the file name (its ending picks the format: `.png` makes a PNG image), the size in inches, and the sharpness (`dpi`, "dots per inch": 300 for print). `output/` is a folder inside your project; R saves the file there.
+- **Why the code has no `{r}`:** the grey box shows code without running it here, because saving files isn't needed to read this page.
 - **Which format?** PNG for documents and slides; PDF or SVG stay sharp at any size, which journals often want.
 :::
 
@@ -284,7 +316,14 @@ ggplot(survey, aes(x = condition, y = help_intent)) +
   theme_minimal()
 ```
 
-- **What this means:** the CRMHL box sits higher, so the typical CRMHL student is more willing to seek help.
+**Reading the new pieces of code:**
+
+- `outlier.shape = NA` tells the boxplot not to draw its own outlier dots, because the jittered dots already show every student (`NA` means "nothing").
+- `fill = "#e8f3fa"` colors the inside of the boxes a pale blue.
+- `x = NULL` removes the bottom axis title, since "control" and "CRMHL" already say what the groups are.
+- `theme_minimal()` swaps the grey background for a clean white one.
+
+- **What this means:** the CRMHL box sits higher, so the typical CRMHL student is more willing to seek help. (The line in the middle of each box is the **median**: half the students in that group score above it.)
 - **Why the title helps:** it states the **finding**, not just the variable names.
 :::
 ::: {.qnext}
@@ -296,6 +335,12 @@ You have the whole toolkit. Now we use it, starting with the graph for **two** n
 
 ## Page 6: Graphing relationships: the scatterplot
 
+::: {.qwords}
+**New words on this page**
+
+- **Standard error (SE):** How much an estimate would wobble from sample to sample: its typical error.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
 **Simple scatterplot.** One dot per student: stigma across, willingness up.
@@ -306,6 +351,7 @@ ggplot(survey, aes(x = stigma_post, y = help_intent)) +
   labs(x = "Stigma (1–5)", y = "Willingness (1–7)")
 ```
 
+- **How to read a scatterplot:** each dot is one student. Find a dot, look straight down to read their stigma score, then straight left to read their willingness.
 - **What this means:** the cloud slopes downhill. Students with more stigma tend to be less willing to seek help.
 - **Why it helps:** you see the direction, the strength and any odd students in one glance.
 :::
@@ -320,7 +366,7 @@ ggplot(survey, aes(x = stigma_post, y = help_intent)) +
   labs(x = "Stigma (1–5)", y = "Willingness (1–7)")
 ```
 
-- **What this means:** `method = "lm"` draws the **straight** best-fit line (Chapter 6). The grey band shows its uncertainty: narrow where there are lots of students, wider at the ends.
+- **What this means:** `method = "lm"` draws the **straight** best-fit line ("lm" stands for "linear model"; Chapter 6 explains how the line is chosen). The grey band shows its uncertainty: narrow where there are lots of students, wider at the ends.
 - **Tip:** leave out `method = "lm"` and R draws a flexible curve instead, which is useful for checking whether a straight line is fair.
 :::
 
@@ -335,6 +381,8 @@ ggplot(survey, aes(x = stigma_post, y = help_intent, colour = condition)) +
   labs(x = "Stigma (1–5)", y = "Willingness (1–7)", colour = NULL)
 ```
 
+**Reading the new pieces of code:** `se = FALSE` hides the grey uncertainty bands so the two lines are easier to compare (se = standard error). `linewidth = 1.2` makes the lines thicker. `scale_colour_manual()` picks the colors yourself instead of using R's defaults: grey for control, blue for CRMHL. `colour = NULL` inside `labs()` removes the legend's title.
+
 - **What this means:** two roughly parallel lines, with CRMHL higher. At **any** stigma level, CRMHL students tend to be more willing.
 - **Why it helps:** you can see whether a relationship is the same in every group, or different.
 :::
@@ -347,15 +395,13 @@ Scatterplots show how two numbers relate. Next: graphs for **one** number at a t
 
 ## Page 7: Histograms: a good way to spot obvious problems
 
-::: {.qwords}
-**New words on this page**
-
-- **Histogram:** A bar graph showing how many values fall in each range.
-:::
-
 :::: {.qpage}
 ::: {.qstep}
-A **histogram** drops values into bins and counts how many fall in each:
+A **histogram** drops values into **bins** (ranges, like "7 to 7.5 hours") and counts how many students fall in each. Each bar's height is that count.
+
+**Think of it like…** sorting mail into pigeonholes: each slot holds one range of values, and the tallest pile shows where most values are.
+
+In the code, `binwidth = 0.5` makes each bin half an hour wide, `fill` colors the bars and `colour = "white"` draws thin white gaps between them so the bars are easy to tell apart:
 
 ```{r n04_h1, fig.height=2.6}
 ggplot(survey, aes(x = sleep_hrs)) +
@@ -380,6 +426,8 @@ ggplot(raw, aes(x = sleep)) +
   labs(x = "Hours of sleep (raw file)", y = "Students")
 ```
 
+**Reading the code:** the first line reads the raw (messy) survey file; `colClasses = "character"` reads every column as text, and `[-(1:2), ]` drops the first two rows, which hold question wording rather than answers. The second line turns the sleep answers into numbers (`as.numeric()`); answers that aren't numbers, like "about 8", become missing, and `suppressWarnings()` stops R from complaining about them.
+
 - **What this means:** a lonely bar near **71 hours** and another near **25**. Nobody sleeps that long in a night: those are typos or wrong units.
 - **Why it helps:** one picture catches mistakes a table of averages would hide. Always draw a histogram of every number variable **before** analyzing it.
 :::
@@ -398,12 +446,6 @@ A histogram shows one variable's shape. Next: the boxplot, which squeezes that s
 <details class="check"><summary>A histogram of age shows a bar at 150. What should you do?</summary><div>Treat it as a data error: check the original record and fix it or mark it missing before any analysis.</div></details>
 
 ## Page 8: Boxplots (box-whisker diagrams)
-
-::: {.qwords}
-**New words on this page**
-
-- **Boxplot:** A graph showing the median, the middle half of the data (the box) and any outliers.
-:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -450,7 +492,8 @@ ggplot(survey, aes(x = sleep_hrs)) +
   labs(x = "Hours of sleep", y = "Density")
 ```
 
-- **What this means:** high parts of the curve = common values; low parts = rare ones. The total area under the curve is 1 (100% of students).
+- **What this means:** high parts of the curve = common values; low parts = rare ones. The total area under the curve is 1 (100% of students), so the area over any stretch of the x-axis is the share of students in that range.
+- **Think of it like…** pouring sand over the histogram's bars and letting it settle into a smooth hill: the bumps disappear but the overall shape stays.
 - **Why it helps:** it shows the shape without the jaggedness that bins create.
 :::
 
@@ -463,6 +506,8 @@ ggplot(survey, aes(x = stigma_post, fill = condition)) +
   scale_fill_manual(values = c(control = "#9aa5b1", CRMHL = "#2f86b8")) +
   labs(x = "Stigma after the program (1–5)", y = "Density", fill = NULL)
 ```
+
+**Reading the code:** `fill = condition` inside `aes()` draws one curve per condition, each filled with its own color. `alpha = 0.45` makes them see-through so you can see where they overlap. `adjust = 1.5` makes the curves a little smoother than R's default.
 
 - **What this means:** the CRMHL curve sits further left: lower stigma. But the curves **overlap a lot**, so many control students have less stigma than many CRMHL students.
 - **Why it helps:** it shows a group difference **and** how much individuals overlap, which a bar of two means can't.
@@ -484,6 +529,7 @@ We've seen each group's whole spread. Next: graphs of group **means**, with erro
 **New words on this page**
 
 - **Confidence interval (CI):** A range of believable values for the true answer, usually 95%.
+- **Long format:** A data layout with one row per measurement (so a student measured 3 times gets 3 rows).
 :::
 
 :::: {.qpage}
@@ -498,7 +544,10 @@ ggplot(survey, aes(x = condition, y = help_intent, fill = condition)) +
   labs(x = NULL, y = "Mean willingness (1–7)")
 ```
 
+**Reading the code:** there are two `stat_summary()` layers. The first calculates each group's mean (`fun = mean`) and draws it as a bar. The second uses `mean_cl_normal` (the mean with its confidence limits, based on the normal curve) and draws those limits as an error bar. `guide = "none"` hides the legend, since the x-axis already names the groups.
+
 - **What this means:** CRMHL's mean is higher, and the two error bars don't overlap, a hint the difference is real.
+- **Think of it like…** a weather forecast that says "around 70°F, give or take 3." The bar is the best guess; the error bar is the "give or take." 
 - **Why it helps:** the error bar shows **how sure** we are about each mean.
 :::
 
@@ -522,6 +571,8 @@ ggplot(long, aes(x = time, y = stigma, colour = condition, group = condition)) +
   scale_colour_manual(values = c(control = "#9aa5b1", CRMHL = "#2f86b8")) +
   labs(x = NULL, y = "Mean stigma (1–5)", colour = NULL)
 ```
+
+**Reading the code:** most of it reshapes the data. `merge()` joins the main survey to the follow-up file by student ID, so each student's three stigma scores sit in one row. `data.frame(...)` then stacks those scores into **long format**: one row per student per time point, with a `time` column saying which. `factor(..., levels = ...)` puts the times in the right order (otherwise R sorts them alphabetically). In the graph, `group = condition` tells ggplot which points to join with a line, and `"pointrange"` draws each mean as a dot with its confidence interval.
 
 - **What this means:** CRMHL stigma dropped after the program and stayed lower; control barely moved.
 - **Why lines help:** the slope of each line shows **change**, and lines that aren't parallel show that groups changed differently (Chapter 17).
@@ -586,13 +637,15 @@ base <- ggplot(survey, aes(x = condition, y = help_intent)) + geom_boxplot(fill 
   (base + theme_classic() + ggtitle("theme_classic()")) + (base + theme_bw() + ggtitle("theme_bw()"))
 ```
 
+**Reading the code:** `base` stores one boxplot; each of the four copies adds a different theme and a title (`ggtitle()`). The `+` signs between the four copies come from the **patchwork** package, which places graphs side by side.
+
 - **What this means:** same graph, four looks. `theme_classic()` (white background, no gridlines) is close to APA style.
 :::
 
 ::: {.qstep}
 **Options** you'll use most:
 
-- **Labels:** `labs(x = , y = , title = , colour = )`. Always include units.
+- **Labels:** `labs(x = , y = , title = , colour = )`. Always include units (like "hours" or "1–7").
 - **Colors:** `scale_colour_manual(values = c(...))` and `scale_fill_manual()`.
 - **Axis range:** `coord_cartesian(ylim = c(1, 7))` zooms without dropping data.
 - **Small multiples:** `facet_wrap(~ grade)` draws one panel per grade.

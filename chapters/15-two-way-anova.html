@@ -204,7 +204,7 @@ There’s an interaction: the effect of one factor depends on the level of the o
 <h2 id="page-3-factorial-anova-as-regression"><span class="secno">15.3</span> Page 3: Factorial ANOVA as regression<a class="hlink" href="#page-3-factorial-anova-as-regression" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p><strong>Factorial designs.</strong> Crossing two factors makes every combination a <strong>cell</strong>: 2 conditions × 2 backgrounds = 4 cells. Here, every student is in exactly one cell, so it’s an <strong>independent factorial design</strong>.</p>
+<p><strong>Factorial designs.</strong> A <strong>factor</strong> is a grouping variable, like condition (control or CRMHL) or family background (continuing-gen or first-gen). Crossing two factors makes every combination a <strong>cell</strong>: 2 conditions × 2 backgrounds = 4 cells. Here, every student is in exactly one cell, so it’s an <strong>independent factorial design</strong>.</p>
 </div>
 <div class="qstep">
 <p><strong>An example with two independent variables.</strong> Code each factor as 0/1 and add a third column: their <strong>product</strong>, the <strong>interaction term</strong>.</p>
@@ -245,6 +245,9 @@ There’s an interaction: the effect of one factor depends on the level of the o
 </tbody>
 </table>
 <p>willingness = b<sub>0</sub> + b<sub>1</sub>A + b<sub>2</sub>B + b<sub>3</sub>(A × B) + error</p>
+<ul>
+<li><strong>Why a product?</strong> A × B is 1 only for students who are <strong>both</strong> in CRMHL <strong>and</strong> first-gen. Its <span class="gl" tabindex="0" role="button" data-t="Coefficient" data-d="A number in a model that tells how much one predictor changes the prediction (b).">coefficient</span> captures anything special about that combination: the extra boost (or shortfall) that the two factors don’t explain separately.</li>
+</ul>
 </div>
 <div class="qstep">
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">coef</span>(<span class="fu">lm</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg, <span class="at">data =</span> survey)), <span class="dv">3</span>)</span></code></pre></div>
@@ -252,6 +255,7 @@ There’s an interaction: the effect of one factor depends on the level of the o
                      4.333                      0.667 
                fgfirst-gen conditionCRMHL:fgfirst-gen 
                      0.267                     -0.159 </code></pre>
+<p><strong>Reading the code:</strong> <code>condition * fg</code> means “condition, family background <strong>and</strong> their interaction” (<code>fg</code> is our family-background factor). <code>coef()</code> prints the four coefficients.</p>
 <ul>
 <li><strong>b<sub>0</sub></strong> (<span class="gl" tabindex="0" role="button" data-t="Intercept" data-d="The predicted outcome when every predictor is 0: where the line starts.">intercept</span>): the control, continuing-gen mean.</li>
 <li><strong>b<sub>1</sub></strong> (<code>conditionCRMHL</code>): the program effect <strong>for continuing-gen students</strong>.</li>
@@ -269,12 +273,13 @@ There’s an interaction: the effect of one factor depends on the level of the o
 In the regression version of a 2 × 2 ANOVA, which coefficient tests the interaction?
 </summary>
 <div>
-The <span class="gl" tabindex="0" role="button" data-t="Coefficient" data-d="A number in a model that tells how much one predictor changes the prediction (b).">coefficient</span> for the product term (A × B).
+The coefficient for the product term (A × B).
 </div>
 </details>
 <h2 id="page-4-two-way-anova-behind-the-scenes"><span class="secno">15.4</span> Page 4: Two-way ANOVA: behind the scenes<a class="hlink" href="#page-4-two-way-anova-behind-the-scenes" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
+<p><strong>A page about what happens inside.</strong> Like one-way ANOVA (Chapter 13), a two-way ANOVA splits all the differences between students into pieces, one for each question. We’ll use a tiny made-up example so you can see the pieces clearly.</p>
 <p>A small example: 16 students, tutoring (no/yes) × prior achievement (low/high), 4 per cell. Cell means: low/no 50, low/yes 60, high/no 70, high/yes 90.</p>
 <p><strong>Total sum of squares (SS<sub>T</sub>):</strong> every score’s squared distance from the grand mean (67.5): <strong>3532</strong>. <strong>What this means:</strong> all the spread there is to explain.</p>
 </div>
@@ -283,12 +288,13 @@ The <span class="gl" tabindex="0" role="button" data-t="Coefficient" data-d="A n
 <ul>
 <li><strong>SS<sub>A</sub> (tutoring):</strong> how far the tutoring means are from the grand mean: 900.</li>
 <li><strong>SS<sub>B</sub> (prior):</strong> how far the prior-achievement means are: 2500.</li>
-<li><strong>SS<sub>A×B</sub> (interaction):</strong> whatever cell differences are left after the two main effects: 100.</li>
+<li><strong>SS<sub>A×B</sub> (interaction):</strong> whatever cell differences are left after the two main effects (the part that only makes sense by looking at the <strong>combination</strong> of the two factors): 100.</li>
 </ul>
 </div>
 <div class="qstep">
 <p><strong>The residual sum of squares (SS<sub>R</sub>):</strong> each student’s distance from their <strong>own cell’s</strong> mean: 32. <strong>What this means:</strong> differences the model can’t explain.</p>
-<p><strong>The F-ratios:</strong> divide each SS by its df to get a <span class="gl" tabindex="0" role="button" data-t="Mean square (MS)" data-d="A sum of squares divided by its degrees of freedom: an average amount of spread.">mean square</span>, then divide by the <span class="gl" tabindex="0" role="button" data-t="Residual" data-d="A prediction error: a person&#x27;s actual score minus the score the model predicted.">residual</span> mean square:</p>
+<p><strong>Think of it like…</strong> splitting a restaurant bill. The total (SS<sub>T</sub>) is divided into what each person ordered (each effect) plus a leftover tip that nobody claims (the <span class="gl" tabindex="0" role="button" data-t="Residual" data-d="A prediction error: a person&#x27;s actual score minus the score the model predicted.">residual</span>).</p>
+<p><strong>The F-ratios:</strong> divide each SS by its df (<span class="gl" tabindex="0" role="button" data-t="Degrees of freedom (df)" data-d="Roughly, how much independent information a test has, set by the sample size and number of groups.">degrees of freedom</span>) to get a <span class="gl" tabindex="0" role="button" data-t="Mean square (MS)" data-d="A sum of squares divided by its degrees of freedom: an average amount of spread.">mean square</span>, an average amount of spread, then divide by the residual mean square:</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">aov</span>(score <span class="sc">~</span> tutoring <span class="sc">*</span> prior, <span class="at">data =</span> toy2))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>               Df Sum Sq Mean Sq F value   Pr(&gt;F)    
 tutoring        1    900   900.0   337.5 3.75e-10 ***
@@ -364,7 +370,7 @@ In a 3 × 2 design, how many degrees of freedom does the interaction have?
 </ol>
 </div>
 <div class="qstep">
-<p><strong>Exploring the data:</strong></p>
+<p><strong>Exploring the data.</strong> <code>with(survey, ...)</code> lets us name columns without writing <code>survey$</code> each time. <code>tapply(help_intent, list(condition, fg), mean, na.rm = TRUE)</code> makes a table of mean willingness for each cell; <code>table(condition, fg)</code> counts students in each cell:</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(survey, <span class="fu">tapply</span>(help_intent, <span class="fu">list</span>(condition, fg), mean, <span class="at">na.rm =</span> <span class="cn">TRUE</span>))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>        continuing-gen first-gen
 control       4.333333  4.600000
@@ -379,7 +385,7 @@ condition continuing-gen first-gen
 </ul>
 </div>
 <div class="qstep">
-<p><strong>Choosing contrasts and sums of squares.</strong> With unequal cells, the order of factors changes R’s default (Type I) results. Two safe options:</p>
+<p><strong>Choosing contrasts and sums of squares.</strong> This is a technical point, so here’s the gist: when cells have different numbers of students, the two factors overlap a little, and there’s more than one way to split the spread between them. The “type” of sums of squares is which way you choose. With unequal cells, the order of factors changes R’s default (Type I) results. Two safe options:</p>
 <ul>
 <li><strong>Type II</strong> (<code>car::Anova(fit, type = 2)</code>): tests each main effect after the other, assuming no interaction. Good when the interaction isn’t <span class="gl" tabindex="0" role="button" data-t="Statistically significant" data-d="The p-value is below the cut-off (usually .05), so luck alone is an unlikely explanation. It doesn&#x27;t mean big or important.">significant</span>.</li>
 <li><strong>Type III</strong> (<code>car::Anova(fit, type = 3)</code>): tests each effect after <strong>all</strong> others; requires <strong>sum-to-zero contrasts</strong>, set with <code>options(contrasts = c("contr.sum", "contr.poly"))</code>.</li>
@@ -636,7 +642,7 @@ A simple effects analysis: the effect of A within each level of B.
 <h2 id="page-9-interpreting-interaction-graphs"><span class="secno">15.9</span> Page 9: Interpreting interaction graphs<a class="hlink" href="#page-9-interpreting-interaction-graphs" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p>An <strong>interaction graph</strong> puts one factor on the x-axis and draws a separate line for each level of the other. The key is whether the lines are <strong>parallel</strong>.</p>
+<p><strong>Why graphs?</strong> Interactions are much easier to see than to read from a table. An <strong>interaction graph</strong> puts one factor on the x-axis and draws a separate line for each <strong>level</strong> (group) of the other. The key is whether the lines are <strong>parallel</strong>.</p>
 <p><img loading="lazy" src="../figures/ch15-n14_patterns-1.png" /></p>
 </div>
 <div class="qstep">
@@ -646,6 +652,7 @@ A simple effects analysis: the effect of A within each level of B.
 <li><strong>B, same direction, different steepness:</strong> the program helps both, but one group more. An interaction (<strong>ordinal</strong>).</li>
 <li><strong>C, lines cross:</strong> the program helps one group and hurts the other. A <strong>crossover</strong> (disordinal) interaction. Here the main effects alone would be badly misleading.</li>
 <li><strong>D, one flat line:</strong> the program helps only one group.</li>
+<li><strong>Think of it like…</strong> sunscreen and skin type. If sunscreen cuts sunburn by the same amount for everyone, the lines are parallel. If it helps fair-skinned people much more, the lines spread apart: the effect of sunscreen <strong>depends on</strong> skin type.</li>
 </ul>
 </div>
 <div class="qstep">
@@ -655,6 +662,7 @@ A simple effects analysis: the effect of A within each level of B.
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_summary</span>(<span class="at">fun.data =</span> mean_cl_normal, <span class="at">geom =</span> <span class="st">&quot;pointrange&quot;</span>, <span class="at">position =</span> <span class="fu">position_dodge</span>(<span class="fl">0.1</span>)) <span class="sc">+</span></span>
 <span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(blue, orange)) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Mean willingness&quot;</span>, <span class="at">colour =</span> <span class="cn">NULL</span>)</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch15-n14_plot-1.png" /></p>
+<p><strong>Reading the code:</strong> <code>colour = fg, group = fg</code> draws one line per family background. The first <code>stat_summary()</code> joins the means with lines; the second adds each mean’s <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span>, and <code>position_dodge(0.1)</code> nudges the two groups’ bars sideways so they don’t hide each other.</p>
 <ul>
 <li><strong>What this means:</strong> close to pattern A: nearly parallel lines, matching the non-significant interaction.</li>
 <li><strong>Watch out:</strong> judge interactions with the test, not just the picture; lines that look a little apart can easily be luck.</li>
@@ -675,9 +683,9 @@ A crossover (disordinal) interaction: the effect reverses between groups, so the
 <h2 id="page-10-robust-factorial-anova-effect-sizes-and-reporting"><span class="secno">15.10</span> Page 10: Robust factorial ANOVA, effect sizes and reporting<a class="hlink" href="#page-10-robust-factorial-anova-effect-sizes-and-reporting" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p><strong>Robust factorial ANOVA.</strong> If the residuals are badly non-normal or spreads differ a lot between cells:</p>
+<p><strong>Robust factorial ANOVA.</strong> (Robust = trustworthy even when <span class="gl" tabindex="0" role="button" data-t="Assumption" data-d="A condition a test needs to be true (like roughly normal data) for its p-value to be trustworthy.">assumptions</span> are bent; residuals = each student’s distance from their cell’s mean.) If the residuals are badly non-normal or spreads differ a lot between cells:</p>
 <ul>
-<li>use <strong>robust (HC3) standard errors</strong>: <code>car::Anova(fit_lm, type = 2, white.adjust = "hc3")</code>;</li>
+<li>use <strong>robust (HC3) standard errors</strong>, which don’t assume equal spreads: <code>car::Anova(fit_lm, type = 2, white.adjust = "hc3")</code>;</li>
 <li>compare <strong>trimmed means</strong> with the WRS2 package (<code>t2way()</code>);</li>
 <li>or <strong>bootstrap</strong> the effects (Chapter 26).</li>
 </ul>
@@ -707,9 +715,9 @@ Signif. codes:
 </ul>
 </div>
 <div class="qstep">
-<p><strong>Reporting a two-way ANOVA:</strong></p>
+<p><strong>Reporting a two-way ANOVA.</strong> “<span class="gl" tabindex="0" role="button" data-t="Between-groups" data-d="About differences between separate groups: a design with different people in each group, or (in ANOVA) the spread between the group means.">Between-subjects</span>” means each student is in only one cell:</p>
 <blockquote>
-<p>A 2 (condition) × 2 (family background) <span class="gl" tabindex="0" role="button" data-t="Between-groups" data-d="About differences between separate groups: a design with different people in each group, or (in ANOVA) the spread between the group means.">between-subjects</span> ANOVA on willingness to seek help showed a main effect of condition, <em>F</em>(1, 531) = 29.75, <em>p</em> &lt; .001, partial η² = .05, with CRMHL students more willing than control students. Neither the main effect of family background, <em>F</em>(1, 531) = 2.99, <em>p</em> = .085, nor the interaction, <em>F</em>(1, 531) = 0.52, <em>p</em> = .470, was significant. Simple effects showed the program raised willingness for both continuing-generation and first-generation students (both <em>p</em>s &lt; .001).</p>
+<p>A 2 (condition) × 2 (family background) between-subjects ANOVA on willingness to seek help showed a main effect of condition, <em>F</em>(1, 531) = 29.75, <em>p</em> &lt; .001, partial η² = .05, with CRMHL students more willing than control students. Neither the main effect of family background, <em>F</em>(1, 531) = 2.99, <em>p</em> = .085, nor the interaction, <em>F</em>(1, 531) = 0.52, <em>p</em> = .470, was significant. Simple effects showed the program raised willingness for both continuing-generation and first-generation students (both <em>p</em>s &lt; .001).</p>
 </blockquote>
 </div>
 </div>

@@ -248,7 +248,7 @@ def build_chapter(c, search):
     body, toc = postprocess(pandoc(md), c)
     quiz, recall, chs, terms = extras(c)
     if not terms:
-        terms = [(html.escape(a), html.escape(b)) for a, b in re.findall(r'(?m)^- \*\*(.+?):\*\* (.+)$', ''.join(re.findall(r'::: \{\.qwords\}\n(.*?)\n:::', md, re.S)))]
+        terms = [(html.escape(a), html.escape(b)) for a, b in re.findall(r'(?m)^- \*\*(.+?):\*\* (.+)$', '\n'.join(re.findall(r'::: \{\.qwords\}\n(.*?)\n:::', md, re.S)))]
     em = end_matter(c, quiz, recall, chs, terms)
     for hid, t in re.findall(r'<h2 id="([^"]+)" class="unnumbered">(.*?)</h2>', em):
         toc.append((2, hid, '', t))

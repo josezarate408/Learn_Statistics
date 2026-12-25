@@ -2,7 +2,7 @@
 
 :::: {.qpage}
 ::: {.qstep}
-**Mixed designs as a GLM.** The same analysis is a **multilevel regression**: each student gets their own starting level (a random intercept), and the factors and interactions are fixed effects.
+**Mixed designs as a GLM.** The same analysis is a **multilevel regression** (Chapter 27 covers these fully): each student gets their own starting level (a random intercept), and the factors and interactions are fixed effects.
 
 ```{r n18_lmer, message=FALSE}
 library(lmerTest)
@@ -10,11 +10,13 @@ mx_lmm <- lmer(stigma ~ condition * fg * time + (1 | id), data = l18)
 anova(mx_lmm)
 ```
 
+**Reading the code:** `condition * fg * time` fits all three factors and their interactions; `(1 | id)` gives each student their own starting level. `anova()` prints an F-test for each effect.
+
 - **What this means:** the same pattern of results: a strong condition × time interaction, nothing involving background. **Why it helps:** it doesn't assume sphericity and handles students who missed a time point.
 :::
 
 ::: {.qstep}
-**Setting contrasts and following up the interaction.** Compare the conditions **at each time** (a simple effects analysis):
+**Setting contrasts and following up the interaction.** Compare the conditions **at each time** (a simple effects analysis, Chapter 15). `condition | time` means "compare conditions, separately at each time":
 
 ```{r n18_simple}
 pairs(emmeans(mx, ~ condition | time), adjust = "holm")

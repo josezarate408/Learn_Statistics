@@ -2,7 +2,7 @@
 
 :::: {.qpage}
 ::: {.qstep}
-Now mental health **knowledge** and willingness: *r* = `r f(cor(pd$mhl_post, pd$help_intent))`. Does that link also travel through stigma?
+**A contrasting case.** Controlling for a third variable doesn't always change things. Now mental health **knowledge** and willingness: *r* = `r f(cor(pd$mhl_post, pd$help_intent))`. Does that link also travel through stigma?
 
 ```{r n07_know}
 k_left <- resid(lm(mhl_post ~ stigma_post, data = pd))
@@ -25,7 +25,7 @@ cor(k_left, hw_left)               # partial, controlling for stigma
 psych::partial.r(pd, x = c("family_support", "help_intent"), y = c("stigma_post", "mhl_post"))
 ```
 
-- **Watch out:** each control costs one degree of freedom, and controlling for a variable that's actually caused by X (a mediator) or by both X and Y (a collider) can mislead you (Chapter 24).
+- **Watch out:** each control costs one degree of freedom (a little less information for the test), and controlling for a variable that's actually caused by X (a mediator) or by both X and Y (a collider) can mislead you (Chapter 24).
 :::
 ::::
 

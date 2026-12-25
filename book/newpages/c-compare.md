@@ -2,6 +2,8 @@
 
 :::: {.qpage}
 ::: {.qstep}
+**Why compare correlations?** Sometimes the question isn't "is there a relationship?" but "is the relationship **stronger** in one place than another?" Two correlations always differ a little by chance, so we need a test.
+
 **Comparing independent rs.** Is the stigma–willingness link the same in CRMHL and control schools? They're **different students**, so the two correlations are independent.
 
 ```{r n05_ind}
@@ -11,12 +13,14 @@ round(r_by, 2)
 psych::r.test(n = n_by[["control"]], r12 = r_by[["control"]], n2 = n_by[["CRMHL"]], r34 = r_by[["CRMHL"]])
 ```
 
+**Reading the code:** `split(cd, cd$condition)` splits the data into a control part and a CRMHL part; `sapply(..., function(x) cor(...))` computes the correlation inside each part. `table()` counts the students in each condition. `psych::r.test()` then tests whether the two correlations differ, given each one's sample size (`n`, `n2`) and value (`r12`, `r34`).
+
 - **What this means:** `r f(r_by[["control"]])` in control and `r f(r_by[["CRMHL"]])` in CRMHL. The test (which uses Fisher's z) gives z = `r f(psych::r.test(n = n_by[["control"]], r12 = r_by[["control"]], n2 = n_by[["CRMHL"]], r34 = r_by[["CRMHL"]])$z)`, p-value = `r f(psych::r.test(n = n_by[["control"]], r12 = r_by[["control"]], n2 = n_by[["CRMHL"]], r34 = r_by[["CRMHL"]])$p, 2)`: no evidence they differ.
 - **Why it helps:** the relationship holds about equally in both kinds of school.
 :::
 
 ::: {.qstep}
-**Comparing dependent rs.** Does willingness go more with stigma or with mental health knowledge? Both correlations come from the **same students**, and they share a variable (willingness), so they're linked.
+**Comparing dependent rs.** "Dependent" here means the two correlations are connected, because they come from the same people. Does willingness go more with stigma or with mental health knowledge? Both correlations come from the **same students**, and they share a variable (willingness), so they're linked.
 
 ```{r n05_dep}
 r_sw <- cor(cd$stigma_post, cd$help_intent)   # stigma–willingness

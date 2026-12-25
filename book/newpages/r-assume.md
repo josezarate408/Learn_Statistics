@@ -2,7 +2,9 @@
 
 :::: {.qpage}
 ::: {.qstep}
-**Independence of errors: the Durbin–Watson test.** Are neighbouring residuals related (as when data are collected in order)?
+**Why check assumptions?** The p-values and confidence intervals from a regression are only trustworthy if certain conditions hold. Think of them as the safety checks before a flight: the plane might fly fine without them, but you want to know. (Chapter 10 covers assumptions in depth; here we check them for this model.)
+
+**Independence of errors: the Durbin–Watson test.** The "errors" are the residuals (each student's miss). Are neighbouring residuals related (as when data are collected in order)?
 
 ```{r n06_dw}
 car::durbinWatsonTest(fit2)
@@ -19,12 +21,13 @@ car::durbinWatsonTest(fit2)
 car::vif(fit2)
 ```
 
-- **How to read it:** the **VIF** shows how much a slope's uncertainty is inflated by overlap with the other predictors. Around 1 = no overlap; above about 10 (some say 5) deserves attention. **Tolerance** is 1 ÷ VIF (below about 0.2 is a concern).
+- **Think of it like…** two witnesses who always tell the same story. Hearing both adds little, and you can't tell which one you're really relying on. Overlapping predictors cause the same confusion for the model.
+- **How to read it:** the **VIF** (variance inflation factor) shows how much a slope's uncertainty is inflated by overlap with the other predictors. Around 1 = no overlap; above about 10 (some say 5) deserves attention. **Tolerance** is 1 ÷ VIF (below about 0.2 is a concern).
 - **What we found:** all near 1.
 :::
 
 ::: {.qstep}
-**Checking assumptions about the residuals**: linearity, equal spread (homoscedasticity) and normality. One command draws the four standard plots:
+**Checking assumptions about the residuals**: linearity, equal spread (homoscedasticity) and normality. One command draws the four standard plots. In the code, `par(mfrow = c(2, 2))` arranges the next plots in a 2 × 2 grid, `plot(fit2)` draws the four checks, and `par(mfrow = c(1, 1))` puts the layout back to one plot at a time:
 
 ```{r n06_plots, fig.height=5}
 par(mfrow = c(2, 2)); plot(fit2); par(mfrow = c(1, 1))
@@ -45,6 +48,8 @@ set.seed(1)
 boots <- t(replicate(2000, coef(lm(help_intent ~ stigma_post + family_support + condition, data = d[sample(nrow(d), replace = TRUE), ]))))
 round(apply(boots, 2, quantile, c(0.025, 0.975)), 2)
 ```
+
+**Reading the code:** each of the 2,000 repeats draws a pretend sample of students (`sample(..., replace = TRUE)`), refits the same model and keeps its coefficients. `t()` flips the result so each column is one coefficient. `apply(boots, 2, quantile, c(0.025, 0.975))` finds the middle 95% of each column.
 
 - **What this means:** the bootstrap intervals almost match `confint(fit2)`, so the usual results are trustworthy here. When assumptions fail, trust the bootstrap intervals instead.
 :::

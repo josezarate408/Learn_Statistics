@@ -7,18 +7,21 @@ The top of the equation is the **signal**: the difference between the two means.
 - **Bigger difference** → bigger t.
 - **More spread** within groups → bigger noise → smaller t.
 - **More people** → smaller noise → bigger t.
+- **Think of it like…** hearing a friend across a room. The difference is their voice (signal); the chatter around you is the noise. A louder voice or a quieter room makes them easier to hear.
 :::
 
 ::: {.qstep}
 **Two versions of the noise:**
 
-- **Student's t-test** pools the two groups' variances into one, so it **assumes equal spreads**. df = n~1~ + n~2~ − 2.
+- **Student's t-test** ("Student" was the pen name of William Gosset, who invented it while testing beer at the Guinness brewery) pools the two groups' variances into one, so it **assumes equal spreads**. df = n~1~ + n~2~ − 2.
 - **Welch's t-test** keeps each group's variance separate (the formula below) and adjusts the df. It's accurate whether or not the spreads are equal, which is why it's R's default.
 
 ```{r n12_two}
 t.test(help_intent ~ condition, data = survey)                    # Welch (default)
 t.test(help_intent ~ condition, data = survey, var.equal = TRUE)  # Student
 ```
+
+**Reading the code:** `help_intent ~ condition` compares willingness between the conditions. `var.equal = TRUE` switches to Student's version. Everything after `#` is a comment.
 
 - **What this means:** here the two versions agree (t = `r f(t.test(help_intent ~ condition, data = survey)$statistic)` vs `r f(t.test(help_intent ~ condition, data = survey, var.equal = TRUE)$statistic)`), because the spreads are similar. When they're not, Welch is the one to trust.
 :::
@@ -34,6 +37,8 @@ $$t_{\text{Student}} = \frac{\bar{x}_1 - \bar{x}_2}{\sqrt{s_p^2\left(\dfrac{1}{n
 | $s_1^2, s_2^2$ | each group's variance | |
 | $n_1, n_2$ | each group's size | |
 | $s_p^2$ | the pooled variance: both groups' variances averaged, weighted by size | |
+
+**Reading the Welch formula in words:** the difference between the means, divided by the square root of (group 1's variance ÷ its size + group 2's variance ÷ its size).
 :::
 ::::
 

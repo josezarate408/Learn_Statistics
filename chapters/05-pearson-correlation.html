@@ -80,6 +80,7 @@
 <h2 id="page-1-looking-at-relationships"><span class="secno">5.1</span> Page 1: Looking at relationships<a class="hlink" href="#page-1-looking-at-relationships" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
+<p><strong>Where we’re going.</strong> This chapter is about one question: when one variable goes up, does another tend to go up or down with it? That’s called a <strong>relationship</strong> (or an <strong>association</strong>). Here, our question is: do students with more stigma tend to be less willing to seek help?</p>
 <p>Always <strong>look</strong> first. Each dot is one student: stigma across, willingness up.</p>
 <p><img loading="lazy" src="../figures/ch05-n05_look-1.png" /></p>
 <p>A scatterplot shows three things:</p>
@@ -87,12 +88,14 @@
 <li><strong>Direction:</strong> the cloud <span class="gl" tabindex="0" role="button" data-t="Slope" data-d="How much the predicted outcome changes when the predictor goes up by 1.">slopes</span> <strong>down</strong>, so more stigma goes with less willingness (a <strong>negative</strong> relationship).</li>
 <li><strong>Strength:</strong> the dots form a loose cloud, not a tight line, so the link is moderate.</li>
 <li><strong>Form:</strong> roughly a straight line, not a curve.</li>
+<li><strong>Think of it like…</strong> two dancers. If one steps forward whenever the other steps forward, they move together (positive). If one steps back whenever the other steps forward, they move in opposite directions (negative). If their steps have nothing to do with each other, there’s no relationship.</li>
 </ul>
 </div>
 <div class="qstep">
 <p>The three basic patterns:</p>
 <p><img loading="lazy" src="../figures/ch05-n05_patterns-1.png" /></p>
 <ul>
+<li><strong>Reading the three panels:</strong> in “Positive,” higher x goes with higher y. In “None,” the dots form a shapeless blob. In “Negative,” higher x goes with lower y, like our stigma and willingness.</li>
 <li><strong>Why it helps:</strong> the number we build next (the correlation) only makes sense once you’ve seen which pattern you have, and that it’s a straight line rather than a curve.</li>
 </ul>
 </div>
@@ -119,18 +122,25 @@ Positive (both go up together) and strong (a tight band).
 <div class="qstep">
 <p>Start with each student’s distance from the mean on <strong>both</strong> variables. If a student is above average on stigma <strong>and</strong> below average on willingness, the two distances have opposite signs.</p>
 <p>Multiply the two distances: a <strong>cross-product</strong>.</p>
+<p><strong>A tiny example.</strong> Say average stigma is 3 and average willingness is 4.</p>
+<ul>
+<li>Student A: stigma 4 (1 <strong>above</strong> average), willingness 3 (1 <strong>below</strong>). Cross-product = (+1) × (−1) = <strong>−1</strong>.</li>
+<li>Student B: stigma 2 (1 below), willingness 6 (2 above). Cross-product = (−1) × (+2) = <strong>−2</strong>.</li>
+<li>Student C: stigma 4 (1 above), willingness 5 (1 above). Cross-product = (+1) × (+1) = <strong>+1</strong>.</li>
+</ul>
+<p>Most cross-products here are negative, so overall the two variables move in <strong>opposite</strong> directions.</p>
 <ul>
 <li><strong>Same signs</strong> (both above, or both below average) → a <strong>positive</strong> cross-product.</li>
 <li><strong>Opposite signs</strong> → a <strong>negative</strong> cross-product.</li>
 </ul>
 </div>
 <div class="qstep">
-<p>Average the cross-products (dividing by <em>n</em> − 1) and you get the <strong>covariance</strong>:</p>
+<p>Average the cross-products (dividing by <em>n</em> − 1, the number of students minus 1, for the same reason as the standard deviation in Chapter 2) and you get the <strong>covariance</strong> (“co-variance”: how two variables vary <strong>together</strong>). In R, <code>cov()</code> does all of this in one step:</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cov</span>(cd<span class="sc">$</span>stigma_post, cd<span class="sc">$</span>help_intent)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] -0.4048689</code></pre>
 <ul>
 <li><strong>What this means:</strong> it’s negative, so most students who are above average on one are below average on the other.</li>
-<li><strong>The problem:</strong> its size depends on the <strong>units</strong>. Measure willingness on a 1–100 scale instead of 1–7 and the covariance gets much bigger, even though the relationship is exactly the same. So you can’t tell whether −0.40 is strong or weak.</li>
+<li><strong>The problem:</strong> its size depends on the <strong>units</strong>. Measure willingness on a 1–100 scale instead of 1–7 and the covariance gets much bigger, even though the relationship is exactly the same. <strong>Think of it like…</strong> comparing prices in different currencies: 100 yen and 100 dollars are the same number but very different amounts. The covariance has the same problem: its size depends on the units. So you can’t tell whether −0.40 is strong or weak.</li>
 </ul>
 </div>
 <div class="qformula">
@@ -198,6 +208,7 @@ Because the covariance depends on the units; the same relationship gives differe
 <p>r = covariance ÷ (SD of stigma × SD of willingness) = −0.405 ÷ (0.715 × 1.295) = <strong>−0.44</strong></p>
 <ul>
 <li><strong>What this means:</strong> it’s the same relationship as the covariance, now on a fixed scale from <strong>−1 to +1</strong>.</li>
+<li><strong>Think of it like…</strong> converting every price into one currency before comparing. Dividing by the standard deviations converts the covariance into a “universal currency” that doesn’t depend on the units.</li>
 <li><strong>Why it helps:</strong> you can compare it across studies and units.</li>
 </ul>
 </div>
@@ -206,7 +217,9 @@ Because the covariance depends on the units; the same relationship gives differe
 <ul>
 <li><strong>Sign:</strong> + = the two rise together; − = one rises as the other falls.</li>
 <li><strong>Size:</strong> 0 = no straight-line link; ±1 = the dots sit exactly on a line.</li>
+<li><strong>A common rough guide</strong> (from the statistician Jacob Cohen): about ±0.1 is small, ±0.3 medium and ±0.5 large. These are only rules of thumb; what counts as big depends on the field.</li>
 <li><strong>Here:</strong> −0.44 is a moderate negative relationship.</li>
+<li><strong>Reading the five panels below:</strong> each shows 120 made-up dots with a different r. The closer r is to ±1, the more tightly the dots hug a line.</li>
 </ul>
 <p><img loading="lazy" src="../figures/ch05-n05_rgrid-1.png" /></p>
 </div>
@@ -415,14 +428,18 @@ A strong negative relationship: students with more absences tend to have lower g
 <p><strong>New words on this page</strong></p>
 <ul>
 <li><strong>R²:</strong> The share of the outcome’s differences that the model explains, from 0 to 1 (0% to 100%).</li>
+<li><strong>Alternative hypothesis:</strong> The claim that something is going on: there is a difference or relationship.</li>
 <li><strong>Degrees of freedom (df):</strong> Roughly, how much independent information a test has, set by the sample size and number of groups.</li>
+<li><strong>Hypothesis:</strong> A specific, testable claim, like ‘the program lowers stigma’.</li>
 </ul>
 </div>
 <div class="qpage">
 <div class="qstep">
 <p><strong>The significance of r.</strong> Could a correlation of −0.44 happen by luck if stigma and willingness were really unrelated?</p>
-<p>R turns <em>r</em> into a <strong>t-test value</strong>: t = r × √(n − 2) ÷ √(1 − r²) = <strong>−11.24</strong>, with 533 degrees of freedom.</p>
+<p><strong>Think of it like…</strong> flipping a coin 10 times and getting 7 heads. Is the coin unfair, or was that luck? Even if stigma and willingness had <strong>no</strong> relationship at all among all students, a sample would rarely show exactly r = 0; it would wobble a bit above or below by chance. The test asks: is our r bigger than that wobble?</p>
+<p>R turns <em>r</em> into a <strong>t-test value</strong> (a signal-to-noise ratio, Chapter 9): t = r × √(n − 2) ÷ √(1 − r²) = <strong>−11.24</strong>, with 533 degrees of freedom.</p>
 <ul>
+<li><strong>Reading the formula in words:</strong> bigger correlations (r) and more students (n) both make t bigger. The <strong>degrees of freedom</strong> (n − 2) are roughly the amount of independent information: we lose 2 because the calculation uses the two means.</li>
 <li><strong>What this means:</strong> the correlation is about 11 times bigger than luck usually makes.</li>
 <li><strong>Translate to the p-value:</strong> &lt; .001. A correlation this strong would almost never appear by chance in 535 students.</li>
 </ul>
@@ -487,9 +504,14 @@ alternative hypothesis: true correlation is not equal to 0
 sample estimates:
        cor 
 -0.4377007 </code></pre>
+<p><strong>Reading the output, line by line:</strong></p>
 <ul>
-<li><strong>What this means:</strong> the true correlation is very likely between −0.50 and −0.37: clearly negative, and moderate.</li>
-<li><strong>Why it helps:</strong> the interval shows how precisely we know <em>r</em>. With fewer students it would be much wider.</li>
+<li><p><code>t = …, df = …, p-value &lt; …</code>: the test described above.</p></li>
+<li><p><code>alternative hypothesis: true correlation is not equal to 0</code>: R tested whether the correlation differs from zero in either direction.</p></li>
+<li><p><code>95 percent confidence interval</code>: the range of believable values for the true correlation.</p></li>
+<li><p><code>cor</code>: the correlation in our sample, r.</p></li>
+<li><p><strong>What this means:</strong> the true correlation is very likely between −0.50 and −0.37: clearly negative, and moderate.</p></li>
+<li><p><strong>Why it helps:</strong> the interval shows how precisely we know <em>r</em>. With fewer students it would be much wider.</p></li>
 </ul>
 </div>
 <div class="qnext">
@@ -510,6 +532,7 @@ No. It means the data can’t rule out zero; the confidence interval would be w
 <p>Ice cream sales and drownings rise and fall together. Does ice cream cause drowning? No: <strong>hot weather</strong> brings more ice cream <strong>and</strong> more swimming.</p>
 <ul>
 <li><strong>What this means:</strong> a correlation shows that two things move together, never <strong>why</strong>.</li>
+<li><strong>Causation</strong> means changing one thing would actually change the other. A correlation alone can’t show that.</li>
 </ul>
 </div>
 <div class="qstep">
@@ -517,7 +540,7 @@ No. It means the data can’t rule out zero; the confidence interval would be w
 <ul>
 <li><strong>The third-variable problem:</strong> something else drives both. Maybe students with supportive families have less stigma <strong>and</strong> more willingness.</li>
 <li><strong>Direction of causality:</strong> even if one causes the other, the correlation can’t say which way. Does stigma lower willingness, or does being unwilling to seek help feed stigma?</li>
-<li><strong>Why it matters:</strong> to claim a cause you need a design that rules these out, like randomly assigning schools to the program (Chapter 24).</li>
+<li><strong>Why it matters:</strong> to claim a cause you need a design that rules these out, like <strong>randomly assigning</strong> schools to the program (letting chance decide which schools get it, so the two groups start out alike). Chapter 24 covers this in depth.</li>
 </ul>
 </div>
 <div class="qnote">
@@ -574,7 +597,7 @@ For example, a calmer home life could lead to both more sleep and better grades.
 </table>
 </div>
 <div class="qstep">
-<p><strong>Packages for correlation in R:</strong></p>
+<p><strong>Packages for correlation in R</strong> (a package is an add-on toolkit; load one with <code>library(name)</code>, or use one function from it with <code>name::function()</code>):</p>
 <ul>
 <li>base R: <code>cor()</code> and <code>cor.test()</code>;</li>
 <li><strong>psych</strong>: <code>corr.test()</code> for whole tables of correlations with p-values, plus <code>r.test()</code> and <code>biserial()</code>;</li>
@@ -603,8 +626,9 @@ stigma_post             -0.15
 help_intent              0.12
 mhl_post                 0.01
 family_support           1.00</code></pre>
+<p><strong>Reading the code:</strong> <code>cd[, c(...)]</code> picks four columns from our data (<code>mhl_post</code> is mental health literacy after the program; <code>family_support</code> is how supported students feel at home). <code>cor()</code> correlates every pair, and <code>round(..., 2)</code> rounds to two decimals so the table is readable.</p>
 <ul>
-<li><strong>What this means:</strong> each cell is the correlation between its row and column. The diagonal is 1 (each variable with itself), and the table is a mirror image across it.</li>
+<li><strong>What this means:</strong> each cell is the correlation between its row and column. For example, find the <code>stigma_post</code> row and the <code>help_intent</code> column to read the correlation between them. The diagonal is 1 (each variable with itself), and the table is a mirror image across it.</li>
 <li><strong>Why it helps:</strong> you see every relationship at once. <code>psych::corr.test()</code> adds a p-value for each.</li>
 </ul>
 </div>
@@ -624,9 +648,19 @@ Each variable correlated with itself, which is always exactly 1.
 </div>
 </details>
 <h2 id="page-8-spearmans-correlation-and-kendalls-tau"><span class="secno">5.8</span> Page 8: Spearman’s correlation and Kendall’s tau<a class="hlink" href="#page-8-spearmans-correlation-and-kendalls-tau" aria-label="Link to this section">#</a></h2>
+<div class="qwords">
+<p><strong>New words on this page</strong></p>
+<ul>
+<li><strong>Ranks:</strong> Replacing each score with its place in line (1st, 2nd, 3rd…).</li>
+</ul>
+</div>
 <div class="qpage">
 <div class="qstep">
+<p><strong>Why another correlation?</strong> Pearson’s r works on the actual scores, so one extreme score, or a very lopsided (skewed) variable, can pull it around. Rank-based correlations solve that.</p>
 <p><strong>Spearman’s correlation</strong> (<em>r</em><sub>s</sub>, “rho”) replaces each value with its <strong>rank</strong> (1st, 2nd, 3rd…) and then computes Pearson’s <em>r</em> on the ranks.</p>
+<p><strong>A tiny example:</strong> scores of 2, 5, 9 and 100 become ranks 1, 2, 3 and 4. The 100 is simply “4th”: it no longer counts as 90 points bigger than the next score.</p>
+<p><strong>Think of it like…</strong> a race result. Ranks record who finished 1st, 2nd and 3rd, not by how many seconds. A runner who finishes an hour behind is still just “last.”</p>
+<p>In the code, <code>method = "spearman"</code> switches to Spearman, and <code>exact = FALSE</code> tells R to use a quick approximation for the p-value, which is needed when several students share the same score (ties):</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor.test</span>(cd<span class="sc">$</span>stigma_post, cd<span class="sc">$</span>help_intent, <span class="at">method =</span> <span class="st">&quot;spearman&quot;</span>, <span class="at">exact =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Spearman&#39;s rank correlation rho
@@ -643,7 +677,7 @@ sample estimates:
 </ul>
 </div>
 <div class="qstep">
-<p><strong>Kendall’s tau</strong> (τ) also uses ranks, but counts pairs of students: does the student with more stigma also have less willingness? It’s the share of pairs that agree minus the share that disagree.</p>
+<p><strong>Kendall’s tau</strong> (τ, the Greek letter “tau”) also uses ranks, but counts pairs of students: does the student with more stigma also have less willingness? It’s the share of pairs that agree minus the share that disagree.</p>
 <div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(cd<span class="sc">$</span>stigma_post, cd<span class="sc">$</span>help_intent, <span class="at">method =</span> <span class="st">&quot;kendall&quot;</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] -0.3242826</code></pre>
 <ul>
@@ -676,6 +710,16 @@ A rank correlation (Spearman or Kendall): the student is simply ranked first, ho
 <div class="qpage">
 <div class="qstep">
 <p>The usual confidence interval for <em>r</em> assumes roughly normal data. The <strong>bootstrap</strong> (Chapter 26) doesn’t: resample the students with replacement thousands of times, compute <em>r</em> each time, and keep the middle 95%.</p>
+<p><strong>What “resample with replacement” means:</strong> imagine each student’s two scores on a slip of paper in a hat. Draw a slip, write it down, <strong>put it back</strong>, and repeat until you have as many slips as students. Some students get drawn twice, some not at all. That new pretend sample gives a slightly different r. Do it 2,000 times and you see how much r wobbles.</p>
+<p><strong>Think of it like…</strong> pulling yourself up by your own bootstraps: you use only your own data to judge how uncertain your answer is, with no formula.</p>
+<p><strong>Reading the code:</strong></p>
+<ul>
+<li><code>set.seed(1)</code> makes the random draws repeatable, so you get the same answer every time you run it.</li>
+<li><code>replicate(2000, {...})</code> repeats the code in the curly brackets 2,000 times.</li>
+<li><code>sample(nrow(cd), replace = TRUE)</code> draws row numbers at random, with replacement.</li>
+<li><code>cor(...[i], ...[i])</code> computes r for that pretend sample.</li>
+<li><code>quantile(boot_r, c(0.025, 0.975))</code> finds the values that cut off the lowest 2.5% and highest 2.5%, leaving the middle 95%: the confidence interval.</li>
+</ul>
 <div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>boot_r <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">2000</span>, {</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  i <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">nrow</span>(cd), <span class="at">replace =</span> <span class="cn">TRUE</span>)</span>
@@ -688,6 +732,7 @@ A rank correlation (Spearman or Kendall): the student is simply ranked first, ho
 <div class="qstep">
 <p><img loading="lazy" src="../figures/ch05-n05_bootplot-1.png" /></p>
 <ul>
+<li><strong>Reading the graph:</strong> each bar counts how many of the 2,000 pretend samples gave an r in that range. The dashed orange lines mark the middle 95%.</li>
 <li><strong>What this means:</strong> the bootstrap interval, −0.51 to −0.36, almost matches the formula’s −0.50 to −0.37.</li>
 <li><strong>Why it helps:</strong> when the data are skewed or the sample is small, the bootstrap still gives an honest range, and it works for Spearman and Kendall too.</li>
 </ul>
@@ -714,7 +759,7 @@ Because the data are well-behaved and the sample is large, so the formula’s as
 </ul>
 </div>
 <div class="qstep">
-<p><strong>Point-biserial:</strong> code the groups 0 and 1, then run an ordinary Pearson correlation.</p>
+<p><strong>Point-biserial:</strong> code the groups 0 and 1, then run an ordinary Pearson correlation. In the code, <code>cd$condition == "CRMHL"</code> gives TRUE for CRMHL students and FALSE for others, and <code>as.numeric()</code> turns TRUE/FALSE into 1/0.</p>
 <div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor.test</span>(<span class="fu">as.numeric</span>(cd<span class="sc">$</span>condition <span class="sc">==</span> <span class="st">&quot;CRMHL&quot;</span>), cd<span class="sc">$</span>help_intent)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Pearson&#39;s product-moment correlation
@@ -733,14 +778,16 @@ sample estimates:
 </ul>
 </div>
 <div class="qstep">
-<p><strong>Biserial:</strong> when you’ve split a continuous scale into two, the point-biserial <strong>underestimates</strong> the real relationship, because cutting throws information away. The biserial correlation corrects for that:</p>
+<p><strong>Biserial:</strong> a <strong>continuous</strong> scale is one with many possible values in between, like willingness from 1 to 7. When you’ve split a continuous scale into two, the point-biserial <strong>underestimates</strong> the real relationship, because cutting throws information away. The biserial correlation corrects for that:</p>
 <div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>willing <span class="ot">&lt;-</span> cd<span class="sc">$</span>help_intent <span class="sc">&gt;=</span> <span class="dv">5</span></span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(cd<span class="sc">$</span>stigma_post, <span class="fu">as.numeric</span>(willing))   <span class="co"># point-biserial: too small</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] -0.3182389</code></pre>
 <div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>psych<span class="sc">::</span><span class="fu">biserial</span>(cd<span class="sc">$</span>stigma_post, willing)   <span class="co"># biserial: corrected</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>           [,1]
 [1,] -0.4014034</code></pre>
+<p><strong>Reading the code:</strong> <code>cd$help_intent &gt;= 5</code> labels each student TRUE (willingness 5 or more) or FALSE. The second line correlates stigma with that yes/no split the ordinary way; the third uses the <strong>psych</strong> package’s <code>biserial()</code> to correct it.</p>
 <ul>
+<li><strong>Think of it like…</strong> describing the weather as only “hot” or “cold” instead of giving the temperature: you lose detail, so relationships look weaker than they are.</li>
 <li><strong>What this means:</strong> −0.32 becomes −0.40, close to the full-scale correlation of −0.44.</li>
 <li><strong>Watch out:</strong> better still, don’t cut continuous scales in the first place; you lose information and power.</li>
 </ul>
@@ -760,6 +807,7 @@ Point-biserial, because the two categories aren’t a cut of an underlying scale
 <h2 id="page-11-comparing-correlations"><span class="secno">5.11</span> Page 11: Comparing correlations<a class="hlink" href="#page-11-comparing-correlations" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
+<p><strong>Why compare correlations?</strong> Sometimes the question isn’t “is there a relationship?” but “is the relationship <strong>stronger</strong> in one place than another?” Two correlations always differ a little by chance, so we need a test.</p>
 <p><strong>Comparing independent rs.</strong> Is the stigma–willingness link the same in CRMHL and control schools? They’re <strong>different students</strong>, so the two correlations are independent.</p>
 <div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>r_by <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">split</span>(cd, cd<span class="sc">$</span>condition), <span class="cf">function</span>(x) <span class="fu">cor</span>(x<span class="sc">$</span>stigma_post, x<span class="sc">$</span>help_intent))</span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>n_by <span class="ot">&lt;-</span> <span class="fu">table</span>(cd<span class="sc">$</span>condition)</span>
@@ -772,13 +820,14 @@ Call:psych::r.test(n = n_by[[&quot;control&quot;]], r12 = r_by[[&quot;control&qu
     r34 = r_by[[&quot;CRMHL&quot;]], n2 = n_by[[&quot;CRMHL&quot;]])
 Test of difference between two independent correlations 
  z value 0.64    with probability  0.52</code></pre>
+<p><strong>Reading the code:</strong> <code>split(cd, cd$condition)</code> splits the data into a control part and a CRMHL part; <code>sapply(..., function(x) cor(...))</code> computes the correlation inside each part. <code>table()</code> counts the students in each condition. <code>psych::r.test()</code> then tests whether the two correlations differ, given each one’s sample size (<code>n</code>, <code>n2</code>) and value (<code>r12</code>, <code>r34</code>).</p>
 <ul>
 <li><strong>What this means:</strong> −0.42 in control and −0.38 in CRMHL. The test (which uses Fisher’s z) gives z = 0.64, p-value = 0.52: no evidence they differ.</li>
 <li><strong>Why it helps:</strong> the relationship holds about equally in both kinds of school.</li>
 </ul>
 </div>
 <div class="qstep">
-<p><strong>Comparing dependent rs.</strong> Does willingness go more with stigma or with mental health knowledge? Both correlations come from the <strong>same students</strong>, and they share a variable (willingness), so they’re linked.</p>
+<p><strong>Comparing dependent rs.</strong> “Dependent” here means the two correlations are connected, because they come from the same people. Does willingness go more with stigma or with mental health knowledge? Both correlations come from the <strong>same students</strong>, and they share a variable (willingness), so they’re linked.</p>
 <div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>r_sw <span class="ot">&lt;-</span> <span class="fu">cor</span>(cd<span class="sc">$</span>stigma_post, cd<span class="sc">$</span>help_intent)   <span class="co"># stigma–willingness</span></span>
 <span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>r_kw <span class="ot">&lt;-</span> <span class="fu">cor</span>(cd<span class="sc">$</span>mhl_post, cd<span class="sc">$</span>help_intent)      <span class="co"># knowledge–willingness</span></span>
 <span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>r_sk <span class="ot">&lt;-</span> <span class="fu">cor</span>(cd<span class="sc">$</span>stigma_post, cd<span class="sc">$</span>mhl_post)      <span class="co"># stigma–knowledge</span></span>
@@ -813,6 +862,7 @@ Independent, because the two correlations come from different students.
 </div>
 <div class="qpage">
 <div class="qstep">
+<p><strong>What’s an effect size?</strong> A p-value says whether a relationship is likely real; an <strong>effect size</strong> says how <strong>big</strong> it is. With thousands of students, even a tiny, unimportant correlation can be “<span class="gl" tabindex="0" role="button" data-t="Statistically significant" data-d="The p-value is below the cut-off (usually .05), so luck alone is an unlikely explanation. It doesn&#x27;t mean big or important.">significant</span>,” so always report the size too.</p>
 <p><strong>r is already an effect size.</strong> Rough guides (Cohen):</p>
 <ul>
 <li>about <strong>.10</strong>: small;</li>
@@ -822,17 +872,19 @@ Independent, because the two correlations come from different students.
 <p>So −0.44 is a <strong>medium-to-large</strong> relationship.</p>
 </div>
 <div class="qstep">
-<p><strong>r² (the coefficient of determination)</strong> = −0.44² = <strong>0.19</strong>.</p>
+<p><strong>r² (the coefficient of determination)</strong> is simply r multiplied by itself: = −0.44² = <strong>0.19</strong>.</p>
 <ul>
 <li><strong>What this means:</strong> about 19% of the differences in willingness go along with differences in stigma; the other 81% come from everything else.</li>
+<li><strong>Think of it like…</strong> a pie chart of all the differences in willingness between students. r² is the slice that lines up with stigma; the rest of the pie is everything else (family, friends, past experiences).</li>
 <li><strong>Watch out:</strong> “goes along with,” not “is caused by.”</li>
 </ul>
 </div>
 <div class="qstep">
-<p><strong>How to report.</strong> Give <em>r</em> (no leading zero, since it can’t exceed 1), the degrees of freedom (<em>n</em> − 2), the p-value and the confidence interval:</p>
+<p><strong>How to report</strong> in APA style (the American Psychological Association’s format, used across the social sciences). Give <em>r</em> (no leading zero, since it can’t exceed 1), the degrees of freedom (<em>n</em> − 2), the p-value and the confidence interval:</p>
 <blockquote>
 <p>Stigma was negatively correlated with willingness to seek help, <em>r</em>(533) = −.44, <em>p</em> &lt; .001, 95% CI [−.50, −.37].</p>
 </blockquote>
+<p><strong>Reading the sentence:</strong> <em>r</em>(533) means r with 533 degrees of freedom; “95% CI [ , ]” is the confidence interval.</p>
 <p>For Spearman: <em>r</em><sub>s</sub>(533) = −.41, <em>p</em> &lt; .001. For Kendall: τ = −.32, <em>p</em> &lt; .001.</p>
 </div>
 </div>

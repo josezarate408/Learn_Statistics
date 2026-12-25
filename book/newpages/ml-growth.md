@@ -13,11 +13,13 @@ A **growth model** is a multilevel model for **change over time**: measurements 
 
 **Growth curves (polynomials):** time can enter as a straight line (**linear**), with one bend (**quadratic**, time²), or more bends (cubic). Our example: stigma before (time 0), after (1) and later (2), for `r nrow(w27)` students.
 
-**Restructuring the data:** wide → long, one row per student per time (Chapter 17).
+**Restructuring the data:** wide → long, one row per student per time (Chapter 17). Time is coded 0, 1, 2 so that the intercept is the starting point (before the program).
+
+**Think of it like…** each student drawing their own line (or curve) through their three scores; the model finds the average line and how much students' lines differ.
 :::
 
 ::: {.qstep}
-**Building the model step by step:**
+**Building the model step by step.** `I(time^2)` adds time squared: the quadratic term that lets the line bend (`I()` tells R to do the math literally). `(1 + time | id)` gives each student their own starting level and their own rate of change:
 
 ```{r n27_growth, message=FALSE, warning=FALSE}
 suppressMessages(library(lmerTest))

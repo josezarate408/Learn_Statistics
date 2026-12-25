@@ -8,6 +8,8 @@ tt2 <- summary(aov(score ~ tutoring * prior, data = toy2))[[1]]
 ```
 
 ::: {.qstep}
+**A page about what happens inside.** Like one-way ANOVA (Chapter 13), a two-way ANOVA splits all the differences between students into pieces, one for each question. We'll use a tiny made-up example so you can see the pieces clearly.
+
 A small example: 16 students, tutoring (no/yes) × prior achievement (low/high), 4 per cell. Cell means: low/no 50, low/yes 60, high/no 70, high/yes 90.
 
 **Total sum of squares (SS~T~):** every score's squared distance from the grand mean (`r f(mean(toy2$score), 1)`): **`r f(sum((toy2$score - mean(toy2$score))^2), 0)`**. **What this means:** all the spread there is to explain.
@@ -18,13 +20,15 @@ A small example: 16 students, tutoring (no/yes) × prior achievement (low/high),
 
 - **SS~A~ (tutoring):** how far the tutoring means are from the grand mean: `r f(tt2[["Sum Sq"]][1], 0)`.
 - **SS~B~ (prior):** how far the prior-achievement means are: `r f(tt2[["Sum Sq"]][2], 0)`.
-- **SS~A×B~ (interaction):** whatever cell differences are left after the two main effects: `r f(tt2[["Sum Sq"]][3], 0)`.
+- **SS~A×B~ (interaction):** whatever cell differences are left after the two main effects (the part that only makes sense by looking at the **combination** of the two factors): `r f(tt2[["Sum Sq"]][3], 0)`.
 :::
 
 ::: {.qstep}
 **The residual sum of squares (SS~R~):** each student's distance from their **own cell's** mean: `r f(tt2[["Sum Sq"]][4], 0)`. **What this means:** differences the model can't explain.
 
-**The F-ratios:** divide each SS by its df to get a mean square, then divide by the residual mean square:
+**Think of it like…** splitting a restaurant bill. The total (SS~T~) is divided into what each person ordered (each effect) plus a leftover tip that nobody claims (the residual).
+
+**The F-ratios:** divide each SS by its df (degrees of freedom) to get a mean square, an average amount of spread, then divide by the residual mean square:
 
 ```{r n14_toyaov}
 summary(aov(score ~ tutoring * prior, data = toy2))

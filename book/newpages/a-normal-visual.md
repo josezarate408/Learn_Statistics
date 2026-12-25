@@ -4,11 +4,14 @@
 ::: {.qstep}
 **Normal of what?** The assumption is about the **sampling distribution** (how means would vary) or the **residuals** (each person's distance from their group's mean or from the line). For a single group, the scores themselves stand in for both.
 
+- **In plain words:** if you're comparing two groups, check whether each **group's** scores look roughly normal, not all students lumped together. Lumping two groups with different averages can create a two-humped shape even when each group is perfectly normal.
 - **Why it matters:** checking the wrong thing (like all students mixed together, when you're comparing two groups) can make good data look bad.
 :::
 
 ::: {.qstep}
-It's that frequency distribution again. Start with a **histogram** and a **Q-Q plot**, side by side:
+It's that frequency distribution again. Start with a **histogram** and a **Q-Q plot** (quantile–quantile plot), side by side.
+
+**Reading the code:** it builds four graphs: a histogram and a Q-Q plot for sleep, and the same two for counselor visits. In the Q-Q plots, `aes(sample = …)` names the variable to check, `stat_qq()` draws the dots and `stat_qq_line()` draws the red reference line. The last line uses **patchwork** to arrange them: `+` puts graphs side by side and `/` stacks rows.
 
 ```{r n10_vis, fig.height=4.6}
 library(patchwork)
@@ -25,6 +28,7 @@ How to read them:
 
 - **Sleep:** a symmetric hump, and the Q-Q dots hug the red line. **What this means:** roughly normal.
 - **Counselor visits:** most students at 0, with a long tail to the right, and the Q-Q dots curve away from the line. **What this means:** strongly **right-skewed**, not normal.
+- **Think of it like…** lining students up by height and comparing each one with where they'd stand if heights were perfectly bell-shaped. If everyone is where they "should" be, the dots fall on the line.
 - **How a Q-Q plot works:** it lines up your sorted values against where they'd be if the data were perfectly normal. On the line = normal; a curve = skew; dots peeling off at the ends = heavy tails or outliers.
 :::
 ::::

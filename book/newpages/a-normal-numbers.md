@@ -7,6 +7,8 @@ Two numbers describe the shape (Chapter 2):
 - **Skew:** lopsidedness. 0 = symmetric; positive = long right tail; negative = long left tail.
 - **Kurtosis:** heaviness of the tails. 0 = like a normal curve (psych reports "excess" kurtosis); positive = more extreme values than normal.
 
+**Reading the code:** `psych::describe()` summarizes each column; the square brackets keep only the five columns we need (`n` = number of students, then the mean, SD, skew and kurtosis).
+
 ```{r n10_desc}
 psych::describe(survey[, c("sleep_hrs", "counselor_visits")])[, c("n", "mean", "sd", "skew", "kurtosis")]
 ```
@@ -20,7 +22,7 @@ psych::describe(survey[, c("sleep_hrs", "counselor_visits")])[, c("n", "mean", "
 :::
 
 ::: {.qstep}
-**Exploring groups of data.** When you compare groups, check the shape **inside each group**, not all students lumped together:
+**Exploring groups of data.** `describeBy()` does the same summary **separately for each group** (`group = survey$condition`; `mat = TRUE` returns a neat table). `facet_wrap(~condition)` draws one Q-Q panel per group. When you compare groups, check the shape **inside each group**, not all students lumped together:
 
 ```{r n10_groups}
 psych::describeBy(survey$help_intent, group = survey$condition, mat = TRUE)[, c("group1", "n", "mean", "sd", "skew", "kurtosis")]

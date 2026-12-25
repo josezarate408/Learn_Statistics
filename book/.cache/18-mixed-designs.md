@@ -35,6 +35,10 @@ Chapter 17 measured the same people repeatedly. Chapter 18 adds groups of differ
 
 
 ::: {.qstep}
+**Where we're going.** A **mixed design** mixes the two kinds of factor you've met: **between-groups** factors (different people in each group, Chapters 13–16) and **repeated-measures** (within-person) factors (the same people measured several times, Chapter 17).
+
+**Think of it like…** a weight-loss study: people are split into a diet group and a no-diet group (between), and everyone is weighed every month (within). The question is whether the two groups' weights **change differently** over time.
+
 **Our design:** 2 (condition: between) × 2 (family background: between) × 3 (time: within), for 520 students with all three stigma scores.
 
 - **What this means:** each student is in **one** condition and **one** background group, but is measured at **all three** times.
@@ -44,7 +48,7 @@ Chapter 17 measured the same people repeatedly. Chapter 18 adds groups of differ
 ::: {.qstep}
 **Packages and procedure:** **afex** for the mixed ANOVA (with automatic sphericity correction), **emmeans** for follow-ups, **lme4**/**lmerTest** for the multilevel version. Procedure: long-format data → explore → fit → interpret from the highest interaction down → follow up → report.
 
-**Entering the data:** long format, one row per student per time, with the between factors repeated on each row:
+**Entering the data:** long format, one row per student per time, with the between factors repeated on each row (a student's condition doesn't change, so it appears on all three of their rows):
 
 
 
@@ -85,6 +89,7 @@ ggplot(l18, aes(time, stigma, colour = condition, group = condition)) +
 
 
 
+- **Reading the graph:** one panel per family background; in each, one line per condition, joining the mean stigma at the three times.
 - **What this means:** in both background groups, CRMHL stigma drops after the program and stays lower, while control barely moves. The lines aren't parallel: a condition × time interaction is likely.
 :::
 ::: {.qnext}
@@ -98,6 +103,8 @@ The graph suggests the groups changed differently. Next: testing that with a mix
 
 :::: {.qpage}
 ::: {.qstep}
+**Fitting the mixed ANOVA.** `aov_ez()` takes the person column (`id`), the outcome (`dv`), the **between** factors and the **within** factor:
+
 
 
 ```{.r}
@@ -142,6 +149,8 @@ Sphericity correction method: GG
 :::
 
 ::: {.qstep}
+**Reading the output:** each row is one effect. `num Df` and `den Df` are the two degrees of freedom, `F` the F-test value, `ges` the effect size (generalized eta squared) and `Pr(>F)` the p-value. A colon (`:`) marks an interaction: `condition:time` is condition × time.
+
 Reading from the **top down**:
 
 - **Condition × background × time:** F = 1.10, p-value = .310. **What this means:** the program's pattern over time was the same for both backgrounds.
@@ -167,7 +176,7 @@ The key result is the interaction. Next: the same model as a regression, and how
 
 :::: {.qpage}
 ::: {.qstep}
-**Mixed designs as a GLM.** The same analysis is a **multilevel regression**: each student gets their own starting level (a random intercept), and the factors and interactions are fixed effects.
+**Mixed designs as a GLM.** The same analysis is a **multilevel regression** (Chapter 27 covers these fully): each student gets their own starting level (a random intercept), and the factors and interactions are fixed effects.
 
 
 
@@ -204,11 +213,13 @@ Signif. codes:
 
 
 
+**Reading the code:** `condition * fg * time` fits all three factors and their interactions; `(1 | id)` gives each student their own starting level. `anova()` prints an F-test for each effect.
+
 - **What this means:** the same pattern of results: a strong condition × time interaction, nothing involving background. **Why it helps:** it doesn't assume sphericity and handles students who missed a time point.
 :::
 
 ::: {.qstep}
-**Setting contrasts and following up the interaction.** Compare the conditions **at each time** (a simple effects analysis):
+**Setting contrasts and following up the interaction.** Compare the conditions **at each time** (a simple effects analysis, Chapter 15). `condition | time` means "compare conditions, separately at each time":
 
 
 
@@ -252,7 +263,7 @@ Last page: effect sizes, the write-up and a robust check.
 
 :::: {.qpage}
 ::: {.qstep}
-**Calculating effect sizes.** afex reports **generalized η²** (ges), designed to be comparable across between and within effects:
+**Calculating effect sizes** (how big each effect is, beyond whether it's significant). afex reports **generalized η²** (ges), designed to be comparable across between and within effects:
 
 - condition × time: 0.007; condition: 0.036; time: 0.019.
 - **What this means:** small numbers, because generalized η² counts all sources of spread, including the large differences between students. For the key comparisons, also report the differences between conditions at each time with their confidence intervals.
@@ -268,7 +279,7 @@ Last page: effect sizes, the write-up and a robust check.
 **Robust analysis for mixed designs.** If assumptions are badly broken:
 
 - the **multilevel model** (previous page) already avoids sphericity; add robust standard errors if residual spreads differ;
-- trimmed-mean methods (WRS2's `bwtrim()`) or the **bootstrap** (Chapter 26) avoid normality assumptions.
+- trimmed-mean methods (WRS2's `bwtrim()`; a trimmed mean drops a few of the most extreme scores before averaging) or the **bootstrap** (Chapter 26) avoid normality assumptions.
 :::
 ::::
 

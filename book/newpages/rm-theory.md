@@ -10,6 +10,8 @@ SSM <- 5 * sum((tm16 - gm16)^2); SSR <- SSW - SSM
 ```
 
 ::: {.qstep}
+**A page about what happens inside**, using a tiny example so you can follow every number. The big idea: split all the differences between scores into pieces, and throw the "some students are just different" piece away.
+
 A small example: 5 students rate their stress at 3 times. Scores: T1 = 8, 9, 6, 5, 7; T2 = 6, 8, 4, 4, 5; T3 = 5, 6, 3, 3, 3.
 
 **The total sum of squares (SS~T~):** every score's squared distance from the grand mean (`r f(gm16)`): **`r f(SST)`**.
@@ -31,6 +33,8 @@ A small example: 5 students rate their stress at 3 times. Scores: T1 = 8, 9, 6, 
 - MS~M~ = SS~M~ ÷ (conditions − 1) = `r f(SSM)` ÷ 2 = `r f(SSM / 2)`
 - MS~R~ = SS~R~ ÷ [(conditions − 1)(people − 1)] = `r f(SSR)` ÷ 8 = `r f(SSR / 8, 3)`
 - **F = MS~M~ ÷ MS~R~ = `r f((SSM / 2) / (SSR / 8), 1)`**
+
+**Reading the code:** `Error(id / time)` is how `aov()` is told that each student (`id`) was measured at several times: it makes R separate the between-student piece from the rest.
 
 ```{r n16_toyaov}
 summary(aov(score ~ time + Error(id / time), data = toy16))

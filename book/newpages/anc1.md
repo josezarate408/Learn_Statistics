@@ -9,7 +9,9 @@ ad$grp <- factor(paste(ad$condition, ifelse(ad$first_gen, "first-gen", "continui
 ```
 
 ::: {.qstep}
-ANCOVA adds a **covariate** to an ANOVA. It does two jobs:
+**Where we're going.** ANCOVA stands for **analysis of covariance**. A **covariate** is an extra measured variable, taken **before** the program, that is related to the outcome. Here the outcome is stigma after the program, and the covariate is stigma **before** it.
+
+ANCOVA adds a covariate to an ANOVA. It does two jobs:
 
 1. **Reduces noise.** Much of why students differ in stigma **after** the program is simply where they **started**. Taking that out of the error makes the test of the program more precise.
 2. **Adjusts for differences at the start.** If one group began a bit higher, ANCOVA compares the groups **as if** they had started at the same level.
@@ -25,7 +27,8 @@ ggplot(ad, aes(stigma_pre, stigma_post, colour = condition)) + geom_jitter(width
 ```
 
 - **What this means:** students who started higher ended higher (both lines rise). The CRMHL line sits **below** the control line all the way along: at **any** starting level, CRMHL students ended lower. The vertical gap between the lines is the **adjusted** program effect.
-- **ANCOVA as a GLM:** it's just a regression, stigma after = b~0~ + b~1~ × stigma before + b~2~ × CRMHL.
+- **Reading the graph:** each dot is a student (stigma before across, stigma after up). Each line is the best-fit line for one condition.
+- **ANCOVA as a GLM** (general linear model, Chapter 12): it's just a regression, stigma after = b~0~ + b~1~ × stigma before + b~2~ × CRMHL.
 :::
 ::::
 

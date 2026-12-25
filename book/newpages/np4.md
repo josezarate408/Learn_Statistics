@@ -2,7 +2,7 @@
 
 :::: {.qpage}
 ::: {.qstep}
-**Theory.** Rank everyone together, then compare each group's **average rank**. The statistic *H* grows as the groups' average ranks move apart; it follows a χ² distribution with (groups − 1) df.
+**Theory.** This is the rank version of one-way ANOVA (Chapter 13), for three or more separate groups. Rank everyone together, then compare each group's **average rank**. The statistic *H* grows as the groups' average ranks move apart; it follows a χ² distribution with (groups − 1) df.
 
 - **What this means:** it's a one-way ANOVA on ranks. Here: willingness (a 1–7 rating) across the four condition × background groups.
 :::
@@ -16,11 +16,13 @@ kw
 tapply(rank(survey$help_intent[!is.na(survey$help_intent)]), survey$grp[!is.na(survey$help_intent)], mean)   # mean ranks
 ```
 
+**Reading the code:** `kruskal.test(help_intent ~ grp, ...)` runs the test across the four groups. The long second line ranks everyone's willingness (`rank()`), leaving out missing answers, then averages the ranks within each group.
+
 - **What this means:** H(`r kw$parameter`) = `r f(kw$statistic)`, p-value < .001: the groups differ. The two CRMHL groups have the higher mean ranks.
 :::
 
 ::: {.qstep}
-**Post hoc tests:** pairwise rank-sum tests with a correction:
+**Post hoc tests** (which pairs differ? Chapter 13): pairwise rank-sum tests with Holm's correction for running many tests:
 
 ```{r n19_kwph}
 pairwise.wilcox.test(survey$help_intent, survey$grp, p.adjust.method = "holm", exact = FALSE)
@@ -30,7 +32,9 @@ pairwise.wilcox.test(survey$help_intent, survey$grp, p.adjust.method = "holm", e
 :::
 
 ::: {.qstep}
-**Testing for trends: the Jonckheere–Terpstra test.** When groups have a natural **order** (grade 6 → 7 → 8), this test asks whether scores tend to rise (or fall) **across** the order, which is more powerful than Kruskal–Wallis for that question. It counts, for every pair of groups, how often a student in the later group scores higher. Here we get its p-value by shuffling the grade labels:
+**Testing for trends: the Jonckheere–Terpstra test.** When groups have a natural **order** (grade 6 → 7 → 8), this test asks whether scores tend to rise (or fall) **across** the order, which is more powerful than Kruskal–Wallis for that question. It counts, for every pair of groups, how often a student in the later group scores higher. Here we get its p-value by shuffling the grade labels (a **permutation test**, Chapter 26): if grade made no difference, shuffling the labels wouldn't change anything, so we see how often shuffled data give a count as extreme as ours.
+
+**Reading the code (you don't need to follow every line):** `jt()` is a small home-made function that does the counting. `obs` is the count for the real data; `perm` repeats the count for 1,000 shuffles (`sample(dd$grade)` mixes up the grades); the last line is the share of shuffles at least as extreme as the real count: the p-value.
 
 ```{r n19_jt}
 jt <- function(y, g) { lv <- sort(unique(g)); s <- 0

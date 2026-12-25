@@ -2,13 +2,15 @@
 
 :::: {.qpage}
 ::: {.qstep}
-**Theory.** For each student, compute the **difference** (after − before). Drop zero differences, rank the rest by **size** (ignoring the sign), then add up the ranks of the positive differences and of the negative ones.
+**Theory.** This is the rank version of the paired t-test (Chapter 12). For each student, compute the **difference** (after − before). Drop zero differences, rank the rest by **size** (ignoring the sign), then add up the ranks of the positive differences and of the negative ones.
+
+**A tiny example:** differences of +3, −1, +2 and +4 rank by size (ignoring signs) as 1 → rank 1, 2 → rank 2, 3 → rank 3, 4 → rank 4. Positive ranks: 3 + 2 + 4 = 9; negative ranks: 1. The ups clearly outweigh the downs.
 
 - **What this means:** if the program did nothing, ups and downs would be equally common and equally big, so the two sums would be similar. R reports *V*, the sum of the positive ranks.
 :::
 
 ::: {.qstep}
-**Running the analysis**: knowledge before and after, for the same students:
+**Running the analysis**: knowledge before and after, for the same students. `paired = TRUE` tells R the two columns belong to the same students:
 
 ```{r n19_sr}
 ws <- wilcox.test(kb$mhl_post, kb$mhl_pre, paired = TRUE, exact = FALSE)

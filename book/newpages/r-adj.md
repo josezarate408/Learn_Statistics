@@ -4,6 +4,8 @@
 ::: {.qstep}
 **Sums of squares, R and R².** In multiple regression the logic is the same as with one predictor:
 
+**SS** stands for **sum of squares**: take each student's miss (actual score minus predicted score), square it so negatives don't cancel positives, and add them all up. It's a total amount of "wrongness."
+
 - **Total SS:** misses from just guessing the mean.
 - **Residual SS:** misses left over from the model.
 - **R² = (total − residual) ÷ total:** the share of misses the model removes. For our three-predictor model, R² = **`r f(summary(fit2)$r.squared, 3)`**.
@@ -14,7 +16,8 @@
 **Parsimony-adjusted measures of fit.** R² **always** creeps up when you add a predictor, even a useless one. Two fixes reward simpler (more **parsimonious**) models:
 
 - **Adjusted R²** = `r f(summary(fit2)$adj.r.squared, 3)`. **What this means:** R² with a penalty per predictor; it can go down when a predictor adds nothing.
-- **AIC** (Akaike information criterion): `r f(AIC(fit1), 1)` for stigma alone vs `r f(AIC(fit2), 1)` for three predictors. **What this means:** **smaller is better**, and only differences between models fitted to the same data mean anything.
+- **Think of it like…** packing for a trip: every extra item might come in handy, but a lighter bag is easier to carry. Parsimony means keeping only the predictors that earn their place.
+- **AIC** (Akaike information criterion, named after the statistician Hirotugu Akaike): `r f(AIC(fit1), 1)` for stigma alone vs `r f(AIC(fit2), 1)` for three predictors. **What this means:** **smaller is better**, and only differences between models fitted to the same data mean anything.
 :::
 
 ::: {.qstep}
@@ -22,7 +25,7 @@
 
 - **Hierarchical (blockwise) entry:** you decide the order from theory, usually known predictors first, then new ones. **Why it helps:** it answers "does X add anything beyond what we already know?" (next page).
 - **Forced entry:** all predictors at once, chosen by theory. A good default.
-- **Stepwise:** the computer adds or drops predictors by p-value or AIC. **Watch out:** it capitalizes on chance and gives models that often don't replicate. Avoid it for testing ideas.
+- **Stepwise:** the computer adds or drops predictors one at a time by p-value or AIC. **Watch out:** it capitalizes on chance and gives models that often don't replicate. Avoid it for testing ideas.
 :::
 ::::
 

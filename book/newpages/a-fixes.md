@@ -13,7 +13,7 @@
 ::: {.qstep}
 **Transforming the data in R.** A transformation applies the same math to every value. For right-skewed data, the most common ones pull in the long tail:
 
-- **log:** `log(x + 1)` (the +1 because log(0) doesn't exist);
+- **log:** `log(x + 1)` (the +1 because log(0) doesn't exist). A log squeezes big numbers much more than small ones: on a log scale, 1, 10 and 100 become equally spaced, so a long tail of big values gets pulled in;
 - **square root:** `sqrt(x)`;
 - **reciprocal:** `1 / (x + 1)`.
 
@@ -24,6 +24,8 @@ library(patchwork)
 (ggplot(survey, aes(visits_log)) + geom_histogram(bins = 12, fill = blue, colour = cream) + labs(title = "log(visits + 1)", x = "Log visits", y = NULL))
 ```
 
+- **Think of it like…** zooming out on a map: far-away places get pulled closer together, so the long tail of the map fits on the page.
+- **Reading the code:** the first line makes a new column, `visits_log`, holding log(visits + 1) for every student. The rest draws the original and the transformed histograms side by side.
 - **What this means:** skew drops from `r f(psych::describe(survey$counselor_visits)$skew)` to `r f(psych::describe(log(survey$counselor_visits + 1))$skew)`. Better, but still not normal: more than half the students have 0 visits, and no transformation can spread out a pile of identical zeros.
 :::
 
@@ -36,10 +38,10 @@ library(patchwork)
 :::
 
 ::: {.qstep}
-**When it all goes horribly wrong**, and nothing fixes the data, don't force a test that doesn't fit. Use a tool that doesn't need the broken assumption:
+**When it all goes horribly wrong**, and nothing fixes the data (a **robust** method is one that still gives trustworthy answers when an assumption is broken), don't force a test that doesn't fit. Use a tool that doesn't need the broken assumption:
 
-- **Bootstrap** confidence intervals (Chapter 21);
-- **Rank tests** (Chapter 12);
+- **Bootstrap** confidence intervals (Chapter 26);
+- **Rank tests** (Chapter 19);
 - **Robust methods** (for example trimmed means, in the WRS2 package);
 - **Models for the data you have:** logistic regression for yes/no (Chapter 23), count models for visits, multilevel models for students in schools (Chapter 27).
 :::

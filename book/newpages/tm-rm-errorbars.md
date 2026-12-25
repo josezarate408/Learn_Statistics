@@ -10,6 +10,7 @@ ggplot(kk, aes(time, score)) + stat_summary(fun.data = mean_cl_normal, geom = "p
   labs(x = NULL, y = "Mean knowledge score", title = "Ordinary error bars")
 ```
 
+- **Think of it like…** judging whether a diet worked by comparing the average weight of a room before and after. People's weights differ hugely from each other, so the room's average looks fuzzy. But if you compare each person with their own earlier weight, a small loss shows up clearly.
 - **The problem:** these error bars include the big differences **between** students (some just know more than others). But a repeated-measures test removes those, because each student is compared with themselves. So the bars look far more uncertain than the test really is.
 :::
 
@@ -20,6 +21,8 @@ ggplot(kk, aes(time, score)) + stat_summary(fun.data = mean_cl_normal, geom = "p
 2. **The grand mean:** everyone's average across both times (`r f(mean(c(both$mhl_pre, both$mhl_post)))`).
 3. **The adjustment factor** for each student: grand mean − their own mean.
 4. **Adjusted values:** add the adjustment to each of that student's scores.
+
+**A tiny example:** suppose the grand mean is 10. A student who scored 6 before and 8 after has a personal mean of 7, so their adjustment is 10 − 7 = +3: their scores become 9 and 11. Their **change** (+2) is untouched; only their overall level moves to match everyone else's.
 
 ```{r n12_adj}
 own   <- (both$mhl_pre + both$mhl_post) / 2           # step 1

@@ -2,7 +2,7 @@
 
 :::: {.qpage}
 ::: {.qstep}
-**Casewise diagnostics**, as in linear regression (Chapter 6):
+**Casewise diagnostics**, as in linear regression (Chapter 6): checks on individual students ("cases") who are badly predicted or who pull the model around. The code computes each measure for every student and summarizes it:
 
 ```{r n23_diag}
 c(over2 = mean(abs(rstandard(fit)) > 2), max_cook = max(cooks.distance(fit)),

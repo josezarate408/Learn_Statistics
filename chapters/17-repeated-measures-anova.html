@@ -79,6 +79,7 @@
 <p>In a <strong>repeated-measures</strong> design, every person is measured under <strong>every</strong> condition. Here: 266 CRMHL students, each measured <strong>before</strong> the program, right <strong>after</strong>, and <strong>later</strong> (6 months on).</p>
 <ul>
 <li><strong>What this means:</strong> each student is compared with themselves, like the <span class="gl" tabindex="0" role="button" data-t="Paired t-test" data-d="Compares two means from the same people (like before and after).">paired t-test</span> (Chapter 12) but with three or more measurements.</li>
+<li><strong>Think of it like…</strong> tracking your own weight on the same scale every week instead of comparing yourself with other people. Your own starting point is built in, so even small changes show up.</li>
 <li><strong>Why it helps:</strong> differences between students (some always hold more stigma) drop out of the error, so the test is more sensitive and needs fewer people.</li>
 </ul>
 </div>
@@ -97,6 +98,7 @@
 2   ID062 Before   2.25
 268 ID062  After   1.50
 534 ID062  Later   1.50</code></pre>
+<p><strong>Reading the code:</strong> <code>head(..., 3)</code> shows the first 3 rows of the wide data; <code>head(l16[order(l16$id), ], 6)</code> sorts the long data by student and shows the first 6 rows (2 students × 3 times).</p>
 <ul>
 <li><strong>What this means:</strong> 3 measurements per student → 3 rows per student in <span class="gl" tabindex="0" role="button" data-t="Long format" data-d="A data layout with one row per measurement (so a student measured 3 times gets 3 rows).">long format</span>. <code>tidyr::pivot_longer()</code> does the reshaping in one line.</li>
 </ul>
@@ -182,6 +184,7 @@ No: ε close to 1 means the data are close to sphericity, so the correction bare
 <h2 id="page-3-theory-of-one-way-repeated-measures-anova"><span class="secno">17.3</span> Page 3: Theory of one-way repeated-measures ANOVA<a class="hlink" href="#page-3-theory-of-one-way-repeated-measures-anova" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
+<p><strong>A page about what happens inside</strong>, using a tiny example so you can follow every number. The big idea: split all the differences between scores into pieces, and throw the “some students are just different” piece away.</p>
 <p>A small example: 5 students rate their stress at 3 times. Scores: T1 = 8, 9, 6, 5, 7; T2 = 6, 8, 4, 4, 5; T3 = 5, 6, 3, 3, 3.</p>
 <p><strong>The total sum of squares (SS<sub>T</sub>):</strong> every score’s squared distance from the grand mean (5.47): <strong>51.73</strong>.</p>
 <p><strong>The between-participant sum of squares (SS<sub>B</sub>):</strong> how much the <strong>students’ own averages</strong> differ: 27.73. <strong>What this means:</strong> individual differences (some students are just more stressed).</p>
@@ -201,6 +204,7 @@ No: ε close to 1 means the data are close to sphericity, so the correction bare
 <li>MS<sub>R</sub> = SS<sub>R</sub> ÷ [(conditions − 1)(people − 1)] = 1.47 ÷ 8 = 0.183</li>
 <li><strong>F = MS<sub>M</sub> ÷ MS<sub>R</sub> = 61.5</strong></li>
 </ul>
+<p><strong>Reading the code:</strong> <code>Error(id / time)</code> is how <code>aov()</code> is told that each student (<code>id</code>) was measured at several times: it makes R separate the between-student piece from the rest.</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">aov</span>(score <span class="sc">~</span> time <span class="sc">+</span> <span class="fu">Error</span>(id <span class="sc">/</span> time), <span class="at">data =</span> toy16))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
 Error: id
@@ -357,6 +361,7 @@ A multilevel (mixed-effects) model.
 <div class="qstep">
 <p>A <strong>factorial repeated-measures</strong> design has <strong>two or more within-person factors</strong>. Our survey only has one (time), so here is a small made-up example: 30 students each read <strong>four</strong> texts: paper or screen × short or long, then recall what they read.</p>
 <ul>
+<li><strong>Think of it like…</strong> a taste test where every judge tries every dish, rather than each judge tasting only one.</li>
 <li><strong>What this means:</strong> every student does every combination, so both factors and their <span class="gl" tabindex="0" role="button" data-t="Interaction" data-d="When the effect of one factor depends on another, like a program that helps one group more than another.">interaction</span> are tested within people.</li>
 </ul>
 </div>
@@ -373,7 +378,7 @@ A multilevel (mixed-effects) model.
 <p><img loading="lazy" src="../figures/ch17-n16_fexplore-1.png" /></p>
 </div>
 <div class="qstep">
-<p><strong>Factorial repeated-measures ANOVA:</strong></p>
+<p><strong>Factorial repeated-measures ANOVA.</strong> In <code>aov_ez()</code>, <code>id</code> names the person column, <code>dv</code> (dependent <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variable</span>) the <span class="gl" tabindex="0" role="button" data-t="Outcome" data-d="The variable you are trying to predict or explain (also called the dependent variable).">outcome</span>, and <code>within</code> the repeated-measures factors:</p>
 <div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>frm <span class="ot">&lt;-</span> afex<span class="sc">::</span><span class="fu">aov_ez</span>(<span class="at">id =</span> <span class="st">&quot;id&quot;</span>, <span class="at">dv =</span> <span class="st">&quot;recall&quot;</span>, <span class="at">data =</span> fr, <span class="at">within =</span> <span class="fu">c</span>(<span class="st">&quot;format&quot;</span>, <span class="st">&quot;length&quot;</span>))</span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>frm</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>Anova Table (Type 3 tests)
@@ -389,7 +394,7 @@ Signif. codes:
 <ul>
 <li><strong>What this means:</strong> each effect is tested against its <strong>own</strong> error term (how consistently students show that effect). Here, long texts are recalled worse, screens are worse, and the screen penalty is <strong>bigger for long texts</strong> (the interaction).</li>
 <li><strong>Sphericity:</strong> with only 2 levels per factor, sphericity can’t be violated (there’s only one difference), so no correction is needed.</li>
-<li><strong>As a GLM:</strong> the same model is a multilevel <span class="gl" tabindex="0" role="button" data-t="Regression" data-d="A model that draws the best line through the data to predict one variable from others.">regression</span>, <code>lmer(recall ~ format * length + (1 | id))</code>.</li>
+<li><strong>As a GLM</strong> (general linear model): the same model is a multilevel <span class="gl" tabindex="0" role="button" data-t="Regression" data-d="A model that draws the best line through the data to predict one variable from others.">regression</span> (Chapter 27), <code>lmer(recall ~ format * length + (1 | id))</code>.</li>
 <li><strong>Robust option:</strong> <span class="gl" tabindex="0" role="button" data-t="Bootstrap" data-d="Resampling your own data thousands of times to see how much an estimate wobbles, without formulas.">bootstrap</span> the effects, or use WRS2’s trimmed-mean methods.</li>
 </ul>
 </div>
@@ -415,7 +420,7 @@ No. With 2 levels there’s only one set of differences, so sphericity always h
 <p><strong>Next chapter:</strong> Chapter 18 shows how to mix <span class="gl" tabindex="0" role="button" data-t="Between-groups" data-d="About differences between separate groups: a design with different people in each group, or (in ANOVA) the spread between the group means.">between-group</span> and repeated-measures factors (<span class="gl" tabindex="0" role="button" data-t="Mixed design" data-d="A design with at least one between-groups factor and one repeated-measures factor.">mixed designs</span>).</p>
 <p><a href="18-mixed-designs.html">Go to Chapter 18 →</a></p>
 </div>
-<h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Sphericity</dt><dd>Repeated-measures ANOVA&#x27;s assumption that the differences between every pair of time points are equally spread.**New words on this page**</dd></div><div><dt>Mauchly&#x27;s test</dt><dd>A test of sphericity. A small p-value says the assumption is broken.</dd></div><div><dt>Greenhouse–Geisser correction</dt><dd>A fix for broken sphericity that shrinks the degrees of freedom, making the test more cautious.</dd></div><div><dt>Huynh–Feldt correction</dt><dd>A milder fix for broken sphericity than Greenhouse–Geisser.</dd></div><div><dt>MANOVA</dt><dd>Multivariate ANOVA: compares groups on several outcomes at once.</dd></div><div><dt>Epsilon (ε)</dt><dd>How badly sphericity is broken, from 1 (not at all) down to its lowest possible value; used to shrink the degrees of freedom.**New words on this page**</dd></div><div><dt>Non-parametric test</dt><dd>A test that works with ranks instead of raw scores, so it doesn&#x27;t need normal data.</dd></div><div><dt>Friedman&#x27;s ANOVA</dt><dd>A rank-based replacement for repeated-measures ANOVA.</dd></div><div><dt>Generalized eta squared</dt><dd>An effect size for repeated-measures designs that can be compared across different study designs.</dd></div></dl></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/16-factorial-anova.html"><span class="chev">‹</span><span><small>previous</small>16. Factorial ANOVA</span></a><a class="right-next" href="../chapters/18-mixed-designs.html"><span><small>next</small>18. Mixed designs</span><span class="chev">›</span></a></nav>
+<h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Sphericity</dt><dd>Repeated-measures ANOVA&#x27;s assumption that the differences between every pair of time points are equally spread.</dd></div><div><dt>Mauchly&#x27;s test</dt><dd>A test of sphericity. A small p-value says the assumption is broken.</dd></div><div><dt>Greenhouse–Geisser correction</dt><dd>A fix for broken sphericity that shrinks the degrees of freedom, making the test more cautious.</dd></div><div><dt>Huynh–Feldt correction</dt><dd>A milder fix for broken sphericity than Greenhouse–Geisser.</dd></div><div><dt>MANOVA</dt><dd>Multivariate ANOVA: compares groups on several outcomes at once.</dd></div><div><dt>Epsilon (ε)</dt><dd>How badly sphericity is broken, from 1 (not at all) down to its lowest possible value; used to shrink the degrees of freedom.</dd></div><div><dt>Non-parametric test</dt><dd>A test that works with ranks instead of raw scores, so it doesn&#x27;t need normal data.</dd></div><div><dt>Friedman&#x27;s ANOVA</dt><dd>A rank-based replacement for repeated-measures ANOVA.</dd></div><div><dt>Generalized eta squared</dt><dd>An effect size for repeated-measures designs that can be compared across different study designs.</dd></div></dl></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/16-factorial-anova.html"><span class="chev">‹</span><span><small>previous</small>16. Factorial ANOVA</span></a><a class="right-next" href="../chapters/18-mixed-designs.html"><span><small>next</small>18. Mixed designs</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
 <aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-introduction-to-repeated-measures-designs">17.1 Page 1: Introduction to repeated-measures designs</a></li><li><a href="#page-2-the-assumption-of-sphericity">17.2 Page 2: The assumption of sphericity</a></li><li><a href="#page-3-theory-of-one-way-repeated-measures-anova">17.3 Page 3: Theory of one-way repeated-measures ANOVA</a></li><li><a href="#page-4-one-way-repeated-measures-anova-in-r">17.4 Page 4: One-way repeated-measures ANOVA in R</a></li><li><a href="#page-5-factorial-repeated-measures-designs">17.5 Page 5: Factorial repeated-measures designs</a></li><li><a href="#summary">17.6 Summary</a></li><li><a href="#key-terms">Key terms</a></li></ul></aside>
 </div></div></div>

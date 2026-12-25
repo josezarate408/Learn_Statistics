@@ -50,6 +50,10 @@ att <- read.csv("school_attitudes.csv")[, -1]
 ```
 
 ::: {.qstep}
+**Where we're going.** A questionnaire often asks several questions (**items**) about the same idea. "I'd feel embarrassed to see a counselor" and "People would think less of me if I got help" both tap **stigma**. **Factor analysis** looks at how the items correlate and finds the hidden ideas (**factors**) that explain why some items go together.
+
+**Think of it like…** sorting a pile of songs into playlists without knowing the genres. Songs that people tend to like together end up in the same playlist, and only afterwards do you look inside and name each playlist ("rock," "jazz"). Factors are the playlists; items are the songs.
+
 **When to use factor analysis:**
 
 - to understand the **structure** of a questionnaire: which items go together;
@@ -60,7 +64,7 @@ Our data: 12 items answered by the same 600 students on a 1–5 scale. They were
 :::
 
 ::: {.qstep}
-**Factors, graphically.** Picture each factor as an **axis**, and each item as a point placed by its loadings: items that cluster near one axis belong to that factor.
+**Factors, graphically.** A **loading** is how strongly an item relates to a factor, like a correlation (from −1 to +1). Picture each factor as an **axis**, and each item as a point placed by its loadings: items that cluster near one axis belong to that factor.
 
 **Mathematically,** each item is modeled as a weighted sum of the factors plus its own unique part:
 
@@ -71,7 +75,7 @@ item = loading~1~ × factor~1~ + loading~2~ × factor~2~ + … + unique error
 :::
 
 ::: {.qstep}
-**Communality** is the share of an item's spread explained by the factors together; the rest is unique to that item. **Choosing a method:** maximum likelihood (`fm = "ml"`) gives fit statistics and suits roughly normal items; principal axis (`fm = "pa"`) is sturdier when items are skewed.
+**Communality** is the share of an item's spread explained by the factors together (an item with a communality of .60 shares 60% of its variation with the factors); the rest is unique to that item. **Choosing a method** (how R estimates the factors): maximum likelihood (`fm = "ml"`) gives fit statistics and suits roughly normal items; principal axis (`fm = "pa"`) is sturdier when items are skewed.
 :::
 ::: {.qnext}
 Factors are hidden ideas behind groups of items. Next: the main choices you make when running a factor analysis.
@@ -102,7 +106,9 @@ Factors are hidden ideas behind groups of items. Next: the main choices you make
 :::
 
 ::: {.qstep}
-**Factor extraction: eigenvalues and the scree plot.** How many factors to keep?
+**Factor extraction: eigenvalues and the scree plot.** How many factors to keep? ("Extraction" just means pulling the factors out of the correlations.)
+
+**Reading the code:** `cor(att)` correlates all 12 items; `eigen(...)$values` gets the eigenvalues, one per possible factor; the rest plots them in order, with a dashed line at 1.
 
 ```{r n22_scree, fig.height=2.8}
 ev <- eigen(cor(att))$values
@@ -111,7 +117,7 @@ ggplot(data.frame(k = 1:12, ev = ev), aes(k, ev)) + geom_line(colour = blue) + g
 ```
 
 - **Kaiser's rule:** keep factors with eigenvalues above 1 (here 3). Simple, but often keeps too many.
-- **The scree plot:** keep the factors before the curve flattens (the "elbow", after factor 3).
+- **The scree plot** ("scree" is the rubble at the bottom of a cliff): keep the factors before the curve flattens (the "elbow", after factor 3).
 - **Parallel analysis** (best practice): keep factors whose eigenvalues beat those from random data. `fa.parallel(att, fa = "fa")` suggests `r set.seed(1); suppressMessages(fa.parallel(att, fm = "ml", fa = "fa", plot = FALSE))$nfact` factors.
 :::
 
@@ -138,6 +144,8 @@ Next: our example questionnaire, and checks that its data suit factor analysis.
 :::
 
 ::: {.qstep}
+**Before running a factor analysis, check the data are suitable**, like checking the ingredients before baking.
+
 **Correlations between variables.** Items must correlate enough to share factors, but not so much that they're duplicates.
 
 ```{r n22_kmo}
@@ -145,13 +153,15 @@ KMO(att)$MSA                                   # overall sampling adequacy
 cortest.bartlett(cor(att), n = nrow(att))$p.value
 ```
 
-- **KMO** (Kaiser–Meyer–Olkin): `r f(KMO(att)$MSA)`. Values above about .6 are acceptable, above .8 good. **What this means:** the items share enough to be factored.
+**Reading the code:** `KMO(att)$MSA` gives the overall KMO value; `cortest.bartlett()` runs Bartlett's test on the correlation matrix and we keep just its p-value.
+
+- **KMO** (Kaiser–Meyer–Olkin, a "measure of sampling adequacy" from 0 to 1): `r f(KMO(att)$MSA)`. Values above about .6 are acceptable, above .8 good. **What this means:** the items share enough to be factored.
 - **Bartlett's test:** p-value < .001. **What this means:** the items aren't all unrelated. (It's almost always significant in big samples, so it's a minimal check.)
 - Also check for items correlating above about .9 with another (near-duplicates).
 :::
 
 ::: {.qstep}
-**The distribution of data.** Look at each item's histogram (Chapter 10). With 5-point items that are roughly symmetric, maximum likelihood is fine; with very skewed items, use principal axis factoring or a polychoric correlation matrix (`fa(..., cor = "poly")`).
+**The distribution of data.** Look at each item's histogram (Chapter 10). With 5-point items that are roughly symmetric, maximum likelihood is fine; with very skewed items, use principal axis factoring or a polychoric correlation matrix (a type of correlation designed for rating-scale answers) (`fa(..., cor = "poly")`).
 :::
 ::: {.qnext}
 The data are suitable. Next: running the factor analysis and naming the factors.
@@ -173,7 +183,7 @@ The data are suitable. Next: running the factor analysis and naming the factors.
 ::: {.qstep}
 **Packages:** **psych** (`fa()`, `fa.parallel()`, `KMO()`, `alpha()`, `omega()`) and **GPArotation** (for oblique rotations).
 
-**Factor extraction and rotation:**
+**Factor extraction and rotation.** In `fa()`, `nfactors = 3` asks for three factors (what parallel analysis suggested), `rotate = "oblimin"` lets the factors correlate, and `fm = "ml"` uses maximum likelihood. `print(..., cutoff = 0.3, sort = TRUE)` hides small loadings and sorts items by factor, so the pattern is easy to see:
 
 ```{r n22_fa}
 efa <- fa(att, nfactors = 3, rotate = "oblimin", fm = "ml")
@@ -182,7 +192,7 @@ print(efa$loadings, cutoff = 0.3, sort = TRUE)
 :::
 
 ::: {.qstep}
-**Reading the loadings** (loadings below .3 are hidden):
+**Reading the loadings** (loadings below .3 are hidden). The columns `ML1`, `ML2` and `ML3` are the three factors (R names them by method; their order doesn't matter). Each row is an item, and the numbers show how strongly it loads on each factor:
 
 - One factor gathers `stig1`–`stig4` → name it **Stigma**.
 - One gathers `open1`–`open3` with **positive** loadings and `open4` with a **negative** one → **Openness to help**. The negative loading is the reverse-worded item behaving correctly.
@@ -191,7 +201,7 @@ print(efa$loadings, cutoff = 0.3, sort = TRUE)
 :::
 
 ::: {.qstep}
-**Communalities and factor correlations:**
+**Communalities and factor correlations.** `efa$communality` holds each item's communality; `efa$Phi` (the Greek letter phi) holds the correlations between the factors:
 
 ```{r n22_comm}
 round(efa$communality, 2)
@@ -203,7 +213,7 @@ round(efa$Phi, 2)
 :::
 
 ::: {.qstep}
-**Factor scores** for each student, ready to use in other analyses:
+**Factor scores** for each student, ready to use in other analyses (each student's estimated position on each factor, in z-score units: 0 = average):
 
 ```{r n22_scores}
 head(round(efa$scores, 2), 3)
@@ -237,7 +247,9 @@ We know which items belong together. Last page: are the items in each group cons
 
 :::: {.qpage}
 ::: {.qstep}
-**Measures of reliability.** A reliable scale gives consistent results. For questionnaires, the usual measure is **internal consistency**: do the items of a subscale agree with each other?
+**Measures of reliability.** A reliable scale gives consistent results.
+
+**Think of it like…** a bathroom scale. A reliable one shows nearly the same weight if you step on it three times in a row. A questionnaire subscale is reliable when its items "agree" with each other, giving a consistent reading of the same idea. For questionnaires, the usual measure is **internal consistency**: do the items of a subscale agree with each other?
 
 - **Split-half reliability:** split the items in two and correlate the halves; but it depends on how you split.
 - **Cronbach's α:** in effect the average of all possible split-halves. From 0 to 1; about .70 or above is usually acceptable.
@@ -245,13 +257,13 @@ We know which items belong together. Last page: are the items in each group cons
 :::
 
 ::: {.qstep}
-**Reliability analysis using R** for the Openness subscale, first **without** reversing `open4`:
+**Reliability analysis using R** for the Openness subscale. `alpha()` from the psych package computes Cronbach's α; `$total$raw_alpha` pulls out just the α value. First **without** reversing `open4` (`check.keys = FALSE` stops R from fixing it automatically):
 
 ```{r n22_alpha_bad, warning=FALSE}
 alpha(att[, c("open1", "open2", "open3", "open4")], check.keys = FALSE)$total$raw_alpha
 ```
 
-Now telling R that `open4` is reverse-keyed:
+Now telling R that `open4` is reverse-keyed (`keys = "open4"` flips its scores, so 5 becomes 1, 4 becomes 2, and so on):
 
 ```{r n22_alpha_good}
 op <- alpha(att[, c("open1", "open2", "open3", "open4")], keys = "open4")

@@ -61,8 +61,8 @@ The word "distribution" means **three different things** in this book. Here they
 How to tell them apart:
 
 - **1. The data's distribution** (blue) is what you **saw**: one bar per range of values, counting real students. **Where you'll use it:** describing data (Chapters 2 and 4).
-- **2. A probability distribution** (orange) is a **model** of what *could* happen: a smooth curve instead of bars. **Why it helps:** it lets you work out chances, like "what share of students sleep less than 6 hours?"
-- **3. A sampling distribution** (green) shows how an **average** would vary if you took many samples. **Why it matters:** it's much narrower than the data, and it's the basis of every test in Chapters 9–16.
+- **2. A probability distribution** (orange) is a **model** of what *could* happen: a smooth curve instead of bars. Think of it as an idealized drawing of the blue bars, the shape the bars would take if we could measure millions of students. **Why it helps:** it lets you work out chances, like "what share of students sleep less than 6 hours?"
+- **3. A sampling distribution** (green) shows how an **average** would vary if you took many samples. Here the computer picked 25 students at random, worked out their average sleep, and repeated that 2,000 times; each bar counts averages, not students. **Why it matters:** it's much narrower than the data (averages of 25 students rarely land far from the overall average, even though single students often do), and it's the basis of every test from Chapter 9 on.
 :::
 
 ::: {.qnote}
@@ -78,6 +78,7 @@ Distributions come in a few common **shapes**:
 
 
 
+- **Reading the shapes:** "symmetric" means the left and right halves are mirror images. "Right-skewed" means a long tail stretching to the right (a few very large values, like the number of counselor visits). "Left-skewed" is the reverse. "Two peaks" means two clumps.
 - **What this means:** the shape tells you which summaries to trust. Symmetric → the mean works. Skewed → use the median (Chapter 2). Two peaks → you may be mixing two different groups.
 :::
 

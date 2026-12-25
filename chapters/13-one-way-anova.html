@@ -313,14 +313,14 @@ F (the F-test value) = 3² = 9.
 <ul>
 <li><strong>Post hoc test:</strong> Latin for ‘after this’: tests run after a significant ANOVA to find which groups differ, with a correction for doing many comparisons.</li>
 <li><strong>Planned contrast:</strong> A specific comparison you decide on before seeing the data, like ‘CRMHL vs both control groups’.</li>
-<li><strong>Long format:</strong> A data layout with one row per measurement (so a student measured 3 times gets 3 rows).</li>
 <li><strong>Estimated marginal means:</strong> The group means a model predicts (after any adjustments), which you can then compare; R’s emmeans package computes them.</li>
 </ul>
 </div>
 <div class="qpage">
 <div class="qstep">
 <p><strong>Packages:</strong> base R’s <code>aov()</code>, <code>lm()</code> and <code>oneway.test()</code>; <strong>car</strong> for <code>leveneTest()</code> and <code>Anova()</code>; <strong>emmeans</strong> for contrasts and follow-ups.</p>
-<p><strong>General procedure:</strong></p>
+<p><strong>Our data.</strong> Four groups of students: control and CRMHL schools, each split into continuing-generation and first-generation students (first in their family to go to college). The outcome is willingness to seek help (1–7).</p>
+<p><strong>General procedure</strong> (the same six steps for any ANOVA in this book):</p>
 <ol type="1">
 <li><strong>Enter the data</strong> in <strong>long format</strong>: one row per student, one column saying which group they’re in, one column for the score.</li>
 <li><strong>Explore:</strong> each group’s mean, SD and size, plus a plot.</li>
@@ -331,7 +331,7 @@ F (the F-test value) = 3² = 9.
 </ol>
 </div>
 <div class="qstep">
-<p><strong>Entering the data.</strong> Long format looks like this; <code>group</code> must be a <strong>factor</strong>:</p>
+<p><strong>Entering the data.</strong> <span class="gl" tabindex="0" role="button" data-t="Long format" data-d="A data layout with one row per measurement (so a student measured 3 times gets 3 rows).">Long format</span> looks like this; <code>group</code> must be a <strong>factor</strong> (R’s word for a category with a fixed set of levels, like the four groups):</p>
 <table>
 <thead>
 <tr class="header">
@@ -372,6 +372,7 @@ F (the F-test value) = 3² = 9.
 2    140.000000
 3    105.000000
 4    158.000000</code></pre>
+<p><strong>Reading the code:</strong> <code>aggregate(help_intent ~ group, ...)</code> splits willingness by group and applies the function at the end to each piece; that function returns the mean, SD and number of students (<code>length()</code>).</p>
 <ul>
 <li><strong>What this means:</strong> the two CRMHL groups have higher means, and all four SDs are similar (about 1.2 to 1.4), a good sign for the equal-spread <span class="gl" tabindex="0" role="button" data-t="Assumption" data-d="A condition a test needs to be true (like roughly normal data) for its p-value to be trustworthy.">assumption</span>.</li>
 </ul>
@@ -387,7 +388,7 @@ Residuals   531  842.1   1.586
 Signif. codes:  
 0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
 65 observations deleted due to missingness</code></pre>
-<p>The next pages read this table line by line.</p>
+<p><strong>Reading the code:</strong> <code>aov()</code> (“analysis of variance”) fits the ANOVA, and we store it as <code>fit</code>. <code>summary(fit)</code> prints the ANOVA table: the <code>group</code> row holds the spread between the groups, the <code>Residuals</code> row the spread inside them, and <code>F value</code> with <code>Pr(&gt;F)</code> the test. The next pages read this table line by line.</p>
 </div>
 <div class="qnext">
 <p>That’s the plan. Next: following it with our real data.</p>
@@ -517,7 +518,8 @@ An ANOVA compares 4 groups of 150 students. What are the two degrees of freedom?
 <ul>
 <li><strong>What it tells you:</strong> at least one group differs from at least one other, by more than luck would explain.</li>
 <li><strong>What it doesn’t tell you:</strong> <strong>which</strong> groups differ, or by how much. That’s the job of planned contrasts and post hoc tests (next pages).</li>
-<li><strong>Watch out:</strong> a non-significant F doesn’t prove the means are equal.</li>
+<li><strong>Think of it like…</strong> a car’s “check engine” light: it tells you something is wrong somewhere, not which part.</li>
+<li><strong>Watch out:</strong> a non-significant F doesn’t prove the means are equal. It only says the data can’t show a difference; with more students, one might appear.</li>
 </ul>
 </div>
 <div class="qstep">
@@ -525,11 +527,11 @@ An ANOVA compares 4 groups of 150 students. What are the two degrees of freedom?
 <ul>
 <li><strong>Non-normality:</strong> fairly robust, especially with equal group sizes and decent <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">samples</span> (the <span class="gl" tabindex="0" role="button" data-t="Central limit theorem" data-d="The fact that sample means form a bell shape when samples are big enough, even if the raw data aren&#x27;t bell-shaped.">central limit theorem</span> helps).</li>
 <li><strong>Unequal spreads:</strong> much less robust when group sizes <strong>differ</strong>. The F-test can raise too many false alarms (if the bigger groups have smaller spreads) or miss real effects.</li>
-<li><strong>Independence:</strong> not robust at all. Clustered data need a <span class="gl" tabindex="0" role="button" data-t="Multilevel model" data-d="A model for grouped data (students in schools) that knows schoolmates are a bit alike.">multilevel</span> model (Chapter 22).</li>
+<li><strong>Independence:</strong> not robust at all. Clustered data (students grouped in schools) need a <span class="gl" tabindex="0" role="button" data-t="Multilevel model" data-d="A model for grouped data (students in schools) that knows schoolmates are a bit alike.">multilevel</span> model (Chapter 27).</li>
 </ul>
 </div>
 <div class="qstep">
-<p><strong>The safeguard: Welch’s ANOVA</strong> doesn’t assume equal spreads.</p>
+<p><strong>The safeguard: Welch’s ANOVA</strong> doesn’t assume equal spreads. It’s the ANOVA version of Welch’s t-test (Chapter 12), and <code>oneway.test()</code> runs it:</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">oneway.test</span>(help_intent <span class="sc">~</span> group, <span class="at">data =</span> survey)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     One-way analysis of means (not assuming equal
@@ -988,6 +990,7 @@ No: the interval includes 0.
 <div class="qpage">
 <div class="qstep">
 <p><strong>Effect sizes for ANOVA:</strong></p>
+<p><strong>Why an effect size?</strong> The p-value says the groups differ; the effect size says by <strong>how much</strong>. With hundreds of students, even a trivial difference can be significant.</p>
 <ul>
 <li><strong>η² (eta squared)</strong> = between-group SS ÷ total SS = 0.059: the share of spread explained in <strong>this</strong> sample.</li>
 <li><strong>ω² (omega squared)</strong> = 0.054: a less biased estimate for the <strong>population</strong>, slightly smaller than η².</li>
@@ -1030,7 +1033,7 @@ No: the interval includes 0.
 </table>
 </div>
 <div class="qstep">
-<p><strong>Reporting:</strong></p>
+<p><strong>Reporting</strong> in APA style. <em>F</em>(3, df) is the F-test value with its two degrees of freedom (groups − 1, and students − groups):</p>
 <blockquote>
 <p>Willingness to seek help differed across the four groups, <em>F</em>(3, 531) = 11.09, <em>p</em> &lt; .001, ω² = .05. A planned contrast showed that CRMHL students were more willing than control students, <em>t</em>(531) = 5.33, <em>p</em> &lt; .001, whereas first-generation and continuing-generation students did not differ within either condition (both <em>p</em>s &gt; .05).</p>
 </blockquote>

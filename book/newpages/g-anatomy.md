@@ -14,7 +14,7 @@ Every graph has the same parts, whatever it shows:
 - **Labels:** axis titles, a title, a legend.
 - **The look:** background, gridlines, fonts.
 
-**ggplot2** lets you build a graph by adding these parts one at a time.
+**ggplot2** is an R **package** (an add-on toolkit) for making graphs. It lets you build a graph by adding these parts one at a time. The "gg" stands for "grammar of graphics": the idea that every graph is made of the same building blocks, the way every sentence is made of nouns and verbs.
 :::
 
 ::: {.qstep}
@@ -24,18 +24,24 @@ Think of it like making a **sandwich**: the bread first (the data and the axes),
 ggplot(survey, aes(x = stigma_post, y = help_intent))
 ```
 
-- **What this means:** just the bread. R knows the data and the axes, but nothing is drawn yet.
+**Reading the code, piece by piece:**
+
+- `ggplot(...)` starts a new graph.
+- `survey` is the data: our table with one row per student.
+- `aes(...)` stands for **aesthetics**: it says which columns go where. Here `x = stigma_post` puts each student's stigma score (after the program) along the bottom, and `y = help_intent` puts their willingness to seek help up the side.
+
+- **What this means:** just the bread. R knows the data and the axes, but nothing is drawn yet: we haven't told it **what shape** to draw.
 :::
 
 ::: {.qstep}
-Add the filling: a layer of points.
+Add the filling: a layer of points. `geom_point()` means "draw one dot per student." **Geom** is short for geometric object: the shape used to show the data.
 
 ```{r n04_build2, fig.height=2.6}
 ggplot(survey, aes(x = stigma_post, y = help_intent)) +
   geom_point()
 ```
 
-Add the toppings: labels.
+Add the toppings: labels. `labs()` sets the axis titles, so readers know what each axis measures and on what scale (stigma runs from 1 to 5, willingness from 1 to 7).
 
 ```{r n04_build3, fig.height=2.6}
 ggplot(survey, aes(x = stigma_post, y = help_intent)) +

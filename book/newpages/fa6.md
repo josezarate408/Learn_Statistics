@@ -2,7 +2,9 @@
 
 :::: {.qpage}
 ::: {.qstep}
-**Measures of reliability.** A reliable scale gives consistent results. For questionnaires, the usual measure is **internal consistency**: do the items of a subscale agree with each other?
+**Measures of reliability.** A reliable scale gives consistent results.
+
+**Think of it like…** a bathroom scale. A reliable one shows nearly the same weight if you step on it three times in a row. A questionnaire subscale is reliable when its items "agree" with each other, giving a consistent reading of the same idea. For questionnaires, the usual measure is **internal consistency**: do the items of a subscale agree with each other?
 
 - **Split-half reliability:** split the items in two and correlate the halves; but it depends on how you split.
 - **Cronbach's α:** in effect the average of all possible split-halves. From 0 to 1; about .70 or above is usually acceptable.
@@ -10,13 +12,13 @@
 :::
 
 ::: {.qstep}
-**Reliability analysis using R** for the Openness subscale, first **without** reversing `open4`:
+**Reliability analysis using R** for the Openness subscale. `alpha()` from the psych package computes Cronbach's α; `$total$raw_alpha` pulls out just the α value. First **without** reversing `open4` (`check.keys = FALSE` stops R from fixing it automatically):
 
 ```{r n22_alpha_bad, warning=FALSE}
 alpha(att[, c("open1", "open2", "open3", "open4")], check.keys = FALSE)$total$raw_alpha
 ```
 
-Now telling R that `open4` is reverse-keyed:
+Now telling R that `open4` is reverse-keyed (`keys = "open4"` flips its scores, so 5 becomes 1, 4 becomes 2, and so on):
 
 ```{r n22_alpha_good}
 op <- alpha(att[, c("open1", "open2", "open3", "open4")], keys = "open4")

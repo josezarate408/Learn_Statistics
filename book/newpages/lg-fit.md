@@ -9,14 +9,17 @@ r2s <- function(m) { n <- nrow(d); chi <- m$null.deviance - m$deviance
 ```
 
 ::: {.qstep}
-In ordinary regression, fit is judged by squared misses. Logistic regression uses **likelihood** instead: how probable the actual yes/no answers are under the model.
+**Where we are.** We can read single coefficients. Now: how good is the whole model? In ordinary regression, fit is judged by squared misses. Logistic regression uses **likelihood** instead: how probable the actual yes/no answers are under the model.
 
+**A tiny example.** The model gives student A a 70% chance of seeking help, and A did seek help: the model gave A's real answer a probability of 0.7. It gives student B a 20% chance, and B didn't: the probability of B's real answer is 0.8. A good model gives high probabilities to what actually happened.
+
+- **Think of it like…** a weather forecaster's track record: one who said "90% rain" on the days it rained, and "10% rain" on dry days, earns a high likelihood.
 - **The log-likelihood** (LL) adds up the log of the probability the model gave each student's actual answer. It's always negative; **closer to 0 = better fit**. Ours: `r f(as.numeric(logLik(fit)), 1)`.
 - **The deviance** = −2 × LL = `r f(deviance(fit), 1)`. **What this means:** the logistic version of "leftover misses": smaller = better.
 :::
 
 ::: {.qstep}
-**Comparing models with the deviance.** The drop in deviance from a simpler model to a fuller one follows a χ² distribution (the **likelihood-ratio test**):
+**Comparing models with the deviance.** `m0` has no predictors (it gives everyone the same chance), `m1` adds condition, and `fit` adds stigma and family support too. The drop in deviance from a simpler model to a fuller one follows a χ² distribution (the **likelihood-ratio test**):
 
 ```{r n23_lr}
 anova(m0, m1, fit, test = "Chisq")
@@ -31,6 +34,8 @@ anova(m0, m1, fit, test = "Chisq")
 ```{r n23_r2}
 round(r2s(fit), 3)
 ```
+
+**Reading the code:** `r2s()` is a small function defined (hidden) at the top of this page that calculates the three versions from the model's deviances.
 
 - **Hosmer–Lemeshow R²~L~:** the share of the deviance removed. **Cox–Snell:** never reaches 1, even for a perfect model. **Nagelkerke:** Cox–Snell rescaled to reach 1.
 - **What this means:** all are small (Nagelkerke `r f(r2s(fit)["NK"], 2)`): the predictors are real but explain only a little of who sought help. That's common for behaviors with many causes.

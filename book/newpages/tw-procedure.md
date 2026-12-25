@@ -15,7 +15,7 @@
 :::
 
 ::: {.qstep}
-**Exploring the data:**
+**Exploring the data.** `with(survey, ...)` lets us name columns without writing `survey$` each time. `tapply(help_intent, list(condition, fg), mean, na.rm = TRUE)` makes a table of mean willingness for each cell; `table(condition, fg)` counts students in each cell:
 
 ```{r n14_cells}
 with(survey, tapply(help_intent, list(condition, fg), mean, na.rm = TRUE))
@@ -26,7 +26,7 @@ with(survey, table(condition, fg))
 :::
 
 ::: {.qstep}
-**Choosing contrasts and sums of squares.** With unequal cells, the order of factors changes R's default (Type I) results. Two safe options:
+**Choosing contrasts and sums of squares.** This is a technical point, so here's the gist: when cells have different numbers of students, the two factors overlap a little, and there's more than one way to split the spread between them. The "type" of sums of squares is which way you choose. With unequal cells, the order of factors changes R's default (Type I) results. Two safe options:
 
 - **Type II** (`car::Anova(fit, type = 2)`): tests each main effect after the other, assuming no interaction. Good when the interaction isn't significant.
 - **Type III** (`car::Anova(fit, type = 3)`): tests each effect after **all** others; requires **sum-to-zero contrasts**, set with `options(contrasts = c("contr.sum", "contr.poly"))`.

@@ -6,7 +6,8 @@
 
 - **What it tells you:** at least one group differs from at least one other, by more than luck would explain.
 - **What it doesn't tell you:** **which** groups differ, or by how much. That's the job of planned contrasts and post hoc tests (next pages).
-- **Watch out:** a non-significant F doesn't prove the means are equal.
+- **Think of it like…** a car's "check engine" light: it tells you something is wrong somewhere, not which part.
+- **Watch out:** a non-significant F doesn't prove the means are equal. It only says the data can't show a difference; with more students, one might appear.
 :::
 
 ::: {.qstep}
@@ -14,11 +15,11 @@
 
 - **Non-normality:** fairly robust, especially with equal group sizes and decent samples (the central limit theorem helps).
 - **Unequal spreads:** much less robust when group sizes **differ**. The F-test can raise too many false alarms (if the bigger groups have smaller spreads) or miss real effects.
-- **Independence:** not robust at all. Clustered data need a multilevel model (Chapter 22).
+- **Independence:** not robust at all. Clustered data (students grouped in schools) need a multilevel model (Chapter 27).
 :::
 
 ::: {.qstep}
-**The safeguard: Welch's ANOVA** doesn't assume equal spreads.
+**The safeguard: Welch's ANOVA** doesn't assume equal spreads. It's the ANOVA version of Welch's t-test (Chapter 12), and `oneway.test()` runs it:
 
 ```{r n13_welch}
 oneway.test(help_intent ~ group, data = survey)

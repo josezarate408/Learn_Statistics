@@ -41,6 +41,10 @@ Chapter 5 measured how two variables move together; Chapter 6 predicted one from
 
 
 ::: {.qstep}
+**Where we're going.** Sometimes two variables are linked only because a third variable is linked to both. **Partial correlation** asks: if we take that third variable out of the picture, is there still a link?
+
+**Our question:** students with more family support are a bit more willing to seek help. Is that because of family support itself, or because supported students have less stigma, and less stigma means more willingness?
+
 The three plain correlations:
 
 
@@ -78,6 +82,7 @@ Picture each variable's spread as a circle. Where two circles overlap, the varia
 - **A** is what family support shares with willingness **only**.
 - **B** is what all three share: the part that might just be stigma.
 - **What this means:** the plain correlation counts A **and** B. Partial and part correlations remove B.
+- **Think of it like…** two friends who both like a band. Do they like each other, or do they just keep turning up at the same concerts? Removing B is like asking how close they'd be if the band didn't exist.
 :::
 
 ::: {.qstep}
@@ -115,11 +120,19 @@ cor(fs_left, hw_left)
 
 
 
+**Reading the code:**
+
+- `lm(family_support ~ stigma_post, data = pd)` predicts family support from stigma.
+- `resid(...)` keeps each student's **residual**: the part of their family support that stigma couldn't predict. That's family support "with stigma taken out."
+- The second line does the same for willingness.
+- `cor(fs_left, hw_left)` correlates the two leftovers.
+
+- **Think of it like…** comparing two runners' times after adjusting for wind. You take out the part of each time that the wind explains, then compare what's left.
 - **What this means:** after removing stigma from both, the correlation drops from 0.12 to **0.06**.
 :::
 
 ::: {.qstep}
-**The shortcut.** The same number straight from the three correlations, or from **psych**:
+**The shortcut.** The same number straight from the three correlations, or from the **psych** package. In `partial.r()`, `x =` lists the two variables to correlate and `y =` lists the variable(s) to control for. (Lines starting with `#` are comments: they show code you could run, but it isn't run here.)
 
 
 
@@ -156,7 +169,7 @@ $$r_{XY \cdot Z} = \frac{r_{XY} - r_{XZ}\, r_{YZ}}{\sqrt{(1 - r_{XZ}^2)(1 - r_{Y
 :::
 
 ::: {.qstep}
-**Is it significant?** Test it like an ordinary correlation, but with one fewer degree of freedom for each control variable: df = n − 2 − (number of controls) = 532.
+**Is it significant?** We test whether the partial correlation could be zero among all students. Test it like an ordinary correlation, but with one fewer degree of freedom for each control variable: df = n − 2 − (number of controls) = 532.
 
 
 
@@ -174,6 +187,8 @@ c(partial_r = rp_fw, t = t_p, df = dfp, p = p_p)
 ```
 
 
+
+**Reading the code:** it computes the t-test value from the partial correlation and its degrees of freedom (`dfp`), then `pt()` looks up the two-sided p-value from the t distribution. The last line prints all four numbers together.
 
 - **What this means:** the plain correlation of 0.12 was significant (p-value = .007), but the partial correlation of 0.06 is **not** (p-value = 0.20).
 - **The answer to our problem:** once you compare students with the same stigma, family support no longer clearly goes with willingness. Much of its link was traveling through stigma.
@@ -196,7 +211,7 @@ Here, controlling for a third variable changed the result. Next: what it means w
 
 :::: {.qpage}
 ::: {.qstep}
-Now mental health **knowledge** and willingness: *r* = 0.43. Does that link also travel through stigma?
+**A contrasting case.** Controlling for a third variable doesn't always change things. Now mental health **knowledge** and willingness: *r* = 0.43. Does that link also travel through stigma?
 
 
 
@@ -253,7 +268,7 @@ help_intent              0.06        1.00
 
 
 
-- **Watch out:** each control costs one degree of freedom, and controlling for a variable that's actually caused by X (a mediator) or by both X and Y (a collider) can mislead you (Chapter 24).
+- **Watch out:** each control costs one degree of freedom (a little less information for the test), and controlling for a variable that's actually caused by X (a mediator) or by both X and Y (a collider) can mislead you (Chapter 24).
 :::
 ::: {.qnext}
 Next: a close cousin, the semi-partial correlation, which removes the third variable from only **one** of the two.
@@ -266,7 +281,7 @@ Next: a close cousin, the semi-partial correlation, which removes the third vari
 
 :::: {.qpage}
 ::: {.qstep}
-A **semi-partial (part) correlation** removes stigma from family support **only**, then correlates that leftover with **all** of willingness:
+**A close cousin.** The partial correlation removed stigma from **both** variables. A **semi-partial (part) correlation** removes stigma from family support **only**, then correlates that leftover with **all** of willingness:
 
 
 
@@ -282,6 +297,7 @@ cor(fs_left, pd$help_intent)
 
 
 
+- **Think of it like…** asking what one ingredient adds to a soup that already has everything else in it. You judge the whole soup (all of willingness), but count only the flavor that ingredient brings on its own.
 - **What this means:** *sr* = 0.05. Squared, it's the share of **all** the differences in willingness that family support explains **on its own**: 0.003, under 1%.
 :::
 

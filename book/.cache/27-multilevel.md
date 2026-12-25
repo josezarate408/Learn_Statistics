@@ -186,6 +186,8 @@ Ignoring schools makes us overconfident. Next: what multilevel models offer, and
 
 :::: {.qpage}
 ::: {.qstep}
+**Where we are.** The earlier pages showed the problem: students in the same school are a bit alike, so treating 564 students as fully independent makes us overconfident. A **multilevel model** fixes that by modelling both levels at once: students (level 1) inside schools (level 2).
+
 **Benefits of multilevel models:**
 
 - **Honest uncertainty** when people are grouped (students in schools, measurements within people).
@@ -202,15 +204,15 @@ Ignoring schools makes us overconfident. Next: what multilevel models offer, and
 - A **random** coefficient is allowed to **vary across groups**, and the model estimates how much it varies:
   - a **random intercept:** each school has its own starting level;
   - a **random slope:** each school has its own effect of a predictor.
-- **What this means:** random effects describe the **spread** across schools, not each school separately. Think of a fixed effect as the average route for a delivery company and the random effect as how much each driver's route usually differs from it.
+- **What this means:** random effects describe the **spread** across schools, not each school separately. The model estimates one number for "how much do schools typically differ," instead of 20 separate school effects. Think of a fixed effect as the average route for a delivery company and the random effect as how much each driver's route usually differs from it.
 :::
 
 ::: {.qstep}
-**The multilevel model**, written in two levels:
+**The multilevel model**, written in two levels. (The small letters below the line are labels: *i* = student, *j* = school. γ is the Greek letter gamma.)
 
 - **Level 1 (students):** stigma~ij~ = b~0j~ + b~1~ × CRMHL~j~ + error~ij~
 - **Level 2 (schools):** b~0j~ = γ~00~ + u~0j~, where u~0j~ is school *j*'s bump up or down.
-- **What this means:** each school's intercept is the overall intercept plus its own random deviation.
+- **What this means:** each school's intercept is the overall intercept plus its own random deviation. In plain words: every school starts from the overall average, then gets nudged up or down by its own amount.
 :::
 ::: {.qnext}
 Next: the multilevel model itself, fitted to our data.
@@ -293,10 +295,12 @@ Next: how to judge and compare multilevel models.
 
 :::: {.qpage}
 ::: {.qstep}
-**Assessing the fit.** Multilevel models are fitted by **maximum likelihood**, so fit is judged with:
+**Assessing the fit.** Multilevel models are fitted by **maximum likelihood** (finding the numbers that make the observed data most likely; Chapter 23 introduced it), so fit is judged with:
 
 - **−2 log-likelihood** (the deviance): smaller = better;
 - **AIC** and **BIC**: smaller = better, penalizing extra parameters.
+
+**Think of it like…** comparing two explanations of the same story: the one that explains the facts better wins, unless it needs many more assumptions to do it.
 
 **Comparing models:** for two **nested** models (one is the other plus extra terms), the drop in −2LL is a **likelihood-ratio** χ² test, with df = number of extra parameters. Fit models with `REML = FALSE` (ML) when comparing **fixed** effects; REML (the default) gives better variance estimates for the final model.
 :::
@@ -307,6 +311,7 @@ Next: how to judge and compare multilevel models.
 - **Variance components** (independent random effects): the simplest.
 - **Unstructured:** random intercepts and slopes can correlate (lme4's default for `(1 + x | group)`).
 - **For repeated measures:** structures like **AR(1)** (measurements closer in time correlate more), available in the **nlme** package.
+- **In plain words:** a covariance structure is a rule about which measurements or effects are allowed to go together, and how strongly.
 - **What this means:** pick the simplest structure that fits; compare options with AIC or likelihood-ratio tests.
 :::
 ::: {.qnext}
@@ -339,7 +344,7 @@ Next: practical issues: assumptions, sample size, and centring predictors so 0 m
 :::
 
 ::: {.qstep}
-**Centring variables.** Shifting a predictor so that 0 means something:
+**Centring variables.** Shifting a predictor so that 0 means something. Why bother? The intercept is the prediction when every predictor is 0, but nobody has a starting stigma of 0 (the scale runs from 1 to 5), so the intercept describes an impossible student. Centring fixes that:
 
 - **Grand-mean centring:** subtract the overall mean. The intercept becomes "the predicted outcome for an average student." Doesn't change the slopes.
 - **Group-mean centring:** subtract each **school's** mean. Separates the **within-school** effect (a student higher than their schoolmates) from the **between-school** effect (add the school means as a separate predictor).
@@ -362,6 +367,8 @@ round(colMeans(mld[, c("pre_gm", "pre_cwc")]), 3)
 ```
 
 
+
+**Reading the code:** `mld` keeps students with all four columns. `pre_gm` subtracts the overall mean; `ave()` computes each school's mean (`pre_school`); `pre_cwc` subtracts that school mean ("centred within cluster"). The last line checks that both centred versions average 0.
 
 - **What this means:** both centred versions average 0, so the intercept describes a typical student.
 :::
@@ -551,7 +558,9 @@ We have the ideas. Next: building a multilevel model in R, one step at a time.
 
 :::: {.qpage}
 ::: {.qstep}
-**Packages:** **lme4** (`lmer()`), **lmerTest** (p-values), **ggplot2**. **Entering the data:** long format, one row per student, with a school ID column. **Picturing the data:** each school's mean (Page 6 showed them).
+**Now we build a multilevel model in R, one step at a time**, checking at each step whether the new piece earns its place.
+
+**Packages:** **lme4** (`lmer()`, "linear mixed-effects regression"), **lmerTest** (adds p-values), **ggplot2**. **Entering the data:** long format, one row per student, with a school ID column. **Picturing the data:** each school's mean (Page 6 showed them).
 
 **Ignoring the data structure** first, for comparison:
 
@@ -591,7 +600,7 @@ round(coef(summary(lm(stigma_post ~ condition + stigma_pre, data = mld)))[2, ], 
 :::
 
 ::: {.qstep}
-**Assessing the need for a multilevel model:** compare an intercept-only regression with an intercept-only multilevel model:
+**Assessing the need for a multilevel model:** compare an intercept-only regression (no predictors, everyone gets the same prediction) with an intercept-only multilevel model (each school gets its own average). In `lmer()`, `(1 | school_id)` means "let the intercept (`1`) differ by school"; `REML = FALSE` uses ordinary maximum likelihood so the models can be compared:
 
 
 
@@ -625,7 +634,7 @@ Signif. codes:
 :::
 
 ::: {.qstep}
-**Adding fixed effects, random slopes and an interaction**, one at a time:
+**Adding fixed effects, random slopes and an interaction**, one at a time. `(1 + pre_gm | school_id)` lets both the intercept **and** the effect of starting stigma differ by school (a random slope); `condition * pre_gm` adds their interaction. `anova()` compares the five models in order:
 
 
 
@@ -694,11 +703,13 @@ A **growth model** is a multilevel model for **change over time**: measurements 
 
 **Growth curves (polynomials):** time can enter as a straight line (**linear**), with one bend (**quadratic**, time²), or more bends (cubic). Our example: stigma before (time 0), after (1) and later (2), for 520 students.
 
-**Restructuring the data:** wide → long, one row per student per time (Chapter 17).
+**Restructuring the data:** wide → long, one row per student per time (Chapter 17). Time is coded 0, 1, 2 so that the intercept is the starting point (before the program).
+
+**Think of it like…** each student drawing their own line (or curve) through their three scores; the model finds the average line and how much students' lines differ.
 :::
 
 ::: {.qstep}
-**Building the model step by step:**
+**Building the model step by step.** `I(time^2)` adds time squared: the quadratic term that lets the line bend (`I()` tells R to do the math literally). `(1 + time | id)` gives each student their own starting level and their own rate of change:
 
 
 
