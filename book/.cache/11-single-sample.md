@@ -149,17 +149,90 @@ First, a baseline fact about our students: they sleep less than the recommended 
 :::
 
 ::: {.qnext}
-We tested one mean against a benchmark. Next: what makes a confidence interval narrower, and why small samples use the t distribution.
+That's the idea. Next: the one-sample t-test, step by step, with eight students you could work out on paper.
 :::
 ::::
 
 <details class="check"><summary>A one-sample t-test gives t (the t-test value) = −22.4. What does the minus sign mean?</summary><div>The sample mean is below the fixed number you compared it with.</div></details>
 
+## Page 3: The one-sample t-test, step by step
+
+
+
+:::: {.qpage}
+::: {.qstep}
+**When to use it.** When you've measured **one group** on a **numeric variable** and want to know whether the group's average differs from a **known or claimed number** (a benchmark), you use the one-sample t-test. For example, sleep experts recommend about 9 hours a night for teenagers. Do our students' sleep averages fall short?
+
+**What's being tested.** The **null hypothesis** says the population average equals the benchmark: in symbols, H~0~: μ = μ~0~, where μ ("mu") is the true average for all students and μ~0~ is the benchmark (here, 9 hours). The **alternative hypothesis** says it doesn't: μ ≠ 9 (or, if you only care about one direction, μ < 9).
+
+**The formula:**
+
+$$t = \frac{\bar{x} - \mu_0}{s / \sqrt{n}}$$
+
+where $\bar{x}$ is your sample's average, μ~0~ is the benchmark, *s* is the sample's standard deviation and *n* is the number of people. The bottom, *s* ÷ √*n*, is the **standard error**: how much the average would wobble from sample to sample.
+:::
+
+::: {.qstep}
+**How to calculate it, step by step:**
+
+1. **Calculate the sample average**, x̄, by adding up the scores and dividing by *n*.
+2. **Find x̄ − μ~0~**, the gap between your average and the benchmark.
+3. **Calculate the standard error**, *s* ÷ √*n*.
+4. **Divide step 2 by step 3.** That's the **t-test value**: how many standard errors your average sits from the benchmark.
+5. **Look up the p-value** for that t-test value, with *n* − 1 degrees of freedom (R does this for you).
+:::
+
+::: {.qstep}
+**A worked example.** Eight students report their hours of sleep: 7.5, 8, 6.5, 7, 9, 6, 7.5, 8.
+
+1. **Average:** x̄ = 59.50 ÷ 8 = **7.438** hours.
+2. **Gap:** 7.438 − 9 = **−1.562** hours.
+3. **Standard error:** the standard deviation is *s* = 0.943, so SE = 0.943 ÷ √8 = **0.333**.
+4. **t-test value:** −1.562 ÷ 0.333 = **−4.69**.
+5. **Look up the p-value:** with 7 degrees of freedom, p-value = .002.
+
+**What it means:** these students average about 1.6 hours less than the recommended 9, and a gap that big would be very unlikely if the true average really were 9.
+:::
+
+::: {.qstep}
+**Checking it in R:** `mu = 9` sets the benchmark.
+
+
+
+```{.r}
+t.test(c(7.5, 8, 6.5, 7, 9, 6, 7.5, 8), mu = 9)
+```
+
+
+
+```{.output}
+
+	One Sample t-test
+
+data:  c(7.5, 8, 6.5, 7, 9, 6, 7.5, 8)
+t = -4.6888, df = 7, p-value = 0.002238
+alternative hypothesis: true mean is not equal to 9
+95 percent confidence interval:
+ 6.649512 8.225488
+sample estimates:
+mean of x 
+   7.4375 
+```
+
+
+:::
+::: {.qnext}
+You can test an average against a benchmark. Next: what makes a confidence interval narrower, and why small samples use the t distribution.
+:::
+::::
+
+<details class="check"><summary>A one-sample t-test gives t = 0.4. In plain words, what does that mean?</summary><div>The sample average is only 0.4 standard errors from the benchmark: well within what luck alone usually produces, so there's no real evidence of a difference.</div></details>
+
 ::: {.qtip}
 **Tip:** `t.test(x, mu = 9)` tests whether the average of x differs from 9. Change `mu` to whatever benchmark you care about.
 :::
 
-## Page 3: Narrower intervals, and the t distribution
+## Page 4: Narrower intervals, and the t distribution
 
 
 
@@ -201,7 +274,7 @@ Means are covered. Next: intervals for percentages, and how many people you need
 
 <details class="check"><summary>Why is the t multiplier bigger for small samples?</summary><div>With few data, the SD estimate itself is shaky, so the interval needs extra width.</div></details>
 
-## Page 4: Intervals for proportions, and sample size
+## Page 5: Intervals for proportions, and sample size
 
 :::: {.qpage}
 ::: {.qstep}
@@ -278,7 +351,7 @@ We can put an interval around a percentage. Next: testing a percentage against a
 
 <details class="check"><summary>To halve a poll's margin of error, how much bigger must the sample be?</summary><div>About 4 times bigger (the square root again).</div></details>
 
-## Page 5: One proportion against a benchmark
+## Page 6: One proportion against a benchmark
 
 
 
@@ -353,11 +426,84 @@ Overall, 31.7% of our students sought help, more than the district's usual 25%.
 :::
 
 ::: {.qnext}
-Last page. Next: putting it all together.
+That's the idea for percentages. Last page: the one-proportion z-test, step by step.
 :::
 ::::
 
 <details class="check"><summary>A one-proportion test compares your sample's share with what?</summary><div>A known benchmark value, like the district's usual 25%.</div></details>
+
+## Page 7: The one-proportion z-test, step by step
+
+
+
+:::: {.qpage}
+::: {.qstep}
+**When to use it.** When the variable is **categorical** with two answers (sought help: yes or no) and you're studying **one group**, you use this test to check a claim about the **population proportion**: the share of everyone in the population who has that characteristic. For example, suppose a national report says **25%** of students have sought help for their mental health. Is the share in our district different?
+
+**What's being tested.** The null hypothesis is H~0~: *p* = *p*~0~, where *p* is the true proportion in the population and *p*~0~ is the claimed value. If the claim is 25%, *p*~0~ = 0.25. The alternative is one of *p* > *p*~0~, *p* < *p*~0~ or *p* ≠ *p*~0~.
+
+**The formula:**
+
+$$z = \frac{\hat{p} - p_0}{\sqrt{\dfrac{p_0(1 - p_0)}{n}}}$$
+
+where $\hat{p}$ ("p-hat") is the proportion in your sample with the characteristic, *p*~0~ is the claimed value, *n* is the sample size, and *z* is a value on the standard normal curve (Chapter 3).
+:::
+
+::: {.qstep}
+**How to calculate it, step by step:**
+
+1. **Calculate the sample proportion**, $\hat{p}$: the number of people in the sample with the characteristic, divided by *n*.
+2. **Find** $\hat{p}$ − *p*~0~, the gap between your sample and the claim.
+3. **Calculate the standard error**: √[*p*~0~ × (1 − *p*~0~) ÷ *n*].
+4. **Divide step 2 by step 3.** That's the **z-value**.
+5. **Look up the p-value** for that z-value on the normal curve.
+
+**A condition to check first:** this formula works when *n* × *p*~0~ and *n* × (1 − *p*~0~) are both at least 10. Here, 50 × 0.25 = 12.5 and 50 × 0.75 = 37.5. Good to go.
+:::
+
+::: {.qstep}
+**A worked example.** We survey 50 students; 18 say they've sought help.
+
+1. **Sample proportion:** $\hat{p}$ = 18 ÷ 50 = **0.36**.
+2. **Gap:** 0.36 − 0.25 = **0.11**.
+3. **Standard error:** √(0.25 × 0.75 ÷ 50) = **0.061**.
+4. **z-value:** 0.11 ÷ 0.061 = **1.80**.
+5. **p-value** (two-sided): **0.072**.
+
+**What it means:** 36% is higher than the claimed 25%, but with only 50 students, a gap this size could fairly easily happen by luck (p-value above .05). We can't say our district differs from the national figure.
+:::
+
+::: {.qstep}
+**Checking it in R:** `prop.test()` does the same test (it reports χ², which is simply z²):
+
+
+
+```{.r}
+prop.test(x = 18, n = 50, p = 0.25, correct = FALSE)
+```
+
+
+
+```{.output}
+
+	1-sample proportions test without continuity
+	correction
+
+data:  18 out of 50, null probability 0.25
+X-squared = 3.2267, df = 1, p-value = 0.07245
+alternative hypothesis: true p is not equal to 0.25
+95 percent confidence interval:
+ 0.2413875 0.4985898
+sample estimates:
+   p 
+0.36 
+```
+
+
+:::
+::::
+
+<details class="check"><summary>Why does the standard error use p₀ (the claimed value) instead of p̂?</summary><div>Because the test asks how surprising your sample would be if the claim were true, so it uses the spread you'd expect under that claim.</div></details>
 
 ::: {.qwrong}
 **What could go wrong?** **Comparing with the wrong yardstick.** Testing your students against a national average only makes sense if that average was measured the same way, on similar people. Otherwise you're comparing apples with oranges.

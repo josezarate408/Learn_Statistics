@@ -205,13 +205,88 @@ The F ratio will tell us whether the four group means are farther apart than stu
 :::
 
 ::: {.qnext}
-F compares the spread between groups with the spread inside them. Next: a surprise. ANOVA is just regression in disguise.
+F compares the spread between groups with the spread inside them. Next: calculating F by hand, step by step, with three small groups.
 :::
 ::::
 
 <details class="check"><summary>An ANOVA gives F (the F-test value) = 1.1. What does that suggest?</summary><div>The group means differ about as much as you'd expect from the spread inside the groups: no evidence of a real difference.</div></details>
 
-## Page 4: ANOVA as regression
+## Page 4: One-way ANOVA, step by step
+
+
+
+:::: {.qpage}
+::: {.qstep}
+**When to use it.** When you compare the averages of **three or more separate groups** on a numeric variable, you use one-way ANOVA. (With exactly two groups, you'd use the independent t-test; ANOVA gives the same answer then.)
+
+**What's being tested.** H~0~: all the population averages are equal (μ~1~ = μ~2~ = μ~3~). The alternative: at least one average differs from the others. Notice the alternative doesn't say **which** one; that's a job for follow-up tests later in the chapter.
+
+**The formula:**
+
+$$F = \frac{SS_{\text{between}} / (k - 1)}{SS_{\text{within}} / (N - k)}$$
+
+where SS~between~ is how spread out the group averages are, SS~within~ is how spread out the scores are inside each group, *k* is the number of groups and *N* is the total number of people. Each SS divided by its degrees of freedom is called a **mean square** (MS).
+:::
+
+::: {.qstep}
+**How to calculate it, step by step:**
+
+1. **Find each group's average, and the grand average** (everyone together).
+2. **Calculate SS~between~**: for each group, (group average − grand average)², times the group size; add them up.
+3. **Calculate SS~within~**: for each person, (their score − their group's average)²; add them all up.
+4. **Turn each into a mean square**: MS~between~ = SS~between~ ÷ (*k* − 1); MS~within~ = SS~within~ ÷ (*N* − *k*).
+5. **Divide MS~between~ by MS~within~.** That's the **F-test value**. Then look up its p-value with (*k* − 1, *N* − *k*) degrees of freedom.
+:::
+
+::: {.qstep}
+**A worked example.** Three groups of four students rate something on a 1–7 scale:
+
+| Group | Scores | Group average |
+|---|---|---|
+| A | 2, 3, 3, 4 | 3.00 |
+| B | 4, 5, 5, 6 | 5.00 |
+| C | 5, 6, 7, 6 | 6.00 |
+
+1. **Averages:** groups 3.00, 5.00 and 6.00; grand average **4.67**.
+2. **SS~between~:** 4 × (3.00 − 4.67)² + 4 × (5.00 − 4.67)² + 4 × (6.00 − 4.67)² = **18.67**.
+3. **SS~within~:** group A contributes 2.00, B 2.00 and C 2.00, for a total of **6.00**.
+4. **Mean squares:** MS~between~ = 18.67 ÷ 2 = **9.33**; MS~within~ = 6.00 ÷ 9 = **0.667**.
+5. **F-test value:** 9.33 ÷ 0.667 = **14.0**, with 2 and 9 degrees of freedom, so p-value = .002.
+
+**What it means:** the group averages are far more spread out than the scores inside each group, so at least one group really differs.
+:::
+
+::: {.qstep}
+**Checking it in R:** the data go in long format, one row per student.
+
+
+
+```{.r}
+toy <- data.frame(group = rep(c("A", "B", "C"), each = 4), score = c(2, 3, 3, 4, 4, 5, 5, 6, 5, 6, 7, 6))
+summary(aov(score ~ group, data = toy))
+```
+
+
+
+```{.output}
+            Df Sum Sq Mean Sq F value  Pr(>F)   
+group        2  18.67   9.333      14 0.00173 **
+Residuals    9   6.00   0.667                   
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+```
+
+
+:::
+::: {.qnext}
+You can calculate F by hand. Next: a surprise. ANOVA is just regression in disguise.
+:::
+::::
+
+<details class="check"><summary>If all three groups had exactly the same average, what would SS between be, and what would F be?</summary><div>SS between would be 0, so F would be 0: no spread at all between the group averages.</div></details>
+
+## Page 5: ANOVA as regression
 
 :::: {.qpage}
 ::: {.qstep}
@@ -244,7 +319,7 @@ We understand what ANOVA does. Next: the routine for running one in R, from data
 
 <details class="check"><summary>A t-test gives t (the t-test value) = 3. What would a one-way ANOVA on the same two groups give?</summary><div>F (the F-test value) = 3² = 9.</div></details>
 
-## Page 5: One-way ANOVA in R: the general procedure
+## Page 6: One-way ANOVA in R: the general procedure
 
 ::: {.qwords}
 **New words on this page**
@@ -342,7 +417,7 @@ That's the plan. Next: following it with our real data.
 
 <details class="check"><summary>What format should data be in for aov(): one column per group, or one column for group membership?</summary><div>Long format: one column saying which group each person is in, and one column for the score.</div></details>
 
-## Page 6: The main analysis: a real example
+## Page 7: The main analysis: a real example
 
 ::: {.qwords}
 **New words on this page**
@@ -449,7 +524,7 @@ We have F and its p-value. Next: what F does and doesn't tell you, and how well 
 **Tip:** Decide which comparisons you care about before you look at the data. Then you can use planned contrasts, which are more powerful than testing every pair.
 :::
 
-## Page 7: Interpreting F, and is ANOVA robust?
+## Page 8: Interpreting F, and is ANOVA robust?
 
 :::: {.qpage}
 ::: {.qstep}
@@ -505,7 +580,7 @@ F says groups differ. Next: by how much? Eta squared measures the size of the ef
 
 <details class="check"><summary>F is significant. Can you now say the CRMHL first-gen group differs from the control first-gen group?</summary><div>Not yet. A significant F only says at least one pair differs; you need contrasts or post hoc tests to say which.</div></details>
 
-## Page 8: How big? Eta squared
+## Page 9: How big? Eta squared
 
 :::: {.qpage}
 ::: {.qstep}
@@ -549,7 +624,7 @@ We still don't know **which** groups differ. Next: the first way to find out, pl
 
 <details class="check"><summary>SS between = 32 and SS total = 38. What's η² (eta squared, an effect size)?</summary><div>32 ÷ 38 = 0.84: the groups explain 84% of the spread.</div></details>
 
-## Page 9: Planned contrasts: choosing them and defining weights
+## Page 10: Planned contrasts: choosing them and defining weights
 
 ::: {.qwords}
 **New words on this page**
@@ -629,7 +704,7 @@ Next: more kinds of contrasts, including R's ready-made ones and trends across o
 
 <details class="check"><summary>Do the weights −1, −1, +2, 0 make a valid contrast?</summary><div>Yes: they add up to 0 and compare two chunks (the first two groups against the third), with the fourth group left out.</div></details>
 
-## Page 10: Non-orthogonal, standard and polynomial contrasts
+## Page 11: Non-orthogonal, standard and polynomial contrasts
 
 ::: {.qwords}
 **New words on this page**
@@ -705,7 +780,7 @@ Contrasts need predictions made in advance. Next: what to do when you had none: 
 
 <details class="check"><summary>Groups are low, medium and high doses. Scores rise from low to medium and then flatten. Which trend would be significant?</summary><div>Probably both a linear trend (overall rise) and a quadratic trend (the bend where it flattens).</div></details>
 
-## Page 11: Post hoc procedures
+## Page 12: Post hoc procedures
 
 ::: {.qwords}
 **New words on this page**
@@ -812,7 +887,7 @@ Next: the most popular post hoc test, Tukey's HSD, step by step in R.
 
 <details class="check"><summary>Your four groups have quite different sizes and spreads. Which post hoc test fits best?</summary><div>Games–Howell, which doesn't assume equal spreads or group sizes.</div></details>
 
-## Page 12: Post hoc tests in R: Tukey's HSD
+## Page 13: Post hoc tests in R: Tukey's HSD
 
 :::: {.qpage}
 ::: {.qstep}
@@ -883,7 +958,7 @@ Last page: a better effect size for small samples, and how to report the whole a
 
 <details class="check"><summary>A Tukey interval for one pair runs from −0.12 to 0.66. Is that pair significantly different?</summary><div>No: the interval includes 0.</div></details>
 
-## Page 13: Calculating the effect size, and reporting one-way ANOVA
+## Page 14: Calculating the effect size, and reporting one-way ANOVA
 
 ::: {.qwords}
 **New words on this page**

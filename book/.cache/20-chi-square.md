@@ -274,7 +274,7 @@ The χ² (chi-square) test shows condition and help-seeking are related, *p* < .
 :::
 
 ::: {.qnext}
-They're related. Next: which cells drive it?
+That's the idea. Next: the chi-square test by hand, step by step, with a small table of counts.
 :::
 ::::
 
@@ -284,7 +284,81 @@ They're related. Next: which cells drive it?
 **Tip:** `chisq.test(table)$expected` shows the expected count for every cell. Check that most are 5 or more before trusting the test.
 :::
 
-## Page 4: Which cells matter?
+## Page 4: The chi-square test, step by step
+
+
+
+:::: {.qpage}
+::: {.qstep}
+**When to use it.** When **both** variables are **categorical** (like condition: control or CRMHL, and sought help: yes or no) and you want to know whether they're related, you use the chi-square (χ²) test of independence.
+
+**What's being tested.** H~0~: the two variables are **independent**, meaning unrelated: the share who sought help is the same in both conditions. The alternative: they're related.
+
+**The formula:**
+
+$$\chi^2 = \sum \frac{(O - E)^2}{E}$$
+
+where *O* is the **observed** count in a cell (what you actually saw), *E* is the **expected** count (what you'd see if the variables were unrelated), and Σ means "add up over every cell."
+:::
+
+::: {.qstep}
+**How to calculate it, step by step:**
+
+1. **Make a table of the counts** (the observed counts, *O*), with row and column totals.
+2. **Work out each cell's expected count**: *E* = row total × column total ÷ grand total.
+3. **For each cell, calculate (O − E)² ÷ E.**
+4. **Add those up.** That's the **chi-square value**.
+5. **Look up the p-value** with (rows − 1) × (columns − 1) degrees of freedom; for a 2 × 2 table, that's 1.
+:::
+
+::: {.qstep}
+**A worked example.** 100 control and 100 CRMHL students:
+
+| | Sought help | Didn't | Total |
+|---|---|---|---|
+| Control | 20 | 80 | 100 |
+| CRMHL | 35 | 65 | 100 |
+| Total | 55 | 145 | 200 |
+
+1. **Observed counts:** in the table.
+2. **Expected counts:** for control and sought help, 100 × 55 ÷ 200 = **27.5**. The same for CRMHL; and 100 × 145 ÷ 200 = **72.5** for each "didn't" cell.
+3. **Each cell's piece:** (20 − 27.5)² ÷ 27.5 = 2.045; (80 − 72.5)² ÷ 72.5 = 0.776; (35 − 27.5)² ÷ 27.5 = 2.045; (65 − 72.5)² ÷ 72.5 = 0.776.
+4. **Chi-square value:** add them up = **5.64**.
+5. **p-value:** with 1 degree of freedom, **0.018**.
+
+**What it means:** 35% of CRMHL students sought help vs 20% of control students. If condition and help-seeking were unrelated, a gap this big would happen only about 2 times in 100, so the two are related.
+:::
+
+::: {.qstep}
+**Checking it in R:** `correct = FALSE` turns off a small adjustment, so R matches the hand calculation.
+
+
+
+```{.r}
+counts <- matrix(c(20, 80, 35, 65), nrow = 2, byrow = TRUE)
+chisq.test(counts, correct = FALSE)
+```
+
+
+
+```{.output}
+
+	Pearson's Chi-squared test
+
+data:  counts
+X-squared = 5.6426, df = 1, p-value = 0.01753
+```
+
+
+:::
+::: {.qnext}
+The two variables are related. Next: which cells drive it?
+:::
+::::
+
+<details class="check"><summary>Every observed count exactly equals its expected count. What is χ²?</summary><div>0: there's no gap anywhere between what you saw and what "unrelated" predicts.</div></details>
+
+## Page 5: Which cells matter?
 
 :::: {.qpage}
 ::: {.qstep}
@@ -317,7 +391,7 @@ We know where. Next: how strong is the relationship?
 
 <details class="check"><summary>A cell's standardized residual is −2.8. What does it mean?</summary><div>That cell has clearly fewer people than you'd expect if the variables were unrelated (beyond −2).</div></details>
 
-## Page 5: How strong is the relationship?
+## Page 6: How strong is the relationship?
 
 :::: {.qpage}
 ::: {.qstep}
@@ -368,7 +442,7 @@ Last page: when χ² (chi-square) works, and what to use when it doesn't.
 
 <details class="check"><summary>Two studies have the same percentages, but one has 10 times more students. Which has the bigger χ² (chi-square)? The bigger V?</summary><div>The bigger study has the bigger χ² (chi-square). V is about the same in both.</div></details>
 
-## Page 6: Check the assumptions
+## Page 7: Check the assumptions
 
 :::: {.qpage}
 ::: {.qnote}

@@ -30,7 +30,7 @@ B = {
  '05': {
   'Looking at relationships': 'A scatterplot shows a relationship by eye. Next: how to turn that picture into a number, starting with the covariance.',
   'How do we measure relationships? A detour into covariance': 'The covariance shows whether two variables move together, but its size depends on their units. Next: standardizing fixes that and gives the correlation, r.',
-  'Standardization and the correlation coefficient': 'r runs from −1 to +1, whatever the units. Next: the routine for running a correlation analysis in R, from data to write-up.',
+  'Standardization and the correlation coefficient': 'r runs from −1 to +1, whatever the units. Next: calculating r by hand, step by step, with six students, so the formula stops looking like magic.',
   "Pearson's correlation in R": 'We have r for our sample. Next: could a correlation this big be luck? The p-value and confidence interval answer that.',
   'Is r significant? And its confidence interval': "The correlation is real, not luck. Next: an important warning: real doesn't mean that one variable **causes** the other.",
   'A word of warning: correlation and causality': "Keep cause and correlation apart. Pearson's r also assumes roughly normal data in a straight line. Next: two correlations that relax that, Spearman's and Kendall's, which use ranks.",
@@ -39,6 +39,7 @@ B = {
   'Bootstrapping correlations': 'So far both variables were numbers. Next: what to do when one of them is a two-group category.',
   'Biserial and point-biserial correlations': 'We can now correlate almost anything. Next: how to tell whether two correlations really differ from each other.',
   'Comparing correlations': 'Last page: how big a correlation is (its effect size) and how to write it up in APA style.',
+  "Pearson's r, step by step": 'You can calculate r by hand. Next: the routine for running a correlation analysis in R, from data to write-up.',
  },
  '06': {
   'An introduction to regression: some important information about straight lines': 'A line has a starting point (intercept) and a slope. Next: how R picks the **best** line through a cloud of dots.',
@@ -78,22 +79,27 @@ B = {
   'Correcting problems: non-normality, unequal variances and transformations': "Last page: a checklist of each test's assumptions, to come back to whenever you run one.",
  },
  '11': {
-  'One group vs a fixed number': 'We tested one mean against a benchmark. Next: what makes a confidence interval narrower, and why small samples use the t distribution.',
+  'One group vs a fixed number': "That's the idea. Next: the one-sample t-test, step by step, with eight students you could work out on paper.",
   'Intervals for proportions, and sample size': 'We can put an interval around a percentage. Next: testing a percentage against a benchmark.',
+  'The one-sample t-test, step by step': 'You can test an average against a benchmark. Next: what makes a confidence interval narrower, and why small samples use the t distribution.',
+  'One proportion against a benchmark': "That's the idea for percentages. Last page: the one-proportion z-test, step by step.",
  },
  '12': {
   'Looking at differences': 'Two groups differ in this sample, but is it more than luck? Next: the logic of the t-test that answers that.',
   'The t-test: rationale, and the t-test as a general linear model': 'A t-test is signal ÷ noise. Next: running one for two separate groups of students.',
   'The independent t-test': "R did the work. Next: what's inside the t-test value, piece by piece.",
-  'The independent t-test equation explained': "The difference is real. Next: how **big** is it? Cohen's d answers in standard-deviation units.",
+  'The independent t-test equation explained': "You've seen what's inside the formula. Next: putting it to work by hand, step by step, with six students per group.",
   "How big? Cohen's d": 'So far the two groups were different people. Next: the same people measured twice, which needs a different t-test.',
-  "Comparing two groups' percentages": 'Last page: how to decide which comparison your design needs.',
+  "Comparing two groups' percentages": 'Next: the two-proportion test by hand, step by step.',
   'The dependent (paired) t-test': 'Paired data need special care in graphs too. Next: why ordinary error bars mislead for repeated measures.',
   'A problem with error bars for repeated measures': "Next: what's inside the paired t-test value, and why it's usually more powerful.",
-  'The dependent t-test equation explained': 'So far the outcome was a score. Next: comparing two groups on a yes/no outcome, as a percentage.',
+  'The dependent t-test equation explained': 'Next: the paired t-test by hand, step by step, with eight students measured before and after.',
+  'The independent t-test, step by step': "The difference is real. Next: how **big** is it? Cohen's d answers in standard-deviation units.",
+  'The paired t-test, step by step': 'So far the outcome was a score. Next: comparing two groups on a yes/no outcome, as a percentage.',
+  'Comparing two proportions, step by step': 'Last page: how to decide which comparison your design needs.',
  },
  '13': {
-  'The F ratio': 'F compares the spread between groups with the spread inside them. Next: a surprise. ANOVA is just regression in disguise.',
+  'The F ratio': 'F compares the spread between groups with the spread inside them. Next: calculating F by hand, step by step, with three small groups.',
   'ANOVA as regression': 'We understand what ANOVA does. Next: the routine for running one in R, from data to write-up.',
   'One-way ANOVA in R: the general procedure': "That's the plan. Next: following it with our real data.",
   'The main analysis: a real example': "We have F and its p-value. Next: what F does and doesn't tell you, and how well ANOVA copes with broken assumptions.",
@@ -103,6 +109,7 @@ B = {
   'Non-orthogonal, standard and polynomial contrasts': 'Contrasts need predictions made in advance. Next: what to do when you had none: post hoc tests.',
   'Post hoc procedures': "Next: the most popular post hoc test, Tukey's HSD, step by step in R.",
   "Post hoc tests in R: Tukey's HSD": 'Last page: a better effect size for small samples, and how to report the whole analysis.',
+  'One-way ANOVA, step by step': 'You can calculate F by hand. Next: a surprise. ANOVA is just regression in disguise.',
  },
  '14': {
   'What is ANCOVA?': 'ANCOVA compares groups after accounting for a covariate. Next: the conditions it needs to give a fair answer.',
@@ -141,6 +148,10 @@ B = {
   'Comparing two independent conditions: the Wilcoxon rank-sum test': 'Next: the rank version of the paired t-test, for the same people measured twice.',
   'Comparing two related conditions: the Wilcoxon signed-rank test': 'Next: three or more separate groups, the rank version of one-way ANOVA.',
   'Differences between several independent groups: the Kruskal–Wallis test': 'Last page: three or more measurements of the same people, the rank version of repeated-measures ANOVA.',
+ },
+ '20': {
+  'Are two variables related? (independence)': "That's the idea. Next: the chi-square test by hand, step by step, with a small table of counts.",
+  'The chi-square test, step by step': 'The two variables are related. Next: which cells drive it?',
  },
  '21': {
   'When to use MANOVA, and how it differs from ANOVA': 'MANOVA tests several outcomes together. Next: how it does that, under the hood.',

@@ -319,13 +319,93 @@ $$t_{\text{Student}} = \frac{\bar{x}_1 - \bar{x}_2}{\sqrt{s_p^2\left(\dfrac{1}{n
 **Reading the Welch formula in words:** the difference between the means, divided by the square root of (group 1's variance ÷ its size + group 2's variance ÷ its size).
 :::
 ::: {.qnext}
-The difference is real. Next: how **big** is it? Cohen's d answers in standard-deviation units.
+You've seen what's inside the formula. Next: putting it to work by hand, step by step, with six students per group.
 :::
 ::::
 
 <details class="check"><summary>Why can Welch's t-test be used even when the groups' spreads are equal?</summary><div>Because it gives almost the same answer as Student's t-test then, and stays accurate when the spreads differ.</div></details>
 
-## Page 5: How big? Cohen's d
+## Page 5: The independent t-test, step by step
+
+
+
+:::: {.qpage}
+::: {.qstep}
+**When to use it.** When you compare the averages of **two separate groups of people** (no one is in both) on a numeric variable, you use the independent t-test. For example: are CRMHL students more willing to seek help than control students?
+
+**What's being tested.** H~0~: μ~1~ = μ~2~, the two population averages are equal (the program makes no difference). The alternative: μ~1~ ≠ μ~2~.
+
+**The formula** (Welch's version, R's default):
+
+$$t = \frac{\bar{x}_1 - \bar{x}_2}{\sqrt{\dfrac{s_1^2}{n_1} + \dfrac{s_2^2}{n_2}}}$$
+
+where $\bar{x}_1$ and $\bar{x}_2$ are the two group averages, $s_1^2$ and $s_2^2$ are their variances (standard deviations squared), and *n*~1~ and *n*~2~ are the group sizes.
+:::
+
+::: {.qstep}
+**How to calculate it, step by step:**
+
+1. **Calculate each group's average.**
+2. **Find the difference** between the two averages.
+3. **Calculate each group's variance**, and divide each by its group size.
+4. **Add those two numbers and take the square root.** That's the standard error of the difference.
+5. **Divide step 2 by step 4.** That's the **t-test value**.
+6. **Look up the p-value** (R works out the degrees of freedom and does this for you).
+:::
+
+::: {.qstep}
+**A worked example.** Six control students and six CRMHL students rate their willingness to seek help (1–7):
+
+| | Scores | Average | Variance |
+|---|---|---|---|
+| Control | 3, 4, 4, 5, 3, 5 | 4.00 | 0.80 |
+| CRMHL | 5, 6, 4, 6, 5, 6 | 5.33 | 0.67 |
+
+1. **Averages:** 4.00 (control) and 5.33 (CRMHL).
+2. **Difference:** 5.33 − 4.00 = **1.33**.
+3. **Variance ÷ size:** 0.80 ÷ 6 = 0.133 and 0.67 ÷ 6 = 0.111.
+4. **Standard error:** √(0.133 + 0.111) = **0.494**.
+5. **t-test value:** 1.33 ÷ 0.494 = **2.70**.
+6. **p-value** = .023, with about 9.9 degrees of freedom.
+
+**What it means:** the CRMHL students average 1.33 points higher, about 2.7 standard errors: more than luck usually produces, even with only six students per group.
+:::
+
+::: {.qstep}
+**Checking it in R:**
+
+
+
+```{.r}
+t.test(c(5, 6, 4, 6, 5, 6), c(3, 4, 4, 5, 3, 5))
+```
+
+
+
+```{.output}
+
+	Welch Two Sample t-test
+
+data:  c(5, 6, 4, 6, 5, 6) and c(3, 4, 4, 5, 3, 5)
+t = 2.6968, df = 9.918, p-value = 0.02259
+alternative hypothesis: true difference in means is not equal to 0
+95 percent confidence interval:
+ 0.2304767 2.4361900
+sample estimates:
+mean of x mean of y 
+ 5.333333  4.000000 
+```
+
+
+:::
+::: {.qnext}
+The difference is real. Next: how **big** is it? Cohen's d answers in standard-deviation units.
+:::
+::::
+
+<details class="check"><summary>Which part of the calculation gets smaller when you add more students to each group?</summary><div>The standard error (step 4), because each variance is divided by a bigger group size. A smaller standard error makes the t-test value bigger.</div></details>
+
+## Page 6: How big? Cohen's d
 
 :::: {.qpage}
 ::: {.qstep}
@@ -379,7 +459,7 @@ So far the two groups were different people. Next: the same people measured twic
 **Tip:** R's `t.test()` uses Welch's version by default. That's a good thing: keep the default unless you have a strong reason not to.
 :::
 
-## Page 6: The dependent (paired) t-test
+## Page 7: The dependent (paired) t-test
 
 ::: {.qwords}
 **New words on this page**
@@ -464,7 +544,7 @@ Paired data need special care in graphs too. Next: why ordinary error bars misle
 
 <details class="check"><summary>Why would an independent-samples t-test be wrong for before/after scores from the same students?</summary><div>The two sets of scores aren't independent: they come from the same people. The paired test uses each student's own change.</div></details>
 
-## Page 7: A problem with error bars for repeated measures
+## Page 8: A problem with error bars for repeated measures
 
 :::: {.qpage}
 ::: {.qstep}
@@ -527,7 +607,7 @@ Next: what's inside the paired t-test value, and why it's usually more powerful.
 
 <details class="check"><summary>Why do ordinary error bars overstate the uncertainty in a repeated-measures design?</summary><div>Because they include the differences between people, which a repeated-measures comparison removes by comparing each person with themselves.</div></details>
 
-## Page 8: The dependent t-test equation explained
+## Page 9: The dependent t-test equation explained
 
 :::: {.qpage}
 ::: {.qstep}
@@ -569,13 +649,102 @@ mean difference
 - **Why the differences matter:** students who knew a lot before tended to know a lot after (r = 0.77), so their differences vary much less than their raw scores do. Less noise → a more sensitive test.
 :::
 ::: {.qnext}
-So far the outcome was a score. Next: comparing two groups on a yes/no outcome, as a percentage.
+Next: the paired t-test by hand, step by step, with eight students measured before and after.
 :::
 ::::
 
 <details class="check"><summary>A paired t-test is really which simpler test, done on the differences?</summary><div>A one-sample t-test of whether the mean difference is 0.</div></details>
 
-## Page 9: Comparing two groups' percentages
+## Page 10: The paired t-test, step by step
+
+
+
+:::: {.qpage}
+::: {.qstep}
+**When to use it.** There are two ways to compare two sets of scores, and it's important to tell them apart:
+
+- With the **difference in averages** (the independent t-test, earlier in this chapter), you compare two **separate** groups of people.
+- With the **average difference** (the paired t-test, this page), each score in one set is **matched** with a score in the other: the same student before and after, or two students paired up because they're alike. You work out each pair's difference, and those differences become **one** sample. The test then boils down to a one-sample t-test (Chapter 11) asking whether the average difference is 0.
+
+**What's being tested.** H~0~: μ~d~ = 0, where μ~d~ is the true average difference (after − before). If the program did nothing, the differences would average zero.
+
+**The formula:**
+
+$$t = \frac{\bar{d}}{s_d / \sqrt{n}}$$
+
+where $\bar{d}$ ("d-bar") is the average of the differences, *s*~d~ is the standard deviation of the differences and *n* is the number of pairs.
+:::
+
+::: {.qstep}
+**How to calculate it, step by step:**
+
+1. **For each pair, find the difference** (after − before).
+2. **Average the differences**: that's $\bar{d}$.
+3. **Find the standard deviation of the differences**, *s*~d~.
+4. **Calculate the standard error**: *s*~d~ ÷ √*n*.
+5. **Divide step 2 by step 4.** That's the **t-test value**, with *n* − 1 degrees of freedom.
+:::
+
+::: {.qstep}
+**A worked example.** Eight CRMHL students' stigma scores (1–5), before and after the program:
+
+| # | Before | After | Change |
+|---|---|---|---|
+| 1 | 3.5 | 3 | -0.5 |
+| 2 | 3 | 2.5 | -0.5 |
+| 3 | 4 | 3.5 | -0.5 |
+| 4 | 2.5 | 2.5 | 0 |
+| 5 | 3.5 | 2.75 | -0.75 |
+| 6 | 3 | 2.5 | -0.5 |
+| 7 | 4.5 | 3.5 | -1 |
+| 8 | 3 | 3 | 0 |
+
+1. **Differences:** the "Change" column (after − before).
+2. **Average difference:** $\bar{d}$ = −3.75 ÷ 8 = **−0.469**.
+3. **Standard deviation of the differences:** *s*~d~ = **0.339**.
+4. **Standard error:** 0.339 ÷ √8 = **0.120**.
+5. **t-test value:** −0.469 ÷ 0.120 = **−3.91**, with 7 degrees of freedom, so p-value = .006.
+
+**What it means:** stigma dropped by about 0.47 points on average, and nearly every student moved in the same direction, which is why such a small group still gives clear evidence.
+:::
+
+::: {.qstep}
+**Checking it in R:** `paired = TRUE` tells R the two columns belong to the same students.
+
+
+
+```{.r}
+before <- c(3.5, 3.0, 4.0, 2.5, 3.5, 3.0, 4.5, 3.0)
+after  <- c(3.0, 2.5, 3.5, 2.5, 2.75, 2.5, 3.5, 3.0)
+t.test(after, before, paired = TRUE)
+```
+
+
+
+```{.output}
+
+	Paired t-test
+
+data:  after and before
+t = -3.9104, df = 7, p-value = 0.00582
+alternative hypothesis: true mean difference is not equal to 0
+95 percent confidence interval:
+ -0.7522035 -0.1852965
+sample estimates:
+mean difference 
+       -0.46875 
+```
+
+
+:::
+::: {.qnext}
+So far the outcome was a score. Next: comparing two groups on a yes/no outcome, as a percentage.
+:::
+::::
+
+<details class="check"><summary>Why can't you use the independent t-test on these before-and-after scores?</summary><div>The two sets of scores come from the same students, so they're linked. The paired test uses each student as their own comparison, which removes the big differences between students.</div></details>
+
+## Page 11: Comparing two groups' percentages
 
 
 
@@ -637,13 +806,87 @@ Splitting by condition: 39% of CRMHL students vs 25% of control students sought 
 :::
 
 ::: {.qnext}
-Last page: how to decide which comparison your design needs.
+Next: the two-proportion test by hand, step by step.
 :::
 ::::
 
 <details class="check"><summary>45 of 100 students in one group and 30 of 100 in another sought help. What's the difference in percentage points?</summary><div>45% − 30% = 15 percentage points.</div></details>
 
-## Page 10: Between groups or repeated measures?
+## Page 12: Comparing two proportions, step by step
+
+
+
+:::: {.qpage}
+::: {.qstep}
+**When to use it.** When the outcome is **yes or no** and you're comparing **two separate groups** (for example, the share of CRMHL students vs control students who sought help), you use the two-proportion z-test.
+
+**What's being tested.** H~0~: *p*~1~ = *p*~2~, the two population proportions are equal. The alternative: *p*~1~ ≠ *p*~2~.
+
+**The formula:**
+
+$$z = \frac{\hat{p}_1 - \hat{p}_2}{\sqrt{\hat{p}(1 - \hat{p})\left(\dfrac{1}{n_1} + \dfrac{1}{n_2}\right)}}$$
+
+where $\hat{p}_1$ and $\hat{p}_2$ are the two sample proportions, *n*~1~ and *n*~2~ are the group sizes, and $\hat{p}$ (without a number) is the **pooled** proportion: everyone who said yes, divided by everyone in both groups.
+:::
+
+::: {.qstep}
+**How to calculate it, step by step:**
+
+1. **Calculate each group's proportion**: yeses ÷ group size.
+2. **Find the difference** between the two proportions.
+3. **Calculate the pooled proportion**: all the yeses from both groups ÷ all the people.
+4. **Calculate the standard error** using the pooled proportion (the bottom of the formula).
+5. **Divide step 2 by step 4.** That's the **z-value**. Then look up its p-value.
+:::
+
+::: {.qstep}
+**A worked example.** 40 control students and 40 CRMHL students; 10 control and 18 CRMHL students sought help.
+
+1. **Proportions:** control 10 ÷ 40 = 0.25; CRMHL 18 ÷ 40 = 0.45.
+2. **Difference:** 0.45 − 0.25 = **0.20**.
+3. **Pooled proportion:** (10 + 18) ÷ 80 = **0.35**.
+4. **Standard error:** √(0.35 × 0.65 × (1/40 + 1/40)) = **0.107**.
+5. **z-value:** 0.20 ÷ 0.107 = **1.88**, p-value = **0.061**.
+
+**What it means:** 45% vs 25% looks like a big gap, but with only 40 students per group the evidence is borderline (p-value just above .05). The same gap with a few hundred students per group would be clearly significant.
+:::
+
+::: {.qstep}
+**Checking it in R:**
+
+
+
+```{.r}
+prop.test(x = c(18, 10), n = c(40, 40), correct = FALSE)
+```
+
+
+
+```{.output}
+
+	2-sample test for equality of proportions without
+	continuity correction
+
+data:  c(18, 10) out of c(40, 40)
+X-squared = 3.5165, df = 1, p-value = 0.06076
+alternative hypothesis: two.sided
+95 percent confidence interval:
+ -0.00439145  0.40439145
+sample estimates:
+prop 1 prop 2 
+  0.45   0.25 
+```
+
+
+:::
+::: {.qnext}
+Last page: how to decide which comparison your design needs.
+:::
+::::
+
+<details class="check"><summary>Why does the standard error use the pooled proportion?</summary><div>Because the null hypothesis says the two groups share one proportion, so the test estimates that shared value from everyone combined.</div></details>
+
+## Page 13: Between groups or repeated measures?
 
 :::: {.qpage}
 ::: {.qstep}

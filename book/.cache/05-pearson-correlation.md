@@ -228,13 +228,85 @@ $$r = \frac{\text{cov}(x, y)}{s_x \, s_y}$$
 **In plain English:** Take the covariance and divide out both standard deviations. That strips away the units and squashes the answer between −1 and +1: the togetherness score.
 :::
 ::: {.qnext}
-r runs from −1 to +1, whatever the units. Next: the routine for running a correlation analysis in R, from data to write-up.
+r runs from −1 to +1, whatever the units. Next: calculating r by hand, step by step, with six students, so the formula stops looking like magic.
 :::
 ::::
 
 <details class="check"><summary>Converting willingness from a 1–7 scale to a 1–100 scale changes the covariance. Does it change r?</summary><div>No. Dividing by the standard deviations removes the units, so r stays the same.</div></details>
 
-## Page 4: Data entry and the general procedure in R
+## Page 4: Pearson's r, step by step
+
+
+
+:::: {.qpage}
+::: {.qstep}
+**When to use it.** When you have **two numeric variables** measured on the **same people** (for example, each student's stigma score and their willingness to seek help), and you want to know how strongly they move together in a straight line, you use Pearson's correlation, *r*.
+
+**The formula:**
+
+$$r = \frac{\sum (x - \bar{x})(y - \bar{y})}{\sqrt{\sum (x - \bar{x})^2 \; \sum (y - \bar{y})^2}}$$
+
+where *x* and *y* are each person's two scores, $\bar{x}$ and $\bar{y}$ ("x-bar" and "y-bar") are the two averages, and Σ ("sigma") means "add up over everyone."
+:::
+
+::: {.qstep}
+**How to calculate it, step by step:**
+
+1. **Find the average of each variable.**
+2. **For each person, subtract the averages** to get their distance from average on x and on y.
+3. **Multiply each person's two distances together**, then add up those products. This is the top of the formula.
+4. **Square each distance, add up the squares for x and for y separately**, multiply those two totals, and take the square root. This is the bottom.
+5. **Divide the top by the bottom.** The answer is *r*, somewhere between −1 and +1.
+:::
+
+::: {.qstep}
+**A worked example.** Six students, with stigma (x, 1–5) and willingness to seek help (y, 1–7). "Product" means (x − x̄) × (y − ȳ):
+
+| x | y | x − x̄ | y − ȳ | Product |
+|---|---|---|---|---|
+| 1 | 6 | −1.83 | 1.67 | −3.06 |
+| 2 | 6 | −0.83 | 1.67 | −1.39 |
+| 2 | 5 | −0.83 | 0.67 | −0.56 |
+| 3 | 4 | 0.17 | −0.33 | −0.06 |
+| 4 | 3 | 1.17 | −1.33 | −1.56 |
+| 5 | 2 | 2.17 | −2.33 | −5.06 |
+
+1. **Averages:** x̄ = 2.83, ȳ = 4.33.
+2. **Distances:** in the table above.
+3. **Top:** add up the products = **−11.67**.
+4. **Bottom:** Σ(x − x̄)² = 10.83 and Σ(y − ȳ)² = 13.33; √(10.83 × 13.33) = **12.02**.
+5. **Divide:** r = −11.67 ÷ 12.02 = **−0.97**.
+
+**What it means:** a very strong negative relationship. In these six students, the more stigma, the less willing to seek help.
+:::
+
+::: {.qstep}
+**Checking it in R:**
+
+
+
+```{.r}
+cor(c(1, 2, 2, 3, 4, 5), c(6, 6, 5, 4, 3, 2))
+```
+
+
+
+```{.output}
+[1] -0.9707253
+```
+
+
+
+Same answer, no arithmetic.
+:::
+::: {.qnext}
+You can calculate r by hand. Next: the routine for running a correlation analysis in R, from data to write-up.
+:::
+::::
+
+<details class="check"><summary>In step 3, most products came out negative. What does that tell you before you even finish?</summary><div>That r will be negative: students above average on one variable tend to be below average on the other.</div></details>
+
+## Page 5: Data entry and the general procedure in R
 
 ::: {.qwords}
 **New words on this page**
@@ -315,7 +387,7 @@ That's the plan. Next: following it, and getting r from R with one line of code.
 
 <details class="check"><summary>In a correlation matrix, what do the 1s on the diagonal mean?</summary><div>Each variable correlated with itself, which is always exactly 1.</div></details>
 
-## Page 5: Pearson's correlation in R
+## Page 6: Pearson's correlation in R
 
 ::: {.qwords}
 **New words on this page**
@@ -451,7 +523,11 @@ We have r for our sample. Next: could a correlation this big be luck? The p-valu
 
 <details class="check"><summary>r = −0.8 between absences and grades. Describe it.</summary><div>A strong negative relationship: students with more absences tend to have lower grades.</div></details>
 
-## Page 6: Is r significant? And its confidence interval
+::: {.qtip}
+**Tip:** `cor(data)` on several columns gives you every correlation at once. Wrap it in `round(..., 2)` so it's readable.
+:::
+
+## Page 7: Is r significant? And its confidence interval
 
 ::: {.qwords}
 **New words on this page**
@@ -530,11 +606,7 @@ The correlation is real, not luck. Next: an important warning: real doesn't mean
 
 <details class="check"><summary>A study of 20 people finds r = .30, p = .20. Does that show there's no relationship?</summary><div>No. It means the data can't rule out zero; the confidence interval would be wide, including both zero and fairly strong correlations.</div></details>
 
-::: {.qtip}
-**Tip:** `cor(data)` on several columns gives you every correlation at once. Wrap it in `round(..., 2)` so it's readable.
-:::
-
-## Page 7: A word of warning: correlation and causality
+## Page 8: A word of warning: correlation and causality
 
 :::: {.qpage}
 ::: {.qstep}
@@ -562,7 +634,7 @@ Keep cause and correlation apart. Pearson's r also assumes roughly normal data i
 
 <details class="check"><summary>Students who sleep more have higher grades (r = .30). Give one third-variable explanation.</summary><div>For example, a calmer home life could lead to both more sleep and better grades.</div></details>
 
-## Page 8: Spearman's correlation and Kendall's tau
+## Page 9: Spearman's correlation and Kendall's tau
 
 ::: {.qwords}
 **New words on this page**
@@ -639,7 +711,7 @@ Rank correlations handle awkward data. Next: another way around shaky assumption
 
 <details class="check"><summary>One student has 20 counselor visits, far above everyone else. Which correlation is least affected by that student?</summary><div>A rank correlation (Spearman or Kendall): the student is simply ranked first, however extreme the value.</div></details>
 
-## Page 9: Bootstrapping correlations
+## Page 10: Bootstrapping correlations
 
 ::: {.qwords}
 **New words on this page**
@@ -702,7 +774,7 @@ So far both variables were numbers. Next: what to do when one of them is a two-g
 
 <details class="check"><summary>Why do the bootstrap and formula intervals agree so closely here?</summary><div>Because the data are well-behaved and the sample is large, so the formula's assumptions hold. They'd differ more with skewed data or small samples.</div></details>
 
-## Page 10: Biserial and point-biserial correlations
+## Page 11: Biserial and point-biserial correlations
 
 :::: {.qpage}
 ::: {.qstep}
@@ -788,7 +860,7 @@ We can now correlate almost anything. Next: how to tell whether two correlations
 
 <details class="check"><summary>You correlate stigma with gender (girl or boy). Biserial or point-biserial?</summary><div>Point-biserial, because the two categories aren't a cut of an underlying scale.</div></details>
 
-## Page 11: Comparing correlations
+## Page 12: Comparing correlations
 
 :::: {.qpage}
 ::: {.qstep}
@@ -868,7 +940,7 @@ Last page: how big a correlation is (its effect size) and how to write it up in 
 
 <details class="check"><summary>You compare the correlation between sleep and grades in grade 6 students with the same correlation in grade 8 students. Independent or dependent rs?</summary><div>Independent, because the two correlations come from different students.</div></details>
 
-## Page 12: Effect size, and how to report correlations
+## Page 13: Effect size, and how to report correlations
 
 ::: {.qwords}
 **New words on this page**
