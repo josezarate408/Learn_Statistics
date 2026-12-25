@@ -28,6 +28,8 @@ Chapter 15 finished the models for scores. Now the outcome is yes or no: did the
 
 
 
+
+
 ::: {.qproblem}
 **Does the CRMHL program raise the chance that a student actually seeks help, even after accounting for their stigma and family support?** The outcome is yes or no.
 :::
@@ -101,7 +103,9 @@ The <span class="k-odds">odds</span> compare the yeses with the **nos**: 1 yes f
 :::
 
 ::: {.qformula}
-$$\text{odds} = \frac{p}{1 - p}, \qquad p = \frac{\text{odds}}{1 + \text{odds}}$$
+$$\text{odds} = \frac{p}{1 - p}$$
+
+$$p = \frac{\text{odds}}{1 + \text{odds}}$$
 
 | Symbol | Means | Here |
 |---|---|---|
@@ -165,11 +169,118 @@ Take Jay: a control student with stigma 3. The model gives him a 24% <span class
 :::
 
 ::: {.qstep}
+**The math, one step at a time.** Here's how Jay's three numbers are linked. Going **up**, from chance to log odds:
+
+1. **Chance → odds.** Divide the chance of "yes" by the chance of "no":
+   odds = $p \div (1 - p)$ = 0.24 ÷ 0.76 = **0.31**.
+2. **Odds → log odds.** Take the natural log:
+   ln(0.31) = **−1.16**.
+
+What's a natural log? It answers one question: **"e (about 2.718) raised to what power gives this number?"** Since e^−1.16^ ≈ 0.31, the log of 0.31 is −1.16.
+
+Going back **down** (what R does when it gives you a chance):
+
+3. **Log odds → odds.** Undo the log by raising e to that power:
+   odds = e^−1.16^ = **0.31**.
+4. **Odds → chance.** Divide the odds by (1 + odds):
+   chance = 0.31 ÷ 1.31 = **0.24**, that is, 24%.
+:::
+
+::: {.qstep}
+A few landmark values show the pattern. **50% is the middle of everything:** odds 1, log odds 0. Chances below 50% give **negative** log odds; chances above 50% give **positive** ones, and opposite chances (25% and 75%) give opposite log odds.
+
+| Chance | Odds = $p \div (1 - p)$ | Log odds = ln(odds) |
+|---|---|---|
+| 10% | 0.10 ÷ 0.90 = 0.11 | −2.20 |
+| 25% | 0.25 ÷ 0.75 = 0.33 | −1.10 |
+| 50% | 0.50 ÷ 0.50 = 1 | 0 |
+| 75% | 0.75 ÷ 0.25 = 3 | +1.10 |
+| 90% | 0.90 ÷ 0.10 = 9 | +2.20 |
+:::
+
+::: {.qstep}
+In R, using the 4-student example from Page 2 (1 of 4 sought help):
+
+
+
+```{.r}
+p <- 0.25                         # the chance
+odds <- p / (1 - p); odds         # step 1: chance -> odds
+```
+
+
+
+```{.output}
+[1] 0.3333333
+```
+
+
+
+```{.r}
+log_odds <- log(odds); log_odds   # step 2: log() in R is the natural log
+```
+
+
+
+```{.output}
+[1] -1.098612
+```
+
+
+
+```{.r}
+exp(log_odds)                     # step 3: back to odds
+```
+
+
+
+```{.output}
+[1] 0.3333333
+```
+
+
+
+```{.r}
+exp(log_odds) / (1 + exp(log_odds))  # step 4: back to the chance
+```
+
+
+
+```{.output}
+[1] 0.25
+```
+
+
+
+```{.r}
+qlogis(p); plogis(log_odds)       # R's shortcuts for the whole trip
+```
+
+
+
+```{.output}
+[1] -1.098612
+```
+
+
+
+```{.output}
+[1] 0.25
+```
+
+
+
+`qlogis()` goes straight from chance to log odds; `plogis()` goes straight back.
+:::
+
+::: {.qstep}
 Why bother? Look at the ranges. <span class="k-chance">Chance</span> is stuck between 0% and 100%. <span class="k-odds">Odds</span> can't go below 0. <span class="k-log">Log odds</span> can be **any number**, positive or negative. On that scale a **straight line** works, just like ordinary regression (Chapter 14). R fits the straight line there, then bends it back into the S-curve for chances.
 :::
 
 ::: {.qformula}
-$$\ln\!\left(\frac{p}{1 - p}\right) = b_0 + b_1 x_1 + b_2 x_2 + \dots, \qquad p = \frac{1}{1 + e^{-(b_0 + b_1 x_1 + \dots)}}$$
+$$\ln\!\left(\frac{p}{1 - p}\right) = b_0 + b_1 x_1 + b_2 x_2 + \dots$$
+
+$$p = \frac{1}{1 + e^{-(b_0 + b_1 x_1 + \dots)}}$$
 
 | Symbol | Means | Here |
 |---|---|---|
@@ -181,11 +292,23 @@ $$\ln\!\left(\frac{p}{1 - p}\right) = b_0 + b_1 x_1 + b_2 x_2 + \dots, \qquad p 
 :::
 
 ::: {.qstep}
+**Where does that second formula come from?** It's just steps 3 and 4 squeezed together. Call the log odds $z$ (that's $b_0 + b_1 x_1 + \dots$). Then:
+
+$$\text{odds} = e^{z}$$
+
+$$p = \frac{\text{odds}}{1 + \text{odds}} = \frac{e^{z}}{1 + e^{z}}$$
+
+$$p = \frac{1}{1 + e^{-z}}$$
+
+The last step divides the top and bottom by $e^{z}$. Both versions give the same chance; R's `plogis(z)` does exactly this.
+:::
+
+::: {.qstep}
 That's why R's `Estimate` column is in log odds. You only need two things from it: its **sign** (plus = more likely, minus = less likely), and `exp()` to turn it into an odds ratio.
 :::
 
 ::: {.qnote}
-**Picture the earthquake (Richter) scale:** going from 5 to 6 **adds** 1 on the scale but **multiplies** the shaking by 10. Log odds are the scale (you add); odds are the shaking (they multiply).
+**Picture the earthquake (Richter) scale:** going from 5 to 6 **adds** 1 on the scale but **multiplies** the shaking by 10, because the Richter scale uses base-10 logs. Log odds work the same way, but with **natural** logs, so the multiplier is e ≈ 2.72 instead of 10: adding 1 to the log odds multiplies the odds by 2.72, and adding −0.30 multiplies them by e^−0.30^ = 0.74. Log odds are the scale (you add); odds are the shaking (they multiply).
 :::
 
 
@@ -228,14 +351,28 @@ On the <span class="k-odds">odds</span> scale, that same step **multiplies** the
 | <span class="k-chance">Chance</span> | 30% | 24% | 19% |
 :::
 
+::: {.qstep}
+**Why does adding turn into multiplying?** Jay's log odds are Maria's plus one step: −0.86 + (−0.30) = −1.16. To get odds, raise e to each side, and use the exponent rule $e^{a+b} = e^{a} \times e^{b}$:
+
+Write $M$ for Maria's log odds:
+
+$$\text{odds}_{\text{Jay}} = e^{M + b} = e^{M} \times e^{b}$$
+
+$$\text{odds}_{\text{Jay}} = \text{odds}_{\text{Maria}} \times OR$$
+
+With numbers: 0.42 × 0.74 = 0.31. The same multiplication happens for **every** 1-point step, wherever you start, which is why one odds ratio describes the whole predictor.
+:::
+
 ::: {.qformula}
-$$OR = e^{b}, \qquad \text{percent change in odds} = (OR - 1) \times 100$$
+$$OR = e^{b}$$
+
+$$\text{percent change in odds} = (OR - 1) \times 100$$
 
 | Symbol | Means | Here (stigma) |
 |---|---|---|
 | $b$ | a coefficient (log odds per 1-point step) | −0.30 |
 | $OR$ | odds ratio: what the odds get **multiplied** by per step | 0.74 |
-| $(OR - 1) \times 100$ | the same thing as a percent | -26% |
+| $(OR - 1) \times 100$ | the same thing as a percent | −26% |
 :::
 
 ::: {.qstep}

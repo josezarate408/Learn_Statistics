@@ -75,7 +75,11 @@ With a deck of 52 cards (13 hearts, 4 kings):
 :::
 
 ::: {.qformula}
-$$P(\text{not } A) = 1 - P(A), \quad P(A \text{ or } B) = P(A) + P(B) - P(A \text{ and } B), \quad P(A \text{ and } B) = P(A)\,P(B)$$
+$$P(\text{not } A) = 1 - P(A)$$
+
+$$P(A \text{ or } B) = P(A) + P(B) - P(A \text{ and } B)$$
+
+$$P(A \text{ and } B) = P(A)\,P(B)$$
 
 | Symbol | Means | Cards |
 |---|---|---|
@@ -185,7 +189,7 @@ A depression screener catches 90% of students who have depression and wrongly fl
 :::
 
 ::: {.qformula}
-$$P(D \mid +) = \frac{P(+ \mid D)\, P(D)}{P(+ \mid D)\,P(D) + P(+ \mid \text{no } D)\,P(\text{no } D)}$$
+$$\small P(D \mid +) = \frac{P(+ \mid D)\, P(D)}{P(+ \mid D)\,P(D) + P(+ \mid \text{no } D)\,P(\text{no } D)}$$
 
 | Symbol | Means | Here |
 |---|---|---|
@@ -307,7 +311,9 @@ Any normal curve can be turned into the **standard normal** (mean 0, SD 1) with 
 :::
 
 ::: {.qformula}
-$$z = \frac{x - \mu}{\sigma}, \qquad P(X < x) = \texttt{pnorm(z)}$$
+$$z = \frac{x - \mu}{\sigma}$$
+
+$$P(X < x) = \texttt{pnorm(z)}$$
 
 | Symbol | Means | Sleep |
 |---|---|---|

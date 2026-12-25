@@ -236,7 +236,9 @@ Luck plus selective publishing distorts results. Last page: incentives, odds and
 :::
 
 ::: {.qformula}
-$$\text{odds} = \frac{P}{1 - P}, \qquad P = \frac{\text{odds}}{1 + \text{odds}}$$
+$$\text{odds} = \frac{P}{1 - P}$$
+
+$$P = \frac{\text{odds}}{1 + \text{odds}}$$
 
 | Symbol | Means | Marble bag |
 |---|---|---|

@@ -54,7 +54,11 @@ The cloud slopes **downhill**: more stigma, less willingness. The **correlation*
 :::
 
 ::: {.qformula}
-$$r = \frac{\sum z_x z_y}{n - 1}, \qquad z_x = \frac{x - \bar{x}}{s_x}, \quad z_y = \frac{y - \bar{y}}{s_y}$$
+$$r = \frac{\sum z_x z_y}{n - 1}$$
+
+$$z_x = \frac{x - \bar{x}}{s_x}$$
+
+$$z_y = \frac{y - \bar{y}}{s_y}$$
 
 | Symbol | Means | Here |
 |---|---|---|
@@ -99,7 +103,9 @@ The **best** line is the one that makes the residuals as small as possible overa
 :::
 
 ::: {.qformula}
-$$e_i = y_i - \hat{y}_i, \qquad \text{least squares makes } \sum e_i^2 \text{ as small as possible}$$
+$$e_i = y_i - \hat{y}_i$$
+
+$$\text{least squares makes } \sum e_i^2 \text{ as small as possible}$$
 
 | Symbol | Means | Example |
 |---|---|---|
@@ -371,7 +377,9 @@ The line cuts the squared misses by **19%**. Stigma explains about 19% of why st
 :::
 
 ::: {.qformula}
-$$R^2 = \frac{SS_{\text{mean}} - SS_{\text{fit}}}{SS_{\text{mean}}}, \qquad R^2_{\text{adj}} = 1 - (1 - R^2)\frac{n - 1}{n - k - 1}$$
+$$R^2 = \frac{SS_{\text{mean}} - SS_{\text{fit}}}{SS_{\text{mean}}}$$
+
+$$R^2_{\text{adj}} = 1 - (1 - R^2)\frac{n - 1}{n - k - 1}$$
 
 | Symbol | Means | Here |
 |---|---|---|

@@ -99,7 +99,9 @@ Divide one by the other and you get the **test statistic**: *t* (the t-test valu
 :::
 
 ::: {.qformula}
-$$t = \frac{\bar{x}_1 - \bar{x}_2}{SE}, \qquad SE = \sqrt{\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2}}$$
+$$t = \frac{\bar{x}_1 - \bar{x}_2}{SE}$$
+
+$$SE = \sqrt{\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2}}$$
 
 | Symbol | Means | Here |
 |---|---|---|
@@ -374,12 +376,13 @@ Look at the Q-Q plot's ends or a boxplot (Chapter 6).
 ::: {.qrefs}
 **📚 Where these rules come from**
 
-- Delacre, M., Lakens, D., & Leys, C. (2017). Why psychologists should by default use Welch's *t* (the t-test value)-test instead of Student's *t*-test. *International Review of Social Psychology, 30*(1), 92–101. https://doi.org/10.5334/irsp.82
+- Delacre, M., Lakens, D., & Leys, C. (2017). Why psychologists should by default use Welch's *t*-test instead of Student's *t*-test. *International Review of Social Psychology, 30*(1), 92–101. https://doi.org/10.5334/irsp.82
 - Zimmerman, D. W. (2004). A note on preliminary tests of equality of variances. *British Journal of Mathematical and Statistical Psychology, 57*(1), 173–181.
 - Lumley, T., Diehr, P., Emerson, S., & Chen, L. (2002). The importance of the normality assumption in large public health data sets. *Annual Review of Public Health, 23*, 151–169.
 :::
 :::
 <!--/ASSUME-->
+
 
 
 
@@ -583,7 +586,9 @@ Rough guide: 0.2 small, 0.5 medium, 0.8 large. The two groups still **overlap a 
 :::
 
 ::: {.qformula}
-$$d = \frac{\bar{x}_1 - \bar{x}_2}{s_{\text{pooled}}}, \qquad s_{\text{pooled}} = \sqrt{\frac{(n_1 - 1)s_1^2 + (n_2 - 1)s_2^2}{n_1 + n_2 - 2}}$$
+$$d = \frac{\bar{x}_1 - \bar{x}_2}{s_{\text{pooled}}}$$
+
+$$s_{\text{pooled}} = \sqrt{\frac{(n_1 - 1)s_1^2 + (n_2 - 1)s_2^2}{n_1 + n_2 - 2}}$$
 
 | Symbol | Means | Here |
 |---|---|---|

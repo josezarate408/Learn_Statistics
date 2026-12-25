@@ -113,7 +113,9 @@ Signal: −1.09 hours. Noise: the standard error of the mean. *t*(599) = −22.4
 :::
 
 ::: {.qformula}
-$$t = \frac{\bar{x} - \mu_0}{s / \sqrt{n}}, \qquad df = n - 1$$
+$$t = \frac{\bar{x} - \mu_0}{s / \sqrt{n}}$$
+
+$$df = n - 1$$
 
 | Symbol | Means | Here |
 |---|---|---|
@@ -187,7 +189,9 @@ Knowledge rose by **1.45 questions** on average, 95% CI (confidence interval) [1
 :::
 
 ::: {.qformula}
-$$t = \frac{\bar{d}}{s_d / \sqrt{n}}, \qquad d_i = \text{after}_i - \text{before}_i$$
+$$t = \frac{\bar{d}}{s_d / \sqrt{n}}$$
+
+$$d_i = \text{after}_i - \text{before}_i$$
 
 | Symbol | Means | Here |
 |---|---|---|
@@ -499,7 +503,7 @@ Look at the ends of the Q-Q plot or a boxplot.
 ::: {.qrefs}
 **📚 Where these rules come from**
 
-- Delacre, M., Lakens, D., & Leys, C. (2017). Why psychologists should by default use Welch's *t* (the t-test value)-test instead of Student's *t*-test. *International Review of Social Psychology, 30*(1), 92–101. https://doi.org/10.5334/irsp.82
+- Delacre, M., Lakens, D., & Leys, C. (2017). Why psychologists should by default use Welch's *t*-test instead of Student's *t*-test. *International Review of Social Psychology, 30*(1), 92–101. https://doi.org/10.5334/irsp.82
 - Zimmerman, D. W. (2004). A note on preliminary tests of equality of variances. *British Journal of Mathematical and Statistical Psychology, 57*(1), 173–181.
 - Lumley, T., Diehr, P., Emerson, S., & Chen, L. (2002). The importance of the normality assumption in large public health data sets. *Annual Review of Public Health, 23*, 151–169.
 :::

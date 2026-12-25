@@ -282,6 +282,7 @@ round(mean(!complete.cases(vars)) * 100, 1)   # % of students with a gap
 
 
 
+
 ::: {.qstep}
 The spread **between** the 20 answers captures our uncertainty about the missing values, so standard errors stay honest. Here the program effect on willingness is 0.63 (SE (standard error) 0.11) after imputation.
 :::
@@ -549,12 +550,15 @@ Count the complete answers.
 
 
 
+
 ::: {.qstep}
 **Fit indices** say whether one factor explains how the items correlate. Ours: CFI = 1.000 (good above .95), RMSEA = 0.000 (good below .06), SRMR = 0.004 (good below .08). The one-factor model fits very well.
 :::
 
 ::: {.qformula}
-$$\text{item} = \lambda \times \text{factor} + e, \qquad \text{variance explained} = \lambda^2$$
+$$\text{item} = \lambda \times \text{factor} + e$$
+
+$$\text{variance explained} = \lambda^2$$
 
 | Symbol | Means | Here (item 4) |
 |---|---|---|
@@ -689,6 +693,7 @@ round(fitMeasures(sem_fit, c("cfi", "rmsea", "srmr")), 3)
 
 
 
+
 ::: {.qstep}
 Follow the dominoes. **a** is negative: the program **lowers** stigma. **b** is negative: more stigma, less willingness, so **less** stigma means **more** willingness. Two "downs" make an "up":
 
@@ -696,7 +701,9 @@ Follow the dominoes. **a** is negative: the program **lowers** stigma. **b** is 
 :::
 
 ::: {.qformula}
-$$\text{indirect} = a \times b, \qquad \text{total} = c + a \times b$$
+$$\text{indirect} = a \times b$$
+
+$$\text{total} = c + a \times b$$
 
 | Symbol | Means | Here |
 |---|---|---|

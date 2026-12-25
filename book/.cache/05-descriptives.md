@@ -186,7 +186,9 @@ Square each distance (so negatives don't cancel), average them (dividing by *n* 
 :::
 
 ::: {.qformula}
-$$s^2 = \frac{\sum (x - \bar{x})^2}{n - 1}, \qquad s = \sqrt{s^2}$$
+$$s^2 = \frac{\sum (x - \bar{x})^2}{n - 1}$$
+
+$$s = \sqrt{s^2}$$
 
 | Symbol | Means | Quiz |
 |---|---|---|
@@ -365,7 +367,7 @@ The **correlation** *r* (the correlation) summarizes how two numeric variables m
 
 **What it means:** As one variable goes up, the other goes up (or down) at a steady rate, not in a curve.
 
-**Why it matters:** *r* (the correlation) only measures **straight-line** togetherness. A perfect U-shape can have *r* (the correlation) = 0. It's like measuring a winding road with a straight ruler.
+**Why it matters:** *r* (the correlation) only measures **straight-line** togetherness. A perfect U-shape can have *r* = 0. It's like measuring a winding road with a straight ruler.
 
 **Check it in R:**
 
@@ -456,6 +458,9 @@ Look at each variable's histogram (Chapter 6).
 :::
 :::
 <!--/ASSUME-->
+
+
+
 
 ::: {.qstep}
 **Sign** = direction (minus: one goes up as the other goes down). **Size** = strength (near 0 = none, near ±1 = a tight line). Stigma and willingness to seek help: *r* (the correlation) = −0.44, a moderate negative relationship.

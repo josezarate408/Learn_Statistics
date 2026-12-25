@@ -61,7 +61,9 @@ Think of a basketball player who usually makes **25%** of their three-pointers a
 
 ::: {.qformula}
 
-$$z = \frac{\hat{p} - p_0}{SE}, \qquad SE = \sqrt{\frac{p_0(1 - p_0)}{n}}$$
+$$z = \frac{\hat{p} - p_0}{SE}$$
+
+$$SE = \sqrt{\frac{p_0(1 - p_0)}{n}}$$
 
 | Symbol | Means | Here |
 |---|---|---|
@@ -243,7 +245,9 @@ Add up (saw − expected)² ÷ expected across the five languages: χ²(4) = 9.7
 :::
 
 ::: {.qformula}
-$$df = k - 1, \qquad E = N \times \text{expected share}$$
+$$df = k - 1$$
+
+$$E = N \times \text{expected share}$$
 
 | Symbol | Means | Here |
 |---|---|---|
@@ -315,7 +319,9 @@ If the two were **unrelated**, both groups would seek help at the overall rate (
 :::
 
 ::: {.qformula}
-$$E = \frac{\text{row total} \times \text{column total}}{N}, \qquad df = (r - 1)(c - 1)$$
+$$E = \frac{\text{row total} \times \text{column total}}{N}$$
+
+$$df = (r - 1)(c - 1)$$
 
 | Symbol | Means | Here (CRMHL, sought help) |
 |---|---|---|

@@ -130,7 +130,9 @@ DEFF = 1 + (students per school − 1) × ICC (intraclass correlation) = 1 + 29 
 :::
 
 ::: {.qformula}
-$$DEFF = 1 + (m - 1) \times ICC, \qquad n_{\text{eff}} = \frac{n}{DEFF}$$
+$$DEFF = 1 + (m - 1) \times ICC$$
+
+$$n_{\text{eff}} = \frac{n}{DEFF}$$
 
 | Symbol | Means | Here |
 |---|---|---|

@@ -99,7 +99,11 @@ The middle 95% of the posterior is a **95% credible interval**: [20%, 30%]. It m
 :::
 
 ::: {.qformula}
-$$\text{prior: Beta}(a, b) \;\longrightarrow\; \text{posterior: Beta}(a + y,\ b + n - y)$$
+$$\text{prior: Beta}(a, b)$$
+
+$$\big\downarrow$$
+
+$$\text{posterior: Beta}(a + y,\ b + n - y)$$
 
 | Symbol | Means | Here (flat prior) |
 |---|---|---|
@@ -290,6 +294,7 @@ c(flat    = (1 + sum(ctl)) / (2 + length(ctl)),
 :::
 :::
 <!--/ASSUME-->
+
 
 
 

@@ -136,6 +136,9 @@ Nothing to check.
 :::
 <!--/ASSUME-->
 
+
+
+
 ::: {.qstep}
 Compute your statistic (a mean, a median…) on each resample. Do it **thousands** of times. The spread of those results shows how uncertain your estimate is, as if you'd repeated the study.
 :::
@@ -272,7 +275,7 @@ CRMHL students averaged 0.17 more visits, but 40% of shuffles gave a gap at leas
 :::
 
 ::: {.qformula}
-$$p = \frac{\#\{\,|\text{shuffled difference}| \ge |\text{observed difference}|\,\}}{B}$$
+$$\small p = \frac{\#\{\,|\text{shuffled difference}| \ge |\text{observed difference}|\,\}}{B}$$
 
 | Symbol | Means | Here |
 |---|---|---|
