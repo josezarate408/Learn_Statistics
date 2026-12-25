@@ -610,25 +610,104 @@ Misses from the mean total 45.5 and misses from the line total 25.5. What’s R�
 </details>
 <h2 id="page-8-check-the-assumptions"><span class="secno">14.8</span> Page 8: Check the assumptions<a class="hlink" href="#page-8-check-the-assumptions" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
-<div class="qstep">
-<p>Plot each student’s residual against their predicted value. You want a <strong>shapeless band</strong> around 0:</p>
+<!--ASSUME-->
+<div class="qassume">
+<p><strong>✅ Check the assumptions: linear regression (LINE + 2)</strong></p>
+<div class="qa">
+<p><span class="qa-t">L — Linear: a straight line fits</span></p>
+<p><strong>What it means:</strong> Each number predictor relates to the outcome in a straight line, not a curve.</p>
+<p><strong>Why it matters:</strong> If the truth curves, the line is wrong in a systematic way: too high in some places, too low in others. Like fitting a ruler to a rainbow.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Plot residuals against predicted values (a <strong>residual plot</strong>). The orange smooth line should be flat. The <strong>RESET test</strong> asks “would a curve fit better?”</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>rd <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">fit =</span> <span class="fu">fitted</span>(fit2), <span class="at">res =</span> <span class="fu">resid</span>(fit2))</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(rd, <span class="fu">aes</span>(fit, res)) <span class="sc">+</span> <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_jitter</span>(<span class="at">width =</span> <span class="fl">0.02</span>, <span class="at">height =</span> <span class="fl">0.1</span>, <span class="at">alpha =</span> <span class="fl">0.3</span>) <span class="sc">+</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">&quot;loess&quot;</span>, <span class="at">formula =</span> y <span class="sc">~</span> x, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">colour =</span> <span class="st">&quot;orange&quot;</span>)</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch14-p8-1.png" /></p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>lmtest<span class="sc">::</span><span class="fu">resettest</span>(fit2)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+    RESET test
+
+data:  fit2
+RESET = 1.0072, df1 = 2, df2 = 529, p-value =
+0.3659</code></pre>
+<p><strong>What we found:</strong> The smooth line is flat and the RESET p-value is .37: no sign of a curve.</p>
+<p><strong>If it fails:</strong> Add a curve term, like <code>I(stigma_post^2)</code>, or transform the predictor.</p>
 </div>
-<div class="qstep">
-<p>What to check (remember <strong>LINE</strong>):</p>
-<ul>
-<li><strong>L</strong>inear: no curve in that plot.</li>
-<li><strong>I</strong>ndependent: one row per student, no clusters (Chapter 20).</li>
-<li><strong>N</strong>ormal residuals: roughly; matters most in small samples.</li>
-<li><strong>E</strong>qual spread: the band isn’t a funnel.</li>
-</ul>
+<div class="qa">
+<p><span class="qa-t">Independence: each student’s answer stands alone</span></p>
+<p><strong>What it means:</strong> No student’s answer affects another’s. One row per student, and no hidden groups of people who are alike.</p>
+<p><strong>Why it matters:</strong> Every test counts each row as a brand-new piece of information. If schoolmates copy each other’s answers, you have less real information than the test thinks, so the p-value comes out too small. It’s like asking 30 friends at the same party whether the party is fun: that’s closer to one opinion than to 30.</p>
+<p><strong>Check it in R:</strong></p>
+<p>No test can prove independence. You check the <strong>design</strong>: how were students chosen and grouped?</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">unique</span>(survey<span class="sc">$</span>school_id))                 <span class="co"># how many schools</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 20</code></pre>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>condition, survey<span class="sc">$</span>school_id)[, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>]  <span class="co"># first 4 schools</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>         
+          S01 S02 S03 S04
+  control  30  30   0  30
+  CRMHL     0   0  30   0</code></pre>
+<p><strong>What we found:</strong> 600 students sit in 20 schools of 30, and <strong>whole schools</strong> got the program. Schoolmates are a little alike (about 5% of the spread in stigma is between schools). So independence is <strong>bent</strong>, not broken: the p-value here is a bit too optimistic.</p>
+<p><strong>If it fails:</strong> Use a <strong>multilevel model</strong> that knows students are grouped in schools (Chapter 20). It gives honest, wider uncertainty.</p>
 </div>
-<div class="qstep">
-<p>Also watch for <strong>influential points</strong> (one student pulling the line; check Cook’s distance) and <strong>multicollinearity</strong> (two predictors that are near-copies; check VIFs).</p>
+<div class="qa">
+<p><span class="qa-t">N — Normal residuals</span></p>
+<p><strong>What it means:</strong> The residuals (each student’s miss) pile up in a rough bell shape.</p>
+<p><strong>Why it matters:</strong> The p-values and confidence intervals assume it. With hundreds of students, it barely matters (the central limit theorem).</p>
+<p><strong>Check it in R:</strong></p>
+<p>Q-Q plot of the residuals:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">data.frame</span>(<span class="at">r =</span> <span class="fu">resid</span>(fit2)), <span class="fu">aes</span>(<span class="at">sample =</span> r)) <span class="sc">+</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_qq</span>(<span class="at">alpha =</span> <span class="fl">0.3</span>) <span class="sc">+</span> <span class="fu">stat_qq_line</span>(<span class="at">colour =</span> <span class="st">&quot;red&quot;</span>)</span></code></pre></div>
+<p><img loading="lazy" src="../figures/ch14-a14c-1.png" /></p>
+<p><strong>What we found:</strong> Close to the line, with 535 students.</p>
+<p><strong>If it fails:</strong> Use robust standard errors or a bootstrap (Chapter 19).</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">E — Equal spread (homoscedasticity)</span></p>
+<p><strong>What it means:</strong> The residuals have the same spread at every predicted value. The opposite, <strong>heteroscedasticity</strong>, looks like a <strong>funnel</strong> in the residual plot: narrow on one side, wide on the other.</p>
+<p><strong>Why it matters:</strong> With a funnel, the standard errors are wrong, so p-values and confidence intervals can’t be trusted. It’s like a weather forecaster who’s precise for sunny days and wild for rainy ones, but reports one accuracy for both.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Look at the residual plot above for a funnel, then run the <strong>Breusch–Pagan test</strong>, which asks “does the spread change with the predictions?”:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>lmtest<span class="sc">::</span><span class="fu">bptest</span>(fit2)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+    studentized Breusch-Pagan test
+
+data:  fit2
+BP = 1.1586, df = 3, p-value = 0.763</code></pre>
+<p><strong>What we found:</strong> A shapeless band, and the Breusch–Pagan p-value is .76: no evidence of heteroscedasticity.</p>
+<p><strong>If it fails:</strong> Use <strong>robust (heteroscedasticity-consistent) standard errors</strong>: <code>lmtest::coeftest(fit2, vcov = sandwich::vcovHC(fit2))</code>.</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">No multicollinearity</span></p>
+<p><strong>What it means:</strong> The predictors aren’t near-copies of each other.</p>
+<p><strong>Why it matters:</strong> If two predictors carry the same information, the model can’t tell which one deserves credit, so their slopes become unstable. Like two people pushing a car together: you can’t tell who did the work.</p>
+<p><strong>Check it in R:</strong></p>
+<p>The <strong>VIF</strong> (variance inflation factor) shows how much each slope’s uncertainty is inflated. Under 5 is fine; over 10 is a problem.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">vif</span>(fit2)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>   stigma_post family_support      condition 
+      1.108725       1.025413       1.087681 </code></pre>
+<p><strong>What we found:</strong> All VIFs are about 1.0–1.1: the predictors are nearly unrelated.</p>
+<p><strong>If it fails:</strong> Drop or combine the overlapping predictors.</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">No overly influential students</span></p>
+<p><strong>What it means:</strong> No single student pulls the line much by themselves.</p>
+<p><strong>Why it matters:</strong> One unusual student can tilt the whole line, like one heavy kid on a seesaw.</p>
+<p><strong>Check it in R:</strong></p>
+<p><strong>Cook’s distance</strong> measures each student’s pull. Values above 1 deserve a look.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">cooks.distance</span>(fit2))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 0.0219809</code></pre>
+<p><strong>What we found:</strong> The biggest Cook’s distance is about 0.02, far below 1.</p>
+<p><strong>If it fails:</strong> Check the student’s data for errors, and report results with and without them.</p>
+</div>
+<div class="qverdict">
+<p><strong>Verdict:</strong> every regression assumption holds. Only the usual school clustering bends independence.</p>
+</div>
 </div>
 <div class="qnote">
 <p><strong>Two kinds of interval:</strong> a <strong>confidence interval</strong> is for the <em>average</em> willingness of students with stigma 3 (narrow). A <strong>prediction interval</strong> is for <em>one</em> student (much wider, because individuals scatter).</p>
 </div>
+<!--/ASSUME-->
 <div class="qsolved">
 <p><strong>Problem solved:</strong> stigma is a strong predictor (each point goes with about 0.72 points less willingness, holding the others constant), and the program still adds about 0.29 points. The residuals look like a shapeless band, so the straight-line model is reasonable.</p>
 </div>
@@ -646,8 +725,8 @@ Equal spread (the E in LINE).
 </div>
 </details>
 <h2 id="do-it-in-r"><span class="secno">14.9</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(help_intent <span class="sc">~</span> stigma_post <span class="sc">+</span> family_support <span class="sc">+</span> condition, <span class="at">data =</span> d)</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)</span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(help_intent <span class="sc">~</span> stigma_post <span class="sc">+</span> family_support <span class="sc">+</span> condition, <span class="at">data =</span> d)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
 Call:
 lm(formula = help_intent ~ stigma_post + family_support + condition, 
@@ -670,8 +749,8 @@ Signif. codes:
 Residual standard error: 1.157 on 531 degrees of freedom
 Multiple R-squared:  0.206, Adjusted R-squared:  0.2015 
 F-statistic: 45.92 on 3 and 531 DF,  p-value: &lt; 2.2e-16</code></pre>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">predict</span>(fit, <span class="at">newdata =</span> <span class="fu">data.frame</span>(<span class="at">stigma_post =</span> <span class="dv">3</span>, <span class="at">family_support =</span> <span class="fl">3.5</span>, <span class="at">condition =</span> <span class="st">&quot;CRMHL&quot;</span>),</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>        <span class="at">interval =</span> <span class="st">&quot;prediction&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">predict</span>(fit, <span class="at">newdata =</span> <span class="fu">data.frame</span>(<span class="at">stigma_post =</span> <span class="dv">3</span>, <span class="at">family_support =</span> <span class="fl">3.5</span>, <span class="at">condition =</span> <span class="st">&quot;CRMHL&quot;</span>),</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>        <span class="at">interval =</span> <span class="st">&quot;prediction&quot;</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>       fit      lwr      upr
 1 4.654597 2.376511 6.932683</code></pre>
 <div class="box code">
@@ -685,7 +764,7 @@ F-statistic: 45.92 on 3 and 531 DF,  p-value: &lt; 2.2e-16</code></pre>
 </div>
 <h2 id="reading-the-output-and-writing-it-in-apa-7"><span class="secno">14.10</span> Reading the output and writing it in APA 7<a class="hlink" href="#reading-the-output-and-writing-it-in-apa-7" aria-label="Link to this section">#</a></h2>
 <h3 id="reading-summarylm"><span class="secno">14.10.1</span> Reading <code>summary(lm())</code><a class="hlink" href="#reading-summarylm" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">lm</span>(help_intent <span class="sc">~</span> stigma_post <span class="sc">+</span> family_support <span class="sc">+</span> condition, <span class="at">data =</span> d))</span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">lm</span>(help_intent <span class="sc">~</span> stigma_post <span class="sc">+</span> family_support <span class="sc">+</span> condition, <span class="at">data =</span> d))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
 Call:
 lm(formula = help_intent ~ stigma_post + family_support + condition, 
@@ -777,7 +856,7 @@ F-statistic: 45.92 on 3 and 531 DF,  p-value: &lt; 2.2e-16</code></pre>
 </table>
 <p>If R prints a line like <code>(65 observations deleted due to missingness)</code> above the <em>R</em>², those students were dropped. Your <em>N</em> is the number actually analyzed. In this chapter <code>d</code> already holds complete cases, so no line appears and <em>N</em> = 535.</p>
 <p>R doesn’t print CIs for the slopes; <code>confint()</code> does:</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">confint</span>(<span class="fu">lm</span>(help_intent <span class="sc">~</span> stigma_post <span class="sc">+</span> family_support <span class="sc">+</span> condition, <span class="at">data =</span> d))</span></code></pre></div>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">confint</span>(<span class="fu">lm</span>(help_intent <span class="sc">~</span> stigma_post <span class="sc">+</span> family_support <span class="sc">+</span> condition, <span class="at">data =</span> d))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>                     2.5 %     97.5 %
 (Intercept)     5.52153141  6.9199273
 stigma_post    -0.86630006 -0.5764864

@@ -24,6 +24,7 @@ Chapter 12 compared two groups. Now we compare three or more with one test: ANOV
 
 
 
+
 ::: {.qproblem}
 **Does willingness to seek help differ across four groups: control or CRMHL, crossed with first-generation or continuing-generation?** ANOVA answers it with one test.
 :::
@@ -342,22 +343,138 @@ We found them. Next: check the assumptions.
 ## Page 7: Check the assumptions
 
 :::: {.qpage}
-::: {.qstep}
-**Independent observations**, as always (the most important).
+<!--ASSUME-->
+::: {.qassume}
+**✅ Check the assumptions: one-way ANOVA**
+
+::: {.qa}
+[Independence: each student's answer stands alone]{.qa-t}
+
+**What it means:** No student's answer affects another's. One row per student, and no hidden groups of people who are alike.
+
+**Why it matters:** Every test counts each row as a brand-new piece of information. If schoolmates copy each other's answers, you have less real information than the test thinks, so the p-value comes out too small. It's like asking 30 friends at the same party whether the party is fun: that's closer to one opinion than to 30.
+
+**Check it in R:**
+
+No test can prove independence. You check the **design**: how were students chosen and grouped?
+
+
+
+```{.r}
+length(unique(survey$school_id))                 # how many schools
+```
+
+
+
+```{.output}
+[1] 20
+```
+
+
+
+```{.r}
+table(survey$condition, survey$school_id)[, 1:4]  # first 4 schools
+```
+
+
+
+```{.output}
+         
+          S01 S02 S03 S04
+  control  30  30   0  30
+  CRMHL     0   0  30   0
+```
+
+
+
+**What we found:** 600 students sit in 20 schools of 30, and **whole schools** got the program. Schoolmates are a little alike (about 5% of the spread in stigma is between schools). So independence is **bent**, not broken: the p-value here is a bit too optimistic. 
+
+**If it fails:** Use a **multilevel model** that knows students are grouped in schools (Chapter 20). It gives honest, wider uncertainty.
 :::
 
-::: {.qstep}
-**Roughly normal residuals** (each person's distance from their group mean). With decent group sizes, the central limit theorem helps.
+::: {.qa}
+[Roughly normal residuals]{.qa-t}
+
+**What it means:** A **residual** is each student's distance from their own group's mean. Those distances should pile up in a rough bell shape.
+
+**Why it matters:** The F-test p-value assumes bell-shaped residuals. With groups of 100+ students the central limit theorem protects you, like training wheels you barely need.
+
+**Check it in R:**
+
+Q-Q plot of the residuals:
+
+
+
+```{.r}
+fit <- aov(help_intent ~ group, data = survey)
+ggplot(data.frame(r = resid(fit)), aes(sample = r)) +
+  stat_qq(alpha = 0.3) + stat_qq_line(colour = "red")
+```
+
+
+
+![](figures/ch13-a13b-1.png)
+
+
+
+**What we found:** The dots follow the line (the steps come from the 1–7 scale), and every group has 105–158 students.
+
+**If it fails:** For small, skewed groups use **Kruskal–Wallis**, `kruskal.test()`, which uses ranks.
 :::
 
-::: {.qstep}
-**Similar spreads** in every group. Rule of thumb: the largest SD under about twice the smallest. Ours: 1.27, 1.30, 1.28, 1.20. Fine.
+::: {.qa}
+[Equal spreads in every group (homogeneity of variance)]{.qa-t}
+
+**What it means:** Each group has about the same spread. Unequal spreads are **heteroscedasticity**.
+
+**Why it matters:** ANOVA's "spread inside the groups" is one pooled number. If one group is far more spread out, that number misrepresents everyone, and the F-test can raise false alarms, especially when group sizes differ.
+
+**Check it in R:**
+
+Compare the SDs (largest under twice the smallest) and run **Levene's test**:
+
+
+
+```{.r}
+tapply(survey$help_intent, survey$group, sd, na.rm = TRUE)
+```
+
+
+
+```{.output}
+control, continuing-gen      control, first-gen 
+               1.270131                1.301908 
+  CRMHL, continuing-gen        CRMHL, first-gen 
+               1.278521                1.197585 
+```
+
+
+
+```{.r}
+car::leveneTest(help_intent ~ group, data = survey)
+```
+
+
+
+```{.output}
+Levene's Test for Homogeneity of Variance (center = median)
+       Df F value Pr(>F)
+group   3  1.0708  0.361
+      531               
+```
+
+
+
+**What we found:** The SDs are similar, and Levene's p-value is .36: no evidence of unequal spreads.
+
+**If it fails:** Use **Welch's ANOVA**, `oneway.test(help_intent ~ group, data = survey)`, and the Games–Howell follow-up instead of Tukey.
 :::
 
-::: {.qnote}
-**When they fail:** very unequal spreads → **Welch's ANOVA**, `oneway.test()`. Strong skew in small groups → **Kruskal–Wallis**, `kruskal.test()`, which uses ranks.
+::: {.qverdict}
+**Verdict:** all ANOVA assumptions hold, apart from the usual school clustering.
 :::
-
+:::
+<!--/ASSUME-->
 
 
 ::: {.qback}

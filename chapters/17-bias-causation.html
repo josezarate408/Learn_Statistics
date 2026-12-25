@@ -42,14 +42,18 @@
 <td>the number a t-test produces: the difference divided by its noise (standard error). The farther from 0 (in either direction), the stronger the evidence.</td>
 </tr>
 <tr class="even">
+<td>p-value (<em>p</em>)</td>
+<td>how often luck alone would give a result at least this big if nothing were going on. Small (below .05) = luck is a poor explanation.</td>
+</tr>
+<tr class="odd">
 <td>SE (standard error)</td>
 <td>how much an estimate would wobble from sample to sample: the ‘noise’ in signal ÷ noise.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>CI (confidence interval)</td>
 <td>a range of believable values for the true effect, usually 95%.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><em>r</em> (correlation)</td>
 <td>how strongly two numbers move together, from −1 to +1.</td>
 </tr>
@@ -198,6 +202,85 @@ Collider bias: being hospitalized is caused by either disease, and selecting on 
 <li>✔ Including it <strong>removes noise</strong>, so the program effect is estimated more precisely.</li>
 </ul>
 </div>
+<!--ASSUME-->
+<div class="qassume">
+<p><strong>✅ Check the assumptions: ANCOVA</strong></p>
+<div class="qa">
+<p><span class="qa-t">The covariate was measured before the program</span></p>
+<p><strong>What it means:</strong> The “before” score can’t have been changed by the program.</p>
+<p><strong>Why it matters:</strong> If the program changed the covariate, adjusting for it would remove part of the program’s own effect, like judging a diet by weight after subtracting the weight that was lost.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Check the design: when was it measured?</p>
+<p><strong>What we found:</strong> Stigma before was measured before the program started.</p>
+<p><strong>If it fails:</strong> Don’t use that variable as a covariate.</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">Linear link between covariate and outcome</span></p>
+<p><strong>What it means:</strong> Before and after scores relate in a straight line.</p>
+<p><strong>Why it matters:</strong> ANCOVA adjusts with a straight line. A curve would be adjusted wrongly.</p>
+<p><strong>Check it in R:</strong></p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(survey<span class="sc">$</span>stigma_pre, survey<span class="sc">$</span>stigma_post, <span class="at">use =</span> <span class="st">&quot;complete.obs&quot;</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 0.5481226</code></pre>
+<p><strong>What we found:</strong> A clear straight-line link (correlation about 0.55), and the scatterplot shows no curve.</p>
+<p><strong>If it fails:</strong> Add a curve term for the covariate.</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">Homogeneity of regression slopes</span></p>
+<p><strong>What it means:</strong> The before→after line has the <strong>same slope</strong> in both groups.</p>
+<p><strong>Why it matters:</strong> ANCOVA compares the groups at the same “before” score. If the lines aren’t parallel, the gap depends on where you look, so one number can’t describe it. Like comparing two runners whose lead keeps changing during the race.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Add the interaction and test it (we want it <strong>not</strong> significant):</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>m3 <span class="ot">&lt;-</span> <span class="fu">lm</span>(stigma_post <span class="sc">~</span> condition <span class="sc">*</span> stigma_pre, <span class="at">data =</span> survey)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">coef</span>(<span class="fu">summary</span>(m3))[<span class="st">&quot;conditionCRMHL:stigma_pre&quot;</span>, ], <span class="dv">3</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>  Estimate Std. Error    t value   Pr(&gt;|t|) 
+    -0.007      0.067     -0.102      0.919 </code></pre>
+<p><strong>What we found:</strong> The interaction p-value is .92: the slopes are parallel.</p>
+<p><strong>If it fails:</strong> Report the interaction model and describe the effect at several “before” values.</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">Equal spread of residuals (homoscedasticity)</span></p>
+<p><strong>What it means:</strong> The residuals have similar spread across groups and predicted values.</p>
+<p><strong>Why it matters:</strong> Unequal spread (heteroscedasticity) makes the standard errors wrong.</p>
+<p><strong>Check it in R:</strong></p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>lmtest<span class="sc">::</span><span class="fu">bptest</span>(m2)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+    studentized Breusch-Pagan test
+
+data:  m2
+BP = 0.26065, df = 2, p-value = 0.8778</code></pre>
+<p><strong>What we found:</strong> Breusch–Pagan p-value .88: no evidence of heteroscedasticity.</p>
+<p><strong>If it fails:</strong> Use robust standard errors.</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">Independence: each student’s answer stands alone</span></p>
+<p><strong>What it means:</strong> No student’s answer affects another’s. One row per student, and no hidden groups of people who are alike.</p>
+<p><strong>Why it matters:</strong> Every test counts each row as a brand-new piece of information. If schoolmates copy each other’s answers, you have less real information than the test thinks, so the p-value comes out too small. It’s like asking 30 friends at the same party whether the party is fun: that’s closer to one opinion than to 30.</p>
+<p><strong>Check it in R:</strong></p>
+<p>No test can prove independence. You check the <strong>design</strong>: how were students chosen and grouped?</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">unique</span>(survey<span class="sc">$</span>school_id))                 <span class="co"># how many schools</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 20</code></pre>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>condition, survey<span class="sc">$</span>school_id)[, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>]  <span class="co"># first 4 schools</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>         
+          S01 S02 S03 S04
+  control  30  30   0  30
+  CRMHL     0   0  30   0</code></pre>
+<p><strong>What we found:</strong> 600 students sit in 20 schools of 30, and <strong>whole schools</strong> got the program. Schoolmates are a little alike (about 5% of the spread in stigma is between schools). So independence is <strong>bent</strong>, not broken: the p-value here is a bit too optimistic.</p>
+<p><strong>If it fails:</strong> Use a <strong>multilevel model</strong> that knows students are grouped in schools (Chapter 20). It gives honest, wider uncertainty.</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">Roughly normal residuals</span></p>
+<p><strong>What it means:</strong> The residuals pile up in a rough bell shape.</p>
+<p><strong>Why it matters:</strong> For the p-values; with hundreds of students it barely matters.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Q-Q plot of <code>resid(m2)</code>, as in Chapter 14.</p>
+<p><strong>What we found:</strong> Close to the line.</p>
+<p><strong>If it fails:</strong> Use a bootstrap.</p>
+</div>
+<div class="qverdict">
+<p><strong>Verdict:</strong> all ANCOVA assumptions hold, apart from the usual school clustering.</p>
+</div>
+</div>
+<!--/ASSUME-->
 <div class="qformula">
 <p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.912em;vertical-align:-0.2441em;"></span><span class="mord"><span class="mord text"><span class="mord">stigma</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.242em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">after</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord text"><span class="mord">CRMHL</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.9386em;vertical-align:-0.2441em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord text"><span class="mord">stigma</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.242em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">before</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">e</span></span></span></span></span></p>
 <table>
@@ -338,10 +421,10 @@ Survivorship bias: students who dropped out or struggled never appear.
 </div>
 </details>
 <h2 id="do-it-in-r"><span class="secno">17.8</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>m1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(stigma_post <span class="sc">~</span> condition, <span class="at">data =</span> survey)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>m2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(stigma_post <span class="sc">~</span> condition <span class="sc">+</span> stigma_pre, <span class="at">data =</span> survey)</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(<span class="at">unadjusted =</span> <span class="fu">summary</span>(m1)<span class="sc">$</span>coefficients[<span class="st">&quot;conditionCRMHL&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>],</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>      <span class="at">ANCOVA     =</span> <span class="fu">summary</span>(m2)<span class="sc">$</span>coefficients[<span class="st">&quot;conditionCRMHL&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>])</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>m1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(stigma_post <span class="sc">~</span> condition, <span class="at">data =</span> survey)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>m2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(stigma_post <span class="sc">~</span> condition <span class="sc">+</span> stigma_pre, <span class="at">data =</span> survey)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(<span class="at">unadjusted =</span> <span class="fu">summary</span>(m1)<span class="sc">$</span>coefficients[<span class="st">&quot;conditionCRMHL&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>],</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>      <span class="at">ANCOVA     =</span> <span class="fu">summary</span>(m2)<span class="sc">$</span>coefficients[<span class="st">&quot;conditionCRMHL&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>])</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>             Estimate Std. Error
 unadjusted -0.4221829 0.05832028
 ANCOVA     -0.3771975 0.04859210</code></pre>

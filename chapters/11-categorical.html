@@ -355,7 +355,7 @@ h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span
 <p><strong>Small χ² (chi-square)</strong>: the bag matches the promise. <strong>Big χ² (chi-square)</strong>: it doesn’t. The p-value tells you how often luck gives a χ² (chi-square) this big. Here 2.5 is small (<em>p</em> = .29), so this bag could easily be a fair one.</p>
 </div>
 <div class="qnote">
-<p><strong>Reminder:</strong> χ² = Σ (saw − expected)² ÷ expected. Every χ² test in this chapter uses this one recipe.</p>
+<p><strong>Reminder:</strong> χ² (chi-square) = Σ (saw − expected)² ÷ expected. Every χ² test in this chapter uses this one recipe.</p>
 </div>
 <div class="qback">
 <p>To test that gap with χ² (chi-square), we compare the counts we saw with the counts we’d expect if the program made no difference.</p>
@@ -702,20 +702,52 @@ s76,-153,76,-153s77,-151,77,-151c0.7,0.7,35.7,202,105,604c67.3,400.7,102,602.7,1
 Two studies have the same percentages, but one has 10 times more students. Which has the bigger χ² (chi-square)? The bigger V?
 </summary>
 <div>
-The bigger study has the bigger χ². V is about the same in both.
+The bigger study has the bigger χ² (chi-square). V is about the same in both.
 </div>
 </details>
 <h2 id="page-8-check-the-assumptions"><span class="secno">11.8</span> Page 8: Check the assumptions<a class="hlink" href="#page-8-check-the-assumptions" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
-<div class="qstep">
-<p><strong>Each person counts once</strong>, in one cell. Students clustered in schools bend this rule (Chapter 20).</p>
+<!--ASSUME-->
+<div class="qassume">
+<p><strong>✅ Check the assumptions: chi-square and proportion tests</strong></p>
+<div class="qa">
+<p><span class="qa-t">Independence: each student counts once, in one cell</span></p>
+<p><strong>What it means:</strong> Every student lands in exactly one cell of the table, and students don’t influence each other.</p>
+<p><strong>Why it matters:</strong> Every test counts each row as a brand-new piece of information. If schoolmates copy each other’s answers, you have less real information than the test thinks, so the p-value comes out too small. It’s like asking 30 friends at the same party whether the party is fun: that’s closer to one opinion than to 30.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Check the design: one row per student, students grouped in 20 schools, whole schools assigned to the program.</p>
+<p><strong>What we found:</strong> Each student is counted once. School clustering makes the p-value a bit optimistic.</p>
+<p><strong>If it fails:</strong> Use a multilevel logistic model (Chapters 16 and 20).</p>
 </div>
-<div class="qstep">
-<p><strong>Expected counts of at least 5</strong> in every cell. A χ² (chi-square) test is like a kitchen scale that’s fine for cups of flour but not for a pinch of salt. With small expected counts, use the finer tool: <strong>Fisher’s exact test</strong>, <code>fisher.test()</code>.</p>
+<div class="qa">
+<p><span class="qa-t">Big enough expected counts</span></p>
+<p><strong>What it means:</strong> If nothing were going on, every cell would be <strong>expected</strong> to hold at least <strong>5</strong> students.</p>
+<p><strong>Why it matters:</strong> The chi-square p-value is an approximation that only works with decent counts. It’s like a kitchen scale that’s fine for cups of flour but not for a pinch of salt.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Ask R for the expected counts:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">table</span>(survey<span class="sc">$</span>condition, survey<span class="sc">$</span>sought_help)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">chisq.test</span>(tab, <span class="at">correct =</span> <span class="cn">FALSE</span>)<span class="sc">$</span>expected, <span class="dv">1</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>         
+              0    1
+  control 191.8 89.2
+  CRMHL   193.2 89.8</code></pre>
+<p><strong>What we found:</strong> Every expected count is far above 5 (the smallest is close to 90).</p>
+<p><strong>If it fails:</strong> Use <strong>Fisher’s exact test</strong>, <code>fisher.test(tab)</code>, which works with any counts.</p>
 </div>
-<div class="qstep">
-<p><strong>The same people measured twice</strong> (yes/no before and after) aren’t independent groups. Use <strong>McNemar’s test</strong>, <code>mcnemar.test()</code>.</p>
+<div class="qa">
+<p><span class="qa-t">Separate groups, not the same people twice</span></p>
+<p><strong>What it means:</strong> The groups being compared are different students.</p>
+<p><strong>Why it matters:</strong> Yes/no answers from the <strong>same</strong> students before and after are linked, so the test would count the same people twice.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Check the design: are the rows different people?</p>
+<p><strong>What we found:</strong> Yes: CRMHL and control students are different people.</p>
+<p><strong>If it fails:</strong> For before/after yes-no data, use <strong>McNemar’s test</strong>, <code>mcnemar.test()</code>.</p>
 </div>
+<div class="qverdict">
+<p><strong>Verdict:</strong> the chi-square test is appropriate; only school clustering bends independence.</p>
+</div>
+</div>
+<!--/ASSUME-->
 <div class="qsolved">
 <p><strong>Problem solved:</strong> yes. CRMHL students were more likely to seek help (39% vs 25%), the difference is too big to be chance (χ²(1) = 13.33, <em>p</em> &lt; .001), and it’s a small-to-modest effect. Every expected count was well above 5, so the χ² (chi-square) test was appropriate.</p>
 </div>
@@ -733,7 +765,7 @@ Fisher’s exact test.
 </div>
 </details>
 <h2 id="do-it-in-r"><span class="secno">11.9</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.test</span>(<span class="fu">c</span>(<span class="dv">110</span>, <span class="dv">69</span>), <span class="fu">c</span>(<span class="dv">283</span>, <span class="dv">281</span>), <span class="at">correct =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.test</span>(<span class="fu">c</span>(<span class="dv">110</span>, <span class="dv">69</span>), <span class="fu">c</span>(<span class="dv">283</span>, <span class="dv">281</span>), <span class="at">correct =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     2-sample test for equality of proportions without
     continuity correction
@@ -746,20 +778,20 @@ alternative hypothesis: two.sided
 sample estimates:
    prop 1    prop 2 
 0.3886926 0.2455516 </code></pre>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">table</span>(survey<span class="sc">$</span>condition, survey<span class="sc">$</span>sought_help)</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>chi <span class="ot">&lt;-</span> <span class="fu">chisq.test</span>(tab, <span class="at">correct =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>chi</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">table</span>(survey<span class="sc">$</span>condition, survey<span class="sc">$</span>sought_help)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>chi <span class="ot">&lt;-</span> <span class="fu">chisq.test</span>(tab, <span class="at">correct =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>chi</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Pearson&#39;s Chi-squared test
 
 data:  tab
 X-squared = 13.335, df = 1, p-value = 0.0002605</code></pre>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(chi<span class="sc">$</span>expected, <span class="dv">1</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(chi<span class="sc">$</span>expected, <span class="dv">1</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>         
               0    1
   control 191.8 89.2
   CRMHL   193.2 89.8</code></pre>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(chi<span class="sc">$</span>stdres, <span class="dv">2</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(chi<span class="sc">$</span>stdres, <span class="dv">2</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>         
               0     1
   control  3.65 -3.65
@@ -775,13 +807,13 @@ X-squared = 13.335, df = 1, p-value = 0.0002605</code></pre>
 </div>
 <h2 id="reading-the-output-and-writing-it-in-apa-7"><span class="secno">11.10</span> Reading the output and writing it in APA 7<a class="hlink" href="#reading-the-output-and-writing-it-in-apa-7" aria-label="Link to this section">#</a></h2>
 <h3 id="reading-chisq.test-output"><span class="secno">11.10.1</span> Reading <code>chisq.test()</code> output<a class="hlink" href="#reading-chisq.test-output" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>tab11a <span class="ot">&lt;-</span> <span class="fu">table</span>(<span class="at">Condition =</span> d11<span class="sc">$</span>condition, <span class="at">Sought_help =</span> d11<span class="sc">$</span>sought_help)</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>tab11a</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>tab11a <span class="ot">&lt;-</span> <span class="fu">table</span>(<span class="at">Condition =</span> d11<span class="sc">$</span>condition, <span class="at">Sought_help =</span> d11<span class="sc">$</span>sought_help)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>tab11a</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>         Sought_help
 Condition   0   1
   control 212  69
   CRMHL   173 110</code></pre>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(tab11a, <span class="at">correct =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(tab11a, <span class="at">correct =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Pearson&#39;s Chi-squared test
 

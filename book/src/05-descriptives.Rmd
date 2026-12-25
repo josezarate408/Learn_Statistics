@@ -31,6 +31,7 @@ Chapter 4 got the data into R. Now we describe it: the middle, the spread, the s
 
 
 
+
 ::: {.qproblem}
 A principal asks: **"In one minute, describe our students' sleep, and tell me whether stigma and willingness to seek help are connected."** Each page adds one line to that one-minute summary.
 :::
@@ -359,6 +360,86 @@ ggplot(cg, aes(x, y)) + geom_point(colour = blue, size = 0.9, alpha = 0.7) + fac
 
 **Think of it like…** a dance-partner score: are two people moving in step? *r* (the correlation) says how in step, not who leads.
 :::
+
+<!--ASSUME-->
+::: {.qassume}
+**✅ Check the assumptions: Pearson correlation**
+
+::: {.qa}
+[Linear: the dots follow a straight-ish line]{.qa-t}
+
+**What it means:** As one variable goes up, the other goes up (or down) at a steady rate, not in a curve.
+
+**Why it matters:** *r* (the correlation) only measures **straight-line** togetherness. A perfect U-shape can have *r* (the correlation) = 0. It's like measuring a winding road with a straight ruler.
+
+**Check it in R:**
+
+Look at the scatterplot, then compare Pearson with Spearman (which doesn't need a straight line):
+
+```{r a5a, comment=""}
+d5 <- na.omit(survey[, c("stigma_post", "help_intent")])
+cor(d5$stigma_post, d5$help_intent)                       # Pearson
+cor(d5$stigma_post, d5$help_intent, method = "spearman")  # Spearman
+```
+
+**What we found:** −0.44 and −0.41: nearly the same. If a curve or an outlier were distorting things, the two would disagree.
+
+**If it fails:** Use **Spearman's** correlation, or describe the curve (Chapter 14 fits curves).
+:::
+
+::: {.qa}
+[No extreme outliers]{.qa-t}
+
+**What it means:** No single student sits far away from everyone else.
+
+**Why it matters:** One extreme point can drag *r* up or down by itself, like one very tall person changing the class's average height.
+
+**Check it in R:**
+
+The same Pearson-vs-Spearman comparison catches this: Spearman uses ranks, so outliers can't pull it.
+
+**What we found:** The two agree, and both scales are short (1–5 and 1–7), so no score can be extreme.
+
+**If it fails:** Check the point is a real value (not a typo, Chapter 7). If it's real, report Spearman or report *r* with and without it.
+:::
+
+::: {.qa}
+[Independence]{.qa-t}
+
+**What it means:** Each student appears once, and students don't influence each other.
+
+**Why it matters:** Every test counts each row as a brand-new piece of information. If schoolmates copy each other's answers, you have less real information than the test thinks, so the p-value comes out too small. It's like asking 30 friends at the same party whether the party is fun: that's closer to one opinion than to 30.
+
+**Check it in R:**
+
+Check the design: one row per student. Students are grouped in 20 schools.
+
+**What we found:** One row per student. Schools make students slightly alike, which mostly affects the p-value of *r*, not *r* itself.
+
+**If it fails:** Use a multilevel model (Chapter 20) when you need an honest p-value.
+:::
+
+::: {.qa}
+[Roughly normal, only for the p-value]{.qa-t}
+
+**What it means:** Both variables are roughly bell-shaped. This matters only for `cor.test()`'s p-value and confidence interval, not for *r* itself.
+
+**Why it matters:** The p-value formula assumes bell shapes. With hundreds of students, the central limit theorem makes this nearly irrelevant.
+
+**Check it in R:**
+
+Look at each variable's histogram (Chapter 6).
+
+**What we found:** Both scores are roughly symmetric, and *n* (the number of students) is over 500.
+
+**If it fails:** Use Spearman, or a bootstrap confidence interval (Chapter 19).
+:::
+
+::: {.qverdict}
+**Verdict:** the straight-line correlation is appropriate here.
+:::
+:::
+<!--/ASSUME-->
 
 ::: {.qstep}
 **Sign** = direction (minus: one goes up as the other goes down). **Size** = strength (near 0 = none, near ±1 = a tight line). Stigma and willingness to seek help: *r* (the correlation) = `r f(cor(survey$stigma_post, survey$help_intent, use = "complete.obs"))`, a moderate negative relationship.

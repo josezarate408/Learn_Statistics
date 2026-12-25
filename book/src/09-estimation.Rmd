@@ -21,10 +21,12 @@ Chapter 8 described chance. Now we use it to ask how close a sample's answer is 
 | t-test | a test that compares means (one group vs a number, or two groups). It gives a *t* value and a p-value. |
 | *t* (t value) | the number a t-test produces: the difference divided by its noise (standard error). The farther from 0 (in either direction), the stronger the evidence. |
 | df (degrees of freedom) | roughly, how much independent information a test has; set by the sample size and the number of groups. You report it in APA. |
+| p-value (*p*) | how often luck alone would give a result at least this big if nothing were going on. Small (below .05) = luck is a poor explanation. |
 | SE (standard error) | how much an estimate would wobble from sample to sample: the 'noise' in signal ÷ noise. |
 | CI (confidence interval) | a range of believable values for the true effect, usually 95%. |
 | *M* and *SD* | APA's abbreviations for mean and standard deviation. |
 :::
+
 
 
 
@@ -204,6 +206,89 @@ t.test(survey$sleep_hrs)$conf.int
 
 **Why not something else?** For a **percentage** (yes/no data) we use a proportion interval (Page 7). For a **median**, the bootstrap (Page 8).
 :::
+
+<!--ASSUME-->
+::: {.qassume}
+**✅ Check the assumptions: confidence intervals**
+
+::: {.qa}
+[A random (representative) sample]{.qa-t}
+
+**What it means:** The students in the data are a fair picture of the students you want to talk about.
+
+**Why it matters:** A confidence interval only covers **sampling luck**. It can't fix a biased sample. It's like a scale that's precise but zeroed wrong: every weighing is consistent and consistently off.
+
+**Check it in R:**
+
+No R test for this: check how students were recruited (Chapter 2).
+
+**What we found:** Our students come from 20 schools in one district, so the interval describes students like these, not all students everywhere.
+
+**If it fails:** Say who the results apply to, or weight the data to match the population.
+:::
+
+::: {.qa}
+[Independence]{.qa-t}
+
+**What it means:** Students don't influence each other's answers.
+
+**Why it matters:** Every test counts each row as a brand-new piece of information. If schoolmates copy each other's answers, you have less real information than the test thinks, so the p-value comes out too small. It's like asking 30 friends at the same party whether the party is fun: that's closer to one opinion than to 30.
+
+**Check it in R:**
+
+Check the design: 600 students in 20 schools.
+
+**What we found:** Schoolmates are a little alike, so the interval is slightly too narrow.
+
+**If it fails:** A multilevel model (Chapter 20) gives an honest, wider interval.
+:::
+
+::: {.qa}
+[The average behaves like a bell curve]{.qa-t}
+
+**What it means:** If you drew many samples, their averages would pile up in a bell shape. This is true when the data are roughly symmetric **or** the sample is large (the central limit theorem).
+
+**Why it matters:** The *t* (the t-test value) multiplier (about 1.96) comes from the bell shape. If the averages aren't bell-shaped, the 95% interval may really be a 90% interval.
+
+**Check it in R:**
+
+Look at the shape and the sample size:
+
+```{r a9a, comment=""}
+sum(!is.na(survey$sleep_hrs))   # how many students
+summary(survey$sleep_hrs)       # mean and median close = roughly symmetric
+```
+
+**What we found:** 600 students, and the mean and median of sleep are nearly equal (roughly symmetric). The bell shape is safe.
+
+**If it fails:** Use the **bootstrap** (Page 8 and Chapter 19).
+:::
+
+::: {.qa}
+[For a percentage: enough yes and no answers]{.qa-t}
+
+**What it means:** At least about **10 "yes" and 10 "no"** answers.
+
+**Why it matters:** The simple percentage interval assumes a bell shape. With very few yes answers, it can even go below 0%.
+
+**Check it in R:**
+
+Count the answers:
+
+```{r a9b, comment=""}
+table(survey$sought_help)
+```
+
+**What we found:** 179 yes and 385 no: plenty of both.
+
+**If it fails:** Use the Wilson interval, which `prop.test()` gives you.
+:::
+
+::: {.qverdict}
+**Verdict:** all three intervals are trustworthy, with the caveat that school clustering makes them slightly too narrow.
+:::
+:::
+<!--/ASSUME-->
 
 
 ::: {.qformula}

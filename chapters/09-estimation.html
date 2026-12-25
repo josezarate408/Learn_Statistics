@@ -50,14 +50,18 @@
 <td>roughly, how much independent information a test has; set by the sample size and the number of groups. You report it in APA.</td>
 </tr>
 <tr class="even">
+<td>p-value (<em>p</em>)</td>
+<td>how often luck alone would give a result at least this big if nothing were going on. Small (below .05) = luck is a poor explanation.</td>
+</tr>
+<tr class="odd">
 <td>SE (standard error)</td>
 <td>how much an estimate would wobble from sample to sample: the ‘noise’ in signal ÷ noise.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>CI (confidence interval)</td>
 <td>a range of believable values for the true effect, usually 95%.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><em>M</em> and <em>SD</em></td>
 <td>APA’s abbreviations for mean and standard deviation.</td>
 </tr>
@@ -294,6 +298,59 @@ attr(,&quot;conf.level&quot;)
 </ul>
 <p><strong>Why not something else?</strong> For a <strong>percentage</strong> (yes/no data) we use a proportion interval (Page 7). For a <strong>median</strong>, the bootstrap (Page 8).</p>
 </div>
+<!--ASSUME-->
+<div class="qassume">
+<p><strong>✅ Check the assumptions: confidence intervals</strong></p>
+<div class="qa">
+<p><span class="qa-t">A random (representative) sample</span></p>
+<p><strong>What it means:</strong> The students in the data are a fair picture of the students you want to talk about.</p>
+<p><strong>Why it matters:</strong> A confidence interval only covers <strong>sampling luck</strong>. It can’t fix a biased sample. It’s like a scale that’s precise but zeroed wrong: every weighing is consistent and consistently off.</p>
+<p><strong>Check it in R:</strong></p>
+<p>No R test for this: check how students were recruited (Chapter 2).</p>
+<p><strong>What we found:</strong> Our students come from 20 schools in one district, so the interval describes students like these, not all students everywhere.</p>
+<p><strong>If it fails:</strong> Say who the results apply to, or weight the data to match the population.</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">Independence</span></p>
+<p><strong>What it means:</strong> Students don’t influence each other’s answers.</p>
+<p><strong>Why it matters:</strong> Every test counts each row as a brand-new piece of information. If schoolmates copy each other’s answers, you have less real information than the test thinks, so the p-value comes out too small. It’s like asking 30 friends at the same party whether the party is fun: that’s closer to one opinion than to 30.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Check the design: 600 students in 20 schools.</p>
+<p><strong>What we found:</strong> Schoolmates are a little alike, so the interval is slightly too narrow.</p>
+<p><strong>If it fails:</strong> A multilevel model (Chapter 20) gives an honest, wider interval.</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">The average behaves like a bell curve</span></p>
+<p><strong>What it means:</strong> If you drew many samples, their averages would pile up in a bell shape. This is true when the data are roughly symmetric <strong>or</strong> the sample is large (the central limit theorem).</p>
+<p><strong>Why it matters:</strong> The <em>t</em> (the t-test value) multiplier (about 1.96) comes from the bell shape. If the averages aren’t bell-shaped, the 95% interval may really be a 90% interval.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Look at the shape and the sample size:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(survey<span class="sc">$</span>sleep_hrs))   <span class="co"># how many students</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 600</code></pre>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(survey<span class="sc">$</span>sleep_hrs)       <span class="co"># mean and median close = roughly symmetric</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+  4.500   7.100   7.900   7.914   8.800  12.000 </code></pre>
+<p><strong>What we found:</strong> 600 students, and the mean and median of sleep are nearly equal (roughly symmetric). The bell shape is safe.</p>
+<p><strong>If it fails:</strong> Use the <strong>bootstrap</strong> (Page 8 and Chapter 19).</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">For a percentage: enough yes and no answers</span></p>
+<p><strong>What it means:</strong> At least about <strong>10 “yes” and 10 “no”</strong> answers.</p>
+<p><strong>Why it matters:</strong> The simple percentage interval assumes a bell shape. With very few yes answers, it can even go below 0%.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Count the answers:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>sought_help)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+  0   1 
+385 179 </code></pre>
+<p><strong>What we found:</strong> 179 yes and 385 no: plenty of both.</p>
+<p><strong>If it fails:</strong> Use the Wilson interval, which <code>prop.test()</code> gives you.</p>
+</div>
+<div class="qverdict">
+<p><strong>Verdict:</strong> all three intervals are trustworthy, with the caveat that school clustering makes them slightly too narrow.</p>
+</div>
+</div>
+<!--/ASSUME-->
 <div class="qformula">
 <p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.5678em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">x</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.2222em;"><span class="mord">ˉ</span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">±</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.822em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7387em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">∗</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:2.0376em;vertical-align:-0.93em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.1076em;"><span style="top:-2.3097em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8003em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord mathnormal">n</span></span></span><span style="top:-2.7603em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='1.08em' viewBox='0 0 400000 1080' preserveAspectRatio='xMinYMin slice'><path d='M95,702
 c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
@@ -430,7 +487,7 @@ With few data, the SD estimate itself is shaky, so the interval needs extra widt
 <div class="qpage">
 <div class="qstep">
 <p>179 of 564 students sought help: <strong>p̂ = 0.317</strong>. Its SE (standard error) is √(p̂(1 − p̂) ÷ n), and <code>prop.test()</code> gives a good interval:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.test</span>(<span class="dv">179</span>, <span class="dv">564</span>, <span class="at">correct =</span> <span class="cn">FALSE</span>)<span class="sc">$</span>conf.int</span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.test</span>(<span class="dv">179</span>, <span class="dv">564</span>, <span class="at">correct =</span> <span class="cn">FALSE</span>)<span class="sc">$</span>conf.int</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.2803079 0.3569148
 attr(,&quot;conf.level&quot;)
 [1] 0.95</code></pre>
@@ -532,8 +589,8 @@ About 4 times bigger (the square root again).
 <div class="qpage">
 <div class="qstep">
 <p>No formula for a median’s CI (confidence interval)? <strong>Resample</strong> your own data thousands of times (with replacement), compute the median each time, and take the middle 95%:</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>boot_medians <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">5000</span>, <span class="fu">median</span>(<span class="fu">sample</span>(survey<span class="sc">$</span>counselor_visits, <span class="at">replace =</span> <span class="cn">TRUE</span>)))</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(boot_medians, <span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.975</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>boot_medians <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">5000</span>, <span class="fu">median</span>(<span class="fu">sample</span>(survey<span class="sc">$</span>counselor_visits, <span class="at">replace =</span> <span class="cn">TRUE</span>)))</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(boot_medians, <span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.975</span>))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code> 2.5% 97.5% 
     0     0 </code></pre>
 </div>
@@ -564,13 +621,13 @@ Draws a sample the same size as x, where the same value can be picked more than 
 </div>
 </details>
 <h2 id="do-it-in-r"><span class="secno">9.9</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sd</span>(survey<span class="sc">$</span>sleep_hrs) <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="dv">25</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sd</span>(survey<span class="sc">$</span>sleep_hrs) <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="dv">25</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.2370541</code></pre>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(survey<span class="sc">$</span>sleep_hrs)<span class="sc">$</span>conf.int</span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(survey<span class="sc">$</span>sleep_hrs)<span class="sc">$</span>conf.int</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 7.818802 8.008865
 attr(,&quot;conf.level&quot;)
 [1] 0.95</code></pre>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.test</span>(<span class="dv">179</span>, <span class="dv">564</span>, <span class="at">correct =</span> <span class="cn">FALSE</span>)<span class="sc">$</span>conf.int</span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.test</span>(<span class="dv">179</span>, <span class="dv">564</span>, <span class="at">correct =</span> <span class="cn">FALSE</span>)<span class="sc">$</span>conf.int</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.2803079 0.3569148
 attr(,&quot;conf.level&quot;)
 [1] 0.95</code></pre>
@@ -585,7 +642,7 @@ attr(,&quot;conf.level&quot;)
 <h2 id="reading-the-output-and-writing-it-in-apa-7"><span class="secno">9.10</span> Reading the output and writing it in APA 7<a class="hlink" href="#reading-the-output-and-writing-it-in-apa-7" aria-label="Link to this section">#</a></h2>
 <p>The APA number rules are in Chapter 5. Here we read the two outputs that give confidence intervals and turn them into APA sentences.</p>
 <h3 id="a-ci-for-a-mean-reading-t.test"><span class="secno">9.10.1</span> A CI for a mean: reading <code>t.test()</code><a class="hlink" href="#a-ci-for-a-mean-reading-t.test" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(survey<span class="sc">$</span>sleep_hrs)</span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(survey<span class="sc">$</span>sleep_hrs)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     One Sample t-test
 
@@ -640,7 +697,7 @@ mean of x
 <p>Students slept an average of 7.91 hours on a school night, 95% CI [7.82, 8.01], <em>SD</em> = 1.19, <em>N</em> = 600.</p>
 </div>
 <h3 id="a-ci-for-a-proportion-reading-prop.test"><span class="secno">9.10.2</span> A CI for a proportion: reading <code>prop.test()</code><a class="hlink" href="#a-ci-for-a-proportion-reading-prop.test" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.test</span>(ys, ns, <span class="at">correct =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.test</span>(ys, ns, <span class="at">correct =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     1-sample proportions test without continuity
     correction

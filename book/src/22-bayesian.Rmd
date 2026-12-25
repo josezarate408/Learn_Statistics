@@ -32,6 +32,8 @@ Chapter 21 finished the frequentist toolkit. The final chapter shows another way
 
 
 
+
+
 ::: {.qproblem}
 **How sure can we be that the CRMHL program raises help-seeking, stated as a direct probability?**
 :::
@@ -173,6 +175,77 @@ ggplot(data.frame(delta), aes(delta)) + geom_histogram(bins = 50, fill = blue, c
 
 **Why not a p-value?** A p-value only tells us how surprising the data would be if nothing were going on, not how likely the effect is.
 :::
+
+<!--ASSUME-->
+::: {.qassume}
+**✅ Check the assumptions: Bayesian analysis**
+
+::: {.qa}
+[The likelihood fits the data]{.qa-t}
+
+**What it means:** The model for the data matches how the data were produced. Here: each student either sought help or not, with some chance (a binomial model).
+
+**Why it matters:** Bayes' rule is only as good as the model inside it. The wrong model gives a confident wrong answer.
+
+**Check it in R:**
+
+```{r a22a, comment=""}
+table(survey$sought_help)
+```
+
+**What we found:** Yes/no outcomes, so the binomial model fits.
+
+**If it fails:** Choose a model that matches the data (for example, a normal model for scores).
+:::
+
+::: {.qa}
+[Independence: each student's answer stands alone]{.qa-t}
+
+**What it means:** No student's answer affects another's. One row per student, and no hidden groups of people who are alike.
+
+**Why it matters:** Every test counts each row as a brand-new piece of information. If schoolmates copy each other's answers, you have less real information than the test thinks, so the p-value comes out too small. It's like asking 30 friends at the same party whether the party is fun: that's closer to one opinion than to 30.
+
+**Check it in R:**
+
+No test can prove independence. You check the **design**: how were students chosen and grouped?
+
+```{r a22b, comment=""}
+length(unique(survey$school_id))                 # how many schools
+table(survey$condition, survey$school_id)[, 1:4]  # first 4 schools
+```
+
+**What we found:** 600 students sit in 20 schools of 30, and **whole schools** got the program. Schoolmates are a little alike (about 5% of the spread in stigma is between schools). So independence is **bent**, not broken: the p-value here is a bit too optimistic. 
+
+**If it fails:** Use a **multilevel model** that knows students are grouped in schools (Chapter 20). It gives honest, wider uncertainty.
+:::
+
+::: {.qa}
+[A sensible prior, checked for sensitivity]{.qa-t}
+
+**What it means:** The prior (your belief before the data) is reasonable, and the conclusion doesn't hinge on it.
+
+**Why it matters:** With little data, the prior can steer the answer. A **sensitivity check** tries different priors to make sure the data, not the prior, are talking.
+
+**Check it in R:**
+
+Compare the posterior mean for control schools under a flat prior and an "about 40%" prior:
+
+```{r a22c, comment=""}
+c(flat    = (1 + sum(ctl)) / (2 + length(ctl)),
+  earlier = (8 + sum(ctl)) / (20 + length(ctl)))
+```
+
+**What we found:** Both priors give nearly the same answer (about 25% vs 26%): with 280 students, the data dominate.
+
+**If it fails:** Report results under several priors and explain the differences.
+:::
+
+::: {.qverdict}
+**Verdict:** the Bayesian results are trustworthy, with the usual caveat about school clustering.
+:::
+:::
+<!--/ASSUME-->
+
 
 ::: {.qstep}
 Now you can say things a p-value can't:

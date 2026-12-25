@@ -538,19 +538,76 @@ Group A averages 7.6, group B 5.8, pooled SD 1.0. What’s Cohen’s d?
 </details>
 <h2 id="page-6-check-the-assumptions"><span class="secno">12.6</span> Page 6: Check the assumptions<a class="hlink" href="#page-6-check-the-assumptions" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
-<div class="qstep">
-<p><strong>Independence</strong> matters most, and no test can check it for you. Students in the same school aren’t independent (Chapter 20).</p>
+<!--ASSUME-->
+<div class="qassume">
+<p><strong>✅ Check the assumptions: the three t-tests</strong></p>
+<div class="qa">
+<p><span class="qa-t">Independence: each student’s answer stands alone</span></p>
+<p><strong>What it means:</strong> No student’s answer affects another’s. One row per student, and no hidden groups of people who are alike.</p>
+<p><strong>Why it matters:</strong> Every test counts each row as a brand-new piece of information. If schoolmates copy each other’s answers, you have less real information than the test thinks, so the p-value comes out too small. It’s like asking 30 friends at the same party whether the party is fun: that’s closer to one opinion than to 30.</p>
+<p><strong>Check it in R:</strong></p>
+<p>No test can prove independence. You check the <strong>design</strong>: how were students chosen and grouped?</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">unique</span>(survey<span class="sc">$</span>school_id))                 <span class="co"># how many schools</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 20</code></pre>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>condition, survey<span class="sc">$</span>school_id)[, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>]  <span class="co"># first 4 schools</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>         
+          S01 S02 S03 S04
+  control  30  30   0  30
+  CRMHL     0   0  30   0</code></pre>
+<p><strong>What we found:</strong> 600 students sit in 20 schools of 30, and <strong>whole schools</strong> got the program. Schoolmates are a little alike (about 5% of the spread in stigma is between schools). So independence is <strong>bent</strong>, not broken: the p-value here is a bit too optimistic.</p>
+<p><strong>If it fails:</strong> Use a <strong>multilevel model</strong> that knows students are grouped in schools (Chapter 20). It gives honest, wider uncertainty.</p>
 </div>
-<div class="qstep">
-<p><strong>Shape.</strong> With moderate or large samples the averages behave well even if the data don’t (the central limit theorem). With small samples, look for strong skew or outliers. A <strong>Q-Q plot</strong> helps: points near the line = roughly normal.</p>
+<div class="qa">
+<p><span class="qa-t">Roughly normal, but of the right thing</span></p>
+<p><strong>What it means:</strong> <strong>One-sample:</strong> the scores. <strong>Paired:</strong> each student’s <strong>change</strong> (after − before). <strong>Independent:</strong> the scores in each group.</p>
+<p><strong>Why it matters:</strong> The p-value assumes the average behaves like a bell curve. With large samples this happens anyway (the central limit theorem). It’s training wheels: essential for small studies, barely needed for big ones.</p>
+<p><strong>Check it in R:</strong></p>
+<p>A <strong>Q-Q plot</strong>: dots near the line = roughly normal.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>qd <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">data.frame</span>(<span class="at">v =</span> <span class="st">&quot;Stigma: close to the line&quot;</span>, <span class="at">y =</span> survey<span class="sc">$</span>stigma_post),</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>            <span class="fu">data.frame</span>(<span class="at">v =</span> <span class="st">&quot;Counselor visits: curved&quot;</span>, <span class="at">y =</span> survey<span class="sc">$</span>counselor_visits))</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">na.omit</span>(qd), <span class="fu">aes</span>(<span class="at">sample =</span> y)) <span class="sc">+</span> <span class="fu">stat_qq</span>(<span class="at">alpha =</span> <span class="fl">0.4</span>) <span class="sc">+</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_qq_line</span>(<span class="at">colour =</span> <span class="st">&quot;red&quot;</span>) <span class="sc">+</span> <span class="fu">facet_wrap</span>(<span class="sc">~</span>v, <span class="at">scales =</span> <span class="st">&quot;free_y&quot;</span>)</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch12-p6-1.png" /></p>
+<p><strong>What we found:</strong> Stigma hugs the line; sleep, knowledge change and willingness look the same, and every sample has hundreds of students. Counselor visits are badly curved (most students have 0), which is why Page 7 uses ranks for them.</p>
+<p><strong>If it fails:</strong> Use a rank-based test (next page).</p>
 </div>
-<div class="qstep">
-<p><strong>Equal spreads</strong> only matter for Student’s t. Welch’s test doesn’t need them.</p>
+<div class="qa">
+<p><span class="qa-t">Equal spreads (only for the independent t-test)</span></p>
+<p><strong>What it means:</strong> The two groups have similar spreads. Unequal spreads are called <strong>heteroscedasticity</strong>.</p>
+<p><strong>Why it matters:</strong> Student’s t-test pools the two spreads. If they differ a lot, the pooled number is wrong for both groups.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Compare the SDs and run <strong>Levene’s test</strong> for willingness:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tapply</span>(survey<span class="sc">$</span>help_intent, survey<span class="sc">$</span>condition, sd, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code> control    CRMHL 
+1.291135 1.229257 </code></pre>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">leveneTest</span>(help_intent <span class="sc">~</span> condition, <span class="at">data =</span> survey)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>Levene&#39;s Test for Homogeneity of Variance (center = median)
+       Df F value Pr(&gt;F)  
+group   1  2.7425 0.0983 .
+      533                 
+---
+Signif. codes:  
+0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<p><strong>What we found:</strong> SDs of 1.29 and 1.23, Levene’s p-value .098: close enough. And we used <strong>Welch’s</strong> t-test anyway, which doesn’t need equal spreads.</p>
+<p><strong>If it fails:</strong> Use Welch’s t-test (R’s default in <code>t.test()</code>).</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">No extreme outliers</span></p>
+<p><strong>What it means:</strong> No value is wildly far from the rest.</p>
+<p><strong>Why it matters:</strong> Averages get dragged by extreme values.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Look at the ends of the Q-Q plot or a boxplot.</p>
+<p><strong>What we found:</strong> Fine for sleep, knowledge and willingness. Counselor visits have a long tail of high values.</p>
+<p><strong>If it fails:</strong> Rank-based tests (next page).</p>
+</div>
+<div class="qverdict">
+<p><strong>Verdict:</strong> the t-tests are trustworthy for sleep, knowledge and willingness. Counselor visits break the normality and outlier assumptions, so they get a rank-based test.</p>
+</div>
 </div>
 <div class="qnote">
 <p><strong>Careful with normality tests</strong> (like Shapiro–Wilk): with big samples they flag tiny, harmless differences; with small samples they miss real problems. Trust the plot.</p>
 </div>
+<!--/ASSUME-->
 <div class="qback">
 <p>With hundreds of students per group, the t-tests are trustworthy even if the scores aren’t perfectly normal.</p>
 </div>
@@ -638,7 +695,7 @@ It only becomes the highest (or lowest) rank, no matter how extreme its actual v
 </div>
 </details>
 <h2 id="do-it-in-r"><span class="secno">12.8</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(survey<span class="sc">$</span>sleep_hrs, <span class="at">mu =</span> <span class="dv">9</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(survey<span class="sc">$</span>sleep_hrs, <span class="at">mu =</span> <span class="dv">9</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     One Sample t-test
 
@@ -650,8 +707,8 @@ alternative hypothesis: true mean is not equal to 9
 sample estimates:
 mean of x 
  7.913833 </code></pre>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>both <span class="ot">&lt;-</span> survey[<span class="sc">!</span><span class="fu">is.na</span>(survey<span class="sc">$</span>mhl_post), ]</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(both<span class="sc">$</span>mhl_post, both<span class="sc">$</span>mhl_pre, <span class="at">paired =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>both <span class="ot">&lt;-</span> survey[<span class="sc">!</span><span class="fu">is.na</span>(survey<span class="sc">$</span>mhl_post), ]</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(both<span class="sc">$</span>mhl_post, both<span class="sc">$</span>mhl_pre, <span class="at">paired =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Paired t-test
 
@@ -663,7 +720,7 @@ alternative hypothesis: true mean difference is not equal to 0
 sample estimates:
 mean difference 
        1.445035 </code></pre>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(help_intent <span class="sc">~</span> condition, <span class="at">data =</span> survey)</span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(help_intent <span class="sc">~</span> condition, <span class="at">data =</span> survey)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Welch Two Sample t-test
 
@@ -675,7 +732,7 @@ alternative hypothesis: true difference in means between group control and group
 sample estimates:
 mean in group control   mean in group CRMHL 
              4.470588              5.064639 </code></pre>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">wilcox.test</span>(counselor_visits <span class="sc">~</span> condition, <span class="at">data =</span> survey)</span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">wilcox.test</span>(counselor_visits <span class="sc">~</span> condition, <span class="at">data =</span> survey)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Wilcoxon rank sum test with continuity correction
 
@@ -694,7 +751,7 @@ alternative hypothesis: true location shift is not equal to 0</code></pre>
 <h2 id="reading-the-output-and-writing-it-in-apa-7"><span class="secno">12.9</span> Reading the output and writing it in APA 7<a class="hlink" href="#reading-the-output-and-writing-it-in-apa-7" aria-label="Link to this section">#</a></h2>
 <p>The general layout of a test printout is in Chapter 10. Here are the three <em>t</em>-test outputs you’ll meet, and how each becomes an APA sentence.</p>
 <h3 id="independent-samples-t-test"><span class="secno">12.9.1</span> Independent-samples <em>t</em> test<a class="hlink" href="#independent-samples-t-test" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(help_intent <span class="sc">~</span> condition, <span class="at">data =</span> d12)</span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(help_intent <span class="sc">~</span> condition, <span class="at">data =</span> d12)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Welch Two Sample t-test
 
@@ -757,7 +814,7 @@ mean in group control   mean in group CRMHL
 <p>Students in CRMHL schools reported greater willingness to seek help (<em>M</em> = 5.06, <em>SD</em> = 1.23) than students in control schools (<em>M</em> = 4.47, <em>SD</em> = 1.29), Welch’s <em>t</em>(532.87) = 5.45, <em>p</em> &lt; .001, <em>d</em> = 0.47, 95% CI for the difference [0.38, 0.81].</p>
 </div>
 <h3 id="paired-t-test"><span class="secno">12.9.2</span> Paired <em>t</em> test<a class="hlink" href="#paired-t-test" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(pp<span class="sc">$</span>mhl_post, pp<span class="sc">$</span>mhl_pre, <span class="at">paired =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(pp<span class="sc">$</span>mhl_post, pp<span class="sc">$</span>mhl_pre, <span class="at">paired =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Paired t-test
 
@@ -774,7 +831,7 @@ mean difference
 <p>Mental health literacy scores rose from before the program (<em>M</em> = 9.83, <em>SD</em> = 2.93) to after it (<em>M</em> = 11.28, <em>SD</em> = 3.67), a mean increase of 1.45 points, 95% CI [1.25, 1.64], paired <em>t</em>(563) = 14.74, <em>p</em> &lt; .001, <em>d</em><sub>z</sub> = 0.62.</p>
 </div>
 <h3 id="rank-based-test-wilcoxonmannwhitney"><span class="secno">12.9.3</span> Rank-based test: Wilcoxon–Mann–Whitney<a class="hlink" href="#rank-based-test-wilcoxonmannwhitney" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">wilcox.test</span>(counselor_visits <span class="sc">~</span> condition, <span class="at">data =</span> d12)</span></code></pre></div>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">wilcox.test</span>(counselor_visits <span class="sc">~</span> condition, <span class="at">data =</span> d12)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Wilcoxon rank sum test with continuity correction
 

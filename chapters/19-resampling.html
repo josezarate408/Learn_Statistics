@@ -69,6 +69,51 @@
 <li>✔ we don’t trust the formula’s assumptions (skewed data).</li>
 </ul>
 </div>
+<!--ASSUME-->
+<div class="qassume">
+<p><strong>✅ Check the assumptions: bootstrap and permutation tests</strong></p>
+<div class="qa">
+<p><span class="qa-t">Independence (still needed!)</span></p>
+<p><strong>What it means:</strong> Each row is an independent draw. Resampling does <strong>not</strong> remove this assumption.</p>
+<p><strong>Why it matters:</strong> The bootstrap resamples <strong>rows</strong>, pretending each is an independent student. If schoolmates are alike, the bootstrap underestimates uncertainty just like a formula would.</p>
+<p><strong>Check it in R:</strong></p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">unique</span>(survey<span class="sc">$</span>school_id))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 20</code></pre>
+<p><strong>What we found:</strong> Students are grouped in 20 schools, so plain bootstraps are a bit too confident.</p>
+<p><strong>If it fails:</strong> Resample <strong>whole schools</strong> (a cluster bootstrap), or use a multilevel model (Chapter 20).</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">The sample represents the population</span></p>
+<p><strong>What it means:</strong> Your sample looks like the population, so resampling it mimics drawing new samples.</p>
+<p><strong>Why it matters:</strong> The bootstrap treats your sample as the population. A weird or tiny sample gives a weird answer, like guessing a whole pizza’s toppings from one corner slice.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Check the design and size: 600 students from 20 schools.</p>
+<p><strong>What we found:</strong> Large enough, from one district.</p>
+<p><strong>If it fails:</strong> Collect more or better data; small samples (under about 20) make bootstraps unreliable.</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">Exchangeability (permutation tests)</span></p>
+<p><strong>What it means:</strong> If the program did nothing, the condition labels could be swapped between students without changing anything.</p>
+<p><strong>Why it matters:</strong> The permutation test works by shuffling labels. If labels were assigned to whole schools, shuffling them between individual students mimics a different study.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Check how labels were assigned: here, whole schools got the program.</p>
+<p><strong>What we found:</strong> Shuffling individual students’ labels is a simplification. Shuffling <strong>whole schools’</strong> labels would match the real design.</p>
+<p><strong>If it fails:</strong> Permute at the level where the treatment was assigned (schools).</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">Not needed: normality</span></p>
+<p><strong>What it means:</strong> Bootstraps and permutation tests don’t assume bell-shaped data.</p>
+<p><strong>Why it matters:</strong> That’s their main advantage for skewed data like counselor visits or medians.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Nothing to check.</p>
+<p><strong>What we found:</strong> —</p>
+<p><strong>If it fails:</strong> —</p>
+</div>
+<div class="qverdict">
+<p><strong>Verdict:</strong> resampling frees you from the bell curve, but not from independence. School clustering still matters here.</p>
+</div>
+</div>
+<!--/ASSUME-->
 <div class="qstep">
 <p>Compute your statistic (a mean, a median…) on each resample. Do it <strong>thousands</strong> of times. The spread of those results shows how uncertain your estimate is, as if you’d repeated the study.</p>
 </div>
@@ -350,16 +395,16 @@ No: the bootstrap resamples the biased sample; it can’t add the students who w
 </div>
 </details>
 <h2 id="do-it-in-r"><span class="secno">19.7</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>sleep <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(survey<span class="sc">$</span>sleep_hrs)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>boot_med <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">5000</span>, <span class="fu">median</span>(<span class="fu">sample</span>(sleep, <span class="at">replace =</span> <span class="cn">TRUE</span>)))</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(boot_med, <span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.975</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>sleep <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(survey<span class="sc">$</span>sleep_hrs)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>boot_med <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">5000</span>, <span class="fu">median</span>(<span class="fu">sample</span>(sleep, <span class="at">replace =</span> <span class="cn">TRUE</span>)))</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(boot_med, <span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.975</span>))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code> 2.5% 97.5% 
   7.8   8.0 </code></pre>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>perm <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">5000</span>, {</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  lab <span class="ot">&lt;-</span> <span class="fu">sample</span>(cv<span class="sc">$</span>condition)</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mean</span>(cv<span class="sc">$</span>counselor_visits[lab <span class="sc">==</span> <span class="st">&quot;CRMHL&quot;</span>]) <span class="sc">-</span> <span class="fu">mean</span>(cv<span class="sc">$</span>counselor_visits[lab <span class="sc">==</span> <span class="st">&quot;control&quot;</span>])</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>})</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(<span class="fu">abs</span>(perm) <span class="sc">&gt;=</span> <span class="fu">abs</span>(obs))</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>perm <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">5000</span>, {</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  lab <span class="ot">&lt;-</span> <span class="fu">sample</span>(cv<span class="sc">$</span>condition)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mean</span>(cv<span class="sc">$</span>counselor_visits[lab <span class="sc">==</span> <span class="st">&quot;CRMHL&quot;</span>]) <span class="sc">-</span> <span class="fu">mean</span>(cv<span class="sc">$</span>counselor_visits[lab <span class="sc">==</span> <span class="st">&quot;control&quot;</span>])</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(<span class="fu">abs</span>(perm) <span class="sc">&gt;=</span> <span class="fu">abs</span>(obs))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.4004</code></pre>
 <div class="box code">
 <p>Here’s what each part does:</p>

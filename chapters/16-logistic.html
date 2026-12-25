@@ -476,24 +476,90 @@ No: the interval includes 1, so the data are consistent with no difference.
 </details>
 <h2 id="page-7-check-the-assumptions"><span class="secno">16.7</span> Page 7: Check the assumptions<a class="hlink" href="#page-7-check-the-assumptions" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
-<div class="qstep">
-<p><strong>The outcome is yes/no</strong> (two categories, coded 1 and 0).</p>
+<!--ASSUME-->
+<div class="qassume">
+<p><strong>✅ Check the assumptions: logistic regression</strong></p>
+<div class="qa">
+<p><span class="qa-t">A yes/no outcome</span></p>
+<p><strong>What it means:</strong> The outcome has exactly two categories, coded 1 (yes) and 0 (no).</p>
+<p><strong>Why it matters:</strong> Logistic regression models the chance of “yes.” With more categories you need a different model.</p>
+<p><strong>Check it in R:</strong></p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(d<span class="sc">$</span>sought_help)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+  0   1 
+385 179 </code></pre>
+<p><strong>What we found:</strong> Only 0s and 1s.</p>
+<p><strong>If it fails:</strong> Three or more ordered categories: ordinal regression. Unordered: multinomial regression.</p>
 </div>
-<div class="qstep">
-<p><strong>Each student is independent.</strong> Students in the same school are alike, so with clustered data use a multilevel model (Chapter 20).</p>
+<div class="qa">
+<p><span class="qa-t">Independence: each student’s answer stands alone</span></p>
+<p><strong>What it means:</strong> No student’s answer affects another’s. One row per student, and no hidden groups of people who are alike.</p>
+<p><strong>Why it matters:</strong> Every test counts each row as a brand-new piece of information. If schoolmates copy each other’s answers, you have less real information than the test thinks, so the p-value comes out too small. It’s like asking 30 friends at the same party whether the party is fun: that’s closer to one opinion than to 30.</p>
+<p><strong>Check it in R:</strong></p>
+<p>No test can prove independence. You check the <strong>design</strong>: how were students chosen and grouped?</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">unique</span>(survey<span class="sc">$</span>school_id))                 <span class="co"># how many schools</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 20</code></pre>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>condition, survey<span class="sc">$</span>school_id)[, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>]  <span class="co"># first 4 schools</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>         
+          S01 S02 S03 S04
+  control  30  30   0  30
+  CRMHL     0   0  30   0</code></pre>
+<p><strong>What we found:</strong> 600 students sit in 20 schools of 30, and <strong>whole schools</strong> got the program. Schoolmates are a little alike (about 5% of the spread in stigma is between schools). So independence is <strong>bent</strong>, not broken: the p-value here is a bit too optimistic.</p>
+<p><strong>If it fails:</strong> Use a <strong>multilevel model</strong> that knows students are grouped in schools (Chapter 20). It gives honest, wider uncertainty.</p>
 </div>
-<div class="qstep">
-<p><strong>A straight line on the log-odds scale</strong> for each number predictor. If the real pattern curves, the model will mislead.</p>
+<div class="qa">
+<p><span class="qa-t">Straight line on the log-odds scale</span></p>
+<p><strong>What it means:</strong> Each number predictor changes the log-odds (the model’s internal scale) at a steady rate.</p>
+<p><strong>Why it matters:</strong> If the real pattern curves, the odds ratio misdescribes the effect, too strong in one range and too weak in another.</p>
+<p><strong>Check it in R:</strong></p>
+<p>The <strong>Box–Tidwell test</strong> adds a “bend” term (x × log x) for each number predictor. A significant bend = not linear.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>db <span class="ot">&lt;-</span> d</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>db<span class="sc">$</span>s_bend <span class="ot">&lt;-</span> db<span class="sc">$</span>stigma_pre <span class="sc">*</span> <span class="fu">log</span>(db<span class="sc">$</span>stigma_pre)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>db<span class="sc">$</span>f_bend <span class="ot">&lt;-</span> db<span class="sc">$</span>family_support <span class="sc">*</span> <span class="fu">log</span>(db<span class="sc">$</span>family_support)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>bt <span class="ot">&lt;-</span> <span class="fu">glm</span>(sought_help <span class="sc">~</span> condition <span class="sc">+</span> stigma_pre <span class="sc">+</span> family_support <span class="sc">+</span> s_bend <span class="sc">+</span> f_bend,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>          <span class="at">family =</span> binomial, <span class="at">data =</span> db)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">coef</span>(<span class="fu">summary</span>(bt))[<span class="fu">c</span>(<span class="st">&quot;s_bend&quot;</span>, <span class="st">&quot;f_bend&quot;</span>), ], <span class="dv">3</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>       Estimate Std. Error z value Pr(&gt;|z|)
+s_bend    0.199      0.682   0.292    0.770
+f_bend    0.314      0.927   0.339    0.735</code></pre>
+<p><strong>What we found:</strong> Neither bend term is significant (p-values .77 and .73), so the straight-line assumption holds.</p>
+<p><strong>If it fails:</strong> Add a curve term or split the predictor into groups.</p>
 </div>
-<div class="qstep">
-<p><strong>Enough “yes” and “no” cases:</strong> a rule of thumb is at least <strong>10 of the rarer outcome per predictor</strong>. Here 179 students sought help, plenty for 3 predictors. Too few gives huge, unstable odds ratios.</p>
+<div class="qa">
+<p><span class="qa-t">Enough yes and no cases</span></p>
+<p><strong>What it means:</strong> Rule of thumb: at least <strong>10 of the rarer outcome per predictor</strong>.</p>
+<p><strong>Why it matters:</strong> Too few events and the odds ratios become huge and unstable, like judging a basketball player from three shots.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Count the rarer outcome (above): it’s the 1s.</p>
+<p><strong>What we found:</strong> 179 students sought help, for 3 predictors: about 60 per predictor.</p>
+<p><strong>If it fails:</strong> Use fewer predictors or penalized (Firth) logistic regression.</p>
 </div>
-<div class="qstep">
-<p><strong>Predictors aren’t near-copies of each other</strong> (no extreme multicollinearity).</p>
+<div class="qa">
+<p><span class="qa-t">No multicollinearity</span></p>
+<p><strong>What it means:</strong> The predictors aren’t near-copies of each other.</p>
+<p><strong>Why it matters:</strong> Overlapping predictors make each odds ratio unstable, because the model can’t tell which one deserves the credit.</p>
+<p><strong>Check it in R:</strong></p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">vif</span>(fit)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>     condition     stigma_pre family_support 
+      1.002408       1.038780       1.039510 </code></pre>
+<p><strong>What we found:</strong> All VIFs are about 1.0.</p>
+<p><strong>If it fails:</strong> Drop or combine overlapping predictors.</p>
 </div>
-<div class="qnote">
-<p><strong>Not needed:</strong> unlike ordinary regression, logistic regression does <strong>not</strong> assume normal residuals or equal spread.</p>
+<div class="qa">
+<p><span class="qa-t">No overly influential students</span></p>
+<p><strong>What it means:</strong> No single student changes the results much.</p>
+<p><strong>Why it matters:</strong> One unusual student can tilt the curve.</p>
+<p><strong>Check it in R:</strong></p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">cooks.distance</span>(fit))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 0.01148387</code></pre>
+<p><strong>What we found:</strong> The biggest Cook’s distance is about 0.01, far below 1.</p>
+<p><strong>If it fails:</strong> Check for data errors; report results with and without the student.</p>
 </div>
+<div class="qverdict">
+<p><strong>Verdict:</strong> logistic regression’s assumptions hold. <strong>Not needed here:</strong> unlike ordinary regression, logistic regression does <strong>not</strong> assume normal residuals or equal spread (homoscedasticity).</p>
+</div>
+</div>
+<!--/ASSUME-->
 <div class="qback">
 <p>We have plenty of students who sought help for three predictors.</p>
 </div>
@@ -568,16 +634,16 @@ Lower it: more students get flagged, so fewer are missed (higher recall), at the
 </details>
 <h2 id="do-it-in-r"><span class="secno">16.9</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
 <p>Everything from the eight pages, in one place:</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">glm</span>(sought_help <span class="sc">~</span> condition <span class="sc">+</span> stigma_pre <span class="sc">+</span> family_support,</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>           <span class="at">family =</span> binomial, <span class="at">data =</span> d)</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cbind</span>(<span class="at">OR =</span> <span class="fu">exp</span>(<span class="fu">coef</span>(fit)), <span class="fu">exp</span>(<span class="fu">confint.default</span>(fit))), <span class="dv">2</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">glm</span>(sought_help <span class="sc">~</span> condition <span class="sc">+</span> stigma_pre <span class="sc">+</span> family_support,</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>           <span class="at">family =</span> binomial, <span class="at">data =</span> d)</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cbind</span>(<span class="at">OR =</span> <span class="fu">exp</span>(<span class="fu">coef</span>(fit)), <span class="fu">exp</span>(<span class="fu">confint.default</span>(fit))), <span class="dv">2</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>                 OR 2.5 % 97.5 %
 (Intercept)    0.55  0.15   2.01
 conditionCRMHL 1.90  1.32   2.74
 stigma_pre     0.74  0.58   0.96
 family_support 1.10  0.85   1.43</code></pre>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>new <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">condition =</span> <span class="fu">c</span>(<span class="st">&quot;control&quot;</span>, <span class="st">&quot;CRMHL&quot;</span>), <span class="at">stigma_pre =</span> <span class="dv">3</span>, <span class="at">family_support =</span> <span class="fl">3.5</span>)</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">predict</span>(fit, <span class="at">newdata =</span> new, <span class="at">type =</span> <span class="st">&quot;response&quot;</span>), <span class="dv">2</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>new <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">condition =</span> <span class="fu">c</span>(<span class="st">&quot;control&quot;</span>, <span class="st">&quot;CRMHL&quot;</span>), <span class="at">stigma_pre =</span> <span class="dv">3</span>, <span class="at">family_support =</span> <span class="fl">3.5</span>)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">predict</span>(fit, <span class="at">newdata =</span> new, <span class="at">type =</span> <span class="st">&quot;response&quot;</span>), <span class="dv">2</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>   1    2 
 0.24 0.37 </code></pre>
 <div class="box code">
@@ -589,8 +655,8 @@ family_support 1.10  0.85   1.43</code></pre>
 </ul>
 </div>
 <p>To compare models, and to make yes/no predictions with a threshold:</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>fit0 <span class="ot">&lt;-</span> <span class="fu">glm</span>(sought_help <span class="sc">~</span> condition, <span class="at">family =</span> binomial, <span class="at">data =</span> d)</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(fit0, fit, <span class="at">test =</span> <span class="st">&quot;Chisq&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>fit0 <span class="ot">&lt;-</span> <span class="fu">glm</span>(sought_help <span class="sc">~</span> condition, <span class="at">family =</span> binomial, <span class="at">data =</span> d)</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(fit0, fit, <span class="at">test =</span> <span class="st">&quot;Chisq&quot;</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>Analysis of Deviance Table
 
 Model 1: sought_help ~ condition
@@ -601,8 +667,8 @@ Model 2: sought_help ~ condition + stigma_pre + family_support
 ---
 Signif. codes:  
 0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
-<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">predict</span>(fit, <span class="at">type =</span> <span class="st">&quot;response&quot;</span>)</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">Flagged =</span> <span class="fu">as.integer</span>(p <span class="sc">&gt;=</span> <span class="fl">0.3</span>), <span class="at">Actual =</span> d<span class="sc">$</span>sought_help)</span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">predict</span>(fit, <span class="at">type =</span> <span class="st">&quot;response&quot;</span>)</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">Flagged =</span> <span class="fu">as.integer</span>(p <span class="sc">&gt;=</span> <span class="fl">0.3</span>), <span class="at">Actual =</span> d<span class="sc">$</span>sought_help)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>       Actual
 Flagged   0   1
       0 204  61
@@ -617,7 +683,7 @@ Flagged   0   1
 </div>
 <h2 id="reading-the-output-and-writing-it-in-apa-7"><span class="secno">16.10</span> Reading the output and writing it in APA 7<a class="hlink" href="#reading-the-output-and-writing-it-in-apa-7" aria-label="Link to this section">#</a></h2>
 <h3 id="reading-summaryglm"><span class="secno">16.10.1</span> Reading <code>summary(glm())</code><a class="hlink" href="#reading-summaryglm" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)</span></code></pre></div>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
 Call:
 glm(formula = sought_help ~ condition + stigma_pre + family_support, 

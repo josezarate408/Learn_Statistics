@@ -211,6 +211,48 @@ It adds fake values exactly at the mean, shrinking the spread, so standard error
 <li>✔ Dropping incomplete students or filling in the average would bias results or overstate certainty.</li>
 </ul>
 </div>
+<!--ASSUME-->
+<div class="qassume">
+<p><strong>✅ Check the assumptions: multiple imputation</strong></p>
+<div class="qa">
+<p><span class="qa-t">Missing at random (MAR)</span></p>
+<p><strong>What it means:</strong> Whether an answer is missing can depend on things you <strong>measured</strong>, but not on the missing value itself.</p>
+<p><strong>Why it matters:</strong> Imputation predicts missing values from what you know. If students skipped a question <strong>because</strong> of their (unseen) answer, no prediction can recover it. Like guessing a test score for a student who skipped the test because they’d fail.</p>
+<p><strong>Check it in R:</strong></p>
+<p>MAR can’t be proven, but you can see what predicts missingness:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">summary</span>(<span class="fu">glm</span>(skipped <span class="sc">~</span> family_support <span class="sc">+</span> condition <span class="sc">+</span> stigma_post,</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>                  <span class="at">family =</span> binomial, <span class="at">data =</span> pres))<span class="sc">$</span>coef, <span class="dv">3</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>               Estimate Std. Error z value Pr(&gt;|z|)
+(Intercept)      -0.075      1.364  -0.055    0.956
+family_support   -1.076      0.291  -3.696    0.000
+conditionCRMHL    0.973      0.434   2.244    0.025
+stigma_post       0.050      0.279   0.178    0.859</code></pre>
+<p><strong>What we found:</strong> Family support and condition predict who skipped willingness. That’s MAR-friendly, <strong>as long as</strong> those variables are in the imputation model, and they are.</p>
+<p><strong>If it fails:</strong> Do a sensitivity analysis: see how results change if the missing values were systematically higher or lower.</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">A good imputation model</span></p>
+<p><strong>What it means:</strong> The imputation model includes the analysis variables and the variables that predict missingness.</p>
+<p><strong>Why it matters:</strong> Leaving out a variable makes imputed values unrelated to it, which weakens real relationships.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Check the variables passed to <code>mice()</code>.</p>
+<p><strong>What we found:</strong> It includes condition, family support, stigma before and after, knowledge and first-gen status.</p>
+<p><strong>If it fails:</strong> Add the missing predictors to the imputation model.</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">Enough imputations</span></p>
+<p><strong>What it means:</strong> Enough completed datasets to capture the uncertainty.</p>
+<p><strong>Why it matters:</strong> Too few imputations give results that change each time you run them.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Check <code>m =</code> in <code>mice()</code>.</p>
+<p><strong>What we found:</strong> 20 imputations: plenty for about 5% missing data.</p>
+<p><strong>If it fails:</strong> Increase <code>m</code>.</p>
+</div>
+<div class="qverdict">
+<p><strong>Verdict:</strong> multiple imputation is appropriate, under the (untestable but plausible) MAR assumption.</p>
+</div>
+</div>
+<!--/ASSUME-->
 <div class="qstep">
 <p>The spread <strong>between</strong> the 20 answers captures our uncertainty about the missing values, so standard errors stay honest. Here the program effect on willingness is 0.63 (SE (standard error) 0.11) after imputation.</p>
 </div>
@@ -367,6 +409,47 @@ Reliable (consistent) but not valid (not accurate).
 <li>✔ We want to check that the items really measure <strong>one</strong> shared thing.</li>
 </ul>
 </div>
+<!--ASSUME-->
+<div class="qassume">
+<p><strong>✅ Check the assumptions: CFA</strong></p>
+<div class="qa">
+<p><span class="qa-t">The model fits the data</span></p>
+<p><strong>What it means:</strong> One hidden “stigma” factor explains why the four items go together.</p>
+<p><strong>Why it matters:</strong> If the items actually measure two different things, forcing one factor gives a misleading score.</p>
+<p><strong>Check it in R:</strong></p>
+<p><strong>Fit indices</strong> compare the model with the data. Good fit: CFI (comparative fit index) ≥ .95, RMSEA (root mean square error of approximation) ≤ .06, SRMR (standardized root mean square residual) ≤ .08.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">fitMeasures</span>(cfa_fit, <span class="fu">c</span>(<span class="st">&quot;cfi&quot;</span>, <span class="st">&quot;rmsea&quot;</span>, <span class="st">&quot;srmr&quot;</span>)), <span class="dv">3</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>  cfi rmsea  srmr 
+1.000 0.000 0.004 </code></pre>
+<p><strong>What we found:</strong> CFI 1.00, RMSEA 0.00, SRMR .004: excellent fit for one factor.</p>
+<p><strong>If it fails:</strong> Try a two-factor model, or drop items that don’t fit.</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">Items treated as continuous</span></p>
+<p><strong>What it means:</strong> The default estimator treats the 1–5 answers as continuous numbers.</p>
+<p><strong>Why it matters:</strong> With few answer options or lopsided answers, treating them as continuous can distort the loadings.</p>
+<p><strong>Check it in R:</strong></p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>stig1)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+  1   2   3   4   5 
+ 56 196 216  88   8 </code></pre>
+<p><strong>What we found:</strong> Five options, all used (though few 5s). Treating them as continuous is acceptable.</p>
+<p><strong>If it fails:</strong> Declare the items as ordered: <code>cfa(..., ordered = TRUE)</code>.</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">Enough students and independence</span></p>
+<p><strong>What it means:</strong> A rough guide is at least 200 people; each person answers independently.</p>
+<p><strong>Why it matters:</strong> Small samples give unstable loadings and fit indices.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Count the complete answers.</p>
+<p><strong>What we found:</strong> About 550 students: plenty. (Schools again bend independence slightly.)</p>
+<p><strong>If it fails:</strong> Collect more data; use a multilevel CFA for clustering.</p>
+</div>
+<div class="qverdict">
+<p><strong>Verdict:</strong> the one-factor stigma measure is well supported.</p>
+</div>
+</div>
+<!--/ASSUME-->
 <div class="qstep">
 <p><strong>Fit indices</strong> say whether one factor explains how the items correlate. Ours: CFI = 1.000 (good above .95), RMSEA = 0.000 (good below .06), SRMR = 0.004 (good below .08). The one-factor model fits very well.</p>
 </div>
@@ -467,6 +550,43 @@ A standardized loading is 0.76. How much of the item’s variance does the facto
 <li>✔ Stigma is <strong>latent</strong> (measured by items), and SEM handles that and missing data in one model.</li>
 </ul>
 </div>
+<!--ASSUME-->
+<div class="qassume">
+<p><strong>✅ Check the assumptions: SEM and mediation</strong></p>
+<div class="qa">
+<p><span class="qa-t">The right order of causes</span></p>
+<p><strong>What it means:</strong> The program comes before stigma, and stigma before willingness, in time.</p>
+<p><strong>Why it matters:</strong> A mediation chain claims X changes M, which changes Y. If M actually comes after Y, the story is backwards.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Check the design: the program came first and was randomized; stigma and willingness were measured afterwards, at the same time.</p>
+<p><strong>What we found:</strong> The program → stigma link is causal (randomized). The stigma → willingness link is measured at the same time, so its direction is an assumption.</p>
+<p><strong>If it fails:</strong> Measure the mediator before the outcome in future studies.</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">No hidden common cause of mediator and outcome</span></p>
+<p><strong>What it means:</strong> Nothing unmeasured drives both stigma and willingness.</p>
+<p><strong>Why it matters:</strong> If, say, a supportive friend lowers stigma <strong>and</strong> raises willingness, the indirect effect is overstated. Randomizing the program doesn’t protect this link.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Can’t be tested with the data. Think about plausible common causes and include them.</p>
+<p><strong>What we found:</strong> Family support, a likely common cause, is measured and can be added.</p>
+<p><strong>If it fails:</strong> Add measured confounders; run a sensitivity analysis.</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">The model fits, and missing data are MAR</span></p>
+<p><strong>What it means:</strong> The model matches the data, and FIML (full information maximum likelihood, which uses all available answers) assumes data are missing at random.</p>
+<p><strong>Why it matters:</strong> A poorly fitting model gives misleading paths; data missing for reasons tied to the missing values bias FIML just like imputation.</p>
+<p><strong>Check it in R:</strong></p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">fitMeasures</span>(sem_fit, <span class="fu">c</span>(<span class="st">&quot;cfi&quot;</span>, <span class="st">&quot;rmsea&quot;</span>, <span class="st">&quot;srmr&quot;</span>)), <span class="dv">3</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>  cfi rmsea  srmr 
+1.000 0.000 0.005 </code></pre>
+<p><strong>What we found:</strong> CFI 1.00, RMSEA 0.00, SRMR .005: all well inside the cut-offs (CFI ≥ .95, RMSEA ≤ .06, SRMR ≤ .08), so the model fits.</p>
+<p><strong>If it fails:</strong> Revise the model based on theory, not just fit.</p>
+</div>
+<div class="qverdict">
+<p><strong>Verdict:</strong> the program → stigma part is solid; the stigma → willingness part rests on assumptions about order and hidden causes, so describe the indirect effect cautiously.</p>
+</div>
+</div>
+<!--/ASSUME-->
 <div class="qstep">
 <p>Follow the dominoes. <strong>a</strong> is negative: the program <strong>lowers</strong> stigma. <strong>b</strong> is negative: more stigma, less willingness, so <strong>less</strong> stigma means <strong>more</strong> willingness. Two “downs” make an “up”:</p>
 <p><strong>indirect effect</strong> = a × b = −0.43 × −0.91 = <strong>0.39</strong>, 95% CI (confidence interval) [0.26, 0.52].</p>
@@ -571,19 +691,19 @@ a = −0.5 and b = −0.8. What’s the indirect effect, and is it positive or n
 </div>
 </details>
 <h2 id="do-it-in-r"><span class="secno">21.10</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(mice); <span class="fu">library</span>(lavaan)</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>imp <span class="ot">&lt;-</span> <span class="fu">mice</span>(vars, <span class="at">m =</span> <span class="dv">20</span>, <span class="at">printFlag =</span> <span class="cn">FALSE</span>, <span class="at">seed =</span> <span class="dv">21</span>)</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">pool</span>(<span class="fu">with</span>(imp, <span class="fu">lm</span>(help_intent <span class="sc">~</span> condition))))</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(mice); <span class="fu">library</span>(lavaan)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>imp <span class="ot">&lt;-</span> <span class="fu">mice</span>(vars, <span class="at">m =</span> <span class="dv">20</span>, <span class="at">printFlag =</span> <span class="cn">FALSE</span>, <span class="at">seed =</span> <span class="dv">21</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">pool</span>(<span class="fu">with</span>(imp, <span class="fu">lm</span>(help_intent <span class="sc">~</span> condition))))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>            term estimate  std.error statistic       df
 1    (Intercept) 4.451667 0.07499699 59.357941 494.5083
 2 conditionCRMHL 0.632000 0.10786659  5.859089 425.7867
         p.value
 1 4.222916e-227
 2  9.326947e-09</code></pre>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>psych<span class="sc">::</span><span class="fu">alpha</span>(items)<span class="sc">$</span>total<span class="sc">$</span>raw_alpha</span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>psych<span class="sc">::</span><span class="fu">alpha</span>(items)<span class="sc">$</span>total<span class="sc">$</span>raw_alpha</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.817182</code></pre>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>cfa_fit <span class="ot">&lt;-</span> <span class="fu">cfa</span>(<span class="st">&quot;stigma =~ stig1 + stig2 + stig3 + stig4&quot;</span>, <span class="at">data =</span> survey)</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">fitMeasures</span>(cfa_fit, <span class="fu">c</span>(<span class="st">&quot;cfi&quot;</span>, <span class="st">&quot;rmsea&quot;</span>, <span class="st">&quot;srmr&quot;</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>cfa_fit <span class="ot">&lt;-</span> <span class="fu">cfa</span>(<span class="st">&quot;stigma =~ stig1 + stig2 + stig3 + stig4&quot;</span>, <span class="at">data =</span> survey)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">fitMeasures</span>(cfa_fit, <span class="fu">c</span>(<span class="st">&quot;cfi&quot;</span>, <span class="st">&quot;rmsea&quot;</span>, <span class="st">&quot;srmr&quot;</span>))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>  cfi rmsea  srmr 
 1.000 0.000 0.004 </code></pre>
 <div class="box code">
@@ -609,7 +729,7 @@ a = −0.5 and b = −0.8. What’s the indirect effect, and is it positive or n
 </div>
 <p>α is Greek (not italic) and can’t exceed 1, so no leading zero, even though R prints <code>0.8</code>. Report it for <strong>your</strong> sample, not just the value from the scale’s original paper.</p>
 <h3 id="confirmatory-factor-analysis-fit"><span class="secno">21.11.3</span> Confirmatory factor analysis fit<a class="hlink" href="#confirmatory-factor-analysis-fit" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">fitMeasures</span>(cfa_fit, <span class="fu">c</span>(<span class="st">&quot;chisq&quot;</span>, <span class="st">&quot;df&quot;</span>, <span class="st">&quot;pvalue&quot;</span>, <span class="st">&quot;cfi&quot;</span>, <span class="st">&quot;tli&quot;</span>, <span class="st">&quot;rmsea&quot;</span>, <span class="st">&quot;srmr&quot;</span>)), <span class="dv">3</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">fitMeasures</span>(cfa_fit, <span class="fu">c</span>(<span class="st">&quot;chisq&quot;</span>, <span class="st">&quot;df&quot;</span>, <span class="st">&quot;pvalue&quot;</span>, <span class="st">&quot;cfi&quot;</span>, <span class="st">&quot;tli&quot;</span>, <span class="st">&quot;rmsea&quot;</span>, <span class="st">&quot;srmr&quot;</span>)), <span class="dv">3</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code> chisq     df pvalue    cfi    tli  rmsea   srmr 
  0.485  2.000  0.785  1.000  1.006  0.000  0.004 </code></pre>
 <table>

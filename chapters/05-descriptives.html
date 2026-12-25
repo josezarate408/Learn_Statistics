@@ -457,6 +457,55 @@ A test has mean 60 and SD 8. What’s the z-score for 76?
 <p><strong>Why not something else?</strong> If one variable were a group (CRMHL vs control), we’d compare means with a t-test. If the data were very skewed or ranked, we’d use Spearman (next page).</p>
 <p><strong>Think of it like…</strong> a dance-partner score: are two people moving in step? <em>r</em> (the correlation) says how in step, not who leads.</p>
 </div>
+<!--ASSUME-->
+<div class="qassume">
+<p><strong>✅ Check the assumptions: Pearson correlation</strong></p>
+<div class="qa">
+<p><span class="qa-t">Linear: the dots follow a straight-ish line</span></p>
+<p><strong>What it means:</strong> As one variable goes up, the other goes up (or down) at a steady rate, not in a curve.</p>
+<p><strong>Why it matters:</strong> <em>r</em> (the correlation) only measures <strong>straight-line</strong> togetherness. A perfect U-shape can have <em>r</em> (the correlation) = 0. It’s like measuring a winding road with a straight ruler.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Look at the scatterplot, then compare Pearson with Spearman (which doesn’t need a straight line):</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>d5 <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;help_intent&quot;</span>)])</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(d5<span class="sc">$</span>stigma_post, d5<span class="sc">$</span>help_intent)                       <span class="co"># Pearson</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] -0.4377007</code></pre>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(d5<span class="sc">$</span>stigma_post, d5<span class="sc">$</span>help_intent, <span class="at">method =</span> <span class="st">&quot;spearman&quot;</span>)  <span class="co"># Spearman</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] -0.41356</code></pre>
+<p><strong>What we found:</strong> −0.44 and −0.41: nearly the same. If a curve or an outlier were distorting things, the two would disagree.</p>
+<p><strong>If it fails:</strong> Use <strong>Spearman’s</strong> correlation, or describe the curve (Chapter 14 fits curves).</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">No extreme outliers</span></p>
+<p><strong>What it means:</strong> No single student sits far away from everyone else.</p>
+<p><strong>Why it matters:</strong> One extreme point can drag <em>r</em> up or down by itself, like one very tall person changing the class’s average height.</p>
+<p><strong>Check it in R:</strong></p>
+<p>The same Pearson-vs-Spearman comparison catches this: Spearman uses ranks, so outliers can’t pull it.</p>
+<p><strong>What we found:</strong> The two agree, and both scales are short (1–5 and 1–7), so no score can be extreme.</p>
+<p><strong>If it fails:</strong> Check the point is a real value (not a typo, Chapter 7). If it’s real, report Spearman or report <em>r</em> with and without it.</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">Independence</span></p>
+<p><strong>What it means:</strong> Each student appears once, and students don’t influence each other.</p>
+<p><strong>Why it matters:</strong> Every test counts each row as a brand-new piece of information. If schoolmates copy each other’s answers, you have less real information than the test thinks, so the p-value comes out too small. It’s like asking 30 friends at the same party whether the party is fun: that’s closer to one opinion than to 30.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Check the design: one row per student. Students are grouped in 20 schools.</p>
+<p><strong>What we found:</strong> One row per student. Schools make students slightly alike, which mostly affects the p-value of <em>r</em>, not <em>r</em> itself.</p>
+<p><strong>If it fails:</strong> Use a multilevel model (Chapter 20) when you need an honest p-value.</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">Roughly normal, only for the p-value</span></p>
+<p><strong>What it means:</strong> Both variables are roughly bell-shaped. This matters only for <code>cor.test()</code>’s p-value and confidence interval, not for <em>r</em> itself.</p>
+<p><strong>Why it matters:</strong> The p-value formula assumes bell shapes. With hundreds of students, the central limit theorem makes this nearly irrelevant.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Look at each variable’s histogram (Chapter 6).</p>
+<p><strong>What we found:</strong> Both scores are roughly symmetric, and <em>n</em> (the number of students) is over 500.</p>
+<p><strong>If it fails:</strong> Use Spearman, or a bootstrap confidence interval (Chapter 19).</p>
+</div>
+<div class="qverdict">
+<p><strong>Verdict:</strong> the straight-line correlation is appropriate here.</p>
+</div>
+</div>
+<!--/ASSUME-->
 <div class="qstep">
 <p><strong>Sign</strong> = direction (minus: one goes up as the other goes down). <strong>Size</strong> = strength (near 0 = none, near ±1 = a tight line). Stigma and willingness to seek help: <em>r</em> (the correlation) = −0.44, a moderate negative relationship.</p>
 </div>
@@ -599,13 +648,13 @@ With strongly skewed data, outliers, or ranked (ordinal) data.
 </div>
 </details>
 <h2 id="do-it-in-r"><span class="secno">5.10</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(survey<span class="sc">$</span>sleep_hrs); <span class="fu">median</span>(survey<span class="sc">$</span>sleep_hrs)</span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(survey<span class="sc">$</span>sleep_hrs); <span class="fu">median</span>(survey<span class="sc">$</span>sleep_hrs)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 7.913833</code></pre>
 <pre class="output" aria-label="R output"><code>[1] 7.9</code></pre>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sd</span>(survey<span class="sc">$</span>sleep_hrs); <span class="fu">IQR</span>(survey<span class="sc">$</span>sleep_hrs)</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sd</span>(survey<span class="sc">$</span>sleep_hrs); <span class="fu">IQR</span>(survey<span class="sc">$</span>sleep_hrs)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 1.185271</code></pre>
 <pre class="output" aria-label="R output"><code>[1] 1.7</code></pre>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(survey<span class="sc">$</span>stigma_post, survey<span class="sc">$</span>help_intent, <span class="at">use =</span> <span class="st">&quot;complete.obs&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(survey<span class="sc">$</span>stigma_post, survey<span class="sc">$</span>help_intent, <span class="at">use =</span> <span class="st">&quot;complete.obs&quot;</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] -0.4377007</code></pre>
 <div class="box code">
 <p>Here’s what each part does:</p>
@@ -704,7 +753,7 @@ With strongly skewed data, outliers, or ranked (ordinal) data.
 </div>
 <h3 id="reading-describe-output"><span class="secno">5.11.2</span> Reading <code>describe()</code> output<a class="hlink" href="#reading-describe-output" aria-label="Link to this section">#</a></h3>
 <p>Here’s the output you’ll see most often for descriptive statistics:</p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>psych<span class="sc">::</span><span class="fu">describe</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;sleep_hrs&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;help_intent&quot;</span>, <span class="st">&quot;family_support&quot;</span>)])</span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>psych<span class="sc">::</span><span class="fu">describe</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;sleep_hrs&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;help_intent&quot;</span>, <span class="st">&quot;family_support&quot;</span>)])</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>               vars   n mean   sd median trimmed  mad min
 sleep_hrs         1 600 7.91 1.19   7.90    7.89 1.19 4.5
 stigma_post       2 564 2.65 0.72   2.75    2.65 0.74 1.0
@@ -779,7 +828,7 @@ family_support   5   3.7 -0.09    -0.36 0.03</code></pre>
 </div>
 <p>Notice the parts: the plain-language meaning comes first, the numbers follow in parentheses, the scale is named so readers know what “4.76” means, and <em>n</em> is given because it differs from the full sample. A range is written with an <strong>en dash</strong> (4.5–12.0), not a hyphen.</p>
 <h3 id="reading-cor.test-output"><span class="secno">5.11.4</span> Reading <code>cor.test()</code> output<a class="hlink" href="#reading-cor.test-output" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor.test</span>(survey<span class="sc">$</span>stigma_post, survey<span class="sc">$</span>help_intent)</span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor.test</span>(survey<span class="sc">$</span>stigma_post, survey<span class="sc">$</span>help_intent)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Pearson&#39;s product-moment correlation
 

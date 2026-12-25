@@ -249,6 +249,64 @@ ICC (intraclass correlation) = 0.10 with 21 students per school. What’s the de
 </ul>
 <p><strong>Why not ordinary regression?</strong> It treats all 600 students as independent, so its standard errors are too small and results look more certain than they are.</p>
 </div>
+<!--ASSUME-->
+<div class="qassume">
+<p><strong>✅ Check the assumptions: multilevel model</strong></p>
+<div class="qa">
+<p><span class="qa-t">Independence between schools</span></p>
+<p><strong>What it means:</strong> Students within a school can be alike (that’s what the model handles), but <strong>schools</strong> must be independent of each other.</p>
+<p><strong>Why it matters:</strong> The model fixes within-school dependence, but if schools share something extra (same district office, same counselor), there’s another hidden layer.</p>
+<p><strong>Check it in R:</strong></p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">VarCorr</span>(m)   <span class="co"># spread between schools and within schools</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code> Groups    Name        Std.Dev.
+ school_id (Intercept) 0.16194 
+ Residual              0.67527 </code></pre>
+<p><strong>What we found:</strong> Schools are separate. The school SD (0.16) is small next to the student SD (0.68): about 5% of the spread is between schools.</p>
+<p><strong>If it fails:</strong> Add another level (for example, districts).</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">Roughly normal residuals at both levels</span></p>
+<p><strong>What it means:</strong> Students’ residuals <strong>and</strong> the schools’ random effects (each school’s bump up or down) are roughly bell-shaped.</p>
+<p><strong>Why it matters:</strong> The model’s uncertainty estimates assume it. Mostly matters with few schools.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Q-Q plots of both:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>qq <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">data.frame</span>(<span class="at">level =</span> <span class="st">&quot;Students&quot;</span>, <span class="at">r =</span> <span class="fu">resid</span>(m)),</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>            <span class="fu">data.frame</span>(<span class="at">level =</span> <span class="st">&quot;Schools&quot;</span>, <span class="at">r =</span> <span class="fu">ranef</span>(m)<span class="sc">$</span>school_id[, <span class="dv">1</span>]))</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(qq, <span class="fu">aes</span>(<span class="at">sample =</span> r)) <span class="sc">+</span> <span class="fu">stat_qq</span>(<span class="at">alpha =</span> <span class="fl">0.4</span>) <span class="sc">+</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_qq_line</span>(<span class="at">colour =</span> <span class="st">&quot;red&quot;</span>) <span class="sc">+</span> <span class="fu">facet_wrap</span>(<span class="sc">~</span>level, <span class="at">scales =</span> <span class="st">&quot;free&quot;</span>)</span></code></pre></div>
+<p><img loading="lazy" src="../figures/ch20-a20b-1.png" /></p>
+<p><strong>What we found:</strong> Both are close to the line.</p>
+<p><strong>If it fails:</strong> Use robust standard errors or a bootstrap at the school level.</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">Equal spread of residuals (homoscedasticity)</span></p>
+<p><strong>What it means:</strong> Students’ residuals have similar spread in every school.</p>
+<p><strong>Why it matters:</strong> If some schools are far more variable, the model’s single residual SD misdescribes them (heteroscedasticity).</p>
+<p><strong>Check it in R:</strong></p>
+<p><strong>Levene’s test</strong> on the residuals, by school:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">leveneTest</span>(<span class="fu">resid</span>(m) <span class="sc">~</span> <span class="fu">factor</span>(m<span class="sc">@</span>frame<span class="sc">$</span>school_id))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>Levene&#39;s Test for Homogeneity of Variance (center = median)
+       Df F value Pr(&gt;F)
+group  19  0.6344  0.881
+      544               </code></pre>
+<p><strong>What we found:</strong> No evidence that spreads differ by school (p-value above .05).</p>
+<p><strong>If it fails:</strong> Model the spread by school (<code>nlme::lme</code> with <code>weights =</code>).</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">Enough schools</span></p>
+<p><strong>What it means:</strong> There are enough groups to estimate how much schools differ. Rough guide: at least about 20.</p>
+<p><strong>Why it matters:</strong> With only a handful of schools, the between-school spread (and so the program’s uncertainty) is poorly estimated, like judging a league from three teams.</p>
+<p><strong>Check it in R:</strong></p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">unique</span>(survey<span class="sc">$</span>school_id))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 20</code></pre>
+<p><strong>What we found:</strong> 20 schools: just enough. That’s why lmerTest uses only about 18 degrees of freedom for the program effect: the real sample size for it is the schools.</p>
+<p><strong>If it fails:</strong> Use small-sample corrections (Kenward–Roger) or a Bayesian model.</p>
+</div>
+<div class="qverdict">
+<p><strong>Verdict:</strong> the multilevel model’s assumptions hold, and it fixes the independence problem that the earlier chapters only flagged.</p>
+</div>
+</div>
+<!--/ASSUME-->
 <div class="qstep">
 <p>In R, <code>(1 | school_id)</code> adds the random intercept:</p>
 <p><code>lmer(stigma_post ~ condition + (1 | school_id), data = survey)</code></p>
@@ -439,14 +497,14 @@ Within: 4.0 − 3.2 = +0.8. Between: 3.2 − 3.5 = −0.3.
 </div>
 </details>
 <h2 id="do-it-in-r"><span class="secno">20.8</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lme4)</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">lmer</span>(stigma_post <span class="sc">~</span> condition <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> school_id), <span class="at">data =</span> survey)</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(m)<span class="sc">$</span>coefficients</span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lme4)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">lmer</span>(stigma_post <span class="sc">~</span> condition <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> school_id), <span class="at">data =</span> survey)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(m)<span class="sc">$</span>coefficients</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>                 Estimate Std. Error   t value
 (Intercept)     2.8644644 0.06516533 43.956880
 conditionCRMHL -0.4239763 0.09209630 -4.603619</code></pre>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>vc <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">VarCorr</span>(m))</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>vc<span class="sc">$</span>vcov[<span class="dv">1</span>] <span class="sc">/</span> <span class="fu">sum</span>(vc<span class="sc">$</span>vcov)</span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>vc <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">VarCorr</span>(m))</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>vc<span class="sc">$</span>vcov[<span class="dv">1</span>] <span class="sc">/</span> <span class="fu">sum</span>(vc<span class="sc">$</span>vcov)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.05438312</code></pre>
 <div class="box code">
 <p>Here’s what each part does:</p>
@@ -458,7 +516,7 @@ conditionCRMHL -0.4239763 0.09209630 -4.603619</code></pre>
 </div>
 <h2 id="reading-the-output-and-writing-it-in-apa-7"><span class="secno">20.9</span> Reading the output and writing it in APA 7<a class="hlink" href="#reading-the-output-and-writing-it-in-apa-7" aria-label="Link to this section">#</a></h2>
 <h3 id="reading-summarylmer"><span class="secno">20.9.1</span> Reading <code>summary(lmer())</code><a class="hlink" href="#reading-summarylmer" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(m)</span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(m)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>Linear mixed model fit by REML [&#39;lmerMod&#39;]
 Formula: stigma_post ~ condition + (1 | school_id)
    Data: survey

@@ -26,6 +26,7 @@ Chapter 15 finished the models for scores. Now the outcome is yes or no: did the
 
 
 
+
 ::: {.qproblem}
 **Does the CRMHL program raise the chance that a student actually seeks help, even after accounting for their stigma and family support?** The outcome is yes or no.
 :::
@@ -365,30 +366,200 @@ Effects are real. Next: check the assumptions.
 ## Page 7: Check the assumptions
 
 :::: {.qpage}
-::: {.qstep}
-**The outcome is yes/no** (two categories, coded 1 and 0).
+<!--ASSUME-->
+::: {.qassume}
+**✅ Check the assumptions: logistic regression**
+
+::: {.qa}
+[A yes/no outcome]{.qa-t}
+
+**What it means:** The outcome has exactly two categories, coded 1 (yes) and 0 (no).
+
+**Why it matters:** Logistic regression models the chance of "yes." With more categories you need a different model.
+
+**Check it in R:**
+
+
+
+```{.r}
+table(d$sought_help)
+```
+
+
+
+```{.output}
+
+  0   1 
+385 179 
+```
+
+
+
+**What we found:** Only 0s and 1s.
+
+**If it fails:** Three or more ordered categories: ordinal regression. Unordered: multinomial regression.
 :::
 
-::: {.qstep}
-**Each student is independent.** Students in the same school are alike, so with clustered data use a multilevel model (Chapter 20).
+::: {.qa}
+[Independence: each student's answer stands alone]{.qa-t}
+
+**What it means:** No student's answer affects another's. One row per student, and no hidden groups of people who are alike.
+
+**Why it matters:** Every test counts each row as a brand-new piece of information. If schoolmates copy each other's answers, you have less real information than the test thinks, so the p-value comes out too small. It's like asking 30 friends at the same party whether the party is fun: that's closer to one opinion than to 30.
+
+**Check it in R:**
+
+No test can prove independence. You check the **design**: how were students chosen and grouped?
+
+
+
+```{.r}
+length(unique(survey$school_id))                 # how many schools
+```
+
+
+
+```{.output}
+[1] 20
+```
+
+
+
+```{.r}
+table(survey$condition, survey$school_id)[, 1:4]  # first 4 schools
+```
+
+
+
+```{.output}
+         
+          S01 S02 S03 S04
+  control  30  30   0  30
+  CRMHL     0   0  30   0
+```
+
+
+
+**What we found:** 600 students sit in 20 schools of 30, and **whole schools** got the program. Schoolmates are a little alike (about 5% of the spread in stigma is between schools). So independence is **bent**, not broken: the p-value here is a bit too optimistic. 
+
+**If it fails:** Use a **multilevel model** that knows students are grouped in schools (Chapter 20). It gives honest, wider uncertainty.
 :::
 
-::: {.qstep}
-**A straight line on the log-odds scale** for each number predictor. If the real pattern curves, the model will mislead.
+::: {.qa}
+[Straight line on the log-odds scale]{.qa-t}
+
+**What it means:** Each number predictor changes the log-odds (the model's internal scale) at a steady rate.
+
+**Why it matters:** If the real pattern curves, the odds ratio misdescribes the effect, too strong in one range and too weak in another.
+
+**Check it in R:**
+
+The **Box–Tidwell test** adds a "bend" term (x × log x) for each number predictor. A significant bend = not linear.
+
+
+
+```{.r}
+db <- d
+db$s_bend <- db$stigma_pre * log(db$stigma_pre)
+db$f_bend <- db$family_support * log(db$family_support)
+bt <- glm(sought_help ~ condition + stigma_pre + family_support + s_bend + f_bend,
+          family = binomial, data = db)
+round(coef(summary(bt))[c("s_bend", "f_bend"), ], 3)
+```
+
+
+
+```{.output}
+       Estimate Std. Error z value Pr(>|z|)
+s_bend    0.199      0.682   0.292    0.770
+f_bend    0.314      0.927   0.339    0.735
+```
+
+
+
+**What we found:** Neither bend term is significant (p-values .77 and .73), so the straight-line assumption holds.
+
+**If it fails:** Add a curve term or split the predictor into groups.
 :::
 
-::: {.qstep}
-**Enough "yes" and "no" cases:** a rule of thumb is at least **10 of the rarer outcome per predictor**. Here 179 students sought help, plenty for 3 predictors. Too few gives huge, unstable odds ratios.
+::: {.qa}
+[Enough yes and no cases]{.qa-t}
+
+**What it means:** Rule of thumb: at least **10 of the rarer outcome per predictor**.
+
+**Why it matters:** Too few events and the odds ratios become huge and unstable, like judging a basketball player from three shots.
+
+**Check it in R:**
+
+Count the rarer outcome (above): it's the 1s.
+
+**What we found:** 179 students sought help, for 3 predictors: about 60 per predictor.
+
+**If it fails:** Use fewer predictors or penalized (Firth) logistic regression.
 :::
 
-::: {.qstep}
-**Predictors aren't near-copies of each other** (no extreme multicollinearity).
+::: {.qa}
+[No multicollinearity]{.qa-t}
+
+**What it means:** The predictors aren't near-copies of each other.
+
+**Why it matters:** Overlapping predictors make each odds ratio unstable, because the model can't tell which one deserves the credit.
+
+**Check it in R:**
+
+
+
+```{.r}
+car::vif(fit)
+```
+
+
+
+```{.output}
+     condition     stigma_pre family_support 
+      1.002408       1.038780       1.039510 
+```
+
+
+
+**What we found:** All VIFs are about 1.0.
+
+**If it fails:** Drop or combine overlapping predictors.
 :::
 
-::: {.qnote}
-**Not needed:** unlike ordinary regression, logistic regression does **not** assume normal residuals or equal spread.
+::: {.qa}
+[No overly influential students]{.qa-t}
+
+**What it means:** No single student changes the results much.
+
+**Why it matters:** One unusual student can tilt the curve.
+
+**Check it in R:**
+
+
+
+```{.r}
+max(cooks.distance(fit))
+```
+
+
+
+```{.output}
+[1] 0.01148387
+```
+
+
+
+**What we found:** The biggest Cook's distance is about 0.01, far below 1.
+
+**If it fails:** Check for data errors; report results with and without the student.
 :::
 
+::: {.qverdict}
+**Verdict:** logistic regression's assumptions hold. **Not needed here:** unlike ordinary regression, logistic regression does **not** assume normal residuals or equal spread (homoscedasticity).
+:::
+:::
+<!--/ASSUME-->
 
 
 ::: {.qback}

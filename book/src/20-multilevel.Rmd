@@ -37,6 +37,7 @@ Chapter 19 said to respect the design. Our design has students inside schools, s
 
 
 
+
 ::: {.qproblem}
 **Is the program effect on stigma still real once we respect that students sit inside 20 schools?**
 :::
@@ -198,6 +199,95 @@ Each blue line is a school: same slope, different starting height.
 
 **Why not ordinary regression?** It treats all 600 students as independent, so its standard errors are too small and results look more certain than they are.
 :::
+
+<!--ASSUME-->
+::: {.qassume}
+**✅ Check the assumptions: multilevel model**
+
+::: {.qa}
+[Independence between schools]{.qa-t}
+
+**What it means:** Students within a school can be alike (that's what the model handles), but **schools** must be independent of each other.
+
+**Why it matters:** The model fixes within-school dependence, but if schools share something extra (same district office, same counselor), there's another hidden layer.
+
+**Check it in R:**
+
+```{r a20a, comment=""}
+VarCorr(m)   # spread between schools and within schools
+```
+
+**What we found:** Schools are separate. The school SD (0.16) is small next to the student SD (0.68): about 5% of the spread is between schools.
+
+**If it fails:** Add another level (for example, districts).
+:::
+
+::: {.qa}
+[Roughly normal residuals at both levels]{.qa-t}
+
+**What it means:** Students' residuals **and** the schools' random effects (each school's bump up or down) are roughly bell-shaped.
+
+**Why it matters:** The model's uncertainty estimates assume it. Mostly matters with few schools.
+
+**Check it in R:**
+
+Q-Q plots of both:
+
+```{r a20b, fig.height=2.6}
+qq <- rbind(data.frame(level = "Students", r = resid(m)),
+            data.frame(level = "Schools", r = ranef(m)$school_id[, 1]))
+ggplot(qq, aes(sample = r)) + stat_qq(alpha = 0.4) +
+  stat_qq_line(colour = "red") + facet_wrap(~level, scales = "free")
+```
+
+**What we found:** Both are close to the line.
+
+**If it fails:** Use robust standard errors or a bootstrap at the school level.
+:::
+
+::: {.qa}
+[Equal spread of residuals (homoscedasticity)]{.qa-t}
+
+**What it means:** Students' residuals have similar spread in every school.
+
+**Why it matters:** If some schools are far more variable, the model's single residual SD misdescribes them (heteroscedasticity).
+
+**Check it in R:**
+
+**Levene's test** on the residuals, by school:
+
+```{r a20c, comment=""}
+car::leveneTest(resid(m) ~ factor(m@frame$school_id))
+```
+
+**What we found:** No evidence that spreads differ by school (p-value above .05).
+
+**If it fails:** Model the spread by school (`nlme::lme` with `weights =`).
+:::
+
+::: {.qa}
+[Enough schools]{.qa-t}
+
+**What it means:** There are enough groups to estimate how much schools differ. Rough guide: at least about 20.
+
+**Why it matters:** With only a handful of schools, the between-school spread (and so the program's uncertainty) is poorly estimated, like judging a league from three teams.
+
+**Check it in R:**
+
+```{r a20d, comment=""}
+length(unique(survey$school_id))
+```
+
+**What we found:** 20 schools: just enough. That's why lmerTest uses only about 18 degrees of freedom for the program effect: the real sample size for it is the schools.
+
+**If it fails:** Use small-sample corrections (Kenward–Roger) or a Bayesian model.
+:::
+
+::: {.qverdict}
+**Verdict:** the multilevel model's assumptions hold, and it fixes the independence problem that the earlier chapters only flagged.
+:::
+:::
+<!--/ASSUME-->
 
 ::: {.qstep}
 In R, `(1 | school_id)` adds the random intercept:

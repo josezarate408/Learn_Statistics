@@ -27,6 +27,7 @@ Chapter 13 hinted that ANOVA is regression in disguise. Now we learn regression 
 
 
 
+
 ::: {.qproblem}
 **How much does stigma predict willingness to seek help, and does the program still matter once we account for stigma and family support?**
 :::
@@ -404,33 +405,238 @@ Last page: check the line's assumptions.
 ## Page 8: Check the assumptions
 
 :::: {.qpage}
-::: {.qstep}
-Plot each student's residual against their predicted value. You want a **shapeless band** around 0:
+<!--ASSUME-->
+::: {.qassume}
+**✅ Check the assumptions: linear regression (LINE + 2)**
+
+::: {.qa}
+[L — Linear: a straight line fits]{.qa-t}
+
+**What it means:** Each number predictor relates to the outcome in a straight line, not a curve.
+
+**Why it matters:** If the truth curves, the line is wrong in a systematic way: too high in some places, too low in others. Like fitting a ruler to a rainbow.
+
+**Check it in R:**
+
+Plot residuals against predicted values (a **residual plot**). The orange smooth line should be flat. The **RESET test** asks "would a curve fit better?"
+
+
+
+```{.r}
+rd <- data.frame(fit = fitted(fit2), res = resid(fit2))
+ggplot(rd, aes(fit, res)) + geom_hline(yintercept = 0, linetype = 2) +
+  geom_jitter(width = 0.02, height = 0.1, alpha = 0.3) +
+  geom_smooth(method = "loess", formula = y ~ x, se = FALSE, colour = "orange")
+```
 
 
 
 ![](figures/ch14-p8-1.png)
 
 
+
+
+
+```{.r}
+lmtest::resettest(fit2)
+```
+
+
+
+```{.output}
+
+	RESET test
+
+data:  fit2
+RESET = 1.0072, df1 = 2, df2 = 529, p-value =
+0.3659
+```
+
+
+
+**What we found:** The smooth line is flat and the RESET p-value is .37: no sign of a curve.
+
+**If it fails:** Add a curve term, like `I(stigma_post^2)`, or transform the predictor.
 :::
 
-::: {.qstep}
-What to check (remember **LINE**):
+::: {.qa}
+[Independence: each student's answer stands alone]{.qa-t}
 
-- **L**inear: no curve in that plot.
-- **I**ndependent: one row per student, no clusters (Chapter 20).
-- **N**ormal residuals: roughly; matters most in small samples.
-- **E**qual spread: the band isn't a funnel.
+**What it means:** No student's answer affects another's. One row per student, and no hidden groups of people who are alike.
+
+**Why it matters:** Every test counts each row as a brand-new piece of information. If schoolmates copy each other's answers, you have less real information than the test thinks, so the p-value comes out too small. It's like asking 30 friends at the same party whether the party is fun: that's closer to one opinion than to 30.
+
+**Check it in R:**
+
+No test can prove independence. You check the **design**: how were students chosen and grouped?
+
+
+
+```{.r}
+length(unique(survey$school_id))                 # how many schools
+```
+
+
+
+```{.output}
+[1] 20
+```
+
+
+
+```{.r}
+table(survey$condition, survey$school_id)[, 1:4]  # first 4 schools
+```
+
+
+
+```{.output}
+         
+          S01 S02 S03 S04
+  control  30  30   0  30
+  CRMHL     0   0  30   0
+```
+
+
+
+**What we found:** 600 students sit in 20 schools of 30, and **whole schools** got the program. Schoolmates are a little alike (about 5% of the spread in stigma is between schools). So independence is **bent**, not broken: the p-value here is a bit too optimistic. 
+
+**If it fails:** Use a **multilevel model** that knows students are grouped in schools (Chapter 20). It gives honest, wider uncertainty.
 :::
 
-::: {.qstep}
-Also watch for **influential points** (one student pulling the line; check Cook's distance) and **multicollinearity** (two predictors that are near-copies; check VIFs).
+::: {.qa}
+[N — Normal residuals]{.qa-t}
+
+**What it means:** The residuals (each student's miss) pile up in a rough bell shape.
+
+**Why it matters:** The p-values and confidence intervals assume it. With hundreds of students, it barely matters (the central limit theorem).
+
+**Check it in R:**
+
+Q-Q plot of the residuals:
+
+
+
+```{.r}
+ggplot(data.frame(r = resid(fit2)), aes(sample = r)) +
+  stat_qq(alpha = 0.3) + stat_qq_line(colour = "red")
+```
+
+
+
+![](figures/ch14-a14c-1.png)
+
+
+
+**What we found:** Close to the line, with 535 students.
+
+**If it fails:** Use robust standard errors or a bootstrap (Chapter 19).
+:::
+
+::: {.qa}
+[E — Equal spread (homoscedasticity)]{.qa-t}
+
+**What it means:** The residuals have the same spread at every predicted value. The opposite, **heteroscedasticity**, looks like a **funnel** in the residual plot: narrow on one side, wide on the other.
+
+**Why it matters:** With a funnel, the standard errors are wrong, so p-values and confidence intervals can't be trusted. It's like a weather forecaster who's precise for sunny days and wild for rainy ones, but reports one accuracy for both.
+
+**Check it in R:**
+
+Look at the residual plot above for a funnel, then run the **Breusch–Pagan test**, which asks "does the spread change with the predictions?":
+
+
+
+```{.r}
+lmtest::bptest(fit2)
+```
+
+
+
+```{.output}
+
+	studentized Breusch-Pagan test
+
+data:  fit2
+BP = 1.1586, df = 3, p-value = 0.763
+```
+
+
+
+**What we found:** A shapeless band, and the Breusch–Pagan p-value is .76: no evidence of heteroscedasticity.
+
+**If it fails:** Use **robust (heteroscedasticity-consistent) standard errors**: `lmtest::coeftest(fit2, vcov = sandwich::vcovHC(fit2))`.
+:::
+
+::: {.qa}
+[No multicollinearity]{.qa-t}
+
+**What it means:** The predictors aren't near-copies of each other.
+
+**Why it matters:** If two predictors carry the same information, the model can't tell which one deserves credit, so their slopes become unstable. Like two people pushing a car together: you can't tell who did the work.
+
+**Check it in R:**
+
+The **VIF** (variance inflation factor) shows how much each slope's uncertainty is inflated. Under 5 is fine; over 10 is a problem.
+
+
+
+```{.r}
+car::vif(fit2)
+```
+
+
+
+```{.output}
+   stigma_post family_support      condition 
+      1.108725       1.025413       1.087681 
+```
+
+
+
+**What we found:** All VIFs are about 1.0–1.1: the predictors are nearly unrelated.
+
+**If it fails:** Drop or combine the overlapping predictors.
+:::
+
+::: {.qa}
+[No overly influential students]{.qa-t}
+
+**What it means:** No single student pulls the line much by themselves.
+
+**Why it matters:** One unusual student can tilt the whole line, like one heavy kid on a seesaw.
+
+**Check it in R:**
+
+**Cook's distance** measures each student's pull. Values above 1 deserve a look.
+
+
+
+```{.r}
+max(cooks.distance(fit2))
+```
+
+
+
+```{.output}
+[1] 0.0219809
+```
+
+
+
+**What we found:** The biggest Cook's distance is about 0.02, far below 1.
+
+**If it fails:** Check the student's data for errors, and report results with and without them.
+:::
+
+::: {.qverdict}
+**Verdict:** every regression assumption holds. Only the usual school clustering bends independence.
+:::
 :::
 
 ::: {.qnote}
 **Two kinds of interval:** a **confidence interval** is for the *average* willingness of students with stigma 3 (narrow). A **prediction interval** is for *one* student (much wider, because individuals scatter).
 :::
-
+<!--/ASSUME-->
 
 
 ::: {.qsolved}

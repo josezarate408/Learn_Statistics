@@ -14,10 +14,12 @@ Chapters 10–16 found relationships. Now the big question: when does a relation
 | Word or symbol | In plain words |
 |---|---|
 | *t* (t value) | the number a t-test produces: the difference divided by its noise (standard error). The farther from 0 (in either direction), the stronger the evidence. |
+| p-value (*p*) | how often luck alone would give a result at least this big if nothing were going on. Small (below .05) = luck is a poor explanation. |
 | SE (standard error) | how much an estimate would wobble from sample to sample: the 'noise' in signal ÷ noise. |
 | CI (confidence interval) | a range of believable values for the true effect, usually 95%. |
 | *r* (correlation) | how strongly two numbers move together, from −1 to +1. |
 :::
+
 
 
 
@@ -202,6 +204,185 @@ Similar estimate, **narrower** interval.
 - ✔ We also have a **before** score (covariate) that predicts the outcome.
 - ✔ Including it **removes noise**, so the program effect is estimated more precisely.
 :::
+
+<!--ASSUME-->
+::: {.qassume}
+**✅ Check the assumptions: ANCOVA**
+
+::: {.qa}
+[The covariate was measured before the program]{.qa-t}
+
+**What it means:** The "before" score can't have been changed by the program.
+
+**Why it matters:** If the program changed the covariate, adjusting for it would remove part of the program's own effect, like judging a diet by weight after subtracting the weight that was lost.
+
+**Check it in R:**
+
+Check the design: when was it measured?
+
+**What we found:** Stigma before was measured before the program started.
+
+**If it fails:** Don't use that variable as a covariate.
+:::
+
+::: {.qa}
+[Linear link between covariate and outcome]{.qa-t}
+
+**What it means:** Before and after scores relate in a straight line.
+
+**Why it matters:** ANCOVA adjusts with a straight line. A curve would be adjusted wrongly.
+
+**Check it in R:**
+
+
+
+```{.r}
+cor(survey$stigma_pre, survey$stigma_post, use = "complete.obs")
+```
+
+
+
+```{.output}
+[1] 0.5481226
+```
+
+
+
+**What we found:** A clear straight-line link (correlation about 0.55), and the scatterplot shows no curve.
+
+**If it fails:** Add a curve term for the covariate.
+:::
+
+::: {.qa}
+[Homogeneity of regression slopes]{.qa-t}
+
+**What it means:** The before→after line has the **same slope** in both groups.
+
+**Why it matters:** ANCOVA compares the groups at the same "before" score. If the lines aren't parallel, the gap depends on where you look, so one number can't describe it. Like comparing two runners whose lead keeps changing during the race.
+
+**Check it in R:**
+
+Add the interaction and test it (we want it **not** significant):
+
+
+
+```{.r}
+m3 <- lm(stigma_post ~ condition * stigma_pre, data = survey)
+round(coef(summary(m3))["conditionCRMHL:stigma_pre", ], 3)
+```
+
+
+
+```{.output}
+  Estimate Std. Error    t value   Pr(>|t|) 
+    -0.007      0.067     -0.102      0.919 
+```
+
+
+
+**What we found:** The interaction p-value is .92: the slopes are parallel.
+
+**If it fails:** Report the interaction model and describe the effect at several "before" values.
+:::
+
+::: {.qa}
+[Equal spread of residuals (homoscedasticity)]{.qa-t}
+
+**What it means:** The residuals have similar spread across groups and predicted values.
+
+**Why it matters:** Unequal spread (heteroscedasticity) makes the standard errors wrong.
+
+**Check it in R:**
+
+
+
+```{.r}
+lmtest::bptest(m2)
+```
+
+
+
+```{.output}
+
+	studentized Breusch-Pagan test
+
+data:  m2
+BP = 0.26065, df = 2, p-value = 0.8778
+```
+
+
+
+**What we found:** Breusch–Pagan p-value .88: no evidence of heteroscedasticity.
+
+**If it fails:** Use robust standard errors.
+:::
+
+::: {.qa}
+[Independence: each student's answer stands alone]{.qa-t}
+
+**What it means:** No student's answer affects another's. One row per student, and no hidden groups of people who are alike.
+
+**Why it matters:** Every test counts each row as a brand-new piece of information. If schoolmates copy each other's answers, you have less real information than the test thinks, so the p-value comes out too small. It's like asking 30 friends at the same party whether the party is fun: that's closer to one opinion than to 30.
+
+**Check it in R:**
+
+No test can prove independence. You check the **design**: how were students chosen and grouped?
+
+
+
+```{.r}
+length(unique(survey$school_id))                 # how many schools
+```
+
+
+
+```{.output}
+[1] 20
+```
+
+
+
+```{.r}
+table(survey$condition, survey$school_id)[, 1:4]  # first 4 schools
+```
+
+
+
+```{.output}
+         
+          S01 S02 S03 S04
+  control  30  30   0  30
+  CRMHL     0   0  30   0
+```
+
+
+
+**What we found:** 600 students sit in 20 schools of 30, and **whole schools** got the program. Schoolmates are a little alike (about 5% of the spread in stigma is between schools). So independence is **bent**, not broken: the p-value here is a bit too optimistic. 
+
+**If it fails:** Use a **multilevel model** that knows students are grouped in schools (Chapter 20). It gives honest, wider uncertainty.
+:::
+
+::: {.qa}
+[Roughly normal residuals]{.qa-t}
+
+**What it means:** The residuals pile up in a rough bell shape.
+
+**Why it matters:** For the p-values; with hundreds of students it barely matters.
+
+**Check it in R:**
+
+Q-Q plot of `resid(m2)`, as in Chapter 14.
+
+**What we found:** Close to the line.
+
+**If it fails:** Use a bootstrap.
+:::
+
+::: {.qverdict}
+**Verdict:** all ANCOVA assumptions hold, apart from the usual school clustering.
+:::
+:::
+<!--/ASSUME-->
 
 ::: {.qformula}
 $$\text{stigma}_{\text{after}} = b_0 + b_1\,\text{CRMHL} + b_2\,\text{stigma}_{\text{before}} + e$$

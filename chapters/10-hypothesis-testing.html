@@ -338,6 +338,68 @@ mean in group control   mean in group CRMHL
 </tbody>
 </table>
 </div>
+<!--ASSUME-->
+<div class="qassume">
+<p><strong>✅ Check the assumptions: independent-samples t-test</strong></p>
+<div class="qa">
+<p><span class="qa-t">Independence: each student’s answer stands alone</span></p>
+<p><strong>What it means:</strong> No student’s answer affects another’s. One row per student, and no hidden groups of people who are alike.</p>
+<p><strong>Why it matters:</strong> Every test counts each row as a brand-new piece of information. If schoolmates copy each other’s answers, you have less real information than the test thinks, so the p-value comes out too small. It’s like asking 30 friends at the same party whether the party is fun: that’s closer to one opinion than to 30.</p>
+<p><strong>Check it in R:</strong></p>
+<p>No test can prove independence. You check the <strong>design</strong>: how were students chosen and grouped?</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">unique</span>(survey<span class="sc">$</span>school_id))                 <span class="co"># how many schools</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 20</code></pre>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>condition, survey<span class="sc">$</span>school_id)[, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>]  <span class="co"># first 4 schools</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>         
+          S01 S02 S03 S04
+  control  30  30   0  30
+  CRMHL     0   0  30   0</code></pre>
+<p><strong>What we found:</strong> 600 students sit in 20 schools of 30, and <strong>whole schools</strong> got the program. Schoolmates are a little alike (about 5% of the spread in stigma is between schools). So independence is <strong>bent</strong>, not broken: the p-value here is a bit too optimistic. Chapter 20 fixes this, and the program effect still holds.</p>
+<p><strong>If it fails:</strong> Use a <strong>multilevel model</strong> that knows students are grouped in schools (Chapter 20). It gives honest, wider uncertainty.</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">Roughly normal scores in each group</span></p>
+<p><strong>What it means:</strong> Within each group, stigma scores pile up in a rough bell shape, without strong lopsidedness (skew).</p>
+<p><strong>Why it matters:</strong> The p-value assumes the group averages behave like a bell curve. With large groups this happens anyway (the central limit theorem), so this matters mostly for small samples. Think of it as training wheels: essential for a 5-person study, barely needed for 280 per group.</p>
+<p><strong>Check it in R:</strong></p>
+<p>A <strong>Q-Q plot</strong> lines up the data against a perfect bell curve. Dots on the line = bell-shaped.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(dd, <span class="fu">aes</span>(<span class="at">sample =</span> stigma_post)) <span class="sc">+</span> <span class="fu">stat_qq</span>(<span class="at">alpha =</span> <span class="fl">0.3</span>) <span class="sc">+</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_qq_line</span>(<span class="at">colour =</span> <span class="st">&quot;red&quot;</span>) <span class="sc">+</span> <span class="fu">facet_wrap</span>(<span class="sc">~</span>condition)</span></code></pre></div>
+<p><img loading="lazy" src="../figures/ch10-a10b-1.png" /></p>
+<p><strong>What we found:</strong> The dots hug the line in both groups, and each group has about 280 students. Normality is fine.</p>
+<p><strong>If it fails:</strong> With small, skewed groups, use the rank-based <strong>Wilcoxon test</strong> (Chapter 12).</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">Equal spreads (homogeneity of variance)</span></p>
+<p><strong>What it means:</strong> The two groups have about the same spread (SD, standard deviation). When spreads differ, statisticians call it <strong>heteroscedasticity</strong> (“unequal scatter”).</p>
+<p><strong>Why it matters:</strong> The classic Student’s t-test pools the two spreads into one. If one group is much more spread out, the pooled number is wrong for both, like using one shoe size for two people.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Compare the SDs (rule of thumb: the larger under twice the smaller), then run <strong>Levene’s test</strong>, which asks “are the spreads different?”:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tapply</span>(dd<span class="sc">$</span>stigma_post, dd<span class="sc">$</span>condition, sd)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>  control     CRMHL 
+0.6917392 0.6932757 </code></pre>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">leveneTest</span>(stigma_post <span class="sc">~</span> condition, <span class="at">data =</span> dd)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>Levene&#39;s Test for Homogeneity of Variance (center = median)
+       Df F value Pr(&gt;F)
+group   1  0.0574 0.8108
+      562               </code></pre>
+<p><strong>What we found:</strong> SDs of 0.69 and 0.69, and Levene’s p-value is .81 (no evidence of different spreads).</p>
+<p><strong>If it fails:</strong> Use <strong>Welch’s t-test</strong>, which doesn’t assume equal spreads. R’s <code>t.test()</code> already uses Welch by default, so you’re protected either way.</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">No extreme outliers</span></p>
+<p><strong>What it means:</strong> No student is wildly far from the rest of their group.</p>
+<p><strong>Why it matters:</strong> Averages are pulled by extreme values, like one billionaire raising a town’s average income.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Look at the Q-Q plot’s ends or a boxplot (Chapter 6).</p>
+<p><strong>What we found:</strong> Stigma runs from 1 to 5, so no score can be extreme.</p>
+<p><strong>If it fails:</strong> Check for typos; if the values are real, use a rank-based test.</p>
+</div>
+<div class="qverdict">
+<p><strong>Verdict:</strong> the t-test is appropriate. Only independence is bent (school clustering), which Chapter 20 handles.</p>
+</div>
+</div>
+<!--/ASSUME-->
 <div class="qstep">
 <p>Read the three key lines:</p>
 <ul>
@@ -700,7 +762,7 @@ The p-value is the chance of data this extreme <b>if</b> nothing were going on, 
 </div>
 </details>
 <h2 id="do-it-in-r"><span class="secno">10.9</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(stigma_post <span class="sc">~</span> condition, <span class="at">data =</span> survey)</span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(stigma_post <span class="sc">~</span> condition, <span class="at">data =</span> survey)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Welch Two Sample t-test
 
@@ -712,9 +774,9 @@ alternative hypothesis: true difference in means between group control and group
 sample estimates:
 mean in group control   mean in group CRMHL 
              2.863879              2.441696 </code></pre>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">power.t.test</span>(<span class="at">delta =</span> <span class="fl">0.5</span>, <span class="at">sd =</span> <span class="dv">1</span>, <span class="at">power =</span> <span class="fl">0.80</span>)<span class="sc">$</span>n</span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">power.t.test</span>(<span class="at">delta =</span> <span class="fl">0.5</span>, <span class="at">sd =</span> <span class="dv">1</span>, <span class="at">power =</span> <span class="fl">0.80</span>)<span class="sc">$</span>n</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 63.76576</code></pre>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">p.adjust</span>(<span class="fu">c</span>(<span class="fl">0.001</span>, <span class="fl">0.012</span>, <span class="fl">0.021</span>, <span class="fl">0.04</span>, <span class="fl">0.30</span>), <span class="at">method =</span> <span class="st">&quot;holm&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">p.adjust</span>(<span class="fu">c</span>(<span class="fl">0.001</span>, <span class="fl">0.012</span>, <span class="fl">0.021</span>, <span class="fl">0.04</span>, <span class="fl">0.30</span>), <span class="at">method =</span> <span class="st">&quot;holm&quot;</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.005 0.048 0.063 0.080 0.300</code></pre>
 <div class="box code">
 <p>Here’s what each part does:</p>
@@ -727,7 +789,7 @@ mean in group control   mean in group CRMHL
 <h2 id="reading-the-output-and-writing-it-in-apa-7"><span class="secno">10.10</span> Reading the output and writing it in APA 7<a class="hlink" href="#reading-the-output-and-writing-it-in-apa-7" aria-label="Link to this section">#</a></h2>
 <p>Most tests in R print the same layout. Learn to read it once here and you can read <code>t.test()</code>, <code>chisq.test()</code>, <code>cor.test()</code>, <code>wilcox.test()</code> and more.</p>
 <h3 id="the-anatomy-of-a-test-printout"><span class="secno">10.10.1</span> The anatomy of a test printout<a class="hlink" href="#the-anatomy-of-a-test-printout" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(stigma_post <span class="sc">~</span> condition, <span class="at">data =</span> d10)</span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(stigma_post <span class="sc">~</span> condition, <span class="at">data =</span> d10)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Welch Two Sample t-test
 

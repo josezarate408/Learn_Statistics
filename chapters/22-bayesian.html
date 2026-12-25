@@ -235,6 +235,55 @@ Given the data and the prior, there’s a 95% probability the true value is betw
 </ul>
 <p><strong>Why not a p-value?</strong> A p-value only tells us how surprising the data would be if nothing were going on, not how likely the effect is.</p>
 </div>
+<!--ASSUME-->
+<div class="qassume">
+<p><strong>✅ Check the assumptions: Bayesian analysis</strong></p>
+<div class="qa">
+<p><span class="qa-t">The likelihood fits the data</span></p>
+<p><strong>What it means:</strong> The model for the data matches how the data were produced. Here: each student either sought help or not, with some chance (a binomial model).</p>
+<p><strong>Why it matters:</strong> Bayes’ rule is only as good as the model inside it. The wrong model gives a confident wrong answer.</p>
+<p><strong>Check it in R:</strong></p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>sought_help)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+  0   1 
+385 179 </code></pre>
+<p><strong>What we found:</strong> Yes/no outcomes, so the binomial model fits.</p>
+<p><strong>If it fails:</strong> Choose a model that matches the data (for example, a normal model for scores).</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">Independence: each student’s answer stands alone</span></p>
+<p><strong>What it means:</strong> No student’s answer affects another’s. One row per student, and no hidden groups of people who are alike.</p>
+<p><strong>Why it matters:</strong> Every test counts each row as a brand-new piece of information. If schoolmates copy each other’s answers, you have less real information than the test thinks, so the p-value comes out too small. It’s like asking 30 friends at the same party whether the party is fun: that’s closer to one opinion than to 30.</p>
+<p><strong>Check it in R:</strong></p>
+<p>No test can prove independence. You check the <strong>design</strong>: how were students chosen and grouped?</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">unique</span>(survey<span class="sc">$</span>school_id))                 <span class="co"># how many schools</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 20</code></pre>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>condition, survey<span class="sc">$</span>school_id)[, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>]  <span class="co"># first 4 schools</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>         
+          S01 S02 S03 S04
+  control  30  30   0  30
+  CRMHL     0   0  30   0</code></pre>
+<p><strong>What we found:</strong> 600 students sit in 20 schools of 30, and <strong>whole schools</strong> got the program. Schoolmates are a little alike (about 5% of the spread in stigma is between schools). So independence is <strong>bent</strong>, not broken: the p-value here is a bit too optimistic.</p>
+<p><strong>If it fails:</strong> Use a <strong>multilevel model</strong> that knows students are grouped in schools (Chapter 20). It gives honest, wider uncertainty.</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">A sensible prior, checked for sensitivity</span></p>
+<p><strong>What it means:</strong> The prior (your belief before the data) is reasonable, and the conclusion doesn’t hinge on it.</p>
+<p><strong>Why it matters:</strong> With little data, the prior can steer the answer. A <strong>sensitivity check</strong> tries different priors to make sure the data, not the prior, are talking.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Compare the posterior mean for control schools under a flat prior and an “about 40%” prior:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">flat    =</span> (<span class="dv">1</span> <span class="sc">+</span> <span class="fu">sum</span>(ctl)) <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">+</span> <span class="fu">length</span>(ctl)),</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">earlier =</span> (<span class="dv">8</span> <span class="sc">+</span> <span class="fu">sum</span>(ctl)) <span class="sc">/</span> (<span class="dv">20</span> <span class="sc">+</span> <span class="fu">length</span>(ctl)))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>     flat   earlier 
+0.2473498 0.2558140 </code></pre>
+<p><strong>What we found:</strong> Both priors give nearly the same answer (about 25% vs 26%): with 280 students, the data dominate.</p>
+<p><strong>If it fails:</strong> Report results under several priors and explain the differences.</p>
+</div>
+<div class="qverdict">
+<p><strong>Verdict:</strong> the Bayesian results are trustworthy, with the usual caveat about school clustering.</p>
+</div>
+</div>
+<!--/ASSUME-->
 <div class="qstep">
 <p>Now you can say things a p-value can’t:</p>
 <ul>
@@ -498,10 +547,10 @@ Don’t trust it yet: the chains haven’t converged. Run more iterations, use a
 </div>
 </details>
 <h2 id="do-it-in-r"><span class="secno">22.7</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>p_ctl <span class="ot">&lt;-</span> <span class="fu">rbeta</span>(<span class="dv">20000</span>, <span class="dv">1</span> <span class="sc">+</span> <span class="fu">sum</span>(ctl), <span class="dv">1</span> <span class="sc">+</span> <span class="fu">length</span>(ctl) <span class="sc">-</span> <span class="fu">sum</span>(ctl))</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>p_trt <span class="ot">&lt;-</span> <span class="fu">rbeta</span>(<span class="dv">20000</span>, <span class="dv">1</span> <span class="sc">+</span> <span class="fu">sum</span>(trt), <span class="dv">1</span> <span class="sc">+</span> <span class="fu">length</span>(trt) <span class="sc">-</span> <span class="fu">sum</span>(trt))</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>delta <span class="ot">&lt;-</span> p_trt <span class="sc">-</span> p_ctl</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">mean_diff =</span> <span class="fu">mean</span>(delta), <span class="fu">quantile</span>(delta, <span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.975</span>)), <span class="at">prob_higher =</span> <span class="fu">mean</span>(delta <span class="sc">&gt;</span> <span class="dv">0</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>p_ctl <span class="ot">&lt;-</span> <span class="fu">rbeta</span>(<span class="dv">20000</span>, <span class="dv">1</span> <span class="sc">+</span> <span class="fu">sum</span>(ctl), <span class="dv">1</span> <span class="sc">+</span> <span class="fu">length</span>(ctl) <span class="sc">-</span> <span class="fu">sum</span>(ctl))</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>p_trt <span class="ot">&lt;-</span> <span class="fu">rbeta</span>(<span class="dv">20000</span>, <span class="dv">1</span> <span class="sc">+</span> <span class="fu">sum</span>(trt), <span class="dv">1</span> <span class="sc">+</span> <span class="fu">length</span>(trt) <span class="sc">-</span> <span class="fu">sum</span>(trt))</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>delta <span class="ot">&lt;-</span> p_trt <span class="sc">-</span> p_ctl</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">mean_diff =</span> <span class="fu">mean</span>(delta), <span class="fu">quantile</span>(delta, <span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.975</span>)), <span class="at">prob_higher =</span> <span class="fu">mean</span>(delta <span class="sc">&gt;</span> <span class="dv">0</span>))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>  mean_diff        2.5%       97.5% prob_higher 
   0.1415707   0.0671519   0.2165796   0.9999000 </code></pre>
 <div class="box code">

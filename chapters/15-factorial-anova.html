@@ -437,18 +437,90 @@ The condition × time interaction: did the groups change differently over time?
 </details>
 <h2 id="page-7-assumptions-and-follow-ups"><span class="secno">15.7</span> Page 7: Assumptions and follow-ups<a class="hlink" href="#page-7-assumptions-and-follow-ups" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
-<div class="qstep">
-<p><strong>Sphericity</strong>: repeated-measures ANOVA assumes the differences between every pair of time points have similar spread. <code>afex</code> checks it and applies the <strong>Greenhouse–Geisser</strong> correction automatically (that’s why its df (degrees of freedom) have decimals).</p>
+<!--ASSUME-->
+<div class="qassume">
+<p><strong>✅ Check the assumptions: factorial and repeated-measures ANOVA</strong></p>
+<div class="qa">
+<p><span class="qa-t">Independence: each student’s answer stands alone</span></p>
+<p><strong>What it means:</strong> No student’s answer affects another’s. One row per student, and no hidden groups of people who are alike.</p>
+<p><strong>Why it matters:</strong> Every test counts each row as a brand-new piece of information. If schoolmates copy each other’s answers, you have less real information than the test thinks, so the p-value comes out too small. It’s like asking 30 friends at the same party whether the party is fun: that’s closer to one opinion than to 30.</p>
+<p><strong>Check it in R:</strong></p>
+<p>No test can prove independence. You check the <strong>design</strong>: how were students chosen and grouped?</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">unique</span>(survey<span class="sc">$</span>school_id))                 <span class="co"># how many schools</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 20</code></pre>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>condition, survey<span class="sc">$</span>school_id)[, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>]  <span class="co"># first 4 schools</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>         
+          S01 S02 S03 S04
+  control  30  30   0  30
+  CRMHL     0   0  30   0</code></pre>
+<p><strong>What we found:</strong> 600 students sit in 20 schools of 30, and <strong>whole schools</strong> got the program. Schoolmates are a little alike (about 5% of the spread in stigma is between schools). So independence is <strong>bent</strong>, not broken: the p-value here is a bit too optimistic.</p>
+<p><strong>If it fails:</strong> Use a <strong>multilevel model</strong> that knows students are grouped in schools (Chapter 20). It gives honest, wider uncertainty.</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">Roughly normal residuals</span></p>
+<p><strong>What it means:</strong> Each student’s distance from their cell’s mean piles up in a rough bell shape.</p>
+<p><strong>Why it matters:</strong> The F-test p-values assume it; with 120+ students per cell the central limit theorem protects you.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Q-Q plot of the two-way ANOVA’s residuals:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">data.frame</span>(<span class="at">r =</span> <span class="fu">resid</span>(fit)), <span class="fu">aes</span>(<span class="at">sample =</span> r)) <span class="sc">+</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_qq</span>(<span class="at">alpha =</span> <span class="fl">0.3</span>) <span class="sc">+</span> <span class="fu">stat_qq_line</span>(<span class="at">colour =</span> <span class="st">&quot;red&quot;</span>)</span></code></pre></div>
+<p><img loading="lazy" src="../figures/ch15-a15b-1.png" /></p>
+<p><strong>What we found:</strong> Close to the line.</p>
+<p><strong>If it fails:</strong> Use a rank-based or bootstrap approach.</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">Equal spreads in every cell (homogeneity of variance)</span></p>
+<p><strong>What it means:</strong> All four condition × generation cells have similar spreads. Unequal spreads are <strong>heteroscedasticity</strong>.</p>
+<p><strong>Why it matters:</strong> The F-test uses one pooled spread. Very unequal spreads, especially with unequal cell sizes, can create false alarms.</p>
+<p><strong>Check it in R:</strong></p>
+<p><strong>Levene’s test</strong> across the four cells:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">leveneTest</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg, <span class="at">data =</span> survey)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>Levene&#39;s Test for Homogeneity of Variance (center = median)
+       Df F value Pr(&gt;F)
+group   3  1.0708  0.361
+      531               </code></pre>
+<p><strong>What we found:</strong> Levene’s p-value is .36: no evidence of unequal spreads.</p>
+<p><strong>If it fails:</strong> Use robust standard errors in a regression version of the model.</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">Unequal cell sizes are handled</span></p>
+<p><strong>What it means:</strong> Cells hold different numbers of students (here 120 to 180).</p>
+<p><strong>Why it matters:</strong> With unequal cells, the order of the factors changes the usual (Type I) results.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Count the students in each cell:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>condition, survey<span class="sc">$</span>fg)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>         
+          continuing-gen first-gen
+  control            152       148
+  CRMHL              120       180</code></pre>
+<p><strong>What we found:</strong> Unequal, so we used <strong>Type II</strong> sums of squares (<code>car::Anova(..., type = 2)</code>), which don’t depend on order.</p>
+<p><strong>If it fails:</strong> Use Type II (or Type III with proper contrasts).</p>
+</div>
+<div class="qa">
+<p><span class="qa-t">Sphericity (repeated measures only)</span></p>
+<p><strong>What it means:</strong> With three or more time points, the changes between every pair of times (before→after, after→6 months, before→6 months) have similar spreads.</p>
+<p><strong>Why it matters:</strong> If some changes are much more variable than others, the F-test acts as if it had more information than it does, and raises false alarms. Like a ruler whose markings are evenly spaced on one end and stretched on the other.</p>
+<p><strong>Check it in R:</strong></p>
+<p><strong>Mauchly’s test</strong> checks it (p below .05 = sphericity broken):</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(rm_fit)<span class="sc">$</span>sphericity.tests</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>               Test statistic    p-value
+time                   0.4319 5.5934e-95
+condition:time         0.4319 5.5934e-95</code></pre>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(rm_fit)<span class="sc">$</span>pval.adjustments[, <span class="fu">c</span>(<span class="st">&quot;GG eps&quot;</span>, <span class="st">&quot;Pr(&gt;F[GG])&quot;</span>)]</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>                  GG eps   Pr(&gt;F[GG])
+time           0.6377162 6.710629e-14
+condition:time 0.6377162 2.715268e-06</code></pre>
+<p><strong>What we found:</strong> <strong>Broken!</strong> Mauchly’s test is clearly significant. So we use the <strong>Greenhouse–Geisser</strong> correction (“GG eps” of about 0.64 shrinks the degrees of freedom). Even after the correction, both the time effect and the condition × time interaction stay clearly significant.</p>
+<p><strong>If it fails:</strong> Report the Greenhouse–Geisser-corrected results (afex does this automatically), or use a multilevel model, which doesn’t assume sphericity.</p>
+</div>
+<div class="qverdict">
+<p><strong>Verdict:</strong> the two-way ANOVA’s assumptions hold. Sphericity failed for the repeated-measures ANOVA, so we report the corrected results, and the conclusion still stands.</p>
+</div>
 </div>
 <div class="qstep">
 <p><strong>Follow-ups</strong>: compare time points <strong>within each condition</strong>, with a correction for several tests: <code>pairs(emmeans(rm_fit, ~ time | condition), adjust = "holm")</code>.</p>
 </div>
-<div class="qstep">
-<p><strong>When assumptions fail</strong> (small samples, strong skew), the rank-based <strong>Friedman test</strong> handles one within-subjects factor.</p>
-</div>
-<div class="qnote">
-<p><strong>Plus the usual:</strong> independent students (but schools are clusters, Chapter 20) and roughly normal residuals.</p>
-</div>
+<!--/ASSUME-->
 <div class="qsolved">
 <p><strong>Problem solved:</strong> the program helped first-generation students just as much as continuing-generation students (no interaction), and its effect on stigma lasted: still lower six months later. The sphericity correction was applied, so the conclusion is trustworthy.</p>
 </div>
@@ -466,8 +538,8 @@ It applied the Greenhouse–Geisser correction for sphericity, which shrinks the
 </div>
 </details>
 <h2 id="do-it-in-r"><span class="secno">15.8</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">aov</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg, <span class="at">data =</span> survey)</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)</span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">aov</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg, <span class="at">data =</span> survey)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>              Df Sum Sq Mean Sq F value   Pr(&gt;F)    
 condition      1   47.2   47.19  29.754 7.53e-08 ***
 fg             1    4.7    4.73   2.985   0.0846 .  
@@ -477,7 +549,7 @@ Residuals    531  842.1    1.59
 Signif. codes:  
 0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
 65 observations deleted due to missingness</code></pre>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">Anova</span>(<span class="fu">lm</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg, <span class="at">data =</span> survey), <span class="at">type =</span> <span class="dv">2</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">Anova</span>(<span class="fu">lm</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg, <span class="at">data =</span> survey), <span class="at">type =</span> <span class="dv">2</span>)</span></code></pre></div>
 <pre class="output warn"><code>Warning in printHypothesis(L, rhs, names(b)): one or more coefficients in the hypothesis include
      arithmetic operators in their names;
   the printed representation of the hypothesis will be omitted</code></pre>
@@ -498,10 +570,10 @@ Residuals    842.10 531
 ---
 Signif. codes:  
 0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>rm_fit <span class="ot">&lt;-</span> afex<span class="sc">::</span><span class="fu">aov_ez</span>(<span class="at">id =</span> <span class="st">&quot;student_id&quot;</span>, <span class="at">dv =</span> <span class="st">&quot;stigma&quot;</span>, <span class="at">data =</span> long,</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>                       <span class="at">within =</span> <span class="st">&quot;time&quot;</span>, <span class="at">between =</span> <span class="st">&quot;condition&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>rm_fit <span class="ot">&lt;-</span> afex<span class="sc">::</span><span class="fu">aov_ez</span>(<span class="at">id =</span> <span class="st">&quot;student_id&quot;</span>, <span class="at">dv =</span> <span class="st">&quot;stigma&quot;</span>, <span class="at">data =</span> long,</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>                       <span class="at">within =</span> <span class="st">&quot;time&quot;</span>, <span class="at">between =</span> <span class="st">&quot;condition&quot;</span>)</span></code></pre></div>
 <pre class="output msg"><code>Contrasts set to contr.sum for the following variables: condition</code></pre>
-<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>rm_fit</span></code></pre></div>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>rm_fit</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>Anova Table (Type 3 tests)
 
 Response: stigma
@@ -524,7 +596,7 @@ Sphericity correction method: GG </code></pre>
 </div>
 <h2 id="reading-the-output-and-writing-it-in-apa-7"><span class="secno">15.9</span> Reading the output and writing it in APA 7<a class="hlink" href="#reading-the-output-and-writing-it-in-apa-7" aria-label="Link to this section">#</a></h2>
 <h3 id="reading-a-two-way-anova-table"><span class="secno">15.9.1</span> Reading a two-way ANOVA table<a class="hlink" href="#reading-a-two-way-anova-table" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)</span></code></pre></div>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>              Df Sum Sq Mean Sq F value   Pr(&gt;F)    
 condition      1   47.2   47.19  29.754 7.53e-08 ***
 fg             1    4.7    4.73   2.985   0.0846 .  
@@ -541,7 +613,7 @@ Signif. codes:
 </div>
 <p>APA describes a factorial design by listing each factor’s number of levels with “×” (a multiplication sign, not the letter x), followed by the factor names in parentheses.</p>
 <h3 id="reading-afex-mixed-anova-output"><span class="secno">15.9.2</span> Reading <code>afex</code> mixed-ANOVA output<a class="hlink" href="#reading-afex-mixed-anova-output" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>rm_fit</span></code></pre></div>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>rm_fit</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>Anova Table (Type 3 tests)
 
 Response: stigma

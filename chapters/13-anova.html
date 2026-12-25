@@ -452,18 +452,62 @@ No: the interval includes 0.
 </details>
 <h2 id="page-7-check-the-assumptions"><span class="secno">13.7</span> Page 7: Check the assumptions<a class="hlink" href="#page-7-check-the-assumptions" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
-<div class="qstep">
-<p><strong>Independent observations</strong>, as always (the most important).</p>
+<!--ASSUME-->
+<div class="qassume">
+<p><strong>✅ Check the assumptions: one-way ANOVA</strong></p>
+<div class="qa">
+<p><span class="qa-t">Independence: each student’s answer stands alone</span></p>
+<p><strong>What it means:</strong> No student’s answer affects another’s. One row per student, and no hidden groups of people who are alike.</p>
+<p><strong>Why it matters:</strong> Every test counts each row as a brand-new piece of information. If schoolmates copy each other’s answers, you have less real information than the test thinks, so the p-value comes out too small. It’s like asking 30 friends at the same party whether the party is fun: that’s closer to one opinion than to 30.</p>
+<p><strong>Check it in R:</strong></p>
+<p>No test can prove independence. You check the <strong>design</strong>: how were students chosen and grouped?</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(<span class="fu">unique</span>(survey<span class="sc">$</span>school_id))                 <span class="co"># how many schools</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 20</code></pre>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>condition, survey<span class="sc">$</span>school_id)[, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>]  <span class="co"># first 4 schools</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>         
+          S01 S02 S03 S04
+  control  30  30   0  30
+  CRMHL     0   0  30   0</code></pre>
+<p><strong>What we found:</strong> 600 students sit in 20 schools of 30, and <strong>whole schools</strong> got the program. Schoolmates are a little alike (about 5% of the spread in stigma is between schools). So independence is <strong>bent</strong>, not broken: the p-value here is a bit too optimistic.</p>
+<p><strong>If it fails:</strong> Use a <strong>multilevel model</strong> that knows students are grouped in schools (Chapter 20). It gives honest, wider uncertainty.</p>
 </div>
-<div class="qstep">
-<p><strong>Roughly normal residuals</strong> (each person’s distance from their group mean). With decent group sizes, the central limit theorem helps.</p>
+<div class="qa">
+<p><span class="qa-t">Roughly normal residuals</span></p>
+<p><strong>What it means:</strong> A <strong>residual</strong> is each student’s distance from their own group’s mean. Those distances should pile up in a rough bell shape.</p>
+<p><strong>Why it matters:</strong> The F-test p-value assumes bell-shaped residuals. With groups of 100+ students the central limit theorem protects you, like training wheels you barely need.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Q-Q plot of the residuals:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">aov</span>(help_intent <span class="sc">~</span> group, <span class="at">data =</span> survey)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">data.frame</span>(<span class="at">r =</span> <span class="fu">resid</span>(fit)), <span class="fu">aes</span>(<span class="at">sample =</span> r)) <span class="sc">+</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_qq</span>(<span class="at">alpha =</span> <span class="fl">0.3</span>) <span class="sc">+</span> <span class="fu">stat_qq_line</span>(<span class="at">colour =</span> <span class="st">&quot;red&quot;</span>)</span></code></pre></div>
+<p><img loading="lazy" src="../figures/ch13-a13b-1.png" /></p>
+<p><strong>What we found:</strong> The dots follow the line (the steps come from the 1–7 scale), and every group has 105–158 students.</p>
+<p><strong>If it fails:</strong> For small, skewed groups use <strong>Kruskal–Wallis</strong>, <code>kruskal.test()</code>, which uses ranks.</p>
 </div>
-<div class="qstep">
-<p><strong>Similar spreads</strong> in every group. Rule of thumb: the largest SD under about twice the smallest. Ours: 1.27, 1.30, 1.28, 1.20. Fine.</p>
+<div class="qa">
+<p><span class="qa-t">Equal spreads in every group (homogeneity of variance)</span></p>
+<p><strong>What it means:</strong> Each group has about the same spread. Unequal spreads are <strong>heteroscedasticity</strong>.</p>
+<p><strong>Why it matters:</strong> ANOVA’s “spread inside the groups” is one pooled number. If one group is far more spread out, that number misrepresents everyone, and the F-test can raise false alarms, especially when group sizes differ.</p>
+<p><strong>Check it in R:</strong></p>
+<p>Compare the SDs (largest under twice the smallest) and run <strong>Levene’s test</strong>:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tapply</span>(survey<span class="sc">$</span>help_intent, survey<span class="sc">$</span>group, sd, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>control, continuing-gen      control, first-gen 
+               1.270131                1.301908 
+  CRMHL, continuing-gen        CRMHL, first-gen 
+               1.278521                1.197585 </code></pre>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">leveneTest</span>(help_intent <span class="sc">~</span> group, <span class="at">data =</span> survey)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>Levene&#39;s Test for Homogeneity of Variance (center = median)
+       Df F value Pr(&gt;F)
+group   3  1.0708  0.361
+      531               </code></pre>
+<p><strong>What we found:</strong> The SDs are similar, and Levene’s p-value is .36: no evidence of unequal spreads.</p>
+<p><strong>If it fails:</strong> Use <strong>Welch’s ANOVA</strong>, <code>oneway.test(help_intent ~ group, data = survey)</code>, and the Games–Howell follow-up instead of Tukey.</p>
 </div>
-<div class="qnote">
-<p><strong>When they fail:</strong> very unequal spreads → <strong>Welch’s ANOVA</strong>, <code>oneway.test()</code>. Strong skew in small groups → <strong>Kruskal–Wallis</strong>, <code>kruskal.test()</code>, which uses ranks.</p>
+<div class="qverdict">
+<p><strong>Verdict:</strong> all ANOVA assumptions hold, apart from the usual school clustering.</p>
 </div>
+</div>
+<!--/ASSUME-->
 <div class="qback">
 <p>The four groups’ SDs are similar, so the ANOVA assumptions hold.</p>
 </div>
@@ -507,8 +551,8 @@ F (the F-test value) = 3² = 9.
 </div>
 </details>
 <h2 id="do-it-in-r"><span class="secno">13.9</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">aov</span>(help_intent <span class="sc">~</span> group, <span class="at">data =</span> survey)</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)</span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">aov</span>(help_intent <span class="sc">~</span> group, <span class="at">data =</span> survey)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>             Df Sum Sq Mean Sq F value   Pr(&gt;F)    
 group         3   52.7  17.583   11.09 4.54e-07 ***
 Residuals   531  842.1   1.586                     
@@ -516,7 +560,7 @@ Residuals   531  842.1   1.586
 Signif. codes:  
 0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
 65 observations deleted due to missingness</code></pre>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">TukeyHSD</span>(fit)</span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">TukeyHSD</span>(fit)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>  Tukey multiple comparisons of means
     95% family-wise confidence level
 
@@ -551,7 +595,7 @@ CRMHL, first-gen-control, continuing-gen      0.0000016
 CRMHL, continuing-gen-control, first-gen      0.0674617
 CRMHL, first-gen-control, first-gen           0.0031193
 CRMHL, first-gen-CRMHL, continuing-gen        0.9052147</code></pre>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">oneway.test</span>(help_intent <span class="sc">~</span> group, <span class="at">data =</span> survey)</span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">oneway.test</span>(help_intent <span class="sc">~</span> group, <span class="at">data =</span> survey)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     One-way analysis of means (not assuming equal
     variances)
@@ -569,7 +613,7 @@ p-value = 5.357e-07</code></pre>
 </div>
 <h2 id="reading-the-output-and-writing-it-in-apa-7"><span class="secno">13.10</span> Reading the output and writing it in APA 7<a class="hlink" href="#reading-the-output-and-writing-it-in-apa-7" aria-label="Link to this section">#</a></h2>
 <h3 id="reading-the-anova-table"><span class="secno">13.10.1</span> Reading the ANOVA table<a class="hlink" href="#reading-the-anova-table" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">aov</span>(help_intent <span class="sc">~</span> group, <span class="at">data =</span> survey))</span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">aov</span>(help_intent <span class="sc">~</span> group, <span class="at">data =</span> survey))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>             Df Sum Sq Mean Sq F value   Pr(&gt;F)    
 group         3   52.7  17.583   11.09 4.54e-07 ***
 Residuals   531  842.1   1.586                     
@@ -635,7 +679,7 @@ Signif. codes:
 </table>
 <p>R doesn’t print η². Compute it from the sums of squares, as earlier in this chapter: between ÷ total.</p>
 <h3 id="reading-tukeys-hsd"><span class="secno">13.10.2</span> Reading Tukey’s HSD<a class="hlink" href="#reading-tukeys-hsd" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">TukeyHSD</span>(<span class="fu">aov</span>(help_intent <span class="sc">~</span> group, <span class="at">data =</span> survey))</span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">TukeyHSD</span>(<span class="fu">aov</span>(help_intent <span class="sc">~</span> group, <span class="at">data =</span> survey))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>  Tukey multiple comparisons of means
     95% family-wise confidence level
 

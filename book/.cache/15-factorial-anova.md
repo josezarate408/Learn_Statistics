@@ -22,6 +22,7 @@ Chapter 14 read one predictor at a time. Now: what if the effect of one factor d
 
 
 
+
 ::: {.qproblem}
 **Does the CRMHL program work equally well for first-generation students, and do its effects last over time?** Both are "it depends" questions.
 :::
@@ -360,22 +361,205 @@ Last page: the assumptions and follow-ups for repeated measures.
 ## Page 7: Assumptions and follow-ups
 
 :::: {.qpage}
-::: {.qstep}
-**Sphericity**: repeated-measures ANOVA assumes the differences between every pair of time points have similar spread. `afex` checks it and applies the **Greenhouse–Geisser** correction automatically (that's why its df (degrees of freedom) have decimals).
+<!--ASSUME-->
+::: {.qassume}
+**✅ Check the assumptions: factorial and repeated-measures ANOVA**
+
+::: {.qa}
+[Independence: each student's answer stands alone]{.qa-t}
+
+**What it means:** No student's answer affects another's. One row per student, and no hidden groups of people who are alike.
+
+**Why it matters:** Every test counts each row as a brand-new piece of information. If schoolmates copy each other's answers, you have less real information than the test thinks, so the p-value comes out too small. It's like asking 30 friends at the same party whether the party is fun: that's closer to one opinion than to 30.
+
+**Check it in R:**
+
+No test can prove independence. You check the **design**: how were students chosen and grouped?
+
+
+
+```{.r}
+length(unique(survey$school_id))                 # how many schools
+```
+
+
+
+```{.output}
+[1] 20
+```
+
+
+
+```{.r}
+table(survey$condition, survey$school_id)[, 1:4]  # first 4 schools
+```
+
+
+
+```{.output}
+         
+          S01 S02 S03 S04
+  control  30  30   0  30
+  CRMHL     0   0  30   0
+```
+
+
+
+**What we found:** 600 students sit in 20 schools of 30, and **whole schools** got the program. Schoolmates are a little alike (about 5% of the spread in stigma is between schools). So independence is **bent**, not broken: the p-value here is a bit too optimistic. 
+
+**If it fails:** Use a **multilevel model** that knows students are grouped in schools (Chapter 20). It gives honest, wider uncertainty.
+:::
+
+::: {.qa}
+[Roughly normal residuals]{.qa-t}
+
+**What it means:** Each student's distance from their cell's mean piles up in a rough bell shape.
+
+**Why it matters:** The F-test p-values assume it; with 120+ students per cell the central limit theorem protects you.
+
+**Check it in R:**
+
+Q-Q plot of the two-way ANOVA's residuals:
+
+
+
+```{.r}
+ggplot(data.frame(r = resid(fit)), aes(sample = r)) +
+  stat_qq(alpha = 0.3) + stat_qq_line(colour = "red")
+```
+
+
+
+![](figures/ch15-a15b-1.png)
+
+
+
+**What we found:** Close to the line.
+
+**If it fails:** Use a rank-based or bootstrap approach.
+:::
+
+::: {.qa}
+[Equal spreads in every cell (homogeneity of variance)]{.qa-t}
+
+**What it means:** All four condition × generation cells have similar spreads. Unequal spreads are **heteroscedasticity**.
+
+**Why it matters:** The F-test uses one pooled spread. Very unequal spreads, especially with unequal cell sizes, can create false alarms.
+
+**Check it in R:**
+
+**Levene's test** across the four cells:
+
+
+
+```{.r}
+car::leveneTest(help_intent ~ condition * fg, data = survey)
+```
+
+
+
+```{.output}
+Levene's Test for Homogeneity of Variance (center = median)
+       Df F value Pr(>F)
+group   3  1.0708  0.361
+      531               
+```
+
+
+
+**What we found:** Levene's p-value is .36: no evidence of unequal spreads.
+
+**If it fails:** Use robust standard errors in a regression version of the model.
+:::
+
+::: {.qa}
+[Unequal cell sizes are handled]{.qa-t}
+
+**What it means:** Cells hold different numbers of students (here 120 to 180).
+
+**Why it matters:** With unequal cells, the order of the factors changes the usual (Type I) results.
+
+**Check it in R:**
+
+Count the students in each cell:
+
+
+
+```{.r}
+table(survey$condition, survey$fg)
+```
+
+
+
+```{.output}
+         
+          continuing-gen first-gen
+  control            152       148
+  CRMHL              120       180
+```
+
+
+
+**What we found:** Unequal, so we used **Type II** sums of squares (`car::Anova(..., type = 2)`), which don't depend on order.
+
+**If it fails:** Use Type II (or Type III with proper contrasts).
+:::
+
+::: {.qa}
+[Sphericity (repeated measures only)]{.qa-t}
+
+**What it means:** With three or more time points, the changes between every pair of times (before→after, after→6 months, before→6 months) have similar spreads.
+
+**Why it matters:** If some changes are much more variable than others, the F-test acts as if it had more information than it does, and raises false alarms. Like a ruler whose markings are evenly spaced on one end and stretched on the other.
+
+**Check it in R:**
+
+**Mauchly's test** checks it (p below .05 = sphericity broken):
+
+
+
+```{.r}
+summary(rm_fit)$sphericity.tests
+```
+
+
+
+```{.output}
+               Test statistic    p-value
+time                   0.4319 5.5934e-95
+condition:time         0.4319 5.5934e-95
+```
+
+
+
+```{.r}
+summary(rm_fit)$pval.adjustments[, c("GG eps", "Pr(>F[GG])")]
+```
+
+
+
+```{.output}
+                  GG eps   Pr(>F[GG])
+time           0.6377162 6.710629e-14
+condition:time 0.6377162 2.715268e-06
+```
+
+
+
+**What we found:** **Broken!** Mauchly's test is clearly significant. So we use the **Greenhouse–Geisser** correction ("GG eps" of about 0.64 shrinks the degrees of freedom). Even after the correction, both the time effect and the condition × time interaction stay clearly significant.
+
+**If it fails:** Report the Greenhouse–Geisser-corrected results (afex does this automatically), or use a multilevel model, which doesn't assume sphericity.
+:::
+
+::: {.qverdict}
+**Verdict:** the two-way ANOVA's assumptions hold. Sphericity failed for the repeated-measures ANOVA, so we report the corrected results, and the conclusion still stands.
+:::
 :::
 
 ::: {.qstep}
 **Follow-ups**: compare time points **within each condition**, with a correction for several tests: `pairs(emmeans(rm_fit, ~ time | condition), adjust = "holm")`.
 :::
-
-::: {.qstep}
-**When assumptions fail** (small samples, strong skew), the rank-based **Friedman test** handles one within-subjects factor.
-:::
-
-::: {.qnote}
-**Plus the usual:** independent students (but schools are clusters, Chapter 20) and roughly normal residuals.
-:::
-
+<!--/ASSUME-->
 
 
 ::: {.qsolved}

@@ -30,6 +30,7 @@ Chapter 9 built intervals for the truth. Now we ask the yes/no question every st
 
 
 
+
 ::: {.qproblem}
 At the end of the year, CRMHL students' stigma was 0.42 points lower than control students'. **Was that a real program effect, or could luck alone produce a gap that big?**
 :::
@@ -222,6 +223,152 @@ mean in group control   mean in group CRMHL
 | How much do things predict a yes/no outcome? | yes/no | **logistic regression** (Ch 16) |
 | Students grouped in schools? | any | **multilevel model** (Ch 20) |
 :::
+
+<!--ASSUME-->
+::: {.qassume}
+**✅ Check the assumptions: independent-samples t-test**
+
+::: {.qa}
+[Independence: each student's answer stands alone]{.qa-t}
+
+**What it means:** No student's answer affects another's. One row per student, and no hidden groups of people who are alike.
+
+**Why it matters:** Every test counts each row as a brand-new piece of information. If schoolmates copy each other's answers, you have less real information than the test thinks, so the p-value comes out too small. It's like asking 30 friends at the same party whether the party is fun: that's closer to one opinion than to 30.
+
+**Check it in R:**
+
+No test can prove independence. You check the **design**: how were students chosen and grouped?
+
+
+
+```{.r}
+length(unique(survey$school_id))                 # how many schools
+```
+
+
+
+```{.output}
+[1] 20
+```
+
+
+
+```{.r}
+table(survey$condition, survey$school_id)[, 1:4]  # first 4 schools
+```
+
+
+
+```{.output}
+         
+          S01 S02 S03 S04
+  control  30  30   0  30
+  CRMHL     0   0  30   0
+```
+
+
+
+**What we found:** 600 students sit in 20 schools of 30, and **whole schools** got the program. Schoolmates are a little alike (about 5% of the spread in stigma is between schools). So independence is **bent**, not broken: the p-value here is a bit too optimistic. Chapter 20 fixes this, and the program effect still holds.
+
+**If it fails:** Use a **multilevel model** that knows students are grouped in schools (Chapter 20). It gives honest, wider uncertainty.
+:::
+
+::: {.qa}
+[Roughly normal scores in each group]{.qa-t}
+
+**What it means:** Within each group, stigma scores pile up in a rough bell shape, without strong lopsidedness (skew).
+
+**Why it matters:** The p-value assumes the group averages behave like a bell curve. With large groups this happens anyway (the central limit theorem), so this matters mostly for small samples. Think of it as training wheels: essential for a 5-person study, barely needed for 280 per group.
+
+**Check it in R:**
+
+A **Q-Q plot** lines up the data against a perfect bell curve. Dots on the line = bell-shaped.
+
+
+
+```{.r}
+ggplot(dd, aes(sample = stigma_post)) + stat_qq(alpha = 0.3) +
+  stat_qq_line(colour = "red") + facet_wrap(~condition)
+```
+
+
+
+![](figures/ch10-a10b-1.png)
+
+
+
+**What we found:** The dots hug the line in both groups, and each group has about 280 students. Normality is fine.
+
+**If it fails:** With small, skewed groups, use the rank-based **Wilcoxon test** (Chapter 12).
+:::
+
+::: {.qa}
+[Equal spreads (homogeneity of variance)]{.qa-t}
+
+**What it means:** The two groups have about the same spread (SD, standard deviation). When spreads differ, statisticians call it **heteroscedasticity** ("unequal scatter").
+
+**Why it matters:** The classic Student's t-test pools the two spreads into one. If one group is much more spread out, the pooled number is wrong for both, like using one shoe size for two people.
+
+**Check it in R:**
+
+Compare the SDs (rule of thumb: the larger under twice the smaller), then run **Levene's test**, which asks "are the spreads different?":
+
+
+
+```{.r}
+tapply(dd$stigma_post, dd$condition, sd)
+```
+
+
+
+```{.output}
+  control     CRMHL 
+0.6917392 0.6932757 
+```
+
+
+
+```{.r}
+car::leveneTest(stigma_post ~ condition, data = dd)
+```
+
+
+
+```{.output}
+Levene's Test for Homogeneity of Variance (center = median)
+       Df F value Pr(>F)
+group   1  0.0574 0.8108
+      562               
+```
+
+
+
+**What we found:** SDs of 0.69 and 0.69, and Levene's p-value is .81 (no evidence of different spreads).
+
+**If it fails:** Use **Welch's t-test**, which doesn't assume equal spreads. R's `t.test()` already uses Welch by default, so you're protected either way.
+:::
+
+::: {.qa}
+[No extreme outliers]{.qa-t}
+
+**What it means:** No student is wildly far from the rest of their group.
+
+**Why it matters:** Averages are pulled by extreme values, like one billionaire raising a town's average income.
+
+**Check it in R:**
+
+Look at the Q-Q plot's ends or a boxplot (Chapter 6).
+
+**What we found:** Stigma runs from 1 to 5, so no score can be extreme.
+
+**If it fails:** Check for typos; if the values are real, use a rank-based test.
+:::
+
+::: {.qverdict}
+**Verdict:** the t-test is appropriate. Only independence is bent (school clustering), which Chapter 20 handles.
+:::
+:::
+<!--/ASSUME-->
 
 ::: {.qstep}
 Read the three key lines:
