@@ -10,6 +10,21 @@ Our 600 students aren't 600 separate draws. They come in **20 schools**, and stu
 Chapter 19 said to respect the design. Our design has students inside schools, so now we model that.
 :::
 
+::: {.qkey}
+| Word or symbol | In plain words |
+|---|---|
+| t-test | a test that compares means (one group vs a number, or two groups). It gives a *t* value and a p-value. |
+| *t* (t value) | the number a t-test produces: the difference divided by its noise (standard error). The farther from 0 (in either direction), the stronger the evidence. |
+| df (degrees of freedom) | roughly, how much independent information a test has; set by the sample size and the number of groups. You report it in APA. |
+| p-value (*p*) | how often luck alone would give a result at least this big if nothing were going on. Small (below .05) = luck is a poor explanation. |
+| SE (standard error) | how much an estimate would wobble from sample to sample: the 'noise' in signal ÷ noise. |
+| CI (confidence interval) | a range of believable values for the true effect, usually 95%. |
+| *r* (correlation) | how strongly two numbers move together, from −1 to +1. |
+| ICC (intraclass correlation) | how alike people in the same group (school) are. |
+| *b* (coefficient) | in regression, how much the prediction changes for 1 more unit of a predictor. |
+:::
+
+
 
 ## Page 1: Data in groups
 
@@ -50,7 +65,7 @@ Students are nested. Next: how alike are schoolmates?
 
 :::: {.qpage}
 ::: {.qstep}
-Each school's average stigma (with 95% CI). Schools differ from each other more than random groups of 30 would:
+Each school's average stigma (with 95% CI (confidence interval)). Schools differ from each other more than random groups of 30 would:
 
 
 
@@ -60,7 +75,7 @@ Each school's average stigma (with 95% CI). Schools differ from each other more 
 :::
 
 ::: {.qstep}
-The **intraclass correlation** (ICC) is the share of all the spread that lies **between** schools. Ours: **ICC = 0.054**: about 5% of the differences in stigma are about which school you attend.
+The **intraclass correlation** (ICC (intraclass correlation)) is the share of all the spread that lies **between** schools. Ours: **ICC (intraclass correlation) = 0.054**: about 5% of the differences in stigma are about which school you attend.
 :::
 
 ::: {.qformula}
@@ -91,7 +106,7 @@ The ICC is small. Next: why it still matters.
 ::: {.qstep}
 30 schoolmates partly **echo** each other. The **design effect** measures how much that costs:
 
-DEFF = 1 + (students per school − 1) × ICC = 1 + 29 × 0.054 = **2.58**
+DEFF = 1 + (students per school − 1) × ICC (intraclass correlation) = 1 + 29 × 0.054 = **2.58**
 :::
 
 ::: {.qformula}
@@ -123,7 +138,7 @@ Clustering costs information. Next: the model that accounts for it.
 :::
 ::::
 
-<details class="check"><summary>ICC = 0.10 with 21 students per school. What's the design effect?</summary><div>1 + 20 × 0.10 = 3: you need 3 times as many students to match independent sampling.</div></details>
+<details class="check"><summary>ICC (intraclass correlation) = 0.10 with 21 students per school. What's the design effect?</summary><div>1 + 20 × 0.10 = 3: you need 3 times as many students to match independent sampling.</div></details>
 
 ## Page 4: The multilevel model
 
@@ -210,8 +225,8 @@ conditionCRMHL   -0.424      0.092  -4.604
 |---|---|
 | (Intercept) 2.86 | A typical control school's average stigma. |
 | conditionCRMHL −0.42 | A typical CRMHL school averages 0.42 points **lower**. |
-| Std. Error 0.092 | Bigger than ordinary regression's: it counts schools honestly. |
-| t value −4.60 | Compare with a t distribution with about 18 df (20 schools − 2). |
+| Std. Error 0.092 | **Std. Error (standard error, SE):** Bigger than ordinary regression's: it counts schools honestly. |
+| t value −4.60 | **t value (the t-test value):** Compare with a t distribution with about 18 df (20 schools − 2). |
 | school_id variance 0.026 | Schools differ a little (ICC = 0.054). |
 
 **In APA 7:**
@@ -323,7 +338,7 @@ Here's what each part does:
 
 - `lmer()` (from `lme4`) fits a multilevel model. `(1 | school_id)` gives each school its own intercept.
 - `summary(m)$coefficients` shows the program effect and its (honest) standard error.
-- `VarCorr(m)` holds the between-school and within-school variances; the first divided by their total is the **ICC**.
+- `VarCorr(m)` holds the between-school and within-school variances; the first divided by their total is the **ICC (intraclass correlation)**.
 :::
 
 ## Reading the output and writing it in APA 7

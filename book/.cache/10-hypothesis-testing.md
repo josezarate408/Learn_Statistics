@@ -10,6 +10,25 @@ At the end of the year, students in schools with the mental health program repor
 Chapter 9 built intervals for the truth. Now we ask the yes/no question every study asks: is the effect real, or luck?
 :::
 
+::: {.qkey}
+| Word or symbol | In plain words |
+|---|---|
+| t-test | a test that compares means (one group vs a number, or two groups). It gives a *t* value and a p-value. |
+| *t* (t value) | the number a t-test produces: the difference divided by its noise (standard error). The farther from 0 (in either direction), the stronger the evidence. |
+| *F* (F value) | the number ANOVA and regression produce: spread between groups ÷ spread within groups. Near 1 = no difference. |
+| χ² (chi-square) | the number a chi-square test produces for counts: how far the counts you saw are from the counts you'd expect. |
+| *z* (z-score) | how many standard deviations (or standard errors) a value is from the mean or benchmark. |
+| df (degrees of freedom) | roughly, how much independent information a test has; set by the sample size and the number of groups. You report it in APA. |
+| p-value (*p*) | how often luck alone would give a result at least this big if nothing were going on. Small (below .05) = luck is a poor explanation. |
+| SE (standard error) | how much an estimate would wobble from sample to sample: the 'noise' in signal ÷ noise. |
+| CI (confidence interval) | a range of believable values for the true effect, usually 95%. |
+| *d* (Cohen's d) | an effect size: the difference between two means in standard-deviation units. 0.2 small, 0.5 medium, 0.8 large. |
+| α (alpha) | the false-alarm rate you accept, usually 0.05 (or, in Chapter 21, a reliability index). |
+| H₀ (null hypothesis) | the 'nothing is going on' starting assumption a test tries to rule out. |
+| *M* and *SD* | APA's abbreviations for mean and standard deviation. |
+:::
+
+
 
 ## Page 1: The question, and the courtroom
 
@@ -62,7 +81,7 @@ The <span class="k-yes">signal</span> is the gap we found (0.42). The <span clas
 :::
 
 ::: {.qstep}
-Divide one by the other and you get the **test statistic**: *t* = 0.42 ÷ 0.058 = **7.2**. The gap is about 7 times bigger than the noise. That's a loud, clear voice.
+Divide one by the other and you get the **test statistic**: *t* (the t-test value) = 0.42 ÷ 0.058 = **7.2**. The gap is about 7 times bigger than the noise. That's a loud, clear voice.
 :::
 
 ::: {.qformula}
@@ -78,7 +97,7 @@ $$t = \frac{\bar{x}_1 - \bar{x}_2}{SE}, \qquad SE = \sqrt{\frac{s_1^2}{n_1} + \f
 :::
 
 ::: {.qnote}
-**Reminder:** test statistic = signal ÷ noise. Most tests in this book (*t*, *z*, *F*, χ²) have this same shape.
+**Reminder:** test statistic = signal ÷ noise. Most tests in this book (*t*, *z* (the z-score), *F* (the F-test value), χ² (chi-square)) have this same shape.
 :::
 
 
@@ -87,7 +106,7 @@ A big ratio is strong evidence. Next: how big is 'big'? The p-value answers by s
 :::
 ::::
 
-<details class="check"><summary>Two studies find the same 0.4-point gap. Study A has SE 0.2, study B has SE 0.05. Which gives stronger evidence?</summary><div>Study B: t = 0.4 ÷ 0.05 = 8, versus 2 for study A. Same signal, much less noise.</div></details>
+<details class="check"><summary>Two studies find the same 0.4-point gap. Study A has SE (standard error) 0.2, study B has SE (standard error) 0.05. Which gives stronger evidence?</summary><div>Study B: t (the t-test value) = 0.4 ÷ 0.05 = 8, versus 2 for study A. Same signal, much less noise.</div></details>
 
 ## Page 3: Where the p-value comes from
 
@@ -166,9 +185,9 @@ mean in group control   mean in group CRMHL
 ::: {.qstep}
 Read the three key lines:
 
-- **t = 7.24**: signal ÷ noise. It's positive only because R subtracted control − CRMHL (control is listed first). Say the direction in words.
+- **t (the t-test value) = 7.24**: signal ÷ noise. It's positive only because R subtracted control − CRMHL (control is listed first). Say the direction in words.
 - **p-value = 1.5e-12**: tiny. Write it as *p* < .001.
-- **95% CI 0.31 to 0.54**: the range of believable gaps. It doesn't include 0.
+- **95% CI (confidence interval) 0.31 to 0.54**: the range of believable gaps. It doesn't include 0.
 :::
 
 ::: {.qread}
@@ -177,10 +196,10 @@ Read the three key lines:
 | R says | In plain English |
 |---|---|
 | means 2.86 vs 2.44 | CRMHL students ended with about 0.42 points **less** stigma on the 1–5 scale. |
-| t = 7.24 | That gap is about 7 times bigger than luck alone would make it. |
+| t = 7.24 | **t (the t-test value):** That gap is about 7 times bigger than luck alone would make it. |
 | df = 561.99 | Degrees of freedom: how much information the test had (Welch's version has decimals). |
-| p-value = 1.5e-12 | If the program did nothing, a gap this big would almost never happen. |
-| 95% CI 0.31 to 0.54 | The real gap is believably between 0.31 and 0.54 points. |
+| p-value = 1.5e-12 | **p-value:** If the program did nothing, a gap this big would almost never happen. |
+| 95% CI 0.31 to 0.54 | **95% CI (confidence interval):** The real gap is believably between 0.31 and 0.54 points. |
 
 **In APA 7:**
 
@@ -197,7 +216,7 @@ We have a p-value. Next: where do we draw the line?
 :::
 ::::
 
-<details class="check"><summary>A t-test prints t = −2.4. What can you say about direction without looking at the means?</summary><div>Only that the second group listed has the higher mean. Check which group R listed first, then say the direction in words.</div></details>
+<details class="check"><summary>A t-test prints t (the t-test value) = −2.4. What can you say about direction without looking at the means?</summary><div>Only that the second group listed has the higher mean. Check which group R listed first, then say the direction in words.</div></details>
 
 ## Page 5: Drawing the line at 0.05
 
@@ -431,7 +450,7 @@ p.adjust(c(0.001, 0.012, 0.021, 0.04, 0.30), method = "holm")
 ::: {.box .code}
 Here's what each part does:
 
-- `t.test(outcome ~ group, data = ...)` compares the outcome between two groups. Read `~` as "by." It prints *t*, df, the p-value, a 95% CI and the group means.
+- `t.test(outcome ~ group, data = ...)` compares the outcome between two groups. Read `~` as "by." It prints *t*, df (degrees of freedom), the p-value, a 95% CI (confidence interval) and the group means.
 - `power.t.test()` solves for whatever you leave out. Here `n` is missing, so it gives the students needed per group to detect a 0.5-SD effect with 80% power.
 - `p.adjust(p, method = "holm")` corrects a set of p-values for running several tests. Compare each adjusted value with 0.05.
 :::

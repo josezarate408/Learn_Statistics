@@ -10,6 +10,15 @@ Every tool so far tells you whether two things are **related**. But the question
 Chapters 10–16 found relationships. Now the big question: when does a relationship mean one thing causes another?
 :::
 
+::: {.qkey}
+| Word or symbol | In plain words |
+|---|---|
+| *t* (t value) | the number a t-test produces: the difference divided by its noise (standard error). The farther from 0 (in either direction), the stronger the evidence. |
+| SE (standard error) | how much an estimate would wobble from sample to sample: the 'noise' in signal ÷ noise. |
+| *r* (correlation) | how strongly two numbers move together, from −1 to +1. |
+:::
+
+
 
 ## Page 1: Five stories behind one correlation
 
@@ -273,7 +282,7 @@ ANCOVA     -0.3771975 0.04859210
 Here's what each part does:
 
 - `m1` estimates the program effect as a simple difference; `m2` adds the before score (ANCOVA).
-- `summary(...)$coefficients["conditionCRMHL", 1:2]` pulls the estimate and its standard error. `rbind()` stacks them so you can compare: similar estimates, smaller SE with the adjustment.
+- `summary(...)$coefficients["conditionCRMHL", 1:2]` pulls the estimate and its standard error. `rbind()` stacks them so you can compare: similar estimates, smaller SE (standard error) with the adjustment.
 - To adjust for a confounder in observational data, add it the same way: `lm(outcome ~ treatment + confounder)`.
 :::
 

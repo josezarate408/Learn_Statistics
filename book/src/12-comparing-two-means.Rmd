@@ -13,12 +13,25 @@ dw <- cohens_d(survey$help_intent, survey$condition)
 Did the program change knowledge? Do CRMHL students differ from control students? Do our students sleep enough? All three questions compare **means**, and all three are answered by a **t-test**. This chapter covers the three versions in eight illustrated pages.
 
 ::: {.qnote}
-**The whole chapter in one breath:** every t-test is **signal ÷ noise**: a difference divided by its standard error. Pick the version that matches your design, then report the **difference**, its **CI** and **Cohen's *d***.
+**The whole chapter in one breath:** every t-test is **signal ÷ noise**: a difference divided by its standard error. Pick the version that matches your design, then report the **difference**, its **CI (confidence interval)** and **Cohen's *d***.
 :::
 
 ::: {.qprev}
 Chapter 11 tested categories. Back to numbers: Chapter 12 covers the three t-tests for comparing means.
 :::
+
+::: {.qkey}
+| Word or symbol | In plain words |
+|---|---|
+| t-test | a test that compares means (one group vs a number, or two groups). It gives a *t* value and a p-value. |
+| *t* (t value) | the number a t-test produces: the difference divided by its noise (standard error). The farther from 0 (in either direction), the stronger the evidence. |
+| df (degrees of freedom) | roughly, how much independent information a test has; set by the sample size and the number of groups. You report it in APA. |
+| p-value (*p*) | how often luck alone would give a result at least this big if nothing were going on. Small (below .05) = luck is a poor explanation. |
+| CI (confidence interval) | a range of believable values for the true effect, usually 95%. |
+| *d* (Cohen's d) | an effect size: the difference between two means in standard-deviation units. 0.2 small, 0.5 medium, 0.8 large. |
+| *M* and *SD* | APA's abbreviations for mean and standard deviation. |
+:::
+
 
 
 ## Page 1: Pick the right t-test
@@ -50,7 +63,7 @@ Ask one question about your design, and it tells you which test to use:
 :::
 
 ::: {.qstep}
-All three compute the same thing: *t* = difference ÷ standard error of that difference. They differ only in **which** difference, and **how** its noise is measured.
+All three compute the same thing: *t* (the t-test value) = difference ÷ standard error of that difference. They differ only in **which** difference, and **how** its noise is measured.
 :::
 
 
@@ -97,9 +110,9 @@ $$t = \frac{\bar{x} - \mu_0}{s / \sqrt{n}}, \qquad df = n - 1$$
 | R says | In plain English |
 |---|---|
 | mean of x = `r f(ts1$estimate)` | Our students average `r f(ts1$estimate)` hours of sleep. |
-| t = `r f(ts1$statistic)` | That's `r f(abs(ts1$statistic), 0)` standard errors **below** 9 (minus = below). |
-| p-value | If students really averaged 9 hours, a sample this low would essentially never happen. |
-| 95% CI | The true average is believably `r f(ts1$conf.int[1])` to `r f(ts1$conf.int[2])` hours: well short of 9. |
+| t = `r f(ts1$statistic)` | **t (the t-test value):** That's `r f(abs(ts1$statistic), 0)` standard errors **below** 9 (minus = below). |
+| p-value | **p-value:** If students really averaged 9 hours, a sample this low would essentially never happen. |
+| 95% CI | **95% CI (confidence interval):** The true average is believably `r f(ts1$conf.int[1])` to `r f(ts1$conf.int[2])` hours: well short of 9. |
 
 **In APA 7:**
 
@@ -116,7 +129,7 @@ One group done. Next: the same people measured twice.
 :::
 ::::
 
-<details class="check"><summary>A one-sample t-test gives t = −22.4. What does the minus sign mean?</summary><div>The sample mean is below the fixed number you compared it with.</div></details>
+<details class="check"><summary>A one-sample t-test gives t (the t-test value) = −22.4. What does the minus sign mean?</summary><div>The sample mean is below the fixed number you compared it with.</div></details>
 
 ## Page 3: The same people twice (paired)
 
@@ -138,7 +151,7 @@ Because it's the **same** students, compare each student with **themselves**: wo
 :::
 
 ::: {.qstep}
-Knowledge rose by **`r f(tp$estimate, 2)` questions** on average, 95% CI [`r f(tp$conf.int[1])`, `r f(tp$conf.int[2])`], *t*(`r tp$parameter`) = `r f(tp$statistic, 1)`, *p* < .001.
+Knowledge rose by **`r f(tp$estimate, 2)` questions** on average, 95% CI (confidence interval) [`r f(tp$conf.int[1])`, `r f(tp$conf.int[2])`], *t*(`r tp$parameter`) = `r f(tp$statistic, 1)`, *p* < .001.
 :::
 
 ::: {.qformula}
@@ -158,8 +171,8 @@ $$t = \frac{\bar{d}}{s_d / \sqrt{n}}, \qquad d_i = \text{after}_i - \text{before
 | R says | In plain English |
 |---|---|
 | mean difference = `r f(tp$estimate)` | On average, students answered about `r f(tp$estimate, 1)` more questions correctly after the program. |
-| t = `r f(tp$statistic)` | That gain is `r round(tp$statistic)` times bigger than its standard error. Positive = after is higher. |
-| 95% CI | The true average gain is believably `r f(tp$conf.int[1])` to `r f(tp$conf.int[2])` questions. |
+| t = `r f(tp$statistic)` | **t (the t-test value):** That gain is `r round(tp$statistic)` times bigger than its standard error. Positive = after is higher. |
+| 95% CI | **95% CI (confidence interval):** The true average gain is believably `r f(tp$conf.int[1])` to `r f(tp$conf.int[2])` questions. |
 
 **In APA 7:**
 
@@ -194,7 +207,7 @@ ggplot(subset(survey, !is.na(help_intent)), aes(condition, help_intent, colour =
 :::
 
 ::: {.qstep}
-CRMHL students are **`r f(mi[2] - mi[1])` points** more willing. Welch's *t*(`r f(ti$parameter)`) = `r f(abs(ti$statistic))`, *p* < .001, 95% CI [`r f(-ti$conf.int[2])`, `r f(-ti$conf.int[1])`].
+CRMHL students are **`r f(mi[2] - mi[1])` points** more willing. Welch's *t*(`r f(ti$parameter)`) = `r f(abs(ti$statistic))`, *p* < .001, 95% CI (confidence interval) [`r f(-ti$conf.int[2])`, `r f(-ti$conf.int[1])`].
 :::
 
 ::: {.qformula}
@@ -214,9 +227,9 @@ $$t = \frac{\bar{x}_1 - \bar{x}_2}{\sqrt{\dfrac{s_1^2}{n_1} + \dfrac{s_2^2}{n_2}
 | R says | In plain English |
 |---|---|
 | means | CRMHL students rated their willingness `r f(mi[2] - mi[1])` points higher on the 1–7 scale. |
-| t = `r f(ti$statistic)` | Minus only because R did control − CRMHL. The gap is `r f(abs(ti$statistic), 1)` times its standard error. |
-| 95% CI `r f(ti$conf.int[1])` to `r f(ti$conf.int[2])` | Control minus CRMHL is believably that range: CRMHL is `r f(-ti$conf.int[2])` to `r f(-ti$conf.int[1])` points higher. |
-| p-value | A gap this big would almost never happen if the program made no difference. |
+| t = `r f(ti$statistic)` | **t (the t-test value):** Minus only because R did control − CRMHL. The gap is `r f(abs(ti$statistic), 1)` times its standard error. |
+| 95% CI `r f(ti$conf.int[1])` to `r f(ti$conf.int[2])` | **95% CI (confidence interval):** Control minus CRMHL is believably that range: CRMHL is `r f(-ti$conf.int[2])` to `r f(-ti$conf.int[1])` points higher. |
+| p-value | **p-value:** A gap this big would almost never happen if the program made no difference. |
 
 **In APA 7:**
 
@@ -224,7 +237,7 @@ $$t = \frac{\bar{x}_1 - \bar{x}_2}{\sqrt{\dfrac{s_1^2}{n_1} + \dfrac{s_2^2}{n_2}
 :::
 
 ::: {.qstep}
-R printed *t* = `r f(ti$statistic)` with a **minus** sign. That's only because it subtracted control − CRMHL (control is listed first). Say the direction in words.
+R printed *t* (the t-test value) = `r f(ti$statistic)` with a **minus** sign. That's only because it subtracted control − CRMHL (control is listed first). Say the direction in words.
 :::
 
 ::: {.qnote}
@@ -237,7 +250,7 @@ We know the groups differ. Next: by how much?
 :::
 ::::
 
-<details class="check"><summary>R lists control first and prints t = −5.45. Which group has the higher mean?</summary><div>CRMHL: control − CRMHL is negative, so CRMHL is higher.</div></details>
+<details class="check"><summary>R lists control first and prints t (the t-test value) = −5.45. Which group has the higher mean?</summary><div>CRMHL: control − CRMHL is negative, so CRMHL is higher.</div></details>
 
 ## Page 5: How big? Cohen's d
 
@@ -345,8 +358,8 @@ mdv <- tapply(survey$counselor_visits, survey$condition, median)
 
 | R says | In plain English |
 |---|---|
-| W = `r format(wt$statistic, big.mark = ",")` | Counts how often a control student's visits beat a CRMHL student's. Only useful for the p-value. |
-| p-value = `r rp(wt$p.value)` | `r if (wt$p.value < .05) "Visits differ between the groups more than chance would explain." else "No clear evidence that one group tends to visit more."` |
+| W = `r format(wt$statistic, big.mark = ",")` | **W (the rank-test value):** Counts how often a control student's visits beat a CRMHL student's. Only useful for the p-value. |
+| p-value = `r rp(wt$p.value)` | **p-value:** `r if (wt$p.value < .05) "Visits differ between the groups more than chance would explain." else "No clear evidence that one group tends to visit more."` |
 | medians (computed separately) | Control `r mdv[1]`, CRMHL `r mdv[2]` visits: report medians with a rank test. |
 
 **In APA 7:**

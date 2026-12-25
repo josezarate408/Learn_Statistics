@@ -10,6 +10,15 @@ A p-value only means something if the analysis was decided **before** looking at
 Chapter 17 covered bias in the data. Now the bias in us, the analysts, and how to stay honest.
 :::
 
+::: {.qkey}
+| Word or symbol | In plain words |
+|---|---|
+| p-value (*p*) | how often luck alone would give a result at least this big if nothing were going on. Small (below .05) = luck is a poor explanation. |
+| CI (confidence interval) | a range of believable values for the true effect, usually 95%. |
+| *d* (Cohen's d) | an effect size: the difference between two means in standard-deviation units. 0.2 small, 0.5 medium, 0.8 large. |
+:::
+
+
 
 ## Page 1: The garden of forking paths
 
@@ -184,7 +193,7 @@ A bathroom scale accurate to 0.01 pounds can reliably show you gained 0.05 pound
 :::
 
 ::: {.qstep}
-With 20,000 students per group, willingness of 4.50 vs 4.53 is "significant" (*p* ≈ .02) but *d* = 0.02: **meaningless**. Always ask: is it big enough to matter, and for whom?
+With 20,000 students per group, willingness of 4.50 vs 4.53 is "significant" (*p* (the p-value) ≈ .02) but *d* = 0.02: **meaningless**. Always ask: is it big enough to matter, and for whom?
 :::
 
 ::: {.qstep}
@@ -203,7 +212,7 @@ Next chapter: many tests rely on formulas with assumptions. Chapter 19 replaces 
 :::
 ::::
 
-<details class="check"><summary>Rewrite "The intervention was significant (p = .004)" given: means 3.9 vs 3.4 on a 1–5 scale, 95% CI [0.17, 0.83], d = 0.45.</summary><div>"Students in the intervention reported a stronger sense of belonging (M = 3.9) than control students (M = 3.4), a difference of 0.5 points on a 1–5 scale, 95% CI [0.17, 0.83], d = 0.45, p = .004."</div></details>
+<details class="check"><summary>Rewrite "The intervention was significant (p = .004)" given: means 3.9 vs 3.4 on a 1–5 scale, 95% CI (confidence interval) [0.17, 0.83], d = 0.45.</summary><div>"Students in the intervention reported a stronger sense of belonging (M = 3.9) than control students (M = 3.4), a difference of 0.5 points on a 1–5 scale, 95% CI (confidence interval) [0.17, 0.83], d = 0.45, p = .004."</div></details>
 
 ## Do it in R
 

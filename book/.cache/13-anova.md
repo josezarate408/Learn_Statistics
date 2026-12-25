@@ -3,12 +3,25 @@
 What if you have **more than two** groups? CRMHL vs control, crossed with first-generation vs continuing-generation, gives four groups of students. **Analysis of variance (ANOVA)** compares all their means at once. This chapter explains it in eight illustrated pages.
 
 ::: {.qnote}
-**The whole chapter in one breath:** ANOVA asks **one** question: are the group means farther apart than the spread **inside** the groups would explain? That ratio is **F**. If F is big, follow up to find **which** groups differ.
+**The whole chapter in one breath:** ANOVA asks **one** question: are the group means farther apart than the spread **inside** the groups would explain? That ratio is **F* (the F-test value)*. If F is big, follow up to find **which** groups differ.
 :::
 
 ::: {.qprev}
 Chapter 12 compared two groups. Now we compare three or more with one test: ANOVA.
 :::
+
+::: {.qkey}
+| Word or symbol | In plain words |
+|---|---|
+| t-test | a test that compares means (one group vs a number, or two groups). It gives a *t* value and a p-value. |
+| *F* (F value) | the number ANOVA and regression produce: spread between groups ÷ spread within groups. Near 1 = no difference. |
+| df (degrees of freedom) | roughly, how much independent information a test has; set by the sample size and the number of groups. You report it in APA. |
+| p-value (*p*) | how often luck alone would give a result at least this big if nothing were going on. Small (below .05) = luck is a poor explanation. |
+| CI (confidence interval) | a range of believable values for the true effect, usually 95%. |
+| η² (eta squared) | an effect size: the share of all the spread that the groups explain. |
+| H₀ (null hypothesis) | the 'nothing is going on' starting assumption a test tries to rule out. |
+:::
+
 
 
 ## Page 1: One question for many groups
@@ -91,7 +104,7 @@ The spread splits in two. Next: compare the parts with the F ratio.
 ::: {.qstep}
 Turn each sum of squares into an average (divide by its degrees of freedom) and compare them:
 
-F = between-group variance ÷ within-group variance = (32 ÷ 2) ÷ (6 ÷ 9) = 16 ÷ 0.67 = **24**
+F (the F-test value) = between-group variance ÷ within-group variance = (32 ÷ 2) ÷ (6 ÷ 9) = 16 ÷ 0.67 = **24**
 :::
 
 ::: {.qformula}
@@ -116,7 +129,7 @@ It's signal ÷ noise again. If the method didn't matter, both would be about the
 :::
 
 ::: {.qnote}
-**Reminder:** F ≈ 1 means the groups differ about as much as luck would make them. Big F = real differences somewhere.
+**Reminder:** F ≈ 1 means the groups differ about as much as luck would make them. Big F (the F-test value) = real differences somewhere.
 :::
 
 
@@ -163,9 +176,9 @@ Signif. codes:
 |---|---|
 | group row | The **between-groups** part: how far apart the four group means are. |
 | Residuals row | The **within-groups** part: how much students differ inside their own group. |
-| F value = 11.09 | The group means are 11.1 times more spread out than luck predicts. |
-| Df 3 and 531 | (4 groups − 1) and (students − 4 groups). Both go in the write-up. |
-| Pr(>F) = 4.5e-07 | At least one group's mean really differs. |
+| F value = 11.09 | **F (the F-test value):** The group means are 11.1 times more spread out than luck predicts. |
+| Df 3 and 531 | **Df (degrees of freedom):** (4 groups − 1) and (students − 4 groups). Both go in the write-up. |
+| Pr(>F) = 4.5e-07 | **p-value:** At least one group's mean really differs. |
 
 **In APA 7:**
 
@@ -217,7 +230,7 @@ Something differs, but what? Next: find which groups.
 :::
 ::::
 
-<details class="check"><summary>SS between = 32 and SS total = 38. What's η²?</summary><div>32 ÷ 38 = 0.84: the groups explain 84% of the spread.</div></details>
+<details class="check"><summary>SS between = 32 and SS total = 38. What's η² (eta squared, an effect size)?</summary><div>32 ÷ 38 = 0.84: the groups explain 84% of the spread.</div></details>
 
 ## Page 6: Which groups differ?
 
@@ -305,7 +318,7 @@ Last page: ANOVA turns out to be regression in disguise.
 
 :::: {.qpage}
 ::: {.qstep}
-With **two** groups, ANOVA and the t-test are the same test: **F = t²**. For stigma by condition, 52.4 = 7.24².
+With **two** groups, ANOVA and the t-test are the same test: **F (the F-test value) = t²**. For stigma by condition, 52.4 = 7.24².
 :::
 
 ::: {.qstep}
@@ -324,7 +337,7 @@ Next chapter: if ANOVA is regression, let's learn regression itself. Chapter 14 
 :::
 ::::
 
-<details class="check"><summary>A t-test gives t = 3. What would a one-way ANOVA on the same two groups give?</summary><div>F = 3² = 9.</div></details>
+<details class="check"><summary>A t-test gives t (the t-test value) = 3. What would a one-way ANOVA on the same two groups give?</summary><div>F (the F-test value) = 3² = 9.</div></details>
 
 ## Do it in R
 
@@ -416,7 +429,7 @@ p-value = 5.357e-07
 Here's what each part does:
 
 - `aov(outcome ~ group, data = ...)` fits a one-way ANOVA. `summary()` prints the table: the `group` row is between groups, `Residuals` is within.
-- `TukeyHSD(fit)` compares every pair of groups: `diff` is the difference, `lwr`/`upr` the 95% CI, `p adj` the adjusted p-value.
+- `TukeyHSD(fit)` compares every pair of groups: `diff` is the difference, `lwr`/`upr` the 95% CI (confidence interval), `p adj` the adjusted p-value.
 - `oneway.test()` is Welch's ANOVA for unequal spreads. `kruskal.test()` is the rank-based version.
 :::
 

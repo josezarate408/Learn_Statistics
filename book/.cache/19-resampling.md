@@ -10,6 +10,15 @@ Most tests in this book rely on formulas that assume things about the data. **Re
 Chapter 18 warned about flexible analyses. Now a sturdy, assumption-light toolkit: resampling.
 :::
 
+::: {.qkey}
+| Word or symbol | In plain words |
+|---|---|
+| t-test | a test that compares means (one group vs a number, or two groups). It gives a *t* value and a p-value. |
+| p-value (*p*) | how often luck alone would give a result at least this big if nothing were going on. Small (below .05) = luck is a poor explanation. |
+| CI (confidence interval) | a range of believable values for the true effect, usually 95%. |
+:::
+
+
 
 ## Page 1: The bootstrap: pull yourself up
 
@@ -56,7 +65,7 @@ There's no simple formula for the uncertainty of a **median**. The bootstrap doe
 :::
 
 ::: {.qstep}
-Cut off the lowest and highest 2.5%: the **95% percentile CI** is [7.8, 8.0] hours around the median of 7.9. The lumpy shape is honest: sleep was recorded to one decimal, so medians can only take a few values.
+Cut off the lowest and highest 2.5%: the **95% percentile CI (confidence interval)** is [7.8, 8.0] hours around the median of 7.9. The lumpy shape is honest: sleep was recorded to one decimal, so medians can only take a few values.
 :::
 
 ::: {.qformula}
@@ -74,7 +83,7 @@ $$\text{95\% percentile CI} = \left[\, \theta^{*}_{(2.5\%)},\ \theta^{*}_{(97.5\
 
 | R says | In plain English |
 |---|---|
-| 2.5% = 7.8, 97.5% = 8 | The true median sleep is believably between 7.8 and 8 hours. |
+| 2.5% = 7.8, 97.5% = 8 | **95% CI (confidence interval):** The true median sleep is believably between 7.8 and 8 hours. |
 
 **In APA 7:**
 
@@ -87,7 +96,7 @@ One group done. Next: a difference between groups.
 :::
 ::::
 
-<details class="check"><summary>How do you get a 95% percentile CI from 5,000 bootstrap results?</summary><div>Take the 2.5th and 97.5th percentiles: quantile(results, c(0.025, 0.975)).</div></details>
+<details class="check"><summary>How do you get a 95% percentile CI (confidence interval) from 5,000 bootstrap results?</summary><div>Take the 2.5th and 97.5th percentiles: quantile(results, c(0.025, 0.975)).</div></details>
 
 ## Page 3: A CI for a difference
 
@@ -103,7 +112,7 @@ Resample the CRMHL students and the control students **separately**, and compute
 :::
 
 ::: {.qstep}
-The 95% bootstrap CI is [−0.54, −0.31]. It's nowhere near 0, and almost identical to the t-test's CI. When the formula's assumptions hold, both agree; when they don't, the bootstrap still works.
+The 95% bootstrap CI (confidence interval) is [−0.54, −0.31]. It's nowhere near 0, and almost identical to the t-test's CI (confidence interval). When the formula's assumptions hold, both agree; when they don't, the bootstrap still works.
 :::
 
 ::: {.qread}
@@ -112,7 +121,7 @@ The 95% bootstrap CI is [−0.54, −0.31]. It's nowhere near 0, and almost iden
 | R says | In plain English |
 |---|---|
 | estimate = −0.42 | CRMHL students' stigma was 0.42 points lower (minus = CRMHL lower). |
-| 2.5% to 97.5% | Re-running the study would most likely give a gap between 0.31 and 0.54 points. |
+| 2.5% to 97.5% | **95% CI (confidence interval):** Re-running the study would most likely give a gap between 0.31 and 0.54 points. |
 
 **In APA 7:**
 
@@ -290,7 +299,7 @@ mean(abs(perm) >= abs(obs))
 Here's what each part does:
 
 - `sample(x, replace = TRUE)` draws a bootstrap sample. `replicate(5000, ...)` repeats it 5,000 times, keeping each median.
-- `quantile(..., c(0.025, 0.975))` gives the 95% percentile CI.
+- `quantile(..., c(0.025, 0.975))` gives the 95% percentile CI (confidence interval).
 - `sample(cv$condition)` shuffles the labels; each repetition recomputes the difference.
 - `mean(abs(perm) >= abs(obs))` is the permutation p-value: the share of shuffles at least as extreme as the real difference (`obs`).
 :::

@@ -10,6 +10,14 @@ Everything so far has been **frequentist**: a p-value describes how surprising t
 Chapter 21 finished the frequentist toolkit. The final chapter shows another way: Bayesian statistics.
 :::
 
+::: {.qkey}
+| Word or symbol | In plain words |
+|---|---|
+| p-value (*p*) | how often luck alone would give a result at least this big if nothing were going on. Small (below .05) = luck is a poor explanation. |
+| CI (confidence interval) | a range of believable values for the true effect, usually 95%. |
+:::
+
+
 
 ## Page 1: Updating a belief
 
@@ -145,7 +153,7 @@ Now you can say things a p-value can't:
 | R says | In plain English |
 |---|---|
 | mean_diff = 0.143 | CRMHL students seek help about 14 percentage points more often. |
-| 2.5% to 97.5% | There's a 95% probability the true difference is between 7 and 22 points. |
+| 2.5% to 97.5% | **95% CI (confidence interval):** There's a 95% probability the true difference is between 7 and 22 points. |
 | prob_CRMHL_higher = 1.0000 | It's practically certain that CRMHL students seek help more. |
 
 **In APA 7:**

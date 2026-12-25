@@ -10,6 +10,19 @@ Two problems sit underneath every analysis: some answers are **missing**, and ev
 Chapter 20 modeled the structure. Now the data's flaws: missing answers and imperfect measures.
 :::
 
+::: {.qkey}
+| Word or symbol | In plain words |
+|---|---|
+| *t* (t value) | the number a t-test produces: the difference divided by its noise (standard error). The farther from 0 (in either direction), the stronger the evidence. |
+| p-value (*p*) | how often luck alone would give a result at least this big if nothing were going on. Small (below .05) = luck is a poor explanation. |
+| SE (standard error) | how much an estimate would wobble from sample to sample: the 'noise' in signal ÷ noise. |
+| CI (confidence interval) | a range of believable values for the true effect, usually 95%. |
+| *r* (correlation) | how strongly two numbers move together, from −1 to +1. |
+| α (alpha) | the false-alarm rate you accept, usually 0.05 (or, in Chapter 21, a reliability index). |
+| *b* (coefficient) | in regression, how much the prediction changes for 1 more unit of a predictor. |
+:::
+
+
 
 ## Page 1: How much is missing?
 
@@ -135,7 +148,7 @@ Fill each hole with a **plausible** value (using the other variables), **several
 :::
 
 ::: {.qstep}
-The spread **between** the 20 answers captures our uncertainty about the missing values, so standard errors stay honest. Here the program effect on willingness is 0.63 (SE 0.11) after imputation.
+The spread **between** the 20 answers captures our uncertainty about the missing values, so standard errors stay honest. Here the program effect on willingness is 0.63 (SE (standard error) 0.11) after imputation.
 :::
 
 ::: {.qformula}
@@ -341,7 +354,7 @@ Last page: put measurement and paths together in SEM.
 ::: {.qstep}
 Follow the dominoes. **a** is negative: the program **lowers** stigma. **b** is negative: more stigma, less willingness, so **less** stigma means **more** willingness. Two "downs" make an "up":
 
-**indirect effect** = a × b = −0.43 × −0.91 = **0.39**, 95% CI [0.26, 0.52].
+**indirect effect** = a × b = −0.43 × −0.91 = **0.39**, 95% CI (confidence interval) [0.26, 0.52].
 :::
 
 ::: {.qformula}

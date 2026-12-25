@@ -10,6 +10,17 @@ Chapter 13 compared groups defined by **one** factor. Real studies often have mo
 Chapter 14 read one predictor at a time. Now: what if the effect of one factor depends on another?
 :::
 
+::: {.qkey}
+| Word or symbol | In plain words |
+|---|---|
+| t-test | a test that compares means (one group vs a number, or two groups). It gives a *t* value and a p-value. |
+| *F* (F value) | the number ANOVA and regression produce: spread between groups ÷ spread within groups. Near 1 = no difference. |
+| df (degrees of freedom) | roughly, how much independent information a test has; set by the sample size and the number of groups. You report it in APA. |
+| p-value (*p*) | how often luck alone would give a result at least this big if nothing were going on. Small (below .05) = luck is a poor explanation. |
+| η² (eta squared) | an effect size: the share of all the spread that the groups explain. |
+:::
+
+
 
 ## Page 1: Two factors at once
 
@@ -112,9 +123,9 @@ The lines are nearly **parallel**: the program adds about 0.67 points for contin
 ::: {.qstep}
 The ANOVA table agrees:
 
-- **Condition**: *F*(1, 531) = 29.75, *p* < .001. The program matters.
-- **Family background**: *F* = 2.99, *p* = .085.
-- **Interaction**: *F* = 0.52, *p* = .470. No evidence the program works differently for the two groups.
+- **Condition**: *F*(1, 531) = 29.75, *p* (the p-value) < .001. The program matters.
+- **Family background**: *F* (the F-test value) = 2.99, *p* (the p-value) = .085.
+- **Interaction**: *F* (the F-test value) = 0.52, *p* = .470. No evidence the program works differently for the two groups.
 :::
 
 ::: {.qread}
@@ -147,7 +158,7 @@ Signif. codes:
 :::
 
 ::: {.qnote}
-**Effect size:** partial η² for condition is 0.053: the share of spread it explains, setting the other effects aside. Good news for equity: the program helps first-generation students just as much.
+**Effect size:** partial η² (eta squared, an effect size) for condition is 0.053: the share of spread it explains, setting the other effects aside. Good news for equity: the program helps first-generation students just as much.
 :::
 
 ::: {.qformula}
@@ -247,7 +258,7 @@ CRMHL stigma went 2.84 → 2.45 → 2.51. Control barely moved: 2.94 → 2.88 �
 :::
 
 ::: {.qstep}
-The **condition × time** interaction is what matters: *F* = 18.46, *p* < .001. The change over time **depends on** the condition: stigma fell after the program in CRMHL schools and mostly stayed down.
+The **condition × time** interaction is what matters: *F* (the F-test value) = 18.46, *p* (the p-value) < .001. The change over time **depends on** the condition: stigma fell after the program in CRMHL schools and mostly stayed down.
 :::
 
 ::: {.qread}
@@ -297,7 +308,7 @@ Last page: the assumptions and follow-ups for repeated measures.
 
 :::: {.qpage}
 ::: {.qstep}
-**Sphericity**: repeated-measures ANOVA assumes the differences between every pair of time points have similar spread. `afex` checks it and applies the **Greenhouse–Geisser** correction automatically (that's why its df have decimals).
+**Sphericity**: repeated-measures ANOVA assumes the differences between every pair of time points have similar spread. `afex` checks it and applies the **Greenhouse–Geisser** correction automatically (that's why its df (degrees of freedom) have decimals).
 :::
 
 ::: {.qstep}
@@ -320,7 +331,7 @@ Next chapter: every outcome so far was a score. Chapter 16 handles yes/no outcom
 :::
 ::::
 
-<details class="check"><summary>Why does afex print df like 1.86 and 1036.4?</summary><div>It applied the Greenhouse–Geisser correction for sphericity, which shrinks the df.</div></details>
+<details class="check"><summary>Why does afex print df (degrees of freedom) like 1.86 and 1036.4?</summary><div>It applied the Greenhouse–Geisser correction for sphericity, which shrinks the df.</div></details>
 
 ## Do it in R
 

@@ -3,12 +3,25 @@
 Did the program change knowledge? Do CRMHL students differ from control students? Do our students sleep enough? All three questions compare **means**, and all three are answered by a **t-test**. This chapter covers the three versions in eight illustrated pages.
 
 ::: {.qnote}
-**The whole chapter in one breath:** every t-test is **signal ÷ noise**: a difference divided by its standard error. Pick the version that matches your design, then report the **difference**, its **CI** and **Cohen's *d***.
+**The whole chapter in one breath:** every t-test is **signal ÷ noise**: a difference divided by its standard error. Pick the version that matches your design, then report the **difference**, its **CI (confidence interval)** and **Cohen's *d***.
 :::
 
 ::: {.qprev}
 Chapter 11 tested categories. Back to numbers: Chapter 12 covers the three t-tests for comparing means.
 :::
+
+::: {.qkey}
+| Word or symbol | In plain words |
+|---|---|
+| t-test | a test that compares means (one group vs a number, or two groups). It gives a *t* value and a p-value. |
+| *t* (t value) | the number a t-test produces: the difference divided by its noise (standard error). The farther from 0 (in either direction), the stronger the evidence. |
+| df (degrees of freedom) | roughly, how much independent information a test has; set by the sample size and the number of groups. You report it in APA. |
+| p-value (*p*) | how often luck alone would give a result at least this big if nothing were going on. Small (below .05) = luck is a poor explanation. |
+| CI (confidence interval) | a range of believable values for the true effect, usually 95%. |
+| *d* (Cohen's d) | an effect size: the difference between two means in standard-deviation units. 0.2 small, 0.5 medium, 0.8 large. |
+| *M* and *SD* | APA's abbreviations for mean and standard deviation. |
+:::
+
 
 
 ## Page 1: Pick the right t-test
@@ -40,7 +53,7 @@ Ask one question about your design, and it tells you which test to use:
 :::
 
 ::: {.qstep}
-All three compute the same thing: *t* = difference ÷ standard error of that difference. They differ only in **which** difference, and **how** its noise is measured.
+All three compute the same thing: *t* (the t-test value) = difference ÷ standard error of that difference. They differ only in **which** difference, and **how** its noise is measured.
 :::
 
 
@@ -86,9 +99,9 @@ $$t = \frac{\bar{x} - \mu_0}{s / \sqrt{n}}, \qquad df = n - 1$$
 | R says | In plain English |
 |---|---|
 | mean of x = 7.91 | Our students average 7.91 hours of sleep. |
-| t = −22.45 | That's 22 standard errors **below** 9 (minus = below). |
-| p-value | If students really averaged 9 hours, a sample this low would essentially never happen. |
-| 95% CI | The true average is believably 7.82 to 8.01 hours: well short of 9. |
+| t = −22.45 | **t (the t-test value):** That's 22 standard errors **below** 9 (minus = below). |
+| p-value | **p-value:** If students really averaged 9 hours, a sample this low would essentially never happen. |
+| 95% CI | **95% CI (confidence interval):** The true average is believably 7.82 to 8.01 hours: well short of 9. |
 
 **In APA 7:**
 
@@ -105,7 +118,7 @@ One group done. Next: the same people measured twice.
 :::
 ::::
 
-<details class="check"><summary>A one-sample t-test gives t = −22.4. What does the minus sign mean?</summary><div>The sample mean is below the fixed number you compared it with.</div></details>
+<details class="check"><summary>A one-sample t-test gives t (the t-test value) = −22.4. What does the minus sign mean?</summary><div>The sample mean is below the fixed number you compared it with.</div></details>
 
 ## Page 3: The same people twice (paired)
 
@@ -125,7 +138,7 @@ Because it's the **same** students, compare each student with **themselves**: wo
 :::
 
 ::: {.qstep}
-Knowledge rose by **1.45 questions** on average, 95% CI [1.25, 1.64], *t*(563) = 14.7, *p* < .001.
+Knowledge rose by **1.45 questions** on average, 95% CI (confidence interval) [1.25, 1.64], *t*(563) = 14.7, *p* < .001.
 :::
 
 ::: {.qformula}
@@ -145,8 +158,8 @@ $$t = \frac{\bar{d}}{s_d / \sqrt{n}}, \qquad d_i = \text{after}_i - \text{before
 | R says | In plain English |
 |---|---|
 | mean difference = 1.45 | On average, students answered about 1.4 more questions correctly after the program. |
-| t = 14.74 | That gain is 15 times bigger than its standard error. Positive = after is higher. |
-| 95% CI | The true average gain is believably 1.25 to 1.64 questions. |
+| t = 14.74 | **t (the t-test value):** That gain is 15 times bigger than its standard error. Positive = after is higher. |
+| 95% CI | **95% CI (confidence interval):** The true average gain is believably 1.25 to 1.64 questions. |
 
 **In APA 7:**
 
@@ -179,7 +192,7 @@ Willingness to seek help (1–7) in each condition. Dots are students, the box s
 :::
 
 ::: {.qstep}
-CRMHL students are **0.59 points** more willing. Welch's *t*(532.87) = 5.45, *p* < .001, 95% CI [0.38, 0.81].
+CRMHL students are **0.59 points** more willing. Welch's *t*(532.87) = 5.45, *p* < .001, 95% CI (confidence interval) [0.38, 0.81].
 :::
 
 ::: {.qformula}
@@ -199,9 +212,9 @@ $$t = \frac{\bar{x}_1 - \bar{x}_2}{\sqrt{\dfrac{s_1^2}{n_1} + \dfrac{s_2^2}{n_2}
 | R says | In plain English |
 |---|---|
 | means | CRMHL students rated their willingness 0.59 points higher on the 1–7 scale. |
-| t = −5.45 | Minus only because R did control − CRMHL. The gap is 5.5 times its standard error. |
-| 95% CI −0.81 to −0.38 | Control minus CRMHL is believably that range: CRMHL is 0.38 to 0.81 points higher. |
-| p-value | A gap this big would almost never happen if the program made no difference. |
+| t = −5.45 | **t (the t-test value):** Minus only because R did control − CRMHL. The gap is 5.5 times its standard error. |
+| 95% CI −0.81 to −0.38 | **95% CI (confidence interval):** Control minus CRMHL is believably that range: CRMHL is 0.38 to 0.81 points higher. |
+| p-value | **p-value:** A gap this big would almost never happen if the program made no difference. |
 
 **In APA 7:**
 
@@ -209,7 +222,7 @@ $$t = \frac{\bar{x}_1 - \bar{x}_2}{\sqrt{\dfrac{s_1^2}{n_1} + \dfrac{s_2^2}{n_2}
 :::
 
 ::: {.qstep}
-R printed *t* = −5.45 with a **minus** sign. That's only because it subtracted control − CRMHL (control is listed first). Say the direction in words.
+R printed *t* (the t-test value) = −5.45 with a **minus** sign. That's only because it subtracted control − CRMHL (control is listed first). Say the direction in words.
 :::
 
 ::: {.qnote}
@@ -222,7 +235,7 @@ We know the groups differ. Next: by how much?
 :::
 ::::
 
-<details class="check"><summary>R lists control first and prints t = −5.45. Which group has the higher mean?</summary><div>CRMHL: control − CRMHL is negative, so CRMHL is higher.</div></details>
+<details class="check"><summary>R lists control first and prints t (the t-test value) = −5.45. Which group has the higher mean?</summary><div>CRMHL: control − CRMHL is negative, so CRMHL is higher.</div></details>
 
 ## Page 5: How big? Cohen's d
 
@@ -324,8 +337,8 @@ Counselor visits are **very** skewed: most students had 0, a few had 15 or more.
 
 | R says | In plain English |
 |---|---|
-| W = 43,969.5 | Counts how often a control student's visits beat a CRMHL student's. Only useful for the p-value. |
-| p-value = 0.595 | No clear evidence that one group tends to visit more. |
+| W = 43,969.5 | **W (the rank-test value):** Counts how often a control student's visits beat a CRMHL student's. Only useful for the p-value. |
+| p-value = 0.595 | **p-value:** No clear evidence that one group tends to visit more. |
 | medians (computed separately) | Control 0, CRMHL 0 visits: report medians with a rank test. |
 
 **In APA 7:**

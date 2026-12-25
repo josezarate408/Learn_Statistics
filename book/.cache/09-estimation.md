@@ -10,6 +10,16 @@ You almost never get to measure everyone, so you measure a sample and make an ed
 Chapter 8 described chance. Now we use it to ask how close a sample's answer is to the truth.
 :::
 
+::: {.qkey}
+| Word or symbol | In plain words |
+|---|---|
+| df (degrees of freedom) | roughly, how much independent information a test has; set by the sample size and the number of groups. You report it in APA. |
+| SE (standard error) | how much an estimate would wobble from sample to sample: the 'noise' in signal ÷ noise. |
+| CI (confidence interval) | a range of believable values for the true effect, usually 95%. |
+| *M* and *SD* | APA's abbreviations for mean and standard deviation. |
+:::
+
+
 
 ## Page 1: The truth is unknown
 
@@ -63,9 +73,9 @@ The pile has a spread. Next: measure it with one number, the standard error.
 
 :::: {.qpage}
 ::: {.qstep}
-The spread of that pile is the **standard error** (SE): the typical distance between a sample's estimate and the truth. You don't need 4,000 samples to find it:
+The spread of that pile is the **standard error** (SE (standard error)): the typical distance between a sample's estimate and the truth. You don't need 4,000 samples to find it:
 
-**SE = SD ÷ √n** = 1.19 ÷ √25 = **0.237**
+**SE (standard error) = SD ÷ √n** = 1.19 ÷ √25 = **0.237**
 :::
 
 ::: {.qformula}
@@ -144,7 +154,7 @@ Means are bell-shaped. Next: turn that into a range that catches the truth.
 
 :::: {.qpage}
 ::: {.qstep}
-Since 95% of sample means land within about **2 SE** of the truth, the interval **estimate ± 2 SE** catches the truth about 95% of the time. That's a **95% confidence interval**.
+Since 95% of sample means land within about **2 SE (standard error)** of the truth, the interval **estimate ± 2 SE (standard error)** catches the truth about 95% of the time. That's a **95% confidence interval**.
 
 
 
@@ -180,7 +190,7 @@ $$\bar{x} \pm t^{*} \times \frac{s}{\sqrt{n}}$$
 | R says | In plain English |
 |---|---|
 | 7.82 to 8.01 | Students like these believably average between 7.82 and 8.01 hours of sleep. |
-| 95 percent | Intervals built this way catch the true average 95% of the time. |
+| 95 percent | **95% CI (confidence interval):** Intervals built this way catch the true average 95% of the time. |
 
 **In APA 7:**
 
@@ -207,7 +217,7 @@ We have intervals. Next: what makes them narrower, and the t distribution for sm
 :::
 ::::
 
-<details class="check"><summary>A 95% CI is [7.8, 8.0]. Is it right to say "there's a 95% chance the true mean is in this interval"?</summary><div>Not strictly: the method catches the truth 95% of the time. (A Bayesian credible interval, Chapter 22, does mean that.)</div></details>
+<details class="check"><summary>A 95% CI (confidence interval) is [7.8, 8.0]. Is it right to say "there's a 95% chance the true mean is in this interval"?</summary><div>Not strictly: the method catches the truth 95% of the time. (A Bayesian credible interval, Chapter 22, does mean that.)</div></details>
 
 ## Page 6: Narrower intervals, and the t distribution
 
@@ -249,7 +259,7 @@ Means are covered. Next: intervals for percentages, and how many people you need
 
 :::: {.qpage}
 ::: {.qstep}
-179 of 564 students sought help: **p̂ = 0.317**. Its SE is √(p̂(1 − p̂) ÷ n), and `prop.test()` gives a good interval:
+179 of 564 students sought help: **p̂ = 0.317**. Its SE (standard error) is √(p̂(1 − p̂) ÷ n), and `prop.test()` gives a good interval:
 
 
 
@@ -320,7 +330,7 @@ Last page: an interval when there's no formula at all.
 
 :::: {.qpage}
 ::: {.qstep}
-No formula for a median's CI? **Resample** your own data thousands of times (with replacement), compute the median each time, and take the middle 95%:
+No formula for a median's CI (confidence interval)? **Resample** your own data thousands of times (with replacement), compute the median each time, and take the middle 95%:
 
 
 
@@ -411,7 +421,7 @@ Here's what each part does:
 
 - `sd(x) / sqrt(n)` is the standard error of a mean.
 - `t.test(x)$conf.int` gives the 95% confidence interval for the mean (using the t distribution).
-- `prop.test(yes, n, correct = FALSE)$conf.int` gives the 95% CI for a proportion.
+- `prop.test(yes, n, correct = FALSE)$conf.int` gives the 95% CI (confidence interval) for a proportion.
 :::
 
 ## Reading the output and writing it in APA 7

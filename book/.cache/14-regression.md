@@ -10,6 +10,22 @@ Students with more stigma seem less willing to seek help. **How much** less, for
 Chapter 13 hinted that ANOVA is regression in disguise. Now we learn regression itself.
 :::
 
+::: {.qkey}
+| Word or symbol | In plain words |
+|---|---|
+| t-test | a test that compares means (one group vs a number, or two groups). It gives a *t* value and a p-value. |
+| *t* (t value) | the number a t-test produces: the difference divided by its noise (standard error). The farther from 0 (in either direction), the stronger the evidence. |
+| *F* (F value) | the number ANOVA and regression produce: spread between groups ÷ spread within groups. Near 1 = no difference. |
+| df (degrees of freedom) | roughly, how much independent information a test has; set by the sample size and the number of groups. You report it in APA. |
+| p-value (*p*) | how often luck alone would give a result at least this big if nothing were going on. Small (below .05) = luck is a poor explanation. |
+| SE (standard error) | how much an estimate would wobble from sample to sample: the 'noise' in signal ÷ noise. |
+| CI (confidence interval) | a range of believable values for the true effect, usually 95%. |
+| *r* (correlation) | how strongly two numbers move together, from −1 to +1. |
+| R² (R squared) | the share of the outcome's spread that a regression model explains. |
+| *b* (coefficient) | in regression, how much the prediction changes for 1 more unit of a predictor. |
+:::
+
+
 
 ## Page 1: Two variables that move together
 
@@ -25,7 +41,7 @@ Each dot is a student: their stigma (across) and their willingness to seek help 
 :::
 
 ::: {.qstep}
-The cloud slopes **downhill**: more stigma, less willingness. The **correlation** *r* = −0.44 sums it up. The sign gives the direction (minus = opposite directions); the size gives the strength (0 = none, ±1 = a perfect line).
+The cloud slopes **downhill**: more stigma, less willingness. The **correlation** *r* (the correlation) = −0.44 sums it up. The sign gives the direction (minus = opposite directions); the size gives the strength (0 = none, ±1 = a perfect line).
 :::
 
 ::: {.qformula}
@@ -161,9 +177,9 @@ stigma_post   -0.793      0.071 -11.239        0
 |---|---|
 | (Intercept) Estimate 6.86 | Predicted willingness for stigma 0 (not a real student: just where the line starts). |
 | stigma_post Estimate −0.79 | Each 1-point increase in stigma goes with 0.79 points **lower** predicted willingness. |
-| Std. Error 0.071 | How much the slope would wobble from sample to sample. |
-| t value −11.24 | Slope ÷ its SE: far from 0. |
-| Pr(>\|t\|) | The p-value: a slope this steep would almost never happen if stigma and willingness were unrelated. |
+| Std. Error 0.071 | **Std. Error (standard error, SE):** How much the slope would wobble from sample to sample. |
+| t value −11.24 | **t value (the t-test value):** Slope ÷ its SE: far from 0. |
+| Pr(>\| **p-value:** t\|) | The p-value: a slope this steep would almost never happen if stigma and willingness were unrelated. |
 | R² = 0.19 (bottom of `summary()`) | Stigma explains about 19% of the differences in willingness. |
 
 **In APA 7:**
@@ -423,7 +439,7 @@ predict(fit, newdata = data.frame(stigma_post = 3, family_support = 3.5, conditi
 Here's what each part does:
 
 - `lm(outcome ~ predictor1 + predictor2 + ..., data = d)` fits a linear regression. `d` holds students with no missing values on these variables.
-- `summary(fit)` prints the coefficients (`Estimate`), their SEs, *t* and *p* values, R², adjusted R² and the overall F-test.
+- `summary(fit)` prints the coefficients (`Estimate`), their SEs, *t* (the t-test value) and *p* (the p-value) values, R², adjusted R² and the overall F-test.
 - `predict(..., interval = "prediction")` predicts one new student and gives a 95% prediction interval. Use `interval = "confidence"` for the average of such students.
 - `plot(fit)` draws the assumption-checking plots.
 :::

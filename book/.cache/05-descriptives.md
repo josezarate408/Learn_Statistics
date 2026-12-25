@@ -10,6 +10,20 @@ Your friend asks, "How did the class do on the quiz?" You could read out all 28 
 Chapter 4 got the data into R. Now we describe it: the middle, the spread, the shape and the connections.
 :::
 
+::: {.qkey}
+| Word or symbol | In plain words |
+|---|---|
+| t-test | a test that compares means (one group vs a number, or two groups). It gives a *t* value and a p-value. |
+| *t* (t value) | the number a t-test produces: the difference divided by its noise (standard error). The farther from 0 (in either direction), the stronger the evidence. |
+| *z* (z-score) | how many standard deviations (or standard errors) a value is from the mean or benchmark. |
+| df (degrees of freedom) | roughly, how much independent information a test has; set by the sample size and the number of groups. You report it in APA. |
+| p-value (*p*) | how often luck alone would give a result at least this big if nothing were going on. Small (below .05) = luck is a poor explanation. |
+| CI (confidence interval) | a range of believable values for the true effect, usually 95%. |
+| *r* (correlation) | how strongly two numbers move together, from −1 to +1. |
+| *M* and *SD* | APA's abbreviations for mean and standard deviation. |
+:::
+
+
 
 ## Page 1: The mean: the balance point
 
@@ -278,7 +292,7 @@ z-scores put variables on one ruler. Next: how two variables move together.
 
 :::: {.qpage}
 ::: {.qstep}
-The **correlation** *r* summarizes how two numeric variables move together, from −1 to +1:
+The **correlation** *r* (the correlation) summarizes how two numeric variables move together, from −1 to +1:
 
 
 
@@ -288,7 +302,7 @@ The **correlation** *r* summarizes how two numeric variables move together, from
 :::
 
 ::: {.qstep}
-**Sign** = direction (minus: one goes up as the other goes down). **Size** = strength (near 0 = none, near ±1 = a tight line). Stigma and willingness to seek help: *r* = −0.44, a moderate negative relationship.
+**Sign** = direction (minus: one goes up as the other goes down). **Size** = strength (near 0 = none, near ±1 = a tight line). Stigma and willingness to seek help: *r* (the correlation) = −0.44, a moderate negative relationship.
 :::
 
 ::: {.qformula}
@@ -322,10 +336,10 @@ sample estimates:
 
 | R says | In plain English |
 |---|---|
-| cor = −0.44 | A moderate negative relationship: students with more stigma tend to be less willing to seek help. |
-| t = −11.24, df = 533 | Tests whether *r* is different from 0; df = number of pairs − 2. |
-| p-value = 1.9e-26 | A correlation this strong would almost never happen by chance if there were no relationship. |
-| 95% CI −0.50 to −0.37 | The true correlation is believably in this range: clearly negative. |
+| cor = −0.44 | **r (the correlation):** A moderate negative relationship: students with more stigma tend to be less willing to seek help. |
+| t = −11.24, df = 533 | **t (the t-test value):** Tests whether *r* is different from 0; df = number of pairs − 2. |
+| p-value = 1.9e-26 | **p-value:** A correlation this strong would almost never happen by chance if there were no relationship. |
+| 95% CI −0.50 to −0.37 | **95% CI (confidence interval):** The true correlation is believably in this range: clearly negative. |
 
 **In APA 7:**
 

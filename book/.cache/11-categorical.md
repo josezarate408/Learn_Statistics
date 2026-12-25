@@ -10,6 +10,19 @@ Many important questions have **category** answers. Did the student seek help? W
 Chapter 10 tested means. Many outcomes are categories instead (sought help: yes or no), so now we test counts.
 :::
 
+::: {.qkey}
+| Word or symbol | In plain words |
+|---|---|
+| t-test | a test that compares means (one group vs a number, or two groups). It gives a *t* value and a p-value. |
+| χ² (chi-square) | the number a chi-square test produces for counts: how far the counts you saw are from the counts you'd expect. |
+| *z* (z-score) | how many standard deviations (or standard errors) a value is from the mean or benchmark. |
+| df (degrees of freedom) | roughly, how much independent information a test has; set by the sample size and the number of groups. You report it in APA. |
+| p-value (*p*) | how often luck alone would give a result at least this big if nothing were going on. Small (below .05) = luck is a poor explanation. |
+| SE (standard error) | how much an estimate would wobble from sample to sample: the 'noise' in signal ÷ noise. |
+| CI (confidence interval) | a range of believable values for the true effect, usually 95%. |
+:::
+
+
 
 ## Page 1: One proportion against a benchmark
 
@@ -25,7 +38,7 @@ District records say about **25%** of students seek help from a counselor each y
 :::
 
 ::: {.qstep}
-Think of a basketball player who usually makes **25%** of their three-pointers and this season is hitting **31.7%**. Hot streak or real improvement? Same logic as Chapter 10: signal ÷ noise. The gap is 6.7 points and the noise (SE) is 1.8 points, so *z* ≈ **3.7**, and *p* < .001.
+Think of a basketball player who usually makes **25%** of their three-pointers and this season is hitting **31.7%**. Hot streak or real improvement? Same logic as Chapter 10: signal ÷ noise. The gap is 6.7 points and the noise (SE (standard error)) is 1.8 points, so *z* (the z-score) ≈ **3.7**, and *p* < .001.
 :::
 
 ::: {.qformula}
@@ -47,8 +60,8 @@ $$z = \frac{\hat{p} - p_0}{SE}, \qquad SE = \sqrt{\frac{p_0(1 - p_0)}{n}}$$
 | R says | In plain English |
 |---|---|
 | p = 0.317 | 31.7% of our students sought help. |
-| X-squared = 13.65 | This is *z*² (3.70² ≈ 13.65): the same test written another way. |
-| p-value = 0.000 | If the true rate were 25%, a sample this high would be very rare. |
+| X-squared = 13.65 | **X-squared (the chi-square value, χ²):** This is *z*² (3.70² ≈ 13.65): the same test written another way. |
+| p-value = 0.000 | **p-value:** If the true rate were 25%, a sample this high would be very rare. |
 
 **In APA 7:**
 
@@ -56,7 +69,7 @@ $$z = \frac{\hat{p} - p_0}{SE}, \qquad SE = \sqrt{\frac{p_0(1 - p_0)}{n}}$$
 :::
 
 ::: {.qstep}
-The error bar (95% CI) sits entirely above 25%. That's the picture of a significant result.
+The error bar (95% CI (confidence interval)) sits entirely above 25%. That's the picture of a significant result.
 :::
 
 
@@ -81,7 +94,7 @@ Did more students seek help in CRMHL schools? <span class="k-odds">110 of 283</s
 :::
 
 ::: {.qstep}
-`prop.test()` tests whether that 14-point gap is bigger than luck: *z* ≈ 3.7, *p* < .001. The two error bars barely overlap.
+`prop.test()` tests whether that 14-point gap is bigger than luck: *z* (the z-score) ≈ 3.7, *p* < .001. The two error bars barely overlap.
 :::
 
 ::: {.qformula}
@@ -101,8 +114,8 @@ $$z = \frac{\hat{p}_1 - \hat{p}_2}{\sqrt{\bar{p}(1 - \bar{p})\left(\frac{1}{n_1}
 | R says | In plain English |
 |---|---|
 | prop 1, prop 2 | 39% of CRMHL students and 25% of control students sought help. |
-| 95% CI | The real gap is believably between 7 and 22 percentage points. |
-| p-value = 0.000 | A gap this big would almost never happen if the program made no difference. |
+| 95% CI | **95% CI (confidence interval):** The real gap is believably between 7 and 22 percentage points. |
+| p-value = 0.000 | **p-value:** A gap this big would almost never happen if the program made no difference. |
 
 **In APA 7:**
 
@@ -111,7 +124,7 @@ $$z = \frac{\hat{p}_1 - \hat{p}_2}{\sqrt{\bar{p}(1 - \bar{p})\left(\frac{1}{n_1}
 
 
 ::: {.qnext}
-Two groups are easy. Next: the χ² idea that handles any number of categories.
+Two groups are easy. Next: the χ² (chi-square) idea that handles any number of categories.
 :::
 ::::
 
@@ -133,7 +146,7 @@ Picture a bag of candy. The company promises equal colors, so in 60 candies you 
 ::: {.qstep}
 For each color, square the miss and divide by what you expected. Then add them up:
 
-χ² = (25−20)²/20 + (20−20)²/20 + (15−20)²/20 = 1.25 + 0 + 1.25 = **2.5**
+χ² (chi-square) = (25−20)²/20 + (20−20)²/20 + (15−20)²/20 = 1.25 + 0 + 1.25 = **2.5**
 
 Squaring makes every miss count as positive. Dividing by "expected" makes a miss of 5 a big deal when you expected 20, and tiny when you expected 2,000.
 :::
@@ -150,7 +163,7 @@ $$\chi^2 = \sum \frac{(O - E)^2}{E}$$
 :::
 
 ::: {.qstep}
-**Small χ²**: the bag matches the promise. **Big χ²**: it doesn't. The p-value tells you how often luck gives a χ² this big. Here 2.5 is small (*p* = .29), so this bag could easily be a fair one.
+**Small χ² (chi-square)**: the bag matches the promise. **Big χ²**: it doesn't. The p-value tells you how often luck gives a χ² this big. Here 2.5 is small (*p* = .29), so this bag could easily be a fair one.
 :::
 
 ::: {.qnote}
@@ -179,7 +192,7 @@ Does our sample's mix of home languages match the district's? The district says 
 :::
 
 ::: {.qstep}
-Add up (saw − expected)² ÷ expected across the five languages: χ²(4) = 9.78, *p* = 0.044. The **df** is the number of categories minus 1.
+Add up (saw − expected)² ÷ expected across the five languages: χ²(4) = 9.78, *p* (the p-value) = 0.044. The **df (degrees of freedom)** is the number of categories minus 1.
 :::
 
 ::: {.qformula}
@@ -198,9 +211,9 @@ $$df = k - 1, \qquad E = N \times \text{expected share}$$
 
 | R says | In plain English |
 |---|---|
-| X-squared = 9.78 | The total distance between our sample's language mix and the district's. |
-| df = 4 | 5 languages − 1. |
-| p-value = 0.044 | A mismatch this big is unlikely by chance: our sample's mix differs from the district's. |
+| X-squared = 9.78 | **X-squared (the chi-square value, χ²):** The total distance between our sample's language mix and the district's. |
+| df = 4 | **df (degrees of freedom):** 5 languages − 1. |
+| p-value = 0.044 | **p-value:** A mismatch this big is unlikely by chance: our sample's mix differs from the district's. |
 
 **In APA 7:**
 
@@ -262,9 +275,9 @@ CRMHL students sought help **more** than expected; control students **less**. Ad
 
 | R says | In plain English |
 |---|---|
-| X-squared = 13.33 | The four cells are far from what "unrelated" predicts. |
-| df = 1 | (2 − 1) × (2 − 1). |
-| p-value = 0.000 | If condition and help-seeking were unrelated, a table this lopsided would almost never happen. |
+| X-squared = 13.33 | **X-squared (the chi-square value, χ²):** The four cells are far from what "unrelated" predicts. |
+| df = 1 | **df (degrees of freedom):** (2 − 1) × (2 − 1). |
+| p-value = 0.000 | **p-value:** If condition and help-seeking were unrelated, a table this lopsided would almost never happen. |
 | V = 0.15 (computed separately) | The relationship is real but small. |
 
 **In APA 7:**
@@ -273,7 +286,7 @@ CRMHL students sought help **more** than expected; control students **less**. Ad
 :::
 
 ::: {.qnote}
-**The df rule for a table:** (rows − 1) × (columns − 1). A 2 × 2 table has 1 df.
+**The df (degrees of freedom) rule for a table:** (rows − 1) × (columns − 1). A 2 × 2 table has 1 df (degrees of freedom).
 :::
 
 
@@ -288,7 +301,7 @@ They're related. Next: which cells drive it?
 
 :::: {.qpage}
 ::: {.qstep}
-χ² says the table differs from "unrelated," but not **where**. The **standardized residuals** tell you: each cell's miss in standard-error units.
+χ² (chi-square) says the table differs from "unrelated," but not **where**. The **standardized residuals** tell you: each cell's miss in standard-error units.
 
 
 
@@ -323,7 +336,7 @@ We know where. Next: how strong is the relationship?
 
 :::: {.qpage}
 ::: {.qstep}
-χ² grows with sample size: double the students with the same percentages and χ² doubles. It's like crowd noise: a bigger stadium is louder even if each person cheers the same.
+χ² (chi-square) grows with sample size: double the students with the same percentages and χ² (chi-square) doubles. It's like crowd noise: a bigger stadium is louder even if each person cheers the same.
 :::
 
 ::: {.qstep}
@@ -367,7 +380,7 @@ Last page: when χ² works, and what to use when it doesn't.
 :::
 
 ::: {.qstep}
-**Expected counts of at least 5** in every cell. A χ² test is like a kitchen scale that's fine for cups of flour but not for a pinch of salt. With small expected counts, use the finer tool: **Fisher's exact test**, `fisher.test()`.
+**Expected counts of at least 5** in every cell. A χ² (chi-square) test is like a kitchen scale that's fine for cups of flour but not for a pinch of salt. With small expected counts, use the finer tool: **Fisher's exact test**, `fisher.test()`.
 :::
 
 ::: {.qstep}

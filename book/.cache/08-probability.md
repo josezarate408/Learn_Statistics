@@ -10,6 +10,18 @@ Every tool in the rest of this book rests on **probability**: the language for "
 With clean data in hand (Chapter 7), we need the language of chance that every test uses: probability.
 :::
 
+::: {.qkey}
+| Word or symbol | In plain words |
+|---|---|
+| t-test | a test that compares means (one group vs a number, or two groups). It gives a *t* value and a p-value. |
+| *t* (t value) | the number a t-test produces: the difference divided by its noise (standard error). The farther from 0 (in either direction), the stronger the evidence. |
+| *F* (F value) | the number ANOVA and regression produce: spread between groups ÷ spread within groups. Near 1 = no difference. |
+| χ² (chi-square) | the number a chi-square test produces for counts: how far the counts you saw are from the counts you'd expect. |
+| *z* (z-score) | how many standard deviations (or standard errors) a value is from the mean or benchmark. |
+| df (degrees of freedom) | roughly, how much independent information a test has; set by the sample size and the number of groups. You report it in APA. |
+:::
+
+
 
 ## Page 1: What is a probability?
 
@@ -302,9 +314,9 @@ Tools you'll open later, one for each job:
 :::
 
 ::: {.qstep}
-- **t**: like the normal but with heavier tails; used when the SD is estimated (Chapters 9, 12).
+- **t* (the t-test value)*: like the normal but with heavier tails; used when the SD is estimated (Chapters 9, 12).
 - **χ²**: skewed right; for categorical data (Chapter 11).
-- **F**: a ratio of variances; ANOVA and regression (Chapters 13–14).
+- **F* (the F-test value)*: a ratio of variances; ANOVA and regression (Chapters 13–14).
 - **beta**: uncertainty about a proportion (Chapter 22). Also **uniform** (every value equally likely) and **exponential** (waiting times).
 :::
 
@@ -316,7 +328,7 @@ Next chapter: probability describes one sample's luck. Chapter 9 asks how good a
 :::
 ::::
 
-<details class="check"><summary>Which distribution goes with a chi-square test of a 2 × 2 table?</summary><div>The χ² distribution.</div></details>
+<details class="check"><summary>Which distribution goes with a chi-square test of a 2 × 2 table?</summary><div>The χ² (chi-square) distribution.</div></details>
 
 ## Do it in R
 
