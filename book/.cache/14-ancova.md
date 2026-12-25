@@ -354,7 +354,7 @@ Each dot is a group's adjusted mean, and each bar its confidence interval:
 
 
 ```{.r}
-plot(emmeans(anc4, ~ grp)) + labs(x = "Adjusted mean stigma after", y = NULL)
+plot(emmeans(anc4, ~ grp)) + labs(x = "Adjusted mean stigma", y = NULL)
 ```
 
 

@@ -15,7 +15,7 @@ Every straight line is described by just **two numbers**:
 :::
 
 ::: {.qstep}
-```{r n06_lines, echo=FALSE, fig.height=2.8}
+```{r n06_lines, echo=FALSE, fig.height=4.4}
 ln <- rbind(data.frame(p = "Same intercept,\ndifferent slopes", g = rep(c("b1 = +1", "b1 = 0", "b1 = −1"), each = 2), x = c(0, 5), y = c(3, 8, 3, 3, 3, -2)),
             data.frame(p = "Same slope,\ndifferent intercepts", g = rep(c("b0 = 1", "b0 = 3", "b0 = 5"), each = 2), x = c(0, 5), y = c(1, 3.5, 3, 5.5, 5, 7.5)))
 ggplot(ln, aes(x, y, colour = g)) + geom_line(linewidth = 1.2) + facet_wrap(~p) +

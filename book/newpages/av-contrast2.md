@@ -34,7 +34,7 @@ round(summary.lm(aov(help_intent ~ grade_o, data = survey))$coefficients, 3)
 - **What this means:** neither is significant, so willingness doesn't change steadily or bend across grades 6–8.
 :::
 
-```{r n13_trendplot, echo=FALSE, fig.height=2.4}
+```{r n13_trendplot, echo=FALSE, fig.height=3.6}
 ggplot(survey, aes(factor(grade), help_intent, group = 1)) + stat_summary(fun = mean, geom = "line", colour = blue, linewidth = 1.1) +
   stat_summary(fun.data = mean_cl_normal, geom = "pointrange", colour = blue) + labs(x = "Grade", y = "Mean willingness")
 ```

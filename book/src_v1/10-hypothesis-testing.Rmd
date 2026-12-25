@@ -59,11 +59,12 @@ At the end of the year, CRMHL students' stigma was `r f(gap)` points lower than 
 Two groups of students, two averages. <span class="k-odds">CRMHL schools</span> averaged `r f(m["CRMHL"])` on stigma; <span class="k-no">control schools</span> averaged `r f(m["control"])`. The gap is **`r f(gap)` points**.
 
 ```{r p1, echo=FALSE}
-ggplot(dd, aes(stigma_post, fill = condition, colour = condition)) + geom_density(alpha = 0.25, linewidth = 1, adjust = 1.4) +
-  geom_vline(xintercept = m, colour = c(grey, blue), linewidth = 1.2, linetype = 2) +
-  scale_fill_manual(values = c(grey, blue), guide = "none") + scale_colour_manual(values = c(grey, blue), guide = "none") +
-  annotate("segment", x = m[2], xend = m[1], y = 0.62, yend = 0.62, arrow = arrow(ends = "both", length = unit(.07, "in")), colour = orange, linewidth = 1) +
-  lab(mean(m), 0.68, paste("gap", f(gap)), orange) + lab(m[2] - 0.75, 0.5, "CRMHL", blue) + lab(m[1] + 0.85, 0.5, "control", "#7a8794") +
+dd2 <- dd; dd2$condition <- factor(as.character(dd2$condition), levels = c("control", "CRMHL")); m2 <- tapply(dd2$stigma_post, dd2$condition, mean)
+ggplot(dd2, aes(stigma_post, fill = condition, colour = condition)) + geom_density(alpha = 0.25, linewidth = 1, adjust = 1.4) +
+  annotate("segment", x = m2, xend = m2, y = 0, yend = 0.6, colour = c(grey, blue), linewidth = 1.2, linetype = 2) +
+  scale_fill_manual(values = c(control = grey, CRMHL = blue), guide = "none") + scale_colour_manual(values = c(control = grey, CRMHL = blue), guide = "none") +
+  annotate("segment", x = m2[2], xend = m2[1], y = 0.66, yend = 0.66, arrow = arrow(ends = "both", length = unit(.07, "in")), colour = orange, linewidth = 1) +
+  lab(mean(m2), 0.74, paste("gap", f(gap)), orange) + lab(1.35, 0.5, "CRMHL", blue) + lab(4.35, 0.5, "control", "#7a8794") + scale_y_continuous(expand = expansion(mult = c(0, 0.08))) +
   labs(x = "Stigma after the program (1–5)", y = NULL) + theme(axis.text.y = element_blank())
 ```
 :::
@@ -493,7 +494,7 @@ g <- expand.grid(d = seq(0, 1, by = 0.02), n = c(20, 50, 200))
 g$power <- mapply(function(d, n) power.t.test(n = n, delta = d, sd = 1)$power, g$d, g$n)
 ggplot(g, aes(d, power, colour = factor(n))) + geom_hline(yintercept = 0.8, linetype = 2) + geom_line(linewidth = 1.4) +
   scale_colour_manual(values = c(grey, orange, blue), guide = "none") +
-  lab(0.62, 0.32, "20 per group", grey) + lab(0.62, 0.66, "50", orange) + lab(0.17, 0.93, "200", blue) + lab(0.93, 0.85, "80%", size = 4) +
+  lab(0.72, 0.2, "20 per group", "#7a8794", hjust = 0) + lab(0.62, 0.66, "50", orange) + lab(0.17, 0.93, "200", blue) + lab(0.01, 0.86, "80%", size = 4, hjust = 0, vjust = 0) +
   scale_y_continuous(labels = function(v) paste0(round(100 * v), "%")) + labs(x = "True effect size (SD units)", y = "Power")
 ```
 

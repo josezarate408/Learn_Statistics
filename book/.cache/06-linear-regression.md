@@ -924,7 +924,7 @@ Think of it like two witnesses who always tell the same story. Hearing both adds
 
 
 ```{.r}
-par(mfrow = c(2, 2)); plot(fit2); par(mfrow = c(1, 1))
+par(mfrow = c(2, 2), mar = c(4, 4, 2.5, 1)); plot(fit2, id.n = 0); par(mfrow = c(1, 1))
 ```
 
 

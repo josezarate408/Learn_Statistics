@@ -349,13 +349,15 @@ Something differs, but what? Next: find which groups.
 ::: {.qstep}
 A big F is a **smoke alarm**: there's smoke somewhere in the house. **Post hoc tests** walk room to room. **Tukey's HSD** compares every pair of groups while keeping the false-alarm rate at 5%:
 
-```{r p6, echo=FALSE, fig.height=3.6}
-tk <- as.data.frame(TukeyHSD(fit)$group); tk$pair <- rownames(tk)
-short <- function(z) gsub("control", "Ctl", gsub("continuing-gen", "cont", gsub("first-gen", "1st", z)))
-tk$pair <- factor(short(tk$pair), levels = rev(short(tk$pair))); tk$sig <- tk$lwr > 0 | tk$upr < 0
-ggplot(tk, aes(diff, pair, colour = sig)) + geom_vline(xintercept = 0, linetype = 2) + geom_errorbarh(aes(xmin = lwr, xmax = upr), height = 0.2, linewidth = 1.1) +
-  geom_point(size = 3) + scale_colour_manual(values = c(`TRUE` = blue, `FALSE` = grey), guide = "none") +
-  labs(x = "Difference (95% CI)", y = NULL) + theme(axis.text.y = element_text(size = 10))
+```{r p6, echo=FALSE, fig.height=5.6}
+tk <- as.data.frame(TukeyHSD(fit)$group); lv <- fit$xlevels$group
+nice <- function(z) sub("continuing-gen", "continuing", sub("control", "Control", z))
+tk$pair <- sapply(rownames(tk), function(r) { a <- lv[sapply(lv, function(l) startsWith(r, paste0(l, "-")))]; b <- substring(r, nchar(a) + 2); paste(nice(a), "vs", nice(b)) })
+tk$pair <- factor(tk$pair, levels = rev(tk$pair)); tk$sig <- tk$lwr > 0 | tk$upr < 0
+ggplot(tk, aes(diff, pair, colour = sig)) + geom_vline(xintercept = 0, linetype = 2) + geom_errorbarh(aes(xmin = lwr, xmax = upr), height = 0.15, linewidth = 1.1) +
+  geom_point(size = 3) + geom_label(aes(x = 0.03, label = pair), vjust = -0.55, hjust = 0, size = 3.9, family = "Comic Relief", fill = cream, label.size = 0, show.legend = FALSE) +
+  scale_colour_manual(values = c(`TRUE` = blue, `FALSE` = grey), guide = "none") + scale_y_discrete(expand = expansion(add = c(0.4, 0.9))) +
+  coord_cartesian(xlim = c(-0.35, 1.25)) + labs(x = "Difference in mean willingness (95% CI)", y = NULL) + theme(axis.text.y = element_blank())
 ```
 
 :::

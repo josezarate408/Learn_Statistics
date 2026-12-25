@@ -10,7 +10,7 @@ Three distributions cover almost every test in this book.
 :::
 
 ::: {.qstep}
-```{r n09_dists, echo=FALSE, fig.height=6.6}
+```{r n09_dists, echo=FALSE, fig.height=8.4}
 library(patchwork)
 tt <- t.test(stigma_post ~ condition, data = survey)
 ch <- chisq.test(table(survey$condition, survey$sought_help), correct = FALSE)
@@ -18,17 +18,17 @@ aa <- anova(lm(help_intent ~ interaction(condition, first_gen), data = survey))
 g1 <- ggplot(data.frame(x = seq(-5, 5, 0.01)), aes(x)) + geom_area(aes(y = dt(x, 30)), fill = blue, alpha = 0.35) +
   geom_line(aes(y = dnorm(x)), linetype = 2, colour = grey) + geom_line(aes(y = dt(x, 3)), colour = orange, linewidth = 1) +
   geom_line(aes(y = dt(x, 30)), colour = blue, linewidth = 1.1) +
-  lab(2.6, 0.33, "df = 30", blue, hjust = 0) + lab(2.6, 0.27, "df = 3: fatter tails", orange, hjust = 0) +
-  labs(title = "t distribution: t-tests, regression slopes", x = "t", y = NULL)
+  lab(1.3, 0.38, "df = 30", blue, hjust = 0) + lab(2.2, 0.12, "df = 3:\nfatter tails", orange, hjust = 0) +
+  labs(title = "t distribution", subtitle = "used by t-tests and regression slopes", x = "t", y = NULL)
 g2 <- ggplot(data.frame(x = seq(0.05, 15, 0.02)), aes(x)) + geom_line(aes(y = dchisq(x, 1)), colour = blue, linewidth = 1.1) +
   geom_line(aes(y = dchisq(x, 4)), colour = orange, linewidth = 1.1) + coord_cartesian(ylim = c(0, 0.6)) +
   lab(1.6, 0.5, "df = 1", blue, hjust = 0) + lab(5, 0.17, "df = 4", orange, hjust = 0) +
-  labs(title = "χ² distribution: chi-square tests", x = "χ²", y = NULL)
+  labs(title = "χ² distribution", subtitle = "used by chi-square tests", x = "χ²", y = NULL)
 g3 <- ggplot(data.frame(x = seq(0.01, 6, 0.01)), aes(x)) + geom_line(aes(y = df(x, 3, 500)), colour = blue, linewidth = 1.1) +
   geom_line(aes(y = df(x, 1, 20)), colour = orange, linewidth = 1.1) + coord_cartesian(ylim = c(0, 1.1)) +
   lab(1.4, 0.85, "df = 3 and 500", blue, hjust = 0) + lab(2.2, 0.25, "df = 1 and 20", orange, hjust = 0) +
-  labs(title = "F distribution: ANOVA, comparing models", x = "F", y = NULL)
-g1 / g2 / g3
+  labs(title = "F distribution", subtitle = "used by ANOVA and model comparisons", x = "F", y = NULL)
+g1 / g2 / g3 & scale_y_continuous(n.breaks = 3) & theme(plot.subtitle = element_text(size = 13))
 ```
 :::
 

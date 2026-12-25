@@ -35,8 +35,8 @@ pairs(emmeans(anc4, ~ grp), adjust = "holm")
 
 Each dot is a group's adjusted mean, and each bar its confidence interval:
 
-```{r n14_plotadj, fig.height=2.8}
-plot(emmeans(anc4, ~ grp)) + labs(x = "Adjusted mean stigma after", y = NULL)
+```{r n14_plotadj, fig.height=3.2}
+plot(emmeans(anc4, ~ grp)) + labs(x = "Adjusted mean stigma", y = NULL)
 ```
 :::
 

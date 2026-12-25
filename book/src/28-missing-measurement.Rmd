@@ -186,13 +186,13 @@ We know who. Next: the tempting fixes to avoid.
 ::: {.qstep}
 **Mean imputation** (filling every hole with the average) is like filling empty seats in a class photo with **cardboard cutouts of the average student**:
 
-```{r o21_p4, echo=FALSE, fig.width=6, fig.height=2.9, fig.cap="Real answers (left) and the same data after mean imputation (right): the spread collapses."}
-h1 <- ggplot(data.frame(v = x[!is.na(x)]), aes(v)) + geom_bar(fill = blue) + labs(x = "Willingness", y = "Students", title = "Real answers") + theme(plot.title = element_text(size = 13))
+```{r o21_p4, echo=FALSE, fig.width=4.8, fig.height=5.6, fig.cap="Real answers (left) and the same data after mean imputation (right): the spread collapses."}
+h1 <- ggplot(data.frame(v = x[!is.na(x)]), aes(v)) + geom_bar(fill = blue) + scale_y_continuous(limits = c(0, 215)) + labs(x = "Willingness", y = "Students", title = "Real answers") + theme(plot.title = element_text(size = 13))
 h2d <- data.frame(v = round(x_mean, 1), imp = is.na(x))
 h2 <- ggplot(h2d, aes(v, fill = imp)) + geom_bar() + scale_fill_manual(values = c(blue, orange), guide = "none") +
-  lab(2.6, 120, "65 cardboard\ncutouts", orange, 3.8) + arr(2.9, 100, round(mean(x, na.rm = TRUE), 1) - 0.15, 60, orange) +
-  labs(x = "Willingness", y = NULL, title = "After mean imputation") + theme(plot.title = element_text(size = 13))
-h1 + h2
+  lab(0.6, 205, "65 cardboard cutouts", orange, 3.6, hjust = 0) + scale_y_continuous(limits = c(0, 215)) + arr(2.4, 195, round(mean(x, na.rm = TRUE), 1) - 0.15, 60, orange) +
+  labs(x = "Willingness", y = "Students", title = "After filling blanks with the mean") + theme(plot.title = element_text(size = 13))
+h1 / h2
 ```
 :::
 
@@ -234,12 +234,12 @@ Mean imputation fails. Next: multiple imputation works.
 ::: {.qstep}
 Fill each hole with a **plausible** value (using the other variables), **several times**, with a bit of randomness each time. Then analyze each completed data set and **pool** the answers:
 
-```{r o21_p5, echo=FALSE, fig.width=6.2, fig.height=2.4, fig.cap="Multiple imputation: several filled-in copies, analyzed and then combined."}
+```{r o21_p5, echo=FALSE, fig.width=6.2, fig.height=3, fig.cap="Multiple imputation: several filled-in copies, analyzed and then combined."}
 b <- data.frame(x = c(0.5, 2.5, 2.5, 2.5, 4.5, 4.5, 4.5, 6.5), y = c(1, 1.8, 1, 0.2, 1.8, 1, 0.2, 1),
   lab = c("Data with\nholes", "Filled 1", "Filled 2", "Filled 20", "Analysis 1", "Analysis 2", "Analysis 20", "Pooled\nresult"), fill = c("a", "b", "b", "b", "c", "c", "c", "d"))
 e <- data.frame(x = c(1.2, 1.2, 1.2, 3.2, 3.2, 3.2, 5.3, 5.3, 5.3), y = c(1, 1, 1, 1.8, 1, 0.2, 1.8, 1, 0.2), xend = c(1.8, 1.8, 1.8, 3.7, 3.7, 3.7, 5.9, 5.9, 5.9), yend = c(1.8, 1, 0.2, 1.8, 1, 0.2, 1, 1, 1))
 ggplot() + geom_segment(data = e, aes(x, y, xend = xend, yend = yend), colour = grey, arrow = arrow(length = unit(0.18, "cm"))) +
-  geom_label(data = b, aes(x, y, label = lab, fill = fill), colour = "white", size = 3.6, family = "Comic Relief", label.size = 0) +
+  geom_label(data = b, aes(x, y, label = lab, fill = fill), colour = "white", size = 4.4, family = "Comic Relief", label.size = 0) +
   scale_fill_manual(values = c(grey, blue, "#22577a", orange), guide = "none") + coord_cartesian(xlim = c(-0.2, 7.2), ylim = c(-0.1, 2.1)) + theme_void() +
   theme(plot.background = element_rect(fill = cream, colour = NA))
 ```
@@ -396,8 +396,8 @@ We can't see "stigma" directly; we see four answers. **Factor analysis** treats 
 
 ```{r o21_p8, echo=FALSE, fig.height=2.9, fig.cap="Factor analysis: one hidden factor behind several items."}
 it <- data.frame(x = 1:4, y = 0, lab = paste0("item ", 1:4), ld = ld)
-ggplot() + geom_segment(data = it, aes(x = 2.5, y = 1.5, xend = x, yend = 0.27), arrow = arrow(length = unit(0.22, "cm"), type = "closed"), colour = grey, linewidth = 0.9) +
-  geom_text(data = it, aes(x = (2.5 + x) / 2 + c(-0.15, -0.1, 0.1, 0.15), y = 0.95, label = f(ld)), family = "Comic Relief", size = 4, colour = orange) +
+ggplot() + geom_segment(data = it, aes(x = 2.5, y = 1.5, xend = x, yend = 0.27), arrow = arrow(length = unit(0.22, "cm"), type = "closed"), colour = grey, linewidth = 0.9) + annotate("text", 4.55, 1.45, label = "numbers = loadings", hjust = 1, size = 3.8, colour = orange, family = "Comic Relief") +
+  geom_label(data = it, aes(x = x, y = 0.48, label = f(ld)), family = "Comic Relief", size = 4.6, colour = orange, fill = cream, label.size = 0) +
   geom_point(aes(2.5, 1.85), size = 26, shape = 21, fill = blue, colour = blue) + annotate("text", 2.5, 1.85, label = "Stigma", colour = "white", size = 5, family = "Comic Relief") +
   geom_tile(data = it, aes(x, y), width = 0.8, height = 0.45, fill = "white", colour = blue, linewidth = 1) + geom_text(data = it, aes(x, y, label = lab), size = 4, family = "Comic Relief") +
   coord_cartesian(xlim = c(0.4, 4.6), ylim = c(-0.4, 2.5)) + theme_void() + theme(plot.background = element_rect(fill = cream, colour = NA))

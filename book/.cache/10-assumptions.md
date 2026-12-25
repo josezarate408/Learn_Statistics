@@ -133,11 +133,11 @@ In the code, it builds four graphs: a histogram and a Q-Q plot for sleep, and th
 
 ```{.r}
 library(patchwork)
-h1 <- ggplot(survey, aes(sleep_hrs)) + geom_histogram(binwidth = 0.5, fill = blue, colour = cream) + labs(title = "Sleep: histogram", x = "Hours", y = NULL)
-q1 <- ggplot(survey, aes(sample = sleep_hrs)) + stat_qq(alpha = 0.4) + stat_qq_line(colour = red) + labs(title = "Sleep: Q-Q plot", x = "Expected if normal", y = "Actual")
-h2 <- ggplot(survey, aes(counselor_visits)) + geom_histogram(binwidth = 1, fill = orange, colour = cream) + labs(title = "Visits: histogram", x = "Visits", y = NULL)
-q2 <- ggplot(survey, aes(sample = counselor_visits)) + stat_qq(alpha = 0.4) + stat_qq_line(colour = red) + labs(title = "Visits: Q-Q plot", x = "Expected if normal", y = "Actual")
-(h1 + q1) / (h2 + q2)
+h1 <- ggplot(survey, aes(sleep_hrs)) + geom_histogram(binwidth = 0.5, fill = blue, colour = cream) + labs(title = "Sleep", x = "Hours", y = NULL)
+q1 <- ggplot(survey, aes(sample = sleep_hrs)) + stat_qq(alpha = 0.4) + stat_qq_line(colour = red) + labs(title = "Sleep: Q-Q", x = "If normal", y = "Actual")
+h2 <- ggplot(survey, aes(counselor_visits)) + geom_histogram(binwidth = 1, fill = orange, colour = cream) + labs(title = "Visits", x = "Visits", y = NULL)
+q2 <- ggplot(survey, aes(sample = counselor_visits)) + stat_qq(alpha = 0.4) + stat_qq_line(colour = red) + labs(title = "Visits: Q-Q", x = "If normal", y = "Actual")
+(h1 + q1) / (h2 + q2) & theme(plot.title = element_text(size = 15))
 ```
 
 

@@ -29,8 +29,8 @@ car::vif(fit2)
 ::: {.qstep}
 **Checking assumptions about the residuals**: linearity, equal spread (homoscedasticity) and normality. One command draws the four standard plots. In the code, `par(mfrow = c(2, 2))` arranges the next plots in a 2 × 2 grid, `plot(fit2)` draws the four checks, and `par(mfrow = c(1, 1))` puts the layout back to one plot at a time:
 
-```{r n06_plots, fig.height=5}
-par(mfrow = c(2, 2)); plot(fit2); par(mfrow = c(1, 1))
+```{r n06_plots, fig.height=6}
+par(mfrow = c(2, 2), mar = c(4, 4, 2.5, 1)); plot(fit2, id.n = 0); par(mfrow = c(1, 1))
 ```
 
 - **Residuals vs Fitted:** a shapeless band = linear with equal spread; a curve = not linear; a **funnel** = unequal spread (heteroscedasticity).

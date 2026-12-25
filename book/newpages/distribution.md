@@ -8,7 +8,7 @@ A **distribution** is simply a description of where all the values fall: which v
 ::: {.qstep}
 Here's the confusing part. Statisticians use the word "distribution" for three different things, and they rarely tell you which one they mean. Figure 3.1 shows all three, using our students' sleep.
 
-```{r n03_three, echo=FALSE, fig.width=6.4, fig.height=6.2, fig.cap="Three meanings of distribution, all using sleep: the data from 600 students (top), a smooth probability model (middle), and the averages of 2,000 random samples of 25 students (bottom)."}
+```{r n03_three, echo=FALSE, fig.width=4.8, fig.height=9.5, fig.cap="Three meanings of distribution, all using sleep: the data from 600 students (top), a smooth probability model (middle), and the averages of 2,000 random samples of 25 students (bottom)."}
 library(patchwork)
 sl <- survey$sleep_hrs
 set.seed(3); mns <- replicate(2000, mean(sample(sl, 25)))
@@ -21,7 +21,7 @@ g2 <- ggplot(data.frame(x = seq(4, 12, 0.01)), aes(x)) +
 g3 <- ggplot(data.frame(x = mns), aes(x)) + geom_histogram(binwidth = 0.05, fill = green, colour = cream) +
   coord_cartesian(xlim = c(4, 12)) +
   labs(title = "3. A sampling distribution", subtitle = "averages of 2,000 samples of 25", x = "Average hours of sleep", y = "Samples")
-g1 / g2 / g3
+g1 / g2 / g3 & scale_y_continuous(n.breaks = 3) & theme(plot.title = element_text(size = 16), plot.subtitle = element_text(size = 13))
 ```
 :::
 
@@ -40,15 +40,15 @@ The bottom panel is a **sampling distribution**, and it's the strangest of the t
 ::: {.qstep}
 Distributions also come in a handful of common **shapes**, shown in Figure 3.2.
 
-```{r n03_shapes, echo=FALSE, fig.height=2.8, fig.cap="Four common shapes of distribution."}
+```{r n03_shapes, echo=FALSE, fig.height=4.4, fig.cap="Four common shapes of distribution."}
 set.seed(4)
-sh <- rbind(data.frame(shape = "Symmetric (bell)", x = rnorm(3000)),
+sh <- rbind(data.frame(shape = "Symmetric", x = rnorm(3000)),
             data.frame(shape = "Right-skewed", x = rexp(3000)),
             data.frame(shape = "Left-skewed", x = -rexp(3000)),
             data.frame(shape = "Two peaks", x = c(rnorm(1500, -2, 0.7), rnorm(1500, 2, 0.7))))
 sh$shape <- factor(sh$shape, unique(sh$shape))
 ggplot(sh, aes(x)) + geom_histogram(bins = 30, fill = purple, colour = cream) +
-  facet_wrap(~shape, nrow = 1, scales = "free") + labs(x = NULL, y = NULL) +
+  facet_wrap(~shape, nrow = 2, scales = "free") + labs(x = NULL, y = NULL) +
   theme(axis.text = element_blank())
 ```
 

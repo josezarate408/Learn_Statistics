@@ -35,11 +35,11 @@ head(l18[order(l18$id), ], 6)
 ::: {.qstep}
 **Exploring the data:**
 
-```{r n18_plot, fig.height=3}
+```{r n18_plot, fig.height=3.8}
 ggplot(l18, aes(time, stigma, colour = condition, group = condition)) +
   stat_summary(fun = mean, geom = "line", linewidth = 1.2) + stat_summary(fun = mean, geom = "point", size = 2.4) +
   facet_wrap(~fg) + scale_colour_manual(values = c(control = grey, CRMHL = blue)) +
-  labs(x = NULL, y = "Mean stigma (1–5)", colour = NULL)
+  labs(x = NULL, y = "Mean stigma (1–5)", colour = NULL) + theme(legend.position = "bottom", axis.text.x = element_text(size = 12))
 ```
 
 - **Reading the graph:** one panel per family background; in each, one line per condition, joining the mean stigma at the three times.

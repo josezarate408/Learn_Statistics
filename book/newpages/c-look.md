@@ -10,7 +10,7 @@ cd <- na.omit(survey[, c("stigma_post", "help_intent", "mhl_post", "condition", 
 
 Always **look** first. Each dot is one student: stigma across, willingness up.
 
-```{r n05_look, echo=FALSE, fig.height=3}
+```{r n05_look, echo=FALSE, fig.height=4}
 ggplot(cd, aes(stigma_post, help_intent)) + geom_jitter(width = 0.08, height = 0.15, alpha = 0.3, colour = blue) +
   labs(x = "Stigma (1–5)", y = "Willingness to seek help (1–7)")
 ```

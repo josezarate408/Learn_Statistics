@@ -4,13 +4,13 @@
 ::: {.qstep}
 **Why graphs?** Interactions are much easier to see than to read from a table. An **interaction graph** puts one factor on the x-axis and draws a separate line for each **level** (group) of the other. The key is whether the lines are **parallel**.
 
-```{r n14_patterns, echo=FALSE, fig.height=3.4}
+```{r n14_patterns, echo=FALSE, fig.height=5.4}
 ip <- data.frame(panel = rep(c("A: no interaction", "B: same direction,\ndifferent size", "C: crossover", "D: effect only\nin one group"), each = 4),
                  x = rep(c("Control", "Program"), 8), g = rep(rep(c("Group 1", "Group 2"), each = 2), 4),
                  y = c(3, 5, 4, 6,  3, 4, 3, 6,  3, 5, 5, 3,  4, 4, 4, 6))
 ip$panel <- factor(ip$panel, unique(ip$panel))
 ggplot(ip, aes(x, y, colour = g, group = g)) + geom_line(linewidth = 1.2) + geom_point(size = 2.5) + facet_wrap(~panel, nrow = 2) +
-  scale_colour_manual(values = c(blue, orange)) + labs(x = NULL, y = "Outcome", colour = NULL) + theme(legend.position = "bottom")
+  scale_colour_manual(values = c(blue, orange)) + scale_y_continuous(breaks = c(3, 4, 5, 6)) + labs(x = NULL, y = "Outcome", colour = NULL) + theme(legend.position = "bottom")
 ```
 :::
 

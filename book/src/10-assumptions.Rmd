@@ -131,13 +131,13 @@ It's that frequency distribution again. Start with a **histogram** and a **Q-Q p
 
 In the code, it builds four graphs: a histogram and a Q-Q plot for sleep, and the same two for counselor visits. In the Q-Q plots, `aes(sample = …)` names the variable to check, `stat_qq()` draws the dots and `stat_qq_line()` draws the red reference line. The last line uses **patchwork** to arrange them: `+` puts graphs side by side and `/` stacks rows.
 
-```{r n10_vis, fig.height=4.6, fig.cap="Histograms and Q-Q plots for sleep (roughly normal) and counselor visits (strongly right-skewed)."}
+```{r n10_vis, fig.height=5.6, fig.cap="Histograms and Q-Q plots for sleep (roughly normal) and counselor visits (strongly right-skewed)."}
 library(patchwork)
-h1 <- ggplot(survey, aes(sleep_hrs)) + geom_histogram(binwidth = 0.5, fill = blue, colour = cream) + labs(title = "Sleep: histogram", x = "Hours", y = NULL)
-q1 <- ggplot(survey, aes(sample = sleep_hrs)) + stat_qq(alpha = 0.4) + stat_qq_line(colour = red) + labs(title = "Sleep: Q-Q plot", x = "Expected if normal", y = "Actual")
-h2 <- ggplot(survey, aes(counselor_visits)) + geom_histogram(binwidth = 1, fill = orange, colour = cream) + labs(title = "Visits: histogram", x = "Visits", y = NULL)
-q2 <- ggplot(survey, aes(sample = counselor_visits)) + stat_qq(alpha = 0.4) + stat_qq_line(colour = red) + labs(title = "Visits: Q-Q plot", x = "Expected if normal", y = "Actual")
-(h1 + q1) / (h2 + q2)
+h1 <- ggplot(survey, aes(sleep_hrs)) + geom_histogram(binwidth = 0.5, fill = blue, colour = cream) + labs(title = "Sleep", x = "Hours", y = NULL)
+q1 <- ggplot(survey, aes(sample = sleep_hrs)) + stat_qq(alpha = 0.4) + stat_qq_line(colour = red) + labs(title = "Sleep: Q-Q", x = "If normal", y = "Actual")
+h2 <- ggplot(survey, aes(counselor_visits)) + geom_histogram(binwidth = 1, fill = orange, colour = cream) + labs(title = "Visits", x = "Visits", y = NULL)
+q2 <- ggplot(survey, aes(sample = counselor_visits)) + stat_qq(alpha = 0.4) + stat_qq_line(colour = red) + labs(title = "Visits: Q-Q", x = "If normal", y = "Actual")
+(h1 + q1) / (h2 + q2) & theme(plot.title = element_text(size = 15))
 ```
 :::
 

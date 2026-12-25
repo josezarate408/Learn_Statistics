@@ -172,7 +172,7 @@ ggplot(g3, aes(condition, help_intent, colour = fg, group = fg)) +
   stat_summary(fun = mean, geom = "line", linewidth = 1.2) +
   stat_summary(fun = mean, geom = "point", size = 2.5) +
   facet_wrap(~gender) + scale_colour_manual(values = c(blue, orange)) +
-  labs(x = NULL, y = "Mean willingness", colour = NULL)
+  labs(x = NULL, y = "Mean willingness", colour = NULL) + theme(legend.position = "bottom")
 ```
 
 
