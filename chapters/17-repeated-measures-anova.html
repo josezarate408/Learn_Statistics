@@ -17,63 +17,14 @@
 <button class="hb" id="themebtn" aria-label="Color mode" title="Light/Dark"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M448 256c0-106-86-192-192-192v384c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256 114.6 0 256 0s256 114.6 256 256z"/></svg></button>
 <button class="hb" id="searchbtn" aria-label="Search" title="Search"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></button>
 <button class="hb" id="tocbtn" aria-label="On this page" aria-expanded="false" title="Contents"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg></button></div></header>
-<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>17. Repeated-measures ANOVA<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><div class="qbig"><p class="qbig-h">The big picture</p><p class="qbigq">Did the same people change over time?</p><p><b>Part IV: Comparing groups</b> (Is there a real difference?). Now you compare three or more groups, several factors at once, or the same people measured again and again, and learn what to do when the data don&#x27;t fit the usual rules.</p><p><b>This chapter:</b> Measuring the same people several times (like before, after and six months later) to see how they change.</p></div><p>Did CRMHL students’ stigma drop after the program, and did it <strong>stay</strong> down six months later? When the <strong>same people</strong> are measured three or more times, you need <strong>repeated-measures ANOVA</strong>. It’s more sensitive than comparing separate groups, but it comes with one extra <span class="gl" tabindex="0" role="button" data-t="Assumption" data-d="A condition a test needs to be true (like roughly normal data) for its p-value to be trustworthy.">assumption</span>: <strong>sphericity</strong>.</p>
+<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>17. Repeated-measures ANOVA<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><p class="lede">Did the same people change over time?</p><p>Did CRMHL students’ stigma drop after the program, and did it <strong>stay</strong> down six months later? When the <strong>same people</strong> are measured three or more times, you need <strong>repeated-measures ANOVA</strong>. It’s more sensitive than comparing separate groups, but it comes with one extra <span class="gl" tabindex="0" role="button" data-t="Assumption" data-d="A condition a test needs to be true (like roughly normal data) for its p-value to be trustworthy.">assumption</span>: <strong>sphericity</strong>.</p>
 <div class="qnote">
 <p><strong>The whole chapter in one breath:</strong> <span class="gl" tabindex="0" role="button" data-t="Repeated measures" data-d="Measuring the same people more than once, like before, after and later.">repeated-measures</span> <span class="gl" tabindex="0" role="button" data-t="ANOVA" data-d="Analysis of variance: a test of whether three or more group means differ, by comparing spread between groups with spread within groups.">ANOVA</span> removes the differences <strong>between</strong> people and tests whether the means change across conditions or times. Check <strong>sphericity</strong> with <span class="gl" tabindex="0" role="button" data-t="Epsilon (ε)" data-d="How badly sphericity is broken, from 1 (not at all) down to its lowest possible value; used to shrink the degrees of freedom.">epsilon</span> and correct the <span class="gl" tabindex="0" role="button" data-t="Degrees of freedom (df)" data-d="Roughly, how much independent information a test has, set by the sample size and number of groups.">degrees of freedom</span> (<span class="gl" tabindex="0" role="button" data-t="Greenhouse–Geisser correction" data-d="A fix for broken sphericity that shrinks the degrees of freedom, making the test more cautious.">Greenhouse–Geisser</span>), or use a <span class="gl" tabindex="0" role="button" data-t="Multilevel model" data-d="A model for grouped data (students in schools) that knows schoolmates are a bit alike.">multilevel</span> model, which doesn’t need it. Report the corrected F and generalized <span class="gl" tabindex="0" role="button" data-t="Eta squared (η²)" data-d="An effect size: the share of all the spread that the groups explain.">η²</span>.</p>
-</div>
-<div class="qprev">
-<p>Chapters 13–16 compared groups of different people. Chapter 17 measures the same people repeatedly.</p>
-</div>
-<div class="qkey">
-<table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th>Word or symbol</th>
-<th>In plain words</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>repeated measures (within subjects)</td>
-<td>the same people measured under every condition or at every time.</td>
-</tr>
-<tr class="even">
-<td>sphericity</td>
-<td>the differences between every pair of conditions have about the same spread.</td>
-</tr>
-<tr class="odd">
-<td>epsilon (ε)</td>
-<td>how far from sphericity the data are: 1 = perfect; lower = worse.</td>
-</tr>
-<tr class="even">
-<td>Greenhouse–Geisser correction</td>
-<td>shrinks the degrees of freedom by ε to fix a sphericity violation.</td>
-</tr>
-<tr class="odd">
-<td>SS<sub>W</sub> (within-participant)</td>
-<td>spread of each person’s scores around their own mean.</td>
-</tr>
-<tr class="even">
-<td>generalized η² (ges)</td>
-<td>an effect size that can be compared across designs.</td>
-</tr>
-</tbody>
-</table>
 </div>
 <div class="qproblem">
 <p><strong>Did CRMHL students’ stigma change over time, and did the change last?</strong> We’ll analyze stigma before, after and 6 months later for the same students.</p>
 </div>
-<div class="qwords">
-<p><strong>New words on this page</strong></p>
-<ul>
-<li><strong>Sphericity:</strong> Repeated-measures ANOVA’s assumption that the differences between every pair of time points are equally spread.</li>
-</ul>
-</div>
-<h2 id="page-1-introduction-to-repeated-measures-designs"><span class="secno">17.1</span> Page 1: Introduction to repeated-measures designs<a class="hlink" href="#page-1-introduction-to-repeated-measures-designs" aria-label="Link to this section">#</a></h2>
+<h2 id="page-1-introduction-to-repeated-measures-designs"><span class="secno">17.1</span> Introduction to repeated-measures designs<a class="hlink" href="#page-1-introduction-to-repeated-measures-designs" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
 <p>In a <strong>repeated-measures</strong> design, every person is measured under <strong>every</strong> condition. Here: 266 CRMHL students, each measured <strong>before</strong> the program, right <strong>after</strong>, and <strong>later</strong> (6 months on).</p>
@@ -124,7 +75,7 @@
 30 × 4 = 120.
 </div>
 </details>
-<h2 id="page-2-theory-of-one-way-repeated-measures-anova"><span class="secno">17.2</span> Page 2: Theory of one-way repeated-measures ANOVA<a class="hlink" href="#page-2-theory-of-one-way-repeated-measures-anova" aria-label="Link to this section">#</a></h2>
+<h2 id="page-2-theory-of-one-way-repeated-measures-anova"><span class="secno">17.2</span> Theory of one-way repeated-measures ANOVA<a class="hlink" href="#page-2-theory-of-one-way-repeated-measures-anova" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
 <p><strong>A page about what happens inside</strong>, using a tiny example so you can follow every number. The big idea: split all the differences between scores into pieces, and throw the “some students are just different” piece away.</p>
@@ -167,7 +118,7 @@ Signif. codes:
 </div>
 <div class="qformula">
 <p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">T</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">W</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">W</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.10903em;">M</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.00773em;">R</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.363em;vertical-align:-0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.00773em;">R</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mopen">[(</span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span><span class="mclose">)]</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.10903em;">M</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
-<table>
+<details class="symbols"><summary>What each symbol means</summary><table>
 <thead>
 <tr class="header">
 <th>Symbol</th>
@@ -187,11 +138,11 @@ Signif. codes:
 <td>5</td>
 </tr>
 </tbody>
-</table>
+</table></details>
 <p><strong>In plain English:</strong> First set aside the differences between people (they’re just who they are). From what’s left, split off the change over time (the signal) from the inconsistent bits (the noise). F = signal ÷ noise.</p>
 </div>
 <div class="qnext">
-<p>That design brings one extra assumption. Next: sphericity, what it means and how to correct for it.</p>
+<p>That design brings one extra assumption. Next: <span class="gl" tabindex="0" role="button" data-t="Sphericity" data-d="Repeated-measures ANOVA&#x27;s assumption that the differences between every pair of time points are equally spread.">sphericity</span>, what it means and how to correct for it.</p>
 </div>
 </div>
 <details class="check">
@@ -205,17 +156,7 @@ Because differences between people no longer count as noise; only inconsistent c
 <div class="qtip">
 <p><strong>Tip:</strong> Use <code>afex::aov_ez()</code> for repeated-measures ANOVA. It applies the sphericity correction for you, so you can’t forget it.</p>
 </div>
-<h2 id="page-3-the-assumption-of-sphericity"><span class="secno">17.3</span> Page 3: The assumption of sphericity<a class="hlink" href="#page-3-the-assumption-of-sphericity" aria-label="Link to this section">#</a></h2>
-<div class="qwords">
-<p><strong>New words on this page</strong></p>
-<ul>
-<li><strong>Mauchly’s test:</strong> A test of sphericity. A small p-value says the assumption is broken.</li>
-<li><strong>Greenhouse–Geisser correction:</strong> A fix for broken sphericity that shrinks the degrees of freedom, making the test more cautious.</li>
-<li><strong>Huynh–Feldt correction:</strong> A milder fix for broken sphericity than Greenhouse–Geisser.</li>
-<li><strong>MANOVA:</strong> Multivariate ANOVA: compares groups on several outcomes at once.</li>
-<li><strong>Epsilon (ε):</strong> How badly sphericity is broken, from 1 (not at all) down to its lowest possible value; used to shrink the degrees of freedom.</li>
-</ul>
-</div>
+<h2 id="page-3-the-assumption-of-sphericity"><span class="secno">17.3</span> The assumption of sphericity<a class="hlink" href="#page-3-the-assumption-of-sphericity" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
 <p><strong>Where we are.</strong> Repeated-measures ANOVA has one extra assumption that ordinary ANOVA doesn’t: <strong>sphericity</strong>. It sounds intimidating, but the idea is simple.</p>
@@ -245,7 +186,7 @@ Because differences between people no longer count as noise; only inconsistent c
 <p><strong>What is the effect of violating sphericity?</strong> The F-test acts as if it had more information than it does, so it raises <strong>too many false alarms</strong>. The bigger the violation, the worse.</p>
 <p><strong>What do you do?</strong></p>
 <ol type="1">
-<li><strong>Correct the degrees of freedom:</strong> multiply both df (degrees of freedom, the test’s “amount of information”) by ε (Greenhouse–Geisser). Fewer degrees of freedom make the test more cautious, which cancels out its overconfidence. R’s afex package does this by default. A common guide: use Greenhouse–Geisser when ε is below about .75, Huynh–Feldt when it’s above.</li>
+<li><strong>Correct the degrees of freedom:</strong> multiply both df (degrees of freedom, the test’s “amount of information”) by ε (Greenhouse–Geisser). Fewer degrees of freedom make the test more cautious, which cancels out its overconfidence. R’s afex package does this by default. A common guide: use Greenhouse–Geisser when ε is below about .75, <span class="gl" tabindex="0" role="button" data-t="Huynh–Feldt correction" data-d="A milder fix for broken sphericity than Greenhouse–Geisser.">Huynh–Feldt</span> when it’s above.</li>
 <li><strong>Use a multilevel model</strong> (next pages), which doesn’t assume sphericity.</li>
 <li><strong>Use a multivariate test (MANOVA)</strong>, which also doesn’t assume it.</li>
 </ol>
@@ -262,15 +203,7 @@ Greenhouse–Geisser ε = 0.98. Is sphericity a problem?
 No: ε close to 1 means the data are close to sphericity, so the correction barely changes anything.
 </div>
 </details>
-<h2 id="page-4-one-way-repeated-measures-anova-in-r"><span class="secno">17.4</span> Page 4: One-way repeated-measures ANOVA in R<a class="hlink" href="#page-4-one-way-repeated-measures-anova-in-r" aria-label="Link to this section">#</a></h2>
-<div class="qwords">
-<p><strong>New words on this page</strong></p>
-<ul>
-<li><strong>Non-parametric test:</strong> A test that works with ranks instead of raw scores, so it doesn’t need normal data.</li>
-<li><strong>Friedman’s ANOVA:</strong> A rank-based replacement for repeated-measures ANOVA.</li>
-<li><strong>Generalized eta squared:</strong> An effect size for repeated-measures designs that can be compared across different study designs.</li>
-</ul>
-</div>
+<h2 id="page-4-one-way-repeated-measures-anova-in-r"><span class="secno">17.4</span> One-way repeated-measures ANOVA in R<a class="hlink" href="#page-4-one-way-repeated-measures-anova-in-r" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
 <p><strong>Where we are.</strong> We know what sphericity is and how to correct for it. Now let’s run a whole repeated-measures ANOVA on the CRMHL students’ stigma scores at three times: before, after and six months later.</p>
@@ -298,7 +231,7 @@ Sphericity correction method: GG </code></pre>
 0.6598255 0.6618376 </code></pre>
 <ul>
 <li><strong>What R gives you:</strong> F with Greenhouse–Geisser-corrected df (1.32 and 349.7 instead of 2 and 530), and ε ≈ 0.66.</li>
-<li><strong>What this means:</strong> even after the correction, stigma clearly changed over time (p-value &lt; .001). The <strong>ges</strong> column (generalized eta squared, an <span class="gl" tabindex="0" role="button" data-t="Effect size" data-d="How big a difference or relationship is, in a form you can compare across studies (like Cohen&#x27;s d).">effect size</span>: the share of the spread explained by time, about 0.049) is the effect size.</li>
+<li><strong>What this means:</strong> even after the correction, stigma clearly changed over time (p-value &lt; .001). The <strong>ges</strong> column (<span class="gl" tabindex="0" role="button" data-t="Generalized eta squared" data-d="An effect size for repeated-measures designs that can be compared across different study designs.">generalized eta squared</span>, an <span class="gl" tabindex="0" role="button" data-t="Effect size" data-d="How big a difference or relationship is, in a form you can compare across studies (like Cohen&#x27;s d).">effect size</span>: the share of the spread explained by time, about 0.049) is the effect size.</li>
 </ul>
 </div>
 <div class="qstep">
@@ -339,7 +272,7 @@ Signif. codes:
 0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
 <ul>
 <li><strong>What this means:</strong> adding time improves the model enormously (<span class="gl" tabindex="0" role="button" data-t="Chi-square (χ²)" data-d="A test for counts in categories: how far the counts you saw are from the counts you&#x27;d expect by chance.">χ²</span>(2) = 111.0, p-value &lt; .001). Same conclusion, no sphericity assumption, and it copes with students who missed a time point.</li>
-<li><strong>Robust options:</strong> a <span class="gl" tabindex="0" role="button" data-t="Ranks" data-d="Replacing each score with its place in line (1st, 2nd, 3rd…).">rank-based</span> <strong>Friedman</strong> test (Chapter on non-parametric tests) or trimmed-mean methods (WRS2’s <code>rmanova()</code>).</li>
+<li><strong>Robust options:</strong> a <span class="gl" tabindex="0" role="button" data-t="Ranks" data-d="Replacing each score with its place in line (1st, 2nd, 3rd…).">rank-based</span> <strong>Friedman</strong> test (Chapter on <span class="gl" tabindex="0" role="button" data-t="Non-parametric test" data-d="A test that works with ranks instead of raw scores, so it doesn&#x27;t need normal data.">non-parametric</span> tests) or trimmed-mean methods (WRS2’s <code>rmanova()</code>).</li>
 </ul>
 </div>
 <div class="qstep">
@@ -360,7 +293,7 @@ Which analysis of repeated measures doesn’t assume sphericity and handles miss
 A multilevel (mixed-effects) model.
 </div>
 </details>
-<h2 id="page-5-factorial-repeated-measures-designs"><span class="secno">17.5</span> Page 5: Factorial repeated-measures designs<a class="hlink" href="#page-5-factorial-repeated-measures-designs" aria-label="Link to this section">#</a></h2>
+<h2 id="page-5-factorial-repeated-measures-designs"><span class="secno">17.5</span> Factorial repeated-measures designs<a class="hlink" href="#page-5-factorial-repeated-measures-designs" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
 <p>A <strong>factorial repeated-measures</strong> design has <strong>two or more within-person factors</strong>. Our survey only has one (time), so here is a small made-up example: 30 students each read <strong>four</strong> texts: paper or screen × short or long, then recall what they read.</p>
@@ -429,7 +362,7 @@ No. With 2 levels there’s only one set of differences, so sphericity always h
 </div>
 <h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Sphericity</dt><dd>Repeated-measures ANOVA&#x27;s assumption that the differences between every pair of time points are equally spread.</dd></div><div><dt>Mauchly&#x27;s test</dt><dd>A test of sphericity. A small p-value says the assumption is broken.</dd></div><div><dt>Greenhouse–Geisser correction</dt><dd>A fix for broken sphericity that shrinks the degrees of freedom, making the test more cautious.</dd></div><div><dt>Huynh–Feldt correction</dt><dd>A milder fix for broken sphericity than Greenhouse–Geisser.</dd></div><div><dt>MANOVA</dt><dd>Multivariate ANOVA: compares groups on several outcomes at once.</dd></div><div><dt>Epsilon (ε)</dt><dd>How badly sphericity is broken, from 1 (not at all) down to its lowest possible value; used to shrink the degrees of freedom.</dd></div><div><dt>Non-parametric test</dt><dd>A test that works with ranks instead of raw scores, so it doesn&#x27;t need normal data.</dd></div><div><dt>Friedman&#x27;s ANOVA</dt><dd>A rank-based replacement for repeated-measures ANOVA.</dd></div><div><dt>Generalized eta squared</dt><dd>An effect size for repeated-measures designs that can be compared across different study designs.</dd></div></dl></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/16-factorial-anova.html"><span class="chev">‹</span><span><small>previous</small>16. Factorial ANOVA</span></a><a class="right-next" href="../chapters/18-mixed-designs.html"><span><small>next</small>18. Mixed designs</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-introduction-to-repeated-measures-designs">17.1 Page 1: Introduction to repeated-measures designs</a></li><li><a href="#page-2-theory-of-one-way-repeated-measures-anova">17.2 Page 2: Theory of one-way repeated-measures ANOVA</a></li><li><a href="#page-3-the-assumption-of-sphericity">17.3 Page 3: The assumption of sphericity</a></li><li><a href="#page-4-one-way-repeated-measures-anova-in-r">17.4 Page 4: One-way repeated-measures ANOVA in R</a></li><li><a href="#page-5-factorial-repeated-measures-designs">17.5 Page 5: Factorial repeated-measures designs</a></li><li><a href="#summary">17.6 Summary</a></li><li><a href="#key-terms">Key terms</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-introduction-to-repeated-measures-designs">17.1 Introduction to repeated-measures designs</a></li><li><a href="#page-2-theory-of-one-way-repeated-measures-anova">17.2 Theory of one-way repeated-measures ANOVA</a></li><li><a href="#page-3-the-assumption-of-sphericity">17.3 The assumption of sphericity</a></li><li><a href="#page-4-one-way-repeated-measures-anova-in-r">17.4 One-way repeated-measures ANOVA in R</a></li><li><a href="#page-5-factorial-repeated-measures-designs">17.5 Factorial repeated-measures designs</a></li><li><a href="#summary">17.6 Summary</a></li><li><a href="#key-terms">Key terms</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>

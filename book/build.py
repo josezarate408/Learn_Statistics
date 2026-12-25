@@ -100,7 +100,7 @@ def postprocess(h, c):
     used = set()
 
     def head(m):
-        lvl, attrs, inner = int(m.group(1)), m.group(2), m.group(3)
+        lvl, attrs, inner = int(m.group(1)), m.group(2), re.sub(r'^\s*Page \d+:\s*', '', m.group(3))
         unnum = 'unnumbered' in attrs
         idm = re.search(r'id="([^"]+)"', attrs)
         hid = idm.group(1) if idm else slugify(inner)
@@ -119,6 +119,13 @@ def postprocess(h, c):
         no = f'<span class="secno">{num}</span> ' if num else ''
         return f'<h{lvl} id="{hid}">{no}{inner}<a class="hlink" href="#{hid}" aria-label="Link to this section">#</a></h{lvl}>'
     h = re.sub(r'<h([23])([^>]*)>(.*?)</h\1>', head, h, flags=re.S)
+    # declutter: drop boxes that repeat what's elsewhere (word boxes, symbol cards, last-chapter recaps)
+    h = re.sub(r'<div class="(?:qwords|qkey|qprev)">.*?</div>\s*', '', h, flags=re.S)
+    # formula boxes: keep formula + plain English visible, tuck the symbol table into a tap-to-open
+    def fold(m):
+        blk = m.group(0)
+        return re.sub(r'(<table.*?</table>)', r'<details class="symbols"><summary>What each symbol means</summary>\1</details>', blk, count=1, flags=re.S)
+    h = re.sub(r'<div class="qformula">.*?</div>', fold, h, flags=re.S)
     from gloss_html import wrap
     h = wrap(h)
     return render_math(h), toc
@@ -267,6 +274,8 @@ def build_chapter(c, search):
         bq = BIGQ.get(c['id'], '')
         big = (f'<div class="qbig"><p class="qbig-h">The big picture</p>' + (f'<p class="qbigq">{html.escape(bq)}</p>' if bq else '') + f'<p><b>{html.escape(pname)}</b>' + (f' ({html.escape(tag)})' if tag else '')
                + f'. {html.escape(intro)}</p><p><b>This chapter:</b> {html.escape(DESC[c["id"]])}</p></div>')
+    bq = BIGQ.get(c['id'], '')
+    big = f'<p class="lede">{html.escape(bq)}</p>' if bq else ''
     full = head + big + body + em
     open(os.path.join(OUT, c['file'] + '.html'), 'w').write(page(f'{c["n"]}. {c["title"]}', full, '../', c, toc_html(toc), pn))
     # search entries, one per numbered section

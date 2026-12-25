@@ -17,75 +17,20 @@
 <button class="hb" id="themebtn" aria-label="Color mode" title="Light/Dark"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M448 256c0-106-86-192-192-192v384c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256 114.6 0 256 0s256 114.6 256 256z"/></svg></button>
 <button class="hb" id="searchbtn" aria-label="Search" title="Search"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></button>
 <button class="hb" id="tocbtn" aria-label="On this page" aria-expanded="false" title="Contents"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg></button></div></header>
-<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>10. Exploring assumptions<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><div class="qbig"><p class="qbig-h">The big picture</p><p class="qbigq">Is my data the kind of data this test was built for?</p><p><b>Part III: Probability and inference</b> (Making educated guesses). This is where you move from simply describing your small group to making claims about the wider world.</p><p><b>This chapter:</b> Checking whether your data meets the basic &quot;rules of the road&quot; required for specific statistical tests to give accurate answers.</p></div><p>Every test in the rest of this book makes a few promises about your data: that scores are roughly bell-shaped, that groups are equally spread out, that students don’t influence each other. These promises are called <strong>assumptions</strong>. This chapter shows how to check them, how to report the checks, and what to do when one breaks.</p>
+<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>10. Exploring assumptions<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><p class="lede">Is my data the kind of data this test was built for?</p><p>Every test in the rest of this book makes a few promises about your data: that scores are roughly bell-shaped, that groups are equally spread out, that students don’t influence each other. These promises are called <strong>assumptions</strong>. This chapter shows how to check them, how to report the checks, and what to do when one breaks.</p>
 <div class="qnote">
 <p><strong>The whole chapter in one breath:</strong> check <span class="gl" tabindex="0" role="button" data-t="Assumption" data-d="A condition a test needs to be true (like roughly normal data) for its p-value to be trustworthy.">assumptions</span> mostly with <strong>pictures</strong> (<span class="gl" tabindex="0" role="button" data-t="Histogram" data-d="A bar graph showing how many values fall in each range.">histograms</span>, <span class="gl" tabindex="0" role="button" data-t="Q-Q plot" data-d="A graph comparing your data with a perfect bell curve: dots on the line = normal.">Q-Q plots</span>, box plots) and <strong>sizes</strong> (<span class="gl" tabindex="0" role="button" data-t="Skew" data-d="Lopsidedness: a long tail of values stretching out on one side.">skew</span>, <span class="gl" tabindex="0" role="button" data-t="Variance" data-d="The standard deviation squared: another way of measuring spread, used inside many formulas.">variance</span> ratios), not just with <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-values</span>. When an assumption fails, fix the data only if it’s wrong, then reach for a sturdier tool: <span class="gl" tabindex="0" role="button" data-t="Welch&#x27;s t-test" data-d="A version of the t-test that doesn&#x27;t assume the two groups have equal spreads; R&#x27;s default.">Welch</span>’s tests, <span class="gl" tabindex="0" role="button" data-t="Ranks" data-d="Replacing each score with its place in line (1st, 2nd, 3rd…).">rank</span> tests, the <span class="gl" tabindex="0" role="button" data-t="Bootstrap" data-d="Resampling your own data thousands of times to see how much an estimate wobbles, without formulas.">bootstrap</span> or a <span class="gl" tabindex="0" role="button" data-t="Transformation" data-d="Applying the same math (like a log or square root) to every score to change the data&#x27;s shape.">transformation</span>.</p>
-</div>
-<div class="qprev">
-<p>Chapter 9 explained p-values and <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence intervals</span>. Before using them in real tests (Chapters 11–23 and beyond), we check that the tests’ assumptions hold.</p>
-</div>
-<div class="qkey">
-<table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th>Word or symbol</th>
-<th>In plain words</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>assumption</td>
-<td>a condition a test needs for its p-values and intervals to be trustworthy.</td>
-</tr>
-<tr class="even">
-<td>parametric test</td>
-<td>a test built on the normal distribution (t-tests, ANOVA, regression).</td>
-</tr>
-<tr class="odd">
-<td>normality</td>
-<td>values (or residuals) piling up in a rough bell shape.</td>
-</tr>
-<tr class="even">
-<td>homogeneity of variance</td>
-<td>groups having about the same spread. Its opposite is <strong>heteroscedasticity</strong>.</td>
-</tr>
-<tr class="odd">
-<td>independence</td>
-<td>no student’s score affects another’s.</td>
-</tr>
-<tr class="even">
-<td>outlier</td>
-<td>a value far away from the rest.</td>
-</tr>
-<tr class="odd">
-<td>Shapiro–Wilk test</td>
-<td>a test of whether data look normal.</td>
-</tr>
-<tr class="even">
-<td>Levene’s test</td>
-<td>a test of whether groups have equal spreads.</td>
-</tr>
-<tr class="odd">
-<td>transformation</td>
-<td>applying the same math (like a log) to every value to change the shape.</td>
-</tr>
-</tbody>
-</table>
 </div>
 <div class="qproblem">
 <p><strong>Can we trust a t-test on counselor visits?</strong> By the end of the chapter we’ll have checked every assumption for visits and for willingness, and chosen what to do about the problems.</p>
 </div>
-<h2 id="page-1-what-are-assumptions"><span class="secno">10.1</span> Page 1: What are assumptions?<a class="hlink" href="#page-1-what-are-assumptions" aria-label="Link to this section">#</a></h2>
+<h2 id="page-1-what-are-assumptions"><span class="secno">10.1</span> What are assumptions?<a class="hlink" href="#page-1-what-are-assumptions" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
 <p>An <strong>assumption</strong> is a condition a test needs in order to give you the right answer.</p>
 <ul>
 <li><strong>What this means:</strong> a <span class="gl" tabindex="0" role="button" data-t="t-test" data-d="A test that compares two means (or one mean with a fixed number).">t-test</span>’s p-value is worked out from a formula, and the formula only works if certain things are true about the data.</li>
-<li><strong>Why it matters:</strong> if an assumption is badly broken, the p-value and confidence interval can be wrong, even though R prints them just the same.</li>
+<li><strong>Why it matters:</strong> if an assumption is badly broken, the p-value and <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span> can be wrong, even though R prints them just the same.</li>
 </ul>
 </div>
 <div class="qstep">
@@ -110,16 +55,10 @@ R printed a p-value without any warning. Does that mean the test’s assumptions
 No. R runs the formula regardless; it’s up to you to check the assumptions.
 </div>
 </details>
-<h2 id="page-2-assumptions-of-parametric-data"><span class="secno">10.2</span> Page 2: Assumptions of parametric data<a class="hlink" href="#page-2-assumptions-of-parametric-data" aria-label="Link to this section">#</a></h2>
-<div class="qwords">
-<p><strong>New words on this page</strong></p>
-<ul>
-<li><strong>Parametric test:</strong> A test that assumes the data follow a particular shape, usually normal (like the t-test or ANOVA).</li>
-</ul>
-</div>
+<h2 id="page-2-assumptions-of-parametric-data"><span class="secno">10.2</span> Assumptions of parametric data<a class="hlink" href="#page-2-assumptions-of-parametric-data" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p><strong>Parametric tests</strong> (t-tests, <span class="gl" tabindex="0" role="button" data-t="ANOVA" data-d="Analysis of variance: a test of whether three or more group means differ, by comparing spread between groups with spread within groups.">ANOVA</span>, <span class="gl" tabindex="0" role="button" data-t="Correlation" data-d="A number from −1 to +1 for how strongly two measurements move together in a straight line.">correlation</span>, <span class="gl" tabindex="0" role="button" data-t="Regression" data-d="A model that draws the best line through the data to predict one variable from others.">regression</span>) are built on the <span class="gl" tabindex="0" role="button" data-t="Normal distribution" data-d="The symmetric bell-shaped pattern where most values sit near the middle and fewer sit far out.">normal distribution</span>. “Parametric” comes from <strong>parameters</strong>, the numbers that describe a <span class="gl" tabindex="0" role="button" data-t="Distribution" data-d="The pattern of all the values: which ones are common and which are rare, often drawn as a histogram.">distribution</span>, like its mean and <span class="gl" tabindex="0" role="button" data-t="Standard deviation (SD)" data-d="The typical distance of scores from the mean. Small = scores bunched together; big = spread out.">standard deviation</span>: these tests assume the data follow a shape that those few numbers can describe. They share four assumptions:</p>
+<p><strong>Parametric tests</strong> (t-tests, <span class="gl" tabindex="0" role="button" data-t="ANOVA" data-d="Analysis of variance: a test of whether three or more group means differ, by comparing spread between groups with spread within groups.">ANOVA</span>, <span class="gl" tabindex="0" role="button" data-t="Correlation" data-d="A number from −1 to +1 for how strongly two measurements move together in a straight line.">correlation</span>, <span class="gl" tabindex="0" role="button" data-t="Regression" data-d="A model that draws the best line through the data to predict one variable from others.">regression</span>) are built on the <span class="gl" tabindex="0" role="button" data-t="Normal distribution" data-d="The symmetric bell-shaped pattern where most values sit near the middle and fewer sit far out.">normal distribution</span>. “<span class="gl" tabindex="0" role="button" data-t="Parametric test" data-d="A test that assumes the data follow a particular shape, usually normal (like the t-test or ANOVA).">Parametric</span>” comes from <strong>parameters</strong>, the numbers that describe a <span class="gl" tabindex="0" role="button" data-t="Distribution" data-d="The pattern of all the values: which ones are common and which are rare, often drawn as a histogram.">distribution</span>, like its mean and <span class="gl" tabindex="0" role="button" data-t="Standard deviation (SD)" data-d="The typical distance of scores from the mean. Small = scores bunched together; big = spread out.">standard deviation</span>: these tests assume the data follow a shape that those few numbers can describe. They share four assumptions:</p>
 <ol type="1">
 <li><strong>Normality:</strong> the thing the test works with is roughly bell-shaped. Usually that’s the <strong>sampling distribution</strong> of the mean or the <strong>residuals</strong>, not the raw data (more on this next page).</li>
 <li><strong>Homogeneity of variance:</strong> groups have about the same spread (for regression: the <span class="gl" tabindex="0" role="button" data-t="Residual" data-d="A prediction error: a person&#x27;s actual score minus the score the model predicted.">residuals</span> have the same spread at every predicted value).</li>
@@ -160,7 +99,7 @@ Which assumption can’t be checked with a graph or a test?
 <span class="gl" tabindex="0" role="button" data-t="Independence" data-d="Each person&#x27;s score is not influenced by anyone else&#x27;s in the data.">Independence</span>. You judge it from how the data were collected (for example, whether students were grouped in schools).
 </div>
 </details>
-<h2 id="page-3-the-assumption-of-normality-checking-it-visually"><span class="secno">10.3</span> Page 3: The assumption of normality: checking it visually<a class="hlink" href="#page-3-the-assumption-of-normality-checking-it-visually" aria-label="Link to this section">#</a></h2>
+<h2 id="page-3-the-assumption-of-normality-checking-it-visually"><span class="secno">10.3</span> The assumption of normality: checking it visually<a class="hlink" href="#page-3-the-assumption-of-normality-checking-it-visually" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
 <p><strong>Normal of what?</strong> The assumption is about the <strong>sampling distribution</strong> (how means would vary) or the <strong>residuals</strong> (each person’s distance from their group’s mean or from the line). For a single group, the scores themselves stand in for both.</p>
@@ -201,7 +140,7 @@ A Q-Q plot’s dots bend upward at the right end. What does that suggest?
 A long right tail: more large values than a normal distribution would have (right skew).
 </div>
 </details>
-<h2 id="page-4-quantifying-normality-with-numbers-and-exploring-groups"><span class="secno">10.4</span> Page 4: Quantifying normality with numbers, and exploring groups<a class="hlink" href="#page-4-quantifying-normality-with-numbers-and-exploring-groups" aria-label="Link to this section">#</a></h2>
+<h2 id="page-4-quantifying-normality-with-numbers-and-exploring-groups"><span class="secno">10.4</span> Quantifying normality with numbers, and exploring groups<a class="hlink" href="#page-4-quantifying-normality-with-numbers-and-exploring-groups" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
 <p>Two numbers describe the shape (Chapter 2):</p>
@@ -255,13 +194,7 @@ For each group (or the residuals), because the test assumes each group’s score
 <div class="qtip">
 <p><strong>Tip:</strong> Look at the plots before you look at any assumption test. Your eyes catch the problems that matter; the tests mostly react to sample size.</p>
 </div>
-<h2 id="page-5-testing-whether-a-distribution-is-normal"><span class="secno">10.5</span> Page 5: Testing whether a distribution is normal<a class="hlink" href="#page-5-testing-whether-a-distribution-is-normal" aria-label="Link to this section">#</a></h2>
-<div class="qwords">
-<p><strong>New words on this page</strong></p>
-<ul>
-<li><strong>Shapiro–Wilk test:</strong> A test of whether data look normal. A small p-value says they don’t (but with big samples it flags tiny, harmless departures).</li>
-</ul>
-</div>
+<h2 id="page-5-testing-whether-a-distribution-is-normal"><span class="secno">10.5</span> Testing whether a distribution is normal<a class="hlink" href="#page-5-testing-whether-a-distribution-is-normal" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
 <p>The <strong>Shapiro–Wilk test</strong> asks: “could these data have come from a normal distribution?”</p>
@@ -272,7 +205,7 @@ For each group (or the residuals), because the test assumes each group’s score
 </ul>
 </div>
 <div class="qstep">
-<p>Doing the Shapiro–Wilk test in R:</p>
+<p>Doing the <span class="gl" tabindex="0" role="button" data-t="Shapiro–Wilk test" data-d="A test of whether data look normal. A small p-value says they don&#x27;t (but with big samples it flags tiny, harmless departures).">Shapiro–Wilk</span> test in R:</p>
 <div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">shapiro.test</span>(survey<span class="sc">$</span>sleep_hrs)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Shapiro-Wilk normality test
@@ -317,13 +250,7 @@ Shapiro–Wilk gives p = .02 for 2,000 students, but the Q-Q plot is almost a st
 Probably not. With huge samples the test flags tiny departures; the plot shows the shape is close to normal, and large samples protect the test anyway.
 </div>
 </details>
-<h2 id="page-6-testing-for-homogeneity-of-variance"><span class="secno">10.6</span> Page 6: Testing for homogeneity of variance<a class="hlink" href="#page-6-testing-for-homogeneity-of-variance" aria-label="Link to this section">#</a></h2>
-<div class="qwords">
-<p><strong>New words on this page</strong></p>
-<ul>
-<li><strong>Levene’s test:</strong> A test of whether groups have equal spreads. A small p-value says the spreads differ.</li>
-</ul>
-</div>
+<h2 id="page-6-testing-for-homogeneity-of-variance"><span class="secno">10.6</span> Testing for homogeneity of variance<a class="hlink" href="#page-6-testing-for-homogeneity-of-variance" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
 <p><strong>Homogeneity of variance</strong> means each group has about the same spread. When spreads differ, it’s called <strong>heteroscedasticity</strong>.</p>
@@ -382,13 +309,7 @@ Group variances are 4.9 and 7.0. What is Hartley’s Fmax, and is it worrying?
 7.0 ÷ 4.9 ≈ 1.4, under the rough guide of 2, so the spreads are similar enough.
 </div>
 </details>
-<h2 id="page-7-correcting-problems-dealing-with-outliers"><span class="secno">10.7</span> Page 7: Correcting problems: dealing with outliers<a class="hlink" href="#page-7-correcting-problems-dealing-with-outliers" aria-label="Link to this section">#</a></h2>
-<div class="qwords">
-<p><strong>New words on this page</strong></p>
-<ul>
-<li><strong>Transformation:</strong> Applying the same math (like a log or square root) to every score to change the data’s shape.</li>
-</ul>
-</div>
+<h2 id="page-7-correcting-problems-dealing-with-outliers"><span class="secno">10.7</span> Correcting problems: dealing with outliers<a class="hlink" href="#page-7-correcting-problems-dealing-with-outliers" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
 <p>An <strong>outlier</strong> is a value far away from the rest. One outlier can drag a mean, a standard deviation or a regression line, like one billionaire raising a town’s average income.</p>
@@ -431,20 +352,13 @@ A real student has a z-score of 4.1 on visits. Should you delete them?
 No. Real values stay. Use methods that resist outliers or a transformation, and report whether results change without them.
 </div>
 </details>
-<h2 id="page-8-correcting-problems-non-normality-unequal-variances-and-transformations"><span class="secno">10.8</span> Page 8: Correcting problems: non-normality, unequal variances and transformations<a class="hlink" href="#page-8-correcting-problems-non-normality-unequal-variances-and-transformations" aria-label="Link to this section">#</a></h2>
-<div class="qwords">
-<p><strong>New words on this page</strong></p>
-<ul>
-<li><strong>Wilcoxon test:</strong> A rank-based test that replaces the t-test (rank-sum for two groups, signed-rank for paired scores).</li>
-<li><strong>Kruskal–Wallis test:</strong> A rank-based replacement for one-way ANOVA.</li>
-</ul>
-</div>
+<h2 id="page-8-correcting-problems-non-normality-unequal-variances-and-transformations"><span class="secno">10.8</span> Correcting problems: non-normality, unequal variances and transformations<a class="hlink" href="#page-8-correcting-problems-non-normality-unequal-variances-and-transformations" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
 <p><strong>Dealing with non-normality and unequal variances.</strong> You have four kinds of fix, from gentlest to strongest:</p>
 <ol type="1">
 <li><strong>Do nothing</strong>, if the sample is large and the problem is mild. The central limit theorem protects tests of means.</li>
-<li><strong>Use a test that doesn’t need the assumption:</strong> Welch’s t-test or Welch’s ANOVA for unequal spreads; rank tests (Wilcoxon, Kruskal–Wallis) or the bootstrap (Chapter 26) for non-normal data.</li>
+<li><strong>Use a test that doesn’t need the assumption:</strong> Welch’s t-test or Welch’s ANOVA for unequal spreads; rank tests (<span class="gl" tabindex="0" role="button" data-t="Wilcoxon test" data-d="A rank-based test that replaces the t-test (rank-sum for two groups, signed-rank for paired scores).">Wilcoxon</span>, <span class="gl" tabindex="0" role="button" data-t="Kruskal–Wallis test" data-d="A rank-based replacement for one-way ANOVA.">Kruskal–Wallis</span>) or the bootstrap (Chapter 26) for non-normal data.</li>
 <li><strong>Transform the data</strong> (below).</li>
 <li><strong>Use a model built for that kind of data</strong>, like a count model for visits.</li>
 </ol>
@@ -496,7 +410,7 @@ Why do we use log(x + 1) instead of log(x) for counselor visits?
 Because many students have 0 visits, and the log of 0 doesn’t exist. Adding 1 first keeps every value usable.
 </div>
 </details>
-<h2 id="page-9-test-by-test-checklist"><span class="secno">10.9</span> Page 9: Test-by-test checklist<a class="hlink" href="#page-9-test-by-test-checklist" aria-label="Link to this section">#</a></h2>
+<h2 id="page-9-test-by-test-checklist"><span class="secno">10.9</span> Test-by-test checklist<a class="hlink" href="#page-9-test-by-test-checklist" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
 <p>Each test adds its own assumptions to the basic four. Tap a test to see its checklist: what to check, and what to do if it fails.</p>
@@ -692,7 +606,7 @@ Bayesian analysis (Chapter 29)
 </div>
 <h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Parametric test</dt><dd>A test that assumes the data follow a particular shape, usually normal (like the t-test or ANOVA).</dd></div><div><dt>Shapiro–Wilk test</dt><dd>A test of whether data look normal. A small p-value says they don&#x27;t (but with big samples it flags tiny, harmless departures).</dd></div><div><dt>Levene&#x27;s test</dt><dd>A test of whether groups have equal spreads. A small p-value says the spreads differ.</dd></div><div><dt>Transformation</dt><dd>Applying the same math (like a log or square root) to every score to change the data&#x27;s shape.</dd></div><div><dt>Wilcoxon test</dt><dd>A rank-based test that replaces the t-test (rank-sum for two groups, signed-rank for paired scores).</dd></div><div><dt>Kruskal–Wallis test</dt><dd>A rank-based replacement for one-way ANOVA.</dd></div></dl></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/09-sampling-inference.html"><span class="chev">‹</span><span><small>previous</small>9. Sampling distributions and statistical inference</span></a><a class="right-next" href="../chapters/11-single-sample.html"><span><small>next</small>11. Single-sample statistical inference</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-what-are-assumptions">10.1 Page 1: What are assumptions?</a></li><li><a href="#page-2-assumptions-of-parametric-data">10.2 Page 2: Assumptions of parametric data</a></li><li><a href="#page-3-the-assumption-of-normality-checking-it-visually">10.3 Page 3: The assumption of normality: checking it visually</a></li><li><a href="#page-4-quantifying-normality-with-numbers-and-exploring-groups">10.4 Page 4: Quantifying normality with numbers, and exploring groups</a></li><li><a href="#page-5-testing-whether-a-distribution-is-normal">10.5 Page 5: Testing whether a distribution is normal</a></li><li><a href="#page-6-testing-for-homogeneity-of-variance">10.6 Page 6: Testing for homogeneity of variance</a></li><li><a href="#page-7-correcting-problems-dealing-with-outliers">10.7 Page 7: Correcting problems: dealing with outliers</a></li><li><a href="#page-8-correcting-problems-non-normality-unequal-variances-and-transformations">10.8 Page 8: Correcting problems: non-normality, unequal variances and transformations</a></li><li><a href="#page-9-test-by-test-checklist">10.9 Page 9: Test-by-test checklist</a></li><li><a href="#summary">10.10 Summary</a></li><li><a href="#key-terms">Key terms</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-what-are-assumptions">10.1 What are assumptions?</a></li><li><a href="#page-2-assumptions-of-parametric-data">10.2 Assumptions of parametric data</a></li><li><a href="#page-3-the-assumption-of-normality-checking-it-visually">10.3 The assumption of normality: checking it visually</a></li><li><a href="#page-4-quantifying-normality-with-numbers-and-exploring-groups">10.4 Quantifying normality with numbers, and exploring groups</a></li><li><a href="#page-5-testing-whether-a-distribution-is-normal">10.5 Testing whether a distribution is normal</a></li><li><a href="#page-6-testing-for-homogeneity-of-variance">10.6 Testing for homogeneity of variance</a></li><li><a href="#page-7-correcting-problems-dealing-with-outliers">10.7 Correcting problems: dealing with outliers</a></li><li><a href="#page-8-correcting-problems-non-normality-unequal-variances-and-transformations">10.8 Correcting problems: non-normality, unequal variances and transformations</a></li><li><a href="#page-9-test-by-test-checklist">10.9 Test-by-test checklist</a></li><li><a href="#summary">10.10 Summary</a></li><li><a href="#key-terms">Key terms</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
