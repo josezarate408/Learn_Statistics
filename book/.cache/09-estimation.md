@@ -53,6 +53,17 @@ The spread of that pile is the **standard error** (SE): the typical distance bet
 **SE = SD ÷ √n** = 1.19 ÷ √25 = **0.237**
 :::
 
+::: {.qformula}
+$$SE = \frac{s}{\sqrt{n}}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $SE$ | standard error: typical distance between a sample mean and the truth | 0.237 hours |
+| $s$ | the standard deviation of individual students | 1.19 |
+| $n$ | sample size | 25 |
+| $\sqrt{n}$ | square root of *n*: why 4× the sample only halves the SE | √25 = 5 |
+:::
+
 ::: {.qstep}
 Bigger samples, smaller error:
 
@@ -90,6 +101,16 @@ The **central limit theorem**: whatever the shape of the data, **averages of eno
 ::: {.qnote}
 **Why n − 1 in the SD?** A sample's values sit closer to their own mean than to the true mean, so dividing by *n* underestimates the spread. Dividing by *n* − 1 fixes it.
 :::
+
+::: {.qformula}
+$$s = \sqrt{\frac{\sum (x - \bar{x})^2}{n - 1}}$$
+
+| Symbol | Means | Read it |
+|---|---|---|
+| $s$ | the sample standard deviation | estimates the population's $\sigma$ (sigma) |
+| $x - \bar{x}$ | each value's distance from the sample mean | squared so negatives don't cancel |
+| $n - 1$ | one less than the sample size | corrects for using $\bar{x}$ instead of the true $\mu$ |
+:::
 ::::
 
 <details class="check"><summary>The data are strongly skewed. Can the sample mean still have a roughly normal sampling distribution?</summary><div>Yes, with a large enough sample: that's the central limit theorem.</div></details>
@@ -115,6 +136,30 @@ attr(,"conf.level")
 ```
 
 
+:::
+
+::: {.qformula}
+$$\bar{x} \pm t^{*} \times \frac{s}{\sqrt{n}}$$
+
+| Symbol | Means | Here (all 600 students) |
+|---|---|---|
+| $\bar{x}$ | the sample mean | 7.91 |
+| $t^{*}$ | "t-star": the multiplier for 95% (about 2) | 1.964 |
+| $s/\sqrt{n}$ | the standard error | 0.048 |
+| $\pm$ | go that far below and above | [7.82, 8.01] |
+:::
+
+::: {.qread}
+[95 percent confidence interval: 7.8188 8.0089]{.rsays}
+
+| R says | In plain English |
+|---|---|
+| 7.82 to 8.01 | Students like these believably average between 7.82 and 8.01 hours of sleep. |
+| 95 percent | Intervals built this way catch the true average 95% of the time. |
+
+**In APA 7:**
+
+> Students slept an average of 7.91 hours on school nights (*SD* = 1.19), 95% CI [7.82, 8.01].
 :::
 
 ::: {.qstep}
@@ -152,6 +197,15 @@ We estimate the SD from the sample, which adds extra uncertainty, so we use the 
 
 The multiplier is about **2.78** with 5 students, **2.05** with 30, and **1.96** with 1,000.
 :::
+
+::: {.qformula}
+$$df = n - 1, \qquad t^{*} = \texttt{qt(0.975, df)}$$
+
+| Symbol | Means | Examples |
+|---|---|---|
+| $df$ | degrees of freedom | 5 students → 4 |
+| $t^{*}$ | the 95% multiplier from the t distribution | 2.78 (df 4), 2.05 (df 29), 1.96 (df 999) |
+:::
 ::::
 
 <details class="check"><summary>Why is the t multiplier bigger for small samples?</summary><div>With few data, the SD estimate itself is shaky, so the interval needs extra width.</div></details>
@@ -179,8 +233,44 @@ attr(,"conf.level")
 
 :::
 
+::: {.qformula}
+$$\hat{p} \pm 1.96 \sqrt{\frac{\hat{p}(1 - \hat{p})}{n}}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $\hat{p}$ | the sample proportion | 0.317 |
+| $n$ | sample size | 564 |
+| square-root part | the standard error of a proportion | 0.020 |
+| $1.96$ | the 95% multiplier from the normal curve | |
+:::
+
+::: {.qread}
+
+[95 percent confidence interval: 0.2803 0.3569; sample estimate p = 0.3174]{.rsays}
+
+| R says | In plain English |
+|---|---|
+| p = 0.317 | 31.7% of students sought help. |
+| CI 0.280 to 0.357 | The true share is believably 28% to 36%. |
+
+**In APA 7:**
+
+> Of the 564 students, 179 (31.7%) sought help from a counselor, 95% CI [28.0%, 35.7%].
+:::
+
 ::: {.qstep}
 **How many people do you need?** For a poll with a margin of error of ±3 points: n = 1.96² × 0.5 × 0.5 ÷ 0.03² ≈ **1,068**. That's why national polls survey about 1,000 people.
+:::
+
+::: {.qformula}
+$$n = \frac{z^2 \, p(1 - p)}{E^2}$$
+
+| Symbol | Means | Poll example |
+|---|---|---|
+| $n$ | the sample size you need | about 1,068 |
+| $z$ | the multiplier for your confidence level | 1.96 for 95% |
+| $p$ | your best guess of the proportion (0.5 is the safest) | 0.5 |
+| $E$ | the margin of error you want | 0.03 (±3 points) |
 :::
 ::::
 
@@ -211,6 +301,15 @@ quantile(boot_medians, c(0.025, 0.975))
 
 ::: {.qstep}
 That's the **bootstrap**: treat your sample as a stand-in for the population. Chapter 19 covers it in depth.
+:::
+
+::: {.qformula}
+$$95\%\ \text{CI} = [\,2.5\text{th percentile},\ 97.5\text{th percentile}\,] \text{ of the bootstrap results}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| bootstrap results | the statistic from each of thousands of resamples | 5,000 medians |
+| 2.5th / 97.5th percentile | cut off the lowest and highest 2.5% | `quantile(results, c(0.025, 0.975))` |
 :::
 ::::
 

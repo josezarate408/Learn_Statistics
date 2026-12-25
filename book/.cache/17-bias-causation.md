@@ -132,6 +132,16 @@ With randomization, the simple difference estimates the causal effect: CRMHL low
 
 Similar estimate, **narrower** interval.
 :::
+
+::: {.qformula}
+$$\text{stigma}_{\text{after}} = b_0 + b_1\,\text{CRMHL} + b_2\,\text{stigma}_{\text{before}} + e$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $b_1$ | program effect, comparing students with the same before score | −0.38 |
+| $b_2$ | how much the before score predicts the after score | |
+| $e$ | leftover noise, smaller once the before score is in | SE 0.058 → 0.049 |
+:::
 ::::
 
 <details class="check"><summary>In a randomized study, why add the pre-test to the model?</summary><div>To reduce noise and get a more precise estimate. Randomization already handled bias.</div></details>
@@ -151,6 +161,16 @@ You can't assign students to be first-generation. Researchers look for designs t
 
 ::: {.qstep}
 A rose 0.7 hours; B rose 0.2 (what would have happened anyway). Effect ≈ 0.7 − 0.2 = **0.5 hours**, **assuming** both would otherwise have changed in parallel.
+:::
+
+::: {.qformula}
+$$DiD = (\bar{y}_{A,\text{after}} - \bar{y}_{A,\text{before}}) - (\bar{y}_{B,\text{after}} - \bar{y}_{B,\text{before}})$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $\bar{y}_{A}$ | average in the group that got the change | 6.8 → 7.5 |
+| $\bar{y}_{B}$ | average in the comparison group | 6.9 → 7.1 |
+| $DiD$ | difference-in-differences: extra change in A | 0.7 − 0.2 = 0.5 hours |
 :::
 
 ::: {.qstep}

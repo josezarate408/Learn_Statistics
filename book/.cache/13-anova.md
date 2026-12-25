@@ -54,6 +54,18 @@ Think of commute times. Part of the difference is **which neighborhood** you liv
 
 Square and add the distances and you get **sums of squares**. Here: between = 32, within = 6, total = 38.
 :::
+
+::: {.qformula}
+$$SS_{\text{between}} = \sum n_g (\bar{x}_g - \bar{x})^2, \qquad SS_{\text{within}} = \sum (x - \bar{x}_g)^2$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $SS$ | "sum of squares": squared distances added up | between 32, within 6 |
+| $\bar{x}_g$ | a group's mean | flashcards 7, rereading 5, practice tests 9 |
+| $\bar{x}$ | everyone's mean (the grand mean) | 7 |
+| $n_g$ | students in that group | 4 |
+| $x$ | one student's score | e.g., 8 |
+:::
 ::::
 
 <details class="check"><summary>A student scores 9; their group averages 8; everyone averages 7. Split their distance of 2.</summary><div>Between: 8 − 7 = 1. Within: 9 − 8 = 1.</div></details>
@@ -65,6 +77,17 @@ Square and add the distances and you get **sums of squares**. Here: between = 32
 Turn each sum of squares into an average (divide by its degrees of freedom) and compare them:
 
 F = between-group variance ÷ within-group variance = (32 ÷ 2) ÷ (6 ÷ 9) = 16 ÷ 0.67 = **24**
+:::
+
+::: {.qformula}
+$$F = \frac{MS_{\text{between}}}{MS_{\text{within}}}, \qquad MS = \frac{SS}{df}, \qquad df_{\text{between}} = k - 1, \quad df_{\text{within}} = N - k$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $MS$ | "mean square": a sum of squares divided by its df | 32 ÷ 2 = 16; 6 ÷ 9 = 0.67 |
+| $k$ | number of groups | 3 |
+| $N$ | total number of students | 12 |
+| $F$ | between-group spread ÷ within-group spread | 24 |
 :::
 
 ::: {.qstep}
@@ -101,6 +124,34 @@ Willingness to seek help (1–7) in four groups. Dots are means; bars are 95% CI
 The ANOVA: *F*(3, 531) = 11.09, *p* < .001. At least one group's mean differs. The picture suggests the CRMHL groups sit higher.
 :::
 
+::: {.qread}
+
+
+```{.output}
+             Df Sum Sq Mean Sq F value   Pr(>F)    
+group         3   52.7  17.583   11.09 4.54e-07 ***
+Residuals   531  842.1   1.586                     
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+65 observations deleted due to missingness
+```
+
+
+
+| R says | In plain English |
+|---|---|
+| group row | The **between-groups** part: how far apart the four group means are. |
+| Residuals row | The **within-groups** part: how much students differ inside their own group. |
+| F value = 11.09 | The group means are 11.1 times more spread out than luck predicts. |
+| Df 3 and 531 | (4 groups − 1) and (students − 4 groups). Both go in the write-up. |
+| Pr(>F) = 4.5e-07 | At least one group's mean really differs. |
+
+**In APA 7:**
+
+> Willingness to seek help differed across the four groups, *F*(3, 531) = 11.09, *p* < .001, η² = .06.
+:::
+
 ::: {.qnote}
 **Reading the ANOVA table:** the `group` row is "between," the `Residuals` row is "within." F is their mean squares divided. Df comes in two numbers: (groups − 1, students − groups).
 :::
@@ -119,6 +170,16 @@ The ANOVA: *F*(3, 531) = 11.09, *p* < .001. At least one group's mean differs. T
 ![](figures/ch13-p5-1.png)
 
 
+:::
+
+::: {.qformula}
+$$\eta^2 = \frac{SS_{\text{between}}}{SS_{\text{total}}}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $\eta^2$ | eta squared: share of the spread explained by the groups | 0.059 |
+| $SS_{\text{between}}$ | spread between the group means | 52.7 |
+| $SS_{\text{total}}$ | all the spread (between + within) | 894.9 |
 :::
 
 ::: {.qstep}
@@ -143,6 +204,32 @@ A big F is a **smoke alarm**: there's smoke somewhere in the house. **Post hoc t
 
 ::: {.qstep}
 Each row is one pair (first group minus second). <span class="k-odds">Blue</span> intervals miss 0: a real difference. <span class="k-no">Grey</span> ones cross 0: can't tell. Three pairs are clearly different, all CRMHL vs control. Within the same condition, first-generation and continuing-generation students barely differ.
+:::
+
+::: {.qread}
+
+
+
+```{.output}
+                                               diff   lwr
+CRMHL, continuing-gen-control, continuing-gen 0.667 0.242
+CRMHL, first-gen-control, continuing-gen      0.774 0.392
+                                                upr p adj
+CRMHL, continuing-gen-control, continuing-gen 1.091     0
+CRMHL, first-gen-control, continuing-gen      1.157     0
+```
+
+
+
+| R says | In plain English |
+|---|---|
+| diff = 0.67 | Continuing-gen students in CRMHL schools were 0.67 points more willing than continuing-gen students in control schools. |
+| lwr, upr | The true gap is believably 0.24 to 1.09; it doesn't include 0. |
+| p adj = 0.000 | The p-value, already adjusted for making 6 comparisons. |
+
+**In APA 7:**
+
+> Tukey's HSD tests showed that continuing-generation students in CRMHL schools reported more willingness than those in control schools, *M*~diff~ = 0.67, 95% CI [0.24, 1.09], *p*~adj~ < .001.
 :::
 
 ::: {.qnote}

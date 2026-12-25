@@ -53,6 +53,16 @@ Each school's average stigma (with 95% CI). Schools differ from each other more 
 The **intraclass correlation** (ICC) is the share of all the spread that lies **between** schools. Ours: **ICC = 0.054**: about 5% of the differences in stigma are about which school you attend.
 :::
 
+::: {.qformula}
+$$ICC = \frac{\tau^2}{\tau^2 + \sigma^2}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $\tau^2$ | "tau squared": how much school averages differ (between-school variance) | 0.026 |
+| $\sigma^2$ | "sigma squared": how much students differ within a school | 0.456 |
+| $ICC$ | the share of all differences that lies between schools | 0.054 |
+:::
+
 ::: {.qnote}
 **5% sounds tiny**, but with 30 students per school it matters a lot. See the next page.
 :::
@@ -67,6 +77,17 @@ The **intraclass correlation** (ICC) is the share of all the spread that lies **
 30 schoolmates partly **echo** each other. The **design effect** measures how much that costs:
 
 DEFF = 1 + (students per school − 1) × ICC = 1 + 29 × 0.054 = **2.58**
+:::
+
+::: {.qformula}
+$$DEFF = 1 + (m - 1) \times ICC, \qquad n_{\text{eff}} = \frac{n}{DEFF}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $DEFF$ | design effect: how much clustering inflates the variance | 2.58 |
+| $m$ | students per school | 30 |
+| $n$ | total students | 600 |
+| $n_{\text{eff}}$ | effective sample size: the independent-student equivalent | 233 |
 :::
 
 ::: {.qstep}
@@ -104,6 +125,18 @@ In R, `(1 | school_id)` adds the random intercept:
 
 `lmer(stigma_post ~ condition + (1 | school_id), data = survey)`
 :::
+
+::: {.qformula}
+$$y_{ij} = \gamma_{0} + \gamma_{1}\,\text{CRMHL}_j + u_j + e_{ij}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $y_{ij}$ | stigma for student *i* in school *j* | |
+| $\gamma_0$ | "gamma-zero": average stigma for a typical control school | 2.86 |
+| $\gamma_1$ | the program effect (CRMHL − control) | −0.42 |
+| $u_j$ | school *j*'s own bump up or down (the random intercept) | SD 0.162 |
+| $e_{ij}$ | the student's own leftover difference | SD 0.675 |
+:::
 ::::
 
 <details class="check"><summary>What does (1 | school_id) mean in lmer()?</summary><div>Give each school its own intercept (starting level), drawn from a distribution of schools.</div></details>
@@ -127,6 +160,38 @@ The estimate barely changes (−0.42 vs −0.42), but the **standard error grows
 
 ::: {.qstep}
 And the real comparison is 20 schools, so the test has about 18 degrees of freedom: *t*(18) = −4.60, *p* < .001. Still clearly significant, now honestly so.
+:::
+
+::: {.qread}
+
+
+```{.output}
+               Estimate Std. Error t value
+(Intercept)       2.864      0.065  43.957
+conditionCRMHL   -0.424      0.092  -4.604
+```
+
+
+
+```{.output}
+        grp       vcov     sdcor
+1 school_id 0.02622415 0.1619387
+2  Residual 0.45598706 0.6752681
+```
+
+
+
+| R says | In plain English |
+|---|---|
+| (Intercept) 2.86 | A typical control school's average stigma. |
+| conditionCRMHL −0.42 | A typical CRMHL school averages 0.42 points **lower**. |
+| Std. Error 0.092 | Bigger than ordinary regression's: it counts schools honestly. |
+| t value −4.60 | Compare with a t distribution with about 18 df (20 schools − 2). |
+| school_id variance 0.026 | Schools differ a little (ICC = 0.054). |
+
+**In APA 7:**
+
+> A multilevel model with a random intercept for school (20 schools, 600 students) showed lower stigma in CRMHL schools, *b* = −0.42, *SE* = 0.09, *t*(18) = −4.60, *p* < .001. The intraclass correlation was .05.
 :::
 ::::
 

@@ -23,6 +23,33 @@ District records say about **25%** of students seek help from a counselor each y
 Think of a basketball player who usually makes **25%** of their three-pointers and this season is hitting **31.7%**. Hot streak or real improvement? Same logic as Chapter 10: signal ÷ noise. The gap is 6.7 points and the noise (SE) is 1.8 points, so *z* ≈ **3.7**, and *p* < .001.
 :::
 
+::: {.qformula}
+
+$$z = \frac{\hat{p} - p_0}{SE}, \qquad SE = \sqrt{\frac{p_0(1 - p_0)}{n}}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $\hat{p}$ | "p-hat": the share in your sample | 179 ÷ 564 = 0.317 |
+| $p_0$ | the benchmark you compare with | 0.25 |
+| $n$ | sample size | 564 |
+| $SE$ | how much a sample share wobbles if the benchmark is true | 0.018 |
+| $z$ | how many SEs your share is from the benchmark | 3.70 |
+:::
+
+::: {.qread}
+[prop.test(179, 564, p = 0.25): X-squared = 13.65, df = 1, p-value = 0.000, sample estimate p = 0.317]{.rsays}
+
+| R says | In plain English |
+|---|---|
+| p = 0.317 | 31.7% of our students sought help. |
+| X-squared = 13.65 | This is *z*² (3.70² ≈ 13.65): the same test written another way. |
+| p-value = 0.000 | If the true rate were 25%, a sample this high would be very rare. |
+
+**In APA 7:**
+
+> Of the 564 students, 179 (31.7%) sought help, more than the district benchmark of 25%, χ²(1, *N* = 564) = 13.65, *p* < .001.
+:::
+
 ::: {.qstep}
 The error bar (95% CI) sits entirely above 25%. That's the picture of a significant result.
 :::
@@ -45,6 +72,31 @@ Did more students seek help in CRMHL schools? <span class="k-odds">110 of 283</s
 
 ::: {.qstep}
 `prop.test()` tests whether that 14-point gap is bigger than luck: *z* ≈ 3.7, *p* < .001. The two error bars barely overlap.
+:::
+
+::: {.qformula}
+
+$$z = \frac{\hat{p}_1 - \hat{p}_2}{\sqrt{\bar{p}(1 - \bar{p})\left(\frac{1}{n_1} + \frac{1}{n_2}\right)}}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $\hat{p}_1, \hat{p}_2$ | each group's share | 0.389 (CRMHL), 0.246 (control) |
+| $\bar{p}$ | "p-bar": the share for both groups combined | 179 ÷ 564 = 0.317 |
+| $n_1, n_2$ | group sizes | 283, 281 |
+:::
+
+::: {.qread}
+[X-squared = 13.33, df = 1, p-value = 0.000, 95% CI 0.067 to 0.219, prop 1 = 0.389, prop 2 = 0.246]{.rsays}
+
+| R says | In plain English |
+|---|---|
+| prop 1, prop 2 | 39% of CRMHL students and 25% of control students sought help. |
+| 95% CI | The real gap is believably between 7 and 22 percentage points. |
+| p-value = 0.000 | A gap this big would almost never happen if the program made no difference. |
+
+**In APA 7:**
+
+> More students sought help in CRMHL schools (38.9%) than in control schools (24.6%), χ²(1, *N* = 564) = 13.33, *p* < .001, difference = 14 percentage points, 95% CI [7, 22].
 :::
 ::::
 
@@ -69,6 +121,17 @@ For each color, square the miss and divide by what you expected. Then add them u
 χ² = (25−20)²/20 + (20−20)²/20 + (15−20)²/20 = 1.25 + 0 + 1.25 = **2.5**
 
 Squaring makes every miss count as positive. Dividing by "expected" makes a miss of 5 a big deal when you expected 20, and tiny when you expected 2,000.
+:::
+
+::: {.qformula}
+$$\chi^2 = \sum \frac{(O - E)^2}{E}$$
+
+| Symbol | Means | Here (red candies) |
+|---|---|---|
+| $\chi^2$ | chi-square: total distance between what you saw and expected | 2.5 for the whole bag |
+| $O$ | observed: the count you saw | 25 |
+| $E$ | expected: the count if the claim were true | 20 |
+| $\sum$ | add this up over every category | red + green + blue |
 :::
 
 ::: {.qstep}
@@ -97,6 +160,31 @@ Does our sample's mix of home languages match the district's? The district says 
 
 ::: {.qstep}
 Add up (saw − expected)² ÷ expected across the five languages: χ²(4) = 9.78, *p* = 0.044. The **df** is the number of categories minus 1.
+:::
+
+::: {.qformula}
+$$df = k - 1, \qquad E = N \times \text{expected share}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $df$ | degrees of freedom | 5 − 1 = 4 |
+| $k$ | number of categories | 5 languages |
+| $N$ | total sample size | 600 |
+| $E$ | expected count in a category | English: 600 × 0.35 = 210 |
+:::
+
+::: {.qread}
+[Chi-squared test for given probabilities: X-squared = 9.78, df = 4, p-value = 0.044]{.rsays}
+
+| R says | In plain English |
+|---|---|
+| X-squared = 9.78 | The total distance between our sample's language mix and the district's. |
+| df = 4 | 5 languages − 1. |
+| p-value = 0.044 | A mismatch this big is unlikely by chance: our sample's mix differs from the district's. |
+
+**In APA 7:**
+
+> A chi-square goodness-of-fit test compared students' home languages with district proportions, χ²(4, *N* = 600) = 9.78, *p* = .044.
 :::
 
 ::: {.qstep}
@@ -128,8 +216,35 @@ If the two were **unrelated**, both groups would seek help at the overall rate (
 
 :::
 
+::: {.qformula}
+$$E = \frac{\text{row total} \times \text{column total}}{N}, \qquad df = (r - 1)(c - 1)$$
+
+| Symbol | Means | Here (CRMHL, sought help) |
+|---|---|---|
+| $E$ | expected count in a cell if the variables were unrelated | 89.8 |
+| row total | everyone in that row (CRMHL students) | 283 |
+| column total | everyone in that column (sought help) | 179 |
+| $N$ | everyone in the table | 564 |
+| $r, c$ | number of rows and columns | 2 and 2, so *df* = 1 |
+:::
+
 ::: {.qstep}
 CRMHL students sought help **more** than expected; control students **less**. Add up the four misses: χ²(1) = 13.33, *p* < .001. Condition and help-seeking **are related**.
+:::
+
+::: {.qread}
+[Pearson's Chi-squared test: X-squared = 13.33, df = 1, p-value = 0.000]{.rsays}
+
+| R says | In plain English |
+|---|---|
+| X-squared = 13.33 | The four cells are far from what "unrelated" predicts. |
+| df = 1 | (2 − 1) × (2 − 1). |
+| p-value = 0.000 | If condition and help-seeking were unrelated, a table this lopsided would almost never happen. |
+| V = 0.15 (computed separately) | The relationship is real but small. |
+
+**In APA 7:**
+
+> Condition and help-seeking were related, χ²(1, *N* = 564) = 13.33, *p* < .001, Cramér's *V* = .15: 38.9% of CRMHL students sought help compared with 24.6% of control students.
 :::
 
 ::: {.qnote}
@@ -155,6 +270,16 @@ CRMHL students sought help **more** than expected; control students **less**. Ad
 ::: {.qstep}
 Rule of thumb: beyond **±2** is a cell that stands out. Positive = more than expected; negative = fewer. Here CRMHL students seeking help is well above expected, and control students seeking help well below.
 :::
+
+::: {.qformula}
+$$\text{residual} = \frac{O - E}{\sqrt{E\,(1 - \text{row share})(1 - \text{column share})}}$$
+
+| Symbol | Means | Read it |
+|---|---|---|
+| $O - E$ | how many more (or fewer) people than expected | positive = more |
+| bottom part | the standard error of that miss | puts every cell on the same scale |
+| residual | the miss in standard-error units | beyond ±2 = stands out |
+:::
 ::::
 
 <details class="check"><summary>A cell's standardized residual is −2.8. What does it mean?</summary><div>That cell has clearly fewer people than you'd expect if the variables were unrelated (beyond −2).</div></details>
@@ -174,6 +299,17 @@ Rule of thumb: beyond **±2** is a cell that stands out. Positive = more than ex
 ![](figures/ch11-p7-1.png)
 
 
+:::
+
+::: {.qformula}
+$$V = \sqrt{\frac{\chi^2}{N \times (m - 1)}}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $V$ | Cramér's *V*: strength from 0 (none) to 1 (perfect) | 0.15 |
+| $\chi^2$ | the chi-square statistic | 13.33 |
+| $N$ | total sample size | 564 |
+| $m$ | the smaller of (rows, columns) | 2 |
 :::
 
 ::: {.qstep}

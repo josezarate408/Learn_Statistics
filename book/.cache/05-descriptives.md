@@ -13,6 +13,16 @@ Your friend asks, "How did the class do on the quiz?" You could read out all 28 
 Five quiz scores: 4, 6, 7, 7, 9. The **mean** adds them up and divides by how many: (4 + 6 + 7 + 7 + 9) ÷ 5 = **6.6**.
 :::
 
+::: {.qformula}
+$$\bar{x} = \frac{\sum x}{n}$$
+
+| Symbol | Means | Quiz |
+|---|---|---|
+| $\bar{x}$ | the mean ("x-bar") | 6.6 |
+| $\sum x$ | all the values added up | 4 + 6 + 7 + 7 + 9 = 33 |
+| $n$ | how many values | 5 |
+:::
+
 ::: {.qstep}
 Picture each score as a weight on a seesaw. The mean is where the seesaw **balances**:
 
@@ -35,6 +45,15 @@ In R: `mean(quiz)`. Our students averaged **7.91 hours** of sleep: `mean(survey$
 :::: {.qpage}
 ::: {.qstep}
 The **median** is the **middle** value when you line them up: 4, 6, **7**, 7, 9 → 7. With an even count, average the two middle ones.
+:::
+
+::: {.qformula}
+$$\text{median position} = \frac{n + 1}{2}$$
+
+| Symbol | Means | Quiz |
+|---|---|---|
+| $n$ | number of values, sorted low to high | 5 |
+| position | which sorted value is the middle one | (5 + 1) ÷ 2 = 3rd → 7 |
 :::
 
 ::: {.qstep}
@@ -75,6 +94,16 @@ The **interquartile range (IQR)** is the spread of the **middle half**. A **box 
 
 :::
 
+::: {.qformula}
+$$IQR = Q_3 - Q_1$$
+
+| Symbol | Means | Sleep |
+|---|---|---|
+| $Q_1$ | first quartile: 25% of values are below it | 7.1 |
+| $Q_3$ | third quartile: 75% are below it | 8.8 |
+| $IQR$ | spread of the middle half | 1.7 hours |
+:::
+
 ::: {.qstep}
 The box runs from the 25th to the 75th **percentile**; the line inside is the median; the whiskers reach the rest (dots beyond are possible outliers). In R: `IQR(survey$sleep_hrs)`.
 :::
@@ -97,6 +126,18 @@ How far is each score from the mean, **typically**? For 4, 6, 7, 7, 9 (mean 6.6)
 
 ::: {.qstep}
 Square each distance (so negatives don't cancel), average them (dividing by *n* − 1) and you get the **variance**: 3.30. Take its square root to get back to the original units: the **standard deviation** *SD* = **1.82** points.
+:::
+
+::: {.qformula}
+$$s^2 = \frac{\sum (x - \bar{x})^2}{n - 1}, \qquad s = \sqrt{s^2}$$
+
+| Symbol | Means | Quiz |
+|---|---|---|
+| $x - \bar{x}$ | each value's distance from the mean | −2.6, −0.6, 0.4, 0.4, 2.4 |
+| $(x - \bar{x})^2$ | squared, so negatives don't cancel | sum = 11.2 |
+| $n - 1$ | one less than the number of values | 4 |
+| $s^2$ | the variance | 11.2 ÷ 4 = 2.8 |
+| $s$ | the standard deviation, back in the original units | √2.8 = 1.82 |
 :::
 
 ::: {.qstep}
@@ -175,6 +216,17 @@ z = (value − mean) ÷ SD = (9 − 7.91) ÷ 1.19 = **0.92**
 
 :::
 
+::: {.qformula}
+$$z = \frac{x - \bar{x}}{s}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $x$ | one value | 9 hours |
+| $\bar{x}$ | the mean | 7.91 |
+| $s$ | the standard deviation | 1.19 |
+| $z$ | how many SDs above (+) or below (−) the mean | 0.92 |
+:::
+
 ::: {.qstep}
 z-scores put different scales on one ruler: a student who's z = +1 in math and z = −0.5 in reading is relatively stronger in math, even if the tests had different point totals. In R: `scale(x)`.
 :::
@@ -197,6 +249,47 @@ The **correlation** *r* summarizes how two numeric variables move together, from
 
 ::: {.qstep}
 **Sign** = direction (minus: one goes up as the other goes down). **Size** = strength (near 0 = none, near ±1 = a tight line). Stigma and willingness to seek help: *r* = −0.44, a moderate negative relationship.
+:::
+
+::: {.qformula}
+$$r = \frac{\sum z_x z_y}{n - 1}$$
+
+| Symbol | Means | Read it |
+|---|---|---|
+| $z_x, z_y$ | each student's two scores as z-scores | |
+| $z_x z_y$ | positive when both are above (or both below) average; negative when they split | |
+| $r$ | the correlation, from −1 to +1 | stigma & willingness: −0.44 |
+:::
+
+::: {.qread}
+
+
+```{.output}
+
+	Pearson's product-moment correlation
+
+data:  survey$stigma_post and survey$help_intent
+t = -11.239, df = 533, p-value < 2.2e-16
+alternative hypothesis: true correlation is not equal to 0
+95 percent confidence interval:
+ -0.5037795 -0.3665293
+sample estimates:
+       cor 
+-0.4377007 
+```
+
+
+
+| R says | In plain English |
+|---|---|
+| cor = −0.44 | A moderate negative relationship: students with more stigma tend to be less willing to seek help. |
+| t = −11.24, df = 533 | Tests whether *r* is different from 0; df = number of pairs − 2. |
+| p-value = 1.9e-26 | A correlation this strong would almost never happen by chance if there were no relationship. |
+| 95% CI −0.50 to −0.37 | The true correlation is believably in this range: clearly negative. |
+
+**In APA 7:**
+
+> Stigma was negatively correlated with willingness to seek help, *r*(533) = −.44, 95% CI [−.50, −.37], *p* < .001.
 :::
 
 ::: {.qnote}

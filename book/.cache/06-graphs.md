@@ -67,6 +67,16 @@ ggplot(survey, aes(x = sleep_hrs)) +
 **Bin width changes the story.** Too wide hides detail; too narrow looks like noise. Try two or three widths.
 :::
 
+::: {.qformula}
+$$\text{number of bins} \approx \frac{\max - \min}{\text{bin width}}$$
+
+| Symbol | Means | Sleep |
+|---|---|---|
+| max − min | the range of the data | about 12 − 4 = 8 hours |
+| bin width | how wide each bar is | 0.5 hours |
+| number of bins | how many bars you get | about 16 |
+:::
+
 ::: {.qstep}
 Describe it in words: **center** (around 8 hours), **spread** (mostly 6 to 10), **shape** (roughly symmetric, one peak) and **unusual values** (a few under 5).
 :::
@@ -108,6 +118,16 @@ Warning: Removed 36 rows containing missing values
 ![](figures/ch06-p3-1.png)
 
 
+:::
+
+::: {.qformula}
+$$\text{whiskers reach } Q_1 - 1.5 \times IQR \text{ and } Q_3 + 1.5 \times IQR$$
+
+| Symbol | Means | In the picture |
+|---|---|---|
+| $Q_1, Q_3$ | the 25th and 75th percentiles | bottom and top of the box |
+| $IQR$ | $Q_3 - Q_1$ | height of the box |
+| $1.5 \times IQR$ | how far whiskers may reach past the box | dots beyond = possible outliers |
 :::
 
 ::: {.qstep}

@@ -1,3 +1,4 @@
+
 ```{r setup, include=FALSE}
 library(ggplot2)
 knitr::opts_chunk$set(dev = "ragg_png", fig.width = 4.8)
@@ -10,6 +11,8 @@ survey$condition <- factor(survey$condition, levels = c("control", "CRMHL"))
 d <- na.omit(survey[, c("sought_help", "condition", "stigma_pre", "family_support")])
 f <- function(x, k = 2) gsub("-", "−", formatC(x, format = "f", digits = k))
 pc <- function(x) paste0(round(100 * x), "%")
+nz <- function(x, k = 2) sub("^(\u2212?)0\\.", "\\1.", f(x, k))
+pv <- function(p) if (p < .001) "< .001" else paste("=", nz(p, 3))
 fit <- glm(sought_help ~ condition + stigma_pre + family_support, family = binomial, data = d)
 b <- coef(fit); orr <- exp(b); ci <- exp(confint.default(fit)); sf <- summary(fit)$coefficients
 L <- function(s, cond = "control", fs = 3.5) unname(predict(fit, data.frame(stigma_pre = s, family_support = fs, condition = cond)))
@@ -77,6 +80,16 @@ The <span class="k-chance">chance</span> (probability) compares the yeses with *
 The <span class="k-odds">odds</span> compare the yeses with the **nos**: 1 yes for every 3 no = 1 ÷ 3 = **0.33**.
 :::
 
+::: {.qformula}
+$$\text{odds} = \frac{p}{1 - p}, \qquad p = \frac{\text{odds}}{1 + \text{odds}}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $p$ | the chance (probability) of "yes" | 1 ÷ 4 = 0.25 |
+| $1 - p$ | the chance of "no" | 0.75 |
+| odds | yeses per no | 0.25 ÷ 0.75 = 0.33 |
+:::
+
 ::: {.qstep}
 Think of a team's **win–loss record**. "Won 25% of games" is the chance. "1 win for every 3 losses" is the odds. Same team, two ways to say it.
 
@@ -125,6 +138,18 @@ Take Jay: a control student with stigma 3. The model gives him a `r pc(plogis(L(
 Why bother? Look at the ranges. <span class="k-chance">Chance</span> is stuck between 0% and 100%. <span class="k-odds">Odds</span> can't go below 0. <span class="k-log">Log odds</span> can be **any number**, positive or negative. On that scale a **straight line** works, just like ordinary regression (Chapter 14). R fits the straight line there, then bends it back into the S-curve for chances.
 :::
 
+::: {.qformula}
+$$\ln\!\left(\frac{p}{1 - p}\right) = b_0 + b_1 x_1 + b_2 x_2 + \dots, \qquad p = \frac{1}{1 + e^{-(b_0 + b_1 x_1 + \dots)}}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $\ln$ | the natural log | turns odds into log odds |
+| $\ln(p/(1-p))$ | the log odds (logit) | Jay: `r f(L(3))` |
+| $b_0, b_1, \dots$ | the coefficients in R's `Estimate` column | stigma: `r f(b["stigma_pre"])` |
+| $e$ | Euler's number, about 2.718 | `exp()` in R |
+| second formula | turns log odds back into a chance | Jay: `r pc(plogis(L(3)))` |
+:::
+
 ::: {.qstep}
 That's why R's `Estimate` column is in log odds. You only need two things from it: its **sign** (plus = more likely, minus = less likely), and `exp()` to turn it into an odds ratio.
 :::
@@ -166,6 +191,16 @@ On the <span class="k-odds">odds</span> scale, that same step **multiplies** the
 | <span class="k-log">Log odds</span> | `r f(L(2))` | `r f(L(3))` | `r f(L(4))` |
 | <span class="k-odds">Odds</span> | `r f(exp(L(2)))` | `r f(exp(L(3)))` | `r f(exp(L(4)))` |
 | <span class="k-chance">Chance</span> | `r pc(plogis(L(2)))` | `r pc(plogis(L(3)))` | `r pc(plogis(L(4)))` |
+:::
+
+::: {.qformula}
+$$OR = e^{b}, \qquad \text{percent change in odds} = (OR - 1) \times 100$$
+
+| Symbol | Means | Here (stigma) |
+|---|---|---|
+| $b$ | a coefficient (log odds per 1-point step) | `r f(b["stigma_pre"])` |
+| $OR$ | odds ratio: what the odds get **multiplied** by per step | `r f(orr["stigma_pre"])` |
+| $(OR - 1) \times 100$ | the same thing as a percent | `r round(100 * (orr["stigma_pre"] - 1))`% |
 :::
 
 ::: {.qstep}
@@ -211,6 +246,24 @@ ggplot(gb, aes(who, p, fill = who)) + geom_col(width = 0.55) + scale_fill_manual
 ::: {.qstep}
 **Careful:** an odds ratio of `r f(orr["conditionCRMHL"])` does **not** mean "`r f(orr["conditionCRMHL"], 1)` times as likely." Ana's chance is about `r f(pp[2] / pp[1], 1)` times Leo's. When you talk to people, give the chances: **`r pc(pp[1])` versus `r pc(pp[2])`**.
 :::
+
+::: {.qread}
+```{r c16a, echo=FALSE}
+round(cbind(OR = exp(coef(fit)), exp(confint.default(fit))), 2)
+```
+
+| R says | In plain English |
+|---|---|
+| (Intercept) `r f(orr[1])` | Odds for the reference student (control, all numbers 0). Not interpreted on its own. |
+| conditionCRMHL `r f(orr[2])` [`r f(ci[2, 1])`, `r f(ci[2, 2])`] | CRMHL students' odds of seeking help were `r f(orr[2])` times control students', about `r round(100 * (orr[2] - 1))`% higher. The CI misses 1. |
+| stigma_pre `r f(orr[3])` [`r f(ci[3, 1])`, `r f(ci[3, 2])`] | Each extra point of baseline stigma multiplied the odds by `r f(orr[3])`: `r round(100 * (1 - orr[3]))`% lower. |
+| family_support `r f(orr[4])` [`r f(ci[4, 1])`, `r f(ci[4, 2])`] | The CI crosses 1: no clear effect. |
+| predicted chances (from `predict()`) | A typical control student: `r pc(plogis(L(3)))`; a typical CRMHL student: `r pc(plogis(L(3, "CRMHL")))`. |
+
+**In APA 7:**
+
+> Holding baseline stigma and family support constant, students in CRMHL schools had higher odds of seeking help than students in control schools, OR = `r f(orr[2])`, 95% CI [`r f(ci[2, 1])`, `r f(ci[2, 2])`], *p* `r pv(sf[2, 4])`, and each one-point increase in baseline stigma lowered the odds, OR = `r f(orr[3])`, 95% CI [`r f(ci[3, 1])`, `r f(ci[3, 2])`], *p* `r pv(sf[3, 4])`. For a typical student, the predicted probability of seeking help was `r pc(plogis(L(3)))` in control schools and `r pc(plogis(L(3, "CRMHL")))` in CRMHL schools.
+:::
 ::::
 
 <details class="check"><summary>If R had used CRMHL as the reference group, would the odds ratio be bigger or smaller than 1?</summary><div>Smaller: 1 ÷ `r f(orr["conditionCRMHL"])` = `r f(1 / orr["conditionCRMHL"])`. Control students' odds would be `r f(1 / orr["conditionCRMHL"])` times CRMHL students' odds. Same finding, told from the other side.</div></details>
@@ -237,6 +290,17 @@ ggplot(fo, aes(or, y, colour = sig)) + geom_vline(xintercept = 1, linetype = 2, 
   annotate("text", x = 1.04, y = 0.75, label = "1 = no difference", hjust = 0, family = "Comic Relief", size = 3.9) +
   labs(x = "Odds ratio (95% CI)", y = NULL) + theme(axis.text.y = element_blank(), panel.grid.major.y = element_blank())
 ```
+:::
+
+::: {.qformula}
+$$95\%\ \text{CI for } OR = e^{\,b \,\pm\, 1.96 \times SE}$$
+
+| Symbol | Means | Here (CRMHL) |
+|---|---|---|
+| $b$ | the coefficient | `r f(b[2])` |
+| $SE$ | its standard error | `r f(sf[2, 2])` |
+| $1.96$ | how many SEs cover the middle 95% | |
+| result | the CI for the odds ratio | [`r f(ci[2, 1])`, `r f(ci[2, 2])`] |
 :::
 
 ::: {.qstep}
@@ -464,3 +528,4 @@ Sperandei, S. (2014). Understanding logistic regression analysis. *Biochemia Med
 - An OR's CI that misses 1 means a real effect. Report **predicted chances** so people understand.
 - Assumptions: independent cases, straight line in log odds, enough events (10 per predictor), no extreme multicollinearity. No normality needed.
 - To make decisions, pick a **threshold**; weigh **recall** against **precision**; the **AUC** summarizes all thresholds.
+

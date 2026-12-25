@@ -1,5 +1,6 @@
 
 
+
 Some outcomes aren't scores; they're **yes or no**. Did the student go to the counselor? Did they pass the class? For a yes/no outcome we use **logistic regression**. This chapter explains it in eight illustrated pages. Read the numbered steps in order, like a comic.
 
 ::: {.qnote}
@@ -52,6 +53,16 @@ The <span class="k-chance">chance</span> (probability) compares the yeses with *
 The <span class="k-odds">odds</span> compare the yeses with the **nos**: 1 yes for every 3 no = 1 ÷ 3 = **0.33**.
 :::
 
+::: {.qformula}
+$$\text{odds} = \frac{p}{1 - p}, \qquad p = \frac{\text{odds}}{1 + \text{odds}}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $p$ | the chance (probability) of "yes" | 1 ÷ 4 = 0.25 |
+| $1 - p$ | the chance of "no" | 0.75 |
+| odds | yeses per no | 0.25 ÷ 0.75 = 0.33 |
+:::
+
 ::: {.qstep}
 Think of a team's **win–loss record**. "Won 25% of games" is the chance. "1 win for every 3 losses" is the odds. Same team, two ways to say it.
 
@@ -100,6 +111,18 @@ Take Jay: a control student with stigma 3. The model gives him a 24% <span class
 Why bother? Look at the ranges. <span class="k-chance">Chance</span> is stuck between 0% and 100%. <span class="k-odds">Odds</span> can't go below 0. <span class="k-log">Log odds</span> can be **any number**, positive or negative. On that scale a **straight line** works, just like ordinary regression (Chapter 14). R fits the straight line there, then bends it back into the S-curve for chances.
 :::
 
+::: {.qformula}
+$$\ln\!\left(\frac{p}{1 - p}\right) = b_0 + b_1 x_1 + b_2 x_2 + \dots, \qquad p = \frac{1}{1 + e^{-(b_0 + b_1 x_1 + \dots)}}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $\ln$ | the natural log | turns odds into log odds |
+| $\ln(p/(1-p))$ | the log odds (logit) | Jay: −1.16 |
+| $b_0, b_1, \dots$ | the coefficients in R's `Estimate` column | stigma: −0.30 |
+| $e$ | Euler's number, about 2.718 | `exp()` in R |
+| second formula | turns log odds back into a chance | Jay: 24% |
+:::
+
 ::: {.qstep}
 That's why R's `Estimate` column is in log odds. You only need two things from it: its **sign** (plus = more likely, minus = less likely), and `exp()` to turn it into an odds ratio.
 :::
@@ -136,6 +159,16 @@ On the <span class="k-odds">odds</span> scale, that same step **multiplies** the
 | <span class="k-log">Log odds</span> | −0.86 | −1.16 | −1.46 |
 | <span class="k-odds">Odds</span> | 0.42 | 0.31 | 0.23 |
 | <span class="k-chance">Chance</span> | 30% | 24% | 19% |
+:::
+
+::: {.qformula}
+$$OR = e^{b}, \qquad \text{percent change in odds} = (OR - 1) \times 100$$
+
+| Symbol | Means | Here (stigma) |
+|---|---|---|
+| $b$ | a coefficient (log odds per 1-point step) | −0.30 |
+| $OR$ | odds ratio: what the odds get **multiplied** by per step | 0.74 |
+| $(OR - 1) \times 100$ | the same thing as a percent | -26% |
 :::
 
 ::: {.qstep}
@@ -175,6 +208,32 @@ Turn it into an odds ratio: e^0.64^ = **1.90**. Ana's odds are Leo's odds **× 1
 ::: {.qstep}
 **Careful:** an odds ratio of 1.90 does **not** mean "1.9 times as likely." Ana's chance is about 1.6 times Leo's. When you talk to people, give the chances: **24% versus 37%**.
 :::
+
+::: {.qread}
+
+
+```{.output}
+                 OR 2.5 % 97.5 %
+(Intercept)    0.55  0.15   2.01
+conditionCRMHL 1.90  1.32   2.74
+stigma_pre     0.74  0.58   0.96
+family_support 1.10  0.85   1.43
+```
+
+
+
+| R says | In plain English |
+|---|---|
+| (Intercept) 0.55 | Odds for the reference student (control, all numbers 0). Not interpreted on its own. |
+| conditionCRMHL 1.90 [1.32, 2.74] | CRMHL students' odds of seeking help were 1.90 times control students', about 90% higher. The CI misses 1. |
+| stigma_pre 0.74 [0.58, 0.96] | Each extra point of baseline stigma multiplied the odds by 0.74: 26% lower. |
+| family_support 1.10 [0.85, 1.43] | The CI crosses 1: no clear effect. |
+| predicted chances (from `predict()`) | A typical control student: 24%; a typical CRMHL student: 37%. |
+
+**In APA 7:**
+
+> Holding baseline stigma and family support constant, students in CRMHL schools had higher odds of seeking help than students in control schools, OR = 1.90, 95% CI [1.32, 2.74], *p* < .001, and each one-point increase in baseline stigma lowered the odds, OR = 0.74, 95% CI [0.58, 0.96], *p* = .021. For a typical student, the predicted probability of seeking help was 24% in control schools and 37% in CRMHL schools.
+:::
 ::::
 
 <details class="check"><summary>If R had used CRMHL as the reference group, would the odds ratio be bigger or smaller than 1?</summary><div>Smaller: 1 ÷ 1.90 = 0.53. Control students' odds would be 0.53 times CRMHL students' odds. Same finding, told from the other side.</div></details>
@@ -194,6 +253,17 @@ If the interval **doesn't touch 1**, the effect is statistically significant (*p
 ![](figures/ch16-p6-1.png)
 
 
+:::
+
+::: {.qformula}
+$$95\%\ \text{CI for } OR = e^{\,b \,\pm\, 1.96 \times SE}$$
+
+| Symbol | Means | Here (CRMHL) |
+|---|---|---|
+| $b$ | the coefficient | 0.64 |
+| $SE$ | its standard error | 0.19 |
+| $1.96$ | how many SEs cover the middle 95% | |
+| result | the CI for the odds ratio | [1.32, 2.74] |
 :::
 
 ::: {.qstep}
@@ -493,3 +563,4 @@ Sperandei, S. (2014). Understanding logistic regression analysis. *Biochemia Med
 - An OR's CI that misses 1 means a real effect. Report **predicted chances** so people understand.
 - Assumptions: independent cases, straight line in log odds, enough events (10 per predictor), no extreme multicollinearity. No normality needed.
 - To make decisions, pick a **threshold**; weigh **recall** against **precision**; the **AUC** summarizes all thresholds.
+

@@ -58,6 +58,18 @@ Plot the four cell means with one line per group. Three possible results:
 **Lines that converge or cross** (middle, right): the effect of tutoring **depends on** who you are. That's an interaction.
 :::
 
+::: {.qformula}
+$$y = \mu + \alpha_A + \beta_B + (\alpha\beta)_{AB} + e$$
+
+| Symbol | Means | In the tutoring study |
+|---|---|---|
+| $\mu$ | "mu": the overall average | everyone's mean score |
+| $\alpha_A$ | main effect of factor A | tutoring vs no tutoring |
+| $\beta_B$ | main effect of factor B | behind vs on track |
+| $(\alpha\beta)_{AB}$ | the interaction: an extra push only for certain combinations | tutoring helps "behind" students extra |
+| $e$ | each student's own leftover difference | noise |
+:::
+
 ::: {.qnote}
 **Think of salt and sugar:** each adds flavor on its own, but how much you like extra sugar *depends on* how salty the dish already is. "It depends" = interaction.
 :::
@@ -90,8 +102,47 @@ The ANOVA table agrees:
 - **Interaction**: *F* = 0.52, *p* = .470. No evidence the program works differently for the two groups.
 :::
 
+::: {.qread}
+
+
+```{.output}
+              Df Sum Sq Mean Sq F value   Pr(>F)    
+condition      1   47.2   47.19  29.754 7.53e-08 ***
+fg             1    4.7    4.73   2.985   0.0846 .  
+condition:fg   1    0.8    0.83   0.522   0.4703    
+Residuals    531  842.1    1.59                     
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+65 observations deleted due to missingness
+```
+
+
+
+| R says | In plain English |
+|---|---|
+| condition: F = 29.75, Pr = 7.5e-08 | Averaging over family background, the program raised willingness. |
+| fg: F = 2.99, Pr = 0.085 | First-gen and continuing-gen students didn't clearly differ overall. |
+| condition:fg: F = 0.52, Pr = 0.470 | The program's boost was about the same for both groups (no interaction). |
+| Residuals Df = 531 | The second df for every *F*. |
+
+**In APA 7:**
+
+> A 2 (condition) × 2 (generation status) ANOVA showed a main effect of condition, *F*(1, 531) = 29.75, *p* < .001, η²~p~ = .053; no main effect of generation status, *F*(1, 531) = 2.99, *p* = .085; and no interaction, *F*(1, 531) = 0.52, *p* = .470.
+:::
+
 ::: {.qnote}
 **Effect size:** partial η² for condition is 0.053: the share of spread it explains, setting the other effects aside. Good news for equity: the program helps first-generation students just as much.
+:::
+
+::: {.qformula}
+$$\eta^2_p = \frac{SS_{\text{effect}}}{SS_{\text{effect}} + SS_{\text{error}}}$$
+
+| Symbol | Means | Here (condition) |
+|---|---|---|
+| $\eta^2_p$ | partial eta squared: share explained by one effect, setting the others aside | 0.053 |
+| $SS_{\text{effect}}$ | that effect's sum of squares | 47.2 |
+| $SS_{\text{error}}$ | the residual (within-cell) sum of squares | 842.1 |
 :::
 ::::
 
@@ -167,6 +218,41 @@ CRMHL stigma went 2.84 → 2.45 → 2.51. Control barely moved: 2.94 → 2.88 �
 
 ::: {.qstep}
 The **condition × time** interaction is what matters: *F* = 18.46, *p* < .001. The change over time **depends on** the condition: stigma fell after the program in CRMHL schools and mostly stayed down.
+:::
+
+::: {.qread}
+
+
+```{.output}
+Anova Table (Type 3 tests)
+
+Response: stigma
+               num Df den Df    MSE      F      ges
+condition      1.0000 518.00 1.2399 25.333 0.036282
+time           1.2754 660.67 0.2907 47.148 0.020522
+condition:time 1.2754 660.67 0.2907 18.456 0.008135
+                  Pr(>F)    
+condition      6.665e-07 ***
+time           6.711e-14 ***
+condition:time 2.715e-06 ***
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+```
+
+
+
+| R says | In plain English |
+|---|---|
+| condition | Averaging over time, the groups differ (this mixes before and after, so it's not the main question). |
+| time | Averaging over groups, stigma changed over time. |
+| condition:time, F = 18.46 | **The key result:** the change over time was different in CRMHL and control schools. |
+| num Df, den Df with decimals | The sphericity correction (Greenhouse–Geisser) was applied. |
+| ges | Generalized eta squared: an effect size. |
+
+**In APA 7:**
+
+> A 2 (condition) × 3 (time) mixed ANOVA with Greenhouse–Geisser correction showed a condition × time interaction, *F*(1.28, 660.7) = 18.46, *p* < .001: stigma in CRMHL schools fell from 2.84 to 2.45 and was 2.51 at six months, while control schools stayed near 2.88.
 :::
 ::::
 

@@ -23,6 +23,17 @@ Each dot is a student: their stigma (across) and their willingness to seek help 
 The cloud slopes **downhill**: more stigma, less willingness. The **correlation** *r* = −0.44 sums it up. The sign gives the direction (minus = opposite directions); the size gives the strength (0 = none, ±1 = a perfect line).
 :::
 
+::: {.qformula}
+$$r = \frac{\sum z_x z_y}{n - 1}, \qquad z_x = \frac{x - \bar{x}}{s_x}, \quad z_y = \frac{y - \bar{y}}{s_y}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $r$ | the correlation, from −1 to +1 | −0.44 |
+| $z_x, z_y$ | each student's stigma and willingness as z-scores | both above average → positive product |
+| $\sum z_x z_y$ | add up every student's product | mostly negative here: high stigma with low willingness |
+| $n$ | number of students | 535 |
+:::
+
 ::: {.qstep}
 Correlation says *how tightly* they move together. Regression goes further: it says *how much* willingness changes for each point of stigma, and lets you **predict**.
 :::
@@ -47,6 +58,17 @@ Here are 12 students. Any line we draw misses each dot by some amount: the <span
 The **best** line is the one that makes the residuals as small as possible overall. Specifically, it makes the **sum of the squared residuals** as small as it can be. That's why it's called **least squares**.
 :::
 
+::: {.qformula}
+$$e_i = y_i - \hat{y}_i, \qquad \text{least squares makes } \sum e_i^2 \text{ as small as possible}$$
+
+| Symbol | Means | Example |
+|---|---|---|
+| $y_i$ | one student's actual willingness | 5 |
+| $\hat{y}_i$ | "y-hat": the line's prediction for that student | 4.3 |
+| $e_i$ | the residual (miss) | 5 − 4.3 = 0.7 |
+| $\sum e_i^2$ | all the squared misses added up | the line R picks makes this smallest |
+:::
+
 ::: {.qnote}
 **Why square them?** So misses above and below the line don't cancel out, and big misses count extra.
 :::
@@ -59,6 +81,17 @@ The **best** line is the one that makes the residuals as small as possible overa
 :::: {.qpage}
 ::: {.qstep}
 For all 535 students, R finds the line: **predicted willingness = 6.86 + (−0.79 × stigma)**. The **slope** is **−0.79**.
+:::
+
+::: {.qformula}
+$$\hat{y} = b_0 + b_1 x$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $\hat{y}$ | predicted willingness | Jay: 4.49 |
+| $b_0$ | the intercept: prediction when *x* = 0 | 6.86 |
+| $b_1$ | the slope: change in $\hat{y}$ for **each 1-point increase** in *x* | −0.79 |
+| $x$ | the predictor (stigma) | Jay: 3 |
 :::
 
 ::: {.qstep}
@@ -93,6 +126,31 @@ The **intercept** (6.86) is the predicted willingness when stigma is **0**. Stig
 To **predict**, plug in a value. A student with stigma 2.5: 6.86 + (−0.79 × 2.5) = **4.88**. In R: `predict(fit, newdata = data.frame(stigma_post = 2.5))`.
 :::
 
+::: {.qread}
+
+
+```{.output}
+            Estimate Std. Error t value Pr(>|t|)
+(Intercept)    6.864      0.194  35.448        0
+stigma_post   -0.793      0.071 -11.239        0
+```
+
+
+
+| R says | In plain English |
+|---|---|
+| (Intercept) Estimate 6.86 | Predicted willingness for stigma 0 (not a real student: just where the line starts). |
+| stigma_post Estimate −0.79 | Each 1-point increase in stigma goes with 0.79 points **lower** predicted willingness. |
+| Std. Error 0.071 | How much the slope would wobble from sample to sample. |
+| t value −11.24 | Slope ÷ its SE: far from 0. |
+| Pr(>\|t\|) | The p-value: a slope this steep would almost never happen if stigma and willingness were unrelated. |
+| R² = 0.19 (bottom of `summary()`) | Stigma explains about 19% of the differences in willingness. |
+
+**In APA 7:**
+
+> Stigma predicted willingness to seek help, *b* = −0.79, *SE* = 0.07, *t*(533) = −11.24, *p* < .001, *R*² = .19: each one-point increase in stigma was associated with a 0.79-point decrease in predicted willingness.
+:::
+
 ::: {.qstep}
 Real students scatter around that prediction. A prediction is a typical value, not a promise for one person. Page 8 shows how wide the scatter is.
 :::
@@ -119,6 +177,43 @@ The stigma slope shrinks from −0.79 to **−0.72**. Why? Part of the first slo
 
 ::: {.qstep}
 **Ana** (CRMHL) and **Leo** (control) have the same stigma (3) and family support. `conditionCRMHL` = **0.29**, so Ana is predicted 0.29 points more willing: 4.65 versus 4.36. Control is the **reference group**, so the coefficient compares CRMHL **with** control.
+:::
+
+::: {.qformula}
+$$\hat{y} = b_0 + b_1 x_1 + b_2 x_2 + b_3 x_3$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $x_1, x_2, x_3$ | the predictors | stigma, family support, CRMHL (1 = yes, 0 = control) |
+| $b_1$ | change for 1 more point of stigma, others held constant | −0.72 |
+| $b_2$ | change for 1 more point of family support | 0.09 |
+| $b_3$ | CRMHL minus control, others held constant | 0.29 |
+| $b_0$ | prediction when every predictor is 0 (a reference point) | 6.22 |
+:::
+
+::: {.qread}
+
+
+```{.output}
+               Estimate Std. Error t value Pr(>|t|)
+(Intercept)       6.221      0.356  17.478    0.000
+stigma_post      -0.721      0.074  -9.780    0.000
+family_support    0.087      0.071   1.216    0.225
+conditionCRMHL    0.294      0.104   2.820    0.005
+```
+
+
+
+| R says | In plain English |
+|---|---|
+| stigma_post −0.72 | Comparing students alike on family support and condition, 1 more point of stigma goes with 0.72 points lower willingness. |
+| family_support 0.09 | 1 more point of family support goes with 0.09 points higher willingness (p = 0.22: not clearly different from 0). |
+| conditionCRMHL 0.29 | CRMHL students are 0.29 points more willing than similar control students. |
+| R² = 0.21 | Together, the three predictors explain about 21% of the differences in willingness. |
+
+**In APA 7:**
+
+> A multiple regression with stigma, family support and condition explained 21% of the variance in willingness, *R*² = .21, *F*(3, 531) = 45.92, *p* < .001. Holding the other predictors constant, stigma was negatively associated with willingness, *b* = −0.72, *p* < .001, and students in CRMHL schools reported higher willingness, *b* = 0.29, *p* = .005.
 :::
 ::::
 
@@ -167,6 +262,18 @@ For all 535 students: misses from the mean = 895; misses from the line = 723.
 R² = (895 − 723) ÷ 895 = **0.19**
 
 The line cuts the squared misses by **19%**. Stigma explains about 19% of why students differ in willingness.
+:::
+
+::: {.qformula}
+$$R^2 = \frac{SS_{\text{mean}} - SS_{\text{fit}}}{SS_{\text{mean}}}, \qquad R^2_{\text{adj}} = 1 - (1 - R^2)\frac{n - 1}{n - k - 1}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $SS_{\text{mean}}$ | squared misses when you predict everyone with the mean | 895 |
+| $SS_{\text{fit}}$ | squared misses from the fitted line | 723 |
+| $R^2$ | share of the misses the line removes | 0.19 |
+| $n, k$ | number of students and number of predictors | 535, 1 |
+| $R^2_{\text{adj}}$ | R² with a small penalty for each extra predictor | 0.19 |
 :::
 
 ::: {.qstep}

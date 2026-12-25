@@ -11,3 +11,6 @@ lab <- function(x, y, label, colour = "#323232", size = 4.6, ...) annotate("text
 arr <- function(x, y, xend, yend, colour = "#323232", curvature = 0.3, linetype = 2) annotate("curve", x = x, y = y, xend = xend, yend = yend, curvature = curvature, linetype = linetype, colour = colour, arrow = arrow(length = unit(.08, "in")))
 survey <- read.csv("school_survey.csv")
 survey$condition <- factor(survey$condition, levels = c("control", "CRMHL"))
+nz <- function(x, k = 2) sub("^(\u2212?)0\\.", "\\1.", f(x, k))
+pv <- function(p) if (p < .001) "< .001" else paste("=", nz(p, 3))
+rp <- function(p) if (p < 1e-4) format(signif(p, 2), scientific = TRUE) else formatC(p, format = "f", digits = 3)

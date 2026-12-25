@@ -19,6 +19,18 @@ That's Bayes' theorem:
 **posterior** ∝ **likelihood** (how well each possible value explains the data) × **prior** (what you believed before)
 :::
 
+::: {.qformula}
+$$P(\theta \mid \text{data}) = \frac{P(\text{data} \mid \theta)\, P(\theta)}{P(\text{data})}$$
+
+| Symbol | Means | In the example |
+|---|---|---|
+| $\theta$ | "theta": the thing you're unsure about | "the program works" |
+| $P(\theta)$ | the prior: belief before the data | 0.50 |
+| $P(\text{data} \mid \theta)$ | the likelihood: how expected the data are if $\theta$ is true | 0.60 |
+| $P(\text{data})$ | how likely the data are overall (all possibilities) | 0.30 + 0.10 = 0.40 |
+| $P(\theta \mid \text{data})$ | the posterior: belief after the data | 0.75 |
+:::
+
 ::: {.qstep}
 Example: you think there's a 50% chance a program works. Good results are 60% likely if it works, 20% if it doesn't. You see good results:
 
@@ -51,6 +63,30 @@ With 281 students, both priors end up in nearly the same place: a tall, narrow p
 
 ::: {.qstep}
 The middle 95% of the posterior is a **95% credible interval**: [20%, 30%]. It means exactly what it sounds like: given the data and prior, there's a **95% probability** the true share is in there.
+:::
+
+::: {.qformula}
+$$\text{prior: Beta}(a, b) \;\longrightarrow\; \text{posterior: Beta}(a + y,\ b + n - y)$$
+
+| Symbol | Means | Here (flat prior) |
+|---|---|---|
+| $a, b$ | the prior's "pretend" yeses and nos | 1 and 1 (no idea) |
+| $y$ | yeses in the data | 69 |
+| $n - y$ | nos in the data | 212 |
+| posterior mean | $(a + y) / (a + b + n)$ | 0.247 |
+:::
+
+::: {.qread}
+[mean = 0.247, lower = 0.199, upper = 0.299]{.rsays}
+
+| R says | In plain English |
+|---|---|
+| mean = 0.247 | Our best estimate: about 25% of control students seek help. |
+| lower, upper | There's a 95% probability the true share is between 20% and 30%. |
+
+**In APA 7:**
+
+> With a uniform Beta(1, 1) prior, the posterior mean proportion of control students who sought help was .25, 95% credible interval [.20, .30].
 :::
 
 ::: {.qnote}
@@ -86,6 +122,20 @@ Now you can say things a p-value can't:
 - The probability CRMHL students seek help more often: **above 99.9%**.
 - The difference is most likely about **14 percentage points**, very probably between 7 and 22.
 - The chance the program raises help-seeking by **more than 10 points**: 87%.
+:::
+
+::: {.qread}
+[mean_diff = 0.143;  2.5% = 0.067;  97.5% = 0.218;  prob_CRMHL_higher = 1.0000]{.rsays}
+
+| R says | In plain English |
+|---|---|
+| mean_diff = 0.143 | CRMHL students seek help about 14 percentage points more often. |
+| 2.5% to 97.5% | There's a 95% probability the true difference is between 7 and 22 points. |
+| prob_CRMHL_higher = 1.0000 | It's practically certain that CRMHL students seek help more. |
+
+**In APA 7:**
+
+> Using uniform priors, the posterior mean difference in help-seeking (CRMHL − control) was 14 percentage points, 95% credible interval [7, 22], and the posterior probability that CRMHL students sought help more often was greater than .999.
 :::
 ::::
 
@@ -126,6 +176,29 @@ With only 10 students, the strong prior wins. With 1,000, both would agree.
 :::: {.qpage}
 ::: {.qstep}
 A **Bayes factor** scores two hypotheses like two weather forecasters: who predicted the data better? BF = 10 means the data were 10 times more likely under one than the other.
+:::
+
+::: {.qformula}
+$$BF_{10} = \frac{P(\text{data} \mid H_1)}{P(\text{data} \mid H_0)} \approx e^{(BIC_0 - BIC_1)/2}$$
+
+| Symbol | Means | Read it |
+|---|---|---|
+| $BF_{10}$ | Bayes factor for $H_1$ (an effect) over $H_0$ (no effect) | above 1 favours an effect |
+| $P(\text{data} \mid H)$ | how well each hypothesis predicted the data | |
+| $BIC_0, BIC_1$ | a fit score for each model (lower is better); gives a quick approximation | from `BIC()` in R |
+:::
+
+::: {.qread}
+[program_on_stigma = 3.5e+09;  sleep_on_stigma = 0.06]{.rsays}
+
+| R says | In plain English |
+|---|---|
+| program_on_stigma | The data were far more likely if the program affects stigma than if it doesn't. |
+| sleep_on_stigma = 0.06 | Below 1: the data were about 17 times more likely under **no** relationship. |
+
+**In APA 7:**
+
+> A BIC-approximated Bayes factor showed very strong evidence that condition was related to stigma, *BF*~10~ > 100, and moderate-to-strong evidence that sleep was not, *BF*~10~ = 0.06 (*BF*~01~ = 17.2).
 :::
 
 ::: {.qstep}

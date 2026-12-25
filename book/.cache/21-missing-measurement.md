@@ -113,6 +113,41 @@ Fill each hole with a **plausible** value (using the other variables), **several
 The spread **between** the 20 answers captures our uncertainty about the missing values, so standard errors stay honest. Here the program effect on willingness is 0.63 (SE 0.11) after imputation.
 :::
 
+::: {.qformula}
+$$\bar{Q} = \frac{1}{m}\sum Q_j, \qquad T = \bar{W} + \left(1 + \frac{1}{m}\right) B$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $m$ | number of imputed data sets | 20 |
+| $Q_j$ | the estimate from data set *j* | 20 program effects |
+| $\bar{Q}$ | the pooled estimate: their average | 0.63 |
+| $\bar{W}$ | average uncertainty **within** each data set | |
+| $B$ | how much the 20 estimates differ **between** data sets | uncertainty about the missing values |
+| $T$ | total variance; its square root is the pooled SE | SE = 0.11 |
+:::
+
+::: {.qread}
+
+
+```{.output}
+            term estimate  std.error       p.value
+1    (Intercept) 4.451667 0.07499699 4.222916e-227
+2 conditionCRMHL 0.632000 0.10786659  9.326947e-09
+```
+
+
+
+| R says | In plain English |
+|---|---|
+| conditionCRMHL estimate 0.63 | After filling the missing answers 20 times and pooling, CRMHL students were 0.63 points more willing. |
+| std.error 0.11 | Includes the extra uncertainty from the missing answers. |
+| p.value | Far below .05: a clear difference. |
+
+**In APA 7:**
+
+> Missing willingness scores (65 students, 11%) were handled with multiple imputation (20 data sets). Students in CRMHL schools reported higher willingness than students in control schools, *b* = 0.63, *SE* = 0.11, *p* < .001.
+:::
+
 ::: {.qnote}
 **FIML** (full-information maximum likelihood) is the other good option: it uses every answer each student gave without filling anything in. `lavaan` does it with `missing = "fiml"` (Page 9).
 :::
@@ -135,6 +170,30 @@ Stigma was measured with **four items**. Think of four friends rating the same m
 
 ::: {.qstep}
 **Cronbach's alpha** sums up how much the items agree. Ours is **α = 0.82**. About .70 or above is usually acceptable; above .90 can mean the items are near-copies.
+:::
+
+::: {.qformula}
+$$\alpha = \frac{k}{k - 1}\left(1 - \frac{\sum s^2_{\text{item}}}{s^2_{\text{total}}}\right)$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $\alpha$ | Cronbach's alpha: how consistently the items measure one thing | 0.82 |
+| $k$ | number of items | 4 |
+| $s^2_{\text{item}}$ | each item's variance | added up over the 4 items |
+| $s^2_{\text{total}}$ | variance of the total score | big when items move together |
+:::
+
+::: {.qread}
+[psych::alpha(items): raw_alpha = 0.817, std.alpha = 0.817, average_r = 0.528]{.rsays}
+
+| R says | In plain English |
+|---|---|
+| raw_alpha = 0.82 | The four stigma items agree well: the scale score is mostly signal, not noise. |
+| average_r = 0.53 | On average, any two items correlate 0.53. |
+
+**In APA 7:**
+
+> Internal consistency of the four-item stigma scale was acceptable, Cronbach's α = .82.
 :::
 
 ::: {.qnote}
@@ -187,6 +246,30 @@ The orange numbers are **loadings**: how strongly each item reflects the factor.
 ::: {.qstep}
 **Fit indices** say whether one factor explains how the items correlate. Ours: CFI = 1.000 (good above .95), RMSEA = 0.000 (good below .06), SRMR = 0.004 (good below .08). The one-factor model fits very well.
 :::
+
+::: {.qformula}
+$$\text{item} = \lambda \times \text{factor} + e, \qquad \text{variance explained} = \lambda^2$$
+
+| Symbol | Means | Here (item 4) |
+|---|---|---|
+| $\lambda$ | "lambda": the standardized loading | 0.76 |
+| $\lambda^2$ | share of the item's variance the factor explains | 0.57 |
+| $e$ | the item's own error | 0.43 of its variance |
+:::
+
+::: {.qread}
+[cfi = 1.000, tli = 1.006, rmsea = 0.000, srmr = 0.004; loadings 0.72, 0.72, 0.71, 0.76]{.rsays}
+
+| R says | In plain English |
+|---|---|
+| loadings | All four items reflect the stigma factor about equally and strongly. |
+| CFI, TLI near 1 | The one-factor model reproduces how the items correlate. |
+| RMSEA, SRMR near 0 | Little misfit left over. |
+
+**In APA 7:**
+
+> A one-factor confirmatory factor analysis fit the four stigma items well, CFI = 1.000, TLI = 1.006, RMSEA = 0.000, SRMR = 0.004, with standardized loadings from .71 to .76.
+:::
 ::::
 
 <details class="check"><summary>A standardized loading is 0.76. How much of the item's variance does the factor explain?</summary><div>0.76² = 0.58, about 58%; the rest is the item's own error.</div></details>
@@ -214,6 +297,42 @@ The orange numbers are **loadings**: how strongly each item reflects the factor.
 Follow the dominoes. **a** is negative: the program **lowers** stigma. **b** is negative: more stigma, less willingness, so **less** stigma means **more** willingness. Two "downs" make an "up":
 
 **indirect effect** = a × b = −0.43 × −0.91 = **0.39**, 95% CI [0.26, 0.52].
+:::
+
+::: {.qformula}
+$$\text{indirect} = a \times b, \qquad \text{total} = c + a \times b$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $a$ | program → stigma | −0.43 |
+| $b$ | stigma → willingness (holding the program constant) | −0.91 |
+| $c$ | program → willingness by other routes (direct effect) | 0.22 |
+| $a \times b$ | the part of the program's effect that travels **through** stigma | 0.39 |
+:::
+
+::: {.qread}
+
+
+```{.output}
+            label    est    se pvalue ci.lower ci.upper
+a               a -0.426 0.061   0.00   -0.546   -0.306
+b               b -0.909 0.099   0.00   -1.103   -0.715
+c               c  0.220 0.107   0.04    0.010    0.431
+indirect indirect  0.387 0.066   0.00    0.258    0.516
+```
+
+
+
+| R says | In plain English |
+|---|---|
+| a −0.43 | The program lowered the stigma factor. |
+| b −0.91 | Less stigma went with more willingness. |
+| indirect 0.39, CI [0.26, 0.52] | Part of the program's effect on willingness ran through lower stigma; the CI misses 0. |
+| c 0.22 | Some of the effect came through other routes. |
+
+**In APA 7:**
+
+> In a structural equation model (FIML for missing data), the program reduced latent stigma, *a* = −0.43, *p* < .001, and lower stigma predicted greater willingness, *b* = −0.91, *p* < .001. The indirect effect was significant, *ab* = 0.39, 95% CI [0.26, 0.52], and the direct effect was *c* = 0.22, *p* = .040.
 :::
 
 ::: {.qstep}

@@ -26,6 +26,16 @@ Each small choice splits the path. Two outcomes × two outlier rules × two cova
 ::: {.qstep}
 Even if nothing is real, 16 tries give about a **56%** chance that at least one path crosses *p* < .05. Report only that one and it looks like a discovery. That's **p-hacking**, and it rarely feels like cheating in the moment.
 :::
+
+::: {.qformula}
+$$P(\text{at least one false alarm}) = 1 - (1 - \alpha)^k$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $\alpha$ | false-alarm rate per test | 0.05 |
+| $k$ | number of analyses tried | 16 |
+| result | chance at least one "works" by luck | 1 − 0.95¹⁶ = 0.56 |
+:::
 ::::
 
 <details class="check"><summary>3 outcomes × 2 exclusion rules × 2 subgroups. How many analyses?</summary><div>3 × 2 × 2 = 12.</div></details>
@@ -107,6 +117,18 @@ The false-alarm rate jumps from 5% to about **23%**.
 :::: {.qpage}
 ::: {.qstep}
 **Absolute vs relative.** A program cuts a problem from 2% to 1%. "Risk **halved**!" (relative) sounds huge; "**1 percentage point** lower" (absolute) is the honest size. Give both. The **number needed to treat** here is 1 ÷ 0.01 = **100** students per prevented case.
+:::
+
+::: {.qformula}
+$$ARR = p_c - p_t, \qquad RRR = \frac{p_c - p_t}{p_c}, \qquad NNT = \frac{1}{ARR}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $p_c$ | rate in the control group | 0.02 |
+| $p_t$ | rate in the program group | 0.01 |
+| $ARR$ | absolute risk reduction | 0.01 (1 point) |
+| $RRR$ | relative risk reduction | 0.50 ("halved") |
+| $NNT$ | number needed to treat to prevent one case | 100 |
 :::
 
 ::: {.qstep}

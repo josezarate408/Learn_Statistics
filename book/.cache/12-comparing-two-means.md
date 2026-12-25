@@ -58,6 +58,33 @@ Experts recommend about **9 hours** of sleep for teenagers. Our students average
 Signal: −1.09 hours. Noise: the standard error of the mean. *t*(599) = −22.4, *p* < .001. Our students sleep clearly **less** than 9 hours. (The minus sign means "below 9.")
 :::
 
+::: {.qformula}
+$$t = \frac{\bar{x} - \mu_0}{s / \sqrt{n}}, \qquad df = n - 1$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $\bar{x}$ | your sample's mean | 7.91 hours |
+| $\mu_0$ | "mu-zero": the fixed number you compare with | 9 hours |
+| $s$ | the sample's standard deviation | 1.19 |
+| $n$ | sample size | 600 |
+| $s/\sqrt{n}$ | the standard error of the mean | 0.048 |
+:::
+
+::: {.qread}
+[One Sample t-test: t = −22.45, df = 599, p-value = 1.9e-81, 95% CI 7.82 to 8.01, mean of x = 7.91]{.rsays}
+
+| R says | In plain English |
+|---|---|
+| mean of x = 7.91 | Our students average 7.91 hours of sleep. |
+| t = −22.45 | That's 22 standard errors **below** 9 (minus = below). |
+| p-value | If students really averaged 9 hours, a sample this low would essentially never happen. |
+| 95% CI | The true average is believably 7.82 to 8.01 hours: well short of 9. |
+
+**In APA 7:**
+
+> Students slept less than the recommended 9 hours (*M* = 7.91, *SD* = 1.19), *t*(599) = −22.45, *p* < .001, 95% CI [7.82, 8.01].
+:::
+
 ::: {.qnote}
 **Why t and not z?** A z-test assumes you **know** the population's spread, which almost never happens. You estimate it from your sample, and the t distribution adds a little extra width for that guesswork, at **any** sample size.
 :::
@@ -86,6 +113,31 @@ Because it's the **same** students, compare each student with **themselves**: wo
 Knowledge rose by **1.45 questions** on average, 95% CI [1.25, 1.64], *t*(563) = 14.7, *p* < .001.
 :::
 
+::: {.qformula}
+$$t = \frac{\bar{d}}{s_d / \sqrt{n}}, \qquad d_i = \text{after}_i - \text{before}_i$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $d_i$ | one student's change score | after − before |
+| $\bar{d}$ | "d-bar": the average change | 1.45 questions |
+| $s_d$ | the SD of the changes | 2.33 |
+| $n$ | number of students with both scores | 564 |
+:::
+
+::: {.qread}
+[Paired t-test: t = 14.74, df = 563, p-value = 7.9e-42, 95% CI 1.25 to 1.64, mean difference = 1.45]{.rsays}
+
+| R says | In plain English |
+|---|---|
+| mean difference = 1.45 | On average, students answered about 1.4 more questions correctly after the program. |
+| t = 14.74 | That gain is 15 times bigger than its standard error. Positive = after is higher. |
+| 95% CI | The true average gain is believably 1.25 to 1.64 questions. |
+
+**In APA 7:**
+
+> Mental health knowledge increased from before (*M* = 9.83) to after the program (*M* = 11.28), *t*(563) = 14.74, *p* < .001, mean change = 1.45, 95% CI [1.25, 1.64].
+:::
+
 ::: {.qnote}
 **Why pairing is powerful:** big differences **between** students (some just know more) cancel out, leaving only the change. Less noise, clearer signal.
 :::
@@ -108,6 +160,32 @@ Willingness to seek help (1–7) in each condition. Dots are students, the box s
 
 ::: {.qstep}
 CRMHL students are **0.59 points** more willing. Welch's *t*(532.87) = 5.45, *p* < .001, 95% CI [0.38, 0.81].
+:::
+
+::: {.qformula}
+$$t = \frac{\bar{x}_1 - \bar{x}_2}{\sqrt{\dfrac{s_1^2}{n_1} + \dfrac{s_2^2}{n_2}}}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $\bar{x}_1, \bar{x}_2$ | the two group means (control, CRMHL) | 4.47, 5.06 |
+| $s_1, s_2$ | each group's SD | 1.29, 1.23 |
+| $n_1, n_2$ | each group's size | 272, 263 |
+| bottom part | the standard error of the gap (Welch: each group keeps its own SD) | 0.109 |
+:::
+
+::: {.qread}
+[Welch Two Sample t-test: t = −5.45, df = 532.87, p-value = 7.6e-08, 95% CI −0.81 to −0.38, means 4.47 (control) and 5.06 (CRMHL)]{.rsays}
+
+| R says | In plain English |
+|---|---|
+| means | CRMHL students rated their willingness 0.59 points higher on the 1–7 scale. |
+| t = −5.45 | Minus only because R did control − CRMHL. The gap is 5.5 times its standard error. |
+| 95% CI −0.81 to −0.38 | Control minus CRMHL is believably that range: CRMHL is 0.38 to 0.81 points higher. |
+| p-value | A gap this big would almost never happen if the program made no difference. |
+
+**In APA 7:**
+
+> Students in CRMHL schools reported more willingness to seek help (*M* = 5.06) than students in control schools (*M* = 4.47), Welch's *t*(532.87) = 5.45, *p* < .001, *d* = 0.47, 95% CI for the difference [0.38, 0.81].
 :::
 
 ::: {.qstep}
@@ -136,6 +214,16 @@ A p-value says **whether** there's a difference. **Cohen's *d*** says **how big*
 
 ::: {.qstep}
 For willingness, *d* = **0.47**: a small-to-medium difference. Rough guide: 0.2 small, 0.5 medium, 0.8 large. But compare with similar programs: in school prevention research, 0.2 to 0.3 is typical.
+:::
+
+::: {.qformula}
+$$d = \frac{\bar{x}_2 - \bar{x}_1}{s_{\text{pooled}}}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $d$ | Cohen's *d*: the gap in SD units | 0.47 |
+| $\bar{x}_2 - \bar{x}_1$ | the difference between the group means | 0.59 |
+| $s_{\text{pooled}}$ | the two groups' SDs averaged | 1.26 |
 :::
 
 ::: {.qstep}
@@ -193,6 +281,21 @@ Counselor visits are **very** skewed: most students had 0, a few had 15 or more.
 ::: {.qstep}
 - Two separate groups: **Wilcoxon rank-sum** (Mann–Whitney), `wilcox.test(y ~ group)`.
 - Paired data: **Wilcoxon signed-rank**, `wilcox.test(after, before, paired = TRUE)`.
+:::
+
+::: {.qread}
+
+[Wilcoxon rank sum test: W = 43,969.5, p-value = 0.595]{.rsays}
+
+| R says | In plain English |
+|---|---|
+| W = 43,969.5 | Counts how often a control student's visits beat a CRMHL student's. Only useful for the p-value. |
+| p-value = 0.595 | No clear evidence that one group tends to visit more. |
+| medians (computed separately) | Control 0, CRMHL 0 visits: report medians with a rank test. |
+
+**In APA 7:**
+
+> Counselor visits did not differ significantly between control (*Mdn* = 0) and CRMHL schools (*Mdn* = 0), Wilcoxon rank-sum *W* = 43,969.5, *p* = .595.
 :::
 ::::
 

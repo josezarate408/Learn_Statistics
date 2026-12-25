@@ -55,6 +55,18 @@ The <span class="k-yes">signal</span> is the gap we found (0.42). The <span clas
 Divide one by the other and you get the **test statistic**: *t* = 0.42 ÷ 0.058 = **7.2**. The gap is about 7 times bigger than the noise. That's a loud, clear voice.
 :::
 
+::: {.qformula}
+$$t = \frac{\bar{x}_1 - \bar{x}_2}{SE}, \qquad SE = \sqrt{\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2}}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $t$ | the test statistic: signal ÷ noise | 7.24 |
+| $\bar{x}_1, \bar{x}_2$ | the two group means (control, CRMHL) | 2.86, 2.44 |
+| $s_1, s_2$ | each group's standard deviation | 0.69, 0.69 |
+| $n_1, n_2$ | how many students in each group | 281, 283 |
+| $SE$ | standard error: how much the gap wobbles by luck | 0.058 |
+:::
+
 ::: {.qnote}
 **Reminder:** test statistic = signal ÷ noise. Most tests in this book (*t*, *z*, *F*, χ²) have this same shape.
 :::
@@ -88,6 +100,15 @@ Warning: Removed 2 rows containing missing values
 
 ::: {.qstep}
 The **p-value** is the share of luck-gaps at least as big as the real one. Here: **none of 3,000**. So if the program did nothing, a gap this big would almost never happen.
+:::
+
+::: {.qformula}
+$$p = \frac{\text{number of shuffles with } |\text{gap}| \ge |\text{real gap}|}{\text{number of shuffles}}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $p$ | the p-value | less than 1 ÷ 3,000 |
+| $|\text{gap}|$ | size of a gap, ignoring its sign (two-tailed) | real gap = 0.42 |
 :::
 
 ::: {.qnote}
@@ -126,8 +147,24 @@ mean in group control   mean in group CRMHL
 Read the three key lines:
 
 - **t = 7.24**: signal ÷ noise. It's positive only because R subtracted control − CRMHL (control is listed first). Say the direction in words.
-- **p-value = 0**: tiny. Write it as *p* < .001.
+- **p-value = 1.5e-12**: tiny. Write it as *p* < .001.
 - **95% CI 0.31 to 0.54**: the range of believable gaps. It doesn't include 0.
+:::
+
+::: {.qread}
+[t = 7.24, df = 561.99, p-value = 1.5e-12, 95% CI 0.31 to 0.54, means 2.86 and 2.44]{.rsays}
+
+| R says | In plain English |
+|---|---|
+| means 2.86 vs 2.44 | CRMHL students ended with about 0.42 points **less** stigma on the 1–5 scale. |
+| t = 7.24 | That gap is about 7 times bigger than luck alone would make it. |
+| df = 561.99 | Degrees of freedom: how much information the test had (Welch's version has decimals). |
+| p-value = 1.5e-12 | If the program did nothing, a gap this big would almost never happen. |
+| 95% CI 0.31 to 0.54 | The real gap is believably between 0.31 and 0.54 points. |
+
+**In APA 7:**
+
+> Students in CRMHL schools reported less stigma (*M* = 2.44, *SD* = 0.69) than students in control schools (*M* = 2.86, *SD* = 0.69), Welch's *t*(561.99) = 7.24, *p* < .001, *d* = 0.61, 95% CI for the difference [0.31, 0.54].
 :::
 
 ::: {.qnote}
@@ -155,6 +192,16 @@ Here's why α is the false-alarm rate. These are p-values from 3,000 fake studie
 ![](figures/ch10-p5-1.png)
 
 
+:::
+
+::: {.qformula}
+$$\text{reject } H_0 \text{ if } p < \alpha$$
+
+| Symbol | Means | Usually |
+|---|---|---|
+| $H_0$ | the null hypothesis: no effect | "the program does nothing" |
+| $\alpha$ | alpha: the false-alarm rate you accept, chosen in advance | 0.05 |
+| $p$ | the p-value from your test | from R |
 :::
 
 ::: {.qstep}
@@ -190,6 +237,16 @@ Think of a **smoke alarm**.
 
 :::
 
+::: {.qformula}
+$$\text{power} = 1 - \beta$$
+
+| Symbol | Means | Aim for |
+|---|---|---|
+| $\beta$ | beta: the chance of missing a real effect (Type II error) | 0.20 or less |
+| $1 - \beta$ | power: the chance of catching a real effect | 0.80 or more |
+| $\alpha$ | the chance of a false alarm (Type I error) | 0.05 |
+:::
+
 ::: {.qstep}
 Small studies miss real effects, and when they *do* hit significance they tend to **exaggerate**. So plan the sample size **before** collecting data with `power.t.test()`. For a medium effect (0.5 SD) you need about **64 students per group**.
 :::
@@ -208,6 +265,16 @@ Small studies miss real effects, and when they *do* hit significance they tend t
 ![](figures/ch10-p7-1.png)
 
 
+:::
+
+::: {.qformula}
+$$P(\text{at least one false alarm}) = 1 - (1 - \alpha)^k$$
+
+| Symbol | Means | Example |
+|---|---|---|
+| $\alpha$ | false-alarm rate for one test | 0.05 |
+| $k$ | number of tests you run | 20 |
+| $(1-\alpha)^k$ | chance that **none** of the $k$ tests is a false alarm | 0.95²⁰ = 0.36 |
 :::
 
 ::: {.qstep}
@@ -233,6 +300,17 @@ A p-value says **whether** there's an effect, not **how big**. With huge samples
 
 
 Rough guide: 0.2 small, 0.5 medium, 0.8 large. The two groups still **overlap a lot**.
+:::
+
+::: {.qformula}
+$$d = \frac{\bar{x}_1 - \bar{x}_2}{s_{\text{pooled}}}, \qquad s_{\text{pooled}} = \sqrt{\frac{(n_1 - 1)s_1^2 + (n_2 - 1)s_2^2}{n_1 + n_2 - 2}}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $d$ | Cohen's *d*: the gap in standard deviations | 0.61 |
+| $\bar{x}_1 - \bar{x}_2$ | the gap between the means | 0.42 |
+| $s_{\text{pooled}}$ | the two groups' SDs averaged together | 0.69 |
+| $n_1, n_2$ | group sizes | 281, 283 |
 :::
 
 ::: {.qstep}

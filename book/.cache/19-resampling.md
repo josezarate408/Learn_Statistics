@@ -48,6 +48,28 @@ There's no simple formula for the uncertainty of a **median**. The bootstrap doe
 ::: {.qstep}
 Cut off the lowest and highest 2.5%: the **95% percentile CI** is [7.8, 8.0] hours around the median of 7.9. The lumpy shape is honest: sleep was recorded to one decimal, so medians can only take a few values.
 :::
+
+::: {.qformula}
+$$\text{95\% percentile CI} = \left[\, \theta^{*}_{(2.5\%)},\ \theta^{*}_{(97.5\%)} \,\right]$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $\theta^{*}$ | "theta-star": the statistic computed on one bootstrap resample | one bootstrap median |
+| $\theta^{*}_{(2.5\%)}$ | the value 2.5% of the way up the sorted bootstrap results | 7.8 |
+| $\theta^{*}_{(97.5\%)}$ | the value 97.5% of the way up | 8.0 |
+:::
+
+::: {.qread}
+[quantile(boot_med, c(0.025, 0.975)):  2.5% = 7.8   97.5% = 8]{.rsays}
+
+| R says | In plain English |
+|---|---|
+| 2.5% = 7.8, 97.5% = 8 | The true median sleep is believably between 7.8 and 8 hours. |
+
+**In APA 7:**
+
+> The median school-night sleep was 7.9 hours, 95% percentile bootstrap CI [7.8, 8.0], based on 5,000 resamples.
+:::
 ::::
 
 <details class="check"><summary>How do you get a 95% percentile CI from 5,000 bootstrap results?</summary><div>Take the 2.5th and 97.5th percentiles: quantile(results, c(0.025, 0.975)).</div></details>
@@ -67,6 +89,19 @@ Resample the CRMHL students and the control students **separately**, and compute
 
 ::: {.qstep}
 The 95% bootstrap CI is [−0.54, −0.31]. It's nowhere near 0, and almost identical to the t-test's CI. When the formula's assumptions hold, both agree; when they don't, the bootstrap still works.
+:::
+
+::: {.qread}
+[estimate = −0.422;  2.5% = −0.537;  97.5% = −0.307]{.rsays}
+
+| R says | In plain English |
+|---|---|
+| estimate = −0.42 | CRMHL students' stigma was 0.42 points lower (minus = CRMHL lower). |
+| 2.5% to 97.5% | Re-running the study would most likely give a gap between 0.31 and 0.54 points. |
+
+**In APA 7:**
+
+> Stigma after the program was lower in CRMHL than in control schools, *M*~diff~ = −0.42, 95% bootstrap CI [−0.54, −0.31], based on 5,000 resamples.
 :::
 ::::
 
@@ -91,6 +126,29 @@ Do CRMHL students visit the counselor more?
 
 ::: {.qstep}
 CRMHL students averaged 0.17 more visits, but 40% of shuffles gave a gap at least that big: *p* = 0.40. A gap that common under pure luck isn't convincing.
+:::
+
+::: {.qformula}
+$$p = \frac{\#\{\,|\text{shuffled difference}| \ge |\text{observed difference}|\,\}}{B}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $\#\{\dots\}$ | "the number of" shuffles meeting the condition | 1979 |
+| $B$ | the number of shuffles | 5,000 |
+| $|\cdot|$ | ignore the sign (two-tailed) | |
+:::
+
+::: {.qread}
+[obs = 0.173;  mean(abs(perm) >= abs(obs)) = 0.396]{.rsays}
+
+| R says | In plain English |
+|---|---|
+| obs = 0.17 | CRMHL students averaged 0.17 more counselor visits. |
+| 0.40 | The permutation p-value: random reshuffling gives a gap this big 40% of the time, so it isn't convincing. |
+
+**In APA 7:**
+
+> A permutation test with 5,000 random reassignments of condition found no significant difference in counselor visits, mean difference = 0.17 visits, *p* = .40.
 :::
 
 ::: {.qnote}
@@ -119,6 +177,16 @@ How well will a model predict **new** students? Judging it on the students it le
 
 ::: {.qstep}
 The prediction error on students the model **hadn't seen** was 1.159, slightly worse than the 1.157 it scores on its own training data. That honest number is what to expect with new students.
+:::
+
+::: {.qformula}
+$$RMSE = \sqrt{\frac{\sum (y - \hat{y})^2}{n}}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $RMSE$ | root mean squared error: typical size of a prediction miss | 1.159 points (new students) |
+| $y - \hat{y}$ | actual minus predicted willingness | |
+| $n$ | students in the test part | about 107 |
 :::
 ::::
 
