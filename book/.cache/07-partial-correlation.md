@@ -167,6 +167,8 @@ $$r_{XY \cdot Z} = \frac{r_{XY} - r_{XZ}\, r_{YZ}}{\sqrt{(1 - r_{XZ}^2)(1 - r_{Y
 | $r_{XZ}$ | correlation of family support and stigma (Z) | −0.15 |
 | $r_{YZ}$ | correlation of willingness and stigma | −0.44 |
 | $r_{XY \cdot Z}$ | the partial correlation ("XY, controlling Z") | 0.06 |
+
+**In plain English:** Start with the plain X–Y correlation, subtract the part that's really coming through Z, then rescale what's left. Read "XY·Z" as "X and Y, with Z taken out."
 :::
 
 ::: {.qstep}
@@ -200,6 +202,10 @@ Here, controlling for a third variable changed the result. Next: what it means w
 ::::
 
 <details class="check"><summary>A plain correlation is .30, but the partial correlation controlling for Z is .02. What does that suggest?</summary><div>That most of the relationship between X and Y is shared with Z: X and Y move together mainly because both are related to Z.</div></details>
+
+::: {.qtip}
+**Tip:** Before controlling for a variable, sketch three circles (X, Y and Z) with arrows showing what you think causes what. If an arrow runs from X into Z, think twice about controlling for Z.
+:::
 
 ## Page 3: When controlling changes nothing
 
@@ -361,7 +367,7 @@ Report the plain correlation, the partial correlation, what you controlled for, 
 <details class="check"><summary>What extra detail does a partial correlation report need, compared with an ordinary correlation?</summary><div>Which variables were controlled for, and degrees of freedom reduced by one for each control variable.</div></details>
 
 ::: {.qwrong}
-**What could go wrong?** **Controlling for the wrong variable.** If the third variable is caused by X (a mediator) or by both X and Y (a collider), "removing" it can hide a real relationship or invent a fake one. Think about what causes what before you control.
+**What could go wrong?** **Controlling for the wrong thing.** If the third variable is a result of X (or of both X and Y), "removing" it can hide a real link or invent a fake one. Think about what causes what before you control.
 :::
 
 ## Summary

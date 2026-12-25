@@ -134,6 +134,8 @@ $$SS_T = SS_B + SS_W, \qquad SS_W = SS_M + SS_R, \qquad F = \frac{SS_M / (k - 1)
 |---|---|---|
 | $k$ | number of conditions or times | 3 |
 | $n$ | number of people | 5 |
+
+**In plain English:** First set aside the differences between people (they're just who they are). From what's left, split off the change over time (the signal) from the inconsistent bits (the noise). F = signal ÷ noise.
 :::
 ::: {.qnext}
 That design brings one extra assumption. Next: sphericity, what it means and how to correct for it.
@@ -141,6 +143,10 @@ That design brings one extra assumption. Next: sphericity, what it means and how
 ::::
 
 <details class="check"><summary>Why does removing SS_B make a repeated-measures test more sensitive than a between-groups test?</summary><div>Because differences between people no longer count as noise; only inconsistent changes within people do.</div></details>
+
+::: {.qtip}
+**Tip:** Use `afex::aov_ez()` for repeated-measures ANOVA. It applies the sphericity correction for you, so you can't forget it.
+:::
 
 ## Page 3: The assumption of sphericity
 
@@ -308,7 +314,7 @@ frm
 <details class="check"><summary>A within-subjects factor has only 2 levels. Do you need to check sphericity for it?</summary><div>No. With 2 levels there's only one set of differences, so sphericity always holds.</div></details>
 
 ::: {.qwrong}
-**What could go wrong?** **Ignoring sphericity, or drawing ordinary error bars for repeated measures.** Use the Greenhouse–Geisser correction (or a multilevel model), and within-person error bars (Chapter 12).
+**What could go wrong?** **Forgetting sphericity.** Skip the correction and your F-test gets overconfident, raising false alarms. Use Greenhouse–Geisser (or a multilevel model) and within-person error bars.
 :::
 
 ## Summary

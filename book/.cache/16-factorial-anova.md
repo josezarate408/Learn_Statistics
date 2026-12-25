@@ -136,6 +136,10 @@ Next: what a three-way interaction would look like, if we had one.
 
 <details class="check"><summary>Why should you look at the three-way interaction before the main effects?</summary><div>If it's significant, the main effects and two-way interactions change depending on the other factors, so they can't be interpreted on their own.</div></details>
 
+::: {.qtip}
+**Tip:** With three factors, interpret from the top down: start with the three-way interaction, and only read lower effects on their own if the higher ones aren't significant.
+:::
+
 ## Page 3: What a three-way interaction looks like
 
 :::: {.qpage}
@@ -307,7 +311,7 @@ condition:fg:gender
 <details class="check"><summary>Why are designs with four or more factors rarely used?</summary><div>They have many interactions (15 effects with four factors) that are hard to interpret, and they need very large samples.</div></details>
 
 ::: {.qwrong}
-**What could go wrong?** **Over-reading a three-way interaction graph.** With 8 cell means, some pattern always appears by chance. Trust the test, and confirm surprising patterns with new data.
+**What could go wrong?** **Seeing faces in clouds.** With 8 cell means, your eye will always spot some pattern. Trust the test, and treat surprising patterns as ideas to check in new data, not discoveries.
 :::
 
 ## Summary

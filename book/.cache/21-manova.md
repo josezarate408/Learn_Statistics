@@ -84,6 +84,7 @@ MANOVA tests several outcomes together. Next: how it does that, under the hood.
 ::: {.qwords}
 **New words on this page**
 
+- **MANOVA test statistics:** Four ways (Pillai's trace, Wilks' lambda, Hotelling's trace, Roy's root) of summarizing group differences across several outcomes. Pillai's is the most robust.
 - **Eigenvalue:** How much of the items' shared variation a factor explains; used to decide how many factors to keep.
 - **Variate:** A weighted combination of several variables, like a recipe that mixes outcomes into one score.
 :::
@@ -167,12 +168,15 @@ Next: the practical side: its assumptions, and which of its four test statistics
 
 <details class="check"><summary>What does the off-diagonal of an SSCP matrix capture?</summary><div>How pairs of outcomes vary together (their cross-products), which ANOVA ignores.</div></details>
 
+::: {.qtip}
+**Tip:** Report Pillai's trace by default. It's the MANOVA statistic that holds up best when assumptions wobble.
+:::
+
 ## Page 3: Practical issues: assumptions and choosing a test statistic
 
 ::: {.qwords}
 **New words on this page**
 
-- **MANOVA test statistics:** Four ways (Pillai's trace, Wilks' lambda, Hotelling's trace, Roy's root) of summarizing group differences across several outcomes. Pillai's is the most robust.
 - **Discriminant analysis:** Finds the combination of outcomes that best separates the groups; a common follow-up to MANOVA.
 :::
 
@@ -425,7 +429,7 @@ round(da$svd^2 / sum(da$svd^2), 3)    # share of separation per function
 <details class="check"><summary>A discriminant function has large weights on stigma (+) and knowledge (−). How would you describe a group with high scores on it?</summary><div>A group with relatively high stigma and low knowledge.</div></details>
 
 ::: {.qwrong}
-**What could go wrong?** **Throwing every outcome you measured into a MANOVA.** Choose outcomes from theory. Unrelated or near-duplicate outcomes make the analysis weaker and harder to interpret.
+**What could go wrong?** **The kitchen-sink MANOVA.** Throwing in every outcome you measured makes MANOVA weaker, not stronger. Pick outcomes that belong together for a reason.
 :::
 
 ## Summary

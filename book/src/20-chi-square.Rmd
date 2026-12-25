@@ -65,6 +65,8 @@ $$\chi^2 = \sum \frac{(O - E)^2}{E}$$
 | $O$ | observed: the count you saw | 25 |
 | $E$ | expected: the count if the claim were true | 20 |
 | $\sum$ | add this up over every category | red + green + blue |
+
+**In plain English:** For every cell: (what you saw − what you expected), squared, divided by what you expected. Add them up. Big total = reality is far from "nothing going on."
 :::
 
 ::: {.qstep}
@@ -222,6 +224,8 @@ $$df = (r - 1)(c - 1)$$
 | column total | everyone in that column (sought help) | `r sum(tab[, 2])` |
 | $N$ | everyone in the table | `r sum(tab)` |
 | $r, c$ | number of rows and columns | 2 and 2, so *df* = 1 |
+
+**In plain English:** If the two variables had nothing to do with each other, this is how many people you'd expect in the cell: its row total times its column total, divided by everyone.
 :::
 
 ::: {.qstep}
@@ -293,6 +297,10 @@ They're related. Next: which cells drive it?
 
 <details class="check"><summary>What does "expected" mean in a test of independence?</summary><div>The count each cell would have if the two variables were unrelated: every group at the overall rate.</div></details>
 
+::: {.qtip}
+**Tip:** `chisq.test(table)$expected` shows the expected count for every cell. Check that most are 5 or more before trusting the test.
+:::
+
 ## Page 4: Which cells matter?
 
 :::: {.qpage}
@@ -360,6 +368,8 @@ $$V = \sqrt{\frac{\chi^2}{N \times (m - 1)}}$$
 | $\chi^2$ | the chi-square statistic | `r f(chi$statistic)` |
 | $N$ | total sample size | `r sum(tab)` |
 | $m$ | the smaller of (rows, columns) | 2 |
+
+**In plain English:** Chi-square, rescaled so it runs from 0 (no relationship) to 1 (perfect), no matter how many people you have.
 :::
 
 ::: {.qstep}
@@ -396,7 +406,7 @@ Last page: when χ² (chi-square) works, and what to use when it doesn't.
 <details class="check"><summary>A 2 × 2 table has an expected count of 3 in one cell. Which test should you use?</summary><div>Fisher's exact test.</div></details>
 
 ::: {.qwrong}
-**What could go wrong?** **Using chi-square with tiny expected counts, or counting the same person twice.** Check that expected counts are about 5 or more, and that each person appears in only one cell.
+**What could go wrong?** **Chi-square on tiny counts.** If many cells expect fewer than about 5 people, the test gets wobbly. And each person must land in exactly one cell: no double-counting.
 :::
 
 ## Do it in R

@@ -59,6 +59,8 @@ $$\bar{x} = \frac{\sum x}{n}$$
 | $\bar{x}$ | the mean ("x-bar") | 6.6 |
 | $\sum x$ | all the values added up | 4 + 6 + 7 + 7 + 9 = 33 |
 | $n$ | how many values | 5 |
+
+**In plain English:** Add everything up, divide by how many there are. That's it. The fancy Σ (sigma) just means "add up all of these."
 :::
 
 ::: {.qstep}
@@ -112,6 +114,8 @@ $$\text{median position} = \frac{n + 1}{2}$$
 |---|---|---|
 | $n$ | number of values, sorted low to high | 5 |
 | position | which sorted value is the middle one | (5 + 1) ÷ 2 = 3rd → 7 |
+
+**In plain English:** Line everyone up from smallest to biggest, then walk to the middle spot. With 9 people, that's spot (9 + 1) ÷ 2 = 5.
 :::
 
 ::: {.qstep}
@@ -181,6 +185,8 @@ $$IQR = Q_3 - Q_1$$
 | $Q_1$ | first quartile: 25% of values are below it | 7.1 |
 | $Q_3$ | third quartile: 75% are below it | 8.8 |
 | $IQR$ | spread of the middle half | 1.7 hours |
+
+**In plain English:** Take the score three-quarters of the way up the line, subtract the score one-quarter of the way up. What's left is how wide the middle half of the crowd is.
 :::
 
 ::: {.qstep}
@@ -200,6 +206,10 @@ IQR describes the middle half. Next: the standard deviation, the typical distanc
 ::::
 
 <details class="check"><summary>The 25th percentile is 7 and the 75th is 9. What's the IQR?</summary><div>9 − 7 = 2.</div></details>
+
+::: {.qtip}
+**Tip:** `summary(data)` gives you the minimum, quartiles, median, mean and maximum of every column in one go. Run it first on any new dataset.
+:::
 
 ## Page 4: Standard deviation: the typical distance
 
@@ -244,6 +254,8 @@ $$s = \sqrt{s^2}$$
 | $n - 1$ | one less than the number of values | 4 |
 | $s^2$ | the variance | 13.2 ÷ 4 = 3.3 |
 | $s$ | the standard deviation, back in the original units | √3.3 = 1.82 |
+
+**In plain English:** For each person: how far from average are you? Square it (so minuses don't cancel pluses), add them all up, and divide by one less than the number of people. That's the variance; take its square root and you've got the SD.
 :::
 
 ::: {.qstep}
@@ -360,7 +372,7 @@ Last page. Next: putting it all together.
 <details class="check"><summary>describe() shows n = 535 for one variable in a 600-student survey. What does that tell you?</summary><div>65 students are missing that variable: check why before analyzing.</div></details>
 
 ::: {.qwrong}
-**What could go wrong?** **Reporting only the mean for lopsided data.** For counselor visits, the mean makes it sound as if a typical student visits now and then, but the median is 0: most students never go. Look at the shape, and pair every center with a spread.
+**What could go wrong?** **Letting the mean speak alone.** For counselor visits, the mean makes it sound like everyone pops in now and then. The median is 0: most students never go. Always look at the shape, and give every average a sidekick (a measure of spread).
 :::
 
 ## Do it in R

@@ -194,6 +194,10 @@ The data are suitable. Next: running the factor analysis and naming the factors.
 
 <details class="check"><summary>KMO = .45. What should you conclude?</summary><div>The items don't share enough variance for factor analysis to be useful; reconsider the item set.</div></details>
 
+::: {.qtip}
+**Tip:** Run `fa.parallel()` to decide how many factors to keep. It's more trustworthy than the old "eigenvalue above 1" rule.
+:::
+
 ## Page 4: Running the factor analysis in R
 
 ::: {.qwords}
@@ -448,7 +452,7 @@ open4-             0.69   0.39
 <details class="check"><summary>A 40-item questionnaire covering four different topics has α = .93. Does that show the items measure one thing?</summary><div>No. Alpha rises with the number of items and doesn't test whether items measure a single construct; compute it per subscale and use factor analysis for structure.</div></details>
 
 ::: {.qwrong}
-**What could go wrong?** **Forgetting to reverse-score reverse-worded items before computing α.** One unreversed item can make a good scale look unreliable.
+**What could go wrong?** **Forgetting the backwards question.** One reverse-worded item that you forgot to flip can make a perfectly good scale look unreliable. Reverse it before computing α.
 :::
 
 ## Summary

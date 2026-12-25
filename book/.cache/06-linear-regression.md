@@ -109,6 +109,8 @@ $$\text{least squares makes } \sum e_i^2 \text{ as small as possible}$$
 | $\hat{y}_i$ | "y-hat": the line's prediction for that student | 4.3 |
 | $e_i$ | the residual (miss) | 5 − 4.3 = 0.7 |
 | $\sum e_i^2$ | all the squared misses added up | the line R picks makes this smallest |
+
+**In plain English:** A residual is just "what really happened minus what the line guessed." Positive = the line guessed too low; negative = too high.
 :::
 
 ::: {.qnote}
@@ -153,6 +155,8 @@ $$\hat{y} = b_0 + b_1 x$$
 | $b_0$ | the intercept: prediction when *x* = 0 | 6.86 |
 | $b_1$ | the slope: change in $\hat{y}$ for **each 1-point increase** in *x* | −0.79 |
 | $x$ | the predictor (stigma) | Jay: 3 |
+
+**In plain English:** Predicted score = starting point + (step size × your X). The little hat on y means "predicted," not "actual."
 :::
 
 ::: {.qstep}
@@ -288,6 +292,8 @@ $$R^2_{\text{adj}} = 1 - (1 - R^2)\frac{n - 1}{n - k - 1}$$
 | $R^2$ | share of the misses the line removes | 0.19 |
 | $n, k$ | number of students and number of predictors | 535, 1 |
 | $R^2_{\text{adj}}$ | R² with a small penalty for each extra predictor | 0.19 |
+
+**In plain English:** Compare two ways of guessing: everyone gets the average (lots of misses) vs everyone gets the line's prediction (fewer misses). R² is the share of misses the line wiped out.
 :::
 
 ::: {.qstep}
@@ -465,6 +471,8 @@ $$\hat{y} = b_0 + b_1 x_1 + b_2 x_2 + b_3 x_3$$
 | $b_2$ | change for 1 more point of family support | 0.09 |
 | $b_3$ | CRMHL minus control, others held constant | 0.29 |
 | $b_0$ | prediction when every predictor is 0 (a reference point) | 6.22 |
+
+**In plain English:** Predicted score = starting point + (step size × your X). The little hat on y means "predicted," not "actual."
 :::
 
 ::: {.qread}
@@ -534,6 +542,10 @@ One of our predictors, condition, is a category (control or CRMHL), not a number
 ::::
 
 <details class="check"><summary>What does "holding the other predictors constant" mean?</summary><div>Comparing two students who are the same on every other predictor in the model and differ only on the one you're reading.</div></details>
+
+::: {.qtip}
+**Tip:** After fitting a model, always run `plot(model)`. Four quick pictures can save you from a lot of wrong conclusions.
+:::
 
 ## Page 8: Categorical predictors: dummy coding
 
@@ -1015,7 +1027,7 @@ With several predictors, a **table** is clearer:
 <details class="check"><summary>Which three parts belong in a regression write-up?</summary><div>The overall model (F, p, R²), each predictor (b, CI, p) and the diagnostic checks.</div></details>
 
 ::: {.qwrong}
-**What could go wrong?** **Predicting beyond your data (extrapolation).** The line was fitted to stigma scores from 1 to 5. It says nothing trustworthy about scores outside that range, or about people very different from your sample.
+**What could go wrong?** **Driving off the edge of the map.** The line was fitted to stigma scores from 1 to 5. Asking it about a score of 8 is like using a map of your town to navigate another country. Don't predict beyond your data.
 :::
 
 ## Do it in R

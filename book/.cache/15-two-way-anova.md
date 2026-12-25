@@ -90,6 +90,7 @@ Two factors, three questions. Next: what an interaction looks like.
 ::: {.qwords}
 **New words on this page**
 
+- **Level:** One of the groups within a factor, like 'control' or 'CRMHL'.
 - **Cell:** One combination of factor levels, like control girls.
 :::
 
@@ -121,6 +122,8 @@ $$y = \mu + \alpha_A + \beta_B + (\alpha\beta)_{AB} + e$$
 | $\beta_B$ | main effect of factor B | behind vs on track |
 | $(\alpha\beta)_{AB}$ | the interaction: an extra push only for certain combinations | tutoring helps "behind" students extra |
 | $e$ | each student's own leftover difference | noise |
+
+**In plain English:** Your score = the overall average + a nudge for your level of factor A + a nudge for factor B + an extra nudge for your particular combination + whatever's left (error).
 :::
 
 ::: {.qnote}
@@ -308,6 +311,8 @@ $$SS_T = SS_A + SS_B + SS_{A \times B} + SS_R, \qquad F_A = \frac{SS_A / df_A}{S
 | $df_A$, $df_B$ | levels − 1 for each factor | 1 and 1 |
 | $df_{A \times B}$ | $df_A \times df_B$ | 1 |
 | $df_R$ | people − number of cells | 16 − 4 = 12 |
+
+**In plain English:** All the spread gets split into four piles: factor A's, factor B's, the interaction's, and the leftover. Each F compares one pile with the leftover pile.
 :::
 ::: {.qnext}
 We know what each piece means. Next: the routine for running it in R.
@@ -315,6 +320,10 @@ We know what each piece means. Next: the routine for running it in R.
 ::::
 
 <details class="check"><summary>In a 3 × 2 design, how many degrees of freedom does the interaction have?</summary><div>(3 − 1) × (2 − 1) = 2.</div></details>
+
+::: {.qtip}
+**Tip:** Draw the interaction plot before reading the ANOVA table. The picture tells you what the numbers will say.
+:::
 
 ## Page 6: Factorial ANOVA in R: procedure, data and contrasts
 
@@ -491,6 +500,8 @@ $$\eta^2_p = \frac{SS_{\text{effect}}}{SS_{\text{effect}} + SS_{\text{error}}}$$
 | $\eta^2_p$ | partial eta squared: share explained by one effect, setting the others aside | 0.053 |
 | $SS_{\text{effect}}$ | that effect's sum of squares | 47.2 |
 | $SS_{\text{error}}$ | the residual (within-cell) sum of squares | 842.1 |
+
+**In plain English:** This effect's share of the spread, ignoring the spread that other effects already claimed.
 :::
 
 
@@ -682,7 +693,7 @@ Signif. codes:
 <details class="check"><summary>What does partial η² leave out of the denominator, compared with η²?</summary><div>The other effects' sums of squares: it's this effect's SS divided by (this effect's SS + residual SS).</div></details>
 
 ::: {.qwrong}
-**What could go wrong?** **Reading main effects when there's a strong interaction.** If the program helps one group and not another, "the program helps on average" hides the real story. Interpret the interaction first.
+**What could go wrong?** **Trusting the average when the effect depends.** If the program helps one group and does nothing for another, "it helps on average" hides the real story. Read the interaction first.
 :::
 
 ## Summary

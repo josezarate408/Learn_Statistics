@@ -324,6 +324,8 @@ $$p = \frac{1}{1 + e^{-(b_0 + b_1 x_1 + \dots)}}$$
 | $b_0, b_1, \dots$ | the coefficients in R's `Estimate` column | stigma: −0.30 |
 | $e$ | Euler's number, about 2.718 | `exp()` in R |
 | second formula | turns log odds back into a chance | Jay: 24% |
+
+**In plain English:** On the log-odds scale, logistic regression is just an ordinary straight line. The left side looks scary, but it's only "log of the odds of yes."
 :::
 
 **Where does that second formula come from?** It's just steps 3 and 4 squeezed together. Call the log odds $z$ (that's $b_0 + b_1 x_1 + \dots$). Then:
@@ -412,6 +414,8 @@ $$\text{percent change in odds} = (OR - 1) \times 100$$
 | $b$ | a coefficient (log odds per 1-point step) | −0.30 |
 | $OR$ | odds ratio: what the odds get **multiplied** by per step | 0.74 |
 | $(OR - 1) \times 100$ | the same thing as a percent | −26% |
+
+**In plain English:** To turn a coefficient into an odds ratio, raise e (about 2.718) to that power. In R, that's simply exp(b).
 :::
 
 </details>
@@ -653,6 +657,10 @@ The model fits better than no model. Next: more on testing each predictor, and o
 ::::
 
 <details class="check"><summary>Model A has deviance 640 and model B (one extra predictor) has deviance 630. How do you test whether B is better?</summary><div>A likelihood-ratio test: the drop of 10 is compared with a χ² distribution with 1 df (p < .01).</div></details>
+
+::: {.qtip}
+**Tip:** To explain a logistic regression to anyone, convert the results into predicted chances for a few typical people. "39% vs 25%" lands better than "an odds ratio of 1.9."
+:::
 
 ## Page 8: Assessing each predictor: the z-statistic, and methods of logistic regression
 
@@ -1049,7 +1057,7 @@ high          4.10           4.25      -4.35
 <details class="check"><summary>A multinomial model has 4 outcome categories. How many sets of coefficients does it estimate?</summary><div>3: one for each category compared with the reference category.</div></details>
 
 ::: {.qwrong}
-**What could go wrong?** **Reading an odds ratio as a change in chance.** An odds ratio of 2 does not mean "twice as likely" unless the outcome is rare. Convert to predicted chances when you explain results.
+**What could go wrong?** **Saying "twice as likely" when you mean "twice the odds."** Odds and chances are different animals. Convert to predicted chances before explaining results to humans.
 :::
 
 ## Do it in R

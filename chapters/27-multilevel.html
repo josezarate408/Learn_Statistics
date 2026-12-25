@@ -17,7 +17,7 @@
 <button class="hb" id="themebtn" aria-label="Color mode" title="Light/Dark"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M448 256c0-106-86-192-192-192v384c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256 114.6 0 256 0s256 114.6 256 256z"/></svg></button>
 <button class="hb" id="searchbtn" aria-label="Search" title="Search"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></button>
 <button class="hb" id="tocbtn" aria-label="On this page" aria-expanded="false" title="Contents"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg></button></div></header>
-<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>27. Multilevel linear models<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><div class="qbig"><p class="qbig-h">The big picture</p><p><b>Part VI: Beyond the basics</b> (Doing statistics well). The last part adds tools for yes/no outcomes and grouped data, and the habits that keep an analysis honest: thinking about cause and effect, avoiding self-deception, handling missing answers and trying a different way of reasoning (Bayesian statistics).</p><p><b>This chapter:</b> Analyzing data where people come in groups, like students inside schools, so your conclusions aren&#x27;t overconfident.</p></div><p>Our 600 students aren’t 600 separate draws. They come in <strong>20 schools</strong>, and students in the same school share teachers, friends and a school culture. Ignore that and your <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-values</span> come out too small. <strong>Multilevel models</strong> handle data in groups. Here they are in seven illustrated pages.</p>
+<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>27. Multilevel linear models<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><div class="qbig"><p class="qbig-h">The big picture</p><p class="qbigq">What if my people come in groups, like students inside schools?</p><p><b>Part VI: Beyond the basics</b> (Doing statistics well). The last part adds tools for yes/no outcomes and grouped data, and the habits that keep an analysis honest: thinking about cause and effect, avoiding self-deception, handling missing answers and trying a different way of reasoning (Bayesian statistics).</p><p><b>This chapter:</b> Analyzing data where people come in groups, like students inside schools, so your conclusions aren&#x27;t overconfident.</p></div><p>Our 600 students aren’t 600 separate draws. They come in <strong>20 schools</strong>, and students in the same school share teachers, friends and a school culture. Ignore that and your <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-values</span> come out too small. <strong>Multilevel models</strong> handle data in groups. Here they are in seven illustrated pages.</p>
 <div class="qnote">
 <p><strong>The whole chapter in one breath:</strong> students in the same school are a bit alike, so they carry less information than strangers would. A <span class="gl" tabindex="0" role="button" data-t="Multilevel model" data-d="A model for grouped data (students in schools) that knows schoolmates are a bit alike.">multilevel</span> model gives each school its <strong>own starting level</strong> and gets the uncertainty right. Count your <strong>real</strong> <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">sample</span>: what was <span class="gl" tabindex="0" role="button" data-t="Random assignment" data-d="Using chance to decide who gets which condition, so the groups start out alike.">randomized</span>?</p>
 </div>
@@ -164,6 +164,7 @@
 </tr>
 </tbody>
 </table>
+<p><strong>In plain English:</strong> Of all the differences between students, what share comes from which school they attend? ICC = .05 means 5% of the differences are “school-level.”</p>
 </div>
 <div class="qnote">
 <p><strong>5% sounds tiny</strong>, but with 30 students per school it matters a lot. See the next page.</p>
@@ -230,6 +231,7 @@ Students in the same school are no more alike than students in different schools
 </tr>
 </tbody>
 </table>
+<p><strong>In plain English:</strong> How much does grouping inflate your uncertainty? Even a small ICC gets multiplied by the size of each group, so 30 students per school can turn a tiny echo into a big one.</p>
 </div>
 <div class="qstep">
 <p>Divide your sample by it to get the <strong>effective sample size</strong>.</p>
@@ -367,6 +369,7 @@ A random <span class="gl" tabindex="0" role="button" data-t="Slope" data-d="How 
 </tr>
 </tbody>
 </table>
+<p><strong>In plain English:</strong> Student i in school j: the overall starting point + the program’s effect + a bump for their school + their own personal bump.</p>
 </div>
 <div class="qback">
 <p>A random intercept for school lets each school start at its own level.</p>
@@ -485,6 +488,9 @@ Ignoring clustering usually makes p-values too small or too large?
 Too small: the standard errors are too small, so results look more certain than they are.
 </div>
 </details>
+<div class="qtip">
+<p><strong>Tip:</strong> Before fitting any model, ask: what was randomized, and what are people grouped in? The answers tell you what your model needs to include.</p>
+</div>
 <h2 id="page-7-shrinkage-borrowing-strength"><span class="secno">27.7</span> Page 7: Shrinkage: borrowing strength<a class="hlink" href="#page-7-shrinkage-borrowing-strength" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
@@ -833,7 +839,7 @@ For example: ML or REML, and how degrees of freedom or p-values were obtained (S
 </div>
 </details>
 <div class="qwrong">
-<p><strong>What could go wrong?</strong> <strong>Counting students when schools were randomized.</strong> If whole schools got the program, the number that really matters is closer to 20 schools than to 600 students.</p>
+<p><strong>What could go wrong?</strong> <strong>Counting students when schools were randomized.</strong> If the program was handed out school by school, your real sample size is closer to 20 schools than 600 students. Ignore that and your results look far more certain than they are.</p>
 </div>
 <h2 id="do-it-in-r"><span class="secno">27.14</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
 <div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lme4)</span>

@@ -171,6 +171,8 @@ $$\text{cov}(x, y) = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{n - 1}$$
 | $y_i - \bar{y}$ | the same student's distance from the mean willingness | e.g. 3 − 4.76 |
 | $\sum$ | add up the cross-products for every student | |
 | $n - 1$ | number of students minus 1 | 534 |
+
+**In plain English:** For each person, multiply "how far from average on X" by "how far from average on Y," then average those products. Mostly positive products = the two rise together; mostly negative = one rises as the other falls.
 :::
 ::: {.qnext}
 The covariance shows whether two variables move together, but its size depends on their units. Next: standardizing fixes that and gives the correlation, r.
@@ -222,6 +224,8 @@ $$r = \frac{\text{cov}(x, y)}{s_x \, s_y}$$
 | $\text{cov}(x, y)$ | the covariance | −0.405 |
 | $s_x$, $s_y$ | the two standard deviations | 0.715 and 1.295 |
 | $r$ | Pearson's correlation | −0.44 |
+
+**In plain English:** Take the covariance and divide out both standard deviations. That strips away the units and squashes the answer between −1 and +1: the togetherness score.
 :::
 ::: {.qnext}
 r runs from −1 to +1, whatever the units. Next: the routine for running a correlation analysis in R, from data to write-up.
@@ -478,6 +482,8 @@ $$t = \frac{r\sqrt{n - 2}}{\sqrt{1 - r^2}}, \quad df = n - 2$$
 |---|---|---|
 | $r$ | the correlation | −0.44 |
 | $n$ | number of students with both scores | 535 |
+
+**In plain English:** Bigger correlations and more people both make t bigger. A big t means "this correlation is way more than luck usually cooks up."
 :::
 
 ::: {.qstep}
@@ -523,6 +529,10 @@ The correlation is real, not luck. Next: an important warning: real doesn't mean
 ::::
 
 <details class="check"><summary>A study of 20 people finds r = .30, p = .20. Does that show there's no relationship?</summary><div>No. It means the data can't rule out zero; the confidence interval would be wide, including both zero and fairly strong correlations.</div></details>
+
+::: {.qtip}
+**Tip:** `cor(data)` on several columns gives you every correlation at once. Wrap it in `round(..., 2)` so it's readable.
+:::
 
 ## Page 7: A word of warning: correlation and causality
 
@@ -901,7 +911,7 @@ For Spearman: *r*~s~(533) = −.41, *p* < .001. For Kendall: τ = −.32, *p* < 
 <details class="check"><summary>r = .40. What share of the spread in one variable goes along with the other?</summary><div>r² = .16, about 16%.</div></details>
 
 ::: {.qwrong}
-**What could go wrong?** **Trusting r without looking at the scatterplot.** A strong curved pattern can give r ≈ 0, and one outlier can create a big r out of nothing. Always plot first, and remember that correlation isn't causation.
+**What could go wrong?** **Trusting r without looking.** A perfect U-shape can have r ≈ 0, and one wild outlier can conjure a big r out of nothing. Always plot first. And say it with me: correlation isn't causation.
 :::
 
 ## Summary

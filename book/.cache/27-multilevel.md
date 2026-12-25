@@ -114,6 +114,8 @@ $$ICC = \frac{\tau^2}{\tau^2 + \sigma^2}$$
 | $\tau^2$ | "tau squared": how much school averages differ (between-school variance) | 0.026 |
 | $\sigma^2$ | "sigma squared": how much students differ within a school | 0.456 |
 | $ICC$ | the share of all differences that lies between schools | 0.054 |
+
+**In plain English:** Of all the differences between students, what share comes from which school they attend? ICC = .05 means 5% of the differences are "school-level."
 :::
 
 ::: {.qnote}
@@ -153,6 +155,8 @@ $$n_{\text{eff}} = \frac{n}{DEFF}$$
 | $m$ | students per school | 30 |
 | $n$ | total students | 600 |
 | $n_{\text{eff}}$ | effective sample size: the independent-student equivalent | 233 |
+
+**In plain English:** How much does grouping inflate your uncertainty? Even a small ICC gets multiplied by the size of each group, so 30 students per school can turn a tiny echo into a big one.
 :::
 
 ::: {.qstep}
@@ -269,6 +273,8 @@ $$y_{ij} = \gamma_{0} + \gamma_{1}\,\text{CRMHL}_j + u_j + e_{ij}$$
 | $\gamma_1$ | the program effect (CRMHL − control) | −0.42 |
 | $u_j$ | school *j*'s own bump up or down (the random intercept) | SD 0.162 |
 | $e_{ij}$ | the student's own leftover difference | SD 0.675 |
+
+**In plain English:** Student i in school j: the overall starting point + the program's effect + a bump for their school + their own personal bump.
 :::
 
 
@@ -382,6 +388,10 @@ Uncertainty is honest now. Next: how schools borrow strength from each other.
 ::::
 
 <details class="check"><summary>Ignoring clustering usually makes p-values too small or too large?</summary><div>Too small: the standard errors are too small, so results look more certain than they are.</div></details>
+
+::: {.qtip}
+**Tip:** Before fitting any model, ask: what was randomized, and what are people grouped in? The answers tell you what your model needs to include.
+:::
 
 ## Page 7: Shrinkage: borrowing strength
 
@@ -809,7 +819,7 @@ Report the structure, how you built the model, the fixed effects and the random 
 <details class="check"><summary>Name two details about estimation that a multilevel write-up should include.</summary><div>For example: ML or REML, and how degrees of freedom or p-values were obtained (Satterthwaite or Kenward–Roger).</div></details>
 
 ::: {.qwrong}
-**What could go wrong?** **Counting students when schools were randomized.** If whole schools got the program, the number that really matters is closer to 20 schools than to 600 students.
+**What could go wrong?** **Counting students when schools were randomized.** If the program was handed out school by school, your real sample size is closer to 20 schools than 600 students. Ignore that and your results look far more certain than they are.
 :::
 
 ## Do it in R

@@ -86,6 +86,8 @@ $$P(A \text{ and } B) = P(A)\,P(B)$$
 | $P(B)$ | probability of event B | P(king) = 4/52 |
 | $P(A \text{ and } B)$ | both happen (the overlap) | king of hearts = 1/52 |
 | last rule | only when A and B are **independent** | two coin flips |
+
+**In plain English:** The chance something doesn't happen is 1 minus the chance it does. 30% chance of rain? Then 70% chance of no rain.
 :::
 
 ::: {.qstep}
@@ -153,6 +155,8 @@ $$P(A \mid B) = \frac{P(A \text{ and } B)}{P(B)}$$
 | $P(A \mid B)$ | chance of A among only the B cases | P(sought help ∣ CRMHL) = 0.39 |
 | $P(A \text{ and } B)$ | share who are both | CRMHL **and** sought help |
 | $P(B)$ | share who are B | CRMHL students |
+
+**In plain English:** The bar | means "given that." Shrink your world down to just the B cases, then ask what share of them are also A.
 :::
 
 ::: {.qstep}
@@ -173,6 +177,10 @@ Knowing the student's school changes the answer: 39% given CRMHL vs 25% given co
 ::::
 
 <details class="check"><summary>Is P(has a fever | has the flu) the same as P(has the flu | has a fever)?</summary><div>No. Most people with flu have a fever, but many fevers have other causes.</div></details>
+
+::: {.qtip}
+**Tip:** When probabilities confuse you, turn them into counts: "out of 1,000 students…" Counting people is much easier than juggling percentages.
+:::
 
 ## Page 4: Screening tests and Bayes' theorem
 
@@ -211,6 +219,8 @@ $$\small P(D \mid +) = \frac{P(+ \mid D)\, P(D)}{P(+ \mid D)\,P(D) + P(+ \mid \t
 | $P(+ \mid D)$ | sensitivity: catches true cases | 0.90 |
 | $P(+ \mid \text{no } D)$ | false-positive rate | 0.10 |
 | $P(D \mid +)$ | chance a positive is real | 0.045 ÷ 0.14 = 0.32 |
+
+**In plain English:** Given a positive screen, what's the chance of really having depression? Take the true positives and divide by all positives (true ones plus false alarms). When the condition is rare, false alarms can outnumber true positives.
 :::
 
 ::: {.qnote}
@@ -305,7 +315,7 @@ Tools you'll open later, one for each job:
 <details class="check"><summary>Which distribution goes with a chi-square test of a 2 × 2 table?</summary><div>The χ² (chi-square) distribution.</div></details>
 
 ::: {.qwrong}
-**What could go wrong?** **The gambler's fallacy.** After five heads in a row, tails is not "due." A coin has no memory: each flip is still 50–50.
+**What could go wrong?** **The gambler's fallacy.** Five heads in a row, so tails is "due"? Nope. The coin has no memory and no sense of fairness. Every flip is still 50–50.
 :::
 
 ## Do it in R

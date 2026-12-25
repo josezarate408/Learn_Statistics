@@ -71,6 +71,8 @@ $$P(\theta \mid \text{data}) = \frac{P(\text{data} \mid \theta)\, P(\theta)}{P(\
 | $P(\text{data} \mid \theta)$ | the likelihood: how expected the data are if $\theta$ is true | 0.60 |
 | $P(\text{data})$ | how likely the data are overall (all possibilities) | 0.30 + 0.10 = 0.40 |
 | $P(\theta \mid \text{data})$ | the posterior: belief after the data | 0.75 |
+
+**In plain English:** What you believe after the data = what you believed before × how well each possibility explains the data (then rescaled so everything adds to 1).
 :::
 
 ::: {.qstep}
@@ -270,6 +272,10 @@ Results depend a little on the prior. Next: how to choose one.
 
 <details class="check"><summary>18,000 of 20,000 posterior draws of a difference are above 0. What's the probability the difference is positive?</summary><div>18,000 ÷ 20,000 = 90%.</div></details>
 
+::: {.qtip}
+**Tip:** Try your Bayesian analysis with two or three different reasonable priors. If the answer barely changes, your data are doing the talking.
+:::
+
 ## Page 4: Choosing a prior
 
 :::: {.qpage}
@@ -418,7 +424,7 @@ That's the end of the book. You started with why small schools fool us and finis
 <details class="check"><summary>A Bayesian model shows R-hat = 1.15 for one parameter. What should you do?</summary><div>Don't trust it yet: the chains haven't converged. Run more iterations, use a better prior, or simplify the model.</div></details>
 
 ::: {.qwrong}
-**What could go wrong?** **Choosing a prior after seeing the data.** Pick priors in advance, and show that the conclusion holds with other reasonable priors too.
+**What could go wrong?** **Picking the prior after peeking.** Choosing a prior because it gives the answer you like defeats the purpose. Pick it in advance, and show the answer holds with other sensible priors.
 :::
 
 ## Do it in R

@@ -241,6 +241,10 @@ Next: a formal test of normality, and why you shouldn't trust it on its own.
 
 <details class="check"><summary>You're comparing two groups. Should you check normality for all students together or for each group?</summary><div>For each group (or the residuals), because the test assumes each group's scores are roughly normal.</div></details>
 
+::: {.qtip}
+**Tip:** Look at the plots before you look at any assumption test. Your eyes catch the problems that matter; the tests mostly react to sample size.
+:::
+
 ## Page 5: Testing whether a distribution is normal
 
 ::: {.qwords}
@@ -713,7 +717,7 @@ Each test adds its own assumptions to the basic four. Tap a test to see its chec
 ::::
 
 ::: {.qwrong}
-**What could go wrong?** **Panicking over a normality test in a big sample.** With hundreds of people, tiny harmless bumps come out "significant." Look at the plots and the size of the problem, not just the p-value.
+**What could go wrong?** **Panicking over a normality test.** With hundreds of people, normality tests flag tiny, harmless bumps as "significant." Look at the plots, judge how big the problem is, and breathe.
 :::
 
 ## Summary

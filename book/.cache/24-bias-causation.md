@@ -150,6 +150,10 @@ One shape, the collider, creates fake links. Next: watch it happen.
 
 <details class="check"><summary>The program raises mental health literacy, which raises help-seeking. Should you adjust for literacy to estimate the program's total effect?</summary><div>No. Literacy is a mediator; adjusting for it removes part of the program's effect.</div></details>
 
+::: {.qtip}
+**Tip:** Before claiming a cause, list every other story that could explain the same correlation. If you can't rule them out, say "associated with," not "causes."
+:::
+
 ## Page 4: Collider bias in action
 
 :::: {.qpage}
@@ -268,6 +272,8 @@ $$\small \text{stigma}_{\text{after}} = b_0 + b_1\,\text{CRMHL} + b_2\,\text{sti
 | $b_1$ | program effect, comparing students with the same before score | −0.38 |
 | $b_2$ | how much the before score predicts the after score | |
 | $e$ | leftover noise, smaller once the before score is in | SE 0.058 → 0.049 |
+
+**In plain English:** Stigma after = a starting point + the program's effect + a bit for where each student started. Including the "before" score compares students who began at the same level.
 :::
 
 
@@ -311,6 +317,8 @@ $$DiD = (\bar{y}_{A,\text{after}} - \bar{y}_{A,\text{before}}) - (\bar{y}_{B,\te
 | $\bar{y}_{A}$ | average in the group that got the change | 6.8 → 7.5 |
 | $\bar{y}_{B}$ | average in the comparison group | 6.9 → 7.1 |
 | $DiD$ | difference-in-differences: extra change in A | 0.7 − 0.2 = 0.5 hours |
+
+**In plain English:** How much did group A change? How much did group B change? Subtract one change from the other. Whatever's left is the effect, with the everyone-changes-anyway part removed.
 :::
 
 ::: {.qstep}
@@ -367,7 +375,7 @@ Also watch for **selection** (who got into the sample), **measurement** (a scale
 <details class="check"><summary>A newsletter profiles graduates who succeeded after a program. What bias makes the program look better than it is?</summary><div>Survivorship bias: students who dropped out or struggled never appear.</div></details>
 
 ::: {.qwrong}
-**What could go wrong?** **Calling a link a cause because it's "significant."** Significance says the link probably isn't luck, not that one thing causes the other.
+**What could go wrong?** **"Significant" doesn't mean "causes."** A significant correlation tells you the link probably isn't luck. It says nothing about which way the arrow points, or whether a third thing is pulling the strings.
 :::
 
 ## Do it in R

@@ -119,6 +119,8 @@ $$z = \frac{x - \bar{x}}{s}$$
 | $\bar{x}$ | the mean | 7.91 |
 | $s$ | the standard deviation | 1.19 |
 | $z$ | how many SDs above (+) or below (−) the mean | 0.92 |
+
+**In plain English:** Your score minus the average, divided by the typical spread. The answer is "how many standard deviations above (+) or below (−) average am I?"
 :::
 
 ::: {.qstep}
@@ -149,6 +151,10 @@ A z-score tells you how far a score is from the mean in standard deviations. Nex
 ::::
 
 <details class="check"><summary>A test has mean 60 and SD 8. What's the z-score for 76?</summary><div>(76 − 60) ÷ 8 = 2: two SDs above the mean.</div></details>
+
+::: {.qtip}
+**Tip:** In R, `scale(x)` turns a whole column into z-scores at once. No need to do the arithmetic by hand.
+:::
 
 ## Page 3: The normal curve: probabilities are areas
 
@@ -238,6 +244,8 @@ $$P(X < x) = \texttt{pnorm(z)}$$
 | $\sigma$ | its standard deviation | 1.19 |
 | $z$ | SDs from the mean | −1.61 |
 | `pnorm(z)` | share below *x* | 0.054 |
+
+**In plain English:** Same recipe as before, just with Greek letters for the whole population: (score − population average) ÷ population spread.
 :::
 
 
@@ -254,7 +262,7 @@ Last page. Next: putting it all together.
 <details class="check"><summary>A Q-Q plot bends upward sharply at the right end. What does that suggest?</summary><div>A long right tail: the data are right-skewed.</div></details>
 
 ::: {.qwrong}
-**What could go wrong?** **Using bell-curve percentages on data that aren't bell-shaped.** The 68–95–99.7% rule fails for skewed data like counselor visits. Check the shape before you use the normal curve.
+**What could go wrong?** **Forcing the bell curve onto lopsided data.** The 68–95–99.7% rule only works for bell-shaped data. Use it on counselor visits and it will confidently tell you nonsense. Check the shape first.
 :::
 
 ## Summary

@@ -3,6 +3,8 @@ import re, glob, sys, yaml, os
 from xref import remap_v1, NEXT, QPREV
 from bridges import B as BRIDGES
 from patches import WRONG, PATCH
+from plainformulas import PLAIN
+from patches import TIP
 from plan import PLAN
 TOC = yaml.safe_load(open('toc.yml'))
 CH = {str(c.get('id') or f"{int(c['n']):02d}"): c for p in TOC['parts'] for c in p['chapters']}
@@ -143,6 +145,19 @@ def compose(cid):
     body = apply_bridges(body, cid)
     for a, b in PATCH.get(cid, []):
         assert body.count(a) == 1, (cid, a[:50]); body = body.replace(a, b)
+    def addplain(m):
+        blk = m.group(0)
+        if re.search(r'(?i)in plain english', blk): return blk
+        for key, txt in PLAIN:
+            if key in blk:
+                return blk[:-3] + '\n**In plain English:** ' + txt + '\n:::'
+        return blk
+    body = re.sub(r'::: \{\.qformula\}\n.*?\n:::', addplain, body, flags=re.S)
+    if cid in TIP:
+        pages = [m.start() for m in re.finditer(r'(?m)^## Page \d+:', body)]
+        if len(pages) >= 2:
+            k = pages[len(pages) // 2]
+            body = body[:k].rstrip('\n') + '\n\n::: {.qtip}\n**Tip:** ' + TIP[cid] + '\n:::\n\n' + body[k:]
     if cid in WRONG:
         box = '::: {.qwrong}\n**What could go wrong?** ' + WRONG[cid] + '\n:::\n\n'
         pages = [m.start() for m in re.finditer(r'(?m)^## Page \d+:', body)]

@@ -1,5 +1,7 @@
 
-Before you analyze data, somebody has to collect it. And here's a hard truth: **no amount of clever statistics can rescue a badly designed study.** Measure the wrong thing, measure it sloppily, or measure the wrong people, and the numbers will be wrong however carefully you analyze them: *garbage in, garbage out.* This chapter tours research design in eight illustrated pages.
+Here's a secret most statistics books bury on page 300: **no amount of clever math can rescue a badly designed study.** Measure the wrong thing, measure it sloppily, or measure the wrong people, and your numbers will be wrong no matter how fancy the analysis. Garbage in, garbage out.
+
+So before we touch a single formula, let's learn how good data gets made. Think of this chapter as learning to pick good ingredients before you learn to cook. Eight short pages, lots of pictures, zero equations you need to memorize.
 
 ::: {.qnote}
 **The whole chapter in one breath:** turn ideas into good **measures**, know what **type** of variable you have, make **fair comparisons** (random assignment), pick a sample that represents the **population** (random sampling), and watch for the sneaky ways a study can fool you.
@@ -17,7 +19,9 @@ Design a study that can fairly answer: **does the CRMHL program reduce students'
 
 :::: {.qpage}
 ::: {.qstep}
-You can't put "stress" on a scale. Ideas like stress, learning or stigma are **constructs**: real, but not directly visible. To study one, you choose something you **can** record: an **operational definition**.
+Quick: how much stress are you feeling right now? You can't put it on a kitchen scale. Stress is real, but you can't see it or hold it. Researchers call ideas like this **constructs** (a fancy word for "a real thing you can't observe directly"): stress, learning, happiness, stigma.
+
+So how do you study something invisible? You pick something you **can** record that stands in for it. That stand-in is called an **operational definition**, which is just researcher-speak for "here's exactly how we'll measure it."
 
 <svg class="qfig" viewBox="0 0 360 130" role="img" aria-label="A construct cloud connected to measurable things">
 <g font-family="Comic Neue, Comic Relief, sans-serif" font-size="14" text-anchor="middle">
@@ -32,11 +36,13 @@ You can't put "stress" on a scale. Ideas like stress, learning or stigma are **c
 :::
 
 ::: {.qstep}
-Like checking a child for a fever: you can't see "sick," so you measure **temperature**. "Sick" is the construct; the thermometer reading is the measure. Every choice has trade-offs: self-reported sleep is cheap but people misremember; a fitness tracker is precise but only measures movement.
+**Think of it like…** a parent checking a child for a fever. You can't see "sick," so you grab a thermometer. "Sick" is the construct; the number on the thermometer is the measure.
+
+Every stand-in has trade-offs. Asking people how much they slept is cheap, but people misremember (we all think we slept more than we did). A fitness tracker is precise, but it only knows whether you were moving, not whether you were asleep. There's no perfect measure, only a well-chosen one.
 :::
 
 ::: {.qnote}
-**Remember:** a study is only as good as the match between the idea and the thing you record.
+**Remember:** a study is only as good as the match between the idea you care about and the number you actually record.
 :::
 
 
@@ -46,7 +52,7 @@ Stigma is a construct. We'll measure it with a four-question survey (1–5), and
 :::
 
 ::: {.qnext}
-You've turned an idea into a number. Next: what kind of number is it?
+You've turned an invisible idea into a number you can write down. Next question: what kind of number is it, and what math is it allowed to do?
 :::
 ::::
 
@@ -62,9 +68,9 @@ You've turned an idea into a number. Next: what kind of number is it?
 
 :::: {.qpage}
 ::: {.qstep}
-**The key question for any number: what math is allowed on it?** You can't average jersey numbers, and you can't say 2nd place was "twice as slow" as 1st. The scale of measurement tells you which math makes sense.
+Not all numbers are created equal. Some numbers are just labels wearing a number costume (your jersey number, your zip code). Others are real amounts you can add and average. The key question for any number: **what math is allowed on it?** You can't average jersey numbers, and nobody says 2nd place was "twice as slow" as 1st.
 
-Think of a **race**:
+Statisticians sort numbers into four **scales of measurement**. Here they are, using a race:
 
 | Scale | In the race | Can you… |
 |---|---|---|
@@ -75,13 +81,15 @@ Think of a **race**:
 :::
 
 ::: {.qstep}
-**Continuous or discrete?** If you **pour** it (water, sleep hours), it's continuous. If you **count** it (eggs, absences), it's discrete.
+Read the table from top to bottom: each row lets you do everything the row above allows, plus one more thing.
 
-The split you'll use most: **categorical** (labels: summarize with counts and percentages) vs **quantitative** (amounts: means, medians, SDs).
+**Continuous or discrete?** Here's a handy test: if you'd **pour** it (water, hours of sleep), it's **continuous**: it can take any value in between, like 7.38 hours. If you'd **count** it (eggs, absences), it's **discrete**: you can't miss 2.5 days of school.
+
+In practice, the split you'll use most is simpler: **categorical** (labels, like "control" or "CRMHL": summarize them by counting) vs **quantitative** (real amounts, like stigma scores: summarize them with averages and spreads).
 :::
 
 ::: {.qnote}
-**Rating scales** ("1 = strongly disagree … 5 = strongly agree") are technically ordinal: finishing places, not distances on a ruler. Averaging several items into a scale score is common and usually fine.
+**A sneaky case: rating scales.** "1 = strongly disagree … 5 = strongly agree" looks like an amount, but it's really more like finishing places: is the jump from "agree" to "strongly agree" the same size as "neutral" to "agree"? Nobody knows. Technically that makes them ordinal. In practice, averaging several rating questions into one score is so common that it's considered fine, and we'll do it too.
 :::
 
 
@@ -91,7 +99,7 @@ Stigma scores (1–5, averaged) are quantitative; condition (CRMHL or control) a
 :::
 
 ::: {.qnext}
-Knowing the type tells you what math you can do. Next: is the measure consistent and on target?
+You know what kind of number you've got. But is it a good number? Next: the two tests every measure has to pass.
 :::
 ::::
 
@@ -102,26 +110,33 @@ Knowing the type tells you what math you can do. Next: is the measure consistent
 ::: {.qwords}
 **New words on this page**
 
-- **Predictor:** A variable used to predict or explain the outcome (also called an independent variable).
 - **Reliability (Cronbach's α):** How consistently a set of items measures the same thing, from 0 to 1 (about .70 or higher is acceptable).
 - **Random assignment:** Using chance to decide who gets which condition, so the groups start out alike.
 :::
 
 :::: {.qpage}
 ::: {.qstep}
-**Reliability** = consistency. A bathroom scale that reads 150, then 162, then 141 within a minute can't be trusted, even if it's right on average. Check it by measuring twice (**test–retest**), having two people score the same thing (**inter-rater**), or seeing whether a scale's questions agree (**internal consistency**).
+You've picked your measure. Now, is it any good? Two questions.
+
+**Question 1: Is it consistent?** That's **reliability**. Picture stepping on a bathroom scale three times in a minute and getting 150, then 162, then 141. Even if it averages out right, you can't trust any single reading.
+
+Three ways to check consistency:
+
+- **Test–retest:** measure the same people twice, a little apart. Similar scores = consistent.
+- **Inter-rater:** have two people score the same thing (say, two teachers grading the same essay). Agreement = consistent.
+- **Internal consistency:** check whether the questions on a survey agree with each other, since they're supposed to measure the same thing.
 :::
 
 ::: {.qstep}
-**Validity** = measuring and concluding the **right** thing:
+**Question 2: Is it measuring the right thing?** That's **validity**. It comes in three flavors:
 
-- **Construct**: does the "stress survey" measure stress, or just willingness to complain?
-- **Internal**: did the predictor really **cause** the change? (Random assignment, Page 6.)
-- **External**: do results apply to other people, places, times?
+- **Construct validity:** does your "stress survey" actually measure stress, or just how much someone likes to complain?
+- **Internal validity:** if you find a difference, did your program really **cause** it, or did something else? (Random assignment, on Page 6, is the hero here.)
+- **External validity:** would the results hold for other people, other places, other years?
 :::
 
 ::: {.qnote}
-**Reliable ≠ valid:** a scale that always reads exactly 5 pounds heavy is perfectly consistent and always wrong.
+**Remember: reliable doesn't mean valid.** A bathroom scale that always reads exactly 5 pounds too heavy is perfectly consistent, and perfectly wrong, every single time.
 :::
 
 
@@ -141,7 +156,15 @@ A good measure is consistent and hits its target. Next: **who** we measure: the 
 
 :::: {.qpage}
 ::: {.qstep}
-The **population** is everyone you want conclusions about (the pot of soup). The **sample** is who you actually measure (the spoonful). The list you sample from is the **sampling frame**: if someone isn't on the list, they can't be in the sample, like a fishing net with a hole.
+So far we've talked about **what** to measure. Now: **who** do we measure?
+
+Imagine you've made a giant pot of soup and want to know if it needs salt. You don't drink the whole pot. You taste a spoonful.
+
+- The **population** is everyone you want to draw conclusions about: the whole pot. ("All middle school students in districts like ours.")
+- The **sample** is the people you actually measure: the spoonful. ("The 600 students we surveyed.")
+- The **sampling frame** is the list you pick your sample from. If someone isn't on the list, they can't end up in your sample, like a fishing net with a hole in it.
+
+The whole point of statistics, from here to the end of the book, is figuring out how much the spoonful can tell you about the pot.
 :::
 
 ::: {.qformula}
@@ -157,10 +180,12 @@ $$\hat{p} = \frac{x}{n} \text{ estimates } p$$
 | $\mu$, $\sigma$, $p$ | "mu," "sigma," p: the true mean, SD and proportion (Greek letters) | **population**: unknown, estimated |
 | $x$ | number of "yes" answers | e.g., students who sought help |
 | $n$ | sample size | |
+
+**In plain English:** The average of the people you measured (x-bar) is your best guess at the average of everyone you care about (mu). Same idea, different scale: spoonful vs whole pot.
 :::
 
 ::: {.qstep}
-Four ways to choose 8 students from 40 (orange = chosen):
+How you scoop the spoonful matters. Here are four ways to choose 8 students out of 40 (orange = chosen):
 
 
 
@@ -170,7 +195,7 @@ Four ways to choose 8 students from 40 (orange = chosen):
 :::
 
 ::: {.qnote}
-**Even "everyone in my school this year"** is usually a sample: your conclusions aim further, at next year's students or other schools.
+**Tip:** even "every student in my school this year" is usually a sample. You probably care about next year's students too, or students at other schools. If your conclusions reach further than the people you measured, you have a sample.
 :::
 
 
@@ -186,11 +211,25 @@ We know who we're learning about. Next: inside a study, which variables are the 
 
 <details class="check"><summary>A survey sent only through a parent app. Who might be missing?</summary><div>Families without the app, smartphones or reliable internet: a gap in the sampling frame.</div></details>
 
+::: {.qtip}
+**Tip:** Before analyzing anything, write down in one sentence what each variable measures and how. If you can't, you're not ready to analyze it yet.
+:::
+
 ## Page 5: Knobs and outcomes
+
+::: {.qwords}
+**New words on this page**
+
+- **Predictor:** A variable used to predict or explain the outcome (also called an independent variable).
+:::
 
 :::: {.qpage}
 ::: {.qstep}
-Think of a shower. The **knobs** are the **predictors**: what you change or look at. The **water temperature** is the **outcome**: what responds.
+Now that we know who we're studying, let's name the parts of a study.
+
+Think of a shower. You fiddle with the **knobs**; the **water temperature** responds. In a study, the knobs are the **predictors** (what you change, or what you think makes a difference), and the water temperature is the **outcome** (what responds).
+
+Annoyingly, these go by several names, so here's your decoder ring:
 
 | Name here | Other names | Example |
 |---|---|---|
@@ -209,7 +248,7 @@ Condition is the predictor (the knob we turn); stigma after the program is the o
 :::
 
 ::: {.qnext}
-Knobs and outcomes need a fair comparison. Next: how random assignment makes one.
+You've named the knobs and the outcome. Next: how to compare groups fairly, so the knobs get the credit (or the blame) they deserve.
 :::
 ::::
 
@@ -219,7 +258,9 @@ Knobs and outcomes need a fair comparison. Next: how random assignment makes one
 
 :::: {.qpage}
 ::: {.qstep}
-In an **experiment**, the researcher decides who gets the treatment, ideally **at random**. Like picking recess teams: if a captain chooses, the best players end up together; if a **coin** decides, talent splits evenly.
+Say you want to know if the CRMHL program lowers stigma. You give it to some schools and not others, then compare. But which schools get it? This is where studies live or die.
+
+Remember picking teams at recess? If the captains choose, all the best players end up on one team, and of course that team wins. If you **flip a coin** for each kid, talent splits roughly evenly. That coin flip is **random assignment**: letting chance decide who gets the treatment. A study where the researcher assigns the treatment is called an **experiment**.
 
 <svg class="qfig" viewBox="0 0 360 120" role="img" aria-label="A coin splits mixed students into two similar groups">
 <g font-family="Comic Neue, Comic Relief, sans-serif" font-size="13" text-anchor="middle">
@@ -233,11 +274,17 @@ In an **experiment**, the researcher decides who gets the treatment, ideally **a
 <text x="290" y="48" fill="#2f86b8" font-weight="700">program</text><text x="290" y="80" fill="#7a8794" font-weight="700">control</text>
 </g></svg>
 
-The two groups end up alike in **everything except the treatment**, including things you never measured.
+Here's the magic: with random assignment, the two groups end up alike in **everything except the treatment**, even things you never thought to measure, like motivation or family stress. So if the groups differ afterward, the treatment is the prime suspect.
 :::
 
 ::: {.qstep}
-When random assignment is impossible or unethical (you can't assign students to be first-generation), researchers become **detectives**: **observational** studies, **quasi-experiments** (two schools, one adopted a curriculum), **case studies**. They find a comparison instead of setting one up, and must rule out other suspects.
+Sometimes you **can't** flip the coin. You can't randomly assign students to be first-generation college-goers, or to grow up with less money. Then researchers turn into **detectives**:
+
+- **Observational studies** watch what happens naturally, without assigning anything.
+- **Quasi-experiments** ("almost experiments") compare groups that already exist, like two schools where one happened to adopt a new curriculum.
+- **Case studies** look closely at one person, class or school.
+
+Detectives can still solve cases, but they have to work harder to rule out the other suspects.
 :::
 
 
@@ -247,7 +294,7 @@ We'll randomly assign **schools** to CRMHL or control, so the two groups start o
 :::
 
 ::: {.qnext}
-Even fair comparisons have traps. Next: the threats to watch for, including the sneakiest one.
+Random assignment gives you a fair fight. But even fair fights have dirty tricks. Next: the traps to watch for, including the sneakiest one of all.
 :::
 ::::
 
@@ -263,11 +310,20 @@ Even fair comparisons have traps. Next: the threats to watch for, including the 
 
 :::: {.qpage}
 ::: {.qstep}
-A field guide to things that make a study say something false: **confounding** (a third thing causes both), **selection** (groups differed from the start), **history** (something else happened), **maturation** (people change anyway), **attrition** (people drop out), **placebo** and **demand effects** (people act differently because they're being studied).
+Even a fair comparison has booby traps. Here's your field guide to the usual suspects, the things that can make a study tell you something false:
+
+- **Confounding:** a third thing causes both what you changed and what you measured.
+- **Selection:** the groups were different before the study even started.
+- **History:** something else happened at the same time (a celebrity talked about therapy on TikTok, say).
+- **Maturation:** people change on their own as they grow up.
+- **Attrition:** people drop out, and the ones who leave aren't random.
+- **Placebo and demand effects:** people behave differently just because they know they're in a study.
 :::
 
 ::: {.qstep}
-The sneakiest: **regression to the mean**. Pick the 10% most stressed students in September. With **no help at all**, in May:
+And the sneakiest trap of all: **regression to the mean**. It's a mouthful, but the idea is simple: extreme scores tend to drift back toward average next time, all by themselves.
+
+Watch it happen. Pick the 10% most stressed students in September. Give them **absolutely nothing**. Then measure them again in May:
 
 
 
@@ -275,11 +331,11 @@ The sneakiest: **regression to the mean**. Pick the 10% most stressed students i
 
 
 
-They "improved" by about 9 points, by luck alone.
+They "improved" by about 9 points. With no help. By luck alone. If you'd given them a program, you'd have been tempted to take the credit.
 :::
 
 ::: {.qnote}
-**Like a basketball player's career-best 45-point game:** it took skill **plus** luck, so the next game is probably lower. Whenever people are chosen **because** they scored extremely, ask: **compared with what?**
+**Think of it like…** a basketball player's career-best 45-point game. That night took skill **plus** a lucky streak, so the next game will probably be lower, not because they got worse, but because the luck ran out. **Remember:** whenever people are picked **because** they scored extremely high or low, ask: compared with what?
 :::
 
 
@@ -299,7 +355,10 @@ Most of those threats are about bias. Last page: the two kinds of error (bias an
 
 :::: {.qpage}
 ::: {.qstep}
-Darts again. **Random error** = the darts scatter (luck of the draw); a bigger sample **shrinks** it. **Bias** = the whole cluster is off-center; a bigger sample **doesn't** fix it:
+Last page: two kinds of mistakes, and two kinds of "random." Picture throwing darts at a bullseye.
+
+- **Random error** is when your darts scatter all over the place. It's the luck of the draw, and the good news is that a bigger sample **shrinks** it.
+- **Bias** is when your whole cluster of darts lands off to one side. A bigger sample **doesn't** fix it; you just get a tighter cluster in the wrong place.
 
 
 
@@ -307,12 +366,12 @@ Darts again. **Random error** = the darts scatter (luck of the draw); a bigger s
 
 
 
-A huge biased sample (1,200 replies to a social-media poll) gives a very precise **wrong** answer.
+That's why a huge but biased sample (say, 1,200 replies to an Instagram poll) gives you a very precise, very **wrong** answer.
 :::
 
 
 ::: {.qstep}
-Two "randoms" with different jobs. Think of a party:
+Now, the two "randoms," which do completely different jobs. Think of throwing a party:
 
 | | Decides | Lets you claim |
 |---|---|---|
@@ -333,7 +392,7 @@ The CRMHL trial randomly **assigned** schools (strong causal evidence) but didn'
 <details class="check"><summary>A study randomly assigns volunteers to two programs. What can it claim, and what can't it?</summary><div>It can claim the program caused differences among these volunteers, but generalizing beyond volunteers needs care (no random sampling).</div></details>
 
 ::: {.qwrong}
-**What could go wrong?** **Doing math that the numbers don't allow.** School ID 4 isn't "twice" school ID 2, and the average jersey number means nothing. Before calculating, ask: what math is allowed on these numbers?
+**What could go wrong?** **Doing math the numbers don't allow.** The average jersey number of a team is a perfectly computable, perfectly meaningless number. Before you calculate, ask: what does this number actually stand for?
 :::
 
 ## Do it in R

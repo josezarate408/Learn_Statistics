@@ -165,6 +165,10 @@ The key result is the interaction. Next: the same model as a regression, and how
 
 <details class="check"><summary>The condition main effect and the condition × time interaction are both significant. Which do you interpret first?</summary><div>The interaction: it says the condition difference changes over time, so the main effect (averaged over time) doesn't tell the whole story.</div></details>
 
+::: {.qtip}
+**Tip:** In a mixed design, the interaction between group and time is usually the answer to your research question. Find that row first.
+:::
+
 ## Page 3: Mixed designs as a GLM, and following up
 
 ::: {.qwords}
@@ -286,7 +290,7 @@ Last page: effect sizes, the write-up and a robust check.
 <details class="check"><summary>Why are generalized η² values often small in mixed designs?</summary><div>Because the denominator includes all sources of variation, including large differences between people.</div></details>
 
 ::: {.qwrong}
-**What could go wrong?** **Looking only at the main effect of condition.** In a mixed design the key question is usually the condition × time interaction: did the groups change differently over time?
+**What could go wrong?** **Staring at the wrong row.** In a mixed design, the main effect of condition averages over time. The real question, did the groups change differently, lives in the condition × time interaction.
 :::
 
 ## Summary

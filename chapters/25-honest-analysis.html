@@ -17,7 +17,7 @@
 <button class="hb" id="themebtn" aria-label="Color mode" title="Light/Dark"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M448 256c0-106-86-192-192-192v384c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256 114.6 0 256 0s256 114.6 256 256z"/></svg></button>
 <button class="hb" id="searchbtn" aria-label="Search" title="Search"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></button>
 <button class="hb" id="tocbtn" aria-label="On this page" aria-expanded="false" title="Contents"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg></button></div></header>
-<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>25. P-hacking and honest analysis<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><div class="qbig"><p class="qbig-h">The big picture</p><p><b>Part VI: Beyond the basics</b> (Doing statistics well). The last part adds tools for yes/no outcomes and grouped data, and the habits that keep an analysis honest: thinking about cause and effect, avoiding self-deception, handling missing answers and trying a different way of reasoning (Bayesian statistics).</p><p><b>This chapter:</b> Avoiding the ways analysts fool themselves, like running test after test until something looks significant.</p></div><p>A <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> only means something if the analysis was decided <strong>before</strong> looking at the results. Researchers make dozens of small choices along the way: which <span class="gl" tabindex="0" role="button" data-t="Outcome" data-d="The variable you are trying to predict or explain (also called the dependent variable).">outcome</span>, which students to drop, when to stop collecting. If those choices drift toward <em>p</em> &lt; .05, even without meaning to, “<span class="gl" tabindex="0" role="button" data-t="Statistically significant" data-d="The p-value is below the cut-off (usually .05), so luck alone is an unlikely explanation. It doesn&#x27;t mean big or important.">significant</span>” results can be mostly noise. This chapter shows how that happens, how to guard against it, and how to report results honestly, in six illustrated pages.</p>
+<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>25. P-hacking and honest analysis<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><div class="qbig"><p class="qbig-h">The big picture</p><p class="qbigq">How do I keep from fooling myself?</p><p><b>Part VI: Beyond the basics</b> (Doing statistics well). The last part adds tools for yes/no outcomes and grouped data, and the habits that keep an analysis honest: thinking about cause and effect, avoiding self-deception, handling missing answers and trying a different way of reasoning (Bayesian statistics).</p><p><b>This chapter:</b> Avoiding the ways analysts fool themselves, like running test after test until something looks significant.</p></div><p>A <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> only means something if the analysis was decided <strong>before</strong> looking at the results. Researchers make dozens of small choices along the way: which <span class="gl" tabindex="0" role="button" data-t="Outcome" data-d="The variable you are trying to predict or explain (also called the dependent variable).">outcome</span>, which students to drop, when to stop collecting. If those choices drift toward <em>p</em> &lt; .05, even without meaning to, “<span class="gl" tabindex="0" role="button" data-t="Statistically significant" data-d="The p-value is below the cut-off (usually .05), so luck alone is an unlikely explanation. It doesn&#x27;t mean big or important.">significant</span>” results can be mostly noise. This chapter shows how that happens, how to guard against it, and how to report results honestly, in six illustrated pages.</p>
 <div class="qnote">
 <p><strong>The whole chapter in one breath:</strong> every extra analysis is another lottery ticket for a false alarm. <strong>Decide your plan in advance</strong>, report <strong>everything</strong> you tested, and describe results by their <strong>size</strong>, not just “significant.”</p>
 </div>
@@ -95,6 +95,7 @@
 </tr>
 </tbody>
 </table>
+<p><strong>In plain English:</strong> Each test has a 95% chance of no false alarm. Run k tests and those 95%s multiply together, shrinking fast. Whatever’s left over is your chance of at least one false alarm.</p>
 </div>
 <div class="qback">
 <p>We picked willingness and stigma as outcomes <strong>before</strong> looking, so we didn’t wander the garden of forking paths.</p>
@@ -166,6 +167,9 @@ Why does checking the p-value repeatedly inflate false alarms?
 The p-value wanders by chance as data come in; stopping the first time it dips below .05 catches those random dips.
 </div>
 </details>
+<div class="qtip">
+<p><strong>Tip:</strong> Write your analysis plan down (even in a dated email to yourself) before you look at the results. It’s the easiest protection against fooling yourself.</p>
+</div>
 <h2 id="page-4-how-to-stay-honest"><span class="secno">25.4</span> Page 4: How to stay honest<a class="hlink" href="#page-4-how-to-stay-honest" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
@@ -240,6 +244,7 @@ Confirmatory analyses were planned before seeing the data; exploratory ones were
 </tr>
 </tbody>
 </table>
+<p><strong>In plain English:</strong> The control group’s rate minus the treatment group’s rate. If 20% of controls and 15% of treated students struggle, the program cut the risk by 5 percentage points.</p>
 </div>
 <div class="qstep">
 <p><strong>Bars start at zero.</strong> Same two means, two pictures:</p>
@@ -289,7 +294,7 @@ Rewrite “The intervention was significant (p = .004)” given: means 3.9 vs 3.
 </div>
 </details>
 <div class="qwrong">
-<p><strong>What could go wrong?</strong> <strong>Trying analysis after analysis and reporting only the one that “worked.”</strong> Decide your plan in advance, and report everything you tried.</p>
+<p><strong>What could go wrong?</strong> <strong>The forking-paths trap.</strong> Try enough analyses and one will “work” by luck. Decide your plan in advance, and report everything you tried.</p>
 </div>
 <h2 id="do-it-in-r"><span class="secno">25.7</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>p5 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.003</span>, <span class="fl">0.012</span>, <span class="fl">0.020</span>, <span class="fl">0.040</span>, <span class="fl">0.300</span>)</span>

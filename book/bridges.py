@@ -4,6 +4,10 @@ B = {
   'Consistent, and on target': 'A good measure is consistent and hits its target. Next: **who** we measure: the difference between the population we care about and the sample we actually study.',
   'Samples and populations': "We know who we're learning about. Next: inside a study, which variables are the knobs we change, and which is the outcome we watch?",
   'Threats, and regression to the mean': 'Most of those threats are about bias. Last page: the two kinds of error (bias and random error), and the two different jobs randomness does: choosing who is in the sample, and deciding who gets the program.',
+  'From an idea to a number': "You've turned an invisible idea into a number you can write down. Next question: what kind of number is it, and what math is it allowed to do?",
+  'What kind of variable is it?': "You know what kind of number you've got. But is it a good number? Next: the two tests every measure has to pass.",
+  'Knobs and outcomes': "You've named the knobs and the outcome. Next: how to compare groups fairly, so the knobs get the credit (or the blame) they deserve.",
+  'Fair comparisons': 'Random assignment gives you a fair fight. But even fair fights have dirty tricks. Next: the traps to watch for, including the sneakiest one of all.',
  },
  '03': {
   'What is a distribution?': 'A distribution shows where all the scores sit. Next: how to describe where **one** score sits inside it, so you can compare scores measured on different scales.',

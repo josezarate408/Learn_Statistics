@@ -129,6 +129,8 @@ $$SS_{\text{within}} = \sum (x - \bar{x}_g)^2$$
 | $\bar{x}$ | everyone's mean (the grand mean) | 7 |
 | $n_g$ | students in that group | 4 |
 | $x$ | one student's score | e.g., 8 |
+
+**In plain English:** How far is each group's average from the overall average? Square those distances, weight each by the group's size, add them up.
 :::
 
 
@@ -176,6 +178,8 @@ $$df_{\text{within}} = N - k$$
 | $k$ | number of groups | 3 |
 | $N$ | total number of students | 12 |
 | $F$ | between-group spread ÷ within-group spread | 24 |
+
+**In plain English:** Spread between the group averages ÷ spread inside the groups. Around 1 = the groups differ no more than people within a group do. Way bigger than 1 = something's going on.
 :::
 
 ::: {.qstep}
@@ -441,6 +445,10 @@ We have F and its p-value. Next: what F does and doesn't tell you, and how well 
 
 <details class="check"><summary>An ANOVA compares 4 groups of 150 students. What are the two degrees of freedom?</summary><div>4 − 1 = 3, and 600 − 4 = 596.</div></details>
 
+::: {.qtip}
+**Tip:** Decide which comparisons you care about before you look at the data. Then you can use planned contrasts, which are more powerful than testing every pair.
+:::
+
 ## Page 7: Interpreting F, and is ANOVA robust?
 
 :::: {.qpage}
@@ -519,6 +527,8 @@ $$\eta^2 = \frac{SS_{\text{between}}}{SS_{\text{total}}}$$
 | $\eta^2$ | eta squared: share of the spread explained by the groups | 0.059 |
 | $SS_{\text{between}}$ | spread between the group means | 52.7 |
 | $SS_{\text{total}}$ | all the spread (between + within) | 894.9 |
+
+**In plain English:** Of all the differences between students, what share lines up with which group they're in? η² = .10 means 10%.
 :::
 
 ::: {.qstep}
@@ -902,6 +912,8 @@ $$\omega^2 = \frac{SS_{\text{between}} - df_{\text{between}} \times MS_{\text{wi
 | $df_{\text{between}}$ | number of groups − 1 | 3 |
 | $MS_{\text{within}}$ | average spread inside groups | 1.59 |
 | $SS_{\text{total}}$ | all the spread | 894.9 |
+
+**In plain English:** Eta squared, but with a small honesty tax: it subtracts the bit that groups would explain by luck alone, so it doesn't oversell the effect.
 :::
 
 ::: {.qstep}
@@ -914,7 +926,7 @@ $$\omega^2 = \frac{SS_{\text{between}} - df_{\text{between}} \times MS_{\text{wi
 <details class="check"><summary>Why is ω² usually a little smaller than η²?</summary><div>Because η² describes the sample and overestimates the population effect; ω² corrects for that bias.</div></details>
 
 ::: {.qwrong}
-**What could go wrong?** **Running every pairwise t-test with no correction.** With 4 groups, six uncorrected tests give about a 26% chance of at least one false alarm. Use planned contrasts or a post hoc test.
+**What could go wrong?** **Testing every pair with no correction.** With 4 groups there are 6 pairs, and six uncorrected tests give about a 1-in-4 chance of a false alarm. That's not science; that's a lottery. Use contrasts or a post hoc test.
 :::
 
 ## Do it in R

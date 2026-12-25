@@ -17,7 +17,7 @@
 <button class="hb" id="themebtn" aria-label="Color mode" title="Light/Dark"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M448 256c0-106-86-192-192-192v384c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256 114.6 0 256 0s256 114.6 256 256z"/></svg></button>
 <button class="hb" id="searchbtn" aria-label="Search" title="Search"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></button>
 <button class="hb" id="tocbtn" aria-label="On this page" aria-expanded="false" title="Contents"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg></button></div></header>
-<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>6. Linear regression<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><div class="qbig"><p class="qbig-h">The big picture</p><p><b>Part II: Relationships between variables</b> (Connecting the dots). Instead of looking at one measurement at a time, you start asking how two or more things move together.</p><p><b>This chapter:</b> Drawing the best straight line through your data points so you can use one measurement to predict another.</p></div><p><span class="gl" tabindex="0" role="button" data-t="Correlation" data-d="A number from −1 to +1 for how strongly two measurements move together in a straight line.">Correlation</span> says stigma and willingness move together. <strong>Regression</strong> goes further: it draws the best straight line through the data, says <strong>how much</strong> willingness changes for each point of stigma, <strong>predicts</strong> new students, and handles several <span class="gl" tabindex="0" role="button" data-t="Predictor" data-d="A variable used to predict or explain the outcome (also called an independent variable).">predictors</span> at once.</p>
+<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>6. Linear regression<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><div class="qbig"><p class="qbig-h">The big picture</p><p class="qbigq">If I know one thing about a student, how well can I predict another?</p><p><b>Part II: Relationships between variables</b> (Connecting the dots). Instead of looking at one measurement at a time, you start asking how two or more things move together.</p><p><b>This chapter:</b> Drawing the best straight line through your data points so you can use one measurement to predict another.</p></div><p><span class="gl" tabindex="0" role="button" data-t="Correlation" data-d="A number from −1 to +1 for how strongly two measurements move together in a straight line.">Correlation</span> says stigma and willingness move together. <strong>Regression</strong> goes further: it draws the best straight line through the data, says <strong>how much</strong> willingness changes for each point of stigma, <strong>predicts</strong> new students, and handles several <span class="gl" tabindex="0" role="button" data-t="Predictor" data-d="A variable used to predict or explain the outcome (also called an independent variable).">predictors</span> at once.</p>
 <div class="qnote">
 <p><strong>The whole chapter in one breath:</strong> <span class="gl" tabindex="0" role="button" data-t="Regression" data-d="A model that draws the best line through the data to predict one variable from others.">regression</span> fits the line that makes the squared misses as small as possible. Check <strong>how well</strong> it fits (<span class="gl" tabindex="0" role="button" data-t="R²" data-d="The share of the outcome&#x27;s differences that the model explains, from 0 to 1 (0% to 100%).">R²</span>, the <span class="gl" tabindex="0" role="button" data-t="F" data-d="The number ANOVA produces: spread between groups ÷ spread within groups. Near 1 = no difference.">F-test</span>), <strong>what each predictor adds</strong> (its <span class="gl" tabindex="0" role="button" data-t="Slope" data-d="How much the predicted outcome changes when the predictor goes up by 1.">slope</span>, <span class="gl" tabindex="0" role="button" data-t="t-test" data-d="A test that compares two means (or one mean with a fixed number).">t-test</span> and <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span>), whether it’s <strong>accurate</strong> (<span class="gl" tabindex="0" role="button" data-t="Outlier" data-d="A value far away from most of the others.">outliers</span>, <span class="gl" tabindex="0" role="button" data-t="Influential case" data-d="One person whose data pull the model&#x27;s results noticeably; Cook&#x27;s distance measures how much.">influential</span> cases, <span class="gl" tabindex="0" role="button" data-t="Assumption" data-d="A condition a test needs to be true (like roughly normal data) for its p-value to be trustworthy.">assumptions</span>) and whether it will <strong>generalize</strong> to new people.</p>
 </div>
@@ -179,6 +179,7 @@ The predicted outcome is the same at every value of the predictor, so it doesn�
 </tr>
 </tbody>
 </table>
+<p><strong>In plain English:</strong> A residual is just “what really happened minus what the line guessed.” Positive = the line guessed too low; negative = too high.</p>
 </div>
 <div class="qnote">
 <p><strong>Why square them?</strong> So misses above and below the line don’t cancel out, and big misses count extra.</p>
@@ -249,6 +250,7 @@ A student’s actual willingness is 5 and the line predicts 4.3. What’s the re
 </tr>
 </tbody>
 </table>
+<p><strong>In plain English:</strong> Predicted score = starting point + (step size × your X). The little hat on y means “predicted,” not “actual.”</p>
 </div>
 <div class="qstep">
 <p>Meet <strong>Maria</strong> (stigma 2), <strong>Jay</strong> (3) and <strong>Sam</strong> (4). Each extra point of stigma <strong>adds −0.79</strong> to predicted willingness: the same step every time, like walking down a hill.</p>
@@ -426,6 +428,7 @@ Intercept 6.86, slope −0.79. Predict willingness for stigma 3.
 </tr>
 </tbody>
 </table>
+<p><strong>In plain English:</strong> Compare two ways of guessing: everyone gets the average (lots of misses) vs everyone gets the line’s prediction (fewer misses). R² is the share of misses the line wiped out.</p>
 </div>
 <div class="qstep">
 <p><strong>Is that more than luck?</strong> The <strong>F-test</strong> at the bottom of <code>summary()</code> asks whether the model beats the mean alone. Here its <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> is below .001.</p>
@@ -609,6 +612,7 @@ No: the interval includes 0, so a slope of zero (no relationship) is believable.
 </tr>
 </tbody>
 </table>
+<p><strong>In plain English:</strong> Predicted score = starting point + (step size × your X). The little hat on y means “predicted,” not “actual.”</p>
 </div>
 <div class="qread">
 <pre class="output" aria-label="R output"><code>               Estimate Std. Error t value Pr(&gt;|t|)
@@ -689,6 +693,9 @@ What does “holding the other predictors constant” mean?
 Comparing two students who are the same on every other predictor in the model and differ only on the one you’re reading.
 </div>
 </details>
+<div class="qtip">
+<p><strong>Tip:</strong> After fitting a model, always run <code>plot(model)</code>. Four quick pictures can save you from a lot of wrong conclusions.</p>
+</div>
 <h2 id="page-8-categorical-predictors-dummy-coding"><span class="secno">6.8</span> Page 8: Categorical predictors: dummy coding<a class="hlink" href="#page-8-categorical-predictors-dummy-coding" aria-label="Link to this section">#</a></h2>
 <div class="qwords">
 <p><strong>New words on this page</strong></p>
@@ -1168,7 +1175,7 @@ The overall model (F, p, R²), each predictor (b, CI, p) and the diagnostic chec
 </div>
 </details>
 <div class="qwrong">
-<p><strong>What could go wrong?</strong> <strong>Predicting beyond your data (extrapolation).</strong> The line was fitted to stigma scores from 1 to 5. It says nothing trustworthy about scores outside that range, or about people very different from your sample.</p>
+<p><strong>What could go wrong?</strong> <strong>Driving off the edge of the map.</strong> The line was fitted to stigma scores from 1 to 5. Asking it about a score of 8 is like using a map of your town to navigate another country. Don’t predict beyond your data.</p>
 </div>
 <h2 id="do-it-in-r"><span class="secno">6.16</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
 <div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(help_intent <span class="sc">~</span> stigma_post <span class="sc">+</span> family_support <span class="sc">+</span> condition, <span class="at">data =</span> d)</span>

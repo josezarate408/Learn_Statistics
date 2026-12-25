@@ -6,7 +6,7 @@ Usage: python3 book/build.py            (all chapters that have a source)
        python3 book/build.py 5 8        (only these chapter numbers; index and search always rebuilt)
 """
 import html, json, os, re, subprocess, sys, yaml
-from roadmap import PARTS, DESC
+from roadmap import PARTS, DESC, BIGQ
 
 BOOK = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(BOOK)
@@ -264,7 +264,8 @@ def build_chapter(c, search):
     tag, intro = PARTS.get(pname, ('', ''))
     big = ''
     if c['id'] in DESC:
-        big = (f'<div class="qbig"><p class="qbig-h">The big picture</p><p><b>{html.escape(pname)}</b>' + (f' ({html.escape(tag)})' if tag else '')
+        bq = BIGQ.get(c['id'], '')
+        big = (f'<div class="qbig"><p class="qbig-h">The big picture</p>' + (f'<p class="qbigq">{html.escape(bq)}</p>' if bq else '') + f'<p><b>{html.escape(pname)}</b>' + (f' ({html.escape(tag)})' if tag else '')
                + f'. {html.escape(intro)}</p><p><b>This chapter:</b> {html.escape(DESC[c["id"]])}</p></div>')
     full = head + big + body + em
     open(os.path.join(OUT, c['file'] + '.html'), 'w').write(page(f'{c["n"]}. {c["title"]}', full, '../', c, toc_html(toc), pn))
@@ -287,7 +288,7 @@ def build_index():
         for ch in p['chapters']:
             c = next(x for x in CHS if x['n'] == ch['n'])
             if c['ready']:
-                rows.append(f'<li><a href="{c["href"]}"><span class="cn">{c["n"]}.</span> {html.escape(c["title"])}</a><span class="prog" data-ch="{c["n"]}"></span><span class="cdesc">{html.escape(DESC.get(c["id"], ""))}</span></li>')
+                rows.append(f'<li><a href="{c["href"]}"><span class="cn">{c["n"]}.</span> {html.escape(c["title"])}</a><span class="prog" data-ch="{c["n"]}"></span><span class="cdesc"><i>{html.escape(BIGQ.get(c["id"], ""))}</i> {html.escape(DESC.get(c["id"], ""))}</span></li>')
             else:
                 rows.append(f'<li class="soon"><span><span class="cn">{c["n"]}.</span> {html.escape(c["title"])} <em>coming soon</em></span></li>')
         tag, intro = PARTS.get(p['name'], ('', ''))

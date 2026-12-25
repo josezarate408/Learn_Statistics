@@ -167,6 +167,10 @@ Next: the rank version of the paired t-test, for the same people measured twice.
 
 <details class="check"><summary>For a rank-sum test, which summary should you report for each group: the mean or the median?</summary><div>The median, since the test is based on ranks rather than means.</div></details>
 
+::: {.qtip}
+**Tip:** Report medians (not means) alongside rank-based tests, because that's closer to what the test actually compares.
+:::
+
 ## Page 3: Comparing two related conditions: the Wilcoxon signed-rank test
 
 :::: {.qpage}
@@ -481,7 +485,7 @@ P value adjustment method: holm
 <details class="check"><summary>In Friedman's ANOVA, are scores ranked across all people or within each person?</summary><div>Within each person, across the conditions or times.</div></details>
 
 ::: {.qwrong}
-**What could go wrong?** **Thinking rank tests compare means.** They compare ranks (roughly, typical values), so report medians, not means.
+**What could go wrong?** **Reporting means for a rank test.** Rank tests compare places in line, not averages. Report medians so your summary matches your test.
 :::
 
 ## Summary

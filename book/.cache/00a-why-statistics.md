@@ -116,6 +116,10 @@ Simpson's paradox shows that numbers need careful reading. Next, the two jobs st
 
 <details class="check"><summary>Tutor Kim beats Tutor Lee in both the easy and the hard class but has a lower overall pass rate. How?</summary><div>Kim teaches mostly the hard class and Lee mostly the easy one. Class difficulty is mixing the overall comparison: Simpson's paradox.</div></details>
 
+::: {.qtip}
+**Tip:** Whenever you see a surprising statistic in the news, ask two questions before you believe it: "compared with what?" and "out of how many?" Those two questions defuse most bad statistics.
+:::
+
 ## Page 4: Describe the spoonful, infer the pot
 
 ::: {.qwords}
@@ -264,6 +268,8 @@ $$P = \frac{\text{odds}}{1 + \text{odds}}$$
 | $P$ | probability: happens ÷ everything | 4 ÷ 5 = 0.80 |
 | $1 - P$ | probability it doesn't happen | 0.20 |
 | odds | happens ÷ doesn't happen | 0.80 ÷ 0.20 = 4 ("4 to 1") |
+
+**In plain English:** Odds are just "chance it happens" divided by "chance it doesn't." A 75% chance is 0.75 ÷ 0.25 = 3, or "3 to 1."
 :::
 
 ::: {.qstep}
@@ -282,7 +288,7 @@ $$P = \frac{\text{odds}}{1 + \text{odds}}$$
 <details class="check"><summary>The probability of turning homework in late is 0.20. What are the odds?</summary><div>0.20 ÷ 0.80 = 0.25: 1 late for every 4 on time.</div></details>
 
 ::: {.qwrong}
-**What could go wrong?** **Trusting a result from a tiny group.** A school of 20 students with the "best" scores is often just lucky: small groups swing wildly by chance. Always ask how many people a result is based on.
+**What could go wrong?** **Falling for small numbers.** A school of 20 students with the "best" scores is often just lucky, like a coin landing heads five times in a row. Small groups swing wildly by chance, so always ask: how many people is this based on?
 :::
 
 ## Do it in R

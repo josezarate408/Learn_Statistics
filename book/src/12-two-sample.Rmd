@@ -310,6 +310,8 @@ $$d = \frac{\bar{x}_2 - \bar{x}_1}{s_{\text{pooled}}}$$
 | $d$ | Cohen's *d*: the gap in SD units | `r f(dw)` |
 | $\bar{x}_2 - \bar{x}_1$ | the difference between the group means | `r f(mi[2] - mi[1])` |
 | $s_{\text{pooled}}$ | the two groups' SDs averaged | `r f((mi[2] - mi[1]) / dw)` |
+
+**In plain English:** The gap between two averages, measured in standard deviations. d = 0.5 means the groups sit half a standard deviation apart.
 :::
 
 ::: {.qstep}
@@ -328,6 +330,10 @@ So far the two groups were different people. Next: the same people measured twic
 ::::
 
 <details class="check"><summary>Group A averages 7.6, group B 5.8, pooled SD 1.0. What's Cohen's d?</summary><div>(7.6 − 5.8) ÷ 1.0 = 1.8, a very large difference.</div></details>
+
+::: {.qtip}
+**Tip:** R's `t.test()` uses Welch's version by default. That's a good thing: keep the default unless you have a strong reason not to.
+:::
 
 ## Page 6: The dependent (paired) t-test
 
@@ -611,7 +617,7 @@ c(paired = unname(t.test(both$mhl_post, both$mhl_pre, paired = TRUE)$statistic),
 <details class="check"><summary>A study measures students' stress before and after exam week. Which t-test fits?</summary><div>The dependent (paired) t-test, because the same students are measured twice.</div></details>
 
 ::: {.qwrong}
-**What could go wrong?** **Using the independent t-test on before-and-after scores.** It ignores that each student was measured twice and throws away power. Let the design choose the test, never the result.
+**What could go wrong?** **Using the wrong t-test for before-and-after data.** Treating the same students' two scores as two separate groups throws away your secret weapon (each student is their own comparison). Let the design pick the test.
 :::
 
 ## Do it in R

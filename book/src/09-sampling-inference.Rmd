@@ -115,6 +115,8 @@ $$SE = \frac{s}{\sqrt{n}}$$
 | $s$ | the standard deviation of individual students | `r f(sd(survey$sleep_hrs))` |
 | $n$ | sample size | 25 |
 | $\sqrt{n}$ | square root of *n*: why 4× the sample only halves the SE | √25 = 5 |
+
+**In plain English:** How much would your average wobble from sample to sample? Take the spread of the scores and divide by the square root of the sample size. Four times the people = half the wobble.
 :::
 
 ::: {.qstep}
@@ -183,6 +185,8 @@ $$s = \sqrt{\frac{\sum (x - \bar{x})^2}{n - 1}}$$
 | $s$ | the sample standard deviation | estimates the population's $\sigma$ (sigma) |
 | $x - \bar{x}$ | each value's distance from the sample mean | squared so negatives don't cancel |
 | $n - 1$ | one less than the sample size | corrects for using $\bar{x}$ instead of the true $\mu$ |
+
+**In plain English:** The standard deviation: square each distance from average, add them, divide by n − 1, then take the square root to get back to the original units.
 :::
 
 
@@ -446,6 +450,10 @@ We need a way to measure evidence. Next: signal over noise.
 
 <details class="check"><summary>What does the null hypothesis say for the CRMHL study?</summary><div>That the program has no effect: the two groups' true average stigma is the same.</div></details>
 
+::: {.qtip}
+**Tip:** When you read "p < .05," immediately ask: how big is the effect, and how wide is the confidence interval? The p-value alone never tells the whole story.
+:::
+
 ## Page 8: Signal over noise
 
 :::: {.qpage}
@@ -486,6 +494,8 @@ $$SE = \sqrt{\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2}}$$
 | $s_1, s_2$ | each group's standard deviation | `r f(s["control"])`, `r f(s["CRMHL"])` |
 | $n_1, n_2$ | how many students in each group | `r n["control"]`, `r n["CRMHL"]` |
 | $SE$ | standard error: how much the gap wobbles by luck | `r f(se, 3)` |
+
+**In plain English:** Signal ÷ noise. The gap between the two averages, divided by how big a gap luck usually makes. t = 5 means "five times bigger than luck's usual wobble."
 :::
 
 ::: {.qnote}
@@ -546,6 +556,8 @@ $$p = \frac{\text{number of shuffles with } |\text{gap}| \ge |\text{real gap}|}{
 |---|---|---|
 | $p$ | the p-value | less than 1 ÷ 3,000 |
 | $|\text{gap}|$ | size of a gap, ignoring its sign (two-tailed) | real gap = `r f(gap)` |
+
+**In plain English:** Shuffle the group labels lots of times. The p-value is simply the share of shuffles that produced a gap at least as big as the real one.
 :::
 
 ::: {.qnote}
@@ -720,6 +732,8 @@ $$\text{reject } H_0 \text{ if } p < \alpha$$
 | $H_0$ | the null hypothesis: no effect | "the program does nothing" |
 | $\alpha$ | alpha: the false-alarm rate you accept, chosen in advance | 0.05 |
 | $p$ | the p-value from your test | from R |
+
+**In plain English:** If the p-value is below your cut-off (usually .05), you stop believing "nothing is going on." That's the whole decision rule.
 :::
 
 ::: {.qstep}
@@ -787,6 +801,8 @@ $$\text{power} = 1 - \beta$$
 | $\beta$ | beta: the chance of missing a real effect (Type II error) | 0.20 or less |
 | $1 - \beta$ | power: the chance of catching a real effect | 0.80 or more |
 | $\alpha$ | the chance of a false alarm (Type I error) | 0.05 |
+
+**In plain English:** β (beta) is the chance of missing a real effect. Power is the opposite: the chance you'll catch it. Power of .80 = an 80% chance of spotting a real effect.
 :::
 
 ::: {.qstep}
@@ -839,6 +855,8 @@ $$P(\text{at least one false alarm}) = 1 - (1 - \alpha)^k$$
 | $\alpha$ | false-alarm rate for one test | 0.05 |
 | $k$ | number of tests you run | 20 |
 | $(1-\alpha)^k$ | chance that **none** of the $k$ tests is a false alarm | 0.95²⁰ = 0.36 |
+
+**In plain English:** Each test has a 95% chance of no false alarm. Run k tests and those 95%s multiply together, shrinking fast. Whatever's left over is your chance of at least one false alarm.
 :::
 
 ::: {.qstep}
@@ -896,6 +914,8 @@ $$s_{\text{pooled}} = \sqrt{\frac{(n_1 - 1)s_1^2 + (n_2 - 1)s_2^2}{n_1 + n_2 - 2
 | $\bar{x}_1 - \bar{x}_2$ | the gap between the means | `r f(gap)` |
 | $s_{\text{pooled}}$ | the two groups' SDs averaged together | `r f(sp)` |
 | $n_1, n_2$ | group sizes | `r n[1]`, `r n[2]` |
+
+**In plain English:** The gap between two averages, measured in standard deviations. d = 0.5 means the groups sit half a standard deviation apart.
 :::
 
 ::: {.qstep}
@@ -927,7 +947,7 @@ A **confidence interval** answers both questions at once.
 <details class="check"><summary>A news story says p = 0.03 means "only a 3% chance the result is due to chance." What's wrong?</summary><div>The p-value is the chance of data this extreme <b>if</b> nothing were going on, not the chance that nothing is going on.</div></details>
 
 ::: {.qwrong}
-**What could go wrong?** **Misreading the p-value.** It is **not** the chance that the null hypothesis is true, and p > .05 does **not** mean "no effect" (it can simply mean too little data). A p-value says how surprising your data would be if nothing were going on.
+**What could go wrong?** **Misreading the p-value.** It is not the chance that nothing is going on, and p > .05 does not prove there's no effect (you may just need more data). A p-value only says how surprising your data would be if nothing were going on.
 :::
 
 ## Do it in R
