@@ -6,6 +6,11 @@ Time to meet **R**, the free program we'll use for every analysis in this book. 
 **The whole chapter in one breath:** you type a command, R answers. Store results in **variables** with `<-`, do things with **functions** like `mean()`, keep many numbers in a **vector** with `c()`, pick values with **square brackets** `[ ]`, and handle missing values with `na.rm = TRUE`.
 :::
 
+::: {.qprev}
+Chapter 2 covered how data are collected. Now we learn R, the program that will analyze all of it.
+:::
+
+
 ## Page 1: Your workspace
 
 :::: {.qpage}
@@ -23,6 +28,11 @@ Install **R** (the engine) and **RStudio** (the dashboard) from posit.co. Open R
 
 ::: {.qstep}
 Think of a kitchen: the **script** is your recipe card, the **console** is the stove where cooking happens, the **environment** is your counter of ingredients, and the last pane is the cookbook shelf.
+:::
+
+
+::: {.qnext}
+You know your way around RStudio. Next: type your first commands.
 :::
 ::::
 
@@ -98,6 +108,11 @@ Error in 10 = 20: invalid (do_set) left-hand side to assignment
 
 R couldn't make sense of it. Errors are R saying "I don't understand," not "you broke something." Fix the typo and run it again.
 :::
+
+
+::: {.qnext}
+R can calculate, but it forgets the answer. Next: store results so you can reuse them.
+:::
 ::::
 
 <details class="check"><summary>What does R give for 2 + 3 * 4?</summary><div>14: multiplication comes first.</div></details>
@@ -151,6 +166,11 @@ Store a new value under the same name and the old one is replaced: `sales <- sal
 
 ::: {.qnote}
 **Naming rules:** start with a letter, use letters, numbers, `_` or `.`, no spaces. R is **case-sensitive**: `Sales` and `sales` are different boxes. Pick names that say what's inside, like `class_size`.
+:::
+
+
+::: {.qnext}
+Variables hold values. Next: functions do things with them.
 :::
 ::::
 
@@ -211,6 +231,11 @@ round(sqrt(10), 2)
 
 
 Stuck? Type `?round` to open its help page, and scroll to the **Examples** at the bottom.
+:::
+
+
+::: {.qnext}
+Functions work on one value or many. Next: keep many numbers together in a vector.
 :::
 ::::
 
@@ -312,6 +337,11 @@ quiz[-1]
 
 ::: {.qstep}
 Math on a vector happens to **every value at once**: `quiz / 20 * 100` turns all five scores into percentages in one go.
+:::
+
+
+::: {.qnext}
+Vectors hold numbers. Next: text, and the TRUE/FALSE answers that let you pick values.
 :::
 ::::
 
@@ -416,6 +446,11 @@ Read it as "quiz, where quiz is at least 17."
 ::: {.qnote}
 **Comparisons:** `==` equal (two signs!), `!=` not equal, `<`, `>`, `<=`, `>=`.
 :::
+
+
+::: {.qnext}
+Real data have holes. Next: how R handles missing values.
+:::
 ::::
 
 <details class="check"><summary>What does mean(c(8, 6, 9, 7, 10) >= 8) give?</summary><div>0.6: three of the five values (8, 9, 10) are at least 8.</div></details>
@@ -460,6 +495,11 @@ mean(hours, na.rm = TRUE)
 
 ::: {.qnote}
 **Always count your NAs** before analyzing. Quietly dropping them can change who's in your data (Chapter 21).
+:::
+
+
+::: {.qnext}
+Last page: what to do when R complains, and how to add new tools.
 :::
 ::::
 
@@ -522,6 +562,13 @@ Warning: NAs introduced by coercion
 
 ::: {.qnote}
 **When you're stuck:** copy the error message into a search engine. Someone has almost always hit it before.
+:::
+
+
+::: {.qnext}
+Next chapter: typing one line at a time is a start. Chapter 4 turns it into real projects with whole data files.
+
+[Go to Chapter 4 →](04-more-r.html)
 :::
 ::::
 

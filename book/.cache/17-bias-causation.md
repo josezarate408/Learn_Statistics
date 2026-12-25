@@ -6,6 +6,11 @@ Every tool so far tells you whether two things are **related**. But the question
 **The whole chapter in one breath:** a correlation can come from many stories besides "X causes Y." **Randomization** rules them out. Without it, draw a **causal diagram**, adjust for **confounders** (never colliders), and ask **who's missing** from your data.
 :::
 
+::: {.qprev}
+Chapters 10–16 found relationships. Now the big question: when does a relationship mean one thing causes another?
+:::
+
+
 ## Page 1: Five stories behind one correlation
 
 :::: {.qpage}
@@ -25,6 +30,11 @@ When X and Y go together, any of these could be true:
 
 ::: {.qnote}
 **Statistics can rule out chance.** The other stories need **design** and **thinking**.
+:::
+
+
+::: {.qnext}
+Many stories fit one correlation. Next: the most common culprit, confounding.
 :::
 ::::
 
@@ -60,6 +70,11 @@ Compare tutored with untutored students and tutoring **looks** like it adds poin
 ::: {.qnote}
 **Like a gym boasting "our members are fitter":** fit, motivated people are the ones who join. Adjusting compares members with equally active non-members. But you can only adjust for confounders you **measured**, and measured **well**.
 :::
+
+
+::: {.qnext}
+Adjusting fixes confounding. Next: draw the causes first to know what to adjust for.
+:::
 ::::
 
 <details class="check"><summary>What makes a variable a confounder?</summary><div>It causes (or is linked to) both the treatment and the outcome, creating a link between them that isn't causal.</div></details>
@@ -81,6 +96,11 @@ Before you choose what to adjust for, draw arrows for what causes what. Three sh
 - **Confounder** (causes both): **adjust** for it.
 - **Mediator** (the path from X to Y): **don't** adjust if you want X's total effect; you'd erase the very thing you're measuring.
 - **Collider** (caused by both): **never** adjust for it. Doing so creates a fake link (next page).
+:::
+
+
+::: {.qnext}
+One shape, the collider, creates fake links. Next: watch it happen.
 :::
 ::::
 
@@ -105,6 +125,11 @@ Among admitted students a strong **negative** link appears. To get in with a low
 
 ::: {.qnote}
 **Watch for it whenever your sample is selected on an outcome:** admitted, survived, referred, completed the program.
+:::
+
+
+::: {.qnext}
+Adjusting has limits. Next: randomization, which beats them all.
 :::
 ::::
 
@@ -142,6 +167,11 @@ $$\text{stigma}_{\text{after}} = b_0 + b_1\,\text{CRMHL} + b_2\,\text{stigma}_{\
 | $b_2$ | how much the before score predicts the after score | |
 | $e$ | leftover noise, smaller once the before score is in | SE 0.058 → 0.049 |
 :::
+
+
+::: {.qnext}
+Randomization isn't always possible. Next: designs that mimic it.
+:::
 ::::
 
 <details class="check"><summary>In a randomized study, why add the pre-test to the model?</summary><div>To reduce noise and get a more precise estimate. Randomization already handled bias.</div></details>
@@ -176,6 +206,11 @@ $$DiD = (\bar{y}_{A,\text{after}} - \bar{y}_{A,\text{before}}) - (\bar{y}_{B,\te
 ::: {.qstep}
 Other designs: **matching / propensity scores** (compare look-alikes), **regression discontinuity** (just above vs just below a cutoff), **natural experiments** (a lottery). Each rests on an assumption you must state.
 :::
+
+
+::: {.qnext}
+Last page: biases hidden in the data before any analysis.
+:::
 ::::
 
 <details class="check"><summary>A group's average rises 5 points; a comparison group rises 2. What's the difference-in-differences estimate?</summary><div>5 − 2 = 3 points, assuming parallel trends.</div></details>
@@ -201,6 +236,13 @@ Respondents look less stigmatized than students really are: **non-response bias*
 
 ::: {.qstep}
 Also watch for **selection** (who got into the sample), **measurement** (a scale that works differently across cultures), **social desirability** (reporting what sounds good), **data drift** (the world changed) and **regression to the mean** (extreme scorers look "improved" next time).
+:::
+
+
+::: {.qnext}
+Next chapter: even with good design, the analyst can fool themselves. Chapter 18 covers honest analysis.
+
+[Go to Chapter 18 →](18-honest-analysis.html)
 :::
 ::::
 

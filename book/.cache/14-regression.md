@@ -6,6 +6,11 @@ Students with more stigma seem less willing to seek help. **How much** less, for
 **The whole chapter in one breath:** regression draws the **best straight line** through the data. Its **slope** says how much the outcome changes for **each 1-point increase** in a predictor. **R²** says how much of the spread the line explains.
 :::
 
+::: {.qprev}
+Chapter 13 hinted that ANOVA is regression in disguise. Now we learn regression itself.
+:::
+
+
 ## Page 1: Two variables that move together
 
 :::: {.qpage}
@@ -36,6 +41,11 @@ $$r = \frac{\sum z_x z_y}{n - 1}, \qquad z_x = \frac{x - \bar{x}}{s_x}, \quad z_
 
 ::: {.qstep}
 Correlation says *how tightly* they move together. Regression goes further: it says *how much* willingness changes for each point of stigma, and lets you **predict**.
+:::
+
+
+::: {.qnext}
+The two move together. Next: draw the best line through them.
 :::
 ::::
 
@@ -71,6 +81,11 @@ $$e_i = y_i - \hat{y}_i, \qquad \text{least squares makes } \sum e_i^2 \text{ as
 
 ::: {.qnote}
 **Why square them?** So misses above and below the line don't cancel out, and big misses count extra.
+:::
+
+
+::: {.qnext}
+We have the line. Next: read what its slope means, one point at a time.
 :::
 ::::
 
@@ -110,6 +125,11 @@ Meet **Maria** (stigma 2), **Jay** (3) and **Sam** (4). Each extra point of stig
 
 ::: {.qnote}
 **Careful:** "predicted" = the line's best guess for a typical student. "Goes with" ≠ "causes": stigma might not *cause* lower willingness.
+:::
+
+
+::: {.qnext}
+The slope tells the change. Next: the intercept, and using the line to predict.
 :::
 ::::
 
@@ -153,6 +173,11 @@ stigma_post   -0.793      0.071 -11.239        0
 
 ::: {.qstep}
 Real students scatter around that prediction. A prediction is a typical value, not a promise for one person. Page 8 shows how wide the scatter is.
+:::
+
+
+::: {.qnext}
+One predictor so far. Next: add more and compare like with like.
 :::
 ::::
 
@@ -215,6 +240,11 @@ conditionCRMHL    0.294      0.104   2.820    0.005
 
 > A multiple regression with stigma, family support and condition explained 21% of the variance in willingness, *R*² = .21, *F*(3, 531) = 45.92, *p* < .001. Holding the other predictors constant, stigma was negatively associated with willingness, *b* = −0.72, *p* < .001, and students in CRMHL schools reported higher willingness, *b* = 0.29, *p* = .005.
 :::
+
+
+::: {.qnext}
+Several predictors. Next: a routine to read every coefficient.
+:::
 ::::
 
 <details class="check"><summary>What does "holding the other predictors constant" mean?</summary><div>Comparing two students who are the same on every other predictor in the model and differ only on the one you're reading.</div></details>
@@ -238,6 +268,11 @@ Think of a **price per item**. Apples at $0.50 each: 1 more apple adds $0.50, ev
 
 ::: {.qnote}
 **Comparing predictors?** Their units differ, so standardize them first (**β**, Chapter 7's z-scores). A β is the change in SDs of the outcome per SD of the predictor.
+:::
+
+
+::: {.qnext}
+Coefficients read. Next: how good is the line overall?
 :::
 ::::
 
@@ -283,6 +318,11 @@ Is that more than luck? The **F-test** at the bottom of `summary()` asks whether
 ::: {.qnote}
 **Reminder:** R² = (misses from mean − misses from line) ÷ misses from mean. 0 = the line is no better than the mean; 1 = perfect predictions.
 :::
+
+
+::: {.qnext}
+Last page: check the line's assumptions.
+:::
 ::::
 
 <details class="check"><summary>Misses from the mean total 45.5 and misses from the line total 25.5. What's R²?</summary><div>(45.5 − 25.5) ÷ 45.5 = 0.44: the line explains 44% of the spread.</div></details>
@@ -315,6 +355,13 @@ Also watch for **influential points** (one student pulling the line; check Cook'
 
 ::: {.qnote}
 **Two kinds of interval:** a **confidence interval** is for the *average* willingness of students with stigma 3 (narrow). A **prediction interval** is for *one* student (much wider, because individuals scatter).
+:::
+
+
+::: {.qnext}
+Next chapter: regression handles one factor at a time well. Chapter 15 asks what happens when two factors interact.
+
+[Go to Chapter 15 →](15-factorial-anova.html)
 :::
 ::::
 

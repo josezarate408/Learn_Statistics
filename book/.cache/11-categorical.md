@@ -6,6 +6,11 @@ Many important questions have **category** answers. Did the student seek help? W
 **The whole chapter in one breath:** compare the counts you **saw** with the counts you'd **expect** if nothing were going on. The bigger the gap, the bigger **χ²** and the smaller the p-value. Then report **how strong** the relationship is and the **percentages**.
 :::
 
+::: {.qprev}
+Chapter 10 tested means. Many outcomes are categories instead (sought help: yes or no), so now we test counts.
+:::
+
+
 ## Page 1: One proportion against a benchmark
 
 :::: {.qpage}
@@ -53,6 +58,11 @@ $$z = \frac{\hat{p} - p_0}{SE}, \qquad SE = \sqrt{\frac{p_0(1 - p_0)}{n}}$$
 ::: {.qstep}
 The error bar (95% CI) sits entirely above 25%. That's the picture of a significant result.
 :::
+
+
+::: {.qnext}
+One group vs a benchmark. Next: two groups' percentages.
+:::
 ::::
 
 <details class="check"><summary>A one-proportion test compares your sample's share with what?</summary><div>A known benchmark value, like the district's usual 25%.</div></details>
@@ -98,6 +108,11 @@ $$z = \frac{\hat{p}_1 - \hat{p}_2}{\sqrt{\bar{p}(1 - \bar{p})\left(\frac{1}{n_1}
 
 > More students sought help in CRMHL schools (38.9%) than in control schools (24.6%), χ²(1, *N* = 564) = 13.33, *p* < .001, difference = 14 percentage points, 95% CI [7, 22].
 :::
+
+
+::: {.qnext}
+Two groups are easy. Next: the χ² idea that handles any number of categories.
+:::
 ::::
 
 <details class="check"><summary>45 of 100 students in one group and 30 of 100 in another sought help. What's the difference in percentage points?</summary><div>45% − 30% = 15 percentage points.</div></details>
@@ -140,6 +155,11 @@ $$\chi^2 = \sum \frac{(O - E)^2}{E}$$
 
 ::: {.qnote}
 **Reminder:** χ² = Σ (saw − expected)² ÷ expected. Every χ² test in this chapter uses this one recipe.
+:::
+
+
+::: {.qnext}
+χ² compares saw vs expected. Next: does a sample match a known mix?
 :::
 ::::
 
@@ -189,6 +209,11 @@ $$df = k - 1, \qquad E = N \times \text{expected share}$$
 
 ::: {.qstep}
 Look at the bars to see **where** the sample differs from the district. The test only says *whether*; the picture says *where*.
+:::
+
+
+::: {.qnext}
+That was one variable. Next: are two categorical variables related?
 :::
 ::::
 
@@ -250,6 +275,11 @@ CRMHL students sought help **more** than expected; control students **less**. Ad
 ::: {.qnote}
 **The df rule for a table:** (rows − 1) × (columns − 1). A 2 × 2 table has 1 df.
 :::
+
+
+::: {.qnext}
+They're related. Next: which cells drive it?
+:::
 ::::
 
 <details class="check"><summary>What does "expected" mean in a test of independence?</summary><div>The count each cell would have if the two variables were unrelated: every group at the overall rate.</div></details>
@@ -279,6 +309,11 @@ $$\text{residual} = \frac{O - E}{\sqrt{E\,(1 - \text{row share})(1 - \text{colum
 | $O - E$ | how many more (or fewer) people than expected | positive = more |
 | bottom part | the standard error of that miss | puts every cell on the same scale |
 | residual | the miss in standard-error units | beyond ±2 = stands out |
+:::
+
+
+::: {.qnext}
+We know where. Next: how strong is the relationship?
 :::
 ::::
 
@@ -315,6 +350,11 @@ $$V = \sqrt{\frac{\chi^2}{N \times (m - 1)}}$$
 ::: {.qstep}
 Always pair it with the **percentages** people understand: 39% versus 25% sought help.
 :::
+
+
+::: {.qnext}
+Last page: when χ² works, and what to use when it doesn't.
+:::
 ::::
 
 <details class="check"><summary>Two studies have the same percentages, but one has 10 times more students. Which has the bigger χ²? The bigger V?</summary><div>The bigger study has the bigger χ². V is about the same in both.</div></details>
@@ -332,6 +372,13 @@ Always pair it with the **percentages** people understand: 39% versus 25% sought
 
 ::: {.qstep}
 **The same people measured twice** (yes/no before and after) aren't independent groups. Use **McNemar's test**, `mcnemar.test()`.
+:::
+
+
+::: {.qnext}
+Next chapter: back to numeric outcomes. Chapter 12 shows the three versions of the t-test.
+
+[Go to Chapter 12 →](12-comparing-two-means.html)
 :::
 ::::
 

@@ -6,6 +6,11 @@ Everything so far has been **frequentist**: a p-value describes how surprising t
 **The whole chapter in one breath:** start with a **prior** belief, combine it with the **data**, and get a **posterior**: a whole distribution of believable values. Then make direct statements like "there's a 99.9% chance the program helps."
 :::
 
+::: {.qprev}
+Chapter 21 finished the frequentist toolkit. The final chapter shows another way: Bayesian statistics.
+:::
+
+
 ## Page 1: Updating a belief
 
 :::: {.qpage}
@@ -39,6 +44,11 @@ works: 0.5 × 0.6 = 0.30; doesn't: 0.5 × 0.2 = 0.10 → **P(works) = 0.30 ÷ 0.
 
 ::: {.qnote}
 **With lots of data**, the data swamp your first guess: a whole term of lunches would override "one day in five."
+:::
+
+
+::: {.qnext}
+Belief updates with data. Next: a real example.
 :::
 ::::
 
@@ -92,6 +102,11 @@ $$\text{prior: Beta}(a, b) \;\longrightarrow\; \text{posterior: Beta}(a + y,\ b 
 ::: {.qnote}
 **Credible vs confidence interval:** a confidence interval is about the *method* (95% of such intervals catch the truth). A credible interval is about *this* interval. With lots of data and flat priors, the numbers are often nearly the same.
 :::
+
+
+::: {.qnext}
+One group done. Next: compare two groups directly.
+:::
 ::::
 
 <details class="check"><summary>What does a 95% credible interval of [20%, 30%] mean?</summary><div>Given the data and the prior, there's a 95% probability the true value is between 20% and 30%.</div></details>
@@ -137,6 +152,11 @@ Now you can say things a p-value can't:
 
 > Using uniform priors, the posterior mean difference in help-seeking (CRMHL − control) was 14 percentage points, 95% credible interval [7, 22], and the posterior probability that CRMHL students sought help more often was greater than .999.
 :::
+
+
+::: {.qnext}
+Results depend a little on the prior. Next: how to choose one.
+:::
 ::::
 
 <details class="check"><summary>18,000 of 20,000 posterior draws of a difference are above 0. What's the probability the difference is positive?</summary><div>18,000 ÷ 20,000 = 90%.</div></details>
@@ -166,6 +186,11 @@ With only 10 students, the strong prior wins. With 1,000, both would agree.
 
 ::: {.qnote}
 **Always** report your prior, justify it, and check whether other reasonable priors change the answer (a **sensitivity analysis**).
+:::
+
+
+::: {.qnext}
+Next: compare whole hypotheses with Bayes factors.
 :::
 ::::
 
@@ -213,6 +238,11 @@ A Bayes factor below 1 means the data favour the null.
 ::: {.qnote}
 **Unlike a p-value, a Bayes factor can support the null.** Rough labels: 1–3 anecdotal, 3–10 moderate, 10–30 strong, above 30 very strong (and the reverse below 1).
 :::
+
+
+::: {.qnext}
+Last page: Bayesian models in practice, and which approach to use.
+:::
 ::::
 
 <details class="check"><summary>A Bayes factor (effect vs no effect) is 0.2. What does it mean?</summary><div>The data were 5 times more likely under "no effect" (1 ÷ 0.2): moderate evidence for the null.</div></details>
@@ -238,6 +268,11 @@ Check that the chains **converged**: every R-hat close to 1.00.
 
 ::: {.qnote}
 **Both are legitimate**, like two maps of the same city. With lots of data and weak priors, they usually tell the same story.
+:::
+
+
+::: {.qnext}
+That's the end of the book. You started with why small schools fool us and finished with two complete toolkits for learning from data. Go back to any page whenever you need it.
 :::
 ::::
 

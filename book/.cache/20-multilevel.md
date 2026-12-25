@@ -6,6 +6,11 @@ Our 600 students aren't 600 separate draws. They come in **20 schools**, and stu
 **The whole chapter in one breath:** students in the same school are a bit alike, so they carry less information than strangers would. A multilevel model gives each school its **own starting level** and gets the uncertainty right. Count your **real** sample: what was randomized?
 :::
 
+::: {.qprev}
+Chapter 19 said to respect the design. Our design has students inside schools, so now we model that.
+:::
+
+
 ## Page 1: Data in groups
 
 :::: {.qpage}
@@ -31,6 +36,11 @@ Every school is entirely one condition. So for the program, we really have **20*
 
 ::: {.qnote}
 **Like asking 30 people from one family** whether they like spicy food: you learn a lot about that family, but less about families in general than 30 strangers would tell you.
+:::
+
+
+::: {.qnext}
+Students are nested. Next: how alike are schoolmates?
 :::
 ::::
 
@@ -65,6 +75,11 @@ $$ICC = \frac{\tau^2}{\tau^2 + \sigma^2}$$
 
 ::: {.qnote}
 **5% sounds tiny**, but with 30 students per school it matters a lot. See the next page.
+:::
+
+
+::: {.qnext}
+The ICC is small. Next: why it still matters.
 :::
 ::::
 
@@ -101,6 +116,11 @@ Divide your sample by it to get the **effective sample size**:
 
 600 clustered students carry about as much information as **233** independent ones.
 :::
+
+
+::: {.qnext}
+Clustering costs information. Next: the model that accounts for it.
+:::
 ::::
 
 <details class="check"><summary>ICC = 0.10 with 21 students per school. What's the design effect?</summary><div>1 + 20 × 0.10 = 3: you need 3 times as many students to match independent sampling.</div></details>
@@ -136,6 +156,11 @@ $$y_{ij} = \gamma_{0} + \gamma_{1}\,\text{CRMHL}_j + u_j + e_{ij}$$
 | $\gamma_1$ | the program effect (CRMHL − control) | −0.42 |
 | $u_j$ | school *j*'s own bump up or down (the random intercept) | SD 0.162 |
 | $e_{ij}$ | the student's own leftover difference | SD 0.675 |
+:::
+
+
+::: {.qnext}
+The model is set. Next: compare it with ordinary regression.
 :::
 ::::
 
@@ -193,6 +218,11 @@ conditionCRMHL   -0.424      0.092  -4.604
 
 > A multilevel model with a random intercept for school (20 schools, 600 students) showed lower stigma in CRMHL schools, *b* = −0.42, *SE* = 0.09, *t*(18) = −4.60, *p* < .001. The intraclass correlation was .05.
 :::
+
+
+::: {.qnext}
+Uncertainty is honest now. Next: how schools borrow strength from each other.
+:::
 ::::
 
 <details class="check"><summary>Ignoring clustering usually makes p-values too small or too large?</summary><div>Too small: the standard errors are too small, so results look more certain than they are.</div></details>
@@ -212,6 +242,11 @@ A new restaurant has **3 reviews** averaging 5 stars. Another has **500** averag
 
 ::: {.qstep}
 Open circles: each school's raw average. Filled: the model's estimate, pulled toward its condition's average (dashed). The most extreme schools move the most. That's **partial pooling**.
+:::
+
+
+::: {.qnext}
+Last page: random slopes and other uses.
 :::
 ::::
 
@@ -238,6 +273,13 @@ Other uses: **repeated measures** (times nested in people, keeping people with m
 
 ::: {.qnote}
 **Centering tip:** split a student's score into "vs my classmates" and "my school vs others." Having more family support than your classmates can matter differently from attending a high-support school.
+:::
+
+
+::: {.qnext}
+Next chapter: every model assumed complete, accurate data. Chapter 21 deals with missing answers and measurement error.
+
+[Go to Chapter 21 →](21-missing-measurement.html)
 :::
 ::::
 

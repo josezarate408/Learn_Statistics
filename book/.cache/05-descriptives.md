@@ -6,6 +6,11 @@ Your friend asks, "How did the class do on the quiz?" You could read out all 28 
 **The whole chapter in one breath:** for any set of numbers, ask **where's the middle?** (mean, median), **how spread out?** (SD, IQR), **what shape?** (skew), and for two variables, **how do they move together?** (correlation).
 :::
 
+::: {.qprev}
+Chapter 4 got the data into R. Now we describe it: the middle, the spread, the shape and the connections.
+:::
+
+
 ## Page 1: The mean: the balance point
 
 :::: {.qpage}
@@ -35,6 +40,11 @@ Picture each score as a weight on a seesaw. The mean is where the seesaw **balan
 
 ::: {.qstep}
 In R: `mean(quiz)`. Our students averaged **7.91 hours** of sleep: `mean(survey$sleep_hrs)`.
+:::
+
+
+::: {.qnext}
+The mean is the balance point, but outliers can tip it. Next: the median, which they can't.
 :::
 ::::
 
@@ -73,6 +83,11 @@ Like average income in a room when a billionaire walks in: the mean jumps, the m
 ::: {.qnote}
 **Also handy:** a **trimmed mean** drops the most extreme values (say 10% each end) before averaging: `mean(x, trim = 0.1)`. The **mode** is the most common value, best for categories ("most students speak English at home").
 :::
+
+
+::: {.qnext}
+We've found the middle. Next: how spread out are the numbers?
+:::
 ::::
 
 <details class="check"><summary>Home prices on a street: 200k, 210k, 220k, 230k, 2 million. Mean or median?</summary><div>Median (220k): the mansion drags the mean far above a typical house.</div></details>
@@ -106,6 +121,11 @@ $$IQR = Q_3 - Q_1$$
 
 ::: {.qstep}
 The box runs from the 25th to the 75th **percentile**; the line inside is the median; the whiskers reach the rest (dots beyond are possible outliers). In R: `IQR(survey$sleep_hrs)`.
+:::
+
+
+::: {.qnext}
+IQR describes the middle half. Next: the standard deviation, the typical distance from the mean.
 :::
 ::::
 
@@ -147,6 +167,11 @@ In R: `sd(survey$sleep_hrs)` = 1.19 hours. A typical student is about 1.2 hours 
 ::: {.qnote}
 **Why n − 1?** A sample's scores sit a bit closer to their own mean than to the true population mean, so dividing by one less corrects that.
 :::
+
+
+::: {.qnext}
+Center and spread aren't the whole story. Next: the shape of the data.
+:::
 ::::
 
 <details class="check"><summary>A class's mean is 70 with SD 5. Roughly what range holds the middle two-thirds?</summary><div>65 to 75 (within 1 SD of the mean).</div></details>
@@ -166,6 +191,11 @@ In R: `sd(survey$sleep_hrs)` = 1.19 hours. A typical student is about 1.2 hours 
 
 ::: {.qstep}
 **Kurtosis** describes how heavy the tails are compared with a bell curve: more extreme values than expected = high kurtosis. Both come from `psych::describe()`.
+:::
+
+
+::: {.qnext}
+That's a lot of numbers. Next: get them all in one line.
 :::
 ::::
 
@@ -196,6 +226,11 @@ stigma_post 564 2.65 0.72   2.75 1.0   5 0.04
 
 ::: {.qstep}
 Read each row: **n** (how many answered; check it!), the middle (**mean**, **median**), the spread (**sd**, **min**, **max**) and the shape (**skew**). Stigma has fewer than 600 because some students skipped it.
+:::
+
+
+::: {.qnext}
+You can describe one variable. Next: compare values measured on different scales.
 :::
 ::::
 
@@ -229,6 +264,11 @@ $$z = \frac{x - \bar{x}}{s}$$
 
 ::: {.qstep}
 z-scores put different scales on one ruler: a student who's z = +1 in math and z = −0.5 in reading is relatively stronger in math, even if the tests had different point totals. In R: `scale(x)`.
+:::
+
+
+::: {.qnext}
+z-scores put variables on one ruler. Next: how two variables move together.
 :::
 ::::
 
@@ -295,6 +335,11 @@ sample estimates:
 ::: {.qnote}
 **Rough guide:** .1 small, .3 medium, .5 large. And always **plot** first: *r* only measures straight-line patterns, and one outlier can change it a lot.
 :::
+
+
+::: {.qnext}
+Last page: a sturdier correlation, and how to handle missing values.
+:::
 ::::
 
 <details class="check"><summary>r = −0.8 between absences and grades. Describe it.</summary><div>A strong negative relationship: students with more absences tend to have lower grades.</div></details>
@@ -315,6 +360,13 @@ sample estimates:
 
 ::: {.qnote}
 **Always report n.** If 65 students skipped a question, say so, and think about who they might be (Chapter 21).
+:::
+
+
+::: {.qnext}
+Next chapter: numbers summarize, but a picture shows patterns numbers hide. Chapter 6 is all about graphs.
+
+[Go to Chapter 6 →](06-graphs.html)
 :::
 ::::
 

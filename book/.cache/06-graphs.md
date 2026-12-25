@@ -6,6 +6,11 @@ A good graph shows in two seconds what a table of numbers hides. The first rule 
 **The whole chapter in one breath:** every ggplot is **data + aes (what goes where) + geom (what shape)**, joined with `+`. Pick the graph by your variables: one number → histogram; number by group → box plot; categories → bar chart; two numbers → scatterplot; over time → line plot.
 :::
 
+::: {.qprev}
+Chapter 5 summarized data with numbers. Now we draw it, because pictures reveal what numbers hide.
+:::
+
+
 ## Page 1: The grammar of graphics
 
 :::: {.qpage}
@@ -37,6 +42,11 @@ Pick the graph from your variables:
 
 ::: {.qnote}
 **The `+` goes at the end of a line**, never at the start of the next one. Load the package first: `library(ggplot2)`.
+:::
+
+
+::: {.qnext}
+Every graph has the same recipe. Next: the first graph for one number, the histogram.
 :::
 ::::
 
@@ -79,6 +89,11 @@ $$\text{number of bins} \approx \frac{\max - \min}{\text{bin width}}$$
 
 ::: {.qstep}
 Describe it in words: **center** (around 8 hours), **spread** (mostly 6 to 10), **shape** (roughly symmetric, one peak) and **unusual values** (a few under 5).
+:::
+
+
+::: {.qnext}
+Histograms show one group's shape. Next: box plots compare groups side by side.
 :::
 ::::
 
@@ -133,6 +148,11 @@ $$\text{whiskers reach } Q_1 - 1.5 \times IQR \text{ and } Q_3 + 1.5 \times IQR$
 ::: {.qstep}
 `geom_jitter()` spreads the dots sideways a little so they don't pile up. `outlier.shape = NA` stops the box plot from drawing outliers twice.
 :::
+
+
+::: {.qnext}
+Box plots are for numbers. Next: bar charts for categories.
+:::
 ::::
 
 <details class="check"><summary>Why add the dots behind a box plot?</summary><div>A box hides how many people there are and how they're spread; dots show the real data.</div></details>
@@ -179,6 +199,11 @@ ggplot(subset(survey, !is.na(sought_help)), aes(x = condition, fill = factor(sou
 
 ::: {.qnote}
 **Bars start at zero**, always. And sort the bars by size when the categories have no natural order.
+:::
+
+
+::: {.qnext}
+One variable at a time so far. Next: two numbers together in a scatterplot.
 :::
 ::::
 
@@ -229,6 +254,11 @@ Warning: Removed 65 rows containing missing values
 ::: {.qstep}
 `method = "lm"` draws a straight line (Chapter 14); the grey band is its uncertainty. Many students share the same scores, so `geom_jitter()` nudges dots apart, and `alpha` makes overlapping dots darker.
 :::
+
+
+::: {.qnext}
+Next: show change over time, and split graphs by group with colors and facets.
+:::
 ::::
 
 <details class="check"><summary>Why use alpha = 0.3 in a scatterplot with 600 points?</summary><div>Semi-transparent dots show where points pile up, instead of a solid blob.</div></details>
@@ -260,6 +290,11 @@ ggplot(long, aes(x = time, y = stigma, colour = condition, group = condition)) +
 ::: {.qstep}
 `colour = condition` splits the data into one line per group. Too many groups to read? Use **facets**: `+ facet_wrap(~ grade)` draws a small panel for each grade.
 :::
+
+
+::: {.qnext}
+You can draw anything now. Next: how graphs can mislead, so you don't.
+:::
 ::::
 
 <details class="check"><summary>What does facet_wrap(~ grade) do?</summary><div>Draws a separate small panel for each grade.</div></details>
@@ -282,6 +317,11 @@ A cut-off axis is like a photo taken from a low angle: a short person looks like
 ::: {.qstep}
 Also watch for: **cherry-picked time ranges**, **two y-axes** (any two lines can look linked), **3-D and pie charts** (we judge angles badly), and **means without spread** (bars can hide that groups overlap almost completely).
 :::
+
+
+::: {.qnext}
+Last page: make your graph easy to read, then save it.
+:::
 ::::
 
 <details class="check"><summary>A bar chart shows 48% vs 52% with the axis starting at 46%. What's wrong?</summary><div>The truncated axis makes a small 4-point difference look like a tripling.</div></details>
@@ -303,6 +343,13 @@ PNG works for documents and slides; PDF or SVG stays sharp at any size.
 
 ::: {.qnote}
 **Quick look without ggplot:** base R's `hist(x)`, `boxplot(y ~ group)` and `plot(x, y)` are fine for checking data while you work.
+:::
+
+
+::: {.qnext}
+Next chapter: graphs often reveal messy data. Chapter 7 shows how to clean it, step by step.
+
+[Go to Chapter 7 →](07-cleaning.html)
 :::
 ::::
 

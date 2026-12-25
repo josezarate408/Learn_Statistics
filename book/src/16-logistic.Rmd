@@ -25,6 +25,11 @@ Some outcomes aren't scores; they're **yes or no**. Did the student go to the co
 **The whole chapter in one breath:** logistic regression tells you **how likely a "yes" is**. From R's output you need two things: the **odds ratio** (above 1 = more likely, below 1 = less likely) and the **predicted chance** (a percentage you can tell people).
 :::
 
+::: {.qprev}
+Chapter 15 finished the models for scores. Now the outcome is yes or no: did the student seek help?
+:::
+
+
 ## Page 1: Why a straight line fails
 
 :::: {.qpage}
@@ -53,6 +58,11 @@ ggplot(dd, aes(x, y)) + geom_jitter(height = 0.03, width = 0, colour = blue, alp
 
 ::: {.qstep}
 So logistic regression fits an **S-curve** to the chance of "yes." To do that, it works with **odds**, which is the next page.
+:::
+
+
+::: {.qnext}
+A straight line fails, so we need odds. Next: what odds are.
 :::
 ::::
 
@@ -102,6 +112,11 @@ Think of a team's **win–loss record**. "Won 25% of games" is the chance. "1 wi
 
 ::: {.qnote}
 **Reminder:** odds = chance ÷ (1 − chance). Back again: chance = odds ÷ (1 + odds). **Odds of 1 = even; above 1 = more yeses; below 1 = more nos.**
+:::
+
+
+::: {.qnext}
+Chance and odds are two views. Next: why R adds a third, log odds.
 :::
 ::::
 
@@ -156,6 +171,11 @@ That's why R's `Estimate` column is in log odds. You only need two things from i
 
 ::: {.qnote}
 **Picture the earthquake (Richter) scale:** going from 5 to 6 **adds** 1 on the scale but **multiplies** the shaking by 10. Log odds are the scale (you add); odds are the shaking (they multiply).
+:::
+
+
+::: {.qnext}
+Three scales, one student. Next: what 1 point more does on each.
 :::
 ::::
 
@@ -219,6 +239,11 @@ ggplot() + geom_line(aes(s, pr), colour = green, linewidth = 1.2) + geom_point(a
 ::: {.qnote}
 **Why is Jay lower if his stigma is higher?** The coefficient is **negative**, so stigma and help-seeking move in **opposite** directions. Students who hold more negative beliefs about mental health are less likely to ask for help.
 :::
+
+
+::: {.qnext}
+Number predictors done. Next: comparing two groups.
+:::
 ::::
 
 <details class="check"><summary>The stigma odds ratio is 0.74. What happens to the odds for 1 point more stigma? For 2 points more?</summary><div>1 point: odds × 0.74 (26% lower). 2 points: multiply twice, 0.74 × 0.74 = 0.55 (45% lower), not 52%.</div></details>
@@ -263,6 +288,11 @@ round(cbind(OR = exp(coef(fit)), exp(confint.default(fit))), 2)
 **In APA 7:**
 
 > Holding baseline stigma and family support constant, students in CRMHL schools had higher odds of seeking help than students in control schools, OR = `r f(orr[2])`, 95% CI [`r f(ci[2, 1])`, `r f(ci[2, 2])`], *p* `r pv(sf[2, 4])`, and each one-point increase in baseline stigma lowered the odds, OR = `r f(orr[3])`, 95% CI [`r f(ci[3, 1])`, `r f(ci[3, 2])`], *p* `r pv(sf[3, 4])`. For a typical student, the predicted probability of seeking help was `r pc(plogis(L(3)))` in control schools and `r pc(plogis(L(3, "CRMHL")))` in CRMHL schools.
+:::
+
+
+::: {.qnext}
+We have odds ratios. Next: are they real?
 :::
 ::::
 
@@ -310,6 +340,11 @@ Here CRMHL ([`r f(ci[2, 1])`, `r f(ci[2, 2])`]) and stigma ([`r f(ci[3, 1])`, `r
 ::: {.qnote}
 **Two more tests you'll see:** each coefficient's `z value` and `Pr(>|z|)` in `summary()` test the same question as the CI. And `anova(small_model, big_model, test = "Chisq")` (a likelihood-ratio test) asks whether adding predictors improves the model. Logistic regression has no true *R*²; "pseudo-*R*²" values are rough guides only.
 :::
+
+
+::: {.qnext}
+Effects are real. Next: check the assumptions.
+:::
 ::::
 
 <details class="check"><summary>An odds ratio is 1.40 with 95% CI [0.90, 2.18]. Is it significant?</summary><div>No: the interval includes 1, so the data are consistent with no difference.</div></details>
@@ -339,6 +374,11 @@ Here CRMHL ([`r f(ci[2, 1])`, `r f(ci[2, 2])`]) and stigma ([`r f(ci[3, 1])`, `r
 
 ::: {.qnote}
 **Not needed:** unlike ordinary regression, logistic regression does **not** assume normal residuals or equal spread.
+:::
+
+
+::: {.qnext}
+Last page: turn chances into decisions.
 :::
 ::::
 
@@ -387,6 +427,13 @@ Compare the flags with what really happened. There are four outcomes:
 
 ::: {.qnote}
 **Be fair and honest:** test the model on students it wasn't fitted to, and check that its mistakes don't fall more on some groups of students than others.
+:::
+
+
+::: {.qnext}
+Next chapter: all these models find relationships. Chapter 17 asks when a relationship means one thing causes another.
+
+[Go to Chapter 17 →](17-bias-causation.html)
 :::
 ::::
 

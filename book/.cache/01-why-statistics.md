@@ -6,6 +6,11 @@ Most people who sign up for statistics are dreading it. If that's you, welcome: 
 **The whole chapter in one breath:** our brains see patterns everywhere, even in noise. Statistics asks "**how much of this could be luck?**" and "**is this a fair comparison?**" before we spend time and money on an explanation.
 :::
 
+::: {.qprev}
+This is the start of the journey: why statistics exists at all. Each page leads to the next, and each chapter to the next one.
+:::
+
+
 ## Page 1: The small-schools mystery
 
 :::: {.qpage}
@@ -41,6 +46,11 @@ $$\bar{x} = \frac{\sum x}{n}$$
 ::: {.qnote}
 **Remember:** small groups swing to extremes at **both** ends. When the best *and* the worst are both small, suspect luck before you suspect a cause.
 :::
+
+
+::: {.qnext}
+Small groups fool us by chance. But our own wishes fool us too: next, how belief bends what we see.
+:::
 ::::
 
 <details class="check"><summary>The towns with the highest rates of a rare disease are mostly small towns. Should you move to a city?</summary><div>Not on that evidence. Small towns' rates bounce around by chance; they'd likely also have the lowest rates.</div></details>
@@ -58,6 +68,11 @@ Picture a referee who secretly supports one team: every foul by the other side g
 
 ::: {.qnote}
 **Remember:** decide how you'll judge the evidence **before** you know which side it helps.
+:::
+
+
+::: {.qnext}
+Fair rules protect us from our biases. Next, a puzzle where even accurate numbers point the wrong way.
 :::
 ::::
 
@@ -91,6 +106,11 @@ $$\text{rate} = \frac{\text{graduated}}{\text{students}} \times 100, \qquad \tex
 ::: {.qnote}
 **Like two basketball players:** Ana makes more of her easy **and** hard shots than Bea, but Bea has the better overall percentage because she took mostly easy shots. **Before you compare totals, check the mix.**
 :::
+
+
+::: {.qnext}
+Simpson's paradox shows that numbers need careful reading. Next, the two jobs statistics does with numbers.
+:::
 ::::
 
 <details class="check"><summary>Tutor Kim beats Tutor Lee in both the easy and the hard class but has a lower overall pass rate. How?</summary><div>Kim teaches mostly the hard class and Lee mostly the easy one. Class difficulty is mixing the overall comparison: Simpson's paradox.</div></details>
@@ -113,6 +133,11 @@ Tasting soup. Describing the spoonful in your mouth is **descriptive statistics*
 
 ::: {.qnote}
 **Remember:** spoonful = **sample**; pot = **population**. Every method in this book is a way of saying how good your guess about the pot is.
+:::
+
+
+::: {.qnext}
+To judge the pot from a spoonful, we need a plan. Next, the four stages every study follows.
 :::
 ::::
 
@@ -138,6 +163,11 @@ Step 4 catches beginners. A wiggly curve (orange) hugs the 10 students it learne
 ::: {.qnote}
 **Overfitting** = memorizing the answer key instead of learning the subject. Judge a model on people it hasn't seen.
 :::
+
+
+::: {.qnext}
+Even a good plan can be fooled by luck. Next, what happens when only the lucky studies get published.
+:::
 ::::
 
 <details class="check"><summary>A model predicts its own data perfectly but new data badly. What's that called?</summary><div>Overfitting.</div></details>
@@ -161,6 +191,11 @@ Only about 10% "succeeded," and their average estimate was **0.77**: more than t
 
 ::: {.qnote}
 **Like fishing photos online:** thousands fish the same lake, but only people who catch a giant post a picture. Published studies are the photos. This is the **file drawer problem** (publication bias).
+:::
+
+
+::: {.qnext}
+Luck plus selective publishing distorts results. Last page: incentives, odds and where statistics fits.
 :::
 ::::
 
@@ -189,6 +224,13 @@ $$\text{odds} = \frac{P}{1 - P}, \qquad P = \frac{\text{odds}}{1 + \text{odds}}$
 
 ::: {.qstep}
 **Statistics vs machine learning:** a doctor wants to know **why** you're sick and how sure she can be (statistics); a weather app just wants tomorrow's forecast to be right (machine learning). And statistics is only one part of research: good questions, ethical design and knowing your community matter just as much.
+:::
+
+
+::: {.qnext}
+Next chapter: if bad design can't be rescued by analysis, how do you design a good study? Chapter 2 starts there.
+
+[Go to Chapter 2 →](02-research-design.html)
 :::
 ::::
 

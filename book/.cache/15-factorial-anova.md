@@ -6,6 +6,11 @@ Chapter 13 compared groups defined by **one** factor. Real studies often have mo
 **The whole chapter in one breath:** with two factors, ask three questions: does factor A matter, does factor B matter, and does the effect of A **depend on** B (an **interaction**)? Look at the **plot** first: parallel lines mean no interaction.
 :::
 
+::: {.qprev}
+Chapter 14 read one predictor at a time. Now: what if the effect of one factor depends on another?
+:::
+
+
 ## Page 1: Two factors at once
 
 :::: {.qpage}
@@ -34,6 +39,11 @@ The three questions:
 - **Main effect of tutoring**: does tutoring help, on average?
 - **Main effect of starting point**: do "behind" students score lower, on average?
 - **Interaction**: does tutoring's effect **depend on** where students started?
+:::
+
+
+::: {.qnext}
+Two factors, three questions. Next: what an interaction looks like.
 :::
 ::::
 
@@ -72,6 +82,11 @@ $$y = \mu + \alpha_A + \beta_B + (\alpha\beta)_{AB} + e$$
 
 ::: {.qnote}
 **Think of salt and sugar:** each adds flavor on its own, but how much you like extra sugar *depends on* how salty the dish already is. "It depends" = interaction.
+:::
+
+
+::: {.qnext}
+We know the picture. Next: a real two-way ANOVA.
 :::
 ::::
 
@@ -144,6 +159,11 @@ $$\eta^2_p = \frac{SS_{\text{effect}}}{SS_{\text{effect}} + SS_{\text{error}}}$$
 | $SS_{\text{effect}}$ | that effect's sum of squares | 47.2 |
 | $SS_{\text{error}}$ | the residual (within-cell) sum of squares | 842.1 |
 :::
+
+
+::: {.qnext}
+Real data done. Next: unequal groups, and what to do after a significant interaction.
+:::
 ::::
 
 <details class="check"><summary>The interaction p-value is .52. What can you say?</summary><div>No evidence that the program's effect differs between first-generation and continuing-generation students.</div></details>
@@ -161,6 +181,11 @@ If the interaction **is** significant, don't stop at main effects. Test **simple
 
 ::: {.qnote}
 **Rule:** when lines cross, a main effect can be misleading. "Tutoring helps on average" hides "tutoring helps one group and hurts the other."
+:::
+
+
+::: {.qnext}
+Groups were separate people. Next: the same people measured over time.
 :::
 ::::
 
@@ -194,6 +219,11 @@ First, reshape the data from **wide** (one row per student) to **long** (one row
 
 ::: {.qnote}
 **Long format:** one row per measurement. Almost every repeated-measures tool in R wants it.
+:::
+
+
+::: {.qnext}
+Data in long format. Next: combine groups and time in one design.
 :::
 ::::
 
@@ -254,6 +284,11 @@ Signif. codes:
 
 > A 2 (condition) × 3 (time) mixed ANOVA with Greenhouse–Geisser correction showed a condition × time interaction, *F*(1.28, 660.7) = 18.46, *p* < .001: stigma in CRMHL schools fell from 2.84 to 2.45 and was 2.51 at six months, while control schools stayed near 2.88.
 :::
+
+
+::: {.qnext}
+Last page: the assumptions and follow-ups for repeated measures.
+:::
 ::::
 
 <details class="check"><summary>In a program evaluation with before/after measures, which effect answers "did the program work"?</summary><div>The condition × time interaction: did the groups change differently over time?</div></details>
@@ -275,6 +310,13 @@ Signif. codes:
 
 ::: {.qnote}
 **Plus the usual:** independent students (but schools are clusters, Chapter 20) and roughly normal residuals.
+:::
+
+
+::: {.qnext}
+Next chapter: every outcome so far was a score. Chapter 16 handles yes/no outcomes with logistic regression.
+
+[Go to Chapter 16 →](16-logistic.html)
 :::
 ::::
 

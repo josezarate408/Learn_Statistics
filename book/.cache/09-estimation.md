@@ -6,6 +6,11 @@ You almost never get to measure everyone, so you measure a sample and make an ed
 **The whole chapter in one breath:** a sample mean wobbles from sample to sample. The **standard error** measures how much. Bigger samples wobble less. A **95% confidence interval** = estimate ± about 2 standard errors.
 :::
 
+::: {.qprev}
+Chapter 8 described chance. Now we use it to ask how close a sample's answer is to the truth.
+:::
+
+
 ## Page 1: The truth is unknown
 
 :::: {.qpage}
@@ -19,6 +24,11 @@ One sample of 25 gave a mean of 7.87. Another gave 7.99. Another 7.76. Every sam
 
 ::: {.qnote}
 **Remember the soup:** each spoonful tastes a little different, but they all cluster around the pot's true taste.
+:::
+
+
+::: {.qnext}
+Every sample tells a different story. Next: pile up those stories and see their shape.
 :::
 ::::
 
@@ -39,6 +49,11 @@ Take 4,000 samples of 25, compute each mean, and pile them up:
 
 ::: {.qstep}
 This pile is the **sampling distribution**: every mean you *could* have gotten. Two things to notice: it's **centered on the truth** (no bias), and it's **much narrower** than individual students (SD 0.23 vs 1.19). Averages are calmer than individuals.
+:::
+
+
+::: {.qnext}
+The pile has a spread. Next: measure it with one number, the standard error.
 :::
 ::::
 
@@ -77,6 +92,11 @@ Bigger samples, smaller error:
 ::: {.qnote}
 **The catch:** because of the square root, **4 times** the sample only **halves** the error. Going from 100 to 400 students buys less than going from 25 to 100.
 :::
+
+
+::: {.qnext}
+The SE shrinks with sample size. Next: why the pile is bell-shaped even when data aren't.
+:::
 ::::
 
 <details class="check"><summary>SD = 10 and n = 100. What's the standard error?</summary><div>10 ÷ √100 = 1.</div></details>
@@ -110,6 +130,11 @@ $$s = \sqrt{\frac{\sum (x - \bar{x})^2}{n - 1}}$$
 | $s$ | the sample standard deviation | estimates the population's $\sigma$ (sigma) |
 | $x - \bar{x}$ | each value's distance from the sample mean | squared so negatives don't cancel |
 | $n - 1$ | one less than the sample size | corrects for using $\bar{x}$ instead of the true $\mu$ |
+:::
+
+
+::: {.qnext}
+Means are bell-shaped. Next: turn that into a range that catches the truth.
 :::
 ::::
 
@@ -175,6 +200,11 @@ $$\bar{x} \pm t^{*} \times \frac{s}{\sqrt{n}}$$
 ::: {.qnote}
 **Like throwing a ring at a peg** you can't see: a good ring-toss method lands around the peg 95% of the time. Any single throw either got it or didn't.
 :::
+
+
+::: {.qnext}
+We have intervals. Next: what makes them narrower, and the t distribution for small samples.
+:::
 ::::
 
 <details class="check"><summary>A 95% CI is [7.8, 8.0]. Is it right to say "there's a 95% chance the true mean is in this interval"?</summary><div>Not strictly: the method catches the truth 95% of the time. (A Bayesian credible interval, Chapter 22, does mean that.)</div></details>
@@ -205,6 +235,11 @@ $$df = n - 1, \qquad t^{*} = \texttt{qt(0.975, df)}$$
 |---|---|---|
 | $df$ | degrees of freedom | 5 students → 4 |
 | $t^{*}$ | the 95% multiplier from the t distribution | 2.78 (df 4), 2.05 (df 29), 1.96 (df 999) |
+:::
+
+
+::: {.qnext}
+Means are covered. Next: intervals for percentages, and how many people you need.
 :::
 ::::
 
@@ -272,6 +307,11 @@ $$n = \frac{z^2 \, p(1 - p)}{E^2}$$
 | $p$ | your best guess of the proportion (0.5 is the safest) | 0.5 |
 | $E$ | the margin of error you want | 0.03 (±3 points) |
 :::
+
+
+::: {.qnext}
+Last page: an interval when there's no formula at all.
+:::
 ::::
 
 <details class="check"><summary>To halve a poll's margin of error, how much bigger must the sample be?</summary><div>About 4 times bigger (the square root again).</div></details>
@@ -310,6 +350,13 @@ $$95\%\ \text{CI} = [\,2.5\text{th percentile},\ 97.5\text{th percentile}\,] \te
 |---|---|---|
 | bootstrap results | the statistic from each of thousands of resamples | 5,000 medians |
 | 2.5th / 97.5th percentile | cut off the lowest and highest 2.5% | `quantile(results, c(0.025, 0.975))` |
+:::
+
+
+::: {.qnext}
+Next chapter: an interval says where the truth is likely to be. Chapter 10 asks a yes/no question: is the effect real?
+
+[Go to Chapter 10 →](10-hypothesis-testing.html)
 :::
 ::::
 

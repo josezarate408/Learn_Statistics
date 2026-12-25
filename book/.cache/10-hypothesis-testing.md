@@ -6,6 +6,11 @@ At the end of the year, students in schools with the mental health program repor
 **The whole chapter in one breath:** a p-value asks, "**If nothing were going on, how often would luck alone give a result this big?**" Small p = luck is a poor explanation. Always pair it with **how big** the effect is.
 :::
 
+::: {.qprev}
+Chapter 9 built intervals for the truth. Now we ask the yes/no question every study asks: is the effect real, or luck?
+:::
+
+
 ## Page 1: The question, and the courtroom
 
 :::: {.qpage}
@@ -29,6 +34,11 @@ Hypothesis testing works like a **courtroom**. Start by assuming innocence: the 
 
 ::: {.qnote}
 **Remember:** a big p-value doesn't prove innocence (no effect). It means the evidence isn't strong enough to convict.
+:::
+
+
+::: {.qnext}
+We need a way to measure evidence. Next: signal over noise.
 :::
 ::::
 
@@ -69,6 +79,11 @@ $$t = \frac{\bar{x}_1 - \bar{x}_2}{SE}, \qquad SE = \sqrt{\frac{s_1^2}{n_1} + \f
 
 ::: {.qnote}
 **Reminder:** test statistic = signal ÷ noise. Most tests in this book (*t*, *z*, *F*, χ²) have this same shape.
+:::
+
+
+::: {.qnext}
+A big ratio is strong evidence. Next: how big is 'big'? The p-value answers by shuffling.
 :::
 ::::
 
@@ -113,6 +128,11 @@ $$p = \frac{\text{number of shuffles with } |\text{gap}| \ge |\text{real gap}|}{
 
 ::: {.qnote}
 **The p-value in one sentence:** how often pure luck would match or beat your result, **if nothing were going on**.
+:::
+
+
+::: {.qnext}
+Shuffling shows the idea. Next: the t-test does the same thing with math.
 :::
 ::::
 
@@ -170,6 +190,11 @@ Read the three key lines:
 ::: {.qnote}
 **Why is t positive if CRMHL is lower?** R subtracts in the order it lists the groups. The sign tells you the order, not the finding.
 :::
+
+
+::: {.qnext}
+We have a p-value. Next: where do we draw the line?
+:::
 ::::
 
 <details class="check"><summary>A t-test prints t = −2.4. What can you say about direction without looking at the means?</summary><div>Only that the second group listed has the higher mean. Check which group R listed first, then say the direction in words.</div></details>
@@ -211,6 +236,11 @@ $$\text{reject } H_0 \text{ if } p < \alpha$$
 ::: {.qnote}
 **Remember:** report the exact p (like *p* = .022), not just which side of 0.05 it fell. 0.049 and 0.051 are nearly the same evidence.
 :::
+
+
+::: {.qnext}
+Every line can be crossed by mistake. Next: the two ways to be wrong, and power.
+:::
 ::::
 
 <details class="check"><summary>With α = 0.05, decide: p = 0.022, p = 0.051, p = 0.0004.</summary><div>Significant, not significant, significant. But 0.051 is nearly the same evidence as 0.049, so report exact values.</div></details>
@@ -250,6 +280,11 @@ $$\text{power} = 1 - \beta$$
 ::: {.qstep}
 Small studies miss real effects, and when they *do* hit significance they tend to **exaggerate**. So plan the sample size **before** collecting data with `power.t.test()`. For a medium effect (0.5 SD) you need about **64 students per group**.
 :::
+
+
+::: {.qnext}
+One test has a 5% false-alarm rate. Next: what happens when you run many.
+:::
 ::::
 
 <details class="check"><summary>A study has 30% power. What does that mean?</summary><div>If the effect is real, the study will detect it only 30% of the time: it misses it 7 times out of 10.</div></details>
@@ -282,6 +317,11 @@ The fix is to **adjust** the p-values with `p.adjust()`:
 
 - **Holm**: strict and simple. A good default.
 - **False discovery rate (BH)**: gentler, for exploring many outcomes.
+:::
+
+
+::: {.qnext}
+Last page: a p-value says whether, not how big, and what it doesn't mean.
 :::
 ::::
 
@@ -326,6 +366,13 @@ And p > 0.05 does **not** prove "no effect."
 
 ::: {.qstep}
 A **confidence interval** shows both answers at once: is 0 inside it (the test), and how big the effect could be (the size). Lead with it.
+:::
+
+
+::: {.qnext}
+Next chapter: the t-test compared means. Chapter 11 asks the same question for categories and counts.
+
+[Go to Chapter 11 →](11-categorical.html)
 :::
 ::::
 

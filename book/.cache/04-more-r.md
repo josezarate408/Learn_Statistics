@@ -6,6 +6,11 @@ Chapter 3 had you typing one line at a time. Real projects need more: saving you
 **The whole chapter in one breath:** write code in a **script**, keep files in a **project**, load data with `read.csv()`, **look** at it before analyzing, work with columns using `$`, and use **dplyr** verbs (`filter`, `select`, `mutate`, `group_by`, `summarise`) chained with the pipe `|>`.
 :::
 
+::: {.qprev}
+Chapter 3 taught single commands. Now we build real projects with whole data files.
+:::
+
+
 ## Page 1: Scripts: write it down
 
 :::: {.qpage}
@@ -48,6 +53,11 @@ sum(quiz >= 17)   # 2. how many scored 17 or more?
 ::: {.qnote}
 **Rule of thumb:** if you'd need it again, or someone would need to check it, it belongs in a script, not just the console.
 :::
+
+
+::: {.qnext}
+Your code is saved. Next: keep every file for a project in one tidy place.
+:::
 ::::
 
 <details class="check"><summary>What does R do with a line that starts with #?</summary><div>Nothing: it's a comment for humans.</div></details>
@@ -72,6 +82,11 @@ Inside a project, use **relative paths** that start from the project folder:
 `read.csv("data/school_survey.csv")` works on any computer.
 
 `read.csv("C:/Users/JZ/Desktop/stuff/school_survey.csv")` only works on one.
+:::
+
+
+::: {.qnext}
+The files are organized. Next: load the data and look before analyzing.
 :::
 ::::
 
@@ -140,6 +155,11 @@ summary(survey$sleep_hrs)
 
 `head()` shows the first rows; `str()` shows each column's type; `summary()` shows the range and any NAs. Do the numbers make sense? Any impossible values?
 :::
+
+
+::: {.qnext}
+You've looked at the whole table. Next: how to get at any row or column.
+:::
 ::::
 
 <details class="check"><summary>Which function shows the number of rows and columns?</summary><div>dim() (or nrow() and ncol()).</div></details>
@@ -200,6 +220,11 @@ kids
 
 
 :::
+
+
+::: {.qnext}
+Columns can be numbers or categories. Next: how R stores categories (factors) and mixed results (lists).
+:::
 ::::
 
 <details class="check"><summary>How do you get the name of the 2nd student in kids?</summary><div>kids$name[2] (or kids[2, "name"]).</div></details>
@@ -247,6 +272,11 @@ result$p.value
 ```
 
 
+:::
+
+
+::: {.qnext}
+You can work with one table. Next: dplyr's assembly line for transforming it.
 :::
 ::::
 
@@ -328,6 +358,11 @@ $$\bar{x}_g = \frac{\sum_{i \in g} x_i}{n_g}$$
 | $n_g$ | students in the group | `n()` |
 | $\bar{x}_g$ | the group's mean | `mean(stigma_post, na.rm = TRUE)` |
 :::
+
+
+::: {.qnext}
+Sometimes the table has the wrong shape, or lives in two pieces. Next: reshaping and joining.
+:::
 ::::
 
 <details class="check"><summary>Which dplyr verb keeps only some rows? Which keeps only some columns?</summary><div>filter() keeps rows; select() keeps columns.</div></details>
@@ -389,6 +424,11 @@ left_join(kids_sch, schools, by = "school")
 ::: {.qnote}
 **After a join, always check** that the row count didn't change unexpectedly and count the NAs: unmatched IDs are a common, silent problem.
 :::
+
+
+::: {.qnext}
+Last page: save your work so you, or anyone, can repeat it.
+:::
 ::::
 
 <details class="check"><summary>After a left_join, the table has more rows than before. What probably happened?</summary><div>Some IDs appear more than once in the second table, so rows got duplicated.</div></details>
@@ -432,6 +472,13 @@ set.seed(42); sample(1:10, 3)
 
 ::: {.qstep}
 **Reports that update themselves:** Quarto and R Markdown mix writing with code, so numbers in your text update when the data change. A printed photo vs a live webcam.
+:::
+
+
+::: {.qnext}
+Next chapter: with data loaded, the first real analysis is describing it. Chapter 5 shows how.
+
+[Go to Chapter 5 →](05-descriptives.html)
 :::
 ::::
 

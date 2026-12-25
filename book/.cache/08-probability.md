@@ -6,6 +6,11 @@ Every tool in the rest of this book rests on **probability**: the language for "
 **The whole chapter in one breath:** a probability is the **long-run share** of times something happens. "Not" subtracts from 1, "or" adds, "and" multiplies. **P(A given B) is not P(B given A)**. And for bell-shaped data, probabilities are **areas** under the normal curve.
 :::
 
+::: {.qprev}
+With clean data in hand (Chapter 7), we need the language of chance that every test uses: probability.
+:::
+
+
 ## Page 1: What is a probability?
 
 :::: {.qpage}
@@ -25,6 +30,11 @@ A **probability** is the share of times something happens **in the long run**, b
 
 ::: {.qstep}
 From data, a probability is a proportion: 32% of our students sought help, so the chance a randomly picked student sought help is about 0.32.
+:::
+
+
+::: {.qnext}
+A probability is a long-run share. Next: the three rules for combining probabilities.
 :::
 ::::
 
@@ -64,6 +74,11 @@ $$P(\text{not } A) = 1 - P(A), \quad P(A \text{ or } B) = P(A) + P(B) - P(A \tex
 
 ::: {.qnote}
 **Remember:** "not" subtracts from 1, "or" adds (minus the overlap), "and" multiplies (if independent).
+:::
+
+
+::: {.qnext}
+'Not, or, and' handle simple events. Next: what changes when you know something already.
 :::
 ::::
 
@@ -110,6 +125,11 @@ $$P(A \mid B) = \frac{P(A \text{ and } B)}{P(B)}$$
 ::: {.qstep}
 **The order matters.** P(speaks Spanish | lives in Mexico) is high. P(lives in Mexico | speaks Spanish) is much lower: plenty of Spanish speakers live elsewhere. Mixing these up is one of the most common mistakes in reading statistics.
 :::
+
+
+::: {.qnext}
+'Given that' matters. Next: it explains why most positive screens are false alarms.
+:::
 ::::
 
 <details class="check"><summary>Is P(has a fever | has the flu) the same as P(has the flu | has a fever)?</summary><div>No. Most people with flu have a fever, but many fevers have other causes.</div></details>
@@ -147,6 +167,11 @@ $$P(D \mid +) = \frac{P(+ \mid D)\, P(D)}{P(+ \mid D)\,P(D) + P(+ \mid \text{no 
 ::: {.qnote}
 **Bayes' theorem** is this tree in one formula. The key lesson: when something is **rare**, even a good test produces mostly false positives. Positive screens need follow-up, not panic.
 :::
+
+
+::: {.qnext}
+We've counted single events. Next: distributions that count many yeses.
+:::
 ::::
 
 <details class="check"><summary>If 30% of students had depression, would a positive screen be more or less likely to be right?</summary><div>More likely: with a higher base rate, true positives outnumber false ones (about 79%).</div></details>
@@ -180,6 +205,11 @@ $$P(X = k) = \binom{n}{k} p^k (1 - p)^{n - k}$$
 ::: {.qstep}
 The **Poisson distribution** counts events in a stretch of time with no fixed maximum, like walk-ins to the counselor's office per hour: `dpois(0:4, lambda = 1.5)` when the average is 1.5.
 :::
+
+
+::: {.qnext}
+Counts are discrete. Next: the normal curve, where probabilities are areas.
+:::
 ::::
 
 <details class="check"><summary>A coin is flipped 5 times. Which distribution gives the chance of exactly 3 heads?</summary><div>The binomial: dbinom(3, size = 5, prob = 0.5).</div></details>
@@ -211,6 +241,11 @@ In R: `pnorm(6, mean = 7.91, sd = 1.19)` = 0.054. The reverse, "what value marks
 
 ::: {.qnote}
 **Not bell-shaped?** **Chebyshev's guarantee** still promises at least 75% within 2 SD for **any** shape: a floor, like a used-car warranty.
+:::
+
+
+::: {.qnext}
+The normal curve is handy, if data fit it. Next: how to check, and how z-scores help.
 :::
 ::::
 
@@ -244,6 +279,11 @@ $$z = \frac{x - \mu}{\sigma}, \qquad P(X < x) = \texttt{pnorm(z)}$$
 | $z$ | SDs from the mean | −1.61 |
 | `pnorm(z)` | share below *x* | 0.054 |
 :::
+
+
+::: {.qnext}
+Last page: the other distributions you'll meet later in the book.
+:::
 ::::
 
 <details class="check"><summary>A Q-Q plot bends upward sharply at the right end. What does that suggest?</summary><div>A long right tail: the data are right-skewed.</div></details>
@@ -266,6 +306,13 @@ Tools you'll open later, one for each job:
 - **χ²**: skewed right; for categorical data (Chapter 11).
 - **F**: a ratio of variances; ANOVA and regression (Chapters 13–14).
 - **beta**: uncertainty about a proportion (Chapter 22). Also **uniform** (every value equally likely) and **exponential** (waiting times).
+:::
+
+
+::: {.qnext}
+Next chapter: probability describes one sample's luck. Chapter 9 asks how good a sample's estimate of the truth is.
+
+[Go to Chapter 9 →](09-estimation.html)
 :::
 ::::
 

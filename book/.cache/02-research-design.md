@@ -6,6 +6,11 @@ Before you analyze data, somebody has to collect it. And here's a hard truth: **
 **The whole chapter in one breath:** turn ideas into good **measures**, know what **type** of variable you have, make **fair comparisons** (random assignment), pick a sample that represents the **population** (random sampling), and watch for the sneaky ways a study can fool you.
 :::
 
+::: {.qprev}
+Chapter 1 showed that numbers can mislead. Good numbers start with good design, so that's where we go now.
+:::
+
+
 ## Page 1: From an idea to a number
 
 :::: {.qpage}
@@ -30,6 +35,11 @@ Like checking a child for a fever: you can't see "sick," so you measure **temper
 
 ::: {.qnote}
 **Remember:** a study is only as good as the match between the idea and the thing you record.
+:::
+
+
+::: {.qnext}
+You've turned an idea into a number. Next: what kind of number is it?
 :::
 ::::
 
@@ -58,6 +68,11 @@ The split you'll use most: **categorical** (labels: summarize with counts and pe
 ::: {.qnote}
 **Rating scales** ("1 = strongly disagree … 5 = strongly agree") are technically ordinal: finishing places, not distances on a ruler. Averaging several items into a scale score is common and usually fine.
 :::
+
+
+::: {.qnext}
+Knowing the type tells you what math you can do. Next: is the measure consistent and on target?
+:::
 ::::
 
 <details class="check"><summary>Classify: zip code, number of books read, class rank, temperature in °C.</summary><div>Nominal (labels, even though they're digits), ratio, ordinal, interval.</div></details>
@@ -80,6 +95,11 @@ The split you'll use most: **categorical** (labels: summarize with counts and pe
 ::: {.qnote}
 **Reliable ≠ valid:** a scale that always reads exactly 5 pounds heavy is perfectly consistent and always wrong.
 :::
+
+
+::: {.qnext}
+A good measure needs a clear job. Next: which variables are the knobs, and which is the outcome?
+:::
 ::::
 
 <details class="check"><summary>Two teachers grade the same essays and agree closely. Which kind of reliability is that?</summary><div>Inter-rater reliability.</div></details>
@@ -98,6 +118,11 @@ Think of a shower. The **knobs** are the **predictors**: what you change or look
 
 ::: {.qstep}
 "Dependent" makes sense once you hear it: the outcome *depends on* the predictor (or so we think).
+:::
+
+
+::: {.qnext}
+Knobs and outcomes need a fair comparison. Next: how random assignment makes one.
 :::
 ::::
 
@@ -127,6 +152,11 @@ The two groups end up alike in **everything except the treatment**, including th
 ::: {.qstep}
 When random assignment is impossible or unethical (you can't assign students to be first-generation), researchers become **detectives**: **observational** studies, **quasi-experiments** (two schools, one adopted a curriculum), **case studies**. They find a comparison instead of setting one up, and must rule out other suspects.
 :::
+
+
+::: {.qnext}
+Even fair comparisons have traps. Next: the threats to watch for, including the sneakiest one.
+:::
 ::::
 
 <details class="check"><summary>Students choose whether to join a workshop, and joiners get better grades. Why can't you conclude the workshop worked?</summary><div>Joiners were probably more motivated to begin with. Without random assignment, motivation is a rival explanation.</div></details>
@@ -152,6 +182,11 @@ They "improved" by about 9 points, by luck alone.
 
 ::: {.qnote}
 **Like a basketball player's career-best 45-point game:** it took skill **plus** luck, so the next game is probably lower. Whenever people are chosen **because** they scored extremely, ask: **compared with what?**
+:::
+
+
+::: {.qnext}
+We've compared groups fairly. Next: who are we learning about, and how do we choose them?
 :::
 ::::
 
@@ -187,6 +222,11 @@ Four ways to choose 8 students from 40 (orange = chosen):
 
 ::: {.qnote}
 **Even "everyone in my school this year"** is usually a sample: your conclusions aim further, at next year's students or other schools.
+:::
+
+
+::: {.qnext}
+Last page: two kinds of error, and two kinds of 'random' that do very different jobs.
 :::
 ::::
 
@@ -226,6 +266,13 @@ Two "randoms" with different jobs. Think of a party:
 | **Random assignment** | who gets **cake** | the cake **caused** the difference |
 
 The CRMHL trial randomly **assigned** schools (strong causal evidence) but didn't randomly **sample** them, so be careful generalizing.
+:::
+
+
+::: {.qnext}
+Next chapter: you know how data should be collected. Now it's time to meet R, the tool that analyzes it.
+
+[Go to Chapter 3 →](03-getting-started-r.html)
 :::
 ::::
 

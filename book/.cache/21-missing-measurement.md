@@ -6,6 +6,11 @@ Two problems sit underneath every analysis: some answers are **missing**, and ev
 **The whole chapter in one breath:** ask **why** data are missing, then use **multiple imputation** or **FIML** instead of dropping or averaging. Check that a scale is **reliable** (consistent) and **valid** (measures the right thing). Factor analysis and SEM model the thing you can't see directly.
 :::
 
+::: {.qprev}
+Chapter 20 modeled the structure. Now the data's flaws: missing answers and imperfect measures.
+:::
+
+
 ## Page 1: How much is missing?
 
 :::: {.qpage}
@@ -21,6 +26,11 @@ Count the holes in every variable:
 
 ::: {.qstep}
 Only **89%** of students have every answer. Dropping everyone with any hole ("complete-case analysis") would throw away 11% of the sample, and maybe not a random 11%.
+:::
+
+
+::: {.qnext}
+Some answers are missing. Next: why does it matter why?
 :::
 ::::
 
@@ -48,6 +58,11 @@ Think of a teacher collecting homework:
 ::: {.qnote}
 **Confusing name alert:** "missing at random" does **not** mean random. It means random **once you account for what you measured**. You can never fully prove MAR vs MNAR: the evidence is in the values you don't have.
 :::
+
+
+::: {.qnext}
+The reason matters. Next: who is missing here?
+:::
 ::::
 
 <details class="check"><summary>Students with the most stigma skip the stigma questions. Which type?</summary><div>MNAR: missingness depends on the missing value itself.</div></details>
@@ -67,6 +82,11 @@ Compare the students who skipped the willingness question with those who answere
 
 ::: {.qstep}
 Students who skipped had **less family support**. So the missingness isn't pure chance, but it's linked to something we **measured**, which points toward **MAR**: fixable, if we use family support when filling the holes.
+:::
+
+
+::: {.qnext}
+We know who. Next: the tempting fixes to avoid.
 :::
 ::::
 
@@ -91,6 +111,11 @@ The class looks full, but everyone looks more alike: the SD drops from 1.295 to 
 
 ::: {.qnote}
 **Also avoid:** carrying the last observation forward (assumes nothing changed) and **silently** dropping cases without reporting how many and who.
+:::
+
+
+::: {.qnext}
+Mean imputation fails. Next: multiple imputation works.
 :::
 ::::
 
@@ -151,6 +176,11 @@ $$\bar{Q} = \frac{1}{m}\sum Q_j, \qquad T = \bar{W} + \left(1 + \frac{1}{m}\righ
 ::: {.qnote}
 **FIML** (full-information maximum likelihood) is the other good option: it uses every answer each student gave without filling anything in. `lavaan` does it with `missing = "fiml"` (Page 9).
 :::
+
+
+::: {.qnext}
+Missing data handled. Next: is the measure itself consistent?
+:::
 ::::
 
 <details class="check"><summary>Why impute several times instead of once?</summary><div>One filled-in data set treats guesses as real data. The variation across several captures the uncertainty about the missing values.</div></details>
@@ -199,6 +229,11 @@ $$\alpha = \frac{k}{k - 1}\left(1 - \frac{\sum s^2_{\text{item}}}{s^2_{\text{tot
 ::: {.qnote}
 **Remember:** alpha measures consistency, not whether you're measuring the *right* thing. That's validity (next page).
 :::
+
+
+::: {.qnext}
+Consistent, but is it right? Next: validity.
+:::
 ::::
 
 <details class="check"><summary>A 4-item scale has α = .55. What does that suggest?</summary><div>The items don't agree well; the total score contains a lot of noise.</div></details>
@@ -223,6 +258,11 @@ Kinds of evidence that a stigma scale is **valid**:
 - **Construct**: stigma correlates −0.44 with willingness (as theory predicts) and only −0.03 with sleep (unrelated, as it should be).
 - **Structure**: do the items group as expected? (Page 8.)
 - **Cross-cultural invariance**: does the scale mean the same thing in different groups? Essential for culturally relevant research.
+:::
+
+
+::: {.qnext}
+Next: model the hidden thing the items measure, with factor analysis.
 :::
 ::::
 
@@ -269,6 +309,11 @@ $$\text{item} = \lambda \times \text{factor} + e, \qquad \text{variance explaine
 **In APA 7:**
 
 > A one-factor confirmatory factor analysis fit the four stigma items well, CFI = 1.000, TLI = 1.006, RMSEA = 0.000, SRMR = 0.004, with standardized loadings from .71 to .76.
+:::
+
+
+::: {.qnext}
+Last page: put measurement and paths together in SEM.
 :::
 ::::
 
@@ -337,6 +382,13 @@ indirect indirect  0.387 0.066   0.00    0.258    0.516
 
 ::: {.qstep}
 So part of why CRMHL students were more willing to seek help is that the program **lowered their stigma**. The direct path (c) is the program working through other routes. `missing = "fiml"` let the model use every answer students gave.
+:::
+
+
+::: {.qnext}
+Next chapter: everything so far was frequentist. Chapter 22 shows the Bayesian way to answer the same questions.
+
+[Go to Chapter 22 →](22-bayesian.html)
 :::
 ::::
 

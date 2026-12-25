@@ -6,6 +6,11 @@ Did the program change knowledge? Do CRMHL students differ from control students
 **The whole chapter in one breath:** every t-test is **signal ÷ noise**: a difference divided by its standard error. Pick the version that matches your design, then report the **difference**, its **CI** and **Cohen's *d***.
 :::
 
+::: {.qprev}
+Chapter 11 tested categories. Back to numbers: Chapter 12 covers the three t-tests for comparing means.
+:::
+
+
 ## Page 1: Pick the right t-test
 
 :::: {.qpage}
@@ -36,6 +41,11 @@ Ask one question about your design, and it tells you which test to use:
 
 ::: {.qstep}
 All three compute the same thing: *t* = difference ÷ standard error of that difference. They differ only in **which** difference, and **how** its noise is measured.
+:::
+
+
+::: {.qnext}
+You can pick the test. Next: the simplest one, one group vs a fixed number.
 :::
 ::::
 
@@ -87,6 +97,11 @@ $$t = \frac{\bar{x} - \mu_0}{s / \sqrt{n}}, \qquad df = n - 1$$
 
 ::: {.qnote}
 **Why t and not z?** A z-test assumes you **know** the population's spread, which almost never happens. You estimate it from your sample, and the t distribution adds a little extra width for that guesswork, at **any** sample size.
+:::
+
+
+::: {.qnext}
+One group done. Next: the same people measured twice.
 :::
 ::::
 
@@ -140,6 +155,11 @@ $$t = \frac{\bar{d}}{s_d / \sqrt{n}}, \qquad d_i = \text{after}_i - \text{before
 
 ::: {.qnote}
 **Why pairing is powerful:** big differences **between** students (some just know more) cancel out, leaving only the change. Less noise, clearer signal.
+:::
+
+
+::: {.qnext}
+Same people done. Next: two separate groups.
 :::
 ::::
 
@@ -195,6 +215,11 @@ R printed *t* = −5.45 with a **minus** sign. That's only because it subtracted
 ::: {.qnote}
 **Use Welch's version** (R's default). It doesn't assume the two groups have equal spreads, and it's almost never worse than the older Student's version.
 :::
+
+
+::: {.qnext}
+We know the groups differ. Next: by how much?
+:::
 ::::
 
 <details class="check"><summary>R lists control first and prints t = −5.45. Which group has the higher mean?</summary><div>CRMHL: control − CRMHL is negative, so CRMHL is higher.</div></details>
@@ -229,6 +254,11 @@ $$d = \frac{\bar{x}_2 - \bar{x}_1}{s_{\text{pooled}}}$$
 ::: {.qstep}
 Notice how much the curves **overlap**: plenty of control students are more willing than plenty of CRMHL students. A significant difference in means isn't a difference in every person.
 :::
+
+
+::: {.qnext}
+Size and significance are covered. Next: check that the test's assumptions hold.
+:::
 ::::
 
 <details class="check"><summary>Group A averages 7.6, group B 5.8, pooled SD 1.0. What's Cohen's d?</summary><div>(7.6 − 5.8) ÷ 1.0 = 1.8, a very large difference.</div></details>
@@ -256,6 +286,11 @@ Notice how much the curves **overlap**: plenty of control students are more will
 
 ::: {.qnote}
 **Careful with normality tests** (like Shapiro–Wilk): with big samples they flag tiny, harmless differences; with small samples they miss real problems. Trust the plot.
+:::
+
+
+::: {.qnext}
+Last page: what to do when they don't.
 :::
 ::::
 
@@ -296,6 +331,13 @@ Counselor visits are **very** skewed: most students had 0, a few had 15 or more.
 **In APA 7:**
 
 > Counselor visits did not differ significantly between control (*Mdn* = 0) and CRMHL schools (*Mdn* = 0), Wilcoxon rank-sum *W* = 43,969.5, *p* = .595.
+:::
+
+
+::: {.qnext}
+Next chapter: t-tests compare two groups. Chapter 13's ANOVA compares three or more.
+
+[Go to Chapter 13 →](13-anova.html)
 :::
 ::::
 

@@ -6,6 +6,11 @@ Real data arrive messy. Students type their ID three different ways, someone wri
 **The whole chapter in one breath:** clean **in order**, in a **script**, never by hand: import and look → keep the right people → protect privacy → make text consistent → fix types → fix missing codes and impossible values → build variables → check and save.
 :::
 
+::: {.qprev}
+Chapter 6's graphs often reveal messy data. Here's how to clean it, in the right order.
+:::
+
+
 ## Page 1: Cleaning has an order
 
 :::: {.qpage}
@@ -38,6 +43,11 @@ You can't find duplicate students until their IDs are written the same way, and 
 
 ::: {.qnote}
 **Never edit the raw file by hand.** Keep it untouched; do every change in a script that starts from the raw file, so the whole process can be rerun, checked and corrected.
+:::
+
+
+::: {.qnext}
+You know the order. Next: the tools you'll use to clean.
 :::
 ::::
 
@@ -84,6 +94,11 @@ grepl("hrs", c("8 hrs", "7.5"))   # does each entry contain "hrs"?
 
 ::: {.qnote}
 **Symbols you'll see:** `<-` store, `$` a column, `[ ]` pick, `==` is equal, `!=` not equal, `&` and, `|` or, `!` not, `%in%` is one of.
+:::
+
+
+::: {.qnext}
+Toolkit ready. Next: steps 1 and 2, import and keep the right people.
 :::
 ::::
 
@@ -183,6 +198,11 @@ nrow(d)
 
 
 :::
+
+
+::: {.qnext}
+The right people are in. Next: protect their privacy and tidy their text.
+:::
 ::::
 
 <details class="check"><summary>Why make IDs consistent before checking for duplicates?</summary><div>"S7" and "ID-007" look different to R even if they're the same student; duplicates only show up once IDs match.</div></details>
@@ -238,6 +258,11 @@ table(d$gender, useNA = "ifany")
 ::: {.qnote}
 **`case_when()`** reads like a list of if-then rules, checked top to bottom. `TRUE ~ NA` catches anything left over.
 :::
+
+
+::: {.qnext}
+Text is consistent. Next: turn text that should be numbers into numbers.
+:::
 ::::
 
 <details class="check"><summary>Why use trimws() before comparing text?</summary><div>"girl " (with a space) and "girl" look different to R; trimws() removes the extra spaces.</div></details>
@@ -283,6 +308,11 @@ str(d[, c("grade", "sleep", "q12_1")])
 
 
 `lapply()` applies `as.numeric` to every column in the list.
+:::
+
+
+::: {.qnext}
+Numbers are numbers. Next: catch the codes and values that can't be real.
 :::
 ::::
 
@@ -333,6 +363,11 @@ d$q12_2[d$q12_2 < 1 | d$q12_2 > 5] <- NA
 ```
 
 
+:::
+
+
+::: {.qnext}
+Values are clean. Next: build the scores you'll actually analyze.
 :::
 ::::
 
@@ -415,6 +450,11 @@ failed_attention         speeders
 
 
 :::
+
+
+::: {.qnext}
+Variables are built. Next: check everything and save a clean file.
+:::
 ::::
 
 <details class="check"><summary>A reversed item on a 1–5 scale has the answer 2. What's the reverse-coded value?</summary><div>6 − 2 = 4.</div></details>
@@ -452,6 +492,11 @@ write.csv(d, "output/survey_clean.csv", row.names = FALSE)
 
 
 :::
+
+
+::: {.qnext}
+Last page: screen the clean data for outliers and missing values.
+:::
 ::::
 
 <details class="check"><summary>What does stopifnot() do when a rule is broken?</summary><div>It stops the script with an error, so you can't accidentally analyze bad data.</div></details>
@@ -485,6 +530,13 @@ $$z = \frac{x - \bar{x}}{s}, \qquad \text{fences} = Q_1 - 1.5\,IQR \ \text{ and 
 
 ::: {.qstep}
 **Missing data:** count it per variable, and check **who** is missing. If students who skipped the post-test had higher stigma before, dropping them biases the results. Dropping incomplete rows adds up fast: 95% complete on each of 6 variables leaves only 74% complete on all six. Chapter 21 shows better options.
+:::
+
+
+::: {.qnext}
+Next chapter: clean data are ready to analyze, but analysis needs the language of chance. Chapter 8 is probability.
+
+[Go to Chapter 8 →](08-probability.html)
 :::
 ::::
 

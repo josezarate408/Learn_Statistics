@@ -6,6 +6,11 @@ Most tests in this book rely on formulas that assume things about the data. **Re
 **The whole chapter in one breath:** **bootstrap** (resample with replacement) to see how uncertain an estimate is. **Shuffle labels** (permutation test) to see what "no effect" looks like. **Hold data back** (cross-validation) to see how well a model predicts new people.
 :::
 
+::: {.qprev}
+Chapter 18 warned about flexible analyses. Now a sturdy, assumption-light toolkit: resampling.
+:::
+
+
 ## Page 1: The bootstrap: pull yourself up
 
 :::: {.qpage}
@@ -27,6 +32,11 @@ Compute your statistic (a mean, a median…) on each resample. Do it **thousands
 
 ::: {.qnote}
 **"Pulling yourself up by your own bootstraps":** using only the data you have to learn how uncertain your estimate is. It sounds impossible, but it works remarkably well.
+:::
+
+
+::: {.qnext}
+The bootstrap idea. Next: use it for a median, which has no simple formula.
 :::
 ::::
 
@@ -70,6 +80,11 @@ $$\text{95\% percentile CI} = \left[\, \theta^{*}_{(2.5\%)},\ \theta^{*}_{(97.5\
 
 > The median school-night sleep was 7.9 hours, 95% percentile bootstrap CI [7.8, 8.0], based on 5,000 resamples.
 :::
+
+
+::: {.qnext}
+One group done. Next: a difference between groups.
+:::
 ::::
 
 <details class="check"><summary>How do you get a 95% percentile CI from 5,000 bootstrap results?</summary><div>Take the 2.5th and 97.5th percentiles: quantile(results, c(0.025, 0.975)).</div></details>
@@ -102,6 +117,11 @@ The 95% bootstrap CI is [−0.54, −0.31]. It's nowhere near 0, and almost iden
 **In APA 7:**
 
 > Stigma after the program was lower in CRMHL than in control schools, *M*~diff~ = −0.42, 95% bootstrap CI [−0.54, −0.31], based on 5,000 resamples.
+:::
+
+
+::: {.qnext}
+The bootstrap shows uncertainty. Next: shuffling labels tests 'no effect.'
 :::
 ::::
 
@@ -154,6 +174,11 @@ $$p = \frac{\#\{\,|\text{shuffled difference}| \ge |\text{observed difference}|\
 ::: {.qnote}
 **Shuffle at the level of the design.** Schools were randomized, so the fully honest test shuffles labels **across schools**. With only 20 schools, that test is even less certain (Chapter 20 explains why).
 :::
+
+
+::: {.qnext}
+Next: a third resampling idea, judging predictions on new people.
+:::
 ::::
 
 <details class="check"><summary>A permutation test gives p = .40. What does that mean?</summary><div>Shuffling the labels at random produced a difference at least as big as the real one 40% of the time: no evidence of a real effect.</div></details>
@@ -188,6 +213,11 @@ $$RMSE = \sqrt{\frac{\sum (y - \hat{y})^2}{n}}$$
 | $y - \hat{y}$ | actual minus predicted willingness | |
 | $n$ | students in the test part | about 107 |
 :::
+
+
+::: {.qnext}
+Last page: what resampling can't fix.
+:::
 ::::
 
 <details class="check"><summary>Why is a model's error on its own training data too optimistic?</summary><div>The model was tuned to fit those exact students, including their noise. New students don't share that noise.</div></details>
@@ -209,6 +239,13 @@ $$RMSE = \sqrt{\frac{\sum (y - \hat{y})^2}{n}}$$
 
 ::: {.qnote}
 **Always report** how many resamples you used: "5,000 bootstrap resamples."
+:::
+
+
+::: {.qnext}
+Next chapter: resampling taught us to respect the design. Chapter 20 handles the biggest design issue: students in schools.
+
+[Go to Chapter 20 →](20-multilevel.html)
 :::
 ::::
 

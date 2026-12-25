@@ -6,6 +6,11 @@ What if you have **more than two** groups? CRMHL vs control, crossed with first-
 **The whole chapter in one breath:** ANOVA asks **one** question: are the group means farther apart than the spread **inside** the groups would explain? That ratio is **F**. If F is big, follow up to find **which** groups differ.
 :::
 
+::: {.qprev}
+Chapter 12 compared two groups. Now we compare three or more with one test: ANOVA.
+:::
+
+
 ## Page 1: One question for many groups
 
 :::: {.qpage}
@@ -25,6 +30,11 @@ You *could* run a t-test for every pair: 3 tests. But every test is a lottery ti
 
 ::: {.qstep}
 The <span class="k-no">null hypothesis</span>: every group has the same true mean. The alternative: **at least one** differs. ANOVA won't say which; that comes on Page 6.
+:::
+
+
+::: {.qnext}
+One question for many groups. Next: how ANOVA splits the spread to answer it.
 :::
 ::::
 
@@ -66,6 +76,11 @@ $$SS_{\text{between}} = \sum n_g (\bar{x}_g - \bar{x})^2, \qquad SS_{\text{withi
 | $n_g$ | students in that group | 4 |
 | $x$ | one student's score | e.g., 8 |
 :::
+
+
+::: {.qnext}
+The spread splits in two. Next: compare the parts with the F ratio.
+:::
 ::::
 
 <details class="check"><summary>A student scores 9; their group averages 8; everyone averages 7. Split their distance of 2.</summary><div>Between: 8 − 7 = 1. Within: 9 − 8 = 1.</div></details>
@@ -102,6 +117,11 @@ It's signal ÷ noise again. If the method didn't matter, both would be about the
 
 ::: {.qnote}
 **Reminder:** F ≈ 1 means the groups differ about as much as luck would make them. Big F = real differences somewhere.
+:::
+
+
+::: {.qnext}
+The idea works on toy data. Next: a real example.
 :::
 ::::
 
@@ -155,6 +175,11 @@ Signif. codes:
 ::: {.qnote}
 **Reading the ANOVA table:** the `group` row is "between," the `Residuals` row is "within." F is their mean squares divided. Df comes in two numbers: (groups − 1, students − groups).
 :::
+
+
+::: {.qnext}
+Groups differ. Next: how much do they explain?
+:::
 ::::
 
 <details class="check"><summary>An ANOVA compares 4 groups of 150 students. What are the two degrees of freedom?</summary><div>4 − 1 = 3, and 600 − 4 = 596.</div></details>
@@ -184,6 +209,11 @@ $$\eta^2 = \frac{SS_{\text{between}}}{SS_{\text{total}}}$$
 
 ::: {.qstep}
 So about 6% of why students differ in willingness is about which group they're in; the rest is everything else about them. Rough guide: .01 small, .06 medium, .14 large.
+:::
+
+
+::: {.qnext}
+Something differs, but what? Next: find which groups.
 :::
 ::::
 
@@ -235,6 +265,11 @@ CRMHL, first-gen-control, continuing-gen      1.157     0
 ::: {.qnote}
 **Planned contrasts** are the alternative when you decided your comparisons **in advance** (like "CRMHL groups vs control groups"). Fewer tests, more power.
 :::
+
+
+::: {.qnext}
+We found them. Next: check the assumptions.
+:::
 ::::
 
 <details class="check"><summary>A Tukey interval for one pair runs from −0.12 to 0.66. Is that pair significantly different?</summary><div>No: the interval includes 0.</div></details>
@@ -257,6 +292,11 @@ CRMHL, first-gen-control, continuing-gen      1.157     0
 ::: {.qnote}
 **When they fail:** very unequal spreads → **Welch's ANOVA**, `oneway.test()`. Strong skew in small groups → **Kruskal–Wallis**, `kruskal.test()`, which uses ranks.
 :::
+
+
+::: {.qnext}
+Last page: ANOVA turns out to be regression in disguise.
+:::
 ::::
 
 <details class="check"><summary>Group SDs are 0.8, 1.0 and 2.1. Which test?</summary><div>Welch's ANOVA: the largest SD is more than twice the smallest.</div></details>
@@ -274,6 +314,13 @@ With more groups, ANOVA is a regression with **one dummy variable per group** (e
 
 ::: {.qnote}
 **Big picture:** t-tests, ANOVA and regression are one family: the **general linear model**. Learn regression and you've learned them all.
+:::
+
+
+::: {.qnext}
+Next chapter: if ANOVA is regression, let's learn regression itself. Chapter 14 is the heart of the book.
+
+[Go to Chapter 14 →](14-regression.html)
 :::
 ::::
 
