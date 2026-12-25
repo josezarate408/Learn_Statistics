@@ -23,6 +23,7 @@ Chapter 10 tested means. Many outcomes are categories instead (sought help: yes 
 :::
 
 
+
 ::: {.qproblem}
 Lower stigma is good, but **did the program change what students actually did: did more of them seek help from a counselor?** That's a yes/no outcome, so we work with counts.
 :::
@@ -41,6 +42,15 @@ District records say about **25%** of students seek help from a counselor each y
 ![](figures/ch11-p1-1.png)
 
 
+:::
+
+::: {.qwhy}
+**Why a one-proportion test here?**
+
+- ✔ The outcome is **yes or no** (sought help), so we're working with a **percentage**.
+- ✔ We compare **one group** against a **known benchmark** (25%).
+
+**Why not a t-test?** A t-test compares averages of scores. Yes/no answers are counts, so we test the percentage.
 :::
 
 ::: {.qstep}
@@ -102,6 +112,13 @@ Did more students seek help in CRMHL schools? <span class="k-odds">110 of 283</s
 ![](figures/ch11-p2-1.png)
 
 
+:::
+
+::: {.qwhy}
+**Why a two-proportion test here?**
+
+- ✔ The outcome is **yes or no**.
+- ✔ There are **two separate groups**, and we compare their **percentages**.
 :::
 
 ::: {.qstep}
@@ -179,7 +196,7 @@ $$\chi^2 = \sum \frac{(O - E)^2}{E}$$
 :::
 
 ::: {.qstep}
-**Small χ² (chi-square)**: the bag matches the promise. **Big χ² (chi-square)**: it doesn't. The p-value tells you how often luck gives a χ² this big. Here 2.5 is small (*p* = .29), so this bag could easily be a fair one.
+**Small χ² (chi-square)**: the bag matches the promise. **Big χ² (chi-square)**: it doesn't. The p-value tells you how often luck gives a χ² (chi-square) this big. Here 2.5 is small (*p* = .29), so this bag could easily be a fair one.
 :::
 
 ::: {.qnote}
@@ -210,6 +227,13 @@ Does our sample's mix of home languages match the district's? The district says 
 ![](figures/ch11-p4-1.png)
 
 
+:::
+
+::: {.qwhy}
+**Why a goodness-of-fit test here?**
+
+- ✔ **One** categorical variable (home language) with **several categories**.
+- ✔ We compare it with a **known mix** (the district's percentages).
 :::
 
 ::: {.qstep}
@@ -268,6 +292,14 @@ Is **condition** related to **seeking help**? Make a table of counts:
 |---|---|---|
 | **Control** | 212 | 69 |
 | **CRMHL** | 173 | 110 |
+:::
+
+::: {.qwhy}
+**Why a chi-square test of independence here?**
+
+- ✔ **Two categorical variables** (condition and sought help).
+- ✔ We ask whether they're **related**: does knowing one tell you about the other?
+- ✔ Every **expected count is at least 5** (otherwise use Fisher's exact test, Page 8).
 :::
 
 ::: {.qstep}
@@ -402,7 +434,7 @@ Last page: when χ² (chi-square) works, and what to use when it doesn't.
 :::
 ::::
 
-<details class="check"><summary>Two studies have the same percentages, but one has 10 times more students. Which has the bigger χ²? The bigger V?</summary><div>The bigger study has the bigger χ². V is about the same in both.</div></details>
+<details class="check"><summary>Two studies have the same percentages, but one has 10 times more students. Which has the bigger χ² (chi-square)? The bigger V?</summary><div>The bigger study has the bigger χ². V is about the same in both.</div></details>
 
 ## Page 8: Check the assumptions
 

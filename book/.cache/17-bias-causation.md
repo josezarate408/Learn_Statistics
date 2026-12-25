@@ -20,6 +20,7 @@ Chapters 10–16 found relationships. Now the big question: when does a relation
 :::
 
 
+
 ::: {.qproblem}
 **Can we say the CRMHL program *caused* lower stigma, rather than just going along with it?**
 :::
@@ -192,6 +193,14 @@ With randomization, the simple difference estimates the causal effect: CRMHL low
 
 
 Similar estimate, **narrower** interval.
+:::
+
+::: {.qwhy}
+**Why ANCOVA here?**
+
+- ✔ A **number** outcome compared between **groups**.
+- ✔ We also have a **before** score (covariate) that predicts the outcome.
+- ✔ Including it **removes noise**, so the program effect is estimated more precisely.
 :::
 
 ::: {.qformula}

@@ -23,6 +23,7 @@ Chapter 11 tested categories. Back to numbers: Chapter 12 covers the three t-tes
 :::
 
 
+
 ::: {.qproblem}
 **Did the program change students?** We'll check three ways, each with the right t-test: compare to a benchmark, compare the same students before and after, and compare CRMHL with control.
 :::
@@ -58,6 +59,16 @@ Ask one question about your design, and it tells you which test to use:
 </g></svg>
 :::
 
+::: {.qwhy}
+**Why a t-test at all?**
+
+- ✔ The outcome is a **number** (sleep hours, knowledge score, willingness 1–7).
+- ✔ We're comparing **averages**.
+- ✔ There are at most **two** groups or **two** time points.
+
+With three or more groups, use ANOVA (Ch 13); with a yes/no outcome, chi-square (Ch 11).
+:::
+
 ::: {.qstep}
 All three compute the same thing: *t* (the t-test value) = difference ÷ standard error of that difference. They differ only in **which** difference, and **how** its noise is measured.
 :::
@@ -86,6 +97,13 @@ Experts recommend about **9 hours** of sleep for teenagers. Our students average
 ![](figures/ch12-p2-1.png)
 
 
+:::
+
+::: {.qwhy}
+**Why a one-sample t-test here?**
+
+- ✔ **One group** of students.
+- ✔ Compared with a **fixed number** (9 hours) that comes from outside the data.
 :::
 
 ::: {.qstep}
@@ -149,6 +167,15 @@ Each line is one student's knowledge score **before** and **after** the program 
 
 :::
 
+::: {.qwhy}
+**Why a paired t-test here?**
+
+- ✔ The **same students** were measured **twice** (before and after).
+- ✔ Their two scores are linked, so we analyze each student's **change**.
+
+**Why not the independent t-test?** It would treat before and after as different people, wasting the pairing and adding noise.
+:::
+
 ::: {.qstep}
 Because it's the **same** students, compare each student with **themselves**: work out each one's change, then test whether the average change is 0. Like weighing yourself before and after a vacation: what matters is **your** change.
 :::
@@ -210,6 +237,14 @@ Willingness to seek help (1–7) in each condition. Dots are students, the box s
 ![](figures/ch12-p4-1.png)
 
 
+:::
+
+::: {.qwhy}
+**Why an independent-samples (Welch) t-test here?**
+
+- ✔ **Two separate groups** of students (CRMHL and control).
+- ✔ A **number** outcome (willingness 1–7).
+- ✔ **Welch's** version doesn't assume the groups have equal spreads, so it's the safe default.
 :::
 
 ::: {.qstep}
@@ -356,6 +391,13 @@ Counselor visits are **very** skewed: most students had 0, a few had 15 or more.
 ![](figures/ch12-p7-1.png)
 
 
+:::
+
+::: {.qwhy}
+**Why a rank-based test (Wilcoxon) here?**
+
+- ✔ The outcome is **very skewed** with extreme values, so averages can mislead.
+- ✔ Ranks keep a few students with many visits from dominating.
 :::
 
 ::: {.qstep}

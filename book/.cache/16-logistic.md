@@ -25,6 +25,7 @@ Chapter 15 finished the models for scores. Now the outcome is yes or no: did the
 :::
 
 
+
 ::: {.qproblem}
 **Does the CRMHL program raise the chance that a student actually seeks help, even after accounting for their stigma and family support?** The outcome is yes or no.
 :::
@@ -37,6 +38,15 @@ Chapter 15 finished the models for scores. Now the outcome is yes or no: did the
 :::: {.qpage}
 ::: {.qstep}
 Our outcome is **yes or no**, coded <span class="k-yes">1 = yes</span> and <span class="k-no">0 = no</span>. Here's made-up data: hours of tutoring and whether each student passed. Every dot sits at 0 or 1.
+:::
+
+::: {.qwhy}
+**Why logistic regression here?**
+
+- ✔ The outcome is **yes or no** (sought help).
+- ✔ We want to predict it from **several predictors**, including numbers (stigma).
+
+**Why not ordinary regression?** It could predict impossible chances below 0% or above 100%. **Why not chi-square?** Chi-square can't handle a number predictor or hold other predictors constant.
 :::
 
 ::: {.qstep}

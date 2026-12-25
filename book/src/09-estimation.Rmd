@@ -27,6 +27,7 @@ Chapter 8 described chance. Now we use it to ask how close a sample's answer is 
 :::
 
 
+
 ::: {.qproblem}
 **How much do middle school students like ours really sleep?** We can't measure everyone, so we'll estimate it from a sample and say how sure we are.
 :::
@@ -195,6 +196,16 @@ t.test(survey$sleep_hrs)$conf.int
 ```
 :::
 
+::: {.qwhy}
+**Why a t-based confidence interval here?**
+
+- ✔ We're estimating an **average** of a **number** (hours of sleep).
+- ✔ We estimate the spread from the sample, so we use the *t* (the t-test value) distribution, not the normal.
+
+**Why not something else?** For a **percentage** (yes/no data) we use a proportion interval (Page 7). For a **median**, the bootstrap (Page 8).
+:::
+
+
 ::: {.qformula}
 $$\bar{x} \pm t^{*} \times \frac{s}{\sqrt{n}}$$
 
@@ -291,6 +302,13 @@ prop.test(179, 564, correct = FALSE)$conf.int
 ```
 :::
 
+::: {.qwhy}
+**Why a proportion interval here?**
+
+- ✔ The outcome is **yes or no** (sought help), so the number we estimate is a **percentage**, not an average of scores.
+:::
+
+
 ::: {.qformula}
 $$\hat{p} \pm 1.96 \sqrt{\frac{\hat{p}(1 - \hat{p})}{n}}$$
 
@@ -346,6 +364,13 @@ No formula for a median's CI (confidence interval)? **Resample** your own data t
 boot_medians <- replicate(5000, median(sample(survey$counselor_visits, replace = TRUE)))
 quantile(boot_medians, c(0.025, 0.975))
 ```
+:::
+
+::: {.qwhy}
+**Why the bootstrap here?**
+
+- ✔ We want an interval for a **median**, which has no simple formula.
+- ✔ The data (counselor visits) are **very skewed**, so formulas built on bell curves are shaky.
 :::
 
 ::: {.qstep}

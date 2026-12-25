@@ -21,6 +21,7 @@ Chapter 14 read one predictor at a time. Now: what if the effect of one factor d
 :::
 
 
+
 ::: {.qproblem}
 **Does the CRMHL program work equally well for first-generation students, and do its effects last over time?** Both are "it depends" questions.
 :::
@@ -44,6 +45,14 @@ A tutoring study: students get **tutoring or not**, and they either **started be
 <rect x="105" y="115" width="110" height="55" rx="10" fill="#fff" stroke="#323232" stroke-width="2"/><rect x="215" y="115" width="110" height="55" rx="10" fill="#fff" stroke="#323232" stroke-width="2"/>
 <text x="160" y="88">cell 1</text><text x="270" y="88">cell 2</text><text x="160" y="148">cell 3</text><text x="270" y="148">cell 4</text>
 </g></svg>
+:::
+
+::: {.qwhy}
+**Why a factorial (two-way) ANOVA here?**
+
+- ✔ A **number** outcome.
+- ✔ **Two grouping factors** at once (tutoring, starting point).
+- ✔ We want to know whether one factor's effect **depends on** the other (an interaction), which two separate tests can't tell you.
 :::
 
 ::: {.qstep}
@@ -233,6 +242,14 @@ Groups were separate people. Next: the same people measured over time.
 :::: {.qpage}
 ::: {.qstep}
 We measured stigma **before**, **after** and **6 months later** for the same 520 students. Using each person as their own comparison removes the big differences between people, just like the paired t-test.
+:::
+
+::: {.qwhy}
+**Why a repeated-measures (mixed) ANOVA here?**
+
+- ✔ The **same students** measured at **three or more** times.
+- ✔ Plus a **between-group** factor (CRMHL vs control).
+- ✔ The key question is whether the groups **change differently over time**.
 :::
 
 ::: {.qstep}

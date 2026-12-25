@@ -23,6 +23,7 @@ Chapter 20 modeled the structure. Now the data's flaws: missing answers and impe
 :::
 
 
+
 ::: {.qproblem}
 **Can we trust the program effect, given that some students skipped questions and stigma is measured with an imperfect scale?**
 :::
@@ -173,6 +174,13 @@ Fill each hole with a **plausible** value (using the other variables), **several
 
 :::
 
+::: {.qwhy}
+**Why multiple imputation here?**
+
+- ✔ Some answers are **missing**, and the reason is linked to things we **measured** (MAR).
+- ✔ Dropping incomplete students or filling in the average would bias results or overstate certainty.
+:::
+
 ::: {.qstep}
 The spread **between** the 20 answers captures our uncertainty about the missing values, so standard errors stay honest. Here the program effect on willingness is 0.63 (SE (standard error) 0.11) after imputation.
 :::
@@ -315,6 +323,13 @@ We can't see "stigma" directly; we see four answers. **Factor analysis** treats 
 The orange numbers are **loadings**: how strongly each item reflects the factor.
 :::
 
+::: {.qwhy}
+**Why confirmatory factor analysis (CFA) here?**
+
+- ✔ The thing we care about (stigma) is **hidden**; we only see answers to four items.
+- ✔ We want to check that the items really measure **one** shared thing.
+:::
+
 ::: {.qstep}
 **Fit indices** say whether one factor explains how the items correlate. Ours: CFI = 1.000 (good above .95), RMSEA = 0.000 (good below .06), SRMR = 0.004 (good below .08). The one-factor model fits very well.
 :::
@@ -373,6 +388,13 @@ Last page: put measurement and paths together in SEM.
 <text x="88" y="78" fill="#d64545" font-weight="700">a = −0.43</text><text x="276" y="78" fill="#d64545" font-weight="700">b = −0.91</text>
 <text x="180" y="152" fill="#7a8794">direct c = 0.22</text>
 </g></svg>
+:::
+
+::: {.qwhy}
+**Why SEM here?**
+
+- ✔ We want a **chain** of effects: program → stigma → willingness (mediation).
+- ✔ Stigma is **latent** (measured by items), and SEM handles that and missing data in one model.
 :::
 
 ::: {.qstep}

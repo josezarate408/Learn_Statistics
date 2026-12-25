@@ -24,6 +24,7 @@ Chapter 4 got the data into R. Now we describe it: the middle, the spread, the s
 :::
 
 
+
 ::: {.qproblem}
 A principal asks: **"In one minute, describe our students' sleep, and tell me whether stigma and willingness to seek help are connected."** Each page adds one line to that one-minute summary.
 :::
@@ -342,6 +343,18 @@ The **correlation** *r* (the correlation) summarizes how two numeric variables m
 
 :::
 
+::: {.qwhy}
+**Why a Pearson correlation here?**
+
+- ✔ Both variables are **numbers** (stigma, willingness).
+- ✔ We want **how strongly they move together**, not whether groups differ.
+- ✔ The pattern is roughly a **straight line**.
+
+**Why not something else?** If one variable were a group (CRMHL vs control), we'd compare means with a t-test. If the data were very skewed or ranked, we'd use Spearman (next page).
+
+**Think of it like…** a dance-partner score: are two people moving in step? *r* (the correlation) says how in step, not who leads.
+:::
+
 ::: {.qstep}
 **Sign** = direction (minus: one goes up as the other goes down). **Size** = strength (near 0 = none, near ±1 = a tight line). Stigma and willingness to seek help: *r* (the correlation) = −0.44, a moderate negative relationship.
 :::
@@ -410,6 +423,16 @@ Last page: a sturdier correlation, and how to handle missing values.
 ::: {.qstep}
 **Spearman's correlation** uses **ranks** instead of raw values (1st, 2nd, 3rd…). It's sturdier with skewed data or outliers, and it catches any steady up-or-down pattern, not just straight lines: `cor(x, y, method = "spearman")`.
 :::
+
+::: {.qwhy}
+**Why Spearman instead of Pearson?**
+
+- ✔ The data are **skewed**, have **outliers**, or are **ranks** (1st, 2nd, 3rd).
+- ✔ The pattern goes steadily up or down but **isn't a straight line**.
+
+**Think of it like…** judging a race by finishing places instead of exact times, so one very slow runner can't distort the result.
+:::
+
 
 ::: {.qstep}
 **Missing values** break most summaries. Tell R what to do:

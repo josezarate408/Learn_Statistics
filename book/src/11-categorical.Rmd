@@ -32,6 +32,7 @@ Chapter 10 tested means. Many outcomes are categories instead (sought help: yes 
 :::
 
 
+
 ::: {.qproblem}
 Lower stigma is good, but **did the program change what students actually did: did more of them seek help from a counselor?** That's a yes/no outcome, so we work with counts.
 :::
@@ -54,6 +55,15 @@ ggplot() + geom_col(aes("Our sample", 179 / 564), fill = blue, width = 0.45) +
   scale_y_continuous(labels = function(v) paste0(round(100 * v), "%"), limits = c(0, 0.42)) + scale_x_discrete(expand = expansion(add = c(0.6, 1.3))) +
   labs(x = NULL, y = "Sought help")
 ```
+:::
+
+::: {.qwhy}
+**Why a one-proportion test here?**
+
+- ✔ The outcome is **yes or no** (sought help), so we're working with a **percentage**.
+- ✔ We compare **one group** against a **known benchmark** (25%).
+
+**Why not a t-test?** A t-test compares averages of scores. Yes/no answers are counts, so we test the percentage.
 :::
 
 ::: {.qstep}
@@ -122,6 +132,13 @@ ggplot(r, aes(condition, p, fill = condition)) + geom_col(width = 0.5) + scale_f
   lab(1.3, 0.5, "+14 points", orange) +
   scale_y_continuous(labels = function(v) paste0(round(100 * v), "%"), limits = c(0, 0.56)) + labs(x = NULL, y = "Sought help")
 ```
+:::
+
+::: {.qwhy}
+**Why a two-proportion test here?**
+
+- ✔ The outcome is **yes or no**.
+- ✔ There are **two separate groups**, and we compare their **percentages**.
 :::
 
 ::: {.qstep}
@@ -204,7 +221,7 @@ $$\chi^2 = \sum \frac{(O - E)^2}{E}$$
 :::
 
 ::: {.qstep}
-**Small χ² (chi-square)**: the bag matches the promise. **Big χ² (chi-square)**: it doesn't. The p-value tells you how often luck gives a χ² this big. Here 2.5 is small (*p* = .29), so this bag could easily be a fair one.
+**Small χ² (chi-square)**: the bag matches the promise. **Big χ² (chi-square)**: it doesn't. The p-value tells you how often luck gives a χ² (chi-square) this big. Here 2.5 is small (*p* = .29), so this bag could easily be a fair one.
 :::
 
 ::: {.qnote}
@@ -237,6 +254,13 @@ ggplot(gd, aes(lang, n, fill = type)) + geom_col(position = position_dodge(0.75)
   scale_fill_manual(values = c(expected = grey, saw = orange), name = NULL) + labs(x = NULL, y = "Students") +
   theme(legend.position = "top", axis.text.x = element_text(size = 11))
 ```
+:::
+
+::: {.qwhy}
+**Why a goodness-of-fit test here?**
+
+- ✔ **One** categorical variable (home language) with **several categories**.
+- ✔ We compare it with a **known mix** (the district's percentages).
 :::
 
 ::: {.qstep}
@@ -295,6 +319,14 @@ Is **condition** related to **seeking help**? Make a table of counts:
 |---|---|---|
 | **Control** | `r tab[1, 1]` | `r tab[1, 2]` |
 | **CRMHL** | `r tab[2, 1]` | `r tab[2, 2]` |
+:::
+
+::: {.qwhy}
+**Why a chi-square test of independence here?**
+
+- ✔ **Two categorical variables** (condition and sought help).
+- ✔ We ask whether they're **related**: does knowing one tell you about the other?
+- ✔ Every **expected count is at least 5** (otherwise use Fisher's exact test, Page 8).
 :::
 
 ::: {.qstep}
@@ -436,7 +468,7 @@ Last page: when χ² (chi-square) works, and what to use when it doesn't.
 :::
 ::::
 
-<details class="check"><summary>Two studies have the same percentages, but one has 10 times more students. Which has the bigger χ²? The bigger V?</summary><div>The bigger study has the bigger χ². V is about the same in both.</div></details>
+<details class="check"><summary>Two studies have the same percentages, but one has 10 times more students. Which has the bigger χ² (chi-square)? The bigger V?</summary><div>The bigger study has the bigger χ². V is about the same in both.</div></details>
 
 ## Page 8: Check the assumptions
 

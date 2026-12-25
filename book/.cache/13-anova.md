@@ -23,6 +23,7 @@ Chapter 12 compared two groups. Now we compare three or more with one test: ANOV
 :::
 
 
+
 ::: {.qproblem}
 **Does willingness to seek help differ across four groups: control or CRMHL, crossed with first-generation or continuing-generation?** ANOVA answers it with one test.
 :::
@@ -41,6 +42,14 @@ Three study methods, four students each, one quiz:
 ![](figures/ch13-p1-1.png)
 
 
+:::
+
+::: {.qwhy}
+**Why ANOVA here?**
+
+- ✔ The outcome is a **number** (quiz score; later, willingness).
+- ✔ There are **three or more groups**.
+- ✔ We want **one** test of "do any groups differ?" instead of many t-tests that pile up false alarms.
 :::
 
 ::: {.qstep}
@@ -274,6 +283,13 @@ A big F is a **smoke alarm**: there's smoke somewhere in the house. **Post hoc t
 ![](figures/ch13-p6-1.png)
 
 
+:::
+
+::: {.qwhy}
+**Why Tukey's HSD here?**
+
+- ✔ ANOVA said **something** differs, and now we compare **every pair**.
+- ✔ Tukey keeps the false-alarm rate at 5% across all those comparisons.
 :::
 
 ::: {.qstep}

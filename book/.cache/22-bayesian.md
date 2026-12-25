@@ -18,6 +18,7 @@ Chapter 21 finished the frequentist toolkit. The final chapter shows another way
 :::
 
 
+
 ::: {.qproblem}
 **How sure can we be that the CRMHL program raises help-seeking, stated as a direct probability?**
 :::
@@ -153,6 +154,15 @@ Warning: Removed 2 rows containing missing values
 ![](figures/ch22-p3-1.png)
 
 
+:::
+
+::: {.qwhy}
+**Why a Bayesian analysis here?**
+
+- ✔ We want a **direct probability**: "how likely is it that CRMHL students seek help more often?"
+- ✔ We want to state how **big** the difference probably is, with a credible interval.
+
+**Why not a p-value?** A p-value only tells us how surprising the data would be if nothing were going on, not how likely the effect is.
 :::
 
 ::: {.qstep}

@@ -19,6 +19,7 @@ Chapter 18 warned about flexible analyses. Now a sturdy, assumption-light toolki
 :::
 
 
+
 ::: {.qproblem}
 **Is the program's effect solid even if we drop formula assumptions?** We'll recheck it by resampling.
 :::
@@ -39,6 +40,13 @@ You can't repeat your study, so **pretend your sample is the population** and dr
 
 
 <span class="k-yes">Orange</span> = picked more than once.
+:::
+
+::: {.qwhy}
+**Why the bootstrap here?**
+
+- ✔ We want an interval for a statistic with **no simple formula** (like a median), or
+- ✔ we don't trust the formula's assumptions (skewed data).
 :::
 
 ::: {.qstep}
@@ -146,13 +154,20 @@ The bootstrap shows uncertainty. Next: shuffling labels tests 'no effect.'
 :::
 ::::
 
-<details class="check"><summary>A bootstrap CI for a difference runs from −0.54 to −0.31. Is the difference significant?</summary><div>Yes: the interval doesn't include 0.</div></details>
+<details class="check"><summary>A bootstrap CI (confidence interval) for a difference runs from −0.54 to −0.31. Is the difference significant?</summary><div>Yes: the interval doesn't include 0.</div></details>
 
 ## Page 4: Permutation tests: shuffle the labels
 
 :::: {.qpage}
 ::: {.qstep}
 If the program did nothing, the condition labels are meaningless. **Shuffle them**, recompute the difference, repeat 5,000 times. That's what "no effect" looks like. (You saw this in Chapter 10.)
+:::
+
+::: {.qwhy}
+**Why a permutation test here?**
+
+- ✔ We test "no effect" **without** assuming a bell curve.
+- ✔ The design randomly assigned conditions, so shuffling the labels mimics the study itself.
 :::
 
 ::: {.qstep}

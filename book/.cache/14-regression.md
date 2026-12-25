@@ -26,6 +26,7 @@ Chapter 13 hinted that ANOVA is regression in disguise. Now we learn regression 
 :::
 
 
+
 ::: {.qproblem}
 **How much does stigma predict willingness to seek help, and does the program still matter once we account for stigma and family support?**
 :::
@@ -130,6 +131,15 @@ We have the line. Next: read what its slope means, one point at a time.
 For all 535 students, R finds the line: **predicted willingness = 6.86 + (−0.79 × stigma)**. The **slope** is **−0.79**.
 :::
 
+::: {.qwhy}
+**Why regression here?**
+
+- ✔ The predictor (stigma) is a **number**, not a group.
+- ✔ We want **how much** the outcome changes for each 1-point increase, and to **predict**.
+
+**Why not a correlation?** *r* (the correlation) says how strongly two numbers move together. Regression adds the size of the change in real units and lets you add more predictors.
+:::
+
 ::: {.qformula}
 $$\hat{y} = b_0 + b_1 x$$
 
@@ -230,6 +240,13 @@ One predictor so far. Next: add more and compare like with like.
 :::: {.qpage}
 ::: {.qstep}
 Add family support and condition: **multiple regression**. Now each slope compares students who are **alike on everything else** in the model. Like comparing apples with apples.
+:::
+
+::: {.qwhy}
+**Why multiple regression here?**
+
+- ✔ **Several** predictors at once, mixing numbers and groups.
+- ✔ We want each predictor's effect **holding the others constant** (comparing like with like).
 :::
 
 ::: {.qstep}
