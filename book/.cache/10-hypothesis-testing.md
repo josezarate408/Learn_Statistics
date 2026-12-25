@@ -1,195 +1,259 @@
 
 
-At the end of the year, students in schools that got the mental health program reported stigma scores about 0.42 points lower than students in comparison schools. Is that a real effect of the program? Or could ordinary chance produce a gap that big even if the program did nothing? Any two groups of students will differ a little, after all.
+At the end of the year, students in schools with the mental health program reported stigma about 0.42 points lower than students in comparison schools. Is that a **real** effect, or could ordinary luck produce a gap that big even if the program did nothing? **Hypothesis testing** answers that question, and its key number, the **p-value**, is in nearly every research paper. This chapter explains it in eight illustrated pages.
 
-**Hypothesis testing** is the most widely used way of answering that question. Its key number, the **p-value**, appears in nearly every research paper. It is also the most misunderstood number in science, so this chapter goes slowly and shows you exactly what it does and doesn't mean.
-
-## The logic: proof by surprise
-
-Hypothesis testing works like a courtroom. The defendant is presumed innocent, and the prosecution has to show the evidence would be very surprising if they were innocent.
-
-1. **Assume nothing is going on.** This is the **null hypothesis**, written $H_0$: the program has no effect, so the two groups' true average stigma is the same, $\mu_{\text{CRMHL}} = \mu_{\text{control}}$.
-2. State what you suspect instead, the **alternative hypothesis** $H_1$: the averages differ, $\mu_{\text{CRMHL}} \neq \mu_{\text{control}}$.
-3. Measure how far your data are from what $H_0$ predicts, using a **test statistic**.
-4. Ask: **if $H_0$ were true, how often would chance alone produce data at least this extreme?** That probability is the **p-value**.
-5. If the p-value is small, the data would be surprising in a no-effect world, so you have evidence against $H_0$.
-
-::: {.box .analogy}
-"Innocent until proven guilty." The null hypothesis is the presumption of innocence. A small p-value is like evidence that would be very hard to explain if the defendant were innocent. A large p-value doesn't prove innocence; it means the evidence isn't strong enough to convict.
+::: {.qnote}
+**The whole chapter in one breath:** a p-value asks, "**If nothing were going on, how often would luck alone give a result this big?**" Small p = luck is a poor explanation. Always pair it with **how big** the effect is.
 :::
 
-::: {.box .worked}
-**Problem.** A friend claims a coin is fair. You flip it 10 times and get 9 heads. Walk through the logic of a hypothesis test.
+## Page 1: The question, and the courtroom
 
-1. **Null hypothesis** $H_0$: the coin is fair ($p = 0.5$).
-2. If $H_0$ were true, how surprising is 9 or more heads (or 9 or more tails)? $P = 2 \times (10 + 1)/1024 = 22/1024 = 0.021$.
-3. That's rare under $H_0$, so it counts as evidence **against** it.
-
+:::: {.qpage}
+::: {.qstep}
+Two groups of students, two averages. <span class="k-odds">CRMHL schools</span> averaged 2.44 on stigma; <span class="k-no">control schools</span> averaged 2.86. The gap is **0.42 points**.
 
 
-```{.r}
-binom.test(9, 10, p = 0.5)$p.value
+
+![](figures/ch10-p1-1.png)
+
+
+:::
+
+::: {.qstep}
+But any two groups differ a little just by luck: which students happened to be in each one. So the question is: **is 0.42 bigger than luck?**
+:::
+
+::: {.qstep}
+Hypothesis testing works like a **courtroom**. Start by assuming innocence: the <span class="k-no">null hypothesis</span> (H~0~) says the program does **nothing**. Then ask how surprising the evidence would be if that were true. Very surprising evidence → reject "innocent."
+:::
+
+::: {.qnote}
+**Remember:** a big p-value doesn't prove innocence (no effect). It means the evidence isn't strong enough to convict.
+:::
+::::
+
+<details class="check"><summary>What does the null hypothesis say for the CRMHL study?</summary><div>That the program has no effect: the two groups' true average stigma is the same.</div></details>
+
+## Page 2: Signal over noise
+
+:::: {.qpage}
+::: {.qstep}
+Picture hearing a friend at a loud concert. What matters isn't how loud your friend is, but how loud they are **compared with the crowd**.
+:::
+
+::: {.qstep}
+The <span class="k-yes">signal</span> is the gap we found (0.42). The <span class="k-no">noise</span> is the **standard error**: how much a gap would wobble from sample to sample by luck alone (0.058).
+
+
+
+![](figures/ch10-p2-1.png)
+
+
+:::
+
+::: {.qstep}
+Divide one by the other and you get the **test statistic**: *t* = 0.42 ÷ 0.058 = **7.2**. The gap is about 7 times bigger than the noise. That's a loud, clear voice.
+:::
+
+::: {.qnote}
+**Reminder:** test statistic = signal ÷ noise. Most tests in this book (*t*, *z*, *F*, χ²) have this same shape.
+:::
+::::
+
+<details class="check"><summary>Two studies find the same 0.4-point gap. Study A has SE 0.2, study B has SE 0.05. Which gives stronger evidence?</summary><div>Study B: t = 0.4 ÷ 0.05 = 8, versus 2 for study A. Same signal, much less noise.</div></details>
+
+## Page 3: Where the p-value comes from
+
+:::: {.qpage}
+::: {.qstep}
+If the program did **nothing**, the "CRMHL" and "control" labels would be meaningless. So **shuffle the labels** at random and recompute the gap. That's one gap that pure luck produced.
+:::
+
+::: {.qstep}
+Do it thousands of times. The grey pile shows every gap luck produced. The <span class="k-yes">real gap</span> is way out on its own:
+
+
+
+```{.output .warn}
+Warning: Removed 2 rows containing missing values
+(`geom_bar()`).
 ```
+
+
+
+![](figures/ch10-p3-1.png)
+
+
+:::
+
+::: {.qstep}
+The **p-value** is the share of luck-gaps at least as big as the real one. Here: **none of 3,000**. So if the program did nothing, a gap this big would almost never happen.
+:::
+
+::: {.qnote}
+**The p-value in one sentence:** how often pure luck would match or beat your result, **if nothing were going on**.
+:::
+::::
+
+<details class="check"><summary>You shuffle 1,000 times and 40 shuffled gaps are at least as big as yours. What's the p-value?</summary><div>40 ÷ 1,000 = 0.04.</div></details>
+
+## Page 4: The t-test does it with math
+
+:::: {.qpage}
+::: {.qstep}
+Statisticians worked out what that pile of luck-gaps looks like without shuffling: a **t distribution**. `t.test()` uses it to give the same answer in one line:
 
 
 
 ```{.output}
-[1] 0.02148438
+
+	Welch Two Sample t-test
+
+data:  stigma_post by condition
+t = 7.2391, df = 561.99, p-value = 1.492e-12
+alternative hypothesis: true difference in means between group control and group CRMHL is not equal to 0
+95 percent confidence interval:
+ 0.3076314 0.5367343
+sample estimates:
+mean in group control   mean in group CRMHL 
+             2.863879              2.441696 
 ```
 
 
-
-**The code:**
-
-`binom.test(9, 10, p = 0.5)` asks how surprising 9 out of 10 is if the true chance is 0.5; `$p.value` shows just the p-value.
-
-
-**Answer:** p ≈ 0.021. We don't prove the coin is unfair; we say results this extreme would be surprising if it were fair.
 :::
 
-## The test statistic: signal over noise
+::: {.qstep}
+Read the three key lines:
 
-Most test statistics have the same shape:
-
-::: {.box .analogy}
-Think of trying to hear a friend at a loud concert. What matters isn't how loud your friend is, but how loud they are **compared with the crowd**. A test statistic is your friend's voice (the difference you found) divided by the crowd noise (the standard error).
-
-**Remember:** test statistic = signal ÷ noise. Big ratio, clear message.
+- **t = 7.24**: signal ÷ noise. It's positive only because R subtracted control − CRMHL (control is listed first). Say the direction in words.
+- **p-value = 0**: tiny. Write it as *p* < .001.
+- **95% CI 0.31 to 0.54**: the range of believable gaps. It doesn't include 0.
 :::
 
-$$\text{test statistic} = \frac{\text{what you found} - \text{what } H_0 \text{ predicts}}{\text{standard error}} = \frac{\text{signal}}{\text{noise}}$$
+::: {.qnote}
+**Why is t positive if CRMHL is lower?** R subtracts in the order it lists the groups. The sign tells you the order, not the finding.
+:::
+::::
 
-The difference between the groups is the **signal**; the standard error (Chapter 9) is the **noise**, how much the difference would bounce around by chance. A difference of 0.42 points means nothing on its own. Is it big relative to the noise?
+<details class="check"><summary>A t-test prints t = −2.4. What can you say about direction without looking at the means?</summary><div>Only that the second group listed has the higher mean. Check which group R listed first, then say the direction in words.</div></details>
 
+## Page 5: Drawing the line at 0.05
 
+:::: {.qpage}
+::: {.qstep}
+To make a yes/no call, pick a cutoff **before** seeing the data: the significance level **α**, usually **0.05**.
 
-```{.r}
-m <- tapply(survey$stigma_post, survey$condition, mean, na.rm = TRUE)
-s <- tapply(survey$stigma_post, survey$condition, sd, na.rm = TRUE)
-n <- tapply(!is.na(survey$stigma_post), survey$condition, sum)
-diff <- m["CRMHL"] - m["control"]
-se <- sqrt(s["CRMHL"]^2 / n["CRMHL"] + s["control"]^2 / n["control"])
-c(difference = unname(diff), SE = unname(se), t = unname(diff / se))
-```
-
-
-
-```{.output}
- difference          SE           t 
--0.42218289  0.05831982 -7.23909801 
-```
-
-
-
-::: {.box .code}
-Here's what each part does:
-
-- `tapply(x, group, mean, na.rm = TRUE)` averages `x` separately for each group, so `m` holds two means: control and CRMHL. The next line does the same for SDs (`s`).
-- `n` counts students with a score in each group: `!is.na()` is TRUE for answered, and `sum` counts the TRUEs.
-- `m["CRMHL"]` picks one group's value by name. `diff` is the difference in means (the signal).
-- `se` is the standard error of that difference, √(s₁²/n₁ + s₂²/n₂) (the noise).
-- The last line prints the difference, the SE and t = signal ÷ noise. `unname()` drops the leftover "CRMHL" labels so the output is tidy.
+- p < 0.05 → **statistically significant**: reject "no effect."
+- p ≥ 0.05 → not significant: the data are consistent with no effect (but don't prove it).
 :::
 
+::: {.qstep}
+Here's why α is the false-alarm rate. These are p-values from 3,000 fake studies where **nothing** was going on. They're spread evenly, so about <span class="k-yes">5%</span> land under 0.05 by luck:
 
-The difference is more than **seven standard errors** away from zero. That's a strong signal.
 
-::: {.box .worked}
-**Problem.** Two study methods: method A scores 7, 8, 6, 9, 8 (mean 7.6) and method B scores 5, 6, 5, 7, 6 (mean 5.8). Compute the signal, the noise and their ratio.
 
-1. **Signal**: difference in means $= 7.6 - 5.8 = 1.8$.
-2. **Noise**: variances are 1.3 (A) and 0.7 (B). Pooled variance $= (1.3 + 0.7)/2 = 1.0$. SE of the difference $= \sqrt{1.0 \times (1/5 + 1/5)} = \sqrt{0.4} = 0.632$.
-3. **Ratio**: $t = 1.8/0.632 = 2.85$.
+![](figures/ch10-p5-1.png)
 
-**Answer:** $t = 2.85$: the difference is almost 3 times bigger than the noise we'd expect.
+
 :::
 
-## Where the p-value comes from: shuffling
-
-To turn the test statistic into a p-value, we need to know what differences chance alone produces when $H_0$ is true. The most intuitive way to find out is a **permutation test**.
-
-::: {.box .analogy}
-It's like checking whether a coin is loaded by watching what a fair coin does. Shuffling the group labels shows the differences you'd see if the program did nothing at all. If your real difference sits far out beyond almost all the shuffled ones, chance is a poor explanation.
-
-**Remember:** the p-value asks how often pure chance would beat your result.
+::: {.qstep}
+**One tail or two?** A **two-tailed** test watches both doors (the program might lower *or* raise stigma). Use it unless you chose one direction **before** seeing the data. Switching to one-tailed afterward doubles your false alarms.
 :::
 
-If the program truly did nothing, then the "CRMHL" and "control" labels are meaningless: every student would have had the same score whichever group they were in. So let's **shuffle the labels at random**, recompute the difference, and repeat thousands of times. The shuffled differences show what chance alone looks like.
+::: {.qnote}
+**Remember:** report the exact p (like *p* = .022), not just which side of 0.05 it fell. 0.049 and 0.051 are nearly the same evidence.
+:::
+::::
 
+<details class="check"><summary>With α = 0.05, decide: p = 0.022, p = 0.051, p = 0.0004.</summary><div>Significant, not significant, significant. But 0.051 is nearly the same evidence as 0.049, so report exact values.</div></details>
 
+## Page 6: Two ways to be wrong, and power
 
-```{.r}
-d <- survey[!is.na(survey$stigma_post), ]
-obs <- diff(tapply(d$stigma_post, d$condition, mean))
-set.seed(1)
-shuffled <- replicate(5000, diff(tapply(d$stigma_post, sample(d$condition), mean)))
-ggplot(data.frame(shuffled), aes(shuffled)) + geom_histogram(bins = 40, fill = grey, colour = "white") +
-  geom_vline(xintercept = obs, colour = orange, linewidth = 1.4) +
-  labs(x = "Difference in mean stigma (CRMHL − control)", y = "Number of shuffles")
-```
+:::: {.qpage}
+::: {.qstep}
+Think of a **smoke alarm**.
 
-
-
-![5,000 differences after shuffling the condition labels (what chance alone produces). The real difference (orange line) is far outside anything shuffling produced.](figures/ch10-perm-1.png)
-
-
-
-```{.r}
-mean(abs(shuffled) >= abs(obs))   # share of shuffles at least as extreme
-```
-
-
-
-```{.output}
-[1] 0
-```
-
-
-
-::: {.box .code}
-Here's what each part does:
-
-- `d` keeps only students with a post-test score.
-- `obs` is the real difference: `tapply()` gives each group's mean and `diff()` subtracts them.
-- `sample(d$condition)` shuffles the group labels at random. Recomputing the difference with shuffled labels, 5,000 times (`replicate`), shows what chance alone produces.
-- The histogram shows the shuffled differences, with the real one as an orange line.
-- The last line is the p-value: the share of shuffles at least as far from 0 as the real difference (`abs()` ignores the sign).
+| | No real fire | Real fire |
+|---|---|---|
+| **Alarm sounds** | <span class="k-yes">Type I error</span>: false alarm (rate α) | Correct! (power) |
+| **Silent** | Correct | <span class="k-no">Type II error</span>: missed fire |
 :::
 
-
-Not one of the 5,000 shuffles came close to the real difference, so the p-value is less than 1 in 5,000. If the program did nothing, a gap this large would almost never happen by chance.
-
-::: {.box .worked}
-**Problem.** Using the same scores, shuffle the "A"/"B" labels 10,000 times. How often is the shuffled difference at least as big as 1.8?
+::: {.qstep}
+**Power** is the chance of catching an effect that's really there. Aim for at least 80%. Power grows with **bigger effects** and **more students**:
 
 
 
-```{.r}
-sc <- c(7, 8, 6, 9, 8, 5, 6, 5, 7, 6); grp <- rep(c("A", "B"), each = 5)
-set.seed(10)
-sh <- replicate(10000, { g <- sample(grp); mean(sc[g == "A"]) - mean(sc[g == "B"]) })
-mean(abs(sh) >= 1.8)
-```
+![](figures/ch10-p6-1.png)
 
 
-
-```{.output}
-[1] 0.008
-```
-
-
-
-**The code:**
-
-Each repetition shuffles the labels (`sample(grp)`) and recomputes mean A − mean B. The last line is the share at least as extreme as 1.8.
-
-
-**Answer:** Fewer than 1 in 100 shuffles (p ≈ 0.008). If method didn't matter, a gap of 1.8 would be very unusual.
 :::
 
-### The usual way: the t-test
+::: {.qstep}
+Small studies miss real effects, and when they *do* hit significance they tend to **exaggerate**. So plan the sample size **before** collecting data with `power.t.test()`. For a medium effect (0.5 SD) you need about **64 students per group**.
+:::
+::::
 
-Statisticians worked out mathematically what that shuffled distribution looks like: under $H_0$ (and some assumptions), the test statistic follows a **t distribution** (Chapter 9). The p-value is the area in the tails beyond your result. `t.test()` does it all:
+<details class="check"><summary>A study has 30% power. What does that mean?</summary><div>If the effect is real, the study will detect it only 30% of the time: it misses it 7 times out of 10.</div></details>
+
+## Page 7: Running many tests
+
+:::: {.qpage}
+::: {.qstep}
+α = 0.05 protects **one** test. Run many and false alarms pile up, like buying lots of lottery tickets:
+
+
+
+![](figures/ch10-p7-1.png)
+
+
+:::
+
+::: {.qstep}
+The fix is to **adjust** the p-values with `p.adjust()`:
+
+- **Holm**: strict and simple. A good default.
+- **False discovery rate (BH)**: gentler, for exploring many outcomes.
+:::
+::::
+
+<details class="check"><summary>You test 10 outcomes where nothing is going on. What's the chance of at least one "significant" result?</summary><div>1 − 0.95¹⁰ = 0.40, a 40% chance.</div></details>
+
+## Page 8: How big? And what a p-value is NOT
+
+:::: {.qpage}
+::: {.qstep}
+A p-value says **whether** there's an effect, not **how big**. With huge samples, tiny useless gaps become "significant." So always report an **effect size**. **Cohen's *d*** is the gap in standard-deviation units: here *d* = 0.61.
+
+
+
+![](figures/ch10-p8-1.png)
+
+
+
+Rough guide: 0.2 small, 0.5 medium, 0.8 large. The two groups still **overlap a lot**.
+:::
+
+::: {.qstep}
+A p-value is **not**:
+
+- the chance the null hypothesis is true;
+- the chance your result is a fluke;
+- the chance it will replicate;
+- a measure of how big or important the effect is.
+
+And p > 0.05 does **not** prove "no effect."
+:::
+
+::: {.qstep}
+A **confidence interval** shows both answers at once: is 0 inside it (the test), and how big the effect could be (the size). Lead with it.
+:::
+::::
+
+<details class="check"><summary>A news story says p = 0.03 means "only a 3% chance the result is due to chance." What's wrong?</summary><div>The p-value is the chance of data this extreme <b>if</b> nothing were going on, not the chance that nothing is going on.</div></details>
+
+## Do it in R
 
 
 
@@ -215,341 +279,6 @@ mean in group control   mean in group CRMHL
 
 
 
-::: {.box .code}
-`t.test(outcome ~ group, data = ...)` compares the outcome between the two groups. Read `~` as "by": stigma by condition. The output shows t, the degrees of freedom, the p-value, a 95% CI for the difference and each group's mean.
-:::
-
-
-Read the output: $t = 7.24$ (R puts control first, so its sign is positive here), $df \approx 562$, and the p-value is tiny ($1.5 \times 10^{-12}$). The 95% confidence interval for the difference runs from about 0.31 to 0.54 points. In a paper you'd write: *t*(562) = 7.24, *p* < .001.
-
-::: {.box .story}
-
-
-**Meet Maria and Jay.** Maria's school got the CRMHL program; Jay's school is a control school. The typical CRMHL student's stigma score is 2.44 and the typical control student's is 2.86: the CRMHL group is 0.42 points **lower** on the 1–5 scale.
-
-**Why is the CRMHL group lower?** The program teaches students about mental health, which is meant to reduce negative beliefs. Because schools were **randomly** assigned, the program is the best explanation for the gap, so here we can say the program **lowered** stigma.
-
-**Why is *t* positive if CRMHL is lower?** R subtracted in the order it lists the groups: control − CRMHL. Control is higher, so the difference (and *t*) comes out positive. The sign shows the subtraction order; say the direction in words.
-
-**What *t* = 7.24 means:** the gap between the groups is about 7 times bigger than the gap you'd expect from the luck of which students happened to be sampled. Like hearing a friend's voice clearly over the noise of a crowd.
-
-**Careful:** this compares **averages**. Some control students have lower stigma than some CRMHL students, so Jay could still have lower stigma than Maria.
-
-**In plain words:** on average, students in CRMHL schools ended the program with less stigma than students in control schools, and the gap is far too big to be luck.
-:::
-
-::: {.box .worked}
-**Problem.** Run the t-test on the same scores and compare with the hand calculation and the shuffle.
-
-
-
-```{.r}
-t.test(c(7, 8, 6, 9, 8), c(5, 6, 5, 7, 6), var.equal = TRUE)
-```
-
-
-
-```{.output}
-
-	Two Sample t-test
-
-data:  c(7, 8, 6, 9, 8) and c(5, 6, 5, 7, 6)
-t = 2.846, df = 8, p-value = 0.02161
-alternative hypothesis: true difference in means is not equal to 0
-95 percent confidence interval:
- 0.3415549 3.2584451
-sample estimates:
-mean of x mean of y 
-      7.6       5.8 
-```
-
-
-
-**The code:**
-
-Two vectors give a two-group t-test; `var.equal = TRUE` uses the classic pooled-variance version, matching the hand calculation.
-
-
-1. $t = 2.85$, matching the hand calculation, with $df = 5 + 5 - 2 = 8$.
-2. $p = 0.022$. The shuffle gave 0.008. With only 10 scores the two methods can disagree a little, but both say a gap this big is unlikely to be chance.
-
-**Answer:** Formula and shuffle tell the same story: method A scores reliably higher (difference 1.8, 95% CI 0.34 to 3.26).
-:::
-
-## Significance levels: drawing a line
-
-To make a yes/no decision, researchers pick a threshold called the **significance level**, $\alpha$ (alpha), **before** looking at the data. It's usually 0.05.
-
-::: {.box .analogy}
-α is like setting the bar height before a high jump. You agree in advance that clearing 0.05 counts. Moving the bar after seeing the jump makes the contest meaningless.
-
-**Remember:** choose α before you look at the data, and stick to it.
-:::
-
-- If $p < \alpha$: **reject $H_0$**. The result is called **statistically significant**.
-- If $p \geq \alpha$: **fail to reject $H_0$**. The data are consistent with no effect (though they may be consistent with an effect too).
-
-$\alpha$ is the false-alarm rate you're willing to accept. If $H_0$ is true, you'll wrongly reject it 5% of the time. Simulation shows this: when there's truly no effect, p-values are spread evenly between 0 and 1, so 5% of them land below 0.05 by chance.
-
-
-
-```{.r}
-set.seed(2)
-p_null <- replicate(5000, t.test(rnorm(30), rnorm(30))$p.value)
-ggplot(data.frame(p = p_null), aes(p, fill = p < 0.05)) + geom_histogram(binwidth = 0.025, boundary = 0, colour = "white") +
-  scale_fill_manual(values = c(grey, orange), guide = "none") + labs(x = "p-value", y = "Number of studies")
-```
-
-
-
-![P-values from 5,000 studies where there is truly no effect. They're spread evenly from 0 to 1; about 5% fall below 0.05 (orange) by chance.](figures/ch10-nulldist-1.png)
-
-
-
-```{.r}
-mean(p_null < 0.05)
-```
-
-
-
-```{.output}
-[1] 0.0474
-```
-
-
-
-::: {.box .code}
-Here's what each part does:
-
-- `rnorm(30)` makes 30 random values with mean 0. Two such groups truly don't differ, so H₀ is true.
-- Each repetition runs a t-test and keeps only `$p.value`; `replicate(5000, ...)` does 5,000 fake studies.
-- `fill = p < 0.05` colours the bars below 0.05 differently.
-- `mean(p_null < 0.05)` is the share of false alarms, close to 5%.
-:::
-
-
-::: {.box .worked}
-**Problem.** With $\alpha = 0.05$, decide for each: (a) $p = 0.022$; (b) $p = 0.051$; (c) $p = 0.0004$.
-
-1. (a) 0.022 < 0.05 → reject $H_0$ ("statistically significant").
-2. (b) 0.051 > 0.05 → don't reject. But 0.051 and 0.049 are nearly identical evidence.
-3. (c) 0.0004 < 0.05 → reject, with very strong evidence.
-
-**Answer:** reject, don't reject, reject. Report the exact p-value, not just which side of 0.05 it fell on.
-:::
-
-## One-tailed and two-tailed tests
-
-A **two-tailed** test counts surprising results in **both** directions (the program might lower *or* raise stigma). A **one-tailed** test only counts one direction and gives half the p-value.
-
-::: {.box .analogy}
-A two-tailed test is a security guard watching both doors of a building. A one-tailed test watches only one door. Watching one door makes it easier to catch someone coming that way, but anyone who comes through the other door goes unnoticed, even if they're carrying something important.
-
-**Remember:** two-tailed watches both directions; one-tailed only if you truly don't care about the other.
-:::
-
-Two-tailed is the default, and for good reason: if a program made things worse, you'd want to know. A one-tailed test is only acceptable when the direction was decided **before** seeing the data and a result in the other direction would be treated exactly like no effect. Switching to one-tailed after seeing p = 0.08 doubles your real false-alarm rate. Many reviewers treat unplanned one-tailed tests as a red flag.
-
-
-
-```{.r}
-t.test(survey$sleep_hrs, mu = 8)$p.value                            # two-tailed: is mean sleep different from 8?
-```
-
-
-
-```{.output}
-[1] 0.07546377
-```
-
-
-
-```{.r}
-t.test(survey$sleep_hrs, mu = 8, alternative = "less")$p.value      # one-tailed: is it less than 8?
-```
-
-
-
-```{.output}
-[1] 0.03773189
-```
-
-
-
-::: {.box .code}
-Here's what each part does:
-
-- `mu = 8` tests whether the mean differs from 8.
-- `alternative = "less"` makes it a one-tailed test: is the mean **less** than 8?
-:::
-
-
-Same data, opposite conclusions at $\alpha = 0.05$. That's exactly why the tail must be chosen in advance.
-
-::: {.box .worked}
-**Problem.** A two-tailed test gives $t = 1.80$ with 30 df, $p = 0.082$. What would the one-tailed p be if you had predicted, in advance, that the difference would be positive?
-
-1. Two-tailed p counts both tails: $0.082$.
-2. One-tailed p counts only the predicted tail: $0.082/2 = 0.041$.
-
-
-
-```{.r}
-2 * pt(-1.80, df = 30)
-```
-
-
-
-```{.output}
-[1] 0.08192507
-```
-
-
-
-```{.r}
-pt(-1.80, df = 30)
-```
-
-
-
-```{.output}
-[1] 0.04096253
-```
-
-
-
-**The code:**
-
-`pt(-1.80, df = 30)` is the area below t = −1.80 (one tail); doubling it gives the two-tailed p.
-
-
-**Answer:** 0.041. A one-tailed test is only honest if the direction was chosen **before** seeing the data, and you'd ignore a result in the other direction.
-:::
-
-## Two ways to be wrong
-
-Every test can be wrong in two ways:
-
-| | No real effect ($H_0$ true) | Real effect ($H_0$ false) |
-|---|---|---|
-| **Reject $H_0$** | **Type I error** (false alarm), probability $\alpha$ | Correct! Probability = **power** |
-| **Don't reject** | Correct | **Type II error** (missed effect), probability $\beta$ |
-
-::: {.box .analogy}
-A smoke alarm. A **Type I error** is the alarm going off when you're just making toast. A **Type II error** is the alarm staying silent during a real fire. Make the alarm less sensitive and you get fewer false alarms but miss more fires. The only way to reduce both is a better alarm: in statistics, more data and better measurement.
-:::
-
-::: {.box .worked}
-**Problem.** A school tests 100 programs that truly do **nothing**, each at $\alpha = 0.05$. Separately, it tests 100 programs that truly work, with power 0.80. How many errors of each kind?
-
-1. Type I errors (false alarms) among the useless programs: $0.05 \times 100 = 5$.
-2. Type II errors (misses) among the working programs: $(1 - 0.80) \times 100 = 20$.
-
-**Answer:** About 5 useless programs look "effective," and about 20 real ones are missed.
-:::
-
-### Power: the chance of catching a real effect
-
-**Power** is the probability of detecting an effect that really exists, $1 - \beta$. Researchers usually aim for at least 80%. Power depends on four linked things:
-
-::: {.box .analogy}
-Power is like a metal detector's sensitivity. A cheap detector (small sample) only beeps for big objects buried near the surface (big effects). A better detector (bigger sample, less noisy measurement) can find small coins buried deeper.
-
-**Remember:** power = the chance of finding an effect that's really there; more data, better detector.
-:::
-
-- **Effect size**: bigger effects are easier to detect.
-- **Sample size**: more data, more power.
-- **$\alpha$**: a stricter threshold (0.01) means less power.
-- **Noise**: more variable data means less power.
-
-R's `power.t.test()` connects them. How many students per group do you need for 80% power to detect a small-to-medium effect (a difference of 0.3 SDs)?
-
-
-
-```{.r}
-power.t.test(delta = 0.3, sd = 1, power = 0.80, sig.level = 0.05)
-```
-
-
-
-```{.output}
-
-     Two-sample t test power calculation 
-
-              n = 175.3851
-          delta = 0.3
-             sd = 1
-      sig.level = 0.05
-          power = 0.8
-    alternative = two.sided
-
-NOTE: n is number in *each* group
-```
-
-
-
-::: {.box .code}
-Give `power.t.test()` everything except one quantity and it solves for the missing one. Here n is missing: `delta` is the difference you hope to detect, `sd` the spread, `power` the chance of detecting it and `sig.level` the α.
-:::
-
-
-About 176 per group. And if you only had 50 per group?
-
-
-
-```{.r}
-power.t.test(n = 50, delta = 0.3, sd = 1, sig.level = 0.05)$power
-```
-
-
-
-```{.output}
-[1] 0.3175171
-```
-
-
-
-::: {.box .code}
-Now n is given and power is missing, so R calculates power; `$power` prints just that number.
-:::
-
-
-Only about 32% power: you'd miss a real effect two times out of three.
-
-
-
-```{.r}
-grid <- expand.grid(d = seq(0, 1, by = 0.02), n = c(20, 50, 200))
-grid$power <- mapply(function(d, n) power.t.test(n = n, delta = d, sd = 1)$power, grid$d, grid$n)
-ggplot(grid, aes(d, power, colour = factor(n))) + geom_hline(yintercept = 0.8, linetype = 2) + geom_line(linewidth = 1.3) +
-  scale_colour_manual(values = c(grey, orange, blue)) + labs(x = "True effect size (SD units)", y = "Power", colour = "Per group") + theme(legend.position = "top")
-```
-
-
-
-![Power to detect effects of different sizes (in SD units) with 20, 50 and 200 students per group. Small effects need big samples.](figures/ch10-powercurve-1.png)
-
-
-
-::: {.box .code}
-Here's what each part does:
-
-- `expand.grid()` makes every combination of effect size (0 to 1 in steps of 0.02) and sample size (20, 50, 200).
-- `mapply()` runs `power.t.test()` on each row's pair of `d` and `n` and stores the power.
-- The plot draws one power curve per sample size, with a dashed line at 80%.
-:::
-
-
-::: {.box .mistake}
-Low-powered studies don't just miss effects. When they do reach significance, they tend to **exaggerate** the effect, because only lucky overestimates cross the line (the winner's curse from Chapter 1). Plan sample sizes with a power analysis **before** collecting data. Chapter 20 shows how clustering (students in schools) reduces power even more.
-:::
-
-::: {.box .worked}
-**Problem.** You expect a medium effect ($d = 0.5$). How many students per group do you need for 80% power at $\alpha = 0.05$?
-
-
-
 ```{.r}
 power.t.test(delta = 0.5, sd = 1, power = 0.80)$n
 ```
@@ -562,73 +291,8 @@ power.t.test(delta = 0.5, sd = 1, power = 0.80)$n
 
 
 
-**The code:**
-
-Leave out `n` and R solves for it; round up to whole students.
-
-
-**Answer:** 63.8, so round up to **64 per group** (128 total). For a small effect ($d = 0.2$) you'd need about 394 per group.
-:::
-
-## Running many tests
-
-$\alpha = 0.05$ controls false alarms for **one** test. Most studies run many: several outcomes, several grades, several subgroups. If every null hypothesis is true and you run $k$ independent tests, the chance of **at least one** false alarm is:
-
-::: {.box .analogy}
-Buy one lottery ticket and you'll almost certainly lose. Buy 20 tickets and your chances of a small win go up. Running 20 tests is buying 20 tickets in the "false alarm" lottery: one "significant" result is quite likely by chance alone.
-
-**Remember:** the more tests you run, the more likely at least one false alarm.
-:::
-
-$$1 - (1 - 0.05)^k$$
-
-
-
 ```{.r}
-k <- c(1, 5, 10, 20)
-data.frame(tests = k, chance_of_a_false_alarm = round(1 - 0.95^k, 2))
-```
-
-
-
-```{.output}
-  tests chance_of_a_false_alarm
-1     1                    0.05
-2     5                    0.23
-3    10                    0.40
-4    20                    0.64
-```
-
-
-
-::: {.box .code}
-`1 - 0.95^k` is the chance of at least one false alarm in k tests; `data.frame()` lays the results out as a table.
-:::
-
-
-With 20 tests, a "significant" result is more likely than not even if nothing is real. The fixes:
-
-- **Bonferroni**: test each at $\alpha / k$. Simple but strict.
-- **Holm**: a step-by-step version that's never worse than Bonferroni. Use it instead.
-- **False discovery rate (Benjamini–Hochberg)**: controls the share of false findings among your discoveries; good for exploratory work with many tests.
-
-
-
-```{.r}
-p <- c(0.001, 0.012, 0.021, 0.04, 0.30)
-round(p.adjust(p, method = "bonferroni"), 3)
-```
-
-
-
-```{.output}
-[1] 0.005 0.060 0.105 0.200 1.000
-```
-
-
-
-```{.r}
-round(p.adjust(p, method = "holm"), 3)
+p.adjust(c(0.001, 0.012, 0.021, 0.04, 0.30), method = "holm")
 ```
 
 
@@ -639,144 +303,12 @@ round(p.adjust(p, method = "holm"), 3)
 
 
 
-```{.r}
-round(p.adjust(p, method = "BH"), 3)
-```
-
-
-
-```{.output}
-[1] 0.005 0.030 0.035 0.050 0.300
-```
-
-
-
-::: {.box .code}
-`p.adjust()` corrects p-values for running several tests. `method` picks the correction: Bonferroni, Holm or Benjamini–Hochberg (`"BH"`). Compare each adjusted p with 0.05.
-:::
-
-
-::: {.box .worked}
-**Problem.** You run 10 independent tests where nothing is going on, each at $\alpha = 0.05$. What's the chance of at least one false positive? What Bonferroni threshold would fix it?
-
-1. Chance none are false positives: $0.95^{10} = 0.599$.
-2. At least one: $1 - 0.599 = 0.401$.
-3. Bonferroni: $0.05/10 = 0.005$ per test.
-
-**Answer:** 40% chance of a false alarm; use 0.005 per test to keep the overall rate near 5%.
-:::
-
-## Effect sizes: how big, not just whether
-
-A p-value tells you whether an effect is distinguishable from zero, **not how big it is**. With a huge sample, a tiny, useless difference can be "significant." So always report an **effect size** with its confidence interval.
-
-::: {.box .analogy}
-A p-value is like a smoke detector: it tells you there's smoke, not whether it's a candle or a house fire. The effect size tells you how big the fire is.
-
-**Remember:** p-value = "is there something?"; effect size = "how big is it?"
-:::
-
-For two means, the most common effect size is **Cohen's d**: the difference in standard deviation units.
-
-$$d = \frac{\bar{x}_1 - \bar{x}_2}{s_{\text{pooled}}}$$
-
-
-
-```{.r}
-s_pooled <- sqrt(((n[1] - 1) * s[1]^2 + (n[2] - 1) * s[2]^2) / (sum(n) - 2))
-unname(diff / s_pooled)
-```
-
-
-
-```{.output}
-[1] -0.6096411
-```
-
-
-
 ::: {.box .code}
 Here's what each part does:
 
-- The pooled SD formula, using the counts `n` and SDs `s` from earlier. `n[1]` and `s[1]` are the first group's values, `n[2]` and `s[2]` the second's.
-- `diff / s_pooled` is Cohen's d: the difference in SD units.
-:::
-
-
-The program lowered stigma by about 0.6 standard deviations. Cohen's rough guide calls 0.2 small, 0.5 medium and 0.8 large, but compare with similar programs in your field: in school prevention research, effects of 0.2 to 0.3 are typical and can matter a lot when a whole district is involved.
-
-::: {.box .remember}
-**Statistically significant** means "probably not zero." **Practically significant** means "big enough to matter." A drug that lowers blood pressure by 0.1 points could be statistically significant in a study of 100,000 people and medically useless. Always ask: how big is it, and does that size matter?
-:::
-
-::: {.box .worked}
-**Problem.** Compute Cohen's $d$ for method A (mean 7.6) vs method B (mean 5.8), pooled SD 1.0.
-
-1. $d = (\bar{X}_A - \bar{X}_B)/s_{pooled} = 1.8/1.0 = 1.8$.
-2. Rules of thumb: 0.2 small, 0.5 medium, 0.8 large.
-
-**Answer:** $d = 1.8$, a very large effect (in real education research, effects this big are rare, which is a hint to double-check small studies).
-:::
-
-## What a p-value is not
-
-The American Statistical Association issued a formal statement in 2016 because p-values are misread so often. A p-value is **not**:
-
-::: {.box .analogy}
-A p-value is like the chance of rolling at least this many sixes **if the die is fair**. It isn't the chance the die is fair, and it says nothing about how loaded the die is.
-
-**Remember:** a p-value is "how surprising if nothing's going on," not "the chance nothing's going on."
-:::
-
-- the probability that the null hypothesis is true;
-- the probability that your result is a fluke;
-- the probability that you'd get the same result if you repeated the study;
-- a measure of how big or important the effect is.
-
-And $p > 0.05$ does **not** prove there's no effect. With a small sample, a real effect can easily produce a large p-value. "Absence of evidence is not evidence of absence."
-
-<details class="check"><summary>A study finds p = 0.03. A news story says "there's only a 3% chance the result is due to chance." What's wrong?</summary>
-
-The p-value is the probability of data this extreme **if** the null hypothesis were true, not the probability that the null is true. That's the $P(A \mid B)$ vs $P(B \mid A)$ mix-up from Chapter 8.
-
-</details>
-
-::: {.box .worked}
-**Problem.** A study reports $p = 0.03$. Which statements are correct? (a) There's a 3% chance $H_0$ is true. (b) If $H_0$ were true, data this extreme would happen about 3% of the time. (c) The effect is large. (d) There's a 97% chance the result will replicate.
-
-1. (a) Wrong: p assumes $H_0$ is true; it can't give the probability that it is.
-2. (b) **Correct**.
-3. (c) Wrong: p says nothing about size; check the effect size.
-4. (d) Wrong: replication chances are often much lower.
-
-**Answer:** Only (b).
-:::
-
-## Confidence intervals and tests agree
-
-A 95% confidence interval and a two-tailed test at $\alpha = 0.05$ always agree: the test is significant exactly when the interval excludes the "no effect" value. But the interval tells you much more. Compare three studies, all with $p > 0.05$:
-
-::: {.box .analogy}
-A test gives you a yes/no answer: "Is zero in the net?" The confidence interval shows you the net itself: where it landed and how wide it is. You can read the test's answer off the net, but not the other way around.
-
-**Remember:** the CI contains the test's answer and much more.
-:::
-
-| 95% CI for the effect | What it tells you |
-|---|---|
-| −0.05 to 0.04 | The effect is close to zero. |
-| −0.80 to 0.70 | The study learned almost nothing; it's too small. |
-| −0.02 to 0.60 | A possibly meaningful effect; a bigger study is needed. |
-
-A p-value treats all three the same. That's why many researchers now lead with estimates and confidence intervals.
-
-::: {.box .worked}
-**Problem.** The 95% CI for the difference between methods A and B is 0.34 to 3.26. Without running a test, is $p$ below 0.05? What about $H_0$: difference = 3?
-
-1. 0 is **outside** the interval → the difference is significantly different from 0 at $\alpha = 0.05$ (indeed $p = 0.022$).
-2. 3 is **inside** the interval → a true difference of 3 is still plausible; we can't reject it.
-
-**Answer:** Yes for 0, no for 3. A 95% CI is the set of values a two-tailed test at 0.05 would **not** reject.
+- `t.test(outcome ~ group, data = ...)` compares the outcome between two groups. Read `~` as "by." It prints *t*, df, the p-value, a 95% CI and the group means.
+- `power.t.test()` solves for whatever you leave out. Here `n` is missing, so it gives the students needed per group to detect a 0.5-SD effect with 80% power.
+- `p.adjust(p, method = "holm")` corrects a set of p-values for running several tests. Compare each adjusted value with 0.05.
 :::
 
 ## Reading the output and writing it in APA 7

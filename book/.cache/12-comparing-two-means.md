@@ -1,42 +1,204 @@
 
 
-"Is the average different?" is the most common question in research. Do students sleep less than the recommended 9 hours? Did knowledge go up from the start to the end of the year? Do program students report less stigma than comparison students? All three are answered by members of one family: the **t-tests**. This chapter covers all three versions, the effect sizes that should go with them, their assumptions, and what to do when the assumptions fail.
+Did the program change knowledge? Do CRMHL students differ from control students? Do our students sleep enough? All three questions compare **means**, and all three are answered by a **t-test**. This chapter covers the three versions in eight illustrated pages.
 
-## The shared idea
-
-Every t-test is signal divided by noise (Chapter 10):
-
-$$t = \frac{\text{difference}}{\text{standard error of the difference}}$$
-
-The three versions differ only in **what** difference you're looking at and **how** its standard error is calculated.
-
-| Question | Test | R |
-|---|---|---|
-| Is one group's mean different from a fixed number? | One-sample t-test | `t.test(x, mu = 9)` |
-| Did the **same people** change between two measurements? | Paired t-test | `t.test(after, before, paired = TRUE)` |
-| Do **two separate groups** differ? | Independent-samples (Welch) t-test | `t.test(y ~ group)` |
-
-::: {.box .worked}
-**Problem.** For each question, name the right t-test: (a) Do our students sleep less than the recommended 8 hours? (b) Did stigma drop from before to after the program, for the same students? (c) Do CRMHL and control students differ in willingness?
-
-1. (a) One group vs a fixed number → **one-sample t-test**.
-2. (b) Same people measured twice → **paired t-test**.
-3. (c) Two separate groups → **independent-samples t-test**.
-
-**Answer:** All three compute $t$ = (difference) ÷ (standard error of that difference).
+::: {.qnote}
+**The whole chapter in one breath:** every t-test is **signal ÷ noise**: a difference divided by its standard error. Pick the version that matches your design, then report the **difference**, its **CI** and **Cohen's *d***.
 :::
 
-## The one-sample t-test
+## Page 1: Pick the right t-test
 
-Sleep experts recommend about 9 hours a night for middle schoolers. Do our students get that much?
+:::: {.qpage}
+::: {.qstep}
+Ask one question about your design, and it tells you which test to use:
 
-::: {.box .analogy}
-It's like checking a bakery's claim that its loaves weigh 500 grams. You weigh a sample of loaves. If they average 470 g, is the bakery short-changing customers, or did you happen to pick light ones? The one-sample t-test compares your sample's mean with the claimed value.
-
-**Remember:** one-sample t = your mean versus a fixed benchmark.
+<svg class="qfig" viewBox="0 0 360 250" role="img" aria-label="Decision tree for choosing a t-test">
+<g font-family="Comic Neue, Comic Relief, sans-serif" font-size="14" text-anchor="middle">
+<rect x="70" y="8" width="220" height="40" rx="12" fill="#fff" stroke="#323232" stroke-width="2"/>
+<text x="180" y="33" font-weight="700">What are you comparing?</text>
+<path d="M120 48 Q70 70 60 100" fill="none" stroke="#323232" stroke-width="1.8" stroke-dasharray="4 4"/>
+<path d="M180 48 L180 100" fill="none" stroke="#323232" stroke-width="1.8" stroke-dasharray="4 4"/>
+<path d="M240 48 Q290 70 300 100" fill="none" stroke="#323232" stroke-width="1.8" stroke-dasharray="4 4"/>
+<text x="60" y="118" fill="#646464">one group vs</text><text x="60" y="134" fill="#646464">a fixed number</text>
+<text x="180" y="118" fill="#646464">same people,</text><text x="180" y="134" fill="#646464">measured twice</text>
+<text x="300" y="118" fill="#646464">two separate</text><text x="300" y="134" fill="#646464">groups</text>
+<rect x="8" y="150" width="104" height="52" rx="12" fill="#e9f3f9" stroke="#2f86b8" stroke-width="2.5"/>
+<rect x="128" y="150" width="104" height="52" rx="12" fill="#fdf1e3" stroke="#e07b00" stroke-width="2.5"/>
+<rect x="248" y="150" width="104" height="52" rx="12" fill="#e8f6ee" stroke="#1f9d55" stroke-width="2.5"/>
+<text x="60" y="173" font-weight="700" fill="#2f86b8">One-sample</text><text x="60" y="191" fill="#2f86b8">t-test</text>
+<text x="180" y="173" font-weight="700" fill="#e07b00">Paired</text><text x="180" y="191" fill="#e07b00">t-test</text>
+<text x="300" y="173" font-weight="700" fill="#1f9d55">Independent</text><text x="300" y="191" fill="#1f9d55">(Welch) t-test</text>
+<text x="60" y="226" font-size="12" fill="#646464">sleep vs 9 hours</text>
+<text x="180" y="226" font-size="12" fill="#646464">knowledge before</text><text x="180" y="241" font-size="12" fill="#646464">and after</text>
+<text x="300" y="226" font-size="12" fill="#646464">CRMHL vs control</text>
+</g></svg>
 :::
 
-$$t = \frac{\bar{x} - \mu_0}{s / \sqrt{n}}, \qquad df = n - 1$$
+::: {.qstep}
+All three compute the same thing: *t* = difference ÷ standard error of that difference. They differ only in **which** difference, and **how** its noise is measured.
+:::
+::::
+
+<details class="check"><summary>Stigma measured before and after the program for the same students. Which t-test?</summary><div>Paired: the same people, measured twice.</div></details>
+
+## Page 2: One group vs a fixed number
+
+:::: {.qpage}
+::: {.qstep}
+Experts recommend about **9 hours** of sleep for teenagers. Our students average **7.91 hours**.
+
+
+
+![](figures/ch12-p2-1.png)
+
+
+:::
+
+::: {.qstep}
+Signal: −1.09 hours. Noise: the standard error of the mean. *t*(599) = −22.4, *p* < .001. Our students sleep clearly **less** than 9 hours. (The minus sign means "below 9.")
+:::
+
+::: {.qnote}
+**Why t and not z?** A z-test assumes you **know** the population's spread, which almost never happens. You estimate it from your sample, and the t distribution adds a little extra width for that guesswork, at **any** sample size.
+:::
+::::
+
+<details class="check"><summary>A one-sample t-test gives t = −22.4. What does the minus sign mean?</summary><div>The sample mean is below the fixed number you compared it with.</div></details>
+
+## Page 3: The same people twice (paired)
+
+:::: {.qpage}
+::: {.qstep}
+Each line is one student's knowledge score **before** and **after** the program (40 students shown):
+
+
+
+![](figures/ch12-p3-1.png)
+
+
+:::
+
+::: {.qstep}
+Because it's the **same** students, compare each student with **themselves**: work out each one's change, then test whether the average change is 0. Like weighing yourself before and after a vacation: what matters is **your** change.
+:::
+
+::: {.qstep}
+Knowledge rose by **1.45 questions** on average, 95% CI [1.25, 1.64], *t*(563) = 14.7, *p* < .001.
+:::
+
+::: {.qnote}
+**Why pairing is powerful:** big differences **between** students (some just know more) cancel out, leaving only the change. Less noise, clearer signal.
+:::
+::::
+
+<details class="check"><summary>Why would an independent-samples t-test be wrong for before/after scores from the same students?</summary><div>The two sets of scores aren't independent: they come from the same people. The paired test uses each student's own change.</div></details>
+
+## Page 4: Two separate groups (independent)
+
+:::: {.qpage}
+::: {.qstep}
+Willingness to seek help (1–7) in each condition. Dots are students, the box shows the middle half, and the diamond is the mean:
+
+
+
+![](figures/ch12-p4-1.png)
+
+
+:::
+
+::: {.qstep}
+CRMHL students are **0.59 points** more willing. Welch's *t*(532.87) = 5.45, *p* < .001, 95% CI [0.38, 0.81].
+:::
+
+::: {.qstep}
+R printed *t* = −5.45 with a **minus** sign. That's only because it subtracted control − CRMHL (control is listed first). Say the direction in words.
+:::
+
+::: {.qnote}
+**Use Welch's version** (R's default). It doesn't assume the two groups have equal spreads, and it's almost never worse than the older Student's version.
+:::
+::::
+
+<details class="check"><summary>R lists control first and prints t = −5.45. Which group has the higher mean?</summary><div>CRMHL: control − CRMHL is negative, so CRMHL is higher.</div></details>
+
+## Page 5: How big? Cohen's d
+
+:::: {.qpage}
+::: {.qstep}
+A p-value says **whether** there's a difference. **Cohen's *d*** says **how big**: the difference in standard deviations.
+
+
+
+![](figures/ch12-p5-1.png)
+
+
+:::
+
+::: {.qstep}
+For willingness, *d* = **0.47**: a small-to-medium difference. Rough guide: 0.2 small, 0.5 medium, 0.8 large. But compare with similar programs: in school prevention research, 0.2 to 0.3 is typical.
+:::
+
+::: {.qstep}
+Notice how much the curves **overlap**: plenty of control students are more willing than plenty of CRMHL students. A significant difference in means isn't a difference in every person.
+:::
+::::
+
+<details class="check"><summary>Group A averages 7.6, group B 5.8, pooled SD 1.0. What's Cohen's d?</summary><div>(7.6 − 5.8) ÷ 1.0 = 1.8, a very large difference.</div></details>
+
+## Page 6: Check the assumptions
+
+:::: {.qpage}
+::: {.qstep}
+**Independence** matters most, and no test can check it for you. Students in the same school aren't independent (Chapter 20).
+:::
+
+::: {.qstep}
+**Shape.** With moderate or large samples the averages behave well even if the data don't (the central limit theorem). With small samples, look for strong skew or outliers. A **Q-Q plot** helps: points near the line = roughly normal.
+
+
+
+![](figures/ch12-p6-1.png)
+
+
+:::
+
+::: {.qstep}
+**Equal spreads** only matter for Student's t. Welch's test doesn't need them.
+:::
+
+::: {.qnote}
+**Careful with normality tests** (like Shapiro–Wilk): with big samples they flag tiny, harmless differences; with small samples they miss real problems. Trust the plot.
+:::
+::::
+
+<details class="check"><summary>A Shapiro–Wilk test on 2,000 students gives p = .01. Should you panic?</summary><div>No. With huge samples it flags tiny departures, and the central limit theorem protects the t-test. Look at the plot.</div></details>
+
+## Page 7: When assumptions fail: use ranks
+
+:::: {.qpage}
+::: {.qstep}
+Counselor visits are **very** skewed: most students had 0, a few had 15 or more.
+
+
+
+![](figures/ch12-p7-1.png)
+
+
+:::
+
+::: {.qstep}
+**Rank-based tests** replace each value with its place in line (1st, 2nd, 3rd…). It's like judging a race by **finishing places** instead of times: one runner who takes three hours is simply last and can't distort the result.
+:::
+
+::: {.qstep}
+- Two separate groups: **Wilcoxon rank-sum** (Mann–Whitney), `wilcox.test(y ~ group)`.
+- Paired data: **Wilcoxon signed-rank**, `wilcox.test(after, before, paired = TRUE)`.
+:::
+::::
+
+<details class="check"><summary>Why does an outlier have less pull in a rank-based test?</summary><div>It only becomes the highest (or lowest) rank, no matter how extreme its actual value is.</div></details>
+
+## Do it in R
 
 
 
@@ -59,115 +221,6 @@ sample estimates:
 mean of x 
  7.913833 
 ```
-
-
-
-::: {.box .code}
-A one-sample t-test: is average sleep different from 9 hours? `mu = 9` sets the comparison value. The output gives t, df, the p-value, a 95% CI for the mean and the sample mean.
-:::
-
-
-Students average 7.91 hours, about an hour short, and the difference is many standard errors from zero ($t(599) \approx -22.5$). The 95% CI says the true average is between about 7.8 and 8.0 hours: confidently below 9.
-
-::: {.box .worked}
-**Problem.** Six students sleep 6.5, 7, 6, 7.5, 6, 7 hours. Do they sleep less than the recommended 8?
-
-1. Mean $= 40/6 = 6.67$; SD = 0.61; SE $= 0.61/\sqrt{6} = 0.247$.
-2. $t = (6.67 - 8)/0.247 = -5.39$ with $df = 5$.
-3. p ≈ 0.003.
-
-
-
-```{.r}
-t.test(c(6.5, 7, 6, 7.5, 6, 7), mu = 8)
-```
-
-
-
-```{.output}
-
-	One Sample t-test
-
-data:  c(6.5, 7, 6, 7.5, 6, 7)
-t = -5.3936, df = 5, p-value = 0.002958
-alternative hypothesis: true mean is not equal to 8
-95 percent confidence interval:
- 6.031202 7.302132
-sample estimates:
-mean of x 
- 6.666667 
-```
-
-
-
-**The code:**
-
-Six values tested against 8.
-
-
-**Answer:** They sleep about 1.3 hours less than recommended, t(5) = −5.39, p = .003, 95% CI 6.0 to 7.3 hours.
-:::
-
-### Why not a z-test?
-
-Some textbooks teach a **z-test** first, dividing by $\sigma / \sqrt{n}$ and comparing with the normal curve. That's only correct if you **know** the population SD $\sigma$, which almost never happens with real data. As soon as you estimate the SD from your sample, the right reference is the t distribution, **at every sample size**. The old rule "use z when n > 30" comes from the days of printed tables; with software, there's no reason to switch. Use t.
-
-::: {.box .analogy}
-A z-test assumes you know exactly how much loaves vary in weight, as if the bakery handed you the true number. You almost never have that. You estimate the spread from your sample, and the t distribution adds the extra width that guesswork deserves.
-
-**Remember:** estimated SD → t-test, at any sample size.
-:::
-
-::: {.box .worked}
-**Problem.** For the same six students, compare the p-value using the normal distribution ($z$) with the $t$ distribution, both for a statistic of −2.2.
-
-
-
-```{.r}
-2 * pnorm(-2.2)
-```
-
-
-
-```{.output}
-[1] 0.0278069
-```
-
-
-
-```{.r}
-2 * pt(-2.2, df = 5)
-```
-
-
-
-```{.output}
-[1] 0.0790939
-```
-
-
-
-**The code:**
-
-`pnorm()` uses the normal curve, `pt(..., df = 5)` the t curve; doubling gives two tails.
-
-
-**Answer:** z gives p = 0.028, but t gives p = 0.079. With only 6 students the SD is itself uncertain; t accounts for that, while z would be overconfident.
-:::
-
-## The paired t-test: the same people twice
-
-When each person is measured twice (before and after), the two sets of scores are linked: a student who knew a lot in September probably still knows a lot in May. The paired t-test uses that link. It works on each person's **difference**:
-
-::: {.box .analogy}
-Think of weighing yourself before and after a vacation. What matters is **your** change, not how your weight compares with other people's. The paired t-test looks at each person's own before-to-after change, which removes the big differences between people.
-
-**Remember:** paired = the same people measured twice; test each person's change.
-:::
-
-$$d_i = \text{after}_i - \text{before}_i, \qquad t = \frac{\bar{d}}{s_d / \sqrt{n}}, \qquad df = n - 1$$
-
-It's simply a one-sample t-test asking whether the average difference is zero.
 
 
 
@@ -194,126 +247,6 @@ mean difference
 
 
 
-::: {.box .code}
-Here's what each part does:
-
-- `both` keeps students who have a post-test score.
-- `paired = TRUE` tells R that the two columns come from the same students, so it tests each student's after − before difference.
-:::
-
-
-Mental health knowledge rose by about 1.45 points on average, $t(563) = 14.7$.
-
-::: {.box .story}
-
-
-**Meet Maria.** Before the program she answered 10 of the 20 knowledge questions correctly (about average). After it, she's predicted to answer about 1.4 more questions correctly: the average change across students.
-
-**Why a paired test?** We compare each student **with herself**, before and after, not with other students. That removes the big differences between students (some just know more than others) and focuses on change.
-
-**Picture it:** weighing yourself before and after a vacation. What matters is **your** change, not how your weight compares with someone else's.
-
-**Why is the difference positive?** R computed after − before (the first column minus the second). Scores went up, so the difference is positive.
-
-**In plain words:** on average, students answered about 1.4 more knowledge questions correctly after the program than before it.
-:::
-
-
-
-```{.r}
-set.seed(3); s40 <- both[sample(nrow(both), 40), ]
-d <- data.frame(id = rep(1:40, 2), time = factor(rep(c("Before", "After"), each = 40), levels = c("Before", "After")), score = c(s40$mhl_pre, s40$mhl_post))
-library(patchwork, warn.conflicts = FALSE)
-p1 <- ggplot(d, aes(time, score, group = id)) + geom_line(alpha = 0.4, colour = blue) + geom_point(colour = blue) + labs(x = NULL, y = "Knowledge (0–20)") + theme_minimal(base_size = 14)
-p2 <- ggplot(data.frame(ch = s40$mhl_post - s40$mhl_pre), aes(ch)) + geom_histogram(binwidth = 1, fill = orange, colour = "white") + geom_vline(xintercept = 0, linetype = 2) + labs(x = "Change (after − before)", y = "Students") + theme_minimal(base_size = 14)
-p1 + p2
-```
-
-
-
-![Left: knowledge scores before and after for 40 students; each line is one student. Right: each student's change. Pairing works because it compares each student with themselves.](figures/ch12-paired-1.png)
-
-
-
-::: {.box .code}
-Here's what each part does:
-
-- Line 1 picks 40 random students so the plot isn't crowded.
-- Line 2 reshapes them into a long table: one row per student per time point (`rep()` repeats IDs and labels).
-- `library(patchwork)` lets you place two ggplots side by side with `p1 + p2`.
-- `p1` joins each student's before and after scores with a line (`group = id`); `p2` is a histogram of each student's change.
-:::
-
-
-::: {.box .plain}
-Pairing is powerful because each student is their own control. Big, stable differences **between** students (some always score high, some low) cancel out, leaving just the change.
-:::
-
-::: {.box .mistake}
-A significant before-after change doesn't prove the program caused it. Students also mature, learn from other sources and get used to the survey (Chapter 2). That's why the CRMHL study has a comparison group: the causal question is answered by comparing **groups**, not by a before-after change in the program group alone.
-:::
-
-::: {.box .worked}
-**Problem.** Five students' stigma before and after the program: before 3, 4, 3, 5, 4; after 2, 3, 3, 3, 3. Did stigma drop?
-
-1. Differences (before − after): 1, 1, 0, 2, 1. Mean $= 1.0$.
-2. SD of differences = 0.71; SE $= 0.71/\sqrt{5} = 0.316$.
-3. $t = 1.0/0.316 = 3.16$, $df = 4$, p ≈ 0.034.
-
-
-
-```{.r}
-t.test(c(3, 4, 3, 5, 4), c(2, 3, 3, 3, 3), paired = TRUE)
-```
-
-
-
-```{.output}
-
-	Paired t-test
-
-data:  c(3, 4, 3, 5, 4) and c(2, 3, 3, 3, 3)
-t = 3.1623, df = 4, p-value = 0.03411
-alternative hypothesis: true mean difference is not equal to 0
-95 percent confidence interval:
- 0.122011 1.877989
-sample estimates:
-mean difference 
-              1 
-```
-
-
-
-**The code:**
-
-`paired = TRUE`: the 1st value in each vector is the same person, and so on.
-
-
-**Answer:** Stigma dropped by 1 point on average, t(4) = 3.16, p = .034. Pairing works on the **differences**, removing each student's starting level.
-:::
-
-## The independent-samples t-test: two separate groups
-
-To compare two different groups of people, divide the difference in means by its standard error. There are two versions.
-
-::: {.box .analogy}
-Two different classes take the same test. You compare their averages, but students in each class vary a lot, so you need to know whether the gap between classes is big compared with that variation. Welch's version doesn't assume the two classes vary by the same amount.
-
-**Remember:** independent t = two different groups; use Welch unless you have a reason not to.
-:::
-
-**Student's t-test** assumes both groups have the same population variance and pools them:
-
-$$s_p = \sqrt{\frac{(n_1 - 1)s_1^2 + (n_2 - 1)s_2^2}{n_1 + n_2 - 2}}, \qquad t = \frac{\bar{x}_1 - \bar{x}_2}{s_p\sqrt{\frac{1}{n_1} + \frac{1}{n_2}}}$$
-
-**Welch's t-test** drops that assumption and uses each group's own variance:
-
-$$t = \frac{\bar{x}_1 - \bar{x}_2}{\sqrt{\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2}}}$$
-
-When the groups have similar spreads and sizes, the two give nearly identical answers. When they don't, Student's test can be badly wrong while Welch's stays accurate. That's why **Welch's test is R's default** and the recommended choice.
-
-
-
 ```{.r}
 t.test(help_intent ~ condition, data = survey)
 ```
@@ -336,331 +269,6 @@ mean in group control   mean in group CRMHL
 
 
 
-::: {.box .code}
-`outcome ~ group` compares the two groups. By default R runs **Welch's** t-test, which doesn't assume equal spreads.
-:::
-
-
-Students in CRMHL schools rated their willingness to seek help higher (about 5.1 vs 4.5 on a 1–7 scale). Here's the Student version for comparison:
-
-
-
-```{.r}
-t.test(help_intent ~ condition, data = survey, var.equal = TRUE)$statistic
-```
-
-
-
-```{.output}
-        t 
--5.447034 
-```
-
-
-
-::: {.box .code}
-`var.equal = TRUE` switches to Student's t-test; `$statistic` prints just the t value, for comparison.
-:::
-
-
-Nearly identical, because the two groups are similar in size and spread.
-
-::: {.box .story}
-
-
-**Meet Maria and Jay.** Maria is in a CRMHL school, Jay in a control school. The typical CRMHL student rates their willingness to seek help at 5.06 on the 1–7 scale; the typical control student at 4.47. CRMHL students are about 0.59 points **higher**: more willing.
-
-**Why is R's *t* negative if CRMHL is higher?** R subtracted control − CRMHL (control is listed first). Control is lower, so the result is negative. The minus sign is about the order, not the direction of the finding; say the direction in words.
-
-**Why would CRMHL students be more willing?** The program aims to lower stigma and teach students where to get help, so it makes sense that they'd be readier to ask.
-
-**Careful:** these are averages. Plenty of control students are more willing than plenty of CRMHL students.
-
-**In plain words:** students in CRMHL schools were, on average, about 0.59 points more willing to seek help than students in control schools.
-:::
-
-
-
-```{.r}
-ggplot(subset(survey, !is.na(help_intent)), aes(condition, help_intent)) +
-  geom_jitter(width = 0.2, height = 0.15, alpha = 0.25, colour = blue) + geom_boxplot(width = 0.3, fill = NA, outlier.shape = NA) +
-  stat_summary(fun = mean, geom = "point", shape = 18, size = 6, colour = orange) + labs(x = NULL, y = "Would seek help (1–7)")
-```
-
-
-
-![Willingness to seek help in each condition: individual students (dots), box plots and group means (diamonds).](figures/ch12-groups-1.png)
-
-
-
-::: {.box .code}
-Here's what each part does:
-
-- `subset(survey, !is.na(help_intent))` drops missing answers.
-- `geom_jitter()` draws every student; `geom_boxplot(fill = NA, outlier.shape = NA)` adds a hollow box on top.
-- `stat_summary(fun = mean, geom = "point", shape = 18)` calculates each group's mean and draws it as a diamond (shape 18).
-:::
-
-
-::: {.box .worked}
-**Problem.** Willingness scores: CRMHL 5, 6, 7, 6 and control 3, 4, 5, 4. Test the difference.
-
-1. Means: 6 and 4. Difference = 2.
-2. Each group's variance $= 2/3 = 0.667$. Pooled variance = 0.667.
-3. SE $= \sqrt{0.667 \times (1/4 + 1/4)} = \sqrt{0.333} = 0.577$.
-4. $t = 2/0.577 = 3.46$, $df = 6$.
-
-
-
-```{.r}
-t.test(c(5, 6, 7, 6), c(3, 4, 5, 4))
-```
-
-
-
-```{.output}
-
-	Welch Two Sample t-test
-
-data:  c(5, 6, 7, 6) and c(3, 4, 5, 4)
-t = 3.4641, df = 6, p-value = 0.0134
-alternative hypothesis: true difference in means is not equal to 0
-95 percent confidence interval:
- 0.5872748 3.4127252
-sample estimates:
-mean of x mean of y 
-        6         4 
-```
-
-
-
-**The code:**
-
-Two vectors give a two-group (Welch) t-test.
-
-
-**Answer:** t ≈ 3.46, p ≈ .013 (Welch's version, R's default, gives the same here because the variances are equal).
-:::
-
-## Effect size: Cohen's d
-
-The t statistic grows with sample size, so it doesn't tell you how big the effect is. **Cohen's d** expresses the difference in standard deviation units:
-
-::: {.box .analogy}
-Cohen's d is like measuring a height difference in "head heights" instead of inches. Saying one group is "half a head taller" means something whether you're comparing kids or giraffes. d expresses the gap in SD units, so effects from different scales can be compared.
-
-**Remember:** d = difference in means ÷ SD. About 0.2 is small, 0.5 medium and 0.8 large.
-:::
-
-$$d = \frac{\bar{x}_1 - \bar{x}_2}{s_p}$$
-
-
-
-```{.r}
-cohens_d <- function(y, g) {
-  g <- droplevels(factor(g)); ok <- !is.na(y); y <- y[ok]; g <- g[ok]
-  m <- tapply(y, g, mean); s <- tapply(y, g, sd); n <- tapply(y, g, length)
-  sp <- sqrt(sum((n - 1) * s^2) / (sum(n) - 2))
-  unname((m[2] - m[1]) / sp)
-}
-cohens_d(survey$help_intent, survey$condition)
-```
-
-
-
-```{.output}
-[1] 0.4710583
-```
-
-
-
-```{.r}
-cohens_d(survey$stigma_post, survey$condition)
-```
-
-
-
-```{.output}
-[1] -0.6096411
-```
-
-
-
-::: {.box .code}
-This builds your own function, `cohens_d()`, then uses it twice.
-
-- `function(y, g) { ... }` defines a function with two inputs: scores `y` and groups `g`. Everything between the braces runs each time you call it.
-- Line 2 tidies the inputs: `factor()` and `droplevels()` make clean groups, and `ok` drops students with missing scores.
-- Line 3 gets each group's mean, SD and count with `tapply()`.
-- Line 4 computes the pooled SD.
-- Line 5 returns d = (mean₂ − mean₁) ÷ pooled SD.
-- The last two lines call the function for two outcomes.
-:::
-
-
-The program raised help-seeking intention by about half a standard deviation and lowered stigma by about 0.6 SD. Cohen's rough labels are 0.2 small, 0.5 medium and 0.8 large, but always compare with similar programs: school-based prevention effects of 0.2 to 0.3 are common and can matter a lot at scale.
-
-Two notes. In small samples, d slightly overestimates; **Hedges' g** applies a small correction. For paired data, people often report $d_z = \bar{d} / s_d$, which isn't directly comparable with a between-groups d, so say which one you used.
-
-::: {.box .worked}
-**Problem.** In the survey, CRMHL students' willingness averages 5.06 (SD 1.23) and control students' 4.47 (SD 1.29). Compute $d$.
-
-1. Pooled SD ≈ $\sqrt{(1.23^2 + 1.29^2)/2} = \sqrt{(1.513 + 1.664)/2} = \sqrt{1.589} = 1.26$.
-2. $d = (5.06 - 4.47)/1.26 = 0.59/1.26 = 0.47$.
-
-**Answer:** d ≈ 0.47, a medium effect: the average CRMHL student scores about half an SD higher.
-:::
-
-## Checking assumptions
-
-t-tests assume:
-
-::: {.box .analogy}
-Assumptions are like the conditions on a warranty: "valid if used indoors, not dropped." The t-test's guarantee (correct p-values) holds when the observations are independent and the data aren't wildly skewed in small samples. Break the conditions and the guarantee may not hold.
-
-**Remember:** check independence first, then shape (especially in small samples).
-:::
-
-1. **Independence.** The most important assumption and the one no test can check for you. Students in the same school or class are not independent; Chapter 20 shows how to handle that.
-2. **Roughly normal sampling distribution of the mean.** Not that the raw data are perfectly normal! For moderate or large samples, the central limit theorem takes care of this (Chapter 9). With small samples, look at the data for strong skew or outliers.
-3. **Equal variances** (Student's test only). Welch's test doesn't need it, which is another reason to use Welch.
-
-::: {.box .worked}
-**Problem.** Group SDs are 1.2 and 3.1, with 20 and 60 students. Which t-test should you use?
-
-1. Ratio of SDs: $3.1/1.2 = 2.6$, well over 2, so the variances clearly differ.
-2. The groups also differ in size, which makes Student's t especially misleading.
-3. Use **Welch's t-test** (R's default `t.test()`), which doesn't assume equal variances.
-
-**Answer:** Welch's t-test. It's a safe default in almost every case.
-:::
-
-### Looking at shape
-
-Two numbers summarize shape. **Skewness** is 0 for symmetric data, positive for a long right tail. **Excess kurtosis** is 0 for a normal curve, positive for heavy tails. But plots tell you more. The most useful is the **Q-Q plot**: if the points follow the line, the data are close to normal.
-
-
-
-```{.r}
-par(mfrow = c(1, 2), mar = c(4, 4, 2, 1))
-qqnorm(survey$stigma_post, main = "Stigma (after)"); qqline(survey$stigma_post, col = "red")
-qqnorm(survey$counselor_visits, main = "Counselor visits"); qqline(survey$counselor_visits, col = "red")
-```
-
-
-
-![Q-Q plots of post-program stigma (left: close to the line) and counselor visits (right: strongly curved, right-skewed).](figures/ch12-qq-1.png)
-
-
-
-::: {.box .code}
-Two Q-Q plots side by side (`par(mfrow = c(1, 2))`). `qqnorm()` plots the points and `qqline()` adds the line that normal data would follow.
-:::
-
-
-::: {.box .worked}
-**Problem.** A Q-Q plot of control students' willingness bends away from the line at both ends, but there are 280 students. Is that a problem for the t-test?
-
-1. Willingness is capped at 1 and 7, so the tails are short; that's the bend.
-2. With 280 students, the central limit theorem makes the **mean** close to normal anyway.
-
-**Answer:** Not a problem. Shape matters most with small groups (say under 15–20) or strong skew.
-:::
-
-### Normality tests: use with caution
-
-The **Shapiro–Wilk test** tests whether data come from a normal distribution:
-
-::: {.box .analogy}
-A normality test is like a metal detector that gets more sensitive the more people walk through. With big samples it beeps at tiny harmless differences; with small samples it misses real problems. That's backwards from what you need, so look at plots instead.
-
-**Remember:** judge normality with plots, not just a test's p-value.
-:::
-
-
-
-```{.r}
-shapiro.test(survey$stigma_post[survey$condition == "CRMHL"])
-```
-
-
-
-```{.output}
-
-	Shapiro-Wilk normality test
-
-data:  survey$stigma_post[survey$condition == "CRMHL"]
-W = 0.97963, p-value = 0.0004582
-```
-
-
-
-::: {.box .code}
-`shapiro.test()` tests normality. The square brackets keep only the CRMHL students' scores. A small p-value means "not normal."
-:::
-
-
-It says "not normal" (p < .01), even though the Q-Q plot looks fine. Why? Stigma is an average of four 1–5 items, so it only takes a few distinct values, and with 280 students the test detects those small steps. That's the problem with normality tests: with **small** samples (where normality matters most) they miss real problems, and with **large** samples (where it matters least, thanks to the CLT) they flag trivial ones.
-
-::: {.box .remember}
-Look at plots, think about your sample size, and choose your test **in advance**. Don't use the two-step routine "run a normality test, then pick t or Wilcoxon"; it distorts your error rates.
-:::
-
-::: {.box .worked}
-**Problem.** Run Shapiro–Wilk on 10 and on 5,000 values from a very slightly skewed distribution.
-
-
-
-```{.r}
-set.seed(12)
-shapiro.test(rgamma(10, shape = 20))$p.value
-```
-
-
-
-```{.output}
-[1] 0.8287842
-```
-
-
-
-```{.r}
-shapiro.test(rgamma(5000, shape = 20))$p.value
-```
-
-
-
-```{.output}
-[1] 1.475852e-19
-```
-
-
-
-**The code:**
-
-`rgamma(n, shape = 20)` makes slightly skewed random values; the test is run on 10 and then on 5,000 of them.
-
-
-**Answer:** With 10 values the test usually can't detect anything; with 5,000 it flags a tiny, harmless skew. Use plots and judgment, not just the p-value.
-:::
-
-## When assumptions fail: rank-based tests
-
-For small samples with strong skew or outliers, **rank-based** (nonparametric) tests are a sturdy alternative. They replace each value with its rank (1st, 2nd, 3rd...), so extreme values can't dominate.
-
-::: {.box .analogy}
-Rank tests are like judging a race by finishing places instead of times. One runner who takes three hours can't distort the comparison: they're simply last.
-
-**Remember:** rank-based tests swap values for ranks, so outliers lose their pull.
-:::
-
-- **Wilcoxon rank-sum test** (also called Mann–Whitney): two independent groups. It asks whether values in one group tend to be larger than in the other.
-- **Wilcoxon signed-rank test**: paired data or one sample.
-
-Counselor visits are strongly skewed, a good case for ranks:
-
-
-
 ```{.r}
 wilcox.test(counselor_visits ~ condition, data = survey)
 ```
@@ -678,64 +286,13 @@ alternative hypothesis: true location shift is not equal to 0
 
 
 
-```{.r}
-wilcox.test(both$mhl_post, both$mhl_pre, paired = TRUE)$p.value
-```
-
-
-
-```{.output}
-[1] 1.544253e-36
-```
-
-
-
 ::: {.box .code}
 Here's what each part does:
 
-- `wilcox.test(y ~ group)` is the rank-based (Mann–Whitney) version of the two-group t-test.
-- With two columns and `paired = TRUE` it becomes the Wilcoxon signed-rank test, the rank-based paired test.
-:::
-
-
-No evidence that the program changed the number of counselor visits within the school year.
-
-::: {.box .plain}
-A rank test asks: "If I picked one student at random from each group, how often would the program student be higher?" If the groups are the same, that happens about half the time.
-:::
-
-::: {.box .worked}
-**Problem.** Visits: group A 1, 2, 3, 4, 10 and group B 5, 6, 7, 8, 9. The 10 is an outlier. Use the Wilcoxon rank-sum (Mann–Whitney) test.
-
-1. Rank all 10 values: A gets ranks 1, 2, 3, 4, 10; B gets 5, 6, 7, 8, 9.
-2. Rank sum for A $= 1 + 2 + 3 + 4 + 10 = 20$. R reports $W = 20 - 5 \times 6/2 = 5$.
-3. The outlier only counts as "rank 10," not as a value of 10.
-
-
-
-```{.r}
-wilcox.test(c(1, 2, 3, 4, 10), c(5, 6, 7, 8, 9))
-```
-
-
-
-```{.output}
-
-	Wilcoxon rank sum exact test
-
-data:  c(1, 2, 3, 4, 10) and c(5, 6, 7, 8, 9)
-W = 5, p-value = 0.1508
-alternative hypothesis: true location shift is not equal to 0
-```
-
-
-
-**The code:**
-
-The rank test on two small groups.
-
-
-**Answer:** W = 5, p = 0.15: no clear difference with groups this small.
+- `t.test(x, mu = 9)`: one-sample t-test, is the mean different from 9?
+- `both` keeps students who have an after score. `t.test(after, before, paired = TRUE)`: paired t-test on each student's change (after − before).
+- `t.test(y ~ group, data = ...)`: Welch's independent-samples t-test. Read `~` as "by."
+- `wilcox.test(y ~ group)`: the rank-based version for skewed data.
 :::
 
 ## Reading the output and writing it in APA 7

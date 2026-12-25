@@ -17,75 +17,169 @@
 <button class="hb" id="themebtn" aria-label="Color mode" title="Light/Dark"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M448 256c0-106-86-192-192-192v384c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256 114.6 0 256 0s256 114.6 256 256z"/></svg></button>
 <button class="hb" id="searchbtn" aria-label="Search" title="Search"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></button>
 <button class="hb" id="tocbtn" aria-label="On this page" aria-expanded="false" title="Contents"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg></button></div></header>
-<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>12. Comparing two means<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><p>“Is the average different?” is the most common question in research. Do students sleep less than the recommended 9 hours? Did knowledge go up from the start to the end of the year? Do program students report less stigma than comparison students? All three are answered by members of one family: the <strong>t-tests</strong>. This chapter covers all three versions, the effect sizes that should go with them, their assumptions, and what to do when the assumptions fail.</p>
-<h2 id="the-shared-idea"><span class="secno">12.1</span> The shared idea<a class="hlink" href="#the-shared-idea" aria-label="Link to this section">#</a></h2>
-<p>Every t-test is signal divided by noise (Chapter 10):</p>
-<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0574em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">standard error of the difference</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">difference</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
-<p>The three versions differ only in <strong>what</strong> difference you’re looking at and <strong>how</strong> its standard error is calculated.</p>
-<table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th>Question</th>
-<th>Test</th>
-<th>R</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Is one group’s mean different from a fixed number?</td>
-<td>One-sample t-test</td>
-<td><code>t.test(x, mu = 9)</code></td>
-</tr>
-<tr class="even">
-<td>Did the <strong>same people</strong> change between two measurements?</td>
-<td>Paired t-test</td>
-<td><code>t.test(after, before, paired = TRUE)</code></td>
-</tr>
-<tr class="odd">
-<td>Do <strong>two separate groups</strong> differ?</td>
-<td>Independent-samples (Welch) t-test</td>
-<td><code>t.test(y ~ group)</code></td>
-</tr>
-</tbody>
-</table>
-<div class="box worked">
-<p><strong>Problem.</strong> For each question, name the right t-test: (a) Do our students sleep less than the recommended 8 hours? (b) Did stigma drop from before to after the program, for the same students? (c) Do CRMHL and control students differ in willingness?</p>
-<ol type="1">
-<li><ol type="a">
-<li>One group vs a fixed number → <strong>one-sample t-test</strong>.</li>
-</ol></li>
-<li><ol start="2" type="a">
-<li>Same people measured twice → <strong>paired t-test</strong>.</li>
-</ol></li>
-<li><ol start="3" type="a">
-<li>Two separate groups → <strong>independent-samples t-test</strong>.</li>
-</ol></li>
-</ol>
-<p><strong>Answer:</strong> All three compute <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span> = (difference) ÷ (standard error of that difference).</p>
+<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>12. Comparing two means<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><p>Did the program change knowledge? Do CRMHL students differ from control students? Do our students sleep enough? All three questions compare <strong>means</strong>, and all three are answered by a <strong>t-test</strong>. This chapter covers the three versions in eight illustrated pages.</p>
+<div class="qnote">
+<p><strong>The whole chapter in one breath:</strong> every t-test is <strong>signal ÷ noise</strong>: a difference divided by its standard error. Pick the version that matches your design, then report the <strong>difference</strong>, its <strong>CI</strong> and <strong>Cohen’s <em>d</em></strong>.</p>
 </div>
-<h2 id="the-one-sample-t-test"><span class="secno">12.2</span> The one-sample t-test<a class="hlink" href="#the-one-sample-t-test" aria-label="Link to this section">#</a></h2>
-<p>Sleep experts recommend about 9 hours a night for middle schoolers. Do our students get that much?</p>
-<div class="box analogy">
-<p>It’s like checking a bakery’s claim that its loaves weigh 500 grams. You weigh a sample of loaves. If they average 470 g, is the bakery short-changing customers, or did you happen to pick light ones? The one-sample t-test compares your sample’s mean with the claimed value.</p>
-<p><strong>Remember:</strong> one-sample t = your mean versus a fixed benchmark.</p>
+<h2 id="page-1-pick-the-right-t-test"><span class="secno">12.1</span> Page 1: Pick the right t-test<a class="hlink" href="#page-1-pick-the-right-t-test" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Ask one question about your design, and it tells you which test to use:</p>
+<svg class="qfig" viewBox="0 0 360 250" role="img" aria-label="Decision tree for choosing a t-test">
+<g font-family="Comic Neue, Comic Relief, sans-serif" font-size="14" text-anchor="middle"> <rect x="70" y="8" width="220" height="40" rx="12" fill="#fff" stroke="#323232" stroke-width="2"/> <text x="180" y="33" font-weight="700">What are you comparing?</text> <path d="M120 48 Q70 70 60 100" fill="none" stroke="#323232" stroke-width="1.8" stroke-dasharray="4 4"/> <path d="M180 48 L180 100" fill="none" stroke="#323232" stroke-width="1.8" stroke-dasharray="4 4"/> <path d="M240 48 Q290 70 300 100" fill="none" stroke="#323232" stroke-width="1.8" stroke-dasharray="4 4"/> <text x="60" y="118" fill="#646464">one group vs</text><text x="60" y="134" fill="#646464">a fixed number</text> <text x="180" y="118" fill="#646464">same people,</text><text x="180" y="134" fill="#646464">measured twice</text> <text x="300" y="118" fill="#646464">two separate</text><text x="300" y="134" fill="#646464">groups</text> <rect x="8" y="150" width="104" height="52" rx="12" fill="#e9f3f9" stroke="#2f86b8" stroke-width="2.5"/> <rect x="128" y="150" width="104" height="52" rx="12" fill="#fdf1e3" stroke="#e07b00" stroke-width="2.5"/> <rect x="248" y="150" width="104" height="52" rx="12" fill="#e8f6ee" stroke="#1f9d55" stroke-width="2.5"/> <text x="60" y="173" font-weight="700" fill="#2f86b8">One-sample</text><text x="60" y="191" fill="#2f86b8">t-test</text> <text x="180" y="173" font-weight="700" fill="#e07b00">Paired</text><text x="180" y="191" fill="#e07b00">t-test</text> <text x="300" y="173" font-weight="700" fill="#1f9d55">Independent</text><text x="300" y="191" fill="#1f9d55">(Welch) t-test</text> <text x="60" y="226" font-size="12" fill="#646464">sleep vs 9 hours</text> <text x="180" y="226" font-size="12" fill="#646464">knowledge before</text><text x="180" y="241" font-size="12" fill="#646464">and after</text> <text x="300" y="226" font-size="12" fill="#646464">CRMHL vs control</text> </g>
+</svg>
 </div>
-<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.2006em;vertical-align:-0.9403em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.2603em;"><span style="top:-2.3097em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="mord">/</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8003em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord mathnormal">n</span></span></span><span style="top:-2.7603em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='1.08em' viewBox='0 0 400000 1080' preserveAspectRatio='xMinYMin slice'><path d='M95,702
-c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
-c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
-c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
-s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
-c69,-144,104.5,-217.7,106.5,-221
-l0 -0
-c5.3,-9.3,12,-14,20,-14
-H400000v40H845.2724
-s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
-c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
-M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2397em;"><span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.5678em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">x</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.2222em;"><span class="mord">ˉ</span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">μ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.9403em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">df</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></span></p>
+<div class="qstep">
+<p>All three compute the same thing: <em>t</em> = difference ÷ standard error of that difference. They differ only in <strong>which</strong> difference, and <strong>how</strong> its noise is measured.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+Stigma measured before and after the program for the same students. Which t-test?
+</summary>
+<div>
+Paired: the same people, measured twice.
+</div>
+</details>
+<h2 id="page-2-one-group-vs-a-fixed-number"><span class="secno">12.2</span> Page 2: One group vs a fixed number<a class="hlink" href="#page-2-one-group-vs-a-fixed-number" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Experts recommend about <strong>9 hours</strong> of sleep for teenagers. Our students average <strong>7.91 hours</strong>.</p>
+<p><img loading="lazy" src="../figures/ch12-p2-1.png" /></p>
+</div>
+<div class="qstep">
+<p>Signal: −1.09 hours. Noise: the standard error of the mean. <em>t</em>(599) = −22.4, <em>p</em> &lt; .001. Our students sleep clearly <strong>less</strong> than 9 hours. (The minus sign means “below 9.”)</p>
+</div>
+<div class="qnote">
+<p><strong>Why t and not z?</strong> A z-test assumes you <strong>know</strong> the population’s spread, which almost never happens. You estimate it from your sample, and the t distribution adds a little extra width for that guesswork, at <strong>any</strong> sample size.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+A one-sample t-test gives t = −22.4. What does the minus sign mean?
+</summary>
+<div>
+The sample mean is below the fixed number you compared it with.
+</div>
+</details>
+<h2 id="page-3-the-same-people-twice-paired"><span class="secno">12.3</span> Page 3: The same people twice (paired)<a class="hlink" href="#page-3-the-same-people-twice-paired" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Each line is one student’s knowledge score <strong>before</strong> and <strong>after</strong> the program (40 students shown):</p>
+<p><img loading="lazy" src="../figures/ch12-p3-1.png" /></p>
+</div>
+<div class="qstep">
+<p>Because it’s the <strong>same</strong> students, compare each student with <strong>themselves</strong>: work out each one’s change, then test whether the average change is 0. Like weighing yourself before and after a vacation: what matters is <strong>your</strong> change.</p>
+</div>
+<div class="qstep">
+<p>Knowledge rose by <strong>1.45 questions</strong> on average, 95% CI [1.25, 1.64], <em>t</em>(563) = 14.7, <em>p</em> &lt; .001.</p>
+</div>
+<div class="qnote">
+<p><strong>Why pairing is powerful:</strong> big differences <strong>between</strong> students (some just know more) cancel out, leaving only the change. Less noise, clearer signal.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+Why would an independent-samples t-test be wrong for before/after scores from the same students?
+</summary>
+<div>
+The two sets of scores aren’t independent: they come from the same people. The paired test uses each student’s own change.
+</div>
+</details>
+<h2 id="page-4-two-separate-groups-independent"><span class="secno">12.4</span> Page 4: Two separate groups (independent)<a class="hlink" href="#page-4-two-separate-groups-independent" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Willingness to seek help (1–7) in each condition. Dots are students, the box shows the middle half, and the diamond is the mean:</p>
+<p><img loading="lazy" src="../figures/ch12-p4-1.png" /></p>
+</div>
+<div class="qstep">
+<p>CRMHL students are <strong>0.59 points</strong> more willing. Welch’s <em>t</em>(532.87) = 5.45, <em>p</em> &lt; .001, 95% CI [0.38, 0.81].</p>
+</div>
+<div class="qstep">
+<p>R printed <em>t</em> = −5.45 with a <strong>minus</strong> sign. That’s only because it subtracted control − CRMHL (control is listed first). Say the direction in words.</p>
+</div>
+<div class="qnote">
+<p><strong>Use Welch’s version</strong> (R’s default). It doesn’t assume the two groups have equal spreads, and it’s almost never worse than the older Student’s version.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+R lists control first and prints t = −5.45. Which group has the higher mean?
+</summary>
+<div>
+CRMHL: control − CRMHL is negative, so CRMHL is higher.
+</div>
+</details>
+<h2 id="page-5-how-big-cohens-d"><span class="secno">12.5</span> Page 5: How big? Cohen’s d<a class="hlink" href="#page-5-how-big-cohens-d" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>A p-value says <strong>whether</strong> there’s a difference. <strong>Cohen’s <em>d</em></strong> says <strong>how big</strong>: the difference in standard deviations.</p>
+<p><img loading="lazy" src="../figures/ch12-p5-1.png" /></p>
+</div>
+<div class="qstep">
+<p>For willingness, <em>d</em> = <strong>0.47</strong>: a small-to-medium difference. Rough guide: 0.2 small, 0.5 medium, 0.8 large. But compare with similar programs: in school prevention research, 0.2 to 0.3 is typical.</p>
+</div>
+<div class="qstep">
+<p>Notice how much the curves <strong>overlap</strong>: plenty of control students are more willing than plenty of CRMHL students. A significant difference in means isn’t a difference in every person.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+Group A averages 7.6, group B 5.8, pooled SD 1.0. What’s Cohen’s d?
+</summary>
+<div>
+(7.6 − 5.8) ÷ 1.0 = 1.8, a very large difference.
+</div>
+</details>
+<h2 id="page-6-check-the-assumptions"><span class="secno">12.6</span> Page 6: Check the assumptions<a class="hlink" href="#page-6-check-the-assumptions" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p><strong>Independence</strong> matters most, and no test can check it for you. Students in the same school aren’t independent (Chapter 20).</p>
+</div>
+<div class="qstep">
+<p><strong>Shape.</strong> With moderate or large samples the averages behave well even if the data don’t (the central limit theorem). With small samples, look for strong skew or outliers. A <strong>Q-Q plot</strong> helps: points near the line = roughly normal.</p>
+<p><img loading="lazy" src="../figures/ch12-p6-1.png" /></p>
+</div>
+<div class="qstep">
+<p><strong>Equal spreads</strong> only matter for Student’s t. Welch’s test doesn’t need them.</p>
+</div>
+<div class="qnote">
+<p><strong>Careful with normality tests</strong> (like Shapiro–Wilk): with big samples they flag tiny, harmless differences; with small samples they miss real problems. Trust the plot.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+A Shapiro–Wilk test on 2,000 students gives p = .01. Should you panic?
+</summary>
+<div>
+No. With huge samples it flags tiny departures, and the central limit theorem protects the t-test. Look at the plot.
+</div>
+</details>
+<h2 id="page-7-when-assumptions-fail-use-ranks"><span class="secno">12.7</span> Page 7: When assumptions fail: use ranks<a class="hlink" href="#page-7-when-assumptions-fail-use-ranks" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Counselor visits are <strong>very</strong> skewed: most students had 0, a few had 15 or more.</p>
+<p><img loading="lazy" src="../figures/ch12-p7-1.png" /></p>
+</div>
+<div class="qstep">
+<p><strong>Rank-based tests</strong> replace each value with its place in line (1st, 2nd, 3rd…). It’s like judging a race by <strong>finishing places</strong> instead of times: one runner who takes three hours is simply last and can’t distort the result.</p>
+</div>
+<div class="qstep">
+<ul>
+<li>Two separate groups: <strong>Wilcoxon rank-sum</strong> (Mann–Whitney), <code>wilcox.test(y ~ group)</code>.</li>
+<li>Paired data: <strong>Wilcoxon signed-rank</strong>, <code>wilcox.test(after, before, paired = TRUE)</code>.</li>
+</ul>
+</div>
+</div>
+<details class="check">
+<summary>
+Why does an outlier have less pull in a rank-based test?
+</summary>
+<div>
+It only becomes the highest (or lowest) rank, no matter how extreme its actual value is.
+</div>
+</details>
+<h2 id="do-it-in-r"><span class="secno">12.8</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(survey<span class="sc">$</span>sleep_hrs, <span class="at">mu =</span> <span class="dv">9</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     One Sample t-test
@@ -98,92 +192,8 @@ alternative hypothesis: true mean is not equal to 9
 sample estimates:
 mean of x 
  7.913833 </code></pre>
-<div class="box code">
-<p>A one-sample t-test: is average sleep different from 9 hours? <code>mu = 9</code> sets the comparison value. The output gives t, df, the p-value, a 95% CI for the mean and the sample mean.</p>
-</div>
-<p>Students average 7.91 hours, about an hour short, and the difference is many standard errors from zero (<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">t</span><span class="mopen">(</span><span class="mord">599</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">22.5</span></span></span></span>). The 95% CI says the true average is between about 7.8 and 8.0 hours: confidently below 9.</p>
-<div class="box worked">
-<p><strong>Problem.</strong> Six students sleep 6.5, 7, 6, 7.5, 6, 7 hours. Do they sleep less than the recommended 8?</p>
-<ol type="1">
-<li>Mean <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">40/6</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6.67</span></span></span></span>; SD = 0.61; SE <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1572em;vertical-align:-0.25em;"></span><span class="mord">0.61/</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">6</span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='1.08em' viewBox='0 0 400000 1080' preserveAspectRatio='xMinYMin slice'><path d='M95,702
-c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
-c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
-c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
-s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
-c69,-144,104.5,-217.7,106.5,-221
-l0 -0
-c5.3,-9.3,12,-14,20,-14
-H400000v40H845.2724
-s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
-c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
-M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.247</span></span></span></span>.</li>
-<li><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">6.67</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">8</span><span class="mclose">)</span><span class="mord">/0.247</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">5.39</span></span></span></span> with <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">df</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span></span></span></span>.</li>
-<li>p ≈ 0.003.</li>
-</ol>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(<span class="fu">c</span>(<span class="fl">6.5</span>, <span class="dv">7</span>, <span class="dv">6</span>, <span class="fl">7.5</span>, <span class="dv">6</span>, <span class="dv">7</span>), <span class="at">mu =</span> <span class="dv">8</span>)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>
-    One Sample t-test
-
-data:  c(6.5, 7, 6, 7.5, 6, 7)
-t = -5.3936, df = 5, p-value = 0.002958
-alternative hypothesis: true mean is not equal to 8
-95 percent confidence interval:
- 6.031202 7.302132
-sample estimates:
-mean of x 
- 6.666667 </code></pre>
-<p><strong>The code:</strong></p>
-<p>Six values tested against 8.</p>
-<p><strong>Answer:</strong> They sleep about 1.3 hours less than recommended, t(5) = −5.39, p = .003, 95% CI 6.0 to 7.3 hours.</p>
-</div>
-<h3 id="why-not-a-z-test"><span class="secno">12.2.1</span> Why not a z-test?<a class="hlink" href="#why-not-a-z-test" aria-label="Link to this section">#</a></h3>
-<p>Some textbooks teach a <strong>z-test</strong> first, dividing by <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0503em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span><span class="mord">/</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8003em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord mathnormal">n</span></span></span><span style="top:-2.7603em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='1.08em' viewBox='0 0 400000 1080' preserveAspectRatio='xMinYMin slice'><path d='M95,702
-c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
-c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
-c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
-s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
-c69,-144,104.5,-217.7,106.5,-221
-l0 -0
-c5.3,-9.3,12,-14,20,-14
-H400000v40H845.2724
-s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
-c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
-M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2397em;"><span></span></span></span></span></span></span></span></span> and comparing with the normal curve. That’s only correct if you <strong>know</strong> the population SD <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span></span></span></span>, which almost never happens with real data. As soon as you estimate the SD from your sample, the right reference is the t distribution, <strong>at every sample size</strong>. The old rule “use z when n &gt; 30” comes from the days of printed tables; with software, there’s no reason to switch. Use t.</p>
-<div class="box analogy">
-<p>A z-test assumes you know exactly how much loaves vary in weight, as if the bakery handed you the true number. You almost never have that. You estimate the spread from your sample, and the t distribution adds the extra width that guesswork deserves.</p>
-<p><strong>Remember:</strong> estimated SD → t-test, at any sample size.</p>
-</div>
-<div class="box worked">
-<p><strong>Problem.</strong> For the same six students, compare the p-value using the normal distribution (<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span></span></span></span>) with the <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span> distribution, both for a statistic of −2.2.</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dv">2</span> <span class="sc">*</span> <span class="fu">pnorm</span>(<span class="sc">-</span><span class="fl">2.2</span>)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>[1] 0.0278069</code></pre>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="dv">2</span> <span class="sc">*</span> <span class="fu">pt</span>(<span class="sc">-</span><span class="fl">2.2</span>, <span class="at">df =</span> <span class="dv">5</span>)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>[1] 0.0790939</code></pre>
-<p><strong>The code:</strong></p>
-<p><code>pnorm()</code> uses the normal curve, <code>pt(..., df = 5)</code> the t curve; doubling gives two tails.</p>
-<p><strong>Answer:</strong> z gives p = 0.028, but t gives p = 0.079. With only 6 students the SD is itself uncertain; t accounts for that, while z would be overconfident.</p>
-</div>
-<h2 id="the-paired-t-test-the-same-people-twice"><span class="secno">12.3</span> The paired t-test: the same people twice<a class="hlink" href="#the-paired-t-test-the-same-people-twice" aria-label="Link to this section">#</a></h2>
-<p>When each person is measured twice (before and after), the two sets of scores are linked: a student who knew a lot in September probably still knows a lot in May. The paired t-test uses that link. It works on each person’s <strong>difference</strong>:</p>
-<div class="box analogy">
-<p>Think of weighing yourself before and after a vacation. What matters is <strong>your</strong> change, not how your weight compares with other people’s. The paired t-test looks at each person’s own before-to-after change, which removes the big differences between people.</p>
-<p><strong>Remember:</strong> paired = the same people measured twice; test each person’s change.</p>
-</div>
-<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord text"><span class="mord">after</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord text"><span class="mord">before</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4485em;vertical-align:-0.9403em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.5082em;"><span style="top:-2.3097em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">d</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8003em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord mathnormal">n</span></span></span><span style="top:-2.7603em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='1.08em' viewBox='0 0 400000 1080' preserveAspectRatio='xMinYMin slice'><path d='M95,702
-c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
-c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
-c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
-s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
-c69,-144,104.5,-217.7,106.5,-221
-l0 -0
-c5.3,-9.3,12,-14,20,-14
-H400000v40H845.2724
-s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
-c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
-M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2397em;"><span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8312em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">d</span></span><span style="top:-3.2634em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.0833em;"><span class="mord">ˉ</span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.9403em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">df</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></span></p>
-<p>It’s simply a one-sample t-test asking whether the average difference is zero.</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>both <span class="ot">&lt;-</span> survey[<span class="sc">!</span><span class="fu">is.na</span>(survey<span class="sc">$</span>mhl_post), ]</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(both<span class="sc">$</span>mhl_post, both<span class="sc">$</span>mhl_pre, <span class="at">paired =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>both <span class="ot">&lt;-</span> survey[<span class="sc">!</span><span class="fu">is.na</span>(survey<span class="sc">$</span>mhl_post), ]</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(both<span class="sc">$</span>mhl_post, both<span class="sc">$</span>mhl_pre, <span class="at">paired =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Paired t-test
 
@@ -195,117 +205,7 @@ alternative hypothesis: true mean difference is not equal to 0
 sample estimates:
 mean difference 
        1.445035 </code></pre>
-<div class="box code">
-<p>Here’s what each part does:</p>
-<ul>
-<li><code>both</code> keeps students who have a post-test score.</li>
-<li><code>paired = TRUE</code> tells R that the two columns come from the same students, so it tests each student’s after − before difference.</li>
-</ul>
-</div>
-<p>Mental health knowledge rose by about 1.45 points on average, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">t</span><span class="mopen">(</span><span class="mord">563</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">14.7</span></span></span></span>.</p>
-<div class="box story">
-<p><strong>Meet Maria.</strong> Before the program she answered 10 of the 20 knowledge questions correctly (about average). After it, she’s predicted to answer about 1.4 more questions correctly: the average change across students.</p>
-<p><strong>Why a paired test?</strong> We compare each student <strong>with herself</strong>, before and after, not with other students. That removes the big differences between students (some just know more than others) and focuses on change.</p>
-<p><strong>Picture it:</strong> weighing yourself before and after a vacation. What matters is <strong>your</strong> change, not how your weight compares with someone else’s.</p>
-<p><strong>Why is the difference positive?</strong> R computed after − before (the first column minus the second). Scores went up, so the difference is positive.</p>
-<p><strong>In plain words:</strong> on average, students answered about 1.4 more knowledge questions correctly after the program than before it.</p>
-</div>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">3</span>); s40 <span class="ot">&lt;-</span> both[<span class="fu">sample</span>(<span class="fu">nrow</span>(both), <span class="dv">40</span>), ]</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">40</span>, <span class="dv">2</span>), <span class="at">time =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;Before&quot;</span>, <span class="st">&quot;After&quot;</span>), <span class="at">each =</span> <span class="dv">40</span>), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;Before&quot;</span>, <span class="st">&quot;After&quot;</span>)), <span class="at">score =</span> <span class="fu">c</span>(s40<span class="sc">$</span>mhl_pre, s40<span class="sc">$</span>mhl_post))</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(patchwork, <span class="at">warn.conflicts =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>p1 <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(d, <span class="fu">aes</span>(time, score, <span class="at">group =</span> id)) <span class="sc">+</span> <span class="fu">geom_line</span>(<span class="at">alpha =</span> <span class="fl">0.4</span>, <span class="at">colour =</span> blue) <span class="sc">+</span> <span class="fu">geom_point</span>(<span class="at">colour =</span> blue) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Knowledge (0–20)&quot;</span>) <span class="sc">+</span> <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>)</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>p2 <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(<span class="fu">data.frame</span>(<span class="at">ch =</span> s40<span class="sc">$</span>mhl_post <span class="sc">-</span> s40<span class="sc">$</span>mhl_pre), <span class="fu">aes</span>(ch)) <span class="sc">+</span> <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="dv">1</span>, <span class="at">fill =</span> orange, <span class="at">colour =</span> <span class="st">&quot;white&quot;</span>) <span class="sc">+</span> <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="dv">2</span>) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Change (after − before)&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Students&quot;</span>) <span class="sc">+</span> <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>)</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>p1 <span class="sc">+</span> p2</span></code></pre></div>
-<figure>
-<img loading="lazy" src="../figures/ch12-paired-1.png" alt="Left: knowledge scores before and after for 40 students; each line is one student. Right: each student’s change. Pairing works because it compares each student with themselves." />
-<figcaption><span class="caption-number">Fig. 12.1 </span>Left: knowledge scores before and after for 40 students; each line is one student. Right: each student’s change. Pairing works because it compares each student with themselves.</figcaption>
-</figure>
-<div class="box code">
-<p>Here’s what each part does:</p>
-<ul>
-<li>Line 1 picks 40 random students so the plot isn’t crowded.</li>
-<li>Line 2 reshapes them into a long table: one row per student per time point (<code>rep()</code> repeats IDs and labels).</li>
-<li><code>library(patchwork)</code> lets you place two ggplots side by side with <code>p1 + p2</code>.</li>
-<li><code>p1</code> joins each student’s before and after scores with a line (<code>group = id</code>); <code>p2</code> is a histogram of each student’s change.</li>
-</ul>
-</div>
-<div class="box plain">
-<p>Pairing is powerful because each student is their own control. Big, stable differences <strong>between</strong> students (some always score high, some low) cancel out, leaving just the change.</p>
-</div>
-<div class="box mistake">
-<p>A significant before-after change doesn’t prove the program caused it. Students also mature, learn from other sources and get used to the survey (Chapter 2). That’s why the CRMHL study has a comparison group: the causal question is answered by comparing <strong>groups</strong>, not by a before-after change in the program group alone.</p>
-</div>
-<div class="box worked">
-<p><strong>Problem.</strong> Five students’ stigma before and after the program: before 3, 4, 3, 5, 4; after 2, 3, 3, 3, 3. Did stigma drop?</p>
-<ol type="1">
-<li>Differences (before − after): 1, 1, 0, 2, 1. Mean <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.0</span></span></span></span>.</li>
-<li>SD of differences = 0.71; SE <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1572em;vertical-align:-0.25em;"></span><span class="mord">0.71/</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">5</span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='1.08em' viewBox='0 0 400000 1080' preserveAspectRatio='xMinYMin slice'><path d='M95,702
-c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
-c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
-c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
-s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
-c69,-144,104.5,-217.7,106.5,-221
-l0 -0
-c5.3,-9.3,12,-14,20,-14
-H400000v40H845.2724
-s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
-c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
-M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.316</span></span></span></span>.</li>
-<li><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1.0/0.316</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3.16</span></span></span></span>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">df</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span>, p ≈ 0.034.</li>
-</ol>
-<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(<span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">5</span>, <span class="dv">4</span>), <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">3</span>), <span class="at">paired =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>
-    Paired t-test
-
-data:  c(3, 4, 3, 5, 4) and c(2, 3, 3, 3, 3)
-t = 3.1623, df = 4, p-value = 0.03411
-alternative hypothesis: true mean difference is not equal to 0
-95 percent confidence interval:
- 0.122011 1.877989
-sample estimates:
-mean difference 
-              1 </code></pre>
-<p><strong>The code:</strong></p>
-<p><code>paired = TRUE</code>: the 1st value in each vector is the same person, and so on.</p>
-<p><strong>Answer:</strong> Stigma dropped by 1 point on average, t(4) = 3.16, p = .034. Pairing works on the <strong>differences</strong>, removing each student’s starting level.</p>
-</div>
-<h2 id="the-independent-samples-t-test-two-separate-groups"><span class="secno">12.4</span> The independent-samples t-test: two separate groups<a class="hlink" href="#the-independent-samples-t-test-two-separate-groups" aria-label="Link to this section">#</a></h2>
-<p>To compare two different groups of people, divide the difference in means by its standard error. There are two versions.</p>
-<div class="box analogy">
-<p>Two different classes take the same test. You compare their averages, but students in each class vary a lot, so you need to know whether the gap between classes is big compared with that variation. Welch’s version doesn’t assume the two classes vary by the same amount.</p>
-<p><strong>Remember:</strong> independent t = two different groups; use Welch unless you have a reason not to.</p>
-</div>
-<p><strong>Student’s t-test</strong> assumes both groups have the same population variance and pools them:</p>
-<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7167em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">p</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:3.04em;vertical-align:-1.0877em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.9523em;"><span class="svg-align" style="top:-5em;"><span class="pstrut" style="height:5em;"></span><span class="mord" style="padding-left:1em;"><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.4729em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">2</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.7959em;"><span style="top:-2.4337em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span><span style="top:-3.0448em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2663em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.7959em;"><span style="top:-2.4337em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span><span style="top:-3.0448em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2663em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span><span style="top:-3.9123em;"><span class="pstrut" style="height:5em;"></span><span class="hide-tail" style="min-width:1.02em;height:3.08em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='3.08em' viewBox='0 0 400000 3240' preserveAspectRatio='xMinYMin slice'><path d='M473,2793
-c339.3,-1799.3,509.3,-2700,510,-2702 l0 -0
-c3.3,-7.3,9.3,-11,18,-11 H400000v40H1017.7
-s-90.5,478,-276.2,1466c-185.7,988,-279.5,1483,-281.5,1485c-2,6,-10,9,-24,9
-c-8,0,-12,-0.7,-12,-2c0,-1.3,-5.3,-32,-16,-92c-50.7,-293.3,-119.7,-693.3,-207,-1200
-c0,-1.3,-5.3,8.7,-16,30c-10.7,21.3,-21.3,42.7,-32,64s-16,33,-16,33s-26,-26,-26,-26
-s76,-153,76,-153s77,-151,77,-151c0.7,0.7,35.7,202,105,604c67.3,400.7,102,602.7,104,
-606zM1001 80h400000v40H1017.7z'/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.0877em;"><span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.9903em;vertical-align:-1.73em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.2603em;"><span style="top:-2.11em;"><span class="pstrut" style="height:3.185em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">p</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.185em;"><span class="svg-align" style="top:-3.8em;"><span class="pstrut" style="height:3.8em;"></span><span class="mord" style="padding-left:1em;"><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3173em;"><span style="top:-2.357em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4451em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3173em;"><span style="top:-2.357em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4451em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span><span style="top:-3.145em;"><span class="pstrut" style="height:3.8em;"></span><span class="hide-tail" style="min-width:1.02em;height:1.88em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='1.88em' viewBox='0 0 400000 1944' preserveAspectRatio='xMinYMin slice'><path d='M983 90
-l0 -0
-c4,-6.7,10,-10,18,-10 H400000v40
-H1013.1s-83.4,268,-264.1,840c-180.7,572,-277,876.3,-289,913c-4.7,4.7,-12.7,7,-24,7
-s-12,0,-12,0c-1.3,-3.3,-3.7,-11.7,-7,-25c-35.3,-125.3,-106.7,-373.3,-214,-744
-c-10,12,-21,25,-33,39s-32,39,-32,39c-6,-5.3,-15,-14,-27,-26s25,-30,25,-30
-c26.7,-32.7,52,-63,76,-91s52,-60,52,-60s208,722,208,722
-c56,-175.3,126.3,-397.3,211,-666c84.7,-268.7,153.8,-488.2,207.5,-658.5
-c53.7,-170.3,84.5,-266.8,92.5,-289.5z
-M1001 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.655em;"><span></span></span></span></span></span></span></span><span style="top:-3.415em;"><span class="pstrut" style="height:3.185em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.862em;"><span class="pstrut" style="height:3.185em;"></span><span class="mord"><span class="mord"><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.5678em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">x</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.2222em;"><span class="mord">ˉ</span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.5678em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">x</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.2222em;"><span class="mord">ˉ</span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.73em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
-<p><strong>Welch’s t-test</strong> drops that assumption and uses each group’s own variance:</p>
-<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.9903em;vertical-align:-1.73em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.2603em;"><span style="top:-2.11em;"><span class="pstrut" style="height:3.3083em;"></span><span class="mord"><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3083em;"><span class="svg-align" style="top:-3.8em;"><span class="pstrut" style="height:3.8em;"></span><span class="mord" style="padding-left:1em;"><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.0916em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3173em;"><span style="top:-2.357em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.5281em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8051em;"><span style="top:-2.1885em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">1</span></span></span><span style="top:-2.8448em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3115em;"><span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4451em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.0916em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3173em;"><span style="top:-2.357em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.5281em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8051em;"><span style="top:-2.1885em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">2</span></span></span><span style="top:-2.8448em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3115em;"><span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4451em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span><span style="top:-3.2683em;"><span class="pstrut" style="height:3.8em;"></span><span class="hide-tail" style="min-width:1.02em;height:1.88em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='1.88em' viewBox='0 0 400000 1944' preserveAspectRatio='xMinYMin slice'><path d='M983 90
-l0 -0
-c4,-6.7,10,-10,18,-10 H400000v40
-H1013.1s-83.4,268,-264.1,840c-180.7,572,-277,876.3,-289,913c-4.7,4.7,-12.7,7,-24,7
-s-12,0,-12,0c-1.3,-3.3,-3.7,-11.7,-7,-25c-35.3,-125.3,-106.7,-373.3,-214,-744
-c-10,12,-21,25,-33,39s-32,39,-32,39c-6,-5.3,-15,-14,-27,-26s25,-30,25,-30
-c26.7,-32.7,52,-63,76,-91s52,-60,52,-60s208,722,208,722
-c56,-175.3,126.3,-397.3,211,-666c84.7,-268.7,153.8,-488.2,207.5,-658.5
-c53.7,-170.3,84.5,-266.8,92.5,-289.5z
-M1001 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.5317em;"><span></span></span></span></span></span></span></span><span style="top:-3.5383em;"><span class="pstrut" style="height:3.3083em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.9853em;"><span class="pstrut" style="height:3.3083em;"></span><span class="mord"><span class="mord"><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.5678em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">x</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.2222em;"><span class="mord">ˉ</span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.5678em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">x</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.2222em;"><span class="mord">ˉ</span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.73em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
-<p>When the groups have similar spreads and sizes, the two give nearly identical answers. When they don’t, Student’s test can be badly wrong while Welch’s stays accurate. That’s why <strong>Welch’s test is R’s default</strong> and the recommended choice.</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(help_intent <span class="sc">~</span> condition, <span class="at">data =</span> survey)</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(help_intent <span class="sc">~</span> condition, <span class="at">data =</span> survey)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Welch Two Sample t-test
 
@@ -317,276 +217,26 @@ alternative hypothesis: true difference in means between group control and group
 sample estimates:
 mean in group control   mean in group CRMHL 
              4.470588              5.064639 </code></pre>
-<div class="box code">
-<p><code>outcome ~ group</code> compares the two groups. By default R runs <strong>Welch’s</strong> t-test, which doesn’t assume equal spreads.</p>
-</div>
-<p>Students in CRMHL schools rated their willingness to seek help higher (about 5.1 vs 4.5 on a 1–7 scale). Here’s the Student version for comparison:</p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(help_intent <span class="sc">~</span> condition, <span class="at">data =</span> survey, <span class="at">var.equal =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>statistic</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>        t 
--5.447034 </code></pre>
-<div class="box code">
-<p><code>var.equal = TRUE</code> switches to Student’s t-test; <code>$statistic</code> prints just the t value, for comparison.</p>
-</div>
-<p>Nearly identical, because the two groups are similar in size and spread.</p>
-<div class="box story">
-<p><strong>Meet Maria and Jay.</strong> Maria is in a CRMHL school, Jay in a control school. The typical CRMHL student rates their willingness to seek help at 5.06 on the 1–7 scale; the typical control student at 4.47. CRMHL students are about 0.59 points <strong>higher</strong>: more willing.</p>
-<p><strong>Why is R’s <em>t</em> negative if CRMHL is higher?</strong> R subtracted control − CRMHL (control is listed first). Control is lower, so the result is negative. The minus sign is about the order, not the direction of the finding; say the direction in words.</p>
-<p><strong>Why would CRMHL students be more willing?</strong> The program aims to lower stigma and teach students where to get help, so it makes sense that they’d be readier to ask.</p>
-<p><strong>Careful:</strong> these are averages. Plenty of control students are more willing than plenty of CRMHL students.</p>
-<p><strong>In plain words:</strong> students in CRMHL schools were, on average, about 0.59 points more willing to seek help than students in control schools.</p>
-</div>
-<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">subset</span>(survey, <span class="sc">!</span><span class="fu">is.na</span>(help_intent)), <span class="fu">aes</span>(condition, help_intent)) <span class="sc">+</span></span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_jitter</span>(<span class="at">width =</span> <span class="fl">0.2</span>, <span class="at">height =</span> <span class="fl">0.15</span>, <span class="at">alpha =</span> <span class="fl">0.25</span>, <span class="at">colour =</span> blue) <span class="sc">+</span> <span class="fu">geom_boxplot</span>(<span class="at">width =</span> <span class="fl">0.3</span>, <span class="at">fill =</span> <span class="cn">NA</span>, <span class="at">outlier.shape =</span> <span class="cn">NA</span>) <span class="sc">+</span></span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_summary</span>(<span class="at">fun =</span> mean, <span class="at">geom =</span> <span class="st">&quot;point&quot;</span>, <span class="at">shape =</span> <span class="dv">18</span>, <span class="at">size =</span> <span class="dv">6</span>, <span class="at">colour =</span> orange) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Would seek help (1–7)&quot;</span>)</span></code></pre></div>
-<figure>
-<img loading="lazy" src="../figures/ch12-groups-1.png" alt="Willingness to seek help in each condition: individual students (dots), box plots and group means (diamonds)." />
-<figcaption><span class="caption-number">Fig. 12.2 </span>Willingness to seek help in each condition: individual students (dots), box plots and group means (diamonds).</figcaption>
-</figure>
-<div class="box code">
-<p>Here’s what each part does:</p>
-<ul>
-<li><code>subset(survey, !is.na(help_intent))</code> drops missing answers.</li>
-<li><code>geom_jitter()</code> draws every student; <code>geom_boxplot(fill = NA, outlier.shape = NA)</code> adds a hollow box on top.</li>
-<li><code>stat_summary(fun = mean, geom = "point", shape = 18)</code> calculates each group’s mean and draws it as a diamond (shape 18).</li>
-</ul>
-</div>
-<div class="box worked">
-<p><strong>Problem.</strong> Willingness scores: CRMHL 5, 6, 7, 6 and control 3, 4, 5, 4. Test the difference.</p>
-<ol type="1">
-<li>Means: 6 and 4. Difference = 2.</li>
-<li>Each group’s variance <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.667</span></span></span></span>. Pooled variance = 0.667.</li>
-<li>SE <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.24em;vertical-align:-0.305em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.935em;"><span class="svg-align" style="top:-3.2em;"><span class="pstrut" style="height:3.2em;"></span><span class="mord" style="padding-left:1em;"><span class="mord">0.667</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mopen">(</span><span class="mord">1/4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1/4</span><span class="mclose">)</span></span></span><span style="top:-2.895em;"><span class="pstrut" style="height:3.2em;"></span><span class="hide-tail" style="min-width:1.02em;height:1.28em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='1.28em' viewBox='0 0 400000 1296' preserveAspectRatio='xMinYMin slice'><path d='M263,681c0.7,0,18,39.7,52,119
-c34,79.3,68.167,158.7,102.5,238c34.3,79.3,51.8,119.3,52.5,120
-c340,-704.7,510.7,-1060.3,512,-1067
-l0 -0
-c4.7,-7.3,11,-11,19,-11
-H40000v40H1012.3
-s-271.3,567,-271.3,567c-38.7,80.7,-84,175,-136,283c-52,108,-89.167,185.3,-111.5,232
-c-22.3,46.7,-33.8,70.3,-34.5,71c-4.7,4.7,-12.3,7,-23,7s-12,-1,-12,-1
-s-109,-253,-109,-253c-72.7,-168,-109.3,-252,-110,-252c-10.7,8,-22,16.7,-34,26
-c-22,17.3,-33.3,26,-34,26s-26,-26,-26,-26s76,-59,76,-59s76,-60,76,-60z
-M1001 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.305em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.1328em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">0.333</span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='1.08em' viewBox='0 0 400000 1080' preserveAspectRatio='xMinYMin slice'><path d='M95,702
-c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
-c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
-c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
-s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
-c69,-144,104.5,-217.7,106.5,-221
-l0 -0
-c5.3,-9.3,12,-14,20,-14
-H400000v40H845.2724
-s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
-c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
-M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.577</span></span></span></span>.</li>
-<li><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/0.577</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3.46</span></span></span></span>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">df</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span></span></span></span>.</li>
-</ol>
-<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(<span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">6</span>, <span class="dv">7</span>, <span class="dv">6</span>), <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">4</span>))</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>
-    Welch Two Sample t-test
-
-data:  c(5, 6, 7, 6) and c(3, 4, 5, 4)
-t = 3.4641, df = 6, p-value = 0.0134
-alternative hypothesis: true difference in means is not equal to 0
-95 percent confidence interval:
- 0.5872748 3.4127252
-sample estimates:
-mean of x mean of y 
-        6         4 </code></pre>
-<p><strong>The code:</strong></p>
-<p>Two vectors give a two-group (Welch) t-test.</p>
-<p><strong>Answer:</strong> t ≈ 3.46, p ≈ .013 (Welch’s version, R’s default, gives the same here because the variances are equal).</p>
-</div>
-<h2 id="effect-size-cohens-d"><span class="secno">12.5</span> Effect size: Cohen’s d<a class="hlink" href="#effect-size-cohens-d" aria-label="Link to this section">#</a></h2>
-<p>The t statistic grows with sample size, so it doesn’t tell you how big the effect is. <strong>Cohen’s d</strong> expresses the difference in standard deviation units:</p>
-<div class="box analogy">
-<p>Cohen’s d is like measuring a height difference in “head heights” instead of inches. Saying one group is “half a head taller” means something whether you’re comparing kids or giraffes. d expresses the gap in SD units, so effects from different scales can be compared.</p>
-<p><strong>Remember:</strong> d = difference in means ÷ SD. About 0.2 is small, 0.5 medium and 0.8 large.</p>
-</div>
-<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.2324em;vertical-align:-0.9721em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.2603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">p</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.5678em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">x</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.2222em;"><span class="mord">ˉ</span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.5678em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">x</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.2222em;"><span class="mord">ˉ</span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.9721em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
-<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>cohens_d <span class="ot">&lt;-</span> <span class="cf">function</span>(y, g) {</span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  g <span class="ot">&lt;-</span> <span class="fu">droplevels</span>(<span class="fu">factor</span>(g)); ok <span class="ot">&lt;-</span> <span class="sc">!</span><span class="fu">is.na</span>(y); y <span class="ot">&lt;-</span> y[ok]; g <span class="ot">&lt;-</span> g[ok]</span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  m <span class="ot">&lt;-</span> <span class="fu">tapply</span>(y, g, mean); s <span class="ot">&lt;-</span> <span class="fu">tapply</span>(y, g, sd); n <span class="ot">&lt;-</span> <span class="fu">tapply</span>(y, g, length)</span>
-<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  sp <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>((n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> s<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> (<span class="fu">sum</span>(n) <span class="sc">-</span> <span class="dv">2</span>))</span>
-<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">unname</span>((m[<span class="dv">2</span>] <span class="sc">-</span> m[<span class="dv">1</span>]) <span class="sc">/</span> sp)</span>
-<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="fu">cohens_d</span>(survey<span class="sc">$</span>help_intent, survey<span class="sc">$</span>condition)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>[1] 0.4710583</code></pre>
-<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cohens_d</span>(survey<span class="sc">$</span>stigma_post, survey<span class="sc">$</span>condition)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>[1] -0.6096411</code></pre>
-<div class="box code">
-<p>This builds your own function, <code>cohens_d()</code>, then uses it twice.</p>
-<ul>
-<li><code>function(y, g) { ... }</code> defines a function with two inputs: scores <code>y</code> and groups <code>g</code>. Everything between the braces runs each time you call it.</li>
-<li>Line 2 tidies the inputs: <code>factor()</code> and <code>droplevels()</code> make clean groups, and <code>ok</code> drops students with missing scores.</li>
-<li>Line 3 gets each group’s mean, SD and count with <code>tapply()</code>.</li>
-<li>Line 4 computes the pooled SD.</li>
-<li>Line 5 returns d = (mean₂ − mean₁) ÷ pooled SD.</li>
-<li>The last two lines call the function for two outcomes.</li>
-</ul>
-</div>
-<p>The program raised help-seeking intention by about half a standard deviation and lowered stigma by about 0.6 SD. Cohen’s rough labels are 0.2 small, 0.5 medium and 0.8 large, but always compare with similar programs: school-based prevention effects of 0.2 to 0.3 are common and can matter a lot at scale.</p>
-<p>Two notes. In small samples, d slightly overestimates; <strong>Hedges’ g</strong> applies a small correction. For paired data, people often report <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.04398em;">z</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0812em;vertical-align:-0.25em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8312em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">d</span></span><span style="top:-3.2634em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.0833em;"><span class="mord">ˉ</span></span></span></span></span></span></span><span class="mord">/</span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">d</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>, which isn’t directly comparable with a between-groups d, so say which one you used.</p>
-<div class="box worked">
-<p><strong>Problem.</strong> In the survey, CRMHL students’ willingness averages 5.06 (SD 1.23) and control students’ 4.47 (SD 1.29). Compute <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span>.</p>
-<ol type="1">
-<li>Pooled SD ≈ <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.24em;vertical-align:-0.305em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.935em;"><span class="svg-align" style="top:-3.2em;"><span class="pstrut" style="height:3.2em;"></span><span class="mord" style="padding-left:1em;"><span class="mopen">(</span><span class="mord">1.2</span><span class="mord"><span class="mord">3</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1.2</span><span class="mord"><span class="mord">9</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mclose">)</span><span class="mord">/2</span></span></span><span style="top:-2.895em;"><span class="pstrut" style="height:3.2em;"></span><span class="hide-tail" style="min-width:1.02em;height:1.28em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='1.28em' viewBox='0 0 400000 1296' preserveAspectRatio='xMinYMin slice'><path d='M263,681c0.7,0,18,39.7,52,119
-c34,79.3,68.167,158.7,102.5,238c34.3,79.3,51.8,119.3,52.5,120
-c340,-704.7,510.7,-1060.3,512,-1067
-l0 -0
-c4.7,-7.3,11,-11,19,-11
-H40000v40H1012.3
-s-271.3,567,-271.3,567c-38.7,80.7,-84,175,-136,283c-52,108,-89.167,185.3,-111.5,232
-c-22.3,46.7,-33.8,70.3,-34.5,71c-4.7,4.7,-12.3,7,-23,7s-12,-1,-12,-1
-s-109,-253,-109,-253c-72.7,-168,-109.3,-252,-110,-252c-10.7,8,-22,16.7,-34,26
-c-22,17.3,-33.3,26,-34,26s-26,-26,-26,-26s76,-59,76,-59s76,-60,76,-60z
-M1001 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.305em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.24em;vertical-align:-0.305em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.935em;"><span class="svg-align" style="top:-3.2em;"><span class="pstrut" style="height:3.2em;"></span><span class="mord" style="padding-left:1em;"><span class="mopen">(</span><span class="mord">1.513</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1.664</span><span class="mclose">)</span><span class="mord">/2</span></span></span><span style="top:-2.895em;"><span class="pstrut" style="height:3.2em;"></span><span class="hide-tail" style="min-width:1.02em;height:1.28em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='1.28em' viewBox='0 0 400000 1296' preserveAspectRatio='xMinYMin slice'><path d='M263,681c0.7,0,18,39.7,52,119
-c34,79.3,68.167,158.7,102.5,238c34.3,79.3,51.8,119.3,52.5,120
-c340,-704.7,510.7,-1060.3,512,-1067
-l0 -0
-c4.7,-7.3,11,-11,19,-11
-H40000v40H1012.3
-s-271.3,567,-271.3,567c-38.7,80.7,-84,175,-136,283c-52,108,-89.167,185.3,-111.5,232
-c-22.3,46.7,-33.8,70.3,-34.5,71c-4.7,4.7,-12.3,7,-23,7s-12,-1,-12,-1
-s-109,-253,-109,-253c-72.7,-168,-109.3,-252,-110,-252c-10.7,8,-22,16.7,-34,26
-c-22,17.3,-33.3,26,-34,26s-26,-26,-26,-26s76,-59,76,-59s76,-60,76,-60z
-M1001 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.305em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.1328em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">1.589</span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='1.08em' viewBox='0 0 400000 1080' preserveAspectRatio='xMinYMin slice'><path d='M95,702
-c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
-c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
-c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
-s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
-c69,-144,104.5,-217.7,106.5,-221
-l0 -0
-c5.3,-9.3,12,-14,20,-14
-H400000v40H845.2724
-s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
-c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
-M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.26</span></span></span></span>.</li>
-<li><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">5.06</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">4.47</span><span class="mclose">)</span><span class="mord">/1.26</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.59/1.26</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.47</span></span></span></span>.</li>
-</ol>
-<p><strong>Answer:</strong> d ≈ 0.47, a medium effect: the average CRMHL student scores about half an SD higher.</p>
-</div>
-<h2 id="checking-assumptions"><span class="secno">12.6</span> Checking assumptions<a class="hlink" href="#checking-assumptions" aria-label="Link to this section">#</a></h2>
-<p>t-tests assume:</p>
-<div class="box analogy">
-<p>Assumptions are like the conditions on a warranty: “valid if used indoors, not dropped.” The t-test’s guarantee (correct p-values) holds when the observations are independent and the data aren’t wildly skewed in small samples. Break the conditions and the guarantee may not hold.</p>
-<p><strong>Remember:</strong> check independence first, then shape (especially in small samples).</p>
-</div>
-<ol type="1">
-<li><strong>Independence.</strong> The most important assumption and the one no test can check for you. Students in the same school or class are not independent; Chapter 20 shows how to handle that.</li>
-<li><strong>Roughly normal sampling distribution of the mean.</strong> Not that the raw data are perfectly normal! For moderate or large samples, the central limit theorem takes care of this (Chapter 9). With small samples, look at the data for strong skew or outliers.</li>
-<li><strong>Equal variances</strong> (Student’s test only). Welch’s test doesn’t need it, which is another reason to use Welch.</li>
-</ol>
-<div class="box worked">
-<p><strong>Problem.</strong> Group SDs are 1.2 and 3.1, with 20 and 60 students. Which t-test should you use?</p>
-<ol type="1">
-<li>Ratio of SDs: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3.1/1.2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2.6</span></span></span></span>, well over 2, so the variances clearly differ.</li>
-<li>The groups also differ in size, which makes Student’s t especially misleading.</li>
-<li>Use <strong>Welch’s t-test</strong> (R’s default <code>t.test()</code>), which doesn’t assume equal variances.</li>
-</ol>
-<p><strong>Answer:</strong> Welch’s t-test. It’s a safe default in almost every case.</p>
-</div>
-<h3 id="looking-at-shape"><span class="secno">12.6.1</span> Looking at shape<a class="hlink" href="#looking-at-shape" aria-label="Link to this section">#</a></h3>
-<p>Two numbers summarize shape. <strong>Skewness</strong> is 0 for symmetric data, positive for a long right tail. <strong>Excess kurtosis</strong> is 0 for a normal curve, positive for heavy tails. But plots tell you more. The most useful is the <strong>Q-Q plot</strong>: if the points follow the line, the data are close to normal.</p>
-<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">2</span>, <span class="dv">1</span>))</span>
-<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="fu">qqnorm</span>(survey<span class="sc">$</span>stigma_post, <span class="at">main =</span> <span class="st">&quot;Stigma (after)&quot;</span>); <span class="fu">qqline</span>(survey<span class="sc">$</span>stigma_post, <span class="at">col =</span> <span class="st">&quot;red&quot;</span>)</span>
-<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="fu">qqnorm</span>(survey<span class="sc">$</span>counselor_visits, <span class="at">main =</span> <span class="st">&quot;Counselor visits&quot;</span>); <span class="fu">qqline</span>(survey<span class="sc">$</span>counselor_visits, <span class="at">col =</span> <span class="st">&quot;red&quot;</span>)</span></code></pre></div>
-<figure>
-<img loading="lazy" src="../figures/ch12-qq-1.png" alt="Q-Q plots of post-program stigma (left: close to the line) and counselor visits (right: strongly curved, right-skewed)." />
-<figcaption><span class="caption-number">Fig. 12.3 </span>Q-Q plots of post-program stigma (left: close to the line) and counselor visits (right: strongly curved, right-skewed).</figcaption>
-</figure>
-<div class="box code">
-<p>Two Q-Q plots side by side (<code>par(mfrow = c(1, 2))</code>). <code>qqnorm()</code> plots the points and <code>qqline()</code> adds the line that normal data would follow.</p>
-</div>
-<div class="box worked">
-<p><strong>Problem.</strong> A Q-Q plot of control students’ willingness bends away from the line at both ends, but there are 280 students. Is that a problem for the t-test?</p>
-<ol type="1">
-<li>Willingness is capped at 1 and 7, so the tails are short; that’s the bend.</li>
-<li>With 280 students, the central limit theorem makes the <strong>mean</strong> close to normal anyway.</li>
-</ol>
-<p><strong>Answer:</strong> Not a problem. Shape matters most with small groups (say under 15–20) or strong skew.</p>
-</div>
-<h3 id="normality-tests-use-with-caution"><span class="secno">12.6.2</span> Normality tests: use with caution<a class="hlink" href="#normality-tests-use-with-caution" aria-label="Link to this section">#</a></h3>
-<p>The <strong>Shapiro–Wilk test</strong> tests whether data come from a normal distribution:</p>
-<div class="box analogy">
-<p>A normality test is like a metal detector that gets more sensitive the more people walk through. With big samples it beeps at tiny harmless differences; with small samples it misses real problems. That’s backwards from what you need, so look at plots instead.</p>
-<p><strong>Remember:</strong> judge normality with plots, not just a test’s p-value.</p>
-</div>
-<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">shapiro.test</span>(survey<span class="sc">$</span>stigma_post[survey<span class="sc">$</span>condition <span class="sc">==</span> <span class="st">&quot;CRMHL&quot;</span>])</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>
-    Shapiro-Wilk normality test
-
-data:  survey$stigma_post[survey$condition == &quot;CRMHL&quot;]
-W = 0.97963, p-value = 0.0004582</code></pre>
-<div class="box code">
-<p><code>shapiro.test()</code> tests normality. The square brackets keep only the CRMHL students’ scores. A small p-value means “not normal.”</p>
-</div>
-<p>It says “not normal” (p &lt; .01), even though the Q-Q plot looks fine. Why? Stigma is an average of four 1–5 items, so it only takes a few distinct values, and with 280 students the test detects those small steps. That’s the problem with normality tests: with <strong>small</strong> samples (where normality matters most) they miss real problems, and with <strong>large</strong> samples (where it matters least, thanks to the CLT) they flag trivial ones.</p>
-<div class="box remember">
-<p>Look at plots, think about your sample size, and choose your test <strong>in advance</strong>. Don’t use the two-step routine “run a normality test, then pick t or Wilcoxon”; it distorts your error rates.</p>
-</div>
-<div class="box worked">
-<p><strong>Problem.</strong> Run Shapiro–Wilk on 10 and on 5,000 values from a very slightly skewed distribution.</p>
-<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">12</span>)</span>
-<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="fu">shapiro.test</span>(<span class="fu">rgamma</span>(<span class="dv">10</span>, <span class="at">shape =</span> <span class="dv">20</span>))<span class="sc">$</span>p.value</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>[1] 0.8287842</code></pre>
-<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">shapiro.test</span>(<span class="fu">rgamma</span>(<span class="dv">5000</span>, <span class="at">shape =</span> <span class="dv">20</span>))<span class="sc">$</span>p.value</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>[1] 1.475852e-19</code></pre>
-<p><strong>The code:</strong></p>
-<p><code>rgamma(n, shape = 20)</code> makes slightly skewed random values; the test is run on 10 and then on 5,000 of them.</p>
-<p><strong>Answer:</strong> With 10 values the test usually can’t detect anything; with 5,000 it flags a tiny, harmless skew. Use plots and judgment, not just the p-value.</p>
-</div>
-<h2 id="when-assumptions-fail-rank-based-tests"><span class="secno">12.7</span> When assumptions fail: rank-based tests<a class="hlink" href="#when-assumptions-fail-rank-based-tests" aria-label="Link to this section">#</a></h2>
-<p>For small samples with strong skew or outliers, <strong>rank-based</strong> (nonparametric) tests are a sturdy alternative. They replace each value with its rank (1st, 2nd, 3rd…), so extreme values can’t dominate.</p>
-<div class="box analogy">
-<p>Rank tests are like judging a race by finishing places instead of times. One runner who takes three hours can’t distort the comparison: they’re simply last.</p>
-<p><strong>Remember:</strong> rank-based tests swap values for ranks, so outliers lose their pull.</p>
-</div>
-<ul>
-<li><strong>Wilcoxon rank-sum test</strong> (also called Mann–Whitney): two independent groups. It asks whether values in one group tend to be larger than in the other.</li>
-<li><strong>Wilcoxon signed-rank test</strong>: paired data or one sample.</li>
-</ul>
-<p>Counselor visits are strongly skewed, a good case for ranks:</p>
-<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">wilcox.test</span>(counselor_visits <span class="sc">~</span> condition, <span class="at">data =</span> survey)</span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">wilcox.test</span>(counselor_visits <span class="sc">~</span> condition, <span class="at">data =</span> survey)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Wilcoxon rank sum test with continuity correction
 
 data:  counselor_visits by condition
 W = 43970, p-value = 0.595
 alternative hypothesis: true location shift is not equal to 0</code></pre>
-<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">wilcox.test</span>(both<span class="sc">$</span>mhl_post, both<span class="sc">$</span>mhl_pre, <span class="at">paired =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>p.value</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>[1] 1.544253e-36</code></pre>
 <div class="box code">
 <p>Here’s what each part does:</p>
 <ul>
-<li><code>wilcox.test(y ~ group)</code> is the rank-based (Mann–Whitney) version of the two-group t-test.</li>
-<li>With two columns and <code>paired = TRUE</code> it becomes the Wilcoxon signed-rank test, the rank-based paired test.</li>
+<li><code>t.test(x, mu = 9)</code>: one-sample t-test, is the mean different from 9?</li>
+<li><code>both</code> keeps students who have an after score. <code>t.test(after, before, paired = TRUE)</code>: paired t-test on each student’s change (after − before).</li>
+<li><code>t.test(y ~ group, data = ...)</code>: Welch’s independent-samples t-test. Read <code>~</code> as “by.”</li>
+<li><code>wilcox.test(y ~ group)</code>: the rank-based version for skewed data.</li>
 </ul>
 </div>
-<p>No evidence that the program changed the number of counselor visits within the school year.</p>
-<div class="box plain">
-<p>A rank test asks: “If I picked one student at random from each group, how often would the program student be higher?” If the groups are the same, that happens about half the time.</p>
-</div>
-<div class="box worked">
-<p><strong>Problem.</strong> Visits: group A 1, 2, 3, 4, 10 and group B 5, 6, 7, 8, 9. The 10 is an outlier. Use the Wilcoxon rank-sum (Mann–Whitney) test.</p>
-<ol type="1">
-<li>Rank all 10 values: A gets ranks 1, 2, 3, 4, 10; B gets 5, 6, 7, 8, 9.</li>
-<li>Rank sum for A <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">10</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">20</span></span></span></span>. R reports <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">20</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">6/2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span></span></span></span>.</li>
-<li>The outlier only counts as “rank 10,” not as a value of 10.</li>
-</ol>
-<div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">wilcox.test</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">10</span>), <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">6</span>, <span class="dv">7</span>, <span class="dv">8</span>, <span class="dv">9</span>))</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>
-    Wilcoxon rank sum exact test
-
-data:  c(1, 2, 3, 4, 10) and c(5, 6, 7, 8, 9)
-W = 5, p-value = 0.1508
-alternative hypothesis: true location shift is not equal to 0</code></pre>
-<p><strong>The code:</strong></p>
-<p>The rank test on two small groups.</p>
-<p><strong>Answer:</strong> W = 5, p = 0.15: no clear difference with groups this small.</p>
-</div>
-<h2 id="reading-the-output-and-writing-it-in-apa-7"><span class="secno">12.8</span> Reading the output and writing it in APA 7<a class="hlink" href="#reading-the-output-and-writing-it-in-apa-7" aria-label="Link to this section">#</a></h2>
+<h2 id="reading-the-output-and-writing-it-in-apa-7"><span class="secno">12.9</span> Reading the output and writing it in APA 7<a class="hlink" href="#reading-the-output-and-writing-it-in-apa-7" aria-label="Link to this section">#</a></h2>
 <p>The general layout of a test printout is in Chapter 10. Here are the three <em>t</em>-test outputs you’ll meet, and how each becomes an APA sentence.</p>
-<h3 id="independent-samples-t-test"><span class="secno">12.8.1</span> Independent-samples <em>t</em> test<a class="hlink" href="#independent-samples-t-test" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb38"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(help_intent <span class="sc">~</span> condition, <span class="at">data =</span> d12)</span></code></pre></div>
+<h3 id="independent-samples-t-test"><span class="secno">12.9.1</span> Independent-samples <em>t</em> test<a class="hlink" href="#independent-samples-t-test" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(help_intent <span class="sc">~</span> condition, <span class="at">data =</span> d12)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Welch Two Sample t-test
 
@@ -648,8 +298,8 @@ mean in group control   mean in group CRMHL
 <div class="box apa">
 <p>Students in CRMHL schools reported greater willingness to seek help (<em>M</em> = 5.06, <em>SD</em> = 1.23) than students in control schools (<em>M</em> = 4.47, <em>SD</em> = 1.29), Welch’s <em>t</em>(532.87) = 5.45, <em>p</em> &lt; .001, <em>d</em> = 0.47, 95% CI for the difference [0.38, 0.81].</p>
 </div>
-<h3 id="paired-t-test"><span class="secno">12.8.2</span> Paired <em>t</em> test<a class="hlink" href="#paired-t-test" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb40"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(pp<span class="sc">$</span>mhl_post, pp<span class="sc">$</span>mhl_pre, <span class="at">paired =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<h3 id="paired-t-test"><span class="secno">12.9.2</span> Paired <em>t</em> test<a class="hlink" href="#paired-t-test" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(pp<span class="sc">$</span>mhl_post, pp<span class="sc">$</span>mhl_pre, <span class="at">paired =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Paired t-test
 
@@ -665,8 +315,8 @@ mean difference
 <div class="box apa">
 <p>Mental health literacy scores rose from before the program (<em>M</em> = 9.83, <em>SD</em> = 2.93) to after it (<em>M</em> = 11.28, <em>SD</em> = 3.67), a mean increase of 1.45 points, 95% CI [1.25, 1.64], paired <em>t</em>(563) = 14.74, <em>p</em> &lt; .001, <em>d</em><sub>z</sub> = 0.62.</p>
 </div>
-<h3 id="rank-based-test-wilcoxonmannwhitney"><span class="secno">12.8.3</span> Rank-based test: Wilcoxon–Mann–Whitney<a class="hlink" href="#rank-based-test-wilcoxonmannwhitney" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb42"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">wilcox.test</span>(counselor_visits <span class="sc">~</span> condition, <span class="at">data =</span> d12)</span></code></pre></div>
+<h3 id="rank-based-test-wilcoxonmannwhitney"><span class="secno">12.9.3</span> Rank-based test: Wilcoxon–Mann–Whitney<a class="hlink" href="#rank-based-test-wilcoxonmannwhitney" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">wilcox.test</span>(counselor_visits <span class="sc">~</span> condition, <span class="at">data =</span> d12)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Wilcoxon rank sum test with continuity correction
 
@@ -680,7 +330,7 @@ alternative hypothesis: true location shift is not equal to 0</code></pre>
 <div class="box papers">
 <p>The Guide Cymru trial reported its <em>t</em> tests in nearly the same pattern: “<em>t</em>(755) = 8.22, <em>p</em> &lt; 0.001, <em>g</em> = 0.32, 95% CI [0.24,0.40]” (Simkiss et al., 2023). Two small differences from APA 7: APA drops the leading zero on <em>p</em> (<em>p</em> &lt; .001), and puts a space after the comma inside the brackets. Hedges’ <em>g</em> is a version of <em>d</em> corrected for small samples; it is reported the same way.</p>
 </div>
-<h3 id="what-the-numbers-mean-in-plain-words"><span class="secno">12.8.4</span> What the numbers mean in plain words<a class="hlink" href="#what-the-numbers-mean-in-plain-words" aria-label="Link to this section">#</a></h3>
+<h3 id="what-the-numbers-mean-in-plain-words"><span class="secno">12.9.4</span> What the numbers mean in plain words<a class="hlink" href="#what-the-numbers-mean-in-plain-words" aria-label="Link to this section">#</a></h3>
 <div class="box meaning">
 <p>Here’s each number from the three tests, decoded:</p>
 <table>
@@ -734,7 +384,7 @@ alternative hypothesis: true location shift is not equal to 0</code></pre>
 </ul>
 <p><strong>Use them to read:</strong> the <code>t</code>, <code>df</code> and <code>p-value</code> line, and to add the effect size R doesn’t print.</p>
 </div>
-<h3 id="practice"><span class="secno">12.8.5</span> Practice<a class="hlink" href="#practice" aria-label="Link to this section">#</a></h3>
+<h3 id="practice"><span class="secno">12.9.5</span> Practice<a class="hlink" href="#practice" aria-label="Link to this section">#</a></h3>
 <div class="box worked">
 <p><strong>Problem.</strong> Write the results sentence for the paired example above (before mean 3.8, after mean 2.8, t(4) = 3.16, p = .034, 95% CI 0.12 to 1.88).</p>
 <ol type="1">
@@ -743,12 +393,12 @@ alternative hypothesis: true location shift is not equal to 0</code></pre>
 </ol>
 <p><strong>Answer:</strong> “Stigma was lower after the program (<em>M</em> = 2.80) than before (<em>M</em> = 3.80), a mean decrease of 1.00 point, 95% CI [0.12, 1.88], paired <em>t</em>(4) = 3.16, <em>p</em> = .034.” Every symbol is italic, the means keep two decimals, and the CI is in brackets.</p>
 </div>
-<h3 id="sources-for-this-section"><span class="secno">12.8.6</span> Sources for this section<a class="hlink" href="#sources-for-this-section" aria-label="Link to this section">#</a></h3>
+<h3 id="sources-for-this-section"><span class="secno">12.9.6</span> Sources for this section<a class="hlink" href="#sources-for-this-section" aria-label="Link to this section">#</a></h3>
 <p>American Psychological Association. (2020). <em>Publication manual of the American Psychological Association</em> (7th ed.). https://doi.org/10.1037/0000165-000</p>
 <p>Simkiss, N. J., Gray, N. S., Kemp, A. H., Dunne, C., &amp; Snowden, R. J. (2023). A randomised controlled trial evaluating the Guide Cymru mental health literacy intervention programme in year 9 (age 13–14) school pupils in Wales. <em>BMC Public Health, 23</em>, Article 1062. https://doi.org/10.1186/s12889-023-15922-2</p>
 <p>Kim, T. K. (2015). T test as a parametric statistic. <em>Korean Journal of Anesthesiology, 68</em>(6), 540–546. https://doi.org/10.4097/kjae.2015.68.6.540</p>
 <p>Lakens, D. (2013). Calculating and reporting effect sizes to facilitate cumulative science: A practical primer for t-tests and ANOVAs. <em>Frontiers in Psychology, 4</em>, Article 863. https://doi.org/10.3389/fpsyg.2013.00863</p>
-<h2 id="summary"><span class="secno">12.9</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
+<h2 id="summary"><span class="secno">12.10</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
 <ul>
 <li>Every t-test is <strong>difference / standard error</strong>.</li>
 <li><strong>One-sample</strong>: a mean vs a fixed value. <strong>Paired</strong>: the same people twice (test the differences). <strong>Independent</strong>: two separate groups.</li>
@@ -761,7 +411,7 @@ alternative hypothesis: true location shift is not equal to 0</code></pre>
 </ul>
 <h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>One-sample t-test</dt><dd>Tests whether a mean differs from a fixed value.</dd></div><div><dt>Paired t-test</dt><dd>Tests whether the average within-person change is zero.</dd></div><div><dt>Independent-samples t-test</dt><dd>Tests whether two separate groups have different means.</dd></div><div><dt>Welch's t-test</dt><dd>The independent-samples t-test without assuming equal variances (R's default).</dd></div><div><dt>Student's t-test</dt><dd>The independent-samples t-test that pools the two variances.</dd></div><div><dt>z-test</dt><dd>Like a t-test but uses a known population SD; rarely appropriate with real data.</dd></div><div><dt>Cohen's d</dt><dd>The difference between means divided by the pooled SD.</dd></div><div><dt>Hedges' g</dt><dd>Cohen's d with a small-sample correction.</dd></div><div><dt>Skewness / kurtosis</dt><dd>Lopsidedness / heaviness of the tails.</dd></div><div><dt>Q-Q plot</dt><dd>A plot that shows how close data are to a normal distribution.</dd></div><div><dt>Shapiro–Wilk test</dt><dd>A test of normality; use with caution.</dd></div><div><dt>Wilcoxon rank-sum (Mann–Whitney)</dt><dd>A rank-based test for two independent groups.</dd></div><div><dt>Wilcoxon signed-rank</dt><dd>A rank-based test for paired data.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>Which t-test for: (a) sleep vs 9 hours, (b) knowledge before vs after in the same students, (c) program vs control schools?</summary><div>(a) one-sample, (b) paired, (c) independent-samples (Welch).</div></details><details class="recall"><summary>Why is a paired test more powerful than treating before and after as separate groups?</summary><div>Each person is compared with themselves, so stable differences between people cancel out.</div></details><details class="recall"><summary>Why prefer Welch's t-test?</summary><div>It doesn't assume equal variances and is accurate whether or not they're equal.</div></details><details class="recall"><summary>Why does a big sample make a normality test less useful?</summary><div>It flags tiny, harmless departures, while the central limit theorem makes them unimportant.</div></details><details class="recall"><summary>What does Cohen's d = 0.5 mean?</summary><div>The group means differ by half a standard deviation.</div></details><details class="recall"><summary>When would you use a Wilcoxon test?</summary><div>Small samples with strong skew or outliers, or ordinal data.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "Means differ by 3 points and the pooled SD is 12. Cohen's d is:", "o": ["0.25", "0.36", "4"], "a": 0, "w": "d = 3 / 12 = 0.25, a small effect."}, {"q": "You measure the same students before and after a program. Which test fits?", "o": ["Two-sample t-test", "Paired t-test", "One-sample t-test against 0 on the raw scores"], "a": 1, "w": "Repeated measures on the same people call for a paired test on each person's difference."}, {"q": "A study of 50,000 students finds p < 0.001 with d = 0.03. The best summary is:", "o": ["A large, important effect", "A reliably detected but tiny effect", "A false positive"], "a": 1, "w": "Huge samples make tiny effects significant. d = 0.03 is about three hundredths of a standard deviation."}, {"q": "A Q-Q plot shows points bending upward at the right end. The data are most likely:", "o": ["Left-skewed", "Right-skewed", "Normal"], "a": 1, "w": "The largest values are larger than a normal would produce: a long right tail."}, {"q": "With n = 3,000, the Shapiro\u2013Wilk test gives p = .002 but the Q-Q plot looks nearly straight. You should:", "o": ["Switch to a nonparametric test", "Treat the data as close enough to normal for a t-test", "Remove values until p > .05"], "a": 1, "w": "Large samples make trivial departures significant, and the CLT protects mean-based tests."}, {"q": "When is a one-sample z-test (rather than t) appropriate?", "o": ["When n is over 30", "When the population SD is known", "When the data are skewed"], "a": 1, "w": "The z-test needs a known \u03c3. With \u03c3 estimated, use t at any sample size."}, {"q": "The Wilcoxon signed-rank test is used for:", "o": ["Two independent groups", "Paired data or one sample", "Three or more groups"], "a": 1, "w": "The signed-rank test works on differences: paired data, or one sample versus a fixed value."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Welch's t-test for intention", "ask": "Did the program raise help-seeking intention?", "task": "<p>Formula interface: <code>outcome ~ group<\/code>.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nres <- t.test(help_intent ~ ___, data = survey)\nres\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nres <- t.test(help_intent ~ condition, data = survey)\nres\n", "check": "\nif (!exists(\"res\") || !grepl(\"condition\", res$data.name)) \"Group by condition.\" else TRUE\n", "hint": "The grouping column is <code>condition<\/code>.", "win": "About 0.6 points higher in CRMHL schools, p < 0.001."}, {"title": "Paired: did literacy grow?", "ask": "Same students, before and after. How much did literacy change?", "task": "<p>Add <code>paired = TRUE<\/code> so R compares each student with themselves.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nres <- t.test(survey$mhl_post, survey$mhl_pre, paired = ___)\nround(c(mean_change = unname(res$estimate), t = unname(res$statistic)), 3)\nround(res$conf.int, 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nres <- t.test(survey$mhl_post, survey$mhl_pre, paired = TRUE)\nround(c(mean_change = unname(res$estimate), t = unname(res$statistic)), 3)\nround(res$conf.int, 3)\n", "check": "\nif (!exists(\"res\") || !grepl(\"Paired\", res$method)) \"Set paired = TRUE.\" else TRUE\n", "hint": "paired needs a logical value.", "win": "An average gain of about 1.4 points, a very large t, because each student serves as their own control."}, {"title": "Cohen's d", "ask": "How big is the intention effect, in plain terms?", "task": "<p>d = (mean difference) / pooled SD. Fill in the pooled SD's denominator: n\u2081 + n\u2082 \u2212 2.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\na <- na.omit(survey$help_intent[survey$condition == \"CRMHL\"])\nb <- na.omit(survey$help_intent[survey$condition == \"control\"])\nsp <- sqrt(((length(a) - 1) * var(a) + (length(b) - 1) * var(b)) / (length(a) + length(b) - ___))\nd <- (mean(a) - mean(b)) / sp\nround(d, 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\na <- na.omit(survey$help_intent[survey$condition == \"CRMHL\"])\nb <- na.omit(survey$help_intent[survey$condition == \"control\"])\nsp <- sqrt(((length(a) - 1) * var(a) + (length(b) - 1) * var(b)) / (length(a) + length(b) - 2))\nd <- (mean(a) - mean(b)) / sp\nround(d, 3)\n", "check": "\nif (!exists(\"d\") || abs(d - 0.471) > 0.001) \"Subtract 2: one degree of freedom per group mean.\" else TRUE\n", "hint": "Two groups, two means estimated: subtract 2.", "win": "d \u2248 0.47: a medium effect, about half a standard deviation."}, {"title": "Wilcoxon rank-sum test", "ask": "Did the program change counselor visits?", "task": "<p><code>wilcox.test(outcome ~ group)<\/code> compares ranks instead of means.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nres <- ___(counselor_visits ~ condition, data = survey)\nres$p.value\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nres <- wilcox.test(counselor_visits ~ condition, data = survey)\nres$p.value\n", "check": "\nif (!exists(\"res\") || !grepl(\"Wilcoxon\", res$method)) \"Use wilcox.test().\" else TRUE\n", "hint": "The function is <code>wilcox.test<\/code>.", "win": "p \u2248 0.60: no evidence the program changed how often students visited."}, {"title": "See ranks in action", "ask": "Why don't outliers matter to ranks?", "task": "<p>Change the last value to something enormous and watch the ranks.<\/p>", "starter": "\nx <- c(0, 0, 1, 2, 3, 20)\nrank(x)\nx[6] <- ___\nrank(x)\n", "solution": "\nx <- c(0, 0, 1, 2, 3, 20)\nrank(x)\nx[6] <- 2000\nrank(x)\n", "check": "\nif (!exists(\"x\") || x[6] <= 20) \"Make the last value much bigger than 20.\" else TRUE\n", "hint": "Try 2000.", "win": "The ranks don't change at all: the biggest value is still just rank 6.", "data": false}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/11-categorical.html"><span class="chev">‹</span><span><small>previous</small>11. Categorical data analysis</span></a><a class="right-next" href="../chapters/13-anova.html"><span><small>next</small>13. Comparing several means (one-way ANOVA)</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#the-shared-idea">12.1 The shared idea</a></li><li><a href="#the-one-sample-t-test">12.2 The one-sample t-test</a><ul><li><a href="#why-not-a-z-test">12.2.1 Why not a z-test?</a></li></ul></li><li><a href="#the-paired-t-test-the-same-people-twice">12.3 The paired t-test: the same people twice</a></li><li><a href="#the-independent-samples-t-test-two-separate-groups">12.4 The independent-samples t-test: two separate groups</a></li><li><a href="#effect-size-cohens-d">12.5 Effect size: Cohen’s d</a></li><li><a href="#checking-assumptions">12.6 Checking assumptions</a><ul><li><a href="#looking-at-shape">12.6.1 Looking at shape</a></li><li><a href="#normality-tests-use-with-caution">12.6.2 Normality tests: use with caution</a></li></ul></li><li><a href="#when-assumptions-fail-rank-based-tests">12.7 When assumptions fail: rank-based tests</a></li><li><a href="#reading-the-output-and-writing-it-in-apa-7">12.8 Reading the output and writing it in APA 7</a><ul><li><a href="#independent-samples-t-test">12.8.1 Independent-samples t test</a></li><li><a href="#paired-t-test">12.8.2 Paired t test</a></li><li><a href="#rank-based-test-wilcoxonmannwhitney">12.8.3 Rank-based test: Wilcoxon–Mann–Whitney</a></li><li><a href="#what-the-numbers-mean-in-plain-words">12.8.4 What the numbers mean in plain words</a></li><li><a href="#practice">12.8.5 Practice</a></li><li><a href="#sources-for-this-section">12.8.6 Sources for this section</a></li></ul></li><li><a href="#summary">12.9 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-pick-the-right-t-test">12.1 Page 1: Pick the right t-test</a></li><li><a href="#page-2-one-group-vs-a-fixed-number">12.2 Page 2: One group vs a fixed number</a></li><li><a href="#page-3-the-same-people-twice-paired">12.3 Page 3: The same people twice (paired)</a></li><li><a href="#page-4-two-separate-groups-independent">12.4 Page 4: Two separate groups (independent)</a></li><li><a href="#page-5-how-big-cohens-d">12.5 Page 5: How big? Cohen’s d</a></li><li><a href="#page-6-check-the-assumptions">12.6 Page 6: Check the assumptions</a></li><li><a href="#page-7-when-assumptions-fail-use-ranks">12.7 Page 7: When assumptions fail: use ranks</a></li><li><a href="#do-it-in-r">12.8 Do it in R</a></li><li><a href="#reading-the-output-and-writing-it-in-apa-7">12.9 Reading the output and writing it in APA 7</a><ul><li><a href="#independent-samples-t-test">12.9.1 Independent-samples t test</a></li><li><a href="#paired-t-test">12.9.2 Paired t test</a></li><li><a href="#rank-based-test-wilcoxonmannwhitney">12.9.3 Rank-based test: Wilcoxon–Mann–Whitney</a></li><li><a href="#what-the-numbers-mean-in-plain-words">12.9.4 What the numbers mean in plain words</a></li><li><a href="#practice">12.9.5 Practice</a></li><li><a href="#sources-for-this-section">12.9.6 Sources for this section</a></li></ul></li><li><a href="#summary">12.10 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>

@@ -1,0 +1,466 @@
+```{r setup, include=FALSE}
+library(ggplot2)
+knitr::opts_chunk$set(dev = "ragg_png", fig.width = 4.8)
+cream <- "#fffdf3"
+theme_set(theme_minimal(base_size = 17, base_family = "Comic Relief") +
+  theme(panel.grid.minor = element_blank(), plot.background = element_rect(fill = cream, colour = NA)))
+blue <- "#2f86b8"; orange <- "#e07b00"; green <- "#1f9d55"; grey <- "#9aa5b1"; purple <- "#8a4fd3"; red <- "#d64545"
+survey <- read.csv("school_survey.csv")
+survey$condition <- factor(survey$condition, levels = c("control", "CRMHL"))
+d <- na.omit(survey[, c("sought_help", "condition", "stigma_pre", "family_support")])
+f <- function(x, k = 2) gsub("-", "−", formatC(x, format = "f", digits = k))
+pc <- function(x) paste0(round(100 * x), "%")
+fit <- glm(sought_help ~ condition + stigma_pre + family_support, family = binomial, data = d)
+b <- coef(fit); orr <- exp(b); ci <- exp(confint.default(fit)); sf <- summary(fit)$coefficients
+L <- function(s, cond = "control", fs = 3.5) unname(predict(fit, data.frame(stigma_pre = s, family_support = fs, condition = cond)))
+tab1 <- with(survey, tapply(sought_help, condition, mean, na.rm = TRUE))
+```
+
+Some outcomes aren't scores; they're **yes or no**. Did the student go to the counselor? Did they pass the class? For a yes/no outcome we use **logistic regression**. This chapter explains it in eight illustrated pages. Read the numbered steps in order, like a comic.
+
+::: {.qnote}
+**The whole chapter in one breath:** logistic regression tells you **how likely a "yes" is**. From R's output you need two things: the **odds ratio** (above 1 = more likely, below 1 = less likely) and the **predicted chance** (a percentage you can tell people).
+:::
+
+## Page 1: Why a straight line fails
+
+:::: {.qpage}
+::: {.qstep}
+Our outcome is **yes or no**, coded <span class="k-yes">1 = yes</span> and <span class="k-no">0 = no</span>. Here's made-up data: hours of tutoring and whether each student passed. Every dot sits at 0 or 1.
+:::
+
+::: {.qstep}
+A <span class="k-no">straight line</span> (grey) keeps going forever, so it predicts impossible chances: **below 0%** for students with little tutoring and **above 100%** for students with a lot. The <span class="k-yes">S-curve</span> (orange) bends so it always stays between 0% and 100%.
+
+```{r p1, echo=FALSE, fig.height=3.8}
+set.seed(8); x <- runif(120, 0, 10); y <- rbinom(120, 1, plogis(-4 + 0.8 * x)); dd <- data.frame(x, y)
+lmf <- lm(y ~ x, dd)
+ggplot(dd, aes(x, y)) + geom_jitter(height = 0.03, width = 0, colour = blue, alpha = 0.55, size = 2) +
+  geom_abline(intercept = coef(lmf)[1], slope = coef(lmf)[2], colour = grey, linewidth = 1.3) +
+  geom_smooth(method = "glm", formula = y ~ x, method.args = list(family = binomial), se = FALSE, colour = orange, linewidth = 1.6, fullrange = TRUE) +
+  annotate("text", x = 0.2, y = -0.38, label = "below 0%?!", colour = red, family = "Comic Relief", size = 5.5, hjust = 0) +
+  annotate("curve", x = 0.6, y = -0.3, xend = -0.6, yend = coef(lmf)[1] - 0.6 * coef(lmf)[2] - 0.02, curvature = 0.3, linetype = 2, arrow = arrow(length = unit(.08, "in")), colour = red) +
+  annotate("text", x = 9.8, y = 1.38, label = "above 100%?!", colour = red, family = "Comic Relief", size = 5.5, hjust = 1) +
+  annotate("curve", x = 9.6, y = 1.3, xend = 10.6, yend = coef(lmf)[1] + 10.6 * coef(lmf)[2] + 0.02, curvature = -0.3, linetype = 2, arrow = arrow(length = unit(.08, "in")), colour = red) +
+  annotate("text", x = 6.6, y = 0.42, label = "S-curve stays\nbetween 0 and 1", colour = orange, family = "Comic Relief", size = 5, hjust = 0) +
+  scale_x_continuous(limits = c(-1, 11)) + scale_y_continuous(breaks = c(0, .5, 1), labels = c("0%", "50%", "100%"), limits = c(-.45, 1.45)) +
+  labs(x = "Hours of tutoring", y = "Chance of passing")
+```
+:::
+
+::: {.qstep}
+So logistic regression fits an **S-curve** to the chance of "yes." To do that, it works with **odds**, which is the next page.
+:::
+::::
+
+<details class="check"><summary>A straight line predicts a 130% chance of passing for 10 hours of tutoring. What's wrong, and what does logistic regression do instead?</summary><div>A chance can't be above 100%. Logistic regression bends the line into an S-curve that always stays between 0% and 100%.</div></details>
+
+## Page 2: Chance and odds
+
+:::: {.qpage}
+::: {.qstep}
+Picture 4 students in a control school. <span class="k-yes">1 sought help</span>; <span class="k-no">3 didn't</span>.
+
+<svg class="qfig" viewBox="0 0 360 140" role="img" aria-label="Four students: one orange (sought help), three grey (did not)">
+<g font-family="Comic Neue, Comic Relief, sans-serif" font-size="15" text-anchor="middle">
+<g fill="#e07b00"><circle cx="60" cy="30" r="12"/><path d="M40 78 Q40 48 60 48 Q80 48 80 78 Z"/></g>
+<g fill="#9aa5b1"><circle cx="140" cy="30" r="12"/><path d="M120 78 Q120 48 140 48 Q160 48 160 78 Z"/><circle cx="210" cy="30" r="12"/><path d="M190 78 Q190 48 210 48 Q230 48 230 78 Z"/><circle cx="280" cy="30" r="12"/><path d="M260 78 Q260 48 280 48 Q300 48 300 78 Z"/></g>
+<text x="60" y="100" fill="#e07b00" font-weight="700">yes</text><text x="140" y="100" fill="#7a8794">no</text><text x="210" y="100" fill="#7a8794">no</text><text x="280" y="100" fill="#7a8794">no</text>
+<path d="M30 108 Q180 122 320 108" fill="none" stroke="#1f9d55" stroke-width="2.5" stroke-dasharray="4 4"/>
+<text x="180" y="136" fill="#1f9d55" font-weight="700">everyone = 4</text>
+</g></svg>
+:::
+
+::: {.qstep}
+The <span class="k-chance">chance</span> (probability) compares the yeses with **everyone**: 1 out of 4 = **25%**.
+
+The <span class="k-odds">odds</span> compare the yeses with the **nos**: 1 yes for every 3 no = 1 ÷ 3 = **0.33**.
+:::
+
+::: {.qstep}
+Think of a team's **win–loss record**. "Won 25% of games" is the chance. "1 win for every 3 losses" is the odds. Same team, two ways to say it.
+
+| Chance | Odds | In words |
+|---|---|---|
+| 25% | 0.33 | 1 yes for every 3 no |
+| 50% | 1 | 1 yes for every 1 no (even) |
+| 75% | 3 | 3 yes for every 1 no |
+:::
+
+::: {.qnote}
+**Reminder:** odds = chance ÷ (1 − chance). Back again: chance = odds ÷ (1 + odds). **Odds of 1 = even; above 1 = more yeses; below 1 = more nos.**
+:::
+::::
+
+<details class="check"><summary>In one school 20% of students sought help. What are the odds, in words and as a number?</summary><div>0.20 ÷ 0.80 = 0.25: 1 yes for every 4 no.</div></details>
+
+## Page 3: Why R uses log odds
+
+:::: {.qpage}
+::: {.qstep}
+Take Jay: a control student with stigma 3. The model gives him a `r pc(plogis(L(3)))` <span class="k-chance">chance</span> of seeking help, which is <span class="k-odds">odds</span> of `r f(exp(L(3)))`. R takes one more step: the <span class="k-log">log of the odds</span>, ln(`r f(exp(L(3)))`) = **`r f(L(3))`**. Three scales, one student:
+
+<svg class="qfig" viewBox="0 0 360 250" role="img" aria-label="Three number lines showing Jay's chance, odds and log odds">
+<g font-family="Comic Neue, Comic Relief, sans-serif" font-size="14">
+<text x="8" y="44" fill="#1f9d55" font-weight="700">Chance</text>
+<line x1="80" y1="40" x2="340" y2="40" stroke="#1f9d55" stroke-width="3"/>
+<text x="80" y="62" text-anchor="middle" fill="#646464">0%</text><text x="340" y="62" text-anchor="middle" fill="#646464">100%</text>
+<circle cx="142" cy="40" r="7" fill="#1f9d55"/><text x="142" y="26" text-anchor="middle" fill="#1f9d55" font-weight="700">`r pc(plogis(L(3)))`</text>
+<text x="8" y="129" fill="#2f86b8" font-weight="700">Odds</text>
+<line x1="80" y1="125" x2="340" y2="125" stroke="#2f86b8" stroke-width="3"/><path d="M340 119 L352 125 L340 131 Z" fill="#2f86b8"/>
+<text x="80" y="147" text-anchor="middle" fill="#646464">0</text><text x="167" y="147" text-anchor="middle" fill="#646464">1 (even)</text><text x="330" y="147" text-anchor="middle" fill="#646464">… ∞</text>
+<line x1="167" y1="119" x2="167" y2="131" stroke="#646464" stroke-width="2"/>
+<circle cx="107" cy="125" r="7" fill="#2f86b8"/><text x="122" y="111" text-anchor="middle" fill="#2f86b8" font-weight="700">`r f(exp(L(3)))`</text>
+<text x="8" y="214" fill="#8a4fd3" font-weight="700">Log odds</text>
+<path d="M92 204 L80 210 L92 216 Z" fill="#8a4fd3"/><line x1="86" y1="210" x2="340" y2="210" stroke="#8a4fd3" stroke-width="3"/><path d="M340 204 L352 210 L340 216 Z" fill="#8a4fd3"/>
+<text x="95" y="232" text-anchor="middle" fill="#646464">−∞ …</text><text x="215" y="232" text-anchor="middle" fill="#646464">0 (even)</text><text x="330" y="232" text-anchor="middle" fill="#646464">… +∞</text>
+<line x1="215" y1="204" x2="215" y2="216" stroke="#646464" stroke-width="2"/>
+<circle cx="165" cy="210" r="7" fill="#8a4fd3"/><text x="180" y="196" text-anchor="middle" fill="#8a4fd3" font-weight="700">`r f(L(3))`</text>
+<path d="M138 50 Q115 75 103 112" fill="none" stroke="#323232" stroke-width="1.8" stroke-dasharray="3 4"/>
+<path d="M112 135 Q125 175 150 200" fill="none" stroke="#323232" stroke-width="1.8" stroke-dasharray="3 4"/>
+</g></svg>
+:::
+
+::: {.qstep}
+Why bother? Look at the ranges. <span class="k-chance">Chance</span> is stuck between 0% and 100%. <span class="k-odds">Odds</span> can't go below 0. <span class="k-log">Log odds</span> can be **any number**, positive or negative. On that scale a **straight line** works, just like ordinary regression (Chapter 14). R fits the straight line there, then bends it back into the S-curve for chances.
+:::
+
+::: {.qstep}
+That's why R's `Estimate` column is in log odds. You only need two things from it: its **sign** (plus = more likely, minus = less likely), and `exp()` to turn it into an odds ratio.
+:::
+
+::: {.qnote}
+**Picture the earthquake (Richter) scale:** going from 5 to 6 **adds** 1 on the scale but **multiplies** the shaking by 10. Log odds are the scale (you add); odds are the shaking (they multiply).
+:::
+::::
+
+<details class="check"><summary>A coefficient in R's output is −0.30. Without any math, what does it tell you?</summary><div>The minus sign means the predictor goes with a <b>lower</b> chance of "yes."</div></details>
+
+## Page 4: What "1 point more" does
+
+:::: {.qpage}
+::: {.qstep}
+Meet three control students with the same family support. **Maria** has stigma 2, **Jay** 3, **Sam** 4. The stigma coefficient is **`r f(b["stigma_pre"])`**.
+:::
+
+::: {.qstep}
+On the <span class="k-log">log-odds</span> scale, each extra point **adds `r f(b["stigma_pre"])`**, every single time. It's a straight staircase, exactly like a regression slope:
+
+```{r p4a, echo=FALSE, fig.height=3.4}
+s <- 1:5; lo <- sapply(s, L)
+st <- data.frame(x = s[-5], y = lo[-5], xe = s[-1], ye = lo[-1])
+ggplot() + geom_segment(data = st, aes(x, y, xend = xe, yend = y), linetype = 2, colour = grey) +
+  geom_segment(data = st, aes(xe, y, xend = xe, yend = ye), colour = red, linewidth = 1.4) +
+  geom_text(data = st, aes(xe + 0.08, (y + ye) / 2, label = f(b["stigma_pre"])), colour = red, family = "Comic Relief", size = 4.6, hjust = 0) +
+  geom_line(aes(s, lo), colour = purple, linewidth = 1.2) + geom_point(aes(s, lo), colour = purple, size = 3.5) +
+  annotate("text", x = c(2, 3, 4), y = lo[2:4] - 0.13, label = c("Maria", "Jay", "Sam"), family = "Comic Relief", size = 4.6) +
+  scale_x_continuous(breaks = 1:5, limits = c(1, 5.7)) + labs(x = "Stigma", y = "Log odds")
+```
+:::
+
+::: {.qstep}
+On the <span class="k-odds">odds</span> scale, that same step **multiplies** the odds by e^`r f(b["stigma_pre"])`^ = **`r f(orr["stigma_pre"])`**. That's the **odds ratio**: about `r round(100 * (1 - orr["stigma_pre"]))`% lower odds for each extra point.
+
+| | Maria (2) | Jay (3) | Sam (4) |
+|---|---|---|---|
+| <span class="k-log">Log odds</span> | `r f(L(2))` | `r f(L(3))` | `r f(L(4))` |
+| <span class="k-odds">Odds</span> | `r f(exp(L(2)))` | `r f(exp(L(3)))` | `r f(exp(L(4)))` |
+| <span class="k-chance">Chance</span> | `r pc(plogis(L(2)))` | `r pc(plogis(L(3)))` | `r pc(plogis(L(4)))` |
+:::
+
+::: {.qstep}
+On the <span class="k-chance">chance</span> scale, the drops **shrink** as the S-curve flattens toward 0%, so never say "each point lowers the chance by X%." Compare real students instead: Jay `r pc(plogis(L(3)))` versus Maria `r pc(plogis(L(2)))`.
+
+```{r p4b, echo=FALSE, fig.height=3.2}
+pr <- plogis(lo); dr <- data.frame(x = s[-1] - 0.5, y = (pr[-1] + pr[-5]) / 2 + 0.025, lab = paste0(round(100 * (pr[-1] - pr[-5])), " pts"))
+ggplot() + geom_line(aes(s, pr), colour = green, linewidth = 1.2) + geom_point(aes(s, pr), colour = green, size = 3.5) +
+  geom_text(aes(s, pr + 0.035, label = pc(pr)), family = "Comic Relief", size = 4.6, colour = green) +
+  geom_text(data = dr, aes(x, y, label = lab), family = "Comic Relief", size = 4.2, colour = red) +
+  scale_y_continuous(labels = function(v) paste0(round(100 * v), "%"), limits = c(0.1, 0.42)) + scale_x_continuous(breaks = 1:5) +
+  labs(x = "Stigma", y = "Chance of seeking help")
+```
+:::
+
+::: {.qnote}
+**Why is Jay lower if his stigma is higher?** The coefficient is **negative**, so stigma and help-seeking move in **opposite** directions. Students who hold more negative beliefs about mental health are less likely to ask for help.
+:::
+::::
+
+<details class="check"><summary>The stigma odds ratio is 0.74. What happens to the odds for 1 point more stigma? For 2 points more?</summary><div>1 point: odds × 0.74 (26% lower). 2 points: multiply twice, 0.74 × 0.74 = 0.55 (45% lower), not 52%.</div></details>
+
+## Page 5: Comparing two groups
+
+:::: {.qpage}
+::: {.qstep}
+**Ana** goes to a CRMHL school; **Leo** goes to a control school. Same stigma (3), same family support. Control is the **reference group**, so R reports CRMHL **compared with control**: `conditionCRMHL` = **`r f(b["conditionCRMHL"])`** (plus, so more likely).
+:::
+
+::: {.qstep}
+Turn it into an odds ratio: e^`r f(b["conditionCRMHL"])`^ = **`r f(orr["conditionCRMHL"])`**. Ana's odds are Leo's odds **× `r f(orr["conditionCRMHL"])`**, and that gives her the higher chance:
+
+```{r p5, echo=FALSE, fig.height=3.4}
+pp <- plogis(c(L(3), L(3, "CRMHL"))); gb <- data.frame(who = factor(c("Leo (control)", "Ana (CRMHL)"), levels = c("Leo (control)", "Ana (CRMHL)")), p = pp)
+ggplot(gb, aes(who, p, fill = who)) + geom_col(width = 0.55) + scale_fill_manual(values = c(grey, blue), guide = "none") +
+  geom_text(aes(label = paste0(pc(p), "\nodds ", f(p / (1 - p)))), vjust = -0.25, family = "Comic Relief", size = 4.8, lineheight = .9) +
+  annotate("curve", x = 1.15, y = pp[1] + 0.13, xend = 1.85, yend = pp[2] + 0.13, curvature = -0.35, arrow = arrow(length = unit(.1, "in")), colour = orange, linewidth = 1) +
+  annotate("text", x = 1.5, y = max(pp) + 0.2, label = paste0("odds × ", f(orr["conditionCRMHL"])), family = "Comic Relief", size = 5.2, colour = orange) +
+  scale_y_continuous(labels = function(v) paste0(round(100 * v), "%"), limits = c(0, 0.65)) + labs(x = NULL, y = "Chance of seeking help")
+```
+:::
+
+::: {.qstep}
+**Careful:** an odds ratio of `r f(orr["conditionCRMHL"])` does **not** mean "`r f(orr["conditionCRMHL"], 1)` times as likely." Ana's chance is about `r f(pp[2] / pp[1], 1)` times Leo's. When you talk to people, give the chances: **`r pc(pp[1])` versus `r pc(pp[2])`**.
+:::
+::::
+
+<details class="check"><summary>If R had used CRMHL as the reference group, would the odds ratio be bigger or smaller than 1?</summary><div>Smaller: 1 ÷ `r f(orr["conditionCRMHL"])` = `r f(1 / orr["conditionCRMHL"])`. Control students' odds would be `r f(1 / orr["conditionCRMHL"])` times CRMHL students' odds. Same finding, told from the other side.</div></details>
+
+## Page 6: Is the effect real?
+
+:::: {.qpage}
+::: {.qstep}
+Each odds ratio comes with a **95% confidence interval**: the range of odds ratios that fit the data. The key number is **1**, which means "no difference."
+:::
+
+::: {.qstep}
+If the interval **doesn't touch 1**, the effect is statistically significant (*p* < .05). If it **crosses 1**, the data can't tell "more likely" from "less likely."
+
+```{r p6, echo=FALSE, fig.height=3.6}
+fo <- data.frame(term = c("CRMHL vs control", "Stigma (per point)", "Family support (per point)"), or = orr[2:4], lo = ci[2:4, 1], hi = ci[2:4, 2], y = 3:1)
+fo$sig <- fo$lo > 1 | fo$hi < 1
+fo$lab <- paste0(fo$term, ": ", f(fo$or), ifelse(fo$sig, "  (misses 1: real)", "  (crosses 1: can't tell)"))
+ggplot(fo, aes(or, y, colour = sig)) + geom_vline(xintercept = 1, linetype = 2, colour = "#323232") +
+  geom_errorbarh(aes(xmin = lo, xmax = hi), height = 0.15, linewidth = 1.3) + geom_point(size = 3.8) +
+  geom_text(aes(x = 0.45, y = y + 0.33, label = lab), hjust = 0, family = "Comic Relief", size = 3.9) +
+  scale_colour_manual(values = c(`TRUE` = blue, `FALSE` = grey), guide = "none") +
+  scale_x_log10(breaks = c(0.5, 1, 2, 3), limits = c(0.45, 3.2)) + scale_y_continuous(limits = c(0.7, 3.5)) +
+  annotate("text", x = 1.04, y = 0.75, label = "1 = no difference", hjust = 0, family = "Comic Relief", size = 3.9) +
+  labs(x = "Odds ratio (95% CI)", y = NULL) + theme(axis.text.y = element_blank(), panel.grid.major.y = element_blank())
+```
+:::
+
+::: {.qstep}
+Here CRMHL ([`r f(ci[2, 1])`, `r f(ci[2, 2])`]) and stigma ([`r f(ci[3, 1])`, `r f(ci[3, 2])`]) miss 1. Family support ([`r f(ci[4, 1])`, `r f(ci[4, 2])`]) crosses 1, so we can't say it matters once the other two are in the model.
+:::
+
+::: {.qnote}
+**Two more tests you'll see:** each coefficient's `z value` and `Pr(>|z|)` in `summary()` test the same question as the CI. And `anova(small_model, big_model, test = "Chisq")` (a likelihood-ratio test) asks whether adding predictors improves the model. Logistic regression has no true *R*²; "pseudo-*R*²" values are rough guides only.
+:::
+::::
+
+<details class="check"><summary>An odds ratio is 1.40 with 95% CI [0.90, 2.18]. Is it significant?</summary><div>No: the interval includes 1, so the data are consistent with no difference.</div></details>
+
+## Page 7: Check the assumptions
+
+:::: {.qpage}
+::: {.qstep}
+**The outcome is yes/no** (two categories, coded 1 and 0).
+:::
+
+::: {.qstep}
+**Each student is independent.** Students in the same school are alike, so with clustered data use a multilevel model (Chapter 20).
+:::
+
+::: {.qstep}
+**A straight line on the log-odds scale** for each number predictor. If the real pattern curves, the model will mislead.
+:::
+
+::: {.qstep}
+**Enough "yes" and "no" cases:** a rule of thumb is at least **10 of the rarer outcome per predictor**. Here `r sum(d$sought_help == 1)` students sought help, plenty for 3 predictors. Too few gives huge, unstable odds ratios.
+:::
+
+::: {.qstep}
+**Predictors aren't near-copies of each other** (no extreme multicollinearity).
+:::
+
+::: {.qnote}
+**Not needed:** unlike ordinary regression, logistic regression does **not** assume normal residuals or equal spread.
+:::
+::::
+
+<details class="check"><summary>200 students, 25 sought help, and you want 6 predictors. Enough?</summary><div>No. 10 × 6 = 60 events needed; 25 events supports about 2 predictors.</div></details>
+
+## Page 8: From chances to decisions
+
+```{r p8calc, include=FALSE}
+p <- predict(fit, type = "response")
+th <- 0.3; pred <- as.integer(p >= th)
+TP <- sum(pred == 1 & d$sought_help == 1); FP <- sum(pred == 1 & d$sought_help == 0)
+FN <- sum(pred == 0 & d$sought_help == 1); TN <- sum(pred == 0 & d$sought_help == 0)
+auc <- mean(outer(p[d$sought_help == 1], p[d$sought_help == 0], ">") + 0.5 * outer(p[d$sought_help == 1], p[d$sought_help == 0], "=="))
+```
+
+:::: {.qpage}
+::: {.qstep}
+A school might use the model to **flag** students for a counselor. Pick a **threshold**: flag everyone whose predicted chance is at least `r pc(th)`. Each dot below is a student:
+
+```{r p8, echo=FALSE, fig.height=3.2}
+set.seed(2); pd <- data.frame(p = p, y = factor(ifelse(d$sought_help == 1, "sought help", "didn't"), levels = c("didn't", "sought help")))
+ggplot(pd, aes(p, y, colour = y)) + annotate("rect", xmin = th, xmax = Inf, ymin = -Inf, ymax = Inf, fill = orange, alpha = 0.12) +
+  geom_jitter(height = 0.22, width = 0, alpha = 0.6, size = 1.8) + geom_vline(xintercept = th, colour = orange, linewidth = 1.3) +
+  annotate("text", x = th + 0.01, y = 2.45, label = "flagged", hjust = 0, family = "Comic Relief", size = 4.6, colour = orange) +
+  scale_colour_manual(values = c(grey, blue), guide = "none") + scale_x_continuous(labels = function(v) paste0(round(100 * v), "%")) +
+  labs(x = "Predicted chance of seeking help", y = NULL)
+```
+:::
+
+::: {.qstep}
+Compare the flags with what really happened. There are four outcomes:
+
+| | Really sought help | Didn't |
+|---|---|---|
+| **Flagged** | `r TP` caught (true positive) | `r FP` false alarms |
+| **Not flagged** | `r FN` missed | `r TN` correctly left alone |
+
+- **Recall** = caught ÷ all who sought help = `r TP` ÷ `r TP + FN` = **`r f(TP / (TP + FN))`**.
+- **Precision** = caught ÷ all flagged = `r TP` ÷ `r TP + FP` = **`r f(TP / (TP + FP))`**.
+- **Accuracy** can fool you: `r pc(mean(d$sought_help == 0))` didn't seek help, so always guessing "no" is `r pc(mean(d$sought_help == 0))` accurate and useless.
+:::
+
+::: {.qstep}
+**Move the threshold** and you trade one for the other. Lower it and you catch more (recall up) with more false alarms (precision down), like turning up a baby monitor. The **AUC** sums up every threshold at once: it's the chance the model ranks a random help-seeker above a random non-seeker. 0.5 is a coin flip, 1.0 is perfect; ours is **`r f(auc)`**, modest.
+:::
+
+::: {.qnote}
+**Be fair and honest:** test the model on students it wasn't fitted to, and check that its mistakes don't fall more on some groups of students than others.
+:::
+::::
+
+<details class="check"><summary>Missing a student who needs support is worse than an extra check-in. Should the school raise or lower the threshold?</summary><div>Lower it: more students get flagged, so fewer are missed (higher recall), at the cost of more false alarms.</div></details>
+
+## Do it in R
+
+Everything from the eight pages, in one place:
+
+```{r}
+fit <- glm(sought_help ~ condition + stigma_pre + family_support,
+           family = binomial, data = d)
+round(cbind(OR = exp(coef(fit)), exp(confint.default(fit))), 2)
+new <- data.frame(condition = c("control", "CRMHL"), stigma_pre = 3, family_support = 3.5)
+round(predict(fit, newdata = new, type = "response"), 2)
+```
+
+::: {.box .code}
+Here's what each part does:
+
+- `glm(..., family = binomial)` fits a logistic regression for a yes/no (1/0) outcome. Add predictors with `+`.
+- `exp(coef(fit))` turns R's log-odds numbers into **odds ratios**; `exp(confint.default(fit))` gives their 95% CIs. `cbind()` puts them side by side.
+- `new` describes two students who differ only in condition. `predict(..., type = "response")` gives their **chances** (without `type = "response"` you'd get log odds).
+:::
+
+To compare models, and to make yes/no predictions with a threshold:
+
+```{r}
+fit0 <- glm(sought_help ~ condition, family = binomial, data = d)
+anova(fit0, fit, test = "Chisq")
+p <- predict(fit, type = "response")
+table(Flagged = as.integer(p >= 0.3), Actual = d$sought_help)
+```
+
+::: {.box .code}
+Here's what each part does:
+
+- `anova(smaller, bigger, test = "Chisq")` runs a likelihood-ratio test: do stigma and family support improve on condition alone?
+- `predict(fit, type = "response")` gives every student's chance; `p >= 0.3` flags those at or above 30%, and `as.integer()` turns TRUE/FALSE into 1/0.
+- `table()` crosses the flags with what really happened: the confusion matrix from Page 8.
+:::
+
+## Reading the output and writing it in APA 7
+
+```{r apa-helpers, include=FALSE}
+f  <- function(x, k = 2) gsub("-", "−", formatC(x, format = "f", digits = k))
+nz <- function(x, k = 2) sub("^(−?)0\\.", "\\1.", f(x, k))
+pv <- function(p) if (p < .001) "< .001" else paste("=", nz(p, 3))
+```
+
+```{r apa16-setup, include=FALSE}
+or16 <- exp(coef(fit)); ci16 <- exp(confint.default(fit))
+chi16 <- fit$null.deviance - fit$deviance; df16 <- fit$df.null - fit$df.residual
+p16 <- pchisq(chi16, df16, lower.tail = FALSE)
+pr16 <- predict(fit, new, type = "response")
+```
+
+### Reading `summary(glm())`
+
+```{r apa16-glm}
+summary(fit)
+```
+
+| What R prints | What it means | In APA |
+|---|---|---|
+| `Estimate` | Log odds (Page 3). Read only its **sign**: plus = more likely, minus = less likely | *b*, or convert to an OR |
+| `Std. Error` | Uncertainty of the estimate | *SE* |
+| `z value` | Estimate ÷ SE (logistic regression uses *z*, not *t*) | *z* |
+| `Pr(>|z|)` | *p* value | *p* = .021 or *p* < .001 |
+| `Null deviance` / `Residual deviance` | Misfit without and with the predictors | Their difference is the χ² test of the whole model |
+
+The whole-model test is the drop in deviance, `r f(fit$null.deviance)` − `r f(fit$deviance)` = `r f(chi16)`, on `r df16` df (one per predictor).
+
+::: {.box .apa}
+A logistic regression predicting help-seeking from condition, baseline stigma and family support fit better than an intercept-only model, χ²(`r df16`, *N* = `r nrow(d)`) = `r f(chi16)`, *p* `r pv(p16)`. Holding the other predictors constant, students in CRMHL schools had higher odds of seeking help than students in control schools, OR = `r f(or16["conditionCRMHL"])`, 95% CI [`r f(ci16["conditionCRMHL", 1])`, `r f(ci16["conditionCRMHL", 2])`], *p* `r pv(sf["conditionCRMHL", 4])`, and each one-point increase in baseline stigma lowered the odds, OR = `r f(or16["stigma_pre"])`, 95% CI [`r f(ci16["stigma_pre", 1])`, `r f(ci16["stigma_pre", 2])`], *p* `r pv(sf["stigma_pre", 4])`. For a student with a baseline stigma score of 3 and family support of 3.5 (close to the averages), the predicted probability of seeking help was `r round(100 * pr16[1])`% in control schools and `r round(100 * pr16[2])`% in CRMHL schools.
+:::
+
+### An APA logistic regression table
+
+**Table 5**
+
+*Logistic Regression Predicting Help-Seeking*
+
+| Predictor | *b* | *SE* | *z* | *p* | OR | 95% CI for OR |
+|---|---|---|---|---|---|---|
+| Intercept | `r f(sf[1, 1])` | `r f(sf[1, 2])` | `r f(sf[1, 3])` | `r sub("= ", "", pv(sf[1, 4]))` | `r f(or16[1])` | [`r f(ci16[1, 1])`, `r f(ci16[1, 2])`] |
+| Condition (CRMHL) | `r f(sf[2, 1])` | `r f(sf[2, 2])` | `r f(sf[2, 3])` | `r sub("= ", "", pv(sf[2, 4]))` | `r f(or16[2])` | [`r f(ci16[2, 1])`, `r f(ci16[2, 2])`] |
+| Baseline stigma | `r f(sf[3, 1])` | `r f(sf[3, 2])` | `r f(sf[3, 3])` | `r sub("= ", "", pv(sf[3, 4]))` | `r f(or16[3])` | [`r f(ci16[3, 1])`, `r f(ci16[3, 2])`] |
+| Family support | `r f(sf[4, 1])` | `r f(sf[4, 2])` | `r f(sf[4, 3])` | `r sub("= ", "", pv(sf[4, 4]))` | `r f(or16[4])` | [`r f(ci16[4, 1])`, `r f(ci16[4, 2])`] |
+
+*Note.* *N* = `r nrow(d)`. Outcome coded 1 = sought help, 0 = did not. OR = odds ratio; CI = confidence interval.
+
+::: {.box .papers}
+School studies with yes/no outcomes usually report odds ratios with CIs. One large Canadian school study wrote "aOR = 1.76, 95% CI = 1.65, 1.87" for an adjusted odds ratio (Doan et al., 2020). In APA 7 the limits go in brackets: aOR = 1.76, 95% CI [1.65, 1.87]. "aOR" (adjusted odds ratio) signals the model controlled for other variables.
+:::
+
+::: {.box .mistake}
+The two traps when you write it up:
+
+1. **Odds aren't chances.** "90% higher odds" does **not** mean "90% more likely." Give the predicted chances (`r round(100 * pr16[1])`% vs `r round(100 * pr16[2])`%) to say how much more likely.
+2. **Percent vs percentage points.** `r round(100 * pr16[1])`% to `r round(100 * pr16[2])`% is a `r round(100 * (pr16[2] - pr16[1]))`-**percentage-point** increase.
+:::
+
+::: {.box .readmore}
+Two short, plain-language guides that explain logistic coefficients the same way as Pages 2 to 5:
+
+Insufficient. (2025, May 13). *Interpreting logistic regressions coefficients and odds*. Medium. https://medium.com/@insufficient/interpreting-logistic-regressions-coefficients-and-odds-3119f5315d8b
+
+Sperandei, S. (2014). Understanding logistic regression analysis. *Biochemia Medica, 24*(1), 12–18. https://doi.org/10.11613/BM.2014.003
+:::
+
+### Practice
+
+::: {.box .worked}
+**Problem.** Write the results for a pilot study: 1 of 4 control students and 3 of 4 CRMHL students sought help (OR = 9, 95% CI 0.37 to 221, *p* = .18).
+
+1. Chances: 25% vs 75%. Odds: 0.33 vs 3, so OR = 3 ÷ 0.33 = 9.
+2. The CI crosses 1 (and is enormous), so the result isn't significant.
+
+**Answer:** "In the pilot, 75% of CRMHL students and 25% of control students sought help (OR = 9.00), but with only eight students the estimate was very imprecise, 95% CI [0.37, 221.00], *p* = .18." A huge OR with a huge CI is a reason for a bigger study, not a headline.
+:::
+
+### Sources for this section
+
+American Psychological Association. (2020). *Publication manual of the American Psychological Association* (7th ed.). https://doi.org/10.1037/0000165-000
+
+Doan, N., Patte, K. A., Ferro, M. A., & Leatherdale, S. T. (2020). Reluctancy towards help-seeking for mental health concerns at secondary school among students in the COMPASS study. *International Journal of Environmental Research and Public Health, 17*(19), Article 7128. https://doi.org/10.3390/ijerph17197128
+
+Insufficient. (2025, May 13). *Interpreting logistic regressions coefficients and odds*. Medium. https://medium.com/@insufficient/interpreting-logistic-regressions-coefficients-and-odds-3119f5315d8b
+
+Sperandei, S. (2014). Understanding logistic regression analysis. *Biochemia Medica, 24*(1), 12–18. https://doi.org/10.11613/BM.2014.003
+
+## Summary
+
+- Use **logistic regression** for yes/no outcomes: `glm(..., family = binomial)`. It fits an **S-curve** that keeps chances between 0% and 100%.
+- **Chance** = yeses out of everyone; **odds** = yeses compared with nos (1 for every 3 = 0.33).
+- R works in **log odds**, where the model is a straight line. Read the `Estimate` sign; use `exp()` to get **odds ratios**.
+- 1 point more **adds** the coefficient to the log odds, which **multiplies** the odds by the OR. OR > 1 = more likely, < 1 = less likely, 1 = no difference.
+- An OR's CI that misses 1 means a real effect. Report **predicted chances** so people understand.
+- Assumptions: independent cases, straight line in log odds, enough events (10 per predictor), no extreme multicollinearity. No normality needed.
+- To make decisions, pick a **threshold**; weigh **recall** against **precision**; the **AUC** summarizes all thresholds.
