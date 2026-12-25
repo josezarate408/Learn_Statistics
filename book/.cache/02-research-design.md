@@ -1,543 +1,218 @@
 
 
-Before you can analyze data, somebody has to collect it. And here's a hard truth that every researcher learns eventually: **no amount of clever statistics can rescue a badly designed study.** If you measured the wrong thing, measured it sloppily, or measured the wrong people, the numbers will be wrong no matter how carefully you analyze them. Statisticians have a blunt saying for this: *garbage in, garbage out.*
+Before you analyze data, somebody has to collect it. And here's a hard truth: **no amount of clever statistics can rescue a badly designed study.** Measure the wrong thing, measure it sloppily, or measure the wrong people, and the numbers will be wrong however carefully you analyze them: *garbage in, garbage out.* This chapter tours research design in eight illustrated pages.
 
-This chapter is a short tour of research design: how to turn an idea into something you can measure, what kinds of numbers you'll end up with, how to set up a fair comparison, and the many sneaky ways a study can fool you.
-
-## Measuring things
-
-### From an idea to a number
-
-Suppose your question is "Does stress hurt students' learning?" You can't put "stress" on a scale or "learning" in a measuring cup. These are **constructs**: ideas we believe are real but can't observe directly. To study them, you have to decide on something concrete you *can* record. That decision is called **operationalization**.
-
-::: {.box .analogy}
-Think of checking a child for a fever. You can't see "being sick" directly, so you pick something you **can** measure that stands in for it: body temperature. "Sick" is the **construct**; "temperature above 100.4°F on a thermometer" is the **operational definition**. Choose a different stand-in (how tired they look, how much they eat) and you might reach a different conclusion.
-
-**Remember:** the construct is the idea; the operational definition is the thermometer you choose.
+::: {.qnote}
+**The whole chapter in one breath:** turn ideas into good **measures**, know what **type** of variable you have, make **fair comparisons** (random assignment), pick a sample that represents the **population** (random sampling), and watch for the sneaky ways a study can fool you.
 :::
 
-| Construct (the idea) | Possible operationalizations (what you actually record) |
-|---|---|
-| Stress | A 10-question stress survey; heart rate before an exam; cortisol in saliva; number of nurse visits |
-| Learning | End-of-unit test score; grade in the class; teacher rating; improvement from pre-test to post-test |
-| Help-seeking | "Would you talk to a counselor?" (1–7); whether the student actually visited the counselor |
-| Sleep | Self-reported hours; hours recorded by a fitness tracker |
+## Page 1: From an idea to a number
 
-Each choice has pros and cons. Self-reported sleep is cheap but people misremember. A fitness tracker is more precise but expensive and only measures movement. There's rarely a perfect measure, so researchers pick the best available and are honest about its limits.
+:::: {.qpage}
+::: {.qstep}
+You can't put "stress" on a scale. Ideas like stress, learning or stigma are **constructs**: real, but not directly visible. To study one, you choose something you **can** record: an **operational definition**.
 
-::: {.box .plain}
-A **construct** is the idea you care about. A **measure** is the specific thing you record. A study is only as good as the match between the two.
+<svg class="qfig" viewBox="0 0 360 130" role="img" aria-label="A construct cloud connected to measurable things">
+<g font-family="Comic Neue, Comic Relief, sans-serif" font-size="14" text-anchor="middle">
+<defs><marker id="a02" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#323232"/></marker></defs>
+<ellipse cx="70" cy="65" rx="62" ry="38" fill="#f3ecfb" stroke="#8a4fd3" stroke-width="2.5" stroke-dasharray="6 4"/>
+<text x="70" y="60" font-weight="700" fill="#8a4fd3">Stress</text><text x="70" y="78" fill="#8a4fd3" font-size="12">(the idea)</text>
+<rect x="200" y="8" width="150" height="30" rx="10" fill="#fff" stroke="#323232" stroke-width="1.8"/><text x="275" y="28">10-question survey</text>
+<rect x="200" y="50" width="150" height="30" rx="10" fill="#fff" stroke="#323232" stroke-width="1.8"/><text x="275" y="70">heart rate before a test</text>
+<rect x="200" y="92" width="150" height="30" rx="10" fill="#fff" stroke="#323232" stroke-width="1.8"/><text x="275" y="112">visits to the nurse</text>
+<path d="M132 55 L196 25" stroke="#323232" stroke-width="1.8" marker-end="url(#a02)"/><path d="M134 65 L196 65" stroke="#323232" stroke-width="1.8" marker-end="url(#a02)"/><path d="M132 75 L196 105" stroke="#323232" stroke-width="1.8" marker-end="url(#a02)"/>
+</g></svg>
 :::
 
-::: {.box .worked}
-**Problem.** You want to measure "school belonging". Turn it into a number for each student.
-
-1. Name the construct: school belonging, how much a student feels part of their school.
-2. Pick observable indicators, for example three statements rated 1 (strongly disagree) to 5 (strongly agree): "I feel close to people at this school," "I feel like I belong here," "Teachers here care about me."
-3. Decide the score: the average of the three ratings.
-4. Try it on one student who answers 4, 5 and 3: score $= (4 + 5 + 3)/3 = 12/3 = 4.0$.
-
-**Answer:** Belonging is **operationalized** as the average of three 1–5 ratings; this student scores 4.0.
+::: {.qstep}
+Like checking a child for a fever: you can't see "sick," so you measure **temperature**. "Sick" is the construct; the thermometer reading is the measure. Every choice has trade-offs: self-reported sleep is cheap but people misremember; a fitness tracker is precise but only measures movement.
 :::
 
-### Types of variables
-
-Once you've measured something, you have a **variable**: a characteristic that varies from person to person. Different kinds of variables allow different kinds of math. The classic way to sort them uses four **scales of measurement**:
-
-| Scale | What the numbers mean | Example | What you can do |
-|---|---|---|---|
-| **Nominal** | Just labels; no order | Home language, eye color, school ID | Count, find the most common (mode) |
-| **Ordinal** | Ordered, but gaps may be unequal | Finishing place in a race (1st, 2nd, 3rd); "never / sometimes / often" | Everything above, plus the median |
-| **Interval** | Ordered, equal gaps, but zero is arbitrary | Temperature in °F or °C; calendar year | Everything above, plus differences and means |
-| **Ratio** | Equal gaps **and** a true zero | Height, hours of sleep, number of absences, reaction time | Everything, including "twice as much" |
-
-::: {.box .analogy}
-Think of a race. **Nominal**: the runners' jersey colors. **Ordinal**: who finished 1st, 2nd and 3rd (but the gap between 1st and 2nd could be a second or a minute). **Interval**: the clock time of day each runner finished. **Ratio**: how long each runner took, where 0 seconds really means "no time at all," so a 20-minute runner really took twice as long as a 10-minute runner.
+::: {.qnote}
+**Remember:** a study is only as good as the match between the idea and the thing you record.
 :::
+::::
 
-Why does "true zero" matter? Because it decides whether ratios make sense. 80°F is not "twice as hot" as 40°F, because 0°F isn't "no heat." But 8 hours of sleep really is twice as much as 4 hours.
+<details class="check"><summary>Name a construct and two ways to measure it.</summary><div>For example, help-seeking: "Would you talk to a counselor?" (1–7), or whether the student actually visited the counselor.</div></details>
 
-::: {.box .worked}
-**Problem.** Classify each variable as nominal, ordinal, interval or ratio: (a) home language; (b) class rank (1st, 2nd, 3rd…); (c) temperature in °F; (d) number of absences.
+## Page 2: What kind of variable is it?
 
-1. (a) Home language: categories with no order → **nominal**.
-2. (b) Class rank: ordered, but the gap between 1st and 2nd may differ from 2nd to 3rd → **ordinal**.
-3. (c) °F: equal gaps, but 0°F isn't "no temperature," so 80° isn't "twice as hot" as 40° → **interval**.
-4. (d) Absences: equal gaps and a true zero, so 10 absences really is twice 5 → **ratio**.
+:::: {.qpage}
+::: {.qstep}
+Think of a **race**:
 
-**Answer:** nominal, ordinal, interval, ratio.
-:::
-
-### Continuous and discrete
-
-A second way to sort numeric variables:
-
-::: {.box .analogy}
-Water from a tap versus eggs in a carton. You can pour 1.3 or 1.37 cups of water: any amount in between is possible, so it's **continuous**. You can't have 2.4 eggs: you count them in whole steps, so they're **discrete**.
-
-**Remember:** if you pour it, it's continuous; if you count it, it's discrete.
-:::
-
-- **Continuous** variables can take any value in a range: 7.25 hours of sleep, 1.62 meters. Between any two values there's always another possible value.
-- **Discrete** variables jump between separate values: number of siblings, number of absences. You can't have 2.5 absences.
-
-And the most useful split of all, the one you'll use to choose analyses throughout this book:
-
-- **Categorical** variables have labels as values (nominal, and usually ordinal). Summarize them with counts and percentages.
-- **Quantitative** (numeric) variables have amounts as values (interval and ratio). Summarize them with means, medians and standard deviations.
-
-::: {.box .worked}
-**Problem.** Which are continuous and which are discrete: (a) hours of sleep; (b) number of siblings; (c) reaction time in a game; (d) number of texts sent today?
-
-1. Ask: "Can a value fall **between** two others?"
-2. (a) Sleep can be 7.25 hours → **continuous**. (b) You can't have 2.5 siblings → **discrete**.
-3. (c) Reaction time can be 0.312 seconds → **continuous**. (d) Texts are counted in whole numbers → **discrete**.
-
-**Answer:** Continuous: (a), (c). Discrete: (b), (d).
-:::
-
-### What about rating scales?
-
-Surveys love questions like "I would talk to a counselor if I felt down: 1 = strongly disagree to 5 = strongly agree." This is a **Likert item**, and technically it's ordinal: "agree" is more than "neutral," but nobody promises the step from 1 to 2 is the same size as the step from 4 to 5. In practice, researchers usually average several related items into a **scale score** (the CRMHL stigma score averages four items), and that average behaves much like a quantitative variable. A common, sensible rule: treat a single item as ordinal and a multi-item average as roughly interval.
-
-::: {.box .analogy}
-Think of race finishing places. 1st, 2nd and 3rd tell you the **order**, but not the gaps: 1st might win by a second, and 3rd might be a minute behind 2nd. A Likert scale is like that. "Agree" is more than "neutral," but nobody promises the steps are the same size.
-
-**Remember:** Likert steps are finishing places, not distances on a ruler.
-:::
-
-<details class="check"><summary>Classify each: (a) zip code, (b) number of books read this year, (c) class rank, (d) temperature in °C.</summary>
-
-(a) **Nominal**: zip codes are labels, even though they're digits. Averaging them is meaningless. (b) **Ratio** and discrete: zero books means none. (c) **Ordinal**: 1st, 2nd, 3rd, with unequal gaps. (d) **Interval**: 0°C isn't "no temperature."
-
-</details>
-
-::: {.box .worked}
-**Problem.** Two students rate stress on 1–5. Ana answers 2 and Ben answers 4. Is it fair to say Ben is "twice as stressed"? Can you average ratings?
-
-1. A 1–5 rating is technically **ordinal**: 4 is more than 2, but the gaps aren't guaranteed equal.
-2. "Twice as stressed" needs a true zero (ratio scale), which a 1–5 rating doesn't have. So **no**.
-3. Averaging several items or many students is common and usually works fine in practice, as long as you remember the scale's limits.
-
-**Answer:** Ben reports **more** stress, not "twice as much." Averaging is acceptable with care.
-:::
-
-## Reliability: is the measure consistent?
-
-A good measure gives consistent answers. Imagine a bathroom scale that says 150 pounds, then 162, then 141, all within a minute. Even if it's right on average, you can't trust any single reading. That scale has low **reliability**.
-
-There are several ways to check reliability:
-
-- **Test–retest reliability:** measure the same people twice, a short time apart. Do they get similar scores?
-- **Inter-rater reliability:** have two people score the same thing (two teachers grading the same essay). Do they agree?
-- **Parallel-forms reliability:** give two versions of a test (Form A and Form B). Do they give similar scores?
-- **Internal consistency:** do the questions on a scale agree with each other? If someone strongly agrees with three stigma items, they probably agree with the fourth too. This is usually measured with Cronbach's alpha (Chapter 21).
-
-::: {.box .remember}
-**Reliability** means consistency. **Validity** (below) means measuring the right thing. A measure can be reliable without being valid: a scale that always reads exactly 5 pounds too heavy is perfectly consistent and always wrong.
-:::
-
-::: {.box .worked}
-**Problem.** Five students take the same stress survey twice, a week apart:
-
-| Student | Week 1 | Week 2 |
+| Scale | In the race | Can you… |
 |---|---|---|
-| A | 2 | 2 |
-| B | 4 | 4 |
-| C | 3 | 3 |
-| D | 5 | 4 |
-| E | 1 | 2 |
-
-Is the survey reliable?
-
-1. Compute each change: 0, 0, 0, −1, +1.
-2. Most students got the same score; two moved by only 1 point.
-3. Students keep the same order (E and A lowest, D and B highest), which is what **test–retest reliability** looks for.
-
-**Answer:** Fairly reliable. In R, `cor(c(2,4,3,5,1), c(2,4,3,4,2))` gives about 0.93, a high test–retest correlation.
+| **Nominal** | jersey colors | count them |
+| **Ordinal** | 1st, 2nd, 3rd (gaps unknown) | also find the median |
+| **Interval** | clock time they finished | also average and subtract |
+| **Ratio** | time it took (true zero) | also say "twice as long" |
 :::
 
-## The role of variables: predictors and outcomes
+::: {.qstep}
+**Continuous or discrete?** If you **pour** it (water, sleep hours), it's continuous. If you **count** it (eggs, absences), it's discrete.
 
-In most studies, some variables are things you think **cause or predict** something, and others are the things being **affected or predicted**.
-
-::: {.box .analogy}
-Think of a shower's knobs and the water temperature. The knobs are the **predictors**: the things you change or look at. The water temperature is the **outcome**: the thing that responds. A study asks, "when this knob turns, what happens to the water?"
-
-**Remember:** predictors are the knobs; the outcome is what you feel.
+The split you'll use most: **categorical** (labels: summarize with counts and percentages) vs **quantitative** (amounts: means, medians, SDs).
 :::
 
-| Name used here | Other names you'll see | Example |
+::: {.qnote}
+**Rating scales** ("1 = strongly disagree … 5 = strongly agree") are technically ordinal: finishing places, not distances on a ruler. Averaging several items into a scale score is common and usually fine.
+:::
+::::
+
+<details class="check"><summary>Classify: zip code, number of books read, class rank, temperature in °C.</summary><div>Nominal (labels, even though they're digits), ratio, ordinal, interval.</div></details>
+
+## Page 3: Consistent, and on target
+
+:::: {.qpage}
+::: {.qstep}
+**Reliability** = consistency. A bathroom scale that reads 150, then 162, then 141 within a minute can't be trusted, even if it's right on average. Check it by measuring twice (**test–retest**), having two people score the same thing (**inter-rater**), or seeing whether a scale's questions agree (**internal consistency**).
+:::
+
+::: {.qstep}
+**Validity** = measuring and concluding the **right** thing:
+
+- **Construct**: does the "stress survey" measure stress, or just willingness to complain?
+- **Internal**: did the predictor really **cause** the change? (Random assignment, Page 5.)
+- **External**: do results apply to other people, places, times?
+:::
+
+::: {.qnote}
+**Reliable ≠ valid:** a scale that always reads exactly 5 pounds heavy is perfectly consistent and always wrong.
+:::
+::::
+
+<details class="check"><summary>Two teachers grade the same essays and agree closely. Which kind of reliability is that?</summary><div>Inter-rater reliability.</div></details>
+
+## Page 4: Knobs and outcomes
+
+:::: {.qpage}
+::: {.qstep}
+Think of a shower. The **knobs** are the **predictors**: what you change or look at. The **water temperature** is the **outcome**: what responds.
+
+| Name here | Other names | Example |
 |---|---|---|
-| **Predictor** | Independent variable (IV), explanatory variable, factor | Whether a school got the mental health program |
-| **Outcome** | Dependent variable (DV), response variable | Students' stigma scores after the program |
-
-"Dependent" variable makes sense once you hear it: the outcome *depends on* the predictor (or so we think). In an experiment, the researcher controls the predictor; in other studies, they simply measure it.
-
-::: {.box .worked}
-**Problem.** "Do students who eat breakfast score higher on morning quizzes?" Name the predictor and the outcome. Then flip the question so their roles swap.
-
-1. What might be doing the influencing? Eating breakfast → **predictor** (independent variable).
-2. What is being affected? Quiz score → **outcome** (dependent variable).
-3. Flipped: "Do students who score higher on quizzes start eating breakfast more?" Now quiz score is the predictor and breakfast the outcome.
-
-**Answer:** Predictor = breakfast, outcome = quiz score. The roles come from your question, not from the variables themselves.
+| **Predictor** | independent variable (IV), factor | Did the school get the program? |
+| **Outcome** | dependent variable (DV), response | Students' stigma afterward |
 :::
 
-## Experiments and non-experiments
+::: {.qstep}
+"Dependent" makes sense once you hear it: the outcome *depends on* the predictor (or so we think).
+:::
+::::
 
-### Experiments
+<details class="check"><summary>A study asks whether hours of sleep predict grades. Which is the outcome?</summary><div>Grades.</div></details>
 
-In an **experiment**, the researcher decides who gets which treatment, and the gold standard is to decide **at random** (flip a coin, or let a computer choose). That's **random assignment**.
+## Page 5: Fair comparisons
 
-::: {.box .analogy}
-Think of picking teams at recess. If a captain chooses, the best players may all end up on one side, and the result tells you about the picking, not the game. If a coin decides who goes where, the talent splits roughly evenly. Then, if one team wins big, it wasn't because one side got all the stars.
+:::: {.qpage}
+::: {.qstep}
+In an **experiment**, the researcher decides who gets the treatment, ideally **at random**. Like picking recess teams: if a captain chooses, the best players end up together; if a **coin** decides, talent splits evenly.
 
-**Remember:** random assignment makes the groups alike in everything except the treatment.
+<svg class="qfig" viewBox="0 0 360 120" role="img" aria-label="A coin splits mixed students into two similar groups">
+<g font-family="Comic Neue, Comic Relief, sans-serif" font-size="13" text-anchor="middle">
+<defs><marker id="b02" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#323232"/></marker></defs>
+<g><circle cx="30" cy="40" r="7" fill="#e07b00"/><circle cx="50" cy="40" r="7" fill="#2f86b8"/><circle cx="70" cy="40" r="7" fill="#1f9d55"/><circle cx="30" cy="62" r="7" fill="#2f86b8"/><circle cx="50" cy="62" r="7" fill="#e07b00"/><circle cx="70" cy="62" r="7" fill="#1f9d55"/><circle cx="40" cy="84" r="7" fill="#1f9d55"/><circle cx="60" cy="84" r="7" fill="#e07b00"/></g>
+<text x="50" y="112" fill="#646464">all kinds of students</text>
+<circle cx="160" cy="60" r="20" fill="#f6d365" stroke="#323232" stroke-width="2"/><text x="160" y="65" font-weight="700">coin</text>
+<path d="M90 60 L136 60" stroke="#323232" stroke-width="1.8" marker-end="url(#b02)"/><path d="M182 50 L240 30" stroke="#323232" stroke-width="1.8" marker-end="url(#b02)"/><path d="M182 70 L240 92" stroke="#323232" stroke-width="1.8" marker-end="url(#b02)"/>
+<g><circle cx="260" cy="25" r="7" fill="#e07b00"/><circle cx="280" cy="25" r="7" fill="#2f86b8"/><circle cx="300" cy="25" r="7" fill="#1f9d55"/><circle cx="320" cy="25" r="7" fill="#e07b00"/></g>
+<g><circle cx="260" cy="95" r="7" fill="#2f86b8"/><circle cx="280" cy="95" r="7" fill="#1f9d55"/><circle cx="300" cy="95" r="7" fill="#e07b00"/><circle cx="320" cy="95" r="7" fill="#1f9d55"/></g>
+<text x="290" y="48" fill="#2f86b8" font-weight="700">program</text><text x="290" y="80" fill="#7a8794" font-weight="700">control</text>
+</g></svg>
+
+The two groups end up alike in **everything except the treatment**, including things you never measured.
 :::
 
-Why does randomness matter so much? Suppose you let students *choose* whether to join a study-skills workshop. Those who sign up are probably more motivated to begin with. If they later get better grades, was it the workshop or the motivation? You can't tell. But if a coin flip decides who joins, motivated and unmotivated students end up in both groups in roughly equal numbers. Any difference in grades afterward is then most likely caused by the workshop.
+::: {.qstep}
+When random assignment is impossible or unethical (you can't assign students to be first-generation), researchers become **detectives**: **observational** studies, **quasi-experiments** (two schools, one adopted a curriculum), **case studies**. They find a comparison instead of setting one up, and must rule out other suspects.
+:::
+::::
 
-::: {.box .plain}
-Random assignment makes the groups alike in **everything**, including things you didn't think of and couldn't measure, except the treatment. That's why it's the strongest way to show cause and effect.
+<details class="check"><summary>Students choose whether to join a workshop, and joiners get better grades. Why can't you conclude the workshop worked?</summary><div>Joiners were probably more motivated to begin with. Without random assignment, motivation is a rival explanation.</div></details>
+
+## Page 6: Threats, and regression to the mean
+
+:::: {.qpage}
+::: {.qstep}
+A field guide to things that make a study say something false: **confounding** (a third thing causes both), **selection** (groups differed from the start), **history** (something else happened), **maturation** (people change anyway), **attrition** (people drop out), **placebo** and **demand effects** (people act differently because they're being studied).
 :::
 
-The CRMHL study is an experiment of a particular kind: **whole schools** were randomly assigned to get the program or not. This is called a **cluster-randomized** trial, and Chapter 20 shows how to analyze it correctly.
+::: {.qstep}
+The sneakiest: **regression to the mean**. Pick the 10% most stressed students in September. With **no help at all**, in May:
 
-::: {.box .worked}
-**Problem.** You have 40 students and want to test whether listening to music while studying helps. Design an experiment.
 
-1. **Manipulate** the cause: music or silence.
-2. **Randomly assign**: put the 40 names in a hat (or use `sample()` in R) and draw 20 for music, 20 for silence.
-3. Keep everything else the same: same material, same time, same quiz.
-4. **Measure** the outcome: quiz score.
-5. Compare averages, e.g., music 78, silence 74: a 4-point difference.
 
-**Answer:** Because chance decided who got music, a difference (beyond chance) can be credited to the music itself.
+![](figures/ch02-p6-1.png)
+
+
+
+They "improved" by about 9 points, by luck alone.
 :::
 
-### Non-experimental research
+::: {.qnote}
+**Like a basketball player's career-best 45-point game:** it took skill **plus** luck, so the next game is probably lower. Whenever people are chosen **because** they scored extremely, ask: **compared with what?**
+:::
+::::
 
-Often random assignment is impossible or unethical. You can't randomly assign students to be first-generation college students, to grow up bilingual or to experience trauma. Then researchers use other designs:
+<details class="check"><summary>The lowest-scoring 5% of readers get a tutor and improve the next term. Why isn't that proof the tutor worked?</summary><div>Regression to the mean: extreme scorers tend to move toward average anyway. You need a comparison group.</div></details>
 
-::: {.box .analogy}
-A lab scientist versus a detective. The scientist sets up the experiment and controls who gets what. The detective arrives after the fact and can only study the clues left behind, ruling out other suspects one by one. Non-experimental research is detective work: valuable, but you have to work harder to rule out other explanations.
+## Page 7: Samples and populations
 
-**Remember:** experiments **set up** the comparison; non-experiments **find** one and have to rule out the other suspects.
+:::: {.qpage}
+::: {.qstep}
+The **population** is everyone you want conclusions about (the pot of soup). The **sample** is who you actually measure (the spoonful). The list you sample from is the **sampling frame**: if someone isn't on the list, they can't be in the sample, like a fishing net with a hole.
 :::
 
-- **Observational (correlational) studies:** measure things as they naturally occur and look for relationships. "Do students who sleep more have higher grades?" These can find associations but struggle to prove causes.
-- **Quasi-experiments:** compare groups that weren't randomly formed, like two schools where one adopted a new curriculum. Better than nothing, but the groups may differ in other ways.
-- **Case studies:** study one person, class or school in great depth. Rich detail, but hard to generalize.
+::: {.qstep}
+Four ways to choose 8 students from 40 (orange = chosen):
 
-::: {.box .worked}
-**Problem.** A survey finds that students who play a sport have higher GPAs (3.4 vs 3.1). A principal says, "Sports raise grades; let's require them." What's wrong?
 
-1. Nobody was assigned to play a sport; students chose. This is **non-experimental** (correlational).
-2. Other explanations: schools often require a minimum GPA to play (reverse direction), or family support helps with both (confounding).
-3. The 0.3-point difference is real in the data but may not be caused by sports.
 
-**Answer:** The study shows an **association**, not cause. You'd need an experiment, or careful adjustment for confounders, before requiring sports.
+![](figures/ch02-p7-1.png)
+
+
 :::
 
-## Validity: are we measuring and concluding the right things?
+::: {.qnote}
+**Even "everyone in my school this year"** is usually a sample: your conclusions aim further, at next year's students or other schools.
+:::
+::::
 
-**Validity** asks whether your conclusions are actually justified. It comes in several flavors:
+<details class="check"><summary>A survey sent only through a parent app. Who might be missing?</summary><div>Families without the app, smartphones or reliable internet: a gap in the sampling frame.</div></details>
 
-- **Construct validity:** does your measure capture the idea you care about? Does a "stress survey" measure stress, or just how willing students are to complain?
-- **Internal validity:** can you trust that the predictor *caused* the change in the outcome, rather than something else? Random assignment is the main way to get it.
-- **External validity:** do the results apply beyond your study, to other people, places and times? A program tested in one wealthy suburban district may not work the same way in a rural district.
-- **Face validity:** does the measure *look* like it measures the right thing? Nice to have, but not proof.
-- **Ecological validity:** does the study resemble real life? A memory test in a quiet lab may not reflect studying in a noisy home.
+## Page 8: Bias vs random error, sampling vs assignment
 
-::: {.box .worked}
-**Problem.** A school measures "mental health knowledge" with one question: "Do you know where the counselor's office is?" 90% say yes. Which kind of validity is weak?
+:::: {.qpage}
+::: {.qstep}
+Darts again. **Random error** = the darts scatter (luck of the draw); a bigger sample **shrinks** it. **Bias** = the whole cluster is off-center; a bigger sample **doesn't** fix it:
 
-1. **Construct validity**: does the measure capture the idea? Knowing a room's location is only a tiny part of mental health knowledge. Weak.
-2. **Internal validity** isn't the issue here: nothing causal is being claimed.
-3. **External validity**: would results generalize? Unknown, but secondary.
 
-**Answer:** Construct validity is weak. A better measure would ask about recognizing symptoms, where to get help, and how treatments work.
+
+![](figures/ch02-p8-1.png)
+
+
+
+A huge biased sample (1,200 replies to a social-media poll) gives a very precise **wrong** answer.
 :::
 
-## Threats to your conclusions
+::: {.qstep}
+Two "randoms" with different jobs. Think of a party:
 
-Here is a field guide to the most common things that make a study say something false. Learning to spot them is one of the most valuable skills in this book.
-
-- **Confounding:** a third variable affects both the predictor and the outcome. Ice cream sales and drownings both rise in summer because of hot weather. Chapter 17 is all about this.
-- **Selection bias:** the groups differed from the start. Volunteers for a tutoring program are more motivated than non-volunteers.
-- **History:** something else happened during the study. A new school counselor was hired the same semester the program started.
-- **Maturation:** people change naturally over time. Eighth graders are more mature in May than in September, program or no program.
-- **Testing effects:** taking a test once changes how you do the second time (you remember the questions).
-- **Regression to the mean:** people picked because they scored extremely high or low tend to score closer to average next time, just by chance. More on this below.
-- **Attrition:** people drop out of the study, and the ones who leave may differ from the ones who stay.
-- **Nonresponse:** people who don't answer a survey may differ from those who do.
-- **Experimenter bias:** researchers who know who got the treatment may unconsciously treat or score them differently. The fix is a **blind** study, where the people collecting data don't know who's in which group.
-- **Demand effects and reactivity:** participants change their behavior because they know they're being studied, or try to give the "right" answer. Students may underreport stigma because they know what the teacher hopes to hear.
-- **Placebo effects:** people improve because they *expect* to. In medicine this is why control groups get a sugar pill.
-
-::: {.box .worked}
-**Problem.** Name the main threat in each: (a) students who knew they were in the "new program" group worked harder; (b) half the comparison group moved away before the post-test; (c) a school-wide anti-bullying campaign started the same month as your program.
-
-1. (a) Behaving differently because you know you're being studied → **reactivity** (Hawthorne effect).
-2. (b) Losing participants unevenly → **attrition**.
-3. (c) Something else happening at the same time → **history**.
-
-**Answer:** reactivity, attrition, history.
-:::
-
-### Regression to the mean, up close
-
-This one fools almost everyone, so let's see it. Any test score is part real skill and part luck on the day. If you select the students with the very **highest** stress scores in September, many of them were having an unusually bad week. In May, with no intervention at all, their scores will tend to drift back toward average.
-
-::: {.box .analogy}
-Think of a basketball player's career-best game: 45 points. Their next game will probably be lower, not because anything changed, but because a 45-point night needed skill **plus** a lot of luck, and the luck doesn't repeat. Students picked because their stress was at its very worst are having their "45-point night" in reverse.
-
-**Remember:** extreme today, closer to average tomorrow, even with no treatment at all.
-:::
-
-
-
-```{.r}
-set.seed(3)
-true_stress <- rnorm(500, 50, 8)                    # each student's typical level
-sept <- true_stress + rnorm(500, 0, 8)              # plus luck in September
-may  <- true_stress + rnorm(500, 0, 8)              # plus different luck in May
-top  <- sept >= quantile(sept, 0.9)                 # the most stressed 10% in September
-c(September = mean(sept[top]), May = mean(may[top]))
-```
-
-
-
-```{.output}
-September       May 
- 68.87137  60.01612 
-```
-
-
-
-::: {.box .code}
-Here's what each part does:
-
-- `set.seed(3)` makes the random numbers the same each time you run it.
-- `rnorm(500, 50, 8)` makes 500 random numbers from a bell curve with mean 50 and SD 8: each student's typical stress.
-- `sept` and `may` add a different bit of random luck (`rnorm(500, 0, 8)`) to the same typical level, like two test days.
-- `quantile(sept, 0.9)` is the score that 90% of students fall below. `sept >= ...` is TRUE for the top 10%, saved as `top`.
-- `sept[top]` keeps only those students' September scores and `may[top]` their May scores. `c(September = ..., May = ...)` prints both averages side by side with labels.
-:::
-
-
-
-
-![](figures/ch02-regmeanplot-1.png)
-
-
-
-Those students "improved" by about 9 points without any help at all. If you had put them in a support group in September, you'd have been tempted to say the group worked. The only way to know is to compare with a similar group that didn't get the program, which is exactly what a randomized control group gives you.
-
-::: {.box .mistake}
-Whenever a program is given to people **because** they scored extremely high or low, expect them to move toward average afterward even if the program does nothing. Always ask: compared with what?
-:::
-
-::: {.box .fun}
-Athletes who appear on the cover of a famous sports magazine often have a worse season next year, and people joked about a "cover jinx." You now know the real reason: you only make the cover after an unusually great season, and unusually great seasons tend to be followed by more ordinary ones.
-:::
-
-::: {.box .worked}
-**Problem.** On a test where scores are a mix of skill plus luck, students average 70. A tutoring program enrolls only students who scored 50 or below; their average was 45. With **no** tutoring at all, roughly where would you expect their next average? Assume about half of each student's distance from 70 is luck.
-
-1. Distance from the mean: $70 - 45 = 25$ points.
-2. About half is luck, which won't repeat: $25 \times 0.5 = 12.5$ points.
-3. Expected next score: $45 + 12.5 = 57.5$.
-
-**Answer:** About 57–58, a 12.5-point "improvement" with no help at all. A program for low scorers needs a comparison group to prove it did anything.
-:::
-
-## Samples and populations
-
-### Who are you trying to learn about?
-
-The **population** is everyone you want your conclusions to apply to: all middle school students in a district, all first-year college students in the US, all patients with a certain condition. A **sample** is the smaller group you actually measure. Measuring an entire population is called a **census**, and it's rarely possible.
-
-::: {.box .analogy}
-Back to the soup from Chapter 1. The **population** is the whole pot, and its true taste is the **parameter**. The **sample** is your spoonful, and how that spoonful tastes is the **statistic**. You never taste the whole pot; you use the spoon to make your best judgment about it.
-
-**Remember:** population = pot, sample = spoon, parameter = the pot's true taste, statistic = the spoon's taste.
-:::
-
-Even when you have data on "everyone" (every student in your school this year), your conclusions usually aim further: next year's students, other schools. So in this book we'll treat every dataset as a sample, and every population value as unknown.
-
-::: {.box .worked}
-**Problem.** A district wants to know how many of its 12,000 middle schoolers feel safe at school. It surveys 400 students. Identify the population, the sample, the parameter and the statistic. 300 of the 400 say they feel safe.
-
-1. **Population**: all 12,000 middle schoolers in the district.
-2. **Sample**: the 400 surveyed.
-3. **Parameter** (unknown): the true share of all 12,000 who feel safe.
-4. **Statistic**: $300/400 = 0.75$, i.e. 75%.
-
-**Answer:** We estimate the parameter with the statistic: about 75% of district middle schoolers feel safe.
-:::
-
-### How to draw a sample
-
-The list you sample from is the **sampling frame**: an enrollment roster, an email list. If the frame leaves people out, so will your sample. A survey sent only through a parent app misses families without smartphones. That's **undercoverage**.
-
-::: {.box .analogy}
-Imagine fishing with a net that has a big hole on one side. Every fish that swims on that side escapes, no matter how many times you cast. A sampling frame with gaps is that net: the people missing from the list can never end up in your sample.
-
-**Remember:** if someone isn't on the list, they can't be in the sample.
-:::
-
-In a **probability sample**, everyone on the frame has a known chance of being picked. Four common designs:
-
-- **Simple random sampling:** every student has the same chance, like drawing names from a hat.
-- **Systematic sampling:** pick a random starting point, then every 10th name on the list.
-- **Stratified sampling:** split people into groups that matter (strata), like grades, then randomly sample within each group. This guarantees every group is included.
-- **Cluster sampling:** randomly pick whole groups (schools, classrooms) and include everyone in them. Cheaper, but less precise, because students in the same school are similar.
-
-
-
-![Four ways to sample 40 students. Filled orange dots are the students chosen. In the lower panels, color shows grade (stratified) or school (cluster).](figures/ch02-sampling-1.png)
-
-
-
-In R, drawing a simple random sample takes one line. Here we pick 50 of the 600 survey students:
-
-
-
-```{.r}
-set.seed(42)
-rows <- sample(nrow(survey), 50)
-my_sample <- survey[rows, ]
-nrow(my_sample)
-```
-
-
-
-```{.output}
-[1] 50
-```
-
-
-
-```{.r}
-mean(my_sample$sleep_hrs)   # sample mean
-```
-
-
-
-```{.output}
-[1] 7.99
-```
-
-
-
-```{.r}
-mean(survey$sleep_hrs)      # mean of all 600, for comparison
-```
-
-
-
-```{.output}
-[1] 7.913833
-```
-
-
-
-::: {.box .code}
-Here's what each part does:
-
-- `nrow(survey)` is the number of students (600).
-- `sample(600, 50)` picks 50 different row numbers at random, like drawing names from a hat. `set.seed(42)` makes the draw repeatable.
-- `survey[rows, ]` keeps just those 50 rows (all columns), saved as `my_sample`.
-- `mean(my_sample$sleep_hrs)` averages sleep in the sample; the last line averages it for all 600, for comparison.
-:::
-
-
-::: {.box .worked}
-**Problem.** A school has 600 students: 300 in grade 6, 200 in grade 7, 100 in grade 8. You can survey 60. How many from each grade with a **stratified** sample that matches the school?
-
-1. Sampling fraction: $60 / 600 = 0.10$ (10%).
-2. Grade 6: $0.10 \times 300 = 30$.
-3. Grade 7: $0.10 \times 200 = 20$.
-4. Grade 8: $0.10 \times 100 = 10$.
-5. Check: $30 + 20 + 10 = 60$. Then randomly pick that many within each grade.
-
-**Answer:** 30, 20 and 10 students.
-:::
-
-### Bias versus random error
-
-Two different things can make a sample's answer wrong:
-
-- **Random error:** the luck of the draw. A different random sample would give a slightly different answer. Random error **shrinks** as the sample gets bigger.
-- **Bias:** the method systematically misses in one direction, like surveying only students who stay after school. Bias **doesn't shrink** with a bigger sample. A huge biased sample gives a very precise wrong answer.
-
-::: {.box .analogy}
-Two bathroom scales. One jitters: weigh yourself three times and you get 149, 152, 150. Weigh yourself many times and average, and the jitter cancels out. That's **random error**. The other scale always reads 5 pounds light. Weighing yourself a hundred times just gives you a very confident wrong answer. That's **bias**.
-
-**Remember:** more data cancels out jitter, but it never fixes a scale that's set wrong.
-:::
-
-
-
-![Bias and random error as darts. The bullseye is the true value. A big sample shrinks the spread (random error) but can't move the cluster back to the center if the method is biased.](figures/ch02-darts-1.png)
-
-
-
-Common routes to bias:
-
-- **Self-selection:** people choose whether to participate. In an online sleep poll, good sleepers may be prouder to answer.
-- **Convenience sampling:** you survey whoever is easiest to reach, like the students at the cafeteria door on pizza day.
-- **Nonresponse:** if 40% reply, the question is whether they resemble the 60% who didn't.
-- **Attrition:** people drop out before the study ends.
-
-<details class="check"><summary>A principal posts a survey on the school's social media and gets 1,200 responses. Is the big sample size reassuring?</summary>
-
-Not much. The sample is self-selected and limited to people who follow the school online. A bigger biased sample just gives a more precise wrong answer. A random sample of 200 students would likely be more trustworthy.
-
-</details>
-
-::: {.box .worked}
-**Problem.** True average sleep is 8 hours. Survey 1 (three samples) gives 6.9, 7.0, 7.1. Survey 2 gives 7.2, 8.6, 8.2. Which has bias, which has random error?
-
-1. Survey 1 average: $(6.9 + 7.0 + 7.1)/3 = 7.0$, consistently **1 hour too low**, but tightly grouped. → **Bias**, little random error.
-2. Survey 2 average: $(7.2 + 8.6 + 8.2)/3 = 8.0$, right on target on average, but scattered. → Little bias, more **random error**.
-3. More data shrinks random error; it does **not** fix bias.
-
-**Answer:** Survey 1 is biased (maybe it asked on exam week). Survey 2 is unbiased but noisy; a bigger sample would steady it.
-:::
-
-### Random sampling versus random assignment
-
-These sound alike but do different jobs:
-
-| | What it does | What it lets you claim |
+| | Decides | Lets you claim |
 |---|---|---|
-| **Random sampling** | Decides **who is in the study** | Results generalize to the population (external validity) |
-| **Random assignment** | Decides **who gets the treatment** | The treatment caused the difference (internal validity) |
+| **Random sampling** | who's **invited** | results generalize to the population |
+| **Random assignment** | who gets **cake** | the cake **caused** the difference |
 
-The ideal study does both. Most real studies manage one. The CRMHL trial randomly assigned schools to conditions (strong evidence that the program caused its effects), but its schools weren't randomly sampled from the whole country (so applying the results elsewhere takes judgment).
-
-::: {.box .analogy}
-Think of a party. **Random sampling** decides who gets **invited**: does the crowd look like the whole town? **Random assignment** decides who gets **cake**: if the people with cake are happier, was it the cake? One tells you who your results apply to; the other tells you what caused them.
-
-**Remember:** sampling = who's invited (generalize); assignment = who gets cake (cause).
+The CRMHL trial randomly **assigned** schools (strong causal evidence) but didn't randomly **sample** them, so be careful generalizing.
 :::
+::::
 
-::: {.box .worked}
-**Problem.** For each study, say whether it used random sampling, random assignment, both, or neither, and what you can conclude: (a) 200 randomly chosen district students are randomly split into "mindfulness" and "no mindfulness"; (b) volunteers from one school are randomly split; (c) 200 randomly chosen students are surveyed about sleep and grades.
+<details class="check"><summary>A study randomly assigns volunteers to two programs. What can it claim, and what can't it?</summary><div>It can claim the program caused differences among these volunteers, but generalizing beyond volunteers needs care (no random sampling).</div></details>
 
-1. (a) **Both** → cause-and-effect conclusions that generalize to the district.
-2. (b) Random **assignment** only → causal conclusions, but only for volunteers like these.
-3. (c) Random **sampling** only → describes the district, but sleep–grade links are only associations.
+## Do it in R
 
-**Answer:** Sampling buys generalization; assignment buys causation.
-:::
-
-## Your data in R
-
-However you collect data, it usually ends up as a table: one **row** per case (a student), one **column** per variable. In R this is a **data frame**. Before analyzing, check what type R thinks each column is:
+However you collect data, it usually ends up as a table: one **row** per student, one **column** per variable (a **data frame**). Check what type R thinks each column is:
 
 
 
@@ -550,7 +225,7 @@ str(survey[, c("school_id", "condition", "grade", "sleep_hrs", "first_gen", "sou
 ```{.output}
 'data.frame':	600 obs. of  6 variables:
  $ school_id  : chr  "S01" "S01" "S01" "S01" ...
- $ condition  : chr  "control" "control" "control" "control" ...
+ $ condition  : Factor w/ 2 levels "control","CRMHL": 1 1 1 1 1 1 1 1 1 1 ...
  $ grade      : int  6 8 8 7 6 6 8 7 8 6 ...
  $ sleep_hrs  : num  6.4 8.5 10 8.9 9.2 10.1 7.5 6.6 9.2 6.2 ...
  $ first_gen  : logi  TRUE FALSE FALSE TRUE FALSE FALSE ...
@@ -559,20 +234,8 @@ str(survey[, c("school_id", "condition", "grade", "sleep_hrs", "first_gen", "sou
 
 
 
-::: {.box .code}
-Here's what each part does:
-
-- `survey[, c(...)]` keeps all rows but only the six columns listed.
-- `str()` shows the **str**ucture: each column's name, type and first few values.
-:::
-
-
-R stores text as `chr` (character), whole numbers as `int`, decimals as `num` and TRUE/FALSE as `logi`. Notice that `sought_help` is stored as 0/1 numbers. Here's a handy trick you'll use a lot: **the mean of a 0/1 variable is the proportion of 1s.**
-
-
-
 ```{.r}
-mean(survey$sought_help, na.rm = TRUE)   # proportion who sought help
+mean(survey$sought_help, na.rm = TRUE)
 ```
 
 
@@ -586,49 +249,8 @@ mean(survey$sought_help, na.rm = TRUE)   # proportion who sought help
 ::: {.box .code}
 Here's what each part does:
 
-- `sought_help` is coded 1 = yes and 0 = no, so its mean is the proportion of 1s: the share who sought help.
-- `na.rm = TRUE` means "ignore missing values"; otherwise one blank would make the answer `NA`.
-:::
-
-
-Categorical variables should be stored as **factors**, R's name for categories, so R never tries to average them:
-
-
-
-```{.r}
-survey$condition <- factor(survey$condition, levels = c("control", "CRMHL"))
-table(survey$condition)
-```
-
-
-
-```{.output}
-
-control   CRMHL 
-    300     300 
-```
-
-
-
-::: {.box .code}
-Here's what each part does:
-
-- `factor()` tells R this column holds categories, not text to read or numbers to average.
-- `levels = c("control", "CRMHL")` sets the order of the categories; the first one is treated as the comparison group in later analyses.
-- `table()` counts how many students are in each category.
-:::
-
-
-Chapters 3 and 4 teach you R from the very beginning.
-
-::: {.box .worked}
-**Problem.** A data frame has a column `grade` stored as `"6"`, `"7"`, `"8"` (text). You run `mean(survey$grade)` and get a warning and `NA`. Fix it.
-
-1. Check the type: `class(survey$grade)` says `"character"`.
-2. Text can't be averaged, so convert: `survey$grade <- as.numeric(survey$grade)`.
-3. Re-run `mean(survey$grade)`; now it works.
-
-**Answer:** Always check column types first; convert text that should be numbers with `as.numeric()` (and categories with `factor()`).
+- `survey[, c(...)]` picks those columns; `str()` shows each column's type: `chr` = text, `int` = whole numbers, `num` = decimals, `logi` = TRUE/FALSE.
+- The **mean of a 0/1 variable is the proportion of 1s**: here, the share of students who sought help. `na.rm = TRUE` skips missing answers.
 :::
 
 ## Summary

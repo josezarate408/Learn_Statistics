@@ -17,530 +17,241 @@
 <button class="hb" id="themebtn" aria-label="Color mode" title="Light/Dark"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M448 256c0-106-86-192-192-192v384c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256 114.6 0 256 0s256 114.6 256 256z"/></svg></button>
 <button class="hb" id="searchbtn" aria-label="Search" title="Search"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></button>
 <button class="hb" id="tocbtn" aria-label="On this page" aria-expanded="false" title="Contents"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg></button></div></header>
-<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>6. Drawing graphs<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><p>A good graph can show in two seconds what a table of numbers hides. In Chapter 5 you saw Anscombe’s quartet: four data sets with identical means, SDs and correlations that look completely different once you plot them. That’s the first rule of data analysis: <strong>always look at your data.</strong></p>
-<p>This chapter teaches you to draw the graphs you’ll use most, with the <code>ggplot2</code> package, and to spot graphs that mislead.</p>
-<h2 id="the-grammar-of-graphics"><span class="secno">6.1</span> The grammar of graphics<a class="hlink" href="#the-grammar-of-graphics" aria-label="Link to this section">#</a></h2>
-<p><code>ggplot2</code> builds every graph from the same three ingredients:</p>
-<ol type="1">
-<li><strong>Data</strong>: the data frame you’re plotting.</li>
-<li><strong>Aesthetics</strong> (<code>aes()</code>): which variable goes where. Which column goes on the x-axis, which on the y-axis, which sets the color.</li>
-<li><strong>Geoms</strong>: the kind of marks to draw. Points (<code>geom_point</code>), bars (<code>geom_bar</code>), boxes (<code>geom_boxplot</code>), lines (<code>geom_line</code>)…</li>
-</ol>
-<p>You add layers with <code>+</code>. Here’s the template you’ll use over and over:</p>
+<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>6. Drawing graphs<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><p>A good graph shows in two seconds what a table of numbers hides. The first rule of data analysis: <strong>plot your data</strong>. This chapter teaches the graphs you’ll use most, drawn with the <code>ggplot2</code> package, and how to spot graphs that mislead, in eight illustrated pages. The code is shown on purpose: copy it and change it.</p>
+<div class="qnote">
+<p><strong>The whole chapter in one breath:</strong> every ggplot is <strong>data + aes (what goes where) + geom (what shape)</strong>, joined with <code>+</code>. Pick the graph by your variables: one number → histogram; number by group → box plot; categories → bar chart; two numbers → scatterplot; over time → line plot.</p>
+</div>
+<h2 id="page-1-the-grammar-of-graphics"><span class="secno">6.1</span> Page 1: The grammar of graphics<a class="hlink" href="#page-1-the-grammar-of-graphics" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Building a ggplot is like building a <strong>sandwich</strong>: <code>ggplot()</code> is the bread (the data and which column goes where), each <code>+ geom_...()</code> adds a layer of filling, and <code>labs()</code> adds the toppings.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(data, <span class="fu">aes</span>(<span class="at">x =</span> variable1, <span class="at">y =</span> variable2)) <span class="sc">+</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_something</span>() <span class="sc">+</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Nice x label&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Nice y label&quot;</span>)</span></code></pre></div>
-<div class="box code">
-<p>This is a pattern, not real code:</p>
-<ul>
-<li><code>ggplot(data, aes(x = ..., y = ...))</code> names the data and says which columns go on which axis. <code>aes</code> is short for <em>aesthetics</em>: what each column controls.</li>
-<li><code>geom_something()</code> picks the shape to draw: <code>geom_point()</code>, <code>geom_histogram()</code>, <code>geom_boxplot()</code> and so on.</li>
-<li><code>labs()</code> sets the axis labels.</li>
-<li>Each <code>+</code> adds a layer. It must go at the <strong>end</strong> of a line, not the start of the next one.</li>
-</ul>
 </div>
-<div class="box analogy">
-<p>Think of building a graph like building a sandwich. <code>ggplot()</code> is the bread (the data and the plan). Each <code>+ geom_...()</code> adds a layer of filling. <code>labs()</code> and <code>theme()</code> are the toppings that make it look good. You can keep adding layers until it’s what you want.</p>
+<div class="qstep">
+<p>Pick the graph from your variables:</p>
+<table>
+<thead>
+<tr class="header">
+<th>You have…</th>
+<th>Use</th>
+<th>Geom</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>one numeric variable</td>
+<td>histogram</td>
+<td><code>geom_histogram()</code></td>
+</tr>
+<tr class="even">
+<td>a number across groups</td>
+<td>box plot</td>
+<td><code>geom_boxplot()</code></td>
+</tr>
+<tr class="odd">
+<td>categories</td>
+<td>bar chart</td>
+<td><code>geom_bar()</code></td>
+</tr>
+<tr class="even">
+<td>two numbers</td>
+<td>scatterplot</td>
+<td><code>geom_point()</code></td>
+</tr>
+<tr class="odd">
+<td>change over time</td>
+<td>line plot</td>
+<td><code>geom_line()</code></td>
+</tr>
+</tbody>
+</table>
 </div>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>survey <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;school_survey.csv&quot;</span>)</span></code></pre></div>
-<div class="box code">
-<p><code>library(ggplot2)</code> switches on the graph package (install it once first with <code>install.packages("ggplot2")</code>), and <code>read.csv()</code> loads the survey.</p>
+<div class="qnote">
+<p><strong>The <code>+</code> goes at the end of a line</strong>, never at the start of the next one. Load the package first: <code>library(ggplot2)</code>.</p>
 </div>
-<div class="box worked">
-<p><strong>Problem.</strong> You want a scatterplot of sleep (x) against willingness to seek help (y), with points coloured by condition. Name the data, aesthetics and geom, then write the code.</p>
-<ol type="1">
-<li><strong>Data</strong>: <code>survey</code>.</li>
-<li><strong>Aesthetics</strong> (which variable goes where): <code>x = sleep_hrs</code>, <code>y = help_intent</code>, <code>colour = condition</code>.</li>
-<li><strong>Geom</strong> (what shape draws each row): points, <code>geom_point()</code>.</li>
-</ol>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">subset</span>(survey, <span class="sc">!</span><span class="fu">is.na</span>(help_intent)), <span class="fu">aes</span>(<span class="at">x =</span> sleep_hrs, <span class="at">y =</span> help_intent, <span class="at">colour =</span> condition)) <span class="sc">+</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.5</span>)</span></code></pre></div>
-<p><img loading="lazy" src="../figures/ch06-wk-grammar-1.png" /></p>
-<p><strong>The code:</strong></p>
-<p><code>colour = condition</code> inside <code>aes()</code> colours each dot by group; <code>alpha = 0.5</code> makes dots half see-through.</p>
-<p><strong>Answer:</strong> Every ggplot is data + aesthetics + geom, added together with <code>+</code>.</p>
 </div>
-<h2 id="histograms-the-shape-of-one-variable"><span class="secno">6.2</span> Histograms: the shape of one variable<a class="hlink" href="#histograms-the-shape-of-one-variable" aria-label="Link to this section">#</a></h2>
-<p>A <strong>histogram</strong> shows how one numeric variable is distributed. It splits the number line into <strong>bins</strong> (intervals) and draws a bar for how many values fall in each.</p>
-<div class="box analogy">
-<p>Think of sorting coins into jars by year: one jar for 2010–2014, one for 2015–2019, and so on. Line the jars up and look at how full each one is. A histogram does that with numbers: the jars are the <strong>bins</strong>, and the bar heights show how many values landed in each.</p>
-<p><strong>Remember:</strong> a histogram is jars of values, lined up so you can see the shape.</p>
+<details class="check">
+<summary>
+Sleep (x) vs willingness (y), colored by condition. What are the aesthetics and the geom?
+</summary>
+<div>
+aes(x = sleep_hrs, y = help_intent, colour = condition) with geom_point().
 </div>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(survey, <span class="fu">aes</span>(<span class="at">x =</span> sleep_hrs)) <span class="sc">+</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="fl">0.5</span>, <span class="at">fill =</span> blue, <span class="at">colour =</span> <span class="st">&quot;white&quot;</span>) <span class="sc">+</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Hours of sleep&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Number of students&quot;</span>)</span></code></pre></div>
-<figure>
-<img loading="lazy" src="../figures/ch06-hist1-1.png" alt="Hours of sleep for 600 students. Most sleep between 7 and 9 hours, with a symmetric, hump-shaped spread." />
-<figcaption><span class="caption-number">Fig. 6.1 </span>Hours of sleep for 600 students. Most sleep between 7 and 9 hours, with a symmetric, hump-shaped spread.</figcaption>
-</figure>
-<div class="box code">
-<p>Here’s what each part does:</p>
-<ul>
-<li><code>aes(x = sleep_hrs)</code>: a histogram needs only an x variable; R counts the y for you.</li>
-<li><code>geom_histogram(binwidth = 0.5, ...)</code> makes bins half an hour wide. <code>fill</code> colours the bars and <code>colour = "white"</code> outlines them so they don’t blur together. (<code>blue</code> is a colour code stored at the start of the chapter.)</li>
-<li><code>labs()</code> names the axes.</li>
-</ul>
+</details>
+<h2 id="page-2-histograms-the-shape-of-one-variable"><span class="secno">6.2</span> Page 2: Histograms: the shape of one variable<a class="hlink" href="#page-2-histograms-the-shape-of-one-variable" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>A histogram drops values into bins and counts them:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(survey, <span class="fu">aes</span>(<span class="at">x =</span> sleep_hrs)) <span class="sc">+</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="fl">0.5</span>, <span class="at">fill =</span> <span class="st">&quot;#2f86b8&quot;</span>, <span class="at">colour =</span> <span class="st">&quot;white&quot;</span>) <span class="sc">+</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Hours of sleep&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Students&quot;</span>)</span></code></pre></div>
+<p><img loading="lazy" src="../figures/ch06-p2-1.png" /></p>
 </div>
-<div class="box worked">
-<p><strong>Problem.</strong> Ten students’ sleep hours: 6.0, 6.5, 7.0, 7.2, 7.5, 7.8, 8.0, 8.1, 8.6, 9.4. Make a histogram by hand with 1-hour bins starting at 6.</p>
-<ol type="1">
-<li>Bin 6–7: 6.0, 6.5 → <strong>2</strong>. (A value exactly on the edge, like 7.0, goes in the next bin.)</li>
-<li>Bin 7–8: 7.0, 7.2, 7.5, 7.8 → <strong>4</strong>.</li>
-<li>Bin 8–9: 8.0, 8.1, 8.6 → <strong>3</strong>.</li>
-<li>Bin 9–10: 9.4 → <strong>1</strong>.</li>
-<li>Draw bars of heights 2, 4, 3, 1. Check: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">10</span></span></span></span>.</li>
-</ol>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>sl <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">h =</span> <span class="fu">c</span>(<span class="fl">6.0</span>, <span class="fl">6.5</span>, <span class="fl">7.0</span>, <span class="fl">7.2</span>, <span class="fl">7.5</span>, <span class="fl">7.8</span>, <span class="fl">8.0</span>, <span class="fl">8.1</span>, <span class="fl">8.6</span>, <span class="fl">9.4</span>))</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(sl, <span class="fu">aes</span>(h)) <span class="sc">+</span> <span class="fu">geom_histogram</span>(<span class="at">breaks =</span> <span class="dv">6</span><span class="sc">:</span><span class="dv">10</span>, <span class="at">closed =</span> <span class="st">&quot;left&quot;</span>, <span class="at">fill =</span> blue, <span class="at">colour =</span> <span class="st">&quot;white&quot;</span>) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Sleep (hours)&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Students&quot;</span>)</span></code></pre></div>
-<p><img loading="lazy" src="../figures/ch06-wk-hist-1.png" /></p>
-<p><strong>The code:</strong></p>
-<p><code>breaks = 6:10</code> sets the bin edges at 6, 7, 8, 9, 10, and <code>closed = "left"</code> puts a value like 7.0 in the 7–8 bin.</p>
-<p><strong>Answer:</strong> The peak is in the 7–8 hour bin, with a few students on each side.</p>
+<div class="qstep">
+<p><strong>Bin width changes the story.</strong> Too wide hides detail; too narrow looks like noise. Try two or three widths.</p>
 </div>
-<h3 id="bin-width-changes-the-story"><span class="secno">6.2.1</span> Bin width changes the story<a class="hlink" href="#bin-width-changes-the-story" aria-label="Link to this section">#</a></h3>
-<p>The bin width is your choice, and it matters. Too wide and you blur everything into a few blocks; too narrow and random bumps look like real patterns.</p>
-<div class="box analogy">
-<p>Bin width is like the zoom on a camera. Zoom out too far (wide bins) and every face in the crowd blurs together. Zoom in too close (narrow bins) and you’re staring at pores and freckles that don’t tell you anything about the crowd. Try a few zoom levels before you decide what the picture shows.</p>
-<p><strong>Remember:</strong> too wide hides the shape; too narrow invents bumps.</p>
+<div class="qstep">
+<p>Describe it in words: <strong>center</strong> (around 8 hours), <strong>spread</strong> (mostly 6 to 10), <strong>shape</strong> (roughly symmetric, one peak) and <strong>unusual values</strong> (a few under 5).</p>
 </div>
-<figure>
-<img loading="lazy" src="../figures/ch06-bins-1.png" alt="The same 600 sleep values with very wide, sensible and very narrow bins. Always try a few widths before you trust a shape." />
-<figcaption><span class="caption-number">Fig. 6.2 </span>The same 600 sleep values with very wide, sensible and very narrow bins. Always try a few widths before you trust a shape.</figcaption>
-</figure>
-<p>A common starting point is <strong>Sturges’ rule</strong>, which suggests about <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> bins. For 600 students that’s about 10 or 11 bins. Treat it as a first guess, then try wider and narrower bins and see which features hold up.</p>
-<div class="box worked">
-<p><strong>Problem.</strong> Using the same ten sleep values, redraw with 2-hour bins (6–8, 8–10). What changes?</p>
-<ol type="1">
-<li>Bin 6–8: 6.0, 6.5, 7.0, 7.2, 7.5, 7.8 → 6.</li>
-<li>Bin 8–10: 8.0, 8.1, 8.6, 9.4 → 4.</li>
-<li>Only two bars: the peak around 7–8 hours and the lone 9.4 disappear into wide bins.</li>
-</ol>
-<p><strong>Answer:</strong> Wider bins hide detail; very narrow bins make noise look like bumps. Try a few widths before choosing.</p>
 </div>
-<h3 id="describing-a-shape-in-words"><span class="secno">6.2.2</span> Describing a shape in words<a class="hlink" href="#describing-a-shape-in-words" aria-label="Link to this section">#</a></h3>
-<p>When you describe a histogram, say:</p>
-<ul>
-<li><strong>Center</strong>: where’s the middle?</li>
-<li><strong>Spread</strong>: how wide is it?</li>
-<li><strong>Shape</strong>: symmetric? skewed (a long tail on one side)? <strong>bimodal</strong> (two humps, often a sign of two groups mixed together)?</li>
-<li><strong>Unusual values</strong>: any values far away from the rest?</li>
-</ul>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(survey, <span class="fu">aes</span>(<span class="at">x =</span> counselor_visits)) <span class="sc">+</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="dv">1</span>, <span class="at">fill =</span> orange, <span class="at">colour =</span> <span class="st">&quot;white&quot;</span>) <span class="sc">+</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Counselor visits this year&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Number of students&quot;</span>)</span></code></pre></div>
-<figure>
-<img loading="lazy" src="../figures/ch06-skewhist-1.png" alt="Counselor visits are strongly right-skewed: most students made none, a few made many." />
-<figcaption><span class="caption-number">Fig. 6.3 </span>Counselor visits are strongly right-skewed: most students made none, a few made many.</figcaption>
-</figure>
-<div class="box code">
-<p>Same recipe as before, with <code>binwidth = 1</code> because visits are whole numbers.</p>
+<details class="check">
+<summary>
+What four things should you describe about a histogram?
+</summary>
+<div>
+Center, spread, shape and unusual values.
 </div>
-<div class="box worked">
-<p><strong>Problem.</strong> A histogram of counselor visits has a tall bar at 0, shorter bars at 1, 2 and 3, and a few tiny bars stretching out to 20. Describe it with the four Ss: shape, center, spread, strange things.</p>
-<ol type="1">
-<li><strong>Shape</strong>: one peak at 0, long tail to the right → <strong>right-skewed</strong>.</li>
-<li><strong>Center</strong>: most students are at 0–2 visits, so the median is low (likely 0 or 1).</li>
-<li><strong>Spread</strong>: wide, from 0 to 20.</li>
-<li><strong>Strange</strong>: a few students with 15–20 visits, worth checking (real high users, or data errors?).</li>
-</ol>
-<p><strong>Answer:</strong> Right-skewed, centered near 0–1 visits, spread out to 20, with a handful of extreme values. Use the median, not the mean, to summarize it.</p>
+</details>
+<h2 id="page-3-box-plots-comparing-groups"><span class="secno">6.3</span> Page 3: Box plots: comparing groups<a class="hlink" href="#page-3-box-plots-comparing-groups" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>A box plot shows the median, the middle half and the extremes for each group, side by side. Add the dots so readers see the <strong>real data</strong>:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(survey, <span class="fu">aes</span>(<span class="at">x =</span> condition, <span class="at">y =</span> stigma_post)) <span class="sc">+</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_jitter</span>(<span class="at">width =</span> <span class="fl">0.15</span>, <span class="at">alpha =</span> <span class="fl">0.25</span>, <span class="at">colour =</span> <span class="st">&quot;#2f86b8&quot;</span>) <span class="sc">+</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="at">width =</span> <span class="fl">0.35</span>, <span class="at">fill =</span> <span class="cn">NA</span>, <span class="at">outlier.shape =</span> <span class="cn">NA</span>) <span class="sc">+</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Stigma after the program&quot;</span>)</span></code></pre></div>
+<pre class="output warn"><code>Warning: Removed 36 rows containing non-finite values
+(`stat_boxplot()`).</code></pre>
+<pre class="output warn"><code>Warning: Removed 36 rows containing missing values
+(`geom_point()`).</code></pre>
+<p><img loading="lazy" src="../figures/ch06-p3-1.png" /></p>
 </div>
-<h2 id="box-plots-comparing-groups"><span class="secno">6.3</span> Box plots: comparing groups<a class="hlink" href="#box-plots-comparing-groups" aria-label="Link to this section">#</a></h2>
-<p>A <strong>box plot</strong> squeezes a distribution into five numbers: the box runs from the 25th to the 75th percentile (so its length is the IQR), the line inside is the median, and the whiskers reach to the farthest values that aren’t unusually far out. Points beyond the whiskers are drawn individually. Box plots shine when you compare groups side by side:</p>
-<div class="box analogy">
-<p>A box plot is a summary of a race at a glance. The line in the box is the runner who finished in the middle. The box holds the middle half of the runners. The whiskers stretch to the fastest and slowest regular finishers, and the dots are the unusual ones: the sprinter who flew and the runner who stopped for lunch.</p>
-<p><strong>Remember:</strong> line = median, box = middle half, whiskers = the regular range, dots = the unusual ones.</p>
+<div class="qstep">
+<p><code>geom_jitter()</code> spreads the dots sideways a little so they don’t pile up. <code>outlier.shape = NA</code> stops the box plot from drawing outliers twice.</p>
 </div>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(survey, <span class="fu">aes</span>(<span class="at">x =</span> condition, <span class="at">y =</span> stigma_post)) <span class="sc">+</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="at">fill =</span> <span class="fu">c</span>(grey, blue), <span class="at">width =</span> <span class="fl">0.5</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Stigma after the program (1–5)&quot;</span>)</span></code></pre></div>
-<figure>
-<img loading="lazy" src="../figures/ch06-box-1.png" alt="Post-program stigma scores in each condition. The CRMHL box sits lower: students in program schools reported less stigma." />
-<figcaption><span class="caption-number">Fig. 6.4 </span>Post-program stigma scores in each condition. The CRMHL box sits lower: students in program schools reported less stigma.</figcaption>
-</figure>
-<div class="box code">
-<p>Here’s what each part does:</p>
-<ul>
-<li><code>aes(x = condition, y = stigma_post)</code>: one box per condition.</li>
-<li><code>geom_boxplot()</code> draws the boxes. <code>fill</code> colours the two boxes, <code>width</code> makes them narrower, and <code>na.rm = TRUE</code> quietly skips missing scores.</li>
-<li><code>x = NULL</code> in <code>labs()</code> removes the x-axis title, since the group names say enough.</li>
-</ul>
 </div>
-<div class="box worked">
-<p><strong>Problem.</strong> Draw a box plot by hand for quiz scores 2, 5, 6, 6, 7, 8, 8, 9, 10, 18.</p>
-<ol type="1">
-<li>Five-number summary (R’s default quantiles): min 2, Q1 = 6, median = <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">7</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">8</span><span class="mclose">)</span><span class="mord">/2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7.5</span></span></span></span>, Q3 = 8.75, max 18.</li>
-<li>IQR <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">8.75</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2.75</span></span></span></span>. Fences: lower <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2.75</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.875</span></span></span></span>; upper <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">8.75</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2.75</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">12.875</span></span></span></span>.</li>
-<li>18 is above the upper fence → plotted as a separate dot (an outlier). The whisker stops at 10, the largest value inside the fence. 2 is inside the lower fence, so the lower whisker reaches 2.</li>
-</ol>
-<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>q <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">s =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">6</span>, <span class="dv">6</span>, <span class="dv">7</span>, <span class="dv">8</span>, <span class="dv">8</span>, <span class="dv">9</span>, <span class="dv">10</span>, <span class="dv">18</span>))</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(q<span class="sc">$</span>s)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>   0%   25%   50%   75%  100% 
- 2.00  6.00  7.50  8.75 18.00 </code></pre>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(q, <span class="fu">aes</span>(<span class="at">x =</span> s, <span class="at">y =</span> <span class="st">&quot;&quot;</span>)) <span class="sc">+</span> <span class="fu">geom_boxplot</span>(<span class="at">fill =</span> blue, <span class="at">alpha =</span> <span class="fl">0.4</span>, <span class="at">width =</span> <span class="fl">0.4</span>) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Quiz score&quot;</span>, <span class="at">y =</span> <span class="cn">NULL</span>)</span></code></pre></div>
-<p><img loading="lazy" src="../figures/ch06-wk-box-1.png" /></p>
-<p><strong>The code:</strong></p>
-<p><code>quantile()</code> prints the five-number summary; <code>y = ""</code> draws a single sideways box.</p>
-<p><strong>Answer:</strong> Box from 6 to 8.75, line at 7.5, whiskers to 2 and 10, and a dot at 18.</p>
+<details class="check">
+<summary>
+Why add the dots behind a box plot?
+</summary>
+<div>
+A box hides how many people there are and how they’re spread; dots show the real data.
 </div>
-<h3 id="show-the-data-not-just-the-box"><span class="secno">6.3.1</span> Show the data, not just the box<a class="hlink" href="#show-the-data-not-just-the-box" aria-label="Link to this section">#</a></h3>
-<p>A box hides how many people are in it and how they’re spread out. Adding the raw points (slightly jittered so they don’t sit on top of each other) or a <strong>violin</strong> (a smoothed outline of the distribution) shows more:</p>
-<div class="box analogy">
-<p>A box plot is like a restaurant’s star rating; the dots are the individual reviews. Four stars from 3 reviews and four stars from 3,000 reviews look identical as a rating. Showing the points lets readers see how many people are behind the summary and how they’re spread.</p>
-<p><strong>Remember:</strong> when you can, show the reviews, not just the rating.</p>
+</details>
+<h2 id="page-4-bar-charts-counting-categories"><span class="secno">6.4</span> Page 4: Bar charts: counting categories<a class="hlink" href="#page-4-bar-charts-counting-categories" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p><code>geom_bar()</code> counts the rows in each category for you. Putting the categories on the <strong>y</strong>-axis keeps long labels readable:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(survey, <span class="fu">aes</span>(<span class="at">y =</span> home_language)) <span class="sc">+</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_bar</span>(<span class="at">fill =</span> <span class="st">&quot;#e07b00&quot;</span>) <span class="sc">+</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Students&quot;</span>, <span class="at">y =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<p><img loading="lazy" src="../figures/ch06-p4-1.png" /></p>
 </div>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(survey, <span class="fu">aes</span>(<span class="at">x =</span> condition, <span class="at">y =</span> stigma_post)) <span class="sc">+</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_violin</span>(<span class="at">fill =</span> <span class="st">&quot;#e8f4f8&quot;</span>, <span class="at">colour =</span> <span class="cn">NA</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_jitter</span>(<span class="at">width =</span> <span class="fl">0.15</span>, <span class="at">height =</span> <span class="fl">0.05</span>, <span class="at">alpha =</span> <span class="fl">0.3</span>, <span class="at">colour =</span> blue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="at">width =</span> <span class="fl">0.12</span>, <span class="at">outlier.shape =</span> <span class="cn">NA</span>, <span class="at">fill =</span> <span class="cn">NA</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Stigma after the program (1–5)&quot;</span>)</span></code></pre></div>
-<figure>
-<img loading="lazy" src="../figures/ch06-violin-1.png" alt="The same comparison as a violin plot with every student shown as a dot." />
-<figcaption><span class="caption-number">Fig. 6.5 </span>The same comparison as a violin plot with every student shown as a dot.</figcaption>
-</figure>
-<div class="box code">
-<p>Three layers on top of each other:</p>
-<ul>
-<li><code>geom_violin()</code> draws the smooth shape of each distribution. <code>colour = NA</code> removes its outline.</li>
-<li><code>geom_jitter()</code> draws every student as a dot, nudged slightly sideways (<code>width</code>) and up/down (<code>height</code>) so dots don’t hide each other. <code>alpha = 0.3</code> makes them see-through.</li>
-<li><code>geom_boxplot(width = 0.12, outlier.shape = NA, fill = NA)</code> adds a thin, hollow box without separate outlier dots, since every point is already shown.</li>
-</ul>
+<div class="qstep">
+<p>Two categorical variables? Use <code>fill =</code> and <code>position = "fill"</code> to compare <strong>percentages</strong>:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">subset</span>(survey, <span class="sc">!</span><span class="fu">is.na</span>(sought_help)), <span class="fu">aes</span>(<span class="at">x =</span> condition, <span class="at">fill =</span> <span class="fu">factor</span>(sought_help))) <span class="sc">+</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_bar</span>(<span class="at">position =</span> <span class="st">&quot;fill&quot;</span>) <span class="sc">+</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">&quot;#9aa5b1&quot;</span>, <span class="st">&quot;#2f86b8&quot;</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;didn&#39;t&quot;</span>, <span class="st">&quot;sought help&quot;</span>), <span class="at">name =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Share of students&quot;</span>)</span></code></pre></div>
+<p><img loading="lazy" src="../figures/ch06-p4b-1.png" /></p>
 </div>
-<div class="box worked">
-<p><strong>Problem.</strong> Two classes both have median 7 and the same box, but class A has 30 students and class B has 4. Why add the raw points?</p>
-<ol type="1">
-<li>A box plot of 4 students uses only 4 numbers, but looks just as “solid” as a box for 30.</li>
-<li>Adding jittered points shows how many students sit behind each box and where they cluster.</li>
-</ol>
-<p><strong>Answer:</strong> Add <code>geom_jitter()</code> (or use a violin plus points) so readers can see sample size and any gaps or clusters the box hides.</p>
+<div class="qnote">
+<p><strong>Bars start at zero</strong>, always. And sort the bars by size when the categories have no natural order.</p>
 </div>
-<h2 id="bar-charts-counting-categories"><span class="secno">6.4</span> Bar charts: counting categories<a class="hlink" href="#bar-charts-counting-categories" aria-label="Link to this section">#</a></h2>
-<p>A <strong>bar chart</strong> shows counts (or percentages) for a categorical variable. Use <code>geom_bar()</code> when R should count the rows for you:</p>
-<div class="box analogy">
-<p>A bar chart is a tally on a whiteboard turned into bars. Each category gets one bar, and its height is the number of tally marks.</p>
-<p><strong>Remember:</strong> bar charts count categories; histograms show the shape of numbers.</p>
 </div>
-<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(survey, <span class="fu">aes</span>(<span class="at">x =</span> home_language)) <span class="sc">+</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_bar</span>(<span class="at">fill =</span> blue) <span class="sc">+</span></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Number of students&quot;</span>)</span></code></pre></div>
-<figure>
-<img loading="lazy" src="../figures/ch06-bar-1.png" alt="Number of students by home language." />
-<figcaption><span class="caption-number">Fig. 6.6 </span>Number of students by home language.</figcaption>
-</figure>
-<div class="box code">
-<p><code>geom_bar()</code> counts the rows in each category for you, so you only give an x variable.</p>
+<details class="check">
+<summary>
+What does position = “fill” do in a bar chart?
+</summary>
+<div>
+It stretches every bar to 100%, so you compare percentages instead of counts.
 </div>
-<p>Use <code>geom_col()</code> when you’ve already calculated the heights yourself. Here we calculate the percentage of students who sought help in each condition, then plot it:</p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>pct <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(sought_help <span class="sc">~</span> condition, <span class="at">data =</span> survey, <span class="at">FUN =</span> mean)</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>pct<span class="sc">$</span>percent <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">*</span> pct<span class="sc">$</span>sought_help</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(pct, <span class="fu">aes</span>(<span class="at">x =</span> condition, <span class="at">y =</span> percent)) <span class="sc">+</span></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">fill =</span> <span class="fu">c</span>(grey, blue), <span class="at">width =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">paste0</span>(<span class="fu">round</span>(percent), <span class="st">&quot;%&quot;</span>)), <span class="at">vjust =</span> <span class="sc">-</span><span class="fl">0.5</span>, <span class="at">size =</span> <span class="dv">5</span>) <span class="sc">+</span></span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">50</span>)) <span class="sc">+</span></span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Sought help (%)&quot;</span>)</span></code></pre></div>
-<figure>
-<img loading="lazy" src="../figures/ch06-col-1.png" alt="Percentage of students who sought help, by condition." />
-<figcaption><span class="caption-number">Fig. 6.7 </span>Percentage of students who sought help, by condition.</figcaption>
-</figure>
-<div class="box code">
-<p>Here’s what each part does:</p>
-<ul>
-<li><code>aggregate(sought_help ~ condition, data = survey, FUN = mean)</code> averages <code>sought_help</code> (1 = yes, 0 = no) for each condition: the proportion who sought help.</li>
-<li><code>pct$percent &lt;- 100 * ...</code> turns proportions into percentages.</li>
-<li><code>geom_col()</code> draws bars whose heights you supply (<code>y = percent</code>).</li>
-<li><code>geom_text(aes(label = ...), vjust = -0.5)</code> writes the percentage just above each bar. <code>paste0(round(percent), "%")</code> glues the rounded number to a % sign.</li>
-<li><code>scale_y_continuous(limits = c(0, 50))</code> makes the y-axis run from 0 to 50.</li>
-</ul>
+</details>
+<h2 id="page-5-scatterplots-two-numbers"><span class="secno">6.5</span> Page 5: Scatterplots: two numbers<a class="hlink" href="#page-5-scatterplots-two-numbers" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>One dot per student. Add a trend line with <code>geom_smooth()</code>:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(survey, <span class="fu">aes</span>(<span class="at">x =</span> stigma_post, <span class="at">y =</span> help_intent)) <span class="sc">+</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_jitter</span>(<span class="at">width =</span> <span class="fl">0.05</span>, <span class="at">height =</span> <span class="fl">0.2</span>, <span class="at">alpha =</span> <span class="fl">0.3</span>, <span class="at">colour =</span> <span class="st">&quot;#2f86b8&quot;</span>) <span class="sc">+</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">&quot;lm&quot;</span>, <span class="at">colour =</span> <span class="st">&quot;#e07b00&quot;</span>) <span class="sc">+</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Stigma&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Willingness to seek help&quot;</span>)</span></code></pre></div>
+<pre class="output msg"><code>`geom_smooth()` using formula = &#39;y ~ x&#39;</code></pre>
+<pre class="output warn"><code>Warning: Removed 65 rows containing non-finite values
+(`stat_smooth()`).</code></pre>
+<pre class="output warn"><code>Warning: Removed 65 rows containing missing values
+(`geom_point()`).</code></pre>
+<p><img loading="lazy" src="../figures/ch06-p5-1.png" /></p>
 </div>
-<div class="box worked">
-<p><strong>Problem.</strong> A class of 20 picks a favorite lunch: pizza 8, tacos 6, salad 2, pasta 4. Make the bar chart and give each bar’s percentage.</p>
-<ol type="1">
-<li>Percentages: pizza <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">8/20</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">40%</span></span></span></span>, tacos 30%, pasta 20%, salad 10%.</li>
-<li>Order bars from most to least popular so the pattern is easy to read.</li>
-</ol>
-<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>lunch <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">food =</span> <span class="fu">c</span>(<span class="st">&quot;pizza&quot;</span>, <span class="st">&quot;tacos&quot;</span>, <span class="st">&quot;pasta&quot;</span>, <span class="st">&quot;salad&quot;</span>), <span class="at">n =</span> <span class="fu">c</span>(<span class="dv">8</span>, <span class="dv">6</span>, <span class="dv">4</span>, <span class="dv">2</span>))</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(lunch, <span class="fu">aes</span>(<span class="fu">reorder</span>(food, <span class="sc">-</span>n), n)) <span class="sc">+</span> <span class="fu">geom_col</span>(<span class="at">fill =</span> blue) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Students&quot;</span>)</span></code></pre></div>
-<p><img loading="lazy" src="../figures/ch06-wk-bar-1.png" /></p>
-<p><strong>The code:</strong></p>
-<p><code>reorder(food, -n)</code> sorts the bars from largest to smallest count (the minus flips the order).</p>
-<p><strong>Answer:</strong> Pizza 40%, tacos 30%, pasta 20%, salad 10%.</p>
+<div class="qstep">
+<p><code>method = "lm"</code> draws a straight line (Chapter 14); the grey band is its uncertainty. Many students share the same scores, so <code>geom_jitter()</code> nudges dots apart, and <code>alpha</code> makes overlapping dots darker.</p>
 </div>
-<h3 id="two-categorical-variables"><span class="secno">6.4.1</span> Two categorical variables<a class="hlink" href="#two-categorical-variables" aria-label="Link to this section">#</a></h3>
-<p>To compare two categorical variables, split each bar by a second variable using <code>fill</code>. <code>position = "dodge"</code> puts the bars side by side; <code>position = "fill"</code> stacks them to 100%, which is best for comparing proportions:</p>
-<div class="box analogy">
-<p><code>position = "dodge"</code> is like a team photo with each team standing side by side: easy to compare <strong>counts</strong>. <code>position = "fill"</code> is like a pie cut into a bar: each bar adds up to 100%, which makes it easy to compare <strong>shares</strong> even when the groups are different sizes.</p>
-<p><strong>Remember:</strong> dodge to compare counts; fill to compare percentages.</p>
 </div>
-<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>survey<span class="sc">$</span>help <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(survey<span class="sc">$</span>sought_help <span class="sc">==</span> <span class="dv">1</span>, <span class="st">&quot;Sought help&quot;</span>, <span class="st">&quot;Did not&quot;</span>)</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">subset</span>(survey, <span class="sc">!</span><span class="fu">is.na</span>(help)), <span class="fu">aes</span>(<span class="at">x =</span> <span class="fu">factor</span>(grade), <span class="at">fill =</span> help)) <span class="sc">+</span></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_bar</span>(<span class="at">position =</span> <span class="st">&quot;fill&quot;</span>) <span class="sc">+</span></span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(grey, blue)) <span class="sc">+</span></span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> scales<span class="sc">::</span>percent) <span class="sc">+</span></span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Grade&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Share of students&quot;</span>, <span class="at">fill =</span> <span class="cn">NULL</span>)</span></code></pre></div>
-<figure>
-<img loading="lazy" src="../figures/ch06-bar2-1.png" alt="Share of students who sought help, within each grade. Stacking to 100% makes groups of different sizes easy to compare." />
-<figcaption><span class="caption-number">Fig. 6.8 </span>Share of students who sought help, within each grade. Stacking to 100% makes groups of different sizes easy to compare.</figcaption>
-</figure>
-<div class="box code">
-<p>Here’s what each part does:</p>
-<ul>
-<li>The first line makes a text column: “Sought help” if <code>sought_help</code> is 1, otherwise “Did not”.</li>
-<li><code>subset(survey, !is.na(help))</code> drops students with no answer.</li>
-<li><code>aes(x = factor(grade), fill = help)</code>: one bar per grade (<code>factor()</code> treats grade as a category), coloured by help-seeking.</li>
-<li><code>position = "fill"</code> stretches every bar to 100%, so each bar shows shares.</li>
-<li><code>scale_fill_manual(values = ...)</code> picks the two colours, and <code>scales::percent</code> labels the y-axis as percentages.</li>
-</ul>
+<details class="check">
+<summary>
+Why use alpha = 0.3 in a scatterplot with 600 points?
+</summary>
+<div>
+Semi-transparent dots show where points pile up, instead of a solid blob.
 </div>
-<div class="box mistake">
-<p>Bar length shows amount, so a bar chart’s y-axis must start at <strong>zero</strong>. A bar chart that starts at 46% can make 48% versus 52% look like a tripling. (Dot plots and line charts can zoom in, as long as the axis is clearly labeled.)</p>
+</details>
+<h2 id="page-6-lines-colors-and-facets"><span class="secno">6.6</span> Page 6: Lines, colors and facets<a class="hlink" href="#page-6-lines-colors-and-facets" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p><strong>Line plots</strong> show change over time. Group means by time and condition, then connect them:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>long <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">condition =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;control&quot;</span>, <span class="st">&quot;CRMHL&quot;</span>), <span class="at">each =</span> <span class="dv">2</span>), <span class="at">time =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;Before&quot;</span>, <span class="st">&quot;After&quot;</span>), <span class="dv">2</span>), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;Before&quot;</span>, <span class="st">&quot;After&quot;</span>)),</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>                   <span class="at">stigma =</span> <span class="fu">c</span>(<span class="fl">2.94</span>, <span class="fl">2.88</span>, <span class="fl">2.84</span>, <span class="fl">2.45</span>))</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(long, <span class="fu">aes</span>(<span class="at">x =</span> time, <span class="at">y =</span> stigma, <span class="at">colour =</span> condition, <span class="at">group =</span> condition)) <span class="sc">+</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">1.3</span>) <span class="sc">+</span> <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">control =</span> <span class="st">&quot;#9aa5b1&quot;</span>, <span class="at">CRMHL =</span> <span class="st">&quot;#2f86b8&quot;</span>)) <span class="sc">+</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Mean stigma&quot;</span>)</span></code></pre></div>
+<p><img loading="lazy" src="../figures/ch06-p6-1.png" /></p>
 </div>
-<div class="box worked">
-<p><strong>Problem.</strong> In grade 6, 12 of 40 students sought help; in grade 8, 15 of 30 did. Which grade sought help more, and how should you plot it?</p>
-<ol type="1">
-<li>Raw counts say grade 8 (15 vs 12), but the grades are different sizes.</li>
-<li>Percentages: grade 6 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">12/40</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">30%</span></span></span></span>; grade 8 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">15/30</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">50%</span></span></span></span>.</li>
-<li>Plot <strong>percentages</strong> (a filled bar with <code>position = "fill"</code>), not counts.</li>
-</ol>
-<p><strong>Answer:</strong> Grade 8 sought help more often: 50% vs 30%. Compare groups of different sizes with proportions.</p>
+<div class="qstep">
+<p><code>colour = condition</code> splits the data into one line per group. Too many groups to read? Use <strong>facets</strong>: <code>+ facet_wrap(~ grade)</code> draws a small panel for each grade.</p>
 </div>
-<h2 id="scatterplots-two-numeric-variables"><span class="secno">6.5</span> Scatterplots: two numeric variables<a class="hlink" href="#scatterplots-two-numeric-variables" aria-label="Link to this section">#</a></h2>
-<p>A <strong>scatterplot</strong> puts one numeric variable on each axis, one dot per person. It’s the graph for “how do these two variables relate?”</p>
-<div class="box analogy">
-<p>A scatterplot is a map of the class. Each student is a pin placed by two coordinates, such as hours studied (left to right) and score (bottom to top). Step back and you can see whether the pins form a trail going up, going down or just a crowd.</p>
-<p><strong>Remember:</strong> one dot per person, placed by two numbers.</p>
 </div>
-<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(survey, <span class="fu">aes</span>(<span class="at">x =</span> mhl_post, <span class="at">y =</span> help_intent)) <span class="sc">+</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_jitter</span>(<span class="at">width =</span> <span class="fl">0.25</span>, <span class="at">height =</span> <span class="fl">0.25</span>, <span class="at">alpha =</span> <span class="fl">0.35</span>, <span class="at">colour =</span> blue, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">&quot;lm&quot;</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">colour =</span> orange, <span class="at">formula =</span> y <span class="sc">~</span> x, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Mental health knowledge (0–20)&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Would seek help (1–7)&quot;</span>)</span></code></pre></div>
-<figure>
-<img loading="lazy" src="../figures/ch06-scat-1.png" alt="Mental health knowledge and willingness to seek help. Dots are slightly jittered and semi-transparent so overlapping students show up; the line shows the overall trend." />
-<figcaption><span class="caption-number">Fig. 6.9 </span>Mental health knowledge and willingness to seek help. Dots are slightly jittered and semi-transparent so overlapping students show up; the line shows the overall trend.</figcaption>
-</figure>
-<div class="box code">
-<p>Here’s what each part does:</p>
-<ul>
-<li><code>geom_jitter()</code> draws the dots with a little random nudge, because many students share the same scores.</li>
-<li><code>geom_smooth(method = "lm", se = FALSE)</code> adds a straight trend line (<code>lm</code> = linear model) without its shaded uncertainty band. <code>formula = y ~ x</code> just says “y depends on x.”</li>
-</ul>
+<details class="check">
+<summary>
+What does facet_wrap(~ grade) do?
+</summary>
+<div>
+Draws a separate small panel for each grade.
 </div>
-<p>Two tricks make crowded scatterplots readable:</p>
-<ul>
-<li><strong>Transparency</strong> (<code>alpha = 0.3</code>) shows where points pile up.</li>
-<li><strong>Jitter</strong> (<code>geom_jitter()</code>) nudges points that share exactly the same values, which is common with whole-number scales.</li>
-</ul>
-<p><code>geom_smooth(method = "lm")</code> adds a straight trend line. You’ll learn what that line is in Chapter 14.</p>
-<div class="box worked">
-<p><strong>Problem.</strong> Plot hours studied against quiz score for (1, 2), (2, 4), (3, 5), (4, 4), (5, 5), and describe what you see.</p>
-<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>d5 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">hours =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="at">score =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">5</span>))</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(d5, <span class="fu">aes</span>(hours, score)) <span class="sc">+</span> <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>, <span class="at">colour =</span> blue) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Hours studied&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Quiz score&quot;</span>)</span></code></pre></div>
-<p><img loading="lazy" src="../figures/ch06-wk-scatter-1.png" /></p>
-<p><strong>The code:</strong></p>
-<p>One dot per row; <code>size = 3</code> makes the dots bigger.</p>
-<ol type="1">
-<li>Direction: upward.</li>
-<li>Form: rises quickly, then levels off around 4–5.</li>
-<li>Strength: fairly strong (Chapter 5 found <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.77</span></span></span></span>).</li>
-</ol>
-<p><strong>Answer:</strong> A positive relationship that flattens out: extra hours help less after about three.</p>
+</details>
+<h2 id="page-7-how-graphs-mislead"><span class="secno">6.7</span> Page 7: How graphs mislead<a class="hlink" href="#page-7-how-graphs-mislead" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>The same 4-point change, twice:</p>
+<p><img loading="lazy" src="../figures/ch06-p7-1.png" /></p>
+<p>A cut-off axis is like a photo taken from a low angle: a short person looks like a giant.</p>
 </div>
-<h2 id="line-plots-change-over-time"><span class="secno">6.6</span> Line plots: change over time<a class="hlink" href="#line-plots-change-over-time" aria-label="Link to this section">#</a></h2>
-<p>Use lines when the x-axis is time (or another ordered sequence) and you want to show change. Here are the average stigma scores before and after the program, for each condition:</p>
-<div class="box analogy">
-<p>A line plot is like a growth chart on a doorframe: marks at different ages, joined up to show the path. Lines say “these points are connected in order,” so use them when the x-axis is time or another sequence, not for unrelated categories.</p>
-<p><strong>Remember:</strong> lines connect points in order; they’re for change over time.</p>
+<div class="qstep">
+<p>Also watch for: <strong>cherry-picked time ranges</strong>, <strong>two y-axes</strong> (any two lines can look linked), <strong>3-D and pie charts</strong> (we judge angles badly), and <strong>means without spread</strong> (bars can hide that groups overlap almost completely).</p>
 </div>
-<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>means <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">time =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;Before&quot;</span>, <span class="st">&quot;After&quot;</span>), <span class="dv">2</span>), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;Before&quot;</span>, <span class="st">&quot;After&quot;</span>)),</span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">condition =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;control&quot;</span>, <span class="st">&quot;CRMHL&quot;</span>), <span class="at">each =</span> <span class="dv">2</span>),</span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">stigma =</span> <span class="fu">c</span>(<span class="fu">mean</span>(survey<span class="sc">$</span>stigma_pre[survey<span class="sc">$</span>condition <span class="sc">==</span> <span class="st">&quot;control&quot;</span>]),</span>
-<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>             <span class="fu">mean</span>(survey<span class="sc">$</span>stigma_post[survey<span class="sc">$</span>condition <span class="sc">==</span> <span class="st">&quot;control&quot;</span>], <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>             <span class="fu">mean</span>(survey<span class="sc">$</span>stigma_pre[survey<span class="sc">$</span>condition <span class="sc">==</span> <span class="st">&quot;CRMHL&quot;</span>]),</span>
-<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>             <span class="fu">mean</span>(survey<span class="sc">$</span>stigma_post[survey<span class="sc">$</span>condition <span class="sc">==</span> <span class="st">&quot;CRMHL&quot;</span>], <span class="at">na.rm =</span> <span class="cn">TRUE</span>)))</span>
-<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(means, <span class="fu">aes</span>(<span class="at">x =</span> time, <span class="at">y =</span> stigma, <span class="at">colour =</span> condition, <span class="at">group =</span> condition)) <span class="sc">+</span></span>
-<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">1.3</span>) <span class="sc">+</span> <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">3.5</span>) <span class="sc">+</span></span>
-<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">control =</span> grey, <span class="at">CRMHL =</span> blue)) <span class="sc">+</span></span>
-<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Average stigma (1–5)&quot;</span>, <span class="at">colour =</span> <span class="cn">NULL</span>)</span></code></pre></div>
-<figure>
-<img loading="lazy" src="../figures/ch06-line-1.png" alt="Average stigma before and after the program. Both groups started at similar levels; stigma fell much more in CRMHL schools." />
-<figcaption><span class="caption-number">Fig. 6.10 </span>Average stigma before and after the program. Both groups started at similar levels; stigma fell much more in CRMHL schools.</figcaption>
-</figure>
-<div class="box code">
-<p>Here’s what each part does:</p>
-<ul>
-<li>The <code>data.frame()</code> builds a 4-row table of averages:
-<ul>
-<li><code>time</code> repeats Before/After twice, made a factor so Before is drawn first.</li>
-<li><code>condition</code> repeats each group twice.</li>
-<li><code>stigma</code> holds four means. <code>survey$stigma_pre[survey$condition == "control"]</code> picks control students’ pre-test scores before averaging them.</li>
-</ul></li>
-<li>In <code>ggplot()</code>, <code>colour = condition</code> gives each group its own colour and <code>group = condition</code> tells R which points to join with a line.</li>
-<li><code>geom_line()</code> draws the lines and <code>geom_point()</code> the dots; <code>scale_colour_manual()</code> sets the colours.</li>
-</ul>
 </div>
-<div class="box worked">
-<p><strong>Problem.</strong> Average stigma in CRMHL schools was 2.9 before, 2.5 after and 2.6 six months later. Plot the trend and describe it.</p>
-<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>tr <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">time =</span> <span class="fu">factor</span>(<span class="fu">c</span>(<span class="st">&quot;Before&quot;</span>, <span class="st">&quot;After&quot;</span>, <span class="st">&quot;6 months&quot;</span>), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;Before&quot;</span>, <span class="st">&quot;After&quot;</span>, <span class="st">&quot;6 months&quot;</span>)), <span class="at">stigma =</span> <span class="fu">c</span>(<span class="fl">2.9</span>, <span class="fl">2.5</span>, <span class="fl">2.6</span>))</span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(tr, <span class="fu">aes</span>(time, stigma, <span class="at">group =</span> <span class="dv">1</span>)) <span class="sc">+</span> <span class="fu">geom_line</span>(<span class="at">colour =</span> blue, <span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span> <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Mean stigma&quot;</span>)</span></code></pre></div>
-<p><img loading="lazy" src="../figures/ch06-wk-line-1.png" /></p>
-<p><strong>The code:</strong></p>
-<p><code>factor(..., levels = ...)</code> keeps the time points in order, and <code>group = 1</code> tells R all three points belong to one line.</p>
-<p><strong>Answer:</strong> Stigma drops 0.4 after the program, then creeps up 0.1. Lines suit values measured in order over time.</p>
+<details class="check">
+<summary>
+A bar chart shows 48% vs 52% with the axis starting at 46%. What’s wrong?
+</summary>
+<div>
+The truncated axis makes a small 4-point difference look like a tripling.
 </div>
-<h2 id="showing-groups-color-and-facets"><span class="secno">6.7</span> Showing groups: color and facets<a class="hlink" href="#showing-groups-color-and-facets" aria-label="Link to this section">#</a></h2>
-<p>There are two ways to show a third variable. <strong>Color</strong> draws groups on the same panel; <strong>facets</strong> draw a separate small panel for each group with <code>facet_wrap()</code>. Facets are often clearer when groups overlap a lot:</p>
-<div class="box analogy">
-<p><strong>Color</strong> is everyone in one group photo, wearing team shirts. <strong>Facets</strong> are separate photos, one per team, laid side by side. If the group photo is too crowded to see anyone, take separate photos.</p>
-<p><strong>Remember:</strong> color = one crowded picture; facets = several tidy pictures.</p>
+</details>
+<h2 id="page-8-make-it-readable-then-save-it"><span class="secno">6.8</span> Page 8: Make it readable, then save it<a class="hlink" href="#page-8-make-it-readable-then-save-it" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Readable graphs have <strong>clear labels with units</strong>, a <strong>sensible order</strong>, <strong>few colors</strong> (and readable without color), and a <strong>title that says the finding</strong> (“CRMHL students reported less stigma”), not just the variables.</p>
 </div>
-<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(survey, <span class="fu">aes</span>(<span class="at">x =</span> sleep_hrs)) <span class="sc">+</span></span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="fl">0.5</span>, <span class="at">fill =</span> blue, <span class="at">colour =</span> <span class="st">&quot;white&quot;</span>) <span class="sc">+</span></span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> grade, <span class="at">labeller =</span> label_both) <span class="sc">+</span></span>
-<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Hours of sleep&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Students&quot;</span>)</span></code></pre></div>
-<figure>
-<img loading="lazy" src="../figures/ch06-facet-1.png" alt="Sleep hours in each grade, one small panel per grade." />
-<figcaption><span class="caption-number">Fig. 6.11 </span>Sleep hours in each grade, one small panel per grade.</figcaption>
-</figure>
-<div class="box code">
-<p><code>facet_wrap(~ grade)</code> draws a separate small histogram for each grade. <code>labeller = label_both</code> labels the panels “grade: 6” rather than just “6”.</p>
+<div class="qstep">
+<p>Save the last plot to a file:</p>
+<p><code>ggsave("output/stigma_by_condition.png", width = 6, height = 4, dpi = 300)</code></p>
+<p>PNG works for documents and slides; PDF or SVG stays sharp at any size.</p>
 </div>
-<div class="box worked">
-<p><strong>Problem.</strong> You want to compare the distribution of sleep across 3 grades and 2 conditions (6 groups). Which approach is clearer: 6 colours on one histogram, or small panels?</p>
-<ol type="1">
-<li>Six overlapping coloured histograms are hard to read.</li>
-<li><strong>Facets</strong> draw one small panel per group on the same axes, so you compare shapes directly.</li>
-</ol>
-<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(survey, <span class="fu">aes</span>(sleep_hrs)) <span class="sc">+</span> <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="fl">0.5</span>, <span class="at">fill =</span> blue, <span class="at">colour =</span> <span class="st">&quot;white&quot;</span>) <span class="sc">+</span> <span class="fu">facet_grid</span>(condition <span class="sc">~</span> grade) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Sleep (hours)&quot;</span>, <span class="at">y =</span> <span class="cn">NULL</span>)</span></code></pre></div>
-<p><img loading="lazy" src="../figures/ch06-wk-facet-1.png" /></p>
-<p><strong>The code:</strong></p>
-<p><code>facet_grid(condition ~ grade)</code> makes a grid of panels: rows for conditions, columns for grades.</p>
-<p><strong>Answer:</strong> Use <code>facet_grid()</code> or <code>facet_wrap()</code> when there are more than two or three groups.</p>
+<div class="qnote">
+<p><strong>Quick look without ggplot:</strong> base R’s <code>hist(x)</code>, <code>boxplot(y ~ group)</code> and <code>plot(x, y)</code> are fine for checking data while you work.</p>
 </div>
-<h2 id="making-graphs-readable"><span class="secno">6.8</span> Making graphs readable<a class="hlink" href="#making-graphs-readable" aria-label="Link to this section">#</a></h2>
-<p>A few small changes make a big difference:</p>
-<div class="box analogy">
-<p>A graph is a road sign. Drivers have a second or two to understand it, so it needs a clear label, big enough text and no clutter. If someone has to squint or ask what an axis means, the sign has failed.</p>
-<p><strong>Remember:</strong> label everything, make it big, cut the clutter.</p>
 </div>
-<ul>
-<li><strong>Label axes with units</strong>: “Hours of sleep,” not <code>sleep_hrs</code>. Use <code>labs()</code>.</li>
-<li><strong>Make text big enough</strong> to read on a phone or a projector: <code>theme_minimal(base_size = 16)</code>.</li>
-<li><strong>Use color on purpose</strong>, not for decoration, and choose colors that colorblind readers can tell apart (blue and orange work well; red and green together don’t).</li>
-<li><strong>Sort categories</strong> by size or a meaningful order, not alphabetically by default.</li>
-<li><strong>Say how many people</strong> are in the graph, in the caption or title.</li>
-</ul>
-<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>counts <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">table</span>(survey<span class="sc">$</span>home_language))</span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(counts) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;language&quot;</span>, <span class="st">&quot;n&quot;</span>)</span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(counts, <span class="fu">aes</span>(<span class="at">x =</span> <span class="fu">reorder</span>(language, n), <span class="at">y =</span> n)) <span class="sc">+</span></span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">fill =</span> blue) <span class="sc">+</span> <span class="fu">coord_flip</span>() <span class="sc">+</span></span>
-<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Number of students&quot;</span>, <span class="at">title =</span> <span class="st">&quot;Home languages (n = 600)&quot;</span>) <span class="sc">+</span></span>
-<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">16</span>)</span></code></pre></div>
-<figure>
-<img loading="lazy" src="../figures/ch06-pretty-1.png" alt="A tidied-up bar chart: sorted bars, clear labels, readable text and the sample size." />
-<figcaption><span class="caption-number">Fig. 6.12 </span>A tidied-up bar chart: sorted bars, clear labels, readable text and the sample size.</figcaption>
-</figure>
-<div class="box code">
-<p>Here’s what each part does:</p>
-<ul>
-<li><code>table()</code> counts each language and <code>as.data.frame()</code> turns the counts into a table with two columns, which <code>names()</code> renames to <code>language</code> and <code>n</code>.</li>
-<li><code>reorder(language, n)</code> sorts the bars by count.</li>
-<li><code>coord_flip()</code> turns the chart sideways so long labels are easy to read.</li>
-<li><code>title</code> in <code>labs()</code> adds a title, and <code>theme_minimal(base_size = 16)</code> uses a clean look with larger text.</li>
-</ul>
+<details class="check">
+<summary>
+Which function saves a ggplot to a file?
+</summary>
+<div>
+ggsave().
 </div>
-<div class="box worked">
-<p><strong>Problem.</strong> A graph has axis labels <code>help_intent</code> and <code>cond</code>, a grey background and tiny text. List four fixes.</p>
-<ol type="1">
-<li>Replace code names with words: “Willingness to seek help (1–7)” and “Condition”, using <code>labs()</code>.</li>
-<li>Add a title that states the finding, e.g. “CRMHL students were more willing to seek help.”</li>
-<li>Use a clean theme and larger text: <code>theme_minimal(base_size = 16)</code>.</li>
-<li>Use colours that are colour-blind friendly and keep them consistent across graphs.</li>
-</ol>
-<p><strong>Answer:</strong> Clear labels with units, a message title, readable text, sensible colours.</p>
-</div>
-<h2 id="how-graphs-mislead"><span class="secno">6.9</span> How graphs mislead<a class="hlink" href="#how-graphs-mislead" aria-label="Link to this section">#</a></h2>
-<p>Graphs persuade, so they’re easy to misuse, sometimes on purpose and often by accident. Watch for:</p>
-<div class="box analogy">
-<p>A truncated y-axis is like a photo taken from a low angle: a short person can look like a giant. The person didn’t change; the camera angle did. Always check where the y-axis starts before you judge how big a difference is.</p>
-<p><strong>Remember:</strong> check the axis before you believe the size of a gap.</p>
-</div>
-<ul>
-<li><strong>Truncated axes</strong> on bar charts, which exaggerate small differences.</li>
-<li><strong>Cherry-picked time ranges</strong>: showing only the three years when scores rose.</li>
-<li><strong>Two y-axes</strong> with different scales, which can make any two lines look connected.</li>
-<li><strong>3-D effects and pie charts</strong>: people judge angles and 3-D areas badly. A sorted bar chart almost always works better.</li>
-<li><strong>Means without spread</strong>: two bars of averages can hide that the groups overlap almost completely.</li>
-<li><strong>Unequal bins or areas</strong> that make some categories look bigger than they are.</li>
-</ul>
-<figure>
-<img loading="lazy" src="../figures/ch06-trunc-1.png" alt="The same 4-point difference twice. Starting the axis at 46% (left) makes it look like a tripling." />
-<figcaption><span class="caption-number">Fig. 6.13 </span>The same 4-point difference twice. Starting the axis at 46% (left) makes it look like a tripling.</figcaption>
-</figure>
-<div class="box fun">
-<p>If a graph makes you gasp, check the y-axis before you check your heart rate.</p>
-</div>
-<div class="box worked">
-<p><strong>Problem.</strong> A bar chart shows means of 4.5 and 5.1, with the y-axis running from 4.4 to 5.2. How much bigger does the second bar <strong>look</strong>, and how much bigger is it really?</p>
-<ol type="1">
-<li>Bar heights above 4.4: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4.4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.1</span></span></span></span> and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">5.1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4.4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.7</span></span></span></span>. The second bar looks <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.7/0.1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7</span></span></span></span> times taller.</li>
-<li>Real ratio: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">5.1/4.5</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.13</span></span></span></span>, about 13% bigger.</li>
-</ol>
-<p><strong>Answer:</strong> It looks 7× bigger but is only 13% bigger. Bars should start at zero (or at the scale’s minimum, with that stated clearly).</p>
-</div>
-<h2 id="saving-graphs"><span class="secno">6.10</span> Saving graphs<a class="hlink" href="#saving-graphs" aria-label="Link to this section">#</a></h2>
-<p><code>ggsave()</code> saves the most recent ggplot. Journals usually want at least 300 dots per inch (dpi); PDF and SVG files stay sharp at any size:</p>
-<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">&quot;output/sleep_histogram.png&quot;</span>, <span class="at">width =</span> <span class="dv">6</span>, <span class="at">height =</span> <span class="dv">4</span>, <span class="at">dpi =</span> <span class="dv">300</span>)</span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">&quot;output/sleep_histogram.pdf&quot;</span>, <span class="at">width =</span> <span class="dv">6</span>, <span class="at">height =</span> <span class="dv">4</span>)</span></code></pre></div>
-<div class="box code">
-<p>Here’s what each part does:</p>
-<ul>
-<li><code>ggsave()</code> saves the last plot you made. The file ending (.png, .pdf) sets the format.</li>
-<li><code>width</code> and <code>height</code> are in inches; <code>dpi = 300</code> sets the sharpness for PNGs.</li>
-</ul>
-</div>
-<div class="box worked">
-<p><strong>Problem.</strong> Save your last plot as a 6 × 4 inch PNG good enough for a slide.</p>
-<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(survey, <span class="fu">aes</span>(sleep_hrs)) <span class="sc">+</span> <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="fl">0.5</span>)</span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">&quot;figures/sleep_hist.png&quot;</span>, p, <span class="at">width =</span> <span class="dv">6</span>, <span class="at">height =</span> <span class="dv">4</span>, <span class="at">dpi =</span> <span class="dv">300</span>)</span></code></pre></div>
-<p><strong>The code:</strong></p>
-<p>Storing the plot as <code>p</code> lets you pass it to <code>ggsave()</code> by name.</p>
-<p><strong>Answer:</strong> <code>ggsave()</code> with width, height and <code>dpi = 300</code> gives a sharp image. Save into a <code>figures/</code> folder inside your project.</p>
-</div>
-<h2 id="quick-graphs-in-base-r"><span class="secno">6.11</span> Quick graphs in base R<a class="hlink" href="#quick-graphs-in-base-r" aria-label="Link to this section">#</a></h2>
-<p>R also has simple built-in graph functions. They’re handy for a fast look while you’re exploring, even if <code>ggplot2</code> is better for finished figures:</p>
-<div class="box analogy">
-<p>Base R graphs are a quick phone snapshot; ggplot2 is a properly framed photo. Use the snapshot to see what’s there while exploring, and the framed photo for anything you’ll show other people.</p>
-<p><strong>Remember:</strong> base R to explore, ggplot2 to present.</p>
-</div>
-<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">2</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">2</span>, <span class="dv">1</span>))</span>
-<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(survey<span class="sc">$</span>sleep_hrs, <span class="at">main =</span> <span class="st">&quot;hist()&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;Sleep&quot;</span>)</span>
-<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="fu">boxplot</span>(stigma_post <span class="sc">~</span> condition, <span class="at">data =</span> survey, <span class="at">main =</span> <span class="st">&quot;boxplot()&quot;</span>)</span>
-<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(survey<span class="sc">$</span>mhl_post, survey<span class="sc">$</span>help_intent, <span class="at">main =</span> <span class="st">&quot;plot()&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;Knowledge&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Help&quot;</span>)</span>
-<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a><span class="fu">barplot</span>(<span class="fu">table</span>(survey<span class="sc">$</span>grade), <span class="at">main =</span> <span class="st">&quot;barplot()&quot;</span>)</span></code></pre></div>
-<figure>
-<img loading="lazy" src="../figures/ch06-baser-1.png" alt="Base R’s quick graphs: a histogram, a box plot by group, a scatterplot and a bar chart." />
-<figcaption><span class="caption-number">Fig. 6.14 </span>Base R’s quick graphs: a histogram, a box plot by group, a scatterplot and a bar chart.</figcaption>
-</figure>
-<div class="box code">
-<p>Here’s what each part does:</p>
-<ul>
-<li><code>par(mfrow = c(2, 2))</code> splits the picture into 2 × 2 panels; <code>mar</code> sets the margin sizes.</li>
-<li><code>hist()</code> draws a histogram, <code>boxplot(y ~ group, data = ...)</code> one box per group, <code>plot(x, y)</code> a scatterplot and <code>barplot(table(...))</code> a bar chart of counts.</li>
-<li><code>main</code>, <code>xlab</code> and <code>ylab</code> set the title and axis labels.</li>
-</ul>
-</div>
-<div class="box worked">
-<p><strong>Problem.</strong> You just want a quick look at sleep and its link with help-seeking, without ggplot.</p>
-<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(survey<span class="sc">$</span>sleep_hrs, <span class="at">main =</span> <span class="st">&quot;Sleep&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;Hours&quot;</span>)</span>
-<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(survey<span class="sc">$</span>sleep_hrs, survey<span class="sc">$</span>help_intent, <span class="at">xlab =</span> <span class="st">&quot;Sleep&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Willingness&quot;</span>)</span></code></pre></div>
-<p><img loading="lazy" src="../figures/ch06-wk-base-1.png" /></p>
-<p><strong>The code:</strong></p>
-<p><code>par(mfrow = c(1, 2))</code> puts two plots side by side; <code>hist()</code> and <code>plot()</code> draw them with one line each.</p>
-<p><strong>Answer:</strong> <code>hist()</code>, <code>boxplot()</code> and <code>plot()</code> are great for a 5-second check; use ggplot for graphs you’ll share.</p>
-</div>
-<h2 id="summary"><span class="secno">6.12</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
+</details>
+<h2 id="summary"><span class="secno">6.9</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
 <ul>
 <li><strong>Always plot your data</strong> before trusting a summary number.</li>
 <li><code>ggplot(data, aes(x, y)) + geom_...()</code>: data, aesthetics and geoms, added in layers with <code>+</code>.</li>
@@ -555,7 +266,7 @@
 </ul>
 <h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>ggplot2</dt><dd>R's main graphing package, built on the grammar of graphics.</dd></div><div><dt>Aesthetic (aes)</dt><dd>A mapping from a variable to something visual: x, y, color, fill.</dd></div><div><dt>Geom</dt><dd>The kind of mark drawn: points, bars, boxes, lines.</dd></div><div><dt>Histogram</dt><dd>Bars showing how many values fall into each bin of a numeric variable.</dd></div><div><dt>Bin width</dt><dd>The width of each histogram bar; changing it changes the picture.</dd></div><div><dt>Box plot</dt><dd>A box from Q1 to Q3 with the median inside, and whiskers to the farthest typical values.</dd></div><div><dt>Violin plot</dt><dd>A smoothed outline of a distribution, often drawn with the raw points.</dd></div><div><dt>Bar chart</dt><dd>Bars showing counts or percentages of categories; must start at zero.</dd></div><div><dt>Scatterplot</dt><dd>One dot per case, with one numeric variable on each axis.</dd></div><div><dt>Jitter / transparency</dt><dd>Small random nudges / see-through points that reveal overlapping data.</dd></div><div><dt>Facets</dt><dd>Separate small panels for each group.</dd></div><div><dt>Truncated axis</dt><dd>An axis that doesn't start at zero, which exaggerates bar differences.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>What are the three ingredients of every ggplot?</summary><div>Data, aesthetics (aes: which variable goes where) and geoms (what to draw).</div></details><details class="recall"><summary>Why should you try several bin widths?</summary><div>Too wide hides patterns and too narrow invents them; features that survive several widths are real.</div></details><details class="recall"><summary>Which graph would you use for (a) one numeric variable, (b) a numeric variable across groups, (c) two numeric variables, (d) a categorical variable?</summary><div>(a) histogram, (b) box/violin plot, (c) scatterplot, (d) bar chart.</div></details><details class="recall"><summary>Why must bar charts start at zero?</summary><div>Bar length represents amount; cutting the axis distorts the comparison.</div></details><details class="recall"><summary>Name three ways a graph can mislead.</summary><div>Truncated axes, cherry-picked ranges, dual axes, 3-D or pie charts, means without spread, unequal bins.</div></details><details class="recall"><summary>How do you save a ggplot at publication quality?</summary><div>ggsave('file.png', width = 6, height = 4, dpi = 300), or save as PDF/SVG.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "You want to compare the number of students in each grade level. Which plot fits?", "o": ["Histogram", "Bar plot", "Scatterplot"], "a": 1, "w": "Grade levels are categories, so bars of counts fit. Histograms are for numeric variables split into ranges."}, {"q": "Using Sturges' rule, how many bins for n = 64 values?", "o": ["6", "7", "8"], "a": 1, "w": "log\u2082 64 = 6 exactly, so k = 6 + 1 = 7."}, {"q": "A histogram with 100 bins of 50 values looks jagged with many tiny peaks. The best reading is:", "o": ["The data have many subgroups", "The bins are too narrow, so noise looks like structure", "The data are not normal"], "a": 1, "w": "With very few values per bin, random variation creates bumps that would vanish with wider bins."}, {"q": "You want to compare the share of students who sought help across three grades of different sizes. Which bar chart is best?", "o": ["Counts side by side", "Bars stacked to 100% (position = 'fill')", "A 3-D pie chart for each grade"], "a": 1, "w": "Stacking to 100% shows proportions within each grade, so different group sizes don't distort the comparison."}, {"q": "A scatterplot of 600 students on whole-number scales looks like a neat grid of a few dots. What should you do?", "o": ["Use jitter and transparency so overlapping points show up", "Switch to a pie chart", "Delete duplicate students"], "a": 0, "w": "Many students share the same values; jitter and alpha reveal how many are stacked at each spot."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Summarize a column in one line", "ask": "Give me counselor visits in one line.", "task": "<p><code>summary()<\/code> prints the minimum, quartiles, median, mean and maximum at once.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nvis_summary <- ___(survey$counselor_visits)\nvis_summary\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nvis_summary <- summary(survey$counselor_visits)\nvis_summary\n", "check": "\nif (!exists(\"vis_summary\") || !isTRUE(all.equal(as.numeric(vis_summary), as.numeric(summary(read.csv(\"school_survey.csv\")$counselor_visits))))) \"Use summary() on counselor_visits.\" else TRUE\n", "hint": "The function is literally called <code>summary<\/code>.", "win": "Median 0, mean 1.37, max 20: three numbers that already tell you the shape is skewed."}, {"title": "Draw the shape", "ask": "Can I SEE how sleep is distributed?", "task": "<p>Draw a histogram of sleep. Then change <code>breaks<\/code> to 5 and to 60 and watch the shape change.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nh <- hist(survey$___, breaks = 20, col = \"skyblue\",\n          main = \"Hours of sleep\", xlab = \"Hours\")\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nh <- hist(survey$sleep_hrs, breaks = 20, col = \"skyblue\",\n          main = \"Hours of sleep\", xlab = \"Hours\")\n", "check": "\nif (!exists(\"h\") || !inherits(h, \"histogram\") || sum(h$counts) != 600 || min(h$breaks) > 5) \"Draw the histogram of sleep_hrs.\" else TRUE\n", "hint": "The sleep column is <code>sleep_hrs<\/code>.", "win": "A roughly symmetric bell. Now try breaks = 5 and breaks = 60."}, {"title": "Compare the two conditions", "ask": "Show me post-program stigma side by side for the two conditions.", "task": "<p>A box plot with a formula: <code>outcome ~ group<\/code>.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nb <- boxplot(stigma_post ~ ___, data = survey, col = c(\"#e8643c\", \"#2f6fe0\"),\n             ylab = \"Post-program stigma (1-5)\")\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nb <- boxplot(stigma_post ~ condition, data = survey, col = c(\"#e8643c\", \"#2f6fe0\"),\n             ylab = \"Post-program stigma (1-5)\")\n", "check": "\nif (!exists(\"b\") || !identical(b$names, c(\"CRMHL\", \"control\"))) \"Group by the condition column.\" else TRUE\n", "hint": "The grouping column is <code>condition<\/code>.", "win": "The CRMHL box sits lower: less stigma after the program. Module 6 tests whether that gap is bigger than chance."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/05-descriptives.html"><span class="chev">‹</span><span><small>previous</small>5. Descriptive statistics</span></a><a class="right-next" href="../chapters/07-cleaning.html"><span><small>next</small>7. Data cleaning and data quality</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#the-grammar-of-graphics">6.1 The grammar of graphics</a></li><li><a href="#histograms-the-shape-of-one-variable">6.2 Histograms: the shape of one variable</a><ul><li><a href="#bin-width-changes-the-story">6.2.1 Bin width changes the story</a></li><li><a href="#describing-a-shape-in-words">6.2.2 Describing a shape in words</a></li></ul></li><li><a href="#box-plots-comparing-groups">6.3 Box plots: comparing groups</a><ul><li><a href="#show-the-data-not-just-the-box">6.3.1 Show the data, not just the box</a></li></ul></li><li><a href="#bar-charts-counting-categories">6.4 Bar charts: counting categories</a><ul><li><a href="#two-categorical-variables">6.4.1 Two categorical variables</a></li></ul></li><li><a href="#scatterplots-two-numeric-variables">6.5 Scatterplots: two numeric variables</a></li><li><a href="#line-plots-change-over-time">6.6 Line plots: change over time</a></li><li><a href="#showing-groups-color-and-facets">6.7 Showing groups: color and facets</a></li><li><a href="#making-graphs-readable">6.8 Making graphs readable</a></li><li><a href="#how-graphs-mislead">6.9 How graphs mislead</a></li><li><a href="#saving-graphs">6.10 Saving graphs</a></li><li><a href="#quick-graphs-in-base-r">6.11 Quick graphs in base R</a></li><li><a href="#summary">6.12 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-the-grammar-of-graphics">6.1 Page 1: The grammar of graphics</a></li><li><a href="#page-2-histograms-the-shape-of-one-variable">6.2 Page 2: Histograms: the shape of one variable</a></li><li><a href="#page-3-box-plots-comparing-groups">6.3 Page 3: Box plots: comparing groups</a></li><li><a href="#page-4-bar-charts-counting-categories">6.4 Page 4: Bar charts: counting categories</a></li><li><a href="#page-5-scatterplots-two-numbers">6.5 Page 5: Scatterplots: two numbers</a></li><li><a href="#page-6-lines-colors-and-facets">6.6 Page 6: Lines, colors and facets</a></li><li><a href="#page-7-how-graphs-mislead">6.7 Page 7: How graphs mislead</a></li><li><a href="#page-8-make-it-readable-then-save-it">6.8 Page 8: Make it readable, then save it</a></li><li><a href="#summary">6.9 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>

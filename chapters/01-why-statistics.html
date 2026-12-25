@@ -17,203 +17,74 @@
 <button class="hb" id="themebtn" aria-label="Color mode" title="Light/Dark"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M448 256c0-106-86-192-192-192v384c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256 114.6 0 256 0s256 114.6 256 256z"/></svg></button>
 <button class="hb" id="searchbtn" aria-label="Search" title="Search"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></button>
 <button class="hb" id="tocbtn" aria-label="On this page" aria-expanded="false" title="Contents"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg></button></div></header>
-<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>1. Why do we learn statistics?<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><p>Here’s a confession that might make you feel better: most people who sign up for a statistics class are dreading it. They expect math, formulas and a feeling of being lost. If that’s you, welcome. This book was written for you.</p>
-<p>So before any formulas, let’s answer the obvious question. <strong>Why bother?</strong> Why can’t we just look at the data and use common sense?</p>
-<p>The short answer is that common sense is wonderful for everyday life and surprisingly bad at one particular job: telling the difference between a real pattern and random noise. Statistics is the toolkit people invented for exactly that job.</p>
-<h2 id="our-brains-are-pattern-detectors-and-thats-a-problem"><span class="secno">1.1</span> Our brains are pattern detectors (and that’s a problem)<a class="hlink" href="#our-brains-are-pattern-detectors-and-thats-a-problem" aria-label="Link to this section">#</a></h2>
-<p>Humans are brilliant at spotting patterns. That skill kept our ancestors alive: rustling grass might be a predator, so it was safer to assume it was. The catch is that a brain built to see patterns will also see patterns that aren’t there. We see faces in clouds, “lucky streaks” in coin flips and “proof” in a single dramatic story.</p>
-<h3 id="a-school-mystery"><span class="secno">1.1.1</span> A school mystery<a class="hlink" href="#a-school-mystery" aria-label="Link to this section">#</a></h3>
-<p>Here’s a real puzzle that fooled a lot of smart people. In the 1990s and 2000s, researchers looking at test scores noticed that the <strong>best</strong>-scoring schools in a state were disproportionately <strong>small</strong> schools. That sounds like a great discovery: break big schools into small ones and scores will rise! Foundations spent large sums of money doing exactly that.</p>
-<p>Then someone looked at the <strong>worst</strong>-scoring schools. They were disproportionately small too.</p>
-<p>What’s going on? Let’s find out by simulating 500 schools in R where <strong>every student, in every school, has exactly the same chance of a high score</strong>. School size makes no difference at all in this made-up world.</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>size <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="fu">runif</span>(<span class="dv">500</span>, <span class="dv">10</span>, <span class="dv">600</span>))                           <span class="co"># students per school</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>avg <span class="ot">&lt;-</span> <span class="fu">sapply</span>(size, <span class="cf">function</span>(n) <span class="fu">mean</span>(<span class="fu">rnorm</span>(n, <span class="dv">70</span>, <span class="dv">12</span>)))      <span class="co"># each school&#39;s average score</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>schools <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(size, avg)</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(schools, <span class="fu">aes</span>(size, avg)) <span class="sc">+</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">colour =</span> blue, <span class="at">alpha =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">70</span>, <span class="at">linetype =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Number of students in the school&quot;</span>, <span class="at">y =</span> <span class="st">&quot;School&#39;s average score&quot;</span>)</span></code></pre></div>
-<figure>
-<img loading="lazy" src="../figures/ch01-smallschools-1.png" alt="500 simulated schools where size has no real effect. Small schools still produce both the highest and the lowest averages, just by chance." />
-<figcaption><span class="caption-number">Fig. 1.1 </span>500 simulated schools where size has no real effect. Small schools still produce both the highest and the lowest averages, just by chance.</figcaption>
-</figure>
-<div class="box code">
-<p>You don’t need to type this yet (Chapter 3 starts the coding), but here’s what it does.</p>
-<ul>
-<li><code>set.seed(1)</code> fixes R’s random number generator, so you get the same “random” schools every time you run it.</li>
-<li><code>runif(500, 10, 600)</code> draws 500 random numbers between 10 and 600 (school sizes). <code>round()</code> makes them whole numbers.</li>
-<li><code>rnorm(n, 70, 12)</code> makes <code>n</code> random test scores from a bell curve with mean 70 and SD 12. <code>mean()</code> averages them.</li>
-<li><code>sapply(size, function(n) ...)</code> repeats that for each of the 500 school sizes, giving 500 school averages.</li>
-<li><code>data.frame(size, avg)</code> puts the two columns into one table called <code>schools</code>.</li>
-<li>The <code>ggplot()</code> lines draw the graph: <code>aes(size, avg)</code> puts size on the x-axis and average on the y-axis, <code>geom_point()</code> draws a dot per school, <code>geom_hline()</code> adds a dashed line at 70, and <code>labs()</code> labels the axes. The <code>+</code> signs join the layers together.</li>
-</ul>
+<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>1. Why do we learn statistics?<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><p>Most people who sign up for statistics are dreading it. If that’s you, welcome: this book was written for you. Before any formulas, let’s answer the obvious question: <strong>why bother?</strong> Common sense is wonderful for everyday life and surprisingly bad at one job: telling a real pattern from random noise. Statistics is the toolkit for exactly that job. Here’s why, in seven illustrated pages.</p>
+<div class="qnote">
+<p><strong>The whole chapter in one breath:</strong> our brains see patterns everywhere, even in noise. Statistics asks “<strong>how much of this could be luck?</strong>” and “<strong>is this a fair comparison?</strong>” before we spend time and money on an explanation.</p>
 </div>
-<p>The plot looks like a funnel. Small schools are scattered wildly, both very high and very low. Big schools all sit close to the true average of 70. Nothing about small schools makes them better or worse; there’s just more <strong>randomness</strong> in an average of 20 students than in an average of 500. Pick out the “top 10 schools” and you’ll mostly pick small ones by luck.</p>
-<div class="box analogy">
-<p>Think of basketball free throws. A player who has taken only 3 shots can easily be 3 for 3 (100%) or 0 for 3 (0%). A player who has taken 300 shots will sit close to their true skill, say 70%. Small schools are the players with 3 shots: their averages swing to the extremes in <strong>both</strong> directions, so they crowd the top <strong>and</strong> the bottom of any ranking.</p>
-<p><strong>Remember:</strong> few shots, wild percentages. Small groups swing to extremes at both ends.</p>
+<h2 id="page-1-the-small-schools-mystery"><span class="secno">1.1</span> Page 1: The small-schools mystery<a class="hlink" href="#page-1-the-small-schools-mystery" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Researchers noticed the <strong>best</strong>-scoring schools were mostly <strong>small</strong>. Break big schools into small ones? Then someone checked the <strong>worst</strong>-scoring schools. They were mostly small too.</p>
 </div>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>top10 <span class="ot">&lt;-</span> schools[<span class="fu">order</span>(<span class="sc">-</span>schools<span class="sc">$</span>avg), ][<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>, ]</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(top10<span class="sc">$</span>size)      <span class="co"># average size of the &quot;best&quot; schools</span></span></code></pre></div>
-<pre class="output" aria-label="R output"><code>[1] 57.6</code></pre>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(schools<span class="sc">$</span>size)    <span class="co"># average size of all schools</span></span></code></pre></div>
-<pre class="output" aria-label="R output"><code>[1] 302.416</code></pre>
-<div class="box code">
-<p>Here’s what each part does:</p>
-<ul>
-<li><code>order(-schools$avg)</code> works out an order from highest to lowest average (the minus sign flips the usual low-to-high order).</li>
-<li><code>schools[order(...), ]</code> sorts the rows that way, and <code>[1:10, ]</code> keeps the first 10: the top 10 schools.</li>
-<li><code>mean(top10$size)</code> is the average size of those 10 schools; <code>mean(schools$size)</code> is the average size of all 500. Text after <code>#</code> is a note, which R ignores.</li>
-</ul>
+<div class="qstep">
+<p>Here are 500 made-up schools where size makes <strong>no difference at all</strong>: every student has the same chance of a high score.</p>
+<p><img loading="lazy" src="../figures/ch01-p1-1.png" /></p>
 </div>
-<div class="box remember">
-<p>Averages of small groups bounce around much more than averages of big groups. Whenever the “best” and the “worst” are both small (small schools, small towns, small hospitals, short winning streaks), suspect chance before you suspect a cause.</p>
+<div class="qstep">
+<p>A <strong>funnel</strong>: small schools are scattered wildly; big ones sit near the true 70. Like free throws: a player who’s taken <strong>3 shots</strong> can easily be 100% or 0%; after <strong>300 shots</strong> they sit near their true skill.</p>
 </div>
-<p>That’s what statistics gives you: a way to ask “how much of this could be luck?” before you spend millions of dollars on an explanation.</p>
-<div class="box worked">
-<p><strong>Problem.</strong> School A has 4 students; School B has 100, and students usually score 80. One day, one student in each school scores a perfect 100 instead of their usual 80, and everyone else scores 80. How much does each school’s average move?</p>
-<ol type="1">
-<li>School A’s average: three students at 80 and one at 100, so <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">80</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">80</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">80</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">100</span><span class="mclose">)</span><span class="mord">/4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">340/4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">85</span></span></span></span>.</li>
-<li>School B’s average: 99 students at 80 and one at 100, so <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">99</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">80</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">100</span><span class="mclose">)</span><span class="mord">/100</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">8020/100</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">80.2</span></span></span></span>.</li>
-<li>Compare: one lucky student moved School A by 5 points but School B by only 0.2 points.</li>
-</ol>
-<p><strong>Answer:</strong> Small groups’ averages jump around far more, so small schools land at <strong>both</strong> the top and the bottom of rankings by chance alone. Before you explain a ranking, check whether the extremes are just the small groups.</p>
+<div class="qnote">
+<p><strong>Remember:</strong> small groups swing to extremes at <strong>both</strong> ends. When the best <em>and</em> the worst are both small, suspect luck before you suspect a cause.</p>
 </div>
-<h3 id="belief-can-blind-us"><span class="secno">1.1.2</span> Belief can blind us<a class="hlink" href="#belief-can-blind-us" aria-label="Link to this section">#</a></h3>
-<p>A second problem: we judge evidence by whether we like the conclusion. Psychologists call this <strong>confirmation bias</strong>. If a study says the after-school program you designed is working, you nod along. If it says it isn’t, you suddenly have lots of questions about the sample size. Statistics doesn’t remove this bias, but it forces you to decide <strong>in advance</strong> what would count as evidence, and then to follow the numbers even when you don’t like where they go.</p>
-<div class="box analogy">
-<p>Picture a referee who secretly supports one team. Every foul by the other side gets called; the same foul by their own team gets missed. Statistics works like instant replay: the same rules apply no matter which team the call helps.</p>
-<p><strong>Remember:</strong> decide how you’ll judge the evidence <strong>before</strong> you know which side it helps.</p>
 </div>
 <details class="check">
 <summary>
-A news story says, “The towns with the highest rates of a rare disease are mostly small rural towns.” Should you move to a big city?
+The towns with the highest rates of a rare disease are mostly small towns. Should you move to a city?
 </summary>
-<p>Not on that evidence alone. Small towns have few people, so their rates bounce around a lot by chance. They’d likely also have the <strong>lowest</strong> rates. Check both ends before believing a cause.</p>
+<div>
+Not on that evidence. Small towns’ rates bounce around by chance; they’d likely also have the lowest rates.
+</div>
 </details>
-<div class="box worked">
-<p><strong>Problem.</strong> Before seeing any results, a teacher writes: “The new reading program works if students in it gain at least 5 more points than a comparison class.” Results: program class gained 3 points more. The teacher now says, “Well, 3 points is still a good sign.” What went wrong, and what should the conclusion be?</p>
-<ol type="1">
-<li>The rule was set <strong>in advance</strong>: at least 5 points.</li>
-<li>The result was 3 points, which is below 5.</li>
-<li>Moving the goalpost after seeing the data is confirmation bias in action.</li>
-</ol>
-<p><strong>Answer:</strong> By the teacher’s own rule, the program did <strong>not</strong> meet the bar. The honest conclusion is “smaller effect than we hoped; we’d need more evidence,” not “it worked.”</p>
+<h2 id="page-2-belief-can-blind-us"><span class="secno">1.2</span> Page 2: Belief can blind us<a class="hlink" href="#page-2-belief-can-blind-us" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>We judge evidence by whether we <strong>like</strong> the conclusion: <strong>confirmation bias</strong>. A study says your program works? You nod. It says it doesn’t? Suddenly you have lots of questions about the methods.</p>
 </div>
-<h2 id="the-cautionary-tale-of-simpsons-paradox"><span class="secno">1.2</span> The cautionary tale of Simpson’s paradox<a class="hlink" href="#the-cautionary-tale-of-simpsons-paradox" aria-label="Link to this section">#</a></h2>
-<p>Here’s a story that shows how even an accurate number can point you in the wrong direction.</p>
-<p>A district compares how many students graduate on time at two high schools. Westfield graduates 78% of its students and Eastbrook graduates only 70%. Westfield looks like the better school. But one detail matters: many students at Eastbrook are recent immigrants still learning English, a group that faces extra hurdles at every school. Let’s break the numbers down by group:</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>grad <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">school   =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;Westfield&quot;</span>, <span class="st">&quot;Eastbrook&quot;</span>), <span class="at">each =</span> <span class="dv">2</span>),</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">group    =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;Learning English&quot;</span>, <span class="st">&quot;Fluent in English&quot;</span>), <span class="dv">2</span>),</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">students =</span> <span class="fu">c</span>(<span class="dv">100</span>, <span class="dv">900</span>, <span class="dv">600</span>, <span class="dv">400</span>),</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">graduated =</span> <span class="fu">c</span>(<span class="dv">54</span>, <span class="dv">726</span>, <span class="dv">348</span>, <span class="dv">352</span>)</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>grad<span class="sc">$</span>rate <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> grad<span class="sc">$</span>graduated <span class="sc">/</span> grad<span class="sc">$</span>students)</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>grad</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>     school             group students graduated rate
-1 Westfield  Learning English      100        54   54
-2 Westfield Fluent in English      900       726   81
-3 Eastbrook  Learning English      600       348   58
-4 Eastbrook Fluent in English      400       352   88</code></pre>
-<div class="box code">
-<p>Here’s what each part does:</p>
-<ul>
-<li><code>data.frame()</code> builds a small table, one column per line.</li>
-<li><code>rep(c("Westfield", "Eastbrook"), each = 2)</code> repeats each name twice: Westfield, Westfield, Eastbrook, Eastbrook.</li>
-<li><code>rep(c("Learning English", "Fluent in English"), 2)</code> repeats the pair twice, so each school gets both groups.</li>
-<li><code>c(100, 900, 600, 400)</code> lists the numbers for each row in order.</li>
-<li><code>grad$rate &lt;- ...</code> makes a new column: graduates ÷ students × 100, rounded to a whole percent.</li>
-<li>Typing <code>grad</code> on its own prints the table.</li>
-</ul>
+<div class="qstep">
+<p>Picture a referee who secretly supports one team: every foul by the other side gets called, the same foul by their own team gets missed. Statistics is <strong>instant replay</strong>: the same rules, whichever team the call helps.</p>
 </div>
-<p>Look closely. Among students learning English, Eastbrook graduates <strong>58%</strong> versus Westfield’s 54%. Among fluent students, Eastbrook graduates <strong>88%</strong> versus Westfield’s 81%. Eastbrook does better for <strong>both</strong> groups, yet worse overall:</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">aggregate</span>(<span class="fu">cbind</span>(graduated, students) <span class="sc">~</span> school, <span class="at">data =</span> grad, <span class="at">FUN =</span> sum)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>     school graduated students
-1 Eastbrook       700     1000
-2 Westfield       780     1000</code></pre>
-<div class="box code">
-<p>Here’s what each part does:</p>
-<ul>
-<li><code>aggregate(... ~ school, data = grad, FUN = sum)</code> adds up rows <strong>for each school</strong>. Read <code>~</code> as “split by.”</li>
-<li><code>cbind(graduated, students)</code> means “do it for both of these columns.”</li>
-<li>The result is each school’s total graduates and total students, ignoring the groups. That’s where the misleading overall rates come from.</li>
-</ul>
+<div class="qnote">
+<p><strong>Remember:</strong> decide how you’ll judge the evidence <strong>before</strong> you know which side it helps.</p>
 </div>
-<p>Westfield: 780 of 1,000 = 78%. Eastbrook: 700 of 1,000 = 70%. This flip is called <strong>Simpson’s paradox</strong>. It happens because the groups are mixed in different amounts: Eastbrook serves far more students facing the hardest path, which drags its overall rate down even though it serves every group better.</p>
-<div class="box analogy">
-<p>Two basketball players. Ana makes more of her easy shots <strong>and</strong> more of her hard shots than Bea. Yet Bea has the better overall shooting percentage. How? Bea took mostly easy shots, while Ana took mostly hard ones. The overall percentage mixes shot difficulty with skill.</p>
-<p>In the graduation example, “shot type” is the student group, and Eastbrook took far more of the “hard shots” (students learning English).</p>
-<p><strong>Remember:</strong> before you compare totals, check the mix.</p>
 </div>
-<figure>
-<img loading="lazy" src="../figures/ch01-simpson-1.png" alt="Eastbrook graduates more students in both groups, but its overall rate is lower because it serves many more students who are learning English." />
-<figcaption><span class="caption-number">Fig. 1.2 </span>Eastbrook graduates more students in both groups, but its overall rate is lower because it serves many more students who are learning English.</figcaption>
-</figure>
-<div class="box mistake">
-<p>An overall number can hide, or even reverse, what’s happening inside every group. Before you compare two schools, programs or hospitals, ask: <strong>are they serving the same kinds of people?</strong> Fair comparisons often require looking inside the groups, which is one of the things statistics teaches you to do.</p>
+<h2 id="page-3-simpsons-paradox"><span class="secno">1.3</span> Page 3: Simpson’s paradox<a class="hlink" href="#page-3-simpsons-paradox" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Westfield graduates <strong>78%</strong> of its students; Eastbrook only <strong>70%</strong>. Westfield is better, right? Look inside the groups:</p>
+<p><img loading="lazy" src="../figures/ch01-p3-1.png" /></p>
 </div>
-<div class="box worked">
-<p><strong>Problem.</strong> Two tutors report pass rates.</p>
-<table>
-<thead>
-<tr class="header">
-<th></th>
-<th>Tutor Kim</th>
-<th>Tutor Lee</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Easy class</td>
-<td>9 of 10 pass</td>
-<td>80 of 100 pass</td>
-</tr>
-<tr class="even">
-<td>Hard class</td>
-<td>30 of 100 pass</td>
-<td>2 of 10 pass</td>
-</tr>
-</tbody>
-</table>
-<p>Who has the better pass rate in each class, and overall?</p>
-<ol type="1">
-<li>Easy class: Kim <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">9/10</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">90%</span></span></span></span>; Lee <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">80/100</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">80%</span></span></span></span>. <strong>Kim</strong> is better.</li>
-<li>Hard class: Kim <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">30/100</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">30%</span></span></span></span>; Lee <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2/10</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">20%</span></span></span></span>. <strong>Kim</strong> is better.</li>
-<li>Overall: Kim <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">9</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">30</span><span class="mclose">)</span><span class="mord">/</span><span class="mopen">(</span><span class="mord">10</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">100</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">39/110</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">35%</span></span></span></span>; Lee <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">80</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mclose">)</span><span class="mord">/</span><span class="mopen">(</span><span class="mord">100</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">10</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">82/110</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">75%</span></span></span></span>. <strong>Lee</strong> looks better!</li>
-<li>Why? Kim mostly teaches the hard class, Lee mostly the easy one. Class difficulty is hiding inside the overall numbers.</li>
-</ol>
-<p><strong>Answer:</strong> Kim wins in <strong>both</strong> classes, but loses overall. That’s Simpson’s paradox: always ask whether a lurking group variable is mixing the comparison.</p>
+<div class="qstep">
+<p>Eastbrook does better in <strong>both</strong> groups, yet worse overall! Why? Eastbrook serves far more students who are <strong>learning English</strong> (600 vs 100), the group facing the hardest path. That mix drags its overall rate down.</p>
 </div>
-<h2 id="statistics-in-everyday-life"><span class="secno">1.3</span> Statistics in everyday life<a class="hlink" href="#statistics-in-everyday-life" aria-label="Link to this section">#</a></h2>
-<p>You already use statistics, even if you never call it that:</p>
-<ul>
-<li>A weather app says “70% chance of rain.” That’s a probability (Chapter 8).</li>
-<li>A poll says a candidate has 52% support, “plus or minus 3 points.” That’s a confidence interval (Chapter 9).</li>
-<li>A drug ad says “patients improved significantly.” That’s a hypothesis test (Chapter 10), and now you’ll be able to ask: <em>significantly compared with what, and by how much?</em></li>
-<li>Your school’s data dashboard shows attendance rising from 91% to 93%. Is that real improvement or normal year-to-year wobble? That’s the small schools problem again.</li>
-</ul>
-<p>In education specifically, statistics is how a teacher knows whether a new reading program worked, how a counselor knows whether a screening tool is accurate, and how a district decides where to send extra support. People who can read numbers critically make better decisions and are much harder to fool.</p>
-<div class="box worked">
-<p><strong>Problem.</strong> A weather app says there’s a 30% chance of rain. Over 20 days with that forecast, about how many rainy days should you expect? If it rained on 15 of those 20 days, what would you conclude?</p>
-<ol type="1">
-<li>Expected rainy days <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.30</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">20</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6</span></span></span></span>.</li>
-<li>Observed: 15, more than double what the forecast implies.</li>
-<li>One day of rain never “proves” a forecast wrong, but 15 out of 20 is a pattern.</li>
-</ol>
-<p><strong>Answer:</strong> Expect about 6. Seeing 15 suggests the app’s “30%” is too low for your area. Judging a forecast by many days, not one, is statistical thinking.</p>
+<div class="qnote">
+<p><strong>Like two basketball players:</strong> Ana makes more of her easy <strong>and</strong> hard shots than Bea, but Bea has the better overall percentage because she took mostly easy shots. <strong>Before you compare totals, check the mix.</strong></p>
 </div>
-<h2 id="what-statistics-actually-does"><span class="secno">1.4</span> What statistics actually does<a class="hlink" href="#what-statistics-actually-does" aria-label="Link to this section">#</a></h2>
-<p>Statistics has two big jobs.</p>
-<div class="box analogy">
-<p>Think of tasting soup. Describing the spoonful in your mouth (“salty, a little spicy”) is <strong>descriptive statistics</strong>. Deciding what the <strong>whole pot</strong> tastes like from that one spoonful is <strong>inferential statistics</strong>. Stirring the pot first, so every part has an equal chance of ending up on the spoon, is what random sampling does.</p>
-<p><strong>Remember:</strong> the spoonful is the <strong>sample</strong>; the pot is the <strong>population</strong>. Statistics lets you judge the pot from the spoon.</p>
 </div>
-<p><strong>1. Describing</strong> what’s in your data. “The 600 students in our survey slept 7.9 hours on average.” This is exactly true for those 600 students. That’s <strong>descriptive statistics</strong> (Chapter 5).</p>
-<p><strong>2. Inferring</strong> what’s probably true beyond your data. “Middle schoolers like these probably sleep between 7.8 and 8.0 hours on average.” This is a careful guess about people you didn’t measure, with an honest statement of how unsure you are. That’s <strong>inferential statistics</strong>, and it’s most of this book.</p>
-<p>To keep these straight, statisticians use two words that sound alike but mean very different things:</p>
+<details class="check">
+<summary>
+Tutor Kim beats Tutor Lee in both the easy and the hard class but has a lower overall pass rate. How?
+</summary>
+<div>
+Kim teaches mostly the hard class and Lee mostly the easy one. Class difficulty is mixing the overall comparison: Simpson’s paradox.
+</div>
+</details>
+<h2 id="page-4-describe-the-spoonful-infer-the-pot"><span class="secno">1.4</span> Page 4: Describe the spoonful, infer the pot<a class="hlink" href="#page-4-describe-the-spoonful-infer-the-pot" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Tasting soup. Describing the spoonful in your mouth is <strong>descriptive statistics</strong>. Judging the <strong>whole pot</strong> from that spoonful is <strong>inferential statistics</strong>. (Stirring first, so the spoonful is representative, is good sampling.)</p>
+</div>
+<div class="qstep">
+<p>“Our 600 students slept 7.9 hours on average” <strong>describes</strong> the sample: exactly true for them. “Students like these probably sleep 7.8 to 8.0 hours” <strong>infers</strong> about everyone, with honest uncertainty.</p>
 <table>
 <colgroup>
 <col style="width: 25%" />
@@ -224,171 +95,125 @@ A news story says, “The towns with the highest rates of a rare disease are mos
 <thead>
 <tr class="header">
 <th></th>
-<th>What it describes</th>
+<th>Describes</th>
 <th>Do you know it?</th>
-<th>Usual symbols</th>
+<th>Symbols</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td><strong>Statistic</strong></td>
-<td>Your <strong>sample</strong> (the people you measured)</td>
+<td>your <strong>sample</strong></td>
 <td>Yes, you calculate it</td>
-<td>Latin letters: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8201em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8201em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span></span><span style="top:-3.2523em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">ˉ</span></span></span></span></span></span></span></span></span></span>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">p</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span></span></span></span></td>
+<td><em>X̄</em>, <em>s</em>, <em>p̂</em></td>
 </tr>
 <tr class="even">
 <td><strong>Parameter</strong></td>
-<td>The <strong>population</strong> (everyone you care about)</td>
+<td>the <strong>population</strong></td>
 <td>No, you estimate it</td>
-<td>Greek letters: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">μ</span></span></span></span>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span></span></span></span>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span></td>
+<td><em>μ</em>, <em>σ</em>, <em>p</em></td>
 </tr>
 </tbody>
 </table>
-<div class="box plain">
-<p>You almost never get to measure everyone. So you measure a sample, calculate <strong>statistics</strong>, and use them to make an educated guess about the <strong>parameters</strong> of the whole population. Every method in this book is a way of saying how good that guess is.</p>
 </div>
-<div class="box worked">
-<p><strong>Problem.</strong> A school surveys 50 of its 800 students and finds that 20 say they’d talk to a counselor. Label the two jobs of statistics in this situation.</p>
-<ol type="1">
-<li><strong>Describing</strong> the sample: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">20/50</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.40</span></span></span></span>, so 40% of surveyed students said yes.</li>
-<li><strong>Inferring</strong> about everyone: our best guess for all 800 students is also about 40%, or <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.40</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">800</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">320</span></span></span></span> students.</li>
-<li>The inference comes with uncertainty, because a different 50 students would give a slightly different answer (Chapter 9 shows how to measure that).</li>
-</ol>
-<p><strong>Answer:</strong> Description: 40% of the 50. Inference: roughly 320 of the 800, give or take.</p>
+<div class="qnote">
+<p><strong>Remember:</strong> spoonful = <strong>sample</strong>; pot = <strong>population</strong>. Every method in this book is a way of saying how good your guess about the pot is.</p>
 </div>
-<h3 id="the-four-stages-of-a-study"><span class="secno">1.4.1</span> The four stages of a study<a class="hlink" href="#the-four-stages-of-a-study" aria-label="Link to this section">#</a></h3>
-<p>Almost every study moves through the same four steps:</p>
-<ol type="1">
-<li><strong>Ask a focused question.</strong> “Does knowing more about mental health make students more willing to ask for help?”</li>
-<li><strong>Collect data</strong> from a sample that represents the people you care about (Chapter 2).</li>
-<li><strong>Fit a model</strong>: a simple description of the pattern, like a straight line (Chapter 14).</li>
-<li><strong>Check the model</strong>: how far off is it, and would it work on new people?</li>
-</ol>
-<p>Step 4 is where beginners get caught. Any line can be drawn through points; the hard part is getting one that works for people who weren’t in your data. A model that hugs its own data too closely, chasing every little bump, is said to <strong>overfit</strong>. It looks great on the data it learned from and disappoints on new data, like a student who memorized last year’s answer key instead of learning the material.</p>
-<figure>
-<img loading="lazy" src="../figures/ch01-overfit-1.png" alt="Left: a wiggly curve chases every point in a small sample (overfitting). Right: the same curve on new students from the same population misses badly, while the simple straight line holds up." />
-<figcaption><span class="caption-number">Fig. 1.3 </span>Left: a wiggly curve chases every point in a small sample (overfitting). Right: the same curve on new students from the same population misses badly, while the simple straight line holds up.</figcaption>
-</figure>
-<div class="box worked">
-<p><strong>Problem.</strong> Put these steps of a sleep study in order and name each stage: (a) compute the average sleep in each group; (b) ask “Do phone curfews increase sleep?”; (c) record sleep for 60 students for two weeks; (d) conclude curfews add about 30 minutes, with some uncertainty.</p>
-<ol type="1">
-<li>Start with the question: <strong>(b)</strong>.</li>
-<li>Then collect data: <strong>(c)</strong>.</li>
-<li>Then analyse it: <strong>(a)</strong>.</li>
-<li>Then interpret and communicate: <strong>(d)</strong>.</li>
-</ol>
-<p><strong>Answer:</strong> b → c → a → d: question, data, analysis, conclusion.</p>
 </div>
-<h2 id="noise-incentives-and-the-file-drawer"><span class="secno">1.5</span> Noise, incentives and the file drawer<a class="hlink" href="#noise-incentives-and-the-file-drawer" aria-label="Link to this section">#</a></h2>
-<p>Two more reasons statistics matters: results are noisy, and the people producing them are human.</p>
-<h3 id="small-studies-that-work-exaggerate"><span class="secno">1.5.1</span> Small studies that “work” exaggerate<a class="hlink" href="#small-studies-that-work-exaggerate" aria-label="Link to this section">#</a></h3>
-<p>Suppose a tutoring program truly raises scores by a small amount, 0.2 standard deviations (you’ll meet standard deviations properly in Chapter 5; for now, “a small amount”). Many teams test it with small samples of 20 students per group. Because small samples are noisy, a few teams get lucky and see a big effect. Those are the studies that look exciting enough to publish. The teams who saw nothing put their results in a drawer and move on.</p>
-<div class="box analogy">
-<p>Think of fishing photos online. Thousands of people fish the same lake, but only the ones who catch a giant post a picture. Scroll through the photos and you’d think the lake is full of monsters. Published studies are the photos: the small studies that got lucky and found a big effect are the ones that get shared, while the ordinary results stay in the <strong>file drawer</strong>.</p>
-<p><strong>Remember:</strong> what gets published is the lucky catch, not the typical fish.</p>
+<details class="check">
+<summary>
+20 of 50 surveyed students would talk to a counselor. What’s the description, and what’s the inference for all 800 students?
+</summary>
+<div>
+Description: 40% of the 50. Inference: about 40% of 800, roughly 320 students, give or take.
 </div>
-<figure>
-<img loading="lazy" src="../figures/ch01-filedrawer-1.png" alt="1,000 small studies of a program with a true effect of 0.2 (dashed line). Only the studies in orange reached ‘statistical significance’, and their average estimate is far above the truth." />
-<figcaption><span class="caption-number">Fig. 1.4 </span>1,000 small studies of a program with a true effect of 0.2 (dashed line). Only the studies in orange reached ‘statistical significance’, and their average estimate is far above the truth.</figcaption>
-</figure>
-<pre class="output" aria-label="R output"><code>Share of studies that were significant: 0.1 </code></pre>
-<pre class="output" aria-label="R output"><code>Average estimate among the significant ones: 0.77 </code></pre>
-<p>Only about one in ten studies “succeeded,” and their average estimate was more than three times the true effect. If you only read the published studies, you’d think the program was amazing. This is called the <strong>file drawer problem</strong> (or <strong>publication bias</strong>), and the inflated estimate is the <strong>winner’s curse</strong>. It’s one reason many exciting findings shrink or disappear when someone repeats the study.</p>
-<div class="box worked">
-<p><strong>Problem.</strong> The true effect of a study-skills workshop is +2 points. Five small studies estimate: +9, −3, +6, +1, +8. Only studies with an estimate of at least +5 get published. What does a reader of the journal believe?</p>
-<ol type="1">
-<li>All five studies: average <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">9</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">8</span><span class="mclose">)</span><span class="mord">/5</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">21/5</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4.2</span></span></span></span> (noisy, but closer to the truth).</li>
-<li>Published studies only: +9, +6, +8, average <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">9</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">8</span><span class="mclose">)</span><span class="mord">/3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">23/3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7.7</span></span></span></span>.</li>
-<li>Compare with the true effect of 2: the published average is almost <strong>four times</strong> too big.</li>
-</ol>
-<p><strong>Answer:</strong> Readers see an effect of about 7.7 points instead of 2. Filtering on “impressive” results makes small studies exaggerate.</p>
+</details>
+<h2 id="page-5-four-stages-of-a-study-and-overfitting"><span class="secno">1.5</span> Page 5: Four stages of a study, and overfitting<a class="hlink" href="#page-5-four-stages-of-a-study-and-overfitting" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Almost every study: <strong>1</strong> ask a focused question, <strong>2</strong> collect data from a sample that represents the people you care about, <strong>3</strong> fit a model (like a line), <strong>4</strong> check it: would it work for <strong>new</strong> people?</p>
 </div>
-<h3 id="incentives-shape-results"><span class="secno">1.5.2</span> Incentives shape results<a class="hlink" href="#incentives-shape-results" aria-label="Link to this section">#</a></h3>
-<p>Researchers need publications, companies want their products to look good, and organizations want evidence for their cause. None of that requires anyone to lie. But it nudges choices: which outcome to report, which students to drop as “outliers,” which of several analyses to show. A healthy habit: when a result is convenient for the person reporting it, ask what else they could have analyzed, and what they would have said if it had come out the other way. Chapter 18 shows how to protect yourself from these traps in your own work.</p>
-<div class="box fun">
-<p>For decades, headlines have flip-flopped on whether eggs, coffee and chocolate are good or bad for you. Most of those headlines came from small, noisy studies. Statistics helps you read the next one with a calmer face.</p>
+<div class="qstep">
+<p>Step 4 catches beginners. A wiggly curve (orange) hugs the 10 students it learned from, then misses badly on new students. The simple line (blue) holds up:</p>
+<p><img loading="lazy" src="../figures/ch01-p5-1.png" /></p>
 </div>
-<div class="box worked">
-<p><strong>Problem.</strong> A company tests its tutoring app on 5 outcomes: math, reading, science, attendance and homework completion. Only reading improves (p &lt; .05), and the press release says “App boosts reading!” What question should you ask?</p>
-<ol type="1">
-<li>How many outcomes were tested? 5.</li>
-<li>With 5 tests and no real effect, the chance at least one looks “significant” is about <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">0.9</span><span class="mord"><span class="mord">5</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">5</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.77</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.23</span></span></span></span>, roughly 1 in 4.</li>
-<li>The company had a reason to highlight the one success.</li>
-</ol>
-<p><strong>Answer:</strong> Ask “what else did you measure?” A single win out of five is quite likely by chance alone (Chapter 18 covers this in depth).</p>
+<div class="qnote">
+<p><strong>Overfitting</strong> = memorizing the answer key instead of learning the subject. Judge a model on people it hasn’t seen.</p>
 </div>
-<h3 id="odds-another-way-to-talk-about-chance"><span class="secno">1.5.3</span> Odds: another way to talk about chance<a class="hlink" href="#odds-another-way-to-talk-about-chance" aria-label="Link to this section">#</a></h3>
-<p>You’ll hear chance described as <strong>odds</strong>, especially in betting and later in this book (Chapter 16). Odds compare how often something happens to how often it doesn’t. “Odds of 4 to 1” means 4 times as likely to happen as not. You can turn odds into a probability:</p>
-<div class="box analogy">
-<p>Picture a bag with 4 red marbles and 1 blue. The <strong>odds</strong> of red are 4 to 1: four reds for every blue. The <strong>probability</strong> of red is 4 out of 5 (0.8): four reds out of everything in the bag. Same bag, two ways of counting.</p>
-<p><strong>Remember:</strong> odds compare <em>happens</em> with <em>doesn’t happen</em>; probability compares <em>happens</em> with <em>everything</em>.</p>
 </div>
-<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.1408em;vertical-align:-0.7693em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord text"><span class="mord">odds</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">odds</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0908em;vertical-align:-0.7693em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">4</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">4</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.80</span></span></span></span></span></p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>odds <span class="ot">&lt;-</span> <span class="dv">4</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>odds <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">+</span> odds)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>[1] 0.8</code></pre>
+<details class="check">
+<summary>
+A model predicts its own data perfectly but new data badly. What’s that called?
+</summary>
+<div>
+Overfitting.
+</div>
+</details>
+<h2 id="page-6-lucky-studies-and-the-file-drawer"><span class="secno">1.6</span> Page 6: Lucky studies and the file drawer<a class="hlink" href="#page-6-lucky-studies-and-the-file-drawer" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>A program truly helps a <strong>little</strong> (0.2 SD). 1,000 small teams test it. Only the lucky ones reach “significance” and get published:</p>
+<p><img loading="lazy" src="../figures/ch01-p6-1.png" /></p>
+</div>
+<div class="qstep">
+<p>Only about 10% “succeeded,” and their average estimate was <strong>0.77</strong>: more than three times the truth. Read only the published studies and you’d think the program was amazing.</p>
+</div>
+<div class="qnote">
+<p><strong>Like fishing photos online:</strong> thousands fish the same lake, but only people who catch a giant post a picture. Published studies are the photos. This is the <strong>file drawer problem</strong> (publication bias).</p>
+</div>
+</div>
+<details class="check">
+<summary>
+A company tested its app on 5 outcomes and announces the 1 that improved. What should you ask?
+</summary>
+<div>
+“What else did you measure?” One success out of five is fairly likely by chance alone (about 1 in 4).
+</div>
+</details>
+<h2 id="page-7-incentives-odds-and-the-bigger-picture"><span class="secno">1.7</span> Page 7: Incentives, odds and the bigger picture<a class="hlink" href="#page-7-incentives-odds-and-the-bigger-picture" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p><strong>Incentives</strong> nudge choices without anyone lying: which outcome to report, which students to drop, which analysis to run. That’s why headlines about coffee and eggs flip-flop.</p>
+</div>
+<div class="qstep">
+<p><strong>Odds</strong> are another way to talk about chance. A bag with 4 red marbles and 1 blue: the <strong>odds</strong> of red are 4 to 1 (red vs not-red); the <strong>probability</strong> is 4 out of 5 = 0.80 (red vs everything). You’ll use odds in Chapter 16.</p>
+</div>
+<div class="qstep">
+<p><strong>Statistics vs machine learning:</strong> a doctor wants to know <strong>why</strong> you’re sick and how sure she can be (statistics); a weather app just wants tomorrow’s forecast to be right (machine learning). And statistics is only one part of research: good questions, ethical design and knowing your community matter just as much.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+The probability of turning homework in late is 0.20. What are the odds?
+</summary>
+<div>
+0.20 ÷ 0.80 = 0.25: 1 late for every 4 on time.
+</div>
+</details>
+<h2 id="do-it-in-r"><span class="secno">1.8</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
+<p>You don’t need to type this yet (Chapter 3 starts the coding), but here’s the Simpson’s paradox table:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>grad <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">school    =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;Westfield&quot;</span>, <span class="st">&quot;Eastbrook&quot;</span>), <span class="at">each =</span> <span class="dv">2</span>),</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">group     =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;Learning English&quot;</span>, <span class="st">&quot;Fluent in English&quot;</span>), <span class="dv">2</span>),</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">students  =</span> <span class="fu">c</span>(<span class="dv">100</span>, <span class="dv">900</span>, <span class="dv">600</span>, <span class="dv">400</span>),</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">graduated =</span> <span class="fu">c</span>(<span class="dv">54</span>, <span class="dv">726</span>, <span class="dv">348</span>, <span class="dv">352</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>grad<span class="sc">$</span>rate <span class="ot">&lt;-</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> grad<span class="sc">$</span>graduated <span class="sc">/</span> grad<span class="sc">$</span>students)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>grad</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>     school             group students graduated rate
+1 Westfield  Learning English      100        54   54
+2 Westfield Fluent in English      900       726   81
+3 Eastbrook  Learning English      600       348   58
+4 Eastbrook Fluent in English      400       352   88</code></pre>
 <div class="box code">
 <p>Here’s what each part does:</p>
 <ul>
-<li><code>odds &lt;- 4</code> stores the number 4 under the name <code>odds</code>.</li>
-<li><code>odds / (1 + odds)</code> turns odds into a probability, exactly like the formula above.</li>
+<li><code>data.frame()</code> builds a table; each <code>name = values</code> pair is one column. <code>rep(x, each = 2)</code> repeats each value twice.</li>
+<li><code>grad$rate &lt;- ...</code> adds a new column: the graduation percentage, rounded with <code>round()</code>.</li>
+<li>Typing <code>grad</code> on its own prints the table.</li>
 </ul>
 </div>
-<div class="box worked">
-<p><strong>Problem.</strong> (a) The probability a student turns in homework late is 0.20. What are the odds? (b) The odds a team wins are 3 to 2. What’s the probability?</p>
-<ol type="1">
-<li><ol type="a">
-<li>Odds <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mord">/</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.20/0.80</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.25</span></span></span></span>, or “1 to 4”: for every 1 late assignment, 4 are on time.</li>
-</ol></li>
-<li><ol start="2" type="a">
-<li>“3 to 2” means odds <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3/2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.5</span></span></span></span>.</li>
-</ol></li>
-<li>Probability <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">odds</span></span><span class="mord">/</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">odds</span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1.5/2.5</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.60</span></span></span></span>.</li>
-</ol>
-<p><strong>Answer:</strong> (a) 0.25 (1 to 4). (b) 0.60, a 60% chance.</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fl">0.20</span>; p <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">-</span> p)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>[1] 0.25</code></pre>
-<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>odds_win <span class="ot">&lt;-</span> <span class="dv">3</span> <span class="sc">/</span> <span class="dv">2</span>; odds_win <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">+</span> odds_win)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>[1] 0.6</code></pre>
-<p><strong>The code:</strong></p>
-<ul>
-<li>A semicolon <code>;</code> lets you put two commands on one line.</li>
-<li>Line 1 stores the probability 0.20, then turns it into odds with p ÷ (1 − p).</li>
-<li>Line 2 stores odds of 3 to 2 (3 / 2 = 1.5), then turns them into a probability with odds ÷ (1 + odds).</li>
-</ul>
-</div>
-<h2 id="statistics-and-machine-learning"><span class="secno">1.6</span> Statistics and machine learning<a class="hlink" href="#statistics-and-machine-learning" aria-label="Link to this section">#</a></h2>
-<p>You’ve probably heard of machine learning and AI. They also learn patterns from data, and they borrow heavily from statistics. The difference is mostly in what they care about:</p>
-<div class="box analogy">
-<p>A doctor and a weather app. The doctor wants to know <strong>why</strong> you’re sick and how sure they can be about it: that’s statistics. The weather app just wants tomorrow’s forecast to be right, even if no one can explain how it got there: that’s machine learning.</p>
-<p><strong>Remember:</strong> statistics asks “why, and how sure?”; machine learning asks “what comes next?”</p>
-</div>
-<ul>
-<li><strong>Statistics</strong> usually wants to <strong>understand</strong>: which things matter, how much, and how sure we are. Models are kept simple enough to explain.</li>
-<li><strong>Machine learning</strong> usually wants to <strong>predict</strong>: does the model get new cases right, even if nobody can explain how?</li>
-</ul>
-<p>Both matter. Prediction models have also gone badly wrong, for example by working well for the groups that filled their training data and poorly for everyone else. Statistics is how you check them. You’ll use both mindsets in Chapters 14 and 16.</p>
-<div class="box worked">
-<p><strong>Problem.</strong> A model predicts which students will need extra help. It’s right 90% of the time for the 800 students like those it was trained on, but only 60% of the time for 200 newcomer students. What’s its overall accuracy, and why might that number mislead?</p>
-<ol type="1">
-<li>Correct for the main group: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.90</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">800</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">720</span></span></span></span>.</li>
-<li>Correct for newcomers: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.60</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">200</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">120</span></span></span></span>.</li>
-<li>Overall: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">720</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">120</span><span class="mclose">)</span><span class="mord">/1000</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">840/1000</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">84%</span></span></span></span>.</li>
-</ol>
-<p><strong>Answer:</strong> 84% overall sounds good, but it hides that the model is much worse for newcomers. Always check performance group by group.</p>
-</div>
-<h2 id="theres-more-to-research-than-statistics"><span class="secno">1.7</span> There’s more to research than statistics<a class="hlink" href="#theres-more-to-research-than-statistics" aria-label="Link to this section">#</a></h2>
-<p>Statistics is one tool in a bigger toolbox. A brilliant analysis can’t rescue a badly designed study, a biased sample or a question that doesn’t make sense. That’s why the next chapter is about <strong>research design</strong>: how to measure things, who to measure and how to set up a fair comparison. Get those right, and the statistics becomes much easier.</p>
-<div class="box worked">
-<p><strong>Problem.</strong> A school wants to know whether students like the new lunch menu. It surveys students in the lunch line on pizza day, and 95% say they love it. What’s wrong, and how would you fix the design?</p>
-<ol type="1">
-<li>Who was asked: only students in line on pizza day, likely the happiest customers.</li>
-<li>Who was missed: students who skip lunch, bring food, or dislike the menu.</li>
-<li>No amount of statistics fixes who was sampled.</li>
-</ol>
-<p><strong>Answer:</strong> The sample is biased. A better design surveys a random sample of all students (on different days) about the whole menu, as Chapter 2 explains.</p>
-</div>
-<h2 id="summary"><span class="secno">1.8</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
+<h2 id="summary"><span class="secno">1.9</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
 <ul>
 <li>Our brains see patterns everywhere, including in random noise. Statistics separates signal from noise.</li>
 <li>Small groups give jumpy averages, so they produce both the best and worst results by chance (the small schools problem).</li>
@@ -401,7 +226,7 @@ A news story says, “The towns with the highest rates of a rare disease are mos
 </ul>
 <h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Statistics (the field)</dt><dd>Tools for learning from data while being honest about uncertainty.</dd></div><div><dt>Descriptive statistics</dt><dd>Numbers and graphs that summarize the data you have.</dd></div><div><dt>Inferential statistics</dt><dd>Methods for making careful guesses about a population from a sample.</dd></div><div><dt>Population</dt><dd>Everyone you want to learn about.</dd></div><div><dt>Sample</dt><dd>The people (or things) you actually measured.</dd></div><div><dt>Statistic</dt><dd>A number calculated from a sample, such as the sample mean.</dd></div><div><dt>Parameter</dt><dd>The true value for the whole population, usually unknown.</dd></div><div><dt>Simpson's paradox</dt><dd>When a pattern in every group reverses after the groups are combined.</dd></div><div><dt>Overfitting</dt><dd>When a model follows the quirks of its own data so closely that it does badly on new data.</dd></div><div><dt>Publication bias (file drawer problem)</dt><dd>Exciting results get published and dull ones don't, so the published record exaggerates.</dd></div><div><dt>Winner's curse</dt><dd>Studies that barely reach significance, especially small ones, overestimate the true effect.</dd></div><div><dt>Odds</dt><dd>How many times more likely something is to happen than not; probability = odds / (1 + odds).</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>Why do small schools show up among both the best and worst scores?</summary><div>Averages of few students bounce around more by chance, so small schools land at both extremes even if size has no real effect.</div></details><details class="recall"><summary>What's the difference between a statistic and a parameter?</summary><div>A statistic is calculated from your sample and you know it; a parameter describes the whole population and you usually have to estimate it.</div></details><details class="recall"><summary>Explain Simpson's paradox with the two high schools.</summary><div>Eastbrook graduated more students in each group but fewer overall, because it served many more students facing the hardest path (learning English).</div></details><details class="recall"><summary>Why do published small studies tend to exaggerate effects?</summary><div>Only the lucky studies that found big effects reach significance and get published; the rest stay in the file drawer.</div></details><details class="recall"><summary>Convert odds of 3 to 1 into a probability.</summary><div>3 / (1 + 3) = 0.75.</div></details><details class="recall"><summary>What is overfitting?</summary><div>A model that chases the details of its own data, so it fits that data well but predicts new data poorly.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "\"The 600 students in the survey slept 7.9 hours on average.\" This is:", "o": ["Descriptive", "Inferential", "A parameter"], "a": 0, "w": "It summarizes the sample only."}, {"q": "Which symbol is a population parameter you never get to see?", "o": ["x\u0304", "\u03bc", "s"], "a": 1, "w": "Greek letters mark unknown population values."}, {"q": "Why test a model on data it wasn't fit to?", "o": ["It makes the model fit better", "Fit on its own sample overstates how well it predicts new cases", "It is required by R"], "a": 1, "w": "The fitted model has adapted to its own sample's noise."}, {"q": "Small studies that reach significance tend to:", "o": ["Underestimate the true effect", "Overestimate the true effect", "Estimate it exactly"], "a": 1, "w": "Only lucky, inflated estimates cross the threshold."}, {"q": "Odds of 3 to 1 correspond to a probability of:", "o": ["0.33", "0.67", "0.75"], "a": 2, "w": "3/(1+3) = 0.75."}, {"q": "A model judged only by its accuracy on new data reflects which mindset?", "o": ["Machine learning", "Classical statistics", "Neither"], "a": 0, "w": "Prediction performance is machine learning's main yardstick."}, {"q": "A news report says the 20 best-performing hospitals in a state are mostly small hospitals. What's the first thing to check?", "o": ["Whether small hospitals hire better doctors", "Whether the 20 worst-performing hospitals are also mostly small", "Whether the report used a large sample"], "a": 1, "w": "Small groups produce extreme averages in both directions by chance. If the worst are also small, size is probably just noise."}, {"q": "School A beats School B for every group of students but has a lower overall rate. This is called...", "o": ["The winner's curse", "Simpson's paradox", "Overfitting"], "a": 1, "w": "Simpson's paradox: the groups are mixed in different proportions at each school, which reverses the overall comparison."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Count the sample", "ask": "Can you load our survey and tell me how many students are in it?", "task": "<p><code>nrow()<\/code> counts the rows of a data frame. Each row is one student. Replace <code>___<\/code> and run.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nn_students <- ___(survey)\nn_students\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nn_students <- nrow(survey)\nn_students\n", "check": "\nif (!exists(\"n_students\")) \"Store your answer in n_students.\" else if (!isTRUE(n_students == 600)) \"n_students should count the rows. Which function counts rows?\" else TRUE\n", "hint": "The function name is in the instructions: it starts with <code>n<\/code> and counts rows.", "win": "600 students: that is our sample. Remember, it is a spoonful, not the pot."}, {"title": "Describe the spoonful", "ask": "Okay, so what's the average help-seeking intention in the sample?", "task": "<p>Some students skipped the question, so the column has <code>NA<\/code> values. Tell <code>mean()<\/code> to remove them. Then predict: will the answer be closer to 1 or to 7?<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\navg_intent <- mean(survey$help_intent, na.rm = ___)\navg_intent\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\navg_intent <- mean(survey$help_intent, na.rm = TRUE)\navg_intent\n", "check": "\nif (!exists(\"avg_intent\") || is.na(avg_intent)) \"avg_intent is NA. Did you set na.rm to TRUE?\" else if (abs(avg_intent - mean(read.csv(\"school_survey.csv\")$help_intent, na.rm = TRUE)) > 1e-8) \"That isn't the mean of help_intent.\" else TRUE\n", "hint": "<code>na.rm<\/code> means \"NA remove.\" It needs a logical value.", "win": "That is a descriptive statistic: exactly true for these students."}, {"title": "Odds into probability", "ask": "The vendor says the odds are 4 to 1 that it works. What probability is that?", "task": "<p>Probability = odds / (1 + odds). Fill in the blank.<\/p>", "starter": "\nodds <- 4\np <- odds / (___ + odds)\np\n", "solution": "\nodds <- 4\np <- odds / (1 + odds)\np\n", "check": "\nif (!exists(\"p\") || abs(p - 0.8) > 1e-9) \"p should be 4 / (1 + 4).\" else TRUE\n", "hint": "The formula is in the task: odds divided by one plus the odds.", "win": "0.8. Now change odds to 1 (even odds). What probability do you get?"}, {"title": "Run 2,000 small studies", "ask": "Let's simulate studies of a program with a small real effect and see how many \"succeed.\"", "task": "<p>Each study compares two groups of 20 students; the true effect is 0.2. Count the share of studies with a p-value below 0.05.<\/p>", "starter": "\nset.seed(2)\none_study <- function() {\n  a <- rnorm(20, 0.2, 1); b <- rnorm(20, 0, 1)\n  c(est = mean(a) - mean(b), p = t.test(a, b)$p.value)\n}\nstudies <- t(replicate(2000, one_study()))\nshare_sig <- mean(studies[, \"p\"] < ___)\nshare_sig\n", "solution": "\nset.seed(2)\none_study <- function() {\n  a <- rnorm(20, 0.2, 1); b <- rnorm(20, 0, 1)\n  c(est = mean(a) - mean(b), p = t.test(a, b)$p.value)\n}\nstudies <- t(replicate(2000, one_study()))\nshare_sig <- mean(studies[, \"p\"] < 0.05)\nshare_sig\n", "check": "\nif (!exists(\"share_sig\") || share_sig < 0.03 || share_sig > 0.2) \"share_sig should be the share of p-values below 0.05 (about 0.1).\" else TRUE\n", "hint": "The usual significance cutoff is 0.05.", "win": "Only about 1 study in 10 reaches significance, even though the program really works a little."}]</script></article><nav class="prev-next-area"><span></span><a class="right-next" href="../chapters/02-research-design.html"><span><small>next</small>2. A brief introduction to research design</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#our-brains-are-pattern-detectors-and-thats-a-problem">1.1 Our brains are pattern detectors (and that’s a problem)</a><ul><li><a href="#a-school-mystery">1.1.1 A school mystery</a></li><li><a href="#belief-can-blind-us">1.1.2 Belief can blind us</a></li></ul></li><li><a href="#the-cautionary-tale-of-simpsons-paradox">1.2 The cautionary tale of Simpson’s paradox</a></li><li><a href="#statistics-in-everyday-life">1.3 Statistics in everyday life</a></li><li><a href="#what-statistics-actually-does">1.4 What statistics actually does</a><ul><li><a href="#the-four-stages-of-a-study">1.4.1 The four stages of a study</a></li></ul></li><li><a href="#noise-incentives-and-the-file-drawer">1.5 Noise, incentives and the file drawer</a><ul><li><a href="#small-studies-that-work-exaggerate">1.5.1 Small studies that “work” exaggerate</a></li><li><a href="#incentives-shape-results">1.5.2 Incentives shape results</a></li><li><a href="#odds-another-way-to-talk-about-chance">1.5.3 Odds: another way to talk about chance</a></li></ul></li><li><a href="#statistics-and-machine-learning">1.6 Statistics and machine learning</a></li><li><a href="#theres-more-to-research-than-statistics">1.7 There’s more to research than statistics</a></li><li><a href="#summary">1.8 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-the-small-schools-mystery">1.1 Page 1: The small-schools mystery</a></li><li><a href="#page-2-belief-can-blind-us">1.2 Page 2: Belief can blind us</a></li><li><a href="#page-3-simpsons-paradox">1.3 Page 3: Simpson’s paradox</a></li><li><a href="#page-4-describe-the-spoonful-infer-the-pot">1.4 Page 4: Describe the spoonful, infer the pot</a></li><li><a href="#page-5-four-stages-of-a-study-and-overfitting">1.5 Page 5: Four stages of a study, and overfitting</a></li><li><a href="#page-6-lucky-studies-and-the-file-drawer">1.6 Page 6: Lucky studies and the file drawer</a></li><li><a href="#page-7-incentives-odds-and-the-bigger-picture">1.7 Page 7: Incentives, odds and the bigger picture</a></li><li><a href="#do-it-in-r">1.8 Do it in R</a></li><li><a href="#summary">1.9 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
