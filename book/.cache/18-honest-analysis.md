@@ -19,6 +19,12 @@ Chapter 17 covered bias in the data. Now the bias in us, the analysts, and how t
 :::
 
 
+::: {.qproblem}
+**How do we report the program's effect on willingness honestly, so readers can trust it?**
+:::
+
+
+
 
 ## Page 1: The garden of forking paths
 
@@ -52,6 +58,11 @@ $$P(\text{at least one false alarm}) = 1 - (1 - \alpha)^k$$
 :::
 
 
+
+::: {.qback}
+We picked willingness and stigma as outcomes **before** looking, so we didn't wander the garden of forking paths.
+:::
+
 ::: {.qnext}
 Many paths raise false alarms. Next: watch it happen with fake data.
 :::
@@ -80,6 +91,11 @@ An experiment: give every student a **random** "group" by coin flip, so groups t
 The fix: **adjust** for the number of tests with `p.adjust()` (Holm or BH, Chapter 10). After adjusting, the smallest p-value here is 0.75: nothing survives.
 :::
 
+
+
+::: {.qback}
+If we had tested 20 outcomes and reported only the winners, we'd mislead readers.
+:::
 
 ::: {.qnext}
 Fishing finds flukes. Next: so does peeking.
@@ -112,6 +128,11 @@ The false-alarm rate jumps from 5% to about **23%**.
 :::
 
 
+
+::: {.qback}
+We fixed the sample size in advance; no peeking.
+:::
+
 ::: {.qnext}
 Now you know the traps. Next: habits that keep you honest.
 :::
@@ -138,6 +159,11 @@ Now you know the traps. Next: habits that keep you honest.
 **The replication crisis:** when big teams repeated famous psychology findings, many didn't come out the same, and the effects were usually smaller. These habits are the field's response.
 :::
 
+
+
+::: {.qback}
+We'd pre-register the plan, label anything extra as exploratory and share the code.
+:::
 
 ::: {.qnext}
 Honest analysis needs honest reporting. Next: numbers and graphs.
@@ -178,6 +204,11 @@ The cut-off axis makes a 0.6-point gap look enormous. Show the full scale and th
 :::
 
 
+
+::: {.qback}
+We'll show the full 1–7 scale with error bars, and give absolute numbers.
+:::
+
 ::: {.qnext}
 Last page: significant isn't the same as important.
 :::
@@ -204,6 +235,11 @@ With 20,000 students per group, willingness of 4.50 vs 4.53 is "significant" (*p
 Compare "The program was significant (*p* < .001)," which tells the reader almost nothing.
 :::
 
+
+
+::: {.qsolved}
+**Problem solved — the honest sentence:** "Students in CRMHL schools reported more willingness to seek help than students in control schools (about 0.6 points higher on a 1–7 scale, 95% CI (confidence interval) 0.4 to 0.8; *d* = 0.47), a pre-registered primary outcome."
+:::
 
 ::: {.qnext}
 Next chapter: many tests rely on formulas with assumptions. Chapter 19 replaces formulas with computer power.

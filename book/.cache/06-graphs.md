@@ -10,6 +10,11 @@ A good graph shows in two seconds what a table of numbers hides. The first rule 
 Chapter 5 summarized data with numbers. Now we draw it, because pictures reveal what numbers hide.
 :::
 
+::: {.qproblem}
+Show the school board, **in pictures**, whether students in CRMHL schools differ from students in control schools. Each page picks the right graph for one part of that story.
+:::
+
+
 
 ## Page 1: The grammar of graphics
 
@@ -44,6 +49,11 @@ Pick the graph from your variables:
 **The `+` goes at the end of a line**, never at the start of the next one. Load the package first: `library(ggplot2)`.
 :::
 
+
+
+::: {.qback}
+Every graph we make will name the data, decide what goes on each axis, and pick a geom.
+:::
 
 ::: {.qnext}
 Every graph has the same recipe. Next: the first graph for one number, the histogram.
@@ -91,6 +101,11 @@ $$\text{number of bins} \approx \frac{\max - \min}{\text{bin width}}$$
 Describe it in words: **center** (around 8 hours), **spread** (mostly 6 to 10), **shape** (roughly symmetric, one peak) and **unusual values** (a few under 5).
 :::
 
+
+
+::: {.qback}
+A histogram shows what sleep looks like for everyone, before we compare groups.
+:::
 
 ::: {.qnext}
 Histograms show one group's shape. Next: box plots compare groups side by side.
@@ -150,6 +165,11 @@ $$\text{whiskers reach } Q_1 - 1.5 \times IQR \text{ and } Q_3 + 1.5 \times IQR$
 :::
 
 
+
+::: {.qback}
+A box plot with dots compares stigma in CRMHL and control schools: CRMHL sits lower.
+:::
+
 ::: {.qnext}
 Box plots are for numbers. Next: bar charts for categories.
 :::
@@ -201,6 +221,11 @@ ggplot(subset(survey, !is.na(sought_help)), aes(x = condition, fill = factor(sou
 **Bars start at zero**, always. And sort the bars by size when the categories have no natural order.
 :::
 
+
+
+::: {.qback}
+A bar chart of percentages shows more CRMHL students sought help.
+:::
 
 ::: {.qnext}
 One variable at a time so far. Next: two numbers together in a scatterplot.
@@ -256,6 +281,11 @@ Warning: Removed 65 rows containing missing values
 :::
 
 
+
+::: {.qback}
+A scatterplot shows students with more stigma tend to be less willing, the reason the program targets stigma.
+:::
+
 ::: {.qnext}
 Next: show change over time, and split graphs by group with colors and facets.
 :::
@@ -292,6 +322,11 @@ ggplot(long, aes(x = time, y = stigma, colour = condition, group = condition)) +
 :::
 
 
+
+::: {.qback}
+A line plot shows CRMHL stigma dropping after the program while control barely moves.
+:::
+
 ::: {.qnext}
 You can draw anything now. Next: how graphs can mislead, so you don't.
 :::
@@ -319,6 +354,11 @@ Also watch for: **cherry-picked time ranges**, **two y-axes** (any two lines can
 :::
 
 
+
+::: {.qback}
+We'll keep every axis honest (bars start at 0) so the board isn't misled about the size of the gap.
+:::
+
 ::: {.qnext}
 Last page: make your graph easy to read, then save it.
 :::
@@ -345,6 +385,11 @@ PNG works for documents and slides; PDF or SVG stays sharp at any size.
 **Quick look without ggplot:** base R's `hist(x)`, `boxplot(y ~ group)` and `plot(x, y)` are fine for checking data while you work.
 :::
 
+
+
+::: {.qsolved}
+**Problem solved:** four honest, labeled graphs tell the board the story: CRMHL students have lower stigma (box plot), more of them sought help (bar chart), stigma goes with less willingness (scatterplot), and the drop appeared after the program (line plot). Saved with `ggsave()`, they're ready for the slides.
+:::
 
 ::: {.qnext}
 Next chapter: graphs often reveal messy data. Chapter 7 shows how to clean it, step by step.

@@ -23,6 +23,12 @@ Chapter 11 tested categories. Back to numbers: Chapter 12 covers the three t-tes
 :::
 
 
+::: {.qproblem}
+**Did the program change students?** We'll check three ways, each with the right t-test: compare to a benchmark, compare the same students before and after, and compare CRMHL with control.
+:::
+
+
+
 
 ## Page 1: Pick the right t-test
 
@@ -56,6 +62,11 @@ Ask one question about your design, and it tells you which test to use:
 All three compute the same thing: *t* (the t-test value) = difference ÷ standard error of that difference. They differ only in **which** difference, and **how** its noise is measured.
 :::
 
+
+
+::: {.qback}
+Our three checks: sleep vs a 9-hour benchmark (one-sample), knowledge before vs after (paired), willingness in CRMHL vs control (independent).
+:::
 
 ::: {.qnext}
 You can pick the test. Next: the simplest one, one group vs a fixed number.
@@ -112,6 +123,11 @@ $$t = \frac{\bar{x} - \mu_0}{s / \sqrt{n}}, \qquad df = n - 1$$
 **Why t and not z?** A z-test assumes you **know** the population's spread, which almost never happens. You estimate it from your sample, and the t distribution adds a little extra width for that guesswork, at **any** sample size.
 :::
 
+
+
+::: {.qback}
+First, a baseline fact about our students: they sleep less than the recommended 9 hours.
+:::
 
 ::: {.qnext}
 One group done. Next: the same people measured twice.
@@ -170,6 +186,11 @@ $$t = \frac{\bar{d}}{s_d / \sqrt{n}}, \qquad d_i = \text{after}_i - \text{before
 **Why pairing is powerful:** big differences **between** students (some just know more) cancel out, leaving only the change. Less noise, clearer signal.
 :::
 
+
+
+::: {.qback}
+Knowledge rose about 1.4 questions from before to after the program.
+:::
 
 ::: {.qnext}
 Same people done. Next: two separate groups.
@@ -230,6 +251,11 @@ R printed *t* (the t-test value) = −5.45 with a **minus** sign. That's only be
 :::
 
 
+
+::: {.qback}
+CRMHL students were 0.59 points more willing to seek help than control students.
+:::
+
 ::: {.qnext}
 We know the groups differ. Next: by how much?
 :::
@@ -269,6 +295,11 @@ Notice how much the curves **overlap**: plenty of control students are more will
 :::
 
 
+
+::: {.qback}
+That willingness gap is Cohen's *d* = 0.47: small-to-medium.
+:::
+
 ::: {.qnext}
 Size and significance are covered. Next: check that the test's assumptions hold.
 :::
@@ -301,6 +332,11 @@ Size and significance are covered. Next: check that the test's assumptions hold.
 **Careful with normality tests** (like Shapiro–Wilk): with big samples they flag tiny, harmless differences; with small samples they miss real problems. Trust the plot.
 :::
 
+
+
+::: {.qback}
+With hundreds of students per group, the t-tests are trustworthy even if the scores aren't perfectly normal.
+:::
 
 ::: {.qnext}
 Last page: what to do when they don't.
@@ -346,6 +382,11 @@ Counselor visits are **very** skewed: most students had 0, a few had 15 or more.
 > Counselor visits did not differ significantly between control (*Mdn* = 0) and CRMHL schools (*Mdn* = 0), Wilcoxon rank-sum *W* = 43,969.5, *p* = .595.
 :::
 
+
+
+::: {.qsolved}
+**Problem solved:** students sleep less than recommended (a baseline, not a program effect); knowledge rose after the program; and CRMHL students were more willing to seek help than control students (*d* = 0.47). Counselor visits didn't clearly differ.
+:::
 
 ::: {.qnext}
 Next chapter: t-tests compare two groups. Chapter 13's ANOVA compares three or more.

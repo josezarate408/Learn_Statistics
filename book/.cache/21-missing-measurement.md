@@ -23,6 +23,12 @@ Chapter 20 modeled the structure. Now the data's flaws: missing answers and impe
 :::
 
 
+::: {.qproblem}
+**Can we trust the program effect, given that some students skipped questions and stigma is measured with an imperfect scale?**
+:::
+
+
+
 
 ## Page 1: How much is missing?
 
@@ -41,6 +47,11 @@ Count the holes in every variable:
 Only **89%** of students have every answer. Dropping everyone with any hole ("complete-case analysis") would throw away 11% of the sample, and maybe not a random 11%.
 :::
 
+
+
+::: {.qback}
+65 students skipped the willingness question; only 89% have every answer.
+:::
 
 ::: {.qnext}
 Some answers are missing. Next: why does it matter why?
@@ -73,6 +84,11 @@ Think of a teacher collecting homework:
 :::
 
 
+
+::: {.qback}
+Missing data are only fixable if the reason is something we measured.
+:::
+
 ::: {.qnext}
 The reason matters. Next: who is missing here?
 :::
@@ -97,6 +113,11 @@ Compare the students who skipped the willingness question with those who answere
 Students who skipped had **less family support**. So the missingness isn't pure chance, but it's linked to something we **measured**, which points toward **MAR**: fixable, if we use family support when filling the holes.
 :::
 
+
+
+::: {.qback}
+Skippers had less family support, which we measured, so the missingness looks fixable (MAR).
+:::
 
 ::: {.qnext}
 We know who. Next: the tempting fixes to avoid.
@@ -126,6 +147,11 @@ The class looks full, but everyone looks more alike: the SD drops from 1.295 to 
 **Also avoid:** carrying the last observation forward (assumes nothing changed) and **silently** dropping cases without reporting how many and who.
 :::
 
+
+
+::: {.qback}
+Filling holes with the average would make our results look more certain than they are.
+:::
 
 ::: {.qnext}
 Mean imputation fails. Next: multiple imputation works.
@@ -191,6 +217,11 @@ $$\bar{Q} = \frac{1}{m}\sum Q_j, \qquad T = \bar{W} + \left(1 + \frac{1}{m}\righ
 :::
 
 
+
+::: {.qback}
+After multiple imputation, the program effect on willingness is 0.63: essentially the same.
+:::
+
 ::: {.qnext}
 Missing data handled. Next: is the measure itself consistent?
 :::
@@ -244,6 +275,11 @@ $$\alpha = \frac{k}{k - 1}\left(1 - \frac{\sum s^2_{\text{item}}}{s^2_{\text{tot
 :::
 
 
+
+::: {.qback}
+The stigma scale is consistent: Cronbach's α = 0.82.
+:::
+
 ::: {.qnext}
 Consistent, but is it right? Next: validity.
 :::
@@ -273,6 +309,11 @@ Kinds of evidence that a stigma scale is **valid**:
 - **Cross-cultural invariance**: does the scale mean the same thing in different groups? Essential for culturally relevant research.
 :::
 
+
+
+::: {.qback}
+Stigma relates to willingness as theory predicts, and barely to sleep.
+:::
 
 ::: {.qnext}
 Next: model the hidden thing the items measure, with factor analysis.
@@ -324,6 +365,11 @@ $$\text{item} = \lambda \times \text{factor} + e, \qquad \text{variance explaine
 > A one-factor confirmatory factor analysis fit the four stigma items well, CFI = 1.000, TLI = 1.006, RMSEA = 0.000, SRMR = 0.004, with standardized loadings from .71 to .76.
 :::
 
+
+
+::: {.qback}
+One stigma factor fits the four items very well.
+:::
 
 ::: {.qnext}
 Last page: put measurement and paths together in SEM.
@@ -397,6 +443,11 @@ indirect indirect  0.387 0.066   0.00    0.258    0.516
 So part of why CRMHL students were more willing to seek help is that the program **lowered their stigma**. The direct path (c) is the program working through other routes. `missing = "fiml"` let the model use every answer students gave.
 :::
 
+
+
+::: {.qsolved}
+**Problem solved:** yes. The program effect survives handling missing data properly, the stigma scale is reliable and valid, and the SEM shows *how* it works: part of the program's effect on willingness travels through lower stigma (indirect effect = 0.39).
+:::
 
 ::: {.qnext}
 Next chapter: everything so far was frequentist. Chapter 22 shows the Bayesian way to answer the same questions.

@@ -26,6 +26,12 @@ Chapter 13 hinted that ANOVA is regression in disguise. Now we learn regression 
 :::
 
 
+::: {.qproblem}
+**How much does stigma predict willingness to seek help, and does the program still matter once we account for stigma and family support?**
+:::
+
+
+
 
 ## Page 1: Two variables that move together
 
@@ -59,6 +65,11 @@ $$r = \frac{\sum z_x z_y}{n - 1}, \qquad z_x = \frac{x - \bar{x}}{s_x}, \quad z_
 Correlation says *how tightly* they move together. Regression goes further: it says *how much* willingness changes for each point of stigma, and lets you **predict**.
 :::
 
+
+
+::: {.qback}
+The scatterplot shows a downhill cloud: *r* (the correlation) = −0.44.
+:::
 
 ::: {.qnext}
 The two move together. Next: draw the best line through them.
@@ -99,6 +110,11 @@ $$e_i = y_i - \hat{y}_i, \qquad \text{least squares makes } \sum e_i^2 \text{ as
 **Why square them?** So misses above and below the line don't cancel out, and big misses count extra.
 :::
 
+
+
+::: {.qback}
+The least-squares line is our best single description of how willingness changes with stigma.
+:::
 
 ::: {.qnext}
 We have the line. Next: read what its slope means, one point at a time.
@@ -143,6 +159,11 @@ Meet **Maria** (stigma 2), **Jay** (3) and **Sam** (4). Each extra point of stig
 **Careful:** "predicted" = the line's best guess for a typical student. "Goes with" ≠ "causes": stigma might not *cause* lower willingness.
 :::
 
+
+
+::: {.qback}
+Each 1-point increase in stigma goes with 0.79 points lower predicted willingness.
+:::
 
 ::: {.qnext}
 The slope tells the change. Next: the intercept, and using the line to predict.
@@ -191,6 +212,11 @@ stigma_post   -0.793      0.071 -11.239        0
 Real students scatter around that prediction. A prediction is a typical value, not a promise for one person. Page 8 shows how wide the scatter is.
 :::
 
+
+
+::: {.qback}
+A student with stigma 2.5 is predicted at 4.88.
+:::
 
 ::: {.qnext}
 One predictor so far. Next: add more and compare like with like.
@@ -258,6 +284,11 @@ conditionCRMHL    0.294      0.104   2.820    0.005
 :::
 
 
+
+::: {.qback}
+Holding family support and condition constant, the stigma slope is −0.72, and CRMHL adds 0.29 points.
+:::
+
 ::: {.qnext}
 Several predictors. Next: a routine to read every coefficient.
 :::
@@ -286,6 +317,11 @@ Think of a **price per item**. Apples at $0.50 each: 1 more apple adds $0.50, ev
 **Comparing predictors?** Their units differ, so standardize them first (**β**, Chapter 7's z-scores). A β is the change in SDs of the outcome per SD of the predictor.
 :::
 
+
+
+::: {.qback}
+Every coefficient reads the same way: 1 more unit adds the coefficient to predicted willingness.
+:::
 
 ::: {.qnext}
 Coefficients read. Next: how good is the line overall?
@@ -336,6 +372,11 @@ Is that more than luck? The **F-test** at the bottom of `summary()` asks whether
 :::
 
 
+
+::: {.qback}
+Stigma alone explains 19% of the differences in willingness; all three predictors explain 21%.
+:::
+
 ::: {.qnext}
 Last page: check the line's assumptions.
 :::
@@ -373,6 +414,11 @@ Also watch for **influential points** (one student pulling the line; check Cook'
 **Two kinds of interval:** a **confidence interval** is for the *average* willingness of students with stigma 3 (narrow). A **prediction interval** is for *one* student (much wider, because individuals scatter).
 :::
 
+
+
+::: {.qsolved}
+**Problem solved:** stigma is a strong predictor (each point goes with about 0.72 points less willingness, holding the others constant), and the program still adds about 0.29 points. The residuals look like a shapeless band, so the straight-line model is reasonable.
+:::
 
 ::: {.qnext}
 Next chapter: regression handles one factor at a time well. Chapter 15 asks what happens when two factors interact.

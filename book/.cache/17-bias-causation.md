@@ -15,8 +15,15 @@ Chapters 10–16 found relationships. Now the big question: when does a relation
 |---|---|
 | *t* (t value) | the number a t-test produces: the difference divided by its noise (standard error). The farther from 0 (in either direction), the stronger the evidence. |
 | SE (standard error) | how much an estimate would wobble from sample to sample: the 'noise' in signal ÷ noise. |
+| CI (confidence interval) | a range of believable values for the true effect, usually 95%. |
 | *r* (correlation) | how strongly two numbers move together, from −1 to +1. |
 :::
+
+
+::: {.qproblem}
+**Can we say the CRMHL program *caused* lower stigma, rather than just going along with it?**
+:::
+
 
 
 
@@ -41,6 +48,11 @@ When X and Y go together, any of these could be true:
 **Statistics can rule out chance.** The other stories need **design** and **thinking**.
 :::
 
+
+
+::: {.qback}
+Lower stigma in CRMHL schools could come from the program, from different students, from chance, or from how we collected data.
+:::
 
 ::: {.qnext}
 Many stories fit one correlation. Next: the most common culprit, confounding.
@@ -81,6 +93,11 @@ Compare tutored with untutored students and tutoring **looks** like it adds poin
 :::
 
 
+
+::: {.qback}
+If more motivated schools had chosen CRMHL, motivation could fake an effect. Did schools choose?
+:::
+
 ::: {.qnext}
 Adjusting fixes confounding. Next: draw the causes first to know what to adjust for.
 :::
@@ -107,6 +124,11 @@ Before you choose what to adjust for, draw arrows for what causes what. Three sh
 - **Collider** (caused by both): **never** adjust for it. Doing so creates a fake link (next page).
 :::
 
+
+
+::: {.qback}
+In our diagram, school characteristics could be confounders; knowledge is a mediator (the path the program works through).
+:::
 
 ::: {.qnext}
 One shape, the collider, creates fake links. Next: watch it happen.
@@ -136,6 +158,11 @@ Among admitted students a strong **negative** link appears. To get in with a low
 **Watch for it whenever your sample is selected on an outcome:** admitted, survived, referred, completed the program.
 :::
 
+
+
+::: {.qback}
+If we only analyzed students who finished the program, we'd be selecting on a collider.
+:::
 
 ::: {.qnext}
 Adjusting has limits. Next: randomization, which beats them all.
@@ -178,6 +205,11 @@ $$\text{stigma}_{\text{after}} = b_0 + b_1\,\text{CRMHL} + b_2\,\text{stigma}_{\
 :::
 
 
+
+::: {.qback}
+Schools were **randomly assigned**, which balances every confounder. Adding baseline stigma (ANCOVA) narrows the CI (confidence interval).
+:::
+
 ::: {.qnext}
 Randomization isn't always possible. Next: designs that mimic it.
 :::
@@ -217,6 +249,11 @@ Other designs: **matching / propensity scores** (compare look-alikes), **regress
 :::
 
 
+
+::: {.qback}
+Because we randomized, we don't need difference-in-differences here, but it's the tool if a district adopts CRMHL on its own.
+:::
+
 ::: {.qnext}
 Last page: biases hidden in the data before any analysis.
 :::
@@ -247,6 +284,11 @@ Respondents look less stigmatized than students really are: **non-response bias*
 Also watch for **selection** (who got into the sample), **measurement** (a scale that works differently across cultures), **social desirability** (reporting what sounds good), **data drift** (the world changed) and **regression to the mean** (extreme scorers look "improved" next time).
 :::
 
+
+
+::: {.qsolved}
+**Problem solved:** yes, with care. Random assignment of schools rules out confounding, so the stigma drop of about 0.42 points can be called a causal program effect. We still watch for non-response and social desirability in the survey answers, and we can only generalize to schools like ours.
+:::
 
 ::: {.qnext}
 Next chapter: even with good design, the analyst can fool themselves. Chapter 18 covers honest analysis.

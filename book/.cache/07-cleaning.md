@@ -18,6 +18,12 @@ Chapter 6's graphs often reveal messy data. Here's how to clean it, in the right
 :::
 
 
+::: {.qproblem}
+Turn the messy raw survey file into a clean file that can answer **"does CRMHL lower stigma?"** Every page fixes the next problem in the same file.
+:::
+
+
+
 
 ## Page 1: Cleaning has an order
 
@@ -53,6 +59,11 @@ You can't find duplicate students until their IDs are written the same way, and 
 **Never edit the raw file by hand.** Keep it untouched; do every change in a script that starts from the raw file, so the whole process can be rerun, checked and corrected.
 :::
 
+
+
+::: {.qback}
+We'll clean in order, all in one script, starting from the untouched raw file.
+:::
 
 ::: {.qnext}
 You know the order. Next: the tools you'll use to clean.
@@ -104,6 +115,11 @@ grepl("hrs", c("8 hrs", "7.5"))   # does each entry contain "hrs"?
 **Symbols you'll see:** `<-` store, `$` a column, `[ ]` pick, `==` is equal, `!=` not equal, `&` and, `|` or, `!` not, `%in%` is one of.
 :::
 
+
+
+::: {.qback}
+We'll need text tools: IDs like "ID-007" and sleep like "8 hrs" are coming.
+:::
 
 ::: {.qnext}
 Toolkit ready. Next: steps 1 and 2, import and keep the right people.
@@ -208,6 +224,11 @@ nrow(d)
 :::
 
 
+
+::: {.qback}
+The raw file had test runs, non-consenting students and duplicate IDs. Now only real, consenting students remain, once each.
+:::
+
 ::: {.qnext}
 The right people are in. Next: protect their privacy and tidy their text.
 :::
@@ -268,6 +289,11 @@ table(d$gender, useNA = "ifany")
 :::
 
 
+
+::: {.qback}
+Names are gone, and "girl", "F" and "female" are now one label.
+:::
+
 ::: {.qnext}
 Text is consistent. Next: turn text that should be numbers into numbers.
 :::
@@ -318,6 +344,11 @@ str(d[, c("grade", "sleep", "q12_1")])
 `lapply()` applies `as.numeric` to every column in the list.
 :::
 
+
+
+::: {.qback}
+Sleep is now a number we can average.
+:::
 
 ::: {.qnext}
 Numbers are numbers. Next: catch the codes and values that can't be real.
@@ -373,6 +404,11 @@ d$q12_2[d$q12_2 < 1 | d$q12_2 > 5] <- NA
 
 :::
 
+
+
+::: {.qback}
+−99 codes are now NA, and the student who "slept 71 hours" no longer distorts the averages.
+:::
 
 ::: {.qnext}
 Values are clean. Next: build the scores you'll actually analyze.
@@ -460,6 +496,11 @@ failed_attention         speeders
 :::
 
 
+
+::: {.qback}
+The stigma score now exists: reverse-coded item 3, averaged over at least 3 answered items. Careless responders are flagged.
+:::
+
 ::: {.qnext}
 Variables are built. Next: check everything and save a clean file.
 :::
@@ -502,6 +543,11 @@ write.csv(d, "output/survey_clean.csv", row.names = FALSE)
 :::
 
 
+
+::: {.qback}
+Every rule passed `stopifnot()`, and the clean file is saved next to (not over) the raw one.
+:::
+
 ::: {.qnext}
 Last page: screen the clean data for outliers and missing values.
 :::
@@ -540,6 +586,11 @@ $$z = \frac{x - \bar{x}}{s}, \qquad \text{fences} = Q_1 - 1.5\,IQR \ \text{ and 
 **Missing data:** count it per variable, and check **who** is missing. If students who skipped the post-test had higher stigma before, dropping them biases the results. Dropping incomplete rows adds up fast: 95% complete on each of 6 variables leaves only 74% complete on all six. Chapter 21 shows better options.
 :::
 
+
+
+::: {.qsolved}
+**Problem solved:** the clean file has one row per real student, consistent text, real numbers, honest missing values and a stigma score. Screening shows a few unusual values worth checking but no impossible ones, so the data are ready to compare stigma between CRMHL and control schools.
+:::
 
 ::: {.qnext}
 Next chapter: clean data are ready to analyze, but analysis needs the language of chance. Chapter 8 is probability.

@@ -10,6 +10,11 @@ Time to meet **R**, the free program we'll use for every analysis in this book. 
 Chapter 2 covered how data are collected. Now we learn R, the program that will analyze all of it.
 :::
 
+::: {.qproblem}
+Five students reported their sleep last night: 7, 8, 6, 9 and one who skipped the question. **What's their average, and how many slept at least 8 hours?** We'll answer it in R, one tool at a time.
+:::
+
+
 
 ## Page 1: Your workspace
 
@@ -30,6 +35,11 @@ Install **R** (the engine) and **RStudio** (the dashboard) from posit.co. Open R
 Think of a kitchen: the **script** is your recipe card, the **console** is the stove where cooking happens, the **environment** is your counter of ingredients, and the last pane is the cookbook shelf.
 :::
 
+
+
+::: {.qback}
+We'll type our answer in the console and save the steps in a script.
+:::
 
 ::: {.qnext}
 You know your way around RStudio. Next: type your first commands.
@@ -110,6 +120,11 @@ R couldn't make sense of it. Errors are R saying "I don't understand," not "you 
 :::
 
 
+
+::: {.qback}
+R as a calculator: (7 + 8 + 6 + 9) / 4 = 7.5. It works, but we'd have to retype everything to change one number.
+:::
+
 ::: {.qnext}
 R can calculate, but it forgets the answer. Next: store results so you can reuse them.
 :::
@@ -168,6 +183,11 @@ Store a new value under the same name and the old one is replaced: `sales <- sal
 **Naming rules:** start with a letter, use letters, numbers, `_` or `.`, no spaces. R is **case-sensitive**: `Sales` and `sales` are different boxes. Pick names that say what's inside, like `class_size`.
 :::
 
+
+
+::: {.qback}
+Store the numbers so we can reuse them: `sleep_ana <- 7`, and so on. Better still, put them all in one place (next page).
+:::
 
 ::: {.qnext}
 Variables hold values. Next: functions do things with them.
@@ -233,6 +253,11 @@ round(sqrt(10), 2)
 Stuck? Type `?round` to open its help page, and scroll to the **Examples** at the bottom.
 :::
 
+
+
+::: {.qback}
+`mean()` will compute the average for us, as soon as the numbers are together.
+:::
 
 ::: {.qnext}
 Functions work on one value or many. Next: keep many numbers together in a vector.
@@ -339,6 +364,11 @@ quiz[-1]
 Math on a vector happens to **every value at once**: `quiz / 20 * 100` turns all five scores into percentages in one go.
 :::
 
+
+
+::: {.qback}
+`sleep <- c(7, 8, 6, 9, NA)` puts all five in one vector. `sleep[4]` is the fourth student's 9 hours.
+:::
 
 ::: {.qnext}
 Vectors hold numbers. Next: text, and the TRUE/FALSE answers that let you pick values.
@@ -448,6 +478,11 @@ Read it as "quiz, where quiz is at least 17."
 :::
 
 
+
+::: {.qback}
+`sleep >= 8` marks who slept enough: FALSE TRUE FALSE TRUE NA. `sum(sleep >= 8, na.rm = TRUE)` counts them: 2.
+:::
+
 ::: {.qnext}
 Real data have holes. Next: how R handles missing values.
 :::
@@ -497,6 +532,11 @@ mean(hours, na.rm = TRUE)
 **Always count your NAs** before analyzing. Quietly dropping them can change who's in your data (Chapter 21).
 :::
 
+
+
+::: {.qback}
+`mean(sleep)` gives NA because one student skipped. `mean(sleep, na.rm = TRUE)` gives 7.5.
+:::
 
 ::: {.qnext}
 Last page: what to do when R complains, and how to add new tools.
@@ -564,6 +604,11 @@ Warning: NAs introduced by coercion
 **When you're stuck:** copy the error message into a search engine. Someone has almost always hit it before.
 :::
 
+
+
+::: {.qsolved}
+**Problem solved:** `sleep <- c(7, 8, 6, 9, NA)`, then `mean(sleep, na.rm = TRUE)` = 7.5 hours, and `sum(sleep >= 8, na.rm = TRUE)` = 2 students slept at least 8 hours. If you mistype `mena(sleep)`, R's error tells you exactly what to fix.
+:::
 
 ::: {.qnext}
 Next chapter: typing one line at a time is a start. Chapter 4 turns it into real projects with whole data files.

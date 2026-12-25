@@ -21,6 +21,12 @@ Chapter 14 read one predictor at a time. Now: what if the effect of one factor d
 :::
 
 
+::: {.qproblem}
+**Does the CRMHL program work equally well for first-generation students, and do its effects last over time?** Both are "it depends" questions.
+:::
+
+
+
 
 ## Page 1: Two factors at once
 
@@ -52,6 +58,11 @@ The three questions:
 - **Interaction**: does tutoring's effect **depend on** where students started?
 :::
 
+
+
+::: {.qback}
+Factor 1: condition. Factor 2: generation status. Three questions: does each matter, and does the program's effect depend on generation status?
+:::
 
 ::: {.qnext}
 Two factors, three questions. Next: what an interaction looks like.
@@ -96,6 +107,11 @@ $$y = \mu + \alpha_A + \beta_B + (\alpha\beta)_{AB} + e$$
 :::
 
 
+
+::: {.qback}
+Parallel lines would mean the program helps both groups equally; crossing lines would mean "it depends."
+:::
+
 ::: {.qnext}
 We know the picture. Next: a real two-way ANOVA.
 :::
@@ -125,7 +141,7 @@ The ANOVA table agrees:
 
 - **Condition**: *F*(1, 531) = 29.75, *p* (the p-value) < .001. The program matters.
 - **Family background**: *F* (the F-test value) = 2.99, *p* (the p-value) = .085.
-- **Interaction**: *F* (the F-test value) = 0.52, *p* = .470. No evidence the program works differently for the two groups.
+- **Interaction**: *F* (the F-test value) = 0.52, *p* (the p-value) = .470. No evidence the program works differently for the two groups.
 :::
 
 ::: {.qread}
@@ -172,6 +188,11 @@ $$\eta^2_p = \frac{SS_{\text{effect}}}{SS_{\text{effect}} + SS_{\text{error}}}$$
 :::
 
 
+
+::: {.qback}
+The lines are nearly parallel: no interaction (*p* = 0.47).
+:::
+
 ::: {.qnext}
 Real data done. Next: unequal groups, and what to do after a significant interaction.
 :::
@@ -194,6 +215,11 @@ If the interaction **is** significant, don't stop at main effects. Test **simple
 **Rule:** when lines cross, a main effect can be misleading. "Tutoring helps on average" hides "tutoring helps one group and hurts the other."
 :::
 
+
+
+::: {.qback}
+Our cells have unequal sizes, so we'd use Type II sums of squares; with no interaction, simple-effect follow-ups aren't needed.
+:::
 
 ::: {.qnext}
 Groups were separate people. Next: the same people measured over time.
@@ -232,6 +258,11 @@ First, reshape the data from **wide** (one row per student) to **long** (one row
 **Long format:** one row per measurement. Almost every repeated-measures tool in R wants it.
 :::
 
+
+
+::: {.qback}
+For the time question, we reshape stigma at three time points into long format.
+:::
 
 ::: {.qnext}
 Data in long format. Next: combine groups and time in one design.
@@ -297,6 +328,11 @@ Signif. codes:
 :::
 
 
+
+::: {.qback}
+The condition × time interaction is significant: CRMHL stigma dropped and stayed lower; control didn't change.
+:::
+
 ::: {.qnext}
 Last page: the assumptions and follow-ups for repeated measures.
 :::
@@ -324,6 +360,11 @@ Last page: the assumptions and follow-ups for repeated measures.
 :::
 
 
+
+::: {.qsolved}
+**Problem solved:** the program helped first-generation students just as much as continuing-generation students (no interaction), and its effect on stigma lasted: still lower six months later. The sphericity correction was applied, so the conclusion is trustworthy.
+:::
+
 ::: {.qnext}
 Next chapter: every outcome so far was a score. Chapter 16 handles yes/no outcomes with logistic regression.
 
@@ -331,7 +372,7 @@ Next chapter: every outcome so far was a score. Chapter 16 handles yes/no outcom
 :::
 ::::
 
-<details class="check"><summary>Why does afex print df (degrees of freedom) like 1.86 and 1036.4?</summary><div>It applied the Greenhouse–Geisser correction for sphericity, which shrinks the df.</div></details>
+<details class="check"><summary>Why does afex print df (degrees of freedom) like 1.86 and 1036.4?</summary><div>It applied the Greenhouse–Geisser correction for sphericity, which shrinks the df (degrees of freedom).</div></details>
 
 ## Do it in R
 

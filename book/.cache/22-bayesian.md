@@ -18,6 +18,12 @@ Chapter 21 finished the frequentist toolkit. The final chapter shows another way
 :::
 
 
+::: {.qproblem}
+**How sure can we be that the CRMHL program raises help-seeking, stated as a direct probability?**
+:::
+
+
+
 
 ## Page 1: Updating a belief
 
@@ -54,6 +60,11 @@ works: 0.5 × 0.6 = 0.30; doesn't: 0.5 × 0.2 = 0.10 → **P(works) = 0.30 ÷ 0.
 **With lots of data**, the data swamp your first guess: a whole term of lunches would override "one day in five."
 :::
 
+
+
+::: {.qback}
+We start with a belief about the program and update it with our data.
+:::
 
 ::: {.qnext}
 Belief updates with data. Next: a real example.
@@ -112,6 +123,11 @@ $$\text{prior: Beta}(a, b) \;\longrightarrow\; \text{posterior: Beta}(a + y,\ b 
 :::
 
 
+
+::: {.qback}
+Control students' help-seeking rate: about 25%, with a 95% credible interval.
+:::
+
 ::: {.qnext}
 One group done. Next: compare two groups directly.
 :::
@@ -162,6 +178,11 @@ Now you can say things a p-value can't:
 :::
 
 
+
+::: {.qback}
+The probability that CRMHL students seek help more often is above 99.9%.
+:::
+
 ::: {.qnext}
 Results depend a little on the prior. Next: how to choose one.
 :::
@@ -196,6 +217,11 @@ With only 10 students, the strong prior wins. With 1,000, both would agree.
 **Always** report your prior, justify it, and check whether other reasonable priors change the answer (a **sensitivity analysis**).
 :::
 
+
+
+::: {.qback}
+With hundreds of students, any reasonable prior gives the same answer.
+:::
 
 ::: {.qnext}
 Next: compare whole hypotheses with Bayes factors.
@@ -248,6 +274,11 @@ A Bayes factor below 1 means the data favour the null.
 :::
 
 
+
+::: {.qback}
+The Bayes factor overwhelmingly favours a program effect on stigma.
+:::
+
 ::: {.qnext}
 Last page: Bayesian models in practice, and which approach to use.
 :::
@@ -278,6 +309,11 @@ Check that the chains **converged**: every R-hat close to 1.00.
 **Both are legitimate**, like two maps of the same city. With lots of data and weak priors, they usually tell the same story.
 :::
 
+
+
+::: {.qsolved}
+**Problem solved:** given our data, it's practically certain (above 99.9%) that CRMHL students seek help more often, most likely by about 14 percentage points. That's the same conclusion the frequentist tests reached, stated as a probability.
+:::
 
 ::: {.qnext}
 That's the end of the book. You started with why small schools fool us and finished with two complete toolkits for learning from data. Go back to any page whenever you need it.

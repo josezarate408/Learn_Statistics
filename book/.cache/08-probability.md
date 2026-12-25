@@ -22,6 +22,12 @@ With clean data in hand (Chapter 7), we need the language of chance that every t
 :::
 
 
+::: {.qproblem}
+Pick one student at random from our survey. **How likely is it that they sought help, and how does that chance change once we know more about them?** Each page adds one probability tool.
+:::
+
+
+
 
 ## Page 1: What is a probability?
 
@@ -44,6 +50,11 @@ A **probability** is the share of times something happens **in the long run**, b
 From data, a probability is a proportion: 32% of our students sought help, so the chance a randomly picked student sought help is about 0.32.
 :::
 
+
+
+::: {.qback}
+Overall, 32% sought help: that's the probability for a randomly picked student.
+:::
 
 ::: {.qnext}
 A probability is a long-run share. Next: the three rules for combining probabilities.
@@ -88,6 +99,11 @@ $$P(\text{not } A) = 1 - P(A), \quad P(A \text{ or } B) = P(A) + P(B) - P(A \tex
 **Remember:** "not" subtracts from 1, "or" adds (minus the overlap), "and" multiplies (if independent).
 :::
 
+
+
+::: {.qback}
+The chance a random student did **not** seek help is 1 − 0.32.
+:::
 
 ::: {.qnext}
 'Not, or, and' handle simple events. Next: what changes when you know something already.
@@ -139,6 +155,11 @@ $$P(A \mid B) = \frac{P(A \text{ and } B)}{P(B)}$$
 :::
 
 
+
+::: {.qback}
+Knowing the student's school changes the answer: 39% given CRMHL vs 25% given control.
+:::
+
 ::: {.qnext}
 'Given that' matters. Next: it explains why most positive screens are false alarms.
 :::
@@ -181,6 +202,11 @@ $$P(D \mid +) = \frac{P(+ \mid D)\, P(D)}{P(+ \mid D)\,P(D) + P(+ \mid \text{no 
 :::
 
 
+
+::: {.qback}
+If a school screens students to find those who need help, rare needs mean many false alarms: follow-up matters.
+:::
+
 ::: {.qnext}
 We've counted single events. Next: distributions that count many yeses.
 :::
@@ -219,6 +245,11 @@ The **Poisson distribution** counts events in a stretch of time with no fixed ma
 :::
 
 
+
+::: {.qback}
+Among 10 random students (32% chance each), the binomial distribution says how many to expect to seek help: usually 2 to 4.
+:::
+
 ::: {.qnext}
 Counts are discrete. Next: the normal curve, where probabilities are areas.
 :::
@@ -255,6 +286,11 @@ In R: `pnorm(6, mean = 7.91, sd = 1.19)` = 0.054. The reverse, "what value marks
 **Not bell-shaped?** **Chebyshev's guarantee** still promises at least 75% within 2 SD for **any** shape: a floor, like a used-car warranty.
 :::
 
+
+
+::: {.qback}
+For a number like sleep, chances are areas: about 5% of students sleep under 6 hours.
+:::
 
 ::: {.qnext}
 The normal curve is handy, if data fit it. Next: how to check, and how z-scores help.
@@ -293,6 +329,11 @@ $$z = \frac{x - \mu}{\sigma}, \qquad P(X < x) = \texttt{pnorm(z)}$$
 :::
 
 
+
+::: {.qback}
+Sleep is close to normal, so z-scores and `pnorm()` give trustworthy answers for it.
+:::
+
 ::: {.qnext}
 Last page: the other distributions you'll meet later in the book.
 :::
@@ -320,6 +361,11 @@ Tools you'll open later, one for each job:
 - **beta**: uncertainty about a proportion (Chapter 22). Also **uniform** (every value equally likely) and **exponential** (waiting times).
 :::
 
+
+
+::: {.qsolved}
+**Problem solved:** a random student has about a 32% chance of having sought help, but that rises to 39% if we know they're in a CRMHL school and falls to 25% for a control school. Whether that difference is more than luck is Chapter 10's job.
+:::
 
 ::: {.qnext}
 Next chapter: probability describes one sample's luck. Chapter 9 asks how good a sample's estimate of the truth is.

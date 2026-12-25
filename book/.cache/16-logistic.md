@@ -25,6 +25,12 @@ Chapter 15 finished the models for scores. Now the outcome is yes or no: did the
 :::
 
 
+::: {.qproblem}
+**Does the CRMHL program raise the chance that a student actually seeks help, even after accounting for their stigma and family support?** The outcome is yes or no.
+:::
+
+
+
 
 ## Page 1: Why a straight line fails
 
@@ -47,6 +53,11 @@ A <span class="k-no">straight line</span> (grey) keeps going forever, so it pred
 So logistic regression fits an **S-curve** to the chance of "yes." To do that, it works with **odds**, which is the next page.
 :::
 
+
+
+::: {.qback}
+A yes/no outcome needs a curve that stays between 0% and 100%.
+:::
 
 ::: {.qnext}
 A straight line fails, so we need odds. Next: what odds are.
@@ -101,6 +112,11 @@ Think of a team's **win–loss record**. "Won 25% of games" is the chance. "1 wi
 **Reminder:** odds = chance ÷ (1 − chance). Back again: chance = odds ÷ (1 + odds). **Odds of 1 = even; above 1 = more yeses; below 1 = more nos.**
 :::
 
+
+
+::: {.qback}
+Control students: about 1 yes for every 3 no (odds 0.33).
+:::
 
 ::: {.qnext}
 Chance and odds are two views. Next: why R adds a third, log odds.
@@ -161,6 +177,11 @@ That's why R's `Estimate` column is in log odds. You only need two things from i
 :::
 
 
+
+::: {.qback}
+R models log odds; we'll translate everything back to odds and chances.
+:::
+
 ::: {.qnext}
 Three scales, one student. Next: what 1 point more does on each.
 :::
@@ -220,6 +241,11 @@ On the <span class="k-chance">chance</span> scale, the drops **shrink** as the S
 :::
 
 
+
+::: {.qback}
+Each extra point of baseline stigma lowers the odds by about 26%.
+:::
+
 ::: {.qnext}
 Number predictors done. Next: comparing two groups.
 :::
@@ -275,6 +301,11 @@ family_support 1.10  0.85   1.43
 :::
 
 
+
+::: {.qback}
+CRMHL multiplies the odds by 1.90: 24% vs 37% chance for a typical student.
+:::
+
 ::: {.qnext}
 We have odds ratios. Next: are they real?
 :::
@@ -319,6 +350,11 @@ Here CRMHL ([1.32, 2.74]) and stigma ([0.58, 0.96]) miss 1. Family support ([0.8
 :::
 
 
+
+::: {.qback}
+The CRMHL and stigma odds ratios have CIs that miss 1; family support's doesn't.
+:::
+
 ::: {.qnext}
 Effects are real. Next: check the assumptions.
 :::
@@ -353,6 +389,11 @@ Effects are real. Next: check the assumptions.
 **Not needed:** unlike ordinary regression, logistic regression does **not** assume normal residuals or equal spread.
 :::
 
+
+
+::: {.qback}
+We have plenty of students who sought help for three predictors.
+:::
 
 ::: {.qnext}
 Last page: turn chances into decisions.
@@ -397,6 +438,11 @@ Compare the flags with what really happened. There are four outcomes:
 **Be fair and honest:** test the model on students it wasn't fitted to, and check that its mistakes don't fall more on some groups of students than others.
 :::
 
+
+
+::: {.qsolved}
+**Problem solved:** yes. Holding stigma and family support constant, CRMHL raised a typical student's chance of seeking help from about 24% to 37% (OR (odds ratio) = 1.90, 95% CI (confidence interval) [1.32, 2.74]).
+:::
 
 ::: {.qnext}
 Next chapter: all these models find relationships. Chapter 17 asks when a relationship means one thing causes another.
@@ -621,7 +667,7 @@ Sperandei, S. (2014). Understanding logistic regression analysis. *Biochemia Med
 - **Chance** = yeses out of everyone; **odds** = yeses compared with nos (1 for every 3 = 0.33).
 - R works in **log odds**, where the model is a straight line. Read the `Estimate` sign; use `exp()` to get **odds ratios**.
 - 1 point more **adds** the coefficient to the log odds, which **multiplies** the odds by the OR (odds ratio). OR (odds ratio) > 1 = more likely, < 1 = less likely, 1 = no difference.
-- An OR's CI (confidence interval) that misses 1 means a real effect. Report **predicted chances** so people understand.
+- An OR (odds ratio)'s CI (confidence interval) that misses 1 means a real effect. Report **predicted chances** so people understand.
 - Assumptions: independent cases, straight line in log odds, enough events (10 per predictor), no extreme multicollinearity. No normality needed.
 - To make decisions, pick a **threshold**; weigh **recall** against **precision**; the **AUC** summarizes all thresholds.
 

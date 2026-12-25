@@ -13,11 +13,19 @@ Chapter 8 described chance. Now we use it to ask how close a sample's answer is 
 ::: {.qkey}
 | Word or symbol | In plain words |
 |---|---|
+| t-test | a test that compares means (one group vs a number, or two groups). It gives a *t* value and a p-value. |
+| *t* (t value) | the number a t-test produces: the difference divided by its noise (standard error). The farther from 0 (in either direction), the stronger the evidence. |
 | df (degrees of freedom) | roughly, how much independent information a test has; set by the sample size and the number of groups. You report it in APA. |
 | SE (standard error) | how much an estimate would wobble from sample to sample: the 'noise' in signal ÷ noise. |
 | CI (confidence interval) | a range of believable values for the true effect, usually 95%. |
 | *M* and *SD* | APA's abbreviations for mean and standard deviation. |
 :::
+
+
+::: {.qproblem}
+**How much do middle school students like ours really sleep?** We can't measure everyone, so we'll estimate it from a sample and say how sure we are.
+:::
+
 
 
 
@@ -36,6 +44,11 @@ One sample of 25 gave a mean of 7.87. Another gave 7.99. Another 7.76. Every sam
 **Remember the soup:** each spoonful tastes a little different, but they all cluster around the pot's true taste.
 :::
 
+
+
+::: {.qback}
+One sample of 25 gives one answer; another gives a slightly different one. Which is right?
+:::
 
 ::: {.qnext}
 Every sample tells a different story. Next: pile up those stories and see their shape.
@@ -61,6 +74,11 @@ Take 4,000 samples of 25, compute each mean, and pile them up:
 This pile is the **sampling distribution**: every mean you *could* have gotten. Two things to notice: it's **centered on the truth** (no bias), and it's **much narrower** than individual students (SD 0.23 vs 1.19). Averages are calmer than individuals.
 :::
 
+
+
+::: {.qback}
+The pile of sample means is centered on the truth: our estimate isn't biased, just noisy.
+:::
 
 ::: {.qnext}
 The pile has a spread. Next: measure it with one number, the standard error.
@@ -104,8 +122,13 @@ Bigger samples, smaller error:
 :::
 
 
+
+::: {.qback}
+With all 600 students, the standard error is only 0.048 hours: a very precise estimate.
+:::
+
 ::: {.qnext}
-The SE shrinks with sample size. Next: why the pile is bell-shaped even when data aren't.
+The SE (standard error) shrinks with sample size. Next: why the pile is bell-shaped even when data aren't.
 :::
 ::::
 
@@ -142,6 +165,11 @@ $$s = \sqrt{\frac{\sum (x - \bar{x})^2}{n - 1}}$$
 | $n - 1$ | one less than the sample size | corrects for using $\bar{x}$ instead of the true $\mu$ |
 :::
 
+
+
+::: {.qback}
+Even though some variables are skewed, our average sleep behaves like a bell curve, so the usual formulas work.
+:::
 
 ::: {.qnext}
 Means are bell-shaped. Next: turn that into a range that catches the truth.
@@ -212,6 +240,11 @@ $$\bar{x} \pm t^{*} \times \frac{s}{\sqrt{n}}$$
 :::
 
 
+
+::: {.qback}
+The 95% confidence interval for average sleep is 7.82 to 8.01 hours.
+:::
+
 ::: {.qnext}
 We have intervals. Next: what makes them narrower, and the t distribution for small samples.
 :::
@@ -247,6 +280,11 @@ $$df = n - 1, \qquad t^{*} = \texttt{qt(0.975, df)}$$
 | $t^{*}$ | the 95% multiplier from the t distribution | 2.78 (df 4), 2.05 (df 29), 1.96 (df 999) |
 :::
 
+
+
+::: {.qback}
+With 600 students, *t* (the t-test multiplier) is almost exactly 1.96; with a sample of 5 we'd need a much wider interval.
+:::
 
 ::: {.qnext}
 Means are covered. Next: intervals for percentages, and how many people you need.
@@ -319,6 +357,11 @@ $$n = \frac{z^2 \, p(1 - p)}{E^2}$$
 :::
 
 
+
+::: {.qback}
+The same logic gives a 95% CI (confidence interval) for the share who sought help: 28% to 36%.
+:::
+
 ::: {.qnext}
 Last page: an interval when there's no formula at all.
 :::
@@ -362,6 +405,11 @@ $$95\%\ \text{CI} = [\,2.5\text{th percentile},\ 97.5\text{th percentile}\,] \te
 | 2.5th / 97.5th percentile | cut off the lowest and highest 2.5% | `quantile(results, c(0.025, 0.975))` |
 :::
 
+
+
+::: {.qsolved}
+**Problem solved:** students like ours sleep about 7.91 hours a night, and we're 95% confident the true average is between 7.82 and 8.01 hours, well short of the recommended 9.
+:::
 
 ::: {.qnext}
 Next chapter: an interval says where the truth is likely to be. Chapter 10 asks a yes/no question: is the effect real?

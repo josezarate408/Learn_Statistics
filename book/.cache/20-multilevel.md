@@ -25,6 +25,12 @@ Chapter 19 said to respect the design. Our design has students inside schools, s
 :::
 
 
+::: {.qproblem}
+**Is the program effect on stigma still real once we respect that students sit inside 20 schools?**
+:::
+
+
+
 
 ## Page 1: Data in groups
 
@@ -53,6 +59,11 @@ Every school is entirely one condition. So for the program, we really have **20*
 **Like asking 30 people from one family** whether they like spicy food: you learn a lot about that family, but less about families in general than 30 strangers would tell you.
 :::
 
+
+
+::: {.qback}
+Twenty schools were randomized, not 600 students.
+:::
 
 ::: {.qnext}
 Students are nested. Next: how alike are schoolmates?
@@ -93,8 +104,13 @@ $$ICC = \frac{\tau^2}{\tau^2 + \sigma^2}$$
 :::
 
 
+
+::: {.qback}
+Schoolmates are a little alike: ICC (intraclass correlation) = 0.054.
+:::
+
 ::: {.qnext}
-The ICC is small. Next: why it still matters.
+The ICC (intraclass correlation) is small. Next: why it still matters.
 :::
 ::::
 
@@ -132,6 +148,11 @@ Divide your sample by it to get the **effective sample size**:
 600 clustered students carry about as much information as **233** independent ones.
 :::
 
+
+
+::: {.qback}
+That costs us: our 600 students carry the information of about 233 independent students.
+:::
 
 ::: {.qnext}
 Clustering costs information. Next: the model that accounts for it.
@@ -173,6 +194,11 @@ $$y_{ij} = \gamma_{0} + \gamma_{1}\,\text{CRMHL}_j + u_j + e_{ij}$$
 | $e_{ij}$ | the student's own leftover difference | SD 0.675 |
 :::
 
+
+
+::: {.qback}
+A random intercept for school lets each school start at its own level.
+:::
 
 ::: {.qnext}
 The model is set. Next: compare it with ordinary regression.
@@ -235,6 +261,11 @@ conditionCRMHL   -0.424      0.092  -4.604
 :::
 
 
+
+::: {.qback}
+The program effect barely changes (−0.42), but its standard error grows: *t*(18) = −4.60, still significant.
+:::
+
 ::: {.qnext}
 Uncertainty is honest now. Next: how schools borrow strength from each other.
 :::
@@ -259,6 +290,11 @@ A new restaurant has **3 reviews** averaging 5 stars. Another has **500** averag
 Open circles: each school's raw average. Filled: the model's estimate, pulled toward its condition's average (dashed). The most extreme schools move the most. That's **partial pooling**.
 :::
 
+
+
+::: {.qback}
+The model pulls extreme schools toward their condition's average.
+:::
 
 ::: {.qnext}
 Last page: random slopes and other uses.
@@ -290,6 +326,11 @@ Other uses: **repeated measures** (times nested in people, keeping people with m
 **Centering tip:** split a student's score into "vs my classmates" and "my school vs others." Having more family support than your classmates can matter differently from attending a high-support school.
 :::
 
+
+
+::: {.qsolved}
+**Problem solved:** yes. Even counting schools honestly, CRMHL lowered stigma by about 0.42 points (*p* < .001). Ignoring the schools would have made us overconfident, but not wrong about the direction.
+:::
 
 ::: {.qnext}
 Next chapter: every model assumed complete, accurate data. Chapter 21 deals with missing answers and measurement error.

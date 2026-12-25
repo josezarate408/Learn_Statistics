@@ -29,6 +29,12 @@ Chapter 9 built intervals for the truth. Now we ask the yes/no question every st
 :::
 
 
+::: {.qproblem}
+At the end of the year, CRMHL students' stigma was 0.42 points lower than control students'. **Was that a real program effect, or could luck alone produce a gap that big?**
+:::
+
+
+
 
 ## Page 1: The question, and the courtroom
 
@@ -55,6 +61,11 @@ Hypothesis testing works like a **courtroom**. Start by assuming innocence: the 
 **Remember:** a big p-value doesn't prove innocence (no effect). It means the evidence isn't strong enough to convict.
 :::
 
+
+
+::: {.qback}
+We start by assuming the program did nothing (the null hypothesis) and ask how surprising our gap would be.
+:::
 
 ::: {.qnext}
 We need a way to measure evidence. Next: signal over noise.
@@ -100,6 +111,11 @@ $$t = \frac{\bar{x}_1 - \bar{x}_2}{SE}, \qquad SE = \sqrt{\frac{s_1^2}{n_1} + \f
 **Reminder:** test statistic = signal ÷ noise. Most tests in this book (*t*, *z* (the z-score), *F* (the F-test value), χ² (chi-square)) have this same shape.
 :::
 
+
+
+::: {.qback}
+The gap is 7.2 times its standard error: a strong signal.
+:::
 
 ::: {.qnext}
 A big ratio is strong evidence. Next: how big is 'big'? The p-value answers by shuffling.
@@ -149,6 +165,11 @@ $$p = \frac{\text{number of shuffles with } |\text{gap}| \ge |\text{real gap}|}{
 **The p-value in one sentence:** how often pure luck would match or beat your result, **if nothing were going on**.
 :::
 
+
+
+::: {.qback}
+Shuffling the condition labels never produced a gap as big as ours.
+:::
 
 ::: {.qnext}
 Shuffling shows the idea. Next: the t-test does the same thing with math.
@@ -211,6 +232,11 @@ Read the three key lines:
 :::
 
 
+
+::: {.qback}
+The t-test agrees: *p* (the p-value) is tiny and the 95% CI (0.31 to 0.54) doesn't include 0.
+:::
+
 ::: {.qnext}
 We have a p-value. Next: where do we draw the line?
 :::
@@ -257,6 +283,11 @@ $$\text{reject } H_0 \text{ if } p < \alpha$$
 :::
 
 
+
+::: {.qback}
+*p* (the p-value) is far below our pre-set α of 0.05: statistically significant.
+:::
+
 ::: {.qnext}
 Every line can be crossed by mistake. Next: the two ways to be wrong, and power.
 :::
@@ -301,6 +332,11 @@ Small studies miss real effects, and when they *do* hit significance they tend t
 :::
 
 
+
+::: {.qback}
+With about 280 students per group, our power to detect an effect this size was very high, so a miss was unlikely.
+:::
+
 ::: {.qnext}
 One test has a 5% false-alarm rate. Next: what happens when you run many.
 :::
@@ -338,6 +374,11 @@ The fix is to **adjust** the p-values with `p.adjust()`:
 - **False discovery rate (BH)**: gentler, for exploring many outcomes.
 :::
 
+
+
+::: {.qback}
+If we had also tested 19 other outcomes, we'd adjust; stigma was our one planned outcome.
+:::
 
 ::: {.qnext}
 Last page: a p-value says whether, not how big, and what it doesn't mean.
@@ -387,6 +428,11 @@ And p > 0.05 does **not** prove "no effect."
 A **confidence interval** shows both answers at once: is 0 inside it (the test), and how big the effect could be (the size). Lead with it.
 :::
 
+
+
+::: {.qsolved}
+**Problem solved:** the gap is very unlikely to be luck (*p* < .001), it's medium-sized (Cohen's *d* = 0.61), and the true difference is believably between 0.31 and 0.54 points. The CRMHL program lowered stigma.
+:::
 
 ::: {.qnext}
 Next chapter: the t-test compared means. Chapter 11 asks the same question for categories and counts.

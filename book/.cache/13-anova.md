@@ -23,6 +23,12 @@ Chapter 12 compared two groups. Now we compare three or more with one test: ANOV
 :::
 
 
+::: {.qproblem}
+**Does willingness to seek help differ across four groups: control or CRMHL, crossed with first-generation or continuing-generation?** ANOVA answers it with one test.
+:::
+
+
+
 
 ## Page 1: One question for many groups
 
@@ -45,6 +51,11 @@ You *could* run a t-test for every pair: 3 tests. But every test is a lottery ti
 The <span class="k-no">null hypothesis</span>: every group has the same true mean. The alternative: **at least one** differs. ANOVA won't say which; that comes on Page 6.
 :::
 
+
+
+::: {.qback}
+Four groups means six pairwise t-tests; ANOVA asks one question first.
+:::
 
 ::: {.qnext}
 One question for many groups. Next: how ANOVA splits the spread to answer it.
@@ -91,6 +102,11 @@ $$SS_{\text{between}} = \sum n_g (\bar{x}_g - \bar{x})^2, \qquad SS_{\text{withi
 :::
 
 
+
+::: {.qback}
+Willingness varies **between** our four groups and **within** each group; ANOVA compares the two.
+:::
+
 ::: {.qnext}
 The spread splits in two. Next: compare the parts with the F ratio.
 :::
@@ -133,12 +149,17 @@ It's signal ÷ noise again. If the method didn't matter, both would be about the
 :::
 
 
+
+::: {.qback}
+The F ratio will tell us whether the four group means are farther apart than students within each group are.
+:::
+
 ::: {.qnext}
 The idea works on toy data. Next: a real example.
 :::
 ::::
 
-<details class="check"><summary>An ANOVA gives F = 1.1. What does that suggest?</summary><div>The group means differ about as much as you'd expect from the spread inside the groups: no evidence of a real difference.</div></details>
+<details class="check"><summary>An ANOVA gives F (the F-test value) = 1.1. What does that suggest?</summary><div>The group means differ about as much as you'd expect from the spread inside the groups: no evidence of a real difference.</div></details>
 
 ## Page 4: A real example
 
@@ -190,6 +211,11 @@ Signif. codes:
 :::
 
 
+
+::: {.qback}
+*F*(3, 531) = 11.09, *p* < .001: at least one group differs.
+:::
+
 ::: {.qnext}
 Groups differ. Next: how much do they explain?
 :::
@@ -224,6 +250,11 @@ $$\eta^2 = \frac{SS_{\text{between}}}{SS_{\text{total}}}$$
 So about 6% of why students differ in willingness is about which group they're in; the rest is everything else about them. Rough guide: .01 small, .06 medium, .14 large.
 :::
 
+
+
+::: {.qback}
+The groups explain about 6% of the spread in willingness.
+:::
 
 ::: {.qnext}
 Something differs, but what? Next: find which groups.
@@ -280,6 +311,11 @@ CRMHL, first-gen-control, continuing-gen      1.157     0
 :::
 
 
+
+::: {.qback}
+Tukey's tests show the clear differences are all CRMHL vs control; generation status barely matters.
+:::
+
 ::: {.qnext}
 We found them. Next: check the assumptions.
 :::
@@ -307,6 +343,11 @@ We found them. Next: check the assumptions.
 :::
 
 
+
+::: {.qback}
+The four groups' SDs are similar, so the ANOVA assumptions hold.
+:::
+
 ::: {.qnext}
 Last page: ANOVA turns out to be regression in disguise.
 :::
@@ -329,6 +370,11 @@ With more groups, ANOVA is a regression with **one dummy variable per group** (e
 **Big picture:** t-tests, ANOVA and regression are one family: the **general linear model**. Learn regression and you've learned them all.
 :::
 
+
+
+::: {.qsolved}
+**Problem solved:** willingness differs across the four groups (*F*(3, 531) = 11.09, *p* < .001). The differences come from the program, not from first-generation status: CRMHL students were more willing whether or not they were first-generation.
+:::
 
 ::: {.qnext}
 Next chapter: if ANOVA is regression, let's learn regression itself. Chapter 14 is the heart of the book.

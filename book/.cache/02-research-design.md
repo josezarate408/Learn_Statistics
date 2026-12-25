@@ -10,6 +10,11 @@ Before you analyze data, somebody has to collect it. And here's a hard truth: **
 Chapter 1 showed that numbers can mislead. Good numbers start with good design, so that's where we go now.
 :::
 
+::: {.qproblem}
+Design a study that can fairly answer: **does the CRMHL program reduce students' mental health stigma?** Each page adds one piece of the design.
+:::
+
+
 
 ## Page 1: From an idea to a number
 
@@ -37,6 +42,11 @@ Like checking a child for a fever: you can't see "sick," so you measure **temper
 **Remember:** a study is only as good as the match between the idea and the thing you record.
 :::
 
+
+
+::: {.qback}
+Stigma is a construct. We'll measure it with a four-question survey (1–5), and help-seeking with whether a student actually visited a counselor.
+:::
 
 ::: {.qnext}
 You've turned an idea into a number. Next: what kind of number is it?
@@ -70,6 +80,11 @@ The split you'll use most: **categorical** (labels: summarize with counts and pe
 :::
 
 
+
+::: {.qback}
+Stigma scores (1–5, averaged) are quantitative; condition (CRMHL or control) and sought help (yes/no) are categorical. That decides which analyses we can use later.
+:::
+
 ::: {.qnext}
 Knowing the type tells you what math you can do. Next: is the measure consistent and on target?
 :::
@@ -97,6 +112,11 @@ Knowing the type tells you what math you can do. Next: is the measure consistent
 :::
 
 
+
+::: {.qback}
+We'll check that the four stigma questions agree (reliability) and that the scale relates to help-seeking as expected (validity).
+:::
+
 ::: {.qnext}
 A good measure needs a clear job. Next: which variables are the knobs, and which is the outcome?
 :::
@@ -120,6 +140,11 @@ Think of a shower. The **knobs** are the **predictors**: what you change or look
 "Dependent" makes sense once you hear it: the outcome *depends on* the predictor (or so we think).
 :::
 
+
+
+::: {.qback}
+Condition is the predictor (the knob we turn); stigma after the program is the outcome.
+:::
 
 ::: {.qnext}
 Knobs and outcomes need a fair comparison. Next: how random assignment makes one.
@@ -154,6 +179,11 @@ When random assignment is impossible or unethical (you can't assign students to 
 :::
 
 
+
+::: {.qback}
+We'll randomly assign **schools** to CRMHL or control, so the two groups start out alike in everything except the program.
+:::
+
 ::: {.qnext}
 Even fair comparisons have traps. Next: the threats to watch for, including the sneakiest one.
 :::
@@ -184,6 +214,11 @@ They "improved" by about 9 points, by luck alone.
 **Like a basketball player's career-best 45-point game:** it took skill **plus** luck, so the next game is probably lower. Whenever people are chosen **because** they scored extremely, ask: **compared with what?**
 :::
 
+
+
+::: {.qback}
+We'll measure every student before and after, and compare with control schools, so maturation and regression to the mean affect both groups equally.
+:::
 
 ::: {.qnext}
 We've compared groups fairly. Next: who are we learning about, and how do we choose them?
@@ -224,6 +259,11 @@ Four ways to choose 8 students from 40 (orange = chosen):
 **Even "everyone in my school this year"** is usually a sample: your conclusions aim further, at next year's students or other schools.
 :::
 
+
+
+::: {.qback}
+Our population is middle school students in districts like ours; we'll sample 20 schools and survey 30 students in each.
+:::
 
 ::: {.qnext}
 Last page: two kinds of error, and two kinds of 'random' that do very different jobs.
@@ -268,6 +308,11 @@ Two "randoms" with different jobs. Think of a party:
 The CRMHL trial randomly **assigned** schools (strong causal evidence) but didn't randomly **sample** them, so be careful generalizing.
 :::
 
+
+
+::: {.qsolved}
+**Problem solved:** our design measures stigma with a reliable four-item scale, randomly assigns 20 schools to CRMHL or control, measures students before and after, and is honest about who the results apply to. That's exactly the CRMHL survey we'll analyze for the rest of the book.
+:::
 
 ::: {.qnext}
 Next chapter: you know how data should be collected. Now it's time to meet R, the tool that analyzes it.

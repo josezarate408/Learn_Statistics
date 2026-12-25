@@ -24,6 +24,12 @@ Chapter 4 got the data into R. Now we describe it: the middle, the spread, the s
 :::
 
 
+::: {.qproblem}
+A principal asks: **"In one minute, describe our students' sleep, and tell me whether stigma and willingness to seek help are connected."** Each page adds one line to that one-minute summary.
+:::
+
+
+
 
 ## Page 1: The mean: the balance point
 
@@ -56,6 +62,11 @@ Picture each score as a weight on a seesaw. The mean is where the seesaw **balan
 In R: `mean(quiz)`. Our students averaged **7.91 hours** of sleep: `mean(survey$sleep_hrs)`.
 :::
 
+
+
+::: {.qback}
+Line 1: on average, students sleep 7.91 hours.
+:::
 
 ::: {.qnext}
 The mean is the balance point, but outliers can tip it. Next: the median, which they can't.
@@ -99,6 +110,11 @@ Like average income in a room when a billionaire walks in: the mean jumps, the m
 :::
 
 
+
+::: {.qback}
+Line 2: sleep is roughly symmetric, so mean and median (7.9) agree. For counselor visits, which are very skewed, we'd report the median instead.
+:::
+
 ::: {.qnext}
 We've found the middle. Next: how spread out are the numbers?
 :::
@@ -137,6 +153,11 @@ $$IQR = Q_3 - Q_1$$
 The box runs from the 25th to the 75th **percentile**; the line inside is the median; the whiskers reach the rest (dots beyond are possible outliers). In R: `IQR(survey$sleep_hrs)`.
 :::
 
+
+
+::: {.qback}
+Line 3: the middle half of students sleep between 7.1 and 8.8 hours.
+:::
 
 ::: {.qnext}
 IQR describes the middle half. Next: the standard deviation, the typical distance from the mean.
@@ -183,6 +204,11 @@ In R: `sd(survey$sleep_hrs)` = 1.19 hours. A typical student is about 1.2 hours 
 :::
 
 
+
+::: {.qback}
+Line 4: a typical student is about 1.2 hours from the average (SD = standard deviation).
+:::
+
 ::: {.qnext}
 Center and spread aren't the whole story. Next: the shape of the data.
 :::
@@ -207,6 +233,11 @@ Center and spread aren't the whole story. Next: the shape of the data.
 **Kurtosis** describes how heavy the tails are compared with a bell curve: more extreme values than expected = high kurtosis. Both come from `psych::describe()`.
 :::
 
+
+
+::: {.qback}
+Line 5: sleep has no big skew; visits have a long right tail.
+:::
 
 ::: {.qnext}
 That's a lot of numbers. Next: get them all in one line.
@@ -242,6 +273,11 @@ stigma_post 564 2.65 0.72   2.75 1.0   5 0.04
 Read each row: **n** (how many answered; check it!), the middle (**mean**, **median**), the spread (**sd**, **min**, **max**) and the shape (**skew**). Stigma has fewer than 600 because some students skipped it.
 :::
 
+
+
+::: {.qback}
+`psych::describe()` checks all those numbers at once, including how many students answered.
+:::
 
 ::: {.qnext}
 You can describe one variable. Next: compare values measured on different scales.
@@ -280,6 +316,11 @@ $$z = \frac{x - \bar{x}}{s}$$
 z-scores put different scales on one ruler: a student who's z = +1 in math and z = −0.5 in reading is relatively stronger in math, even if the tests had different point totals. In R: `scale(x)`.
 :::
 
+
+
+::: {.qback}
+A student sleeping 9 hours is 0.92 SDs above average: a bit more than most, not extreme.
+:::
 
 ::: {.qnext}
 z-scores put variables on one ruler. Next: how two variables move together.
@@ -347,9 +388,14 @@ sample estimates:
 :::
 
 ::: {.qnote}
-**Rough guide:** .1 small, .3 medium, .5 large. And always **plot** first: *r* only measures straight-line patterns, and one outlier can change it a lot.
+**Rough guide:** .1 small, .3 medium, .5 large. And always **plot** first: *r* (the correlation) only measures straight-line patterns, and one outlier can change it a lot.
 :::
 
+
+
+::: {.qback}
+Line 6: stigma and willingness are moderately, negatively related: *r* (the correlation) = −0.44.
+:::
 
 ::: {.qnext}
 Last page: a sturdier correlation, and how to handle missing values.
@@ -376,6 +422,11 @@ Last page: a sturdier correlation, and how to handle missing values.
 **Always report n.** If 65 students skipped a question, say so, and think about who they might be (Chapter 21).
 :::
 
+
+
+::: {.qsolved}
+**Problem solved — the one-minute summary:** "Our students sleep about 7.9 hours on average (most between 7.1 and 8.8; a typical student is about 1.2 hours from that). Students with more stigma tend to be less willing to seek help (*r* (the correlation) = −0.44), and a few students account for most counselor visits."
+:::
 
 ::: {.qnext}
 Next chapter: numbers summarize, but a picture shows patterns numbers hide. Chapter 6 is all about graphs.

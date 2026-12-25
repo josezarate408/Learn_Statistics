@@ -23,6 +23,12 @@ Chapter 10 tested means. Many outcomes are categories instead (sought help: yes 
 :::
 
 
+::: {.qproblem}
+Lower stigma is good, but **did the program change what students actually did: did more of them seek help from a counselor?** That's a yes/no outcome, so we work with counts.
+:::
+
+
+
 
 ## Page 1: One proportion against a benchmark
 
@@ -72,6 +78,11 @@ $$z = \frac{\hat{p} - p_0}{SE}, \qquad SE = \sqrt{\frac{p_0(1 - p_0)}{n}}$$
 The error bar (95% CI (confidence interval)) sits entirely above 25%. That's the picture of a significant result.
 :::
 
+
+
+::: {.qback}
+Overall, 31.7% of our students sought help, more than the district's usual 25%.
+:::
 
 ::: {.qnext}
 One group vs a benchmark. Next: two groups' percentages.
@@ -123,6 +134,11 @@ $$z = \frac{\hat{p}_1 - \hat{p}_2}{\sqrt{\bar{p}(1 - \bar{p})\left(\frac{1}{n_1}
 :::
 
 
+
+::: {.qback}
+Splitting by condition: 39% of CRMHL students vs 25% of control students sought help.
+:::
+
 ::: {.qnext}
 Two groups are easy. Next: the χ² (chi-square) idea that handles any number of categories.
 :::
@@ -163,13 +179,18 @@ $$\chi^2 = \sum \frac{(O - E)^2}{E}$$
 :::
 
 ::: {.qstep}
-**Small χ² (chi-square)**: the bag matches the promise. **Big χ²**: it doesn't. The p-value tells you how often luck gives a χ² this big. Here 2.5 is small (*p* = .29), so this bag could easily be a fair one.
+**Small χ² (chi-square)**: the bag matches the promise. **Big χ² (chi-square)**: it doesn't. The p-value tells you how often luck gives a χ² this big. Here 2.5 is small (*p* = .29), so this bag could easily be a fair one.
 :::
 
 ::: {.qnote}
 **Reminder:** χ² = Σ (saw − expected)² ÷ expected. Every χ² test in this chapter uses this one recipe.
 :::
 
+
+
+::: {.qback}
+To test that gap with χ² (chi-square), we compare the counts we saw with the counts we'd expect if the program made no difference.
+:::
 
 ::: {.qnext}
 χ² compares saw vs expected. Next: does a sample match a known mix?
@@ -224,6 +245,11 @@ $$df = k - 1, \qquad E = N \times \text{expected share}$$
 Look at the bars to see **where** the sample differs from the district. The test only says *whether*; the picture says *where*.
 :::
 
+
+
+::: {.qback}
+The same recipe checks whether our sample's language mix matches the district's (so our results aren't from an unusual sample).
+:::
 
 ::: {.qnext}
 That was one variable. Next: are two categorical variables related?
@@ -290,6 +316,11 @@ CRMHL students sought help **more** than expected; control students **less**. Ad
 :::
 
 
+
+::: {.qback}
+The χ² (chi-square) test shows condition and help-seeking are related, *p* < .001.
+:::
+
 ::: {.qnext}
 They're related. Next: which cells drive it?
 :::
@@ -324,6 +355,11 @@ $$\text{residual} = \frac{O - E}{\sqrt{E\,(1 - \text{row share})(1 - \text{colum
 | residual | the miss in standard-error units | beyond ±2 = stands out |
 :::
 
+
+
+::: {.qback}
+The cells that stand out: CRMHL students who sought help (more than expected) and control students who sought help (fewer).
+:::
 
 ::: {.qnext}
 We know where. Next: how strong is the relationship?
@@ -365,8 +401,13 @@ Always pair it with the **percentages** people understand: 39% versus 25% sought
 :::
 
 
+
+::: {.qback}
+Cramér's *V* = 0.15: a real but small relationship.
+:::
+
 ::: {.qnext}
-Last page: when χ² works, and what to use when it doesn't.
+Last page: when χ² (chi-square) works, and what to use when it doesn't.
 :::
 ::::
 
@@ -387,6 +428,11 @@ Last page: when χ² works, and what to use when it doesn't.
 **The same people measured twice** (yes/no before and after) aren't independent groups. Use **McNemar's test**, `mcnemar.test()`.
 :::
 
+
+
+::: {.qsolved}
+**Problem solved:** yes. CRMHL students were more likely to seek help (39% vs 25%), the difference is too big to be chance (χ²(1) = 13.33, *p* < .001), and it's a small-to-modest effect. Every expected count was well above 5, so the χ² (chi-square) test was appropriate.
+:::
 
 ::: {.qnext}
 Next chapter: back to numeric outcomes. Chapter 12 shows the three versions of the t-test.

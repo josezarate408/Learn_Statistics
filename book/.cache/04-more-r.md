@@ -10,6 +10,11 @@ Chapter 3 had you typing one line at a time. Real projects need more: saving you
 Chapter 3 taught single commands. Now we build real projects with whole data files.
 :::
 
+::: {.qproblem}
+**In CRMHL schools, which grade sleeps the most?** Answering it takes the full toolkit: a script, a project, a data file, a data frame and dplyr.
+:::
+
+
 
 ## Page 1: Scripts: write it down
 
@@ -55,6 +60,11 @@ sum(quiz >= 17)   # 2. how many scored 17 or more?
 :::
 
 
+
+::: {.qback}
+Start a script, `sleep_by_grade.R`, with a comment saying what it answers.
+:::
+
 ::: {.qnext}
 Your code is saved. Next: keep every file for a project in one tidy place.
 :::
@@ -84,6 +94,11 @@ Inside a project, use **relative paths** that start from the project folder:
 `read.csv("C:/Users/JZ/Desktop/stuff/school_survey.csv")` only works on one.
 :::
 
+
+
+::: {.qback}
+Keep the script and `data/school_survey.csv` in one project folder, so the path works on any computer.
+:::
 
 ::: {.qnext}
 The files are organized. Next: load the data and look before analyzing.
@@ -157,6 +172,11 @@ summary(survey$sleep_hrs)
 :::
 
 
+
+::: {.qback}
+Load the survey and look: 600 students, with columns for condition, grade and sleep_hrs.
+:::
+
 ::: {.qnext}
 You've looked at the whole table. Next: how to get at any row or column.
 :::
@@ -222,6 +242,11 @@ kids
 :::
 
 
+
+::: {.qback}
+`survey[survey$condition == "CRMHL", ]` keeps only CRMHL students; `$sleep_hrs` gets their sleep.
+:::
+
 ::: {.qnext}
 Columns can be numbers or categories. Next: how R stores categories (factors) and mixed results (lists).
 :::
@@ -274,6 +299,11 @@ result$p.value
 
 :::
 
+
+
+::: {.qback}
+Make condition a factor with control first, so tables and models list the groups in a sensible order.
+:::
 
 ::: {.qnext}
 You can work with one table. Next: dplyr's assembly line for transforming it.
@@ -360,6 +390,11 @@ $$\bar{x}_g = \frac{\sum_{i \in g} x_i}{n_g}$$
 :::
 
 
+
+::: {.qback}
+`survey |> filter(condition == "CRMHL") |> group_by(grade) |> summarise(avg = mean(sleep_hrs)) |> arrange(desc(avg))` answers the question in one pipeline.
+:::
+
 ::: {.qnext}
 Sometimes the table has the wrong shape, or lives in two pieces. Next: reshaping and joining.
 :::
@@ -426,6 +461,11 @@ left_join(kids_sch, schools, by = "school")
 :::
 
 
+
+::: {.qback}
+To add each school's size or counselor, join the school-information table by `school_id`.
+:::
+
 ::: {.qnext}
 Last page: save your work so you, or anyone, can repeat it.
 :::
@@ -474,6 +514,11 @@ set.seed(42); sample(1:10, 3)
 **Reports that update themselves:** Quarto and R Markdown mix writing with code, so numbers in your text update when the data change. A printed photo vs a live webcam.
 :::
 
+
+
+::: {.qsolved}
+**Problem solved:** one dplyr pipeline (filter → group_by → summarise → arrange) lists the grades from most to least sleep. Save the script and set a seed if you simulate anything, so anyone can rerun it and get the same answer.
+:::
 
 ::: {.qnext}
 Next chapter: with data loaded, the first real analysis is describing it. Chapter 5 shows how.

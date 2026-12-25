@@ -10,6 +10,12 @@ Most people who sign up for statistics are dreading it. If that's you, welcome: 
 This is the start of the journey: why statistics exists at all. Each page leads to the next, and each chapter to the next one.
 :::
 
+::: {.qproblem}
+A district newsletter says: "Schools with the CRMHL mental health program have the best help-seeking rates in the state, so every school should adopt it." Should we believe it? We'll test that claim page by page.
+:::
+
+
+
 
 ## Page 1: The small-schools mystery
 
@@ -48,6 +54,12 @@ $$\bar{x} = \frac{\sum x}{n}$$
 :::
 
 
+
+
+::: {.qback}
+If the top-ranked schools are mostly small, their high rates could be luck. Before believing the newsletter, check the size of the schools at **both** the top and the bottom.
+:::
+
 ::: {.qnext}
 Small groups fool us by chance. But our own wishes fool us too: next, how belief bends what we see.
 :::
@@ -70,6 +82,12 @@ Picture a referee who secretly supports one team: every foul by the other side g
 **Remember:** decide how you'll judge the evidence **before** you know which side it helps.
 :::
 
+
+
+
+::: {.qback}
+If we helped design CRMHL, we'll *want* the claim to be true. Decide how we'll judge the evidence before we look.
+:::
 
 ::: {.qnext}
 Fair rules protect us from our biases. Next, a puzzle where even accurate numbers point the wrong way.
@@ -108,6 +126,12 @@ $$\text{rate} = \frac{\text{graduated}}{\text{students}} \times 100, \qquad \tex
 :::
 
 
+
+
+::: {.qback}
+CRMHL schools might simply serve different students (say, more students who already seek help). Compare like with like before comparing totals.
+:::
+
 ::: {.qnext}
 Simpson's paradox shows that numbers need careful reading. Next, the two jobs statistics does with numbers.
 :::
@@ -135,6 +159,12 @@ Tasting soup. Describing the spoonful in your mouth is **descriptive statistics*
 **Remember:** spoonful = **sample**; pot = **population**. Every method in this book is a way of saying how good your guess about the pot is.
 :::
 
+
+
+
+::: {.qback}
+The newsletter **describes** some schools. The claim "every school should adopt it" is an **inference** about schools it didn't measure, so we need to know how good that guess is.
+:::
 
 ::: {.qnext}
 To judge the pot from a spoonful, we need a plan. Next, the four stages every study follows.
@@ -165,6 +195,12 @@ Step 4 catches beginners. A wiggly curve (orange) hugs the 10 students it learne
 :::
 
 
+
+
+::: {.qback}
+A fair answer needs all four stages: a focused question (does CRMHL raise help-seeking?), good data, a model, and a check on new schools.
+:::
+
 ::: {.qnext}
 Even a good plan can be fooled by luck. Next, what happens when only the lucky studies get published.
 :::
@@ -193,6 +229,12 @@ Only about 10% "succeeded," and their average estimate was **0.77**: more than t
 **Like fishing photos online:** thousands fish the same lake, but only people who catch a giant post a picture. Published studies are the photos. This is the **file drawer problem** (publication bias).
 :::
 
+
+
+
+::: {.qback}
+If only the successful CRMHL pilots were reported, the newsletter is showing us the lucky catches. Ask about the studies that didn't get written up.
+:::
 
 ::: {.qnext}
 Luck plus selective publishing distorts results. Last page: incentives, odds and where statistics fits.
@@ -226,6 +268,12 @@ $$\text{odds} = \frac{P}{1 - P}, \qquad P = \frac{\text{odds}}{1 + \text{odds}}$
 **Statistics vs machine learning:** a doctor wants to know **why** you're sick and how sure she can be (statistics); a weather app just wants tomorrow's forecast to be right (machine learning). And statistics is only one part of research: good questions, ethical design and knowing your community matter just as much.
 :::
 
+
+
+
+::: {.qsolved}
+**Problem solved (for now):** we shouldn't believe the newsletter yet. Small schools, a different student mix, wishful thinking and missing studies could each explain it. The rest of this book gives us the tools to test it properly: in our survey, 39% of CRMHL students vs 25% of control students sought help, and later chapters check whether that gap is real.
+:::
 
 ::: {.qnext}
 Next chapter: if bad design can't be rescued by analysis, how do you design a good study? Chapter 2 starts there.

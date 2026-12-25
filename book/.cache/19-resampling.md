@@ -19,6 +19,12 @@ Chapter 18 warned about flexible analyses. Now a sturdy, assumption-light toolki
 :::
 
 
+::: {.qproblem}
+**Is the program's effect solid even if we drop formula assumptions?** We'll recheck it by resampling.
+:::
+
+
+
 
 ## Page 1: The bootstrap: pull yourself up
 
@@ -43,6 +49,11 @@ Compute your statistic (a mean, a median…) on each resample. Do it **thousands
 **"Pulling yourself up by your own bootstraps":** using only the data you have to learn how uncertain your estimate is. It sounds impossible, but it works remarkably well.
 :::
 
+
+
+::: {.qback}
+We'll resample our own students thousands of times to see how much results would wobble.
+:::
 
 ::: {.qnext}
 The bootstrap idea. Next: use it for a median, which has no simple formula.
@@ -91,6 +102,11 @@ $$\text{95\% percentile CI} = \left[\, \theta^{*}_{(2.5\%)},\ \theta^{*}_{(97.5\
 :::
 
 
+
+::: {.qback}
+Warm-up: a CI (confidence interval) for median sleep, which has no simple formula.
+:::
+
 ::: {.qnext}
 One group done. Next: a difference between groups.
 :::
@@ -128,6 +144,11 @@ The 95% bootstrap CI (confidence interval) is [−0.54, −0.31]. It's nowhere n
 > Stigma after the program was lower in CRMHL than in control schools, *M*~diff~ = −0.42, 95% bootstrap CI [−0.54, −0.31], based on 5,000 resamples.
 :::
 
+
+
+::: {.qback}
+The bootstrap CI (confidence interval) for the stigma difference, −0.54 to −0.31, matches the t-test's almost exactly.
+:::
 
 ::: {.qnext}
 The bootstrap shows uncertainty. Next: shuffling labels tests 'no effect.'
@@ -185,6 +206,11 @@ $$p = \frac{\#\{\,|\text{shuffled difference}| \ge |\text{observed difference}|\
 :::
 
 
+
+::: {.qback}
+For counselor visits, a permutation test finds no convincing difference.
+:::
+
 ::: {.qnext}
 Next: a third resampling idea, judging predictions on new people.
 :::
@@ -224,6 +250,11 @@ $$RMSE = \sqrt{\frac{\sum (y - \hat{y})^2}{n}}$$
 :::
 
 
+
+::: {.qback}
+Cross-validation shows our willingness model predicts new students almost as well as old ones.
+:::
+
 ::: {.qnext}
 Last page: what resampling can't fix.
 :::
@@ -250,6 +281,11 @@ Last page: what resampling can't fix.
 **Always report** how many resamples you used: "5,000 bootstrap resamples."
 :::
 
+
+
+::: {.qsolved}
+**Problem solved:** without any formula assumptions, the program's effect on stigma holds up (bootstrap CI (confidence interval) −0.54 to −0.31), the effect on counselor visits doesn't, and our prediction model isn't overfit.
+:::
 
 ::: {.qnext}
 Next chapter: resampling taught us to respect the design. Chapter 20 handles the biggest design issue: students in schools.

@@ -24,6 +24,9 @@
 <div class="qprev">
 <p>Chapter 3 taught single commands. Now we build real projects with whole data files.</p>
 </div>
+<div class="qproblem">
+<p><strong>In CRMHL schools, which grade sleeps the most?</strong> Answering it takes the full toolkit: a script, a project, a data file, a data frame and dplyr.</p>
+</div>
 <h2 id="page-1-scripts-write-it-down"><span class="secno">4.1</span> Page 1: Scripts: write it down<a class="hlink" href="#page-1-scripts-write-it-down" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
@@ -40,6 +43,9 @@
 </div>
 <div class="qnote">
 <p><strong>Rule of thumb:</strong> if you’d need it again, or someone would need to check it, it belongs in a script, not just the console.</p>
+</div>
+<div class="qback">
+<p>Start a script, <code>sleep_by_grade.R</code>, with a comment saying what it answers.</p>
 </div>
 <div class="qnext">
 <p>Your code is saved. Next: keep every file for a project in one tidy place.</p>
@@ -65,6 +71,9 @@ Nothing: it’s a comment for humans.
 <p>Inside a project, use <strong>relative paths</strong> that start from the project folder:</p>
 <p><code>read.csv("data/school_survey.csv")</code> works on any computer.</p>
 <p><code>read.csv("C:/Users/JZ/Desktop/stuff/school_survey.csv")</code> only works on one.</p>
+</div>
+<div class="qback">
+<p>Keep the script and <code>data/school_survey.csv</code> in one project folder, so the path works on any computer.</p>
 </div>
 <div class="qnext">
 <p>The files are organized. Next: load the data and look before analyzing.</p>
@@ -102,6 +111,9 @@ It works on anyone’s computer as long as they open the project; a full path on
 <pre class="output" aria-label="R output"><code>   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
   4.500   7.100   7.900   7.914   8.800  12.000 </code></pre>
 <p><code>head()</code> shows the first rows; <code>str()</code> shows each column’s type; <code>summary()</code> shows the range and any NAs. Do the numbers make sense? Any impossible values?</p>
+</div>
+<div class="qback">
+<p>Load the survey and look: 600 students, with columns for condition, grade and sleep_hrs.</p>
 </div>
 <div class="qnext">
 <p>You’ve looked at the whole table. Next: how to get at any row or column.</p>
@@ -141,6 +153,9 @@ dim() (or nrow() and ncol()).
 2  Ben   6.5  FALSE
 3   Cy   8.0   TRUE</code></pre>
 </div>
+<div class="qback">
+<p><code>survey[survey$condition == "CRMHL", ]</code> keeps only CRMHL students; <code>$sleep_hrs</code> gets their sleep.</p>
+</div>
 <div class="qnext">
 <p>Columns can be numbers or categories. Next: how R stores categories (factors) and mixed results (lists).</p>
 </div>
@@ -169,6 +184,9 @@ control   CRMHL
 <div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">t.test</span>(survey<span class="sc">$</span>sleep_hrs, <span class="at">mu =</span> <span class="dv">8</span>)</span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>result<span class="sc">$</span>p.value</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.07546377</code></pre>
+</div>
+<div class="qback">
+<p>Make condition a factor with control first, so tables and models list the groups in a sensible order.</p>
 </div>
 <div class="qnext">
 <p>You can work with one table. Next: dplyr’s assembly line for transforming it.</p>
@@ -245,6 +263,9 @@ So control is the reference group, and tables and models list the categories in 
 </tbody>
 </table>
 </div>
+<div class="qback">
+<p><code>survey |&gt; filter(condition == "CRMHL") |&gt; group_by(grade) |&gt; summarise(avg = mean(sleep_hrs)) |&gt; arrange(desc(avg))</code> answers the question in one pipeline.</p>
+</div>
 <div class="qnext">
 <p>Sometimes the table has the wrong shape, or lives in two pieces. Next: reshaping and joining.</p>
 </div>
@@ -286,6 +307,9 @@ filter() keeps rows; select() keeps columns.
 <div class="qnote">
 <p><strong>After a join, always check</strong> that the row count didn’t change unexpectedly and count the NAs: unmatched IDs are a common, silent problem.</p>
 </div>
+<div class="qback">
+<p>To add each school’s size or counselor, join the school-information table by <code>school_id</code>.</p>
+</div>
 <div class="qnext">
 <p>Last page: save your work so you, or anyone, can repeat it.</p>
 </div>
@@ -312,6 +336,9 @@ Some IDs appear more than once in the second table, so rows got duplicated.
 </div>
 <div class="qstep">
 <p><strong>Reports that update themselves:</strong> Quarto and R Markdown mix writing with code, so numbers in your text update when the data change. A printed photo vs a live webcam.</p>
+</div>
+<div class="qsolved">
+<p><strong>Problem solved:</strong> one dplyr pipeline (filter → group_by → summarise → arrange) lists the grades from most to least sleep. Save the script and set a seed if you simulate anything, so anyone can rerun it and get the same answer.</p>
 </div>
 <div class="qnext">
 <p>Next chapter: with data loaded, the first real analysis is describing it. Chapter 5 shows how.</p>
