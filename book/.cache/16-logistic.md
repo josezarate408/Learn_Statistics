@@ -303,7 +303,56 @@ Two rules for reading this table:
 **Answer:** CRMHL raises the odds by about 90%; each point of stigma lowers them by about 26%.
 :::
 
-### Predicted probabilities
+## Reading the coefficients, one step at a time
+
+
+
+This is the same routine as Chapter 14's regression, with one extra step. It follows the order of a short online guide (Insufficient, 2025): odds, then log odds, then the coefficients.
+
+**Step 1. Odds.** Odds are the chance something happens divided by the chance it doesn't: $p \div (1 - p)$. Jay (control school, stigma 3, family support 3.5) has a 24% chance of seeking help, so his odds are 0.24 ÷ 0.76 = **0.31**: about 1 yes for every 3.2 no.
+
+**Step 2. Log odds.** The log odds are the natural log of the odds. Jay's are ln(0.31) = **−1.16**. R uses this scale because on it the model is a **straight line**, just like ordinary regression, and it can take any value, positive or negative. That's the outcome unit of every coefficient in `summary()`.
+
+**Step 3. A number predictor: each 1-point increase adds the coefficient to the log odds.** The stigma coefficient is −0.30. Exactly as in Chapter 14, each 1-point increase in stigma **adds** −0.30, holding the other predictors constant. Then exponentiate to get something readable:
+
+| Student (control, family support 3.5) | Stigma | Log odds | Odds | Chance |
+|---|---|---|---|---|
+| Maria | 2 | −0.86 | 0.42 | 30% |
+| Jay | 3 | −1.16 | 0.31 | 24% |
+| Sam | 4 | −1.46 | 0.23 | 19% |
+| **What 1 point does** | | **add −0.30** | **× 0.74** | gets smaller each step |
+
+- **Log odds:** add −0.30 every time, a straight line.
+- **Odds:** $e^{−0.30}$ = 0.74, so each point **multiplies** the odds by 0.74. As a percentage: (0.74 − 1) × 100 = −26%, about 26% lower odds per point.
+- **Chance:** 30% → 24% → 19%. The steps aren't equal (the S-curve flattens near 0), so compare real students instead of quoting "per point."
+
+**Step 4. A group predictor: compare with the reference group.** `conditionCRMHL` = 0.64, compared with control (the reference). Being in a CRMHL school **adds** 0.64 to the log odds; $e^{0.64}$ = 1.90, so the odds are multiplied by 1.90 (90% higher). Ana (CRMHL, stigma 3) has a 37% chance; Leo (control, stigma 3) has 24%.
+
+**Step 5. The sign tells the direction, the same as in regression.** Minus (stigma): less likely. Plus (CRMHL, family support): more likely. On the odds scale, minus becomes an OR below 1 and plus becomes an OR above 1.
+
+::: {.box .meaning}
+Summary for this model:
+
+| Change | Log odds | Odds | Percent |
+|---|---|---|---|
+| +1 point stigma | add −0.30 | × 0.74 | 26% lower odds |
+| +1 point family support | add 0.10 | × 1.10 | 10% higher odds |
+| CRMHL instead of control | add 0.64 | × 1.90 | 90% higher odds |
+:::
+
+::: {.box .analogy}
+Think of the **earthquake (Richter) scale**. Going from 5 to 6 adds just 1 on the scale, but the shaking gets 10 times stronger. Log odds are the scale: each point of stigma **adds** −0.30. Odds are the shaking: each point **multiplies** them by 0.74. Same step, described two ways.
+
+**Remember:** regression: 1 more unit adds the coefficient. Logistic: 1 more unit adds the coefficient to the log odds, which multiplies the odds by exp(coefficient).
+:::
+
+::: {.box .readmore}
+Insufficient. (2025, May 13). *Interpreting logistic regressions coefficients and odds*. Medium. https://medium.com/@insufficient/interpreting-logistic-regressions-coefficients-and-odds-3119f5315d8b
+
+A four-minute read that walks through odds, log odds and the coefficients in the same order as this section, using a "will someone click an ad?" example (an ad clicked 20% of the time has odds of 0.25, one click for every four non-clicks): a coefficient of 0.05 for age means about 5% higher odds per year.
+:::
+
+## Predicted probabilities
 
 Chances are the easiest thing to communicate. Describe a realistic student and ask the model for their chance:
 

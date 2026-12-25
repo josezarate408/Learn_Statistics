@@ -367,6 +367,54 @@ Practice data: five students' hours studied ($x$) and quiz score ($y$): (1, 2), 
 **Answer:** $\beta = 0.77$: one SD more study time predicts 0.77 SD higher scores.
 :::
 
+## Reading the coefficients, one step at a time
+
+```{r steps14, include=FALSE}
+if (!exists("f")) f <- function(x, k = 2) gsub("-", "−", formatC(x, format = "f", digits = k))
+g <- function(x, k = 2) gsub("-", "−", formatC(x, format = "f", digits = k))
+p14 <- function(s, cond = "control", fs = 3.5) predict(fit2, data.frame(stigma_post = s, family_support = fs, condition = cond))
+```
+
+Here's one routine for reading any regression coefficient, using the multiple regression above (willingness to seek help, 1–7, predicted from stigma, family support and condition). Chapter 16 uses the same routine for logistic regression, so learn it once here.
+
+**Step 1. Know the outcome's unit.** Every coefficient is measured in the outcome's units. Here that's **points of willingness** on the 1–7 scale. A coefficient of −0.72 means "0.72 points of willingness."
+
+**Step 2. A number predictor: each 1-point increase adds the coefficient.** The stigma coefficient is `r g(co2["stigma_post"])`. For every 1-point increase in stigma, **add** `r g(co2["stigma_post"])` to predicted willingness, holding family support and condition constant. Adding a negative number means subtracting.
+
+| Student (control, family support 3.5) | Stigma | Predicted willingness | Change |
+|---|---|---|---|
+| Maria | 2 | `r f(p14(2))` | |
+| Jay | 3 | `r f(p14(3))` | `r g(p14(3) - p14(2))` |
+| Sam | 4 | `r f(p14(4))` | `r g(p14(4) - p14(3))` |
+
+The step is the same size every time: it's a straight line. For 2 points more, add the coefficient twice: 2 × `r g(co2["stigma_post"])` = `r g(2 * co2["stigma_post"])`.
+
+**Step 3. A group predictor: compare with the reference group.** `conditionCRMHL` = `r g(co2["conditionCRMHL"])`. Control is the reference group (it isn't listed). So a CRMHL student is predicted `r f(co2["conditionCRMHL"])` points **more** willing than a control student with the same stigma and family support. Ana (CRMHL, stigma 3): `r f(p14(3, "CRMHL"))`. Leo (control, stigma 3): `r f(p14(3))`.
+
+**Step 4. The sign tells the direction.** Plus means the outcome goes up with the predictor; minus means it goes down. Stigma is minus: more stigma, less willingness (that's why Jay is lower than Maria). CRMHL is plus: more willingness than control.
+
+**Step 5. The intercept is the reference student with every number predictor at 0.** Here that's a control student with stigma 0 and family support 0, which can't exist on these scales, so don't interpret it on its own. It just anchors the line.
+
+::: {.box .meaning}
+Summary for this model:
+
+| Change | What happens to predicted willingness |
+|---|---|
+| +1 point stigma | add `r g(co2["stigma_post"])` points (lower) |
+| +1 point family support | add `r g(co2["family_support"])` points (higher) |
+| CRMHL instead of control | add `r g(co2["conditionCRMHL"])` points (higher) |
+:::
+
+::: {.box .analogy}
+A regression coefficient is a **price per item**. If apples cost $0.50 each, 1 more apple adds $0.50 and 2 more add $1.00: the same amount for every apple. A group predictor is a **flat fee**: a CRMHL "ticket" adds `r f(co2["conditionCRMHL"])` points no matter what else is true.
+
+**Remember:** in ordinary regression, 1 more unit **adds** the coefficient, every time.
+:::
+
+::: {.box .plain}
+**Coming up in Chapter 16.** Logistic regression uses the same five steps. The only difference is Step 1: its outcome unit is **log odds**, which nobody can picture. So you do one extra step there, `exp()`, which turns "add the coefficient" into "multiply the odds."
+:::
+
 ## How good is the model?
 
 **$R^2$** is the share of variation explained. **Adjusted $R^2$** shrinks it slightly to penalize adding predictors that don't really help: plain $R^2$ always goes up when you add a predictor, even a useless one.

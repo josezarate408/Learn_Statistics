@@ -225,7 +225,60 @@ Two rules for reading this table:
 **Answer:** CRMHL raises the odds by about 90%; each point of stigma lowers them by about 26%.
 :::
 
-### Predicted probabilities
+## Reading the coefficients, one step at a time
+
+```{r steps16, include=FALSE}
+g <- function(x, k = 2) gsub("-", "−", formatC(x, format = "f", digits = k))
+bb <- coef(fit)
+L16 <- function(s, cond = "control", fs = 3.5) predict(fit, data.frame(stigma_pre = s, family_support = fs, condition = cond))
+```
+
+This is the same routine as Chapter 14's regression, with one extra step. It follows the order of a short online guide (Insufficient, 2025): odds, then log odds, then the coefficients.
+
+**Step 1. Odds.** Odds are the chance something happens divided by the chance it doesn't: $p \div (1 - p)$. Jay (control school, stigma 3, family support 3.5) has a `r round(100 * plogis(L16(3)))`% chance of seeking help, so his odds are `r f(plogis(L16(3)))` ÷ `r f(1 - plogis(L16(3)))` = **`r f(exp(L16(3)))`**: about 1 yes for every `r f(1 / exp(L16(3)), 1)` no.
+
+**Step 2. Log odds.** The log odds are the natural log of the odds. Jay's are ln(`r f(exp(L16(3)))`) = **`r g(L16(3))`**. R uses this scale because on it the model is a **straight line**, just like ordinary regression, and it can take any value, positive or negative. That's the outcome unit of every coefficient in `summary()`.
+
+**Step 3. A number predictor: each 1-point increase adds the coefficient to the log odds.** The stigma coefficient is `r g(bb["stigma_pre"])`. Exactly as in Chapter 14, each 1-point increase in stigma **adds** `r g(bb["stigma_pre"])`, holding the other predictors constant. Then exponentiate to get something readable:
+
+| Student (control, family support 3.5) | Stigma | Log odds | Odds | Chance |
+|---|---|---|---|---|
+| Maria | 2 | `r g(L16(2))` | `r f(exp(L16(2)))` | `r round(100 * plogis(L16(2)))`% |
+| Jay | 3 | `r g(L16(3))` | `r f(exp(L16(3)))` | `r round(100 * plogis(L16(3)))`% |
+| Sam | 4 | `r g(L16(4))` | `r f(exp(L16(4)))` | `r round(100 * plogis(L16(4)))`% |
+| **What 1 point does** | | **add `r g(bb["stigma_pre"])`** | **× `r f(exp(bb["stigma_pre"]))`** | gets smaller each step |
+
+- **Log odds:** add `r g(bb["stigma_pre"])` every time, a straight line.
+- **Odds:** $e^{`r g(bb["stigma_pre"])`}$ = `r f(exp(bb["stigma_pre"]))`, so each point **multiplies** the odds by `r f(exp(bb["stigma_pre"]))`. As a percentage: (`r f(exp(bb["stigma_pre"]))` − 1) × 100 = −`r round(100 * (1 - exp(bb["stigma_pre"])))`%, about `r round(100 * (1 - exp(bb["stigma_pre"])))`% lower odds per point.
+- **Chance:** `r round(100 * plogis(L16(2)))`% → `r round(100 * plogis(L16(3)))`% → `r round(100 * plogis(L16(4)))`%. The steps aren't equal (the S-curve flattens near 0), so compare real students instead of quoting "per point."
+
+**Step 4. A group predictor: compare with the reference group.** `conditionCRMHL` = `r g(bb["conditionCRMHL"])`, compared with control (the reference). Being in a CRMHL school **adds** `r g(bb["conditionCRMHL"])` to the log odds; $e^{`r g(bb["conditionCRMHL"])`}$ = `r f(exp(bb["conditionCRMHL"]))`, so the odds are multiplied by `r f(exp(bb["conditionCRMHL"]))` (`r round(100 * (exp(bb["conditionCRMHL"]) - 1))`% higher). Ana (CRMHL, stigma 3) has a `r round(100 * plogis(L16(3, "CRMHL")))`% chance; Leo (control, stigma 3) has `r round(100 * plogis(L16(3)))`%.
+
+**Step 5. The sign tells the direction, the same as in regression.** Minus (stigma): less likely. Plus (CRMHL, family support): more likely. On the odds scale, minus becomes an OR below 1 and plus becomes an OR above 1.
+
+::: {.box .meaning}
+Summary for this model:
+
+| Change | Log odds | Odds | Percent |
+|---|---|---|---|
+| +1 point stigma | add `r g(bb["stigma_pre"])` | × `r f(exp(bb["stigma_pre"]))` | `r round(100 * (1 - exp(bb["stigma_pre"])))`% lower odds |
+| +1 point family support | add `r g(bb["family_support"])` | × `r f(exp(bb["family_support"]))` | `r round(100 * (exp(bb["family_support"]) - 1))`% higher odds |
+| CRMHL instead of control | add `r g(bb["conditionCRMHL"])` | × `r f(exp(bb["conditionCRMHL"]))` | `r round(100 * (exp(bb["conditionCRMHL"]) - 1))`% higher odds |
+:::
+
+::: {.box .analogy}
+Think of the **earthquake (Richter) scale**. Going from 5 to 6 adds just 1 on the scale, but the shaking gets 10 times stronger. Log odds are the scale: each point of stigma **adds** `r g(bb["stigma_pre"])`. Odds are the shaking: each point **multiplies** them by `r f(exp(bb["stigma_pre"]))`. Same step, described two ways.
+
+**Remember:** regression: 1 more unit adds the coefficient. Logistic: 1 more unit adds the coefficient to the log odds, which multiplies the odds by exp(coefficient).
+:::
+
+::: {.box .readmore}
+Insufficient. (2025, May 13). *Interpreting logistic regressions coefficients and odds*. Medium. https://medium.com/@insufficient/interpreting-logistic-regressions-coefficients-and-odds-3119f5315d8b
+
+A four-minute read that walks through odds, log odds and the coefficients in the same order as this section, using a "will someone click an ad?" example (an ad clicked 20% of the time has odds of 0.25, one click for every four non-clicks): a coefficient of 0.05 for age means about 5% higher odds per year.
+:::
+
+## Predicted probabilities
 
 Chances are the easiest thing to communicate. Describe a realistic student and ask the model for their chance:
 

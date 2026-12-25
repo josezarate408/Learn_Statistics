@@ -280,7 +280,7 @@ Here is how to read the key parts:
 ::: {.box .story}
 
 
-**Meet Maria and Jay.** Maria's stigma score is 2; Jay's is 3, exactly 1 point more. The line predicts Maria's willingness at 5.28 and Jay's at 4.49: Jay is 0.79 points lower. A student with stigma 4 (2 points more than Maria) is predicted at 3.69, which is 1.59 lower: 0.79 for each step.
+**Meet Maria and Jay.** Maria's stigma score is 2; Jay's is 3, exactly 1 point more. The line predicts Maria's willingness at 5.28 and Jay's at 4.49: Jay is 0.79 points lower. A student with stigma 4 (2 points more than Maria) is predicted at 3.69, which is about 1.59 lower: about 0.79 for each step.
 
 **Why is Jay lower if his stigma is higher?** Because the slope is **negative** (-0.79): the two scores move in **opposite** directions. A high stigma score means a student holds more negative beliefs about mental health problems, like thinking that needing help is embarrassing. A student who feels that way is less likely to ask a counselor for help.
 
@@ -448,7 +448,7 @@ Notice the stigma slope changed from -0.79 to -0.72. Part of what looked like a 
 ::: {.box .story}
 
 
-**Maria and Jay again, now in the same school.** Both are in control schools and both report the same family support. Jay still has 1 more point of stigma. Now the model predicts Jay 0.72 points less willing (instead of 0.79), because they're compared like with like.
+**Maria and Jay again, now in the same kind of school.** Both are in control schools and both report the same family support. Jay still has 1 more point of stigma. Now the model predicts Jay 0.72 points less willing (instead of 0.79), because they're compared like with like.
 
 **Now meet Ana and Leo.** They have the **same** stigma and the **same** family support, but Ana's school got the CRMHL program and Leo's didn't. The model predicts Ana 0.29 points **more** willing (the `conditionCRMHL` slope is positive, so CRMHL goes with **higher** willingness).
 
@@ -514,6 +514,50 @@ Practice data: five students' hours studied ($x$) and quiz score ($y$): (1, 2), 
 2. With one predictor, $\beta$ equals $r$ (0.77).
 
 **Answer:** $\beta = 0.77$: one SD more study time predicts 0.77 SD higher scores.
+:::
+
+## Reading the coefficients, one step at a time
+
+
+
+Here's one routine for reading any regression coefficient, using the multiple regression above (willingness to seek help, 1–7, predicted from stigma, family support and condition). Chapter 16 uses the same routine for logistic regression, so learn it once here.
+
+**Step 1. Know the outcome's unit.** Every coefficient is measured in the outcome's units. Here that's **points of willingness** on the 1–7 scale. A coefficient of −0.72 means "0.72 points of willingness."
+
+**Step 2. A number predictor: each 1-point increase adds the coefficient.** The stigma coefficient is −0.72. For every 1-point increase in stigma, **add** −0.72 to predicted willingness, holding family support and condition constant. Adding a negative number means subtracting.
+
+| Student (control, family support 3.5) | Stigma | Predicted willingness | Change |
+|---|---|---|---|
+| Maria | 2 | 5.08 | |
+| Jay | 3 | 4.36 | −0.72 |
+| Sam | 4 | 3.64 | −0.72 |
+
+The step is the same size every time: it's a straight line. For 2 points more, add the coefficient twice: 2 × −0.72 = −1.44.
+
+**Step 3. A group predictor: compare with the reference group.** `conditionCRMHL` = 0.29. Control is the reference group (it isn't listed). So a CRMHL student is predicted 0.29 points **more** willing than a control student with the same stigma and family support. Ana (CRMHL, stigma 3): 4.65. Leo (control, stigma 3): 4.36.
+
+**Step 4. The sign tells the direction.** Plus means the outcome goes up with the predictor; minus means it goes down. Stigma is minus: more stigma, less willingness (that's why Jay is lower than Maria). CRMHL is plus: more willingness than control.
+
+**Step 5. The intercept is the reference student with every number predictor at 0.** Here that's a control student with stigma 0 and family support 0, which can't exist on these scales, so don't interpret it on its own. It just anchors the line.
+
+::: {.box .meaning}
+Summary for this model:
+
+| Change | What happens to predicted willingness |
+|---|---|
+| +1 point stigma | add −0.72 points (lower) |
+| +1 point family support | add 0.09 points (higher) |
+| CRMHL instead of control | add 0.29 points (higher) |
+:::
+
+::: {.box .analogy}
+A regression coefficient is a **price per item**. If apples cost $0.50 each, 1 more apple adds $0.50 and 2 more add $1.00: the same amount for every apple. A group predictor is a **flat fee**: a CRMHL "ticket" adds 0.29 points no matter what else is true.
+
+**Remember:** in ordinary regression, 1 more unit **adds** the coefficient, every time.
+:::
+
+::: {.box .plain}
+**Coming up in Chapter 16.** Logistic regression uses the same five steps. The only difference is Step 1: its outcome unit is **log odds**, which nobody can picture. So you do one extra step there, `exp()`, which turns "add the coefficient" into "multiply the odds."
 :::
 
 ## How good is the model?
