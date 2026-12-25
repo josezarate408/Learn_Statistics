@@ -501,10 +501,27 @@ No: the interval includes 0.
 group   3  1.0708  0.361
       531               </code></pre>
 <p><strong>What we found:</strong> The SDs are similar, and Levene’s p-value is .36: no evidence of unequal spreads.</p>
-<p><strong>If it fails:</strong> Use <strong>Welch’s ANOVA</strong>, <code>oneway.test(help_intent ~ group, data = survey)</code>, and the Games–Howell follow-up instead of Tukey.</p>
+<p><strong>Best practice:</strong> as with t-tests, don’t let Levene’s test decide for you. A simple safeguard is to also run <strong>Welch’s ANOVA</strong>, which doesn’t assume equal spreads, and check the answer is the same:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">oneway.test</span>(help_intent <span class="sc">~</span> group, <span class="at">data =</span> survey)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+    One-way analysis of means (not assuming equal
+    variances)
+
+data:  help_intent and group
+F = 11.256, num df = 3.00, denom df = 282.14,
+p-value = 5.357e-07</code></pre>
+<p>Welch’s F (about 11.3) matches the ordinary F (about 11.1), both with p &lt; .001. Same conclusion.</p>
+<p><strong>If it fails:</strong> Report <strong>Welch’s ANOVA</strong> and use the Games–Howell follow-up instead of Tukey.</p>
 </div>
 <div class="qverdict">
 <p><strong>Verdict:</strong> all ANOVA assumptions hold, apart from the usual school clustering.</p>
+</div>
+<div class="qrefs">
+<p><strong>📚 Where these rules come from</strong></p>
+<ul>
+<li>Zimmerman, D. W. (2004). A note on preliminary tests of equality of variances. <em>British Journal of Mathematical and Statistical Psychology, 57</em>(1), 173–181.</li>
+<li>Lumley, T., Diehr, P., Emerson, S., &amp; Chen, L. (2002). The importance of the normality assumption in large public health data sets. <em>Annual Review of Public Health, 23</em>, 151–169.</li>
+</ul>
 </div>
 </div>
 <!--/ASSUME-->
@@ -551,8 +568,8 @@ F (the F-test value) = 3² = 9.
 </div>
 </details>
 <h2 id="do-it-in-r"><span class="secno">13.9</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
-<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">aov</span>(help_intent <span class="sc">~</span> group, <span class="at">data =</span> survey)</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)</span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">aov</span>(help_intent <span class="sc">~</span> group, <span class="at">data =</span> survey)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>             Df Sum Sq Mean Sq F value   Pr(&gt;F)    
 group         3   52.7  17.583   11.09 4.54e-07 ***
 Residuals   531  842.1   1.586                     
@@ -560,7 +577,7 @@ Residuals   531  842.1   1.586
 Signif. codes:  
 0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
 65 observations deleted due to missingness</code></pre>
-<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">TukeyHSD</span>(fit)</span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">TukeyHSD</span>(fit)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>  Tukey multiple comparisons of means
     95% family-wise confidence level
 
@@ -595,7 +612,7 @@ CRMHL, first-gen-control, continuing-gen      0.0000016
 CRMHL, continuing-gen-control, first-gen      0.0674617
 CRMHL, first-gen-control, first-gen           0.0031193
 CRMHL, first-gen-CRMHL, continuing-gen        0.9052147</code></pre>
-<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">oneway.test</span>(help_intent <span class="sc">~</span> group, <span class="at">data =</span> survey)</span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">oneway.test</span>(help_intent <span class="sc">~</span> group, <span class="at">data =</span> survey)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     One-way analysis of means (not assuming equal
     variances)
@@ -613,7 +630,7 @@ p-value = 5.357e-07</code></pre>
 </div>
 <h2 id="reading-the-output-and-writing-it-in-apa-7"><span class="secno">13.10</span> Reading the output and writing it in APA 7<a class="hlink" href="#reading-the-output-and-writing-it-in-apa-7" aria-label="Link to this section">#</a></h2>
 <h3 id="reading-the-anova-table"><span class="secno">13.10.1</span> Reading the ANOVA table<a class="hlink" href="#reading-the-anova-table" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">aov</span>(help_intent <span class="sc">~</span> group, <span class="at">data =</span> survey))</span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">aov</span>(help_intent <span class="sc">~</span> group, <span class="at">data =</span> survey))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>             Df Sum Sq Mean Sq F value   Pr(&gt;F)    
 group         3   52.7  17.583   11.09 4.54e-07 ***
 Residuals   531  842.1   1.586                     
@@ -679,7 +696,7 @@ Signif. codes:
 </table>
 <p>R doesn’t print η². Compute it from the sums of squares, as earlier in this chapter: between ÷ total.</p>
 <h3 id="reading-tukeys-hsd"><span class="secno">13.10.2</span> Reading Tukey’s HSD<a class="hlink" href="#reading-tukeys-hsd" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">TukeyHSD</span>(<span class="fu">aov</span>(help_intent <span class="sc">~</span> group, <span class="at">data =</span> survey))</span></code></pre></div>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">TukeyHSD</span>(<span class="fu">aov</span>(help_intent <span class="sc">~</span> group, <span class="at">data =</span> survey))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>  Tukey multiple comparisons of means
     95% family-wise confidence level
 

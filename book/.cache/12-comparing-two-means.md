@@ -25,6 +25,7 @@ Chapter 11 tested categories. Back to numbers: Chapter 12 covers the three t-tes
 
 
 
+
 ::: {.qproblem}
 **Did the program change students?** We'll check three ways, each with the right t-test: compare to a benchmark, compare the same students before and after, and compare CRMHL with control.
 :::
@@ -470,9 +471,9 @@ Signif. codes:
 
 
 
-**What we found:** SDs of 1.29 and 1.23, Levene's p-value .098: close enough. And we used **Welch's** t-test anyway, which doesn't need equal spreads.
+**What we found:** SDs of 1.29 and 1.23, Levene's p-value .098: close. But the decision doesn't depend on it: best practice is to use **Welch's** t-test every time, rather than letting Levene's test pick the test.
 
-**If it fails:** Use Welch's t-test (R's default in `t.test()`).
+**If it fails:** Nothing to switch: Welch's t-test is R's default in `t.test()`.
 :::
 
 ::: {.qa}
@@ -493,6 +494,14 @@ Look at the ends of the Q-Q plot or a boxplot.
 
 ::: {.qverdict}
 **Verdict:** the t-tests are trustworthy for sleep, knowledge and willingness. Counselor visits break the normality and outlier assumptions, so they get a rank-based test.
+:::
+
+::: {.qrefs}
+**📚 Where these rules come from**
+
+- Delacre, M., Lakens, D., & Leys, C. (2017). Why psychologists should by default use Welch's *t* (the t-test value)-test instead of Student's *t*-test. *International Review of Social Psychology, 30*(1), 92–101. https://doi.org/10.5334/irsp.82
+- Zimmerman, D. W. (2004). A note on preliminary tests of equality of variances. *British Journal of Mathematical and Statistical Psychology, 57*(1), 173–181.
+- Lumley, T., Diehr, P., Emerson, S., & Chen, L. (2002). The importance of the normality assumption in large public health data sets. *Annual Review of Public Health, 23*, 151–169.
 :::
 :::
 

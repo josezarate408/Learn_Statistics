@@ -1,11 +1,32 @@
 # Assumption cards. mode "after": insert after the block containing anchor.
 # mode "page": replace the body of the page whose heading contains anchor (keeps qsolved/qback/qnext).
 
-def card(title, items, verdict):
+REFS = {
+ "welch": "Delacre, M., Lakens, D., & Leys, C. (2017). Why psychologists should by default use Welch's *t*-test instead of Student's *t*-test. *International Review of Social Psychology, 30*(1), 92–101. https://doi.org/10.5334/irsp.82",
+ "zimm": "Zimmerman, D. W. (2004). A note on preliminary tests of equality of variances. *British Journal of Mathematical and Statistical Psychology, 57*(1), 173–181.",
+ "lumley": "Lumley, T., Diehr, P., Emerson, S., & Chen, L. (2002). The importance of the normality assumption in large public health data sets. *Annual Review of Public Health, 23*, 151–169.",
+ "hc3": "Long, J. S., & Ervin, L. H. (2000). Using heteroscedasticity consistent standard errors in the linear regression model. *The American Statistician, 54*(3), 217–224.",
+ "vif": "O'Brien, R. M. (2007). A caution regarding rules of thumb for variance inflation factors. *Quality & Quantity, 41*(5), 673–690. https://doi.org/10.1007/s11135-006-9018-6",
+ "epv": "van Smeden, M., de Groot, J. A. H., Moons, K. G. M., Collins, G. S., Altman, D. G., Eijkemans, M. J. C., & Reitsma, J. B. (2016). No rationale for 1 variable per 10 events criterion for binary logistic regression analysis. *BMC Medical Research Methodology, 16*, 163. https://doi.org/10.1186/s12874-016-0267-3",
+ "cochran": "Kroonenberg, P. M., & Verbeek, A. (2018). The tale of Cochran's rule: My contingency table has so many expected values smaller than 5, what am I to do? *The American Statistician, 72*(2), 175–183.",
+ "spher": "Blanca, M. J., Arnau, J., García-Castro, F. J., Alarcón, R., & Bono, R. (2023). Repeated measures ANOVA and adjusted *F*-tests when sphericity is violated: Which procedure is best? *Frontiers in Psychology, 14*, 1192453. https://doi.org/10.3389/fpsyg.2023.1192453",
+ "maas": "Maas, C. J. M., & Hox, J. J. (2005). Sufficient sample sizes for multilevel modeling. *Methodology, 1*(3), 86–92. https://doi.org/10.1027/1614-2241.1.3.86",
+ "mcneish": "McNeish, D., & Stapleton, L. M. (2016). Modeling clustered data with very few clusters. *Multivariate Behavioral Research, 51*(4), 495–518. https://doi.org/10.1080/00273171.2016.1167008",
+ "white": "White, I. R., Royston, P., & Wood, A. M. (2011). Multiple imputation using chained equations: Issues and guidance for practice. *Statistics in Medicine, 30*(4), 377–399.",
+ "rhem": "Rhemtulla, M., Brosseau-Liard, P. É., & Savalei, V. (2012). When can categorical variables be treated as continuous? A comparison of robust continuous and categorical SEM estimation methods under suboptimal conditions. *Psychological Methods, 17*(3), 354–373.",
+ "hu": "Hu, L., & Bentler, P. M. (1999). Cutoff criteria for fit indexes in covariance structure analysis: Conventional criteria versus new alternatives. *Structural Equation Modeling, 6*(1), 1–55.",
+ "kenny": "Kenny, D. A., Kaniskan, B., & McCoach, D. B. (2015). The performance of RMSEA in models with small degrees of freedom. *Sociological Methods & Research, 44*(3), 486–507. https://doi.org/10.1177/0049124114543236",
+ "wambs": "Depaoli, S., & van de Schoot, R. (2017). Improving transparency and replication in Bayesian statistics: The WAMBS-checklist. *Psychological Methods, 22*(2), 240–261. https://doi.org/10.1037/met0000065",
+}
+
+def card(title, items, verdict, refs=()):
     out = ["::: {.qassume}", f"**{title}**", ""]
     for it in items:
         out += ["::: {.qa}", it.strip(), ":::", ""]
-    out += ["::: {.qverdict}", "**Verdict:** " + verdict.strip(), ":::", ":::"]
+    out += ["::: {.qverdict}", "**Verdict:** " + verdict.strip(), ":::"]
+    if refs:
+        out += ["", "::: {.qrefs}", "**📚 Where these rules come from**", ""] + ["- " + REFS[r] for r in refs] + [":::"]
+    out += [":::"]
     return "\n".join(out)
 
 def A(name, what, why, check, result, fail):
@@ -123,7 +144,7 @@ A("Roughly normal scores in each group",
 ggplot(dd, aes(sample = stigma_post)) + stat_qq(alpha = 0.3) +
   stat_qq_line(colour = "red") + facet_wrap(~condition)
 ```""",
-  "The dots hug the line in both groups, and each group has about 280 students. Normality is fine.",
+  "The dots hug the line in both groups, and each group has about 280 students. Normality is fine. (**Best practice:** judge normality with a plot, not a normality test like Shapiro–Wilk, which flags tiny harmless bumps in big samples and misses real problems in small ones.)",
   "With small, skewed groups, use the rank-based **Wilcoxon test** (Chapter 12)."),
 A("Equal spreads (homogeneity of variance)",
   "The two groups have about the same spread (SD, standard deviation). When spreads differ, statisticians call it **heteroscedasticity** (\"unequal scatter\").",
@@ -134,15 +155,15 @@ A("Equal spreads (homogeneity of variance)",
 tapply(dd$stigma_post, dd$condition, sd)
 car::leveneTest(stigma_post ~ condition, data = dd)
 ```""",
-  "SDs of 0.69 and 0.69, and Levene's p-value is .81 (no evidence of different spreads).",
-  "Use **Welch's t-test**, which doesn't assume equal spreads. R's `t.test()` already uses Welch by default, so you're protected either way."),
+  "SDs of 0.69 and 0.69, and Levene's p-value is .81 (no evidence of different spreads). R's `leveneTest()` centers on the median by default (the Brown–Forsythe version), which is the more robust choice.\n\n**Best practice:** don't use Levene's test to *choose* between Student's and Welch's t-test. Research shows that two-step routine itself distorts the p-value. Use **Welch's t-test every time**: it handles unequal spreads and loses almost nothing when spreads are equal.",
+  "Nothing to switch: R's `t.test()` already runs Welch's t-test by default."),
 A("No extreme outliers",
   "No student is wildly far from the rest of their group.",
   "Averages are pulled by extreme values, like one billionaire raising a town's average income.",
   "Look at the Q-Q plot's ends or a boxplot (Chapter 6).",
   "Stigma runs from 1 to 5, so no score can be extreme.",
   "Check for typos; if the values are real, use a rank-based test."),
-], "the t-test is appropriate. Only independence is bent (school clustering), which Chapter 20 handles."))]
+], "the t-test is appropriate. Only independence is bent (school clustering), which Chapter 20 handles.", ("welch", "zimm", "lumley")))]
 
 # ---------------- Ch11 chi-square (replace page 8)
 W["11"] = [("page", "Page 8: Check the assumptions", card("✅ Check the assumptions: chi-square and proportion tests", [
@@ -153,7 +174,7 @@ A("Independence: each student counts once, in one cell",
   "Each student is counted once. School clustering makes the p-value a bit optimistic.",
   "Use a multilevel logistic model (Chapters 16 and 20)."),
 A("Big enough expected counts",
-  "If nothing were going on, every cell would be **expected** to hold at least **5** students.",
+  "If nothing were going on, how many students would each cell be **expected** to hold? The classic guide (Cochran's rule): **no more than 20% of cells below 5, and none below 1**. Many textbooks simplify this to \"every cell at least 5,\" which is stricter than needed.",
   "The chi-square p-value is an approximation that only works with decent counts. It's like a kitchen scale that's fine for cups of flour but not for a pinch of salt.",
   """Ask R for the expected counts:
 
@@ -162,14 +183,14 @@ tab <- table(survey$condition, survey$sought_help)
 round(chisq.test(tab, correct = FALSE)$expected, 1)
 ```""",
   "Every expected count is far above 5 (the smallest is close to 90).",
-  "Use **Fisher's exact test**, `fisher.test(tab)`, which works with any counts."),
+  "Use **Fisher's exact test**, `fisher.test(tab)`, which works with any counts, or combine small categories when that makes sense."),
 A("Separate groups, not the same people twice",
   "The groups being compared are different students.",
   "Yes/no answers from the **same** students before and after are linked, so the test would count the same people twice.",
   "Check the design: are the rows different people?",
   "Yes: CRMHL and control students are different people.",
   "For before/after yes-no data, use **McNemar's test**, `mcnemar.test()`."),
-], "the chi-square test is appropriate; only school clustering bends independence."))]
+], "the chi-square test is appropriate; only school clustering bends independence.", ("cochran",)))]
 
 # ---------------- Ch12 t-tests (replace page 6)
 W["12"] = [("page", "Page 6: Check the assumptions", card("✅ Check the assumptions: the three t-tests", [
@@ -196,15 +217,15 @@ A("Equal spreads (only for the independent t-test)",
 tapply(survey$help_intent, survey$condition, sd, na.rm = TRUE)
 car::leveneTest(help_intent ~ condition, data = survey)
 ```""",
-  "SDs of 1.29 and 1.23, Levene's p-value .098: close enough. And we used **Welch's** t-test anyway, which doesn't need equal spreads.",
-  "Use Welch's t-test (R's default in `t.test()`)."),
+  "SDs of 1.29 and 1.23, Levene's p-value .098: close. But the decision doesn't depend on it: best practice is to use **Welch's** t-test every time, rather than letting Levene's test pick the test.",
+  "Nothing to switch: Welch's t-test is R's default in `t.test()`."),
 A("No extreme outliers",
   "No value is wildly far from the rest.",
   "Averages get dragged by extreme values.",
   "Look at the ends of the Q-Q plot or a boxplot.",
   "Fine for sleep, knowledge and willingness. Counselor visits have a long tail of high values.",
   "Rank-based tests (next page)."),
-], "the t-tests are trustworthy for sleep, knowledge and willingness. Counselor visits break the normality and outlier assumptions, so they get a rank-based test.")
+], "the t-tests are trustworthy for sleep, knowledge and willingness. Counselor visits break the normality and outlier assumptions, so they get a rank-based test.", ("welch", "zimm", "lumley"))
  + "\n\n::: {.qnote}\n**Careful with normality tests** (like Shapiro–Wilk): with big samples they flag tiny, harmless differences; with small samples they miss real problems. Trust the plot.\n:::")]
 
 # ---------------- Ch13 ANOVA (replace page 7)
@@ -231,9 +252,9 @@ A("Equal spreads in every group (homogeneity of variance)",
 tapply(survey$help_intent, survey$group, sd, na.rm = TRUE)
 car::leveneTest(help_intent ~ group, data = survey)
 ```""",
-  "The SDs are similar, and Levene's p-value is .36: no evidence of unequal spreads.",
-  "Use **Welch's ANOVA**, `oneway.test(help_intent ~ group, data = survey)`, and the Games–Howell follow-up instead of Tukey."),
-], "all ANOVA assumptions hold, apart from the usual school clustering."))]
+  "The SDs are similar, and Levene's p-value is .36: no evidence of unequal spreads.\n\n**Best practice:** as with t-tests, don't let Levene's test decide for you. A simple safeguard is to also run **Welch's ANOVA**, which doesn't assume equal spreads, and check the answer is the same:\n\n```{r a13d, comment=\"\"}\noneway.test(help_intent ~ group, data = survey)\n```\n\nWelch's F (about 11.3) matches the ordinary F (about 11.1), both with p < .001. Same conclusion.",
+  "Report **Welch's ANOVA** and use the Games–Howell follow-up instead of Tukey."),
+], "all ANOVA assumptions hold, apart from the usual school clustering.", ("zimm", "lumley")))]
 
 # ---------------- Ch14 regression (replace page 8)
 W["14"] = [("page", "Page 8: Check the assumptions", card("✅ Check the assumptions: linear regression (LINE + 2)", [
@@ -264,7 +285,7 @@ A("N — Normal residuals",
 ggplot(data.frame(r = resid(fit2)), aes(sample = r)) +
   stat_qq(alpha = 0.3) + stat_qq_line(colour = "red")
 ```""",
-  "Close to the line, with 535 students.",
+  "Close to the line, with 535 students. With samples this big, normality hardly matters for the p-values.",
   "Use robust standard errors or a bootstrap (Chapter 19)."),
 A("E — Equal spread (homoscedasticity)",
   "The residuals have the same spread at every predicted value. The opposite, **heteroscedasticity**, looks like a **funnel** in the residual plot: narrow on one side, wide on the other.",
@@ -274,8 +295,8 @@ A("E — Equal spread (homoscedasticity)",
 ```{r a14d, comment=""}
 lmtest::bptest(fit2)
 ```""",
-  "A shapeless band, and the Breusch–Pagan p-value is .76: no evidence of heteroscedasticity.",
-  "Use **robust (heteroscedasticity-consistent) standard errors**: `lmtest::coeftest(fit2, vcov = sandwich::vcovHC(fit2))`."),
+  "A shapeless band, and the Breusch–Pagan p-value is .76: no evidence of heteroscedasticity. (`bptest()` uses the \"studentized\" version by default, which still works when residuals aren't normal.)",
+  "Use **robust (heteroscedasticity-consistent) standard errors**, the **HC3** type recommended by research: `lmtest::coeftest(fit2, vcov = sandwich::vcovHC(fit2, type = \"HC3\"))`. Here they barely change anything (the program's p-value stays about .006), another sign that spreads are fine."),
 A("No multicollinearity",
   "The predictors aren't near-copies of each other.",
   "If two predictors carry the same information, the model can't tell which one deserves credit, so their slopes become unstable. Like two people pushing a car together: you can't tell who did the work.",
@@ -285,19 +306,23 @@ A("No multicollinearity",
 car::vif(fit2)
 ```""",
   "All VIFs are about 1.0–1.1: the predictors are nearly unrelated.",
-  "Drop or combine the overlapping predictors."),
+  "Don't drop a predictor just because its VIF passes a cut-off. A high VIF only means that slope is less precise (wider confidence interval). Drop or combine predictors only if they truly measure the same thing."),
 A("No overly influential students",
   "No single student pulls the line much by themselves.",
   "One unusual student can tilt the whole line, like one heavy kid on a seesaw.",
-  """**Cook's distance** measures each student's pull. Values above 1 deserve a look.
+  """**Cook's distance** measures each student's pull. Two common guides: above **1** is clearly influential; above **4/n** (here about 0.007) is worth a look. The best check is to refit without the flagged students and see if anything changes:
 
 ```{r a14f, comment=""}
 max(cooks.distance(fit2))
+big <- cooks.distance(fit2) > 4 / nrow(d)
+sum(big)                                       # students flagged
+round(cbind(all = coef(fit2),
+            without = coef(update(fit2, data = d[!big, ]))), 2)
 ```""",
-  "The biggest Cook's distance is about 0.02, far below 1.",
+  "The biggest Cook's distance is about 0.02, far below 1. The 21 students above 4/n don't change the story: the slopes barely move.",
   "Check the student's data for errors, and report results with and without them."),
-], "every regression assumption holds. Only the usual school clustering bends independence.")
- + "\n\n::: {.qnote}\n**Two kinds of interval:** a **confidence interval** is for the *average* willingness of students with stigma 3 (narrow). A **prediction interval** is for *one* student (much wider, because individuals scatter).\n:::")]
+], "every regression assumption holds. Only the usual school clustering bends independence.", ("hc3", "vif", "lumley"))
+ + "\n\n::: {.qnote}\n**Shortcut:** `performance::check_model(fit2)` draws all of these diagnostic plots at once.\n:::\n\n::: {.qnote}\n**Two kinds of interval:** a **confidence interval** is for the *average* willingness of students with stigma 3 (narrow). A **prediction interval** is for *one* student (much wider, because individuals scatter).\n:::")]
 
 # ---------------- Ch15 factorial + repeated measures (replace page 7)
 W["15"] = [("page", "Page 7: Assumptions and follow-ups", card("✅ Check the assumptions: factorial and repeated-measures ANOVA", [
@@ -336,15 +361,15 @@ table(survey$condition, survey$fg)
 A("Sphericity (repeated measures only)",
   "With three or more time points, the changes between every pair of times (before→after, after→6 months, before→6 months) have similar spreads.",
   "If some changes are much more variable than others, the F-test acts as if it had more information than it does, and raises false alarms. Like a ruler whose markings are evenly spaced on one end and stretched on the other.",
-  """**Mauchly's test** checks it (p below .05 = sphericity broken):
+  """**Mauchly's test** is the classic check, but research shows it's unreliable: it flags harmless departures in big samples, misses real ones in small samples, and breaks down when data aren't normal. Best practice is to look at **epsilon (ε)**, which measures *how much* sphericity is violated (1 = perfect; lower = worse), and apply the correction routinely:
 
 ```{r a15e, comment=""}
 summary(rm_fit)$sphericity.tests
 summary(rm_fit)$pval.adjustments[, c("GG eps", "Pr(>F[GG])")]
 ```""",
-  "**Broken!** Mauchly's test is clearly significant. So we use the **Greenhouse–Geisser** correction (\"GG eps\" of about 0.64 shrinks the degrees of freedom). Even after the correction, both the time effect and the condition × time interaction stay clearly significant.",
-  "Report the Greenhouse–Geisser-corrected results (afex does this automatically), or use a multilevel model, which doesn't assume sphericity."),
-], "the two-way ANOVA's assumptions hold. Sphericity failed for the repeated-measures ANOVA, so we report the corrected results, and the conclusion still stands.")
+  "**Broken!** The Greenhouse–Geisser epsilon is about 0.64, far below 1, and Mauchly's test agrees. The **Greenhouse–Geisser** correction shrinks the degrees of freedom by that epsilon. Even after the correction, both the time effect and the condition × time interaction stay clearly significant.",
+  "Report the Greenhouse–Geisser-corrected results (afex does this automatically), or use a multilevel model for the repeated measures, which doesn't assume sphericity."),
+], "the two-way ANOVA's assumptions hold. Sphericity failed for the repeated-measures ANOVA, so we report the corrected results, and the conclusion still stands.", ("spher", "lumley"))
  + "\n\n::: {.qstep}\n**Follow-ups**: compare time points **within each condition**, with a correction for several tests: `pairs(emmeans(rm_fit, ~ time | condition), adjust = \"holm\")`.\n:::")]
 
 # ---------------- Ch16 logistic (replace page 7)
@@ -371,10 +396,10 @@ bt <- glm(sought_help ~ condition + stigma_pre + family_support + s_bend + f_ben
           family = binomial, data = db)
 round(coef(summary(bt))[c("s_bend", "f_bend"), ], 3)
 ```""",
-  "Neither bend term is significant (p-values .77 and .73), so the straight-line assumption holds.",
+  "Neither bend term is significant (p-values .77 and .73), so the straight-line assumption holds. Two cautions: Box–Tidwell only works with positive values (ours start at 1 and 1.3), and it can miss small bends. A more flexible check is to fit a curve (a spline) and compare.",
   "Add a curve term or split the predictor into groups."),
 A("Enough yes and no cases",
-  "Rule of thumb: at least **10 of the rarer outcome per predictor**.",
+  "A popular rule of thumb: at least **10 of the rarer outcome per predictor** (\"events per variable\"). Treat it as a rough guide only: simulation research found weak support for the exact number 10, and total sample size and separation (a predictor that perfectly splits yes from no) matter too.",
   "Too few events and the odds ratios become huge and unstable, like judging a basketball player from three shots.",
   "Count the rarer outcome (above): it's the 1s.",
   "179 students sought help, for 3 predictors: about 60 per predictor.",
@@ -395,7 +420,7 @@ max(cooks.distance(fit))
 ```""",
   "The biggest Cook's distance is about 0.01, far below 1.",
   "Check for data errors; report results with and without the student."),
-], "logistic regression's assumptions hold. **Not needed here:** unlike ordinary regression, logistic regression does **not** assume normal residuals or equal spread (homoscedasticity)."))]
+], "logistic regression's assumptions hold. **Not needed here:** unlike ordinary regression, logistic regression does **not** assume normal residuals or equal spread (homoscedasticity).", ("epv", "vif")))]
 
 # ---------------- Ch17 ANCOVA
 W["17"] = [("after", "Why ANCOVA here?", card("✅ Check the assumptions: ANCOVA", [
@@ -431,7 +456,7 @@ A("Equal spread of residuals (homoscedasticity)",
 lmtest::bptest(m2)
 ```""",
   "Breusch–Pagan p-value .88: no evidence of heteroscedasticity.",
-  "Use robust standard errors."),
+  "Use HC3 robust standard errors: `lmtest::coeftest(m2, vcov = sandwich::vcovHC(m2, type = \"HC3\"))`."),
 ind("a17d"),
 A("Roughly normal residuals",
   "The residuals pile up in a rough bell shape.",
@@ -439,7 +464,7 @@ A("Roughly normal residuals",
   "Q-Q plot of `resid(m2)`, as in Chapter 14.",
   "Close to the line.",
   "Use a bootstrap."),
-], "all ANCOVA assumptions hold, apart from the usual school clustering."))]
+], "all ANCOVA assumptions hold, apart from the usual school clustering.", ("hc3", "lumley")))]
 
 # ---------------- Ch19 resampling
 W["19"] = [("after", "Why the bootstrap here?", card("✅ Check the assumptions: bootstrap and permutation tests", [
@@ -505,14 +530,18 @@ car::leveneTest(resid(m) ~ factor(m@frame$school_id))
   "No evidence that spreads differ by school (p-value above .05).",
   "Model the spread by school (`nlme::lme` with `weights =`)."),
 A("Enough schools",
-  "There are enough groups to estimate how much schools differ. Rough guide: at least about 20.",
-  "With only a handful of schools, the between-school spread (and so the program's uncertainty) is poorly estimated, like judging a league from three teams.",
-  """```{r a20d, comment=""}
+  "There are enough groups (schools) for the model to learn how much schools differ.",
+  "With few schools, the program effect itself is still estimated fine, but the school-to-school spread and its standard error tend to be underestimated, so p-values can be too small. Simulations suggest around 50 groups for accurate school-level variances. It's like judging a whole league from a handful of teams.",
+  """With few schools, best practice is REML estimation (lmer's default) plus the **Kenward–Roger** small-sample correction for the degrees of freedom:
+
+```{r a20d, comment=""}
 length(unique(survey$school_id))
+m_kr <- lmerTest::lmer(stigma_post ~ condition + (1 | school_id), data = survey)
+round(summary(m_kr, ddf = "Kenward-Roger")$coefficients, 4)
 ```""",
-  "20 schools: just enough. That's why lmerTest uses only about 18 degrees of freedom for the program effect: the real sample size for it is the schools.",
-  "Use small-sample corrections (Kenward–Roger) or a Bayesian model."),
-], "the multilevel model's assumptions hold, and it fixes the independence problem that the earlier chapters only flagged."))]
+  "Only 20 schools, so we use the correction. It gives about 18 degrees of freedom for the program effect (the real sample size for it is the schools, not the 600 students), and the effect is still clearly significant (p-value about .0002).",
+  "With very few schools (under about 10), consider a fixed-effects model or a Bayesian multilevel model."),
+], "the multilevel model's assumptions hold, and it fixes the independence problem that the earlier chapters only flagged. With only 20 schools, the Kenward–Roger correction keeps the p-value honest.", ("maas", "mcneish")))]
 
 # ---------------- Ch21
 W["21"] = [
@@ -535,38 +564,46 @@ A("A good imputation model",
   "It includes condition, family support, stigma before and after, knowledge and first-gen status.",
   "Add the missing predictors to the imputation model."),
 A("Enough imputations",
-  "Enough completed datasets to capture the uncertainty.",
-  "Too few imputations give results that change each time you run them.",
-  "Check `m =` in `mice()`.",
-  "20 imputations: plenty for about 5% missing data.",
-  "Increase `m`."),
-], "multiple imputation is appropriate, under the (untestable but plausible) MAR assumption.")),
+  "Enough completed datasets that the results don't change when you rerun.",
+  "Too few imputations give p-values and confidence intervals that wobble from run to run. A widely used rule: the number of imputations should be at least the **percentage of students with any missing value**.",
+  """```{r a21e, comment=""}
+round(mean(!complete.cases(vars)) * 100, 1)   # % of students with a gap
+```""",
+  "About 11% of students have at least one gap, so we need at least 11 imputations. We used 20.",
+  "Increase `m` in `mice()`."),
+], "multiple imputation is appropriate, under the (untestable but plausible) MAR assumption.", ("white",))),
 ("after", "Why confirmatory factor analysis (CFA) here?", card("✅ Check the assumptions: CFA", [
 A("The model fits the data",
   "One hidden \"stigma\" factor explains why the four items go together.",
   "If the items actually measure two different things, forcing one factor gives a misleading score.",
-  """**Fit indices** compare the model with the data. Good fit: CFI (comparative fit index) ≥ .95, RMSEA (root mean square error of approximation) ≤ .06, SRMR (standardized root mean square residual) ≤ .08.
+  """**Fit indices** compare the model with the data. Common guides: CFI (comparative fit index) ≥ .95, SRMR (standardized root mean square residual) ≤ .08, RMSEA (root mean square error of approximation) ≤ .06. These are guides, not pass/fail laws.
 
 ```{r a21b, comment=""}
-round(fitMeasures(cfa_fit, c("cfi", "rmsea", "srmr")), 3)
+round(fitMeasures(cfa_fit, c("df", "cfi", "rmsea", "srmr")), 3)
 ```""",
-  "CFI 1.00, RMSEA 0.00, SRMR .004: excellent fit for one factor.",
+  "CFI 1.00 and SRMR .004: excellent fit for one factor. One caution: with only 4 items, the model has just 2 degrees of freedom, and research shows RMSEA is unreliable with so few, so we lean on CFI and SRMR.",
   "Try a two-factor model, or drop items that don't fit."),
 A("Items treated as continuous",
   "The default estimator treats the 1–5 answers as continuous numbers.",
   "With few answer options or lopsided answers, treating them as continuous can distort the loadings.",
-  """```{r a21c, comment=""}
+  """Research suggests 5 or more answer options can usually be treated as continuous, **if** answers aren't very lopsided. Ours have few 5s, so a good habit is a **sensitivity check**: refit treating the items as ordered categories and compare the loadings.
+
+```{r a21c, comment=""}
 table(survey$stig1)
+cfa_ord <- cfa("stigma =~ stig1 + stig2 + stig3 + stig4",
+               data = survey, ordered = TRUE)
+round(cbind(continuous = standardizedSolution(cfa_fit)$est.std[1:4],
+            ordered    = standardizedSolution(cfa_ord)$est.std[1:4]), 2)
 ```""",
-  "Five options, all used (though few 5s). Treating them as continuous is acceptable.",
-  "Declare the items as ordered: `cfa(..., ordered = TRUE)`."),
+  "Loadings of about .71–.76 treated as continuous and .75–.80 treated as ordered: the same story (all four items strongly reflect stigma). Treating them as continuous is fine.",
+  "Report the ordered-category model (`ordered = TRUE`)."),
 A("Enough students and independence",
   "A rough guide is at least 200 people; each person answers independently.",
   "Small samples give unstable loadings and fit indices.",
   "Count the complete answers.",
   "About 550 students: plenty. (Schools again bend independence slightly.)",
   "Collect more data; use a multilevel CFA for clustering."),
-], "the one-factor stigma measure is well supported.")),
+], "the one-factor stigma measure is well supported.", ("hu", "kenny", "rhem"))),
 ("after", "Why SEM here?", card("✅ Check the assumptions: SEM and mediation", [
 A("The right order of causes",
   "The program comes before stigma, and stigma before willingness, in time.",
@@ -613,4 +650,4 @@ c(flat    = (1 + sum(ctl)) / (2 + length(ctl)),
 ```""",
   "Both priors give nearly the same answer (about 25% vs 26%): with 280 students, the data dominate.",
   "Report results under several priors and explain the differences."),
-], "the Bayesian results are trustworthy, with the usual caveat about school clustering."))]
+], "the Bayesian results are trustworthy, with the usual caveat about school clustering.", ("wambs",)))]

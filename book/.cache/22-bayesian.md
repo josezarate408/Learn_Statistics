@@ -21,6 +21,7 @@ Chapter 21 finished the frequentist toolkit. The final chapter shows another way
 
 
 
+
 ::: {.qproblem}
 **How sure can we be that the CRMHL program raises help-seeking, stated as a direct probability?**
 :::
@@ -281,8 +282,15 @@ c(flat    = (1 + sum(ctl)) / (2 + length(ctl)),
 ::: {.qverdict}
 **Verdict:** the Bayesian results are trustworthy, with the usual caveat about school clustering.
 :::
+
+::: {.qrefs}
+**📚 Where these rules come from**
+
+- Depaoli, S., & van de Schoot, R. (2017). Improving transparency and replication in Bayesian statistics: The WAMBS-checklist. *Psychological Methods, 22*(2), 240–261. https://doi.org/10.1037/met0000065
+:::
 :::
 <!--/ASSUME-->
+
 
 
 ::: {.qstep}

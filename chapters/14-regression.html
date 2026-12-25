@@ -659,7 +659,7 @@ RESET = 1.0072, df1 = 2, df2 = 529, p-value =
 <div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">data.frame</span>(<span class="at">r =</span> <span class="fu">resid</span>(fit2)), <span class="fu">aes</span>(<span class="at">sample =</span> r)) <span class="sc">+</span></span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_qq</span>(<span class="at">alpha =</span> <span class="fl">0.3</span>) <span class="sc">+</span> <span class="fu">stat_qq_line</span>(<span class="at">colour =</span> <span class="st">&quot;red&quot;</span>)</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch14-a14c-1.png" /></p>
-<p><strong>What we found:</strong> Close to the line, with 535 students.</p>
+<p><strong>What we found:</strong> Close to the line, with 535 students. With samples this big, normality hardly matters for the p-values.</p>
 <p><strong>If it fails:</strong> Use robust standard errors or a bootstrap (Chapter 19).</p>
 </div>
 <div class="qa">
@@ -674,8 +674,8 @@ RESET = 1.0072, df1 = 2, df2 = 529, p-value =
 
 data:  fit2
 BP = 1.1586, df = 3, p-value = 0.763</code></pre>
-<p><strong>What we found:</strong> A shapeless band, and the Breusch–Pagan p-value is .76: no evidence of heteroscedasticity.</p>
-<p><strong>If it fails:</strong> Use <strong>robust (heteroscedasticity-consistent) standard errors</strong>: <code>lmtest::coeftest(fit2, vcov = sandwich::vcovHC(fit2))</code>.</p>
+<p><strong>What we found:</strong> A shapeless band, and the Breusch–Pagan p-value is .76: no evidence of heteroscedasticity. (<code>bptest()</code> uses the “studentized” version by default, which still works when residuals aren’t normal.)</p>
+<p><strong>If it fails:</strong> Use <strong>robust (heteroscedasticity-consistent) standard errors</strong>, the <strong>HC3</strong> type recommended by research: <code>lmtest::coeftest(fit2, vcov = sandwich::vcovHC(fit2, type = "HC3"))</code>. Here they barely change anything (the program’s p-value stays about .006), another sign that spreads are fine.</p>
 </div>
 <div class="qa">
 <p><span class="qa-t">No multicollinearity</span></p>
@@ -687,22 +687,43 @@ BP = 1.1586, df = 3, p-value = 0.763</code></pre>
 <pre class="output" aria-label="R output"><code>   stigma_post family_support      condition 
       1.108725       1.025413       1.087681 </code></pre>
 <p><strong>What we found:</strong> All VIFs are about 1.0–1.1: the predictors are nearly unrelated.</p>
-<p><strong>If it fails:</strong> Drop or combine the overlapping predictors.</p>
+<p><strong>If it fails:</strong> Don’t drop a predictor just because its VIF passes a cut-off. A high VIF only means that slope is less precise (wider confidence interval). Drop or combine predictors only if they truly measure the same thing.</p>
 </div>
 <div class="qa">
 <p><span class="qa-t">No overly influential students</span></p>
 <p><strong>What it means:</strong> No single student pulls the line much by themselves.</p>
 <p><strong>Why it matters:</strong> One unusual student can tilt the whole line, like one heavy kid on a seesaw.</p>
 <p><strong>Check it in R:</strong></p>
-<p><strong>Cook’s distance</strong> measures each student’s pull. Values above 1 deserve a look.</p>
+<p><strong>Cook’s distance</strong> measures each student’s pull. Two common guides: above <strong>1</strong> is clearly influential; above <strong>4/n</strong> (here about 0.007) is worth a look. The best check is to refit without the flagged students and see if anything changes:</p>
 <div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">cooks.distance</span>(fit2))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.0219809</code></pre>
-<p><strong>What we found:</strong> The biggest Cook’s distance is about 0.02, far below 1.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>big <span class="ot">&lt;-</span> <span class="fu">cooks.distance</span>(fit2) <span class="sc">&gt;</span> <span class="dv">4</span> <span class="sc">/</span> <span class="fu">nrow</span>(d)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(big)                                       <span class="co"># students flagged</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 21</code></pre>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cbind</span>(<span class="at">all =</span> <span class="fu">coef</span>(fit2),</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>            <span class="at">without =</span> <span class="fu">coef</span>(<span class="fu">update</span>(fit2, <span class="at">data =</span> d[<span class="sc">!</span>big, ]))), <span class="dv">2</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>                 all without
+(Intercept)     6.22    6.28
+stigma_post    -0.72   -0.75
+family_support  0.09    0.09
+conditionCRMHL  0.29    0.34</code></pre>
+<p><strong>What we found:</strong> The biggest Cook’s distance is about 0.02, far below 1. The 21 students above 4/n don’t change the story: the slopes barely move.</p>
 <p><strong>If it fails:</strong> Check the student’s data for errors, and report results with and without them.</p>
 </div>
 <div class="qverdict">
 <p><strong>Verdict:</strong> every regression assumption holds. Only the usual school clustering bends independence.</p>
 </div>
+<div class="qrefs">
+<p><strong>📚 Where these rules come from</strong></p>
+<ul>
+<li>Long, J. S., &amp; Ervin, L. H. (2000). Using heteroscedasticity consistent standard errors in the linear regression model. <em>The American Statistician, 54</em>(3), 217–224.</li>
+<li>O’Brien, R. M. (2007). A caution regarding rules of thumb for variance inflation factors. <em>Quality &amp; Quantity, 41</em>(5), 673–690. https://doi.org/10.1007/s11135-006-9018-6</li>
+<li>Lumley, T., Diehr, P., Emerson, S., &amp; Chen, L. (2002). The importance of the normality assumption in large public health data sets. <em>Annual Review of Public Health, 23</em>, 151–169.</li>
+</ul>
+</div>
+</div>
+<div class="qnote">
+<p><strong>Shortcut:</strong> <code>performance::check_model(fit2)</code> draws all of these diagnostic plots at once.</p>
 </div>
 <div class="qnote">
 <p><strong>Two kinds of interval:</strong> a <strong>confidence interval</strong> is for the <em>average</em> willingness of students with stigma 3 (narrow). A <strong>prediction interval</strong> is for <em>one</em> student (much wider, because individuals scatter).</p>
@@ -725,8 +746,8 @@ Equal spread (the E in LINE).
 </div>
 </details>
 <h2 id="do-it-in-r"><span class="secno">14.9</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
-<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(help_intent <span class="sc">~</span> stigma_post <span class="sc">+</span> family_support <span class="sc">+</span> condition, <span class="at">data =</span> d)</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)</span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(help_intent <span class="sc">~</span> stigma_post <span class="sc">+</span> family_support <span class="sc">+</span> condition, <span class="at">data =</span> d)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
 Call:
 lm(formula = help_intent ~ stigma_post + family_support + condition, 
@@ -749,8 +770,8 @@ Signif. codes:
 Residual standard error: 1.157 on 531 degrees of freedom
 Multiple R-squared:  0.206, Adjusted R-squared:  0.2015 
 F-statistic: 45.92 on 3 and 531 DF,  p-value: &lt; 2.2e-16</code></pre>
-<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">predict</span>(fit, <span class="at">newdata =</span> <span class="fu">data.frame</span>(<span class="at">stigma_post =</span> <span class="dv">3</span>, <span class="at">family_support =</span> <span class="fl">3.5</span>, <span class="at">condition =</span> <span class="st">&quot;CRMHL&quot;</span>),</span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>        <span class="at">interval =</span> <span class="st">&quot;prediction&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">predict</span>(fit, <span class="at">newdata =</span> <span class="fu">data.frame</span>(<span class="at">stigma_post =</span> <span class="dv">3</span>, <span class="at">family_support =</span> <span class="fl">3.5</span>, <span class="at">condition =</span> <span class="st">&quot;CRMHL&quot;</span>),</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>        <span class="at">interval =</span> <span class="st">&quot;prediction&quot;</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>       fit      lwr      upr
 1 4.654597 2.376511 6.932683</code></pre>
 <div class="box code">
@@ -764,7 +785,7 @@ F-statistic: 45.92 on 3 and 531 DF,  p-value: &lt; 2.2e-16</code></pre>
 </div>
 <h2 id="reading-the-output-and-writing-it-in-apa-7"><span class="secno">14.10</span> Reading the output and writing it in APA 7<a class="hlink" href="#reading-the-output-and-writing-it-in-apa-7" aria-label="Link to this section">#</a></h2>
 <h3 id="reading-summarylm"><span class="secno">14.10.1</span> Reading <code>summary(lm())</code><a class="hlink" href="#reading-summarylm" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">lm</span>(help_intent <span class="sc">~</span> stigma_post <span class="sc">+</span> family_support <span class="sc">+</span> condition, <span class="at">data =</span> d))</span></code></pre></div>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">lm</span>(help_intent <span class="sc">~</span> stigma_post <span class="sc">+</span> family_support <span class="sc">+</span> condition, <span class="at">data =</span> d))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
 Call:
 lm(formula = help_intent ~ stigma_post + family_support + condition, 
@@ -856,7 +877,7 @@ F-statistic: 45.92 on 3 and 531 DF,  p-value: &lt; 2.2e-16</code></pre>
 </table>
 <p>If R prints a line like <code>(65 observations deleted due to missingness)</code> above the <em>R</em>², those students were dropped. Your <em>N</em> is the number actually analyzed. In this chapter <code>d</code> already holds complete cases, so no line appears and <em>N</em> = 535.</p>
 <p>R doesn’t print CIs for the slopes; <code>confint()</code> does:</p>
-<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">confint</span>(<span class="fu">lm</span>(help_intent <span class="sc">~</span> stigma_post <span class="sc">+</span> family_support <span class="sc">+</span> condition, <span class="at">data =</span> d))</span></code></pre></div>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">confint</span>(<span class="fu">lm</span>(help_intent <span class="sc">~</span> stigma_post <span class="sc">+</span> family_support <span class="sc">+</span> condition, <span class="at">data =</span> d))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>                     2.5 %     97.5 %
 (Intercept)     5.52153141  6.9199273
 stigma_post    -0.86630006 -0.5764864

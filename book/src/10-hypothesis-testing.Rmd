@@ -39,6 +39,7 @@ Chapter 9 built intervals for the truth. Now we ask the yes/no question every st
 
 
 
+
 ::: {.qproblem}
 At the end of the year, CRMHL students' stigma was `r f(gap)` points lower than control students'. **Was that a real program effect, or could luck alone produce a gap that big?**
 :::
@@ -260,7 +261,7 @@ ggplot(dd, aes(sample = stigma_post)) + stat_qq(alpha = 0.3) +
   stat_qq_line(colour = "red") + facet_wrap(~condition)
 ```
 
-**What we found:** The dots hug the line in both groups, and each group has about 280 students. Normality is fine.
+**What we found:** The dots hug the line in both groups, and each group has about 280 students. Normality is fine. (**Best practice:** judge normality with a plot, not a normality test like Shapiro–Wilk, which flags tiny harmless bumps in big samples and misses real problems in small ones.)
 
 **If it fails:** With small, skewed groups, use the rank-based **Wilcoxon test** (Chapter 12).
 :::
@@ -281,9 +282,11 @@ tapply(dd$stigma_post, dd$condition, sd)
 car::leveneTest(stigma_post ~ condition, data = dd)
 ```
 
-**What we found:** SDs of 0.69 and 0.69, and Levene's p-value is .81 (no evidence of different spreads).
+**What we found:** SDs of 0.69 and 0.69, and Levene's p-value is .81 (no evidence of different spreads). R's `leveneTest()` centers on the median by default (the Brown–Forsythe version), which is the more robust choice.
 
-**If it fails:** Use **Welch's t-test**, which doesn't assume equal spreads. R's `t.test()` already uses Welch by default, so you're protected either way.
+**Best practice:** don't use Levene's test to *choose* between Student's and Welch's t-test. Research shows that two-step routine itself distorts the p-value. Use **Welch's t-test every time**: it handles unequal spreads and loses almost nothing when spreads are equal.
+
+**If it fails:** Nothing to switch: R's `t.test()` already runs Welch's t-test by default.
 :::
 
 ::: {.qa}
@@ -305,8 +308,18 @@ Look at the Q-Q plot's ends or a boxplot (Chapter 6).
 ::: {.qverdict}
 **Verdict:** the t-test is appropriate. Only independence is bent (school clustering), which Chapter 20 handles.
 :::
+
+::: {.qrefs}
+**📚 Where these rules come from**
+
+- Delacre, M., Lakens, D., & Leys, C. (2017). Why psychologists should by default use Welch's *t* (the t-test value)-test instead of Student's *t*-test. *International Review of Social Psychology, 30*(1), 92–101. https://doi.org/10.5334/irsp.82
+- Zimmerman, D. W. (2004). A note on preliminary tests of equality of variances. *British Journal of Mathematical and Statistical Psychology, 57*(1), 173–181.
+- Lumley, T., Diehr, P., Emerson, S., & Chen, L. (2002). The importance of the normality assumption in large public health data sets. *Annual Review of Public Health, 23*, 151–169.
+:::
 :::
 <!--/ASSUME-->
+
+
 
 ::: {.qstep}
 Read the three key lines:

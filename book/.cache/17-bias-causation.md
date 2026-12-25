@@ -23,6 +23,7 @@ Chapters 10–16 found relationships. Now the big question: when does a relation
 
 
 
+
 ::: {.qproblem}
 **Can we say the CRMHL program *caused* lower stigma, rather than just going along with it?**
 :::
@@ -314,7 +315,7 @@ BP = 0.26065, df = 2, p-value = 0.8778
 
 **What we found:** Breusch–Pagan p-value .88: no evidence of heteroscedasticity.
 
-**If it fails:** Use robust standard errors.
+**If it fails:** Use HC3 robust standard errors: `lmtest::coeftest(m2, vcov = sandwich::vcovHC(m2, type = "HC3"))`.
 :::
 
 ::: {.qa}
@@ -381,8 +382,17 @@ Q-Q plot of `resid(m2)`, as in Chapter 14.
 ::: {.qverdict}
 **Verdict:** all ANCOVA assumptions hold, apart from the usual school clustering.
 :::
+
+::: {.qrefs}
+**📚 Where these rules come from**
+
+- Long, J. S., & Ervin, L. H. (2000). Using heteroscedasticity consistent standard errors in the linear regression model. *The American Statistician, 54*(3), 217–224.
+- Lumley, T., Diehr, P., Emerson, S., & Chen, L. (2002). The importance of the normality assumption in large public health data sets. *Annual Review of Public Health, 23*, 151–169.
+:::
 :::
 <!--/ASSUME-->
+
+
 
 ::: {.qformula}
 $$\text{stigma}_{\text{after}} = b_0 + b_1\,\text{CRMHL} + b_2\,\text{stigma}_{\text{before}} + e$$

@@ -38,6 +38,8 @@ Chapter 19 said to respect the design. Our design has students inside schools, s
 
 
 
+
+
 ::: {.qproblem}
 **Is the program effect on stigma still real once we respect that students sit inside 20 schools?**
 :::
@@ -268,26 +270,40 @@ car::leveneTest(resid(m) ~ factor(m@frame$school_id))
 ::: {.qa}
 [Enough schools]{.qa-t}
 
-**What it means:** There are enough groups to estimate how much schools differ. Rough guide: at least about 20.
+**What it means:** There are enough groups (schools) for the model to learn how much schools differ.
 
-**Why it matters:** With only a handful of schools, the between-school spread (and so the program's uncertainty) is poorly estimated, like judging a league from three teams.
+**Why it matters:** With few schools, the program effect itself is still estimated fine, but the school-to-school spread and its standard error tend to be underestimated, so p-values can be too small. Simulations suggest around 50 groups for accurate school-level variances. It's like judging a whole league from a handful of teams.
 
 **Check it in R:**
 
+With few schools, best practice is REML estimation (lmer's default) plus the **Kenward–Roger** small-sample correction for the degrees of freedom:
+
 ```{r a20d, comment=""}
 length(unique(survey$school_id))
+m_kr <- lmerTest::lmer(stigma_post ~ condition + (1 | school_id), data = survey)
+round(summary(m_kr, ddf = "Kenward-Roger")$coefficients, 4)
 ```
 
-**What we found:** 20 schools: just enough. That's why lmerTest uses only about 18 degrees of freedom for the program effect: the real sample size for it is the schools.
+**What we found:** Only 20 schools, so we use the correction. It gives about 18 degrees of freedom for the program effect (the real sample size for it is the schools, not the 600 students), and the effect is still clearly significant (p-value about .0002).
 
-**If it fails:** Use small-sample corrections (Kenward–Roger) or a Bayesian model.
+**If it fails:** With very few schools (under about 10), consider a fixed-effects model or a Bayesian multilevel model.
 :::
 
 ::: {.qverdict}
-**Verdict:** the multilevel model's assumptions hold, and it fixes the independence problem that the earlier chapters only flagged.
+**Verdict:** the multilevel model's assumptions hold, and it fixes the independence problem that the earlier chapters only flagged. With only 20 schools, the Kenward–Roger correction keeps the p-value honest.
+:::
+
+::: {.qrefs}
+**📚 Where these rules come from**
+
+- Maas, C. J. M., & Hox, J. J. (2005). Sufficient sample sizes for multilevel modeling. *Methodology, 1*(3), 86–92. https://doi.org/10.1027/1614-2241.1.3.86
+- McNeish, D., & Stapleton, L. M. (2016). Modeling clustered data with very few clusters. *Multivariate Behavioral Research, 51*(4), 495–518. https://doi.org/10.1080/00273171.2016.1167008
 :::
 :::
 <!--/ASSUME-->
+
+
+
 
 ::: {.qstep}
 In R, `(1 | school_id)` adds the random intercept:

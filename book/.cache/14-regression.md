@@ -28,6 +28,7 @@ Chapter 13 hinted that ANOVA is regression in disguise. Now we learn regression 
 
 
 
+
 ::: {.qproblem}
 **How much does stigma predict willingness to seek help, and does the program still matter once we account for stigma and family support?**
 :::
@@ -528,7 +529,7 @@ ggplot(data.frame(r = resid(fit2)), aes(sample = r)) +
 
 
 
-**What we found:** Close to the line, with 535 students.
+**What we found:** Close to the line, with 535 students. With samples this big, normality hardly matters for the p-values.
 
 **If it fails:** Use robust standard errors or a bootstrap (Chapter 19).
 :::
@@ -562,9 +563,9 @@ BP = 1.1586, df = 3, p-value = 0.763
 
 
 
-**What we found:** A shapeless band, and the Breusch–Pagan p-value is .76: no evidence of heteroscedasticity.
+**What we found:** A shapeless band, and the Breusch–Pagan p-value is .76: no evidence of heteroscedasticity. (`bptest()` uses the "studentized" version by default, which still works when residuals aren't normal.)
 
-**If it fails:** Use **robust (heteroscedasticity-consistent) standard errors**: `lmtest::coeftest(fit2, vcov = sandwich::vcovHC(fit2))`.
+**If it fails:** Use **robust (heteroscedasticity-consistent) standard errors**, the **HC3** type recommended by research: `lmtest::coeftest(fit2, vcov = sandwich::vcovHC(fit2, type = "HC3"))`. Here they barely change anything (the program's p-value stays about .006), another sign that spreads are fine.
 :::
 
 ::: {.qa}
@@ -595,7 +596,7 @@ car::vif(fit2)
 
 **What we found:** All VIFs are about 1.0–1.1: the predictors are nearly unrelated.
 
-**If it fails:** Drop or combine the overlapping predictors.
+**If it fails:** Don't drop a predictor just because its VIF passes a cut-off. A high VIF only means that slope is less precise (wider confidence interval). Drop or combine predictors only if they truly measure the same thing.
 :::
 
 ::: {.qa}
@@ -607,7 +608,7 @@ car::vif(fit2)
 
 **Check it in R:**
 
-**Cook's distance** measures each student's pull. Values above 1 deserve a look.
+**Cook's distance** measures each student's pull. Two common guides: above **1** is clearly influential; above **4/n** (here about 0.007) is worth a look. The best check is to refit without the flagged students and see if anything changes:
 
 
 
@@ -623,7 +624,37 @@ max(cooks.distance(fit2))
 
 
 
-**What we found:** The biggest Cook's distance is about 0.02, far below 1.
+```{.r}
+big <- cooks.distance(fit2) > 4 / nrow(d)
+sum(big)                                       # students flagged
+```
+
+
+
+```{.output}
+[1] 21
+```
+
+
+
+```{.r}
+round(cbind(all = coef(fit2),
+            without = coef(update(fit2, data = d[!big, ]))), 2)
+```
+
+
+
+```{.output}
+                 all without
+(Intercept)     6.22    6.28
+stigma_post    -0.72   -0.75
+family_support  0.09    0.09
+conditionCRMHL  0.29    0.34
+```
+
+
+
+**What we found:** The biggest Cook's distance is about 0.02, far below 1. The 21 students above 4/n don't change the story: the slopes barely move.
 
 **If it fails:** Check the student's data for errors, and report results with and without them.
 :::
@@ -631,6 +662,18 @@ max(cooks.distance(fit2))
 ::: {.qverdict}
 **Verdict:** every regression assumption holds. Only the usual school clustering bends independence.
 :::
+
+::: {.qrefs}
+**📚 Where these rules come from**
+
+- Long, J. S., & Ervin, L. H. (2000). Using heteroscedasticity consistent standard errors in the linear regression model. *The American Statistician, 54*(3), 217–224.
+- O'Brien, R. M. (2007). A caution regarding rules of thumb for variance inflation factors. *Quality & Quantity, 41*(5), 673–690. https://doi.org/10.1007/s11135-006-9018-6
+- Lumley, T., Diehr, P., Emerson, S., & Chen, L. (2002). The importance of the normality assumption in large public health data sets. *Annual Review of Public Health, 23*, 151–169.
+:::
+:::
+
+::: {.qnote}
+**Shortcut:** `performance::check_model(fit2)` draws all of these diagnostic plots at once.
 :::
 
 ::: {.qnote}

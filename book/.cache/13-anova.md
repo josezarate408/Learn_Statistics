@@ -25,6 +25,7 @@ Chapter 12 compared two groups. Now we compare three or more with one test: ANOV
 
 
 
+
 ::: {.qproblem}
 **Does willingness to seek help differ across four groups: control or CRMHL, crossed with first-generation or continuing-generation?** ANOVA answers it with one test.
 :::
@@ -467,11 +468,42 @@ group   3  1.0708  0.361
 
 **What we found:** The SDs are similar, and Levene's p-value is .36: no evidence of unequal spreads.
 
-**If it fails:** Use **Welch's ANOVA**, `oneway.test(help_intent ~ group, data = survey)`, and the Games–Howell follow-up instead of Tukey.
+**Best practice:** as with t-tests, don't let Levene's test decide for you. A simple safeguard is to also run **Welch's ANOVA**, which doesn't assume equal spreads, and check the answer is the same:
+
+
+
+```{.r}
+oneway.test(help_intent ~ group, data = survey)
+```
+
+
+
+```{.output}
+
+	One-way analysis of means (not assuming equal
+	variances)
+
+data:  help_intent and group
+F = 11.256, num df = 3.00, denom df = 282.14,
+p-value = 5.357e-07
+```
+
+
+
+Welch's F (about 11.3) matches the ordinary F (about 11.1), both with p < .001. Same conclusion.
+
+**If it fails:** Report **Welch's ANOVA** and use the Games–Howell follow-up instead of Tukey.
 :::
 
 ::: {.qverdict}
 **Verdict:** all ANOVA assumptions hold, apart from the usual school clustering.
+:::
+
+::: {.qrefs}
+**📚 Where these rules come from**
+
+- Zimmerman, D. W. (2004). A note on preliminary tests of equality of variances. *British Journal of Mathematical and Statistical Psychology, 57*(1), 173–181.
+- Lumley, T., Diehr, P., Emerson, S., & Chen, L. (2002). The importance of the normality assumption in large public health data sets. *Annual Review of Public Health, 23*, 151–169.
 :::
 :::
 <!--/ASSUME-->

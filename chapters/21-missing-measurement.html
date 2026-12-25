@@ -42,26 +42,30 @@
 <td>the number a t-test produces: the difference divided by its noise (standard error). The farther from 0 (in either direction), the stronger the evidence.</td>
 </tr>
 <tr class="even">
+<td>df (degrees of freedom)</td>
+<td>roughly, how much independent information a test has; set by the sample size and the number of groups. You report it in APA.</td>
+</tr>
+<tr class="odd">
 <td>p-value (<em>p</em>)</td>
 <td>how often luck alone would give a result at least this big if nothing were going on. Small (below .05) = luck is a poor explanation.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>SE (standard error)</td>
 <td>how much an estimate would wobble from sample to sample: the ‘noise’ in signal ÷ noise.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>CI (confidence interval)</td>
 <td>a range of believable values for the true effect, usually 95%.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><em>r</em> (correlation)</td>
 <td>how strongly two numbers move together, from −1 to +1.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>α (alpha)</td>
 <td>the false-alarm rate you accept, usually 0.05 (or, in Chapter 21, a reliability index).</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><em>b</em> (coefficient)</td>
 <td>in regression, how much the prediction changes for 1 more unit of a predictor.</td>
 </tr>
@@ -241,15 +245,22 @@ stigma_post       0.050      0.279   0.178    0.859</code></pre>
 </div>
 <div class="qa">
 <p><span class="qa-t">Enough imputations</span></p>
-<p><strong>What it means:</strong> Enough completed datasets to capture the uncertainty.</p>
-<p><strong>Why it matters:</strong> Too few imputations give results that change each time you run them.</p>
+<p><strong>What it means:</strong> Enough completed datasets that the results don’t change when you rerun.</p>
+<p><strong>Why it matters:</strong> Too few imputations give p-values and confidence intervals that wobble from run to run. A widely used rule: the number of imputations should be at least the <strong>percentage of students with any missing value</strong>.</p>
 <p><strong>Check it in R:</strong></p>
-<p>Check <code>m =</code> in <code>mice()</code>.</p>
-<p><strong>What we found:</strong> 20 imputations: plenty for about 5% missing data.</p>
-<p><strong>If it fails:</strong> Increase <code>m</code>.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">mean</span>(<span class="sc">!</span><span class="fu">complete.cases</span>(vars)) <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">1</span>)   <span class="co"># % of students with a gap</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 10.8</code></pre>
+<p><strong>What we found:</strong> About 11% of students have at least one gap, so we need at least 11 imputations. We used 20.</p>
+<p><strong>If it fails:</strong> Increase <code>m</code> in <code>mice()</code>.</p>
 </div>
 <div class="qverdict">
 <p><strong>Verdict:</strong> multiple imputation is appropriate, under the (untestable but plausible) MAR assumption.</p>
+</div>
+<div class="qrefs">
+<p><strong>📚 Where these rules come from</strong></p>
+<ul>
+<li>White, I. R., Royston, P., &amp; Wood, A. M. (2011). Multiple imputation using chained equations: Issues and guidance for practice. <em>Statistics in Medicine, 30</em>(4), 377–399.</li>
+</ul>
 </div>
 </div>
 <!--/ASSUME-->
@@ -417,11 +428,11 @@ Reliable (consistent) but not valid (not accurate).
 <p><strong>What it means:</strong> One hidden “stigma” factor explains why the four items go together.</p>
 <p><strong>Why it matters:</strong> If the items actually measure two different things, forcing one factor gives a misleading score.</p>
 <p><strong>Check it in R:</strong></p>
-<p><strong>Fit indices</strong> compare the model with the data. Good fit: CFI (comparative fit index) ≥ .95, RMSEA (root mean square error of approximation) ≤ .06, SRMR (standardized root mean square residual) ≤ .08.</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">fitMeasures</span>(cfa_fit, <span class="fu">c</span>(<span class="st">&quot;cfi&quot;</span>, <span class="st">&quot;rmsea&quot;</span>, <span class="st">&quot;srmr&quot;</span>)), <span class="dv">3</span>)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>  cfi rmsea  srmr 
-1.000 0.000 0.004 </code></pre>
-<p><strong>What we found:</strong> CFI 1.00, RMSEA 0.00, SRMR .004: excellent fit for one factor.</p>
+<p><strong>Fit indices</strong> compare the model with the data. Common guides: CFI (comparative fit index) ≥ .95, SRMR (standardized root mean square residual) ≤ .08, RMSEA (root mean square error of approximation) ≤ .06. These are guides, not pass/fail laws.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">fitMeasures</span>(cfa_fit, <span class="fu">c</span>(<span class="st">&quot;df&quot;</span>, <span class="st">&quot;cfi&quot;</span>, <span class="st">&quot;rmsea&quot;</span>, <span class="st">&quot;srmr&quot;</span>)), <span class="dv">3</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>   df   cfi rmsea  srmr 
+2.000 1.000 0.000 0.004 </code></pre>
+<p><strong>What we found:</strong> CFI 1.00 and SRMR .004: excellent fit for one factor. One caution: with only 4 items, the model has just 2 degrees of freedom, and research shows RMSEA is unreliable with so few, so we lean on CFI and SRMR.</p>
 <p><strong>If it fails:</strong> Try a two-factor model, or drop items that don’t fit.</p>
 </div>
 <div class="qa">
@@ -429,12 +440,22 @@ Reliable (consistent) but not valid (not accurate).
 <p><strong>What it means:</strong> The default estimator treats the 1–5 answers as continuous numbers.</p>
 <p><strong>Why it matters:</strong> With few answer options or lopsided answers, treating them as continuous can distort the loadings.</p>
 <p><strong>Check it in R:</strong></p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>stig1)</span></code></pre></div>
+<p>Research suggests 5 or more answer options can usually be treated as continuous, <strong>if</strong> answers aren’t very lopsided. Ours have few 5s, so a good habit is a <strong>sensitivity check</strong>: refit treating the items as ordered categories and compare the loadings.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>stig1)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
   1   2   3   4   5 
  56 196 216  88   8 </code></pre>
-<p><strong>What we found:</strong> Five options, all used (though few 5s). Treating them as continuous is acceptable.</p>
-<p><strong>If it fails:</strong> Declare the items as ordered: <code>cfa(..., ordered = TRUE)</code>.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>cfa_ord <span class="ot">&lt;-</span> <span class="fu">cfa</span>(<span class="st">&quot;stigma =~ stig1 + stig2 + stig3 + stig4&quot;</span>,</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>               <span class="at">data =</span> survey, <span class="at">ordered =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cbind</span>(<span class="at">continuous =</span> <span class="fu">standardizedSolution</span>(cfa_fit)<span class="sc">$</span>est.std[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>],</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>            <span class="at">ordered    =</span> <span class="fu">standardizedSolution</span>(cfa_ord)<span class="sc">$</span>est.std[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>]), <span class="dv">2</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>     continuous ordered
+[1,]       0.72    0.76
+[2,]       0.72    0.76
+[3,]       0.71    0.75
+[4,]       0.76    0.80</code></pre>
+<p><strong>What we found:</strong> Loadings of about .71–.76 treated as continuous and .75–.80 treated as ordered: the same story (all four items strongly reflect stigma). Treating them as continuous is fine.</p>
+<p><strong>If it fails:</strong> Report the ordered-category model (<code>ordered = TRUE</code>).</p>
 </div>
 <div class="qa">
 <p><span class="qa-t">Enough students and independence</span></p>
@@ -447,6 +468,14 @@ Reliable (consistent) but not valid (not accurate).
 </div>
 <div class="qverdict">
 <p><strong>Verdict:</strong> the one-factor stigma measure is well supported.</p>
+</div>
+<div class="qrefs">
+<p><strong>📚 Where these rules come from</strong></p>
+<ul>
+<li>Hu, L., &amp; Bentler, P. M. (1999). Cutoff criteria for fit indexes in covariance structure analysis: Conventional criteria versus new alternatives. <em>Structural Equation Modeling, 6</em>(1), 1–55.</li>
+<li>Kenny, D. A., Kaniskan, B., &amp; McCoach, D. B. (2015). The performance of RMSEA in models with small degrees of freedom. <em>Sociological Methods &amp; Research, 44</em>(3), 486–507. https://doi.org/10.1177/0049124114543236</li>
+<li>Rhemtulla, M., Brosseau-Liard, P. É., &amp; Savalei, V. (2012). When can categorical variables be treated as continuous? A comparison of robust continuous and categorical SEM estimation methods under suboptimal conditions. <em>Psychological Methods, 17</em>(3), 354–373.</li>
+</ul>
 </div>
 </div>
 <!--/ASSUME-->
@@ -576,7 +605,7 @@ A standardized loading is 0.76. How much of the item’s variance does the facto
 <p><strong>What it means:</strong> The model matches the data, and FIML (full information maximum likelihood, which uses all available answers) assumes data are missing at random.</p>
 <p><strong>Why it matters:</strong> A poorly fitting model gives misleading paths; data missing for reasons tied to the missing values bias FIML just like imputation.</p>
 <p><strong>Check it in R:</strong></p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">fitMeasures</span>(sem_fit, <span class="fu">c</span>(<span class="st">&quot;cfi&quot;</span>, <span class="st">&quot;rmsea&quot;</span>, <span class="st">&quot;srmr&quot;</span>)), <span class="dv">3</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">fitMeasures</span>(sem_fit, <span class="fu">c</span>(<span class="st">&quot;cfi&quot;</span>, <span class="st">&quot;rmsea&quot;</span>, <span class="st">&quot;srmr&quot;</span>)), <span class="dv">3</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>  cfi rmsea  srmr 
 1.000 0.000 0.005 </code></pre>
 <p><strong>What we found:</strong> CFI 1.00, RMSEA 0.00, SRMR .005: all well inside the cut-offs (CFI ≥ .95, RMSEA ≤ .06, SRMR ≤ .08), so the model fits.</p>
@@ -691,19 +720,19 @@ a = −0.5 and b = −0.8. What’s the indirect effect, and is it positive or n
 </div>
 </details>
 <h2 id="do-it-in-r"><span class="secno">21.10</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(mice); <span class="fu">library</span>(lavaan)</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>imp <span class="ot">&lt;-</span> <span class="fu">mice</span>(vars, <span class="at">m =</span> <span class="dv">20</span>, <span class="at">printFlag =</span> <span class="cn">FALSE</span>, <span class="at">seed =</span> <span class="dv">21</span>)</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">pool</span>(<span class="fu">with</span>(imp, <span class="fu">lm</span>(help_intent <span class="sc">~</span> condition))))</span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(mice); <span class="fu">library</span>(lavaan)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>imp <span class="ot">&lt;-</span> <span class="fu">mice</span>(vars, <span class="at">m =</span> <span class="dv">20</span>, <span class="at">printFlag =</span> <span class="cn">FALSE</span>, <span class="at">seed =</span> <span class="dv">21</span>)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">pool</span>(<span class="fu">with</span>(imp, <span class="fu">lm</span>(help_intent <span class="sc">~</span> condition))))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>            term estimate  std.error statistic       df
 1    (Intercept) 4.451667 0.07499699 59.357941 494.5083
 2 conditionCRMHL 0.632000 0.10786659  5.859089 425.7867
         p.value
 1 4.222916e-227
 2  9.326947e-09</code></pre>
-<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>psych<span class="sc">::</span><span class="fu">alpha</span>(items)<span class="sc">$</span>total<span class="sc">$</span>raw_alpha</span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>psych<span class="sc">::</span><span class="fu">alpha</span>(items)<span class="sc">$</span>total<span class="sc">$</span>raw_alpha</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.817182</code></pre>
-<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>cfa_fit <span class="ot">&lt;-</span> <span class="fu">cfa</span>(<span class="st">&quot;stigma =~ stig1 + stig2 + stig3 + stig4&quot;</span>, <span class="at">data =</span> survey)</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">fitMeasures</span>(cfa_fit, <span class="fu">c</span>(<span class="st">&quot;cfi&quot;</span>, <span class="st">&quot;rmsea&quot;</span>, <span class="st">&quot;srmr&quot;</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>cfa_fit <span class="ot">&lt;-</span> <span class="fu">cfa</span>(<span class="st">&quot;stigma =~ stig1 + stig2 + stig3 + stig4&quot;</span>, <span class="at">data =</span> survey)</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="fu">fitMeasures</span>(cfa_fit, <span class="fu">c</span>(<span class="st">&quot;cfi&quot;</span>, <span class="st">&quot;rmsea&quot;</span>, <span class="st">&quot;srmr&quot;</span>))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>  cfi rmsea  srmr 
 1.000 0.000 0.004 </code></pre>
 <div class="box code">
@@ -729,7 +758,7 @@ a = −0.5 and b = −0.8. What’s the indirect effect, and is it positive or n
 </div>
 <p>α is Greek (not italic) and can’t exceed 1, so no leading zero, even though R prints <code>0.8</code>. Report it for <strong>your</strong> sample, not just the value from the scale’s original paper.</p>
 <h3 id="confirmatory-factor-analysis-fit"><span class="secno">21.11.3</span> Confirmatory factor analysis fit<a class="hlink" href="#confirmatory-factor-analysis-fit" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">fitMeasures</span>(cfa_fit, <span class="fu">c</span>(<span class="st">&quot;chisq&quot;</span>, <span class="st">&quot;df&quot;</span>, <span class="st">&quot;pvalue&quot;</span>, <span class="st">&quot;cfi&quot;</span>, <span class="st">&quot;tli&quot;</span>, <span class="st">&quot;rmsea&quot;</span>, <span class="st">&quot;srmr&quot;</span>)), <span class="dv">3</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">fitMeasures</span>(cfa_fit, <span class="fu">c</span>(<span class="st">&quot;chisq&quot;</span>, <span class="st">&quot;df&quot;</span>, <span class="st">&quot;pvalue&quot;</span>, <span class="st">&quot;cfi&quot;</span>, <span class="st">&quot;tli&quot;</span>, <span class="st">&quot;rmsea&quot;</span>, <span class="st">&quot;srmr&quot;</span>)), <span class="dv">3</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code> chisq     df pvalue    cfi    tli  rmsea   srmr 
  0.485  2.000  0.785  1.000  1.006  0.000  0.004 </code></pre>
 <table>

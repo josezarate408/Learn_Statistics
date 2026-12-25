@@ -40,6 +40,7 @@ Chapter 20 modeled the structure. Now the data's flaws: missing answers and impe
 | Word or symbol | In plain words |
 |---|---|
 | *t* (t value) | the number a t-test produces: the difference divided by its noise (standard error). The farther from 0 (in either direction), the stronger the evidence. |
+| df (degrees of freedom) | roughly, how much independent information a test has; set by the sample size and the number of groups. You report it in APA. |
 | p-value (*p*) | how often luck alone would give a result at least this big if nothing were going on. Small (below .05) = luck is a poor explanation. |
 | SE (standard error) | how much an estimate would wobble from sample to sample: the 'noise' in signal ÷ noise. |
 | CI (confidence interval) | a range of believable values for the true effect, usually 95%. |
@@ -47,6 +48,7 @@ Chapter 20 modeled the structure. Now the data's flaws: missing answers and impe
 | α (alpha) | the false-alarm rate you accept, usually 0.05 (or, in Chapter 21, a reliability index). |
 | *b* (coefficient) | in regression, how much the prediction changes for 1 more unit of a predictor. |
 :::
+
 
 
 
@@ -260,24 +262,33 @@ Check the variables passed to `mice()`.
 ::: {.qa}
 [Enough imputations]{.qa-t}
 
-**What it means:** Enough completed datasets to capture the uncertainty.
+**What it means:** Enough completed datasets that the results don't change when you rerun.
 
-**Why it matters:** Too few imputations give results that change each time you run them.
+**Why it matters:** Too few imputations give p-values and confidence intervals that wobble from run to run. A widely used rule: the number of imputations should be at least the **percentage of students with any missing value**.
 
 **Check it in R:**
 
-Check `m =` in `mice()`.
+```{r a21e, comment=""}
+round(mean(!complete.cases(vars)) * 100, 1)   # % of students with a gap
+```
 
-**What we found:** 20 imputations: plenty for about 5% missing data.
+**What we found:** About 11% of students have at least one gap, so we need at least 11 imputations. We used 20.
 
-**If it fails:** Increase `m`.
+**If it fails:** Increase `m` in `mice()`.
 :::
 
 ::: {.qverdict}
 **Verdict:** multiple imputation is appropriate, under the (untestable but plausible) MAR assumption.
 :::
+
+::: {.qrefs}
+**📚 Where these rules come from**
+
+- White, I. R., Royston, P., & Wood, A. M. (2011). Multiple imputation using chained equations: Issues and guidance for practice. *Statistics in Medicine, 30*(4), 377–399.
+:::
 :::
 <!--/ASSUME-->
+
 
 
 ::: {.qstep}
@@ -443,13 +454,13 @@ The orange numbers are **loadings**: how strongly each item reflects the factor.
 
 **Check it in R:**
 
-**Fit indices** compare the model with the data. Good fit: CFI (comparative fit index) ≥ .95, RMSEA (root mean square error of approximation) ≤ .06, SRMR (standardized root mean square residual) ≤ .08.
+**Fit indices** compare the model with the data. Common guides: CFI (comparative fit index) ≥ .95, SRMR (standardized root mean square residual) ≤ .08, RMSEA (root mean square error of approximation) ≤ .06. These are guides, not pass/fail laws.
 
 ```{r a21b, comment=""}
-round(fitMeasures(cfa_fit, c("cfi", "rmsea", "srmr")), 3)
+round(fitMeasures(cfa_fit, c("df", "cfi", "rmsea", "srmr")), 3)
 ```
 
-**What we found:** CFI 1.00, RMSEA 0.00, SRMR .004: excellent fit for one factor.
+**What we found:** CFI 1.00 and SRMR .004: excellent fit for one factor. One caution: with only 4 items, the model has just 2 degrees of freedom, and research shows RMSEA is unreliable with so few, so we lean on CFI and SRMR.
 
 **If it fails:** Try a two-factor model, or drop items that don't fit.
 :::
@@ -463,13 +474,19 @@ round(fitMeasures(cfa_fit, c("cfi", "rmsea", "srmr")), 3)
 
 **Check it in R:**
 
+Research suggests 5 or more answer options can usually be treated as continuous, **if** answers aren't very lopsided. Ours have few 5s, so a good habit is a **sensitivity check**: refit treating the items as ordered categories and compare the loadings.
+
 ```{r a21c, comment=""}
 table(survey$stig1)
+cfa_ord <- cfa("stigma =~ stig1 + stig2 + stig3 + stig4",
+               data = survey, ordered = TRUE)
+round(cbind(continuous = standardizedSolution(cfa_fit)$est.std[1:4],
+            ordered    = standardizedSolution(cfa_ord)$est.std[1:4]), 2)
 ```
 
-**What we found:** Five options, all used (though few 5s). Treating them as continuous is acceptable.
+**What we found:** Loadings of about .71–.76 treated as continuous and .75–.80 treated as ordered: the same story (all four items strongly reflect stigma). Treating them as continuous is fine.
 
-**If it fails:** Declare the items as ordered: `cfa(..., ordered = TRUE)`.
+**If it fails:** Report the ordered-category model (`ordered = TRUE`).
 :::
 
 ::: {.qa}
@@ -491,8 +508,17 @@ Count the complete answers.
 ::: {.qverdict}
 **Verdict:** the one-factor stigma measure is well supported.
 :::
+
+::: {.qrefs}
+**📚 Where these rules come from**
+
+- Hu, L., & Bentler, P. M. (1999). Cutoff criteria for fit indexes in covariance structure analysis: Conventional criteria versus new alternatives. *Structural Equation Modeling, 6*(1), 1–55.
+- Kenny, D. A., Kaniskan, B., & McCoach, D. B. (2015). The performance of RMSEA in models with small degrees of freedom. *Sociological Methods & Research, 44*(3), 486–507. https://doi.org/10.1177/0049124114543236
+- Rhemtulla, M., Brosseau-Liard, P. É., & Savalei, V. (2012). When can categorical variables be treated as continuous? A comparison of robust continuous and categorical SEM estimation methods under suboptimal conditions. *Psychological Methods, 17*(3), 354–373.
+:::
 :::
 <!--/ASSUME-->
+
 
 
 ::: {.qstep}
@@ -621,6 +647,7 @@ round(fitMeasures(sem_fit, c("cfi", "rmsea", "srmr")), 3)
 :::
 :::
 <!--/ASSUME-->
+
 
 
 ::: {.qstep}

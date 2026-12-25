@@ -501,7 +501,7 @@ group   3  1.0708  0.361
 <p><strong>What it means:</strong> With three or more time points, the changes between every pair of times (before→after, after→6 months, before→6 months) have similar spreads.</p>
 <p><strong>Why it matters:</strong> If some changes are much more variable than others, the F-test acts as if it had more information than it does, and raises false alarms. Like a ruler whose markings are evenly spaced on one end and stretched on the other.</p>
 <p><strong>Check it in R:</strong></p>
-<p><strong>Mauchly’s test</strong> checks it (p below .05 = sphericity broken):</p>
+<p><strong>Mauchly’s test</strong> is the classic check, but research shows it’s unreliable: it flags harmless departures in big samples, misses real ones in small samples, and breaks down when data aren’t normal. Best practice is to look at <strong>epsilon (ε)</strong>, which measures <em>how much</em> sphericity is violated (1 = perfect; lower = worse), and apply the correction routinely:</p>
 <div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(rm_fit)<span class="sc">$</span>sphericity.tests</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>               Test statistic    p-value
 time                   0.4319 5.5934e-95
@@ -510,11 +510,18 @@ condition:time         0.4319 5.5934e-95</code></pre>
 <pre class="output" aria-label="R output"><code>                  GG eps   Pr(&gt;F[GG])
 time           0.6377162 6.710629e-14
 condition:time 0.6377162 2.715268e-06</code></pre>
-<p><strong>What we found:</strong> <strong>Broken!</strong> Mauchly’s test is clearly significant. So we use the <strong>Greenhouse–Geisser</strong> correction (“GG eps” of about 0.64 shrinks the degrees of freedom). Even after the correction, both the time effect and the condition × time interaction stay clearly significant.</p>
-<p><strong>If it fails:</strong> Report the Greenhouse–Geisser-corrected results (afex does this automatically), or use a multilevel model, which doesn’t assume sphericity.</p>
+<p><strong>What we found:</strong> <strong>Broken!</strong> The Greenhouse–Geisser epsilon is about 0.64, far below 1, and Mauchly’s test agrees. The <strong>Greenhouse–Geisser</strong> correction shrinks the degrees of freedom by that epsilon. Even after the correction, both the time effect and the condition × time interaction stay clearly significant.</p>
+<p><strong>If it fails:</strong> Report the Greenhouse–Geisser-corrected results (afex does this automatically), or use a multilevel model for the repeated measures, which doesn’t assume sphericity.</p>
 </div>
 <div class="qverdict">
 <p><strong>Verdict:</strong> the two-way ANOVA’s assumptions hold. Sphericity failed for the repeated-measures ANOVA, so we report the corrected results, and the conclusion still stands.</p>
+</div>
+<div class="qrefs">
+<p><strong>📚 Where these rules come from</strong></p>
+<ul>
+<li>Blanca, M. J., Arnau, J., García-Castro, F. J., Alarcón, R., &amp; Bono, R. (2023). Repeated measures ANOVA and adjusted <em>F</em> (the F-test value)-tests when sphericity is violated: Which procedure is best? <em>Frontiers in Psychology, 14</em>, 1192453. https://doi.org/10.3389/fpsyg.2023.1192453</li>
+<li>Lumley, T., Diehr, P., Emerson, S., &amp; Chen, L. (2002). The importance of the normality assumption in large public health data sets. <em>Annual Review of Public Health, 23</em>, 151–169.</li>
+</ul>
 </div>
 </div>
 <div class="qstep">

@@ -23,6 +23,7 @@ Chapter 14 read one predictor at a time. Now: what if the effect of one factor d
 
 
 
+
 ::: {.qproblem}
 **Does the CRMHL program work equally well for first-generation students, and do its effects last over time?** Both are "it depends" questions.
 :::
@@ -514,7 +515,7 @@ table(survey$condition, survey$fg)
 
 **Check it in R:**
 
-**Mauchly's test** checks it (p below .05 = sphericity broken):
+**Mauchly's test** is the classic check, but research shows it's unreliable: it flags harmless departures in big samples, misses real ones in small samples, and breaks down when data aren't normal. Best practice is to look at **epsilon (ε)**, which measures *how much* sphericity is violated (1 = perfect; lower = worse), and apply the correction routinely:
 
 
 
@@ -546,13 +547,20 @@ condition:time 0.6377162 2.715268e-06
 
 
 
-**What we found:** **Broken!** Mauchly's test is clearly significant. So we use the **Greenhouse–Geisser** correction ("GG eps" of about 0.64 shrinks the degrees of freedom). Even after the correction, both the time effect and the condition × time interaction stay clearly significant.
+**What we found:** **Broken!** The Greenhouse–Geisser epsilon is about 0.64, far below 1, and Mauchly's test agrees. The **Greenhouse–Geisser** correction shrinks the degrees of freedom by that epsilon. Even after the correction, both the time effect and the condition × time interaction stay clearly significant.
 
-**If it fails:** Report the Greenhouse–Geisser-corrected results (afex does this automatically), or use a multilevel model, which doesn't assume sphericity.
+**If it fails:** Report the Greenhouse–Geisser-corrected results (afex does this automatically), or use a multilevel model for the repeated measures, which doesn't assume sphericity.
 :::
 
 ::: {.qverdict}
 **Verdict:** the two-way ANOVA's assumptions hold. Sphericity failed for the repeated-measures ANOVA, so we report the corrected results, and the conclusion still stands.
+:::
+
+::: {.qrefs}
+**📚 Where these rules come from**
+
+- Blanca, M. J., Arnau, J., García-Castro, F. J., Alarcón, R., & Bono, R. (2023). Repeated measures ANOVA and adjusted *F* (the F-test value)-tests when sphericity is violated: Which procedure is best? *Frontiers in Psychology, 14*, 1192453. https://doi.org/10.3389/fpsyg.2023.1192453
+- Lumley, T., Diehr, P., Emerson, S., & Chen, L. (2002). The importance of the normality assumption in large public health data sets. *Annual Review of Public Health, 23*, 151–169.
 :::
 :::
 
