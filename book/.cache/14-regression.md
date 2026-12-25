@@ -277,6 +277,20 @@ Here is how to read the key parts:
 - **Multiple R-squared** (0.19): the share of variation in willingness the line explains. With one predictor, $R^2 = r^2$ (-0.44² = 0.19).
 - **Residual standard error** (1.17): the typical size of a miss, in the outcome's units.
 
+::: {.box .story}
+
+
+**Meet Maria and Jay.** Maria's stigma score is 2; Jay's is 3, exactly 1 point more. The line predicts Maria's willingness at 5.28 and Jay's at 4.49: Jay is 0.79 points lower. A student with stigma 4 (2 points more than Maria) is predicted at 3.69, which is 1.59 lower: 0.79 for each step.
+
+**Why is Jay lower if his stigma is higher?** Because the slope is **negative** (-0.79): the two scores move in **opposite** directions. A high stigma score means a student holds more negative beliefs about mental health problems, like thinking that needing help is embarrassing. A student who feels that way is less likely to ask a counselor for help.
+
+**Picture it:** the line is a path down a hill. Each step to the right (1 more point of stigma) drops you 0.79 points of willingness. Or think of fear of the dentist: the more someone dreads it, the less likely they are to book an appointment.
+
+**Careful:** "predicted" means the line's best guess for a typical student; some students with stigma 3 are more willing than some with stigma 2. And "goes with" means students with more stigma **tend** to be less willing; it doesn't prove stigma causes it.
+
+**In plain words:** students who hold more stigma tend to be less willing to seek help. For every 1-point step up the stigma scale, predicted willingness drops by about 0.79 points.
+:::
+
 ::: {.box .worked}
 Practice data: five students' hours studied ($x$) and quiz score ($y$): (1, 2), (2, 4), (3, 5), (4, 4), (5, 5).
 
@@ -430,6 +444,20 @@ The big new idea: each slope is now the effect of that predictor **holding the o
 - `conditionCRMHL` (0.29): a **categorical** predictor. R turned it into a **dummy variable** (0 = control, 1 = CRMHL). Its slope is the difference between CRMHL and control students who have the same stigma and family support.
 
 Notice the stigma slope changed from -0.79 to -0.72. Part of what looked like a stigma effect was really the program (which lowers stigma **and** raises willingness). This is why multiple regression is so useful for "holding things constant" (Chapter 17 explains its limits).
+
+::: {.box .story}
+
+
+**Maria and Jay again, now in the same school.** Both are in control schools and both report the same family support. Jay still has 1 more point of stigma. Now the model predicts Jay 0.72 points less willing (instead of 0.79), because they're compared like with like.
+
+**Now meet Ana and Leo.** They have the **same** stigma and the **same** family support, but Ana's school got the CRMHL program and Leo's didn't. The model predicts Ana 0.29 points **more** willing (the `conditionCRMHL` slope is positive, so CRMHL goes with **higher** willingness).
+
+**Why did the stigma slope shrink?** In the first model, Jay's extra stigma came bundled with something else: students with more stigma were more often in control schools. Holding condition constant removes that piece.
+
+**Picture it:** comparing apples with apples. "Holding the others constant" means comparing two students who are alike on everything else in the model and differ only on the one predictor you're reading.
+
+**In plain words:** among students in the same kind of school with the same family support, 1 more point of stigma goes with about 0.72 points less willingness; and students in CRMHL schools are about 0.29 points more willing than similar students in control schools.
+:::
 
 ::: {.box .remember}
 **The t-test is a regression.** `lm(help_intent ~ condition)` gives a slope equal to the difference between the two group means, with the same t and p as Student's t-test. ANOVA is regression with a dummy for each group but one.

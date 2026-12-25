@@ -222,6 +222,22 @@ mean in group control   mean in group CRMHL
 
 Read the output: $t = 7.24$ (R puts control first, so its sign is positive here), $df \approx 562$, and the p-value is tiny ($1.5 \times 10^{-12}$). The 95% confidence interval for the difference runs from about 0.31 to 0.54 points. In a paper you'd write: *t*(562) = 7.24, *p* < .001.
 
+::: {.box .story}
+
+
+**Meet Maria and Jay.** Maria's school got the CRMHL program; Jay's school is a control school. The typical CRMHL student's stigma score is 2.44 and the typical control student's is 2.86: the CRMHL group is 0.42 points **lower** on the 1–5 scale.
+
+**Why is the CRMHL group lower?** The program teaches students about mental health, which is meant to reduce negative beliefs. Because schools were **randomly** assigned, the program is the best explanation for the gap, so here we can say the program **lowered** stigma.
+
+**Why is *t* positive if CRMHL is lower?** R subtracted in the order it lists the groups: control − CRMHL. Control is higher, so the difference (and *t*) comes out positive. The sign shows the subtraction order; say the direction in words.
+
+**What *t* = 7.24 means:** the gap between the groups is about 7 times bigger than the gap you'd expect from the luck of which students happened to be sampled. Like hearing a friend's voice clearly over the noise of a crowd.
+
+**Careful:** this compares **averages**. Some control students have lower stigma than some CRMHL students, so Jay could still have lower stigma than Maria.
+
+**In plain words:** on average, students in CRMHL schools ended the program with less stigma than students in control schools, and the gap is far too big to be luck.
+:::
+
 ::: {.box .worked}
 **Problem.** Run the t-test on the same scores and compare with the hand calculation and the shuffle.
 

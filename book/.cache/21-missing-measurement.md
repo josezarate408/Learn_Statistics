@@ -605,6 +605,18 @@ Then:
 
 Note `missing = "fiml"`: every student contributes whatever data they have (see the missing-data sections above).
 
+::: {.box .story}
+
+
+**Follow Maria through the chain.** Maria's school gets the program. Step 1 (*a* = -0.43): the program **lowers** her stigma; the minus sign means "lower." Step 2 (*b* = -0.91): lower stigma goes with **more** willingness to seek help. (The minus sign says more stigma goes with less willingness, so less stigma goes with more.)
+
+**Why is the indirect effect positive?** Two downward steps make an upward result: the program pushes stigma down, and less stigma pushes willingness up. *a* × *b* = -0.43 × -0.91 = 0.39, a **gain** in willingness that travels **through** stigma.
+
+**Picture it:** dominoes. The program knocks over the stigma domino, and that one knocks over the willingness domino. The direct effect (0.22) is the program nudging willingness by other routes, without going through stigma.
+
+**In plain words:** part of the reason CRMHL students were more willing to seek help is that the program lowered their stigma.
+:::
+
 ::: {.box .mistake}
 **Mediation is a causal claim.** The program was randomized, so path **a** is causal. But stigma wasn't randomized, so path **b** can be confounded (Chapter 17). Treat indirect effects as "consistent with" a mechanism, not proof of one. Also, SEM needs reasonably large samples (a few hundred is a common minimum), and here students are clustered in schools; a fully correct model would also account for that (Chapter 20).
 :::

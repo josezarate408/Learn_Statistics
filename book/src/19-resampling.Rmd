@@ -150,6 +150,21 @@ Here's what each part does:
 
 The bootstrap CI is almost identical to Welch's t interval. When the formula's assumptions hold, both agree; when they don't, the bootstrap is usually the safer choice.
 
+::: {.box .story}
+```{r st19a, include=FALSE}
+if (!exists("f")) f <- function(x, k = 2) gsub("-", "−", formatC(x, format = "f", digits = k))
+qd19 <- quantile(boot_diff, c(0.025, 0.975))
+```
+
+**Meet Maria and Jay.** Maria is in a CRMHL school, Jay in a control school. In our sample, the typical CRMHL student's stigma is `r f(abs(mean(trt) - mean(ctl)))` points lower than the typical control student's.
+
+**What the bootstrap CI tells you:** if we could run the whole study again with new students, the gap wouldn't be exactly `r f(abs(mean(trt) - mean(ctl)))` again. The 95% interval, `r f(qd19[1])` to `r f(qd19[2])`, is the range of gaps we'd expect to see. Every value in it is negative, so CRMHL students are lower on stigma in practically every re-run.
+
+**Picture it:** reshuffling a deck of cards made from our own students thousands of times, and watching how much the answer wobbles.
+
+**In plain words:** CRMHL students' stigma was about `r f(abs(mean(trt) - mean(ctl)))` points lower, and re-running the study would most likely give a gap between `r f(abs(qd19[2]))` and `r f(abs(qd19[1]))` points.
+:::
+
 ::: {.box .mistake}
 **What the bootstrap can't do.** It can't fix a biased sample: resampling a sample that misses some students just reproduces the gap. It's unreliable for very small samples (say under 15–20) and for statistics at the edges, like the maximum. And if data are **clustered** (students in schools), you must resample whole **schools**, not individual students.
 :::
@@ -228,6 +243,16 @@ Here's what each part does:
 
 
 CRMHL students averaged about `r f(obs)` more visits, but shuffled labels produce a gap that big about `r round(100 * mean(abs(perm) >= abs(obs)))`% of the time. So there's no good evidence that the program changed the **number** of counselor visits. That fits with Chapter 16 in an interesting way: more CRMHL students sought help **at least once**, but the average count of visits barely moved. Different measures of "help-seeking" can tell different stories, which is why you should decide your main outcome in advance (Chapter 18).
+
+::: {.box .story}
+**Meet Maria and Jay again.** Maria (CRMHL) and Jay (control) are typical of their groups. CRMHL students averaged about `r f(obs)` more counselor visits.
+
+**What the shuffle shows:** if we tear off the school labels and hand them out at random, so that condition can't matter, we still get a gap as big as `r f(obs)` about `r round(100 * mean(abs(perm) >= abs(obs)))`% of the time. A gap that common under pure chance isn't convincing.
+
+**Picture it:** flipping a coin 10 times and getting 6 heads. That happens so often with a fair coin that it isn't evidence the coin is loaded.
+
+**In plain words:** CRMHL students visited the counselor slightly more, but a difference that size often shows up by chance, so we can't say the program changed visits.
+:::
 
 ```{r permhist, fig.height=3.5, fig.cap="The null distribution from 5,000 shuffles (blue), with the real difference (orange line). The p-value is the share of shuffles at least as far from zero as the orange line."}
 ggplot(data.frame(d = perm), aes(d)) + geom_histogram(bins = 40, fill = blue, colour = "white") + geom_vline(xintercept = c(-obs, obs), colour = orange, linewidth = 1.2, linetype = c(2, 1)) +

@@ -39,6 +39,8 @@ def blocks(start, end):
                     depth += 1 if L[i].strip() != ":::" else -1
                 i += 1
             continue
+        if l.startswith("$$") and len(l.strip()) > 2 and l.strip().endswith("$$"):
+            i += 1; continue
         if l.startswith("$$"):
             i += 1
             while i < end and not L[i].rstrip().endswith("$$"):

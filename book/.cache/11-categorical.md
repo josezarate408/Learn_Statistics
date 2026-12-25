@@ -436,6 +436,20 @@ Here's what each part does:
 
 Expected: about 89.8 CRMHL students and 89.2 control students seeking help. Observed: 110 and 69. $\chi^2(1) = 13.34$, p < .001. The degrees of freedom are $(\text{rows} - 1) \times (\text{columns} - 1) = 1$.
 
+::: {.box .story}
+
+
+**Meet Maria and Jay.** Maria is in a CRMHL school; Jay is in a control school. Out of every 100 students like Maria, about 39 sought help from a counselor. Out of every 100 like Jay, about 25 did.
+
+**What "independent" would mean:** if the program made no difference, knowing a student's school would tell you nothing about whether they sought help, and both groups would sit near the overall rate (about 32%). Instead, CRMHL students sought help more often, so the two variables are **related**.
+
+**Picture it:** a weather forecast. A 39% chance of rain versus a 25% chance. Neither tells you for sure whether it will rain on a given day, but one is clearly more likely.
+
+**Careful:** χ² tells you the rates differ by more than chance; it doesn't say how big the difference is. That's what the percentages (and Cramér's *V*) are for. And it doesn't tell you whether Maria herself will seek help.
+
+**In plain words:** students in CRMHL schools were more likely to seek help (about 39 in 100 vs about 25 in 100), and that difference is too large to be chance.
+:::
+
 ::: {.box .fun}
 For a 2×2 table, the chi-square test and the two-proportion z-test are the same test: $\chi^2 = z^2$. Check: $3.65^2 = 13.3$.
 :::

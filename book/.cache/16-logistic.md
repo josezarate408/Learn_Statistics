@@ -326,6 +326,20 @@ Here's what each part does:
 
 For an otherwise-typical student, the program raises the predicted chance of seeking help from about 24% to 37%.
 
+::: {.box .story}
+
+
+**Meet Maria and Jay.** They have the same baseline stigma (3) and the same family support (3.5). Maria is in a CRMHL school, Jay in a control school. The model gives Maria about a 37% chance of seeking help and Jay about a 24% chance.
+
+**Where the odds ratio comes in:** the condition odds ratio is 1.90, so Maria's **odds** are about 1.90 times Jay's. That's why her chance is higher. The odds ratio is above 1, so CRMHL goes **with more** help-seeking.
+
+**Now give Jay a friend, Sam,** who is also in a control school but has a baseline stigma of 4 instead of 3. Sam's chance drops from about 24% to about 19%. The stigma odds ratio is 0.74, **below** 1, so more stigma goes with **less** help-seeking: higher stigma, lower chance, for the same reason as in Chapter 14.
+
+**Picture it:** odds ratios are multipliers. Above 1 turns the dial up, below 1 turns it down, exactly 1 leaves it alone.
+
+**In plain words:** being in a CRMHL school raised a typical student's chance of seeking help from about 24% to about 37%, and students with more stigma were less likely to seek help.
+:::
+
 
 
 ```{.r}

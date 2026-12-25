@@ -222,6 +222,18 @@ Reading the table:
 
 That last result matters for equity research: a program that works equally well for first-generation students is good news. But "no significant interaction" is not proof of **no** interaction. Interactions need much larger samples to detect than main effects, so a study can easily miss a real one.
 
+::: {.box .story}
+
+
+**Meet two pairs of students.** Pair 1: two continuing-generation students, one in a CRMHL school, one in a control school. The CRMHL student is about 0.67 points more willing. Pair 2: two first-generation students, one in each kind of school. The CRMHL student is about 0.51 points more willing.
+
+**What "no interaction" means:** the program's boost is about the same size in both pairs (0.67 vs 0.51). If the boost were big for one pair and tiny for the other, that would be an interaction: "it depends on who you are."
+
+**Picture it:** a fertilizer that makes plants grow about the same extra amount whether they're in the sun or the shade. No interaction means the fertilizer works the same everywhere.
+
+**In plain words:** the program raised willingness to seek help by a similar amount for first-generation and continuing-generation students.
+:::
+
 ::: {.box .worked}
 **Problem.** The survey's cell means for willingness are: control continuing-gen 4.33, control first-gen 4.60, CRMHL continuing-gen 5.00, CRMHL first-gen 5.11. Compute the program effect in each group and the difference of differences.
 
@@ -636,6 +648,18 @@ Sphericity correction method: GG
 
 
 The **condition:time** interaction is clearly significant: stigma changes much more over time in the CRMHL group than in control. That's exactly the pattern a working program should create. `ges` is **generalized eta squared**, an effect size designed for designs with within-subjects factors. Its values look small because they compare against **all** the variation, including big differences between students; small-looking values are normal in designs like this.
+
+::: {.box .story}
+
+
+**Meet Maria and Jay.** Maria is in a CRMHL school, Jay in a control school, and both were measured three times. A typical CRMHL student's stigma went 2.84 → 2.45 → 2.51 (before, after, 6 months). A typical control student's went 2.94 → 2.88 → 2.83.
+
+**What the interaction means:** the two students' paths over time are different. Maria's stigma dropped after the program and mostly stayed down; Jay's barely moved. "Condition × time" asks whether the change over time **depends on** the condition, and here it does.
+
+**Picture it:** two people tracking their weight over a year, one who started an exercise program and one who didn't. What matters isn't where they started but whether their lines move differently.
+
+**In plain words:** stigma fell after the program in CRMHL schools and stayed lower six months later, while it stayed about the same in control schools.
+:::
 
 ::: {.box .worked}
 **Problem.** Run the repeated-measures ANOVA on the stress data.

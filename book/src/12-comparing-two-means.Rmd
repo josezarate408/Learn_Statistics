@@ -129,6 +129,23 @@ Here's what each part does:
 
 Mental health knowledge rose by about 1.45 points on average, $t(563) = 14.7$.
 
+::: {.box .story}
+```{r st12a, include=FALSE}
+if (!exists("f")) f <- function(x, k = 2) gsub("-", "−", formatC(x, format = "f", digits = k))
+pp12 <- survey[!is.na(survey$mhl_post), ]
+```
+
+**Meet Maria.** Before the program she answered `r round(mean(pp12$mhl_pre))` of the 20 knowledge questions correctly (about average). After it, she's predicted to answer about `r f(mean(pp12$mhl_post - pp12$mhl_pre), 1)` more questions correctly: the average change across students.
+
+**Why a paired test?** We compare each student **with herself**, before and after, not with other students. That removes the big differences between students (some just know more than others) and focuses on change.
+
+**Picture it:** weighing yourself before and after a vacation. What matters is **your** change, not how your weight compares with someone else's.
+
+**Why is the difference positive?** R computed after − before (the first column minus the second). Scores went up, so the difference is positive.
+
+**In plain words:** on average, students answered about `r f(mean(pp12$mhl_post - pp12$mhl_pre), 1)` more knowledge questions correctly after the program than before it.
+:::
+
 ```{r paired, fig.height=3.6, fig.width=8, fig.cap="Left: knowledge scores before and after for 40 students; each line is one student. Right: each student's change. Pairing works because it compares each student with themselves."}
 set.seed(3); s40 <- both[sample(nrow(both), 40), ]
 d <- data.frame(id = rep(1:40, 2), time = factor(rep(c("Before", "After"), each = 40), levels = c("Before", "After")), score = c(s40$mhl_pre, s40$mhl_post))
@@ -216,6 +233,23 @@ t.test(help_intent ~ condition, data = survey, var.equal = TRUE)$statistic
 
 
 Nearly identical, because the two groups are similar in size and spread.
+
+::: {.box .story}
+```{r st12b, include=FALSE}
+if (!exists("f")) f <- function(x, k = 2) gsub("-", "−", formatC(x, format = "f", digits = k))
+m12s <- tapply(survey$help_intent, survey$condition, mean, na.rm = TRUE)
+```
+
+**Meet Maria and Jay.** Maria is in a CRMHL school, Jay in a control school. The typical CRMHL student rates their willingness to seek help at `r f(m12s["CRMHL"])` on the 1–7 scale; the typical control student at `r f(m12s["control"])`. CRMHL students are about `r f(m12s["CRMHL"] - m12s["control"])` points **higher**: more willing.
+
+**Why is R's *t* negative if CRMHL is higher?** R subtracted control − CRMHL (control is listed first). Control is lower, so the result is negative. The minus sign is about the order, not the direction of the finding; say the direction in words.
+
+**Why would CRMHL students be more willing?** The program aims to lower stigma and teach students where to get help, so it makes sense that they'd be readier to ask.
+
+**Careful:** these are averages. Plenty of control students are more willing than plenty of CRMHL students.
+
+**In plain words:** students in CRMHL schools were, on average, about `r f(m12s["CRMHL"] - m12s["control"])` points more willing to seek help than students in control schools.
+:::
 
 ```{r groups, fig.height=3.8, fig.cap="Willingness to seek help in each condition: individual students (dots), box plots and group means (diamonds)."}
 ggplot(subset(survey, !is.na(help_intent)), aes(condition, help_intent)) +

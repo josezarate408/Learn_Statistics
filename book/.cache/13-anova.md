@@ -390,6 +390,20 @@ CRMHL, first-gen-CRMHL, continuing-gen        0.9052147
 
 Each row is one pair: the difference, a 95% CI adjusted for making six comparisons, and an adjusted p-value. Four of the six pairs differ clearly. Three are CRMHL-versus-control comparisons; the fourth CRMHL-versus-control pair (CRMHL continuing-gen versus control first-gen, a difference of 0.40) just misses, *p* = .07. The first-gen versus continuing-gen differences **within** a condition are small and not significant. Notice how a pattern that looks obvious in the figure can still have one pair that doesn't clear the bar once you correct for six comparisons.
 
+::: {.box .story}
+
+
+**Meet four students, one from each group:** a continuing-generation student in a control school (typical willingness 4.33), a first-generation student in a control school (4.60), a continuing-generation student in a CRMHL school (5.00) and a first-generation student in a CRMHL school (5.11).
+
+**What *F* told us:** somewhere among these four, at least one group's average is different. It didn't say which.
+
+**What Tukey adds:** it compares every pair. The CRMHL continuing-generation student is about 0.67 points more willing than the control continuing-generation student. `diff` is always the first-named group minus the second, so a positive `diff` means the first group is higher.
+
+**Picture it:** a smoke alarm going off (*F* is significant) tells you there's smoke somewhere in the house. Tukey walks room to room to find where.
+
+**In plain words:** students in CRMHL schools were more willing to seek help than students in control schools with the same family background, whether or not they were first-generation.
+:::
+
 ::: {.box .worked}
 Practice data: nine students try three apps for learning vocabulary and take a 10-word quiz. App A: **2, 3, 4**. App B: **4, 5, 6**. App C: **6, 7, 8**.
 

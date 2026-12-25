@@ -204,6 +204,20 @@ Here's what each part does:
 
 Mental health knowledge rose by about 1.45 points on average, $t(563) = 14.7$.
 
+::: {.box .story}
+
+
+**Meet Maria.** Before the program she answered 10 of the 20 knowledge questions correctly (about average). After it, she's predicted to answer about 1.4 more questions correctly: the average change across students.
+
+**Why a paired test?** We compare each student **with herself**, before and after, not with other students. That removes the big differences between students (some just know more than others) and focuses on change.
+
+**Picture it:** weighing yourself before and after a vacation. What matters is **your** change, not how your weight compares with someone else's.
+
+**Why is the difference positive?** R computed after − before (the first column minus the second). Scores went up, so the difference is positive.
+
+**In plain words:** on average, students answered about 1.4 more knowledge questions correctly after the program than before it.
+:::
+
 
 
 ```{.r}
@@ -350,6 +364,20 @@ t.test(help_intent ~ condition, data = survey, var.equal = TRUE)$statistic
 
 
 Nearly identical, because the two groups are similar in size and spread.
+
+::: {.box .story}
+
+
+**Meet Maria and Jay.** Maria is in a CRMHL school, Jay in a control school. The typical CRMHL student rates their willingness to seek help at 5.06 on the 1–7 scale; the typical control student at 4.47. CRMHL students are about 0.59 points **higher**: more willing.
+
+**Why is R's *t* negative if CRMHL is higher?** R subtracted control − CRMHL (control is listed first). Control is lower, so the result is negative. The minus sign is about the order, not the direction of the finding; say the direction in words.
+
+**Why would CRMHL students be more willing?** The program aims to lower stigma and teach students where to get help, so it makes sense that they'd be readier to ask.
+
+**Careful:** these are averages. Plenty of control students are more willing than plenty of CRMHL students.
+
+**In plain words:** students in CRMHL schools were, on average, about 0.59 points more willing to seek help than students in control schools.
+:::
 
 
 

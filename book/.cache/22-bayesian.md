@@ -238,6 +238,16 @@ A histogram of the 20,000 differences, with an orange line at zero.
 
 Now you can make direct probability statements: the probability that CRMHL students seek help more often is above 0.999, and the difference is most plausibly around 14 percentage points. You can also ask practical questions, like the probability that the program raises help-seeking by **at least 10 points**:
 
+::: {.box .story}
+**Meet Maria and Jay.** Maria is in a CRMHL school, Jay in a control school. Given the data, the share of CRMHL students who seek help is most likely about 39%, and for control students about 25%.
+
+**What the Bayesian answer lets you say:** the probability that CRMHL students seek help more often than control students is above 99.9%. The difference is most likely around 14 percentage points, and very probably between 7 and 22.
+
+**Picture it:** a weather forecast. "There's a 99.9% chance it rains more in Seattle than in Phoenix this week" is a direct statement about how likely something is, and that's the kind of sentence a Bayesian analysis gives you.
+
+**In plain words:** we can be practically certain that students in CRMHL schools seek help more often, by roughly 14 percentage points.
+:::
+
 
 
 ```{.r}
