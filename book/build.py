@@ -6,6 +6,7 @@ Usage: python3 book/build.py            (all chapters that have a source)
        python3 book/build.py 5 8        (only these chapter numbers; index and search always rebuilt)
 """
 import html, json, os, re, subprocess, sys, yaml
+from roadmap import PARTS, DESC
 
 BOOK = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(BOOK)
@@ -259,7 +260,13 @@ def build_chapter(c, search):
     nxt = ready[i + 1] if i + 1 < len(ready) else None
     pn = '<nav class="prev-next-area">' + (f'<a class="left-prev" href="../{prv["href"]}"><span class="chev">‹</span><span><small>previous</small>{prv["n"]}. {html.escape(prv["title"])}</span></a>' if prv else '<span></span>') + (f'<a class="right-next" href="../{nxt["href"]}"><span><small>next</small>{nxt["n"]}. {html.escape(nxt["title"])}</span><span class="chev">›</span></a>' if nxt else '<span></span>') + '</nav>'
     head = f'<h1>{c["n"]}. {html.escape(c["title"])}<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1>'
-    full = head + body + em
+    pname = next((pp['name'] for pp in TOC['parts'] for ch in pp['chapters'] if str(ch.get('id') or f"{int(ch['n']):02d}") == c['id']), '')
+    tag, intro = PARTS.get(pname, ('', ''))
+    big = ''
+    if c['id'] in DESC:
+        big = (f'<div class="qbig"><p class="qbig-h">The big picture</p><p><b>{html.escape(pname)}</b>' + (f' ({html.escape(tag)})' if tag else '')
+               + f'. {html.escape(intro)}</p><p><b>This chapter:</b> {html.escape(DESC[c["id"]])}</p></div>')
+    full = head + big + body + em
     open(os.path.join(OUT, c['file'] + '.html'), 'w').write(page(f'{c["n"]}. {c["title"]}', full, '../', c, toc_html(toc), pn))
     # search entries, one per numbered section
     parts = re.split(r'(<h[23] id="[^"]+">)', body)
@@ -280,10 +287,12 @@ def build_index():
         for ch in p['chapters']:
             c = next(x for x in CHS if x['n'] == ch['n'])
             if c['ready']:
-                rows.append(f'<li><a href="{c["href"]}"><span class="cn">{c["n"]}.</span> {html.escape(c["title"])}</a><span class="prog" data-ch="{c["n"]}"></span></li>')
+                rows.append(f'<li><a href="{c["href"]}"><span class="cn">{c["n"]}.</span> {html.escape(c["title"])}</a><span class="prog" data-ch="{c["n"]}"></span><span class="cdesc">{html.escape(DESC.get(c["id"], ""))}</span></li>')
             else:
                 rows.append(f'<li class="soon"><span><span class="cn">{c["n"]}.</span> {html.escape(c["title"])} <em>coming soon</em></span></li>')
-        cards.append(f'<h3>{html.escape(p["name"])}</h3><ul class="toclist">{"".join(rows)}</ul>')
+        tag, intro = PARTS.get(p['name'], ('', ''))
+        cards.append(f'<h3>{html.escape(p["name"])}' + (f' <span class="ptag">({html.escape(tag)})</span>' if tag else '') + '</h3>'
+                     + (f'<p class="pintro">{html.escape(intro)}</p>' if intro else '') + f'<ul class="toclist">{"".join(rows)}</ul>')
     body = f'''<h1>{html.escape(TOC['title'])}</h1><p class="lead">{html.escape(TOC['subtitle'])}</p>
 <p>This book starts from zero. You don't need any math beyond adding, multiplying and dividing, and you don't need to have used R before. Every idea is explained in plain English first, then with a small example you could work out on paper, then with the formula, and finally with R code you can copy and run.</p>
 <h2 id="how-to-use">How to use this book</h2>
@@ -292,7 +301,7 @@ def build_index():
 <li><b>Run the code.</b> Every code cell shows its real output underneath. Copy it into RStudio and change a number to see what happens.</li>
 <li><b>Finish each chapter with the Memory check, the quiz and Code it yourself.</b> Come back to the Memory check a few days later; remembering after a gap is what makes ideas last.</li></ul>
 <p>The examples mix everyday life (sleep, sports, money, phones) with school (grades, attendance, test scores) and a practice dataset from a made-up school mental health study, the <a href="case-study.html">CRMHL survey</a>, which you can download and use in RStudio.</p>
-<h2 id="contents">Contents</h2>{''.join(cards)}'''
+<h2 id="contents">The map of the book</h2><p>The book climbs one step at a time. Each part builds on the one before it, and each chapter on the one before that, so if you read in order you'll always have what you need for the next idea.</p>{''.join(cards)}'''
     open(os.path.join(ROOT, 'index.html'), 'w').write(page('Welcome', body, '', None))
 
 
