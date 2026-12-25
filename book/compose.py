@@ -6,6 +6,7 @@ from patches import WRONG, PATCH
 from plainformulas import PLAIN
 from prosify import prosify
 from captions import CAP
+from databox import databox
 from patches import TIP
 from plan import PLAN
 TOC = yaml.safe_load(open('toc.yml'))
@@ -173,6 +174,7 @@ def compose(cid):
         tail = re.search(r'(?m)^## (?!Page)', body[pages[-1]:]) if pages else None
         pos = pages[-1] + tail.start() if tail else len(body)
         body = body[:pos].rstrip('\n') + '\n\n' + box + body[pos:]
+    body = databox(cid, body)
     if cid in QPREV:
         body = re.sub(r'(::: \{\.qprev\}\n).*?(\n:::)', lambda m: m.group(1) + QPREV[cid] + m.group(2), body, count=1, flags=re.S)
     txt = f'```{{r setup, include=FALSE}}\n{setup}\n```\n' + renum(strip_assume(body)).rstrip() + chapter_end(cid)

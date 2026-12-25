@@ -27,6 +27,22 @@ Chapter 9 explained p-values and confidence intervals. Before using them in real
 **Can we trust a t-test on counselor visits?** By the end of the chapter we'll have checked every assumption for visits and for willingness, and chosen what to do about the problems.
 :::
 
+::: {.qdata}
+**The data in this chapter**
+
+We use `survey`, our school mental-health survey (the file `school_survey.csv`): **600 students** from **20 middle schools**, one row per student and one column per variable. Half the schools taught the CRMHL program and half didn't (control). This chapter uses these columns:
+
+- `condition`: which program the student's school got. *Values:* "control" or "CRMHL"
+- `stigma_post`: stigma after the program (the average of stig1 to stig4). *Values:* 1 to 5 (higher = more stigma)
+- `help_intent`: willingness to seek help if struggling. *Values:* 1 to 7 (higher = more willing)
+- `sleep_hrs`: hours of sleep on a school night. *Values:* hours, e.g. 7.5
+- `counselor_visits`: visits to the school counselor this year. *Values:* 0, 1, 2, …
+
+A few answers are missing (shown as `NA` in R), mostly from students who left before the end of the year.
+
+**Sample, not population.** These 600 students are a **sample**: the students we actually measured. The **population** is everyone we care about: all middle-school students like them. We can't survey them all, so every p-value and confidence interval in this chapter uses the sample to make an educated guess about the population.
+:::
+
 ## Page 1: What are assumptions?
 
 :::: {.qpage}

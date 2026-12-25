@@ -31,6 +31,21 @@ Chapter 28 finished the frequentist toolkit. The final chapter shows another way
 **How sure can we be that the CRMHL program raises help-seeking, stated as a direct probability?**
 :::
 
+::: {.qdata}
+**The data in this chapter**
+
+We use `survey`, our school mental-health survey (the file `school_survey.csv`): **600 students** from **20 middle schools**, one row per student and one column per variable. Half the schools taught the CRMHL program and half didn't (control). This chapter uses these columns:
+
+- `school_id`: which school the student attends (20 schools, 30 students each). *Values:* S01 to S20
+- `condition`: which program the student's school got. *Values:* "control" or "CRMHL"
+- `help_intent`: willingness to seek help if struggling. *Values:* 1 to 7 (higher = more willing)
+- `sought_help`: whether the student actually went for help. *Values:* 0 = no, 1 = yes
+
+A few answers are missing (shown as `NA` in R), mostly from students who left before the end of the year.
+
+**Sample, not population.** These 600 students are a **sample**: the students we actually measured. The **population** is everyone we care about: all middle-school students like them. We can't survey them all, so every p-value and confidence interval in this chapter uses the sample to make an educated guess about the population.
+:::
+
 ::: {.qwords}
 **New words on this page**
 

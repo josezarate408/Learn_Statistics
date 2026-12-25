@@ -23,6 +23,21 @@ Chapter 5 measured how two variables move together; Chapter 6 predicted one from
 **Does family support go with willingness to seek help, beyond stigma?** By the end of the chapter we'll have the answer, and a second example where controlling changes nothing.
 :::
 
+::: {.qdata}
+**The data in this chapter**
+
+We use `survey`, our school mental-health survey (the file `school_survey.csv`): **600 students** from **20 middle schools**, one row per student and one column per variable. Half the schools taught the CRMHL program and half didn't (control). This chapter uses these columns:
+
+- `family_support`: how supported the student feels at home. *Values:* 1 to 5 (higher = more support)
+- `stigma_post`: stigma after the program (the average of stig1 to stig4). *Values:* 1 to 5 (higher = more stigma)
+- `mhl_post`: mental health literacy: a knowledge quiz score, after the program. *Values:* 0 to 20
+- `help_intent`: willingness to seek help if struggling. *Values:* 1 to 7 (higher = more willing)
+
+A few answers are missing (shown as `NA` in R), mostly from students who left before the end of the year.
+
+**Sample, not population.** These 600 students are a **sample**: the students we actually measured. The **population** is everyone we care about: all middle-school students like them. We can't survey them all, so every p-value and confidence interval in this chapter uses the sample to make an educated guess about the population.
+:::
+
 ::: {.qwords}
 **New words on this page**
 

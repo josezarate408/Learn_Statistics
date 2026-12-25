@@ -24,16 +24,29 @@
 <div class="qproblem">
 <p><strong>Can we trust a t-test on counselor visits?</strong> By the end of the chapter we’ll have checked every assumption for visits and for willingness, and chosen what to do about the problems.</p>
 </div>
+<div class="qdata">
+<p><strong>The data in this chapter</strong></p>
+<p>We use <code>survey</code>, our school mental-health survey (the file <code>school_survey.csv</code>): <strong>600 students</strong> from <strong>20 middle schools</strong>, one row per student and one column per <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variable</span>. Half the schools taught the CRMHL program and half didn’t (control). This chapter uses these columns:</p>
+<ul>
+<li><code>condition</code>: which program the student’s school got. <em>Values:</em> “control” or “CRMHL”</li>
+<li><code>stigma_post</code>: stigma after the program (the average of stig1 to stig4). <em>Values:</em> 1 to 5 (higher = more stigma)</li>
+<li><code>help_intent</code>: willingness to seek help if struggling. <em>Values:</em> 1 to 7 (higher = more willing)</li>
+<li><code>sleep_hrs</code>: hours of sleep on a school night. <em>Values:</em> hours, e.g. 7.5</li>
+<li><code>counselor_visits</code>: visits to the school counselor this year. <em>Values:</em> 0, 1, 2, …</li>
+</ul>
+<p>A few answers are missing (shown as <code>NA</code> in R), mostly from students who left before the end of the year.</p>
+<p><strong>Sample, not population.</strong> These 600 students are a <strong>sample</strong>: the students we actually measured. The <strong>population</strong> is everyone we care about: all middle-school students like them. We can’t survey them all, so every p-value and <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span> in this chapter uses the <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">sample</span> to make an educated guess about the <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>.</p>
+</div>
 <h2 id="page-1-what-are-assumptions"><span class="secno">10.1</span> What are assumptions?<a class="hlink" href="#page-1-what-are-assumptions" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p>An <strong>assumption</strong> is a condition a test needs in order to give you the right answer. A <span class="gl" tabindex="0" role="button" data-t="t-test" data-d="A test that compares two means (or one mean with a fixed number).">t-test</span>’s p-value is worked out from a formula, and the formula only works if certain things are true about the data. This matters because if an assumption is badly broken, the p-value and <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span> can be wrong, even though R prints them just the same.</p>
+<p>An <strong>assumption</strong> is a condition a test needs in order to give you the right answer. A <span class="gl" tabindex="0" role="button" data-t="t-test" data-d="A test that compares two means (or one mean with a fixed number).">t-test</span>’s p-value is worked out from a formula, and the formula only works if certain things are true about the data. This matters because if an assumption is badly broken, the p-value and confidence interval can be wrong, even though R prints them just the same.</p>
 </div>
 <div class="qstep">
 <p>Think of a recipe that says “bake at 180°C.” It <strong>assumes</strong> your oven’s thermostat is accurate. If the oven actually runs at 230°C, following the recipe perfectly still burns the cake. The test (the recipe) can be done perfectly and still mislead you if its assumptions (the oven) are off. This helps because checking assumptions is checking the oven before you bake.</p>
 </div>
 <div class="qnote">
-<p><strong>Remember:</strong> an assumption being “a little off” usually doesn’t matter, especially with large <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">samples</span>. What matters is <strong>how badly</strong> it’s broken, which is why pictures and sizes beat yes/no tests.</p>
+<p><strong>Remember:</strong> an assumption being “a little off” usually doesn’t matter, especially with large samples. What matters is <strong>how badly</strong> it’s broken, which is why pictures and sizes beat yes/no tests.</p>
 </div>
 <div class="qnext">
 <p>Assumptions are the conditions a test needs. Next: the four assumptions shared by the most common tests.</p>
@@ -98,7 +111,7 @@ Which assumption can’t be checked with a graph or a test?
 </div>
 <div class="qstep">
 <p>It’s that frequency distribution again. Start with a <strong>histogram</strong> and a <strong>Q-Q plot</strong> (quantile–quantile plot), side by side.</p>
-<p>In the code, it builds four graphs: a histogram and a Q-Q plot for sleep, and the same two for counselor visits. In the Q-Q plots, <code>aes(sample = …)</code> names the <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variable</span> to check, <code>stat_qq()</code> draws the dots and <code>stat_qq_line()</code> draws the red reference line. The last line uses <strong>patchwork</strong> to arrange them: <code>+</code> puts graphs side by side and <code>/</code> stacks rows.</p>
+<p>In the code, it builds four graphs: a histogram and a Q-Q plot for sleep, and the same two for counselor visits. In the Q-Q plots, <code>aes(sample = …)</code> names the variable to check, <code>stat_qq()</code> draws the dots and <code>stat_qq_line()</code> draws the red reference line. The last line uses <strong>patchwork</strong> to arrange them: <code>+</code> puts graphs side by side and <code>/</code> stacks rows.</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(patchwork)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>h1 <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(survey, <span class="fu">aes</span>(sleep_hrs)) <span class="sc">+</span> <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="fl">0.5</span>, <span class="at">fill =</span> blue, <span class="at">colour =</span> cream) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">&quot;Sleep: histogram&quot;</span>, <span class="at">x =</span> <span class="st">&quot;Hours&quot;</span>, <span class="at">y =</span> <span class="cn">NULL</span>)</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>q1 <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(survey, <span class="fu">aes</span>(<span class="at">sample =</span> sleep_hrs)) <span class="sc">+</span> <span class="fu">stat_qq</span>(<span class="at">alpha =</span> <span class="fl">0.4</span>) <span class="sc">+</span> <span class="fu">stat_qq_line</span>(<span class="at">colour =</span> red) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">&quot;Sleep: Q-Q plot&quot;</span>, <span class="at">x =</span> <span class="st">&quot;Expected if normal&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Actual&quot;</span>)</span>
@@ -412,7 +425,7 @@ Pearson correlation (Chapter 5)
 Confidence intervals (Chapter 9)
 </summary>
 <ul>
-<li><strong>A random (representative) sample.</strong> The students in the data are a fair picture of the students you want to talk about. <em>If it fails:</em> Say who the results apply to, or weight the data to match the <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>.</li>
+<li><strong>A random (representative) sample.</strong> The students in the data are a fair picture of the students you want to talk about. <em>If it fails:</em> Say who the results apply to, or weight the data to match the population.</li>
 <li><strong>Independence.</strong> Students don’t influence each other’s answers. <em>If it fails:</em> A multilevel model (Chapter 27) gives an honest, wider interval.</li>
 <li><strong>The average behaves like a bell curve.</strong> If you drew many samples, their averages would pile up in a bell shape. This is true when the data are roughly symmetric <strong>or</strong> the sample is large (the central limit theorem). <em>If it fails:</em> Use the <strong>bootstrap</strong> (Chapters 9 and 26).</li>
 <li><strong>For a percentage.</strong> At least about <strong>10 “yes” and 10 “no”</strong> answers. <em>If it fails:</em> Use the Wilson interval, which <code>prop.test()</code> gives you.</li>

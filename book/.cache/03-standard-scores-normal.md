@@ -27,6 +27,16 @@ Chapter 2 summarized data with a center (mean, median) and a spread (SD). Chapte
 **Is 9 hours of sleep unusual for our students?** By the end of the chapter we'll answer with a z-score and a percentile.
 :::
 
+::: {.qdata}
+**The data in this chapter**
+
+We use `survey`, our school mental-health survey (the file `school_survey.csv`): **600 students** from **20 middle schools**, one row per student and one column per variable. Half the schools taught the CRMHL program and half didn't (control). This chapter uses these columns:
+
+- `condition`: which program the student's school got. *Values:* "control" or "CRMHL"
+- `sleep_hrs`: hours of sleep on a school night. *Values:* hours, e.g. 7.5
+- `counselor_visits`: visits to the school counselor this year. *Values:* 0, 1, 2, …
+:::
+
 ::: {.qwords}
 **New words on this page**
 

@@ -31,6 +31,22 @@ Chapter 5 measured how strongly two variables go together. Chapter 6 turns that 
 **What predicts willingness to seek help?** By the end of the chapter we'll have a tested model with stigma, family support and the program, checked and reported.
 :::
 
+::: {.qdata}
+**The data in this chapter**
+
+We use `survey`, our school mental-health survey (the file `school_survey.csv`): **600 students** from **20 middle schools**, one row per student and one column per variable. Half the schools taught the CRMHL program and half didn't (control). This chapter uses these columns:
+
+- `condition`: which program the student's school got. *Values:* "control" or "CRMHL"
+- `home_language`: main language spoken at home. *Values:* English, Spanish, Tagalog, Vietnamese, Other
+- `family_support`: how supported the student feels at home. *Values:* 1 to 5 (higher = more support)
+- `stigma_post`: stigma after the program (the average of stig1 to stig4). *Values:* 1 to 5 (higher = more stigma)
+- `help_intent`: willingness to seek help if struggling. *Values:* 1 to 7 (higher = more willing)
+
+A few answers are missing (shown as `NA` in R), mostly from students who left before the end of the year.
+
+**Sample, not population.** These 600 students are a **sample**: the students we actually measured. The **population** is everyone we care about: all middle-school students like them. We can't survey them all, so every p-value and confidence interval in this chapter uses the sample to make an educated guess about the population.
+:::
+
 ::: {.qwords}
 **New words on this page**
 

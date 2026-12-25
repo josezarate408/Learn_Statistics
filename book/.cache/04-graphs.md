@@ -26,6 +26,26 @@ Chapter 3 placed single values inside a distribution. Chapter 4 draws whole dist
 **Show the CRMHL program's results in pictures.** By the end of the chapter we'll have a set of clear, honest graphs of stigma, willingness and sleep.
 :::
 
+::: {.qdata}
+**The data in this chapter**
+
+We start from `school_survey_raw.csv`, the **messy** version of our school mental-health survey, and clean it into `survey`: **600 students** from **20 middle schools**, one row per student. The columns are:
+
+- `student_id`: each student's ID code. *Values:* ID001 to ID600
+- `condition`: which program the student's school got. *Values:* "control" or "CRMHL"
+- `grade`: the student's grade. *Values:* 6, 7 or 8
+- `home_language`: main language spoken at home. *Values:* English, Spanish, Tagalog, Vietnamese, Other
+- `stigma_pre`: stigma about mental health, before the program. *Values:* 1 to 5 (higher = more stigma)
+- `stigma_post`: stigma after the program (the average of stig1 to stig4). *Values:* 1 to 5 (higher = more stigma)
+- `help_intent`: willingness to seek help if struggling. *Values:* 1 to 7 (higher = more willing)
+- `sought_help`: whether the student actually went for help. *Values:* 0 = no, 1 = yes
+- `sleep_hrs`: hours of sleep on a school night. *Values:* hours, e.g. 7.5
+
+`school_followup.csv` adds one column, matched by `student_id`:
+
+- `stigma_followup`: stigma six months after the program. *Values:* 1 to 5
+:::
+
 ## Page 1: Introducing ggplot2: the anatomy of a plot
 
 

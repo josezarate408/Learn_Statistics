@@ -23,6 +23,15 @@ Chapters 1–7 described data and relationships. Now we need the language of cha
 Pick one student at random from our survey. **How likely is it that they sought help, and how does that chance change once we know more about them?** Each page adds one probability tool.
 :::
 
+::: {.qdata}
+**The data in this chapter**
+
+We use `survey`, our school mental-health survey (the file `school_survey.csv`): **600 students** from **20 middle schools**, one row per student and one column per variable. Half the schools taught the CRMHL program and half didn't (control). This chapter uses these columns:
+
+- `condition`: which program the student's school got. *Values:* "control" or "CRMHL"
+- `sought_help`: whether the student actually went for help. *Values:* 0 = no, 1 = yes
+:::
+
 ## Page 1: What is a probability?
 
 :::: {.qpage}

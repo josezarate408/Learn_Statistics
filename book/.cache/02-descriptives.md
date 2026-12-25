@@ -37,6 +37,19 @@ Chapter 1 covered variables, samples and designs. Now we describe the data: the 
 A principal stops you in the hallway: **"In one minute, describe our students' sleep."** By the end of this chapter, you'll have a one-minute answer, built one sentence per section.
 :::
 
+::: {.qdata}
+**The data in this chapter**
+
+We use `survey`, our school mental-health survey (the file `school_survey.csv`): **600 students** from **20 middle schools**, one row per student and one column per variable. Half the schools taught the CRMHL program and half didn't (control). This chapter uses these columns:
+
+- `family_support`: how supported the student feels at home. *Values:* 1 to 5 (higher = more support)
+- `stigma_post`: stigma after the program (the average of stig1 to stig4). *Values:* 1 to 5 (higher = more stigma)
+- `help_intent`: willingness to seek help if struggling. *Values:* 1 to 7 (higher = more willing)
+- `sleep_hrs`: hours of sleep on a school night. *Values:* hours, e.g. 7.5
+
+A few answers are missing (shown as `NA` in R), mostly from students who left before the end of the year.
+:::
+
 ::: {.qwords}
 **New words on this page**
 

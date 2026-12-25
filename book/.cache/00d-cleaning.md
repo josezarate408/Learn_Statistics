@@ -21,6 +21,24 @@ Chapter 0.3 loaded whole data files. Real files are messy, so here's how to clea
 Turn the messy raw survey file into a clean file that can answer **"does CRMHL lower stigma?"** Every page fixes the next problem in the same file.
 :::
 
+::: {.qdata}
+**The data in this chapter**
+
+We start from `school_survey_raw.csv`, the **messy** version of our school mental-health survey, and clean it into `survey`: **600 students** from **20 middle schools**, one row per student. The columns are:
+
+- `student_id`: each student's ID code. *Values:* ID001 to ID600
+- `condition`: which program the student's school got. *Values:* "control" or "CRMHL"
+- `grade`: the student's grade. *Values:* 6, 7 or 8
+- `gender`: the student's gender. *Values:* girl, boy, nonbinary
+- `home_language`: main language spoken at home. *Values:* English, Spanish, Tagalog, Vietnamese, Other
+- `first_gen`: whether the student is first-generation (parents did not go to college). *Values:* TRUE or FALSE
+- `stigma_pre`: stigma about mental health, before the program. *Values:* 1 to 5 (higher = more stigma)
+- `mhl_pre`: mental health literacy: a knowledge quiz score, before the program. *Values:* 0 to 20 (higher = more knowledge)
+- `stigma_post`: stigma after the program (the average of stig1 to stig4). *Values:* 1 to 5 (higher = more stigma)
+- `mhl_post`: mental health literacy: a knowledge quiz score, after the program. *Values:* 0 to 20
+- `counselor_visits`: visits to the school counselor this year. *Values:* 0, 1, 2, …
+:::
+
 ::: {.qwords}
 **New words on this page**
 

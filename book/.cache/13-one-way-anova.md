@@ -35,6 +35,21 @@ Chapter 12 compared two groups' averages, and Chapter 13 handled categories. Now
 **Does willingness to seek help differ across four groups: control or CRMHL, crossed with first-generation or continuing-generation?** ANOVA answers it with one test.
 :::
 
+::: {.qdata}
+**The data in this chapter**
+
+We use `survey`, our school mental-health survey (the file `school_survey.csv`): **600 students** from **20 middle schools**, one row per student and one column per variable. Half the schools taught the CRMHL program and half didn't (control). This chapter uses these columns:
+
+- `condition`: which program the student's school got. *Values:* "control" or "CRMHL"
+- `grade`: the student's grade. *Values:* 6, 7 or 8
+- `stigma_post`: stigma after the program (the average of stig1 to stig4). *Values:* 1 to 5 (higher = more stigma)
+- `help_intent`: willingness to seek help if struggling. *Values:* 1 to 7 (higher = more willing)
+
+A few answers are missing (shown as `NA` in R), mostly from students who left before the end of the year.
+
+**Sample, not population.** These 600 students are a **sample**: the students we actually measured. The **population** is everyone we care about: all middle-school students like them. We can't survey them all, so every p-value and confidence interval in this chapter uses the sample to make an educated guess about the population.
+:::
+
 ## Page 1: One question for many groups
 
 ::: {.qwords}

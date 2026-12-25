@@ -22,6 +22,21 @@ Chapter 14 compared group means. Chapter 15 compares them after accounting for a
 **Did the program lower stigma, comparing students who started at the same level?** We'll adjust for stigma before the program.
 :::
 
+::: {.qdata}
+**The data in this chapter**
+
+We use `survey`, our school mental-health survey (the file `school_survey.csv`): **600 students** from **20 middle schools**, one row per student and one column per variable. Half the schools taught the CRMHL program and half didn't (control). This chapter uses these columns:
+
+- `condition`: which program the student's school got. *Values:* "control" or "CRMHL"
+- `first_gen`: whether the student is first-generation (parents did not go to college). *Values:* TRUE or FALSE
+- `stigma_pre`: stigma about mental health, before the program. *Values:* 1 to 5 (higher = more stigma)
+- `stigma_post`: stigma after the program (the average of stig1 to stig4). *Values:* 1 to 5 (higher = more stigma)
+
+A few answers are missing (shown as `NA` in R), mostly from students who left before the end of the year.
+
+**Sample, not population.** These 600 students are a **sample**: the students we actually measured. The **population** is everyone we care about: all middle-school students like them. We can't survey them all, so every p-value and confidence interval in this chapter uses the sample to make an educated guess about the population.
+:::
+
 ::: {.qwords}
 **New words on this page**
 

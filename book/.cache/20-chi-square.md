@@ -24,6 +24,17 @@ Chapter 12 compared two groups' percentages. Chapter 13 goes further: any number
 **Is the program related to whether students seek help?** We'll test it, find which cells drive the result, and measure how strong it is.
 :::
 
+::: {.qdata}
+**The data in this chapter**
+
+We use `survey`, our school mental-health survey (the file `school_survey.csv`): **600 students** from **20 middle schools**, one row per student and one column per variable. Half the schools taught the CRMHL program and half didn't (control). This chapter uses these columns:
+
+- `condition`: which program the student's school got. *Values:* "control" or "CRMHL"
+- `sought_help`: whether the student actually went for help. *Values:* 0 = no, 1 = yes
+
+**Sample, not population.** These 600 students are a **sample**: the students we actually measured. The **population** is everyone we care about: all middle-school students like them. We can't survey them all, so every p-value and confidence interval in this chapter uses the sample to make an educated guess about the population.
+:::
+
 ## Page 1: The χ² idea: saw versus expected
 
 :::: {.qpage}

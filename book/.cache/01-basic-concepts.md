@@ -15,6 +15,19 @@ Part 0 got R ready and the data clean. Good numbers start with good design, so t
 Design a study that can fairly answer: **does the CRMHL program reduce students' mental health stigma?** Each page adds one piece of the design.
 :::
 
+::: {.qdata}
+**The data in this chapter**
+
+We use `survey`, our school mental-health survey (the file `school_survey.csv`): **600 students** from **20 middle schools**, one row per student and one column per variable. Half the schools taught the CRMHL program and half didn't (control). This chapter uses these columns:
+
+- `school_id`: which school the student attends (20 schools, 30 students each). *Values:* S01 to S20
+- `condition`: which program the student's school got. *Values:* "control" or "CRMHL"
+- `grade`: the student's grade. *Values:* 6, 7 or 8
+- `first_gen`: whether the student is first-generation (parents did not go to college). *Values:* TRUE or FALSE
+- `sought_help`: whether the student actually went for help. *Values:* 0 = no, 1 = yes
+- `sleep_hrs`: hours of sleep on a school night. *Values:* hours, e.g. 7.5
+:::
+
 ## Page 1: From an idea to a number
 
 :::: {.qpage}

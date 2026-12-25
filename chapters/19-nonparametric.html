@@ -24,13 +24,35 @@
 <div class="qproblem">
 <p><strong>Do the program’s effects hold up without assuming normal data?</strong> We’ll re-test visits, knowledge, willingness and stigma with <span class="gl" tabindex="0" role="button" data-t="Ranks" data-d="Replacing each score with its place in line (1st, 2nd, 3rd…).">rank-based</span> tests.</p>
 </div>
+<div class="qdata">
+<p><strong>The data in this chapter</strong></p>
+<p>We use <code>survey</code>, our school mental-health survey (the file <code>school_survey.csv</code>): <strong>600 students</strong> from <strong>20 middle schools</strong>, one row per student and one column per <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variable</span>. Half the schools taught the CRMHL program and half didn’t (control). This chapter uses these columns:</p>
+<ul>
+<li><code>student_id</code>: each student’s ID code. <em>Values:</em> ID001 to ID600</li>
+<li><code>condition</code>: which program the student’s school got. <em>Values:</em> “control” or “CRMHL”</li>
+<li><code>grade</code>: the student’s grade. <em>Values:</em> 6, 7 or 8</li>
+<li><code>first_gen</code>: whether the student is first-generation (parents did not go to college). <em>Values:</em> TRUE or FALSE</li>
+<li><code>stigma_pre</code>: stigma about mental health, before the program. <em>Values:</em> 1 to 5 (higher = more stigma)</li>
+<li><code>mhl_pre</code>: mental health literacy: a knowledge quiz score, before the program. <em>Values:</em> 0 to 20 (higher = more knowledge)</li>
+<li><code>stigma_post</code>: stigma after the program (the average of stig1 to stig4). <em>Values:</em> 1 to 5 (higher = more stigma)</li>
+<li><code>mhl_post</code>: mental health literacy: a knowledge quiz score, after the program. <em>Values:</em> 0 to 20</li>
+<li><code>help_intent</code>: willingness to seek help if struggling. <em>Values:</em> 1 to 7 (higher = more willing)</li>
+<li><code>counselor_visits</code>: visits to the school counselor this year. <em>Values:</em> 0, 1, 2, …</li>
+</ul>
+<p><code>school_followup.csv</code> adds one column, matched by <code>student_id</code>:</p>
+<ul>
+<li><code>stigma_followup</code>: stigma six months after the program. <em>Values:</em> 1 to 5</li>
+</ul>
+<p>A few answers are missing (shown as <code>NA</code> in R), mostly from students who left before the end of the year.</p>
+<p><strong>Sample, not population.</strong> These 600 students are a <strong>sample</strong>: the students we actually measured. The <strong>population</strong> is everyone we care about: all middle-school students like them. We can’t survey them all, so every <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> and <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span> in this chapter uses the <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">sample</span> to make an educated guess about the <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>.</p>
+</div>
 <h2 id="page-1-when-to-use-non-parametric-tests"><span class="secno">20.1</span> When to use non-parametric tests<a class="hlink" href="#page-1-when-to-use-non-parametric-tests" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
 <p><strong>Where we’re going.</strong> Every test so far (t-tests, ANOVA) works with the actual scores and assumes they’re roughly bell-shaped. <strong>Non-parametric tests</strong> work with <strong>ranks</strong> instead (each score’s place in line: 1st, 2nd, 3rd…), so they don’t need that assumption.</p>
 <p>Use a <span class="gl" tabindex="0" role="button" data-t="Non-parametric test" data-d="A test that works with ranks instead of raw scores, so it doesn&#x27;t need normal data.">non-parametric</span> test when:</p>
 <ul>
-<li><p>data are <strong>badly skewed</strong> or have <strong>outliers</strong>, especially in <strong>small</strong> <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">samples</span>;</p></li>
+<li><p>data are <strong>badly skewed</strong> or have <strong>outliers</strong>, especially in <strong>small</strong> samples;</p></li>
 <li><p>the <span class="gl" tabindex="0" role="button" data-t="Outcome" data-d="The variable you are trying to predict or explain (also called the dependent variable).">outcome</span> is <strong>ordinal</strong> (ranks, or ratings where the steps may not be equal);</p></li>
 <li><p>you care about the <strong>typical</strong> value (<span class="gl" tabindex="0" role="button" data-t="Median" data-d="The middle value once the data are lined up from smallest to largest.">median</span>-like) more than the mean.</p></li>
 <li><p><strong>Why ranks help:</strong> ranking is like judging a race by finishing places instead of times. One runner who takes three hours is simply last; they can’t drag the result.</p></li>
@@ -107,7 +129,7 @@ Because it just gets the highest (or lowest) rank, the same as it would if it we
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tapply</span>(survey<span class="sc">$</span>counselor_visits, survey<span class="sc">$</span>condition, mean)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code> control    CRMHL 
 1.280000 1.453333 </code></pre>
-<p><strong>Running the analysis.</strong> <code>wilcox.test()</code> runs it; <code>exact = FALSE</code> uses a quick approximation for the <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span>, needed when many students share the same score:</p>
+<p><strong>Running the analysis.</strong> <code>wilcox.test()</code> runs it; <code>exact = FALSE</code> uses a quick approximation for the p-value, needed when many students share the same score:</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>wr <span class="ot">&lt;-</span> <span class="fu">wilcox.test</span>(counselor_visits <span class="sc">~</span> condition, <span class="at">data =</span> survey, <span class="at">exact =</span> <span class="cn">FALSE</span>)</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>wr</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>

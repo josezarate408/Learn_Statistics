@@ -24,10 +24,23 @@
 <div class="qproblem">
 <p><strong>Do the four condition × background groups differ on stigma, knowledge and willingness taken together?</strong> We’ll test it with MANOVA and find which combination of outcomes separates them.</p>
 </div>
+<div class="qdata">
+<p><strong>The data in this chapter</strong></p>
+<p>We use <code>survey</code>, our school mental-health survey (the file <code>school_survey.csv</code>): <strong>600 students</strong> from <strong>20 middle schools</strong>, one row per student and one column per <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variable</span>. Half the schools taught the CRMHL program and half didn’t (control). This chapter uses these columns:</p>
+<ul>
+<li><code>condition</code>: which program the student’s school got. <em>Values:</em> “control” or “CRMHL”</li>
+<li><code>first_gen</code>: whether the student is first-generation (parents did not go to college). <em>Values:</em> TRUE or FALSE</li>
+<li><code>stigma_post</code>: stigma after the program (the average of stig1 to stig4). <em>Values:</em> 1 to 5 (higher = more stigma)</li>
+<li><code>mhl_post</code>: mental health literacy: a knowledge quiz score, after the program. <em>Values:</em> 0 to 20</li>
+<li><code>help_intent</code>: willingness to seek help if struggling. <em>Values:</em> 1 to 7 (higher = more willing)</li>
+</ul>
+<p>A few answers are missing (shown as <code>NA</code> in R), mostly from students who left before the end of the year.</p>
+<p><strong>Sample, not population.</strong> These 600 students are a <strong>sample</strong>: the students we actually measured. The <strong>population</strong> is everyone we care about: all middle-school students like them. We can’t survey them all, so every <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> and <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span> in this chapter uses the <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">sample</span> to make an educated guess about the <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>.</p>
+</div>
 <h2 id="page-1-when-to-use-manova-and-how-it-differs-from-anova"><span class="secno">21.1</span> When to use MANOVA, and how it differs from ANOVA<a class="hlink" href="#page-1-when-to-use-manova-and-how-it-differs-from-anova" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p><strong>Where we’re going.</strong> Every test so far had <strong>one</strong> outcome. But the program might change several things at once: stigma, mental health knowledge and willingness to seek help. <strong>MANOVA</strong> (multivariate analysis of variance; “multivariate” = several outcome <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variables</span>) compares groups on all of them <strong>together</strong>.</p>
+<p><strong>Where we’re going.</strong> Every test so far had <strong>one</strong> outcome. But the program might change several things at once: stigma, mental health knowledge and willingness to seek help. <strong>MANOVA</strong> (multivariate analysis of variance; “multivariate” = several outcome variables) compares groups on all of them <strong>together</strong>.</p>
 <p>Think of it like judging a decathlete. You could compare athletes event by event, but some athletes are good all-rounders: no single event stands out, yet together they add up. MANOVA looks at the whole set at once.</p>
 <p><strong>When to use MANOVA:</strong> when you have <strong>several outcomes</strong> that are conceptually related, and a theory about how groups differ on them.</p>
 <ul>
@@ -123,7 +136,7 @@ How pairs of outcomes vary together (their cross-products), which ANOVA ignores.
 <p><strong>Assumptions and how to check them:</strong></p>
 <ul>
 <li><strong>Independence</strong> and <strong>random sampling</strong>, as always.</li>
-<li><strong>Multivariate normality:</strong> the outcomes together are normal within each group (each outcome roughly bell-shaped, and their combinations too). Check each outcome’s <span class="gl" tabindex="0" role="button" data-t="Q-Q plot" data-d="A graph comparing your data with a perfect bell curve: dots on the line = normal.">Q-Q plot</span> per group (Chapter 10); with large <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">samples</span> MANOVA is fairly <span class="gl" tabindex="0" role="button" data-t="Robust" data-d="Still gives trustworthy answers when an assumption is broken.">robust</span>.</li>
+<li><strong>Multivariate normality:</strong> the outcomes together are normal within each group (each outcome roughly bell-shaped, and their combinations too). Check each outcome’s <span class="gl" tabindex="0" role="button" data-t="Q-Q plot" data-d="A graph comparing your data with a perfect bell curve: dots on the line = normal.">Q-Q plot</span> per group (Chapter 10); with large samples MANOVA is fairly <span class="gl" tabindex="0" role="button" data-t="Robust" data-d="Still gives trustworthy answers when an assumption is broken.">robust</span>.</li>
 <li><strong>Homogeneity of covariance matrices:</strong> each group has similar variances <strong>and</strong> correlations. (This is the several-outcome version of “equal spreads” from Chapter 10. A <strong>covariance matrix</strong> is a grid holding each outcome’s spread and how each pair of outcomes moves together.) <strong>Box’s M test</strong> checks it:</li>
 </ul>
 <div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>rstatix<span class="sc">::</span><span class="fu">box_m</span>(md[, <span class="fu">c</span>(<span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;mhl_post&quot;</span>, <span class="st">&quot;help_intent&quot;</span>)], md<span class="sc">$</span>grp)</span></code></pre></div>
@@ -131,7 +144,7 @@ How pairs of outcomes vary together (their cross-products), which ANOVA ignores.
   statistic p.value parameter method                      
       &lt;dbl&gt;   &lt;dbl&gt;     &lt;dbl&gt; &lt;chr&gt;                       
 1      13.0   0.791        18 Box&#39;s M-test for Homogeneit…</code></pre>
-<p><span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">P-value</span> = 0.79: no evidence the <span class="gl" tabindex="0" role="button" data-t="Covariance" data-d="How much two measurements move up and down together, in their raw units (correlation is its standardized version).">covariance</span> matrices differ. (Box’s M is very sensitive in big samples, so many use p &lt; .001 as the warning level.)</p>
+<p>P-value = 0.79: no evidence the <span class="gl" tabindex="0" role="button" data-t="Covariance" data-d="How much two measurements move up and down together, in their raw units (correlation is its standardized version).">covariance</span> matrices differ. (Box’s M is very sensitive in big samples, so many use p &lt; .001 as the warning level.)</p>
 </div>
 <div class="qstep">
 <p><strong>Choosing a test statistic.</strong> With one outcome, ANOVA gives one F. With several outcomes, there’s more than one sensible way to sum up “how different are the groups,” so R offers four, all built from the eigenvalues (last page). The code runs the MANOVA summary with each and keeps the statistic and its approximate F:</p>

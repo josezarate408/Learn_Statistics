@@ -24,6 +24,18 @@
 <div class="qproblem">
 <p><strong>Does the program’s effect depend on both family background and gender?</strong> We’ll fit a 2 × 2 × 2 ANOVA and read every effect.</p>
 </div>
+<div class="qdata">
+<p><strong>The data in this chapter</strong></p>
+<p>We use <code>survey</code>, our school mental-health survey (the file <code>school_survey.csv</code>): <strong>600 students</strong> from <strong>20 middle schools</strong>, one row per student and one column per <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variable</span>. Half the schools taught the CRMHL program and half didn’t (control). This chapter uses these columns:</p>
+<ul>
+<li><code>condition</code>: which program the student’s school got. <em>Values:</em> “control” or “CRMHL”</li>
+<li><code>gender</code>: the student’s gender. <em>Values:</em> girl, boy, nonbinary</li>
+<li><code>first_gen</code>: whether the student is first-generation (parents did not go to college). <em>Values:</em> TRUE or FALSE</li>
+<li><code>help_intent</code>: willingness to seek help if struggling. <em>Values:</em> 1 to 7 (higher = more willing)</li>
+</ul>
+<p>A few answers are missing (shown as <code>NA</code> in R), mostly from students who left before the end of the year.</p>
+<p><strong>Sample, not population.</strong> These 600 students are a <strong>sample</strong>: the students we actually measured. The <strong>population</strong> is everyone we care about: all middle-school students like them. We can’t survey them all, so every <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> and <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span> in this chapter uses the <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">sample</span> to make an educated guess about the <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>.</p>
+</div>
 <h2 id="page-1-from-two-factors-to-three"><span class="secno">17.1</span> From two factors to three<a class="hlink" href="#page-1-from-two-factors-to-three" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
@@ -38,7 +50,7 @@ CRMHL   continuing-gen   49   53
         first-gen        79   71</code></pre>
 <p>Every cell has around 50 to 80 students: enough for a stable analysis.</p>
 <ul>
-<li><strong>A note on gender:</strong> 22 students identify as nonbinary. That’s too few to fill four <span class="gl" tabindex="0" role="button" data-t="Cell" data-d="One combination of factor levels, like control girls.">cells</span> of their own, so this example uses boys and girls only. In a real study you’d report that choice, and look for other ways to include everyone (for example, a larger <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">sample</span>).</li>
+<li><strong>A note on gender:</strong> 22 students identify as nonbinary. That’s too few to fill four <span class="gl" tabindex="0" role="button" data-t="Cell" data-d="One combination of factor levels, like control girls.">cells</span> of their own, so this example uses boys and girls only. In a real study you’d report that choice, and look for other ways to include everyone (for example, a larger sample).</li>
 </ul>
 </div>
 <div class="qstep">
@@ -70,7 +82,7 @@ A 3 × 2 × 2 design has how many cells?
 <div class="qpage">
 <div class="qstep">
 <p>The cells hold different numbers of students, so we use <strong>Type III</strong> <span class="gl" tabindex="0" role="button" data-t="Sum of squares (SS)" data-d="Total squared distance from a mean: ANOVA&#x27;s way of measuring how much spread there is to explain.">sums of squares</span> with <strong>sum-to-zero contrasts</strong> (Chapter 16 explains why).</p>
-<p>In the code, the <code>options()</code> line sets up the <span class="gl" tabindex="0" role="button" data-t="Contrast coding" data-d="How R turns a category into numbers for a model; sum-to-zero coding is needed for Type III tests.">sum-to-zero</span> coding. <code>condition * fg * gender</code> fits all three factors <strong>and</strong> every interaction between them (all seven effects). <code>car::Anova(fit3, type = 3)</code> prints the table; each row is one effect, with its F value and <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span>.</p>
+<p>In the code, the <code>options()</code> line sets up the <span class="gl" tabindex="0" role="button" data-t="Contrast coding" data-d="How R turns a category into numbers for a model; sum-to-zero coding is needed for Type III tests.">sum-to-zero</span> coding. <code>condition * fg * gender</code> fits all three factors <strong>and</strong> every interaction between them (all seven effects). <code>car::Anova(fit3, type = 3)</code> prints the table; each row is one effect, with its F value and p-value.</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(<span class="at">contrasts =</span> <span class="fu">c</span>(<span class="st">&quot;contr.sum&quot;</span>, <span class="st">&quot;contr.poly&quot;</span>))</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>fit3 <span class="ot">&lt;-</span> <span class="fu">lm</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg <span class="sc">*</span> gender, <span class="at">data =</span> g3)</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">Anova</span>(fit3, <span class="at">type =</span> <span class="dv">3</span>)</span></code></pre></div>

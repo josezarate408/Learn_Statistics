@@ -24,10 +24,25 @@
 <div class="qproblem">
 <p><strong>Is the program’s effect solid even if we drop formula assumptions?</strong> We’ll recheck it by resampling.</p>
 </div>
+<div class="qdata">
+<p><strong>The data in this chapter</strong></p>
+<p>We use <code>survey</code>, our school mental-health survey (the file <code>school_survey.csv</code>): <strong>600 students</strong> from <strong>20 middle schools</strong>, one row per student and one column per <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variable</span>. Half the schools taught the CRMHL program and half didn’t (control). This chapter uses these columns:</p>
+<ul>
+<li><code>school_id</code>: which school the student attends (20 schools, 30 students each). <em>Values:</em> S01 to S20</li>
+<li><code>condition</code>: which program the student’s school got. <em>Values:</em> “control” or “CRMHL”</li>
+<li><code>family_support</code>: how supported the student feels at home. <em>Values:</em> 1 to 5 (higher = more support)</li>
+<li><code>stigma_post</code>: stigma after the program (the average of stig1 to stig4). <em>Values:</em> 1 to 5 (higher = more stigma)</li>
+<li><code>help_intent</code>: willingness to seek help if struggling. <em>Values:</em> 1 to 7 (higher = more willing)</li>
+<li><code>sleep_hrs</code>: hours of sleep on a school night. <em>Values:</em> hours, e.g. 7.5</li>
+<li><code>counselor_visits</code>: visits to the school counselor this year. <em>Values:</em> 0, 1, 2, …</li>
+</ul>
+<p>A few answers are missing (shown as <code>NA</code> in R), mostly from students who left before the end of the year.</p>
+<p><strong>Samples from our sample.</strong> The 600 students are already a <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">sample</span> from a bigger <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>. Resampling treats this sample as a stand-in for the population and uses R’s <code>sample()</code> to draw thousands of new samples <strong>from our own dataset</strong>, to see how much a result would wobble from sample to sample.</p>
+</div>
 <h2 id="page-1-the-bootstrap-pull-yourself-up"><span class="secno">26.1</span> The bootstrap: pull yourself up<a class="hlink" href="#page-1-the-bootstrap-pull-yourself-up" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p>You can’t repeat your study, so <strong>pretend your sample is the population</strong> and draw new <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">samples</span> from it, <strong>with replacement</strong>: the same student can be picked twice, and others not at all. <span class="k-yes">Orange</span> = picked more than once.</p>
+<p>You can’t repeat your study, so <strong>pretend your sample is the population</strong> and draw new samples from it, <strong>with replacement</strong>: the same student can be picked twice, and others not at all. <span class="k-yes">Orange</span> = picked more than once.</p>
 <figure>
 <img loading="lazy" src="../figures/ch26-o19_p1-1.png" alt="The bootstrap: resampling your own data, with replacement." />
 <figcaption><span class="caption-number">Figure 26.1: </span>The bootstrap: resampling your own data, with replacement.</figcaption>
@@ -42,7 +57,7 @@
 </ul>
 </div>
 <div class="qnote">
-<p><strong>Assumptions to check:</strong> <span class="gl" tabindex="0" role="button" data-t="Independence" data-d="Each person&#x27;s score is not influenced by anyone else&#x27;s in the data.">independence</span> (still needed!); the sample represents the <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>; exchangeability (permutation tests). How to check each one, and what to do if one fails: <a href="10-assumptions.html">Chapter 10, Exploring assumptions</a>.</p>
+<p><strong>Assumptions to check:</strong> <span class="gl" tabindex="0" role="button" data-t="Independence" data-d="Each person&#x27;s score is not influenced by anyone else&#x27;s in the data.">independence</span> (still needed!); the sample represents the population; exchangeability (permutation tests). How to check each one, and what to do if one fails: <a href="10-assumptions.html">Chapter 10, Exploring assumptions</a>.</p>
 </div>
 <div class="qstep">
 <p>Compute your statistic (a mean, a median…) on each resample, and do it <strong>thousands</strong> of times. The spread of those results shows how much your estimate would wobble if you could repeat the study. This helps because you get the uncertainty from your own data, without a formula.</p>

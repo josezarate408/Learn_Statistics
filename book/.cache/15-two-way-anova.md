@@ -24,6 +24,19 @@ Chapters 14 and 15 compared groups defined by one variable. Chapter 16 crosses t
 **Does the program help first-generation students as much as continuing-generation students?** We'll test both factors and their interaction, then read the graph.
 :::
 
+::: {.qdata}
+**The data in this chapter**
+
+We use `survey`, our school mental-health survey (the file `school_survey.csv`): **600 students** from **20 middle schools**, one row per student and one column per variable. Half the schools taught the CRMHL program and half didn't (control). This chapter uses these columns:
+
+- `condition`: which program the student's school got. *Values:* "control" or "CRMHL"
+- `help_intent`: willingness to seek help if struggling. *Values:* 1 to 7 (higher = more willing)
+
+A few answers are missing (shown as `NA` in R), mostly from students who left before the end of the year.
+
+**Sample, not population.** These 600 students are a **sample**: the students we actually measured. The **population** is everyone we care about: all middle-school students like them. We can't survey them all, so every p-value and confidence interval in this chapter uses the sample to make an educated guess about the population.
+:::
+
 ## Page 1: Theory of factorial ANOVA: two factors at once
 
 ::: {.qwords}

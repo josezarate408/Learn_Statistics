@@ -24,6 +24,23 @@
 <div class="qproblem">
 <p><strong>Did CRMHL students’ stigma change differently from control students’, and did family background matter?</strong> We’ll fit a 2 × 2 × 3 mixed <span class="gl" tabindex="0" role="button" data-t="ANOVA" data-d="Analysis of variance: a test of whether three or more group means differ, by comparing spread between groups with spread within groups.">ANOVA</span>.</p>
 </div>
+<div class="qdata">
+<p><strong>The data in this chapter</strong></p>
+<p>We use <code>survey</code>, our school mental-health survey (the file <code>school_survey.csv</code>): <strong>600 students</strong> from <strong>20 middle schools</strong>, one row per student and one column per <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variable</span>. Half the schools taught the CRMHL program and half didn’t (control). This chapter uses these columns:</p>
+<ul>
+<li><code>student_id</code>: each student’s ID code. <em>Values:</em> ID001 to ID600</li>
+<li><code>condition</code>: which program the student’s school got. <em>Values:</em> “control” or “CRMHL”</li>
+<li><code>first_gen</code>: whether the student is first-generation (parents did not go to college). <em>Values:</em> TRUE or FALSE</li>
+<li><code>stigma_pre</code>: stigma about mental health, before the program. <em>Values:</em> 1 to 5 (higher = more stigma)</li>
+<li><code>stigma_post</code>: stigma after the program (the average of stig1 to stig4). <em>Values:</em> 1 to 5 (higher = more stigma)</li>
+</ul>
+<p><code>school_followup.csv</code> adds one column, matched by <code>student_id</code>:</p>
+<ul>
+<li><code>stigma_followup</code>: stigma six months after the program. <em>Values:</em> 1 to 5</li>
+</ul>
+<p>A few answers are missing (shown as <code>NA</code> in R), mostly from students who left before the end of the year.</p>
+<p><strong>Sample, not population.</strong> These 600 students are a <strong>sample</strong>: the students we actually measured. The <strong>population</strong> is everyone we care about: all middle-school students like them. We can’t survey them all, so every <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> and <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span> in this chapter uses the <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">sample</span> to make an educated guess about the <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>.</p>
+</div>
 <h2 id="page-1-mixed-designs-entering-and-exploring-the-data"><span class="secno">19.1</span> Mixed designs: entering and exploring the data<a class="hlink" href="#page-1-mixed-designs-entering-and-exploring-the-data" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
@@ -105,7 +122,7 @@ Sphericity correction method: GG </code></pre>
 </ul>
 </div>
 <div class="qstep">
-<p>In the output, each row is one effect. <code>num Df</code> and <code>den Df</code> are the two <span class="gl" tabindex="0" role="button" data-t="Degrees of freedom (df)" data-d="Roughly, how much independent information a test has, set by the sample size and number of groups.">degrees of freedom</span>, <code>F</code> the <span class="gl" tabindex="0" role="button" data-t="F" data-d="The number ANOVA produces: spread between groups ÷ spread within groups. Near 1 = no difference.">F-test</span> value, <code>ges</code> the <span class="gl" tabindex="0" role="button" data-t="Effect size" data-d="How big a difference or relationship is, in a form you can compare across studies (like Cohen&#x27;s d).">effect size</span> (<span class="gl" tabindex="0" role="button" data-t="Generalized eta squared" data-d="An effect size for repeated-measures designs that can be compared across different study designs.">generalized eta squared</span>) and <code>Pr(&gt;F)</code> the <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span>. A colon (<code>:</code>) marks an interaction: <code>condition:time</code> is condition × time.</p>
+<p>In the output, each row is one effect. <code>num Df</code> and <code>den Df</code> are the two <span class="gl" tabindex="0" role="button" data-t="Degrees of freedom (df)" data-d="Roughly, how much independent information a test has, set by the sample size and number of groups.">degrees of freedom</span>, <code>F</code> the <span class="gl" tabindex="0" role="button" data-t="F" data-d="The number ANOVA produces: spread between groups ÷ spread within groups. Near 1 = no difference.">F-test</span> value, <code>ges</code> the <span class="gl" tabindex="0" role="button" data-t="Effect size" data-d="How big a difference or relationship is, in a form you can compare across studies (like Cohen&#x27;s d).">effect size</span> (<span class="gl" tabindex="0" role="button" data-t="Generalized eta squared" data-d="An effect size for repeated-measures designs that can be compared across different study designs.">generalized eta squared</span>) and <code>Pr(&gt;F)</code> the p-value. A colon (<code>:</code>) marks an interaction: <code>condition:time</code> is condition × time.</p>
 <p>Reading from the <strong>top down</strong>:</p>
 <ul>
 <li><strong>Condition × background × time:</strong> F = 1.10, p-value = .310. <strong>What this means:</strong> the program’s pattern over time was the same for both backgrounds.</li>
@@ -200,7 +217,7 @@ It shows the groups started out similar, so later differences can be credited to
 <ul>
 <li>condition × time: 0.007; condition: 0.036; time: 0.019.</li>
 </ul>
-<p>Small numbers, because generalized <span class="gl" tabindex="0" role="button" data-t="Eta squared (η²)" data-d="An effect size: the share of all the spread that the groups explain.">η²</span> counts all sources of spread, including the large differences between students. For the key comparisons, also report the differences between conditions at each time with their <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence intervals</span>.</p>
+<p>Small numbers, because generalized <span class="gl" tabindex="0" role="button" data-t="Eta squared (η²)" data-d="An effect size: the share of all the spread that the groups explain.">η²</span> counts all sources of spread, including the large differences between students. For the key comparisons, also report the differences between conditions at each time with their confidence intervals.</p>
 </div>
 <div class="qstep">
 <p><strong>Reporting the results of a mixed ANOVA:</strong></p>

@@ -37,6 +37,26 @@ Chapter 26 said to respect the design. Our design has students inside schools, s
 **Is the program effect on stigma still real once we respect that students sit inside 20 schools?**
 :::
 
+::: {.qdata}
+**The data in this chapter**
+
+We use `survey`, our school mental-health survey (the file `school_survey.csv`): **600 students** from **20 middle schools**, one row per student and one column per variable. Half the schools taught the CRMHL program and half didn't (control). This chapter uses these columns:
+
+- `student_id`: each student's ID code. *Values:* ID001 to ID600
+- `school_id`: which school the student attends (20 schools, 30 students each). *Values:* S01 to S20
+- `condition`: which program the student's school got. *Values:* "control" or "CRMHL"
+- `stigma_pre`: stigma about mental health, before the program. *Values:* 1 to 5 (higher = more stigma)
+- `stigma_post`: stigma after the program (the average of stig1 to stig4). *Values:* 1 to 5 (higher = more stigma)
+
+`school_followup.csv` adds one column, matched by `student_id`:
+
+- `stigma_followup`: stigma six months after the program. *Values:* 1 to 5
+
+A few answers are missing (shown as `NA` in R), mostly from students who left before the end of the year.
+
+**Sample, not population.** These 600 students are a **sample**: the students we actually measured. The **population** is everyone we care about: all middle-school students like them. We can't survey them all, so every p-value and confidence interval in this chapter uses the sample to make an educated guess about the population.
+:::
+
 ## Page 1: Data in groups
 
 :::: {.qpage}

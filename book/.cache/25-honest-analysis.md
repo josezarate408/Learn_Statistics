@@ -22,6 +22,19 @@ Chapter 24 covered bias in the data. Now the bias in us, the analysts, and how t
 **How do we report the program's effect on willingness honestly, so readers can trust it?**
 :::
 
+::: {.qdata}
+**The data in this chapter**
+
+We use `survey`, our school mental-health survey (the file `school_survey.csv`): **600 students** from **20 middle schools**, one row per student and one column per variable. Half the schools taught the CRMHL program and half didn't (control). This chapter uses these columns:
+
+- `condition`: which program the student's school got. *Values:* "control" or "CRMHL"
+- `help_intent`: willingness to seek help if struggling. *Values:* 1 to 7 (higher = more willing)
+
+A few answers are missing (shown as `NA` in R), mostly from students who left before the end of the year.
+
+**Sample, not population.** Our 600 students are a sample. When you run many analyses on one sample, some results look important just by the luck of who happened to be in it; this chapter shows how that fools people.
+:::
+
 ## Page 1: The garden of forking paths
 
 :::: {.qpage}

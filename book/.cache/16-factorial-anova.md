@@ -24,6 +24,21 @@ Chapter 16 crossed two factors. Chapter 17 adds a third, and shows how the same 
 **Does the program's effect depend on both family background and gender?** We'll fit a 2 × 2 × 2 ANOVA and read every effect.
 :::
 
+::: {.qdata}
+**The data in this chapter**
+
+We use `survey`, our school mental-health survey (the file `school_survey.csv`): **600 students** from **20 middle schools**, one row per student and one column per variable. Half the schools taught the CRMHL program and half didn't (control). This chapter uses these columns:
+
+- `condition`: which program the student's school got. *Values:* "control" or "CRMHL"
+- `gender`: the student's gender. *Values:* girl, boy, nonbinary
+- `first_gen`: whether the student is first-generation (parents did not go to college). *Values:* TRUE or FALSE
+- `help_intent`: willingness to seek help if struggling. *Values:* 1 to 7 (higher = more willing)
+
+A few answers are missing (shown as `NA` in R), mostly from students who left before the end of the year.
+
+**Sample, not population.** These 600 students are a **sample**: the students we actually measured. The **population** is everyone we care about: all middle-school students like them. We can't survey them all, so every p-value and confidence interval in this chapter uses the sample to make an educated guess about the population.
+:::
+
 ## Page 1: From two factors to three
 
 :::: {.qpage}

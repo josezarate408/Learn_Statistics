@@ -24,6 +24,22 @@
 <div class="qproblem">
 <p><strong>Did CRMHL students’ stigma change over time, and did the change last?</strong> We’ll analyze stigma before, after and 6 months later for the same students.</p>
 </div>
+<div class="qdata">
+<p><strong>The data in this chapter</strong></p>
+<p>We use <code>survey</code>, our school mental-health survey (the file <code>school_survey.csv</code>): <strong>600 students</strong> from <strong>20 middle schools</strong>, one row per student and one column per <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variable</span>. Half the schools taught the CRMHL program and half didn’t (control). This chapter uses these columns:</p>
+<ul>
+<li><code>student_id</code>: each student’s ID code. <em>Values:</em> ID001 to ID600</li>
+<li><code>condition</code>: which program the student’s school got. <em>Values:</em> “control” or “CRMHL”</li>
+<li><code>stigma_pre</code>: stigma about mental health, before the program. <em>Values:</em> 1 to 5 (higher = more stigma)</li>
+<li><code>stigma_post</code>: stigma after the program (the average of stig1 to stig4). <em>Values:</em> 1 to 5 (higher = more stigma)</li>
+</ul>
+<p><code>school_followup.csv</code> adds one column, matched by <code>student_id</code>:</p>
+<ul>
+<li><code>stigma_followup</code>: stigma six months after the program. <em>Values:</em> 1 to 5</li>
+</ul>
+<p>A few answers are missing (shown as <code>NA</code> in R), mostly from students who left before the end of the year.</p>
+<p><strong>Sample, not population.</strong> These 600 students are a <strong>sample</strong>: the students we actually measured. The <strong>population</strong> is everyone we care about: all middle-school students like them. We can’t survey them all, so every <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> and <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span> in this chapter uses the <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">sample</span> to make an educated guess about the <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>.</p>
+</div>
 <h2 id="page-1-introduction-to-repeated-measures-designs"><span class="secno">18.1</span> Introduction to repeated-measures designs<a class="hlink" href="#page-1-introduction-to-repeated-measures-designs" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
@@ -162,7 +178,7 @@ Because differences between people no longer count as noise; only inconsistent c
 <div class="qstep">
 <p><strong>How is sphericity measured?</strong></p>
 <ul>
-<li><strong>Mauchly’s test</strong> tests it (<span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> below .05 = violated). <strong>Watch out:</strong> it over-flags in big <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">samples</span>, misses problems in small ones and breaks down with non-normal data, so don’t rely on it alone.</li>
+<li><strong>Mauchly’s test</strong> tests it (p-value below .05 = violated). <strong>Watch out:</strong> it over-flags in big samples, misses problems in small ones and breaks down with non-normal data, so don’t rely on it alone.</li>
 <li><strong>Epsilon (ε)</strong>, a Greek letter, measures <strong>how severe</strong> the violation is. 1 = perfect sphericity; the lowest possible is 1 ÷ (number of conditions − 1), here 0.5. Think of ε as a “trust score” for the F-test: 1 = trust it fully, 0.5 = trust it much less.
 <ul>
 <li><strong>Greenhouse–Geisser ε:</strong> the most common estimate; slightly <strong>conservative</strong> (cautious: it may correct a bit too much).</li>
@@ -297,7 +313,7 @@ A multilevel (mixed-effects) model.
 </figure>
 </div>
 <div class="qstep">
-<p><strong>Factorial repeated-measures ANOVA.</strong> In <code>aov_ez()</code>, <code>id</code> names the person column, <code>dv</code> (dependent <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variable</span>) the <span class="gl" tabindex="0" role="button" data-t="Outcome" data-d="The variable you are trying to predict or explain (also called the dependent variable).">outcome</span>, and <code>within</code> the repeated-measures factors:</p>
+<p><strong>Factorial repeated-measures ANOVA.</strong> In <code>aov_ez()</code>, <code>id</code> names the person column, <code>dv</code> (dependent variable) the <span class="gl" tabindex="0" role="button" data-t="Outcome" data-d="The variable you are trying to predict or explain (also called the dependent variable).">outcome</span>, and <code>within</code> the repeated-measures factors:</p>
 <div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>frm <span class="ot">&lt;-</span> afex<span class="sc">::</span><span class="fu">aov_ez</span>(<span class="at">id =</span> <span class="st">&quot;id&quot;</span>, <span class="at">dv =</span> <span class="st">&quot;recall&quot;</span>, <span class="at">data =</span> fr, <span class="at">within =</span> <span class="fu">c</span>(<span class="st">&quot;format&quot;</span>, <span class="st">&quot;length&quot;</span>))</span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>frm</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>Anova Table (Type 3 tests)

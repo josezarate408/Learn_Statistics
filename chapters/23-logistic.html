@@ -33,6 +33,19 @@
 <div class="qproblem">
 <p><strong>Does the CRMHL program raise the chance that a student actually seeks help, even after accounting for their stigma and family support?</strong> The outcome is yes or no.</p>
 </div>
+<div class="qdata">
+<p><strong>The data in this chapter</strong></p>
+<p>We use <code>survey</code>, our school mental-health survey (the file <code>school_survey.csv</code>): <strong>600 students</strong> from <strong>20 middle schools</strong>, one row per student and one column per <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variable</span>. Half the schools taught the CRMHL program and half didn’t (control). This chapter uses these columns:</p>
+<ul>
+<li><code>condition</code>: which program the student’s school got. <em>Values:</em> “control” or “CRMHL”</li>
+<li><code>family_support</code>: how supported the student feels at home. <em>Values:</em> 1 to 5 (higher = more support)</li>
+<li><code>stigma_pre</code>: stigma about mental health, before the program. <em>Values:</em> 1 to 5 (higher = more stigma)</li>
+<li><code>help_intent</code>: willingness to seek help if struggling. <em>Values:</em> 1 to 7 (higher = more willing)</li>
+<li><code>sought_help</code>: whether the student actually went for help. <em>Values:</em> 0 = no, 1 = yes</li>
+</ul>
+<p>A few answers are missing (shown as <code>NA</code> in R), mostly from students who left before the end of the year.</p>
+<p><strong>Sample, not population.</strong> These 600 students are a <strong>sample</strong>: the students we actually measured. The <strong>population</strong> is everyone we care about: all middle-school students like them. We can’t survey them all, so every <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> and <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span> in this chapter uses the <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">sample</span> to make an educated guess about the <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>.</p>
+</div>
 <h2 id="page-1-why-a-straight-line-fails"><span class="secno">23.1</span> Why a straight line fails<a class="hlink" href="#page-1-why-a-straight-line-fails" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
@@ -572,7 +585,7 @@ Smaller: 1 ÷ 1.90 = 0.53. Control students’ odds would be 0.53 times CRMHL st
 </div>
 <div class="qstep">
 <ul>
-<li><strong>If the interval doesn’t touch 1:</strong> the effect is <span class="gl" tabindex="0" role="button" data-t="Statistically significant" data-d="The p-value is below the cut-off (usually .05), so luck alone is an unlikely explanation. It doesn&#x27;t mean big or important.">statistically significant</span> (<span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> below .05).</li>
+<li><strong>If the interval doesn’t touch 1:</strong> the effect is <span class="gl" tabindex="0" role="button" data-t="Statistically significant" data-d="The p-value is below the cut-off (usually .05), so luck alone is an unlikely explanation. It doesn&#x27;t mean big or important.">statistically significant</span> (p-value below .05).</li>
 <li><strong>If it crosses 1:</strong> the data can’t tell “more likely” from “less likely.”</li>
 </ul>
 <figure>
@@ -584,7 +597,7 @@ Smaller: 1 ÷ 1.90 = 0.53. Control students’ odds would be 0.53 times CRMHL st
 <p>Here CRMHL ([1.32, 2.74]) and stigma ([0.58, 0.96]) miss 1. Family support ([0.85, 1.43]) crosses 1. The program and stigma clearly matter; we can’t say family support does once the other two are in the model.</p>
 </div>
 <div class="qnote">
-<p><strong>Two more tests you’ll see:</strong> each coefficient’s <code>z value</code> and <code>Pr(&gt;|z|)</code> in <code>summary()</code> test the same question as the CI (<span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span>). And <code>anova(small_model, big_model, test = "Chisq")</code> (a <span class="gl" tabindex="0" role="button" data-t="Likelihood-ratio test" data-d="A test comparing a simpler and a bigger model: does the extra part improve the fit by more than chance?">likelihood-ratio test</span>) asks whether adding predictors improves the model. Logistic regression has no true <em>R</em>²; “pseudo-<em>R</em>²” values are rough guides only.</p>
+<p><strong>Two more tests you’ll see:</strong> each coefficient’s <code>z value</code> and <code>Pr(&gt;|z|)</code> in <code>summary()</code> test the same question as the CI (confidence interval). And <code>anova(small_model, big_model, test = "Chisq")</code> (a <span class="gl" tabindex="0" role="button" data-t="Likelihood-ratio test" data-d="A test comparing a simpler and a bigger model: does the extra part improve the fit by more than chance?">likelihood-ratio test</span>) asks whether adding predictors improves the model. Logistic regression has no true <em>R</em>²; “pseudo-<em>R</em>²” values are rough guides only.</p>
 </div>
 <div class="qback">
 <p>The CRMHL and stigma odds ratios have CIs that miss 1; family support’s doesn’t.</p>
@@ -1159,7 +1172,7 @@ Number of Fisher Scoring iterations: 4</code></pre>
 </table>
 <p><em>Note.</em> <em>N</em> = 564. Outcome coded 1 = sought help, 0 = did not. OR = odds ratio; CI = confidence interval.</p>
 <div class="box papers">
-<p>School studies with yes/no outcomes usually report odds ratios with CIs. One large Canadian school study wrote “aOR = 1.76, 95% CI = 1.65, 1.87” for an adjusted odds ratio (Doan et al., 2020). In APA 7 the limits go in brackets: aOR = 1.76, 95% CI [1.65, 1.87]. “aOR” (adjusted odds ratio) signals the model controlled for other <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variables</span>.</p>
+<p>School studies with yes/no outcomes usually report odds ratios with CIs. One large Canadian school study wrote “aOR = 1.76, 95% CI = 1.65, 1.87” for an adjusted odds ratio (Doan et al., 2020). In APA 7 the limits go in brackets: aOR = 1.76, 95% CI [1.65, 1.87]. “aOR” (adjusted odds ratio) signals the model controlled for other variables.</p>
 </div>
 <div class="box mistake">
 <p>The two traps when you write it up:</p>
