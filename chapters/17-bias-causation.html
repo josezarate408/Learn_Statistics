@@ -17,355 +17,193 @@
 <button class="hb" id="themebtn" aria-label="Color mode" title="Light/Dark"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M448 256c0-106-86-192-192-192v384c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256 114.6 0 256 0s256 114.6 256 256z"/></svg></button>
 <button class="hb" id="searchbtn" aria-label="Search" title="Search"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></button>
 <button class="hb" id="tocbtn" aria-label="On this page" aria-expanded="false" title="Contents"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg></button></div></header>
-<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>17. Bias, confounding and causation<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><p>Every tool so far tells you whether two things are <strong>related</strong>. But the questions people actually care about are usually <strong>causal</strong>: does the program <strong>reduce</strong> stigma? Would more sleep <strong>raise</strong> grades? This chapter is about the gap between “goes together” and “causes”, and the biases that sneak into data before you ever run a test.</p>
-<h2 id="correlation-is-not-causation-and-why"><span class="secno">17.1</span> Correlation is not causation (and why)<a class="hlink" href="#correlation-is-not-causation-and-why" aria-label="Link to this section">#</a></h2>
-<p>When X and Y are correlated, there are several possible stories:</p>
-<div class="box analogy">
-<p>Towns with more firefighters at a fire tend to have more damage. Firefighters don’t cause damage: bigger fires bring more firefighters <strong>and</strong> cause more damage. A correlation can come from X causing Y, Y causing X, a third thing causing both, or plain chance.</p>
-<p><strong>Remember:</strong> before you say “causes,” rule out reverse direction, a third variable and chance.</p>
+<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>17. Bias, confounding and causation<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><p>Every tool so far tells you whether two things are <strong>related</strong>. But the questions people care about are usually <strong>causal</strong>: does the program <strong>reduce</strong> stigma? This chapter covers the gap between “goes together” and “causes,” and the biases that sneak into data before you run any test, in seven illustrated pages.</p>
+<div class="qnote">
+<p><strong>The whole chapter in one breath:</strong> a correlation can come from many stories besides “X causes Y.” <strong>Randomization</strong> rules them out. Without it, draw a <strong>causal diagram</strong>, adjust for <strong>confounders</strong> (never colliders), and ask <strong>who’s missing</strong> from your data.</p>
 </div>
+<h2 id="page-1-five-stories-behind-one-correlation"><span class="secno">17.1</span> Page 1: Five stories behind one correlation<a class="hlink" href="#page-1-five-stories-behind-one-correlation" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Towns that send more firefighters to a fire have more damage. Do firefighters cause damage? No: <strong>bigger fires</strong> bring more firefighters <strong>and</strong> cause more damage.</p>
+</div>
+<div class="qstep">
+<p>When X and Y go together, any of these could be true:</p>
 <ol type="1">
-<li>X causes Y.</li>
-<li>Y causes X (<strong>reverse causation</strong>): students who are struggling may visit the counselor more, so visits correlate with struggling, but visits don’t cause struggling.</li>
-<li>Something else causes both (<strong>confounding</strong>).</li>
-<li>It’s chance (Chapter 10 handles this one).</li>
-<li>The way the data were collected created it (<strong>selection bias</strong>).</li>
+<li><strong>X causes Y.</strong></li>
+<li><strong>Y causes X</strong> (reverse causation): struggling students visit the counselor more.</li>
+<li><strong>Something else causes both</strong> (confounding): the big fire.</li>
+<li><strong>Chance</strong>: Chapter 10’s tests handle this one.</li>
+<li><strong>How the data were collected</strong> created it (selection bias).</li>
 </ol>
-<p>Statistics can rule out story 4. The others need <strong>design</strong> and <strong>thinking</strong>.</p>
-<div class="box worked">
-<p><strong>Problem.</strong> Schools with more counselors have <strong>more</strong> students reporting anxiety. Give a non-causal explanation for each of reverse causation, confounding and selection.</p>
-<ol type="1">
-<li><strong>Reverse causation</strong>: schools with more anxious students hire more counselors.</li>
-<li><strong>Confounding</strong>: bigger, more urban schools have both more counselors and more students under stress.</li>
-<li><strong>Selection/measurement</strong>: with more counselors, more anxious students are identified and recorded, even if anxiety is no higher.</li>
-</ol>
-<p><strong>Answer:</strong> Counselors almost certainly don’t cause anxiety; each of these explanations fits the same correlation.</p>
 </div>
-<h2 id="confounding"><span class="secno">17.2</span> Confounding<a class="hlink" href="#confounding" aria-label="Link to this section">#</a></h2>
-<p>A <strong>confounder</strong> is a variable that affects both the “cause” and the “outcome”, creating a link between them that isn’t causal.</p>
-<div class="box analogy">
-<p>Ice cream and drowning go up together because hot weather drives both. Hot weather is the <strong>confounder</strong>: it’s connected to the “cause” and to the “outcome,” so it builds a fake bridge between them.</p>
-<p><strong>Remember:</strong> a confounder affects both the supposed cause and the outcome.</p>
+<div class="qnote">
+<p><strong>Statistics can rule out chance.</strong> The other stories need <strong>design</strong> and <strong>thinking</strong>.</p>
 </div>
-<div class="box example">
-<p><strong>Tutoring and grades.</strong> Students who sign up for after-school tutoring get <strong>lower</strong> grades than students who don’t. Does tutoring hurt? No: students who are already behind are the ones who sign up. “Being behind” causes both tutoring <strong>and</strong> low grades.</p>
 </div>
-<div class="box worked">
-<p><strong>Problem.</strong> Tutoring vs grades, split by whether students started behind:</p>
-<table>
-<thead>
-<tr class="header">
-<th></th>
-<th>Tutored: avg grade (n)</th>
-<th>Not tutored: avg grade (n)</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Started behind</td>
-<td>70 (40)</td>
-<td>65 (10)</td>
-</tr>
-<tr class="even">
-<td>On track</td>
-<td>88 (10)</td>
-<td>85 (40)</td>
-</tr>
-</tbody>
-</table>
-<p>Compare the overall averages with the within-group comparisons.</p>
-<ol type="1">
-<li>Overall tutored: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">70</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">40</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">88</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">10</span><span class="mclose">)</span><span class="mord">/50</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">2800</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">880</span><span class="mclose">)</span><span class="mord">/50</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">73.6</span></span></span></span>.</li>
-<li>Overall not tutored: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">65</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">10</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">85</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">40</span><span class="mclose">)</span><span class="mord">/50</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">650</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3400</span><span class="mclose">)</span><span class="mord">/50</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">81.0</span></span></span></span>.</li>
-<li>Overall, tutoring looks <strong>7.4 points worse</strong>.</li>
-<li>Within each group, tutored students do <strong>better</strong>: +5 (behind) and +3 (on track).</li>
-</ol>
-<p><strong>Answer:</strong> “Started behind” is a confounder: it makes students both more likely to be tutored and likely to have lower grades. Comparing like with like reverses the conclusion.</p>
+<details class="check">
+<summary>
+Schools with more counselors report more student anxiety. Give a reverse-causation explanation.
+</summary>
+<div>
+Schools with more anxious students hire more counselors.
 </div>
-<h3 id="manufacturing-a-fake-effect"><span class="secno">17.2.1</span> Manufacturing a fake effect<a class="hlink" href="#manufacturing-a-fake-effect" aria-label="Link to this section">#</a></h3>
-<p>Confounding can push either way. In the example above it made tutoring look harmful; here’s a version where it makes tutoring look helpful. Let’s build a world where tutoring has <strong>no effect at all</strong>, but more motivated students are more likely to sign up, and watch a fake effect appear.</p>
-<div class="box analogy">
-<p>It’s like a gym that advertises “our members are fitter than non-members.” Of course they are: fit, motivated people are the ones who join. The gym may have done nothing.</p>
-<p><strong>Remember:</strong> when people choose their own treatment, the choosers may differ before anything happens.</p>
+</details>
+<h2 id="page-2-confounding-a-fake-effect"><span class="secno">17.2</span> Page 2: Confounding: a fake effect<a class="hlink" href="#page-2-confounding-a-fake-effect" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>A made-up world where tutoring does <strong>nothing</strong>. But <strong>motivated</strong> students are more likely to sign up, and they also get better grades.</p>
+<svg class="qfig" viewBox="0 0 360 150" role="img" aria-label="Motivation causes both tutoring and grades">
+<g font-family="Comic Neue, Comic Relief, sans-serif" font-size="15" text-anchor="middle"> <defs><marker id="a17" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#323232"/></marker></defs> <rect x="125" y="10" width="110" height="36" rx="12" fill="#fdf1e3" stroke="#e07b00" stroke-width="2.5"/><text x="180" y="33" font-weight="700" fill="#e07b00">Motivation</text> <rect x="15" y="100" width="100" height="36" rx="12" fill="#fff" stroke="#323232" stroke-width="2"/><text x="65" y="123">Tutoring</text> <rect x="245" y="100" width="100" height="36" rx="12" fill="#fff" stroke="#323232" stroke-width="2"/><text x="295" y="123">Grades</text> <path d="M150 46 L90 98" stroke="#323232" stroke-width="2" marker-end="url(#a17)"/><path d="M210 46 L270 98" stroke="#323232" stroke-width="2" marker-end="url(#a17)"/> <path d="M118 118 L242 118" stroke="#d64545" stroke-width="2" stroke-dasharray="5 5"/><text x="180" y="110" fill="#d64545" font-size="13">no real arrow!</text> </g>
+</svg>
 </div>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">17</span>)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">1000</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>motivation <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n)                                    <span class="co"># the hidden confounder</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>tutoring <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fu">plogis</span>(<span class="fl">1.2</span> <span class="sc">*</span> motivation))        <span class="co"># motivated students sign up more</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>grades <span class="ot">&lt;-</span> <span class="dv">75</span> <span class="sc">+</span> <span class="dv">6</span> <span class="sc">*</span> motivation <span class="sc">+</span> <span class="dv">0</span> <span class="sc">*</span> tutoring <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="dv">0</span>, <span class="dv">8</span>)   <span class="co"># tutoring effect is ZERO</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">lm</span>(grades <span class="sc">~</span> tutoring))[<span class="st">&quot;tutoring&quot;</span>]</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>tutoring 
-5.337462 </code></pre>
-<div class="box code">
-<p>This code builds a fake world where tutoring does nothing, then shows that a naive analysis says it does.</p>
+<div class="qstep">
+<p>Compare tutored with untutored students and tutoring <strong>looks</strong> like it adds points. Compare students with the <strong>same motivation</strong> and the effect vanishes:</p>
+<p><img loading="lazy" src="../figures/ch17-p2-1.png" /></p>
+</div>
+<div class="qnote">
+<p><strong>Like a gym boasting “our members are fitter”:</strong> fit, motivated people are the ones who join. Adjusting compares members with equally active non-members. But you can only adjust for confounders you <strong>measured</strong>, and measured <strong>well</strong>.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+What makes a variable a confounder?
+</summary>
+<div>
+It causes (or is linked to) both the treatment and the outcome, creating a link between them that isn’t causal.
+</div>
+</details>
+<h2 id="page-3-draw-the-causes-first"><span class="secno">17.3</span> Page 3: Draw the causes first<a class="hlink" href="#page-3-draw-the-causes-first" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Before you choose what to adjust for, draw arrows for what causes what. Three shapes matter:</p>
+<p><img loading="lazy" src="../figures/ch17-p3-1.png" /></p>
+</div>
+<div class="qstep">
 <ul>
-<li><code>rnorm(n)</code> gives each of 1,000 students a random motivation score.</li>
-<li><code>rbinom(n, 1, plogis(1.2 * motivation))</code> decides who gets tutoring (1) or not (0). More motivated students have a higher chance (<code>plogis()</code> turns a score into a probability).</li>
-<li><code>grades</code> depend on motivation plus noise, and <code>0 * tutoring</code> makes tutoring’s true effect exactly zero.</li>
-<li><code>coef(lm(grades ~ tutoring))["tutoring"]</code> fits a regression and prints only the tutoring slope.</li>
+<li><strong>Confounder</strong> (causes both): <strong>adjust</strong> for it.</li>
+<li><strong>Mediator</strong> (the path from X to Y): <strong>don’t</strong> adjust if you want X’s total effect; you’d erase the very thing you’re measuring.</li>
+<li><strong>Collider</strong> (caused by both): <strong>never</strong> adjust for it. Doing so creates a fake link (next page).</li>
 </ul>
 </div>
-<p>A naive comparison says tutoring adds about 5.3 points. All of it comes from motivation.</p>
-<div class="box worked">
-<p><strong>Problem.</strong> In a made-up world, motivation (0 = low, 1 = high) raises grades by 10 points and makes tutoring more likely, while tutoring itself does nothing. 80% of high-motivation students and 20% of low-motivation students get tutoring; half of all students are highly motivated. Low-motivation students average 70. What does a naive comparison show?</p>
-<ol type="1">
-<li>Out of 100 students: 50 high (40 tutored, 10 not), 50 low (10 tutored, 40 not).</li>
-<li>Tutored average: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">40</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">80</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">10</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">70</span><span class="mclose">)</span><span class="mord">/50</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">3200</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">700</span><span class="mclose">)</span><span class="mord">/50</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">78</span></span></span></span>.</li>
-<li>Not tutored: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">10</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">80</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">40</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">70</span><span class="mclose">)</span><span class="mord">/50</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">800</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2800</span><span class="mclose">)</span><span class="mord">/50</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">72</span></span></span></span>.</li>
-</ol>
-<p><strong>Answer:</strong> Tutoring appears to add 6 points, all of it created by motivation.</p>
 </div>
-<h3 id="adjusting-for-a-confounder"><span class="secno">17.2.2</span> Adjusting for a confounder<a class="hlink" href="#adjusting-for-a-confounder" aria-label="Link to this section">#</a></h3>
-<p>If you <strong>measured</strong> the confounder, you can include it in a regression (Chapter 14) and compare students with the same motivation:</p>
-<div class="box analogy">
-<p>Adjusting is comparing like with like: motivated tutored students with motivated untutored students, and unmotivated with unmotivated. It’s comparing gym members with non-members <strong>who exercise just as much</strong>.</p>
-<p><strong>Remember:</strong> adjusting compares people who are alike on the confounder, but only for confounders you measured.</p>
+<details class="check">
+<summary>
+The program raises mental health literacy, which raises help-seeking. Should you adjust for literacy to estimate the program’s total effect?
+</summary>
+<div>
+No. Literacy is a mediator; adjusting for it removes part of the program’s effect.
 </div>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">lm</span>(grades <span class="sc">~</span> tutoring <span class="sc">+</span> motivation))[<span class="st">&quot;tutoring&quot;</span>]</span></code></pre></div>
-<pre class="output" aria-label="R output"><code> tutoring 
-0.2980254 </code></pre>
-<div class="box code">
-<p>Adding <code>+ motivation</code> compares students with the same motivation. The tutoring slope drops to about zero, the true value.</p>
+</details>
+<h2 id="page-4-collider-bias-in-action"><span class="secno">17.4</span> Page 4: Collider bias in action<a class="hlink" href="#page-4-collider-bias-in-action" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Test scores and essay scores are <strong>unrelated</strong> for all applicants. A college admits students whose test + essay is high enough. Now look only at the <strong>admitted</strong> students:</p>
+<p><img loading="lazy" src="../figures/ch17-p4-1.png" /></p>
 </div>
-<p>Now the estimate is near zero, the true effect.</p>
-<div class="box story">
-<p><strong>Meet Maria and Jay.</strong> Maria is very motivated and signed up for tutoring; Jay isn’t and didn’t. Maria gets better grades. Was it the tutoring?</p>
-<p><strong>Why the first model was fooled:</strong> in this made-up world tutoring does <strong>nothing</strong>. Maria’s grades are higher because she’s motivated, and motivated students are also the ones who sign up. Comparing tutored with untutored students mixes the two together.</p>
-<p><strong>What adjusting does:</strong> it compares Maria with an <strong>equally motivated</strong> student who skipped tutoring. Their grades turn out about the same, so the tutoring estimate drops to about zero.</p>
-<p><strong>Picture it:</strong> a gym that says “our members are fitter than non-members.” Of course they are: fit, motivated people are the ones who join. Compare members with non-members who exercise just as much, and the gym’s advantage may disappear.</p>
-<p><strong>In plain words:</strong> the tutoring “effect” was really a motivation effect. Once we compare students with the same motivation, tutoring makes no difference.</p>
+<div class="qstep">
+<p>Among admitted students a strong <strong>negative</strong> link appears. To get in with a low test score you needed a great essay, and vice versa. Selecting on “admitted” (the collider) made it.</p>
 </div>
-<div class="box mistake">
-<p><strong>You can only adjust for what you measured.</strong> In real life, “motivation” is hard to measure well, and there may be confounders nobody thought of. Adjusting for a noisy measure only removes part of the bias. That’s why observational studies, however large, rarely settle causal questions alone.</p>
+<div class="qnote">
+<p><strong>Watch for it whenever your sample is selected on an outcome:</strong> admitted, survived, referred, completed the program.</p>
 </div>
-<div class="box worked">
-<p><strong>Problem.</strong> In the world above, compare tutored and untutored students <strong>within</strong> each motivation level.</p>
-<ol type="1">
-<li>High motivation: tutored 80, not tutored 80 → difference 0.</li>
-<li>Low motivation: tutored 70, not tutored 70 → difference 0.</li>
-</ol>
-<p><strong>Answer:</strong> Adjusting for (stratifying on) the confounder recovers the true effect: zero. Regression does the same thing with continuous confounders.</p>
 </div>
-<h2 id="drawing-causal-diagrams"><span class="secno">17.3</span> Drawing causal diagrams<a class="hlink" href="#drawing-causal-diagrams" aria-label="Link to this section">#</a></h2>
-<p>A <strong>causal diagram</strong> (or <strong>DAG</strong>, directed acyclic graph) draws variables as boxes and causes as arrows. It helps you decide what to adjust for. Three basic shapes matter:</p>
-<div class="box analogy">
-<p>A causal diagram is a map of pipes carrying water (association). A <strong>fork</strong> (a common cause) lets water flow between two variables, so you block it by adjusting. A <strong>chain</strong> (X → M → Y) carries X’s effect through M. A <strong>collider</strong> (X → C ← Y) is a closed valve; adjusting for it <strong>opens</strong> it and creates a fake flow.</p>
-<p><strong>Remember:</strong> adjust for forks; don’t adjust for colliders or for the middle of a chain you want to keep.</p>
+<details class="check">
+<summary>
+A study of hospital patients finds two diseases are negatively related, though they aren’t in the population. Why?
+</summary>
+<div>
+Collider bias: being hospitalized is caused by either disease, and selecting on it creates a fake link.
 </div>
-<figure>
-<img loading="lazy" src="../figures/ch17-dags-1.png" alt="The three basic shapes. A confounder (left) causes both X and Y: adjust for it. A mediator (middle) is how X affects Y: don’t adjust if you want X’s total effect. A collider (right) is caused by both: never adjust for it, because doing so creates a false link." />
-<figcaption><span class="caption-number">Fig. 17.1 </span>The three basic shapes. A confounder (left) causes both X and Y: adjust for it. A mediator (middle) is how X affects Y: don’t adjust if you want X’s total effect. A collider (right) is caused by both: never adjust for it, because doing so creates a false link.</figcaption>
-</figure>
-<ul>
-<li><strong>Confounder</strong> (fork): X ← Z → Y. Adjust for Z.</li>
-<li><strong>Mediator</strong> (chain): X → M → Y. The program raises literacy, which raises help-seeking. Adjusting for literacy would hide part of the program’s real effect.</li>
-<li><strong>Collider</strong>: X → C ← Y. Both test score and essay quality affect admission. Adjusting for (or selecting on) C creates a fake link between X and Y.</li>
-</ul>
-<div class="box worked">
-<p><strong>Problem.</strong> You want the total effect of the CRMHL program on help-seeking. Classify each variable and decide whether to adjust: (a) baseline stigma, measured before the program; (b) mental health literacy after the program, which the program raises and which raises help-seeking; (c) being referred to the counselor, which both the program and help-seeking cause.</p>
-<ol type="1">
-<li><ol type="a">
-<li>Pre-treatment: safe to adjust (adds precision).</li>
-</ol></li>
-<li><ol start="2" type="a">
-<li><strong>Mediator</strong> (program → literacy → help): don’t adjust, or you’d remove part of the effect you want.</li>
-</ol></li>
-<li><ol start="3" type="a">
-<li><strong>Collider</strong> (program → referral ← help): never adjust or select on it.</li>
-</ol></li>
-</ol>
-<p><strong>Answer:</strong> Adjust for (a) only.</p>
+</details>
+<h2 id="page-5-randomization-the-gold-standard"><span class="secno">17.5</span> Page 5: Randomization: the gold standard<a class="hlink" href="#page-5-randomization-the-gold-standard" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Flip a coin to decide who gets the program, and <strong>every</strong> confounder (motivation, family, things you never measured) is balanced on average. That’s why the CRMHL study <strong>randomly</strong> assigned schools.</p>
 </div>
-<h3 id="collider-bias-in-action"><span class="secno">17.3.1</span> Collider bias in action<a class="hlink" href="#collider-bias-in-action" aria-label="Link to this section">#</a></h3>
-<p>Suppose a selective program admits students whose test score <strong>plus</strong> essay score is high. In the general population, test scores and essays are unrelated. Among <strong>admitted</strong> students:</p>
-<div class="box analogy">
-<p>Think of Hollywood actors: talent and good looks seem negatively related among famous actors. In the general public they’re unrelated, but to become famous you usually need at least one, so among the famous, those with less of one tend to have more of the other. Selecting on a collider creates the pattern.</p>
-<p><strong>Remember:</strong> selecting or adjusting on a common result of two variables can invent a relationship.</p>
+<div class="qstep">
+<p>With randomization, the simple difference estimates the causal effect: CRMHL lowered stigma by 0.42 points.</p>
 </div>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">3</span>)</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>test <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">800</span>); essay <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">800</span>); admitted <span class="ot">&lt;-</span> (test <span class="sc">+</span> essay) <span class="sc">&gt;</span> <span class="fl">1.2</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">everyone =</span> <span class="fu">cor</span>(test, essay), <span class="at">admitted =</span> <span class="fu">cor</span>(test[admitted], essay[admitted]))</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>   everyone    admitted 
--0.05015362 -0.70445959 </code></pre>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">data.frame</span>(test, essay, admitted), <span class="fu">aes</span>(test, essay, <span class="at">colour =</span> admitted)) <span class="sc">+</span> <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(grey, orange), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;Not admitted&quot;</span>, <span class="st">&quot;Admitted&quot;</span>), <span class="at">name =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Test score (z)&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Essay score (z)&quot;</span>) <span class="sc">+</span> <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">&quot;bottom&quot;</span>)</span></code></pre></div>
-<figure>
-<img loading="lazy" src="../figures/ch17-collider-1.png" alt="Test and essay scores are unrelated overall (r near 0). Among admitted students (orange), a strong negative correlation appears: to get in with a low test score you needed a great essay, and vice versa." />
-<figcaption><span class="caption-number">Fig. 17.2 </span>Test and essay scores are unrelated overall (r near 0). Among admitted students (orange), a strong negative correlation appears: to get in with a low test score you needed a great essay, and vice versa.</figcaption>
-</figure>
-<div class="box code">
-<p>Here’s what each part does:</p>
-<ul>
-<li>Line 1 makes two unrelated scores for 800 students; <code>admitted</code> is TRUE when their sum is above 1.2.</li>
-<li>Line 2 correlates the scores for everyone, then only for admitted students (<code>[admitted]</code> keeps those rows).</li>
-<li>The plot colours each student by whether they were admitted.</li>
-</ul>
+<div class="qstep">
+<p><strong>ANCOVA</strong> adds the <strong>before</strong> score to the model. It doesn’t fix bias (there isn’t any), it reduces <strong>noise</strong>:</p>
+<p><img loading="lazy" src="../figures/ch17-p5-1.png" /></p>
+<p>Similar estimate, <strong>narrower</strong> interval.</p>
 </div>
-<p>This is why “among college students, X and Y are negatively related” can be pure artifact. Studying only people who passed some filter (were admitted, survived, responded, were referred) can create correlations that don’t exist outside it.</p>
-<div class="box worked">
-<p><strong>Problem.</strong> 4 types of students, 25 each: test high/essay high, test high/essay low, test low/essay high, test low/essay low. Admission requires at least one “high.” Among admitted students, is test score related to essay score?</p>
-<ol type="1">
-<li>Admitted: HH, HL, LH (75 students). LL (25) are rejected.</li>
-<li>Among the admitted, those with a low test <strong>all</strong> have a high essay (LH); those with a high test are split 50/50.</li>
-<li>So among admitted students, a low test score “predicts” a high essay.</li>
-</ol>
-<p><strong>Answer:</strong> Yes, negatively, even though test and essay are unrelated overall (each combination is equally common). Selection created the link.</p>
 </div>
-<h2 id="randomization-the-gold-standard"><span class="secno">17.4</span> Randomization: the gold standard<a class="hlink" href="#randomization-the-gold-standard" aria-label="Link to this section">#</a></h2>
-<p>Randomly assigning who gets the treatment breaks <strong>every</strong> arrow into it. With randomization, motivation can’t influence who gets tutoring, so there are no confounders, measured or unmeasured. Any difference afterwards (beyond chance) must be caused by the treatment. That’s why <strong>randomized controlled trials</strong> are the strongest evidence for causation.</p>
-<div class="box analogy">
-<p>Randomization is the coin flip at recess again: talent, motivation and everything you <strong>didn’t</strong> measure get spread evenly across the teams. It’s the only method that deals with confounders you never thought of.</p>
-<p><strong>Remember:</strong> random assignment cuts every arrow into the treatment, even the invisible ones.</p>
+<details class="check">
+<summary>
+In a randomized study, why add the pre-test to the model?
+</summary>
+<div>
+To reduce noise and get a more precise estimate. Randomization already handled bias.
 </div>
-<p>In our survey, <strong>schools</strong> were randomly assigned to CRMHL or control, so the difference in stigma afterwards is a causal estimate of the program’s effect:</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">lm</span>(stigma_post <span class="sc">~</span> condition, <span class="at">data =</span> survey))[<span class="st">&quot;conditionCRMHL&quot;</span>]</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>conditionCRMHL 
-    -0.4221829 </code></pre>
-<div class="box code">
-<p>The regression slope for <code>conditionCRMHL</code> is the difference in mean stigma between CRMHL and control.</p>
+</details>
+<h2 id="page-6-when-you-cant-randomize"><span class="secno">17.6</span> Page 6: When you can’t randomize<a class="hlink" href="#page-6-when-you-cant-randomize" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>You can’t assign students to be first-generation. Researchers look for designs that <strong>mimic</strong> a coin flip. One is <strong>difference-in-differences</strong>: School A moves to a later start time; School B doesn’t.</p>
+<p><img loading="lazy" src="../figures/ch17-p6-1.png" /></p>
 </div>
-<div class="box worked">
-<p><strong>Problem.</strong> 20 students, 10 highly motivated. You flip a coin for each to assign tutoring. About how many motivated students end up in each group? Why does that matter?</p>
-<ol type="1">
-<li>Each motivated student has a 50% chance of tutoring: expected <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">10</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.5</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span></span></span></span> in each group.</li>
-<li>Chance may give 6 vs 4 or 7 vs 3, but there’s no <strong>systematic</strong> tilt, and the same holds for every unmeasured variable.</li>
-</ol>
-<p><strong>Answer:</strong> About 5 and 5. Randomization balances confounders on average, even ones you never measured.</p>
+<div class="qstep">
+<p>A rose 0.7 hours; B rose 0.2 (what would have happened anyway). Effect ≈ 0.7 − 0.2 = <strong>0.5 hours</strong>, <strong>assuming</strong> both would otherwise have changed in parallel.</p>
 </div>
-<h3 id="ancova-adjusting-for-the-baseline"><span class="secno">17.4.1</span> ANCOVA: adjusting for the baseline<a class="hlink" href="#ancova-adjusting-for-the-baseline" aria-label="Link to this section">#</a></h3>
-<p>Even in a randomized study, adjusting for the <strong>baseline</strong> (pre-test) score is a good idea. It doesn’t remove bias (randomization already did that), but it removes noise: students who started high tend to stay high. This is called <strong>ANCOVA</strong> (analysis of covariance).</p>
-<div class="box analogy">
-<p>Imagine judging a diet by people’s final weight alone. People started at very different weights, so that’s noisy. Judging by each person’s final weight <strong>given</strong> where they started removes that noise and sharpens the comparison.</p>
-<p><strong>Remember:</strong> in a randomized study, adjusting for the pre-test reduces noise, not bias.</p>
+<div class="qstep">
+<p>Other designs: <strong>matching / propensity scores</strong> (compare look-alikes), <strong>regression discontinuity</strong> (just above vs just below a cutoff), <strong>natural experiments</strong> (a lottery). Each rests on an assumption you must state.</p>
 </div>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>m1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(stigma_post <span class="sc">~</span> condition, <span class="at">data =</span> survey)</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>m2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(stigma_post <span class="sc">~</span> condition <span class="sc">+</span> stigma_pre, <span class="at">data =</span> survey)</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(<span class="at">unadjusted =</span> <span class="fu">summary</span>(m1)<span class="sc">$</span>coefficients[<span class="st">&quot;conditionCRMHL&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>],</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>      <span class="at">ANCOVA     =</span> <span class="fu">summary</span>(m2)<span class="sc">$</span>coefficients[<span class="st">&quot;conditionCRMHL&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>])</span></code></pre></div>
+</div>
+<details class="check">
+<summary>
+A group’s average rises 5 points; a comparison group rises 2. What’s the difference-in-differences estimate?
+</summary>
+<div>
+5 − 2 = 3 points, assuming parallel trends.
+</div>
+</details>
+<h2 id="page-7-biases-in-the-data-itself"><span class="secno">17.7</span> Page 7: Biases in the data itself<a class="hlink" href="#page-7-biases-in-the-data-itself" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>In World War II, planes came back with bullet holes in some places. Armor there? No: the planes hit <strong>elsewhere</strong> never came back to be counted. That’s <strong>survivorship bias</strong>. Always ask <strong>who’s missing</strong>.</p>
+</div>
+<div class="qstep">
+<p>1,000 students get a stigma survey; half are high-stigma. Low-stigma students respond 80% of the time, high-stigma only 40%:</p>
+<p><img loading="lazy" src="../figures/ch17-p7-1.png" /></p>
+<p>Respondents look less stigmatized than students really are: <strong>non-response bias</strong>.</p>
+</div>
+<div class="qstep">
+<p>Also watch for <strong>selection</strong> (who got into the sample), <strong>measurement</strong> (a scale that works differently across cultures), <strong>social desirability</strong> (reporting what sounds good), <strong>data drift</strong> (the world changed) and <strong>regression to the mean</strong> (extreme scorers look “improved” next time).</p>
+</div>
+</div>
+<details class="check">
+<summary>
+A newsletter profiles graduates who succeeded after a program. What bias makes the program look better than it is?
+</summary>
+<div>
+Survivorship bias: students who dropped out or struggled never appear.
+</div>
+</details>
+<h2 id="do-it-in-r"><span class="secno">17.8</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>m1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(stigma_post <span class="sc">~</span> condition, <span class="at">data =</span> survey)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>m2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(stigma_post <span class="sc">~</span> condition <span class="sc">+</span> stigma_pre, <span class="at">data =</span> survey)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rbind</span>(<span class="at">unadjusted =</span> <span class="fu">summary</span>(m1)<span class="sc">$</span>coefficients[<span class="st">&quot;conditionCRMHL&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>],</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>      <span class="at">ANCOVA     =</span> <span class="fu">summary</span>(m2)<span class="sc">$</span>coefficients[<span class="st">&quot;conditionCRMHL&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>])</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>             Estimate Std. Error
 unadjusted -0.4221829 0.05832028
 ANCOVA     -0.3771975 0.04859210</code></pre>
 <div class="box code">
 <p>Here’s what each part does:</p>
 <ul>
-<li><code>m1</code> compares the conditions; <code>m2</code> also adjusts for each student’s pre-test score (ANCOVA).</li>
-<li><code>summary(m)$coefficients["conditionCRMHL", 1:2]</code> picks the condition row and its first two columns: the estimate and its standard error.</li>
-<li><code>rbind()</code> stacks the two results so you can see the adjusted SE is smaller.</li>
+<li><code>m1</code> estimates the program effect as a simple difference; <code>m2</code> adds the before score (ANCOVA).</li>
+<li><code>summary(...)$coefficients["conditionCRMHL", 1:2]</code> pulls the estimate and its standard error. <code>rbind()</code> stacks them so you can compare: similar estimates, smaller SE with the adjustment.</li>
+<li>To adjust for a confounder in observational data, add it the same way: <code>lm(outcome ~ treatment + confounder)</code>.</li>
 </ul>
 </div>
-<p>The estimates are similar, but the standard error shrinks by about a sixth: a more precise answer from the same data, which is like getting a bigger sample for free.</p>
-<div class="box remember">
-<p><strong>Adjust for pre-treatment variables only.</strong> Covariates measured <strong>before</strong> treatment (baseline scores, demographics) are safe. Adjusting for something measured <strong>after</strong> treatment can block a mediator or open a collider and bias the estimate.</p>
-</div>
-<div class="box worked">
-<p><strong>Problem.</strong> A randomized study: the program group’s post-test averages 2.44 and control’s 2.86 (difference −0.42, SE 0.058). Adding pre-test stigma, the difference is −0.38 with SE 0.049. Compute both 95% CI widths.</p>
-<ol type="1">
-<li>Unadjusted: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.96</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.058</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.227</span></span></span></span>.</li>
-<li>ANCOVA: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.96</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.049</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.192</span></span></span></span>.</li>
-</ol>
-<p><strong>Answer:</strong> The ANCOVA interval is about 15% narrower: same data, more precise answer. The estimate barely moves because randomization already removed bias.</p>
-</div>
-<h2 id="when-you-cant-randomize"><span class="secno">17.5</span> When you can’t randomize<a class="hlink" href="#when-you-cant-randomize" aria-label="Link to this section">#</a></h2>
-<p>Many important questions can’t be randomized (you can’t assign students to be first-generation). Researchers use designs that mimic randomization:</p>
-<div class="box analogy">
-<p>Natural experiments are like finding a coin flip that nature already did: a lottery for school places, a birthday cutoff for kindergarten. Researchers look for these “as if random” splits when they can’t flip the coin themselves.</p>
-<p><strong>Remember:</strong> without randomization, look for designs that mimic it, and name the assumptions you’re making.</p>
-</div>
-<ul>
-<li><strong>Matching / propensity scores</strong>: compare treated and untreated people who look alike on measured confounders. Still vulnerable to unmeasured ones.</li>
-<li><strong>Difference-in-differences</strong>: compare the <strong>change</strong> over time in a group that got a policy to the change in a group that didn’t, assuming they would have changed in parallel otherwise.</li>
-<li><strong>Regression discontinuity</strong>: when treatment depends on a cutoff (a scholarship for GPA ≥ 3.5), compare students just above and just below the line.</li>
-<li><strong>Natural experiments</strong>: a lottery or arbitrary rule that assigns treatment as if by chance.</li>
-</ul>
-<p>Each rests on an assumption you should state and defend.</p>
-<div class="box worked">
-<p><strong>Problem.</strong> Difference-in-differences: School A adopts a later start time; School B doesn’t. Average sleep before and after:</p>
-<table>
-<thead>
-<tr class="header">
-<th></th>
-<th>Before</th>
-<th>After</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>School A</td>
-<td>6.8</td>
-<td>7.5</td>
-</tr>
-<tr class="even">
-<td>School B</td>
-<td>6.9</td>
-<td>7.1</td>
-</tr>
-</tbody>
-</table>
-<p>Estimate the policy’s effect.</p>
-<ol type="1">
-<li>Change in A: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">7.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6.8</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.7</span></span></span></span> hours.</li>
-<li>Change in B (what would have happened anyway): <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">7.1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6.9</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.2</span></span></span></span>.</li>
-<li>DiD: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.7</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.5</span></span></span></span> hours.</li>
-</ol>
-<p><strong>Answer:</strong> About 30 extra minutes of sleep, <strong>assuming</strong> both schools would otherwise have changed in parallel.</p>
-</div>
-<h2 id="biases-in-the-data-itself"><span class="secno">17.6</span> Biases in the data itself<a class="hlink" href="#biases-in-the-data-itself" aria-label="Link to this section">#</a></h2>
-<p>Even before analysis, how data are collected can distort them.</p>
-<div class="box analogy">
-<p>Survivorship bias is the classic story of studying airplanes that came back from battle with bullet holes. The holes show where a plane <strong>can</strong> be hit and survive; the planes hit elsewhere never made it back to be counted.</p>
-<p><strong>Remember:</strong> ask who’s missing from your data before you trust what’s there.</p>
-</div>
-<ul>
-<li><strong>Selection bias</strong>: the sample differs systematically from the population. Example: a survey of students who <strong>attend</strong> a wellness fair overstates interest in mental health.</li>
-<li><strong>Survivorship bias</strong>: you only see the “survivors”. A school newsletter profiles graduates who succeeded after a program; those who dropped out never appear.</li>
-<li><strong>Non-response bias</strong>: the people who answer are different from those who don’t. Students with the most stigma may be least likely to complete a mental health survey.</li>
-<li><strong>Measurement bias</strong>: the instrument works differently for different groups. A stigma scale written in one cultural framework may not measure the same thing in another (Chapter 21).</li>
-<li><strong>Social desirability</strong>: people report what sounds good. Self-reported help-seeking intentions often overstate real behavior.</li>
-<li><strong>Data drift</strong>: a model built on last year’s students meets a changed world (a new school policy, a pandemic) and stops working.</li>
-<li><strong>Regression to the mean</strong> (Chapter 2): pick students because they scored extremely, and they’ll look “improved” next time with no help at all.</li>
-</ul>
-<div class="box worked">
-<p><strong>Problem.</strong> 1,000 students get a stigma survey. 600 respond. Low-stigma students respond 80% of the time; high-stigma students only 40%. Half of all students are high-stigma. What share of <strong>respondents</strong> is high-stigma?</p>
-<ol type="1">
-<li>Low-stigma respondents: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">500</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.80</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">400</span></span></span></span>.</li>
-<li>High-stigma respondents: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">500</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.40</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">200</span></span></span></span>.</li>
-<li>Share high-stigma among respondents: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">200/600</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">33%</span></span></span></span>, versus 50% in reality.</li>
-</ol>
-<p><strong>Answer:</strong> Non-response bias makes stigma look far lower than it is.</p>
-</div>
-<h3 id="survivorship-in-a-few-lines"><span class="secno">17.6.1</span> Survivorship in a few lines<a class="hlink" href="#survivorship-in-a-few-lines" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">9</span>)</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>ability <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">5000</span>, <span class="dv">70</span>, <span class="dv">10</span>)</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>finished <span class="ot">&lt;-</span> ability <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">5000</span>, <span class="dv">0</span>, <span class="dv">10</span>) <span class="sc">&gt;</span> <span class="dv">75</span>      <span class="co"># weaker students drop out more often</span></span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">all_enrolled =</span> <span class="fu">mean</span>(ability), <span class="at">only_graduates =</span> <span class="fu">mean</span>(ability[finished]))</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>  all_enrolled only_graduates 
-      70.10224       77.00005 </code></pre>
-<div class="box code">
-<p>Here’s what each part does:</p>
-<ul>
-<li><code>ability</code> gives 5,000 students a true ability.</li>
-<li>A student finishes if ability plus luck is above 75, so stronger students finish more often.</li>
-<li>The last line compares the average ability of everyone who enrolled with that of graduates only.</li>
-</ul>
-</div>
-<p>Profiling only graduates makes the program’s students look about 7 points stronger than the students it actually enrolled.</p>
-<div class="box worked">
-<p><strong>Problem.</strong> A program enrolls 100 students: 50 strong (average score 80) and 50 weaker (average 60). 90% of strong and 40% of weaker students graduate. What’s the average score of enrollees vs graduates?</p>
-<ol type="1">
-<li>Enrolled: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">50</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">80</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">50</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">60</span><span class="mclose">)</span><span class="mord">/100</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">70</span></span></span></span>.</li>
-<li>Graduates: 45 strong + 20 weaker = 65. Average <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">45</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">80</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">20</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">60</span><span class="mclose">)</span><span class="mord">/65</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">3600</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1200</span><span class="mclose">)</span><span class="mord">/65</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">73.8</span></span></span></span>.</li>
-</ol>
-<p><strong>Answer:</strong> Graduates look about 4 points stronger than the students the program actually enrolled, without the program changing anyone.</p>
-</div>
-<h2 id="read-more"><span class="secno">17.7</span> Read more<a class="hlink" href="#read-more" aria-label="Link to this section">#</a></h2>
+<h2 id="read-more"><span class="secno">17.9</span> Read more<a class="hlink" href="#read-more" aria-label="Link to this section">#</a></h2>
 <div class="box readmore">
 <p><a href="https://doi.org/10.5395/rde.2018.43.e43">H.-Y. Kim (2018)</a> explains ANCOVA: a model with a categorical predictor (the group) and a continuous one (the covariate). Its example shows a group difference that might partly be due to a covariate, the same reason we adjust for the pre-test here.</p>
 <p><strong>Use it to read:</strong> how the condition coefficient changes once <code>stigma_pre</code> is added to the model.</p>
 </div>
-<h3 id="source"><span class="secno">17.7.1</span> Source<a class="hlink" href="#source" aria-label="Link to this section">#</a></h3>
+<h3 id="source"><span class="secno">17.9.1</span> Source<a class="hlink" href="#source" aria-label="Link to this section">#</a></h3>
 <p>Kim, H.-Y. (2018). Statistical notes for clinical researchers: Analysis of covariance (ANCOVA). <em>Restorative Dentistry &amp; Endodontics, 43</em>(4), Article e43. https://doi.org/10.5395/rde.2018.43.e43</p>
-<h2 id="summary"><span class="secno">17.8</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
+<h2 id="summary"><span class="secno">17.10</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
 <ul>
 <li>Correlation can come from causation, <strong>reverse causation</strong>, <strong>confounding</strong>, chance or <strong>selection</strong>.</li>
 <li>A <strong>confounder</strong> causes both X and Y; adjust for it, but you can only adjust for what you measured (and measured well).</li>
@@ -377,7 +215,7 @@ ANCOVA     -0.3771975 0.04859210</code></pre>
 </ul>
 <h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Reverse causation</dt><dd>Y causes X, rather than X causing Y.</dd></div><div><dt>Confounder</dt><dd>A variable that causes both the 'cause' and the outcome, creating a false link.</dd></div><div><dt>Causal diagram (DAG)</dt><dd>Boxes and arrows showing which variables cause which.</dd></div><div><dt>Mediator</dt><dd>A variable on the path from X to Y; how X has its effect.</dd></div><div><dt>Collider</dt><dd>A variable caused by both X and Y; adjusting for it creates a false link.</dd></div><div><dt>Randomized controlled trial</dt><dd>A study that assigns treatment by chance, removing all confounding.</dd></div><div><dt>ANCOVA</dt><dd>Comparing groups while adjusting for a covariate such as a baseline score.</dd></div><div><dt>Difference-in-differences</dt><dd>Comparing changes over time between a treated and an untreated group.</dd></div><div><dt>Regression discontinuity</dt><dd>Comparing people just above and below a treatment cutoff.</dd></div><div><dt>Selection bias</dt><dd>The sample differs systematically from the population of interest.</dd></div><div><dt>Survivorship bias</dt><dd>Only seeing the cases that made it through some filter.</dd></div><div><dt>Non-response bias</dt><dd>People who respond differ from those who don't.</dd></div><div><dt>Data drift</dt><dd>The world changes so a model built on old data stops fitting.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>Name five explanations for a correlation.</summary><div>Causation, reverse causation, confounding, chance, selection.</div></details><details class="recall"><summary>Should you adjust for a mediator when estimating a total effect?</summary><div>No: it would hide part of the real effect.</div></details><details class="recall"><summary>What happens if you adjust for (or select on) a collider?</summary><div>You can create a correlation that doesn't exist.</div></details><details class="recall"><summary>Why does randomization remove confounding?</summary><div>Chance decides treatment, so nothing else can influence who gets it.</div></details><details class="recall"><summary>What does adding a baseline covariate do in a randomized trial?</summary><div>Makes the estimate more precise (smaller standard error).</div></details><details class="recall"><summary>Give an example of survivorship bias in schools.</summary><div>Judging a program only by the students who graduated from it.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "Ice cream sales and drownings rise together. The confounder is most likely:", "o": ["Ice cream causes drowning", "Hot weather", "Lifeguard shortages"], "a": 1, "w": "Heat increases both swimming and ice cream eating."}, {"q": "Why can randomized trials support causal claims?", "o": ["They have large samples", "Random assignment breaks links between treatment and all confounders", "They use p-values"], "a": 1, "w": "Chance, not the confounder, decides who is treated."}, {"q": "Adjusting for family support in a regression controls:", "o": ["All confounders", "Only family support (and only as well as it was measured)", "Nothing"], "a": 1, "w": "Unmeasured confounders remain."}, {"q": "A newsletter features the five schools with the best results. Averaging them overstates the program because of:", "o": ["Recall bias", "Survivorship bias", "Regression to the mean only"], "a": 1, "w": "Only the cases that passed a \"success\" filter are shown."}, {"q": "Doubling a biased sample:", "o": ["Halves the bias", "Leaves the bias and shrinks the random error", "Removes all error"], "a": 1, "w": "MSE = bias\u00b2 + variance; only the variance shrinks."}, {"q": "A model fit to 6th\u20138th graders is used for 11th graders. The main concern is:", "o": ["The operating domain", "Type I error", "Recall bias"], "a": 0, "w": "Its data never covered students like these."}, {"q": "Neighborhood income affects both tutoring use and test scores. Neighborhood income is a:", "o": ["Mediator", "Confounder", "Collider"], "a": 1, "w": "It causes both the exposure and the outcome, opening a backdoor path."}, {"q": "You study only students who were referred to the counselor, and referral depends on both stress and grades. This risks:", "o": ["Confounding", "Collider bias", "Measurement error"], "a": 1, "w": "Selecting on a common effect induces a spurious association between its causes."}, {"q": "Why does randomization support causal claims?", "o": ["It increases n", "It makes treatment independent of all potential outcomes", "It removes measurement error"], "a": 1, "w": "Random assignment makes the groups exchangeable, measured traits and unmeasured ones alike."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Manufacture a fake effect", "ask": "Let's build a world where sleep does NOTHING, and watch a fake effect appear.", "task": "<p>Support drives both sleep and intention. Fit the naive model with sleep only.<\/p>", "starter": "\nset.seed(91)\nsupport <- rnorm(500)\nsleep  <- 0.6 * support + rnorm(500, sd = 0.8)\nintent <- 0 * sleep + 0.6 * support + rnorm(500, sd = 0.8)\nnaive <- coef(lm(intent ~ ___))[\"sleep\"]\nround(naive, 3)\n", "solution": "\nset.seed(91)\nsupport <- rnorm(500)\nsleep  <- 0.6 * support + rnorm(500, sd = 0.8)\nintent <- 0 * sleep + 0.6 * support + rnorm(500, sd = 0.8)\nnaive <- coef(lm(intent ~ sleep))[\"sleep\"]\nround(naive, 3)\n", "check": "\nif (!exists(\"naive\") || is.na(naive) || naive < 0.2) \"Regress intent on sleep alone.\" else TRUE\n", "hint": "Only one predictor: <code>sleep<\/code>.", "win": "A clear positive \"effect\" of sleep, which we know is zero!"}, {"title": "Adjust for the confounder", "ask": "Now hold family support constant.", "task": "<p>Add <code>support<\/code> to the model. Does the sleep coefficient go back to zero?<\/p>", "starter": "\nset.seed(91)\nsupport <- rnorm(500)\nsleep  <- 0.6 * support + rnorm(500, sd = 0.8)\nintent <- 0 * sleep + 0.6 * support + rnorm(500, sd = 0.8)\nadjusted <- coef(lm(intent ~ sleep + ___))[\"sleep\"]\nround(adjusted, 3)\n", "solution": "\nset.seed(91)\nsupport <- rnorm(500)\nsleep  <- 0.6 * support + rnorm(500, sd = 0.8)\nintent <- 0 * sleep + 0.6 * support + rnorm(500, sd = 0.8)\nadjusted <- coef(lm(intent ~ sleep + support))[\"sleep\"]\nround(adjusted, 3)\n", "check": "\nif (!exists(\"adjusted\") || is.na(adjusted) || abs(adjusted) > 0.12) \"Add support as a second predictor.\" else TRUE\n", "hint": "Add <code>support<\/code>.", "win": "Back near zero: the fake effect disappears once the confounder is held constant."}, {"title": "Confounding in the real survey", "ask": "Does the program confound the link between literacy and intention?", "task": "<p>Compare the literacy slope without and with <code>condition<\/code> and baseline literacy.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nb_naive <- coef(lm(help_intent ~ mhl_post, data = survey))[\"mhl_post\"]\nb_adj   <- coef(lm(help_intent ~ mhl_post + ___ + mhl_pre, data = survey))[\"mhl_post\"]\nround(c(naive = b_naive, adjusted = b_adj), 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nb_naive <- coef(lm(help_intent ~ mhl_post, data = survey))[\"mhl_post\"]\nb_adj   <- coef(lm(help_intent ~ mhl_post + condition + mhl_pre, data = survey))[\"mhl_post\"]\nround(c(naive = b_naive, adjusted = b_adj), 3)\n", "check": "\nif (!exists(\"b_adj\") || is.na(b_adj) || abs(b_adj - 0.124) > 0.002) \"Add condition to the model.\" else TRUE\n", "hint": "The program variable is <code>condition<\/code>.", "win": "0.154 shrinks to 0.124: part of the link was the program boosting both."}, {"title": "The randomized effect", "ask": "Estimate the program's effect on stigma change.", "task": "<p>With randomization, a simple difference in mean change estimates the causal effect.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nd <- survey[!is.na(survey$stigma_post), ]\nd$change <- d$stigma_post - d$___\neffect <- mean(d$change[d$condition == \"CRMHL\"]) - mean(d$change[d$condition == \"control\"])\nround(effect, 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nd <- survey[!is.na(survey$stigma_post), ]\nd$change <- d$stigma_post - d$stigma_pre\neffect <- mean(d$change[d$condition == \"CRMHL\"]) - mean(d$change[d$condition == \"control\"])\nround(effect, 3)\n", "check": "\nif (!exists(\"effect\") || effect > -0.2) \"Change = post minus stigma_pre.\" else TRUE\n", "hint": "The baseline column is <code>stigma_pre<\/code>.", "win": "The program lowered stigma by roughly a third of a point more than control."}, {"title": "ANCOVA: adjust for baseline", "ask": "Adjusting for the pre-test should sharpen the estimate.", "task": "<p>Add the baseline score as a covariate and compare the standard error with the unadjusted model.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nm0 <- lm(stigma_post ~ condition, data = survey)\nm1 <- lm(stigma_post ~ condition + ___, data = survey)\nrbind(unadjusted = summary(m0)$coefficients[\"conditioncontrol\", 1:2],\n      adjusted   = summary(m1)$coefficients[\"conditioncontrol\", 1:2])\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nm0 <- lm(stigma_post ~ condition, data = survey)\nm1 <- lm(stigma_post ~ condition + stigma_pre, data = survey)\nrbind(unadjusted = summary(m0)$coefficients[\"conditioncontrol\", 1:2],\n      adjusted   = summary(m1)$coefficients[\"conditioncontrol\", 1:2])\n", "check": "\nif (!exists(\"m1\") || !(\"stigma_pre\" %in% names(coef(m1)))) \"Add stigma_pre.\" else TRUE\n", "hint": "The pre-test is <code>stigma_pre<\/code>.", "win": "A smaller standard error: adjusting for baseline makes the randomized estimate more precise."}, {"title": "Collider bias in action", "ask": "Show me how selecting on a common effect fakes a relationship.", "task": "<p>Two unrelated traits both raise the chance of being referred. Look at the correlation among referred students only.<\/p>", "starter": "\nset.seed(12)\nanxiety <- rnorm(5000); grades <- rnorm(5000)\nreferred <- (anxiety + grades + rnorm(5000)) > 1.5\nr_all <- cor(anxiety, grades)\nr_referred <- cor(anxiety[___], grades[referred])\nround(c(everyone = r_all, referred_only = r_referred), 3)\n", "solution": "\nset.seed(12)\nanxiety <- rnorm(5000); grades <- rnorm(5000)\nreferred <- (anxiety + grades + rnorm(5000)) > 1.5\nr_all <- cor(anxiety, grades)\nr_referred <- cor(anxiety[referred], grades[referred])\nround(c(everyone = r_all, referred_only = r_referred), 3)\n", "check": "\nif (!exists(\"r_referred\") || r_referred > -0.2) \"Select referred students in both vectors.\" else TRUE\n", "hint": "Index both by <code>referred<\/code>.", "win": "Unrelated overall, negatively related among the referred: a fake relationship created by selection.", "data": false}, {"title": "Survivorship in the newsletter", "ask": "Compute the \"featured three\" average and the fair average.", "task": "<p>Get each CRMHL school's mean change, sort them, and average the three biggest drops.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nd <- survey[!is.na(survey$stigma_post) & survey$condition == \"CRMHL\", ]\nchange <- tapply(d$stigma_post - d$stigma_pre, d$school_id, mean)\nfeatured <- mean(sort(change)[1:___])\nround(c(featured_three = featured, all_crmhl = mean(change)), 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nd <- survey[!is.na(survey$stigma_post) & survey$condition == \"CRMHL\", ]\nchange <- tapply(d$stigma_post - d$stigma_pre, d$school_id, mean)\nfeatured <- mean(sort(change)[1:3])\nround(c(featured_three = featured, all_crmhl = mean(change)), 3)\n", "check": "\nif (!exists(\"featured\") || abs(featured - (-0.5875)) > 0.002) \"Average the three most negative changes: [1:3].\" else TRUE\n", "hint": "Three schools: <code>1:3<\/code>.", "win": "\u22120.59 vs. \u22120.39. The newsletter would overstate the program by half."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/16-logistic.html"><span class="chev">‹</span><span><small>previous</small>16. Logistic regression and classification</span></a><a class="right-next" href="../chapters/18-honest-analysis.html"><span><small>next</small>18. P-hacking and honest analysis</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#correlation-is-not-causation-and-why">17.1 Correlation is not causation (and why)</a></li><li><a href="#confounding">17.2 Confounding</a><ul><li><a href="#manufacturing-a-fake-effect">17.2.1 Manufacturing a fake effect</a></li><li><a href="#adjusting-for-a-confounder">17.2.2 Adjusting for a confounder</a></li></ul></li><li><a href="#drawing-causal-diagrams">17.3 Drawing causal diagrams</a><ul><li><a href="#collider-bias-in-action">17.3.1 Collider bias in action</a></li></ul></li><li><a href="#randomization-the-gold-standard">17.4 Randomization: the gold standard</a><ul><li><a href="#ancova-adjusting-for-the-baseline">17.4.1 ANCOVA: adjusting for the baseline</a></li></ul></li><li><a href="#when-you-cant-randomize">17.5 When you can’t randomize</a></li><li><a href="#biases-in-the-data-itself">17.6 Biases in the data itself</a><ul><li><a href="#survivorship-in-a-few-lines">17.6.1 Survivorship in a few lines</a></li></ul></li><li><a href="#read-more">17.7 Read more</a><ul><li><a href="#source">17.7.1 Source</a></li></ul></li><li><a href="#summary">17.8 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-five-stories-behind-one-correlation">17.1 Page 1: Five stories behind one correlation</a></li><li><a href="#page-2-confounding-a-fake-effect">17.2 Page 2: Confounding: a fake effect</a></li><li><a href="#page-3-draw-the-causes-first">17.3 Page 3: Draw the causes first</a></li><li><a href="#page-4-collider-bias-in-action">17.4 Page 4: Collider bias in action</a></li><li><a href="#page-5-randomization-the-gold-standard">17.5 Page 5: Randomization: the gold standard</a></li><li><a href="#page-6-when-you-cant-randomize">17.6 Page 6: When you can’t randomize</a></li><li><a href="#page-7-biases-in-the-data-itself">17.7 Page 7: Biases in the data itself</a></li><li><a href="#do-it-in-r">17.8 Do it in R</a></li><li><a href="#read-more">17.9 Read more</a><ul><li><a href="#source">17.9.1 Source</a></li></ul></li><li><a href="#summary">17.10 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>

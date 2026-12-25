@@ -17,487 +17,262 @@
 <button class="hb" id="themebtn" aria-label="Color mode" title="Light/Dark"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M448 256c0-106-86-192-192-192v384c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256 114.6 0 256 0s256 114.6 256 256z"/></svg></button>
 <button class="hb" id="searchbtn" aria-label="Search" title="Search"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></button>
 <button class="hb" id="tocbtn" aria-label="On this page" aria-expanded="false" title="Contents"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg></button></div></header>
-<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>21. Missing data, measurement and SEM<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><p>Two problems sit underneath every analysis, quietly: some data are <strong>missing</strong>, and the data you do have are <strong>imperfect measurements</strong> of what you care about. Nobody can measure “stigma” directly; you measure answers to four questions and hope they capture it. This chapter covers both: how to handle missing data honestly, and how to check and model measurement, from reliability up to <strong>structural equation modeling</strong>.</p>
-<h2 id="missing-data-how-much-and-where"><span class="secno">21.1</span> Missing data: how much, and where?<a class="hlink" href="#missing-data-how-much-and-where" aria-label="Link to this section">#</a></h2>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(survey))[<span class="fu">colSums</span>(<span class="fu">is.na</span>(survey)) <span class="sc">&gt;</span> <span class="dv">0</span>]</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>      stig1       stig2       stig3       stig4 
-         36          36          36          36 
-stigma_post    mhl_post help_intent sought_help 
-         36          36          65          36 </code></pre>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(<span class="fu">complete.cases</span>(survey))</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>[1] 0.8916667</code></pre>
-<div class="box code">
-<p>Here’s what each part does:</p>
+<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>21. Missing data, measurement and SEM<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><p>Two problems sit underneath every analysis: some answers are <strong>missing</strong>, and every score is measured with <strong>error</strong>. This chapter covers how to handle missing data, how to check that a measure is consistent and measures the right thing, and how latent-variable models (factor analysis and SEM) put measurement into the model, in nine illustrated pages.</p>
+<div class="qnote">
+<p><strong>The whole chapter in one breath:</strong> ask <strong>why</strong> data are missing, then use <strong>multiple imputation</strong> or <strong>FIML</strong> instead of dropping or averaging. Check that a scale is <strong>reliable</strong> (consistent) and <strong>valid</strong> (measures the right thing). Factor analysis and SEM model the thing you can’t see directly.</p>
+</div>
+<h2 id="page-1-how-much-is-missing"><span class="secno">21.1</span> Page 1: How much is missing?<a class="hlink" href="#page-1-how-much-is-missing" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Count the holes in every variable:</p>
+<p><img loading="lazy" src="../figures/ch21-p1-1.png" /></p>
+</div>
+<div class="qstep">
+<p>Only <strong>89%</strong> of students have every answer. Dropping everyone with any hole (“complete-case analysis”) would throw away 11% of the sample, and maybe not a random 11%.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+What’s the first question to ask about missing data?
+</summary>
+<div>
+How much is missing, where, and why: who is missing?
+</div>
+</details>
+<h2 id="page-2-why-is-it-missing"><span class="secno">21.2</span> Page 2: Why is it missing?<a class="hlink" href="#page-2-why-is-it-missing" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Think of a teacher collecting homework:</p>
 <ul>
-<li>Line 1 counts missing values per column and shows only columns with at least one.</li>
-<li><code>complete.cases()</code> is TRUE for rows with nothing missing, so its mean is the share of complete students.</li>
+<li><strong>MCAR</strong> (missing completely at random): a few pages <strong>blew out the window</strong>. Pure chance.</li>
+<li><strong>MAR</strong> (missing at random): students on the <strong>late bus</strong> missed collection. Explained by something you <strong>know</strong>.</li>
+<li><strong>MNAR</strong> (missing not at random): students who didn’t finish <strong>hid</strong> their homework. Missing <em>because of</em> the very thing you wanted to measure.</li>
 </ul>
 </div>
-<p>Thirty-six students have no post-test at all (they left or were absent), and another 29 skipped the help-seeking questions. By default, R’s modelling functions silently drop any row with a missing value (<strong>listwise deletion</strong> or <strong>complete-case analysis</strong>). Whether that’s a problem depends on <strong>why</strong> the data are missing.</p>
-<div class="box worked">
-<p><strong>Problem.</strong> 600 students; 36 have no post-test; 29 more skipped the help-seeking items. What percentage of students can be used in a model of help-seeking?</p>
-<ol type="1">
-<li>Missing help-seeking: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">36</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">29</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">65</span></span></span></span>.</li>
-<li>Usable: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">600</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">65</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">535</span></span></span></span>, or <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">535/600</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">89%</span></span></span></span>.</li>
-</ol>
-<p><strong>Answer:</strong> 89%. Before deciding whether that’s OK, ask <strong>who</strong> the missing 11% are.</p>
-</div>
-<h2 id="three-kinds-of-missingness"><span class="secno">21.2</span> Three kinds of missingness<a class="hlink" href="#three-kinds-of-missingness" aria-label="Link to this section">#</a></h2>
+<div class="qstep">
 <table>
-<colgroup>
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-</colgroup>
 <thead>
 <tr class="header">
 <th>Type</th>
-<th>Meaning</th>
-<th>Example</th>
-<th>Complete-case analysis</th>
+<th>Dropping incomplete cases…</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><strong>MCAR</strong>: missing completely at random</td>
-<td>Missingness has nothing to do with anything</td>
-<td>A page of surveys lost in the mail</td>
-<td>Unbiased (but loses power)</td>
+<td>MCAR</td>
+<td>Unbiased, but loses power</td>
 </tr>
 <tr class="even">
-<td><strong>MAR</strong>: missing at random</td>
-<td>Missingness depends on things you <strong>measured</strong></td>
-<td>Students with less family support skip more items, and you measured family support</td>
-<td>Can be biased; fixable with MI or FIML</td>
+<td>MAR</td>
+<td>Can be biased; <strong>fixable</strong> with imputation or FIML</td>
 </tr>
 <tr class="odd">
-<td><strong>MNAR</strong>: missing not at random</td>
-<td>Missingness depends on the <strong>missing value itself</strong></td>
-<td>Students with the most stigma skip the stigma questions</td>
-<td>Biased; no method fully fixes it</td>
+<td>MNAR</td>
+<td>Biased; nothing fully fixes it</td>
 </tr>
 </tbody>
 </table>
-<div class="box mistake">
-<p><strong>The names are confusing.</strong> “Missing at random” does <strong>not</strong> mean “random”. It means “random <strong>once you account for the variables you have</strong>”. You can never fully prove MAR versus MNAR from the data, because the evidence would be in the values you don’t have.</p>
 </div>
-<div class="box analogy">
-<p>Think of a teacher collecting homework. <strong>MCAR:</strong> a few pages blew out the window, totally at random. <strong>MAR:</strong> students on the late bus missed collection; that’s explained by something you know (bus schedules). <strong>MNAR:</strong> students who didn’t finish hid their homework, so whether it’s missing depends on the very thing you wanted to measure.</p>
-<p><strong>Remember:</strong> MCAR = pure chance; MAR = explained by what you’ve measured; MNAR = depends on the missing value itself.</p>
+<div class="qnote">
+<p><strong>Confusing name alert:</strong> “missing at random” does <strong>not</strong> mean random. It means random <strong>once you account for what you measured</strong>. You can never fully prove MAR vs MNAR: the evidence is in the values you don’t have.</p>
 </div>
-<div class="box worked">
-<p><strong>Problem.</strong> Classify each: (a) a server crash deleted a random 5% of surveys; (b) students with lower family support skipped more items, and you measured family support; (c) students with the most stigma skipped the stigma items.</p>
-<ol type="1">
-<li><ol type="a">
-<li>Unrelated to anything → <strong>MCAR</strong>.</li>
-</ol></li>
-<li><ol start="2" type="a">
-<li>Explained by a measured variable → <strong>MAR</strong>.</li>
-</ol></li>
-<li><ol start="3" type="a">
-<li>Depends on the missing value itself → <strong>MNAR</strong>.</li>
-</ol></li>
-</ol>
-<p><strong>Answer:</strong> MCAR, MAR, MNAR.</p>
 </div>
-<h2 id="who-is-missing"><span class="secno">21.3</span> Who is missing?<a class="hlink" href="#who-is-missing" aria-label="Link to this section">#</a></h2>
-<p>You <strong>can</strong> check whether missingness is related to observed variables. Let’s model whether a student skipped the help-seeking items:</p>
-<div class="box analogy">
-<p>It’s like a detective checking who skipped a meeting. You can’t ask the absent people why, but you can see whether they share something you know about them, such as all working night shifts.</p>
-<p><strong>Remember:</strong> model who is missing from what you <strong>do</strong> know; it can show MAR, but it can never rule out MNAR.</p>
+<details class="check">
+<summary>
+Students with the most stigma skip the stigma questions. Which type?
+</summary>
+<div>
+MNAR: missingness depends on the missing value itself.
 </div>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>pres <span class="ot">&lt;-</span> <span class="fu">subset</span>(survey, <span class="sc">!</span><span class="fu">is.na</span>(stigma_post))           <span class="co"># students who took the post-test</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>pres<span class="sc">$</span>skipped <span class="ot">&lt;-</span> <span class="fu">is.na</span>(pres<span class="sc">$</span>help_intent)</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">summary</span>(<span class="fu">glm</span>(skipped <span class="sc">~</span> condition <span class="sc">+</span> family_support <span class="sc">+</span> stigma_pre, <span class="at">family =</span> binomial, <span class="at">data =</span> pres))<span class="sc">$</span>coefficients, <span class="dv">3</span>)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>               Estimate Std. Error z value Pr(&gt;|z|)
-(Intercept)       0.610      1.373   0.444    0.657
-conditionCRMHL    0.947      0.419   2.261    0.024
-family_support   -1.120      0.294  -3.811    0.000
-stigma_pre       -0.136      0.275  -0.494    0.621</code></pre>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(pres, <span class="fu">tapply</span>(family_support, skipped, mean))</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>   FALSE     TRUE 
-3.558879 3.041379 </code></pre>
-<div class="box code">
-<p>Here’s what each part does:</p>
+</details>
+<h2 id="page-3-who-is-missing"><span class="secno">21.3</span> Page 3: Who is missing?<a class="hlink" href="#page-3-who-is-missing" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Compare the students who skipped the willingness question with those who answered:</p>
+<p><img loading="lazy" src="../figures/ch21-p3-1.png" /></p>
+</div>
+<div class="qstep">
+<p>Students who skipped had <strong>less family support</strong>. So the missingness isn’t pure chance, but it’s linked to something we <strong>measured</strong>, which points toward <strong>MAR</strong>: fixable, if we use family support when filling the holes.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+Skippers differ from answerers on a measured variable. What does that suggest?
+</summary>
+<div>
+The data aren’t MCAR; they may be MAR if that variable explains the missingness, so include it in the imputation.
+</div>
+</details>
+<h2 id="page-4-what-not-to-do"><span class="secno">21.4</span> Page 4: What not to do<a class="hlink" href="#page-4-what-not-to-do" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p><strong>Mean imputation</strong> (filling every hole with the average) is like filling empty seats in a class photo with <strong>cardboard cutouts of the average student</strong>:</p>
+<p><img loading="lazy" src="../figures/ch21-p4-1.png" /></p>
+</div>
+<div class="qstep">
+<p>The class looks full, but everyone looks more alike: the SD drops from 1.295 to 1.222, correlations weaken, and results look <strong>more certain than they are</strong>.</p>
+</div>
+<div class="qnote">
+<p><strong>Also avoid:</strong> carrying the last observation forward (assumes nothing changed) and <strong>silently</strong> dropping cases without reporting how many and who.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+Why does mean imputation make results look too certain?
+</summary>
+<div>
+It adds fake values exactly at the mean, shrinking the spread, so standard errors come out too small.
+</div>
+</details>
+<h2 id="page-5-multiple-imputation"><span class="secno">21.5</span> Page 5: Multiple imputation<a class="hlink" href="#page-5-multiple-imputation" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Fill each hole with a <strong>plausible</strong> value (using the other variables), <strong>several times</strong>, with a bit of randomness each time. Then analyze each completed data set and <strong>pool</strong> the answers:</p>
+<p><img loading="lazy" src="../figures/ch21-p5-1.png" /></p>
+</div>
+<div class="qstep">
+<p>The spread <strong>between</strong> the 20 answers captures our uncertainty about the missing values, so standard errors stay honest. Here the program effect on willingness is 0.63 (SE 0.11) after imputation.</p>
+</div>
+<div class="qnote">
+<p><strong>FIML</strong> (full-information maximum likelihood) is the other good option: it uses every answer each student gave without filling anything in. <code>lavaan</code> does it with <code>missing = "fiml"</code> (Page 9).</p>
+</div>
+</div>
+<details class="check">
+<summary>
+Why impute several times instead of once?
+</summary>
+<div>
+One filled-in data set treats guesses as real data. The variation across several captures the uncertainty about the missing values.
+</div>
+</details>
+<h2 id="page-6-reliability-is-the-measure-consistent"><span class="secno">21.6</span> Page 6: Reliability: is the measure consistent?<a class="hlink" href="#page-6-reliability-is-the-measure-consistent" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Stigma was measured with <strong>four items</strong>. Think of four friends rating the same movie: if they mostly agree, their average is trustworthy.</p>
+<p><img loading="lazy" src="../figures/ch21-p6-1.png" /></p>
+</div>
+<div class="qstep">
+<p><strong>Cronbach’s alpha</strong> sums up how much the items agree. Ours is <strong>α = 0.82</strong>. About .70 or above is usually acceptable; above .90 can mean the items are near-copies.</p>
+</div>
+<div class="qnote">
+<p><strong>Remember:</strong> alpha measures consistency, not whether you’re measuring the <em>right</em> thing. That’s validity (next page).</p>
+</div>
+</div>
+<details class="check">
+<summary>
+A 4-item scale has α = .55. What does that suggest?
+</summary>
+<div>
+The items don’t agree well; the total score contains a lot of noise.
+</div>
+</details>
+<h2 id="page-7-validity-does-it-hit-the-target"><span class="secno">21.7</span> Page 7: Validity: does it hit the target?<a class="hlink" href="#page-7-validity-does-it-hit-the-target" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Picture darts. <strong>Reliable</strong> = the darts land close together. <strong>Valid</strong> = they land on the bullseye. You need both:</p>
+<p><img loading="lazy" src="../figures/ch21-p7-1.png" /></p>
+</div>
+<div class="qstep">
+<p>Kinds of evidence that a stigma scale is <strong>valid</strong>:</p>
 <ul>
-<li><code>pres</code> keeps students who took the post-test, and <code>skipped</code> is TRUE if they left <code>help_intent</code> blank.</li>
-<li>The logistic regression (<code>glm(..., family = binomial)</code>) asks which observed variables predict skipping; <code>round(..., 3)</code> tidies the coefficient table.</li>
-<li>The last line compares average family support for skippers (TRUE) and answerers (FALSE).</li>
+<li><strong>Content</strong>: do the items cover what stigma means? Ask experts <strong>and</strong> the community.</li>
+<li><strong>Construct</strong>: stigma correlates −0.44 with willingness (as theory predicts) and only −0.03 with sleep (unrelated, as it should be).</li>
+<li><strong>Structure</strong>: do the items group as expected? (Page 8.)</li>
+<li><strong>Cross-cultural invariance</strong>: does the scale mean the same thing in different groups? Essential for culturally relevant research.</li>
 </ul>
 </div>
-<p>Students with <strong>lower family support</strong> were more likely to skip (and skipping differed by condition too). So the data are <strong>not</strong> MCAR. Students who answered had more family support, and since family support relates to willingness to seek help, the complete cases are a slightly rosier group.</p>
-<div class="box worked">
-<p><strong>Problem.</strong> Average family support is 3.56 for students who answered the help items and 3.04 for those who skipped. What does that suggest?</p>
-<ol type="1">
-<li>Difference: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3.56</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3.04</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.52</span></span></span></span> points, a sizable gap.</li>
-<li>Family support is linked to willingness, so skippers probably differ on willingness too.</li>
-</ol>
-<p><strong>Answer:</strong> Data are not MCAR. Complete-case results may look a bit too rosy; include family support in the imputation model.</p>
 </div>
-<h2 id="what-not-to-do"><span class="secno">21.4</span> What not to do<a class="hlink" href="#what-not-to-do" aria-label="Link to this section">#</a></h2>
-<ul>
-<li><strong>Mean imputation</strong> (filling holes with the average): keeps the mean but <strong>shrinks</strong> the spread and weakens correlations, making results look more certain than they are.</li>
-<li><strong>Last observation carried forward</strong>: assumes nothing changed after a student left, which is rarely true.</li>
-<li><strong>Silently dropping</strong> cases without saying how many or checking who they were.</li>
-</ul>
-<div class="box analogy">
-<p>Mean imputation is like filling empty seats in a class photo with cardboard cutouts of the average student. The class looks full, but everyone suddenly looks more alike than they really are, so the spread (and the uncertainty) shrinks.</p>
-<p><strong>Remember:</strong> filling with the mean shrinks the SD and makes results look more certain than they are.</p>
+<details class="check">
+<summary>
+A scale always reads 5 points too high. Reliable? Valid?
+</summary>
+<div>
+Reliable (consistent) but not valid (not accurate).
 </div>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> survey<span class="sc">$</span>help_intent</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>x_mean <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(<span class="fu">is.na</span>(x), <span class="fu">mean</span>(x, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), x)</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">sd_observed =</span> <span class="fu">sd</span>(x, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="at">sd_after_mean_imputation =</span> <span class="fu">sd</span>(x_mean))</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>             sd_observed sd_after_mean_imputation 
-                1.294509                 1.222256 </code></pre>
-<div class="box code">
-<p>Here’s what each part does:</p>
-<ul>
-<li><code>ifelse(is.na(x), mean(...), x)</code> fills every blank with the average: mean imputation.</li>
-<li>The last line compares the SD before and after. It shrinks, because the filled-in values add no spread.</li>
-</ul>
+</details>
+<h2 id="page-8-factor-analysis-the-thing-you-cant-see"><span class="secno">21.8</span> Page 8: Factor analysis: the thing you can’t see<a class="hlink" href="#page-8-factor-analysis-the-thing-you-cant-see" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>We can’t see “stigma” directly; we see four answers. <strong>Factor analysis</strong> treats stigma as a <strong>latent</strong> (hidden) variable that causes all four answers:</p>
+<p><img loading="lazy" src="../figures/ch21-p8-1.png" /></p>
+<p>The orange numbers are <strong>loadings</strong>: how strongly each item reflects the factor.</p>
 </div>
-<div class="box worked">
-<p><strong>Problem.</strong> Scores: 2, 4, 6, NA, NA. Fill the NAs with the mean and compare the SD before and after.</p>
-<ol type="1">
-<li>Mean of observed: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">6</span><span class="mclose">)</span><span class="mord">/3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span>. SD of observed: 2.</li>
-<li>After mean imputation: 2, 4, 6, 4, 4. SD <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.24em;vertical-align:-0.305em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.935em;"><span class="svg-align" style="top:-3.2em;"><span class="pstrut" style="height:3.2em;"></span><span class="mord" style="padding-left:1em;"><span class="mopen">(</span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0</span><span class="mclose">)</span><span class="mord">/4</span></span></span><span style="top:-2.895em;"><span class="pstrut" style="height:3.2em;"></span><span class="hide-tail" style="min-width:1.02em;height:1.28em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='1.28em' viewBox='0 0 400000 1296' preserveAspectRatio='xMinYMin slice'><path d='M263,681c0.7,0,18,39.7,52,119
-c34,79.3,68.167,158.7,102.5,238c34.3,79.3,51.8,119.3,52.5,120
-c340,-704.7,510.7,-1060.3,512,-1067
-l0 -0
-c4.7,-7.3,11,-11,19,-11
-H40000v40H1012.3
-s-271.3,567,-271.3,567c-38.7,80.7,-84,175,-136,283c-52,108,-89.167,185.3,-111.5,232
-c-22.3,46.7,-33.8,70.3,-34.5,71c-4.7,4.7,-12.3,7,-23,7s-12,-1,-12,-1
-s-109,-253,-109,-253c-72.7,-168,-109.3,-252,-110,-252c-10.7,8,-22,16.7,-34,26
-c-22,17.3,-33.3,26,-34,26s-26,-26,-26,-26s76,-59,76,-59s76,-60,76,-60z
-M1001 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.305em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.1328em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">2</span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='1.08em' viewBox='0 0 400000 1080' preserveAspectRatio='xMinYMin slice'><path d='M95,702
-c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
-c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
-c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
-s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
-c69,-144,104.5,-217.7,106.5,-221
-l0 -0
-c5.3,-9.3,12,-14,20,-14
-H400000v40H845.2724
-s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
-c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
-M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.41</span></span></span></span>.</li>
-</ol>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sd</span>(<span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">6</span>)); <span class="fu">sd</span>(<span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">6</span>, <span class="dv">4</span>, <span class="dv">4</span>))</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>[1] 2</code></pre>
-<pre class="output" aria-label="R output"><code>[1] 1.414214</code></pre>
-<p><strong>The code:</strong></p>
-<p>SD before and after filling two blanks with the mean (4).</p>
-<p><strong>Answer:</strong> The SD shrinks from 2 to 1.41. Mean imputation makes data look less variable, and results more certain, than they are.</p>
+<div class="qstep">
+<p><strong>Fit indices</strong> say whether one factor explains how the items correlate. Ours: CFI = 1.000 (good above .95), RMSEA = 0.000 (good below .06), SRMR = 0.004 (good below .08). The one-factor model fits very well.</p>
 </div>
-<h2 id="multiple-imputation"><span class="secno">21.5</span> Multiple imputation<a class="hlink" href="#multiple-imputation" aria-label="Link to this section">#</a></h2>
-<p><strong>Multiple imputation</strong> (MI) fills each hole with a plausible value <strong>predicted</strong> from the other variables, plus random noise that reflects uncertainty. It does this several times (say 20), creating 20 complete data sets. You analyse each one and <strong>pool</strong> the results with <strong>Rubin’s rules</strong>, so the final standard errors include the extra uncertainty from not knowing the missing values.</p>
-<div class="box analogy">
-<p>Imagine guessing what an absent student would have answered, but doing it 20 times with slightly different, reasonable guesses. If your conclusion holds across all 20 versions, it doesn’t hinge on one particular guess. Pooling the 20 results builds that uncertainty into your final answer.</p>
-<p><strong>Remember:</strong> multiple imputation = many plausible fill-ins, analyze each, pool with Rubin’s rules.</p>
 </div>
-<figure>
-<img loading="lazy" src="../figures/ch21-mi_diagram-1.png" alt="Multiple imputation in three steps: impute several times, analyse each completed data set, pool the results." />
-<figcaption><span class="caption-number">Fig. 21.1 </span>Multiple imputation in three steps: impute several times, analyse each completed data set, pool the results.</figcaption>
-</figure>
-<p>The <code>mice</code> package does all three steps:</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">suppressMessages</span>(<span class="fu">library</span>(mice))</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>vars <span class="ot">&lt;-</span> survey[, <span class="fu">c</span>(<span class="st">&quot;help_intent&quot;</span>, <span class="st">&quot;condition&quot;</span>, <span class="st">&quot;family_support&quot;</span>, <span class="st">&quot;stigma_pre&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;mhl_pre&quot;</span>, <span class="st">&quot;first_gen&quot;</span>)]</span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>imp <span class="ot">&lt;-</span> <span class="fu">mice</span>(vars, <span class="at">m =</span> <span class="dv">20</span>, <span class="at">printFlag =</span> <span class="cn">FALSE</span>, <span class="at">seed =</span> <span class="dv">21</span>)</span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>pooled <span class="ot">&lt;-</span> <span class="fu">pool</span>(<span class="fu">with</span>(imp, <span class="fu">lm</span>(help_intent <span class="sc">~</span> condition)))</span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(pooled)[, <span class="fu">c</span>(<span class="st">&quot;term&quot;</span>, <span class="st">&quot;estimate&quot;</span>, <span class="st">&quot;std.error&quot;</span>, <span class="st">&quot;p.value&quot;</span>)]</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>            term estimate  std.error       p.value
-1    (Intercept) 4.451667 0.07499699 4.222916e-227
-2 conditionCRMHL 0.632000 0.10786659  9.326947e-09</code></pre>
-<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">lm</span>(help_intent <span class="sc">~</span> condition, <span class="at">data =</span> survey))<span class="sc">$</span>coefficients[, <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">4</span>)]</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>                Estimate Std. Error      Pr(&gt;|t|)
-(Intercept)    4.4705882 0.07646528 5.169759e-234
-conditionCRMHL 0.5940505 0.10905945  7.833377e-08</code></pre>
-<div class="box code">
-<p>Here’s what each part does:</p>
-<ul>
-<li><code>library(mice)</code> switches on the mice package (<code>suppressMessages()</code> hides its startup notes).</li>
-<li><code>vars</code> keeps the variables used to predict the missing values.</li>
-<li><code>mice(vars, m = 20)</code> makes 20 completed copies of the data, each with different plausible values filled in. <code>seed</code> makes it repeatable, and <code>printFlag = FALSE</code> hides progress messages.</li>
-<li><code>with(imp, lm(...))</code> fits the model on all 20 copies, and <code>pool()</code> combines the results with Rubin’s rules.</li>
-<li>The last two lines show the pooled result next to the complete-case regression.</li>
-</ul>
+<details class="check">
+<summary>
+A standardized loading is 0.76. How much of the item’s variance does the factor explain?
+</summary>
+<div>
+0.76² = 0.58, about 58%; the rest is the item’s own error.
 </div>
-<p>Here the two answers are close, which is reassuring. MI matters most when lots of data are missing or missingness is strongly tied to the outcome. Include in the imputation model every variable you’ll analyse plus any that predict missingness (<strong>auxiliary variables</strong>), like family support here.</p>
-<div class="box plain">
-<p><strong>FIML</strong> (full information maximum likelihood) is the other principled approach. Instead of filling holes, it uses every available piece of data directly when estimating the model. Multilevel models (Chapter 20) and SEM software (below) can do this automatically. Under MAR, MI and FIML give similar answers.</p>
+</details>
+<h2 id="page-9-sem-a-chain-of-dominoes"><span class="secno">21.9</span> Page 9: SEM: a chain of dominoes<a class="hlink" href="#page-9-sem-a-chain-of-dominoes" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p><strong>Structural equation modeling</strong> joins a factor model to regression paths. Our question: does the program raise willingness <strong>by</strong> lowering stigma?</p>
+<svg class="qfig" viewBox="0 0 360 170" role="img" aria-label="Path diagram: program to stigma to willingness, plus a direct path">
+<g font-family="Comic Neue, Comic Relief, sans-serif" font-size="14" text-anchor="middle"> <defs><marker id="a21" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#323232"/></marker></defs> <rect x="10" y="110" width="90" height="40" rx="12" fill="#fff" stroke="#323232" stroke-width="2"/><text x="55" y="135" font-weight="700">Program</text> <ellipse cx="180" cy="40" rx="52" ry="26" fill="#2f86b8"/><text x="180" y="45" fill="#fff" font-weight="700">Stigma</text> <rect x="260" y="110" width="90" height="40" rx="12" fill="#fff" stroke="#323232" stroke-width="2"/><text x="305" y="135" font-weight="700">Willingness</text> <path d="M75 108 L140 62" stroke="#323232" stroke-width="2.2" marker-end="url(#a21)"/><path d="M220 62 L285 108" stroke="#323232" stroke-width="2.2" marker-end="url(#a21)"/> <path d="M102 130 L256 130" stroke="#9aa5b1" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a21)"/> <text x="88" y="78" fill="#d64545" font-weight="700">a = −0.43</text><text x="276" y="78" fill="#d64545" font-weight="700">b = −0.91</text> <text x="180" y="152" fill="#7a8794">direct c = 0.22</text> </g>
+</svg>
 </div>
-<p>Neither method rescues MNAR data. For that, run <strong>sensitivity analyses</strong>: “if the students who skipped had willingness 0.5 points lower than predicted, would our conclusion change?”</p>
-<div class="box worked">
-<p><strong>Problem.</strong> Three imputed data sets give program effects 5.2, 4.9 and 5.4, each with SE 0.20 (so variance 0.04). Pool them with Rubin’s rules.</p>
-<ol type="1">
-<li>Pooled estimate: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">5.2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4.9</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">5.4</span><span class="mclose">)</span><span class="mord">/3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5.17</span></span></span></span>.</li>
-<li>Within-imputation variance <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.04</span></span></span></span>.</li>
-<li>Between-imputation variance <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span></span></span></span> = variance of 5.2, 4.9, 5.4 = 0.063.</li>
-<li>Total variance <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1/3</span><span class="mclose">)</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.04</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.333</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.063</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.124</span></span></span></span>. SE <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.1328em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">0.124</span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='1.08em' viewBox='0 0 400000 1080' preserveAspectRatio='xMinYMin slice'><path d='M95,702
-c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
-c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
-c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
-s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
-c69,-144,104.5,-217.7,106.5,-221
-l0 -0
-c5.3,-9.3,12,-14,20,-14
-H400000v40H845.2724
-s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
-c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
-M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.35</span></span></span></span>.</li>
-</ol>
-<p><strong>Answer:</strong> Estimate 5.17, SE 0.35, larger than any single data set’s 0.20, because it includes the uncertainty about the missing values.</p>
+<div class="qstep">
+<p>Follow the dominoes. <strong>a</strong> is negative: the program <strong>lowers</strong> stigma. <strong>b</strong> is negative: more stigma, less willingness, so <strong>less</strong> stigma means <strong>more</strong> willingness. Two “downs” make an “up”:</p>
+<p><strong>indirect effect</strong> = a × b = −0.43 × −0.91 = <strong>0.39</strong>, 95% CI [0.26, 0.52].</p>
 </div>
-<h2 id="measurement-reliability-is-the-measure-consistent"><span class="secno">21.6</span> Measurement reliability: is the measure consistent?<a class="hlink" href="#measurement-reliability-is-the-measure-consistent" aria-label="Link to this section">#</a></h2>
-<p>Stigma was measured with four items, each rated 1–5. The score is their average. <strong>Reliability</strong> asks how much of the score is consistent signal and how much is random noise. A common index of <strong>internal consistency</strong> is <strong>Cronbach’s alpha</strong>:</p>
-<div class="box analogy">
-<p>Think of four friends rating the same movie. If they mostly agree, their average rating is trustworthy. If they’re all over the place, the average is mostly noise. Cronbach’s alpha asks how much four items “agree” about the same student’s stigma.</p>
-<p><strong>Remember:</strong> alpha = how consistently the items measure the same thing; about .70 or above is usually acceptable.</p>
+<div class="qstep">
+<p>So part of why CRMHL students were more willing to seek help is that the program <strong>lowered their stigma</strong>. The direct path (c) is the program working through other routes. <code>missing = "fiml"</code> let the model use every answer students gave.</p>
 </div>
-<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4784em;vertical-align:-0.9873em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03148em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.4911em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.7959em;"><span style="top:-2.3987em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">total</span></span></span></span></span><span style="top:-3.0448em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3013em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-2.4355em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">item</span></span></span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2645em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.9873em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span></span></span></span></span></p>
-<p>where <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span></span></span></span> is the number of items. If the items all measure the same thing, they move together, the total’s variance is much bigger than the sum of the item variances, and alpha is high.</p>
-<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>items <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;stig1&quot;</span>, <span class="st">&quot;stig2&quot;</span>, <span class="st">&quot;stig3&quot;</span>, <span class="st">&quot;stig4&quot;</span>)])</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cor</span>(items), <span class="dv">2</span>)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>      stig1 stig2 stig3 stig4
-stig1  1.00  0.51  0.52  0.55
-stig2  0.51  1.00  0.51  0.55
-stig3  0.52  0.51  1.00  0.53
-stig4  0.55  0.55  0.53  1.00</code></pre>
-<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>k <span class="ot">&lt;-</span> <span class="dv">4</span></span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>k <span class="sc">/</span> (k <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">sum</span>(<span class="fu">apply</span>(items, <span class="dv">2</span>, var)) <span class="sc">/</span> <span class="fu">var</span>(<span class="fu">rowSums</span>(items)))</span></code></pre></div>
+</div>
+<details class="check">
+<summary>
+a = −0.5 and b = −0.8. What’s the indirect effect, and is it positive or negative?
+</summary>
+<div>
+(−0.5) × (−0.8) = +0.40: positive.
+</div>
+</details>
+<h2 id="do-it-in-r"><span class="secno">21.10</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(mice); <span class="fu">library</span>(lavaan)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>imp <span class="ot">&lt;-</span> <span class="fu">mice</span>(vars, <span class="at">m =</span> <span class="dv">20</span>, <span class="at">printFlag =</span> <span class="cn">FALSE</span>, <span class="at">seed =</span> <span class="dv">21</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">pool</span>(<span class="fu">with</span>(imp, <span class="fu">lm</span>(help_intent <span class="sc">~</span> condition))))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>            term estimate  std.error statistic       df
+1    (Intercept) 4.451667 0.07499699 59.357941 494.5083
+2 conditionCRMHL 0.632000 0.10786659  5.859089 425.7867
+        p.value
+1 4.222916e-227
+2  9.326947e-09</code></pre>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>psych<span class="sc">::</span><span class="fu">alpha</span>(items)<span class="sc">$</span>total<span class="sc">$</span>raw_alpha</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.817182</code></pre>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>cfa_fit <span class="ot">&lt;-</span> <span class="fu">cfa</span>(<span class="st">&quot;stigma =~ stig1 + stig2 + stig3 + stig4&quot;</span>, <span class="at">data =</span> survey)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">fitMeasures</span>(cfa_fit, <span class="fu">c</span>(<span class="st">&quot;cfi&quot;</span>, <span class="st">&quot;rmsea&quot;</span>, <span class="st">&quot;srmr&quot;</span>))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>  cfi rmsea  srmr 
+1.000 0.000 0.004 </code></pre>
 <div class="box code">
 <p>Here’s what each part does:</p>
 <ul>
-<li><code>items</code> keeps the four stigma items for students who answered all of them.</li>
-<li><code>cor(items)</code> shows how the items correlate with each other.</li>
-<li>The last line is the alpha formula. <code>apply(items, 2, var)</code> gives each item’s variance (the <code>2</code> means “by column”), and <code>var(rowSums(items))</code> is the variance of the total score.</li>
+<li><code>mice(vars, m = 20)</code> makes 20 imputed data sets. <code>with(imp, lm(...))</code> fits the model in each, and <code>pool()</code> combines them.</li>
+<li><code>psych::alpha(items)</code> gives Cronbach’s alpha for the four stigma items.</li>
+<li><code>cfa("stigma =~ stig1 + ...")</code> fits a one-factor model: <code>=~</code> means “is measured by.” <code>fitMeasures()</code> prints the fit indices.</li>
+<li>The SEM (Page 9) uses <code>sem(model, data = survey, missing = "fiml")</code>, where <code>~</code> adds regression paths and <code>:=</code> defines the indirect effect a × b.</li>
 </ul>
 </div>
-<p>Alpha is about 0.82. Rough guides: above .70 is acceptable for research, above .80 good, above .90 needed for decisions about individual students. The <code>psych</code> package also gives <strong>item–total correlations</strong>: how well each item agrees with the rest.</p>
-<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> psych<span class="sc">::</span><span class="fu">alpha</span>(items)</span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(a<span class="sc">$</span>item.stats[, <span class="fu">c</span>(<span class="st">&quot;r.drop&quot;</span>, <span class="st">&quot;mean&quot;</span>, <span class="st">&quot;sd&quot;</span>)], <span class="dv">2</span>)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>      r.drop mean   sd
-stig1   0.63 2.64 0.91
-stig2   0.63 2.65 0.89
-stig3   0.63 2.63 0.91
-stig4   0.66 2.68 0.89</code></pre>
-<div class="box code">
-<p><code>psych::alpha()</code> computes alpha and item statistics. <code>a$item.stats</code> holds them; <code>r.drop</code> is each item’s correlation with the total of the <strong>other</strong> items.</p>
-</div>
-<div class="box mistake">
-<p><strong>Alpha is not proof of “one thing”.</strong> It rises just by adding more items, and it assumes every item is equally good. <strong>McDonald’s omega</strong> relaxes that assumption. And a reliable measure isn’t necessarily <strong>valid</strong>.</p>
-</div>
-<div class="box worked">
-<p><strong>Problem.</strong> Four students answer a 3-item scale:</p>
-<table>
-<thead>
-<tr class="header">
-<th>Student</th>
-<th>Item 1</th>
-<th>Item 2</th>
-<th>Item 3</th>
-<th>Total</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>1</td>
-<td>4</td>
-<td>3</td>
-<td>4</td>
-<td>11</td>
-</tr>
-<tr class="even">
-<td>2</td>
-<td>5</td>
-<td>4</td>
-<td>5</td>
-<td>14</td>
-</tr>
-<tr class="odd">
-<td>3</td>
-<td>3</td>
-<td>3</td>
-<td>2</td>
-<td>8</td>
-</tr>
-<tr class="even">
-<td>4</td>
-<td>4</td>
-<td>5</td>
-<td>4</td>
-<td>13</td>
-</tr>
-</tbody>
-</table>
-<p>Compute Cronbach’s alpha.</p>
-<ol type="1">
-<li>Item variances: 0.667, 0.917, 1.583. Sum = 3.167.</li>
-<li>Variance of totals (11, 14, 8, 13): 7.0.</li>
-<li><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0037em;">α</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4em;vertical-align:-0.95em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">7.0</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">3.167</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.548</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.82</span></span></span></span>.</li>
-</ol>
-<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>items3 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">i1 =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">3</span>, <span class="dv">4</span>), <span class="at">i2 =</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">5</span>), <span class="at">i3 =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">2</span>, <span class="dv">4</span>))</span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>psych<span class="sc">::</span><span class="fu">alpha</span>(items3)<span class="sc">$</span>total<span class="sc">$</span>raw_alpha</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>[1] 0.8214286</code></pre>
-<p><strong>The code:</strong></p>
-<p><code>psych::alpha()</code> computes alpha; <code>$total$raw_alpha</code> pulls out just the alpha value.</p>
-<p><strong>Answer:</strong> α = .82, good internal consistency. (APA drops the leading zero because α can’t exceed 1, even though R prints 0.82.)</p>
-</div>
-<h2 id="validity-does-it-measure-the-right-thing"><span class="secno">21.7</span> Validity: does it measure the right thing?<a class="hlink" href="#validity-does-it-measure-the-right-thing" aria-label="Link to this section">#</a></h2>
-<p>A bathroom scale that always reads 5 pounds too heavy is <strong>reliable</strong> (consistent) but not <strong>valid</strong> (accurate). Types of validity evidence:</p>
-<div class="box analogy">
-<p>The darts picture again: reliability is whether your darts land close together; validity is whether they land on the bullseye. A tight cluster in the wrong spot is reliable but not valid.</p>
-<p><strong>Remember:</strong> reliable = consistent; valid = measuring what you intended. You need both.</p>
-</div>
-<ul>
-<li><strong>Content validity</strong>: do the items cover what “stigma” means? Ask experts and the community.</li>
-<li><strong>Construct validity</strong>: does the score relate to other measures as theory predicts? Stigma should correlate negatively with willingness to seek help (<strong>convergent/predictive</strong>) and weakly with unrelated things like sleep (<strong>discriminant</strong>).</li>
-<li><strong>Structural validity</strong>: do the items group the way you expect? That’s what factor analysis tests.</li>
-<li><strong>Cross-cultural (measurement) invariance</strong>: does the scale mean the same thing in different groups? For culturally relevant research this is essential: a stigma item about “what my family would think” can work very differently across cultures.</li>
-</ul>
-<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cor</span>(survey<span class="sc">$</span>stigma_post, survey[, <span class="fu">c</span>(<span class="st">&quot;help_intent&quot;</span>, <span class="st">&quot;sleep_hrs&quot;</span>)], <span class="at">use =</span> <span class="st">&quot;pairwise&quot;</span>), <span class="dv">2</span>)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>     help_intent sleep_hrs
-[1,]       -0.44     -0.03</code></pre>
-<div class="box code">
-<p>Correlate stigma with two other variables at once. <code>use = "pairwise"</code> uses every student who has both values for each pair.</p>
-</div>
-<div class="box worked">
-<p><strong>Problem.</strong> A new stigma scale correlates −0.44 with willingness to seek help, 0.70 with an established stigma scale, and −0.03 with sleep. Label each as validity evidence.</p>
-<ol type="1">
-<li>0.70 with another stigma scale → <strong>convergent</strong> validity.</li>
-<li>−0.44 with willingness, as theory predicts → <strong>predictive/criterion</strong> validity.</li>
-<li>−0.03 with sleep, which theory says is unrelated → <strong>discriminant</strong> validity.</li>
-</ol>
-<p><strong>Answer:</strong> All three support construct validity.</p>
-</div>
-<h2 id="factor-analysis-and-latent-variables"><span class="secno">21.8</span> Factor analysis and latent variables<a class="hlink" href="#factor-analysis-and-latent-variables" aria-label="Link to this section">#</a></h2>
-<p>A <strong>latent variable</strong> is something you can’t observe directly (stigma, anxiety, motivation) but that causes the answers you can observe. <strong>Factor analysis</strong> models each item as a <strong>loading</strong> times the latent factor, plus item-specific error.</p>
-<div class="box analogy">
-<p>A latent variable is like the wind. You can’t see it directly, but you see trees bending, flags flying and leaves swirling. Factor analysis looks at the “trees” (the item answers) and works out the “wind” (stigma) that’s moving them together.</p>
-<p><strong>Remember:</strong> a latent factor is the hidden cause of the items moving together; loadings show how strongly each item follows it.</p>
-</div>
-<ul>
-<li><strong>Exploratory factor analysis</strong> (EFA): “How many factors are in these items, and which items go together?”</li>
-<li><strong>Confirmatory factor analysis</strong> (CFA): “Does my theory about which items measure which factor fit the data?”</li>
-</ul>
-<figure>
-<img loading="lazy" src="../figures/ch21-cfadiag-1.png" alt="A one-factor model. The latent variable (circle) causes the four observed item answers (boxes); each item also has its own error (e). Loadings are the arrows’ strengths." />
-<figcaption><span class="caption-number">Fig. 21.2 </span>A one-factor model. The latent variable (circle) causes the four observed item answers (boxes); each item also has its own error (e). Loadings are the arrows’ strengths.</figcaption>
-</figure>
-<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">suppressMessages</span>(<span class="fu">library</span>(lavaan))</span>
-<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>cfa_fit <span class="ot">&lt;-</span> <span class="fu">cfa</span>(<span class="st">&quot;stigma =~ stig1 + stig2 + stig3 + stig4&quot;</span>, <span class="at">data =</span> survey)</span>
-<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="fu">standardizedSolution</span>(cfa_fit)[<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, <span class="fu">c</span>(<span class="st">&quot;lhs&quot;</span>, <span class="st">&quot;op&quot;</span>, <span class="st">&quot;rhs&quot;</span>, <span class="st">&quot;est.std&quot;</span>)]</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>     lhs op   rhs est.std
-1 stigma =~ stig1   0.721
-2 stigma =~ stig2   0.721
-3 stigma =~ stig3   0.709
-4 stigma =~ stig4   0.756</code></pre>
-<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">fitMeasures</span>(cfa_fit, <span class="fu">c</span>(<span class="st">&quot;chisq&quot;</span>, <span class="st">&quot;df&quot;</span>, <span class="st">&quot;pvalue&quot;</span>, <span class="st">&quot;cfi&quot;</span>, <span class="st">&quot;tli&quot;</span>, <span class="st">&quot;rmsea&quot;</span>, <span class="st">&quot;srmr&quot;</span>)), <span class="dv">3</span>)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code> chisq     df pvalue    cfi    tli  rmsea   srmr 
- 0.485  2.000  0.785  1.000  1.006  0.000  0.004 </code></pre>
-<div class="box code">
-<p>Here’s what each part does:</p>
-<ul>
-<li><code>library(lavaan)</code> switches on the lavaan package for latent variable models.</li>
-<li>In the model text, <code>=~</code> means “is measured by”: the latent factor <code>stigma</code> is measured by the four items.</li>
-<li><code>standardizedSolution()</code> gives the standardized loadings (<code>est.std</code>); <code>[1:4, ...]</code> shows the four loading rows.</li>
-<li><code>fitMeasures()</code> gives fit indices: χ², CFI, TLI, RMSEA and SRMR.</li>
-</ul>
-</div>
-<p>The standardized loadings are all similar and fairly strong. Fit indices tell you whether the model reproduces the item correlations:</p>
-<ul>
-<li><strong>CFI</strong> and <strong>TLI</strong>: above about .95 is good.</li>
-<li><strong>RMSEA</strong>: below about .06 is good.</li>
-<li><strong>SRMR</strong>: below about .08 is good.</li>
-</ul>
-<p>These are rules of thumb, not laws. Here the one-factor model fits very well.</p>
-<div class="box worked">
-<p><strong>Problem.</strong> Standardized loadings are 0.72, 0.72, 0.71 and 0.76. For item 4, how much of its variance does the factor explain, and how much is unique error?</p>
-<ol type="1">
-<li>Explained: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">0.7</span><span class="mord"><span class="mord">6</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.58</span></span></span></span>, or 58%.</li>
-<li>Unique (error + item-specific): <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.58</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.42</span></span></span></span>.</li>
-</ol>
-<p><strong>Answer:</strong> 58% of item 4’s variance comes from latent stigma, 42% from other things. Loadings above about 0.5 are usually considered solid.</p>
-</div>
-<h2 id="structural-equation-modeling-sem"><span class="secno">21.9</span> Structural equation modeling (SEM)<a class="hlink" href="#structural-equation-modeling-sem" aria-label="Link to this section">#</a></h2>
-<p><strong>SEM</strong> combines a measurement model (factors) with a <strong>structural</strong> model (regressions among the factors and other variables). Its big advantage: relationships between <strong>latent</strong> variables are corrected for measurement error, so they’re not weakened by noisy items.</p>
-<div class="box analogy">
-<p>SEM is like listening to a song through a filter that removes the static. Relationships between noisy item averages are muffled by measurement error; SEM estimates the relationships between the “clean” latent variables.</p>
-<p><strong>Remember:</strong> SEM = factor analysis + regression, with measurement error accounted for.</p>
-</div>
-<p>Does the program lower <strong>latent</strong> stigma, and does latent stigma predict willingness to seek help?</p>
-<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="st">&quot;</span></span>
-<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="st">  stigma =~ stig1 + stig2 + stig3 + stig4     # measurement part</span></span>
-<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="st">  stigma ~ a * crmhl                           # program -&gt; stigma</span></span>
-<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a><span class="st">  help_intent ~ b * stigma + c * crmhl         # stigma -&gt; help, plus direct path</span></span>
-<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a><span class="st">  indirect := a * b                            # program -&gt; stigma -&gt; help</span></span>
-<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;</span></span>
-<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>survey<span class="sc">$</span>crmhl <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(survey<span class="sc">$</span>condition <span class="sc">==</span> <span class="st">&quot;CRMHL&quot;</span>)</span>
-<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>sem_fit <span class="ot">&lt;-</span> <span class="fu">sem</span>(model, <span class="at">data =</span> survey, <span class="at">missing =</span> <span class="st">&quot;fiml&quot;</span>)</span>
-<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a>pe <span class="ot">&lt;-</span> <span class="fu">parameterEstimates</span>(sem_fit)</span>
-<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a>pe[pe<span class="sc">$</span>label <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;a&quot;</span>, <span class="st">&quot;b&quot;</span>, <span class="st">&quot;c&quot;</span>, <span class="st">&quot;indirect&quot;</span>), <span class="fu">c</span>(<span class="st">&quot;label&quot;</span>, <span class="st">&quot;est&quot;</span>, <span class="st">&quot;se&quot;</span>, <span class="st">&quot;pvalue&quot;</span>, <span class="st">&quot;ci.lower&quot;</span>, <span class="st">&quot;ci.upper&quot;</span>)]</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>      label    est    se pvalue ci.lower ci.upper
-5         a -0.426 0.061   0.00   -0.546   -0.306
-6         b -0.909 0.099   0.00   -1.103   -0.715
-7         c  0.220 0.107   0.04    0.010    0.431
-22 indirect  0.387 0.066   0.00    0.258    0.516</code></pre>
-<div class="box code">
-<p>The model is written as text between quotes:</p>
-<ul>
-<li><code>=~</code> defines the latent factor (as in the CFA).</li>
-<li><code>~</code> means “is predicted by”. <code>a *</code>, <code>b *</code> and <code>c *</code> give each path a name.</li>
-<li><code>:=</code> defines a new quantity from named paths: the indirect effect <code>a * b</code>.</li>
-</ul>
-<p>Then:</p>
-<ul>
-<li><code>crmhl</code> is a 1/0 version of condition.</li>
-<li><code>sem(..., missing = "fiml")</code> fits the model, using every student’s available data.</li>
-<li><code>parameterEstimates()</code> lists every estimate; the last line keeps only the four named ones, with estimate, SE, p-value and CI.</li>
-</ul>
-</div>
-<ul>
-<li><strong>a</strong>: the program lowers latent stigma.</li>
-<li><strong>b</strong>: lower stigma goes with more willingness to seek help.</li>
-<li><strong>indirect</strong> (a × b): the part of the program’s effect on willingness that flows <strong>through</strong> stigma. This is a <strong>mediation</strong> analysis.</li>
-<li><strong>c</strong>: the program’s <strong>direct</strong> effect, apart from stigma.</li>
-</ul>
-<p>Note <code>missing = "fiml"</code>: every student contributes whatever data they have (see the missing-data sections above).</p>
-<div class="box story">
-<p><strong>Follow Maria through the chain.</strong> Maria’s school gets the program. Step 1 (<em>a</em> = -0.43): the program <strong>lowers</strong> her stigma; the minus sign means “lower.” Step 2 (<em>b</em> = -0.91): lower stigma goes with <strong>more</strong> willingness to seek help. (The minus sign says more stigma goes with less willingness, so less stigma goes with more.)</p>
-<p><strong>Why is the indirect effect positive?</strong> Two downward steps make an upward result: the program pushes stigma down, and less stigma pushes willingness up. <em>a</em> × <em>b</em> = -0.43 × -0.91 = 0.39, a <strong>gain</strong> in willingness that travels <strong>through</strong> stigma.</p>
-<p><strong>Picture it:</strong> dominoes. The program knocks over the stigma domino, and that one knocks over the willingness domino. The direct effect (0.22) is the program nudging willingness by other routes, without going through stigma.</p>
-<p><strong>In plain words:</strong> part of the reason CRMHL students were more willing to seek help is that the program lowered their stigma.</p>
-</div>
-<div class="box mistake">
-<p><strong>Mediation is a causal claim.</strong> The program was randomized, so path <strong>a</strong> is causal. But stigma wasn’t randomized, so path <strong>b</strong> can be confounded (Chapter 17). Treat indirect effects as “consistent with” a mechanism, not proof of one. Also, SEM needs reasonably large samples (a few hundred is a common minimum), and here students are clustered in schools; a fully correct model would also account for that (Chapter 20).</p>
-</div>
-<div class="box worked">
-<p><strong>Problem.</strong> Paths: program → stigma, a = −0.43; stigma → willingness, b = −0.91; direct program → willingness, c = 0.22. Compute the indirect and total effects.</p>
-<ol type="1">
-<li>Indirect <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">−</span><span class="mord">0.43</span><span class="mclose">)</span><span class="mopen">(</span><span class="mord">−</span><span class="mord">0.91</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.39</span></span></span></span>.</li>
-<li>Total <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">ab</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.22</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.39</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.61</span></span></span></span>.</li>
-<li>Share through stigma: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0.39/0.61</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">64%</span></span></span></span>.</li>
-</ol>
-<p><strong>Answer:</strong> The program raises willingness by about 0.61 points in total, roughly two-thirds of it through lower stigma (if the model’s causal assumptions hold).</p>
-</div>
-<h2 id="reading-the-output-and-writing-it-in-apa-7"><span class="secno">21.10</span> Reading the output and writing it in APA 7<a class="hlink" href="#reading-the-output-and-writing-it-in-apa-7" aria-label="Link to this section">#</a></h2>
+<h2 id="reading-the-output-and-writing-it-in-apa-7"><span class="secno">21.11</span> Reading the output and writing it in APA 7<a class="hlink" href="#reading-the-output-and-writing-it-in-apa-7" aria-label="Link to this section">#</a></h2>
 <p>This chapter’s methods produce several kinds of output. Here’s how each is usually reported.</p>
-<h3 id="missing-data-and-multiple-imputation"><span class="secno">21.10.1</span> Missing data and multiple imputation<a class="hlink" href="#missing-data-and-multiple-imputation" aria-label="Link to this section">#</a></h3>
+<h3 id="missing-data-and-multiple-imputation"><span class="secno">21.11.1</span> Missing data and multiple imputation<a class="hlink" href="#missing-data-and-multiple-imputation" aria-label="Link to this section">#</a></h3>
 <p>Readers need to know <strong>how much</strong> was missing, <strong>what you did</strong> about it and <strong>what software</strong> did it. JARS-Quant lists missing-data handling among the things every quantitative paper should report (Appelbaum et al., 2018).</p>
 <div class="box apa">
 <p>Willingness to seek help was missing for 65 of 600 students (11%). Missing values were handled with multiple imputation (20 imputations, mice package), and estimates were pooled with Rubin’s rules. CRMHL students reported greater willingness than control students, <em>b</em> = 0.63, <em>SE</em> = 0.11, <em>p</em> &lt; .001; a complete-case analysis gave similar results.</p>
 </div>
-<h3 id="reliability-cronbachs-alpha"><span class="secno">21.10.2</span> Reliability: Cronbach’s alpha<a class="hlink" href="#reliability-cronbachs-alpha" aria-label="Link to this section">#</a></h3>
+<h3 id="reliability-cronbachs-alpha"><span class="secno">21.11.2</span> Reliability: Cronbach’s alpha<a class="hlink" href="#reliability-cronbachs-alpha" aria-label="Link to this section">#</a></h3>
 <p><code>psych::alpha()</code> prints <code>raw_alpha</code> and <code>std.alpha</code> (alpha computed on standardized items) near the top. Report <code>raw_alpha</code> unless you averaged standardized items.</p>
 <div class="box apa">
 <p>The four stigma items showed good internal consistency in this sample, α = .82.</p>
 </div>
 <p>α is Greek (not italic) and can’t exceed 1, so no leading zero, even though R prints <code>0.8</code>. Report it for <strong>your</strong> sample, not just the value from the scale’s original paper.</p>
-<h3 id="confirmatory-factor-analysis-fit"><span class="secno">21.10.3</span> Confirmatory factor analysis fit<a class="hlink" href="#confirmatory-factor-analysis-fit" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">fitMeasures</span>(cfa_fit, <span class="fu">c</span>(<span class="st">&quot;chisq&quot;</span>, <span class="st">&quot;df&quot;</span>, <span class="st">&quot;pvalue&quot;</span>, <span class="st">&quot;cfi&quot;</span>, <span class="st">&quot;tli&quot;</span>, <span class="st">&quot;rmsea&quot;</span>, <span class="st">&quot;srmr&quot;</span>)), <span class="dv">3</span>)</span></code></pre></div>
+<h3 id="confirmatory-factor-analysis-fit"><span class="secno">21.11.3</span> Confirmatory factor analysis fit<a class="hlink" href="#confirmatory-factor-analysis-fit" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">fitMeasures</span>(cfa_fit, <span class="fu">c</span>(<span class="st">&quot;chisq&quot;</span>, <span class="st">&quot;df&quot;</span>, <span class="st">&quot;pvalue&quot;</span>, <span class="st">&quot;cfi&quot;</span>, <span class="st">&quot;tli&quot;</span>, <span class="st">&quot;rmsea&quot;</span>, <span class="st">&quot;srmr&quot;</span>)), <span class="dv">3</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code> chisq     df pvalue    cfi    tli  rmsea   srmr 
  0.485  2.000  0.785  1.000  1.006  0.000  0.004 </code></pre>
 <table>
@@ -545,7 +320,7 @@ stig4   0.66 2.68 0.89</code></pre>
 <div class="box apa">
 <p>A one-factor confirmatory factor analysis (CFA) of the four stigma items fit the data well, χ²(2) = 0.48, <em>p</em> = .785, comparative fit index (CFI) = 1.00, Tucker–Lewis index (TLI) = 1.01, root mean square error of approximation (RMSEA) = .00, standardized root mean square residual (SRMR) = .00. Standardized loadings ranged from .71 to .76.</p>
 </div>
-<h3 id="structural-equation-model-with-an-indirect-effect"><span class="secno">21.10.4</span> Structural equation model with an indirect effect<a class="hlink" href="#structural-equation-model-with-an-indirect-effect" aria-label="Link to this section">#</a></h3>
+<h3 id="structural-equation-model-with-an-indirect-effect"><span class="secno">21.11.4</span> Structural equation model with an indirect effect<a class="hlink" href="#structural-equation-model-with-an-indirect-effect" aria-label="Link to this section">#</a></h3>
 <p>lavaan’s <code>parameterEstimates()</code> prints <code>pvalue</code> as <code>0.00</code> when it’s tiny. That isn’t zero: write <em>p</em> &lt; .001.</p>
 <div class="box apa">
 <p>In a structural equation model (SEM) with full-information maximum likelihood, the program was associated with lower latent stigma, <em>b</em> = −0.43, 95% CI [−0.55, −0.31], and lower stigma with greater willingness to seek help, <em>b</em> = −0.91, 95% CI [−1.10, −0.72]. The indirect effect of the program on willingness through stigma was 0.39, 95% CI [0.26, 0.52], and the direct effect was 0.22, 95% CI [0.01, 0.43].</p>
@@ -553,7 +328,7 @@ stig4   0.66 2.68 0.89</code></pre>
 <div class="box papers">
 <p>Published papers often write α with a leading zero. A Canadian school study reported “α = 0.77” (Doan et al., 2020); in APA 7 that’s α = .77. The fix is small, but reviewers notice it.</p>
 </div>
-<h3 id="what-the-numbers-mean-in-plain-words"><span class="secno">21.10.5</span> What the numbers mean in plain words<a class="hlink" href="#what-the-numbers-mean-in-plain-words" aria-label="Link to this section">#</a></h3>
+<h3 id="what-the-numbers-mean-in-plain-words"><span class="secno">21.11.5</span> What the numbers mean in plain words<a class="hlink" href="#what-the-numbers-mean-in-plain-words" aria-label="Link to this section">#</a></h3>
 <div class="box analogy">
 <p>An indirect effect is a <strong>relay race</strong>. The program hands the baton to stigma (path <em>a</em>), and stigma hands it to willingness (path <em>b</em>). The indirect effect, <em>a</em> × <em>b</em>, is how far the baton travels through that route. The direct effect, <em>c</em>, is the program’s effect through every other route.</p>
 <p><strong>Remember:</strong> indirect = <em>a</em> × <em>b</em>; two negatives multiply to a positive.</p>
@@ -619,7 +394,7 @@ stig4   0.66 2.68 0.89</code></pre>
 </ul>
 <p><strong>Use them to read:</strong> <code>raw_alpha</code>, the missing-data counts and the indirect-effect line of <code>parameterEstimates()</code>.</p>
 </div>
-<h3 id="sources-for-this-section"><span class="secno">21.10.6</span> Sources for this section<a class="hlink" href="#sources-for-this-section" aria-label="Link to this section">#</a></h3>
+<h3 id="sources-for-this-section"><span class="secno">21.11.6</span> Sources for this section<a class="hlink" href="#sources-for-this-section" aria-label="Link to this section">#</a></h3>
 <p>American Psychological Association. (2020). <em>Publication manual of the American Psychological Association</em> (7th ed.). https://doi.org/10.1037/0000165-000</p>
 <p>American Psychological Association. (2022). <em>APA Style numbers and statistics guide</em>. https://apastyle.apa.org/instructional-aids/numbers-statistics-guide.pdf</p>
 <p>Appelbaum, M., Cooper, H., Kline, R. B., Mayo-Wilson, E., Nezu, A. M., &amp; Rao, S. M. (2018). Journal article reporting standards for quantitative research in psychology: The APA Publications and Communications Board task force report. <em>American Psychologist, 73</em>(1), 3–25. https://doi.org/10.1037/amp0000191</p>
@@ -627,7 +402,7 @@ stig4   0.66 2.68 0.89</code></pre>
 <p>Tavakol, M., &amp; Dennick, R. (2011). Making sense of Cronbach’s alpha. <em>International Journal of Medical Education, 2</em>, 53–55. https://doi.org/10.5116/ijme.4dfb.8dfd</p>
 <p>Kang, H. (2013). The prevention and handling of the missing data. <em>Korean Journal of Anesthesiology, 64</em>(5), 402–406. https://doi.org/10.4097/kjae.2013.64.5.402</p>
 <p>Meule, A. (2019). Contemporary understanding of mediation testing. <em>Meta-Psychology, 3</em>. https://doi.org/10.15626/MP.2018.870</p>
-<h2 id="summary"><span class="secno">21.11</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
+<h2 id="summary"><span class="secno">21.12</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
 <ul>
 <li><strong>MCAR</strong>: missingness unrelated to anything; <strong>MAR</strong>: related to observed variables; <strong>MNAR</strong>: related to the missing values themselves. You can’t prove MAR vs MNAR.</li>
 <li>Check who is missing. Avoid <strong>mean imputation</strong> and <strong>last observation carried forward</strong>.</li>
@@ -639,7 +414,7 @@ stig4   0.66 2.68 0.89</code></pre>
 </ul>
 <h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Listwise deletion</dt><dd>Dropping every row with any missing value (complete-case analysis).</dd></div><div><dt>MCAR</dt><dd>Missing completely at random: missingness unrelated to anything.</dd></div><div><dt>MAR</dt><dd>Missing at random: missingness explained by variables you measured.</dd></div><div><dt>MNAR</dt><dd>Missing not at random: missingness depends on the missing values themselves.</dd></div><div><dt>Mean imputation</dt><dd>Filling holes with the mean; shrinks variance and should be avoided.</dd></div><div><dt>Multiple imputation</dt><dd>Filling holes several times with plausible values, analysing each, and pooling.</dd></div><div><dt>FIML</dt><dd>Full information maximum likelihood: uses all available data without filling holes.</dd></div><div><dt>Reliability</dt><dd>How consistent a measure is; how much is signal versus noise.</dd></div><div><dt>Cronbach's alpha</dt><dd>An index of internal consistency based on how items vary together.</dd></div><div><dt>Validity</dt><dd>Whether a measure captures what it's meant to.</dd></div><div><dt>Measurement invariance</dt><dd>A scale meaning the same thing across groups.</dd></div><div><dt>Latent variable</dt><dd>An unobservable construct inferred from observed items.</dd></div><div><dt>Factor loading</dt><dd>How strongly an item reflects the latent factor.</dd></div><div><dt>CFA</dt><dd>Confirmatory factor analysis: testing a planned factor structure.</dd></div><div><dt>SEM</dt><dd>Structural equation modeling: measurement model plus regressions among latent variables.</dd></div><div><dt>Indirect (mediated) effect</dt><dd>The part of X's effect on Y that passes through a mediator (a × b).</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>Students with low family support skip items more, and you measured family support. Which type of missingness?</summary><div>MAR.</div></details><details class="recall"><summary>Why is mean imputation a bad idea?</summary><div>It shrinks variance and correlations, making results look too certain.</div></details><details class="recall"><summary>What are the three steps of multiple imputation?</summary><div>Impute several times, analyse each data set, pool with Rubin's rules.</div></details><details class="recall"><summary>Can a measure be reliable but not valid?</summary><div>Yes: consistently wrong, like a scale that always reads 5 lb heavy.</div></details><details class="recall"><summary>What does a CFA fit index like RMSEA < .06 suggest?</summary><div>The model reproduces the data's correlations well.</div></details><details class="recall"><summary>In mediation, how is the indirect effect computed?</summary><div>a × b: the path into the mediator times the path out of it.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "A server error randomly deleted 10% of responses. This is:", "o": ["MCAR", "MAR", "MNAR"], "a": 0, "w": "Missingness unrelated to any variable is MCAR."}, {"q": "Under MAR, complete-case analysis is:", "o": ["Always unbiased", "Potentially biased, but fixable using the observed predictors of missingness", "Impossible to correct"], "a": 1, "w": "Multiple imputation or full-information maximum likelihood can use observed variables to correct MAR bias."}, {"q": "Why is replacing missing values with the mean a poor choice?", "o": ["It's too slow", "It understates variability and weakens relationships", "It changes the mean"], "a": 1, "w": "Every imputed value sits exactly at the mean, which shrinks the SD and correlations."}, {"q": "With 4 items and an average inter-item correlation of 0.5, standardized \u03b1 is:", "o": ["0.50", "0.80", "0.95"], "a": 1, "w": "\u03b1 = 4(0.5) / (1 + 3 \u00d7 0.5) = 2 / 2.5 = 0.80."}, {"q": "An item has a standardized loading of 0.15. The best action is usually to:", "o": ["Keep it, since more items raise reliability", "Review whether it measures the construct, and consider revising or dropping it", "Double its weight"], "a": 1, "w": "A low loading means the item mostly reflects something else."}, {"q": "Measurement invariance testing asks whether:", "o": ["Scores are normally distributed", "A scale measures the construct the same way across groups", "Items have equal means"], "a": 1, "w": "Without invariance, comparing group means can mislead."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Count the holes", "ask": "How many values are missing in each column?", "task": "<p><code>is.na()<\/code> makes TRUE/FALSE; <code>colSums()<\/code> counts the TRUEs per column.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nn_missing <- colSums(___(survey))\nn_missing[n_missing > 0]\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nn_missing <- colSums(is.na(survey))\nn_missing[n_missing > 0]\n", "check": "\nif (!exists(\"n_missing\") || n_missing[[\"stigma_post\"]] != 36) \"Use is.na() inside colSums().\" else TRUE\n", "hint": "The function that detects NA is <code>is.na<\/code>.", "win": "Now you know where the holes are."}, {"title": "Why mean imputation lies", "ask": "What happens to the SD if I fill holes with the mean?", "task": "<p>Fill missing intentions with the mean, then compare the SDs.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nx <- survey$help_intent\nfilled <- ifelse(is.na(x), mean(x, na.rm = TRUE), ___)\nround(c(sd_observed = sd(x, na.rm = TRUE), sd_mean_filled = sd(filled)), 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nx <- survey$help_intent\nfilled <- ifelse(is.na(x), mean(x, na.rm = TRUE), x)\nround(c(sd_observed = sd(x, na.rm = TRUE), sd_mean_filled = sd(filled)), 3)\n", "check": "\nif (!exists(\"filled\") || any(is.na(filled)) || length(filled) != 600) \"Keep the observed values: the third argument is x.\" else TRUE\n", "hint": "When a value isn't missing, keep it: <code>x<\/code>.", "win": "The SD shrinks: mean imputation fakes certainty."}, {"title": "Who is missing?", "ask": "Does dropout depend on condition or baseline stigma?", "task": "<p>Model \"is missing\" with logistic regression on things we observed for everyone.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nsurvey$missing_post <- is.na(survey$stigma_post)\nfit <- glm(missing_post ~ condition + stigma_pre, family = ___, data = survey)\nround(summary(fit)$coefficients, 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nsurvey$missing_post <- is.na(survey$stigma_post)\nfit <- glm(missing_post ~ condition + stigma_pre, family = binomial, data = survey)\nround(summary(fit)$coefficients, 3)\n", "check": "\nif (!exists(\"fit\") || !inherits(fit, \"glm\") || fit$family$family != \"binomial\") \"Use family = binomial.\" else TRUE\n", "hint": "Yes/no outcome: <code>binomial<\/code>.", "win": "If baseline variables predict missingness, data are probably not \"missing completely at random.\" Include those variables in the imputation model."}, {"title": "How do the items correlate?", "ask": "Look at the correlations among the four stigma items.", "task": "<p><code>cor()<\/code> on several columns gives a correlation matrix.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nitems <- survey[, c(\"stig1\", \"stig2\", \"stig3\", \"___\")]\nround(cor(items, use = \"complete.obs\"), 2)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nitems <- survey[, c(\"stig1\", \"stig2\", \"stig3\", \"stig4\")]\nround(cor(items, use = \"complete.obs\"), 2)\n", "check": "\nif (!exists(\"items\") || ncol(items) != 4 || !(\"stig4\" %in% names(items))) \"The fourth item is stig4.\" else TRUE\n", "hint": "The items are numbered 1 to 4.", "win": "All positive: the items move together."}, {"title": "Cronbach's alpha by hand", "ask": "Compute alpha for the stigma scale.", "task": "<p>\u03b1 = k/(k \u2212 1) \u00d7 (1 \u2212 sum of item variances / variance of the total).<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nitems <- na.omit(survey[, c(\"stig1\", \"stig2\", \"stig3\", \"stig4\")])\nk <- ncol(items)\ntotal <- rowSums(items)\nalpha <- k / (k - 1) * (1 - sum(apply(items, 2, var)) / ___(total))\nround(alpha, 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nitems <- na.omit(survey[, c(\"stig1\", \"stig2\", \"stig3\", \"stig4\")])\nk <- ncol(items)\ntotal <- rowSums(items)\nalpha <- k / (k - 1) * (1 - sum(apply(items, 2, var)) / var(total))\nround(alpha, 3)\n", "check": "\nif (!exists(\"alpha\") || !exists(\"total\") || abs(alpha - (4/3) * (1 - sum(apply(items, 2, var)) / var(total))) > 1e-9) \"Divide by the variance of the total: var(total).\" else TRUE\n", "hint": "The variance function is <code>var<\/code>.", "win": "Alpha summarizes how consistently the four items measure one thing."}, {"title": "Item-total correlations", "ask": "Is any item the odd one out?", "task": "<p>Correlate each item with the total of the OTHER three items.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nitems <- na.omit(survey[, c(\"stig1\", \"stig2\", \"stig3\", \"stig4\")])\nr_it <- sapply(1:4, function(j) cor(items[, j], rowSums(items[, -___])))\nnames(r_it) <- names(items)\nround(r_it, 2)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nitems <- na.omit(survey[, c(\"stig1\", \"stig2\", \"stig3\", \"stig4\")])\nr_it <- sapply(1:4, function(j) cor(items[, j], rowSums(items[, -j])))\nnames(r_it) <- names(items)\nround(r_it, 2)\n", "check": "\nif (!exists(\"r_it\") || length(r_it) != 4 || any(is.na(r_it))) \"Drop item j from the total: items[, -j].\" else TRUE\n", "hint": "Inside the function, the current item is <code>j<\/code>.", "win": "An item with a much lower correlation than the others would be a candidate for revision."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/20-multilevel.html"><span class="chev">‹</span><span><small>previous</small>20. Multilevel models</span></a><a class="right-next" href="../chapters/22-bayesian.html"><span><small>next</small>22. Bayesian statistics</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#missing-data-how-much-and-where">21.1 Missing data: how much, and where?</a></li><li><a href="#three-kinds-of-missingness">21.2 Three kinds of missingness</a></li><li><a href="#who-is-missing">21.3 Who is missing?</a></li><li><a href="#what-not-to-do">21.4 What not to do</a></li><li><a href="#multiple-imputation">21.5 Multiple imputation</a></li><li><a href="#measurement-reliability-is-the-measure-consistent">21.6 Measurement reliability: is the measure consistent?</a></li><li><a href="#validity-does-it-measure-the-right-thing">21.7 Validity: does it measure the right thing?</a></li><li><a href="#factor-analysis-and-latent-variables">21.8 Factor analysis and latent variables</a></li><li><a href="#structural-equation-modeling-sem">21.9 Structural equation modeling (SEM)</a></li><li><a href="#reading-the-output-and-writing-it-in-apa-7">21.10 Reading the output and writing it in APA 7</a><ul><li><a href="#missing-data-and-multiple-imputation">21.10.1 Missing data and multiple imputation</a></li><li><a href="#reliability-cronbachs-alpha">21.10.2 Reliability: Cronbach’s alpha</a></li><li><a href="#confirmatory-factor-analysis-fit">21.10.3 Confirmatory factor analysis fit</a></li><li><a href="#structural-equation-model-with-an-indirect-effect">21.10.4 Structural equation model with an indirect effect</a></li><li><a href="#what-the-numbers-mean-in-plain-words">21.10.5 What the numbers mean in plain words</a></li><li><a href="#sources-for-this-section">21.10.6 Sources for this section</a></li></ul></li><li><a href="#summary">21.11 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-how-much-is-missing">21.1 Page 1: How much is missing?</a></li><li><a href="#page-2-why-is-it-missing">21.2 Page 2: Why is it missing?</a></li><li><a href="#page-3-who-is-missing">21.3 Page 3: Who is missing?</a></li><li><a href="#page-4-what-not-to-do">21.4 Page 4: What not to do</a></li><li><a href="#page-5-multiple-imputation">21.5 Page 5: Multiple imputation</a></li><li><a href="#page-6-reliability-is-the-measure-consistent">21.6 Page 6: Reliability: is the measure consistent?</a></li><li><a href="#page-7-validity-does-it-hit-the-target">21.7 Page 7: Validity: does it hit the target?</a></li><li><a href="#page-8-factor-analysis-the-thing-you-cant-see">21.8 Page 8: Factor analysis: the thing you can’t see</a></li><li><a href="#page-9-sem-a-chain-of-dominoes">21.9 Page 9: SEM: a chain of dominoes</a></li><li><a href="#do-it-in-r">21.10 Do it in R</a></li><li><a href="#reading-the-output-and-writing-it-in-apa-7">21.11 Reading the output and writing it in APA 7</a><ul><li><a href="#missing-data-and-multiple-imputation">21.11.1 Missing data and multiple imputation</a></li><li><a href="#reliability-cronbachs-alpha">21.11.2 Reliability: Cronbach’s alpha</a></li><li><a href="#confirmatory-factor-analysis-fit">21.11.3 Confirmatory factor analysis fit</a></li><li><a href="#structural-equation-model-with-an-indirect-effect">21.11.4 Structural equation model with an indirect effect</a></li><li><a href="#what-the-numbers-mean-in-plain-words">21.11.5 What the numbers mean in plain words</a></li><li><a href="#sources-for-this-section">21.11.6 Sources for this section</a></li></ul></li><li><a href="#summary">21.12 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
