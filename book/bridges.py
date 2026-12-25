@@ -80,6 +80,7 @@ B = {
   'Correcting problems: non-normality, unequal variances and transformations': "Last page: a checklist of each test's assumptions, to come back to whenever you run one.",
  },
  '11': {
+  'Pick the right t-test': "You can pick the test. Next: why all three are *t*-tests rather than z-tests. (Short answer: because we only have a sample.)",
   'One group vs a fixed number': "That's the idea. Next: the one-sample t-test, step by step, with eight students you could work out on paper.",
   'Intervals for proportions, and sample size': 'We can put an interval around a percentage. Next: testing a percentage against a benchmark.',
   'The one-sample t-test, step by step': 'You can test an average against a benchmark. Next: what makes a confidence interval narrower, and why small samples use the t distribution.',

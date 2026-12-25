@@ -19,6 +19,9 @@ d12 <- a12 - b12; tp12 <- t.test(a12, b12, paired = TRUE)
 $$t = \frac{\bar{d}}{s_d / \sqrt{n}}$$
 
 where $\bar{d}$ ("d-bar") is the average of the differences, *s*~d~ is the standard deviation of the differences and *n* is the number of pairs.
+
+**Why a t-test?** We only have a **sample** of students, so the spread of the changes (*s*~d~) is an estimate of the true spread in the population. The t distribution builds in a little extra caution for that estimate (Chapter 11 explains why).
+
 :::
 
 ::: {.qstep}

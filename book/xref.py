@@ -27,6 +27,7 @@ def remap_v1(t):
     for a, b in PHRASES:
         t = t.replace(a, '\x00' + b.replace('Chapter', 'Ch\x01'))
     t = re.sub(r'\bChapter (\d+)\b(?!\.\d)', lambda m: 'Chapter ' + V1.get(m.group(1), m.group(1)), t)
+    t = re.sub(r'\bCh (\d+)\b(?!\.\d)', lambda m: 'Ch ' + V1.get(m.group(1), m.group(1)), t)
     t = re.sub(r'\bChapters (\d+)( and |, |–)(\d+)\b', lambda m: f"Chapters {V1.get(m.group(1), m.group(1))}{m.group(2)}{V1.get(m.group(3), m.group(3))}", t)
     t = re.sub(r'\]\((\d\d-[a-z-]+)\.html', lambda m: '](' + FILES.get(m.group(1), m.group(1)) + '.html', t)
     return t.replace('\x00', '').replace('Ch\x01', 'Chapter')

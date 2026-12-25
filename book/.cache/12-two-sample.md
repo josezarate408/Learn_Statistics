@@ -352,6 +352,9 @@ You've seen what's inside the formula. Next: putting it to work by hand, step by
 $$t = \frac{\bar{x}_1 - \bar{x}_2}{\sqrt{\dfrac{s_1^2}{n_1} + \dfrac{s_2^2}{n_2}}}$$
 
 where $\bar{x}_1$ and $\bar{x}_2$ are the two group averages, $s_1^2$ and $s_2^2$ are their variances (standard deviations squared), and *n*~1~ and *n*~2~ are the group sizes.
+
+**Why a t-test again?** Same reason as in Chapter 11: we only have **samples** of CRMHL and control students, so each group's spread (*s*~1~ and *s*~2~) is an estimate of the true spread in the population. The t distribution builds in a little extra caution for those estimates.
+
 :::
 
 ::: {.qstep}
@@ -474,12 +477,6 @@ So far the two groups were different people. Next: the same people measured twic
 :::
 
 ## Page 7: The dependent (paired) t-test
-
-::: {.qwords}
-**New words on this page**
-
-- **Paired t-test:** Compares two means from the same people (like before and after).
-:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -685,6 +682,9 @@ Next: the paired t-test by hand, step by step, with eight students measured befo
 $$t = \frac{\bar{d}}{s_d / \sqrt{n}}$$
 
 where $\bar{d}$ ("d-bar") is the average of the differences, *s*~d~ is the standard deviation of the differences and *n* is the number of pairs.
+
+**Why a t-test?** We only have a **sample** of students, so the spread of the changes (*s*~d~) is an estimate of the true spread in the population. The t distribution builds in a little extra caution for that estimate (Chapter 11 explains why).
+
 :::
 
 ::: {.qstep}

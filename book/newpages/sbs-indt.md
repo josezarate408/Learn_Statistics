@@ -17,6 +17,9 @@ tw12 <- t.test(t12, c12)
 $$t = \frac{\bar{x}_1 - \bar{x}_2}{\sqrt{\dfrac{s_1^2}{n_1} + \dfrac{s_2^2}{n_2}}}$$
 
 where $\bar{x}_1$ and $\bar{x}_2$ are the two group averages, $s_1^2$ and $s_2^2$ are their variances (standard deviations squared), and *n*~1~ and *n*~2~ are the group sizes.
+
+**Why a t-test again?** Same reason as in Chapter 11: we only have **samples** of CRMHL and control students, so each group's spread (*s*~1~ and *s*~2~) is an estimate of the true spread in the population. The t distribution builds in a little extra caution for those estimates.
+
 :::
 
 ::: {.qstep}
