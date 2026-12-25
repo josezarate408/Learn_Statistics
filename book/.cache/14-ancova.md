@@ -6,7 +6,7 @@ CRMHL students ended with lower stigma than control students. But what if some o
 :::
 
 ::: {.qprev}
-Chapter 13 compared group means. Chapter 14 compares them after accounting for a covariate.
+Chapter 14 compared group means. Chapter 15 compares them after accounting for a covariate.
 :::
 
 ::: {.qkey}
@@ -274,7 +274,7 @@ Signif. codes:
 :::
 
 ::: {.qstep}
-**Planned contrasts** (comparisons you chose in advance, Chapter 13): set weights on the group factor before fitting, or ask emmeans for a specific comparison. Here the weights −1, −1, 1, 1 (divided by 2, so the answer is a difference of averages) compare the two CRMHL groups with the two control groups:
+**Planned contrasts** (comparisons you chose in advance, Chapter 14): set weights on the group factor before fitting, or ask emmeans for a specific comparison. Here the weights −1, −1, 1, 1 (divided by 2, so the answer is a difference of averages) compare the two CRMHL groups with the two control groups:
 
 
 
@@ -296,7 +296,7 @@ Averaging over background, CRMHL students' adjusted stigma is about 0.37 points 
 :::
 
 ::: {.qstep}
-**Post hoc tests** (every pair, with a correction for running many tests, Chapter 13) on all pairs of adjusted means. `pairs()` compares every pair, and `adjust = "holm"` applies Holm's correction:
+**Post hoc tests** (every pair, with a correction for running many tests, Chapter 14) on all pairs of adjusted means. `pairs()` compares every pair, and `adjust = "holm"` applies Holm's correction:
 
 
 
@@ -438,7 +438,7 @@ The program effect stays just as clear with robust standard errors.
 - Report F for the covariate and the group, partial η² and the adjusted means. Our data: adjusting for starting stigma, CRMHL students ended clearly lower.
 
 ::: {.qnext}
-**Next chapter:** Chapter 15 shows how to study two factors at once and how they combine (two-way ANOVA).
+**Next chapter:** Chapter 16 shows how to study two factors at once and how they combine (two-way ANOVA).
 
-[Go to Chapter 15 →](15-two-way-anova.html)
+[Go to Chapter 16 →](15-two-way-anova.html)
 :::

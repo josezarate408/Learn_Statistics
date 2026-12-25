@@ -6,7 +6,7 @@ Some outcomes aren't numbers: a student sought help or didn't; speaks one home l
 :::
 
 ::: {.qprev}
-Chapter 19 compared groups with ranks. Chapter 20 turns to outcomes that are categories and counts.
+Chapter 12 compared two groups' percentages. Chapter 13 goes further: any number of groups or categories, with counts and the chi-square test.
 :::
 
 ::: {.qkey}
@@ -670,7 +670,7 @@ McHugh, M. L. (2013). The chi-square test of independence. *Biochemia Medica, 23
 - Our data: CRMHL students sought help more often (39% vs 25%), a real but small relationship.
 
 ::: {.qnext}
-**Next chapter:** Chapter 21 shows how to analyze several outcomes at once (MANOVA).
+**Next chapter:** Chapter 14 shows how to go back to averages and compare three or more groups at once with one-way ANOVA.
 
-[Go to Chapter 21 →](21-manova.html)
+[Go to Chapter 14 →](13-one-way-anova.html)
 :::

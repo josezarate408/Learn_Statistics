@@ -597,7 +597,7 @@ ggplot(long, aes(x = time, y = stigma, colour = condition, group = condition)) +
 
 
 
-CRMHL students' stigma dropped after the program and stayed lower, while control students barely moved. Lines that aren't parallel, like these, tell you the groups changed differently, an idea we'll test properly in Chapter 17. (Most of the code reshapes the data into **long format**, with one row per student per time point, which is what ggplot needs for a line graph.)
+CRMHL students' stigma dropped after the program and stayed lower, while control students barely moved. Lines that aren't parallel, like these, tell you the groups changed differently, an idea we'll test properly in Chapter 18. (Most of the code reshapes the data into **long format**, with one row per student per time point, which is what ggplot needs for a line graph.)
 :::
 ::: {.qnext}
 Bars and lines show means. Next: bars for a different job, counting how many people fall in each category.

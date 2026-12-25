@@ -1,6 +1,6 @@
 """Compose new chapter sources (src/<id>-<slug>.Rmd) from old chapters (src_v1) and new pages (newpages/)."""
 import re, glob, sys, yaml, os
-from xref import remap_v1, NEXT, QPREV
+from xref import renum, remap_v1, NEXT, QPREV
 from bridges import B as BRIDGES
 from patches import WRONG, PATCH
 from plainformulas import PLAIN
@@ -175,7 +175,7 @@ def compose(cid):
         body = body[:pos].rstrip('\n') + '\n\n' + box + body[pos:]
     if cid in QPREV:
         body = re.sub(r'(::: \{\.qprev\}\n).*?(\n:::)', lambda m: m.group(1) + QPREV[cid] + m.group(2), body, count=1, flags=re.S)
-    txt = f'```{{r setup, include=FALSE}}\n{setup}\n```\n' + strip_assume(body).rstrip() + chapter_end(cid)
+    txt = f'```{{r setup, include=FALSE}}\n{setup}\n```\n' + renum(strip_assume(body)).rstrip() + chapter_end(cid)
     open(f"src/{cid}-{c['slug']}.Rmd", 'w').write(txt)
     return page
 

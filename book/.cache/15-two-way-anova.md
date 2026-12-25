@@ -6,7 +6,7 @@ Does the CRMHL program work equally well for first-generation and continuing-gen
 :::
 
 ::: {.qprev}
-Chapters 13 and 14 compared groups defined by one variable. Chapter 15 crosses two variables.
+Chapters 14 and 15 compared groups defined by one variable. Chapter 16 crosses two variables.
 :::
 
 ::: {.qkey}
@@ -245,7 +245,7 @@ In the code, `condition * fg` means "condition, family background **and** their 
 - **b~1~** (`conditionCRMHL`): the program effect **for continuing-gen students**.
 - **b~2~** (`fgfirst-gen`): the background difference **in control schools**.
 - **b~3~** (the interaction): how much **more** (or less) the program helps first-gen students than continuing-gen students. Here it's small (−0.16).
-- **Extending the model:** more factors add more columns and more products (Chapter 16 adds a third factor).
+- **Extending the model:** more factors add more columns and more products (Chapter 17 adds a third factor).
 
 :::
 ::: {.qnext}
@@ -261,7 +261,7 @@ Next: how the two-way ANOVA splits the spread into pieces, one for each question
 
 
 ::: {.qstep}
-**A page about what happens inside.** Like one-way ANOVA (Chapter 13), a two-way ANOVA splits all the differences between students into pieces, one for each question. We'll use a tiny made-up example so you can see the pieces clearly.
+**A page about what happens inside.** Like one-way ANOVA (Chapter 14), a two-way ANOVA splits all the differences between students into pieces, one for each question. We'll use a tiny made-up example so you can see the pieces clearly.
 
 A small example: 16 students, tutoring (no/yes) × prior achievement (low/high), 4 per cell. Cell means: low/no 50, low/yes 60, high/no 70, high/yes 90.
 
@@ -590,7 +590,7 @@ The program raised willingness by about 0.67 points for continuing-gen students 
 :::
 
 ::: {.qstep}
-**Post hoc analysis.** Each combination of the two factors (like "CRMHL, first-gen") is called a **cell**. With 2 × 2 = 4 cells, there are 6 pairs. To compare **every** cell with every other, ask emmeans for all pairs, with a correction for running many tests (Chapter 13):
+**Post hoc analysis.** Each combination of the two factors (like "CRMHL, first-gen") is called a **cell**. With 2 × 2 = 4 cells, there are 6 pairs. To compare **every** cell with every other, ask emmeans for all pairs, with a correction for running many tests (Chapter 14):
 
 
 
@@ -713,7 +713,7 @@ The program explains about 5% of the variance it could explain; the other two ex
 - Report F, df, p and **partial η²** for each effect. Our data: a clear program effect for both backgrounds, and no interaction.
 
 ::: {.qnext}
-**Next chapter:** Chapter 16 shows how to go further, to three or more factors (factorial ANOVA).
+**Next chapter:** Chapter 17 shows how to go further, to three or more factors (factorial ANOVA).
 
-[Go to Chapter 16 →](16-factorial-anova.html)
+[Go to Chapter 17 →](16-factorial-anova.html)
 :::

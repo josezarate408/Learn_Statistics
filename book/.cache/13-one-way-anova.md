@@ -6,7 +6,7 @@ What if you have **more than two** groups? CRMHL vs control, crossed with first-
 :::
 
 ::: {.qprev}
-Chapter 12 compared two groups. Now we compare three or more with one test: ANOVA.
+Chapter 12 compared two groups' averages, and Chapter 13 handled categories. Now we compare the averages of three or more groups with one test: ANOVA.
 :::
 
 ::: {.qkey}
@@ -1267,7 +1267,7 @@ Kim, H.-Y. (2015). Statistical notes for clinical researchers: Post-hoc multiple
 - With two groups, $F = t^2$. ANOVA is a special case of regression.
 
 ::: {.qnext}
-**Next chapter:** Chapter 14 shows how to compare groups after accounting for a covariate (ANCOVA).
+**Next chapter:** Chapter 15 shows how to compare groups after accounting for a covariate (ANCOVA).
 
-[Go to Chapter 14 →](14-ancova.html)
+[Go to Chapter 15 →](14-ancova.html)
 :::

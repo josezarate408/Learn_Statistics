@@ -47,15 +47,15 @@ NEXT = {
  '09': "check the assumptions that every test leans on",
  '10': "test one group against a known value",
  '11': "compare two groups or two time points",
- '12': "compare three or more groups at once with one-way ANOVA",
+ '12': "test categories and counts with chi-square, for more than two groups or any two categorical variables",
  '13': "compare groups after accounting for a covariate (ANCOVA)",
  '14': "study two factors at once and how they combine (two-way ANOVA)",
  '15': "go further, to three or more factors (factorial ANOVA)",
  '16': "analyze the same people measured several times (repeated-measures ANOVA)",
  '17': "mix between-group and repeated-measures factors (mixed designs)",
  '18': "use tests that rely on ranks when assumptions fail (non-parametric tests)",
- '19': "test categories and counts with chi-square",
- '20': "analyze several outcomes at once (MANOVA)",
+ '19': "analyze several outcomes at once (MANOVA)",
+ '20': "go back to averages and compare three or more groups at once with one-way ANOVA",
  '21': "find the hidden factors behind a set of questions, and check reliability",
  '22': "predict yes/no outcomes with logistic regression",
  '23': "ask when a relationship really means cause and effect",
@@ -76,6 +76,23 @@ QPREV = {
  '15': "Chapters 13 and 14 compared groups defined by one variable. Chapter 15 crosses two variables.",
  '16': "Chapter 15 crossed two factors. Chapter 16 adds a third, and shows how the same logic extends to any number.",
  '17': "Chapters 13–16 compared groups of different people. Chapter 17 measures the same people repeatedly.",
- '20': "Chapter 19 compared groups with ranks. Chapter 20 turns to outcomes that are categories and counts.",
+ '20': "Chapter 12 compared two groups' percentages. Chapter 20 goes further: any number of groups or categories, with counts and the chi-square test.",
+ '13': "Chapter 12 compared two groups' averages, and Chapter 20 handled categories. Now we compare the averages of three or more groups with one test: ANOVA.",
  '23': "Chapter 22 combined questionnaire items into measures. Now the outcome is yes or no: did the student seek help?",
 }
+
+# Chi-square moved from Chapter 20 to Chapter 13; Chapters 13-19 move up one. Sources keep the old numbers.
+NEWNUM = {13: 14, 14: 15, 15: 16, 16: 17, 17: 18, 18: 19, 19: 20, 20: 13}
+def _n(a): return NEWNUM.get(a, a)
+def _range(a, b, dash):
+    s = sorted({_n(k) for k in range(a, b + 1)})
+    if s == list(range(s[0], s[-1] + 1)): return f"{s[0]}{dash}{s[-1]}"
+    return f"{_n(a)}{dash}{_n(b)}"
+def renum(t):
+    t = re.sub(r'\b(Chapters )(\d+)(–|-)(\d+)\b(?!\.\d)', lambda m: m.group(1) + _range(int(m.group(2)), int(m.group(4)), m.group(3)), t)
+    def lst(m):
+        nums = re.split(r'(, | and | or )', m.group(2))
+        return m.group(1) + ''.join(str(_n(int(p))) if p.isdigit() else p for p in nums)
+    t = re.sub(r'\b(Chapters )(\d+(?:(?:, | and | or )\d+)+)\b(?!\.\d|–)', lst, t)
+    t = re.sub(r'\b(Chapter |Ch\.? )(\d+)\b(?!\.\d|–|-\d)', lambda m: m.group(1) + str(_n(int(m.group(2)))), t)
+    return t

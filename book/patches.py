@@ -36,6 +36,12 @@ WRONG = {
 }
 # small inserts into text that comes from the older chapter sources: (anchor, replacement)
 PATCH = {
+ '05': [("Chapter 4 drew scatterplots. Chapter 5 turns a scatterplot into one number, and tests it.\n:::",
+         "Chapter 4 drew scatterplots. Chapter 5 turns a scatterplot into one number, and tests it.\n:::\n\n::: {.qtip}\n**Remember:** You'll meet **p-values** in this chapter and the next, before we've properly explained them. For now, read a p-value as *how easily luck alone could produce a result like this*. Small (below .05) means luck is a poor explanation. Chapter 9 shows exactly where the number comes from.\n:::")],
+ '06': [("Chapter 6 turns that into a prediction line, with as many predictors as you need.\n:::",
+         "Chapter 6 turns that into a prediction line, with as many predictors as you need.\n:::\n\n::: {.qtip}\n**Remember:** You'll meet **p-values** in this chapter, before we've properly explained them. For now, read a p-value as *how easily luck alone could produce a result like this*. Small (below .05) means luck is a poor explanation. Chapter 9 shows exactly where the number comes from.\n:::")],
+ '23': [("Now the outcome is yes or no: did the student seek help?\n:::",
+         "Now the outcome is yes or no: did the student seek help?\n:::\n\n::: {.qnote}\n**Quick refresher before we start.** This chapter combines three ideas from earlier in the book:\n\n1. **A regression line (Chapter 6).** A line has a starting point (the **intercept**) and a **slope**, the \"step size\": how much the outcome changes for each one-point step in the predictor.\n2. **Probability (Chapter 8).** A chance runs from 0 (never) to 1 (always), or 0% to 100%.\n3. **Yes/no outcomes (Chapter 20).** There we compared the share of \"yes\" answers between groups with chi-square. Logistic regression does the same job, but can also use number predictors and hold other things constant.\n\nThink of logistic regression as Chapter 6's line, bent so it can predict a chance that always stays between 0% and 100%.\n:::")],
 }
 
 PATCH.setdefault('06', []).append(("A prediction is a typical value, not a promise for one person. Page 8 shows how wide the scatter is.", "A prediction is a typical value, not a promise for one person. The goodness-of-fit page (next) shows how much students scatter around the line."))

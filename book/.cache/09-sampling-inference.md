@@ -331,7 +331,7 @@ Three distributions cover almost every test in this book.
 How they differ:
 
 - **t:** symmetric like the normal curve, but with **fatter tails** when samples are small, because the spread is estimated from the data. With large samples it's almost the normal curve. **Used for:** comparing one or two means, correlations and regression slopes.
-- **χ² (chi-square):** only positive values, skewed right. **Used for:** counts in categories (Chapter 20).
+- **χ² (chi-square):** only positive values, skewed right. **Used for:** counts in categories (Chapter 13).
 - **F:** only positive values, skewed right; it's a ratio of two variances. **Used for:** comparing several means (ANOVA) and comparing models.
 - **Reading the graphs:** the higher a curve at some value, the more often luck alone produces that value. In the top panel, the grey dashed line is the normal curve; the t curves look like it but with more room in the tails.
 - **Degrees of freedom (df)** set each curve's exact shape. They come from the sample size and the number of groups.
@@ -600,11 +600,11 @@ Think of it like picking a kitchen tool: a measuring cup for milk, a scale for f
 | Your question | Outcome | The right tool |
 |---|---|---|
 | Do two groups differ on average? | a number | **t-test** (Ch 10, 12) |
-| Do three or more groups differ? | a number | **ANOVA** (Ch 13) |
+| Do three or more groups differ? | a number | **ANOVA** (Ch 14) |
 | Do groups differ in how often "yes" happens? | yes/no or categories | **chi-square** (Ch 11) |
-| How much does one number predict another? | a number | **regression** (Ch 14) |
-| How much do things predict a yes/no outcome? | yes/no | **logistic regression** (Ch 16) |
-| Students grouped in schools? | any | **multilevel model** (Ch 20) |
+| How much does one number predict another? | a number | **regression** (Ch 15) |
+| How much do things predict a yes/no outcome? | yes/no | **logistic regression** (Ch 17) |
+| Students grouped in schools? | any | **multilevel model** (Ch 13) |
 :::
 
 ::: {.qnote}

@@ -9,6 +9,16 @@ Some outcomes aren't scores; they're **yes or no**. Did the student go to the co
 Chapter 22 combined questionnaire items into measures. Now the outcome is yes or no: did the student seek help?
 :::
 
+::: {.qnote}
+**Quick refresher before we start.** This chapter combines three ideas from earlier in the book:
+
+1. **A regression line (Chapter 6).** A line has a starting point (the **intercept**) and a **slope**, the "step size": how much the outcome changes for each one-point step in the predictor.
+2. **Probability (Chapter 8).** A chance runs from 0 (never) to 1 (always), or 0% to 100%.
+3. **Yes/no outcomes (Chapter 13).** There we compared the share of "yes" answers between groups with chi-square. Logistic regression does the same job, but can also use number predictors and hold other things constant.
+
+Think of logistic regression as Chapter 6's line, bent so it can predict a chance that always stays between 0% and 100%.
+:::
+
 ::: {.qkey}
 | Word or symbol | In plain words |
 |---|---|

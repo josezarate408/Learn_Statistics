@@ -6,7 +6,7 @@ Counselor visits are badly skewed: most students have none, a few have many. Wil
 :::
 
 ::: {.qprev}
-Chapter 18 combined between and within factors in ANOVA. Chapter 19 covers the rank-based versions of these comparisons, for data that ANOVA's assumptions don't fit.
+Chapter 19 combined between and within factors in ANOVA. Chapter 20 covers the rank-based versions of these comparisons, for data that ANOVA's assumptions don't fit.
 :::
 
 ::: {.qkey}
@@ -263,7 +263,7 @@ Next: three or more separate groups, the rank version of one-way ANOVA.
 
 :::: {.qpage}
 ::: {.qstep}
-**Theory.** This is the rank version of one-way ANOVA (Chapter 13), for three or more separate groups. Rank everyone together, then compare each group's **average rank**. The statistic *H* grows as the groups' average ranks move apart; it follows a χ² distribution with (groups − 1) df. It's a one-way ANOVA on ranks. Here: willingness (a 1–7 rating) across the four condition × background groups.
+**Theory.** This is the rank version of one-way ANOVA (Chapter 14), for three or more separate groups. Rank everyone together, then compare each group's **average rank**. The statistic *H* grows as the groups' average ranks move apart; it follows a χ² distribution with (groups − 1) df. It's a one-way ANOVA on ranks. Here: willingness (a 1–7 rating) across the four condition × background groups.
 
 :::
 
@@ -310,7 +310,7 @@ In the code, `kruskal.test(help_intent ~ grp, ...)` runs the test across the fou
 :::
 
 ::: {.qstep}
-**Post hoc tests** (which pairs differ? Chapter 13): pairwise rank-sum tests with Holm's correction for running many tests:
+**Post hoc tests** (which pairs differ? Chapter 14): pairwise rank-sum tests with Holm's correction for running many tests:
 
 
 
@@ -344,7 +344,7 @@ P value adjustment method: holm
 
 
 
-The significant pairs are CRMHL vs control groups, matching the ANOVA in Chapter 13. (Dunn's test, in the FSA or rstatix packages, is another common choice.)
+The significant pairs are CRMHL vs control groups, matching the ANOVA in Chapter 14. (Dunn's test, in the FSA or rstatix packages, is another common choice.)
 
 :::
 
@@ -398,7 +398,7 @@ Last page: three or more measurements of the same people, the rank version of re
 
 
 ::: {.qstep}
-**Theory.** This is the rank version of repeated-measures ANOVA (Chapter 17). Rank each student's scores **within that student** (1 = their lowest, 3 = their highest), then compare the **average rank** of each time. If nothing changed, each time would average a rank of about 2.
+**Theory.** This is the rank version of repeated-measures ANOVA (Chapter 18). Rank each student's scores **within that student** (1 = their lowest, 3 = their highest), then compare the **average rank** of each time. If nothing changed, each time would average a rank of about 2.
 
 **A tiny example:** a student scores 3.5 before, 2.0 after and 2.5 later. Their ranks are 3, 1 and 2: highest before, lowest after. It's a repeated-measures ANOVA on within-person ranks, so it needs no sphericity or normality.
 
@@ -470,7 +470,7 @@ P value adjustment method: holm
 
 
 
-Stigma fell from before to after, rose slightly from after to later, and stayed below its starting point: the same story as the repeated-measures ANOVA (Chapter 17).
+Stigma fell from before to after, rose slightly from after to later, and stayed below its starting point: the same story as the repeated-measures ANOVA (Chapter 18).
 
 :::
 
@@ -499,7 +499,7 @@ Stigma fell from before to after, rose slightly from after to later, and stayed 
 - Our data: no change in visits; clear gains in knowledge and willingness; and a lasting drop in stigma, the same conclusions as the parametric tests.
 
 ::: {.qnext}
-**Next chapter:** Chapter 20 shows how to test categories and counts with chi-square.
+**Next chapter:** Chapter 21 shows how to analyze several outcomes at once (MANOVA).
 
-[Go to Chapter 20 →](20-chi-square.html)
+[Go to Chapter 21 →](21-manova.html)
 :::

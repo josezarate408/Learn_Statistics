@@ -298,8 +298,8 @@ Tools you'll open later, one for each job:
 ::: {.qstep}
 
 - **t distribution:** like the normal but with heavier tails; used when the SD is estimated from the sample (Chapters 9 and 11).
-- **χ² (chi-square):** skewed right; for categorical data (Chapter 20).
-- **F distribution:** a ratio of two variances; for ANOVA and regression (Chapters 6 and 13).
+- **χ² (chi-square):** skewed right; for categorical data (Chapter 13).
+- **F distribution:** a ratio of two variances; for ANOVA and regression (Chapters 6 and 14).
 - **Beta:** uncertainty about a proportion (Chapter 29).
 - Also **uniform** (every value equally likely) and **exponential** (waiting times).
 

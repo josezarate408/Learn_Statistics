@@ -401,7 +401,7 @@ Think of it like zooming out on a map: far-away places get pulled closer togethe
 **When it all goes horribly wrong**, and nothing fixes the data (a **robust** method is one that still gives trustworthy answers when an assumption is broken), don't force a test that doesn't fit. Use a tool that doesn't need the broken assumption:
 
 - **Bootstrap** confidence intervals (Chapter 26);
-- **Rank tests** (Chapter 19);
+- **Rank tests** (Chapter 20);
 - **Robust methods** (for example trimmed means, in the WRS2 package);
 - **Models for the data you have:** logistic regression for yes/no (Chapter 23), count models for visits, multilevel models for students in schools (Chapter 27).
 
@@ -456,14 +456,14 @@ Each test adds its own assumptions to the basic four. Tap a test to see its chec
 <summary>Independent t-test (Chapter 12)</summary>
 
 - **Independence.** No student's answer affects another's. One row per student, and no hidden groups of people who are alike. *If it fails:* Use a **multilevel model** that knows students are grouped in schools (Chapter 27). It gives honest, wider uncertainty.
-- **Roughly normal scores in each group.** Within each group, stigma scores pile up in a rough bell shape, without strong lopsidedness (skew). *If it fails:* With small, skewed groups, use the rank-based **Wilcoxon test** (Chapter 19).
+- **Roughly normal scores in each group.** Within each group, stigma scores pile up in a rough bell shape, without strong lopsidedness (skew). *If it fails:* With small, skewed groups, use the rank-based **Wilcoxon test** (Chapter 20).
 - **Equal spreads (homogeneity of variance).** The two groups have about the same spread (SD, standard deviation). When spreads differ, statisticians call it **heteroscedasticity** ("unequal scatter"). *If it fails:* Nothing to switch: R's `t.test()` already runs Welch's t-test by default.
 - **No extreme outliers.** No student is wildly far from the rest of their group. *If it fails:* Check for typos; if the values are real, use a rank-based test.
 
 </details>
 
 <details class="deeper">
-<summary>One-way ANOVA (Chapter 13)</summary>
+<summary>One-way ANOVA (Chapter 14)</summary>
 
 - **Independence.** No student's answer affects another's. One row per student, and no hidden groups of people who are alike. *If it fails:* Use a **multilevel model** that knows students are grouped in schools (Chapter 27). It gives honest, wider uncertainty.
 - **Roughly normal residuals.** A **residual** is each student's distance from their own group's mean. Those distances should pile up in a rough bell shape. *If it fails:* For small, skewed groups use **Kruskal–Wallis**, `kruskal.test()`, which uses ranks.
@@ -472,7 +472,7 @@ Each test adds its own assumptions to the basic four. Tap a test to see its chec
 </details>
 
 <details class="deeper">
-<summary>Two-way, factorial, repeated-measures and mixed ANOVA (Chapters 15–18)</summary>
+<summary>Two-way, factorial, repeated-measures and mixed ANOVA (Chapters 16–19)</summary>
 
 - **Independence.** No student's answer affects another's. One row per student, and no hidden groups of people who are alike. *If it fails:* Use a **multilevel model** that knows students are grouped in schools (Chapter 27). It gives honest, wider uncertainty.
 - **Roughly normal residuals.** Each student's distance from their cell's mean piles up in a rough bell shape. *If it fails:* Use a rank-based or bootstrap approach.
@@ -507,7 +507,7 @@ Each test adds its own assumptions to the basic four. Tap a test to see its chec
 </details>
 
 <details class="deeper">
-<summary>Chi-square and proportion tests (Chapters 11 and 20)</summary>
+<summary>Chi-square and proportion tests (Chapters 11 and 13)</summary>
 
 - **Independence.** Every student lands in exactly one cell of the table, and students don't influence each other. *If it fails:* Use a multilevel logistic model (Chapters 23 and 27).
 - **Big enough expected counts.** If nothing were going on, how many students would each cell be **expected** to hold? The classic guide (Cochran's rule): **no more than 20% of cells below 5, and none below 1**. Many textbooks simplify this to "every cell at least 5," which is stricter than needed. *If it fails:* Use **Fisher's exact test**, `fisher.test(tab)`, which works with any counts, or combine small categories when that makes sense.
@@ -516,7 +516,7 @@ Each test adds its own assumptions to the basic four. Tap a test to see its chec
 </details>
 
 <details class="deeper">
-<summary>ANCOVA (Chapter 14)</summary>
+<summary>ANCOVA (Chapter 15)</summary>
 
 - **The covariate was measured before the program.** The "before" score can't have been changed by the program. *If it fails:* Don't use that variable as a covariate.
 - **Linear link between covariate and outcome.** Before and after scores relate in a straight line. *If it fails:* Add a curve term for the covariate.

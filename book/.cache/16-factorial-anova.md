@@ -6,7 +6,7 @@ Does the program work the same for first-generation and continuing-generation st
 :::
 
 ::: {.qprev}
-Chapter 15 crossed two factors. Chapter 16 adds a third, and shows how the same logic extends to any number.
+Chapter 16 crossed two factors. Chapter 17 adds a third, and shows how the same logic extends to any number.
 :::
 
 ::: {.qkey}
@@ -66,7 +66,7 @@ Every cell has around 50 to 80 students: enough for a stable analysis.
 - **3 two-way interactions:** condition × background; condition × gender; background × gender.
 - **1 three-way interaction:** condition × background × gender.
 
-Every effect from Chapter 15, plus new ones. A **three-way interaction** means that a two-way interaction itself changes across the third factor; for example, the program might help first-gen girls much more than it helps first-gen boys, while making no such difference for continuing-gen students. With four factors there'd be 15 effects, which is why designs beyond three factors get very hard to interpret.
+Every effect from Chapter 16, plus new ones. A **three-way interaction** means that a two-way interaction itself changes across the third factor; for example, the program might help first-gen girls much more than it helps first-gen boys, while making no such difference for continuing-gen students. With four factors there'd be 15 effects, which is why designs beyond three factors get very hard to interpret.
 
 :::
 
@@ -86,7 +86,7 @@ Three factors mean seven effects to test. Next: fitting the three-way ANOVA in R
 
 :::: {.qpage}
 ::: {.qstep}
-The cells hold different numbers of students, so we use **Type III** sums of squares with **sum-to-zero contrasts** (Chapter 15 explains why).
+The cells hold different numbers of students, so we use **Type III** sums of squares with **sum-to-zero contrasts** (Chapter 16 explains why).
 
 In the code, the `options()` line sets up the sum-to-zero coding. `condition * fg * gender` fits all three factors **and** every interaction between them (all seven effects). `car::Anova(fit3, type = 3)` prints the table; each row is one effect, with its F value and p-value.
 
@@ -259,7 +259,7 @@ fg = first-gen, gender = girl:
 - **Step 1, what this means:** within each gender, the condition × background test shows whether the program's effect depends on background for that gender.
 - **Step 2, what this means:** the program effect in each of the four background–gender groups. It's largest for continuing-gen boys and first-gen girls, smallest for first-gen boys.
 
-Be careful, though: these are 4 extra tests, so adjust for multiple comparisons (Chapter 13), and remember the overall three-way interaction wasn't significant: treat this as exploration, not proof.
+Be careful, though: these are 4 extra tests, so adjust for multiple comparisons (Chapter 14), and remember the overall three-way interaction wasn't significant: treat this as exploration, not proof.
 
 :::
 ::: {.qnext}
@@ -330,7 +330,7 @@ Only condition explains a noticeable share (0.053); every interaction explains u
 - Interactions need much larger samples than main effects. Our data: a clear program effect, with no reliable dependence on background or gender.
 
 ::: {.qnext}
-**Next chapter:** Chapter 17 shows how to analyze the same people measured several times (repeated-measures ANOVA).
+**Next chapter:** Chapter 18 shows how to analyze the same people measured several times (repeated-measures ANOVA).
 
-[Go to Chapter 17 →](17-repeated-measures-anova.html)
+[Go to Chapter 18 →](17-repeated-measures-anova.html)
 :::

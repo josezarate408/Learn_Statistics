@@ -6,7 +6,7 @@ Did CRMHL students' stigma drop after the program, and did it **stay** down six 
 :::
 
 ::: {.qprev}
-Chapters 13–16 compared groups of different people. Chapter 17 measures the same people repeatedly.
+Chapters 14–17 compared groups of different people. Chapter 18 measures the same people repeatedly.
 :::
 
 ::: {.qkey}
@@ -503,7 +503,7 @@ Each effect is tested against its **own** error term (how consistently students 
 - **Factorial repeated-measures** designs test each effect against its own error term; 2-level factors never violate sphericity.
 
 ::: {.qnext}
-**Next chapter:** Chapter 18 shows how to mix between-group and repeated-measures factors (mixed designs).
+**Next chapter:** Chapter 19 shows how to mix between-group and repeated-measures factors (mixed designs).
 
-[Go to Chapter 18 →](18-mixed-designs.html)
+[Go to Chapter 19 →](18-mixed-designs.html)
 :::

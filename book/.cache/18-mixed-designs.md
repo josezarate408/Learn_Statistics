@@ -6,7 +6,7 @@ The real CRMHL question mixes two kinds of comparison: **between** groups (CRMHL
 :::
 
 ::: {.qprev}
-Chapter 17 measured the same people repeatedly. Chapter 18 adds groups of different people to that design.
+Chapter 18 measured the same people repeatedly. Chapter 19 adds groups of different people to that design.
 :::
 
 ::: {.qkey}
@@ -35,7 +35,7 @@ Chapter 17 measured the same people repeatedly. Chapter 18 adds groups of differ
 
 
 ::: {.qstep}
-**Where we're going.** A **mixed design** mixes the two kinds of factor you've met: **between-groups** factors (different people in each group, Chapters 13–16) and **repeated-measures** (within-person) factors (the same people measured several times, Chapter 17).
+**Where we're going.** A **mixed design** mixes the two kinds of factor you've met: **between-groups** factors (different people in each group, Chapters 14–17) and **repeated-measures** (within-person) factors (the same people measured several times, Chapter 18).
 
 Think of it like a weight-loss study: people are split into a diet group and a no-diet group (between), and everyone is weighed every month (within). The question is whether the two groups' weights **change differently** over time.
 
@@ -224,7 +224,7 @@ In the code, `condition * fg * time` fits all three factors and their interactio
 :::
 
 ::: {.qstep}
-**Setting contrasts and following up the interaction.** Compare the conditions **at each time** (a simple effects analysis, Chapter 15). `condition | time` means "compare conditions, separately at each time":
+**Setting contrasts and following up the interaction.** Compare the conditions **at each time** (a simple effects analysis, Chapter 16). `condition | time` means "compare conditions, separately at each time":
 
 
 
@@ -307,7 +307,7 @@ Small numbers, because generalized η² counts all sources of spread, including 
 - Report corrected F, df, p and **generalized η²**. Our data: CRMHL lowered stigma, the effect lasted six months, and it was the same for both family backgrounds.
 
 ::: {.qnext}
-**Next chapter:** Chapter 19 shows how to use tests that rely on ranks when assumptions fail (non-parametric tests).
+**Next chapter:** Chapter 20 shows how to use tests that rely on ranks when assumptions fail (non-parametric tests).
 
-[Go to Chapter 19 →](19-nonparametric.html)
+[Go to Chapter 20 →](19-nonparametric.html)
 :::

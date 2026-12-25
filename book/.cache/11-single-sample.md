@@ -59,7 +59,7 @@ Ask one question about your design, and it tells you which test to use:
 - ✔ We're comparing **averages**.
 - ✔ There are at most **two** groups or **two** time points.
 
-With three or more groups, use ANOVA (Ch 13); with a yes/no outcome, chi-square (Ch 11).
+With three or more groups, use ANOVA (Ch 14); with a yes/no outcome, chi-square (Ch 11).
 :::
 
 ::: {.qstep}
