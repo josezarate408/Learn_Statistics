@@ -54,6 +54,12 @@ You've turned an idea into a number. Next: what kind of number is it?
 
 ## Page 2: What kind of variable is it?
 
+::: {.qwords}
+**New words on this page**
+
+- **Median:** The middle value once the data are lined up from smallest to largest.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
 Think of a **race**:
@@ -90,6 +96,14 @@ Knowing the type tells you what math you can do. Next: is the measure consistent
 <details class="check"><summary>Classify: zip code, number of books read, class rank, temperature in °C.</summary><div>Nominal (labels, even though they're digits), ratio, ordinal, interval.</div></details>
 
 ## Page 3: Consistent, and on target
+
+::: {.qwords}
+**New words on this page**
+
+- **Predictor:** A variable used to predict or explain the outcome (also called an independent variable).
+- **Reliability (Cronbach's α):** How consistently a set of items measures the same thing, from 0 to 1 (about .70 or higher is acceptable).
+- **Random assignment:** Using chance to decide who gets which condition, so the groups start out alike.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -189,6 +203,12 @@ Even fair comparisons have traps. Next: the threats to watch for, including the 
 <details class="check"><summary>Students choose whether to join a workshop, and joiners get better grades. Why can't you conclude the workshop worked?</summary><div>Joiners were probably more motivated to begin with. Without random assignment, motivation is a rival explanation.</div></details>
 
 ## Page 6: Threats, and regression to the mean
+
+::: {.qwords}
+**New words on this page**
+
+- **Confounder:** A third variable that causes both things you're studying, creating a link that isn't cause and effect.
+:::
 
 :::: {.qpage}
 ::: {.qstep}

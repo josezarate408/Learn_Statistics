@@ -97,3 +97,31 @@
     });
   }
 })();
+
+/* tap-to-define glossary pop-ups */
+(function () {
+  let pop = null, owner = null;
+  function hide() { if (pop) { pop.remove(); pop = null; owner = null; } }
+  function show(el) {
+    hide();
+    pop = document.createElement('div'); pop.className = 'gl-pop'; pop.setAttribute('role', 'tooltip');
+    const b = document.createElement('b'); b.textContent = el.dataset.t; pop.appendChild(b);
+    pop.appendChild(document.createTextNode(el.dataset.d));
+    document.body.appendChild(pop);
+    const r = el.getBoundingClientRect(), w = pop.offsetWidth;
+    let left = r.left + window.scrollX + r.width / 2 - w / 2;
+    left = Math.max(8 + window.scrollX, Math.min(left, window.scrollX + document.documentElement.clientWidth - w - 8));
+    pop.style.left = left + 'px'; pop.style.top = (r.bottom + window.scrollY + 6) + 'px';
+    owner = el;
+  }
+  document.addEventListener('click', function (e) {
+    const el = e.target.closest && e.target.closest('.gl');
+    if (el) { e.preventDefault(); if (owner === el) hide(); else show(el); return; }
+    if (!(pop && pop.contains(e.target))) hide();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') hide();
+    if ((e.key === 'Enter' || e.key === ' ') && document.activeElement && document.activeElement.classList.contains('gl')) { e.preventDefault(); show(document.activeElement); }
+  });
+  window.addEventListener('resize', hide);
+})();

@@ -131,6 +131,12 @@ R can calculate, but it forgets the answer. Next: store results so you can reuse
 
 ## Page 3: Storing values in variables
 
+::: {.qwords}
+**New words on this page**
+
+- **Variable:** Anything that varies from person to person and that you measure, like stigma score or age.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
 A **variable** is a **labeled box**. `<-` puts a value inside (read it as "gets"):
@@ -357,6 +363,12 @@ Vectors hold numbers. Next: text, and the TRUE/FALSE answers that let you pick v
 <details class="check"><summary>quiz5 &lt;- c(8, 6, 9, 7, 10). What's quiz5[c(1, 5)]?</summary><div>8 and 10: the 1st and 5th values.</div></details>
 
 ## Page 6: Text and TRUE/FALSE
+
+::: {.qwords}
+**New words on this page**
+
+- **Proportion:** A share out of 1: 0.25 means 25%.
+:::
 
 :::: {.qpage}
 ::: {.qstep}

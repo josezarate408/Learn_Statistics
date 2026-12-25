@@ -27,6 +27,12 @@ Chapter 11 compared one sample with a fixed number. Chapter 12 compares two samp
 
 ## Page 1: Looking at differences
 
+::: {.qwords}
+**New words on this page**
+
+- **Repeated measures:** Measuring the same people more than once, like before, after and later.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
 There are two ways to collect data for comparing two conditions:
@@ -61,6 +67,9 @@ Warning: Removed 65 rows containing non-finite values
 
 - **What this means:** it's the yardstick for "how big a difference does luck usually make?"
 - **Why it helps:** every t-test is just **difference ÷ standard error of the difference**. The two designs only differ in how they measure that standard error.
+:::
+::: {.qnext}
+Two groups differ in this sample, but is it more than luck? Next: the logic of the t-test that answers that.
 :::
 ::::
 
@@ -104,11 +113,20 @@ conditionCRMHL    0.594      0.109   5.447        0
 ::: {.qnote}
 **Assumptions to check:** independence; roughly normal scores in each group (or a large sample); equal spreads (for Student's t only; Welch's t doesn't need it). How to check each one: [Chapter 10, Exploring assumptions](10-assumptions.html).
 :::
+::: {.qnext}
+A t-test is signal ÷ noise. Next: running one for two separate groups of students.
+:::
 ::::
 
 <details class="check"><summary>In lm(outcome ~ group) with groups coded 0 and 1, what does the slope equal?</summary><div>The difference between the two groups' means.</div></details>
 
 ## Page 3: The independent t-test
+
+::: {.qwords}
+**New words on this page**
+
+- **Independent t-test:** Compares the means of two separate groups of people.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -206,7 +224,7 @@ CRMHL students were 0.59 points more willing to seek help than control students.
 :::
 
 ::: {.qnext}
-Next: the independent t-test equation explained.
+R did the work. Next: what's inside the t-test value, piece by piece.
 :::
 ::::
 
@@ -290,6 +308,9 @@ $$t_{\text{Student}} = \frac{\bar{x}_1 - \bar{x}_2}{\sqrt{s_p^2\left(\dfrac{1}{n
 | $n_1, n_2$ | each group's size | |
 | $s_p^2$ | the pooled variance: both groups' variances averaged, weighted by size | |
 :::
+::: {.qnext}
+The difference is real. Next: how **big** is it? Cohen's d answers in standard-deviation units.
+:::
 ::::
 
 <details class="check"><summary>Why can Welch's t-test be used even when the groups' spreads are equal?</summary><div>Because it gives almost the same answer as Student's t-test then, and stays accurate when the spreads differ.</div></details>
@@ -336,7 +357,7 @@ That willingness gap is Cohen's *d* = 0.47: small-to-medium.
 :::
 
 ::: {.qnext}
-Next: comparing two groups' percentages.
+That was for averages. Next: the same comparison for percentages, like the share who sought help.
 :::
 ::::
 
@@ -404,13 +425,19 @@ Splitting by condition: 39% of CRMHL students vs 25% of control students sought 
 :::
 
 ::: {.qnext}
-Next: the dependent (paired) t-test.
+So far the two groups were different people. Next: the same people measured twice, which needs a different t-test.
 :::
 ::::
 
 <details class="check"><summary>45 of 100 students in one group and 30 of 100 in another sought help. What's the difference in percentage points?</summary><div>45% − 30% = 15 percentage points.</div></details>
 
 ## Page 7: The dependent (paired) t-test
+
+::: {.qwords}
+**New words on this page**
+
+- **Paired t-test:** Compares two means from the same people (like before and after).
+:::
 
 
 
@@ -486,7 +513,7 @@ Knowledge rose about 1.4 questions from before to after the program.
 :::
 
 ::: {.qnext}
-Next: a problem with error bars for repeated measures.
+Paired data need special care in graphs too. Next: why ordinary error bars mislead for repeated measures.
 :::
 ::::
 
@@ -545,6 +572,9 @@ c(mean(pre_adj), mean(post_adj))                       # the means don't change
 - **What this means:** each student now has the same personal average, so the differences **between** students are gone. The means are unchanged, but the error bars shrink to show the uncertainty that actually matters for the before–after comparison.
 - **Why it helps:** the picture now agrees with the paired t-test (next page).
 :::
+::: {.qnext}
+Next: what's inside the paired t-test value, and why it's usually more powerful.
+:::
 ::::
 
 <details class="check"><summary>Why do ordinary error bars overstate the uncertainty in a repeated-measures design?</summary><div>Because they include the differences between people, which a repeated-measures comparison removes by comparing each person with themselves.</div></details>
@@ -587,6 +617,9 @@ mean difference
 
 - **What this means:** knowledge rose by about 1.4 questions, and a rise that big would essentially never happen by luck (p-value < .001).
 - **Why the differences matter:** students who knew a lot before tended to know a lot after (r = 0.77), so their differences vary much less than their raw scores do. Less noise → a more sensitive test.
+:::
+::: {.qnext}
+Last page: how to decide which t-test your design needs.
 :::
 ::::
 

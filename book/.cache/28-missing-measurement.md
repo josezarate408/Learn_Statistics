@@ -66,6 +66,12 @@ Some answers are missing. Next: why does it matter why?
 
 ## Page 2: Why is it missing?
 
+::: {.qwords}
+**New words on this page**
+
+- **FIML:** Full information maximum likelihood: fits a model using every answer people did give, without filling anything in.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
 Think of a teacher collecting homework:
@@ -170,6 +176,12 @@ Mean imputation fails. Next: multiple imputation works.
 <details class="check"><summary>Why does mean imputation make results look too certain?</summary><div>It adds fake values exactly at the mean, shrinking the spread, so standard errors come out too small.</div></details>
 
 ## Page 5: Multiple imputation
+
+::: {.qwords}
+**New words on this page**
+
+- **Multiple imputation:** Filling in missing values several times with plausible guesses, analyzing each copy and combining the results.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -323,7 +335,7 @@ Stigma relates to willingness as theory predicts, and barely to sleep.
 :::
 
 ::: {.qnext}
-Next: model the hidden thing the items measure, with factor analysis.
+Next: factor analysis models the hidden thing a set of items measures (Chapter 22 covers it in depth).
 :::
 ::::
 

@@ -2,9 +2,15 @@
 
 :::: {.qpage}
 ::: {.qstep}
-**Planned contrasts** test specific comparisons you decided on **before** seeing the data, based on your hypotheses.
+**Where we are.** A significant F says "some groups differ." There are two ways to find out **which**:
 
-- **Why it helps:** instead of every possible pair, you test only the few questions you care about, which keeps power high and false alarms low.
+1. **Planned contrasts** (this page): you decide, **before** looking at the data, the few specific comparisons your hypotheses are about.
+2. **Post hoc tests** (a few pages on): you compare **every** pair afterwards, because you had no specific prediction.
+
+**Think of it like…** shopping with a list vs wandering every aisle. With a list (planned contrasts) you check only the shelves you came for. Wandering every aisle (post hoc tests) means you'll see more, but you're also more likely to pick up something you didn't need: a false alarm.
+
+- **Why it helps:** testing only a few planned questions keeps **power** high (you're more likely to find a real effect) and keeps false alarms low, because you run fewer tests.
+- **Our four groups:** control continuing-gen, control first-gen, CRMHL continuing-gen and CRMHL first-gen ("first-gen" = first in their family to go to college).
 :::
 
 ::: {.qstep}
@@ -18,7 +24,7 @@
 :::
 
 ::: {.qstep}
-**Defining contrasts using weights.** Give each group a number (a **weight**):
+**Defining contrasts using weights.** To tell R which groups to compare, give each group a number (a **weight**). Groups on one side of the comparison get plus signs, groups on the other side get minus signs, and groups you're ignoring get 0:
 
 | Group | Contrast 1 | Contrast 2 | Contrast 3 |
 |---|---|---|---|
@@ -28,11 +34,12 @@
 | CRMHL, first-gen | +1 | 0 | +1 |
 
 - **The rules:** groups in one chunk get positive weights, the other chunk negative; groups left out get **0**; and the weights **add up to 0**.
+- **Why add up to 0?** Think of a see-saw. The plus side and the minus side must balance, so that if every group had the same mean, the contrast would come out as exactly 0: "no difference." A contrast that isn't balanced would show a "difference" even when there isn't one.
 - **Orthogonal (independent) contrasts:** multiply the weights of two contrasts group by group and add them up. If you get 0, the two contrasts ask separate questions. These three are all orthogonal.
 :::
 
 ::: {.qstep}
-In R, attach the weights to the factor, then read the regression table:
+In R, attach the weights to the factor, then read the regression table. Each contrast gets its own row, with a **t-test value** (signal ÷ noise) and a **p-value**:
 
 ```{r n13_contr}
 contrasts(survey$group) <- cbind(CRMHLvsControl = c(-1, -1, 1, 1), GenInControl = c(-1, 1, 0, 0), GenInCRMHL = c(0, 0, -1, 1))

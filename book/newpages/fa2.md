@@ -6,7 +6,7 @@
 
 - **Factor analysis** assumes hidden factors **cause** the items, and separates shared spread from each item's unique spread. Use it to understand constructs.
 - **PCA** simply repackages **all** the spread into a few components, with no model of hidden causes. Use it to reduce data.
-- **Theory behind PCA:** it finds the combination of items with the most variance (the first component), then the next combination uncorrelated with it, and so on. The variance of each component is its **eigenvalue**.
+- **Theory behind PCA:** it finds the combination of items with the most variance (the first component), then the next combination uncorrelated with it, and so on. The variance of each component is its **eigenvalue**: how much of the items' shared story that one component tells. An eigenvalue of 3 means the factor carries as much information as 3 items' worth.
 - In practice they often give similar answers; for questionnaires, factor analysis is the usual choice.
 :::
 
@@ -26,6 +26,8 @@ ggplot(data.frame(k = 1:12, ev = ev), aes(k, ev)) + geom_line(colour = blue) + g
 
 ::: {.qstep}
 **Improving interpretation: factor rotation.** Unrotated factors are hard to read because most items load on the first one. Rotation turns the axes so each item loads strongly on **one** factor.
+
+**Think of it like…** turning a photo until the people in it line up neatly in rows. Nothing about the people changes; you're just looking from a better angle, so it's easy to see who belongs with whom.
 
 - **Orthogonal rotation** (varimax): keeps factors uncorrelated.
 - **Oblique rotation** (oblimin, promax): lets factors **correlate**. In psychology, constructs like stigma and openness usually do correlate, so oblique is usually more realistic.

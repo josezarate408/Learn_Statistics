@@ -86,11 +86,20 @@ ggplot(survey, aes(x = stigma_post, y = help_intent)) +
 ::: {.qnote}
 **A message you'll see often:** "Removed 65 rows containing missing values." That's R telling you some students skipped the question, so it left them out of the graph. It's a note, not an error. (We hide it in the rest of this chapter.)
 :::
+::: {.qnext}
+Every ggplot is built from layers: data, aesthetics and geoms. Next: a closer look at the geoms (the shapes) and aesthetics (what each variable controls).
+:::
 ::::
 
 <details class="check"><summary>Your ggplot shows axes but no data. What did you forget?</summary><div>A geom layer, such as <code>+ geom_point()</code>.</div></details>
 
 ## Page 2: Geometric objects (geoms) and aesthetics
+
+::: {.qwords}
+**New words on this page**
+
+- **Scatterplot:** A graph with one dot per person, placing two measurements against each other.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -132,6 +141,9 @@ ggplot(survey, aes(x = stigma_post, y = help_intent)) +
 ```
 
 - **Watch out:** writing `aes(colour = "blue")` makes R treat "blue" as a category name, so you get a legend that says "blue" and dots that are red.
+:::
+::: {.qnext}
+You can pick a shape and map variables onto it. Next: the full ggplot() recipe, including the summaries (stats) a geom can calculate for you.
 :::
 ::::
 
@@ -184,11 +196,20 @@ ggplot(survey, aes(x = condition, y = help_intent)) +
   stat_summary(fun = mean, geom = "point", size = 4, colour = "#e07b00")
 ```
 :::
+::: {.qnext}
+You know the recipe. Next: a common problem with real data, too many dots piled on top of each other, and how to fix it.
+:::
 ::::
 
 <details class="check"><summary>Why don't you need to count students yourself before drawing a histogram?</summary><div>Because <code>geom_histogram()</code> has a built-in stat that counts the values in each bin.</div></details>
 
 ## Page 4: Avoiding overplotting
+
+::: {.qwords}
+**New words on this page**
+
+- **Slope:** How much the predicted outcome changes when the predictor goes up by 1.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -218,6 +239,9 @@ ggplot(survey, aes(x = stigma_post, y = help_intent)) +
 
 ::: {.qnote}
 **Watch out:** jitter moves dots for the **picture only**; it never changes your data. Keep the nudge small (here 0.1) so dots stay close to their true values.
+:::
+::: {.qnext}
+Clear dots make honest plots. Next: how to save a graph for a paper, and how all the pieces fit together.
 :::
 ::::
 
@@ -262,6 +286,9 @@ ggplot(survey, aes(x = condition, y = help_intent)) +
 
 - **What this means:** the CRMHL box sits higher, so the typical CRMHL student is more willing to seek help.
 - **Why the title helps:** it states the **finding**, not just the variable names.
+:::
+::: {.qnext}
+You have the whole toolkit. Now we use it, starting with the graph for **two** numbers: the scatterplot.
 :::
 ::::
 
@@ -311,11 +338,20 @@ ggplot(survey, aes(x = stigma_post, y = help_intent, colour = condition)) +
 - **What this means:** two roughly parallel lines, with CRMHL higher. At **any** stigma level, CRMHL students tend to be more willing.
 - **Why it helps:** you can see whether a relationship is the same in every group, or different.
 :::
+::: {.qnext}
+Scatterplots show how two numbers relate. Next: graphs for **one** number at a time, starting with the histogram, which shows a variable's shape.
+:::
 ::::
 
 <details class="check"><summary>What does adding <code>colour = condition</code> inside aes() do to geom_smooth()?</summary><div>It fits a separate line for each condition, in its own color.</div></details>
 
 ## Page 7: Histograms: a good way to spot obvious problems
+
+::: {.qwords}
+**New words on this page**
+
+- **Histogram:** A bar graph showing how many values fall in each range.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -354,11 +390,20 @@ ggplot(raw, aes(x = sleep)) +
 - **The problem:** bins that are too wide hide detail; bins that are too narrow look like noise.
 - **The fix:** try two or three `binwidth` values before deciding what the shape is.
 :::
+::: {.qnext}
+A histogram shows one variable's shape. Next: the boxplot, which squeezes that shape into a summary that's easy to compare across groups.
+:::
 ::::
 
 <details class="check"><summary>A histogram of age shows a bar at 150. What should you do?</summary><div>Treat it as a data error: check the original record and fix it or mark it missing before any analysis.</div></details>
 
 ## Page 8: Boxplots (box-whisker diagrams)
+
+::: {.qwords}
+**New words on this page**
+
+- **Boxplot:** A graph showing the median, the middle half of the data (the box) and any outliers.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -387,7 +432,7 @@ A box plot with dots compares stigma in CRMHL and control schools: CRMHL sits lo
 :::
 
 ::: {.qnext}
-Next: density plots.
+Boxplots compare medians and spreads. Next: the density plot, a smooth version of the histogram that's good for overlapping groups.
 :::
 ::::
 
@@ -426,11 +471,20 @@ ggplot(survey, aes(x = stigma_post, fill = condition)) +
 ::: {.qnote}
 **Watch out:** the y-axis ("density") isn't a count of students, so don't read it as one. And `adjust =` controls smoothness, like bin width: too smooth hides detail.
 :::
+::: {.qnext}
+We've seen each group's whole spread. Next: graphs of group **means**, with error bars showing how sure we are of each mean.
+:::
 ::::
 
 <details class="check"><summary>Two density curves overlap almost completely. What does that say about the two groups?</summary><div>Their distributions are very similar: any difference in averages is small compared with how much individuals vary.</div></details>
 
 ## Page 10: Graphing means: bar charts with error bars, and line graphs
+
+::: {.qwords}
+**New words on this page**
+
+- **Confidence interval (CI):** A range of believable values for the true answer, usually 95%.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -472,6 +526,9 @@ ggplot(long, aes(x = time, y = stigma, colour = condition, group = condition)) +
 - **What this means:** CRMHL stigma dropped after the program and stayed lower; control barely moved.
 - **Why lines help:** the slope of each line shows **change**, and lines that aren't parallel show that groups changed differently (Chapter 17).
 :::
+::: {.qnext}
+Bars and lines show means. Next: bars for a different job, counting how many people fall in each category.
+:::
 ::::
 
 <details class="check"><summary>When should you join means with a line instead of drawing bars?</summary><div>When the x-axis is ordered in time (or another meaningful order), so the line shows change.</div></details>
@@ -511,7 +568,7 @@ A bar chart of percentages shows more CRMHL students sought help.
 :::
 
 ::: {.qnext}
-Next: themes and options.
+You can now draw every common graph. Next: themes and options that make a graph clean and ready to share.
 :::
 ::::
 
@@ -550,6 +607,9 @@ A readable graph has:
 - **few colors**, still readable in black and white;
 - a **title that states the finding**.
 - **Why it helps:** readers get the point in a glance, and the graph survives being printed or photocopied.
+:::
+::: {.qnext}
+Your graphs look professional. Last page: how graphs can mislead, so you can spot (and avoid) the tricks.
 :::
 ::::
 

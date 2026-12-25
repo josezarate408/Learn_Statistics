@@ -118,6 +118,8 @@ def postprocess(h, c):
         no = f'<span class="secno">{num}</span> ' if num else ''
         return f'<h{lvl} id="{hid}">{no}{inner}<a class="hlink" href="#{hid}" aria-label="Link to this section">#</a></h{lvl}>'
     h = re.sub(r'<h([23])([^>]*)>(.*?)</h\1>', head, h, flags=re.S)
+    from gloss_html import wrap
+    h = wrap(h)
     return render_math(h), toc
 
 
@@ -245,6 +247,8 @@ def build_chapter(c, search):
     md = knit(c)
     body, toc = postprocess(pandoc(md), c)
     quiz, recall, chs, terms = extras(c)
+    if not terms:
+        terms = [(html.escape(a), html.escape(b)) for a, b in re.findall(r'(?m)^- \*\*(.+?):\*\* (.+)$', ''.join(re.findall(r'::: \{\.qwords\}\n(.*?)\n:::', md, re.S)))]
     em = end_matter(c, quiz, recall, chs, terms)
     for hid, t in re.findall(r'<h2 id="([^"]+)" class="unnumbered">(.*?)</h2>', em):
         toc.append((2, hid, '', t))

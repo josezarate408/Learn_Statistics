@@ -31,7 +31,19 @@ Chapter 28 finished the frequentist toolkit. The final chapter shows another way
 **How sure can we be that the CRMHL program raises help-seeking, stated as a direct probability?**
 :::
 
+::: {.qwords}
+**New words on this page**
+
+- **Bayesian statistics:** An approach that updates a starting belief (the prior) with data to get a final belief (the posterior).
+:::
+
 ## Page 1: Updating a belief
+
+::: {.qwords}
+**New words on this page**
+
+- **Posterior:** In Bayesian statistics, what you believe after combining the prior with the data.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -294,13 +306,19 @@ With hundreds of students, any reasonable prior gives the same answer.
 :::
 
 ::: {.qnext}
-Next: compare whole hypotheses with Bayes factors.
+Next: comparing two whole hypotheses with a Bayes factor.
 :::
 ::::
 
 <details class="check"><summary>When does the choice of prior matter most?</summary><div>When the data are scarce. With lots of data, reasonable priors lead to nearly the same posterior.</div></details>
 
 ## Page 5: Bayes factors
+
+::: {.qwords}
+**New words on this page**
+
+- **Bayes factor:** How many times more likely the data are under one hypothesis than another.
+:::
 
 :::: {.qpage}
 ::: {.qstep}

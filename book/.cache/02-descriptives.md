@@ -37,6 +37,12 @@ A principal asks: **"In one minute, describe our students' sleep, and tell me wh
 
 ## Page 1: The mean: the balance point
 
+::: {.qwords}
+**New words on this page**
+
+- **Mean:** The average: add the values and divide by how many there are.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
 Five quiz scores: 4, 6, 7, 7, 9. Add them up and divide by how many: (4 + 6 + 7 + 7 + 9) ÷ 5 = **6.6**. That's the **mean**.
@@ -83,6 +89,13 @@ The mean is the balance point, but outliers can tip it. Next: the median, which 
 <details class="check"><summary>Find the mean of 2, 4, 9.</summary><div>(2 + 4 + 9) ÷ 3 = 5.</div></details>
 
 ## Page 2: The median, and when it wins
+
+::: {.qwords}
+**New words on this page**
+
+- **Skew:** Lopsidedness: a long tail of values stretching out on one side.
+- **Trimmed mean:** The mean after dropping a small percentage of the smallest and largest scores; resists outliers.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -136,6 +149,12 @@ We've found the middle. Next: how spread out are the numbers?
 
 ## Page 3: Spread: range and IQR
 
+::: {.qwords}
+**New words on this page**
+
+- **Percentile:** The value below which a given percentage of scores fall: the 25th percentile has 25% of scores below it.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
 Two classes can have the same mean but be spread out very differently. The simplest measure of spread is the **range**: biggest minus smallest.
@@ -183,6 +202,13 @@ IQR describes the middle half. Next: the standard deviation, the typical distanc
 <details class="check"><summary>The 25th percentile is 7 and the 75th is 9. What's the IQR?</summary><div>9 − 7 = 2.</div></details>
 
 ## Page 4: Standard deviation: the typical distance
+
+::: {.qwords}
+**New words on this page**
+
+- **Standard deviation (SD):** The typical distance of scores from the mean. Small = scores bunched together; big = spread out.
+- **Variance:** The standard deviation squared: another way of measuring spread, used inside many formulas.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -245,6 +271,12 @@ Center and spread aren't the whole story. Next: the shape of the data.
 <details class="check"><summary>A class's mean is 70 with SD 5. Roughly what range holds the middle two-thirds?</summary><div>65 to 75 (within 1 SD of the mean).</div></details>
 
 ## Page 5: Shape: skew and kurtosis
+
+::: {.qwords}
+**New words on this page**
+
+- **Normal distribution:** The symmetric bell-shaped pattern where most values sit near the middle and fewer sit far out.
+:::
 
 :::: {.qpage}
 ::: {.qstep}

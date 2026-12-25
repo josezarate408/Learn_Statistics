@@ -54,11 +54,20 @@ Use a non-parametric test when:
 ::: {.qstep}
 **Packages used in this chapter:** base R (`wilcox.test()`, `kruskal.test()`, `friedman.test()`, `pairwise.wilcox.test()`) and **rstatix** for effect sizes.
 :::
+::: {.qnext}
+Rank tests swap scores for their place in line. Next: the rank version of the independent t-test.
+:::
 ::::
 
 <details class="check"><summary>Why can't one extreme value distort a rank-based test?</summary><div>Because it just gets the highest (or lowest) rank, the same as it would if it were only slightly extreme.</div></details>
 
 ## Page 2: Comparing two independent conditions: the Wilcoxon rank-sum test
+
+::: {.qwords}
+**New words on this page**
+
+- **Mann–Whitney test:** Another name for the Wilcoxon rank-sum test for two separate groups.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -147,6 +156,9 @@ z <- qnorm(wr$p.value / 2); abs(z) / sqrt(nrow(survey))
 
 > Counselor visits did not differ between CRMHL (*Mdn* = 0) and control students (*Mdn* = 0), *W* = 43,969.5, *p* = .60, *r* = .02.
 :::
+::: {.qnext}
+Next: the rank version of the paired t-test, for the same people measured twice.
+:::
 ::::
 
 <details class="check"><summary>For a rank-sum test, which summary should you report for each group: the mean or the median?</summary><div>The median, since the test is based on ranks rather than means.</div></details>
@@ -221,6 +233,9 @@ z2 <- qnorm(ws$p.value / 2); abs(z2) / sqrt(2 * nrow(kb))
 **Writing the results:**
 
 > Knowledge scores were higher after the program (*Mdn* = 11) than before (*Mdn* = 10), *V* = 93,708, *p* < .001, *r* = .38.
+:::
+::: {.qnext}
+Next: three or more separate groups, the rank version of one-way ANOVA.
 :::
 ::::
 
@@ -347,6 +362,9 @@ mean(abs(perm - mean(perm)) >= abs(obs - mean(perm)))   # two-sided p-value
 **Writing and interpreting the results:**
 
 > Willingness differed across the four groups, *H*(3) = 29.82, *p* < .001, η²~H~ = .05. Holm-corrected pairwise comparisons showed that CRMHL students were more willing than control students, with no differences between family backgrounds within a condition.
+:::
+::: {.qnext}
+Last page: three or more measurements of the same people, the rank version of repeated-measures ANOVA.
 :::
 ::::
 

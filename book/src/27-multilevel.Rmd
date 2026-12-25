@@ -93,6 +93,12 @@ Students are nested. Next: how alike are schoolmates?
 
 ## Page 2: How alike are schoolmates?
 
+::: {.qwords}
+**New words on this page**
+
+- **Intraclass correlation (ICC):** How alike people in the same group are, from 0 (not at all) to 1 (identical).
+:::
+
 :::: {.qpage}
 ::: {.qstep}
 Each school's average stigma (with 95% CI (confidence interval)). Schools differ from each other more than random groups of 30 would:
@@ -181,7 +187,7 @@ That costs us: our 600 students carry the information of about `r round(600 / de
 :::
 
 ::: {.qnext}
-Next: benefits of multilevel models, and fixed vs random coefficients.
+Ignoring schools makes us overconfident. Next: what multilevel models offer, and two new words: fixed and random effects.
 :::
 ::::
 
@@ -216,6 +222,9 @@ Next: benefits of multilevel models, and fixed vs random coefficients.
 - **Level 1 (students):** stigma~ij~ = b~0j~ + b~1~ × CRMHL~j~ + error~ij~
 - **Level 2 (schools):** b~0j~ = γ~00~ + u~0j~, where u~0j~ is school *j*'s bump up or down.
 - **What this means:** each school's intercept is the overall intercept plus its own random deviation.
+:::
+::: {.qnext}
+Next: the multilevel model itself, fitted to our data.
 :::
 ::::
 
@@ -280,13 +289,20 @@ A random intercept for school lets each school start at its own level.
 :::
 
 ::: {.qnext}
-Next: assessing fit, comparing models and covariance structures.
+Next: how to judge and compare multilevel models.
 :::
 ::::
 
 <details class="check"><summary>What does (1 | school_id) mean in lmer()?</summary><div>Give each school its own intercept (starting level), drawn from a distribution of schools.</div></details>
 
 ## Page 6: Assessing fit, comparing models and covariance structures
+
+::: {.qwords}
+**New words on this page**
+
+- **Nested:** Each lower-level unit belongs to one higher-level unit, like students inside schools.
+- **REML:** Restricted maximum likelihood: a fitting method for multilevel models that gives better estimates of the random effects.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -306,11 +322,21 @@ Next: assessing fit, comparing models and covariance structures.
 - **For repeated measures:** structures like **AR(1)** (measurements closer in time correlate more), available in the **nlme** package.
 - **What this means:** pick the simplest structure that fits; compare options with AIC or likelihood-ratio tests.
 :::
+::: {.qnext}
+Next: practical issues: assumptions, sample size, and centring predictors so 0 means something.
+:::
 ::::
 
 <details class="check"><summary>When comparing two models with different fixed effects, should you fit them with REML or ML?</summary><div>ML (REML = FALSE): REML likelihoods aren't comparable across different fixed effects.</div></details>
 
 ## Page 7: Practical issues: assumptions, sample size and centring
+
+::: {.qwords}
+**New words on this page**
+
+- **Centring:** Subtracting a mean from a predictor so that 0 means 'average'.
+- **Kenward–Roger / Satterthwaite:** Ways of working out degrees of freedom (and p-values) in multilevel models.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -340,6 +366,9 @@ round(colMeans(mld[, c("pre_gm", "pre_cwc")]), 3)
 ```
 
 - **What this means:** both centred versions average 0, so the intercept describes a typical student.
+:::
+::: {.qnext}
+Next: back to our program effect, now with honest uncertainty.
 :::
 ::::
 
@@ -463,7 +492,7 @@ The model pulls extreme schools toward their condition's average.
 :::
 
 ::: {.qnext}
-Next: random slopes and other uses.
+Next: letting not just starting levels but **effects** vary from school to school.
 :::
 ::::
 
@@ -503,13 +532,19 @@ Other uses: **repeated measures** (times nested in people, keeping people with m
 :::
 
 ::: {.qnext}
-Next: multilevel modelling in R, step by step.
+We have the ideas. Next: building a multilevel model in R, one step at a time.
 :::
 ::::
 
 <details class="check"><summary>A student's support is 4.0, their school's average 3.2, the district's 3.5. Split it into within- and between-school parts.</summary><div>Within: 4.0 − 3.2 = +0.8. Between: 3.2 − 3.5 = −0.3.</div></details>
 
 ## Page 11: Multilevel modelling in R, step by step
+
+::: {.qwords}
+**New words on this page**
+
+- **Singular fit:** R's warning that a random effect was estimated as zero: the model is more complex than the data can support.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -553,11 +588,20 @@ anova(mm0, mm1, mm2, mm3, mm4)
 - **The interaction** (mm4) adds nothing either: the program helped students at every starting level.
 - **A notable result:** once starting stigma is in the model, the schools' own variance drops to about 0. School differences in stigma afterwards were mostly differences in where their students **started**.
 :::
+::: {.qnext}
+Students inside schools is one kind of grouping. Next: measurements inside students, which lets us model change over time.
+:::
 ::::
 
 <details class="check"><summary>R warns "boundary (singular) fit" after you add a random slope. What does that usually mean?</summary><div>A random-effect variance was estimated as (nearly) zero, so the model is too complex for the data; drop that random effect.</div></details>
 
 ## Page 12: Growth models
+
+::: {.qwords}
+**New words on this page**
+
+- **Growth model:** A multilevel model for how people change over time.
+:::
 
 :::: {.qpage}
 ```{r n27_gdata, include=FALSE}
@@ -601,6 +645,9 @@ round(coef(summary(gr4))[, c("Estimate", "Std. Error", "Pr(>|t|)")], 3)
 - **Modelling the covariance structure:** with more time points you could compare structures like AR(1) using **nlme**; with three points, random intercepts and slopes are enough.
 - **Higher-order polynomials:** with 3 time points, a quadratic is the most you can fit; more points allow cubic curves.
 - **Further analysis:** add predictors of **who** changed more (for example, family support) as interactions with time.
+:::
+::: {.qnext}
+Last page: how to report a multilevel model.
 :::
 ::::
 

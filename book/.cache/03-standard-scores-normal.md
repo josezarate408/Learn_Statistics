@@ -25,7 +25,19 @@ Chapter 2 summarized data with a center (mean, median) and a spread (SD). Chapte
 **Is 9 hours of sleep unusual for our students?** By the end of the chapter we'll answer with a z-score and a percentile.
 :::
 
+::: {.qwords}
+**New words on this page**
+
+- **Distribution:** The pattern of all the values: which ones are common and which are rare, often drawn as a histogram.
+:::
+
 ## Page 1: What is a distribution?
+
+::: {.qwords}
+**New words on this page**
+
+- **Sampling distribution:** The pattern of results (like means) you would get if you repeated the study many times.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -74,7 +86,7 @@ Sleep in our data looks roughly symmetric, a good sign that the normal curve wil
 :::
 
 ::: {.qnext}
-Next: place one value inside the distribution with a z-score.
+A distribution shows where all the scores sit. Next: how to describe where **one** score sits inside it, so you can compare scores measured on different scales.
 :::
 ::::
 
@@ -119,7 +131,7 @@ A student sleeping 9 hours is 0.92 SDs above average: a bit more than most, not 
 :::
 
 ::: {.qnext}
-Next: the normal curve: probabilities are areas.
+A z-score tells you how far a score is from the mean in standard deviations. Next: for bell-shaped data, that distance also tells you how **rare** a score is.
 :::
 ::::
 
@@ -174,6 +186,12 @@ The normal curve is handy, if data fit it. Next: how to check, and how z-scores 
 <details class="check"><summary>Scores are normal with mean 100 and SD 15. About what share score between 70 and 130?</summary><div>95%: that's within 2 SDs of the mean.</div></details>
 
 ## Page 4: Is it normal? z-scores
+
+::: {.qwords}
+**New words on this page**
+
+- **Q-Q plot:** A graph comparing your data with a perfect bell curve: dots on the line = normal.
+:::
 
 :::: {.qpage}
 ::: {.qstep}

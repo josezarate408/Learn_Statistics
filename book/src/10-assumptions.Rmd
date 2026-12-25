@@ -49,11 +49,20 @@ Think of a recipe that says "bake at 180°C." It **assumes** your oven's thermos
 ::: {.qnote}
 **Remember:** an assumption being "a little off" usually doesn't matter, especially with large samples. What matters is **how badly** it's broken, which is why pictures and sizes beat yes/no tests.
 :::
+::: {.qnext}
+Assumptions are the conditions a test needs. Next: the four assumptions shared by the most common tests.
+:::
 ::::
 
 <details class="check"><summary>R printed a p-value without any warning. Does that mean the test's assumptions hold?</summary><div>No. R runs the formula regardless; it's up to you to check the assumptions.</div></details>
 
 ## Page 2: Assumptions of parametric data
+
+::: {.qwords}
+**New words on this page**
+
+- **Parametric test:** A test that assumes the data follow a particular shape, usually normal (like the t-test or ANOVA).
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -87,6 +96,9 @@ install.packages(c("ggplot2", "psych", "car"))   # once
 library(ggplot2); library(psych); library(car)    # every session
 ```
 :::
+::: {.qnext}
+Normality is the one people check most. Next: how to check it by eye, with graphs.
+:::
 ::::
 
 <details class="check"><summary>Which assumption can't be checked with a graph or a test?</summary><div>Independence. You judge it from how the data were collected (for example, whether students were grouped in schools).</div></details>
@@ -119,6 +131,9 @@ How to read them:
 - **Sleep:** a symmetric hump, and the Q-Q dots hug the red line. **What this means:** roughly normal.
 - **Counselor visits:** most students at 0, with a long tail to the right, and the Q-Q dots curve away from the line. **What this means:** strongly **right-skewed**, not normal.
 - **How a Q-Q plot works:** it lines up your sorted values against where they'd be if the data were perfectly normal. On the line = normal; a curve = skew; dots peeling off at the ends = heavy tails or outliers.
+:::
+::: {.qnext}
+Graphs give a picture. Next: numbers that describe a shape, and how to check each group separately.
 :::
 ::::
 
@@ -159,11 +174,20 @@ ggplot(survey, aes(sample = help_intent)) + stat_qq(alpha = 0.3) + stat_qq_line(
 
 - **What this means:** in both groups willingness is close to symmetric (skew near 0). The steps in the Q-Q plot come from the 1–7 scale, not from a problem.
 :::
+::: {.qnext}
+Next: a formal test of normality, and why you shouldn't trust it on its own.
+:::
 ::::
 
 <details class="check"><summary>You're comparing two groups. Should you check normality for all students together or for each group?</summary><div>For each group (or the residuals), because the test assumes each group's scores are roughly normal.</div></details>
 
 ## Page 5: Testing whether a distribution is normal
+
+::: {.qwords}
+**New words on this page**
+
+- **Shapiro–Wilk test:** A test of whether data look normal. A small p-value says they don't (but with big samples it flags tiny, harmless departures).
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -200,11 +224,20 @@ shapiro.test(survey$counselor_visits)
 - With **small** samples it misses real problems. A random 30 students' sleep gives p-value = `r set.seed(1); f(shapiro.test(sample(na.omit(survey$sleep_hrs), 30))$p.value, 2)`.
 - **Best practice:** always look at the plots and the skew first. Use the test as a supporting detail, never on its own.
 :::
+::: {.qnext}
+That's normality. Next: the second big assumption, equal spreads across groups.
+:::
 ::::
 
 <details class="check"><summary>Shapiro–Wilk gives p = .02 for 2,000 students, but the Q-Q plot is almost a straight line. Should you worry?</summary><div>Probably not. With huge samples the test flags tiny departures; the plot shows the shape is close to normal, and large samples protect the test anyway.</div></details>
 
 ## Page 6: Testing for homogeneity of variance
+
+::: {.qwords}
+**New words on this page**
+
+- **Levene's test:** A test of whether groups have equal spreads. A small p-value says the spreads differ.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -247,11 +280,21 @@ max(v) / min(v)
 ::: {.qnote}
 **Best practice:** don't use Levene's test to *choose* between Student's and Welch's t-test; that two-step routine distorts p-values. Use **Welch's t-test** (R's default) and **Welch's ANOVA** routinely; they handle unequal spreads and lose almost nothing when spreads are equal.
 :::
+::: {.qnext}
+We can now spot problems. Next: what to do about them, starting with outliers.
+:::
 ::::
 
 <details class="check"><summary>Group variances are 4.9 and 7.0. What is Hartley's Fmax, and is it worrying?</summary><div>7.0 ÷ 4.9 ≈ 1.4, under the rough guide of 2, so the spreads are similar enough.</div></details>
 
 ## Page 7: Correcting problems: dealing with outliers
+
+::: {.qwords}
+**New words on this page**
+
+- **Ranks:** Replacing each score with its place in line (1st, 2nd, 3rd…).
+- **Transformation:** Applying the same math (like a log or square root) to every score to change the data's shape.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -281,11 +324,21 @@ sort(survey$counselor_visits, decreasing = TRUE)[1:5] # the biggest values
 
 - **Watch out:** deleting inconvenient values to get a nicer p-value is p-hacking (Chapter 25). Decide your outlier rule **before** looking at the results.
 :::
+::: {.qnext}
+Outliers handled. Next: fixes for non-normal data and unequal spreads.
+:::
 ::::
 
 <details class="check"><summary>A real student has a z-score of 4.1 on visits. Should you delete them?</summary><div>No. Real values stay. Use methods that resist outliers or a transformation, and report whether results change without them.</div></details>
 
 ## Page 8: Correcting problems: non-normality, unequal variances and transformations
+
+::: {.qwords}
+**New words on this page**
+
+- **Wilcoxon test:** A rank-based test that replaces the t-test (rank-sum for two groups, signed-rank for paired scores).
+- **Kruskal–Wallis test:** A rank-based replacement for one-way ANOVA.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -330,6 +383,9 @@ library(patchwork)
 - **Robust methods** (for example trimmed means, in the WRS2 package);
 - **Models for the data you have:** logistic regression for yes/no (Chapter 23), count models for visits, multilevel models for students in schools (Chapter 27).
 :::
+::: {.qnext}
+Last page: a checklist of each test's assumptions, to come back to whenever you run one.
+:::
 ::::
 
 <details class="check"><summary>Why do we use log(x + 1) instead of log(x) for counselor visits?</summary><div>Because many students have 0 visits, and the log of 0 doesn't exist. Adding 1 first keeps every value usable.</div></details>
@@ -339,6 +395,8 @@ library(patchwork)
 :::: {.qpage}
 ::: {.qstep}
 Each test adds its own assumptions to the basic four. Tap a test to see its checklist: what to check, and what to do if it fails.
+
+**Don't worry if many of these tests are new.** Most of them come later in the book (each card says which chapter). This page is a **reference** you'll come back to: every later chapter sends you here with a link. For now, open one or two cards to get a feel for them, and tap any underlined word for a quick definition.
 :::
 
 <details class="deeper">

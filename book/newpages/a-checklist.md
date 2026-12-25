@@ -3,6 +3,8 @@
 :::: {.qpage}
 ::: {.qstep}
 Each test adds its own assumptions to the basic four. Tap a test to see its checklist: what to check, and what to do if it fails.
+
+**Don't worry if many of these tests are new.** Most of them come later in the book (each card says which chapter). This page is a **reference** you'll come back to: every later chapter sends you here with a link. For now, open one or two cards to get a feel for them, and tap any underlined word for a quick definition.
 :::
 
 <details class="deeper">

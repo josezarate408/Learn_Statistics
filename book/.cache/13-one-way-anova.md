@@ -139,6 +139,14 @@ The spread splits in two. Next: compare the parts with the F ratio.
 
 ## Page 3: The F ratio
 
+::: {.qwords}
+**New words on this page**
+
+- **Mean square (MS):** A sum of squares divided by its degrees of freedom: an average amount of spread.
+- **Between-groups:** About differences between separate groups: a design with different people in each group, or (in ANOVA) the spread between the group means.
+- **Within-groups:** About differences inside: a design measuring the same people more than once, or (in ANOVA) the spread of scores inside each group.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
 Turn each sum of squares into an average (divide by its degrees of freedom) and compare them. That's the **F-test value**:
@@ -186,7 +194,7 @@ The F ratio will tell us whether the four group means are farther apart than stu
 :::
 
 ::: {.qnext}
-Next: ANOVA as regression.
+F compares the spread between groups with the spread inside them. Next: a surprise. ANOVA is just regression in disguise.
 :::
 ::::
 
@@ -219,13 +227,22 @@ With more groups, ANOVA is a regression with **one dummy variable per group** (e
 :::
 
 ::: {.qnext}
-Next: one-way ANOVA in R: the general procedure.
+We understand what ANOVA does. Next: the routine for running one in R, from data to write-up.
 :::
 ::::
 
 <details class="check"><summary>A t-test gives t (the t-test value) = 3. What would a one-way ANOVA on the same two groups give?</summary><div>F (the F-test value) = 3² = 9.</div></details>
 
 ## Page 5: One-way ANOVA in R: the general procedure
+
+::: {.qwords}
+**New words on this page**
+
+- **Post hoc test:** Latin for 'after this': tests run after a significant ANOVA to find which groups differ, with a correction for doing many comparisons.
+- **Planned contrast:** A specific comparison you decide on before seeing the data, like 'CRMHL vs both control groups'.
+- **Long format:** A data layout with one row per measurement (so a student measured 3 times gets 3 rows).
+- **Estimated marginal means:** The group means a model predicts (after any adjustments), which you can then compare; R's emmeans package computes them.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -306,11 +323,21 @@ Signif. codes:
 
 The next pages read this table line by line.
 :::
+::: {.qnext}
+That's the plan. Next: following it with our real data.
+:::
 ::::
 
 <details class="check"><summary>What format should data be in for aov(): one column per group, or one column for group membership?</summary><div>Long format: one column saying which group each person is in, and one column for the score.</div></details>
 
 ## Page 6: The main analysis: a real example
+
+::: {.qwords}
+**New words on this page**
+
+- **Tukey's HSD:** A post hoc test that compares every pair of groups while keeping the overall false-alarm rate at 5%.
+- **Eta squared (η²):** An effect size: the share of all the spread that the groups explain.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -400,7 +427,7 @@ Averages: control, continuing-gen 4.33; control, first-gen 4.60; CRMHL, continui
 :::
 
 ::: {.qnext}
-Next: interpreting F, and is ANOVA robust?
+We have F and its p-value. Next: what F does and doesn't tell you, and how well ANOVA copes with broken assumptions.
 :::
 ::::
 
@@ -454,6 +481,9 @@ p-value = 5.357e-07
 ::: {.qnote}
 **Assumptions to check:** independence; roughly normal residuals; equal spreads in every group (homogeneity of variance). How to check each one: [Chapter 10, Exploring assumptions](10-assumptions.html).
 :::
+::: {.qnext}
+F says groups differ. Next: by how much? Eta squared measures the size of the effect.
+:::
 ::::
 
 <details class="check"><summary>F is significant. Can you now say the CRMHL first-gen group differs from the control first-gen group?</summary><div>Not yet. A significant F only says at least one pair differs; you need contrasts or post hoc tests to say which.</div></details>
@@ -494,7 +524,7 @@ The groups explain about 6% of the spread in willingness.
 :::
 
 ::: {.qnext}
-Next: planned contrasts: choosing them and defining weights.
+We still don't know **which** groups differ. Next: the first way to find out, planned contrasts, for when you have predictions.
 :::
 ::::
 
@@ -502,11 +532,23 @@ Next: planned contrasts: choosing them and defining weights.
 
 ## Page 9: Planned contrasts: choosing them and defining weights
 
+::: {.qwords}
+**New words on this page**
+
+- **Orthogonal:** Contrasts that don't overlap, so each asks a separate question.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
-**Planned contrasts** test specific comparisons you decided on **before** seeing the data, based on your hypotheses.
+**Where we are.** A significant F says "some groups differ." There are two ways to find out **which**:
 
-- **Why it helps:** instead of every possible pair, you test only the few questions you care about, which keeps power high and false alarms low.
+1. **Planned contrasts** (this page): you decide, **before** looking at the data, the few specific comparisons your hypotheses are about.
+2. **Post hoc tests** (a few pages on): you compare **every** pair afterwards, because you had no specific prediction.
+
+**Think of it like…** shopping with a list vs wandering every aisle. With a list (planned contrasts) you check only the shelves you came for. Wandering every aisle (post hoc tests) means you'll see more, but you're also more likely to pick up something you didn't need: a false alarm.
+
+- **Why it helps:** testing only a few planned questions keeps **power** high (you're more likely to find a real effect) and keeps false alarms low, because you run fewer tests.
+- **Our four groups:** control continuing-gen, control first-gen, CRMHL continuing-gen and CRMHL first-gen ("first-gen" = first in their family to go to college).
 :::
 
 ::: {.qstep}
@@ -520,7 +562,7 @@ Next: planned contrasts: choosing them and defining weights.
 :::
 
 ::: {.qstep}
-**Defining contrasts using weights.** Give each group a number (a **weight**):
+**Defining contrasts using weights.** To tell R which groups to compare, give each group a number (a **weight**). Groups on one side of the comparison get plus signs, groups on the other side get minus signs, and groups you're ignoring get 0:
 
 | Group | Contrast 1 | Contrast 2 | Contrast 3 |
 |---|---|---|---|
@@ -530,11 +572,12 @@ Next: planned contrasts: choosing them and defining weights.
 | CRMHL, first-gen | +1 | 0 | +1 |
 
 - **The rules:** groups in one chunk get positive weights, the other chunk negative; groups left out get **0**; and the weights **add up to 0**.
+- **Why add up to 0?** Think of a see-saw. The plus side and the minus side must balance, so that if every group had the same mean, the contrast would come out as exactly 0: "no difference." A contrast that isn't balanced would show a "difference" even when there isn't one.
 - **Orthogonal (independent) contrasts:** multiply the weights of two contrasts group by group and add them up. If you get 0, the two contrasts ask separate questions. These three are all orthogonal.
 :::
 
 ::: {.qstep}
-In R, attach the weights to the factor, then read the regression table:
+In R, attach the weights to the factor, then read the regression table. Each contrast gets its own row, with a **t-test value** (signal ÷ noise) and a **p-value**:
 
 
 
@@ -560,21 +603,30 @@ groupGenInCRMHL        0.054      0.079   0.679    0.498
 :::
 
 
+::: {.qnext}
+Next: more kinds of contrasts, including R's ready-made ones and trends across ordered groups.
+:::
 ::::
 
 <details class="check"><summary>Do the weights −1, −1, +2, 0 make a valid contrast?</summary><div>Yes: they add up to 0 and compare two chunks (the first two groups against the third), with the fourth group left out.</div></details>
 
 ## Page 10: Non-orthogonal, standard and polynomial contrasts
 
+::: {.qwords}
+**New words on this page**
+
+- **Trend analysis:** Testing whether group means rise or fall in a straight line (linear) or a curve (quadratic) across ordered groups.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
-**Non-orthogonal comparisons** overlap: they reuse the same groups, so their answers aren't independent (for example, comparing each CRMHL group with the same control group).
+**Orthogonal** contrasts (last page) each ask a **separate** question, like cutting a cake into slices that don't overlap. **Non-orthogonal** comparisons overlap: they reuse the same groups, so their answers aren't independent (for example, comparing each CRMHL group with the **same** control group means that control group is used twice).
 
 - **What this means:** they're fine to run, but the more overlapping tests you do, the more false alarms pile up, so adjust the p-values (for example with Holm's method).
 :::
 
 ::: {.qstep}
-**Standard contrasts** built into R, set with `contrasts(factor) <- ...`:
+**Standard contrasts.** Some comparisons are so common that R has them ready-made, so you don't have to type the weights. Set them with `contrasts(factor) <- ...`:
 
 - **Treatment (dummy)** `contr.treatment`: each group vs a reference group. R's default.
 - **Helmert** `contr.helmert`: each group vs the average of the ones before it.
@@ -584,7 +636,9 @@ groupGenInCRMHL        0.054      0.079   0.679    0.498
 :::
 
 ::: {.qstep}
-**Polynomial contrasts: trend analysis.** When groups have a natural **order**, like grade 6, 7, 8, you can ask about the **shape** of the change:
+**Polynomial contrasts: trend analysis.** When groups have a natural **order**, like grade 6, 7, 8, you can ask about the **shape** of the change, not just whether groups differ. ("Polynomial" just means a line that can be straight or curved.)
+
+**Think of it like…** describing a hike: is the trail a steady climb (linear), or does it go up and then down again (quadratic)?
 
 - **Linear trend:** a steady rise or fall.
 - **Quadratic trend:** one bend (up then down, or down then up).
@@ -625,36 +679,73 @@ Removed 65 rows containing non-finite values
 ![](figures/ch13-n13_trendplot-1.png)
 
 
+::: {.qnext}
+Contrasts need predictions made in advance. Next: what to do when you had none: post hoc tests.
+:::
 ::::
 
 <details class="check"><summary>Groups are low, medium and high doses. Scores rise from low to medium and then flatten. Which trend would be significant?</summary><div>Probably both a linear trend (overall rise) and a quadratic trend (the bend where it flattens).</div></details>
 
 ## Page 11: Post hoc procedures
 
+::: {.qwords}
+**New words on this page**
+
+- **Bonferroni correction:** A strict fix for many tests: divide .05 by the number of tests (or multiply each p-value by it).
+- **Games–Howell test:** A post hoc test for when groups have unequal spreads or sizes.
+- **Conservative test:** A cautious test: it raises fewer false alarms but misses more real effects.
+- **Liberal test:** A less cautious test: it finds more real effects but raises more false alarms.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
-**Post hoc tests** compare **every pair** of groups when you had no specific predictions, while protecting against piled-up false alarms.
+**Where we are.** The ANOVA said "yes, at least one group is different" (a significant F). But it didn't say **which** groups. We have four groups, so there are six possible pairs to compare:
 
-- **Type I error rate (false alarms):** with 4 groups there are 6 pairs; testing each at .05 gives about a 26% chance of at least one false alarm.
-- **Type II error rate (misses):** stricter corrections raise the chance of missing real differences.
-- **The trade-off:** every post hoc method balances these two.
+- control continuing-gen vs control first-gen
+- control continuing-gen vs CRMHL continuing-gen
+- … and four more pairs like these.
+
+A **post hoc test** compares those pairs. "Post hoc" is Latin for **"after this"**: you run these tests **after** the ANOVA, when you had no specific prediction about which pairs would differ.
+
+**Think of it like…** a smoke alarm. The ANOVA is the alarm: it tells you there's smoke somewhere in the house. Post hoc tests walk from room to room to find the fire.
 :::
 
 ::: {.qstep}
-**A summary of post hoc procedures:**
+**The problem: many tests pile up false alarms.** Each test at the .05 level has a 5% chance of a **false alarm** (a Type I error: calling a difference real when it's just luck). Run one test and you accept a 5% risk. Run six, and the risks add up:
 
-| Method | When to use it |
+- chance of **no** false alarm in one test = 0.95
+- chance of no false alarm in six tests = 0.95 × 0.95 × 0.95 × 0.95 × 0.95 × 0.95 ≈ 0.74
+- so the chance of **at least one** false alarm ≈ 1 − 0.74 = **0.26**, or about 26%.
+
+**Think of it like…** buying lottery tickets. One ticket rarely wins. Buy six and your chance of "winning" (here, a false alarm) goes way up.
+
+- **What this means:** if you test every pair at .05 with no correction, about one study in four would report a "difference" that isn't there.
+:::
+
+::: {.qstep}
+**The fix: make each test stricter.** Post hoc methods raise the bar for each pair so that the risk across **all** the pairs stays near 5%. They do it by **adjusting** the p-values: making each one bigger so it can still be compared with .05.
+
+- **Bonferroni:** the simplest. Multiply each p-value by the number of tests (here 6). A pair with p = .02 becomes .12: no longer significant.
+- **Holm:** a smarter version of Bonferroni. It sorts the p-values from smallest to largest and multiplies the smallest by 6, the next by 5, then 4, and so on. It protects just as well but misses fewer real differences, so it's a good default.
+- **Tukey's HSD** ("honestly significant difference"): built specially for comparing every pair of group means. Best when groups have similar spreads and sizes.
+- **Games–Howell:** like Tukey, but safe when the groups have **different spreads or sizes**.
+
+**The trade-off.** A stricter test raises fewer false alarms but **misses** more real differences (a Type II error). Every method picks a balance between the two. A **conservative** test leans toward caution; a **liberal** test leans toward finding things.
+:::
+
+::: {.qstep}
+**Which one should you use?**
+
+| Your situation | Use |
 |---|---|
-| **Bonferroni** | few comparisons; simple but strict (divides α by the number of tests) |
-| **Holm** | like Bonferroni but more powerful; a good default |
-| **Tukey's HSD** | all pairs, equal spreads, similar group sizes |
-| **Games–Howell** | all pairs when **spreads or group sizes differ** |
-
-- **Violations of assumptions:** Tukey assumes equal spreads; if they differ, use Games–Howell.
+| Comparing every pair, groups have similar spreads and sizes | **Tukey's HSD** |
+| Comparing every pair, spreads or group sizes differ | **Games–Howell** |
+| Only a few comparisons, or a mix of tests | **Holm** (or Bonferroni if you want the simplest) |
+| You predicted specific comparisons **before** seeing the data | Not post hoc: use **planned contrasts** (the previous pages) |
 :::
 
 ::: {.qstep}
-**Post hoc tests in R:**
+**Post hoc tests in R.** `pairwise.t.test()` runs a t-test for every pair and adjusts the p-values:
 
 
 
@@ -688,9 +779,17 @@ P value adjustment method: holm
 
 
 
-- **What this means:** each cell is the adjusted p-value for one pair. The pairs below .05 are all **CRMHL vs control**; within each condition, the two background groups don't differ. Tukey's test (next page) agrees.
+**How to read it:** it's a grid. Find one group along the side and another along the top; the number where they meet is the **adjusted p-value** for that pair.
+
+- **What this means:** the pairs below .05 are all **CRMHL vs control** pairs. Within each condition, first-gen and continuing-gen students don't differ.
+- **In plain words:** the program made the difference; family background didn't.
+:::
+::: {.qnext}
+Next: the most popular post hoc test, Tukey's HSD, step by step in R.
 :::
 ::::
+
+<details class="check"><summary>You compare 4 pairs and one has p = .03 before any correction. With Bonferroni, is it still significant?</summary><div>No. Bonferroni multiplies it by the number of tests: .03 × 4 = .12, which is above .05.</div></details>
 
 <details class="check"><summary>Your four groups have quite different sizes and spreads. Which post hoc test fits best?</summary><div>Games–Howell, which doesn't assume equal spreads or group sizes.</div></details>
 
@@ -759,13 +858,19 @@ Tukey's tests show the clear differences are all CRMHL vs control; generation st
 :::
 
 ::: {.qnext}
-Next: calculating the effect size, and reporting one-way ANOVA.
+Last page: a better effect size for small samples, and how to report the whole analysis.
 :::
 ::::
 
 <details class="check"><summary>A Tukey interval for one pair runs from −0.12 to 0.66. Is that pair significantly different?</summary><div>No: the interval includes 0.</div></details>
 
 ## Page 13: Calculating the effect size, and reporting one-way ANOVA
+
+::: {.qwords}
+**New words on this page**
+
+- **Omega squared (ω²):** A less biased version of eta squared, better for small samples.
+:::
 
 :::: {.qpage}
 ::: {.qstep}

@@ -118,6 +118,15 @@ Simpson's paradox shows that numbers need careful reading. Next, the two jobs st
 
 ## Page 4: Describe the spoonful, infer the pot
 
+::: {.qwords}
+**New words on this page**
+
+- **Population:** The whole group you want to learn about, like all high-school students in the state.
+- **Sample:** The smaller group you actually measured, used to learn about the population.
+- **Descriptive statistics:** Numbers and graphs that summarize the data you have, like an average.
+- **Inference:** Using a sample to make a careful guess about the whole population.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
 Tasting soup. Describing the spoonful in your mouth is **descriptive statistics**. Judging the **whole pot** from that spoonful is **inferential statistics**. (Stirring first, so the spoonful is representative, is good sampling.)
@@ -187,6 +196,12 @@ Even a good plan can be fooled by luck. Next, what happens when only the lucky s
 
 ## Page 6: Lucky studies and the file drawer
 
+::: {.qwords}
+**New words on this page**
+
+- **Statistically significant:** The p-value is below the cut-off (usually .05), so luck alone is an unlikely explanation. It doesn't mean big or important.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
 A program truly helps a **little** (0.2 SD). 1,000 small teams test it. Only the lucky ones reach "significance" and get published:
@@ -221,6 +236,14 @@ Luck plus selective publishing distorts results. Last page: incentives, odds and
 <details class="check"><summary>A company tested its app on 5 outcomes and announces the 1 that improved. What should you ask?</summary><div>"What else did you measure?" One success out of five is fairly likely by chance alone (about 1 in 4).</div></details>
 
 ## Page 7: Incentives, odds and the bigger picture
+
+::: {.qwords}
+**New words on this page**
+
+- **Outcome:** The variable you are trying to predict or explain (also called the dependent variable).
+- **Probability:** How likely something is, from 0 (never) to 1 (always).
+- **Odds:** Chance it happens ÷ chance it doesn't. A 75% chance is odds of 3 (3 to 1).
+:::
 
 :::: {.qpage}
 ::: {.qstep}

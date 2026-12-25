@@ -26,6 +26,14 @@ Chapters 13 and 14 compared groups defined by one variable. Chapter 15 crosses t
 
 ## Page 1: Theory of factorial ANOVA: two factors at once
 
+::: {.qwords}
+**New words on this page**
+
+- **Factor:** In ANOVA, a grouping variable like condition or gender.
+- **Main effect:** The effect of one factor averaged over the other factors.
+- **Factorial design:** A design that crosses two or more factors, so every combination of groups is measured.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
 A tutoring study: students get **tutoring or not**, and they either **started behind** or were **on track**. Two factors with two levels each make **four cells**: a **2 × 2 design**.
@@ -79,6 +87,12 @@ Two factors, three questions. Next: what an interaction looks like.
 
 ## Page 2: What an interaction looks like
 
+::: {.qwords}
+**New words on this page**
+
+- **Cell:** One combination of factor levels, like control girls.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
 Plot the four cell means with one line per group. Three possible results:
@@ -120,7 +134,7 @@ Parallel lines would mean the program helps both groups equally; crossing lines 
 :::
 
 ::: {.qnext}
-Next: factorial ANOVA as regression.
+Interactions show up as lines that aren't parallel. Next: how a two-factor ANOVA is built as a regression.
 :::
 ::::
 
@@ -169,6 +183,9 @@ round(coef(lm(help_intent ~ condition * fg, data = survey)), 3)
 - **b~2~** (`fgfirst-gen`): the background difference **in control schools**.
 - **b~3~** (the interaction): how much **more** (or less) the program helps first-gen students than continuing-gen students. Here it's small (−0.16).
 - **Extending the model:** more factors add more columns and more products (Chapter 16 adds a third factor).
+:::
+::: {.qnext}
+Next: how the two-way ANOVA splits the spread into pieces, one for each question.
 :::
 ::::
 
@@ -231,11 +248,20 @@ $$SS_T = SS_A + SS_B + SS_{A \times B} + SS_R, \qquad F_A = \frac{SS_A / df_A}{S
 | $df_{A \times B}$ | $df_A \times df_B$ | 1 |
 | $df_R$ | people − number of cells | 16 − 4 = 12 |
 :::
+::: {.qnext}
+We know what each piece means. Next: the routine for running it in R.
+:::
 ::::
 
 <details class="check"><summary>In a 3 × 2 design, how many degrees of freedom does the interaction have?</summary><div>(3 − 1) × (2 − 1) = 2.</div></details>
 
 ## Page 5: Factorial ANOVA in R: procedure, data and contrasts
+
+::: {.qwords}
+**New words on this page**
+
+- **Simple effect:** The effect of one factor within just one level of another, used to unpack an interaction.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -298,6 +324,9 @@ condition continuing-gen first-gen
 
 ::: {.qnote}
 **Assumptions to check:** independence; roughly normal residuals; equal spreads in every cell. How to check each one: [Chapter 10, Exploring assumptions](10-assumptions.html).
+:::
+::: {.qnext}
+Next: fitting the model to our data and reading the table.
 :::
 ::::
 
@@ -442,7 +471,7 @@ Our cells have unequal sizes, so we'd use Type II sums of squares; with no inter
 :::
 
 ::: {.qnext}
-Next: simple effects analysis and post hoc tests.
+We have the main effects and the interaction. Next: zooming in on each group with simple effects and post hoc tests.
 :::
 ::::
 
@@ -452,7 +481,13 @@ Next: simple effects analysis and post hoc tests.
 
 :::: {.qpage}
 ::: {.qstep}
-**Simple effects analysis** looks at one factor's effect **within each level** of the other. It's the natural follow-up to an interaction, and still informative when there isn't one.
+**Where we are.** The two-way ANOVA told us about each factor on average (the main effects) and whether they combine (the interaction). Now we zoom in.
+
+A **simple effects analysis** looks at one factor's effect **within each level** of the other: "Did the program help **continuing-gen** students? Did it help **first-gen** students?" It's the natural follow-up to an interaction, and still informative when there isn't one.
+
+**Think of it like…** a weather report. "It rained 2 inches across the state" is the main effect. "It rained 4 inches in the north and none in the south" is the simple effects: the same total, broken down by region.
+
+R's **emmeans** package does this. Its name stands for **estimated marginal means**: the group means the model predicts, which you can then compare.
 
 
 
@@ -481,7 +516,7 @@ fg = first-gen:
 :::
 
 ::: {.qstep}
-**Post hoc analysis.** To compare **every** cell with every other, ask emmeans for all pairs with a correction:
+**Post hoc analysis.** Each combination of the two factors (like "CRMHL, first-gen") is called a **cell**. With 2 × 2 = 4 cells, there are 6 pairs. To compare **every** cell with every other, ask emmeans for all pairs, with a correction for running many tests (Chapter 13):
 
 
 
@@ -517,6 +552,9 @@ P value adjustment: holm method for 6 tests
 
 ::: {.qstep}
 **Overall conclusions:** the program raises willingness; family background doesn't clearly matter; and the program's effect is similar for both groups (no interaction).
+:::
+::: {.qnext}
+Next: reading interaction graphs, which often tell the story faster than the numbers.
 :::
 ::::
 
@@ -564,6 +602,9 @@ ggplot(survey, aes(condition, help_intent, colour = fg, group = fg)) +
 
 - **What this means:** close to pattern A: nearly parallel lines, matching the non-significant interaction.
 - **Watch out:** judge interactions with the test, not just the picture; lines that look a little apart can easily be luck.
+:::
+::: {.qnext}
+Last page: a robust check, effect sizes and the write-up.
 :::
 ::::
 

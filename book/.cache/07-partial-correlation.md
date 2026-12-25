@@ -23,7 +23,19 @@ Chapter 5 measured how two variables move together; Chapter 6 predicted one from
 **Does family support go with willingness to seek help, beyond stigma?** By the end of the chapter we'll have the answer, and a second example where controlling changes nothing.
 :::
 
+::: {.qwords}
+**New words on this page**
+
+- **Partial correlation:** The correlation between two variables after removing the overlap that each shares with a third.
+:::
+
 ## Page 1: The theory behind part and partial correlation
+
+::: {.qwords}
+**New words on this page**
+
+- **Semi-partial correlation:** The correlation after removing a third variable from only one of the two variables.
+:::
 
 :::: {.qpage}
 
@@ -73,6 +85,9 @@ Picture each variable's spread as a circle. Where two circles overlap, the varia
 
 - **Partial correlation:** remove stigma from **both** family support and willingness, then correlate what's left. **What this means:** "comparing students with the same stigma, does family support still go with willingness?"
 - **Semi-partial (part) correlation:** remove stigma from family support **only**. **What this means:** "how much of all the differences in willingness does family support explain uniquely?"
+:::
+::: {.qnext}
+A partial correlation removes a third variable's overlap from both variables. Next: computing it in R.
 :::
 ::::
 
@@ -163,11 +178,21 @@ c(partial_r = rp_fw, t = t_p, df = dfp, p = p_p)
 - **What this means:** the plain correlation of 0.12 was significant (p-value = .007), but the partial correlation of 0.06 is **not** (p-value = 0.20).
 - **The answer to our problem:** once you compare students with the same stigma, family support no longer clearly goes with willingness. Much of its link was traveling through stigma.
 :::
+::: {.qnext}
+Here, controlling for a third variable changed the result. Next: what it means when controlling changes nothing.
+:::
 ::::
 
 <details class="check"><summary>A plain correlation is .30, but the partial correlation controlling for Z is .02. What does that suggest?</summary><div>That most of the relationship between X and Y is shared with Z: X and Y move together mainly because both are related to Z.</div></details>
 
 ## Page 3: When controlling changes nothing
+
+::: {.qwords}
+**New words on this page**
+
+- **Mediator:** A variable on the path between cause and outcome (X causes M, M causes Y).
+- **Collider:** A variable caused by both things you're studying; controlling for it creates a fake link.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -230,6 +255,9 @@ help_intent              0.06        1.00
 
 - **Watch out:** each control costs one degree of freedom, and controlling for a variable that's actually caused by X (a mediator) or by both X and Y (a collider) can mislead you (Chapter 24).
 :::
+::: {.qnext}
+Next: a close cousin, the semi-partial correlation, which removes the third variable from only **one** of the two.
+:::
 ::::
 
 <details class="check"><summary>Z is strongly related to X but unrelated to Y. Will controlling for Z change the correlation between X and Y much?</summary><div>Not much in the partial correlation; it changes most when Z relates to both X and Y.</div></details>
@@ -290,6 +318,9 @@ c(R2_change = r2_2 - r2_1, sr_squared = cor(fs_left, pd$help_intent)^2)
 
 - **What this means:** both are 0.0025. Adding family support explains almost nothing beyond stigma.
 - **Why it helps:** it shows that "unique contribution" in regression **is** a semi-partial correlation.
+:::
+::: {.qnext}
+Last page: reporting partial and semi-partial correlations.
 :::
 ::::
 

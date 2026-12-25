@@ -2,7 +2,13 @@
 
 :::: {.qpage}
 ::: {.qstep}
-**Packages:** **afex** (`aov_ez()`, which applies the sphericity correction automatically), **emmeans** (contrasts and follow-ups), **lme4**/**lmerTest** (the multilevel alternative).
+**Where we are.** We know what sphericity is and how to correct for it. Now let's run a whole repeated-measures ANOVA on the CRMHL students' stigma scores at three times: before, after and six months later.
+
+**Packages** (add-on toolkits for R):
+
+- **afex:** runs the ANOVA with `aov_ez()` and applies the sphericity correction automatically;
+- **emmeans:** compares the times afterwards;
+- **lme4**/**lmerTest:** fit the multilevel alternative (end of this page).
 
 ```{r n16_afex, message=FALSE}
 library(afex)
@@ -12,7 +18,7 @@ summary(rm16)$pval.adjustments[, c("GG eps", "HF eps")]
 ```
 
 - **What R gives you:** F with Greenhouse–Geisser-corrected df (`r f(rm16$anova_table$"num Df", 2)` and `r f(rm16$anova_table$"den Df", 1)` instead of 2 and `r 2 * (nrow(w16) - 1)`), and ε ≈ `r f(summary(rm16)$pval.adjustments[1, "GG eps"])`.
-- **What this means:** even after the correction, stigma clearly changed over time (p-value < .001). The **ges** column (generalized η² = `r f(rm16$anova_table$ges, 3)`) is the effect size.
+- **What this means:** even after the correction, stigma clearly changed over time (p-value < .001). The **ges** column (generalized eta squared, an effect size: the share of the spread explained by time, about `r f(rm16$anova_table$ges, 3)`) is the effect size.
 :::
 
 ::: {.qstep}

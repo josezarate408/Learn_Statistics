@@ -25,6 +25,12 @@ Chapter 17 measured the same people repeatedly. Chapter 18 adds groups of differ
 **Did CRMHL students' stigma change differently from control students', and did family background matter?** We'll fit a 2 × 2 × 3 mixed ANOVA.
 :::
 
+::: {.qwords}
+**New words on this page**
+
+- **Mixed design:** A design with at least one between-groups factor and one repeated-measures factor.
+:::
+
 ## Page 1: Mixed designs: entering and exploring the data
 
 :::: {.qpage}
@@ -67,6 +73,9 @@ ggplot(l18, aes(time, stigma, colour = condition, group = condition)) +
 
 - **What this means:** in both background groups, CRMHL stigma drops after the program and stays lower, while control barely moves. The lines aren't parallel: a condition × time interaction is likely.
 :::
+::: {.qnext}
+The graph suggests the groups changed differently. Next: testing that with a mixed ANOVA.
+:::
 ::::
 
 <details class="check"><summary>In a mixed design with condition (between) and time (within), which factor's levels contain different people?</summary><div>Condition: each student is in only one condition, but appears at every time.</div></details>
@@ -96,11 +105,21 @@ Reading from the **top down**:
 - **Background × time:** p-value `r pr18("fg:time")`, and **condition × background:** p-value `r pr18("condition:fg")`. Neither is significant.
 - **Main effects:** condition (p-value `r pr18("condition")`) and time (p-value `r pr18("time")`) are significant, but the interaction tells the fuller story; background (p-value `r pr18("fg")`) isn't.
 :::
+::: {.qnext}
+The key result is the interaction. Next: the same model as a regression, and how to follow it up.
+:::
 ::::
 
 <details class="check"><summary>The condition main effect and the condition × time interaction are both significant. Which do you interpret first?</summary><div>The interaction: it says the condition difference changes over time, so the main effect (averaged over time) doesn't tell the whole story.</div></details>
 
 ## Page 3: Mixed designs as a GLM, and following up
+
+::: {.qwords}
+**New words on this page**
+
+- **Fixed effect:** An effect that is one number for everyone, like the program's average effect.
+- **Random effect:** An effect allowed to differ from group to group (like each school's own starting level); the model estimates how much it varies.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -126,6 +145,9 @@ pairs(emmeans(mx, ~ condition | time), adjust = "holm")
 - **After:** CRMHL stigma about `r f(abs(summary(pairs(emmeans(mx, ~ condition | time)))$estimate[2]))` points lower.
 - **Later:** still about `r f(abs(summary(pairs(emmeans(mx, ~ condition | time)))$estimate[3]))` points lower.
 - **Conclusions:** the program lowered stigma, the effect lasted six months (shrinking a little), and it worked the same for first-generation and continuing-generation students.
+:::
+::: {.qnext}
+Last page: effect sizes, the write-up and a robust check.
 :::
 ::::
 

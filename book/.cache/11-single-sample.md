@@ -149,7 +149,7 @@ First, a baseline fact about our students: they sleep less than the recommended 
 :::
 
 ::: {.qnext}
-Next: narrower intervals, and the t distribution.
+We tested one mean against a benchmark. Next: what makes a confidence interval narrower, and why small samples use the t distribution.
 :::
 ::::
 
@@ -268,7 +268,7 @@ The same logic gives a 95% CI (confidence interval) for the share who sought hel
 :::
 
 ::: {.qnext}
-Next: one proportion against a benchmark.
+We can put an interval around a percentage. Next: testing a percentage against a benchmark.
 :::
 ::::
 

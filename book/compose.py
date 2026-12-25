@@ -1,6 +1,7 @@
 """Compose new chapter sources (src/<id>-<slug>.Rmd) from old chapters (src_v1) and new pages (newpages/)."""
 import re, glob, sys, yaml, os
 from xref import remap_v1, NEXT, QPREV
+from bridges import B as BRIDGES
 from plan import PLAN
 TOC = yaml.safe_load(open('toc.yml'))
 CH = {str(c.get('id') or f"{int(c['n']):02d}"): c for p in TOC['parts'] for c in p['chapters']}
@@ -83,6 +84,25 @@ def chapter_end(cid):
     return (f'\n\n::: {{.qnext}}\n**Next chapter:** Chapter {num} shows how to {NEXT[cid]}.\n\n'
             f'[Go to Chapter {num} →]({n}-{c["slug"]}.html)\n:::\n')
 
+def apply_bridges(body, cid):
+    want = BRIDGES.get(cid, {})
+    if not want: return body
+    parts = re.split(r'(?m)^(?=## )', body)
+    for i, s in enumerate(parts):
+        m = re.match(r'## Page \d+: (.*)', s)
+        if not m or m.group(1).strip() not in want: continue
+        text = want[m.group(1).strip()]
+        if '{.qnext}' in s:
+            idx = [x for x in re.finditer(r'(::: \{\.qnext\}\n)(.*?)(\n:::)', s, re.S)][-1]
+            s = s[:idx.start()] + idx.group(1) + text + idx.group(3) + s[idx.end():]
+        else:
+            blk = '::: {.qnext}\n' + text + '\n:::\n'
+            closes = [x.start() for x in re.finditer(r'(?m)^::::\s*$', s)]
+            if closes: s = s[:closes[-1]] + blk + s[closes[-1]:]
+            else: s = s.rstrip('\n') + '\n\n' + blk + '\n'
+        parts[i] = s
+    return ''.join(parts)
+
 def compose(cid):
     c = CH[cid]; out = []; page = 0; cur = None; first_setup = None
     plan = PLAN[cid]
@@ -119,6 +139,7 @@ def compose(cid):
                     out.append(remap_v1(relabel(sec, o)))
     setup = first_setup if first_setup is not None else 'source("../book/src/_illus.R")'
     body = re.sub(r'::: \{\.qnext\}\nNext chapter:.*?\n:::\n', '', ''.join(out), flags=re.S)
+    body = apply_bridges(body, cid)
     if cid in QPREV:
         body = re.sub(r'(::: \{\.qprev\}\n).*?(\n:::)', lambda m: m.group(1) + QPREV[cid] + m.group(2), body, count=1, flags=re.S)
     txt = f'```{{r setup, include=FALSE}}\n{setup}\n```\n' + strip_assume(body).rstrip() + chapter_end(cid)

@@ -27,7 +27,20 @@ Chapter 5 measured how strongly two variables go together. Chapter 6 turns that 
 **What predicts willingness to seek help?** By the end of the chapter we'll have a tested model with stigma, family support and the program, checked and reported.
 :::
 
+::: {.qwords}
+**New words on this page**
+
+- **Regression:** A model that draws the best line through the data to predict one variable from others.
+:::
+
 ## Page 1: An introduction to regression: some important information about straight lines
+
+::: {.qwords}
+**New words on this page**
+
+- **Intercept:** The predicted outcome when every predictor is 0: where the line starts.
+- **Residual:** A prediction error: a person's actual score minus the score the model predicted.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -52,6 +65,9 @@ Every straight line is described by just **two numbers**:
 
 ::: {.qnote}
 **Remember:** every prediction comes with a **residual**, the miss between the real score and the line. Real data never sit exactly on the line: outcome = b~0~ + b~1~ × predictor + residual.
+:::
+::: {.qnext}
+A line has a starting point (intercept) and a slope. Next: how R picks the **best** line through a cloud of dots.
 :::
 ::::
 
@@ -171,6 +187,12 @@ The slope tells the change. Next: the intercept, and using the line to predict.
 
 ## Page 4: The intercept, and using the model
 
+::: {.qwords}
+**New words on this page**
+
+- **Standard error (SE):** How much an estimate would wobble from sample to sample: its typical error.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
 The **intercept** (6.86) is the predicted willingness when stigma is **0**.
@@ -221,13 +243,21 @@ A student with stigma 2.5 is predicted at 4.88.
 :::
 
 ::: {.qnext}
-Next: assessing the goodness of fit: sums of squares, R and R².
+We can predict a score from the line. Next: how good are those predictions? R² measures how much the line explains.
 :::
 ::::
 
 <details class="check"><summary>Intercept 6.86, slope −0.79. Predict willingness for stigma 3.</summary><div>6.86 − 0.79 × 3 = 4.49.</div></details>
 
 ## Page 5: Assessing the goodness of fit: sums of squares, R and R²
+
+::: {.qwords}
+**New words on this page**
+
+- **F:** The number ANOVA produces: spread between groups ÷ spread within groups. Near 1 = no difference.
+- **Sum of squares (SS):** Total squared distance from a mean: ANOVA's way of measuring how much spread there is to explain.
+- **Adjusted R²:** R² with a penalty for each extra predictor: an estimate of how much the model would explain in the population.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -279,13 +309,20 @@ Stigma alone explains 19% of the differences in willingness; all three predictor
 :::
 
 ::: {.qnext}
-Next: assessing individual predictors, and the general procedure in R.
+We know how well the whole model fits. Next: is each predictor's slope really different from 0?
 :::
 ::::
 
 <details class="check"><summary>Misses from the mean total 45.5 and misses from the line total 25.5. What's R²?</summary><div>(45.5 − 25.5) ÷ 45.5 = 0.44: the line explains 44% of the spread.</div></details>
 
 ## Page 6: Assessing individual predictors, and the general procedure in R
+
+::: {.qwords}
+**New words on this page**
+
+- **Influential case:** One person whose data pull the model's results noticeably; Cook's distance measures how much.
+- **Package:** An add-on toolkit for R, installed once with install.packages() and loaded each session with library().
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -368,11 +405,20 @@ stigma_post -0.9315578 -0.6543582
 
 - **Why it helps:** each extra point of stigma lowers predicted willingness by somewhere between 0.65 and 0.93 points.
 :::
+::: {.qnext}
+One predictor works. Real outcomes have many causes, so next we add more predictors: multiple regression.
+:::
 ::::
 
 <details class="check"><summary>A predictor's slope has a 95% confidence interval from −0.10 to 0.40. Is the predictor significant?</summary><div>No: the interval includes 0, so a slope of zero (no relationship) is believable.</div></details>
 
 ## Page 7: Multiple regression: the basics
+
+::: {.qwords}
+**New words on this page**
+
+- **Reference group:** The group every other group is compared with; its dummy code is 0 everywhere.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -491,6 +537,12 @@ Several predictors. Next: a routine to read every coefficient.
 
 ## Page 8: Reading every coefficient
 
+::: {.qwords}
+**New words on this page**
+
+- **Standardized coefficient (β):** A slope in standard-deviation units, so predictors with different units can be compared.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
 The routine for any coefficient: **1** know the outcome's unit (points of willingness); **2** a number predictor: 1 more point **adds** the coefficient; **3** a group predictor: compare with the reference group; **4** the sign gives the direction.
@@ -517,13 +569,19 @@ Every coefficient reads the same way: 1 more unit adds the coefficient to predic
 :::
 
 ::: {.qnext}
-Next: multiple regression: fit, parsimony and methods.
+Each coefficient is read the same way. Next: how to judge the whole multiple regression, and how to decide which predictors to include.
 :::
 ::::
 
 <details class="check"><summary>The family support coefficient is 0.09. What does 2 more points of family support do?</summary><div>Adds 2 × 0.09 = 0.18 points of predicted willingness.</div></details>
 
 ## Page 9: Multiple regression: fit, parsimony and methods
+
+::: {.qwords}
+**New words on this page**
+
+- **AIC and BIC:** Fit scores that reward good fit but penalize extra complexity; smaller is better.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -548,6 +606,9 @@ Next: multiple regression: fit, parsimony and methods.
 - **Hierarchical (blockwise) entry:** you decide the order from theory, usually known predictors first, then new ones. **Why it helps:** it answers "does X add anything beyond what we already know?" (next page).
 - **Forced entry:** all predictors at once, chosen by theory. A good default.
 - **Stepwise:** the computer adds or drops predictors by p-value or AIC. **Watch out:** it capitalizes on chance and gives models that often don't replicate. Avoid it for testing ideas.
+:::
+::: {.qnext}
+We can build models. Next: how to compare two models, and how to compare predictors measured in different units.
 :::
 ::::
 
@@ -610,6 +671,9 @@ scale(family_support)
 - **What this means:** β for stigma is about −0.43: a 1-SD rise in stigma goes with a 0.43-SD drop in willingness. Family support's β is near 0.
 - **Why it helps:** it puts predictors on one ruler, so you can see which matters most.
 :::
+::: {.qnext}
+We have a model we like. Next: can a few unusual students be driving the results?
+:::
 ::::
 
 <details class="check"><summary>What does anova(model1, model2) test?</summary><div>Whether the predictors added in model 2 explain significantly more of the outcome than model 1 (the change in R²).</div></details>
@@ -670,11 +734,24 @@ c(max_cook = max(cooks.distance(fit2)), mean_leverage = mean(hatvalues(fit2)), m
 - **DFBeta:** how much each **slope** changes without this student (`dfbeta(fit2)`).
 - **What this means:** nobody is pulling the model around.
 :::
+::: {.qnext}
+No single student is pulling the line. Next: checking the assumptions that the p-values rely on.
+:::
 ::::
 
 <details class="check"><summary>A student has a large residual but tiny Cook's distance. Outlier, influential case, both or neither?</summary><div>An outlier (badly predicted) but not influential (removing them wouldn't change the model much).</div></details>
 
 ## Page 12: Testing the model's assumptions, and what to do if they fail
+
+::: {.qwords}
+**New words on this page**
+
+- **Multicollinearity:** When predictors overlap so much that the model can't tell their effects apart.
+- **Homogeneity of variance:** Groups have about the same spread. Also called equal variances or homoscedasticity.
+- **Heteroscedasticity:** The spread of scores (or prediction errors) is uneven: wider for some groups or values than others.
+- **Robust:** Still gives trustworthy answers when an assumption is broken.
+- **VIF:** Variance inflation factor: how much a predictor overlaps with the others (above about 5–10 is a problem).
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -770,11 +847,21 @@ round(apply(boots, 2, quantile, c(0.025, 0.975)), 2)
 
 - **What this means:** the bootstrap intervals almost match `confint(fit2)`, so the usual results are trustworthy here. When assumptions fail, trust the bootstrap intervals instead.
 :::
+::: {.qnext}
+The model is sound for these students. Next: would it work as well for **new** students?
+:::
 ::::
 
 <details class="check"><summary>The Residuals vs Fitted plot fans out from narrow on the left to wide on the right. Which assumption is broken?</summary><div>Equal spread of residuals (homoscedasticity): the spread grows with the predicted values.</div></details>
 
 ## Page 13: Generalization: will the model work on new students?
+
+::: {.qwords}
+**New words on this page**
+
+- **Power:** The chance a study finds an effect that is really there. More people = more power.
+- **Cross-validation:** Testing a model on data it wasn't fitted to, to see how well it predicts new people.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -799,11 +886,20 @@ A model always fits its **own** data better than it fits new data, because it pa
 
 - **What this means:** our 535 students are plenty. A power analysis tailored to the effect size you expect is better still.
 :::
+::: {.qnext}
+So far every predictor was a number. Next: how to put categories, like condition or school type, into a regression.
+:::
 ::::
 
 <details class="check"><summary>Why is R² from your own sample usually too optimistic?</summary><div>The model is fitted to that sample, including its random noise, so it predicts new people less well.</div></details>
 
 ## Page 14: Categorical predictors: dummy coding
+
+::: {.qwords}
+**New words on this page**
+
+- **Dummy variable:** A 0/1 column that lets a category (like control vs CRMHL) go into a regression.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -855,6 +951,9 @@ home_languageVietnamese    0.824
 
 - **What this means:** the intercept (4.81) is the English speakers' mean willingness. Each other row is that group's mean **minus** the English mean; all are small and none is significant.
 - **To test the whole category at once**, use `anova(lm(help_intent ~ home_language, data = dl))`: F = 0.42, p-value = 0.79. Language doesn't predict willingness.
+:::
+::: {.qnext}
+Last page: putting it all together in an APA write-up.
 :::
 ::::
 

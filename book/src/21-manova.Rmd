@@ -60,15 +60,27 @@ round(cor(Y), 2)
 - Outcomes that are very highly correlated (above about .9) add nothing new; outcomes that are unrelated are better analyzed separately.
 - A significant MANOVA says the groups differ somehow; you still need follow-ups to say **how**.
 :::
+::: {.qnext}
+MANOVA tests several outcomes together. Next: how it does that, under the hood.
+:::
 ::::
 
 <details class="check"><summary>Why run one MANOVA instead of three separate ANOVAs on three related outcomes?</summary><div>It controls the overall false-alarm rate and uses the relationships between outcomes, so it can detect differences in their combination.</div></details>
 
 ## Page 2: Theory of MANOVA: matrices and the test statistic
 
+::: {.qwords}
+**New words on this page**
+
+- **Eigenvalue:** How much of the items' shared variation a factor explains; used to decide how many factors to keep.
+- **Variate:** A weighted combination of several variables, like a recipe that mixes outcomes into one score.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
-**Introduction to matrices.** A **matrix** is a grid of numbers handled as one object. A correlation matrix is one example. MANOVA uses **SSCP matrices** (sums of squares and cross-products):
+**A page you can skim.** This page shows what MANOVA does under the hood. You don't need the math to run or report a MANOVA (R does all of it), so focus on the "What this means" lines and the analogies.
+
+**Introduction to matrices.** A **matrix** is a grid of numbers handled as one object, like a small spreadsheet. A correlation matrix is one example. MANOVA uses **SSCP matrices** (sums of squares and cross-products):
 
 - the **diagonal** holds each outcome's sum of squares (its spread), exactly as in ANOVA;
 - the **off-diagonal** cells hold cross-products: how two outcomes vary **together**.
@@ -84,11 +96,13 @@ round(summary(mv)$SS$Residuals, 0)  # E: the error (within-group) SSCP
 ```
 
 - **H** (hypothesis) is the between-group version of SS~M~; **E** (error) is the within-group version of SS~R~.
-- **What this means:** just as F compares SS~M~ with SS~R~, MANOVA compares H with E.
+- **What this means:** just as F compares the spread explained by the groups (SS~M~) with the leftover spread (SS~R~), MANOVA compares H with E. Same signal ÷ noise idea, just with several outcomes at once.
 :::
 
 ::: {.qstep}
 **The principle of the MANOVA test statistic.** You can't divide one matrix by another, so MANOVA uses the matrix equivalent: **HE^−1^**. Its **eigenvalues** summarize how big the group differences are along each underlying dimension (a **variate**: a weighted combination of the outcomes).
+
+**Think of it like…** looking at a crowd from different angles. From one angle the two groups stand clearly apart; from another they're all mixed together. Each eigenvalue says how far apart the groups look from one angle (one variate). A big eigenvalue = an angle where the groups separate well.
 
 ```{r n21_eig}
 Re(eigen(solve(summary(mv)$SS$Residuals) %*% summary(mv)$SS$grp)$values)
@@ -97,11 +111,21 @@ Re(eigen(solve(summary(mv)$SS$Residuals) %*% summary(mv)$SS$grp)$values)
 - **What this means:** one large eigenvalue (`r f(Re(eigen(solve(summary(mv)$SS$Residuals) %*% summary(mv)$SS$grp)$values)[1], 3)`) and two near zero: the groups differ along essentially **one** combination of the outcomes.
 - **Calculating MANOVA by hand** means building H and E from each person's deviations, exactly as above; R does the arithmetic.
 :::
+::: {.qnext}
+Next: the practical side: its assumptions, and which of its four test statistics to report.
+:::
 ::::
 
 <details class="check"><summary>What does the off-diagonal of an SSCP matrix capture?</summary><div>How pairs of outcomes vary together (their cross-products), which ANOVA ignores.</div></details>
 
 ## Page 3: Practical issues: assumptions and choosing a test statistic
+
+::: {.qwords}
+**New words on this page**
+
+- **MANOVA test statistics:** Four ways (Pillai's trace, Wilks' lambda, Hotelling's trace, Roy's root) of summarizing group differences across several outcomes. Pillai's is the most robust.
+- **Discriminant analysis:** Finds the combination of outcomes that best separates the groups; a common follow-up to MANOVA.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -136,6 +160,9 @@ sapply(c("Pillai", "Wilks", "Hotelling-Lawley", "Roy"), function(t) round(summar
 
 1. **Separate ANOVAs** on each outcome (with a correction): simple, but ignores how outcomes combine.
 2. **Discriminant analysis:** finds the combination of outcomes that separates the groups. Usually more informative (page after next).
+:::
+::: {.qnext}
+Next: running MANOVA in R.
 :::
 ::::
 
@@ -178,6 +205,9 @@ summary.aov(mv)
 ```
 
 - **What this means:** each outcome differs across groups on its own too. Apply a correction (for example Bonferroni: .05 ÷ 3) when judging these.
+:::
+::: {.qnext}
+The groups differ on the outcomes together. Last page: discriminant analysis shows **how**.
 :::
 ::::
 

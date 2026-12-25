@@ -2,7 +2,13 @@
 
 :::: {.qpage}
 ::: {.qstep}
-**Simple effects analysis** looks at one factor's effect **within each level** of the other. It's the natural follow-up to an interaction, and still informative when there isn't one.
+**Where we are.** The two-way ANOVA told us about each factor on average (the main effects) and whether they combine (the interaction). Now we zoom in.
+
+A **simple effects analysis** looks at one factor's effect **within each level** of the other: "Did the program help **continuing-gen** students? Did it help **first-gen** students?" It's the natural follow-up to an interaction, and still informative when there isn't one.
+
+**Think of it like…** a weather report. "It rained 2 inches across the state" is the main effect. "It rained 4 inches in the north and none in the south" is the simple effects: the same total, broken down by region.
+
+R's **emmeans** package does this. Its name stands for **estimated marginal means**: the group means the model predicts, which you can then compare.
 
 ```{r n14_simple}
 library(emmeans)
@@ -15,7 +21,7 @@ pairs(emmeans(fit_lm, ~ condition | fg))
 :::
 
 ::: {.qstep}
-**Post hoc analysis.** To compare **every** cell with every other, ask emmeans for all pairs with a correction:
+**Post hoc analysis.** Each combination of the two factors (like "CRMHL, first-gen") is called a **cell**. With 2 × 2 = 4 cells, there are 6 pairs. To compare **every** cell with every other, ask emmeans for all pairs, with a correction for running many tests (Chapter 13):
 
 ```{r n14_posthoc}
 pairs(emmeans(fit_lm, ~ condition * fg), adjust = "holm")

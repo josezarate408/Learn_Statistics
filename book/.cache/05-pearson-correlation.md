@@ -25,6 +25,12 @@ Chapter 4 drew scatterplots. Chapter 5 turns a scatterplot into one number, and 
 **How strongly does stigma go with willingness to seek help?** We'll measure it, test it, put a range on it, and check whether it's the same in CRMHL and control schools.
 :::
 
+::: {.qwords}
+**New words on this page**
+
+- **Correlation:** A number from −1 to +1 for how strongly two measurements move together in a straight line.
+:::
+
 ## Page 1: Looking at relationships
 
 :::: {.qpage}
@@ -57,11 +63,20 @@ The three basic patterns:
 
 - **Why it helps:** the number we build next (the correlation) only makes sense once you've seen which pattern you have, and that it's a straight line rather than a curve.
 :::
+::: {.qnext}
+A scatterplot shows a relationship by eye. Next: how to turn that picture into a number, starting with the covariance.
+:::
 ::::
 
 <details class="check"><summary>A scatterplot's dots rise from bottom left to top right in a tight band. Describe the relationship.</summary><div>Positive (both go up together) and strong (a tight band).</div></details>
 
 ## Page 2: How do we measure relationships? A detour into covariance
+
+::: {.qwords}
+**New words on this page**
+
+- **Covariance:** How much two measurements move up and down together, in their raw units (correlation is its standardized version).
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -104,11 +119,21 @@ $$\text{cov}(x, y) = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{n - 1}$$
 | $\sum$ | add up the cross-products for every student | |
 | $n - 1$ | number of students minus 1 | 534 |
 :::
+::: {.qnext}
+The covariance shows whether two variables move together, but its size depends on their units. Next: standardizing fixes that and gives the correlation, r.
+:::
 ::::
 
 <details class="check"><summary>Why can't you compare a covariance between height in cm and weight in kg with one between height in inches and weight in pounds?</summary><div>Because the covariance depends on the units; the same relationship gives different covariances in different units.</div></details>
 
 ## Page 3: Standardization and the correlation coefficient
+
+::: {.qwords}
+**New words on this page**
+
+- **Coefficient:** A number in a model that tells how much one predictor changes the prediction (b).
+- **Pearson's r:** The usual correlation, for two numeric variables with a straight-line relationship.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -143,11 +168,24 @@ $$r = \frac{\text{cov}(x, y)}{s_x \, s_y}$$
 | $s_x$, $s_y$ | the two standard deviations | 0.715 and 1.295 |
 | $r$ | Pearson's correlation | −0.44 |
 :::
+::: {.qnext}
+r runs from −1 to +1, whatever the units. Next: getting r from R with one line of code.
+:::
 ::::
 
 <details class="check"><summary>Converting willingness from a 1–7 scale to a 1–100 scale changes the covariance. Does it change r?</summary><div>No. Dividing by the standard deviations removes the units, so r stays the same.</div></details>
 
 ## Page 4: Pearson's correlation in R
+
+::: {.qwords}
+**New words on this page**
+
+- **p-value:** How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.
+- **Assumption:** A condition a test needs to be true (like roughly normal data) for its p-value to be trustworthy.
+- **Independence:** Each person's score is not influenced by anyone else's in the data.
+- **t-test:** A test that compares two means (or one mean with a fixed number).
+- **Spearman's correlation:** A correlation computed on ranks, so it handles skewed data, outliers and curved (but steady) relationships.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -269,13 +307,20 @@ Line 6: stigma and willingness are moderately, negatively related: *r* (the corr
 :::
 
 ::: {.qnext}
-Next: is r significant? And its confidence interval.
+We have r for our sample. Next: could a correlation this big be luck? The p-value and confidence interval answer that.
 :::
 ::::
 
 <details class="check"><summary>r = −0.8 between absences and grades. Describe it.</summary><div>A strong negative relationship: students with more absences tend to have lower grades.</div></details>
 
 ## Page 5: Is r significant? And its confidence interval
+
+::: {.qwords}
+**New words on this page**
+
+- **R²:** The share of the outcome's differences that the model explains, from 0 to 1 (0% to 100%).
+- **Degrees of freedom (df):** Roughly, how much independent information a test has, set by the sample size and number of groups.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -326,6 +371,9 @@ sample estimates:
 - **What this means:** the true correlation is very likely between −0.50 and −0.37: clearly negative, and moderate.
 - **Why it helps:** the interval shows how precisely we know *r*. With fewer students it would be much wider.
 :::
+::: {.qnext}
+The correlation is real, not luck. Next: an important warning: real doesn't mean that one variable **causes** the other.
+:::
 ::::
 
 <details class="check"><summary>A study of 20 people finds r = .30, p = .20. Does that show there's no relationship?</summary><div>No. It means the data can't rule out zero; the confidence interval would be wide, including both zero and fairly strong correlations.</div></details>
@@ -350,11 +398,21 @@ Two reasons a correlation can mislead:
 ::: {.qnote}
 **Remember:** say "stigma **is associated with** lower willingness," not "stigma **causes** lower willingness," unless the design supports a causal claim.
 :::
+::: {.qnext}
+Keep cause and correlation apart. Next: the routine for running any correlation analysis in R, step by step.
+:::
 ::::
 
 <details class="check"><summary>Students who sleep more have higher grades (r = .30). Give one third-variable explanation.</summary><div>For example, a calmer home life could lead to both more sleep and better grades.</div></details>
 
 ## Page 7: Data entry and the general procedure in R
+
+::: {.qwords}
+**New words on this page**
+
+- **Kendall's tau:** Another rank-based correlation, better for small samples with many tied scores.
+- **Matrix:** A grid of numbers handled as one object, like a small spreadsheet.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -417,6 +475,9 @@ family_support           1.00
 ::: {.qnote}
 **Missing values:** `cor()` returns NA if any value is missing. Add `use = "complete.obs"` (only students with every score) or `use = "pairwise.complete.obs"` (each pair uses everyone who answered both).
 :::
+::: {.qnext}
+Pearson's r assumes roughly normal data in a straight line. Next: two correlations for ranks and skewed data, Spearman's and Kendall's.
+:::
 ::::
 
 <details class="check"><summary>In a correlation matrix, what do the 1s on the diagonal mean?</summary><div>Each variable correlated with itself, which is always exactly 1.</div></details>
@@ -477,11 +538,20 @@ cor(cd$stigma_post, cd$help_intent, method = "kendall")
 ::: {.qnote}
 **Which one?** Roughly normal numbers, straight-line pattern → **Pearson**. Skewed data, outliers or ranks → **Spearman**. Small samples with lots of ties → **Kendall**.
 :::
+::: {.qnext}
+Rank correlations handle awkward data. Next: another way around shaky assumptions, the bootstrap.
+:::
 ::::
 
 <details class="check"><summary>One student has 20 counselor visits, far above everyone else. Which correlation is least affected by that student?</summary><div>A rank correlation (Spearman or Kendall): the student is simply ranked first, however extreme the value.</div></details>
 
 ## Page 9: Bootstrapping correlations
+
+::: {.qwords}
+**New words on this page**
+
+- **Bootstrap:** Resampling your own data thousands of times to see how much an estimate wobbles, without formulas.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -517,6 +587,9 @@ quantile(boot_r, c(0.025, 0.975))
 
 - **What this means:** the bootstrap interval, −0.51 to −0.36, almost matches the formula's −0.50 to −0.37.
 - **Why it helps:** when the data are skewed or the sample is small, the bootstrap still gives an honest range, and it works for Spearman and Kendall too.
+:::
+::: {.qnext}
+So far both variables were numbers. Next: what to do when one of them is a two-group category.
 :::
 ::::
 
@@ -598,6 +671,9 @@ psych::biserial(cd$stigma_post, willing)   # biserial: corrected
 - **What this means:** −0.32 becomes −0.40, close to the full-scale correlation of −0.44.
 - **Watch out:** better still, don't cut continuous scales in the first place; you lose information and power.
 :::
+::: {.qnext}
+We can now correlate almost anything. Next: how to tell whether two correlations really differ from each other.
+:::
 ::::
 
 <details class="check"><summary>You correlate stigma with gender (girl or boy). Biserial or point-biserial?</summary><div>Point-biserial, because the two categories aren't a cut of an underlying scale.</div></details>
@@ -671,11 +747,20 @@ Test of difference between two correlated  correlations
 - **What this means:** the stigma link (−0.44) and the knowledge link (0.43) are almost equally strong in size, and the test (t = 0.10) finds no difference.
 - **Note:** we compared their **sizes**, so we flipped stigma's sign; the code uses `abs()` and `-r_sk` to do that.
 :::
+::: {.qnext}
+Last page: how big a correlation is (its effect size) and how to write it up in APA style.
+:::
 ::::
 
 <details class="check"><summary>You compare the correlation between sleep and grades in grade 6 students with the same correlation in grade 8 students. Independent or dependent rs?</summary><div>Independent, because the two correlations come from different students.</div></details>
 
 ## Page 12: Effect size, and how to report correlations
+
+::: {.qwords}
+**New words on this page**
+
+- **Effect size:** How big a difference or relationship is, in a form you can compare across studies (like Cohen's d).
+:::
 
 :::: {.qpage}
 ::: {.qstep}

@@ -24,6 +24,12 @@ Chapters 13–16 compared groups of different people. Chapter 17 measures the sa
 **Did CRMHL students' stigma change over time, and did the change last?** We'll analyze stigma before, after and 6 months later for the same students.
 :::
 
+::: {.qwords}
+**New words on this page**
+
+- **Sphericity:** Repeated-measures ANOVA's assumption that the differences between every pair of time points are equally spread.
+:::
+
 ## Page 1: Introduction to repeated-measures designs
 
 :::: {.qpage}
@@ -95,14 +101,29 @@ ggplot(l16, aes(time, stigma, group = 1)) + stat_summary(fun = mean, geom = "lin
 
 - **What this means:** stigma dropped after the program and rose only slightly by the follow-up. (These error bars include differences between students, so they overstate the uncertainty; see Chapter 12.)
 :::
+::: {.qnext}
+Measuring the same students repeatedly gives more power, but needs one extra assumption. Next: that assumption, sphericity.
+:::
 ::::
 
 <details class="check"><summary>30 students are each measured at 4 times. How many rows does the long-format data have?</summary><div>30 × 4 = 120.</div></details>
 
 ## Page 2: The assumption of sphericity
 
+::: {.qwords}
+**New words on this page**
+
+- **Mauchly's test:** A test of sphericity. A small p-value says the assumption is broken.
+- **Greenhouse–Geisser correction:** A fix for broken sphericity that shrinks the degrees of freedom, making the test more cautious.
+- **Huynh–Feldt correction:** A milder fix for broken sphericity than Greenhouse–Geisser.
+- **MANOVA:** Multivariate ANOVA: compares groups on several outcomes at once.
+- **Epsilon (ε):** How badly sphericity is broken, from 1 (not at all) down to its lowest possible value; used to shrink the degrees of freedom.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
+**Where we are.** Repeated-measures ANOVA has one extra assumption that ordinary ANOVA doesn't: **sphericity**. It sounds intimidating, but the idea is simple.
+
 **What is sphericity?** Take every pair of times and work out each student's **difference** (after − before, later − after, later − before). Sphericity means those differences all have about the **same spread** (variance).
 
 
@@ -130,9 +151,9 @@ after_minus_before  later_minus_after later_minus_before
 **How is sphericity measured?**
 
 - **Mauchly's test** tests it (p-value below .05 = violated). **Watch out:** it over-flags in big samples, misses problems in small ones and breaks down with non-normal data, so don't rely on it alone.
-- **Epsilon (ε)** measures **how severe** the violation is. 1 = perfect sphericity; the lowest possible is 1 ÷ (number of conditions − 1), here 0.5.
-  - **Greenhouse–Geisser ε:** the most common estimate; slightly conservative.
-  - **Huynh–Feldt ε:** slightly more liberal.
+- **Epsilon (ε)**, a Greek letter, measures **how severe** the violation is. 1 = perfect sphericity; the lowest possible is 1 ÷ (number of conditions − 1), here 0.5. Think of ε as a "trust score" for the F-test: 1 = trust it fully, 0.5 = trust it much less.
+  - **Greenhouse–Geisser ε:** the most common estimate; slightly **conservative** (cautious: it may correct a bit too much).
+  - **Huynh–Feldt ε:** slightly more **liberal** (less cautious: it may correct a bit too little).
 :::
 
 ::: {.qstep}
@@ -140,9 +161,12 @@ after_minus_before  later_minus_after later_minus_before
 
 **What do you do?**
 
-1. **Correct the degrees of freedom:** multiply both df by ε (Greenhouse–Geisser). R's afex package does this by default. A common guide: use Greenhouse–Geisser when ε is below about .75, Huynh–Feldt when it's above.
+1. **Correct the degrees of freedom:** multiply both df (degrees of freedom, the test's "amount of information") by ε (Greenhouse–Geisser). Fewer degrees of freedom make the test more cautious, which cancels out its overconfidence. R's afex package does this by default. A common guide: use Greenhouse–Geisser when ε is below about .75, Huynh–Feldt when it's above.
 2. **Use a multilevel model** (next pages), which doesn't assume sphericity.
 3. **Use a multivariate test (MANOVA)**, which also doesn't assume it.
+:::
+::: {.qnext}
+We know how to check and correct sphericity. Next: how repeated-measures ANOVA splits the spread.
 :::
 ::::
 
@@ -212,15 +236,32 @@ $$SS_T = SS_B + SS_W, \qquad SS_W = SS_M + SS_R, \qquad F = \frac{SS_M / (k - 1)
 | $k$ | number of conditions or times | 3 |
 | $n$ | number of people | 5 |
 :::
+::: {.qnext}
+Next: running the whole analysis in R.
+:::
 ::::
 
 <details class="check"><summary>Why does removing SS_B make a repeated-measures test more sensitive than a between-groups test?</summary><div>Because differences between people no longer count as noise; only inconsistent changes within people do.</div></details>
 
 ## Page 4: One-way repeated-measures ANOVA in R
 
+::: {.qwords}
+**New words on this page**
+
+- **Non-parametric test:** A test that works with ranks instead of raw scores, so it doesn't need normal data.
+- **Friedman's ANOVA:** A rank-based replacement for repeated-measures ANOVA.
+- **Generalized eta squared:** An effect size for repeated-measures designs that can be compared across different study designs.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
-**Packages:** **afex** (`aov_ez()`, which applies the sphericity correction automatically), **emmeans** (contrasts and follow-ups), **lme4**/**lmerTest** (the multilevel alternative).
+**Where we are.** We know what sphericity is and how to correct for it. Now let's run a whole repeated-measures ANOVA on the CRMHL students' stigma scores at three times: before, after and six months later.
+
+**Packages** (add-on toolkits for R):
+
+- **afex:** runs the ANOVA with `aov_ez()` and applies the sphericity correction automatically;
+- **emmeans:** compares the times afterwards;
+- **lme4**/**lmerTest:** fit the multilevel alternative (end of this page).
 
 
 
@@ -261,7 +302,7 @@ summary(rm16)$pval.adjustments[, c("GG eps", "HF eps")]
 
 
 - **What R gives you:** F with Greenhouse–Geisser-corrected df (1.32 and 349.7 instead of 2 and 530), and ε ≈ 0.66.
-- **What this means:** even after the correction, stigma clearly changed over time (p-value < .001). The **ges** column (generalized η² = 0.049) is the effect size.
+- **What this means:** even after the correction, stigma clearly changed over time (p-value < .001). The **ges** column (generalized eta squared, an effect size: the share of the spread explained by time, about 0.049) is the effect size.
 :::
 
 ::: {.qstep}
@@ -343,6 +384,9 @@ Signif. codes:
 **Reporting a one-way repeated-measures ANOVA:**
 
 > Mauchly's test indicated that sphericity was violated, so degrees of freedom were corrected with Greenhouse–Geisser estimates (ε = .66). CRMHL students' stigma changed over time, *F*(1.32, 349.7) = 61.51, *p* < .001, η²~G~ = .05. Holm-corrected comparisons showed stigma fell from before to after the program and stayed below its starting level six months later.
+:::
+::: {.qnext}
+Last page: designs with two repeated-measures factors.
 :::
 ::::
 

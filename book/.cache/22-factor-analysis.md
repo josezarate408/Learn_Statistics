@@ -26,7 +26,20 @@ Chapter 21 analyzed several outcomes together. Chapter 22 asks how several **ite
 **What does our 12-item mental health attitudes questionnaire really measure, and how reliably?** We'll find its factors and check each subscale's reliability.
 :::
 
+::: {.qwords}
+**New words on this page**
+
+- **Factor analysis:** Finds a few hidden factors that explain why groups of questionnaire items go together.
+:::
+
 ## Page 1: When to use factor analysis, and what factors are
+
+::: {.qwords}
+**New words on this page**
+
+- **Maximum likelihood:** A way of fitting a model by finding the numbers that make the observed data most likely.
+- **Communality:** The share of an item's variation explained by all the factors together.
+:::
 
 :::: {.qpage}
 
@@ -55,11 +68,23 @@ item = loading~1~ × factor~1~ + loading~2~ × factor~2~ + … + unique error
 ::: {.qstep}
 **Communality** is the share of an item's spread explained by the factors together; the rest is unique to that item. **Choosing a method:** maximum likelihood (`fm = "ml"`) gives fit statistics and suits roughly normal items; principal axis (`fm = "pa"`) is sturdier when items are skewed.
 :::
+::: {.qnext}
+Factors are hidden ideas behind groups of items. Next: the main choices you make when running a factor analysis.
+:::
 ::::
 
 <details class="check"><summary>An item has loadings of .72 on factor 1 and .05 on factor 2. Which factor does it belong to?</summary><div>Factor 1.</div></details>
 
 ## Page 2: Factor analysis vs PCA, extraction and rotation
+
+::: {.qwords}
+**New words on this page**
+
+- **Scree plot:** A graph of eigenvalues; keep the factors before the curve flattens (the 'elbow').
+- **Rotation:** Turning the factor solution so each item loads clearly on one factor, making it easier to name.
+- **PCA:** Principal components analysis: squeezes many items into a few summary scores; a cousin of factor analysis.
+- **Parallel analysis:** Decides how many factors to keep by comparing your eigenvalues with those from random data.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -67,7 +92,7 @@ item = loading~1~ × factor~1~ + loading~2~ × factor~2~ + … + unique error
 
 - **Factor analysis** assumes hidden factors **cause** the items, and separates shared spread from each item's unique spread. Use it to understand constructs.
 - **PCA** simply repackages **all** the spread into a few components, with no model of hidden causes. Use it to reduce data.
-- **Theory behind PCA:** it finds the combination of items with the most variance (the first component), then the next combination uncorrelated with it, and so on. The variance of each component is its **eigenvalue**.
+- **Theory behind PCA:** it finds the combination of items with the most variance (the first component), then the next combination uncorrelated with it, and so on. The variance of each component is its **eigenvalue**: how much of the items' shared story that one component tells. An eigenvalue of 3 means the factor carries as much information as 3 items' worth.
 - In practice they often give similar answers; for questionnaires, factor analysis is the usual choice.
 :::
 
@@ -96,8 +121,13 @@ ggplot(data.frame(k = 1:12, ev = ev), aes(k, ev)) + geom_line(colour = blue) + g
 ::: {.qstep}
 **Improving interpretation: factor rotation.** Unrotated factors are hard to read because most items load on the first one. Rotation turns the axes so each item loads strongly on **one** factor.
 
+**Think of it like…** turning a photo until the people in it line up neatly in rows. Nothing about the people changes; you're just looking from a better angle, so it's easy to see who belongs with whom.
+
 - **Orthogonal rotation** (varimax): keeps factors uncorrelated.
 - **Oblique rotation** (oblimin, promax): lets factors **correlate**. In psychology, constructs like stigma and openness usually do correlate, so oblique is usually more realistic.
+:::
+::: {.qnext}
+Next: our example questionnaire, and checks that its data suit factor analysis.
 :::
 ::::
 
@@ -147,11 +177,21 @@ cortest.bartlett(cor(att), n = nrow(att))$p.value
 ::: {.qstep}
 **The distribution of data.** Look at each item's histogram (Chapter 10). With 5-point items that are roughly symmetric, maximum likelihood is fine; with very skewed items, use principal axis factoring or a polychoric correlation matrix (`fa(..., cor = "poly")`).
 :::
+::: {.qnext}
+The data are suitable. Next: running the factor analysis and naming the factors.
+:::
 ::::
 
 <details class="check"><summary>KMO = .45. What should you conclude?</summary><div>The items don't share enough variance for factor analysis to be useful; reconsider the item set.</div></details>
 
 ## Page 4: Running the factor analysis in R
+
+::: {.qwords}
+**New words on this page**
+
+- **Factor loading:** How strongly an item relates to a factor, like a correlation (above about .40 = belongs).
+- **Reverse-keyed item:** An item worded the opposite way, whose scores must be flipped before adding items up.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -275,6 +315,9 @@ head(round(efa$scores, 2), 3)
 
 - **Watch out:** many researchers simply average each subscale's items instead (after reversing reversed items); that's simpler and usually correlates almost perfectly with factor scores.
 :::
+::: {.qnext}
+Next: how to write up a factor analysis.
+:::
 ::::
 
 <details class="check"><summary>An item loads −.45 on a factor whose other items load +.6 to +.7. What's the most likely reason?</summary><div>The item is worded in the opposite direction (reverse-keyed), so it needs reversing before scoring.</div></details>
@@ -286,6 +329,9 @@ head(round(efa$scores, 2), 3)
 Report the decisions **and** the results: method, rotation, how you chose the number of factors, the suitability checks, the loadings (usually in a table) and the variance explained.
 
 > An exploratory factor analysis (maximum likelihood, oblimin rotation) was conducted on the 12 attitude items. Sampling adequacy was acceptable (KMO = .77) and Bartlett's test was significant, χ²(66) = 1242, *p* < .001. Parallel analysis and the scree plot supported three factors, which together explained 37% of the variance. All items loaded above .40 on their intended factor (Stigma, Openness to help and Peer support) with no cross-loadings above .30. The factors were modestly correlated (|*r*| = .15 to .30).
+:::
+::: {.qnext}
+We know which items belong together. Last page: are the items in each group consistent enough to add up into one score?
 :::
 ::::
 

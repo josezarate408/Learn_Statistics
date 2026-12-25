@@ -22,6 +22,13 @@ Chapter 13 compared group means. Chapter 14 compares them after accounting for a
 **Did the program lower stigma, comparing students who started at the same level?** We'll adjust for stigma before the program.
 :::
 
+::: {.qwords}
+**New words on this page**
+
+- **Covariate:** An extra measured variable you account for so the group comparison is fairer, like starting stigma.
+- **ANCOVA:** ANOVA plus a covariate: compares groups after adjusting for a variable measured beforehand.
+:::
+
 ## Page 1: What is ANCOVA?
 
 :::: {.qpage}
@@ -46,11 +53,21 @@ ANCOVA adds a **covariate** to an ANOVA. It does two jobs:
 - **What this means:** students who started higher ended higher (both lines rise). The CRMHL line sits **below** the control line all the way along: at **any** starting level, CRMHL students ended lower. The vertical gap between the lines is the **adjusted** program effect.
 - **ANCOVA as a GLM:** it's just a regression, stigma after = b~0~ + b~1~ × stigma before + b~2~ × CRMHL.
 :::
+::: {.qnext}
+ANCOVA compares groups after accounting for a covariate. Next: the conditions it needs to give a fair answer.
+:::
 ::::
 
 <details class="check"><summary>What two jobs does a covariate do in ANCOVA?</summary><div>It reduces error (noise) and adjusts the group comparison for differences on the covariate.</div></details>
 
 ## Page 2: Assumptions and issues in ANCOVA
+
+::: {.qwords}
+**New words on this page**
+
+- **Homogeneity of regression slopes:** ANCOVA's assumption that the covariate relates to the outcome the same way in every group.
+- **Interaction:** When the effect of one factor depends on another, like a program that helps one group more than another.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -119,11 +136,22 @@ Signif. codes:
 - **What this means:** the `stigma_pre:condition` interaction is not significant (p-value = .92): the slopes are parallel.
 - **Why it matters:** if the slopes differed, the program effect would depend on the starting level, and one adjusted difference couldn't describe it.
 :::
+::: {.qnext}
+Our data meet them. Next: fitting the ANCOVA in R and reading the adjusted means.
+:::
 ::::
 
 <details class="check"><summary>The slope of the covariate differs a lot between groups. What does that mean for ANCOVA?</summary><div>The homogeneity of regression slopes assumption is broken: the group difference depends on the covariate's value, so a single adjusted effect is misleading.</div></details>
 
 ## Page 3: ANCOVA in R: fitting and interpreting the model
+
+::: {.qwords}
+**New words on this page**
+
+- **Adjusted mean:** A group's mean after accounting for the covariate, as if all groups had started at the same level.
+- **Type III sums of squares:** A way of splitting the spread that tests each effect after all the others; the usual choice when groups are unequal in size.
+- **Contrast coding:** How R turns a category into numbers for a model; sum-to-zero coding is needed for Type III tests.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -189,6 +217,9 @@ Confidence level used: 0.95
 
 - **What this means:** adjusted means of 2.84 (control) and 2.46 (CRMHL): an adjusted program effect of about −0.38 points.
 - **Compared with no covariate:** the simple t-test gives the same direction, but the ANCOVA's standard error is smaller, so the estimate is more **precise**.
+:::
+::: {.qnext}
+The adjusted groups differ. Next: as with ANOVA, finding **which** groups differ: contrasts and post hoc tests.
 :::
 ::::
 
@@ -299,11 +330,20 @@ plot(emmeans(anc4, ~ grp)) + labs(x = "Adjusted mean stigma after", y = NULL)
 :::
 
 
+::: {.qnext}
+Last page: a robust check, the effect size, and the write-up.
+:::
 ::::
 
 <details class="check"><summary>In ANCOVA, are post hoc tests run on the raw group means or the adjusted means?</summary><div>On the adjusted means.</div></details>
 
 ## Page 5: Robust ANCOVA, effect sizes and reporting
+
+::: {.qwords}
+**New words on this page**
+
+- **Partial eta squared:** Eta squared for one effect, leaving out the spread explained by the other effects.
+:::
 
 :::: {.qpage}
 ::: {.qstep}

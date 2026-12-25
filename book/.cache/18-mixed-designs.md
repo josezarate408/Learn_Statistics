@@ -23,6 +23,12 @@ Chapter 17 measured the same people repeatedly. Chapter 18 adds groups of differ
 **Did CRMHL students' stigma change differently from control students', and did family background matter?** We'll fit a 2 × 2 × 3 mixed ANOVA.
 :::
 
+::: {.qwords}
+**New words on this page**
+
+- **Mixed design:** A design with at least one between-groups factor and one repeated-measures factor.
+:::
+
 ## Page 1: Mixed designs: entering and exploring the data
 
 :::: {.qpage}
@@ -80,6 +86,9 @@ ggplot(l18, aes(time, stigma, colour = condition, group = condition)) +
 
 
 - **What this means:** in both background groups, CRMHL stigma drops after the program and stays lower, while control barely moves. The lines aren't parallel: a condition × time interaction is likely.
+:::
+::: {.qnext}
+The graph suggests the groups changed differently. Next: testing that with a mixed ANOVA.
 :::
 ::::
 
@@ -140,11 +149,21 @@ Reading from the **top down**:
 - **Background × time:** p-value = .085, and **condition × background:** p-value = .270. Neither is significant.
 - **Main effects:** condition (p-value < .001) and time (p-value < .001) are significant, but the interaction tells the fuller story; background (p-value = .417) isn't.
 :::
+::: {.qnext}
+The key result is the interaction. Next: the same model as a regression, and how to follow it up.
+:::
 ::::
 
 <details class="check"><summary>The condition main effect and the condition × time interaction are both significant. Which do you interpret first?</summary><div>The interaction: it says the condition difference changes over time, so the main effect (averaged over time) doesn't tell the whole story.</div></details>
 
 ## Page 3: Mixed designs as a GLM, and following up
+
+::: {.qwords}
+**New words on this page**
+
+- **Fixed effect:** An effect that is one number for everyone, like the program's average effect.
+- **Random effect:** An effect allowed to differ from group to group (like each school's own starting level); the model estimates how much it varies.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -221,6 +240,9 @@ Results are averaged over the levels of: fg
 - **After:** CRMHL stigma about 0.42 points lower.
 - **Later:** still about 0.32 points lower.
 - **Conclusions:** the program lowered stigma, the effect lasted six months (shrinking a little), and it worked the same for first-generation and continuing-generation students.
+:::
+::: {.qnext}
+Last page: effect sizes, the write-up and a robust check.
 :::
 ::::
 

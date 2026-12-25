@@ -147,6 +147,13 @@ Chance and odds are two views. Next: why R adds a third, log odds.
 
 ## Page 3: Three ways to say the same thing
 
+::: {.qwords}
+**New words on this page**
+
+- **Odds ratio (OR):** What the odds get multiplied by: above 1 = more likely, below 1 = less likely.
+- **Log odds:** The natural log of the odds: the scale on which logistic regression draws a straight line.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
 Take Jay: a control student with stigma 3. The model gives him a 24% <span class="k-chance">chance</span> of seeking help, which is <span class="k-odds">odds</span> of 0.31. R takes one more step: the <span class="k-log">log of the odds</span>, ln(0.31) = **−1.16**. Three scales, one student:
@@ -434,13 +441,20 @@ Each extra point of baseline stigma lowers the odds by about 26%.
 :::
 
 ::: {.qnext}
-Next: assessing the model: log-likelihood, deviance, R² and information criteria.
+We can read one coefficient. Next: how to judge the whole logistic model, since R² works differently here.
 :::
 ::::
 
 <details class="check"><summary>The stigma odds ratio is 0.74. What happens to the odds for 1 point more stigma? For 2 points more?</summary><div>1 point: odds × 0.74 (26% lower). 2 points: multiply twice, 0.74 × 0.74 = 0.55 (45% lower), not 52%.</div></details>
 
 ## Page 5: Assessing the model: log-likelihood, deviance, R² and information criteria
+
+::: {.qwords}
+**New words on this page**
+
+- **Log-likelihood / deviance:** Measures of how badly a model fits; smaller deviance = better fit.
+- **Likelihood-ratio test:** A test comparing a simpler and a bigger model: does the extra part improve the fit by more than chance?
+:::
 
 :::: {.qpage}
 
@@ -508,6 +522,9 @@ round(r2s(fit), 3)
 ::: {.qstep}
 **Information criteria.** **AIC** and **BIC** penalize extra predictors; smaller is better, and only differences between models on the same data matter. Model with condition only: AIC = 695.4; full model: AIC = 692.5. **What this means:** AIC prefers the full model; BIC, which penalizes extra predictors more, slightly prefers the simpler one (704.1 vs 709.9).
 :::
+::: {.qnext}
+The model fits better than nothing. Next: testing each predictor, and the ways to choose predictors.
+:::
 ::::
 
 <details class="check"><summary>Model A has deviance 640 and model B (one extra predictor) has deviance 630. How do you test whether B is better?</summary><div>A likelihood-ratio test: the drop of 10 is compared with a χ² distribution with 1 df (p < .01).</div></details>
@@ -546,6 +563,9 @@ family_support    0.097      0.132   0.735    0.462
 - **Forced entry:** all predictors at once, chosen by theory. A good default.
 - **Hierarchical:** add predictors in blocks by theory (condition first, then stigma and family support), comparing models with likelihood-ratio tests.
 - **Stepwise:** let the computer choose by AIC. **Watch out:** it capitalizes on chance; avoid it for testing ideas.
+:::
+::: {.qnext}
+Next: a worked example with two models, one with condition and one adding stigma.
 :::
 ::::
 
@@ -617,6 +637,9 @@ family_support 1.10  0.85   1.43
 
 - **What this means:** holding the other predictors constant, CRMHL raises the odds by about 90%, each extra point of starting stigma lowers them by about 26%, and family support makes no clear difference (its interval includes 1).
 - **Did model 2 help?** Yes: the likelihood-ratio test showed a significant improvement (χ²(2) = 6.91, p-value = .032).
+:::
+::: {.qnext}
+Next: turning those coefficients into chances you can tell people, comparing the two groups.
 :::
 ::::
 
@@ -731,7 +754,7 @@ The CRMHL and stigma odds ratios have CIs that miss 1; family support's doesn't.
 :::
 
 ::: {.qnext}
-Next: assumptions and things that can go wrong.
+The effects are real. Next: the assumptions and pitfalls of logistic regression.
 :::
 ::::
 
@@ -817,6 +840,9 @@ x               51.1    96598.2       0        1
 
 - **What this means:** an absurd coefficient with an enormous SE. The fix: Firth's penalized logistic regression (the logistf package) or a simpler model.
 :::
+::: {.qnext}
+Next: checking individual students who don't fit, and the effect size.
+:::
 ::::
 
 <details class="check"><summary>A logistic model gives b = 45 with SE = 90,000. What's the likely problem?</summary><div>Complete (or quasi-complete) separation: the predictor perfectly splits the outcome.</div></details>
@@ -854,6 +880,9 @@ c(over2 = mean(abs(rstandard(fit)) > 2), max_cook = max(cooks.distance(fit)),
 
 ::: {.qstep}
 **Calculating the effect size.** The **odds ratio** is the usual effect size for each predictor (with its CI); for the whole model, report a pseudo-R² (Nagelkerke = 0.05) and, for classification, the AUC (next page).
+:::
+::: {.qnext}
+Next: using predicted chances to make yes/no decisions, and measuring how good those decisions are.
 :::
 ::::
 
@@ -905,7 +934,7 @@ Compare the flags with what really happened. There are four outcomes:
 :::
 
 ::: {.qnext}
-Next: how to report logistic regression.
+Next: how to report logistic regression in APA style.
 :::
 ::::
 
@@ -928,6 +957,9 @@ Report the model comparison, the fit and each predictor's odds ratio:
 | CRMHL | 0.64 (0.19) | 1.90 | [1.32, 2.74] | .001 |
 | Stigma before | −0.30 (0.13) | 0.74 | [0.58, 0.96] | .021 |
 | Family support | 0.10 (0.13) | 1.10 | [0.85, 1.43] | .46 |
+:::
+::: {.qnext}
+Last page: outcomes with more than two categories.
 :::
 ::::
 

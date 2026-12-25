@@ -68,6 +68,9 @@ CRMHL   continuing-gen   49   53
 ::: {.qnote}
 **The rule:** interpret from the **top down**. Start with the highest-order interaction; if it's significant, the effects below it can't be read on their own.
 :::
+::: {.qnext}
+Three factors mean seven effects to test. Next: fitting the three-way ANOVA in R.
+:::
 ::::
 
 <details class="check"><summary>A 3 × 2 × 2 design has how many cells?</summary><div>12.</div></details>
@@ -120,6 +123,9 @@ Reading the table **from the bottom up**:
 - **Main effects:** condition is clearly significant (p-value < .001); background is borderline (p-value = .051); gender doesn't matter (p-value = .38).
 - **Overall:** the program raises willingness, and there's no solid evidence that its effect depends on background or gender.
 :::
+::: {.qnext}
+Next: what a three-way interaction would look like, if we had one.
+:::
 ::::
 
 <details class="check"><summary>Why should you look at the three-way interaction before the main effects?</summary><div>If it's significant, the main effects and two-way interactions change depending on the other factors, so they can't be interpreted on their own.</div></details>
@@ -153,11 +159,20 @@ ggplot(g3, aes(condition, help_intent, colour = fg, group = fg)) +
 - **What this means:** the condition × background interaction **flips** between boys and girls. That's the shape of a three-way interaction.
 - **Watch out:** the test said p-value = .076, so this pattern isn't reliable. With 8 cell means, some patterns appear by chance. Don't build a story on it without a new study to confirm it.
 :::
+::: {.qnext}
+A three-way interaction is an interaction that changes across a third factor. Next: how to unpack one.
+:::
 ::::
 
 <details class="check"><summary>The A × B interaction plot looks the same for every level of C. Is there a three-way interaction?</summary><div>No. A three-way interaction means the A × B pattern changes across levels of C.</div></details>
 
 ## Page 4: Following up: simple interactions and simple effects
+
+::: {.qwords}
+**New words on this page**
+
+- **Multiple comparisons:** Running many tests at once, which raises the chance that at least one is a false alarm.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -223,6 +238,9 @@ fg = first-gen, gender = girl:
 - **Step 1, what this means:** within each gender, the condition × background test shows whether the program's effect depends on background for that gender.
 - **Step 2, what this means:** the program effect in each of the four background–gender groups. It's largest for continuing-gen boys and first-gen girls, smallest for first-gen boys.
 - **Watch out:** these are 4 extra tests, so adjust for multiple comparisons, and remember the overall three-way interaction wasn't significant: treat this as exploration, not proof.
+:::
+::: {.qnext}
+Last page: effect sizes, how many people a three-factor study needs, and the write-up.
 :::
 ::::
 
