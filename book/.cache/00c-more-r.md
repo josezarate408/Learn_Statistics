@@ -13,20 +13,36 @@ Chapter 0.2 taught single commands. Now we build real projects with whole data f
 **In CRMHL schools, which grade sleeps the most?** Answering it takes the full toolkit: a script, a project, a data file, a data frame and dplyr.
 :::
 
-::: {.qdata}
-**The data in this chapter**
+::: {.qstudy}
+**The study**
 
-We use `survey`, our school mental-health survey (the file `school_survey.csv`): **600 students** from **20 middle schools**, one row per student and one column per variable. Half the schools taught the CRMHL program and half didn't (control). This chapter uses these columns:
+A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
-- `student_id`: each student's ID code. *Values:* ID001 to ID600
-- `school_id`: which school the student attends (20 schools, 30 students each). *Values:* S01 to S20
-- `condition`: which program the student's school got. *Values:* "control" or "CRMHL"
-- `grade`: the student's grade. *Values:* 6, 7 or 8
-- `stigma_pre`: stigma about mental health, before the program. *Values:* 1 to 5 (higher = more stigma)
-- `stigma_post`: stigma after the program (the average of stig1 to stig4). *Values:* 1 to 5 (higher = more stigma)
-- `sleep_hrs`: hours of sleep on a school night. *Values:* hours, e.g. 7.5
+**This chapter's question:** How do we pick out, sort and summarize just the parts of the survey we need?
 
-A few answers are missing (shown as `NA` in R), mostly from students who left before the end of the year.
+**The variables we'll use:**
+
+- `condition`: which program the student's school got. *Coded:* "control" or "CRMHL"
+- `grade`: the student's grade. *Coded:* 6, 7 or 8
+- `sleep_hrs`: hours of sleep on a school night. *Coded:* hours, e.g. 7.5
+- `help_intent`: willingness to seek help if struggling. *Coded:* 1 to 7 (higher = more willing)
+
+**The raw data** (8 of the 600 students, 4 from control schools and 4 from CRMHL schools; `NA` means the student skipped that question):
+
+
+
+|student_id |condition | grade| sleep_hrs| help_intent|
+|:----------|:---------|-----:|---------:|-----------:|
+|ID001      |control   |     6|       6.4|           4|
+|ID002      |control   |     8|       8.5|           5|
+|ID003      |control   |     8|      10.0|          NA|
+|ID004      |control   |     7|       8.9|           4|
+|ID061      |CRMHL     |     7|       8.8|           5|
+|ID062      |CRMHL     |     8|       7.1|           5|
+|ID063      |CRMHL     |     8|       6.5|           3|
+|ID064      |CRMHL     |     8|       8.2|           7|
+
+
 :::
 
 ## Page 1: Scripts: write it down

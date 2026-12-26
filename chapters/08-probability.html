@@ -24,13 +24,77 @@
 <div class="qproblem">
 <p>Pick one student at random from our survey. <strong>How likely is it that they sought help, and how does that chance change once we know more about them?</strong> Each page adds one probability tool.</p>
 </div>
-<div class="qdata">
-<p><strong>The data in this chapter</strong></p>
-<p>We use <code>survey</code>, our school mental-health survey (the file <code>school_survey.csv</code>): <strong>600 students</strong> from <strong>20 middle schools</strong>, one row per student and one column per <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variable</span>. Half the schools taught the CRMHL program and half didn’t (control). This chapter uses these columns:</p>
+<div class="qstudy">
+<p><strong>The study</strong></p>
+<p>A school district wanted to know whether a <strong>culturally relevant mental health literacy program (CRMHL)</strong> helps middle-school students. Twenty middle schools were <strong>randomly assigned</strong> by coin flip: 10 schools taught the CRMHL program during the school year, and 10 <strong>control</strong> schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. <strong>600 students</strong> in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to <strong>whole schools</strong>, not to individual students.</p>
+<p><strong>This chapter’s question:</strong> If we pick a student at random, how likely are different <span class="gl" tabindex="0" role="button" data-t="Outcome" data-d="The variable you are trying to predict or explain (also called the dependent variable).">outcomes</span>, such as that they sought help?</p>
+<p><strong>The variables we’ll use:</strong></p>
 <ul>
-<li><code>condition</code>: which program the student’s school got. <em>Values:</em> “control” or “CRMHL”</li>
-<li><code>sought_help</code>: whether the student actually went for help. <em>Values:</em> 0 = no, 1 = yes</li>
+<li><code>condition</code>: which program the student’s school got. <em>Coded:</em> “control” or “CRMHL”</li>
+<li><code>gender</code>: the student’s gender. <em>Coded:</em> girl, boy, nonbinary</li>
+<li><code>sought_help</code>: whether the student actually went for help. <em>Coded:</em> 0 = no, 1 = yes</li>
 </ul>
+<p><strong>The raw data</strong> (8 of the 600 students, 4 from control schools and 4 from CRMHL schools; <code>NA</code> means the student skipped that question):</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">student_id</th>
+<th style="text-align: left;">condition</th>
+<th style="text-align: left;">gender</th>
+<th style="text-align: right;">sought_help</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">ID001</td>
+<td style="text-align: left;">control</td>
+<td style="text-align: left;">girl</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID002</td>
+<td style="text-align: left;">control</td>
+<td style="text-align: left;">girl</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ID003</td>
+<td style="text-align: left;">control</td>
+<td style="text-align: left;">boy</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID004</td>
+<td style="text-align: left;">control</td>
+<td style="text-align: left;">girl</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ID061</td>
+<td style="text-align: left;">CRMHL</td>
+<td style="text-align: left;">boy</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID062</td>
+<td style="text-align: left;">CRMHL</td>
+<td style="text-align: left;">girl</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ID063</td>
+<td style="text-align: left;">CRMHL</td>
+<td style="text-align: left;">girl</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID064</td>
+<td style="text-align: left;">CRMHL</td>
+<td style="text-align: left;">boy</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
 </div>
 <h2 id="page-1-what-is-a-probability"><span class="secno">8.1</span> What is a probability?<a class="hlink" href="#page-1-what-is-a-probability" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
@@ -384,7 +448,7 @@ The <span class="gl" tabindex="0" role="button" data-t="Chi-square (χ²)" data-
 <li><strong>Conditional probability</strong> <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose">)</span></span></span></span> restricts attention to cases where B is true. <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mrel"><span class="mord vbox"><span class="thinbox"><span class="rlap"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="inner"><span class="mord"><span class="mrel"></span></span></span><span class="fix"></span></span></span></span></span><span class="mrel">=</span></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">A</span><span class="mclose">)</span></span></span></span>.</li>
 <li><strong>Bayes’ theorem</strong> reverses a conditional probability. When a condition is rare, most positive screens are false alarms. Count through 1,000 people to see it.</li>
 <li>Distributions: <strong>binomial</strong> (successes in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> tries), <strong>Poisson</strong> (events per interval), <strong>normal</strong> (bell curve; sums of many small influences).</li>
-<li>For continuous variables, probabilities are <strong>areas</strong>: use <code>pnorm()</code> and <code>qnorm()</code>, not <code>dnorm()</code>.</li>
+<li>For continuous <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variables</span>, probabilities are <strong>areas</strong>: use <code>pnorm()</code> and <code>qnorm()</code>, not <code>dnorm()</code>.</li>
 <li><strong>68–95–99.7</strong> for bell-shaped data; <strong>Chebyshev</strong> gives a minimum for any shape. Check normality with <span class="gl" tabindex="0" role="button" data-t="Histogram" data-d="A bar graph showing how many values fall in each range.">histograms</span> and <span class="gl" tabindex="0" role="button" data-t="Q-Q plot" data-d="A graph comparing your data with a perfect bell curve: dots on the line = normal.">Q-Q plots</span>.</li>
 <li>The <strong>t</strong>, <strong>chi-square</strong> and <strong>F</strong> distributions will power the tests in later chapters.</li>
 </ul>
@@ -398,5 +462,6 @@ The <span class="gl" tabindex="0" role="button" data-t="Chi-square (χ²)" data-
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
+<script src="../assets/cast.js" defer></script>
 <script src="../assets/book.js" defer></script>
 </body></html>

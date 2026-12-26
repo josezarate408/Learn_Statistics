@@ -35,24 +35,38 @@ Chapter 12 compared two groups' averages, and Chapter 13 handled categories. Now
 **Does willingness to seek help differ across four groups: control or CRMHL, crossed with first-generation or continuing-generation?** ANOVA answers it with one test.
 :::
 
-::: {.qdata}
-**The data in this chapter**
+::: {.qstudy}
+**The study**
 
-We use `survey`, our school mental-health survey (the file `school_survey.csv`): **600 students** from **20 middle schools**, one row per student and one column per variable. Half the schools taught the CRMHL program and half didn't (control). This chapter uses these columns:
+A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
-- `condition`: which program the student's school got. *Values:* "control" or "CRMHL"
-- `grade`: the student's grade. *Values:* 6, 7 or 8
-- `stigma_post`: stigma after the program (the average of stig1 to stig4). *Values:* 1 to 5 (higher = more stigma)
-- `help_intent`: willingness to seek help if struggling. *Values:* 1 to 7 (higher = more willing)
+**This chapter's question:** Does willingness to seek help differ across four groups of students: control or CRMHL, each split into continuing- and first-generation students?
 
-A few answers are missing (shown as `NA` in R), mostly from students who left before the end of the year.
+**The variables we'll use:**
 
-**Sample, not population.** These 600 students are a **sample**: the students we actually measured. The **population** is everyone we care about: all middle-school students like them. We can't survey them all, so every p-value and confidence interval in this chapter uses the sample to make an educated guess about the population.
+- `condition`: which program the student's school got. *Coded:* "control" or "CRMHL"
+- `first_gen`: whether the student is first-generation (parents did not go to college). *Coded:* TRUE or FALSE
+- `help_intent`: willingness to seek help if struggling. *Coded:* 1 to 7 (higher = more willing)
+
+**The raw data** (8 of the 600 students, 4 from control schools and 4 from CRMHL schools; `NA` means the student skipped that question):
+
+
+
+|student_id |condition |first_gen | help_intent|
+|:----------|:---------|:---------|-----------:|
+|ID001      |control   |TRUE      |           4|
+|ID002      |control   |FALSE     |           5|
+|ID003      |control   |FALSE     |          NA|
+|ID004      |control   |TRUE      |           4|
+|ID061      |CRMHL     |TRUE      |           5|
+|ID062      |CRMHL     |TRUE      |           5|
+|ID063      |CRMHL     |FALSE     |           3|
+|ID064      |CRMHL     |FALSE     |           7|
+
+
 :::
 
 ::: {.qroad}
-**This chapter's question:** Does willingness to seek help differ across four groups of students: control or CRMHL, each split into continuing- and first-generation students?
-
 **The steps in this chapter.** Here's the order you'll work in for one-way ANOVA:
 
 1. **Name your variables:** `help_intent` (numeric outcome); `group` (four separate groups). *(Page 1)*

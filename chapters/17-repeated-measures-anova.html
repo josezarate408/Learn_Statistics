@@ -24,24 +24,89 @@
 <div class="qproblem">
 <p><strong>Did CRMHL students’ stigma change over time, and did the change last?</strong> We’ll analyze stigma before, after and 6 months later for the same students.</p>
 </div>
-<div class="qdata">
-<p><strong>The data in this chapter</strong></p>
-<p>We use <code>survey</code>, our school mental-health survey (the file <code>school_survey.csv</code>): <strong>600 students</strong> from <strong>20 middle schools</strong>, one row per student and one column per <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variable</span>. Half the schools taught the CRMHL program and half didn’t (control). This chapter uses these columns:</p>
+<div class="qstudy">
+<p><strong>The study</strong></p>
+<p>A school district wanted to know whether a <strong>culturally relevant mental health literacy program (CRMHL)</strong> helps middle-school students. Twenty middle schools were <strong>randomly assigned</strong> by coin flip: 10 schools taught the CRMHL program during the school year, and 10 <strong>control</strong> schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. <strong>600 students</strong> in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to <strong>whole schools</strong>, not to individual students.</p>
+<p><strong>This chapter’s question:</strong> In CRMHL schools, did students’ stigma change from before the program, to right after it, to six months later?</p>
+<p><strong>The variables we’ll use:</strong></p>
 <ul>
-<li><code>student_id</code>: each student’s ID code. <em>Values:</em> ID001 to ID600</li>
-<li><code>condition</code>: which program the student’s school got. <em>Values:</em> “control” or “CRMHL”</li>
-<li><code>stigma_pre</code>: stigma about mental health, before the program. <em>Values:</em> 1 to 5 (higher = more stigma)</li>
-<li><code>stigma_post</code>: stigma after the program (the average of stig1 to stig4). <em>Values:</em> 1 to 5 (higher = more stigma)</li>
+<li><code>condition</code>: which program the student’s school got. <em>Coded:</em> “control” or “CRMHL”</li>
+<li><code>stigma_pre</code>: stigma about mental health, before the program. <em>Coded:</em> 1 to 5 (higher = more stigma)</li>
+<li><code>stigma_post</code>: stigma after the program (the average of stig1 to stig4). <em>Coded:</em> 1 to 5 (higher = more stigma)</li>
+<li><code>stigma_followup</code>: stigma six months after the program. <em>Coded:</em> 1 to 5</li>
 </ul>
-<p><code>school_followup.csv</code> adds one column, matched by <code>student_id</code>:</p>
-<ul>
-<li><code>stigma_followup</code>: stigma six months after the program. <em>Values:</em> 1 to 5</li>
-</ul>
-<p>A few answers are missing (shown as <code>NA</code> in R), mostly from students who left before the end of the year.</p>
-<p><strong>Sample, not population.</strong> These 600 students are a <strong>sample</strong>: the students we actually measured. The <strong>population</strong> is everyone we care about: all middle-school students like them. We can’t survey them all, so every <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> and <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span> in this chapter uses the <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">sample</span> to make an educated guess about the <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>.</p>
+<p><strong>The raw data</strong> (first 8 CRMHL students; <code>NA</code> means the student skipped that question):</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">student_id</th>
+<th style="text-align: left;">condition</th>
+<th style="text-align: right;">stigma_pre</th>
+<th style="text-align: right;">stigma_post</th>
+<th style="text-align: right;">stigma_followup</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">ID061</td>
+<td style="text-align: left;">CRMHL</td>
+<td style="text-align: right;">2.50</td>
+<td style="text-align: right;">2.25</td>
+<td style="text-align: right;">2.50</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID062</td>
+<td style="text-align: left;">CRMHL</td>
+<td style="text-align: right;">2.25</td>
+<td style="text-align: right;">1.50</td>
+<td style="text-align: right;">1.50</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ID063</td>
+<td style="text-align: left;">CRMHL</td>
+<td style="text-align: right;">1.75</td>
+<td style="text-align: right;">3.00</td>
+<td style="text-align: right;">2.75</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID064</td>
+<td style="text-align: left;">CRMHL</td>
+<td style="text-align: right;">2.50</td>
+<td style="text-align: right;">2.25</td>
+<td style="text-align: right;">2.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ID065</td>
+<td style="text-align: left;">CRMHL</td>
+<td style="text-align: right;">2.75</td>
+<td style="text-align: right;">2.25</td>
+<td style="text-align: right;">3.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID066</td>
+<td style="text-align: left;">CRMHL</td>
+<td style="text-align: right;">3.50</td>
+<td style="text-align: right;">3.00</td>
+<td style="text-align: right;">2.75</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ID067</td>
+<td style="text-align: left;">CRMHL</td>
+<td style="text-align: right;">2.75</td>
+<td style="text-align: right;">2.00</td>
+<td style="text-align: right;">1.75</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID068</td>
+<td style="text-align: left;">CRMHL</td>
+<td style="text-align: right;">1.75</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">1.00</td>
+</tr>
+</tbody>
+</table>
 </div>
 <div class="qroad">
-<p><strong>This chapter’s question:</strong> In CRMHL schools, did students’ stigma change from before the program, to right after it, to six months later?</p>
 <p><strong>The steps in this chapter.</strong> Here’s the order you’ll work in for repeated-measures ANOVA:</p>
 <ol type="1">
 <li><strong>Name your variables:</strong> <code>stigma</code> (numeric <span class="gl" tabindex="0" role="button" data-t="Outcome" data-d="The variable you are trying to predict or explain (also called the dependent variable).">outcome</span>, in <span class="gl" tabindex="0" role="button" data-t="Long format" data-d="A data layout with one row per measurement (so a student measured 3 times gets 3 rows).">long format</span>); <code>time</code> (<span class="gl" tabindex="0" role="button" data-t="Within-groups" data-d="About differences inside: a design measuring the same people more than once, or (in ANOVA) the spread of scores inside each group.">within-subjects</span> factor: before, after, 6 months); <code>id</code> (student ID). <em>(Page 1)</em></li>
@@ -190,7 +255,7 @@ Because differences between people no longer count as noise; only inconsistent c
 <div class="qstep">
 <p><strong>How is sphericity measured?</strong></p>
 <ul>
-<li><strong>Mauchly’s test</strong> tests it (p-value below .05 = violated). <strong>Watch out:</strong> it over-flags in big samples, misses problems in small ones and breaks down with non-normal data, so don’t rely on it alone.</li>
+<li><strong>Mauchly’s test</strong> tests it (<span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> below .05 = violated). <strong>Watch out:</strong> it over-flags in big <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">samples</span>, misses problems in small ones and breaks down with non-normal data, so don’t rely on it alone.</li>
 <li><strong>Epsilon (ε)</strong>, a Greek letter, measures <strong>how severe</strong> the violation is. 1 = perfect sphericity; the lowest possible is 1 ÷ (number of conditions − 1), here 0.5. Think of ε as a “trust score” for the F-test: 1 = trust it fully, 0.5 = trust it much less.
 <ul>
 <li><strong>Greenhouse–Geisser ε:</strong> the most common estimate; slightly <strong>conservative</strong> (cautious: it may correct a bit too much).</li>
@@ -328,7 +393,7 @@ A multilevel (mixed-effects) model.
 </figure>
 </div>
 <div class="qstep">
-<p><strong>Factorial repeated-measures ANOVA.</strong> In <code>aov_ez()</code>, <code>id</code> names the person column, <code>dv</code> (dependent variable) the outcome, and <code>within</code> the repeated-measures factors:</p>
+<p><strong>Factorial repeated-measures ANOVA.</strong> In <code>aov_ez()</code>, <code>id</code> names the person column, <code>dv</code> (dependent <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variable</span>) the outcome, and <code>within</code> the repeated-measures factors:</p>
 <div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>frm <span class="ot">&lt;-</span> afex<span class="sc">::</span><span class="fu">aov_ez</span>(<span class="at">id =</span> <span class="st">&quot;id&quot;</span>, <span class="at">dv =</span> <span class="st">&quot;recall&quot;</span>, <span class="at">data =</span> fr, <span class="at">within =</span> <span class="fu">c</span>(<span class="st">&quot;format&quot;</span>, <span class="st">&quot;length&quot;</span>))</span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>frm</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>Anova Table (Type 3 tests)
@@ -376,7 +441,7 @@ No. With 2 levels there’s only one set of differences, so sphericity always h
 <p><strong>Our question:</strong> In CRMHL schools, did students’ stigma change from before the program, to right after it, to six months later?</p>
 <p><strong>Why repeated-measures ANOVA?</strong> The outcome is a <strong>number</strong>, measured on the <strong>same students three times</strong>. Our <span class="gl" tabindex="0" role="button" data-t="Hypothesis" data-d="A specific, testable claim, like &#x27;the program lowers stigma&#x27;.">hypotheses</span>:</p>
 <ul>
-<li><strong>H₀:</strong> average stigma is the same at all three times in the population.</li>
+<li><strong>H₀:</strong> average stigma is the same at all three times in the <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>.</li>
 <li><strong>H₁:</strong> it differs at one time or more.</li>
 <li><strong>α = .05.</strong></li>
 </ul>
@@ -508,5 +573,6 @@ P value adjustment: holm method for 3 tests </code></pre>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
+<script src="../assets/cast.js" defer></script>
 <script src="../assets/book.js" defer></script>
 </body></html>

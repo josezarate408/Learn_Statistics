@@ -24,25 +24,79 @@
 <div class="qproblem">
 <p><strong>How do our students compare with outside benchmarks?</strong> We’ll test their sleep against the recommended 9 hours and their help-seeking against the district’s 25%.</p>
 </div>
-<div class="qdata">
-<p><strong>The data in this chapter</strong></p>
-<p>We use <code>survey</code>, our school mental-health survey (the file <code>school_survey.csv</code>): <strong>600 students</strong> from <strong>20 middle schools</strong>, one row per student and one column per <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variable</span>. Half the schools taught the CRMHL program and half didn’t (control). This chapter uses these columns:</p>
+<div class="qstudy">
+<p><strong>The study</strong></p>
+<p>A school district wanted to know whether a <strong>culturally relevant mental health literacy program (CRMHL)</strong> helps middle-school students. Twenty middle schools were <strong>randomly assigned</strong> by coin flip: 10 schools taught the CRMHL program during the school year, and 10 <strong>control</strong> schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. <strong>600 students</strong> in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to <strong>whole schools</strong>, not to individual students.</p>
+<p><strong>This chapter’s questions:</strong></p>
+<ol type="1">
+<li>On school nights, do our students sleep the 9 hours that sleep guidelines recommend for this age (9 to 12 hours)?</li>
+<li>Suppose a national report says 25% of middle-school students have sought help for their mental health. Is the share in our district different? (Here, 25% is just the comparison value we chose to test against.)</li>
+</ol>
+<p><strong>The variables we’ll use:</strong></p>
 <ul>
-<li><code>condition</code>: which program the student’s school got. <em>Values:</em> “control” or “CRMHL”</li>
-<li><code>home_language</code>: main language spoken at home. <em>Values:</em> English, Spanish, Tagalog, Vietnamese, Other</li>
-<li><code>sought_help</code>: whether the student actually went for help. <em>Values:</em> 0 = no, 1 = yes</li>
-<li><code>sleep_hrs</code>: hours of sleep on a school night. <em>Values:</em> hours, e.g. 7.5</li>
+<li><code>sleep_hrs</code>: hours of sleep on a school night. <em>Coded:</em> hours, e.g. 7.5</li>
+<li><code>sought_help</code>: whether the student actually went for help. <em>Coded:</em> 0 = no, 1 = yes</li>
 </ul>
-<p><strong>Sample, not population.</strong> These 600 students are a <strong>sample</strong>: the students we actually measured. The <strong>population</strong> is everyone we care about: all middle-school students like them. We can’t survey them all, so every <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> and <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span> in this chapter uses the sample to make an educated guess about the <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>.</p>
+<p><strong>The raw data</strong> (8 of the 600 students, 4 from control schools and 4 from CRMHL schools; <code>NA</code> means the student skipped that question):</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">student_id</th>
+<th style="text-align: right;">sleep_hrs</th>
+<th style="text-align: right;">sought_help</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">ID001</td>
+<td style="text-align: right;">6.4</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID002</td>
+<td style="text-align: right;">8.5</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ID003</td>
+<td style="text-align: right;">10.0</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID004</td>
+<td style="text-align: right;">8.9</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ID061</td>
+<td style="text-align: right;">8.8</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID062</td>
+<td style="text-align: right;">7.1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ID063</td>
+<td style="text-align: right;">6.5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID064</td>
+<td style="text-align: right;">8.2</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
 </div>
 <div class="qroad">
-<p><strong>This chapter’s questions:</strong> (1) On school nights, do our students sleep the 9 hours that sleep guidelines recommend for this age (9 to 12 hours)? (2) Suppose a national report says 25% of middle-school students have sought help for their mental health. Is the share in our district different? (Here, 25% is just the comparison value we chose to test against.)</p>
 <p><strong>The steps in this chapter.</strong> You’ll meet the one-sample t-test and one-proportion z-test. Every one of them is done in the same order:</p>
 <ol type="1">
 <li><strong>Name your variables:</strong> which is the <span class="gl" tabindex="0" role="button" data-t="Outcome" data-d="The variable you are trying to predict or explain (also called the dependent variable).">outcome</span>, and is it a number or a category? <em>(Page 1)</em></li>
-<li><strong>Look at the data before testing:</strong> check the variable types, the shape (normal, or a large sample), <span class="gl" tabindex="0" role="button" data-t="Outlier" data-d="A value far away from most of the others.">outliers</span>, and that each student is counted once. <em>(Page 9)</em></li>
+<li><strong>Look at the data before testing:</strong> check the <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variable</span> types, the shape (normal, or a large sample), <span class="gl" tabindex="0" role="button" data-t="Outlier" data-d="A value far away from most of the others.">outliers</span>, and that each student is counted once. <em>(Page 9)</em></li>
 <li><strong>Run the test</strong> in R. <em>(Pages 3, 7)</em></li>
-<li><strong>Read the results:</strong> the test value, p-value and confidence interval, then the <span class="gl" tabindex="0" role="button" data-t="Effect size" data-d="How big a difference or relationship is, in a form you can compare across studies (like Cohen&#x27;s d).">effect size</span>. <em>(Pages 5, 6)</em></li>
+<li><strong>Read the results:</strong> the test value, <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> and <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span>, then the <span class="gl" tabindex="0" role="button" data-t="Effect size" data-d="How big a difference or relationship is, in a form you can compare across studies (like Cohen&#x27;s d).">effect size</span>. <em>(Pages 5, 6)</em></li>
 <li><strong>Write it up.</strong> <em>(Page 9)</em></li>
 </ol>
 <p>Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged <em>Idea</em> explain how a test works rather than a step you do. The last page answers these questions with our real data, following the steps one by one, with the R code and output for each test.</p>
@@ -88,7 +142,7 @@ Paired: the same people, measured twice.
 <h2 id="page-2-idea-why-a-t-test-because-we-only-have-a-sample"><span class="secno">11.2</span> Idea · Why a t-test? Because we only have a sample<a class="hlink" href="#page-2-idea-why-a-t-test-because-we-only-have-a-sample" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p>Every test in this chapter starts from the same honest admission: <strong>we didn’t measure everyone.</strong> Our 600 students are a <strong>sample</strong>. The question we really care about is about the <strong>population</strong>: all middle-school students like them. A test uses the sample to make an educated guess about that population, and the t-test is the tool for doing that with averages.</p>
+<p>Every test in this chapter starts from the same honest admission: <strong>we didn’t measure everyone.</strong> Our 600 students are a <strong>sample</strong>. The question we really care about is about the <strong>population</strong>: all middle-school students like them. A test uses the sample to make an educated guess about that <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>, and the t-test is the tool for doing that with averages.</p>
 <p>Here’s why it’s a <em>t</em>-test rather than a <em>z</em>-test. Every test of an average is built the same way, as <strong>signal ÷ noise</strong>:</p>
 <p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord text"><span class="mord">test value</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0574em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">standard error</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">difference we found</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
 <p>The <strong>standard error</strong> (the noise) depends on how spread out students are, measured by the <strong>standard deviation (SD)</strong>. And that’s the catch. To use a z-test, you need the <strong>population SD</strong>, written σ (“sigma”): the true spread for <em>every</em> student in the population. We never know σ. All we have is the SD of the students we measured, written <em>s</em>, which is an <strong>estimate</strong> of σ.</p>
@@ -846,5 +900,6 @@ sample estimates:
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
+<script src="../assets/cast.js" defer></script>
 <script src="../assets/book.js" defer></script>
 </body></html>

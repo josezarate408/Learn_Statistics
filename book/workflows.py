@@ -399,7 +399,7 @@ def roadmap(cid, wfs):
         lc = lambda t: t[0].lower() + t[1:]
         names = ', '.join(lc(w['title']) for w in wfs[:-1]) + ' and ' + lc(wfs[-1]['title'])
         qs = questions(cid)
-        qline = ("**This chapter's questions:** " + " ".join(f"({i}) {q}" for i, q in enumerate(qs, 1)) + "\n\n") if qs else ""
+        qline = ""
         return ("::: {.qroad}\n" + qline + "**The steps in this chapter.** You'll meet the " + names + ". Every one of them is done in the same order:\n\n" +
                 "1. **Name your variables:** which is the outcome, and is it a number or a category?" + pg(cid, 'vars') + "\n" +
                 "2. **Look at the data before testing:** check the variable types, the shape (normal, or a large sample), outliers, and that each student is counted once." + pg(cid, 'before') + "\n" +
@@ -412,7 +412,7 @@ def roadmap(cid, wfs):
     after = [c for c in w['checks'] if phase(c[1]) == 'after']
     fit, show = split_run(w['run'])
     qs = questions(cid)
-    lines = ["::: {.qroad}"] + ([f"**This chapter's question:** {qs[0]}", ""] if qs else []) + [f"**The steps in this chapter.** Here's the order you'll work in for {w['title'][0].lower() + w['title'][1:] if not w['title'].startswith(('Pearson', 'ANCOVA', 'MANOVA', 'ANOVA')) else w['title']}:", ""]
+    lines = ["::: {.qroad}"] + [f"**The steps in this chapter.** Here's the order you'll work in for {w['title'][0].lower() + w['title'][1:] if not w['title'].startswith(('Pearson', 'ANCOVA', 'MANOVA', 'ANOVA')) else w['title']}:", ""]
     n = 1
     lines.append(f"{n}. **Name your variables:** " + "; ".join(f"`{v}` ({r.split('(')[0].strip()})" if ' ' not in v and ',' not in v and not v[0].isdigit() else f"{v} ({r.split('(')[0].strip()})" for v, r in w['vars']) + "." + pg(cid, 'vars')); n += 1
     if before:

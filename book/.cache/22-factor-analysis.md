@@ -26,23 +26,38 @@ Chapter 21 analyzed several outcomes together. Chapter 22 asks how several **ite
 **What does our 12-item mental health attitudes questionnaire really measure, and how reliably?** We'll find its factors and check each subscale's reliability.
 :::
 
-::: {.qdata}
-**The data in this chapter**
+::: {.qstudy}
+**The study**
 
-We use the same **600 students** from **20 middle schools** as the rest of the book, one row per student. This chapter needs their answers to each questionnaire item, which live in a separate file.
+A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
-`school_attitudes.csv` (`att` in the code) holds twelve questionnaire items for each student:
+**This chapter's question:** Do the 12 attitude questions really measure three separate things (stigma, openness and peer attitudes), as they were designed to?
 
-- `stig1 to stig4`: stigma questions. *Values:* 1 to 5 each
-- `open1 to open4`: openness to talking about mental health. *Values:* 1 to 5 each (open4 is worded backwards)
-- `peer1 to peer4`: what the student thinks friends believe about mental health. *Values:* 1 to 5 each
+**The variables we'll use:**
 
-**Sample, not population.** These 600 students are a **sample**: the students we actually measured. The **population** is everyone we care about: all middle-school students like them. We can't survey them all, so every p-value and confidence interval in this chapter uses the sample to make an educated guess about the population.
+- `stig1 to stig4`: the four stigma statements, after the program. *Coded:* 1 to 5 each
+- `open1 to open4`: openness to talking about mental health. *Coded:* 1 to 5 each
+- `peer1 to peer4`: what students think their friends believe. *Coded:* 1 to 5 each
+
+**The raw data** (first 8 of 600 students; `NA` means the student skipped that question):
+
+
+
+|student_id | stig1| stig2| stig3| stig4| open1| open2|
+|:----------|-----:|-----:|-----:|-----:|-----:|-----:|
+|ID001      |     5|     5|     3|     3|     1|     2|
+|ID002      |     3|     4|     3|     2|     4|     3|
+|ID003      |     3|     3|     2|     5|     2|     2|
+|ID004      |     4|     3|     5|     3|     3|     2|
+|ID005      |     4|     3|     2|     3|     3|     2|
+|ID006      |     1|     2|     2|     3|     5|     4|
+|ID007      |     3|     3|     5|     3|     2|     1|
+|ID008      |     4|     5|     4|     3|     1|     2|
+
+
 :::
 
 ::: {.qroad}
-**This chapter's question:** Do the 12 attitude questions really measure three separate things (stigma, openness and peer attitudes), as they were designed to?
-
 **The steps in this chapter.** Here's the order you'll work in for exploratory factor analysis:
 
 1. **Name your variables:** `att` (12 items: stig1–stig4, open1–open4, peer1–peer4). *(Page 1)*

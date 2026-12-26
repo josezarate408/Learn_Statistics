@@ -32,22 +32,45 @@ Chapters 5–23 found relationships. Now the big question: when does a relations
 **Can we say the CRMHL program *caused* lower stigma, rather than just going along with it?**
 :::
 
-::: {.qdata}
-**The data in this chapter**
+::: {.qstudy}
+**The study**
 
-We use `survey`, our school mental-health survey (the file `school_survey.csv`): **600 students** from **20 middle schools**, one row per student and one column per variable. Half the schools taught the CRMHL program and half didn't (control). This chapter uses these columns:
+A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
-- `school_id`: which school the student attends (20 schools, 30 students each). *Values:* S01 to S20
-- `condition`: which program the student's school got. *Values:* "control" or "CRMHL"
-- `stigma_pre`: stigma about mental health, before the program. *Values:* 1 to 5 (higher = more stigma)
-- `stigma_post`: stigma after the program (the average of stig1 to stig4). *Values:* 1 to 5 (higher = more stigma)
+**This chapter's question:** Can we really say the program caused the changes we see? What else could explain them?
 
-A few answers are missing (shown as `NA` in R), mostly from students who left before the end of the year.
+**The variables we'll use:**
 
-**Sample, not population.** These 600 students are a **sample**: the students we actually measured. The **population** is everyone we care about: all middle-school students like them. We can't survey them all, so every p-value and confidence interval in this chapter uses the sample to make an educated guess about the population.
+- `school_id`: which school the student attends (20 schools, 30 students each). *Coded:* S01 to S20
+- `condition`: which program the student's school got. *Coded:* "control" or "CRMHL"
+- `stigma_pre`: stigma about mental health, before the program. *Coded:* 1 to 5 (higher = more stigma)
+- `stigma_post`: stigma after the program (the average of stig1 to stig4). *Coded:* 1 to 5 (higher = more stigma)
+
+**The raw data** (8 of the 600 students, 4 from control schools and 4 from CRMHL schools; `NA` means the student skipped that question):
+
+
+
+|student_id |school_id |condition | stigma_pre| stigma_post|
+|:----------|:---------|:---------|----------:|-----------:|
+|ID001      |S01       |control   |       3.00|        2.75|
+|ID002      |S01       |control   |       4.25|        4.00|
+|ID003      |S01       |control   |       2.25|          NA|
+|ID004      |S01       |control   |       2.25|        2.00|
+|ID061      |S03       |CRMHL     |       2.50|        2.25|
+|ID062      |S03       |CRMHL     |       2.25|        1.50|
+|ID063      |S03       |CRMHL     |       1.75|        3.00|
+|ID064      |S03       |CRMHL     |       2.50|        2.25|
+
+
 :::
 
 ## Page 1: Five stories behind one correlation
+
+::: {.qwords}
+**New words on this page**
+
+- **Confounder:** A third variable that causes both things you're studying, creating a link that isn't cause and effect.
+:::
 
 :::: {.qpage}
 ::: {.qstep}

@@ -34,22 +34,29 @@ Chapter 10 checked the assumptions tests need. Chapter 11 runs the simplest test
 **How do our students compare with outside benchmarks?** We'll test their sleep against the recommended 9 hours and their help-seeking against the district's 25%.
 :::
 
-::: {.qdata}
-**The data in this chapter**
+::: {.qstudy}
+**The study**
 
-We use `survey`, our school mental-health survey (the file `school_survey.csv`): **600 students** from **20 middle schools**, one row per student and one column per variable. Half the schools taught the CRMHL program and half didn't (control). This chapter uses these columns:
+A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
-- `condition`: which program the student's school got. *Values:* "control" or "CRMHL"
-- `home_language`: main language spoken at home. *Values:* English, Spanish, Tagalog, Vietnamese, Other
-- `sought_help`: whether the student actually went for help. *Values:* 0 = no, 1 = yes
-- `sleep_hrs`: hours of sleep on a school night. *Values:* hours, e.g. 7.5
+**This chapter's questions:**
 
-**Sample, not population.** These 600 students are a **sample**: the students we actually measured. The **population** is everyone we care about: all middle-school students like them. We can't survey them all, so every p-value and confidence interval in this chapter uses the sample to make an educated guess about the population.
+1. On school nights, do our students sleep the 9 hours that sleep guidelines recommend for this age (9 to 12 hours)?
+2. Suppose a national report says 25% of middle-school students have sought help for their mental health. Is the share in our district different? (Here, 25% is just the comparison value we chose to test against.)
+
+**The variables we'll use:**
+
+- `sleep_hrs`: hours of sleep on a school night. *Coded:* hours, e.g. 7.5
+- `sought_help`: whether the student actually went for help. *Coded:* 0 = no, 1 = yes
+
+**The raw data** (8 of the 600 students, 4 from control schools and 4 from CRMHL schools; `NA` means the student skipped that question):
+
+```{r study_11, echo=FALSE}
+knitr::kable(survey[c(1:4, which(survey$condition == "CRMHL")[1:4]), c("student_id", "sleep_hrs", "sought_help")], row.names = FALSE)
+```
 :::
 
 ::: {.qroad}
-**This chapter's questions:** (1) On school nights, do our students sleep the 9 hours that sleep guidelines recommend for this age (9 to 12 hours)? (2) Suppose a national report says 25% of middle-school students have sought help for their mental health. Is the share in our district different? (Here, 25% is just the comparison value we chose to test against.)
-
 **The steps in this chapter.** You'll meet the one-sample t-test and one-proportion z-test. Every one of them is done in the same order:
 
 1. **Name your variables:** which is the outcome, and is it a number or a category? *(Page 1)*

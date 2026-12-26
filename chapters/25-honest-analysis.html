@@ -24,15 +24,97 @@
 <div class="qproblem">
 <p><strong>How do we report the program’s effect on willingness honestly, so readers can trust it?</strong></p>
 </div>
-<div class="qdata">
-<p><strong>The data in this chapter</strong></p>
-<p>We use <code>survey</code>, our school mental-health survey (the file <code>school_survey.csv</code>): <strong>600 students</strong> from <strong>20 middle schools</strong>, one row per student and one column per <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variable</span>. Half the schools taught the CRMHL program and half didn’t (control). This chapter uses these columns:</p>
+<div class="qstudy">
+<p><strong>The study</strong></p>
+<p>A school district wanted to know whether a <strong>culturally relevant mental health literacy program (CRMHL)</strong> helps middle-school students. Twenty middle schools were <strong>randomly assigned</strong> by coin flip: 10 schools taught the CRMHL program during the school year, and 10 <strong>control</strong> schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. <strong>600 students</strong> in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to <strong>whole schools</strong>, not to individual students.</p>
+<p><strong>This chapter’s question:</strong> If we test many outcomes, how do we avoid fooling ourselves with lucky results?</p>
+<p><strong>The variables we’ll use:</strong></p>
 <ul>
-<li><code>condition</code>: which program the student’s school got. <em>Values:</em> “control” or “CRMHL”</li>
-<li><code>help_intent</code>: willingness to seek help if struggling. <em>Values:</em> 1 to 7 (higher = more willing)</li>
+<li><code>condition</code>: which program the student’s school got. <em>Coded:</em> “control” or “CRMHL”</li>
+<li><code>stigma_post</code>: stigma after the program (the average of stig1 to stig4). <em>Coded:</em> 1 to 5 (higher = more stigma)</li>
+<li><code>mhl_post</code>: mental health literacy: a knowledge quiz score, after the program. <em>Coded:</em> 0 to 20</li>
+<li><code>help_intent</code>: willingness to seek help if struggling. <em>Coded:</em> 1 to 7 (higher = more willing)</li>
+<li><code>sleep_hrs</code>: hours of sleep on a school night. <em>Coded:</em> hours, e.g. 7.5</li>
 </ul>
-<p>A few answers are missing (shown as <code>NA</code> in R), mostly from students who left before the end of the year.</p>
-<p><strong>Sample, not population.</strong> Our 600 students are a <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">sample</span>. When you run many analyses on one sample, some results look important just by the luck of who happened to be in it; this chapter shows how that fools people.</p>
+<p><strong>The raw data</strong> (8 of the 600 students, 4 from control schools and 4 from CRMHL schools; <code>NA</code> means the student skipped that question):</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">student_id</th>
+<th style="text-align: left;">condition</th>
+<th style="text-align: right;">stigma_post</th>
+<th style="text-align: right;">mhl_post</th>
+<th style="text-align: right;">help_intent</th>
+<th style="text-align: right;">sleep_hrs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">ID001</td>
+<td style="text-align: left;">control</td>
+<td style="text-align: right;">2.75</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">6.4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID002</td>
+<td style="text-align: left;">control</td>
+<td style="text-align: right;">4.00</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">8.5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ID003</td>
+<td style="text-align: left;">control</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">10.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID004</td>
+<td style="text-align: left;">control</td>
+<td style="text-align: right;">2.00</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">8.9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ID061</td>
+<td style="text-align: left;">CRMHL</td>
+<td style="text-align: right;">2.25</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">8.8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID062</td>
+<td style="text-align: left;">CRMHL</td>
+<td style="text-align: right;">1.50</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">7.1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ID063</td>
+<td style="text-align: left;">CRMHL</td>
+<td style="text-align: right;">3.00</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">6.5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID064</td>
+<td style="text-align: left;">CRMHL</td>
+<td style="text-align: right;">2.25</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">8.2</td>
+</tr>
+</tbody>
+</table>
 </div>
 <h2 id="page-1-the-garden-of-forking-paths"><span class="secno">25.1</span> The garden of forking paths<a class="hlink" href="#page-1-the-garden-of-forking-paths" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
@@ -327,5 +409,6 @@ BH   0.015 0.030 0.03333333 0.05  0.3</code></pre>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
+<script src="../assets/cast.js" defer></script>
 <script src="../assets/book.js" defer></script>
 </body></html>

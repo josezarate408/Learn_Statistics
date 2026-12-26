@@ -32,21 +32,36 @@ Chapter 27 modeled the structure. Now the data's flaws: missing answers and impe
 **Can we trust the program effect, given that some students skipped questions and stigma is measured with an imperfect scale?**
 :::
 
-::: {.qdata}
-**The data in this chapter**
+::: {.qstudy}
+**The study**
 
-We use `survey`, our school mental-health survey (the file `school_survey.csv`): **600 students** from **20 middle schools**, one row per student and one column per variable. Half the schools taught the CRMHL program and half didn't (control). This chapter uses these columns:
+A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
-- `condition`: which program the student's school got. *Values:* "control" or "CRMHL"
-- `family_support`: how supported the student feels at home. *Values:* 1 to 5 (higher = more support)
-- `stig1 to stig4`: the four stigma questions, after the program. *Values:* 1 to 5 each
-- `stigma_post`: stigma after the program (the average of stig1 to stig4). *Values:* 1 to 5 (higher = more stigma)
-- `help_intent`: willingness to seek help if struggling. *Values:* 1 to 7 (higher = more willing)
-- `sleep_hrs`: hours of sleep on a school night. *Values:* hours, e.g. 7.5
+**This chapter's question:** Some students skipped questions. What do we do about missing answers, and are our measures trustworthy?
 
-A few answers are missing (shown as `NA` in R), mostly from students who left before the end of the year.
+**The variables we'll use:**
 
-**Sample, not population.** These 600 students are a **sample**: the students we actually measured. The **population** is everyone we care about: all middle-school students like them. We can't survey them all, so every p-value and confidence interval in this chapter uses the sample to make an educated guess about the population.
+- `stig1 to stig4`: the four stigma statements, after the program. *Coded:* 1 to 5 each
+- `stigma_post`: stigma after the program (the average of stig1 to stig4). *Coded:* 1 to 5 (higher = more stigma)
+- `mhl_post`: mental health literacy: a knowledge quiz score, after the program. *Coded:* 0 to 20
+- `help_intent`: willingness to seek help if struggling. *Coded:* 1 to 7 (higher = more willing)
+
+**The raw data** (8 of the 600 students, 4 from control schools and 4 from CRMHL schools; `NA` means the student skipped that question):
+
+
+
+|student_id | stig1| stig2| stigma_post| mhl_post| help_intent|
+|:----------|-----:|-----:|-----------:|--------:|-----------:|
+|ID001      |     3|     2|        2.75|        7|           4|
+|ID002      |     4|     5|        4.00|        9|           5|
+|ID003      |    NA|    NA|          NA|       NA|          NA|
+|ID004      |     2|     2|        2.00|       13|           4|
+|ID061      |     2|     2|        2.25|       10|           5|
+|ID062      |     2|     1|        1.50|       12|           5|
+|ID063      |     3|     4|        3.00|       10|           3|
+|ID064      |     3|     2|        2.25|       13|           7|
+
+
 :::
 
 ## Page 1: How much is missing?

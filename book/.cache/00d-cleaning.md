@@ -21,22 +21,31 @@ Chapter 0.3 loaded whole data files. Real files are messy, so here's how to clea
 Turn the messy raw survey file into a clean file that can answer **"does CRMHL lower stigma?"** Every page fixes the next problem in the same file.
 :::
 
-::: {.qdata}
-**The data in this chapter**
+::: {.qstudy}
+**The study**
 
-We start from `school_survey_raw.csv`, the **messy** version of our school mental-health survey, and clean it into `survey`: **600 students** from **20 middle schools**, one row per student. The columns are:
+A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
-- `student_id`: each student's ID code. *Values:* ID001 to ID600
-- `condition`: which program the student's school got. *Values:* "control" or "CRMHL"
-- `grade`: the student's grade. *Values:* 6, 7 or 8
-- `gender`: the student's gender. *Values:* girl, boy, nonbinary
-- `home_language`: main language spoken at home. *Values:* English, Spanish, Tagalog, Vietnamese, Other
-- `first_gen`: whether the student is first-generation (parents did not go to college). *Values:* TRUE or FALSE
-- `stigma_pre`: stigma about mental health, before the program. *Values:* 1 to 5 (higher = more stigma)
-- `mhl_pre`: mental health literacy: a knowledge quiz score, before the program. *Values:* 0 to 20 (higher = more knowledge)
-- `stigma_post`: stigma after the program (the average of stig1 to stig4). *Values:* 1 to 5 (higher = more stigma)
-- `mhl_post`: mental health literacy: a knowledge quiz score, after the program. *Values:* 0 to 20
-- `counselor_visits`: visits to the school counselor this year. *Values:* 0, 1, 2, …
+**This chapter's question:** The survey came back from the online form messy: extra header rows, typos and impossible values. How do we clean it into data we can trust?
+
+**The variables:** The same survey, but straight from the online form: column names like `Sleep` and `HelpIntent`, two extra header rows, and some typos you'll find and fix.
+
+**The raw data** (first 8 rows of the raw file; `NA` means the student skipped that question):
+
+
+
+|Student ID |Condition |Grade |Sleep |HelpIntent |
+|:----------|:---------|:-----|:-----|:----------|
+|ID073      |CRMHL     |6     |9.3   |-99        |
+|ID310      |CRMHL     |7     |7.4   |5          |
+|ID410      |CRMHL     |6     |8.4   |7          |
+|ID462      |control   |6     |7.1   |6          |
+|ID276      |CRMHL     |8     |7.6   |5          |
+|ID020      |control   |7     |6.9   |3          |
+|ID486      |control   |8     |6.6   |4          |
+|ID051      |control   |7     |9.1   |5          |
+
+
 :::
 
 ::: {.qwords}

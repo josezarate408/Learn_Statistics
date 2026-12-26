@@ -24,29 +24,98 @@
 <div class="qproblem">
 <p><strong>Can we trust a t-test on counselor visits?</strong> By the end of the chapter we’ll have checked every assumption for visits and for willingness, and chosen what to do about the problems.</p>
 </div>
-<div class="qdata">
-<p><strong>The data in this chapter</strong></p>
-<p>We use <code>survey</code>, our school mental-health survey (the file <code>school_survey.csv</code>): <strong>600 students</strong> from <strong>20 middle schools</strong>, one row per student and one column per <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variable</span>. Half the schools taught the CRMHL program and half didn’t (control). This chapter uses these columns:</p>
+<div class="qstudy">
+<p><strong>The study</strong></p>
+<p>A school district wanted to know whether a <strong>culturally relevant mental health literacy program (CRMHL)</strong> helps middle-school students. Twenty middle schools were <strong>randomly assigned</strong> by coin flip: 10 schools taught the CRMHL program during the school year, and 10 <strong>control</strong> schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. <strong>600 students</strong> in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to <strong>whole schools</strong>, not to individual students.</p>
+<p><strong>This chapter’s question:</strong> Before we trust a test, are our <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variables</span> shaped the way the tests expect?</p>
+<p><strong>The variables we’ll use:</strong></p>
 <ul>
-<li><code>condition</code>: which program the student’s school got. <em>Values:</em> “control” or “CRMHL”</li>
-<li><code>stigma_post</code>: stigma after the program (the average of stig1 to stig4). <em>Values:</em> 1 to 5 (higher = more stigma)</li>
-<li><code>help_intent</code>: willingness to seek help if struggling. <em>Values:</em> 1 to 7 (higher = more willing)</li>
-<li><code>sleep_hrs</code>: hours of sleep on a school night. <em>Values:</em> hours, e.g. 7.5</li>
-<li><code>counselor_visits</code>: visits to the school counselor this year. <em>Values:</em> 0, 1, 2, …</li>
+<li><code>condition</code>: which program the student’s school got. <em>Coded:</em> “control” or “CRMHL”</li>
+<li><code>sleep_hrs</code>: hours of sleep on a school night. <em>Coded:</em> hours, e.g. 7.5</li>
+<li><code>counselor_visits</code>: visits to the school counselor this year. <em>Coded:</em> 0, 1, 2, …</li>
+<li><code>help_intent</code>: willingness to seek help if struggling. <em>Coded:</em> 1 to 7 (higher = more willing)</li>
 </ul>
-<p>A few answers are missing (shown as <code>NA</code> in R), mostly from students who left before the end of the year.</p>
-<p><strong>Sample, not population.</strong> These 600 students are a <strong>sample</strong>: the students we actually measured. The <strong>population</strong> is everyone we care about: all middle-school students like them. We can’t survey them all, so every p-value and <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span> in this chapter uses the <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">sample</span> to make an educated guess about the <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>.</p>
+<p><strong>The raw data</strong> (8 of the 600 students, 4 from control schools and 4 from CRMHL schools; <code>NA</code> means the student skipped that question):</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">student_id</th>
+<th style="text-align: left;">condition</th>
+<th style="text-align: right;">sleep_hrs</th>
+<th style="text-align: right;">counselor_visits</th>
+<th style="text-align: right;">help_intent</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">ID001</td>
+<td style="text-align: left;">control</td>
+<td style="text-align: right;">6.4</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID002</td>
+<td style="text-align: left;">control</td>
+<td style="text-align: right;">8.5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ID003</td>
+<td style="text-align: left;">control</td>
+<td style="text-align: right;">10.0</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID004</td>
+<td style="text-align: left;">control</td>
+<td style="text-align: right;">8.9</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ID061</td>
+<td style="text-align: left;">CRMHL</td>
+<td style="text-align: right;">8.8</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID062</td>
+<td style="text-align: left;">CRMHL</td>
+<td style="text-align: right;">7.1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ID063</td>
+<td style="text-align: left;">CRMHL</td>
+<td style="text-align: right;">6.5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID064</td>
+<td style="text-align: left;">CRMHL</td>
+<td style="text-align: right;">8.2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">7</td>
+</tr>
+</tbody>
+</table>
 </div>
 <h2 id="page-1-what-are-assumptions"><span class="secno">10.1</span> What are assumptions?<a class="hlink" href="#page-1-what-are-assumptions" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p>An <strong>assumption</strong> is a condition a test needs in order to give you the right answer. A <span class="gl" tabindex="0" role="button" data-t="t-test" data-d="A test that compares two means (or one mean with a fixed number).">t-test</span>’s p-value is worked out from a formula, and the formula only works if certain things are true about the data. This matters because if an assumption is badly broken, the p-value and confidence interval can be wrong, even though R prints them just the same.</p>
+<p>An <strong>assumption</strong> is a condition a test needs in order to give you the right answer. A <span class="gl" tabindex="0" role="button" data-t="t-test" data-d="A test that compares two means (or one mean with a fixed number).">t-test</span>’s p-value is worked out from a formula, and the formula only works if certain things are true about the data. This matters because if an assumption is badly broken, the p-value and <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span> can be wrong, even though R prints them just the same.</p>
 </div>
 <div class="qstep">
 <p>Think of a recipe that says “bake at 180°C.” It <strong>assumes</strong> your oven’s thermostat is accurate. If the oven actually runs at 230°C, following the recipe perfectly still burns the cake. The test (the recipe) can be done perfectly and still mislead you if its assumptions (the oven) are off. This helps because checking assumptions is checking the oven before you bake.</p>
 </div>
 <div class="qnote">
-<p><strong>Remember:</strong> an assumption being “a little off” usually doesn’t matter, especially with large samples. What matters is <strong>how badly</strong> it’s broken, which is why pictures and sizes beat yes/no tests.</p>
+<p><strong>Remember:</strong> an assumption being “a little off” usually doesn’t matter, especially with large <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">samples</span>. What matters is <strong>how badly</strong> it’s broken, which is why pictures and sizes beat yes/no tests.</p>
 </div>
 <div class="qnext">
 <p>Assumptions are the conditions a test needs. Next: the four assumptions shared by the most common tests.</p>
@@ -425,7 +494,7 @@ Pearson correlation (Chapter 5)
 Confidence intervals (Chapter 9)
 </summary>
 <ul>
-<li><strong>A random (representative) sample.</strong> The students in the data are a fair picture of the students you want to talk about. <em>If it fails:</em> Say who the results apply to, or weight the data to match the population.</li>
+<li><strong>A random (representative) sample.</strong> The students in the data are a fair picture of the students you want to talk about. <em>If it fails:</em> Say who the results apply to, or weight the data to match the <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>.</li>
 <li><strong>Independence.</strong> Students don’t influence each other’s answers. <em>If it fails:</em> A multilevel model (Chapter 27) gives an honest, wider interval.</li>
 <li><strong>The average behaves like a bell curve.</strong> If you drew many samples, their averages would pile up in a bell shape. This is true when the data are roughly symmetric <strong>or</strong> the sample is large (the central limit theorem). <em>If it fails:</em> Use the <strong>bootstrap</strong> (Chapters 9 and 26).</li>
 <li><strong>For a percentage.</strong> At least about <strong>10 “yes” and 10 “no”</strong> answers. <em>If it fails:</em> Use the Wilson interval, which <code>prop.test()</code> gives you.</li>
@@ -603,5 +672,6 @@ Bayesian analysis (Chapter 29)
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
+<script src="../assets/cast.js" defer></script>
 <script src="../assets/book.js" defer></script>
 </body></html>

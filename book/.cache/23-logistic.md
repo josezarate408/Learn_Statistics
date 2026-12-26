@@ -44,26 +44,39 @@ Think of logistic regression as Chapter 6's line, bent so it can predict a chanc
 **Does the CRMHL program raise the chance that a student actually seeks help, even after accounting for their stigma and family support?** The outcome is yes or no.
 :::
 
-::: {.qdata}
-**The data in this chapter**
+::: {.qstudy}
+**The study**
 
-We use `survey`, our school mental-health survey (the file `school_survey.csv`): **600 students** from **20 middle schools**, one row per student and one column per variable. Half the schools taught the CRMHL program and half didn't (control). This chapter uses these columns:
+A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
-- `condition`: which program the student's school got. *Values:* "control" or "CRMHL"
-- `family_support`: how supported the student feels at home. *Values:* 1 to 5 (higher = more support)
-- `stigma_pre`: stigma about mental health, before the program. *Values:* 1 to 5 (higher = more stigma)
-- `stigma_post`: stigma after the program (the average of stig1 to stig4). *Values:* 1 to 5 (higher = more stigma)
-- `help_intent`: willingness to seek help if struggling. *Values:* 1 to 7 (higher = more willing)
-- `sought_help`: whether the student actually went for help. *Values:* 0 = no, 1 = yes
+**This chapter's question:** Taking students' starting stigma and family support into account, are CRMHL students more likely to **actually** seek help?
 
-A few answers are missing (shown as `NA` in R), mostly from students who left before the end of the year.
+**The variables we'll use:**
 
-**Sample, not population.** These 600 students are a **sample**: the students we actually measured. The **population** is everyone we care about: all middle-school students like them. We can't survey them all, so every p-value and confidence interval in this chapter uses the sample to make an educated guess about the population.
+- `condition`: which program the student's school got. *Coded:* "control" or "CRMHL"
+- `stigma_pre`: stigma about mental health, before the program. *Coded:* 1 to 5 (higher = more stigma)
+- `family_support`: how supported the student feels at home. *Coded:* 1 to 5 (higher = more support)
+- `sought_help`: whether the student actually went for help. *Coded:* 0 = no, 1 = yes
+
+**The raw data** (8 of the 600 students, 4 from control schools and 4 from CRMHL schools; `NA` means the student skipped that question):
+
+
+
+|student_id |condition | stigma_pre| family_support| sought_help|
+|:----------|:---------|----------:|--------------:|-----------:|
+|ID001      |control   |       3.00|            4.3|           0|
+|ID002      |control   |       4.25|            2.4|           1|
+|ID003      |control   |       2.25|            4.3|          NA|
+|ID004      |control   |       2.25|            2.9|           0|
+|ID061      |CRMHL     |       2.50|            4.8|           0|
+|ID062      |CRMHL     |       2.25|            4.2|           0|
+|ID063      |CRMHL     |       1.75|            3.9|           0|
+|ID064      |CRMHL     |       2.50|            4.3|           1|
+
+
 :::
 
 ::: {.qroad}
-**This chapter's question:** Taking students' starting stigma and family support into account, are CRMHL students more likely to **actually** seek help?
-
 **The steps in this chapter.** Here's the order you'll work in for logistic regression:
 
 1. **Name your variables:** `sought_help` (yes/no outcome); `condition` (category predictor); `stigma_pre` (numeric predictor); `family_support` (numeric predictor). *(Page 1)*

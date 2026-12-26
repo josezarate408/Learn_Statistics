@@ -22,17 +22,37 @@ Chapter 24 covered bias in the data. Now the bias in us, the analysts, and how t
 **How do we report the program's effect on willingness honestly, so readers can trust it?**
 :::
 
-::: {.qdata}
-**The data in this chapter**
+::: {.qstudy}
+**The study**
 
-We use `survey`, our school mental-health survey (the file `school_survey.csv`): **600 students** from **20 middle schools**, one row per student and one column per variable. Half the schools taught the CRMHL program and half didn't (control). This chapter uses these columns:
+A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
-- `condition`: which program the student's school got. *Values:* "control" or "CRMHL"
-- `help_intent`: willingness to seek help if struggling. *Values:* 1 to 7 (higher = more willing)
+**This chapter's question:** If we test many outcomes, how do we avoid fooling ourselves with lucky results?
 
-A few answers are missing (shown as `NA` in R), mostly from students who left before the end of the year.
+**The variables we'll use:**
 
-**Sample, not population.** Our 600 students are a sample. When you run many analyses on one sample, some results look important just by the luck of who happened to be in it; this chapter shows how that fools people.
+- `condition`: which program the student's school got. *Coded:* "control" or "CRMHL"
+- `stigma_post`: stigma after the program (the average of stig1 to stig4). *Coded:* 1 to 5 (higher = more stigma)
+- `mhl_post`: mental health literacy: a knowledge quiz score, after the program. *Coded:* 0 to 20
+- `help_intent`: willingness to seek help if struggling. *Coded:* 1 to 7 (higher = more willing)
+- `sleep_hrs`: hours of sleep on a school night. *Coded:* hours, e.g. 7.5
+
+**The raw data** (8 of the 600 students, 4 from control schools and 4 from CRMHL schools; `NA` means the student skipped that question):
+
+
+
+|student_id |condition | stigma_post| mhl_post| help_intent| sleep_hrs|
+|:----------|:---------|-----------:|--------:|-----------:|---------:|
+|ID001      |control   |        2.75|        7|           4|       6.4|
+|ID002      |control   |        4.00|        9|           5|       8.5|
+|ID003      |control   |          NA|       NA|          NA|      10.0|
+|ID004      |control   |        2.00|       13|           4|       8.9|
+|ID061      |CRMHL     |        2.25|       10|           5|       8.8|
+|ID062      |CRMHL     |        1.50|       12|           5|       7.1|
+|ID063      |CRMHL     |        3.00|       10|           3|       6.5|
+|ID064      |CRMHL     |        2.25|       13|           7|       8.2|
+
+
 :::
 
 ## Page 1: The garden of forking paths

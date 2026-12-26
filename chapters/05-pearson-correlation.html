@@ -27,21 +27,69 @@
 <div class="qproblem">
 <p><strong>How strongly does stigma go with willingness to seek help?</strong> We’ll measure it, test it, put a range on it, and check whether it’s the same in CRMHL and control schools.</p>
 </div>
-<div class="qdata">
-<p><strong>The data in this chapter</strong></p>
-<p>We use <code>survey</code>, our school mental-health survey (the file <code>school_survey.csv</code>): <strong>600 students</strong> from <strong>20 middle schools</strong>, one row per student and one column per variable. Half the schools taught the CRMHL program and half didn’t (control). This chapter uses these columns:</p>
+<div class="qstudy">
+<p><strong>The study</strong></p>
+<p>A school district wanted to know whether a <strong>culturally relevant mental health literacy program (CRMHL)</strong> helps middle-school students. Twenty middle schools were <strong>randomly assigned</strong> by coin flip: 10 schools taught the CRMHL program during the school year, and 10 <strong>control</strong> schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. <strong>600 students</strong> in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to <strong>whole schools</strong>, not to individual students.</p>
+<p><strong>This chapter’s question:</strong> Do students who feel more stigma about mental health say they’re less willing to seek help?</p>
+<p><strong>The variables we’ll use:</strong></p>
 <ul>
-<li><code>condition</code>: which program the student’s school got. <em>Values:</em> “control” or “CRMHL”</li>
-<li><code>family_support</code>: how supported the student feels at home. <em>Values:</em> 1 to 5 (higher = more support)</li>
-<li><code>stigma_post</code>: stigma after the program (the average of stig1 to stig4). <em>Values:</em> 1 to 5 (higher = more stigma)</li>
-<li><code>mhl_post</code>: mental health literacy: a knowledge quiz score, after the program. <em>Values:</em> 0 to 20</li>
-<li><code>help_intent</code>: willingness to seek help if struggling. <em>Values:</em> 1 to 7 (higher = more willing)</li>
+<li><code>stigma_post</code>: stigma after the program (the average of stig1 to stig4). <em>Coded:</em> 1 to 5 (higher = more stigma)</li>
+<li><code>help_intent</code>: willingness to seek help if struggling. <em>Coded:</em> 1 to 7 (higher = more willing)</li>
 </ul>
-<p>A few answers are missing (shown as <code>NA</code> in R), mostly from students who left before the end of the year.</p>
-<p><strong>Sample, not population.</strong> These 600 students are a <strong>sample</strong>: the students we actually measured. The <strong>population</strong> is everyone we care about: all middle-school students like them. We can’t survey them all, so every p-value and confidence interval in this chapter uses the <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">sample</span> to make an educated guess about the <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>.</p>
+<p><strong>The raw data</strong> (8 of the 600 students, 4 from control schools and 4 from CRMHL schools; <code>NA</code> means the student skipped that question):</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">student_id</th>
+<th style="text-align: right;">stigma_post</th>
+<th style="text-align: right;">help_intent</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">ID001</td>
+<td style="text-align: right;">2.75</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID002</td>
+<td style="text-align: right;">4.00</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ID003</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID004</td>
+<td style="text-align: right;">2.00</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ID061</td>
+<td style="text-align: right;">2.25</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID062</td>
+<td style="text-align: right;">1.50</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ID063</td>
+<td style="text-align: right;">3.00</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID064</td>
+<td style="text-align: right;">2.25</td>
+<td style="text-align: right;">7</td>
+</tr>
+</tbody>
+</table>
 </div>
 <div class="qroad">
-<p><strong>This chapter’s question:</strong> Do students who feel more stigma about mental health say they’re less willing to seek help?</p>
 <p><strong>The steps in this chapter.</strong> Here’s the order you’ll work in for <span class="gl" tabindex="0" role="button" data-t="Pearson&#x27;s r" data-d="The usual correlation, for two numeric variables with a straight-line relationship.">Pearson’s correlation</span>:</p>
 <ol type="1">
 <li><strong>Name your variables:</strong> <code>stigma_post</code> (first numeric variable); <code>help_intent</code> (second numeric variable). <em>(Page 11)</em></li>
@@ -569,7 +617,7 @@ sample estimates:
 <p>Line 6: stigma and willingness are moderately, negatively related: <em>r</em> (the correlation) = −0.44.</p>
 </div>
 <div class="qnext">
-<p>We have r for our sample. Next: could a correlation this big be luck? The p-value and confidence interval answer that.</p>
+<p>We have r for our <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">sample</span>. Next: could a correlation this big be luck? The p-value and confidence interval answer that.</p>
 </div>
 </div>
 <details class="check">
@@ -947,7 +995,7 @@ r² = .16, about 16%.
 <p><strong>Our question:</strong> Do students who feel more stigma about mental health say they’re less willing to seek help?</p>
 <p><strong>Why a correlation?</strong> Both things are <strong>numbers</strong> measured on the <strong>same students</strong>, and we want to know how strongly they move together. That’s Pearson’s correlation. Before looking at any results, we write down what we’re testing:</p>
 <ul>
-<li><strong>H₀ (null hypothesis):</strong> in the population, there’s no straight-line relationship between stigma and willingness (ρ, “rho”, = 0).</li>
+<li><strong>H₀ (null hypothesis):</strong> in the <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>, there’s no straight-line relationship between stigma and willingness (ρ, “rho”, = 0).</li>
 <li><strong>H₁ (alternative):</strong> there is one (ρ ≠ 0).</li>
 <li><strong>α (alpha) = .05:</strong> our cutoff for “unlikely to be luck.”</li>
 </ul>
@@ -1041,5 +1089,6 @@ sample estimates:
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
+<script src="../assets/cast.js" defer></script>
 <script src="../assets/book.js" defer></script>
 </body></html>

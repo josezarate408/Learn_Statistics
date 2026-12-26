@@ -29,25 +29,37 @@ Chapter 4 drew scatterplots. Chapter 5 turns a scatterplot into one number, and 
 **How strongly does stigma go with willingness to seek help?** We'll measure it, test it, put a range on it, and check whether it's the same in CRMHL and control schools.
 :::
 
-::: {.qdata}
-**The data in this chapter**
+::: {.qstudy}
+**The study**
 
-We use `survey`, our school mental-health survey (the file `school_survey.csv`): **600 students** from **20 middle schools**, one row per student and one column per variable. Half the schools taught the CRMHL program and half didn't (control). This chapter uses these columns:
+A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
-- `condition`: which program the student's school got. *Values:* "control" or "CRMHL"
-- `family_support`: how supported the student feels at home. *Values:* 1 to 5 (higher = more support)
-- `stigma_post`: stigma after the program (the average of stig1 to stig4). *Values:* 1 to 5 (higher = more stigma)
-- `mhl_post`: mental health literacy: a knowledge quiz score, after the program. *Values:* 0 to 20
-- `help_intent`: willingness to seek help if struggling. *Values:* 1 to 7 (higher = more willing)
+**This chapter's question:** Do students who feel more stigma about mental health say they're less willing to seek help?
 
-A few answers are missing (shown as `NA` in R), mostly from students who left before the end of the year.
+**The variables we'll use:**
 
-**Sample, not population.** These 600 students are a **sample**: the students we actually measured. The **population** is everyone we care about: all middle-school students like them. We can't survey them all, so every p-value and confidence interval in this chapter uses the sample to make an educated guess about the population.
+- `stigma_post`: stigma after the program (the average of stig1 to stig4). *Coded:* 1 to 5 (higher = more stigma)
+- `help_intent`: willingness to seek help if struggling. *Coded:* 1 to 7 (higher = more willing)
+
+**The raw data** (8 of the 600 students, 4 from control schools and 4 from CRMHL schools; `NA` means the student skipped that question):
+
+
+
+|student_id | stigma_post| help_intent|
+|:----------|-----------:|-----------:|
+|ID001      |        2.75|           4|
+|ID002      |        4.00|           5|
+|ID003      |          NA|          NA|
+|ID004      |        2.00|           4|
+|ID061      |        2.25|           5|
+|ID062      |        1.50|           5|
+|ID063      |        3.00|           3|
+|ID064      |        2.25|           7|
+
+
 :::
 
 ::: {.qroad}
-**This chapter's question:** Do students who feel more stigma about mental health say they're less willing to seek help?
-
 **The steps in this chapter.** Here's the order you'll work in for Pearson's correlation:
 
 1. **Name your variables:** `stigma_post` (first numeric variable); `help_intent` (second numeric variable). *(Page 11)*
@@ -62,7 +74,6 @@ Each page title says which step it covers, and the pages in brackets above expla
 ::: {.qwords}
 **New words on this page**
 
-- **Correlation:** A number from −1 to +1 for how strongly two measurements move together in a straight line.
 - **p-value:** How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.
 - **Effect size:** How big a difference or relationship is, in a form you can compare across studies (like Cohen's d).
 - **Pearson's r:** The usual correlation, for two numeric variables with a straight-line relationship.

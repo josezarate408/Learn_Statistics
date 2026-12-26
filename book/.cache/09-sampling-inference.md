@@ -27,23 +27,34 @@ Chapter 8 introduced probability and distributions. Chapter 9 uses them to learn
 **Is the 0.42-point stigma gap between CRMHL and control students real, or luck?** We'll build every tool needed to answer that, and answer it.
 :::
 
-::: {.qdata}
-**The data in this chapter**
+::: {.qstudy}
+**The study**
 
-We use `survey`, our school mental-health survey (the file `school_survey.csv`): **600 students** from **20 middle schools**, one row per student and one column per variable. Half the schools taught the CRMHL program and half didn't (control). This chapter uses these columns:
+A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
-- `school_id`: which school the student attends (20 schools, 30 students each). *Values:* S01 to S20
-- `condition`: which program the student's school got. *Values:* "control" or "CRMHL"
-- `first_gen`: whether the student is first-generation (parents did not go to college). *Values:* TRUE or FALSE
-- `stigma_post`: stigma after the program (the average of stig1 to stig4). *Values:* 1 to 5 (higher = more stigma)
-- `help_intent`: willingness to seek help if struggling. *Values:* 1 to 7 (higher = more willing)
-- `sought_help`: whether the student actually went for help. *Values:* 0 = no, 1 = yes
-- `sleep_hrs`: hours of sleep on a school night. *Values:* hours, e.g. 7.5
-- `counselor_visits`: visits to the school counselor this year. *Values:* 0, 1, 2, …
+**This chapter's question:** If we had surveyed a different 600 students, how different would our results be?
 
-A few answers are missing (shown as `NA` in R), mostly from students who left before the end of the year.
+**The variables we'll use:**
 
-**Samples from our dataset.** In real research you only get one sample. To *see* what sampling does, this chapter flips it around: we **pretend our 600 students are the whole population** (so we know the true answer) and use R's `sample()` to draw many small samples, such as 25 students at a time, from the dataset. Then we watch how those samples bounce around the truth.
+- `sleep_hrs`: hours of sleep on a school night. *Coded:* hours, e.g. 7.5
+- `stigma_post`: stigma after the program (the average of stig1 to stig4). *Coded:* 1 to 5 (higher = more stigma)
+
+**The raw data** (8 of the 600 students, 4 from control schools and 4 from CRMHL schools; `NA` means the student skipped that question):
+
+
+
+|student_id | sleep_hrs| stigma_post|
+|:----------|---------:|-----------:|
+|ID001      |       6.4|        2.75|
+|ID002      |       8.5|        4.00|
+|ID003      |      10.0|          NA|
+|ID004      |       8.9|        2.00|
+|ID061      |       8.8|        2.25|
+|ID062      |       7.1|        1.50|
+|ID063      |       6.5|        3.00|
+|ID064      |       8.2|        2.25|
+
+
 :::
 
 ## Page 1: The truth is unknown
@@ -386,12 +397,6 @@ These distributions tell us what luck alone looks like. Next: the logic of using
 
 ## Page 7: The question, and the courtroom
 
-::: {.qwords}
-**New words on this page**
-
-- **Null hypothesis:** The 'nothing is going on' starting assumption (no difference, no relationship) that a test tries to rule out.
-:::
-
 
 
 
@@ -705,12 +710,6 @@ We have a p-value. Next: where do we draw the line?
 <details class="check"><summary>A t-test prints t (the t-test value) = −2.4. What can you say about direction without looking at the means?</summary><div>Only that the second group listed has the higher mean. Check which group R listed first, then say the direction in words.</div></details>
 
 ## Page 11: Drawing the line at 0.05
-
-::: {.qwords}
-**New words on this page**
-
-- **Alpha (α):** The cut-off for the p-value, usually .05: the false-alarm rate you agree to accept.
-:::
 
 :::: {.qpage}
 ::: {.qstep}

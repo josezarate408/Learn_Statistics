@@ -24,17 +24,87 @@
 <div class="qproblem">
 <p><strong>Can we say the CRMHL program <em>caused</em> lower stigma, rather than just going along with it?</strong></p>
 </div>
-<div class="qdata">
-<p><strong>The data in this chapter</strong></p>
-<p>We use <code>survey</code>, our school mental-health survey (the file <code>school_survey.csv</code>): <strong>600 students</strong> from <strong>20 middle schools</strong>, one row per student and one column per <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variable</span>. Half the schools taught the CRMHL program and half didn’t (control). This chapter uses these columns:</p>
+<div class="qstudy">
+<p><strong>The study</strong></p>
+<p>A school district wanted to know whether a <strong>culturally relevant mental health literacy program (CRMHL)</strong> helps middle-school students. Twenty middle schools were <strong>randomly assigned</strong> by coin flip: 10 schools taught the CRMHL program during the school year, and 10 <strong>control</strong> schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. <strong>600 students</strong> in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to <strong>whole schools</strong>, not to individual students.</p>
+<p><strong>This chapter’s question:</strong> Can we really say the program caused the changes we see? What else could explain them?</p>
+<p><strong>The variables we’ll use:</strong></p>
 <ul>
-<li><code>school_id</code>: which school the student attends (20 schools, 30 students each). <em>Values:</em> S01 to S20</li>
-<li><code>condition</code>: which program the student’s school got. <em>Values:</em> “control” or “CRMHL”</li>
-<li><code>stigma_pre</code>: stigma about mental health, before the program. <em>Values:</em> 1 to 5 (higher = more stigma)</li>
-<li><code>stigma_post</code>: stigma after the program (the average of stig1 to stig4). <em>Values:</em> 1 to 5 (higher = more stigma)</li>
+<li><code>school_id</code>: which school the student attends (20 schools, 30 students each). <em>Coded:</em> S01 to S20</li>
+<li><code>condition</code>: which program the student’s school got. <em>Coded:</em> “control” or “CRMHL”</li>
+<li><code>stigma_pre</code>: stigma about mental health, before the program. <em>Coded:</em> 1 to 5 (higher = more stigma)</li>
+<li><code>stigma_post</code>: stigma after the program (the average of stig1 to stig4). <em>Coded:</em> 1 to 5 (higher = more stigma)</li>
 </ul>
-<p>A few answers are missing (shown as <code>NA</code> in R), mostly from students who left before the end of the year.</p>
-<p><strong>Sample, not population.</strong> These 600 students are a <strong>sample</strong>: the students we actually measured. The <strong>population</strong> is everyone we care about: all middle-school students like them. We can’t survey them all, so every <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> and <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span> in this chapter uses the <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">sample</span> to make an educated guess about the <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>.</p>
+<p><strong>The raw data</strong> (8 of the 600 students, 4 from control schools and 4 from CRMHL schools; <code>NA</code> means the student skipped that question):</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">student_id</th>
+<th style="text-align: left;">school_id</th>
+<th style="text-align: left;">condition</th>
+<th style="text-align: right;">stigma_pre</th>
+<th style="text-align: right;">stigma_post</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">ID001</td>
+<td style="text-align: left;">S01</td>
+<td style="text-align: left;">control</td>
+<td style="text-align: right;">3.00</td>
+<td style="text-align: right;">2.75</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID002</td>
+<td style="text-align: left;">S01</td>
+<td style="text-align: left;">control</td>
+<td style="text-align: right;">4.25</td>
+<td style="text-align: right;">4.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ID003</td>
+<td style="text-align: left;">S01</td>
+<td style="text-align: left;">control</td>
+<td style="text-align: right;">2.25</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID004</td>
+<td style="text-align: left;">S01</td>
+<td style="text-align: left;">control</td>
+<td style="text-align: right;">2.25</td>
+<td style="text-align: right;">2.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ID061</td>
+<td style="text-align: left;">S03</td>
+<td style="text-align: left;">CRMHL</td>
+<td style="text-align: right;">2.50</td>
+<td style="text-align: right;">2.25</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID062</td>
+<td style="text-align: left;">S03</td>
+<td style="text-align: left;">CRMHL</td>
+<td style="text-align: right;">2.25</td>
+<td style="text-align: right;">1.50</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ID063</td>
+<td style="text-align: left;">S03</td>
+<td style="text-align: left;">CRMHL</td>
+<td style="text-align: right;">1.75</td>
+<td style="text-align: right;">3.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID064</td>
+<td style="text-align: left;">S03</td>
+<td style="text-align: left;">CRMHL</td>
+<td style="text-align: right;">2.50</td>
+<td style="text-align: right;">2.25</td>
+</tr>
+</tbody>
+</table>
 </div>
 <h2 id="page-1-five-stories-behind-one-correlation"><span class="secno">24.1</span> Five stories behind one correlation<a class="hlink" href="#page-1-five-stories-behind-one-correlation" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
@@ -252,7 +322,7 @@ Collider bias: being hospitalized is caused by either disease, and selecting on 
 <p><strong>Does R calculate this for you?</strong> Yes: <code>lm(stigma_post ~ condition + stigma_pre, data = survey)</code> estimates the program effect while adjusting for the starting score.</p>
 </div>
 <div class="qback">
-<p>Schools were <strong>randomly assigned</strong>, which balances every confounder. Adding baseline stigma (ANCOVA) narrows the CI (confidence interval).</p>
+<p>Schools were <strong>randomly assigned</strong>, which balances every confounder. Adding baseline stigma (ANCOVA) narrows the CI (<span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span>).</p>
 </div>
 <div class="qnext">
 <p>Randomization isn’t always possible. Next: designs that mimic it.</p>
@@ -312,7 +382,7 @@ To reduce noise and get a more precise estimate. Randomization already handled b
 </tbody>
 </table></details>
 <p><strong>In plain English:</strong> How much did group A change? How much did group B change? Subtract one change from the other. Whatever’s left is the effect, with the everyone-changes-anyway part removed.</p>
-<p><strong>Does R calculate this for you?</strong> Yes: the <span class="gl" tabindex="0" role="button" data-t="Interaction" data-d="When the effect of one factor depends on another, like a program that helps one group more than another.">interaction</span> in <code>lm(stigma ~ group * time)</code> <em>is</em> the difference-in-differences, with its standard error and p-value.</p>
+<p><strong>Does R calculate this for you?</strong> Yes: the <span class="gl" tabindex="0" role="button" data-t="Interaction" data-d="When the effect of one factor depends on another, like a program that helps one group more than another.">interaction</span> in <code>lm(stigma ~ group * time)</code> <em>is</em> the difference-in-differences, with its standard error and <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span>.</p>
 </div>
 <div class="qstep">
 <p>Other designs: <strong>matching / propensity scores</strong> (compare look-alikes), <strong>regression discontinuity</strong> (just above vs just below a cutoff), <strong>natural experiments</strong> (a lottery). Each rests on an <span class="gl" tabindex="0" role="button" data-t="Assumption" data-d="A condition a test needs to be true (like roughly normal data) for its p-value to be trustworthy.">assumption</span> you must state.</p>
@@ -349,7 +419,7 @@ A group’s average rises 5 points; a comparison group rises 2. What’s the dif
 <p>The people who answered look less stigmatized than students really are. That’s <strong>non-response bias</strong>.</p>
 </div>
 <div class="qstep">
-<p>Also watch for <strong>selection</strong> (who got into the sample), <strong>measurement</strong> (a scale that works differently across cultures), <strong>social desirability</strong> (reporting what sounds good), <strong>data drift</strong> (the world changed) and <strong>regression to the mean</strong> (extreme scorers look “improved” next time).</p>
+<p>Also watch for <strong>selection</strong> (who got into the <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">sample</span>), <strong>measurement</strong> (a scale that works differently across cultures), <strong>social desirability</strong> (reporting what sounds good), <strong>data drift</strong> (the world changed) and <strong>regression to the mean</strong> (extreme scorers look “improved” next time).</p>
 </div>
 <div class="qsolved">
 <p><strong>Problem solved:</strong> yes, with care. Random assignment of schools rules out confounding, so the stigma drop of about 0.42 points can be called a causal program effect. We still watch for non-response and social desirability in the survey answers, and we can only generalize to schools like ours.</p>
@@ -402,5 +472,6 @@ ANCOVA     -0.3771975 0.04859210</code></pre>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
+<script src="../assets/cast.js" defer></script>
 <script src="../assets/book.js" defer></script>
 </body></html>

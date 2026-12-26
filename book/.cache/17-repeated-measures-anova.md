@@ -24,28 +24,39 @@ Chapters 14–17 compared groups of different people. Chapter 18 measures the sa
 **Did CRMHL students' stigma change over time, and did the change last?** We'll analyze stigma before, after and 6 months later for the same students.
 :::
 
-::: {.qdata}
-**The data in this chapter**
+::: {.qstudy}
+**The study**
 
-We use `survey`, our school mental-health survey (the file `school_survey.csv`): **600 students** from **20 middle schools**, one row per student and one column per variable. Half the schools taught the CRMHL program and half didn't (control). This chapter uses these columns:
+A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
-- `student_id`: each student's ID code. *Values:* ID001 to ID600
-- `condition`: which program the student's school got. *Values:* "control" or "CRMHL"
-- `stigma_pre`: stigma about mental health, before the program. *Values:* 1 to 5 (higher = more stigma)
-- `stigma_post`: stigma after the program (the average of stig1 to stig4). *Values:* 1 to 5 (higher = more stigma)
+**This chapter's question:** In CRMHL schools, did students' stigma change from before the program, to right after it, to six months later?
 
-`school_followup.csv` adds one column, matched by `student_id`:
+**The variables we'll use:**
 
-- `stigma_followup`: stigma six months after the program. *Values:* 1 to 5
+- `condition`: which program the student's school got. *Coded:* "control" or "CRMHL"
+- `stigma_pre`: stigma about mental health, before the program. *Coded:* 1 to 5 (higher = more stigma)
+- `stigma_post`: stigma after the program (the average of stig1 to stig4). *Coded:* 1 to 5 (higher = more stigma)
+- `stigma_followup`: stigma six months after the program. *Coded:* 1 to 5
 
-A few answers are missing (shown as `NA` in R), mostly from students who left before the end of the year.
+**The raw data** (first 8 CRMHL students; `NA` means the student skipped that question):
 
-**Sample, not population.** These 600 students are a **sample**: the students we actually measured. The **population** is everyone we care about: all middle-school students like them. We can't survey them all, so every p-value and confidence interval in this chapter uses the sample to make an educated guess about the population.
+
+
+|student_id |condition | stigma_pre| stigma_post| stigma_followup|
+|:----------|:---------|----------:|-----------:|---------------:|
+|ID061      |CRMHL     |       2.50|        2.25|            2.50|
+|ID062      |CRMHL     |       2.25|        1.50|            1.50|
+|ID063      |CRMHL     |       1.75|        3.00|            2.75|
+|ID064      |CRMHL     |       2.50|        2.25|            2.00|
+|ID065      |CRMHL     |       2.75|        2.25|            3.00|
+|ID066      |CRMHL     |       3.50|        3.00|            2.75|
+|ID067      |CRMHL     |       2.75|        2.00|            1.75|
+|ID068      |CRMHL     |       1.75|        1.00|            1.00|
+
+
 :::
 
 ::: {.qroad}
-**This chapter's question:** In CRMHL schools, did students' stigma change from before the program, to right after it, to six months later?
-
 **The steps in this chapter.** Here's the order you'll work in for repeated-measures ANOVA:
 
 1. **Name your variables:** `stigma` (numeric outcome, in long format); `time` (within-subjects factor: before, after, 6 months); `id` (student ID). *(Page 1)*

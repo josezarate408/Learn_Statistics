@@ -25,25 +25,39 @@ Chapters 13–20 compared groups on one outcome at a time. Chapter 21 compares t
 **Do the four condition × background groups differ on stigma, knowledge and willingness taken together?** We'll test it with MANOVA and find which combination of outcomes separates them.
 :::
 
-::: {.qdata}
-**The data in this chapter**
+::: {.qstudy}
+**The study**
 
-We use `survey`, our school mental-health survey (the file `school_survey.csv`): **600 students** from **20 middle schools**, one row per student and one column per variable. Half the schools taught the CRMHL program and half didn't (control). This chapter uses these columns:
+A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
-- `condition`: which program the student's school got. *Values:* "control" or "CRMHL"
-- `first_gen`: whether the student is first-generation (parents did not go to college). *Values:* TRUE or FALSE
-- `stigma_post`: stigma after the program (the average of stig1 to stig4). *Values:* 1 to 5 (higher = more stigma)
-- `mhl_post`: mental health literacy: a knowledge quiz score, after the program. *Values:* 0 to 20
-- `help_intent`: willingness to seek help if struggling. *Values:* 1 to 7 (higher = more willing)
+**This chapter's question:** Do CRMHL and control students differ on stigma, knowledge and willingness to seek help **considered together**?
 
-A few answers are missing (shown as `NA` in R), mostly from students who left before the end of the year.
+**The variables we'll use:**
 
-**Sample, not population.** These 600 students are a **sample**: the students we actually measured. The **population** is everyone we care about: all middle-school students like them. We can't survey them all, so every p-value and confidence interval in this chapter uses the sample to make an educated guess about the population.
+- `condition`: which program the student's school got. *Coded:* "control" or "CRMHL"
+- `stigma_post`: stigma after the program (the average of stig1 to stig4). *Coded:* 1 to 5 (higher = more stigma)
+- `mhl_post`: mental health literacy: a knowledge quiz score, after the program. *Coded:* 0 to 20
+- `help_intent`: willingness to seek help if struggling. *Coded:* 1 to 7 (higher = more willing)
+
+**The raw data** (8 of the 600 students, 4 from control schools and 4 from CRMHL schools; `NA` means the student skipped that question):
+
+
+
+|student_id |condition | stigma_post| mhl_post| help_intent|
+|:----------|:---------|-----------:|--------:|-----------:|
+|ID001      |control   |        2.75|        7|           4|
+|ID002      |control   |        4.00|        9|           5|
+|ID003      |control   |          NA|       NA|          NA|
+|ID004      |control   |        2.00|       13|           4|
+|ID061      |CRMHL     |        2.25|       10|           5|
+|ID062      |CRMHL     |        1.50|       12|           5|
+|ID063      |CRMHL     |        3.00|       10|           3|
+|ID064      |CRMHL     |        2.25|       13|           7|
+
+
 :::
 
 ::: {.qroad}
-**This chapter's question:** Do CRMHL and control students differ on stigma, knowledge and willingness to seek help **considered together**?
-
 **The steps in this chapter.** Here's the order you'll work in for MANOVA:
 
 1. **Name your variables:** stigma_post, mhl_post, help_intent (three numeric outcomes); `condition` (groups). *(Page 1)*

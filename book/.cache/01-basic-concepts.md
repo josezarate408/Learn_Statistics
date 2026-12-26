@@ -7,6 +7,23 @@ So before we touch a single formula, let's learn how good data gets made. Think 
 Part 0 got R ready and the data clean. Good numbers start with good design, so that's where we go now.
 :::
 
+::: {.qstudy}
+**The study**
+
+A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
+
+**This chapter's question:** How was this study designed, and what kinds of variables did it measure?
+
+**The variables we'll use:**
+
+- `condition`: which program the student's school got. *Coded:* "control" or "CRMHL"
+- `gender`: the student's gender. *Coded:* girl, boy, nonbinary
+- `grade`: the student's grade. *Coded:* 6, 7 or 8
+- `stigma_post`: stigma after the program (the average of stig1 to stig4). *Coded:* 1 to 5 (higher = more stigma)
+- `sought_help`: whether the student actually went for help. *Coded:* 0 = no, 1 = yes
+
+:::
+
 ## Page 1: Meet the data
 
 ::: {.say who="mateo"}
@@ -35,7 +52,7 @@ CRMHL Student Survey (end of year)
 3. What language do you mostly speak at home?
 4. Did either of your parents go to college? *yes / no*
 5. How supported do you feel by your family? *1 (not at all) to 5 (very)*
-6. Four statements about mental health, such as "Seeing a counselor means something is wrong with you." *1 (strongly disagree) to 5 (strongly agree)*
+6. Four statements about mental health, such as "Mental health problems are a sign of weakness." *1 (strongly disagree) to 5 (strongly agree)*
 7. If you were struggling, how willing would you be to talk to a counselor? *1 (not at all) to 7 (very)*
 8. This year, did you go to a counselor or another adult for help with how you were feeling? *yes / no*
 9. About how many hours do you sleep on a school night?

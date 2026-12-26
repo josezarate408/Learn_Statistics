@@ -33,22 +33,89 @@
 <div class="qproblem">
 <p><strong>Does the CRMHL program raise the chance that a student actually seeks help, even after accounting for their stigma and family support?</strong> The outcome is yes or no.</p>
 </div>
-<div class="qdata">
-<p><strong>The data in this chapter</strong></p>
-<p>We use <code>survey</code>, our school mental-health survey (the file <code>school_survey.csv</code>): <strong>600 students</strong> from <strong>20 middle schools</strong>, one row per student and one column per <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variable</span>. Half the schools taught the CRMHL program and half didn’t (control). This chapter uses these columns:</p>
+<div class="qstudy">
+<p><strong>The study</strong></p>
+<p>A school district wanted to know whether a <strong>culturally relevant mental health literacy program (CRMHL)</strong> helps middle-school students. Twenty middle schools were <strong>randomly assigned</strong> by coin flip: 10 schools taught the CRMHL program during the school year, and 10 <strong>control</strong> schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. <strong>600 students</strong> in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to <strong>whole schools</strong>, not to individual students.</p>
+<p><strong>This chapter’s question:</strong> Taking students’ starting stigma and family support into account, are CRMHL students more likely to <strong>actually</strong> seek help?</p>
+<p><strong>The variables we’ll use:</strong></p>
 <ul>
-<li><code>condition</code>: which program the student’s school got. <em>Values:</em> “control” or “CRMHL”</li>
-<li><code>family_support</code>: how supported the student feels at home. <em>Values:</em> 1 to 5 (higher = more support)</li>
-<li><code>stigma_pre</code>: stigma about mental health, before the program. <em>Values:</em> 1 to 5 (higher = more stigma)</li>
-<li><code>stigma_post</code>: stigma after the program (the average of stig1 to stig4). <em>Values:</em> 1 to 5 (higher = more stigma)</li>
-<li><code>help_intent</code>: willingness to seek help if struggling. <em>Values:</em> 1 to 7 (higher = more willing)</li>
-<li><code>sought_help</code>: whether the student actually went for help. <em>Values:</em> 0 = no, 1 = yes</li>
+<li><code>condition</code>: which program the student’s school got. <em>Coded:</em> “control” or “CRMHL”</li>
+<li><code>stigma_pre</code>: stigma about mental health, before the program. <em>Coded:</em> 1 to 5 (higher = more stigma)</li>
+<li><code>family_support</code>: how supported the student feels at home. <em>Coded:</em> 1 to 5 (higher = more support)</li>
+<li><code>sought_help</code>: whether the student actually went for help. <em>Coded:</em> 0 = no, 1 = yes</li>
 </ul>
-<p>A few answers are missing (shown as <code>NA</code> in R), mostly from students who left before the end of the year.</p>
-<p><strong>Sample, not population.</strong> These 600 students are a <strong>sample</strong>: the students we actually measured. The <strong>population</strong> is everyone we care about: all middle-school students like them. We can’t survey them all, so every <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> and <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span> in this chapter uses the <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">sample</span> to make an educated guess about the <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>.</p>
+<p><strong>The raw data</strong> (8 of the 600 students, 4 from control schools and 4 from CRMHL schools; <code>NA</code> means the student skipped that question):</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">student_id</th>
+<th style="text-align: left;">condition</th>
+<th style="text-align: right;">stigma_pre</th>
+<th style="text-align: right;">family_support</th>
+<th style="text-align: right;">sought_help</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">ID001</td>
+<td style="text-align: left;">control</td>
+<td style="text-align: right;">3.00</td>
+<td style="text-align: right;">4.3</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID002</td>
+<td style="text-align: left;">control</td>
+<td style="text-align: right;">4.25</td>
+<td style="text-align: right;">2.4</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ID003</td>
+<td style="text-align: left;">control</td>
+<td style="text-align: right;">2.25</td>
+<td style="text-align: right;">4.3</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID004</td>
+<td style="text-align: left;">control</td>
+<td style="text-align: right;">2.25</td>
+<td style="text-align: right;">2.9</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ID061</td>
+<td style="text-align: left;">CRMHL</td>
+<td style="text-align: right;">2.50</td>
+<td style="text-align: right;">4.8</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID062</td>
+<td style="text-align: left;">CRMHL</td>
+<td style="text-align: right;">2.25</td>
+<td style="text-align: right;">4.2</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ID063</td>
+<td style="text-align: left;">CRMHL</td>
+<td style="text-align: right;">1.75</td>
+<td style="text-align: right;">3.9</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID064</td>
+<td style="text-align: left;">CRMHL</td>
+<td style="text-align: right;">2.50</td>
+<td style="text-align: right;">4.3</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
 </div>
 <div class="qroad">
-<p><strong>This chapter’s question:</strong> Taking students’ starting stigma and family support into account, are CRMHL students more likely to <strong>actually</strong> seek help?</p>
 <p><strong>The steps in this chapter.</strong> Here’s the order you’ll work in for logistic regression:</p>
 <ol type="1">
 <li><strong>Name your variables:</strong> <code>sought_help</code> (yes/no outcome); <code>condition</code> (category predictor); <code>stigma_pre</code> (numeric predictor); <code>family_support</code> (numeric predictor). <em>(Page 1)</em></li>
@@ -488,7 +555,7 @@ Show me why adding on the log-odds scale turns into multiplying the odds
 </tbody>
 </table></details>
 <p><strong>In plain English:</strong> To turn a <span class="gl" tabindex="0" role="button" data-t="Coefficient" data-d="A number in a model that tells how much one predictor changes the prediction (b).">coefficient</span> into an odds ratio, raise e (about 2.718) to that power. In R, that’s simply exp(b).</p>
-<p><strong>Does R calculate this for you?</strong> Yes: <code>exp(coef(model))</code> turns every log-odds <em>b</em> into an odds ratio, and <code>exp(confint(model))</code> gives their confidence intervals.</p>
+<p><strong>Does R calculate this for you?</strong> Yes: <code>exp(coef(model))</code> turns every log-odds <em>b</em> into an odds ratio, and <code>exp(confint(model))</code> gives their <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence intervals</span>.</p>
 </div>
 </details>
 <div class="qstep">
@@ -603,7 +670,7 @@ Smaller: 1 ÷ 1.90 = 0.53. Control students’ odds would be 0.53 times CRMHL st
 </div>
 <div class="qstep">
 <ul>
-<li><strong>If the interval doesn’t touch 1:</strong> the effect is <span class="gl" tabindex="0" role="button" data-t="Statistically significant" data-d="The p-value is below the cut-off (usually .05), so luck alone is an unlikely explanation. It doesn&#x27;t mean big or important.">statistically significant</span> (p-value below .05).</li>
+<li><strong>If the interval doesn’t touch 1:</strong> the effect is <span class="gl" tabindex="0" role="button" data-t="Statistically significant" data-d="The p-value is below the cut-off (usually .05), so luck alone is an unlikely explanation. It doesn&#x27;t mean big or important.">statistically significant</span> (<span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> below .05).</li>
 <li><strong>If it crosses 1:</strong> the data can’t tell “more likely” from “less likely.”</li>
 </ul>
 <figure>
@@ -1318,7 +1385,7 @@ Number of Fisher Scoring iterations: 4</code></pre>
 </table>
 <p><em>Note.</em> <em>N</em> = 564. Outcome coded 1 = sought help, 0 = did not. OR = odds ratio; CI = confidence interval.</p>
 <div class="box papers">
-<p>School studies with yes/no outcomes usually report odds ratios with CIs. One large Canadian school study wrote “aOR = 1.76, 95% CI = 1.65, 1.87” for an adjusted odds ratio (Doan et al., 2020). In APA 7 the limits go in brackets: aOR = 1.76, 95% CI [1.65, 1.87]. “aOR” (adjusted odds ratio) signals the model controlled for other variables.</p>
+<p>School studies with yes/no outcomes usually report odds ratios with CIs. One large Canadian school study wrote “aOR = 1.76, 95% CI = 1.65, 1.87” for an adjusted odds ratio (Doan et al., 2020). In APA 7 the limits go in brackets: aOR = 1.76, 95% CI [1.65, 1.87]. “aOR” (adjusted odds ratio) signals the model controlled for other <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variables</span>.</p>
 </div>
 <div class="box mistake">
 <p>The two traps when you write it up:</p>
@@ -1366,5 +1433,6 @@ Number of Fisher Scoring iterations: 4</code></pre>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
+<script src="../assets/cast.js" defer></script>
 <script src="../assets/book.js" defer></script>
 </body></html>

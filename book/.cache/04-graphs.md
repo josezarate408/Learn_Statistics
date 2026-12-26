@@ -26,24 +26,36 @@ Chapter 3 placed single values inside a distribution. Chapter 4 draws whole dist
 **Show the CRMHL program's results in pictures.** By the end of the chapter we'll have a set of clear, honest graphs of stigma, willingness and sleep.
 :::
 
-::: {.qdata}
-**The data in this chapter**
+::: {.qstudy}
+**The study**
 
-We start from `school_survey_raw.csv`, the **messy** version of our school mental-health survey, and clean it into `survey`: **600 students** from **20 middle schools**, one row per student. The columns are:
+A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
-- `student_id`: each student's ID code. *Values:* ID001 to ID600
-- `condition`: which program the student's school got. *Values:* "control" or "CRMHL"
-- `grade`: the student's grade. *Values:* 6, 7 or 8
-- `home_language`: main language spoken at home. *Values:* English, Spanish, Tagalog, Vietnamese, Other
-- `stigma_pre`: stigma about mental health, before the program. *Values:* 1 to 5 (higher = more stigma)
-- `stigma_post`: stigma after the program (the average of stig1 to stig4). *Values:* 1 to 5 (higher = more stigma)
-- `help_intent`: willingness to seek help if struggling. *Values:* 1 to 7 (higher = more willing)
-- `sought_help`: whether the student actually went for help. *Values:* 0 = no, 1 = yes
-- `sleep_hrs`: hours of sleep on a school night. *Values:* hours, e.g. 7.5
+**This chapter's question:** How can pictures show the patterns in the survey at a glance?
 
-`school_followup.csv` adds one column, matched by `student_id`:
+**The variables we'll use:**
 
-- `stigma_followup`: stigma six months after the program. *Values:* 1 to 5
+- `condition`: which program the student's school got. *Coded:* "control" or "CRMHL"
+- `stigma_post`: stigma after the program (the average of stig1 to stig4). *Coded:* 1 to 5 (higher = more stigma)
+- `help_intent`: willingness to seek help if struggling. *Coded:* 1 to 7 (higher = more willing)
+- `sleep_hrs`: hours of sleep on a school night. *Coded:* hours, e.g. 7.5
+
+**The raw data** (8 of the 600 students, 4 from control schools and 4 from CRMHL schools; `NA` means the student skipped that question):
+
+
+
+|student_id |condition | stigma_post| help_intent| sleep_hrs|
+|:----------|:---------|-----------:|-----------:|---------:|
+|ID001      |control   |        2.75|           4|       6.4|
+|ID002      |control   |        4.00|           5|       8.5|
+|ID003      |control   |          NA|          NA|      10.0|
+|ID004      |control   |        2.00|           4|       8.9|
+|ID061      |CRMHL     |        2.25|           5|       8.8|
+|ID062      |CRMHL     |        1.50|           5|       7.1|
+|ID063      |CRMHL     |        3.00|           3|       6.5|
+|ID064      |CRMHL     |        2.25|           7|       8.2|
+
+
 :::
 
 ## Page 1: Introducing ggplot2: the anatomy of a plot
@@ -561,7 +573,6 @@ We've seen each group's whole spread. Next: graphs of group **means**, with erro
 ::: {.qwords}
 **New words on this page**
 
-- **Confidence interval (CI):** A range of believable values for the true answer, usually 95%.
 - **Long format:** A data layout with one row per measurement (so a student measured 3 times gets 3 rows).
 :::
 

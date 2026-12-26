@@ -8,6 +8,7 @@ from rcalc import RCALC, Y as RCALC_LEAD
 from prosify import prosify
 from captions import CAP
 from databox import databox
+from study import studybox
 from titles import TITLES
 from patches import TIP
 from plan import PLAN
@@ -188,7 +189,7 @@ def compose(cid):
         tail = re.search(r'(?m)^## (?!Page)', body[pages[-1]:]) if pages else None
         pos = pages[-1] + tail.start() if tail else len(body)
         body = body[:pos].rstrip('\n') + '\n\n' + box + body[pos:]
-    body = databox(cid, body) if cid not in CONVO else body
+    body = studybox(cid, body)
     if cid in CONVO:
         _m = re.search(r'(?m)^## Page', body)
         if _m:
