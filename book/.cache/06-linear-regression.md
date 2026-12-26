@@ -58,7 +58,7 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 6. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Pages 10, 11, 14)*
 7. **Write it up.** *(Page 15)*
 
-The pages in brackets explain each step. They teach the ideas in learning order, so reading the results comes before checking the model; in your own analysis, do the steps in the order above. The last page puts all the steps together in this order, with the R code for each.
+Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page puts all the steps together in this order, with the R code for each.
 :::
 
 ## Page 1: Step 1 · What regression does

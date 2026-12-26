@@ -62,16 +62,16 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 ::: {.qroad}
 **The steps in this chapter.** Here's the order you'll work in for one-way ANOVA:
 
-1. **Name your variables:** `help_intent` (numeric outcome); `group` (four separate groups).
-2. **Look at the data before fitting anything:** the outcome is numeric and the groups are separate students; roughly normal within each group, or large groups; similar spread in every group; no extreme outliers; each student counted once (independence).
-3. **Run the test** in R, then **read the results**.
-4. **Decide what's next:** effect size, follow-up tests, and when to stop.
-5. **Write it up.**
+1. **Name your variables:** `help_intent` (numeric outcome); `group` (four separate groups). *(Page 1)*
+2. **Look at the data before fitting anything:** the outcome is numeric and the groups are separate students; roughly normal within each group, or large groups; similar spread in every group; no extreme outliers; each student counted once (independence). *(Pages 6, 8)*
+3. **Run the test** in R, then **read the results**. *(Pages 7, 8)*
+4. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Pages 9 to 13)*
+5. **Write it up.** *(Page 14)*
 
-The pages explain each idea first. The last page puts all the steps together in this order, with the R code for each.
+Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page puts all the steps together in this order, with the R code for each.
 :::
 
-## Page 1: One question for many groups
+## Page 1: Step 1 · One question for many groups
 
 ::: {.qwords}
 **New words on this page**
@@ -126,7 +126,7 @@ One question for many groups. Next: how ANOVA splits the spread to answer it.
 
 <details class="check"><summary>Why not just run a t-test for every pair of groups?</summary><div>Each test adds a chance of a false alarm. ANOVA asks one question about all the groups, keeping the false-alarm rate at 5%.</div></details>
 
-## Page 2: Splitting the spread
+## Page 2: Idea · Splitting the spread
 
 :::: {.qpage}
 ::: {.qstep}
@@ -189,7 +189,7 @@ The spread splits in two. Next: compare the parts with the F ratio.
 
 <details class="check"><summary>A student scores 9; their group averages 8; everyone averages 7. Split their distance of 2.</summary><div>Between: 8 − 7 = 1. Within: 9 − 8 = 1.</div></details>
 
-## Page 3: The F ratio
+## Page 3: Idea · The F ratio
 
 ::: {.qwords}
 **New words on this page**
@@ -260,7 +260,7 @@ F compares the spread between groups with the spread inside them. Next: calculat
 
 <details class="check"><summary>An ANOVA gives F (the F-test value) = 1.1. What does that suggest?</summary><div>The group means differ about as much as you'd expect from the spread inside the groups: no evidence of a real difference.</div></details>
 
-## Page 4: One-way ANOVA, step by step
+## Page 4: Idea · One-way ANOVA by hand
 
 ```{r s13_data, include=FALSE}
 g13 <- list(A = c(2, 3, 3, 4), B = c(4, 5, 5, 6), C = c(5, 6, 7, 6))
@@ -325,7 +325,7 @@ You can calculate F by hand. Next: a surprise. ANOVA is just regression in disgu
 
 <details class="check"><summary>If all three groups had exactly the same average, what would SS between be, and what would F be?</summary><div>SS between would be 0, so F would be 0: no spread at all between the group averages.</div></details>
 
-## Page 5: ANOVA as regression
+## Page 5: Idea · ANOVA as regression
 
 ::: {.qwords}
 **New words on this page**
@@ -361,7 +361,7 @@ We understand what ANOVA does. Next: the routine for running one in R, from data
 
 <details class="check"><summary>A t-test gives t (the t-test value) = 3. What would a one-way ANOVA on the same two groups give?</summary><div>F (the F-test value) = 3² = 9.</div></details>
 
-## Page 6: One-way ANOVA in R: the general procedure
+## Page 6: Steps 1–3 in R: the general procedure
 
 ::: {.qwords}
 **New words on this page**
@@ -423,7 +423,7 @@ That's the plan. Next: following it with our real data.
 
 <details class="check"><summary>What format should data be in for aov(): one column per group, or one column for group membership?</summary><div>Long format: one column saying which group each person is in, and one column for the score.</div></details>
 
-## Page 7: The main analysis: a real example
+## Page 7: Step 3 · Running it: a real example
 
 ::: {.qwords}
 **New words on this page**
@@ -512,7 +512,7 @@ We have F and its p-value. Next: what F does and doesn't tell you, and how well 
 **Tip:** Decide which comparisons you care about before you look at the data. Then you can use planned contrasts, which are more powerful than testing every pair.
 :::
 
-## Page 8: Interpreting F, and is ANOVA robust?
+## Page 8: Step 3 · Reading F, and when ANOVA is robust
 
 :::: {.qpage}
 ::: {.qstep}
@@ -555,7 +555,7 @@ F says groups differ. Next: by how much? Eta squared measures the size of the ef
 
 <details class="check"><summary>F is significant. Can you now say the CRMHL first-gen group differs from the control first-gen group?</summary><div>Not yet. A significant F only says at least one pair differs; you need contrasts or post hoc tests to say which.</div></details>
 
-## Page 9: How big? Eta squared
+## Page 9: Step 4 · How big? Eta squared
 
 :::: {.qpage}
 ::: {.qstep}
@@ -603,7 +603,7 @@ We still don't know **which** groups differ. Next: the first way to find out, pl
 
 <details class="check"><summary>SS between = 32 and SS total = 38. What's η² (eta squared, an effect size)?</summary><div>32 ÷ 38 = 0.84: the groups explain 84% of the spread.</div></details>
 
-## Page 10: Planned contrasts: choosing them and defining weights
+## Page 10: Step 4 · Planned contrasts
 
 ::: {.qwords}
 **New words on this page**
@@ -674,7 +674,7 @@ Next: more kinds of contrasts, including R's ready-made ones and trends across o
 
 <details class="check"><summary>Do the weights −1, −1, +2, 0 make a valid contrast?</summary><div>Yes: they add up to 0 and compare two chunks (the first two groups against the third), with the fourth group left out.</div></details>
 
-## Page 11: Non-orthogonal, standard and polynomial contrasts
+## Page 11: Step 4 · More kinds of contrasts
 
 ::: {.qwords}
 **New words on this page**
@@ -728,7 +728,7 @@ Contrasts need predictions made in advance. Next: what to do when you had none: 
 
 <details class="check"><summary>Groups are low, medium and high doses. Scores rise from low to medium and then flatten. Which trend would be significant?</summary><div>Probably both a linear trend (overall rise) and a quadratic trend (the bend where it flattens).</div></details>
 
-## Page 12: Post hoc procedures
+## Page 12: Step 4 · Post hoc tests: which groups differ?
 
 ::: {.qwords}
 **New words on this page**
@@ -804,7 +804,7 @@ Next: the most popular post hoc test, Tukey's HSD, step by step in R.
 
 <details class="check"><summary>Your four groups have quite different sizes and spreads. Which post hoc test fits best?</summary><div>Games–Howell, which doesn't assume equal spreads or group sizes.</div></details>
 
-## Page 13: Post hoc tests in R: Tukey's HSD
+## Page 13: Step 4 · Post hoc tests in R: Tukey's HSD
 
 :::: {.qpage}
 ::: {.qstep}
@@ -874,7 +874,7 @@ Last page: a better effect size for small samples, and how to report the whole a
 
 <details class="check"><summary>A Tukey interval for one pair runs from −0.12 to 0.66. Is that pair significantly different?</summary><div>No: the interval includes 0.</div></details>
 
-## Page 14: Calculating the effect size, and reporting one-way ANOVA
+## Page 14: Step 5 · Effect size and writing it up
 
 ::: {.qwords}
 **New words on this page**
@@ -921,7 +921,7 @@ $$\omega^2 = \frac{SS_{\text{between}} - df_{\text{between}} \times MS_{\text{wi
 
 <details class="check"><summary>Why is ω² usually a little smaller than η²?</summary><div>Because η² describes the sample and overestimates the population effect; ω² corrects for that bias.</div></details>
 
-## Page 15: Step by step: checks, test, next steps
+## Page 15: All the steps together, with code
 
 :::: {.qpage}
 ::: {.qstep}

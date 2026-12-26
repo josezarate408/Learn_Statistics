@@ -40,15 +40,15 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 ::: {.qroad}
 **The steps in this chapter.** Here's the order you'll work in for two-way ANOVA:
 
-1. **Name your variables:** `help_intent` (numeric outcome); `condition` (factor 1); `fg` (factor 2).
-2. **Look at the data before fitting anything:** both factors are categories, with separate students in every combination; similar spread in every combination; unequal cell sizes?; each student counted once (independence).
-3. **Fit the model** in R. You need it first, because the next checks are run on the fitted model.
-4. **Check the fitted model:** roughly normal residuals.
-5. **Read the results:** only once the checks pass (or you've switched to the fix they point to).
-6. **Decide what's next:** effect size, follow-up tests, and when to stop.
-7. **Write it up.**
+1. **Name your variables:** `help_intent` (numeric outcome); `condition` (factor 1); `fg` (factor 2). *(Page 1)*
+2. **Look at the data before fitting anything:** both factors are categories, with separate students in every combination; similar spread in every combination; unequal cell sizes?; each student counted once (independence). *(Pages 6, 8)*
+3. **Fit the model** in R. You need it first, because the next checks are run on the fitted model. *(Pages 6, 7)*
+4. **Check the fitted model:** roughly normal residuals. *(Page 10)*
+5. **Read the results:** only once the checks pass (or you've switched to the fix they point to). *(Pages 3, 7)*
+6. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Pages 9, 10)*
+7. **Write it up.** *(Page 10)*
 
-The pages explain each idea first. The last page puts all the steps together in this order, with the R code for each.
+Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page puts all the steps together in this order, with the R code for each.
 :::
 
 ::: {.qwords}
@@ -58,7 +58,7 @@ The pages explain each idea first. The last page puts all the steps together in 
 - **Cell:** One combination of factor levels, like control girls.
 :::
 
-## Page 1: Theory of factorial ANOVA: two factors at once
+## Page 1: Idea · Two factors at once
 
 ::: {.qwords}
 **New words on this page**
@@ -119,7 +119,7 @@ Two factors, three questions. Next: what an interaction looks like.
 
 <details class="check"><summary>A study crosses 3 teaching methods with 2 class sizes. How many cells?</summary><div>3 × 2 = 6.</div></details>
 
-## Page 2: What an interaction looks like
+## Page 2: Idea · What an interaction looks like
 
 ::: {.qwords}
 **New words on this page**
@@ -179,7 +179,7 @@ Interactions show up as lines that aren't parallel. Next: the common interaction
 
 <details class="check"><summary>The two lines on an interaction plot cross. What does that tell you?</summary><div>There's an interaction: the effect of one factor depends on the level of the other (even reversing direction).</div></details>
 
-## Page 3: Interpreting interaction graphs
+## Page 3: Step 5 · Reading interaction graphs
 
 :::: {.qpage}
 ::: {.qstep}
@@ -232,7 +232,7 @@ We can see an interaction. Next: how a two-factor ANOVA is built as a regression
 
 <details class="check"><summary>The lines in an interaction plot cross in an X. What kind of interaction is that, and why does it matter?</summary><div>A crossover (disordinal) interaction: the effect reverses between groups, so the main effects alone would mislead.</div></details>
 
-## Page 4: Factorial ANOVA as regression
+## Page 4: Idea · Two-way ANOVA as regression
 
 :::: {.qpage}
 ::: {.qstep}
@@ -289,7 +289,7 @@ Next: how the two-way ANOVA splits the spread into pieces, one for each question
 
 <details class="check"><summary>In the regression version of a 2 × 2 ANOVA, which coefficient tests the interaction?</summary><div>The coefficient for the product term (A × B).</div></details>
 
-## Page 5: Two-way ANOVA: behind the scenes
+## Page 5: Idea · Behind the scenes: splitting the spread
 
 :::: {.qpage}
 
@@ -367,7 +367,7 @@ We know what each piece means. Next: the routine for running it in R.
 **Tip:** Draw the interaction plot before reading the ANOVA table. The picture tells you what the numbers will say.
 :::
 
-## Page 6: Factorial ANOVA in R: procedure, data and contrasts
+## Page 6: Steps 1–3 in R: data, contrasts and fitting
 
 ::: {.qwords}
 **New words on this page**
@@ -385,8 +385,9 @@ We know what each piece means. Next: the routine for running it in R.
 2. **Explore:** cell means, SDs and sizes, and an interaction plot.
 3. **Choose contrasts** (and sums of squares type).
 4. **Fit the model** with `*` between the factors (main effects **and** interaction).
-5. **Interpret** the interaction first, then the main effects.
-6. **Follow up** with simple effects or post hoc tests, and **report**.
+5. **Check the fitted model:** residuals roughly normal and similar spread in every cell (Page 10 has the fixes). Do this before reading any results.
+6. **Interpret** the interaction first, then the main effects.
+7. **Follow up** with simple effects or post hoc tests, and **report**.
 :::
 
 ::: {.qstep}
@@ -447,7 +448,7 @@ Next: fitting the model to our data and reading the table.
 
 <details class="check"><summary>You want Type III sums of squares in R. What must you set first?</summary><div>Sum-to-zero contrasts, for example <code>options(contrasts = c("contr.sum", "contr.poly"))</code>.</div></details>
 
-## Page 7: Fitting and interpreting a two-way ANOVA
+## Page 7: Steps 3 and 5 · Fitting and reading a two-way ANOVA
 
 :::: {.qpage}
 ::: {.qstep}
@@ -555,7 +556,7 @@ Real data done. Next: unequal groups, and what to do after a significant interac
 
 <details class="check"><summary>The interaction p-value is .52. What can you say?</summary><div>No evidence that the program's effect differs between first-generation and continuing-generation students.</div></details>
 
-## Page 8: Unequal groups
+## Page 8: Step 2 · Unequal group sizes
 
 :::: {.qpage}
 ::: {.qstep}
@@ -589,7 +590,7 @@ We have the main effects and the interaction. Next: zooming in on each group wit
 
 <details class="check"><summary>Why can the order of factors change the results in aov()?</summary><div>With unequal cell sizes, aov() credits shared variance to whichever factor comes first. Type II sums of squares avoid that.</div></details>
 
-## Page 9: Simple effects analysis and post hoc tests
+## Page 9: Step 6 · Simple effects and post hoc tests
 
 :::: {.qpage}
 ::: {.qstep}
@@ -673,7 +674,7 @@ Last page: a robust check, effect sizes and the write-up.
 
 <details class="check"><summary>The interaction is significant. Which follow-up tells you where the effect of factor A holds?</summary><div>A simple effects analysis: the effect of A within each level of B.</div></details>
 
-## Page 10: Robust factorial ANOVA, effect sizes and reporting
+## Page 10: Steps 6–7 · Robust options, effect sizes and writing it up
 
 :::: {.qpage}
 ::: {.qstep}
@@ -746,7 +747,7 @@ The program explains about 5% of the variance it could explain; the other two ex
 - Follow up with **simple effects** (one factor within each level of the other) or corrected **post hoc** comparisons.
 - Report F, df, p and **partial η²** for each effect. Our data: a clear program effect for both backgrounds, and no interaction.
 
-## Page 11: Step by step: checks, test, next steps
+## Page 11: All the steps together, with code
 
 :::: {.qpage}
 ::: {.qstep}

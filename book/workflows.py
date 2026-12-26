@@ -370,7 +370,25 @@ def plain(s):
     s = s[0].lower() + s[1:]
     return {'independent students': 'each student counted once (independence)', 'look at each variable first': 'look at each variable (type, missing values, scatterplots)'}.get(s, s)
 
-PAGES = {'06': {'vars': 'Pages 1, 7, 8', 'before': 'Pages 6, 13', 'fit': 'Pages 2, 6', 'after': 'Pages 12, 13', 'read': 'Pages 3, 4, 5, 9', 'next': 'Pages 10, 11, 14', 'write': 'Page 15'}}
+PAGES = {
+ '06': {'vars': 'Pages 1, 7, 8', 'before': 'Pages 6, 13', 'fit': 'Pages 2, 6', 'after': 'Pages 12, 13', 'read': 'Pages 3, 4, 5, 9', 'next': 'Pages 10, 11, 14', 'write': 'Page 15'},
+ '05': {'vars': 'Page 11', 'before': 'Pages 1, 9, 10', 'read': 'Pages 5, 6, 7', 'next': 'Pages 8, 12, 13', 'write': 'Page 13'},
+ '07': {'vars': 'Page 1', 'before': 'Page 6', 'read': 'Pages 2, 3', 'next': 'Page 4', 'write': 'Page 5'},
+ '11': {'vars': 'Page 1', 'before': 'Page 9', 'run': 'Pages 3, 7', 'read': 'Pages 5, 6', 'write': 'Page 9'},
+ '12': {'vars': 'Page 13', 'before': 'Pages 1, 8', 'run': 'Pages 3, 7, 11', 'read': 'Pages 3, 6, 7', 'write': 'Page 14'},
+ '20': {'vars': 'Page 1', 'before': 'Page 7', 'run': 'Pages 2, 3', 'read': 'Pages 5, 6', 'write': 'Page 8'},
+ '13': {'vars': 'Page 1', 'before': 'Pages 6, 8', 'read': 'Pages 7, 8', 'next': 'Pages 9 to 13', 'write': 'Page 14'},
+ '14': {'vars': 'Page 1', 'before': 'Page 2', 'fit': 'Page 3', 'after': 'Page 2', 'read': 'Page 3', 'next': 'Pages 4, 5', 'write': 'Page 5'},
+ '15': {'vars': 'Page 1', 'before': 'Pages 6, 8', 'fit': 'Pages 6, 7', 'after': 'Page 10', 'read': 'Pages 3, 7', 'next': 'Pages 9, 10', 'write': 'Page 10'},
+ '16': {'vars': 'Page 1', 'before': 'Page 5', 'fit': 'Page 2', 'after': 'Page 6', 'read': 'Pages 2, 3', 'next': 'Page 4', 'write': 'Page 5'},
+ '17': {'vars': 'Page 1', 'before': 'Page 4', 'fit': 'Page 4', 'after': 'Page 3', 'read': 'Page 4', 'next': 'Page 4', 'write': 'Page 6'},
+ '18': {'vars': 'Page 1', 'before': 'Page 1', 'fit': 'Page 2', 'after': 'Page 2', 'read': 'Page 2', 'next': 'Page 3', 'write': 'Page 4'},
+ '19': {'vars': 'Page 1', 'before': 'Page 1', 'read': 'Pages 2 to 5', 'next': 'Pages 2 to 5', 'write': 'Page 6'},
+ '21': {'vars': 'Page 1', 'before': 'Page 3', 'read': 'Page 4', 'next': 'Page 5', 'write': 'Page 6'},
+ '22': {'vars': 'Page 1', 'before': 'Page 3', 'read': 'Page 4', 'next': 'Page 6', 'write': 'Page 5'},
+ '23': {'vars': 'Page 1', 'before': 'Page 10', 'fit': 'Pages 5, 9', 'after': 'Pages 10, 11', 'read': 'Pages 4, 6, 7, 8', 'next': 'Pages 12, 14', 'write': 'Page 13'},
+ '27': {'vars': 'Page 1', 'before': 'Pages 2, 10', 'fit': 'Pages 5, 11', 'after': 'Page 10', 'read': 'Pages 6, 11', 'next': 'Pages 8, 9, 12', 'write': 'Page 13'},
+}
 def pg(cid, k):
     s = PAGES.get(cid, {}).get(k)
     return f" *({s})*" if s else ""
@@ -380,13 +398,13 @@ def roadmap(cid, wfs):
     if len(wfs) > 1:
         lc = lambda t: t[0].lower() + t[1:]
         names = ', '.join(lc(w['title']) for w in wfs[:-1]) + ' and ' + lc(wfs[-1]['title'])
-        return ("::: {.qroad}\n**The steps in this chapter.** You'll meet the " + names + ". Every one of them is done in the same order:\n\n"
-                "1. **Name your variables:** which is the outcome, and is it a number or a category?\n"
-                "2. **Look at the data before testing:** check the variable types, the shape (normal, or a large sample), outliers, and that each student is counted once.\n"
-                "3. **Run the test** in R.\n"
-                "4. **Read the results:** the test value, p-value and confidence interval, then the effect size.\n"
-                "5. **Write it up.**\n\n"
-                "The pages explain each idea first. The last page puts all the steps together in this order, with the R code for each test.\n:::\n")
+        return ("::: {.qroad}\n**The steps in this chapter.** You'll meet the " + names + ". Every one of them is done in the same order:\n\n" +
+                "1. **Name your variables:** which is the outcome, and is it a number or a category?" + pg(cid, 'vars') + "\n" +
+                "2. **Look at the data before testing:** check the variable types, the shape (normal, or a large sample), outliers, and that each student is counted once." + pg(cid, 'before') + "\n" +
+                "3. **Run the test** in R." + pg(cid, 'run') + "\n" +
+                "4. **Read the results:** the test value, p-value and confidence interval, then the effect size." + pg(cid, 'read') + "\n" +
+                "5. **Write it up.**" + pg(cid, 'write') + "\n\n" +
+                ("Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how a test works rather than a step you do. " if cid in PAGES else "The pages explain each idea first. ") + "The last page puts all the steps together in this order, with the R code for each test.\n:::\n")
     w = wfs[0]
     before = [c for c in w['checks'] if phase(c[1]) == 'before']
     after = [c for c in w['checks'] if phase(c[1]) == 'after']
@@ -401,10 +419,10 @@ def roadmap(cid, wfs):
         lines.append(f"{n}. **Check the fitted model:** " + "; ".join(plain(c[0]) for c in after) + "." + pg(cid, 'after')); n += 1
         lines.append(f"{n}. **Read the results:** only once the checks pass (or you've switched to the fix they point to)." + pg(cid, 'read')); n += 1
     else:
-        lines.append(f"{n}. **Run the test** in R, then **read the results**."); n += 1
+        lines.append(f"{n}. **Run the test** in R, then **read the results**." + pg(cid, 'read')); n += 1
     lines.append(f"{n}. **Decide what's next:** effect size, follow-up tests, and when to stop." + pg(cid, 'next')); n += 1
     lines.append(f"{n}. **Write it up.**" + pg(cid, 'write'))
-    lines += ["", ("The pages in brackets explain each step. They teach the ideas in learning order, so reading the results comes before checking the model; in your own analysis, do the steps in the order above. " if cid in PAGES else "The pages explain each idea first. ") + "The last page puts all the steps together in this order, with the R code for each.", ":::", ""]
+    lines += ["", ("Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. " if cid in PAGES else "The pages explain each idea first. ") + "The last page puts all the steps together in this order, with the R code for each.", ":::", ""]
     return "\n".join(lines)
 
 def chunk_code(code):

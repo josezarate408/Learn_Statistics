@@ -10,8 +10,9 @@
 2. **Explore:** cell means, SDs and sizes, and an interaction plot.
 3. **Choose contrasts** (and sums of squares type).
 4. **Fit the model** with `*` between the factors (main effects **and** interaction).
-5. **Interpret** the interaction first, then the main effects.
-6. **Follow up** with simple effects or post hoc tests, and **report**.
+5. **Check the fitted model:** residuals roughly normal and similar spread in every cell (Page 10 has the fixes). Do this before reading any results.
+6. **Interpret** the interaction first, then the main effects.
+7. **Follow up** with simple effects or post hoc tests, and **report**.
 :::
 
 ::: {.qstep}

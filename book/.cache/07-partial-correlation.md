@@ -41,16 +41,16 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 ::: {.qroad}
 **The steps in this chapter.** Here's the order you'll work in for partial correlation:
 
-1. **Name your variables:** `family_support` (first variable); `help_intent` (second variable); `stigma_post` (control variable).
-2. **Look at the data before fitting anything:** all three variables are numeric; each pair has a straight-line relationship; no extreme outliers; same students for all three.
-3. **Run the test** in R, then **read the results**.
-4. **Decide what's next:** effect size, follow-up tests, and when to stop.
-5. **Write it up.**
+1. **Name your variables:** `family_support` (first variable); `help_intent` (second variable); `stigma_post` (control variable). *(Page 1)*
+2. **Look at the data before fitting anything:** all three variables are numeric; each pair has a straight-line relationship; no extreme outliers; same students for all three. *(Page 6)*
+3. **Run the test** in R, then **read the results**. *(Pages 2, 3)*
+4. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Page 4)*
+5. **Write it up.** *(Page 5)*
 
-The pages explain each idea first. The last page puts all the steps together in this order, with the R code for each.
+Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page puts all the steps together in this order, with the R code for each.
 :::
 
-## Page 1: The theory behind part and partial correlation
+## Page 1: Idea · What partial correlation does
 
 ::: {.qwords}
 **New words on this page**
@@ -127,7 +127,7 @@ A partial correlation removes a third variable's overlap from both variables. Ne
 
 <details class="check"><summary>In the circle picture, which area does a partial correlation keep?</summary><div>The overlap between X and Y that isn't shared with the control variable (area A), relative to what's left of each after removing the control.</div></details>
 
-## Page 2: Partial correlation using R
+## Page 2: Step 3 · Partial correlation in R
 
 :::: {.qpage}
 ::: {.qstep}
@@ -233,7 +233,7 @@ Here, controlling for a third variable changed the result. Next: what it means w
 
 <details class="check"><summary>A plain correlation is .30, but the partial correlation controlling for Z is .02. What does that suggest?</summary><div>That most of the relationship between X and Y is shared with Z: X and Y move together mainly because both are related to Z.</div></details>
 
-## Page 3: When controlling changes nothing
+## Page 3: Step 3 · Reading it: when controlling changes nothing
 
 ::: {.qwords}
 **New words on this page**
@@ -317,7 +317,7 @@ Next: a close cousin, the semi-partial correlation, which removes the third vari
 **Tip:** Before controlling for a variable, sketch three circles (X, Y and Z) with arrows showing what you think causes what. If an arrow runs from X into Z, think twice about controlling for Z.
 :::
 
-## Page 4: Semi-partial (part) correlations
+## Page 4: Step 4 · Semi-partial (part) correlations
 
 :::: {.qpage}
 ::: {.qstep}
@@ -383,7 +383,7 @@ Last page: reporting partial and semi-partial correlations.
 
 <details class="check"><summary>Which is used to describe a predictor's unique share of the outcome in regression: partial or semi-partial?</summary><div>The semi-partial (part) correlation: its square is the rise in R² when that predictor is added last.</div></details>
 
-## Page 5: Reporting partial correlations
+## Page 5: Step 5 · Writing it up
 
 :::: {.qpage}
 ::: {.qstep}
@@ -409,7 +409,7 @@ The sentence tells the reader the link existed, what you controlled for, and tha
 - A **semi-partial (part) correlation** removes the control from X only; its square is the rise in R² when X is added to a regression.
 - Partial correlations remove only what you measured; they don't prove cause.
 
-## Page 6: Step by step: checks, test, next steps
+## Page 6: All the steps together, with code
 
 ::: {.qwords}
 **New words on this page**

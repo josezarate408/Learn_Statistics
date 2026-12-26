@@ -40,15 +40,15 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 ::: {.qroad}
 **The steps in this chapter.** Here's the order you'll work in for ANCOVA:
 
-1. **Name your variables:** `stigma_post` (numeric outcome); `condition` (groups); `stigma_pre` (numeric covariate).
-2. **Look at the data before fitting anything:** the covariate was measured before the groups were treated; the covariate relates to the outcome in a straight line; the covariate's slope is the same in every group; each student counted once (independence).
-3. **Fit the model** in R. You need it first, because the next checks are run on the fitted model.
-4. **Check the fitted model:** residuals roughly normal, with similar spread across groups.
-5. **Read the results:** only once the checks pass (or you've switched to the fix they point to).
-6. **Decide what's next:** effect size, follow-up tests, and when to stop.
-7. **Write it up.**
+1. **Name your variables:** `stigma_post` (numeric outcome); `condition` (groups); `stigma_pre` (numeric covariate). *(Page 1)*
+2. **Look at the data before fitting anything:** the covariate was measured before the groups were treated; the covariate relates to the outcome in a straight line; the covariate's slope is the same in every group; each student counted once (independence). *(Page 2)*
+3. **Fit the model** in R. You need it first, because the next checks are run on the fitted model. *(Page 3)*
+4. **Check the fitted model:** residuals roughly normal, with similar spread across groups. *(Page 2)*
+5. **Read the results:** only once the checks pass (or you've switched to the fix they point to). *(Page 3)*
+6. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Pages 4, 5)*
+7. **Write it up.** *(Page 5)*
 
-The pages explain each idea first. The last page puts all the steps together in this order, with the R code for each.
+Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page puts all the steps together in this order, with the R code for each.
 :::
 
 ::: {.qwords}
@@ -58,7 +58,7 @@ The pages explain each idea first. The last page puts all the steps together in 
 - **ANCOVA:** ANOVA plus a covariate: compares groups after adjusting for a variable measured beforehand.
 :::
 
-## Page 1: What is ANCOVA?
+## Page 1: Idea · What ANCOVA does
 
 :::: {.qpage}
 
@@ -95,7 +95,7 @@ ANCOVA compares groups after accounting for a covariate. Next: the conditions it
 
 <details class="check"><summary>What two jobs does a covariate do in ANCOVA?</summary><div>It reduces error (noise) and adjusts the group comparison for differences on the covariate.</div></details>
 
-## Page 2: Assumptions and issues in ANCOVA
+## Page 2: Steps 2 and 4 · Checking ANCOVA's assumptions
 
 ::: {.qwords}
 **New words on this page**
@@ -181,7 +181,7 @@ Our data meet them. Next: fitting the ANCOVA in R and reading the adjusted means
 
 <details class="check"><summary>The slope of the covariate differs a lot between groups. What does that mean for ANCOVA?</summary><div>The homogeneity of regression slopes assumption is broken: the group difference depends on the covariate's value, so a single adjusted effect is misleading.</div></details>
 
-## Page 3: ANCOVA in R: fitting and interpreting the model
+## Page 3: Steps 3 and 5 · Fitting and reading the model
 
 ::: {.qwords}
 **New words on this page**
@@ -270,7 +270,7 @@ The adjusted groups differ. Next: as with ANOVA, finding **which** groups differ
 **Tip:** Measure your covariate before the program starts. If it's measured afterwards, the program might have changed it.
 :::
 
-## Page 4: Planned contrasts and post hoc tests in ANCOVA
+## Page 4: Step 6 · Contrasts and post hoc tests
 
 :::: {.qpage}
 ::: {.qstep}
@@ -386,7 +386,7 @@ Last page: a robust check, the effect size, and the write-up.
 
 <details class="check"><summary>In ANCOVA, are post hoc tests run on the raw group means or the adjusted means?</summary><div>On the adjusted means.</div></details>
 
-## Page 5: Robust ANCOVA, effect sizes and reporting
+## Page 5: Steps 6–7 · Robust ANCOVA, effect sizes and writing it up
 
 ::: {.qwords}
 **New words on this page**
@@ -462,7 +462,7 @@ The program effect stays just as clear with robust standard errors.
 - Follow up with contrasts or post hoc tests on the adjusted means; use robust standard errors or the bootstrap if assumptions wobble.
 - Report F for the covariate and the group, partial η² and the adjusted means. Our data: adjusting for starting stigma, CRMHL students ended clearly lower.
 
-## Page 6: Step by step: checks, test, next steps
+## Page 6: All the steps together, with code
 
 :::: {.qpage}
 ::: {.qstep}

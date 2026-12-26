@@ -42,18 +42,18 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 ::: {.qroad}
 **The steps in this chapter.** Here's the order you'll work in for factorial ANOVA (three or more factors):
 
-1. **Name your variables:** `help_intent` (numeric outcome); `condition` (factor 1); `fg` (factor 2); `gender` (factor 3).
-2. **Look at the data before fitting anything:** enough students in every combination of all the factors; similar spread in every cell; unequal cells: choose Type III sums of squares, with sum-to-zero contrasts.
-3. **Fit the model** in R. You need it first, because the next checks are run on the fitted model.
-4. **Check the fitted model:** roughly normal residuals.
-5. **Read the results:** only once the checks pass (or you've switched to the fix they point to).
-6. **Decide what's next:** effect size, follow-up tests, and when to stop.
-7. **Write it up.**
+1. **Name your variables:** `help_intent` (numeric outcome); `condition` (factor 1); `fg` (factor 2); `gender` (factor 3). *(Page 1)*
+2. **Look at the data before fitting anything:** enough students in every combination of all the factors; similar spread in every cell; unequal cells: choose Type III sums of squares, with sum-to-zero contrasts. *(Page 5)*
+3. **Fit the model** in R. You need it first, because the next checks are run on the fitted model. *(Page 2)*
+4. **Check the fitted model:** roughly normal residuals. *(Page 6)*
+5. **Read the results:** only once the checks pass (or you've switched to the fix they point to). *(Pages 2, 3)*
+6. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Page 4)*
+7. **Write it up.** *(Page 5)*
 
-The pages explain each idea first. The last page puts all the steps together in this order, with the R code for each.
+Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page puts all the steps together in this order, with the R code for each.
 :::
 
-## Page 1: From two factors to three
+## Page 1: Idea · From two factors to three
 
 :::: {.qpage}
 
@@ -111,7 +111,7 @@ Three factors mean seven effects to test. Next: fitting the three-way ANOVA in R
 
 <details class="check"><summary>A 3 × 2 × 2 design has how many cells?</summary><div>12.</div></details>
 
-## Page 2: Fitting a three-way ANOVA in R
+## Page 2: Steps 3 and 5 · Fitting a three-way ANOVA in R
 
 :::: {.qpage}
 ::: {.qstep}
@@ -169,7 +169,7 @@ Next: what a three-way interaction would look like, if we had one.
 
 <details class="check"><summary>Why should you look at the three-way interaction before the main effects?</summary><div>If it's significant, the main effects and two-way interactions change depending on the other factors, so they can't be interpreted on their own.</div></details>
 
-## Page 3: What a three-way interaction looks like
+## Page 3: Step 5 · What a three-way interaction looks like
 
 :::: {.qpage}
 ::: {.qstep}
@@ -211,7 +211,7 @@ A three-way interaction is an interaction that changes across a third factor. Ne
 **Tip:** With three factors, interpret from the top down: start with the three-way interaction, and only read lower effects on their own if the higher ones aren't significant.
 :::
 
-## Page 4: Following up: simple interactions and simple effects
+## Page 4: Step 6 · Following up: simple interactions
 
 ::: {.qwords}
 **New words on this page**
@@ -298,7 +298,7 @@ Last page: effect sizes, how many people a three-factor study needs, and the wri
 
 <details class="check"><summary>What is a "simple interaction"?</summary><div>A two-way interaction tested within one level of a third factor.</div></details>
 
-## Page 5: Effect sizes, sample size and reporting
+## Page 5: Steps 6–7 · Effect sizes, sample size and writing it up
 
 :::: {.qpage}
 ::: {.qstep}
@@ -354,7 +354,7 @@ Only condition explains a noticeable share (0.053); every interaction explains u
 - A **three-way interaction** means a two-way interaction changes across the levels of the third factor. Follow it up with **simple interactions**, then **simple effects**, adjusting for the extra tests.
 - Interactions need much larger samples than main effects. Our data: a clear program effect, with no reliable dependence on background or gender.
 
-## Page 6: Step by step: checks, test, next steps
+## Page 6: All the steps together, with code
 
 :::: {.qpage}
 ::: {.qstep}

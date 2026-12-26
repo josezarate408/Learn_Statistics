@@ -60,18 +60,18 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 ::: {.qroad}
 **The steps in this chapter.** Here's the order you'll work in for multilevel (mixed-effects) model:
 
-1. **Name your variables:** `stigma_post` (numeric outcome); `condition` (predictor measured at the school level); `school_id` (cluster).
-2. **Look at the data before fitting anything:** is there clustering worth modeling?; enough clusters.
-3. **Fit the model** in R. You need it first, because the next checks are run on the fitted model.
-4. **Check the fitted model:** residuals roughly normal, with even spread; school-level effects roughly normal.
-5. **Read the results:** only once the checks pass (or you've switched to the fix they point to).
-6. **Decide what's next:** effect size, follow-up tests, and when to stop.
-7. **Write it up.**
+1. **Name your variables:** `stigma_post` (numeric outcome); `condition` (predictor measured at the school level); `school_id` (cluster). *(Page 1)*
+2. **Look at the data before fitting anything:** is there clustering worth modeling?; enough clusters. *(Pages 2, 10)*
+3. **Fit the model** in R. You need it first, because the next checks are run on the fitted model. *(Pages 5, 11)*
+4. **Check the fitted model:** residuals roughly normal, with even spread; school-level effects roughly normal. *(Page 10)*
+5. **Read the results:** only once the checks pass (or you've switched to the fix they point to). *(Pages 6, 11)*
+6. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Pages 8, 9, 12)*
+7. **Write it up.** *(Page 13)*
 
-The pages explain each idea first. The last page puts all the steps together in this order, with the R code for each.
+Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page puts all the steps together in this order, with the R code for each.
 :::
 
-## Page 1: Data in groups
+## Page 1: Step 1 · Data in groups
 
 :::: {.qpage}
 ::: {.qstep}
@@ -112,7 +112,7 @@ Students are nested. Next: how alike are schoolmates?
 
 <details class="check"><summary>8 classrooms of 25 students; the curriculum was assigned to 4 whole classrooms. How many units were randomized?</summary><div>8 classrooms (not 200 students).</div></details>
 
-## Page 2: How alike are schoolmates?
+## Page 2: Step 2 · How alike are schoolmates? (the ICC)
 
 ::: {.qwords}
 **New words on this page**
@@ -167,7 +167,7 @@ The ICC (intraclass correlation) is small. Next: why it still matters.
 
 <details class="check"><summary>An ICC (intraclass correlation) of 0 would mean what?</summary><div>Students in the same school are no more alike than students in different schools; the clustering doesn't matter.</div></details>
 
-## Page 3: The cost of the echo
+## Page 3: Idea · The cost of the echo
 
 :::: {.qpage}
 ::: {.qstep}
@@ -218,7 +218,7 @@ Ignoring schools makes us overconfident. Next: what multilevel models offer, and
 
 <details class="check"><summary>ICC (intraclass correlation) = 0.10 with 21 students per school. What's the design effect?</summary><div>1 + 20 × 0.10 = 3: you need 3 times as many students to match independent sampling.</div></details>
 
-## Page 4: Benefits of multilevel models, and fixed vs random coefficients
+## Page 4: Idea · What multilevel models add
 
 :::: {.qpage}
 ::: {.qstep}
@@ -260,7 +260,7 @@ Next: the multilevel model itself, fitted to our data.
 
 <details class="check"><summary>A model lets the effect of stigma differ from school to school. Is that a fixed or random slope?</summary><div>A random slope.</div></details>
 
-## Page 5: The multilevel model
+## Page 5: Step 3 · The multilevel model
 
 :::: {.qpage}
 ::: {.qstep}
@@ -327,7 +327,7 @@ We've fitted it. Next: the payoff: the same program effect, now with honest unce
 
 <details class="check"><summary>What does (1 | school_id) mean in lmer()?</summary><div>Give each school its own intercept (starting level), drawn from a distribution of schools.</div></details>
 
-## Page 6: Same effect, honest uncertainty
+## Page 6: Step 5 · Same effect, honest uncertainty
 
 :::: {.qpage}
 ::: {.qstep}
@@ -418,7 +418,7 @@ Uncertainty is honest now. Next: how schools borrow strength from each other.
 
 <details class="check"><summary>Ignoring clustering usually makes p-values too small or too large?</summary><div>Too small: the standard errors are too small, so results look more certain than they are.</div></details>
 
-## Page 7: Shrinkage: borrowing strength
+## Page 7: Idea · Shrinkage: borrowing strength
 
 :::: {.qpage}
 ::: {.qstep}
@@ -453,7 +453,7 @@ Next: letting not just starting levels but **effects** vary from school to schoo
 **Tip:** Before fitting any model, ask: what was randomized, and what are people grouped in? The answers tell you what your model needs to include.
 :::
 
-## Page 8: Random slopes and more
+## Page 8: Step 6 · Random slopes and more
 
 ::: {.qwords}
 **New words on this page**
@@ -495,7 +495,7 @@ We have the ideas. Next: how to judge and compare multilevel models.
 
 <details class="check"><summary>A student's support is 4.0, their school's average 3.2, the district's 3.5. Split it into within- and between-school parts.</summary><div>Within: 4.0 − 3.2 = +0.8. Between: 3.2 − 3.5 = −0.3.</div></details>
 
-## Page 9: Assessing fit, comparing models and covariance structures
+## Page 9: Step 6 · Comparing models
 
 ::: {.qwords}
 **New words on this page**
@@ -532,7 +532,7 @@ Next: practical issues: assumptions, sample size, and centring predictors so 0 m
 
 <details class="check"><summary>When comparing two models with different fixed effects, should you fit them with REML or ML?</summary><div>ML (REML = FALSE): REML likelihoods aren't comparable across different fixed effects.</div></details>
 
-## Page 10: Practical issues: assumptions, sample size and centring
+## Page 10: Step 4 · Assumptions, sample size and centring
 
 ::: {.qwords}
 **New words on this page**
@@ -589,7 +589,7 @@ Next: building a multilevel model in R, one step at a time.
 
 <details class="check"><summary>What does group-mean centring separate?</summary><div>The within-group effect (relative to your group) from the between-group effect (differences between group averages).</div></details>
 
-## Page 11: Multilevel modelling in R, step by step
+## Page 11: Steps 3–5 in R
 
 ::: {.qwords}
 **New words on this page**
@@ -731,7 +731,7 @@ Students inside schools is one kind of grouping. Next: measurements inside stude
 
 <details class="check"><summary>R warns "boundary (singular) fit" after you add a random slope. What does that usually mean?</summary><div>A random-effect variance was estimated as (nearly) zero, so the model is too complex for the data; drop that random effect.</div></details>
 
-## Page 12: Growth models
+## Page 12: Step 6 · Growth models
 
 ::: {.qwords}
 **New words on this page**
@@ -833,7 +833,7 @@ Last page: how to report a multilevel model.
 
 <details class="check"><summary>In a growth model, what does a positive quadratic term combined with a negative linear term describe?</summary><div>A decline that slows down and levels off (a curve that bends upward).</div></details>
 
-## Page 13: How to report a multilevel model
+## Page 13: Step 7 · Writing it up
 
 :::: {.qpage}
 ::: {.qstep}
@@ -853,7 +853,7 @@ This helps because readers can judge whether the structure was handled properly.
 
 <details class="check"><summary>Name two details about estimation that a multilevel write-up should include.</summary><div>For example: ML or REML, and how degrees of freedom or p-values were obtained (Satterthwaite or Kenward–Roger).</div></details>
 
-## Page 14: Step by step: checks, test, next steps
+## Page 14: All the steps together, with code
 
 :::: {.qpage}
 ::: {.qstep}
