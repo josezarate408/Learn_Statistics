@@ -69,6 +69,12 @@ A school district wanted to know whether a **culturally relevant mental health l
 Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page answers this chapter's question with our real data, following these steps one by one, with the R code and output for each.
 :::
 
+::: {.qwords}
+**New words on this page**
+
+- **MANOVA:** Multivariate ANOVA: compares groups on several outcomes at once.
+:::
+
 ## Page 1: Step 1 · When to use MANOVA
 
 :::: {.qpage}

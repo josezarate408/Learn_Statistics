@@ -141,6 +141,12 @@ The graph suggests the groups changed differently. Next: testing that with a mix
 
 ## Page 2: Steps 3 and 5 · Fitting and reading a mixed ANOVA
 
+::: {.qwords}
+**New words on this page**
+
+- **Epsilon (ε):** How badly sphericity is broken, from 1 (not at all) down to its lowest possible value; used to shrink the degrees of freedom.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
 **Fitting the mixed ANOVA.** `aov_ez()` takes the person column (`id`), the outcome (`dv`), the **between** factors and the **within** factor:

@@ -17,12 +17,9 @@
 <button class="hb" id="themebtn" aria-label="Color mode" title="Light/Dark"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M448 256c0-106-86-192-192-192v384c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256 114.6 0 256 0s256 114.6 256 256z"/></svg></button>
 <button class="hb" id="searchbtn" aria-label="Search" title="Search"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></button>
 <button class="hb" id="tocbtn" aria-label="On this page" aria-expanded="false" title="Contents"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg></button></div></header>
-<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>18. Repeated-measures ANOVA<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><p class="lede">Did the same people change over time?</p><p>Did CRMHL students’ stigma drop after the program, and did it <strong>stay</strong> down six months later? When the <strong>same people</strong> are measured three or more times, you need <strong>repeated-measures ANOVA</strong>. It’s more sensitive than comparing separate groups, but it comes with one extra <span class="gl" tabindex="0" role="button" data-t="Assumption" data-d="A condition a test needs to be true (like roughly normal data) for its p-value to be trustworthy.">assumption</span>: <strong>sphericity</strong>.</p>
+<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>18. Repeated-measures ANOVA<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><p class="lede">Did the same people change over time?</p><p>In every <span class="gl" tabindex="0" role="button" data-t="ANOVA" data-d="Analysis of variance: a test of whether three or more group means differ, by comparing spread between groups with spread within groups.">ANOVA</span> so far, each student was in only <strong>one</strong> group. In a <strong>repeated-measures ANOVA</strong>, the same people are measured in <strong>more than one</strong> condition, or at more than one time. It’s the ANOVA version of the <span class="gl" tabindex="0" role="button" data-t="Paired t-test" data-d="Compares two means from the same people (like before and after).">paired t-test</span>, and for the same reason it’s usually more <strong>powerful</strong>: differences between people are pulled out of the error term.</p>
 <div class="qnote">
-<p><strong>The whole chapter in one breath:</strong> <span class="gl" tabindex="0" role="button" data-t="Repeated measures" data-d="Measuring the same people more than once, like before, after and later.">repeated-measures</span> <span class="gl" tabindex="0" role="button" data-t="ANOVA" data-d="Analysis of variance: a test of whether three or more group means differ, by comparing spread between groups with spread within groups.">ANOVA</span> removes the differences <strong>between</strong> people and tests whether the means change across conditions or times. Check <strong>sphericity</strong> with <span class="gl" tabindex="0" role="button" data-t="Epsilon (ε)" data-d="How badly sphericity is broken, from 1 (not at all) down to its lowest possible value; used to shrink the degrees of freedom.">epsilon</span> and correct the <span class="gl" tabindex="0" role="button" data-t="Degrees of freedom (df)" data-d="Roughly, how much independent information a test has, set by the sample size and number of groups.">degrees of freedom</span> (<span class="gl" tabindex="0" role="button" data-t="Greenhouse–Geisser correction" data-d="A fix for broken sphericity that shrinks the degrees of freedom, making the test more cautious.">Greenhouse–Geisser</span>), or use a <span class="gl" tabindex="0" role="button" data-t="Multilevel model" data-d="A model for grouped data (students in schools) that knows schoolmates are a bit alike.">multilevel</span> model, which doesn’t need it. Report the corrected F and generalized <span class="gl" tabindex="0" role="button" data-t="Eta squared (η²)" data-d="An effect size: the share of all the spread that the groups explain.">η²</span>.</p>
-</div>
-<div class="qproblem">
-<p><strong>Did CRMHL students’ stigma change over time, and did the change last?</strong> We’ll analyze stigma before, after and 6 months later for the same students.</p>
+<p><strong>The whole chapter in one breath:</strong> when the same students are measured several times, much of the “random” variation is really stable <strong>individual differences</strong> (some students are always higher than others). <span class="gl" tabindex="0" role="button" data-t="Repeated measures" data-d="Measuring the same people more than once, like before, after and later.">Repeated-measures</span> ANOVA splits that variation out as a <strong>between-subjects</strong> component, leaving a smaller <strong>within-subjects</strong> error term and a bigger F. It needs an extra <span class="gl" tabindex="0" role="button" data-t="Assumption" data-d="A condition a test needs to be true (like roughly normal data) for its p-value to be trustworthy.">assumption</span>, <strong>sphericity</strong>, checked with <strong>Mauchly’s W</strong> and fixed with the <strong>Greenhouse-Geisser</strong> or <strong>Huynh-Feldt</strong> corrections. Designs with both repeated and <span class="gl" tabindex="0" role="button" data-t="Between-groups" data-d="About differences between separate groups: a design with different people in each group, or (in ANOVA) the spread between the group means.">between-groups</span> <span class="gl" tabindex="0" role="button" data-t="Factor" data-d="In ANOVA, a grouping variable like condition or gender.">factors</span> are <strong>mixed designs</strong>.</p>
 </div>
 <div class="qstudy">
 <p><strong>The study</strong></p>
@@ -119,188 +116,147 @@
 </ol>
 <p>Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged <em>Idea</em> explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page answers this chapter’s question with our real data, following these steps one by one, with the R code and output for each.</p>
 </div>
-<h2 id="page-1-step-1-what-repeated-measures-means"><span class="secno">18.1</span> Step 1 · What repeated measures means<a class="hlink" href="#page-1-step-1-what-repeated-measures-means" aria-label="Link to this section">#</a></h2>
+<h2 id="page-1-idea-why-measure-the-same-people-again"><span class="secno">18.1</span> Idea · Why measure the same people again?<a class="hlink" href="#page-1-idea-why-measure-the-same-people-again" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p>In a <strong>repeated-measures</strong> design, every person is measured under <strong>every</strong> condition. Here: 266 CRMHL students, each measured <strong>before</strong> the program, right <strong>after</strong>, and <strong>later</strong> (6 months on). Each student is compared with themselves, like the <span class="gl" tabindex="0" role="button" data-t="Paired t-test" data-d="Compares two means from the same people (like before and after).">paired t-test</span> (Chapter 12) but with three or more measurements. Think of it like tracking your own weight on the same scale every week instead of comparing yourself with other people. Your own starting point is built in, so even small changes show up. This helps because differences between students (some always hold more stigma) drop out of the error, so the test is more sensitive and needs fewer people.</p>
+<p>A bit of history: research volunteers used to be called “subjects.” The word has mostly been replaced by “participants,” but statistics kept the old terms: <strong>within subjects</strong> (a factor whose levels each person experiences, like time) and <strong>between subjects</strong> (a factor that puts each person in one group, like condition).</p>
+<div class="qstudy">
+<p><strong>Does stigma keep dropping?</strong></p>
+<p>Five CRMHL students rated their stigma (1 to 5) three times: at the <strong>start</strong> of the year, at the <strong>end</strong>, and at a <strong>follow-up</strong> a few months later.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>fu <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;school_followup.csv&quot;</span>)                          <span class="co"># the follow-up scores</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>w  <span class="ot">&lt;-</span> <span class="fu">merge</span>(survey, fu, <span class="at">by =</span> <span class="st">&quot;student_id&quot;</span>)                       <span class="co"># add them to the survey</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>w  <span class="ot">&lt;-</span> w[<span class="fu">complete.cases</span>(w[, <span class="fu">c</span>(<span class="st">&quot;stigma_pre&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;stigma_followup&quot;</span>)]), ]   <span class="co"># students with all 3 scores</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>cr <span class="ot">&lt;-</span> w[w<span class="sc">$</span>condition <span class="sc">==</span> <span class="st">&quot;CRMHL&quot;</span>, ]</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">27</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>r5 <span class="ot">&lt;-</span> cr[<span class="fu">sample</span>(<span class="fu">nrow</span>(cr), <span class="dv">5</span>), <span class="fu">c</span>(<span class="st">&quot;student_id&quot;</span>, <span class="st">&quot;stigma_pre&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;stigma_followup&quot;</span>)]</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>r5</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>    student_id stigma_pre stigma_post stigma_followup
+434      ID434       2.50        1.75            1.00
+266      ID266       3.00        2.00            1.75
+562      ID562       3.25        2.75            3.00
+449      ID449       3.25        2.25            2.25
+345      ID345       4.00        3.50            3.50</code></pre>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colMeans</span>(r5[, <span class="sc">-</span><span class="dv">1</span>])       <span class="co"># the mean at each time</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>     stigma_pre     stigma_post stigma_followup 
+           3.20            2.45            2.30 </code></pre>
+</div>
+<p>The means drop from 3.20 to 2.45 to 2.30.</p>
 </div>
 <div class="qstep">
-<p><strong>Entering the data.</strong> Data usually arrive <strong>wide</strong> (one row per student, one column per time). Most R tools need <strong>long</strong> format (one row per student per time):</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(w16[, <span class="fu">c</span>(<span class="st">&quot;student_id&quot;</span>, <span class="st">&quot;stigma_pre&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;stigma_followup&quot;</span>)], <span class="dv">3</span>)   <span class="co"># wide</span></span></code></pre></div>
-<pre class="output" aria-label="R output"><code>   student_id stigma_pre stigma_post stigma_followup
-61      ID061       2.50        2.25            2.50
-62      ID062       2.25        1.50            1.50
-63      ID063       1.75        3.00            2.75</code></pre>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(l16[<span class="fu">order</span>(l16<span class="sc">$</span>id), ], <span class="dv">6</span>)                                                     <span class="co"># long</span></span></code></pre></div>
-<pre class="output" aria-label="R output"><code>       id   time stigma
-1   ID061 Before   2.50
-267 ID061  After   2.25
-533 ID061  Later   2.50
-2   ID062 Before   2.25
-268 ID062  After   1.50
-534 ID062  Later   1.50</code></pre>
-<p>In the code, <code>head(..., 3)</code> shows the first 3 rows of the wide data; <code>head(l16[order(l16$id), ], 6)</code> sorts the long data by student and shows the first 6 rows (2 students × 3 times). 3 measurements per student → 3 rows per student in long format. <code>tidyr::pivot_longer()</code> does the reshaping in one line.</p>
+<p><strong>First, the wrong way.</strong> Pretend these 15 scores came from 15 <strong>different</strong> students, 5 per time, and run an ordinary one-way ANOVA:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>long5 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(r5<span class="sc">$</span>student_id, <span class="dv">3</span>)),</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>                    <span class="at">time =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;start&quot;</span>, <span class="st">&quot;end&quot;</span>, <span class="st">&quot;follow-up&quot;</span>), <span class="at">each =</span> <span class="dv">5</span>), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;start&quot;</span>, <span class="st">&quot;end&quot;</span>, <span class="st">&quot;follow-up&quot;</span>)),</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>                    <span class="at">stigma =</span> <span class="fu">c</span>(r5<span class="sc">$</span>stigma_pre, r5<span class="sc">$</span>stigma_post, r5<span class="sc">$</span>stigma_followup))     <span class="co"># one row per score</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">aov</span>(stigma <span class="sc">~</span> time, <span class="at">data =</span> long5))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>            Df Sum Sq Mean Sq F value Pr(&gt;F)
+time         2  2.325  1.1625   1.986   0.18
+Residuals   12  7.025  0.5854               </code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li>This is an <strong>ANOVA table</strong>: each row is one source of differences between students.</li><li>The outcome is <code>stigma</code> (stigma score).</li><li><code>Df</code>: <strong>degrees of freedom</strong>. For an effect: number of groups − 1. For <code>Residuals</code>: number of students minus the number of groups.</li><li><code>Sum Sq</code>: <strong>sum of squares</strong>, the amount of variation (differences between students) each row accounts for.</li><li><code>Mean Sq</code>: <strong>mean square</strong> = Sum Sq ÷ Df, the average variation per degree of freedom.</li><li><code>F value</code>: the <strong>F value</strong> = the effect’s Mean Sq ÷ the <span class="gl" tabindex="0" role="button" data-t="Residual" data-d="A prediction error: a person&#x27;s actual score minus the score the model predicted.">Residuals</span>’ Mean Sq. Like signal ÷ noise: near 1 = the effect is no bigger than chance differences; bigger = a bigger effect.</li><li><code>Pr(&gt;F)</code>: the <strong>p-value</strong> for each row; below .05 = a real effect. The stars are a quick visual of how small it is.</li><li><code>time</code> (when the survey was taken): F = 1.99, p = .180 → could be luck.</li><li><code>Residuals</code> row: the leftover differences between students that the model can’t explain. It’s the yardstick (noise) the other rows are compared with.</li></ul><p class="ro-so"><strong>In short:</strong> No clear effects.</p></div>
+<p>Not <span class="gl" tabindex="0" role="button" data-t="Statistically significant" data-d="The p-value is below the cut-off (usually .05), so luck alone is an unlikely explanation. It doesn&#x27;t mean big or important.">significant</span>: F = 1.99. Why? Look at the scores: some students (like ID345) are high every time, others (like ID434) are low every time. Those <strong>individual differences</strong> make the within-groups <span class="gl" tabindex="0" role="button" data-t="Variance" data-d="The standard deviation squared: another way of measuring spread, used inside many formulas.">variance</span> large, so F is small. Every student’s stigma was lower at the end than at the start, but the test can’t see it through all the person-to-person differences.</p>
+</div>
+<div class="qnote">
+<p><strong>Analogy:</strong> trying to hear whether a song got louder while people talk over it. Repeated measures turns off the chatter (the differences between people), so the change in the song comes through.</p>
+</div>
+</div>
+<h2 id="page-2-step-3-repeated-measures-anova-by-hand"><span class="secno">18.2</span> Step 3 · Repeated-measures ANOVA by hand<a class="hlink" href="#page-2-step-3-repeated-measures-anova-by-hand" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Now treat <strong>participant</strong> as a second “<span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variable</span>,” like a 3 (time) × 5 (participants) design with one score per cell, and split the variation:</p>
+<p><strong>Total:</strong> every score’s squared distance from the grand mean (2.650):</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">T</span><span class="mord mathnormal mtight">o</span><span class="mord mathnormal mtight">t</span><span class="mord mathnormal mtight">a</span><span class="mord mathnormal mtight" style="margin-right:0.01968em;">l</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.6em;vertical-align:-0.55em;"></span><span class="mop op-symbol large-op" style="position:relative;top:0em;">∑</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.2069em;vertical-align:-0.25em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.9569em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8201em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span></span><span style="top:-3.2523em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">ˉ</span></span></span></span></span></span></span></span><span style="top:-3.3891em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.25em;"><span class="mord">ˉ</span></span></span></span></span></span></span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">9.350</span></span></span></span></span></p>
+<p><strong>Time (the condition):</strong> 5 scores per time, times the squared distances of the time means from the grand mean:</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">T</span><span class="mord mathnormal mtight">im</span><span class="mord mathnormal mtight">e</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.6em;vertical-align:-0.55em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop op-symbol large-op" style="position:relative;top:0em;">∑</span><span class="mopen">(</span><span class="mord"><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8201em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span></span><span style="top:-3.2523em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">ˉ</span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mord mathnormal mtight">im</span><span class="mord mathnormal mtight">e</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.2069em;vertical-align:-0.25em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.9569em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8201em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span></span><span style="top:-3.2523em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">ˉ</span></span></span></span></span></span></span></span><span style="top:-3.3891em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.25em;"><span class="mord">ˉ</span></span></span></span></span></span></span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2.325</span></span></span></span></span></p>
+<p><strong>Participants (between subjects):</strong> the new part. Each student’s mean over their 3 scores, compared with the grand mean, times 3:</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">P</span><span class="mord mathnormal mtight">a</span><span class="mord mathnormal mtight" style="margin-right:0.02778em;">r</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.6em;vertical-align:-0.55em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop op-symbol large-op" style="position:relative;top:0em;">∑</span><span class="mopen">(</span><span class="mord"><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8201em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span></span><span style="top:-3.2523em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">ˉ</span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">p</span><span class="mord mathnormal mtight">a</span><span class="mord mathnormal mtight" style="margin-right:0.02778em;">r</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.2069em;vertical-align:-0.25em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.9569em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8201em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span></span><span style="top:-3.2523em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">ˉ</span></span></span></span></span></span></span></span><span style="top:-3.3891em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.25em;"><span class="mord">ˉ</span></span></span></span></span></span></span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6.392</span></span></span></span></span></p>
+<p>This is the stable individual-difference variation. In the one-way ANOVA, it was hidden inside the within-groups error.</p>
+<p><strong>Residual:</strong> what’s left, free of individual differences:</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.00773em;">R</span><span class="mord mathnormal mtight">es</span><span class="mord mathnormal mtight">i</span><span class="mord mathnormal mtight">d</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">T</span><span class="mord mathnormal mtight">o</span><span class="mord mathnormal mtight">t</span><span class="mord mathnormal mtight">a</span><span class="mord mathnormal mtight" style="margin-right:0.01968em;">l</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">T</span><span class="mord mathnormal mtight">im</span><span class="mord mathnormal mtight">e</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">P</span><span class="mord mathnormal mtight">a</span><span class="mord mathnormal mtight" style="margin-right:0.02778em;">r</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">9.350</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2.325</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">6.392</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.633</span></span></span></span></span></p>
+<p>The residual is really the <strong>participant × time interaction</strong>: how differently each student changed. (One student dropped 1.50 points; another dropped only 0.25.)</p>
 </div>
 <div class="qstep">
-<p><strong>Exploring the data:</strong></p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(l16, <span class="fu">aes</span>(time, stigma, <span class="at">group =</span> <span class="dv">1</span>)) <span class="sc">+</span> <span class="fu">stat_summary</span>(<span class="at">fun =</span> mean, <span class="at">geom =</span> <span class="st">&quot;line&quot;</span>, <span class="at">colour =</span> blue, <span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_summary</span>(<span class="at">fun.data =</span> mean_cl_normal, <span class="at">geom =</span> <span class="st">&quot;pointrange&quot;</span>, <span class="at">colour =</span> blue) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Mean stigma (1–5)&quot;</span>)</span></code></pre></div>
-<figure>
-<img loading="lazy" src="../figures/ch17-n16_plot-1.png" alt="CRMHL students’ mean stigma before, after and six months after the program." />
-<figcaption><span class="caption-number">Figure 18.1: </span>CRMHL students’ mean stigma before, after and six months after the program.</figcaption>
-</figure>
-<p>Stigma dropped after the program and rose only slightly by the follow-up. (These error bars include differences between students, so they overstate the uncertainty; see Chapter 12.)</p>
+<p><strong>Variance estimates</strong> (SS ÷ df):</p>
+<ul>
+<li>s²<sub>Time</sub> = 2.325 ÷ (3 − 1) = 1.163</li>
+<li>s²<sub>Par</sub> = 6.392 ÷ (5 − 1) = 1.598</li>
+<li>s²<sub>Resid</sub> = 0.633 ÷ [(5 − 1)(3 − 1)] = 0.079</li>
+</ul>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4784em;vertical-align:-0.9873em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.4911em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.7959em;"><span style="top:-2.3987em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.00773em;">R</span><span class="mord mathnormal mtight">es</span><span class="mord mathnormal mtight">i</span><span class="mord mathnormal mtight">d</span></span></span></span><span style="top:-3.0448em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3013em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-2.4247em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">T</span><span class="mord mathnormal mtight">im</span><span class="mord mathnormal mtight">e</span></span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2753em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.9873em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0.079</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1.163</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">14.68</span></span></span></span></span></p>
+<p>With df = 2 and 8, the cut-off is <code>qf(0.95, 2, 8)</code> = 4.46. F = 14.68 is far beyond it: <strong>reject H₀</strong>. The same 15 scores went from F = 1.99 to F = 14.68, just by taking individual differences out of the error term. (There’s no F test for participants; it’s just a measure of how big the individual differences were.)</p>
 </div>
-<div class="qnext">
-<p>Measuring the same students repeatedly lets us remove the differences between students. Next: how the ANOVA does that, step by step with a tiny example.</p>
+<div class="qstep">
+<p><strong>Effect sizes.</strong> Repeated-measures designs offer several:</p>
+<ul>
+<li><strong>η²</strong> (as R’s afex reports it, “partial” here): SS<sub>Time</sub> ÷ (SS<sub>Time</sub> + SS<sub>Resid</sub>) = .786. It leaves out the individual differences.</li>
+<li><strong>Generalized η² (η²<sub>G</sub>):</strong> SS<sub>Time</sub> ÷ (SS<sub>Time</sub> + SS<sub>Resid</sub> + SS<sub>Par</sub>) = .249. It keeps individual differences in, since they’ll always be present in real life, so it’s usually the fairer number for comparing studies.</li>
+</ul>
+</div>
+<div class="qnote">
+<p><strong>Analogy:</strong> weighing yourself on the same scale every week. Your weight differs a lot from other people’s, but that doesn’t matter; only your own changes count.</p>
 </div>
 </div>
 <details class="check">
 <summary>
-30 students are each measured at 4 times. How many rows does the long-format data have?
+Why is F bigger in the repeated-measures analysis than in the one-way analysis of the same scores?
 </summary>
 <div>
-30 × 4 = 120.
+Because the individual differences (SS<sub>Par</sub>) are removed from the error term, leaving a much smaller denominator.
 </div>
 </details>
-<h2 id="page-2-idea-how-repeated-measures-anova-works"><span class="secno">18.2</span> Idea · How repeated-measures ANOVA works<a class="hlink" href="#page-2-idea-how-repeated-measures-anova-works" aria-label="Link to this section">#</a></h2>
+<h2 id="page-3-step-3-repeated-measures-anova-in-r"><span class="secno">18.3</span> Step 3 · Repeated-measures ANOVA in R<a class="hlink" href="#page-3-step-3-repeated-measures-anova-in-r" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p><strong>A page about what happens inside</strong>, using a tiny example so you can follow every number. The big idea: split all the differences between scores into pieces, and throw the “some students are just different” piece away.</p>
-<p>A small example: 5 students rate their stress at 3 times. Scores: T1 = 8, 9, 6, 5, 7; T2 = 6, 8, 4, 4, 5; T3 = 5, 6, 3, 3, 3.</p>
-<p><strong>The total sum of squares (SS<sub>T</sub>):</strong> every score’s squared distance from the grand mean (5.47): <strong>51.73</strong>.</p>
-<p><strong>The between-participant sum of squares (SS<sub>B</sub>):</strong> how much the <strong>students’ own averages</strong> differ: 27.73. <strong>What this means:</strong> individual differences (some students are just more stressed).</p>
-</div>
-<div class="qstep">
-<p><strong>The within-participant sum of squares (SS<sub>W</sub>)</strong> = SS<sub>T</sub> − SS<sub>B</sub> = 24.00: each score’s distance from <strong>that student’s own</strong> mean. <strong>What this means:</strong> how much students change across the times. It splits in two:</p>
-<ul>
-<li><strong>The model sum of squares (SS<sub>M</sub>):</strong> how far the <strong>time</strong> means are from the grand mean: 22.53. <strong>What this means:</strong> the change we’re testing.</li>
-<li><strong>The residual sum of squares (SS<sub>R</sub>)</strong> = SS<sub>W</sub> − SS<sub>M</sub> = 1.47: changes that differ from student to student. <strong>What this means:</strong> noise.</li>
-</ul>
-<p>This helps because SS<sub>B</sub> is removed from the noise entirely. That’s what makes repeated measures so sensitive.</p>
-</div>
-<div class="qstep">
-<p><strong>The mean squares and the F-ratio:</strong></p>
-<ul>
-<li>MS<sub>M</sub> = SS<sub>M</sub> ÷ (conditions − 1) = 22.53 ÷ 2 = 11.27</li>
-<li>MS<sub>R</sub> = SS<sub>R</sub> ÷ [(conditions − 1)(people − 1)] = 1.47 ÷ 8 = 0.183</li>
-<li><strong>F = MS<sub>M</sub> ÷ MS<sub>R</sub> = 61.5</strong></li>
-</ul>
-<p>In the code, <code>Error(id / time)</code> is how <code>aov()</code> is told that each student (<code>id</code>) was measured at several times: it makes R separate the between-student piece from the rest.</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">aov</span>(score <span class="sc">~</span> time <span class="sc">+</span> <span class="fu">Error</span>(id <span class="sc">/</span> time), <span class="at">data =</span> toy16))</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>
-Error: id
-          Df Sum Sq Mean Sq F value Pr(&gt;F)
-Residuals  4  27.73   6.933               
+<p>The <strong>afex</strong> package runs repeated-measures ANOVA. Give it long data (one row per score), the participant ID, the outcome and the within-subjects factor:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>fit5 <span class="ot">&lt;-</span> afex<span class="sc">::</span><span class="fu">aov_ez</span>(<span class="at">id =</span> <span class="st">&quot;id&quot;</span>, <span class="at">dv =</span> <span class="st">&quot;stigma&quot;</span>, <span class="at">data =</span> long5, <span class="at">within =</span> <span class="st">&quot;time&quot;</span>,</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>                     <span class="at">anova_table =</span> <span class="fu">list</span>(<span class="at">es =</span> <span class="st">&quot;ges&quot;</span>, <span class="at">correction =</span> <span class="st">&quot;none&quot;</span>))   <span class="co"># no correction yet; generalized eta squared</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>fit5</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>Anova Table (Type 3 tests)
 
-Error: id:time
-          Df Sum Sq Mean Sq F value   Pr(&gt;F)    
-time       2 22.533  11.267   61.45 1.39e-05 ***
-Residuals  8  1.467   0.183                     
+Response: stigma
+  Effect   df  MSE        F  ges p.value
+1   time 2, 8 0.08 14.68 ** .249    .002
 ---
 Signif. codes:  
-0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
-<div class="readout"><p class="ro-h">How to read this output</p><ul><li>This is an <strong>ANOVA table</strong>: each row is one source of differences between students.</li><li>The outcome is <code>score</code>.</li><li><code>Df</code>: <strong>degrees of freedom</strong>. For an effect: number of groups − 1. For <code>Residuals</code>: number of students minus the number of groups.</li><li><code>Sum Sq</code>: <strong>sum of squares</strong>, the amount of variation (differences between students) each row accounts for.</li><li><code>Mean Sq</code>: <strong>mean square</strong> = Sum Sq ÷ Df, the average variation per degree of freedom.</li><li><code>F value</code>: the <strong>F value</strong> = the effect’s Mean Sq ÷ the <span class="gl" tabindex="0" role="button" data-t="Residual" data-d="A prediction error: a person&#x27;s actual score minus the score the model predicted.">Residuals</span>’ Mean Sq. Like signal ÷ noise: near 1 = the effect is no bigger than chance differences; bigger = a bigger effect.</li><li><code>Pr(&gt;F)</code>: the <strong>p-value</strong> for each row; below .05 = a real effect. The stars are a quick visual of how small it is.</li><li><code>Residuals</code> row: the leftover differences between students that the model can’t explain. It’s the yardstick (noise) the other rows are compared with.</li><li><code>time</code> (when the survey was taken): F = 61.45, p &lt; .001 → a real effect.</li></ul><p class="ro-so"><strong>In short:</strong> Real effects: <code>time</code>.</p></div>
-<p>R agrees: the change over time is large compared with the student-to-student noise in that change.</p>
+0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;+&#39; 0.1 &#39; &#39; 1</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li>Each numbered row is one effect being tested.</li><li><code>Response:</code> <code>stigma</code> (stigma score) is the outcome.</li><li><code>df</code>: two <span class="gl" tabindex="0" role="button" data-t="Degrees of freedom (df)" data-d="Roughly, how much independent information a test has, set by the sample size and number of groups.">degrees of freedom</span> (effect, error). Decimals mean R applied a <strong>sphericity correction</strong>, a safety adjustment when the spreads of the time-to-time differences aren’t equal.</li><li><code>MSE</code>: the <strong>mean squared error</strong>, the leftover variation used as the yardstick.</li><li><code>F</code>: the effect’s variation ÷ the leftover variation (signal ÷ noise). Near 1 = no bigger than chance.</li><li><code>ges</code>: <strong>generalized eta squared</strong>, an effect size: the share of all variation due to this effect (.01 small, .06 medium, .14 large).</li><li><code>p.value</code>: the <strong>p-value</strong>; below .05 = a real effect.</li><li><code>time</code>: F(2, 8) = 14.68, ges = .249, p = .002 → a real effect.</li></ul><p class="ro-so"><strong>In short:</strong> Real effects: <code>time</code>.</p></div>
+<p>Same F as by hand; <code>ges</code> is generalized <span class="gl" tabindex="0" role="button" data-t="Eta squared (η²)" data-d="An effect size: the share of all the spread that the groups explain.">η²</span>. To see which times differ, compare them with <strong>emmeans</strong>, adjusting for the 3 comparisons:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>emmeans<span class="sc">::</span><span class="fu">emmeans</span>(fit5, pairwise <span class="sc">~</span> time, <span class="at">adjust =</span> <span class="st">&quot;holm&quot;</span>)<span class="sc">$</span>contrasts</span></code></pre></div>
+<pre class="output" aria-label="R output"><code> contrast          estimate    SE df t.ratio p.value
+ start - end           0.75 0.112  4   6.708  0.0077
+ start - follow.up     0.90 0.232  4   3.882  0.0356
+ end - follow.up       0.15 0.170  4   0.885  0.4263
+
+P value adjustment: holm method for 3 tests </code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li>Each row compares two groups (the <code>contrast</code>): the first group’s average minus the second’s.</li><li><code>estimate</code>: the difference between the two averages. <code>SE</code>: its <strong>standard error</strong>, how much it would wobble by chance.</li><li><code>df</code>: degrees of freedom. <code>t.ratio</code>: the <strong>t-test value</strong> = estimate ÷ SE (signal ÷ noise).</li><li><code>p.value</code>: the <strong>p-value</strong>; below .05 = a real difference. These <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-values</span> are already <strong>adjusted</strong> for making several comparisons, so they’re safe to read as they are.</li><li><code>start - end</code>: difference = 0.75, t = 6.71, p = .008 → a real difference.</li><li><code>start - follow.up</code>: difference = 0.90, t = 3.88, p = .036 → a real difference.</li><li><code>end - follow.up</code>: difference = 0.15, t = 0.89, p = .426 → could be luck.</li></ul><p class="ro-so"><strong>In short:</strong> Real differences: start - end; start - follow.up.</p></div>
 </div>
-<div class="qformula">
-<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">T</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.05017em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">W</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">W</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.10903em;">M</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.00773em;">R</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.363em;vertical-align:-0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.00773em;">R</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mopen">[(</span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span><span class="mclose">)]</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.10903em;">M</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord">/</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
-<details class="symbols"><summary>What each symbol means</summary><table>
-<thead>
-<tr class="header">
-<th>Symbol</th>
-<th>Means</th>
-<th>Here</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span></span></span></span></td>
-<td>number of conditions or times</td>
-<td>3</td>
-</tr>
-<tr class="even">
-<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span></td>
-<td>number of people</td>
-<td>5</td>
-</tr>
-</tbody>
-</table></details>
-<p><strong>In plain English:</strong> First set aside the differences between people (they’re just who they are). From what’s left, split off the change over time (the signal) from the inconsistent bits (the noise). F = signal ÷ noise.</p>
-<p><strong>Does R calculate this for you?</strong> Yes: <code>aov_ez()</code> from the <strong>afex</strong> package (or <code>ezANOVA()</code>) splits the <span class="gl" tabindex="0" role="button" data-t="Sum of squares (SS)" data-d="Total squared distance from a mean: ANOVA&#x27;s way of measuring how much spread there is to explain.">sums of squares</span> and prints F, df and p, plus the sphericity check and correction.</p>
+<div class="qstep">
+<p><strong>Design issues.</strong> When the conditions are treatments (not just times), being in one condition can affect the next one: practice, fatigue, or <strong>carryover effects</strong>. Researchers handle this by <strong>counterbalancing</strong>, giving the conditions in different orders to different participants. (Time can’t be counterbalanced, of course; the end of the year always comes after the start.)</p>
+<p>Another way to keep the power without measuring people repeatedly: <strong>matched groups</strong>. Match participants into sets (pairs, triads) on something related to the outcome, then randomly assign one member of each set to each condition. That’s a <strong>randomized blocks design</strong>; the analysis is the same, with “blocks” in place of participants.</p>
 </div>
-<div class="qnext">
-<p>That design brings one extra assumption. Next: sphericity, what it means and how to correct for it.</p>
+<div class="qnote">
+<p><strong>Analogy:</strong> counterbalancing is like tasting wines in different orders for different judges, so the “first sip” advantage doesn’t always go to the same wine.</p>
 </div>
 </div>
-<details class="check">
-<summary>
-Why does removing SS_B make a repeated-measures test more sensitive than a between-groups test?
-</summary>
-<div>
-Because differences between people no longer count as noise; only inconsistent changes within people do.
-</div>
-</details>
-<h2 id="page-3-step-4-checking-sphericity"><span class="secno">18.3</span> Step 4 · Checking sphericity<a class="hlink" href="#page-3-step-4-checking-sphericity" aria-label="Link to this section">#</a></h2>
+<h2 id="page-4-step-2-assumptions-and-sphericity"><span class="secno">18.4</span> Step 2 · Assumptions and sphericity<a class="hlink" href="#page-4-step-2-assumptions-and-sphericity" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p><strong>Where we are.</strong> Repeated-measures ANOVA has one extra assumption that ordinary ANOVA doesn’t: <strong>sphericity</strong>. It sounds intimidating, but the idea is simple.</p>
-<p><strong>What is sphericity?</strong> Take every pair of times and work out each student’s <strong>difference</strong> (after − before, later − after, later − before). Sphericity means those differences all have about the <strong>same spread</strong> (<span class="gl" tabindex="0" role="button" data-t="Variance" data-d="The standard deviation squared: another way of measuring spread, used inside many formulas.">variance</span>).</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">after_minus_before =</span> <span class="fu">var</span>(w16<span class="sc">$</span>stigma_post <span class="sc">-</span> w16<span class="sc">$</span>stigma_pre),</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">later_minus_after  =</span> <span class="fu">var</span>(w16<span class="sc">$</span>stigma_followup <span class="sc">-</span> w16<span class="sc">$</span>stigma_post),</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">later_minus_before =</span> <span class="fu">var</span>(w16<span class="sc">$</span>stigma_followup <span class="sc">-</span> w16<span class="sc">$</span>stigma_pre))</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>after_minus_before  later_minus_after later_minus_before 
-         0.4584808          0.1120310          0.5569513 </code></pre>
-<p>The variances are very different (about 0.11 up to 0.56), so sphericity is clearly broken. Students changed by different amounts from before to after, but barely changed between after and later. This matters because like a ruler whose markings are evenly spaced at one end and stretched at the other, the <span class="gl" tabindex="0" role="button" data-t="F" data-d="The number ANOVA produces: spread between groups ÷ spread within groups. Near 1 = no difference.">F-test</span> misjudges how much information it has.</p>
-</div>
-<div class="qstep">
-<p><strong>How is sphericity measured?</strong></p>
-<ul>
-<li><strong>Mauchly’s test</strong> tests it (<span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> below .05 = violated). <strong>Watch out:</strong> it over-flags in big <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">samples</span>, misses problems in small ones and breaks down with non-normal data, so don’t rely on it alone.</li>
-<li><strong>Epsilon (ε)</strong>, a Greek letter, measures <strong>how severe</strong> the violation is. 1 = perfect sphericity; the lowest possible is 1 ÷ (number of conditions − 1), here 0.5. Think of ε as a “trust score” for the F-test: 1 = trust it fully, 0.5 = trust it much less.
-<ul>
-<li><strong>Greenhouse–Geisser ε:</strong> the most common estimate; slightly <strong>conservative</strong> (cautious: it may correct a bit too much).</li>
-<li><strong>Huynh–Feldt ε:</strong> slightly more <strong>liberal</strong> (less cautious: it may correct a bit too little).</li>
-</ul></li>
-</ul>
-</div>
-<div class="qstep">
-<p><strong>What is the effect of violating sphericity?</strong> The F-test acts as if it had more information than it does, so it raises <strong>too many false alarms</strong>. The bigger the violation, the worse.</p>
-<p><strong>What do you do?</strong></p>
+<p>Repeated-measures ANOVA has the usual assumptions (numerical data, random sampling, normal <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">populations</span>) plus two more:</p>
 <ol type="1">
-<li><strong>Correct the degrees of freedom:</strong> multiply both df (degrees of freedom, the test’s “amount of information”) by ε (Greenhouse–Geisser). Fewer degrees of freedom make the test more cautious, which cancels out its overconfidence. R’s afex package does this by default. A common guide: use Greenhouse–Geisser when ε is below about .75, <span class="gl" tabindex="0" role="button" data-t="Huynh–Feldt correction" data-d="A milder fix for broken sphericity than Greenhouse–Geisser.">Huynh–Feldt</span> when it’s above.</li>
-<li><strong>Use a multilevel model</strong> (next pages), which doesn’t assume sphericity.</li>
-<li><strong>Use a multivariate test (MANOVA)</strong>, which also doesn’t assume it.</li>
+<li><strong>Homogeneity of covariance:</strong> the scores in every pair of conditions are correlated about equally (<span class="gl" tabindex="0" role="button" data-t="Covariance" data-d="How much two measurements move up and down together, in their raw units (correlation is its standardized version).">covariance</span> is the top part of the formula for <span class="gl" tabindex="0" role="button" data-t="Pearson&#x27;s r" data-d="The usual correlation, for two numeric variables with a straight-line relationship.">Pearson’s r</span>).</li>
+<li><strong>Sphericity:</strong> the <strong>differences</strong> between every pair of conditions have the same variance.</li>
 </ol>
+<p>These are hard to meet, and unlike between-groups ANOVA, repeated-measures ANOVA is <strong>not robust</strong> to violating them. A violation tends to make F too big, so you’d claim significance too often (<span class="gl" tabindex="0" role="button" data-t="Type I error" data-d="A false alarm: concluding there&#x27;s an effect when there isn&#x27;t.">Type I errors</span>).</p>
+<p><strong>Mauchly’s W</strong> tests sphericity; <span class="gl" tabindex="0" role="button" data-t="H₀ (H-zero)" data-d="The null hypothesis: the &quot;nothing is going on&quot; statement being tested.">H₀</span> says sphericity holds, so p &lt; .05 means trouble. Two corrections shrink the df to make the test harder to pass: <strong>Greenhouse-Geisser</strong> (more <span class="gl" tabindex="0" role="button" data-t="Conservative test" data-d="A cautious test: it raises fewer false alarms but misses more real effects.">conservative</span>) and <strong>Huynh-Feldt</strong>.</p>
 </div>
-<div class="qnext">
-<p>We know how to check and correct sphericity. Next: running the whole analysis in R.</p>
-</div>
-</div>
-<details class="check">
-<summary>
-Greenhouse–Geisser ε = 0.98. Is sphericity a problem?
-</summary>
-<div>
-No: ε close to 1 means the data are close to sphericity, so the correction barely changes anything.
-</div>
-</details>
-<div class="qtip">
-<p><strong>Tip:</strong> Use <code>afex::aov_ez()</code> for repeated-measures ANOVA. It applies the sphericity correction for you, so you can’t forget it.</p>
-</div>
-<h2 id="page-4-steps-35-repeated-measures-anova-in-r"><span class="secno">18.4</span> Steps 3–5 · Repeated-measures ANOVA in R<a class="hlink" href="#page-4-steps-35-repeated-measures-anova-in-r" aria-label="Link to this section">#</a></h2>
-<div class="qpage">
 <div class="qstep">
-<p><strong>Where we are.</strong> We know what sphericity is and how to correct for it. Now let’s run a whole repeated-measures ANOVA on the CRMHL students’ stigma scores at three times: before, after and six months later.</p>
-<p><strong>Packages</strong> (add-on toolkits for R):</p>
-<ul>
-<li><strong>afex:</strong> runs the ANOVA with <code>aov_ez()</code> and applies the sphericity correction automatically;</li>
-<li><strong>emmeans:</strong> compares the times afterwards;</li>
-<li><strong>lme4</strong>/<strong>lmerTest:</strong> fit the multilevel alternative (end of this page).</li>
-</ul>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(afex)</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>rm16 <span class="ot">&lt;-</span> <span class="fu">aov_ez</span>(<span class="at">id =</span> <span class="st">&quot;id&quot;</span>, <span class="at">dv =</span> <span class="st">&quot;stigma&quot;</span>, <span class="at">data =</span> l16, <span class="at">within =</span> <span class="st">&quot;time&quot;</span>)</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>rm16</span></code></pre></div>
+<p>Let’s test all 266 CRMHL students with all three scores:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>longC <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(cr<span class="sc">$</span>student_id, <span class="dv">3</span>)),</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>                    <span class="at">time =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;start&quot;</span>, <span class="st">&quot;end&quot;</span>, <span class="st">&quot;follow-up&quot;</span>), <span class="at">each =</span> <span class="fu">nrow</span>(cr)), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;start&quot;</span>, <span class="st">&quot;end&quot;</span>, <span class="st">&quot;follow-up&quot;</span>)),</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>                    <span class="at">stigma =</span> <span class="fu">c</span>(cr<span class="sc">$</span>stigma_pre, cr<span class="sc">$</span>stigma_post, cr<span class="sc">$</span>stigma_followup))</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>fitC <span class="ot">&lt;-</span> afex<span class="sc">::</span><span class="fu">aov_ez</span>(<span class="at">id =</span> <span class="st">&quot;id&quot;</span>, <span class="at">dv =</span> <span class="st">&quot;stigma&quot;</span>, <span class="at">data =</span> longC, <span class="at">within =</span> <span class="st">&quot;time&quot;</span>, <span class="at">anova_table =</span> <span class="fu">list</span>(<span class="at">es =</span> <span class="st">&quot;ges&quot;</span>))</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fitC)<span class="sc">$</span>sphericity.tests        <span class="co"># Mauchly&#39;s test</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>     Test statistic    p-value
+time        0.48445 2.8353e-42</code></pre>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>fitC                                  <span class="co"># afex applies Greenhouse-Geisser automatically</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>Anova Table (Type 3 tests)
 
 Response: stigma
@@ -312,148 +268,336 @@ Signif. codes:
 
 Sphericity correction method: GG </code></pre>
 <div class="readout"><p class="ro-h">How to read this output</p><ul><li>Each numbered row is one effect being tested.</li><li><code>Response:</code> <code>stigma</code> (stigma score) is the outcome.</li><li><code>df</code>: two degrees of freedom (effect, error). Decimals mean R applied a <strong>sphericity correction</strong>, a safety adjustment when the spreads of the time-to-time differences aren’t equal.</li><li><code>MSE</code>: the <strong>mean squared error</strong>, the leftover variation used as the yardstick.</li><li><code>F</code>: the effect’s variation ÷ the leftover variation (signal ÷ noise). Near 1 = no bigger than chance.</li><li><code>ges</code>: <strong>generalized eta squared</strong>, an effect size: the share of all variation due to this effect (.01 small, .06 medium, .14 large).</li><li><code>p.value</code>: the <strong>p-value</strong>; below .05 = a real effect.</li><li><code>time</code>: F(1.32, 349.71) = 61.51, ges = .049, p &lt; .001 → a real effect.</li><li><code>Sphericity correction method: GG</code>: R used the <strong>Greenhouse-Geisser</strong> correction, which shrinks the degrees of freedom to protect against the sphericity problem.</li></ul><p class="ro-so"><strong>In short:</strong> Real effects: <code>time</code>.</p></div>
-<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(rm16)<span class="sc">$</span>pval.adjustments[, <span class="fu">c</span>(<span class="st">&quot;GG eps&quot;</span>, <span class="st">&quot;HF eps&quot;</span>)]</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>   GG eps    HF eps 
-0.6598255 0.6618376 </code></pre>
-<p>R gives you F with Greenhouse–Geisser-corrected df (1.32 and 349.7 instead of 2 and 530), and ε ≈ 0.66. Even after the correction, stigma clearly changed over time (p-value &lt; .001). The <strong>ges</strong> column (<span class="gl" tabindex="0" role="button" data-t="Generalized eta squared" data-d="An effect size for repeated-measures designs that can be compared across different study designs.">generalized eta squared</span>, an effect size: the share of the spread explained by time, about 0.049) is the effect size.</p>
+<p><span class="gl" tabindex="0" role="button" data-t="Mauchly&#x27;s test" data-d="A test of sphericity. A small p-value says the assumption is broken.">Mauchly</span>’s test gives p &lt; .001, so sphericity is violated. Why? Most of the change happened from start to end; from end to follow-up, students barely changed. So the differences have very different variances:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="at">end_minus_start =</span> <span class="fu">var</span>(cr<span class="sc">$</span>stigma_post <span class="sc">-</span> cr<span class="sc">$</span>stigma_pre),</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>        <span class="at">follow_minus_end =</span> <span class="fu">var</span>(cr<span class="sc">$</span>stigma_followup <span class="sc">-</span> cr<span class="sc">$</span>stigma_post),</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>        <span class="at">follow_minus_start =</span> <span class="fu">var</span>(cr<span class="sc">$</span>stigma_followup <span class="sc">-</span> cr<span class="sc">$</span>stigma_pre)), <span class="dv">3</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>   end_minus_start   follow_minus_end follow_minus_start 
+             0.458              0.112              0.557 </code></pre>
+<p>With the <span class="gl" tabindex="0" role="button" data-t="Greenhouse–Geisser correction" data-d="A fix for broken sphericity that shrinks the degrees of freedom, making the test more cautious.">Greenhouse-Geisser</span> correction (the df shown are fractions), the time effect is still significant. If a correction makes a result non-significant, the honest options are a bigger <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">sample</span>, a redesign, or <strong>collapsing</strong> levels (fewer, more stable conditions).</p>
 </div>
-<div class="qstep">
-<p><strong>Choosing contrasts.</strong> With times, two natural follow-ups:</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(emmeans)</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">pairs</span>(<span class="fu">emmeans</span>(rm16, <span class="sc">~</span> time), <span class="at">adjust =</span> <span class="st">&quot;holm&quot;</span>)   <span class="co"># every pair of times</span></span></code></pre></div>
-<pre class="output" aria-label="R output"><code> contrast       estimate     SE  df t.ratio p.value
- Before - After   0.3863 0.0415 265   9.304  &lt;.0001
- Before - Later   0.3289 0.0458 265   7.189  &lt;.0001
- After - Later   -0.0573 0.0205 265  -2.794  0.0056
-
-P value adjustment: holm method for 3 tests </code></pre>
-<div class="readout"><p class="ro-h">How to read this output</p><ul><li>Each row compares two groups (the <code>contrast</code>): the first group’s average minus the second’s.</li><li><code>estimate</code>: the difference between the two averages. <code>SE</code>: its <strong>standard error</strong>, how much it would wobble by chance.</li><li><code>df</code>: degrees of freedom. <code>t.ratio</code>: the <strong>t-test value</strong> = estimate ÷ SE (signal ÷ noise).</li><li><code>p.value</code>: the <strong>p-value</strong>; below .05 = a real difference. These p-values are already <strong>adjusted</strong> for making several comparisons, so they’re safe to read as they are.</li><li><code>Before - After</code>: difference = 0.39, t = 9.30, p &lt; .001 → a real difference.</li><li><code>Before - Later</code>: difference = 0.33, t = 7.19, p &lt; .001 → a real difference.</li><li><code>After - Later</code>: difference = -0.06, t = -2.79, p = .006 → a real difference.</li></ul><p class="ro-so"><strong>In short:</strong> Real differences: Before - After; Before - Later; After - Later.</p></div>
-<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">contrast</span>(<span class="fu">emmeans</span>(rm16, <span class="sc">~</span> time), <span class="st">&quot;poly&quot;</span>)         <span class="co"># linear and quadratic trends</span></span></code></pre></div>
-<pre class="output" aria-label="R output"><code> contrast  estimate     SE  df t.ratio p.value
- linear      -0.329 0.0458 265  -7.189  &lt;.0001
- quadratic    0.444 0.0469 265   9.467  &lt;.0001</code></pre>
-<div class="readout"><p class="ro-h">How to read this output</p><ul><li>Each row compares two groups (the <code>contrast</code>): the first group’s average minus the second’s.</li><li><code>estimate</code>: the difference between the two averages. <code>SE</code>: its <strong>standard error</strong>, how much it would wobble by chance.</li><li><code>df</code>: degrees of freedom. <code>t.ratio</code>: the <strong>t-test value</strong> = estimate ÷ SE (signal ÷ noise).</li><li><code>p.value</code>: the <strong>p-value</strong>; below .05 = a real difference.</li><li><code>linear</code>: difference = -0.33, t = -7.19, p &lt; .001 → a real difference.</li><li><code>quadratic</code>: difference = 0.44, t = 9.47, p &lt; .001 → a real difference.</li></ul><p class="ro-so"><strong>In short:</strong> Real differences: linear; <span class="gl" tabindex="0" role="button" data-t="Trend analysis" data-d="Testing whether group means rise or fall in a straight line (linear) or a curve (quadratic) across ordered groups.">quadratic</span>.</p></div>
-<p>Stigma fell from before to after, rose slightly from after to later, and was still well below its starting point later. The strong <strong>quadratic</strong> trend is that “drop, then level off” shape.</p>
-</div>
-<div class="qstep">
-<p><strong>Two ways to analyse repeated measures.</strong> The multilevel model (Chapter 27) treats each student as having their own starting level and needs no sphericity:</p>
-<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>m0 <span class="ot">&lt;-</span> lme4<span class="sc">::</span><span class="fu">lmer</span>(stigma <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> id), <span class="at">data =</span> l16, <span class="at">REML =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>m1 <span class="ot">&lt;-</span> lme4<span class="sc">::</span><span class="fu">lmer</span>(stigma <span class="sc">~</span> time <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">|</span> id), <span class="at">data =</span> l16, <span class="at">REML =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(m0, m1)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>Data: l16
-Models:
-m0: stigma ~ 1 + (1 | id)
-m1: stigma ~ time + (1 | id)
-   npar    AIC    BIC  logLik deviance  Chisq Df
-m0    3 1563.8 1577.9 -778.91   1557.8          
-m1    5 1456.8 1480.2 -723.39   1446.8 111.04  2
-   Pr(&gt;Chisq)    
-m0               
-m1  &lt; 2.2e-16 ***
----
-Signif. codes:  
-0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
-<div class="readout"><p class="ro-h">How to read this output</p><ul><li>This compares the models listed (each row is one model): does the bigger model fit <strong>meaningfully better</strong>?</li><li><code>npar</code>: number of things each model estimates.</li><li><code>AIC</code> and <code>BIC</code>: fit scores for comparing models; lower = better.</li><li><code>logLik</code> and <code>deviance</code>: other measures of how well each model fits (higher logLik / lower <span class="gl" tabindex="0" role="button" data-t="Log-likelihood / deviance" data-d="Measures of how badly a model fits; smaller deviance = better fit.">deviance</span> = better).</li><li><code>Chisq</code>: how much better the second model fits, as a <span class="gl" tabindex="0" role="button" data-t="Chi-square (χ²)" data-d="A test for counts in categories: how far the counts you saw are from the counts you&#x27;d expect by chance.">chi-square</span> value.</li><li><code>Df</code>: <strong>degrees of freedom</strong>. For an effect: number of groups − 1. For <code>Residuals</code>: number of students minus the number of groups.</li><li><code>Pr(&gt;Chisq)</code>: the <strong>p-value</strong> for each row; below .05 = a real effect. The stars are a quick visual of how small it is.</li><li><code>m1</code>: Chisq = 111.0, p &lt; .001 → a real effect.</li></ul><p class="ro-so"><strong>In short:</strong> The bigger model fits meaningfully better.</p></div>
-<p>Adding time improves the model enormously (χ²(2) = 111.0, p-value &lt; .001). Same conclusion, no sphericity assumption, and it copes with students who missed a time point.</p>
-<ul>
-<li><strong>Robust options:</strong> a <span class="gl" tabindex="0" role="button" data-t="Ranks" data-d="Replacing each score with its place in line (1st, 2nd, 3rd…).">rank-based</span> <strong>Friedman</strong> test (Chapter on <span class="gl" tabindex="0" role="button" data-t="Non-parametric test" data-d="A test that works with ranks instead of raw scores, so it doesn&#x27;t need normal data.">non-parametric</span> tests) or trimmed-mean methods (WRS2’s <code>rmanova()</code>).</li>
-</ul>
-</div>
-<div class="qstep">
-<p><strong>Reporting a one-way repeated-measures ANOVA:</strong></p>
-<blockquote>
-<p><span class="gl" tabindex="0" role="button" data-t="Mauchly&#x27;s test" data-d="A test of sphericity. A small p-value says the assumption is broken.">Mauchly</span>’s test indicated that sphericity was violated, so degrees of freedom were corrected with Greenhouse–Geisser estimates (ε = .66). CRMHL students’ stigma changed over time, <em>F</em>(1.32, 349.7) = 61.51, <em>p</em> &lt; .001, η²<sub>G</sub> = .05. <span class="gl" tabindex="0" role="button" data-t="Holm correction" data-d="A step-by-step version of Bonferroni that keeps false alarms down but misses fewer real effects.">Holm</span>-corrected comparisons showed stigma fell from before to after the program and stayed below its starting level six months later.</p>
-</blockquote>
-</div>
-<div class="qnext">
-<p>Last page: designs with two repeated-measures factors.</p>
+<div class="qnote">
+<p><strong>Analogy:</strong> sphericity is like asking that every leg of a trip be about equally bumpy. If one leg is a rough dirt road and the others are smooth, averaging the bumpiness misleads you, and the correction adds a safety margin.</p>
 </div>
 </div>
-<details class="check">
-<summary>
-Which analysis of repeated measures doesn’t assume sphericity and handles missing time points?
-</summary>
-<div>
-A multilevel (mixed-effects) model.
+<div class="qtip">
+<p><strong>Tip:</strong> Use <code>afex::aov_ez()</code> for repeated-measures ANOVA. It applies the sphericity correction for you, so you can’t forget it.</p>
 </div>
-</details>
-<h2 id="page-5-idea-more-than-one-repeated-factor"><span class="secno">18.5</span> Idea · More than one repeated factor<a class="hlink" href="#page-5-idea-more-than-one-repeated-factor" aria-label="Link to this section">#</a></h2>
+<h2 id="page-5-step-3-a-mixed-design-by-hand"><span class="secno">18.5</span> Step 3 · A mixed design by hand<a class="hlink" href="#page-5-step-3-a-mixed-design-by-hand" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p>A <strong>factorial repeated-measures</strong> design has <strong>two or more within-person factors</strong>. Our survey only has one (time), so here is a small made-up example: 30 students each read <strong>four</strong> texts: paper or screen × short or long, then recall what they read. Think of it like a taste test where every judge tries every dish, rather than each judge tasting only one. Every student does every combination, so both factors and their <span class="gl" tabindex="0" role="button" data-t="Interaction" data-d="When the effect of one factor depends on another, like a program that helps one group more than another.">interaction</span> are tested within people.</p>
+<p>Most real studies combine a repeated-measures factor with a between-subjects factor. That’s a <strong>mixed design</strong>.</p>
+<div class="qstudy">
+<p><strong>Does the drop last, and only in CRMHL?</strong></p>
+<p>Six control and six CRMHL students, each measured at the start, end and follow-up: a 2 (condition, between) × 3 (time, within) <span class="gl" tabindex="0" role="button" data-t="Mixed design" data-d="A design with at least one between-groups factor and one repeated-measures factor.">mixed design</span>.</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">332</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>mx <span class="ot">&lt;-</span> <span class="fu">rbind</span>(w[w<span class="sc">$</span>condition <span class="sc">==</span> <span class="st">&quot;control&quot;</span>, ][<span class="fu">sample</span>(<span class="fu">sum</span>(w<span class="sc">$</span>condition <span class="sc">==</span> <span class="st">&quot;control&quot;</span>), <span class="dv">6</span>), ],</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>            cr[<span class="fu">sample</span>(<span class="fu">nrow</span>(cr), <span class="dv">6</span>), ])[, <span class="fu">c</span>(<span class="st">&quot;student_id&quot;</span>, <span class="st">&quot;condition&quot;</span>, <span class="st">&quot;stigma_pre&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;stigma_followup&quot;</span>)]</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>mx</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>    student_id condition stigma_pre stigma_post
+168      ID168   control       2.75        2.50
+151      ID151   control       4.25        3.50
+52       ID052   control       4.00        3.75
+91       ID091   control       3.25        2.75
+536      ID536   control       4.00        3.75
+476      ID476   control       2.75        3.25
+277      ID277     CRMHL       3.50        2.50
+67       ID067     CRMHL       2.75        2.00
+320      ID320     CRMHL       3.50        2.25
+356      ID356     CRMHL       3.00        2.00
+286      ID286     CRMHL       2.00        1.75
+287      ID287     CRMHL       3.00        2.25
+    stigma_followup
+168            2.50
+151            3.25
+52             4.00
+91             2.75
+536            3.50
+476            3.25
+277            2.25
+67             1.75
+320            2.50
+356            2.00
+286            2.25
+287            2.25</code></pre>
+</div>
+<p><span class="gl" tabindex="0" role="button" data-t="Cell" data-d="One combination of factor levels, like control girls.">Cell</span> means (6 students each) and the grand <span class="gl" tabindex="0" role="button" data-t="Mean" data-d="The average: add the values and divide by how many there are.">mean</span> of all 36 scores (2.868):</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>Start</th>
+<th>End</th>
+<th>Follow-up</th>
+<th>Condition mean</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Control</td>
+<td>3.50</td>
+<td>3.25</td>
+<td>3.21</td>
+<td>3.32</td>
+</tr>
+<tr class="even">
+<td>CRMHL</td>
+<td>2.96</td>
+<td>2.12</td>
+<td>2.17</td>
+<td>2.42</td>
+</tr>
+<tr class="odd">
+<td>Time mean</td>
+<td>3.23</td>
+<td>2.69</td>
+<td>2.69</td>
+<td></td>
+</tr>
+</tbody>
+</table>
 </div>
 <div class="qstep">
-<p><strong>Entering and exploring the data</strong> (long format: one row per student per combination):</p>
-<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(fr, <span class="dv">4</span>)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>  id format length recall
-1  1  Paper  Short    7.0
-2  2  Paper  Short    7.0
-3  3  Paper  Short    8.3
-4  4  Paper  Short    4.5</code></pre>
-<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(fr, <span class="fu">aes</span>(length, recall, <span class="at">colour =</span> format, <span class="at">group =</span> format)) <span class="sc">+</span> <span class="fu">stat_summary</span>(<span class="at">fun =</span> mean, <span class="at">geom =</span> <span class="st">&quot;line&quot;</span>, <span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_summary</span>(<span class="at">fun =</span> mean, <span class="at">geom =</span> <span class="st">&quot;point&quot;</span>, <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span> <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(blue, orange)) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Mean recall&quot;</span>, <span class="at">colour =</span> <span class="cn">NULL</span>)</span></code></pre></div>
-<figure>
-<img loading="lazy" src="../figures/ch17-n16_fexplore-1.png" alt="Mean recall for paper and screen reading of short and long texts." />
-<figcaption><span class="caption-number">Figure 18.2: </span>Mean recall for paper and screen reading of short and long texts.</figcaption>
-</figure>
+<p><strong>Between-subjects parts:</strong></p>
+<ul>
+<li><strong>Condition:</strong> 18 scores per condition: SS<sub>Cond</sub> = 18 × <span class="gl" tabindex="0" role="button" data-t="σ (sigma)" data-d="The population standard deviation.">Σ</span>(<span class="gl" tabindex="0" role="button" data-t="X̄ (X-bar)" data-d="A sample mean.">X̄</span><sub>cond</sub> − X̄̄)² = <strong>7.335</strong>, df = 1</li>
+<li><strong>Within groups (between-subjects error):</strong> each student’s mean compared with their condition’s mean, times 3 scores: SS<sub>WG</sub> = 3 × Σ(X̄<sub>par</sub> − X̄<sub>cond</sub>)² = <strong>5.684</strong>, df = 2(6 − 1) = 10</li>
+</ul>
+<p>F<sub>Cond</sub> = (7.335 ÷ 1) ÷ (5.684 ÷ 10) = <strong>12.90</strong></p>
+<p><strong>Within-subjects parts:</strong></p>
+<ul>
+<li><strong>Time:</strong> 12 scores per time: SS<sub>Time</sub> = 12 × Σ(X̄<sub>time</sub> − X̄̄)² = <strong>2.347</strong>, df = 2</li>
+<li><strong>Time × condition:</strong> the 6 cells’ <span class="gl" tabindex="0" role="button" data-t="Sum of squares (SS)" data-d="Total squared distance from a mean: ANOVA&#x27;s way of measuring how much spread there is to explain.">sum of squares</span> (6 scores each) = 10.280, minus SS<sub>Time</sub> and SS<sub>Cond</sub> = <strong>0.597</strong>, df = 2</li>
+<li><strong>Residual (within-subjects error):</strong> SS<sub>Total</sub> (17.561) − SS<sub>Time</sub> − SS<sub>Cond</sub> − SS<sub>Time×Cond</sub> − SS<sub>WG</sub> = <strong>1.597</strong>, df = 2(6 − 1)(3 − 1) = 20</li>
+</ul>
+<p>F<sub>Time</sub> = (2.347 ÷ 2) ÷ (1.597 ÷ 20) = <strong>14.70</strong>; F<sub>Time×Cond</sub> = (0.597 ÷ 2) ÷ (1.597 ÷ 20) = <strong>3.74</strong></p>
+<p>Notice the two error terms: the between-subjects effect (condition) is tested against differences <strong>between students</strong>; the within-subjects effects (time and the <span class="gl" tabindex="0" role="button" data-t="Interaction" data-d="When the effect of one factor depends on another, like a program that helps one group more than another.">interaction</span>) are tested against the <strong>residual</strong>.</p>
 </div>
+<div class="qnote">
+<p><strong>Analogy:</strong> a mixed design is like comparing two diets (between) while weighing everyone every month (within). Diet differences are judged against how much people differ from each other; monthly changes are judged against how consistently each person changes.</p>
+</div>
+</div>
+<h2 id="page-6-steps-37-mixed-designs-in-r"><span class="secno">18.6</span> Steps 3–7 · Mixed designs in R<a class="hlink" href="#page-6-steps-37-mixed-designs-in-r" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
 <div class="qstep">
-<p><strong>Factorial repeated-measures ANOVA.</strong> In <code>aov_ez()</code>, <code>id</code> names the person column, <code>dv</code> (dependent <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variable</span>) the outcome, and <code>within</code> the repeated-measures factors:</p>
-<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>frm <span class="ot">&lt;-</span> afex<span class="sc">::</span><span class="fu">aov_ez</span>(<span class="at">id =</span> <span class="st">&quot;id&quot;</span>, <span class="at">dv =</span> <span class="st">&quot;recall&quot;</span>, <span class="at">data =</span> fr, <span class="at">within =</span> <span class="fu">c</span>(<span class="st">&quot;format&quot;</span>, <span class="st">&quot;length&quot;</span>))</span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>frm</span></code></pre></div>
+<p>In afex, add <code>between =</code>:</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>longM <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(mx<span class="sc">$</span>student_id, <span class="dv">3</span>)), <span class="at">condition =</span> <span class="fu">rep</span>(mx<span class="sc">$</span>condition, <span class="dv">3</span>),</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>                    <span class="at">time =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;start&quot;</span>, <span class="st">&quot;end&quot;</span>, <span class="st">&quot;follow-up&quot;</span>), <span class="at">each =</span> <span class="dv">12</span>), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;start&quot;</span>, <span class="st">&quot;end&quot;</span>, <span class="st">&quot;follow-up&quot;</span>)),</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>                    <span class="at">stigma =</span> <span class="fu">c</span>(mx<span class="sc">$</span>stigma_pre, mx<span class="sc">$</span>stigma_post, mx<span class="sc">$</span>stigma_followup))</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>fitM <span class="ot">&lt;-</span> afex<span class="sc">::</span><span class="fu">aov_ez</span>(<span class="at">id =</span> <span class="st">&quot;id&quot;</span>, <span class="at">dv =</span> <span class="st">&quot;stigma&quot;</span>, <span class="at">data =</span> longM, <span class="at">between =</span> <span class="st">&quot;condition&quot;</span>, <span class="at">within =</span> <span class="st">&quot;time&quot;</span>,</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>                     <span class="at">anova_table =</span> <span class="fu">list</span>(<span class="at">es =</span> <span class="st">&quot;ges&quot;</span>, <span class="at">correction =</span> <span class="st">&quot;none&quot;</span>))</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>fitM</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>Anova Table (Type 3 tests)
 
-Response: recall
-         Effect    df  MSE         F  ges p.value
-1        format 1, 29 0.45 87.16 *** .149   &lt;.001
-2        length 1, 29 0.88 72.23 *** .221   &lt;.001
-3 format:length 1, 29 0.52  13.39 ** .030    .001
+Response: stigma
+          Effect    df  MSE         F  ges p.value
+1      condition 1, 10 0.57  12.90 ** .502    .005
+2           time 2, 20 0.08 14.70 *** .244   &lt;.001
+3 condition:time 2, 20 0.08    3.74 * .076    .042
 ---
 Signif. codes:  
 0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;+&#39; 0.1 &#39; &#39; 1</code></pre>
-<div class="readout"><p class="ro-h">How to read this output</p><ul><li>Each numbered row is one effect being tested.</li><li><code>Response:</code> <code>recall</code> is the outcome.</li><li><code>df</code>: two degrees of freedom (effect, error). Decimals mean R applied a <strong>sphericity correction</strong>, a safety adjustment when the spreads of the time-to-time differences aren’t equal.</li><li><code>MSE</code>: the <strong>mean squared error</strong>, the leftover variation used as the yardstick.</li><li><code>F</code>: the effect’s variation ÷ the leftover variation (signal ÷ noise). Near 1 = no bigger than chance.</li><li><code>ges</code>: <strong>generalized eta squared</strong>, an effect size: the share of all variation due to this effect (.01 small, .06 medium, .14 large).</li><li><code>p.value</code>: the <strong>p-value</strong>; below .05 = a real effect.</li><li><code>format</code>: F(1, 29) = 87.16, ges = .149, p &lt; .001 → a real effect.</li><li><code>length</code>: F(1, 29) = 72.23, ges = .221, p &lt; .001 → a real effect.</li><li><code>format:length</code>: F(1, 29) = 13.39, ges = .030, p = .001 → a real effect.</li></ul><p class="ro-so"><strong>In short:</strong> Real effects: <code>format</code>, <code>length</code>, <code>format:length</code>.</p></div>
-<p>Each effect is tested against its <strong>own</strong> error term (how consistently students show that effect). Here, long texts are recalled worse, screens are worse, and the screen penalty is <strong>bigger for long texts</strong> (the interaction).</p>
-<ul>
-<li><strong>Sphericity:</strong> with only 2 levels per factor, sphericity can’t be violated (there’s only one difference), so no correction is needed.</li>
-<li><strong>As a GLM</strong> (general linear model): the same model is a multilevel <span class="gl" tabindex="0" role="button" data-t="Regression" data-d="A model that draws the best line through the data to predict one variable from others.">regression</span> (Chapter 27), <code>lmer(recall ~ format * length + (1 | id))</code>.</li>
-<li><strong>Robust option:</strong> <span class="gl" tabindex="0" role="button" data-t="Bootstrap" data-d="Resampling your own data thousands of times to see how much an estimate wobbles, without formulas.">bootstrap</span> the effects, or use WRS2’s trimmed-mean methods.</li>
-</ul>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li>Each numbered row is one effect being tested.</li><li><code>Response:</code> <code>stigma</code> (stigma score) is the outcome.</li><li><code>df</code>: two degrees of freedom (effect, error). Decimals mean R applied a <strong>sphericity correction</strong>, a safety adjustment when the spreads of the time-to-time differences aren’t equal.</li><li><code>MSE</code>: the <strong>mean squared error</strong>, the leftover variation used as the yardstick.</li><li><code>F</code>: the effect’s variation ÷ the leftover variation (signal ÷ noise). Near 1 = no bigger than chance.</li><li><code>ges</code>: <strong>generalized eta squared</strong>, an effect size: the share of all variation due to this effect (.01 small, .06 medium, .14 large).</li><li><code>p.value</code>: the <strong>p-value</strong>; below .05 = a real effect.</li><li><code>condition</code>: F(1, 10) = 12.90, ges = .502, p = .005 → a real effect.</li><li><code>time</code>: F(2, 20) = 14.70, ges = .244, p &lt; .001 → a real effect.</li><li><code>condition:time</code>: F(2, 20) = 3.74, ges = .076, p = .042 → a real effect.</li></ul><p class="ro-so"><strong>In short:</strong> Real effects: <code>condition</code>, <code>time</code>, <code>condition:time</code>.</p></div>
+<p>The F values match the hand calculations. All three effects are significant: CRMHL students have lower stigma overall, stigma changes over time, and <strong>how</strong> it changes depends on condition (the interaction).</p>
+</div>
+<div class="qstep">
+<p><strong>With all students.</strong> Now the full sample (520 students with all three scores), with the Greenhouse-Geisser correction:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>longW <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(w<span class="sc">$</span>student_id, <span class="dv">3</span>)), <span class="at">condition =</span> <span class="fu">rep</span>(w<span class="sc">$</span>condition, <span class="dv">3</span>),</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>                    <span class="at">time =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;start&quot;</span>, <span class="st">&quot;end&quot;</span>, <span class="st">&quot;follow-up&quot;</span>), <span class="at">each =</span> <span class="fu">nrow</span>(w)), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;start&quot;</span>, <span class="st">&quot;end&quot;</span>, <span class="st">&quot;follow-up&quot;</span>)),</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>                    <span class="at">stigma =</span> <span class="fu">c</span>(w<span class="sc">$</span>stigma_pre, w<span class="sc">$</span>stigma_post, w<span class="sc">$</span>stigma_followup))</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>fitW <span class="ot">&lt;-</span> afex<span class="sc">::</span><span class="fu">aov_ez</span>(<span class="at">id =</span> <span class="st">&quot;id&quot;</span>, <span class="at">dv =</span> <span class="st">&quot;stigma&quot;</span>, <span class="at">data =</span> longW, <span class="at">between =</span> <span class="st">&quot;condition&quot;</span>, <span class="at">within =</span> <span class="st">&quot;time&quot;</span>, <span class="at">anova_table =</span> <span class="fu">list</span>(<span class="at">es =</span> <span class="st">&quot;ges&quot;</span>))</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>fitW</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>Anova Table (Type 3 tests)
+
+Response: stigma
+          Effect           df  MSE         F  ges p.value
+1      condition       1, 518 1.24 25.33 *** .036   &lt;.001
+2           time 1.28, 660.67 0.29 47.15 *** .021   &lt;.001
+3 condition:time 1.28, 660.67 0.29 18.46 *** .008   &lt;.001
+---
+Signif. codes:  
+0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;+&#39; 0.1 &#39; &#39; 1
+
+Sphericity correction method: GG </code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li>Each numbered row is one effect being tested.</li><li><code>Response:</code> <code>stigma</code> (stigma score) is the outcome.</li><li><code>df</code>: two degrees of freedom (effect, error). Decimals mean R applied a <strong>sphericity correction</strong>, a safety adjustment when the spreads of the time-to-time differences aren’t equal.</li><li><code>MSE</code>: the <strong>mean squared error</strong>, the leftover variation used as the yardstick.</li><li><code>F</code>: the effect’s variation ÷ the leftover variation (signal ÷ noise). Near 1 = no bigger than chance.</li><li><code>ges</code>: <strong>generalized eta squared</strong>, an effect size: the share of all variation due to this effect (.01 small, .06 medium, .14 large).</li><li><code>p.value</code>: the <strong>p-value</strong>; below .05 = a real effect.</li><li><code>condition</code>: F(1, 518) = 25.33, ges = .036, p &lt; .001 → a real effect.</li><li><code>time</code>: F(1.28, 660.67) = 47.15, ges = .021, p &lt; .001 → a real effect.</li><li><code>condition:time</code>: F(1.28, 660.67) = 18.46, ges = .008, p &lt; .001 → a real effect.</li><li><code>Sphericity correction method: GG</code>: R used the <strong>Greenhouse-Geisser</strong> correction, which shrinks the degrees of freedom to protect against the sphericity problem.</li></ul><p class="ro-so"><strong>In short:</strong> Real effects: <code>condition</code>, <code>time</code>, <code>condition:time</code>.</p></div>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>emmeans<span class="sc">::</span><span class="fu">emmeans</span>(fitW, pairwise <span class="sc">~</span> condition <span class="sc">|</span> time)<span class="sc">$</span>contrasts      <span class="co"># CRMHL vs control at each time</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>time = start:
+ contrast        estimate     SE  df t.ratio p.value
+ control - CRMHL    0.106 0.0640 518   1.665  0.0966
+
+time = end:
+ contrast        estimate     SE  df t.ratio p.value
+ control - CRMHL    0.425 0.0606 518   7.010  &lt;.0001
+
+time = follow.up:
+ contrast        estimate     SE  df t.ratio p.value
+ control - CRMHL    0.320 0.0681 518   4.706  &lt;.0001</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li>Each row compares two groups (the <code>contrast</code>). <code>control - CRMHL</code> means control’s average minus CRMHL’s average.</li><li><code>estimate</code>: the difference between the two averages. <code>SE</code>: its <strong>standard error</strong>, how much it would wobble by chance.</li><li><code>df</code>: degrees of freedom. <code>t.ratio</code>: the <strong>t-test value</strong> = estimate ÷ SE (signal ÷ noise).</li><li><code>p.value</code>: the <strong>p-value</strong>; below .05 = a real difference.</li><li><code>control - CRMHL</code> (when time = start): difference = 0.11, t = 1.67, p = .097 → could be luck.</li><li><code>control - CRMHL</code> (when time = end): difference = 0.42, t = 7.01, p &lt; .001 → a real difference.</li><li><code>control - CRMHL</code> (when time = follow.up): difference = 0.32, t = 4.71, p &lt; .001 → a real difference.</li></ul><p class="ro-so"><strong>In short:</strong> Real differences: control - CRMHL (when time = end); control - CRMHL (when time = follow.up).</p></div>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>mm <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(stigma <span class="sc">~</span> condition <span class="sc">+</span> time, <span class="at">data =</span> longW, mean)</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(mm, <span class="fu">aes</span>(time, stigma, <span class="at">colour =</span> condition, <span class="at">group =</span> condition)) <span class="sc">+</span> <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span> <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(orange, blue)) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Mean stigma (1-5)&quot;</span>, <span class="at">colour =</span> <span class="cn">NULL</span>)</span></code></pre></div>
+<figure>
+<img loading="lazy" src="../figures/ch17-c17_fplot-1.png" alt="Mean stigma at each time for each condition, with all students." />
+<figcaption><span class="caption-number">Figure 18.1: </span>Mean stigma at each time for each condition, with all students.</figcaption>
+</figure>
+<p>The groups start out similar. Stigma drops a lot for CRMHL students from start to end and stays low at follow-up, while control students barely change. That’s the time × condition interaction, and the follow-up comparisons show the groups differ at the end and at follow-up.</p>
+</div>
+<div class="qstep">
+<p><strong>Writing it up (APA 7):</strong></p>
+<blockquote>
+<p>A 2 (condition) × 3 (time) mixed ANOVA with Greenhouse-Geisser corrections showed a significant time × condition interaction (see table above for <em>F</em>, <em>df</em> and η²<sub>G</sub>). Stigma decreased from the start to the end of the year for CRMHL students and remained low at follow-up, while control students’ stigma changed little.</p>
+</blockquote>
+<p>Report each F with its corrected df, p and η²<sub>G</sub>, the cell means, and the interaction plot.</p>
+<p>More on mixed designs, including other ways to model them, comes in Chapter 19.</p>
 </div>
 </div>
+<h2 id="page-7-practice-problems"><span class="secno">18.7</span> Practice problems<a class="hlink" href="#page-7-practice-problems" aria-label="Link to this section">#</a></h2>
+<p><strong>1. Fill in the blanks.</strong> Tap each one to check.</p>
 <details class="check">
 <summary>
-A within-subjects factor has only 2 levels. Do you need to check sphericity for it?
+<ol type="a">
+<li>In a repeated-measures ANOVA, cases appear _____.
 </summary>
 <div>
-No. With 2 levels there’s only one set of differences, so sphericity always holds.
+in more than one condition (or at more than one time)
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="2" type="a">
+<li>Where cases are people, repeated-measures variables are often called _____ variables.
+</summary>
+<div>
+within-subjects
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="3" type="a">
+<li>One important benefit of repeated-measures designs is _____.
+</summary>
+<div>
+more power, because individual differences are removed from the error term
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="4" type="a">
+<li>Non-significant F ratios in between-groups designs are often due to large _____.
+</summary>
+<div>
+individual differences inflating the within-groups variance
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="5" type="a">
+<li>The problem with many repeated-measures experiments is the possibility of _____ effects.
+</summary>
+<div>
+carryover (practice, fatigue, order)
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="6" type="a">
+<li>In repeated-measures designs, SS<sub>Resid</sub> is really the _____.
+</summary>
+<div>
+participant × condition interaction
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="7" type="a">
+<li>To avoid carryover, an alternative is _____.
+</summary>
+<div>
+matched groups (a <span class="gl" tabindex="0" role="button" data-t="Random assignment" data-d="Using chance to decide who gets which condition, so the groups start out alike.">randomized</span> blocks design), or counterbalancing the order
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="8" type="a">
+<li>Sphericity means _____. _____ is a test for it.
+</summary>
+<div>
+the differences between every pair of conditions have <span class="gl" tabindex="0" role="button" data-t="Homogeneity of variance" data-d="Groups have about the same spread. Also called equal variances or homoscedasticity.">equal variances</span>; Mauchly’s W
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol type="i">
+<li>The Greenhouse-Geisser correction reduces the _____, making it more difficult to _____.
+</summary>
+<div>
+degrees of freedom; reject H₀ (get a significant result)
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="10" type="a">
+<li>A design with both repeated-measures and random-assignment variables is called a _____ design, with both _____ and _____ components.
+</summary>
+<div>
+mixed; within-subjects; between-subjects
+</div>
+</details></li>
+</ol>
+<p><strong>2. Knowledge before and after.</strong> For all CRMHL students, compare knowledge (<code>mhl_pre</code>, <code>mhl_post</code>) with a repeated-measures ANOVA. Compare the F with the paired <span class="gl" tabindex="0" role="button" data-t="t-test" data-d="A test that compares two means (or one mean with a fixed number).">t-test</span> from Chapter 12. (Hint: with two times, F = t².)</p>
+<details class="check">
+<summary>
+Answer
+</summary>
+<div>
+<p><code>afex::aov_ez(..., within = "time")</code> gives F(1, 282) = 523.61. The paired t-test gives t = 22.88, and t² = 523.61: the same test. With only two levels, sphericity can’t be violated (there’s just one set of differences).</p>
 </div>
 </details>
-<h2 id="summary"><span class="secno">18.6</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
+<p><strong>3. Collapsing levels.</strong> Run the CRMHL repeated-measures ANOVA on stigma with only two levels: the start score vs the average of the end and follow-up scores. What happens to F and to the sphericity problem?</p>
+<details class="check">
+<summary>
+Answer
+</summary>
+<div>
+<p>F(1, 265) = 70.91. With two levels, there’s only one set of differences, so sphericity no longer applies: no correction is needed.</p>
+</div>
+</details>
+<h2 id="summary"><span class="secno">18.8</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
 <ul>
-<li>In <strong>repeated-measures</strong> designs every person is measured under every condition; differences <strong>between</strong> people (SS<sub>B</sub>) are removed from the error, so tests are more sensitive.</li>
-<li>SS<sub>T</sub> = SS<sub>B</sub> + SS<sub>W</sub>, and SS<sub>W</sub> = SS<sub>M</sub> (the effect) + SS<sub>R</sub> (inconsistent change). F = MS<sub>M</sub> ÷ MS<sub>R</sub>.</li>
-<li><strong>Sphericity:</strong> the differences between every pair of conditions have <span class="gl" tabindex="0" role="button" data-t="Homogeneity of variance" data-d="Groups have about the same spread. Also called equal variances or homoscedasticity.">equal variance</span>. Judge it with <strong>epsilon</strong>, not just Mauchly’s test, and correct the df with <strong>Greenhouse–Geisser</strong> (or Huynh–Feldt when ε &gt; .75).</li>
-<li>Alternatives that don’t need sphericity: <strong>multilevel models</strong> and <strong>MANOVA</strong>; <span class="gl" tabindex="0" role="button" data-t="Robust" data-d="Still gives trustworthy answers when an assumption is broken.">robust</span> options include <span class="gl" tabindex="0" role="button" data-t="Friedman&#x27;s ANOVA" data-d="A rank-based replacement for repeated-measures ANOVA.">Friedman</span>’s test and <span class="gl" tabindex="0" role="button" data-t="Trimmed mean" data-d="The mean after dropping a small percentage of the smallest and largest scores; resists outliers.">trimmed means</span>.</li>
-<li>Follow up with corrected pairwise comparisons or <strong>trend</strong> contrasts; report the corrected F, ε and <strong>generalized η²</strong>.</li>
-<li><strong>Factorial repeated-measures</strong> designs test each effect against its own error term; 2-level factors never violate sphericity.</li>
+<li>In <strong>repeated-measures ANOVA</strong>, the same cases appear in every condition (<strong>within subjects</strong>). It removes stable <strong>individual differences</strong> from the error term, so it’s usually much more powerful than a between-groups ANOVA of the same scores.</li>
+<li>Sums of squares: SS<sub>Total</sub> = SS<sub>Condition</sub> + SS<sub>Participants</sub> + SS<sub>Resid</sub>. The residual is the participant × condition interaction. F = (SS<sub>Cond</sub> ÷ (C − 1)) ÷ (SS<sub>Resid</sub> ÷ [(P − 1)(C − 1)]). There’s no F test for participants.</li>
+<li>Effect sizes: η² (partial, without individual differences) and <strong>generalized η² (η²<sub>G</sub>)</strong>, which keeps them in and is fairer for comparing studies.</li>
+<li>Design issues: <strong>carryover</strong> effects (handle with <strong>counterbalancing</strong>), or use <strong>matched groups</strong> (a <strong>randomized blocks design</strong>).</li>
+<li>Extra assumptions: <strong>homogeneity of covariance</strong> and <strong>sphericity</strong> (equal variances of all the pairwise differences). The test is <strong>not robust</strong> to violations. Check with <strong>Mauchly’s W</strong>; correct with <strong>Greenhouse-Geisser</strong> or <strong>Huynh-Feldt</strong>. Collapsing levels or bigger samples can help.</li>
+<li><strong>Mixed designs</strong> have both between-subjects and within-subjects factors. Between-subjects effects are tested against differences between participants; within-subjects effects against the residual.</li>
+<li>In R: <code>afex::aov_ez(id = , dv = , data = , within = , between = )</code>, with <code>emmeans</code> for follow-ups.</li>
 </ul>
-<h2 id="page-6-your-project-a-real-question-start-to-finish"><span class="secno">18.7</span> Your project: a real question, start to finish<a class="hlink" href="#page-6-your-project-a-real-question-start-to-finish" aria-label="Link to this section">#</a></h2>
+<h2 id="page-8-your-project-a-real-question-start-to-finish"><span class="secno">18.9</span> Your project: a real question, start to finish<a class="hlink" href="#page-8-your-project-a-real-question-start-to-finish" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
 <p>Now it’s your turn to see the whole thing done for real. Below, we answer one question about our survey from start to finish, in the same order as the steps at the top of this chapter. Every number comes from the real data, so if you run the code yourself you’ll get the same results. Each step says what we did, what we saw, and what we decided.</p>
 </div>
 <section id="before-the-steps-the-question" class="qstep">
-<h3 id="before-the-steps-the-question"><span class="secno">18.7.1</span> Before the steps: the question<a class="hlink" href="#before-the-steps-the-question" aria-label="Link to this section">#</a></h3>
+<h3 id="before-the-steps-the-question"><span class="secno">18.9.1</span> Before the steps: the question<a class="hlink" href="#before-the-steps-the-question" aria-label="Link to this section">#</a></h3>
 <p><strong>Our question:</strong> In CRMHL schools, did students’ stigma change from before the program, to right after it, to six months later?</p>
 <p><strong>Why repeated-measures ANOVA?</strong> The outcome is a <strong>number</strong>, measured on the <strong>same students three times</strong>. Our <span class="gl" tabindex="0" role="button" data-t="Hypothesis" data-d="A specific, testable claim, like &#x27;the program lowers stigma&#x27;.">hypotheses</span>:</p>
 <ul>
-<li><strong>H₀:</strong> average stigma is the same at all three times in the <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>.</li>
+<li><strong>H₀:</strong> average stigma is the same at all three times in the population.</li>
 <li><strong>H₁:</strong> it differs at one time or more.</li>
 <li><strong>α = .05.</strong></li>
 </ul>
 </section>
 <section id="step-1-name-your-variables" class="qstep">
-<h3 id="step-1-name-your-variables"><span class="secno">18.7.2</span> Step 1 · Name your variables<a class="hlink" href="#step-1-name-your-variables" aria-label="Link to this section">#</a></h3>
+<h3 id="step-1-name-your-variables"><span class="secno">18.9.2</span> Step 1 · Name your variables<a class="hlink" href="#step-1-name-your-variables" aria-label="Link to this section">#</a></h3>
 <ul>
 <li><code>stigma</code>: the outcome (1 to 5), measured three times.</li>
 <li><code>time</code>: before, after, six months later (within-subjects: the same students each time).</li>
@@ -461,33 +605,33 @@ No. With 2 levels there’s only one set of differences, so sphericity always h
 </ul>
 </section>
 <section id="step-2-look-at-the-data-before-fitting-anything" class="qstep">
-<h3 id="step-2-look-at-the-data-before-fitting-anything"><span class="secno">18.7.3</span> Step 2 · Look at the data before fitting anything<a class="hlink" href="#step-2-look-at-the-data-before-fitting-anything" aria-label="Link to this section">#</a></h3>
+<h3 id="step-2-look-at-the-data-before-fitting-anything"><span class="secno">18.9.3</span> Step 2 · Look at the data before fitting anything<a class="hlink" href="#step-2-look-at-the-data-before-fitting-anything" aria-label="Link to this section">#</a></h3>
 <p>Repeated-measures data must be in <strong>long format</strong>: one row per student per time. We build it from the survey and the follow-up file:</p>
-<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>fu17 <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;school_followup.csv&quot;</span>)</span>
-<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>w17 <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(<span class="fu">merge</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;student_id&quot;</span>, <span class="st">&quot;condition&quot;</span>, <span class="st">&quot;stigma_pre&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>)], fu17, <span class="at">by =</span> <span class="st">&quot;student_id&quot;</span>))</span>
-<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>w17 <span class="ot">&lt;-</span> w17[w17<span class="sc">$</span>condition <span class="sc">==</span> <span class="st">&quot;CRMHL&quot;</span>, ]</span>
-<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>p17 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(w17<span class="sc">$</span>student_id, <span class="dv">3</span>)),</span>
-<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>                  <span class="at">time =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;Before&quot;</span>, <span class="st">&quot;After&quot;</span>, <span class="st">&quot;Later&quot;</span>), <span class="at">each =</span> <span class="fu">nrow</span>(w17)), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;Before&quot;</span>, <span class="st">&quot;After&quot;</span>, <span class="st">&quot;Later&quot;</span>)),</span>
-<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>                  <span class="at">stigma =</span> <span class="fu">c</span>(w17<span class="sc">$</span>stigma_pre, w17<span class="sc">$</span>stigma_post, w17<span class="sc">$</span>stigma_followup))</span>
-<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(w17)</span></code></pre></div>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>fu17 <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;school_followup.csv&quot;</span>)</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>w17 <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(<span class="fu">merge</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;student_id&quot;</span>, <span class="st">&quot;condition&quot;</span>, <span class="st">&quot;stigma_pre&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>)], fu17, <span class="at">by =</span> <span class="st">&quot;student_id&quot;</span>))</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>w17 <span class="ot">&lt;-</span> w17[w17<span class="sc">$</span>condition <span class="sc">==</span> <span class="st">&quot;CRMHL&quot;</span>, ]</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>p17 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(w17<span class="sc">$</span>student_id, <span class="dv">3</span>)),</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>                  <span class="at">time =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;Before&quot;</span>, <span class="st">&quot;After&quot;</span>, <span class="st">&quot;Later&quot;</span>), <span class="at">each =</span> <span class="fu">nrow</span>(w17)), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;Before&quot;</span>, <span class="st">&quot;After&quot;</span>, <span class="st">&quot;Later&quot;</span>)),</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>                  <span class="at">stigma =</span> <span class="fu">c</span>(w17<span class="sc">$</span>stigma_pre, w17<span class="sc">$</span>stigma_post, w17<span class="sc">$</span>stigma_followup))</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(w17)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 266</code></pre>
-<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">tapply</span>(p17<span class="sc">$</span>stigma, p17<span class="sc">$</span>time, mean), <span class="dv">2</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">tapply</span>(p17<span class="sc">$</span>stigma, p17<span class="sc">$</span>time, mean), <span class="dv">2</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>Before  After  Later 
   2.84   2.45   2.51 </code></pre>
 <p><strong>What we see:</strong> 266 CRMHL students have all three scores. Average stigma goes from 2.84 before, to 2.45 right after, to 2.51 six months later.</p>
 <p><em>Check: every student measured at every time?</em> Yes, because we kept only students with all three. <strong>Passes.</strong></p>
 <p><em>Check: roughly normal at each time, no wild outliers?</em></p>
-<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">boxplot</span>(stigma <span class="sc">~</span> time, <span class="at">data =</span> p17, <span class="at">ylab =</span> <span class="st">&quot;Stigma&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">boxplot</span>(stigma <span class="sc">~</span> time, <span class="at">data =</span> p17, <span class="at">ylab =</span> <span class="st">&quot;Stigma&quot;</span>)</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch17-p17_b-1.png" /></p>
 <p><strong>Result:</strong> the boxes are similar in shape and stay within the 1-to-5 scale. With 266 students, mild <span class="gl" tabindex="0" role="button" data-t="Skew" data-d="Lopsidedness: a long tail of values stretching out on one side.">skew</span> is fine. <strong>Passes.</strong></p>
 </section>
 <section id="step-3-fit-the-model" class="qstep">
-<h3 id="step-3-fit-the-model"><span class="secno">18.7.4</span> Step 3 · Fit the model<a class="hlink" href="#step-3-fit-the-model" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>rm17 <span class="ot">&lt;-</span> afex<span class="sc">::</span><span class="fu">aov_ez</span>(<span class="at">id =</span> <span class="st">&quot;id&quot;</span>, <span class="at">dv =</span> <span class="st">&quot;stigma&quot;</span>, <span class="at">data =</span> p17, <span class="at">within =</span> <span class="st">&quot;time&quot;</span>)</span></code></pre></div>
+<h3 id="step-3-fit-the-model"><span class="secno">18.9.4</span> Step 3 · Fit the model<a class="hlink" href="#step-3-fit-the-model" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>rm17 <span class="ot">&lt;-</span> afex<span class="sc">::</span><span class="fu">aov_ez</span>(<span class="at">id =</span> <span class="st">&quot;id&quot;</span>, <span class="at">dv =</span> <span class="st">&quot;stigma&quot;</span>, <span class="at">data =</span> p17, <span class="at">within =</span> <span class="st">&quot;time&quot;</span>)</span></code></pre></div>
 </section>
 <section id="step-4-check-the-fitted-model-sphericity" class="qstep">
-<h3 id="step-4-check-the-fitted-model-sphericity"><span class="secno">18.7.5</span> Step 4 · Check the fitted model: sphericity<a class="hlink" href="#step-4-check-the-fitted-model-sphericity" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(rm17)</span></code></pre></div>
+<h3 id="step-4-check-the-fitted-model-sphericity"><span class="secno">18.9.5</span> Step 4 · Check the fitted model: sphericity<a class="hlink" href="#step-4-check-the-fitted-model-sphericity" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(rm17)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
 Univariate Type III Repeated-Measures ANOVA Assuming Sphericity
 
@@ -519,12 +663,12 @@ Signif. codes:
 
         HF eps   Pr(&gt;F[HF])
 time 0.6618376 2.817065e-17</code></pre>
-<div class="readout"><p class="ro-h">How to read this output</p><ul><li>This is the full repeated-measures ANOVA printout, in three parts.</li><li><code>Sum Sq</code>: <strong>sum of squares</strong>, the amount of variation (differences between students) each row accounts for.</li><li><code>num Df</code>: degrees of freedom of the effect (number of levels − 1).</li><li><code>Error SS</code>: the leftover variation used as the yardstick for that effect.</li><li><code>den Df</code>: degrees of freedom of the error term the effect is compared with.</li><li><code>F value</code>: the <strong>F value</strong> = the effect’s Mean Sq ÷ the Residuals’ Mean Sq. Like signal ÷ noise: near 1 = the effect is no bigger than chance differences; bigger = a bigger effect.</li><li><code>(Intercept)</code> row: tests whether the overall average is 0, which is never the question. Skip it.</li><li>Part 1, row <code>time</code>: F = 61.51, p &lt; .001: assuming sphericity, the scores really change over time.</li><li>Part 2, <strong>Mauchly’s test</strong> of sphericity (whether the spread of the differences is the same for every pair of times): statistic = 0.48445, p &lt; .001. Below .05, so sphericity is <strong>violated</strong>: don’t trust the Part 1 p-value; use Part 3.</li><li>Part 3, corrections: <code>GG eps</code> = 0.65983 is the <strong>Greenhouse-Geisser epsilon</strong> (1 = no problem; lower = bigger problem). R shrinks the degrees of freedom by it, and the corrected p-value is <code>Pr(&gt;F[GG])</code>: p &lt; .001. <code>HF eps</code> is a slightly less strict alternative (Huynh-Feldt).</li></ul><p class="ro-so"><strong>In short:</strong> Report the corrected (Greenhouse-Geisser) result when Mauchly’s test is <span class="gl" tabindex="0" role="button" data-t="Statistically significant" data-d="The p-value is below the cut-off (usually .05), so luck alone is an unlikely explanation. It doesn&#x27;t mean big or important.">significant</span>.</p></div>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li>This is the full repeated-measures ANOVA printout, in three parts.</li><li><code>Sum Sq</code>: <strong>sum of squares</strong>, the amount of variation (differences between students) each row accounts for.</li><li><code>num Df</code>: degrees of freedom of the effect (number of levels − 1).</li><li><code>Error SS</code>: the leftover variation used as the yardstick for that effect.</li><li><code>den Df</code>: degrees of freedom of the error term the effect is compared with.</li><li><code>F value</code>: the <strong>F value</strong> = the effect’s Mean Sq ÷ the Residuals’ Mean Sq. Like signal ÷ noise: near 1 = the effect is no bigger than chance differences; bigger = a bigger effect.</li><li><code>(Intercept)</code> row: tests whether the overall average is 0, which is never the question. Skip it.</li><li>Part 1, row <code>time</code>: F = 61.51, p &lt; .001: assuming sphericity, the scores really change over time.</li><li>Part 2, <strong>Mauchly’s test</strong> of sphericity (whether the spread of the differences is the same for every pair of times): statistic = 0.48445, p &lt; .001. Below .05, so sphericity is <strong>violated</strong>: don’t trust the Part 1 p-value; use Part 3.</li><li>Part 3, corrections: <code>GG eps</code> = 0.65983 is the <strong>Greenhouse-Geisser epsilon</strong> (1 = no problem; lower = bigger problem). R shrinks the degrees of freedom by it, and the corrected p-value is <code>Pr(&gt;F[GG])</code>: p &lt; .001. <code>HF eps</code> is a slightly less strict alternative (<span class="gl" tabindex="0" role="button" data-t="Huynh–Feldt correction" data-d="A milder fix for broken sphericity than Greenhouse–Geisser.">Huynh-Feldt</span>).</li></ul><p class="ro-so"><strong>In short:</strong> Report the corrected (Greenhouse-Geisser) result when Mauchly’s test is significant.</p></div>
 <p><strong>Result:</strong> look for “Mauchly Tests for Sphericity”: p &lt; .001. <strong>This check fails</strong>: the differences between pairs of times don’t have similar spreads (the before-to-after changes vary more than the after-to-later ones). That’s very common. The fix is built in: the <strong>Greenhouse–Geisser correction</strong>, shown just below as <code>GG eps</code> = 0.66. It shrinks the degrees of freedom so the p-value isn’t too optimistic. afex applies it by default, so we simply report the corrected result.</p>
 </section>
 <section id="step-5-read-the-results" class="qstep">
-<h3 id="step-5-read-the-results"><span class="secno">18.7.6</span> Step 5 · Read the results<a class="hlink" href="#step-5-read-the-results" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>rm17</span></code></pre></div>
+<h3 id="step-5-read-the-results"><span class="secno">18.9.6</span> Step 5 · Read the results<a class="hlink" href="#step-5-read-the-results" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>rm17</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>Anova Table (Type 3 tests)
 
 Response: stigma
@@ -539,8 +683,8 @@ Sphericity correction method: GG </code></pre>
 <p><strong>What it says:</strong> with the Greenhouse–Geisser correction, F(1.32, 349.71) = 61.51, p &lt; .001. The decimal degrees of freedom are what the correction produces. We <strong>reject H₀</strong>: stigma changed over time.</p>
 </section>
 <section id="step-6-how-big-and-which-times-differ" class="qstep">
-<h3 id="step-6-how-big-and-which-times-differ"><span class="secno">18.7.7</span> Step 6 · How big, and which times differ?<a class="hlink" href="#step-6-how-big-and-which-times-differ" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pairs</span>(emmeans<span class="sc">::</span><span class="fu">emmeans</span>(rm17, <span class="sc">~</span> time), <span class="at">adjust =</span> <span class="st">&quot;holm&quot;</span>)</span></code></pre></div>
+<h3 id="step-6-how-big-and-which-times-differ"><span class="secno">18.9.7</span> Step 6 · How big, and which times differ?<a class="hlink" href="#step-6-how-big-and-which-times-differ" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pairs</span>(emmeans<span class="sc">::</span><span class="fu">emmeans</span>(rm17, <span class="sc">~</span> time), <span class="at">adjust =</span> <span class="st">&quot;holm&quot;</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code> contrast       estimate     SE  df t.ratio p.value
  Before - After   0.3863 0.0415 265   9.304  &lt;.0001
  Before - Later   0.3289 0.0458 265   7.189  &lt;.0001
@@ -548,10 +692,10 @@ Sphericity correction method: GG </code></pre>
 
 P value adjustment: holm method for 3 tests </code></pre>
 <div class="readout"><p class="ro-h">How to read this output</p><ul><li>Each row compares two groups (the <code>contrast</code>): the first group’s average minus the second’s.</li><li><code>estimate</code>: the difference between the two averages. <code>SE</code>: its <strong>standard error</strong>, how much it would wobble by chance.</li><li><code>df</code>: degrees of freedom. <code>t.ratio</code>: the <strong>t-test value</strong> = estimate ÷ SE (signal ÷ noise).</li><li><code>p.value</code>: the <strong>p-value</strong>; below .05 = a real difference. These p-values are already <strong>adjusted</strong> for making several comparisons, so they’re safe to read as they are.</li><li><code>Before - After</code>: difference = 0.39, t = 9.30, p &lt; .001 → a real difference.</li><li><code>Before - Later</code>: difference = 0.33, t = 7.19, p &lt; .001 → a real difference.</li><li><code>After - Later</code>: difference = -0.06, t = -2.79, p = .006 → a real difference.</li></ul><p class="ro-so"><strong>In short:</strong> Real differences: Before - After; Before - Later; After - Later.</p></div>
-<p><strong>What it says:</strong> the effect size afex prints, generalized η² (<code>ges</code>), is .049: small to medium. The Holm-adjusted comparisons show stigma dropped from before to after (by 0.39, p &lt; .001) and was still lower six months later than before (by 0.33, p &lt; .001). It crept back up slightly between after and later (by 0.06, p = .006), but most of the drop held.</p>
+<p><strong>What it says:</strong> the effect size afex prints, generalized η² (<code>ges</code>), is .049: small to medium. The <span class="gl" tabindex="0" role="button" data-t="Holm correction" data-d="A step-by-step version of Bonferroni that keeps false alarms down but misses fewer real effects.">Holm</span>-adjusted comparisons show stigma dropped from before to after (by 0.39, p &lt; .001) and was still lower six months later than before (by 0.33, p &lt; .001). It crept back up slightly between after and later (by 0.06, p = .006), but most of the drop held.</p>
 </section>
 <section id="step-7-answer-the-question-in-plain-words" class="qstep">
-<h3 id="step-7-answer-the-question-in-plain-words"><span class="secno">18.7.8</span> Step 7 · Answer the question in plain words<a class="hlink" href="#step-7-answer-the-question-in-plain-words" aria-label="Link to this section">#</a></h3>
+<h3 id="step-7-answer-the-question-in-plain-words"><span class="secno">18.9.8</span> Step 7 · Answer the question in plain words<a class="hlink" href="#step-7-answer-the-question-in-plain-words" aria-label="Link to this section">#</a></h3>
 <p><strong>Plain answer:</strong> Yes. In CRMHL schools, stigma dropped right after the program and stayed mostly lower six months later, with only a small rebound.</p>
 <p><strong>Write-up (APA style):</strong></p>
 <blockquote>
@@ -559,26 +703,26 @@ P value adjustment: holm method for 3 tests </code></pre>
 </blockquote>
 </section>
 <section id="if-a-check-fails-in-your-own-data" class="qstep">
-<h3 id="if-a-check-fails-in-your-own-data"><span class="secno">18.7.9</span> If a check fails in your own data<a class="hlink" href="#if-a-check-fails-in-your-own-data" aria-label="Link to this section">#</a></h3>
+<h3 id="if-a-check-fails-in-your-own-data"><span class="secno">18.9.9</span> If a check fails in your own data<a class="hlink" href="#if-a-check-fails-in-your-own-data" aria-label="Link to this section">#</a></h3>
 <p>Our data passed most checks, but yours might not. Here’s what to do for each one:</p>
 <ul>
-<li><em>Data in long format, with every student measured at every time:</em> Students with missing times are dropped; a mixed-effects model (<code>lmer()</code>) can keep them.</li>
-<li><em>Roughly normal at each time point, or many students:</em> Use the Friedman test: <code>friedman.test()</code> (Chapter 20).</li>
+<li><em>Data in long format, with every student measured at every time:</em> Students with missing times are dropped; a <span class="gl" tabindex="0" role="button" data-t="Multilevel model" data-d="A model for grouped data (students in schools) that knows schoolmates are a bit alike.">mixed-effects model</span> (<code>lmer()</code>) can keep them.</li>
+<li><em>Roughly normal at each time point, or many students:</em> Use the <span class="gl" tabindex="0" role="button" data-t="Friedman&#x27;s ANOVA" data-d="A rank-based replacement for repeated-measures ANOVA.">Friedman</span> test: <code>friedman.test()</code> (Chapter 20).</li>
 <li><em>Sphericity: the differences between every pair of times have similar spread:</em> Apply the <strong>Greenhouse–Geisser correction</strong> (afex reports it as <code>GG</code>), which shrinks the df. It’s safest to report it anyway.</li>
 <li><em>No extreme outliers:</em> Check for typos; report with and without them.</li>
 </ul>
 </section>
 </div>
 <div class="qwrong">
-<p><strong>What could go wrong?</strong> <strong>Forgetting sphericity.</strong> Skip the correction and your F-test gets overconfident, raising false alarms. Use Greenhouse–Geisser (or a multilevel model) and within-person error bars.</p>
+<p><strong>What could go wrong?</strong> <strong>Forgetting sphericity.</strong> Skip the correction and your <span class="gl" tabindex="0" role="button" data-t="F" data-d="The number ANOVA produces: spread between groups ÷ spread within groups. Near 1 = no difference.">F-test</span> gets overconfident, raising false alarms. Use Greenhouse–Geisser (or a multilevel model) and within-person error bars.</p>
 </div>
 <div class="qnext">
-<p><strong>Next chapter:</strong> Chapter 19 shows how to mix <span class="gl" tabindex="0" role="button" data-t="Between-groups" data-d="About differences between separate groups: a design with different people in each group, or (in ANOVA) the spread between the group means.">between-group</span> and repeated-measures factors (<span class="gl" tabindex="0" role="button" data-t="Mixed design" data-d="A design with at least one between-groups factor and one repeated-measures factor.">mixed designs</span>).</p>
+<p><strong>Next chapter:</strong> Chapter 19 shows how to mix between-group and repeated-measures factors (mixed designs).</p>
 <p><a href="18-mixed-designs.html">Go to Chapter 19 →</a></p>
 </div>
-<h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Sphericity</dt><dd>Repeated-measures ANOVA&#x27;s assumption that the differences between every pair of time points are equally spread.</dd></div><div><dt>Mauchly&#x27;s test</dt><dd>A test of sphericity. A small p-value says the assumption is broken.</dd></div><div><dt>Greenhouse–Geisser correction</dt><dd>A fix for broken sphericity that shrinks the degrees of freedom, making the test more cautious.</dd></div><div><dt>Huynh–Feldt correction</dt><dd>A milder fix for broken sphericity than Greenhouse–Geisser.</dd></div><div><dt>MANOVA</dt><dd>Multivariate ANOVA: compares groups on several outcomes at once.</dd></div><div><dt>Epsilon (ε)</dt><dd>How badly sphericity is broken, from 1 (not at all) down to its lowest possible value; used to shrink the degrees of freedom.</dd></div><div><dt>Non-parametric test</dt><dd>A test that works with ranks instead of raw scores, so it doesn&#x27;t need normal data.</dd></div><div><dt>Friedman&#x27;s ANOVA</dt><dd>A rank-based replacement for repeated-measures ANOVA.</dd></div><div><dt>Generalized eta squared</dt><dd>An effect size for repeated-measures designs that can be compared across different study designs.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>What non-parametric test replaces one-way repeated-measures ANOVA?</summary><div>The Friedman test.</div></details><details class="recall"><summary>Why do post hoc tests matter after a repeated-measures ANOVA?</summary><div>The F-test only says some time points differ; post hoc tests show which ones.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "What makes a design 'repeated measures'?", "o": ["The same people are measured more than once", "Different people in every group", "The test is run several times by the researcher"], "a": 0, "w": "Each student gives a score at every time point (or condition)."}, {"q": "Why is repeated measures often more powerful than comparing separate groups?", "o": ["Each person serves as their own comparison, removing person-to-person differences", "It uses a bigger alpha", "It doesn't need any assumptions"], "a": 0, "w": "Stable differences between people are removed from the error, so the noise shrinks."}, {"q": "What does sphericity mean?", "o": ["The differences between every pair of time points have similar spreads", "The data form a circle in a scatterplot", "Every time point has the same mean"], "a": 0, "w": "It's the repeated-measures version of equal variances, applied to the difference scores."}, {"q": "Mauchly's test is significant. What's the usual fix?", "o": ["Apply the Greenhouse\u2013Geisser correction to the degrees of freedom", "Delete a time point", "Switch to a chi-square test"], "a": 0, "w": "The correction shrinks the degrees of freedom so the p-value isn't too optimistic."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/16-factorial-anova.html"><span class="chev">‹</span><span><small>previous</small>17. Factorial ANOVA</span></a><a class="right-next" href="../chapters/18-mixed-designs.html"><span><small>next</small>19. Mixed designs</span><span class="chev">›</span></a></nav>
+<h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Sphericity</dt><dd>Repeated-measures ANOVA&#x27;s assumption that the differences between every pair of time points are equally spread.</dd></div><div><dt>Generalized eta squared</dt><dd>An effect size for repeated-measures designs that can be compared across different study designs.</dd></div><div><dt>Mauchly&#x27;s test</dt><dd>A test of sphericity. A small p-value says the assumption is broken.</dd></div><div><dt>Greenhouse–Geisser correction</dt><dd>A fix for broken sphericity that shrinks the degrees of freedom, making the test more cautious.</dd></div><div><dt>Huynh–Feldt correction</dt><dd>A milder fix for broken sphericity than Greenhouse–Geisser.</dd></div><div><dt>Friedman&#x27;s ANOVA</dt><dd>A rank-based replacement for repeated-measures ANOVA.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>What non-parametric test replaces one-way repeated-measures ANOVA?</summary><div>The Friedman test.</div></details><details class="recall"><summary>Why do post hoc tests matter after a repeated-measures ANOVA?</summary><div>The F-test only says some time points differ; post hoc tests show which ones.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "What makes a design 'repeated measures'?", "o": ["The same people are measured more than once", "Different people in every group", "The test is run several times by the researcher"], "a": 0, "w": "Each student gives a score at every time point (or condition)."}, {"q": "Why is repeated measures often more powerful than comparing separate groups?", "o": ["Each person serves as their own comparison, removing person-to-person differences", "It uses a bigger alpha", "It doesn't need any assumptions"], "a": 0, "w": "Stable differences between people are removed from the error, so the noise shrinks."}, {"q": "What does sphericity mean?", "o": ["The differences between every pair of time points have similar spreads", "The data form a circle in a scatterplot", "Every time point has the same mean"], "a": 0, "w": "It's the repeated-measures version of equal variances, applied to the difference scores."}, {"q": "Mauchly's test is significant. What's the usual fix?", "o": ["Apply the Greenhouse\u2013Geisser correction to the degrees of freedom", "Delete a time point", "Switch to a chi-square test"], "a": 0, "w": "The correction shrinks the degrees of freedom so the p-value isn't too optimistic."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/16-factorial-anova.html"><span class="chev">‹</span><span><small>previous</small>17. Factorial ANOVA</span></a><a class="right-next" href="../chapters/18-mixed-designs.html"><span><small>next</small>19. Mixed designs</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-step-1-what-repeated-measures-means">18.1 Step 1 · What repeated measures means</a></li><li><a href="#page-2-idea-how-repeated-measures-anova-works">18.2 Idea · How repeated-measures ANOVA works</a></li><li><a href="#page-3-step-4-checking-sphericity">18.3 Step 4 · Checking sphericity</a></li><li><a href="#page-4-steps-35-repeated-measures-anova-in-r">18.4 Steps 3–5 · Repeated-measures ANOVA in R</a></li><li><a href="#page-5-idea-more-than-one-repeated-factor">18.5 Idea · More than one repeated factor</a></li><li><a href="#summary">18.6 Summary</a></li><li><a href="#page-6-your-project-a-real-question-start-to-finish">18.7 Your project: a real question, start to finish</a><ul><li><a href="#before-the-steps-the-question">18.7.1 Before the steps: the question</a></li><li><a href="#step-1-name-your-variables">18.7.2 Step 1 · Name your variables</a></li><li><a href="#step-2-look-at-the-data-before-fitting-anything">18.7.3 Step 2 · Look at the data before fitting anything</a></li><li><a href="#step-3-fit-the-model">18.7.4 Step 3 · Fit the model</a></li><li><a href="#step-4-check-the-fitted-model-sphericity">18.7.5 Step 4 · Check the fitted model: sphericity</a></li><li><a href="#step-5-read-the-results">18.7.6 Step 5 · Read the results</a></li><li><a href="#step-6-how-big-and-which-times-differ">18.7.7 Step 6 · How big, and which times differ?</a></li><li><a href="#step-7-answer-the-question-in-plain-words">18.7.8 Step 7 · Answer the question in plain words</a></li><li><a href="#if-a-check-fails-in-your-own-data">18.7.9 If a check fails in your own data</a></li></ul></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-idea-why-measure-the-same-people-again">18.1 Idea · Why measure the same people again?</a></li><li><a href="#page-2-step-3-repeated-measures-anova-by-hand">18.2 Step 3 · Repeated-measures ANOVA by hand</a></li><li><a href="#page-3-step-3-repeated-measures-anova-in-r">18.3 Step 3 · Repeated-measures ANOVA in R</a></li><li><a href="#page-4-step-2-assumptions-and-sphericity">18.4 Step 2 · Assumptions and sphericity</a></li><li><a href="#page-5-step-3-a-mixed-design-by-hand">18.5 Step 3 · A mixed design by hand</a></li><li><a href="#page-6-steps-37-mixed-designs-in-r">18.6 Steps 3–7 · Mixed designs in R</a></li><li><a href="#page-7-practice-problems">18.7 Practice problems</a></li><li><a href="#summary">18.8 Summary</a></li><li><a href="#page-8-your-project-a-real-question-start-to-finish">18.9 Your project: a real question, start to finish</a><ul><li><a href="#before-the-steps-the-question">18.9.1 Before the steps: the question</a></li><li><a href="#step-1-name-your-variables">18.9.2 Step 1 · Name your variables</a></li><li><a href="#step-2-look-at-the-data-before-fitting-anything">18.9.3 Step 2 · Look at the data before fitting anything</a></li><li><a href="#step-3-fit-the-model">18.9.4 Step 3 · Fit the model</a></li><li><a href="#step-4-check-the-fitted-model-sphericity">18.9.5 Step 4 · Check the fitted model: sphericity</a></li><li><a href="#step-5-read-the-results">18.9.6 Step 5 · Read the results</a></li><li><a href="#step-6-how-big-and-which-times-differ">18.9.7 Step 6 · How big, and which times differ?</a></li><li><a href="#step-7-answer-the-question-in-plain-words">18.9.8 Step 7 · Answer the question in plain words</a></li><li><a href="#if-a-check-fails-in-your-own-data">18.9.9 If a check fails in your own data</a></li></ul></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
