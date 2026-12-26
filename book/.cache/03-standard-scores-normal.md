@@ -1,6 +1,6 @@
 
 
-Noah, a 7th grader at school S01, scored **11** on the mental health knowledge quiz at the start of the year. Is that good? The quiz has 20 questions, so 11 is 55%. That sounds like a failing grade, but maybe the quiz was hard and 11 beat most of the class. Or maybe everyone else scored 18. On its own, the number **11** tells us almost nothing.
+Noah, an 8th grader at school S01, scored **11** on the mental health knowledge quiz at the start of the year. Is that good? The quiz has 20 questions, so 11 is 55%. That sounds like a failing grade, but maybe the quiz was hard and 11 beat most of the class. Or maybe everyone else scored 18. On its own, the number **11** tells us almost nothing.
 
 This chapter solves that problem. A score only means something once you know **where it stands among everyone else's**, and statisticians have built special scores, called **standard scores**, that say exactly that. We'll meet two of them (percentile ranks and z-scores), see why z-scores win, and then meet the bell-shaped **normal curve**, which turns a z-score into "better than 82% of students."
 
