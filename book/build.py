@@ -204,6 +204,7 @@ def page(title, body, rel, cur=None, pagetoc='', prevnext=''):
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si">{ICON["search"]}</span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
+<script src="{rel}assets/cast.js" defer></script>
 <script src="{rel}assets/book.js" defer></script>
 </body></html>
 '''

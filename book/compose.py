@@ -176,18 +176,24 @@ def compose(cid):
                 break
         return blk
     body = re.sub(r'::: \{\.qformula\}\n.*?\n:::', addplain, body, flags=re.S)
-    if cid in TIP:
+    CONVO = {'01'}   # chapters rewritten as conversations: no extra boxes
+    if cid in TIP and cid not in CONVO:
         pages = [m.start() for m in re.finditer(r'(?m)^## Page \d+:', body)]
         if len(pages) >= 2:
             k = pages[len(pages) // 2]
             body = body[:k].rstrip('\n') + '\n\n::: {.qtip}\n**Tip:** ' + TIP[cid] + '\n:::\n\n' + body[k:]
-    if cid in WRONG:
+    if cid in WRONG and cid not in CONVO:
         box = '::: {.qwrong}\n**What could go wrong?** ' + WRONG[cid] + '\n:::\n\n'
         pages = [m.start() for m in re.finditer(r'(?m)^## Page \d+:', body)]
         tail = re.search(r'(?m)^## (?!Page)', body[pages[-1]:]) if pages else None
         pos = pages[-1] + tail.start() if tail else len(body)
         body = body[:pos].rstrip('\n') + '\n\n' + box + body[pos:]
-    body = databox(cid, body)
+    body = databox(cid, body) if cid not in CONVO else body
+    if cid in CONVO:
+        _m = re.search(r'(?m)^## Page', body)
+        if _m:
+            head = re.sub(r'::: \{\.(qnote|qproblem|qroad|qdata)\}\n.*?\n:::\n*', '', body[:_m.start()], flags=re.S)
+            body = head + body[_m.start():]
     _rm = json.load(open('roadmaps.json')).get(cid) if os.path.exists('roadmaps.json') else None
     if _rm:
         _m = re.search(r'(?m)^## ', body)

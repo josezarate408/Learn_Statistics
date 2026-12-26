@@ -19,423 +19,477 @@
 <button class="hb" id="tocbtn" aria-label="On this page" aria-expanded="false" title="Contents"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg></button></div></header>
 <div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>1. Basic statistical concepts<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><p class="lede">What exactly are we measuring, and who are we measuring it on?</p><p>Here’s a secret most statistics books bury on page 300: <strong>no amount of clever math can rescue a badly designed study.</strong> Measure the wrong thing, measure it sloppily, or measure the wrong people, and your numbers will be wrong no matter how fancy the analysis. Garbage in, garbage out.</p>
 <p>So before we touch a single formula, let’s learn how good data gets made. Think of this chapter as learning to pick good ingredients before you learn to cook. Eight short pages, lots of pictures, zero equations you need to memorize.</p>
+<h2 id="page-1-meet-the-data"><span class="secno">1.1</span> Meet the data<a class="hlink" href="#page-1-meet-the-data" aria-label="Link to this section">#</a></h2>
+<div class="say" data-who="mateo">
+<p>So, Ms. Rivera, what do I learn first?</p>
+</div>
+<div class="say" data-who="rivera">
+<p>Statistics always starts with <strong>data</strong>, so let’s look at some real data instead of talking about it. Remember the survey every student filled out at the end of the year?</p>
+</div>
+<div class="say" data-who="mateo">
+<p>The one with the questions about counselors? Yeah, I did that one.</p>
+</div>
+<div class="say" data-who="rivera">
+<p>That’s the one. Here’s what it asked.</p>
+</div>
+<div class="qcard">
+<div class="qcard-title">
+<p>CRMHL Student Survey (end of year)</p>
+</div>
+<ol type="1">
+<li>What grade are you in? <em>6 / 7 / 8</em></li>
+<li>What is your gender? <em>girl / boy / nonbinary</em></li>
+<li>What language do you mostly speak at home?</li>
+<li>Did either of your parents go to college? <em>yes / no</em></li>
+<li>How supported do you feel by your family? <em>1 (not at all) to 5 (very)</em></li>
+<li>Four statements about mental health, such as “Seeing a counselor means something is wrong with you.” <em>1 (strongly disagree) to 5 (strongly agree)</em></li>
+<li>If you were struggling, how willing would you be to talk to a counselor? <em>1 (not at all) to 7 (very)</em></li>
+<li>This year, did you go to a counselor or another adult for help with how you were feeling? <em>yes / no</em></li>
+<li>About how many hours do you sleep on a school night?</li>
+</ol>
+</div>
+<div class="say" data-who="mateo">
+<p>And then what happens to everyone’s answers?</p>
+</div>
+<div class="say" data-who="rivera">
+<p>They go into one big table. Suppose the first few students’ answers look like this:</p>
+</div>
+<table>
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 12%" />
+<col style="width: 8%" />
+<col style="width: 7%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 15%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">student_id</th>
+<th style="text-align: left;">condition</th>
+<th style="text-align: left;">gender</th>
+<th style="text-align: right;">grade</th>
+<th style="text-align: right;">stigma_post</th>
+<th style="text-align: right;">help_intent</th>
+<th style="text-align: right;">sought_help</th>
+<th style="text-align: right;">sleep_hrs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">ID001</td>
+<td style="text-align: left;">control</td>
+<td style="text-align: left;">girl</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">2.75</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">6.4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID002</td>
+<td style="text-align: left;">control</td>
+<td style="text-align: left;">girl</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">4.00</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">8.5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ID003</td>
+<td style="text-align: left;">control</td>
+<td style="text-align: left;">boy</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">10.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID004</td>
+<td style="text-align: left;">control</td>
+<td style="text-align: left;">girl</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">2.00</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">8.9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ID005</td>
+<td style="text-align: left;">control</td>
+<td style="text-align: left;">girl</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">2.75</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">9.2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID006</td>
+<td style="text-align: left;">control</td>
+<td style="text-align: left;">girl</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">10.1</td>
+</tr>
+</tbody>
+</table>
+<div class="say" data-who="mateo">
+<p>Wait, some of them say NA.</p>
+</div>
+<div class="say" data-who="rivera">
+<p>Good eye! <strong>NA</strong> means “not available”: that student didn’t answer. Real data always has a few holes. Now notice how the table is built: <strong>each row is one student</strong>, and <strong>each column is one thing we recorded</strong> about them. Statisticians call each column a <strong>variable</strong>, because its value varies from student to student.</p>
+</div>
 <div class="qnote">
-<p><strong>The whole chapter in one breath:</strong> turn ideas into good <strong>measures</strong>, know what <strong>type</strong> of <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variable</span> you have, make <strong>fair comparisons</strong> (<span class="gl" tabindex="0" role="button" data-t="Random assignment" data-d="Using chance to decide who gets which condition, so the groups start out alike.">random assignment</span>), pick a <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">sample</span> that represents the <strong>population</strong> (random sampling), and watch for the sneaky ways a study can fool you.</p>
+<p><strong>Remember:</strong> a dataset is a table. Rows are the people (here, 600 students in 20 schools). Columns are the <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variables</span>.</p>
 </div>
-<div class="qproblem">
-<p>Design a study that can fairly answer: <strong>does the CRMHL program reduce students’ mental health stigma?</strong> Each page adds one piece of the design.</p>
+<details class="check">
+<summary>
+In this table, what is one row, and what is one column?
+</summary>
+<div>
+One row is one student. One column is one variable, such as grade or hours of sleep.
 </div>
-<div class="qdata">
-<p><strong>The data in this chapter</strong></p>
-<p>We use <code>survey</code>, our school mental-health survey (the file <code>school_survey.csv</code>): <strong>600 students</strong> from <strong>20 middle schools</strong>, one row per student and one column per variable. Half the schools taught the CRMHL program and half didn’t (control). This chapter uses these columns:</p>
-<ul>
-<li><code>school_id</code>: which school the student attends (20 schools, 30 students each). <em>Values:</em> S01 to S20</li>
-<li><code>condition</code>: which program the student’s school got. <em>Values:</em> “control” or “CRMHL”</li>
-<li><code>grade</code>: the student’s grade. <em>Values:</em> 6, 7 or 8</li>
-<li><code>first_gen</code>: whether the student is first-generation (parents did not go to college). <em>Values:</em> TRUE or FALSE</li>
-<li><code>sought_help</code>: whether the student actually went for help. <em>Values:</em> 0 = no, 1 = yes</li>
-<li><code>sleep_hrs</code>: hours of sleep on a school night. <em>Values:</em> hours, e.g. 7.5</li>
-</ul>
+</details>
+<h2 id="page-2-two-kinds-of-data-categories-and-numbers"><span class="secno">1.2</span> Two kinds of data: categories and numbers<a class="hlink" href="#page-2-two-kinds-of-data-categories-and-numbers" aria-label="Link to this section">#</a></h2>
+<div class="say" data-who="mateo">
+<p>So the columns are all just answers. Are they all the same kind of thing?</p>
 </div>
-<h2 id="page-1-from-an-idea-to-a-number"><span class="secno">1.1</span> From an idea to a number<a class="hlink" href="#page-1-from-an-idea-to-a-number" aria-label="Link to this section">#</a></h2>
-<div class="qpage">
-<div class="qstep">
-<p>Quick: how much stress are you feeling right now? You can’t put it on a kitchen scale. Stress is real, but you can’t see it or hold it. Researchers call ideas like this <strong>constructs</strong> (a fancy word for “a real thing you can’t observe directly”): stress, learning, happiness, stigma.</p>
-<p>So how do you study something invisible? You pick something you <strong>can</strong> record that stands in for it. That stand-in is called an <strong>operational definition</strong>, which is just researcher-speak for “here’s exactly how we’ll measure it.”</p>
-<svg class="qfig" viewBox="0 0 360 130" role="img" aria-label="A construct cloud connected to measurable things">
-<g font-family="Comic Neue, Comic Relief, sans-serif" font-size="14" text-anchor="middle"> <defs><marker id="a02" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#323232"/></marker></defs> <ellipse cx="70" cy="65" rx="62" ry="38" fill="#f3ecfb" stroke="#8a4fd3" stroke-width="2.5" stroke-dasharray="6 4"/> <text x="70" y="60" font-weight="700" fill="#8a4fd3">Stress</text><text x="70" y="78" fill="#8a4fd3" font-size="12">(the idea)</text> <rect x="200" y="8" width="150" height="30" rx="10" fill="#fff" stroke="#323232" stroke-width="1.8"/><text x="275" y="28">10-question survey</text> <rect x="200" y="50" width="150" height="30" rx="10" fill="#fff" stroke="#323232" stroke-width="1.8"/><text x="275" y="70">heart rate before a test</text> <rect x="200" y="92" width="150" height="30" rx="10" fill="#fff" stroke="#323232" stroke-width="1.8"/><text x="275" y="112">visits to the nurse</text> <path d="M132 55 L196 25" stroke="#323232" stroke-width="1.8" marker-end="url(#a02)"/><path d="M134 65 L196 65" stroke="#323232" stroke-width="1.8" marker-end="url(#a02)"/><path d="M132 75 L196 105" stroke="#323232" stroke-width="1.8" marker-end="url(#a02)"/> </g>
-</svg>
+<div class="say" data-who="rivera">
+<p>No, and that’s the <strong>first big idea</strong> in statistics. Look at two columns: <code>gender</code> and <code>sleep_hrs</code>. Can you take the average of each one?</p>
 </div>
-<div class="qstep">
-<p>Think of it like a parent checking a child for a fever. You can’t see “sick,” so you grab a thermometer. “Sick” is the construct; the number on the thermometer is the measure.</p>
-<p>Every stand-in has trade-offs. Asking people how much they slept is cheap, but people misremember (we all think we slept more than we did). A fitness tracker is precise, but it only knows whether you were moving, not whether you were asleep. There’s no perfect measure, only a well-chosen one.</p>
+<div class="say" data-who="mateo">
+<p>Average sleep, sure: you add up the hours and divide. But average gender? That doesn’t make sense.</p>
+</div>
+<div class="say" data-who="rivera">
+<p>Exactly. <code>gender</code> sorts students into <strong>groups</strong>, so it’s <strong>categorical</strong> data. <code>sleep_hrs</code> is an amount you can do math with, so it’s <strong>numerical</strong> data. For categories, we <strong>count</strong> how many fall in each group:</p>
+</div>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>gender)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+      boy      girl nonbinary 
+      276       302        22 </code></pre>
+<div class="say" data-who="rivera">
+<p>For numbers, we can <strong>average</strong>:</p>
+</div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(survey<span class="sc">$</span>sleep_hrs)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 7.913833</code></pre>
+<div class="say" data-who="mateo">
+<p>So 302 girls, 276 boys and 22 nonbinary students, and on average everyone sleeps about 7.9 hours.</p>
+</div>
+<div class="say" data-who="rivera">
+<p>Perfect. Here’s our survey sorted into the two kinds:</p>
+</div>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Categorical (groups: count them)</th>
+<th>Numerical (amounts: average them)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>condition</code>, <code>gender</code>, <code>grade</code>, <code>home_language</code>, <code>sought_help</code></td>
+<td><code>sleep_hrs</code>, <code>stigma_post</code>, <code>help_intent</code>, <code>counselor_visits</code></td>
+</tr>
+</tbody>
+</table>
+<div class="say" data-who="mateo">
+<p>Why does it matter which kind it is?</p>
+</div>
+<div class="say" data-who="rivera">
+<p>Because it decides <strong>everything you’re allowed to do next</strong>: which summary, which graph and, later, which test. Almost every chapter in this book starts by asking “is it a category or a number?”</p>
+</div>
+<div class="qnote">
+<p><strong>Remember:</strong> categorical = groups (count them). Numerical = amounts (average them).</p>
+</div>
+<details class="more">
+<summary>
+Go deeper: what about grade?
+</summary>
+<div>
+Grade (6, 7, 8) is written with numbers, but we use it to sort students into groups, so we treat it as categorical here. A column that <em>looks</em> like numbers isn’t automatically numerical: ask what the numbers mean.
+</div>
+</details>
+<details class="check">
+<summary>
+Is <code>sought_help</code> (0 = no, 1 = yes) categorical or numerical?
+</summary>
+<div>
+Categorical: it puts students into two groups. The 0 and 1 are just labels.
+</div>
+</details>
+<h2 id="page-3-what-math-is-allowed"><span class="secno">1.3</span> What math is allowed?<a class="hlink" href="#page-3-what-math-is-allowed" aria-label="Link to this section">#</a></h2>
+<div class="say" data-who="mateo">
+<p>So numbers are numbers, right? I can do any math with them?</p>
+</div>
+<div class="say" data-who="rivera">
+<p>Not quite. Think about a basketball team. If jersey numbers 7 and 23 are on the court, is their average, 15, meaningful?</p>
+</div>
+<div class="say" data-who="mateo">
+<p>Ha, no. The numbers are just names.</p>
+</div>
+<div class="say" data-who="rivera">
+<p>Right. Statisticians sort variables into <strong>four levels</strong>, from “least math allowed” to “most math allowed”:</p>
+</div>
+<ol type="1">
+<li><strong>Nominal</strong> (names only): <code>home_language</code>, <code>condition</code>. You can only count.</li>
+<li><strong>Ordinal</strong> (an order, but uneven steps): a 1-to-5 agree scale. “Agree” is above “neutral,” but is the step from 3 to 4 the same size as 4 to 5? Nobody knows.</li>
+<li><strong>Interval</strong> (even steps, no true zero): temperature in °F. 80° is 10 more than 70°, but 0° doesn’t mean “no temperature.”</li>
+<li><strong>Ratio</strong> (even steps <strong>and</strong> a true zero): <code>sleep_hrs</code>, <code>counselor_visits</code>. 0 visits really means none, so 4 visits is twice 2 visits.</li>
+</ol>
+<div class="say" data-who="mateo">
+<p>Our stigma score is from 1-to-5 answers. So it’s ordinal? Can we even average it?</p>
+</div>
+<div class="say" data-who="rivera">
+<p>Great question, and researchers argue about it! In practice, when we <strong>add up several</strong> ordinal answers, like the four stigma statements, the total behaves much like a number with even steps, so most researchers treat it as interval and average it. That’s what this book does with <code>stigma_post</code>. Just know it’s a judgment call, not a law.</p>
+</div>
+<div class="qnote">
+<p><strong>Remember:</strong> the level of a variable tells you what math is allowed. You can’t average jersey numbers.</p>
+</div>
+<details class="check">
+<summary>
+Which level is <code>counselor_visits</code>, and why?
+</summary>
+<div>
+Ratio: the steps are even (each visit counts the same) and 0 means no visits at all.
+</div>
+</details>
+<h2 id="page-4-turning-an-idea-into-a-number"><span class="secno">1.4</span> Turning an idea into a number<a class="hlink" href="#page-4-turning-an-idea-into-a-number" aria-label="Link to this section">#</a></h2>
+<div class="say" data-who="mateo">
+<p>Here’s what I don’t get. “Stigma” is a feeling. How did it end up as a number like 2.75?</p>
+</div>
+<div class="say" data-who="rivera">
+<p>That’s one of the hardest jobs in research. Stigma is real, but you can’t see it or weigh it. Ideas like that are called <strong>constructs</strong>. To study one, you choose something you <em>can</em> record that stands in for it. That stand-in is the <strong>operational definition</strong>.</p>
+</div>
+<div class="say" data-who="mateo">
+<p>Like using a thermometer because you can’t see “being sick”?</p>
+</div>
+<div class="say" data-who="rivera">
+<p>Exactly like that. For stigma, our stand-in is the four statements in question 6. Each student rated them from 1 to 5, and their <strong>average</strong> became <code>stigma_post</code>. Here’s the first student:</p>
+</div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>survey[<span class="dv">1</span>, <span class="fu">c</span>(<span class="st">&quot;stig1&quot;</span>, <span class="st">&quot;stig2&quot;</span>, <span class="st">&quot;stig3&quot;</span>, <span class="st">&quot;stig4&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>)]</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>  stig1 stig2 stig3 stig4 stigma_post
+1     3     2     3     3        2.75</code></pre>
+<div class="say" data-who="mateo">
+<p>So their four answers averaged out to 2.75.</p>
+</div>
+<div class="say" data-who="rivera">
+<p>Yes. And every stand-in has trade-offs. A survey is cheap and quick, but students might answer the way they think they <em>should</em>. A different stand-in, like whether they actually visited a counselor (<code>sought_help</code>), measures behavior instead of attitude. Good studies often use both.</p>
 </div>
 <div class="qnote">
 <p><strong>Remember:</strong> a study is only as good as the match between the idea you care about and the number you actually record.</p>
 </div>
-<div class="qback">
-<p>Stigma is a construct. We’ll measure it with a four-question survey (1–5), and help-seeking with whether a student actually visited a counselor.</p>
+<details class="check">
+<summary>
+Name a construct from our survey and how it was measured.
+</summary>
+<div>
+For example, willingness to seek help (the construct), measured by one question rated 1 to 7 (<code>help_intent</code>).
 </div>
-<div class="qnext">
-<p>You’ve turned an invisible idea into a number you can write down. Next question: what kind of number is it, and what math is it allowed to do?</p>
+</details>
+<h2 id="page-5-is-the-measure-any-good"><span class="secno">1.5</span> Is the measure any good?<a class="hlink" href="#page-5-is-the-measure-any-good" aria-label="Link to this section">#</a></h2>
+<div class="say" data-who="mateo">
+<p>How do we know those four statements actually measure stigma?</p>
 </div>
+<div class="say" data-who="rivera">
+<p>We check two things. Picture a dartboard. <strong>Reliability</strong> asks: do your darts land close together? <strong>Validity</strong> asks: are they landing on the bullseye?</p>
+</div>
+<div class="say" data-who="mateo">
+<p>So you could be reliable but not valid, if all your darts cluster in the wrong spot?</p>
+</div>
+<div class="say" data-who="rivera">
+<p>Exactly! A bathroom scale that’s always 5 pounds off is reliable (consistent) but not valid (wrong). For our stigma statements, <span class="gl" tabindex="0" role="button" data-t="Reliability (Cronbach&#x27;s α)" data-d="How consistently a set of items measures the same thing, from 0 to 1 (about .70 or higher is acceptable).">reliability</span> means they should <strong>agree with each other</strong>: a student who agrees with one should tend to agree with the others. Let’s check:</p>
+</div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>att <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;school_attitudes.csv&quot;</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cor</span>(att[, <span class="fu">c</span>(<span class="st">&quot;stig1&quot;</span>, <span class="st">&quot;stig2&quot;</span>, <span class="st">&quot;stig3&quot;</span>, <span class="st">&quot;stig4&quot;</span>)]), <span class="dv">2</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>      stig1 stig2 stig3 stig4
+stig1  1.00  0.46  0.44  0.35
+stig2  0.46  1.00  0.40  0.32
+stig3  0.44  0.40  1.00  0.33
+stig4  0.35  0.32  0.33  1.00</code></pre>
+<div class="say" data-who="mateo">
+<p>They’re all positive: 0.32 up to 0.46.</p>
+</div>
+<div class="say" data-who="rivera">
+<p>So they move together, as they should. One number sums this up, <strong>Cronbach’s alpha</strong>: here it’s 0.71. Around 0.70 or higher is usually called acceptable. Validity is harder: we’d show that stigma scores relate to things they <em>should</em> relate to, such as lower willingness to seek help. (They do: the <span class="gl" tabindex="0" role="button" data-t="Correlation" data-d="A number from −1 to +1 for how strongly two measurements move together in a straight line.">correlation</span> is −0.44, as Chapter 5 shows.)</p>
+</div>
+<div class="qnote">
+<p><strong>Remember:</strong> reliable = consistent (darts close together). Valid = measures the right thing (darts on target). You need both.</p>
 </div>
 <details class="check">
 <summary>
-Name a construct and two ways to measure it.
+A thermometer always reads 2 degrees too high. Reliable, valid, both or neither?
 </summary>
 <div>
-For example, help-seeking: “Would you talk to a counselor?” (1–7), or whether the student actually visited the counselor.
+Reliable (it’s consistent) but not valid (it’s wrong every time).
 </div>
 </details>
-<h2 id="page-2-what-kind-of-variable-is-it"><span class="secno">1.2</span> What kind of variable is it?<a class="hlink" href="#page-2-what-kind-of-variable-is-it" aria-label="Link to this section">#</a></h2>
-<div class="qpage">
-<div class="qstep">
-<p>Not all numbers are created equal. Some numbers are just labels wearing a number costume (your jersey number, your zip code). Others are real amounts you can add and average. The key question for any number: <strong>what math is allowed on it?</strong> You can’t average jersey numbers, and nobody says 2nd place was “twice as slow” as 1st.</p>
-<p>Statisticians sort numbers into four <strong>scales of measurement</strong>. Here they are, using a race:</p>
-<table>
-<thead>
-<tr class="header">
-<th>Scale</th>
-<th>In the race</th>
-<th>Can you…</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><strong>Nominal</strong></td>
-<td>jersey colors</td>
-<td>count them</td>
-</tr>
-<tr class="even">
-<td><strong>Ordinal</strong></td>
-<td>1st, 2nd, 3rd (gaps unknown)</td>
-<td>also find the median</td>
-</tr>
-<tr class="odd">
-<td><strong>Interval</strong></td>
-<td>clock time they finished</td>
-<td>also average and subtract</td>
-</tr>
-<tr class="even">
-<td><strong>Ratio</strong></td>
-<td>time it took (true zero)</td>
-<td>also say “twice as long”</td>
-</tr>
-</tbody>
-</table>
+<h2 id="page-6-samples-and-populations"><span class="secno">1.6</span> Samples and populations<a class="hlink" href="#page-6-samples-and-populations" aria-label="Link to this section">#</a></h2>
+<div class="say" data-who="mateo">
+<p>We surveyed 600 students. Is that everyone?</p>
 </div>
-<div class="qstep">
-<p>Read the table from top to bottom: each row lets you do everything the row above allows, plus one more thing.</p>
-<p><strong>Continuous or discrete?</strong> Here’s a handy test: if you’d <strong>pour</strong> it (water, hours of sleep), it’s <strong>continuous</strong>: it can take any value in between, like 7.38 hours. If you’d <strong>count</strong> it (eggs, absences), it’s <strong>discrete</strong>: you can’t miss 2.5 days of school.</p>
-<p>In practice, the split you’ll use most is simpler: <strong>categorical</strong> (labels, like “control” or “CRMHL”: summarize them by counting) vs <strong>quantitative</strong> (real amounts, like stigma scores: summarize them with averages and spreads).</p>
+<div class="say" data-who="rivera">
+<p>It’s everyone in our study, but not everyone we <em>care about</em>. We want to know about <strong>all</strong> middle-school students like ours. That whole group is the <strong>population</strong>. The 600 we actually measured are a <strong>sample</strong>.</p>
 </div>
+<div class="say" data-who="mateo">
+<p>Why not just survey all of them?</p>
+</div>
+<div class="say" data-who="rivera">
+<p>Way too many, too expensive, too slow. So we use the <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">sample</span> to make an educated guess about the <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>. Think of tasting soup: you don’t drink the whole pot to know if it needs salt. One spoonful works, <strong>if you stir first</strong>.</p>
+</div>
+<div class="say" data-who="mateo">
+<p>What’s the stirring part?</p>
+</div>
+<div class="say" data-who="rivera">
+<p>Choosing the sample <strong>fairly</strong>, so it looks like the population. If we only surveyed students who already like counselors, our “spoonful” would taste wrong. Our numbers have names for this, too: a number about the sample, like our average sleep of 7.9 hours, is a <strong>statistic</strong>. The true average for the population, which we never get to see, is a <strong>parameter</strong>.</p>
+</div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(survey<span class="sc">$</span>sleep_hrs)   <span class="co"># a statistic: from our sample</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 7.913833</code></pre>
 <div class="qnote">
-<p><strong>A sneaky case: rating scales.</strong> “1 = strongly disagree … 5 = strongly agree” looks like an amount, but it’s really more like finishing places: is the jump from “agree” to “strongly agree” the same size as “neutral” to “agree”? Nobody knows. Technically that makes them ordinal. In practice, averaging several rating questions into one score is so common that it’s considered fine, and we’ll do it too.</p>
+<p><strong>Remember:</strong> sample = who you measured. Population = who you want to know about. A fair sample lets one tell you about the other.</p>
 </div>
-<div class="qback">
-<p>Stigma scores (1–5, averaged) are quantitative; condition (CRMHL or control) and sought help (yes/no) are categorical. That decides which analyses we can use later.</p>
+<details class="more">
+<summary>
+Go deeper: why this matters later
+</summary>
+<div>
+From Chapter 9 on, every test asks one question: is a pattern in our sample big enough that it probably exists in the population too, or could it just be the luck of who ended up in the sample? That’s what <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-values</span> and <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence intervals</span> are for.
 </div>
-<div class="qnext">
-<p>You know what kind of number you’ve got. But is it a good number? Next: the two tests every measure has to pass.</p>
-</div>
-</div>
+</details>
 <details class="check">
 <summary>
-Classify: zip code, number of books read, class rank, temperature in °C.
+Our 600 students’ average willingness is 4.8. Is that a statistic or a parameter?
 </summary>
 <div>
-Nominal (labels, even though they’re digits), ratio, ordinal, interval.
+A statistic: it comes from the sample. The parameter would be the average for all students like them.
 </div>
 </details>
-<h2 id="page-3-consistent-and-on-target"><span class="secno">1.3</span> Consistent, and on target<a class="hlink" href="#page-3-consistent-and-on-target" aria-label="Link to this section">#</a></h2>
-<div class="qpage">
-<div class="qstep">
-<p>You’ve picked your measure. Now, is it any good? Two questions.</p>
-<p><strong>Question 1: Is it consistent?</strong> That’s <strong>reliability</strong>. Picture stepping on a bathroom scale three times in a minute and getting 150, then 162, then 141. Even if it averages out right, you can’t trust any single reading.</p>
-<p>Three ways to check consistency:</p>
-<ul>
-<li><strong>Test–retest:</strong> measure the same people twice, a little apart. Similar scores = consistent.</li>
-<li><strong>Inter-rater:</strong> have two people score the same thing (say, two teachers grading the same essay). Agreement = consistent.</li>
-<li><strong>Internal consistency:</strong> check whether the questions on a survey agree with each other, since they’re supposed to measure the same thing.</li>
-</ul>
-</div>
-<div class="qstep">
-<p><strong>Question 2: Is it measuring the right thing?</strong> That’s <strong>validity</strong>. It comes in three flavors:</p>
-<ul>
-<li><strong>Construct validity:</strong> does your “stress survey” actually measure stress, or just how much someone likes to complain?</li>
-<li><strong>Internal validity:</strong> if you find a difference, did your program really <strong>cause</strong> it, or did something else? (Random assignment, on Page 6, is the hero here.)</li>
-<li><strong>External validity:</strong> would the results hold for other people, other places, other years?</li>
-</ul>
-</div>
-<div class="qnote">
-<p><strong>Remember: reliable doesn’t mean valid.</strong> A bathroom scale that always reads exactly 5 pounds too heavy is perfectly consistent, and perfectly wrong, every single time.</p>
-</div>
-<div class="qback">
-<p>We’ll check that the four stigma questions agree (<span class="gl" tabindex="0" role="button" data-t="Reliability (Cronbach&#x27;s α)" data-d="How consistently a set of items measures the same thing, from 0 to 1 (about .70 or higher is acceptable).">reliability</span>) and that the scale relates to help-seeking as expected (validity).</p>
-</div>
-<div class="qnext">
-<p>A good measure is consistent and hits its target. Next: <strong>who</strong> we measure: the difference between the <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span> we care about and the sample we actually study.</p>
-</div>
-</div>
-<details class="check">
-<summary>
-Two teachers grade the same essays and agree closely. Which kind of reliability is that?
-</summary>
-<div>
-Inter-rater reliability.
-</div>
-</details>
-<h2 id="page-4-samples-and-populations"><span class="secno">1.4</span> Samples and populations<a class="hlink" href="#page-4-samples-and-populations" aria-label="Link to this section">#</a></h2>
-<div class="qpage">
-<div class="qstep">
-<p>So far we’ve talked about <strong>what</strong> to measure. Now: <strong>who</strong> do we measure?</p>
-<p>Imagine you’ve made a giant pot of soup and want to know if it needs salt. You don’t drink the whole pot. You taste a spoonful.</p>
-<ul>
-<li>The <strong>population</strong> is everyone you want to draw conclusions about: the whole pot. (“All middle school students in districts like ours.”)</li>
-<li>The <strong>sample</strong> is the people you actually measure: the spoonful. (“The 600 students we surveyed.”)</li>
-<li>The <strong>sampling frame</strong> is the list you pick your sample from. If someone isn’t on the list, they can’t end up in your sample, like a fishing net with a hole in it.</li>
-</ul>
-<p>The whole point of statistics, from here to the end of the book, is figuring out how much the spoonful can tell you about the pot.</p>
-</div>
-<div class="qformula">
-<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8623em;vertical-align:-0.1944em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.5678em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">x</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.2222em;"><span class="mord">ˉ</span></span></span></span></span></span></span><span class="mord text"><span class="mord"> estimates </span></span><span class="mord mathnormal">μ</span></span></span></span></span></p>
-<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6679em;"></span><span class="mord mathnormal">s</span><span class="mord text"><span class="mord"> estimates </span></span><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span></span></span></span></span></p>
-<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">p</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.7936em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.1076em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">n</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">x</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord text"><span class="mord"> estimates </span></span><span class="mord mathnormal">p</span></span></span></span></span></p>
-<details class="symbols"><summary>What each symbol means</summary><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th>Symbol</th>
-<th>Means</th>
-<th>Sample or population?</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5678em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.5678em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">x</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.2222em;"><span class="mord">ˉ</span></span></span></span></span></span></span></span></span></span>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">p</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span></span></span></span></td>
-<td>sample mean, sample SD, sample proportion (Latin letters)</td>
-<td><strong>sample</strong>: you calculate them</td>
-</tr>
-<tr class="even">
-<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">μ</span></span></span></span>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span></span></span></span>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span></td>
-<td>“mu,” “sigma,” p: the true mean, SD and proportion (Greek letters)</td>
-<td><strong>population</strong>: unknown, estimated</td>
-</tr>
-<tr class="odd">
-<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span></span></span></span></td>
-<td>number of “yes” answers</td>
-<td>e.g., students who sought help</td>
-</tr>
-<tr class="even">
-<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span></td>
-<td>sample size</td>
-<td></td>
-</tr>
-</tbody>
-</table></details>
-<p><strong>In plain English:</strong> The average of the people you measured (x-bar) is your best guess at the average of everyone you care about (mu). Same idea, different scale: spoonful vs whole pot.</p>
-<p><strong>Does R calculate this for you?</strong> R calculates x̄ for you with <code>mean()</code>. It can never calculate μ: that’s the population value we’re guessing at. This is an idea, not a calculation.</p>
-</div>
-<div class="qstep">
-<p>How you scoop the spoonful matters. Here are four ways to choose 8 students out of 40 (orange = chosen):</p>
-<figure>
-<img loading="lazy" src="../figures/ch01-o02_p7-1.png" alt="Four ways of choosing 8 students from 40 (orange = chosen)." />
-<figcaption><span class="caption-number">Figure 1.1: </span>Four ways of choosing 8 students from 40 (orange = chosen).</figcaption>
-</figure>
-</div>
-<div class="qnote">
-<p><strong>Tip:</strong> even “every student in my school this year” is usually a sample. You probably care about next year’s students too, or students at other schools. If your conclusions reach further than the people you measured, you have a sample.</p>
-</div>
-<div class="qback">
-<p>Our population is middle school students in districts like ours; we’ll sample 20 schools and survey 30 students in each.</p>
-</div>
 <div class="qnext">
 <p>We know who we’re learning about. Next: inside a study, which variables are the knobs we change, and which is the <span class="gl" tabindex="0" role="button" data-t="Outcome" data-d="The variable you are trying to predict or explain (also called the dependent variable).">outcome</span> we watch?</p>
 </div>
+<h2 id="page-7-causes-and-outcomes"><span class="secno">1.7</span> Causes and outcomes<a class="hlink" href="#page-7-causes-and-outcomes" aria-label="Link to this section">#</a></h2>
+<div class="say" data-who="mateo">
+<p>The whole point of the study was to see if CRMHL works, right?</p>
 </div>
-<details class="check">
-<summary>
-A survey sent only through a parent app. Who might be missing?
-</summary>
-<div>
-Families without the app, smartphones or reliable internet: a gap in the sampling frame.
+<div class="say" data-who="rivera">
+<p>Right. So we have one thing we think might <strong>cause</strong> a change, and one thing that might <strong>change</strong>. The possible cause is the <strong>independent variable</strong>, sometimes called the <span class="gl" tabindex="0" role="button" data-t="Predictor" data-d="A variable used to predict or explain the outcome (also called an independent variable).">predictor</span>. The thing that might change is the <strong>dependent variable</strong>, or outcome.</p>
 </div>
-</details>
-<div class="qtip">
-<p><strong>Tip:</strong> Before analyzing anything, write down in one sentence what each variable measures and how. If you can’t, you’re not ready to analyze it yet.</p>
+<div class="say" data-who="mateo">
+<p>So <code>condition</code> is the independent variable, and something like <code>help_intent</code> is the dependent variable?</p>
 </div>
-<h2 id="page-5-knobs-and-outcomes"><span class="secno">1.5</span> Knobs and outcomes<a class="hlink" href="#page-5-knobs-and-outcomes" aria-label="Link to this section">#</a></h2>
-<div class="qpage">
-<div class="qstep">
-<p>Now that we know who we’re studying, let’s name the parts of a study.</p>
-<p>Think of a shower. You fiddle with the <strong>knobs</strong>; the <strong>water temperature</strong> responds. In a study, the knobs are the <strong>predictors</strong> (what you change, or what you think makes a difference), and the water temperature is the <strong>outcome</strong> (what responds).</p>
-<p>Annoyingly, these go by several names, so here’s your decoder ring:</p>
-<table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th>Name here</th>
-<th>Other names</th>
-<th>Example</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><strong>Predictor</strong></td>
-<td>independent variable (IV), factor</td>
-<td>Did the school get the program?</td>
-</tr>
-<tr class="even">
-<td><strong>Outcome</strong></td>
-<td>dependent variable (DV), response</td>
-<td>Students’ stigma afterward</td>
-</tr>
-</tbody>
-</table>
+<div class="say" data-who="rivera">
+<p>You got it. An easy way to remember: the dependent variable <strong>depends</strong> on the independent one. Think of a light switch and a light bulb. The switch is independent: you flip it. The bulb is dependent: it responds.</p>
 </div>
-<div class="qstep">
-<p>“Dependent” makes sense once you hear it: the outcome <em>depends on</em> the <span class="gl" tabindex="0" role="button" data-t="Predictor" data-d="A variable used to predict or explain the outcome (also called an independent variable).">predictor</span> (or so we think).</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tapply</span>(survey<span class="sc">$</span>help_intent, survey<span class="sc">$</span>condition, mean, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code> control    CRMHL 
+4.470588 5.064639 </code></pre>
+<div class="say" data-who="mateo">
+<p>CRMHL students average 5.06 and control students 4.47. So CRMHL worked!</p>
 </div>
-<div class="qback">
-<p>Condition is the predictor (the knob we turn); stigma after the program is the outcome.</p>
-</div>
-<div class="qnext">
-<p>You’ve named the knobs and the outcome. Next: how to compare groups fairly, so the knobs get the credit (or the blame) they deserve.</p>
-</div>
-</div>
-<details class="check">
-<summary>
-A study asks whether hours of sleep predict grades. Which is the outcome?
-</summary>
-<div>
-Grades.
-</div>
-</details>
-<h2 id="page-6-fair-comparisons"><span class="secno">1.6</span> Fair comparisons<a class="hlink" href="#page-6-fair-comparisons" aria-label="Link to this section">#</a></h2>
-<div class="qpage">
-<div class="qstep">
-<p>Say you want to know if the CRMHL program lowers stigma. You give it to some schools and not others, then compare. But which schools get it? This is where studies live or die.</p>
-<p>Remember picking teams at recess? If the captains choose, all the best players end up on one team, and of course that team wins. If you <strong>flip a coin</strong> for each kid, talent splits roughly evenly. That coin flip is <strong>random assignment</strong>: letting chance decide who gets the treatment. A study where the researcher assigns the treatment is called an <strong>experiment</strong>.</p>
-<svg class="qfig" viewBox="0 0 360 120" role="img" aria-label="A coin splits mixed students into two similar groups">
-<g font-family="Comic Neue, Comic Relief, sans-serif" font-size="13" text-anchor="middle"> <defs><marker id="b02" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#323232"/></marker></defs> <g><circle cx="30" cy="40" r="7" fill="#e07b00"/><circle cx="50" cy="40" r="7" fill="#2f86b8"/><circle cx="70" cy="40" r="7" fill="#1f9d55"/><circle cx="30" cy="62" r="7" fill="#2f86b8"/><circle cx="50" cy="62" r="7" fill="#e07b00"/><circle cx="70" cy="62" r="7" fill="#1f9d55"/><circle cx="40" cy="84" r="7" fill="#1f9d55"/><circle cx="60" cy="84" r="7" fill="#e07b00"/></g> <text x="50" y="112" fill="#646464">all kinds of students</text> <circle cx="160" cy="60" r="20" fill="#f6d365" stroke="#323232" stroke-width="2"/><text x="160" y="65" font-weight="700">coin</text> <path d="M90 60 L136 60" stroke="#323232" stroke-width="1.8" marker-end="url(#b02)"/><path d="M182 50 L240 30" stroke="#323232" stroke-width="1.8" marker-end="url(#b02)"/><path d="M182 70 L240 92" stroke="#323232" stroke-width="1.8" marker-end="url(#b02)"/> <g><circle cx="260" cy="25" r="7" fill="#e07b00"/><circle cx="280" cy="25" r="7" fill="#2f86b8"/><circle cx="300" cy="25" r="7" fill="#1f9d55"/><circle cx="320" cy="25" r="7" fill="#e07b00"/></g> <g><circle cx="260" cy="95" r="7" fill="#2f86b8"/><circle cx="280" cy="95" r="7" fill="#1f9d55"/><circle cx="300" cy="95" r="7" fill="#e07b00"/><circle cx="320" cy="95" r="7" fill="#1f9d55"/></g> <text x="290" y="48" fill="#2f86b8" font-weight="700">program</text><text x="290" y="80" fill="#7a8794" font-weight="700">control</text> </g>
-</svg>
-<p>Here’s the magic: with random assignment, the two groups end up alike in <strong>everything except the treatment</strong>, even things you never thought to measure, like motivation or family stress. So if the groups differ afterward, the treatment is the prime suspect.</p>
-</div>
-<div class="qstep">
-<p>Sometimes you <strong>can’t</strong> flip the coin. You can’t randomly assign students to be first-generation college-goers, or to grow up with less money. Then researchers turn into <strong>detectives</strong>:</p>
-<ul>
-<li><strong>Observational studies</strong> watch what happens naturally, without assigning anything.</li>
-<li><strong>Quasi-experiments</strong> (“almost experiments”) compare groups that already exist, like two schools where one happened to adopt a new curriculum.</li>
-<li><strong>Case studies</strong> look closely at one person, class or school.</li>
-</ul>
-<p>Detectives can still solve cases, but they have to work harder to rule out the other suspects.</p>
-</div>
-<div class="qback">
-<p>We’ll randomly assign <strong>schools</strong> to CRMHL or control, so the two groups start out alike in everything except the program.</p>
-</div>
-<div class="qnext">
-<p>Random assignment gives you a fair fight. But even fair fights have dirty tricks. Next: the traps to watch for, including the sneakiest one of all.</p>
-</div>
-</div>
-<details class="check">
-<summary>
-Students choose whether to join a workshop, and joiners get better grades. Why can’t you conclude the workshop worked?
-</summary>
-<div>
-Joiners were probably more motivated to begin with. Without random assignment, motivation is a rival explanation.
-</div>
-</details>
-<h2 id="page-7-threats-and-regression-to-the-mean"><span class="secno">1.7</span> Threats, and regression to the mean<a class="hlink" href="#page-7-threats-and-regression-to-the-mean" aria-label="Link to this section">#</a></h2>
-<div class="qpage">
-<div class="qstep">
-<p>Even a fair comparison has booby traps. Here’s your field guide to the usual suspects, the things that can make a study tell you something false:</p>
-<ul>
-<li><strong>Confounding:</strong> a third thing causes both what you changed and what you measured.</li>
-<li><strong>Selection:</strong> the groups were different before the study even started.</li>
-<li><strong>History:</strong> something else happened at the same time (a celebrity talked about therapy on TikTok, say).</li>
-<li><strong>Maturation:</strong> people change on their own as they grow up.</li>
-<li><strong>Attrition:</strong> people drop out, and the ones who leave aren’t random.</li>
-<li><strong>Placebo and demand effects:</strong> people behave differently just because they know they’re in a study.</li>
-</ul>
-</div>
-<div class="qstep">
-<p>And the sneakiest trap of all: <strong>regression to the mean</strong>. It’s a mouthful, but the idea is simple: extreme scores tend to drift back toward average next time, all by themselves.</p>
-<p>Watch it happen. Pick the 10% most stressed students in September. Give them <strong>absolutely nothing</strong>. Then measure them again in May:</p>
-<figure>
-<img loading="lazy" src="../figures/ch01-o02_p6-1.png" alt="Regression to the mean: the most stressed students in September score lower in May, with no help at all." />
-<figcaption><span class="caption-number">Figure 1.2: </span>Regression to the mean: the most stressed students in September score lower in May, with no help at all.</figcaption>
-</figure>
-<p>They “improved” by about 9 points. With no help. By luck alone. If you’d given them a program, you’d have been tempted to take the credit.</p>
+<div class="say" data-who="rivera">
+<p>Careful! That’s a promising difference, but two things could still fool us: luck (which Chapter 12 tests) and an unfair comparison. That second one is the next page.</p>
 </div>
 <div class="qnote">
-<p>Think of it like a basketball player’s career-best 45-point game. That night took skill <strong>plus</strong> a lucky streak, so the next game will probably be lower, not because they got worse, but because the luck ran out. <strong>Remember:</strong> whenever people are picked <strong>because</strong> they scored extremely high or low, ask: compared with what?</p>
-</div>
-<div class="qback">
-<p>We’ll measure every student before and after, and compare with control schools, so maturation and regression to the mean affect both groups equally.</p>
-</div>
-<div class="qnext">
-<p>Most of those threats are about bias. Last page: the two kinds of error (bias and random error), and the two different jobs randomness does: choosing who is in the sample, and deciding who gets the program.</p>
-</div>
+<p><strong>Remember:</strong> independent variable = the possible cause (the switch). Dependent variable = the outcome (the bulb).</p>
 </div>
 <details class="check">
 <summary>
-The lowest-scoring 5% of readers get a tutor and improve the next term. Why isn’t that proof the tutor worked?
+A study asks whether more sleep leads to better test scores. Which is the independent variable?
 </summary>
 <div>
-Regression to the mean: extreme scorers tend to move toward average anyway. You need a comparison group.
+Sleep: it’s the possible cause. Test scores are the dependent variable.
 </div>
 </details>
-<h2 id="page-8-bias-vs-random-error-sampling-vs-assignment"><span class="secno">1.8</span> Bias vs random error, sampling vs assignment<a class="hlink" href="#page-8-bias-vs-random-error-sampling-vs-assignment" aria-label="Link to this section">#</a></h2>
-<div class="qpage">
-<div class="qstep">
-<p>Last page: two kinds of mistakes, and two kinds of “random.” Picture throwing darts at a bullseye.</p>
-<ul>
-<li><strong>Random error</strong> is when your darts scatter all over the place. It’s the luck of the draw, and the good news is that a bigger sample <strong>shrinks</strong> it.</li>
-<li><strong>Bias</strong> is when your whole cluster of darts lands off to one side. A bigger sample <strong>doesn’t</strong> fix it; you just get a tighter cluster in the wrong place.</li>
-</ul>
-<figure>
-<img loading="lazy" src="../figures/ch01-o02_p8-1.png" alt="Random error (scattered darts) versus bias (darts clustered in the wrong place)." />
-<figcaption><span class="caption-number">Figure 1.3: </span>Random error (scattered darts) versus bias (darts clustered in the wrong place).</figcaption>
-</figure>
-<p>That’s why a huge but biased sample (say, 1,200 replies to an Instagram poll) gives you a very precise, very <strong>wrong</strong> answer.</p>
+<h2 id="page-8-making-the-comparison-fair"><span class="secno">1.8</span> Making the comparison fair<a class="hlink" href="#page-8-making-the-comparison-fair" aria-label="Link to this section">#</a></h2>
+<div class="say" data-who="mateo">
+<p>Why might the comparison be unfair?</p>
 </div>
-<div class="qstep">
-<p>Now, the two “randoms,” which do completely different jobs. Think of throwing a party:</p>
-<table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th></th>
-<th>Decides</th>
-<th>Lets you claim</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><strong>Random sampling</strong></td>
-<td>who’s <strong>invited</strong></td>
-<td>results generalize to the population</td>
-</tr>
-<tr class="even">
-<td><strong>Random assignment</strong></td>
-<td>who gets <strong>cake</strong></td>
-<td>the cake <strong>caused</strong> the difference</td>
-</tr>
-</tbody>
-</table>
-<p>The CRMHL trial randomly <strong>assigned</strong> schools (strong causal evidence) but didn’t randomly <strong>sample</strong> them, so be careful generalizing.</p>
+<div class="say" data-who="rivera">
+<p>Imagine the principal had <strong>chosen</strong> which schools got CRMHL, and picked the schools that already cared most about mental health. Then CRMHL schools might score higher even if the program did nothing.</p>
 </div>
-<div class="qsolved">
-<p><strong>Problem solved:</strong> our design measures stigma with a reliable four-item scale, randomly assigns 20 schools to CRMHL or control, measures students before and after, and is honest about who the results apply to. That’s exactly the CRMHL survey we’ll analyze for the rest of the book.</p>
+<div class="say" data-who="mateo">
+<p>So how do you stop that?</p>
 </div>
+<div class="say" data-who="rivera">
+<p>You let <strong>chance</strong> decide. Flip a coin for each school: heads, CRMHL; tails, control. That’s <strong>random assignment</strong>. Now any differences between schools, like how much they already cared, get spread evenly across both groups, so the only systematic difference left is the program.</p>
+</div>
+<div class="say" data-who="mateo">
+<p>Did our study do that?</p>
+</div>
+<div class="say" data-who="rivera">
+<p>Yes: the 20 schools were randomly split, 10 and 10. One way to see that it worked is to compare the groups <strong>before</strong> the program started. They should be similar:</p>
+</div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tapply</span>(survey<span class="sc">$</span>stigma_pre, survey<span class="sc">$</span>condition, mean)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code> control    CRMHL 
+2.945000 2.823333 </code></pre>
+<div class="say" data-who="mateo">
+<p>2.94 and 2.82. Pretty close.</p>
+</div>
+<div class="say" data-who="rivera">
+<p>Close, so the groups started on a similar footing. A study where you randomly assign the cause is an <strong>experiment</strong>, and it’s the best way to show cause and effect. When you can only observe groups as they already are, it’s an <strong>observational study</strong>, and you have to be much more careful about other explanations (Chapter 24).</p>
+</div>
+<div class="qnote">
+<p><strong>Remember:</strong> <span class="gl" tabindex="0" role="button" data-t="Random assignment" data-d="Using chance to decide who gets which condition, so the groups start out alike.">random assignment</span> makes groups alike at the start, so a difference at the end can be blamed on the cause.</p>
 </div>
 <details class="check">
 <summary>
-A study randomly assigns volunteers to two programs. What can it claim, and what can’t it?
+Why is “let the principal choose” a problem?
 </summary>
 <div>
-It can claim the program caused differences among these volunteers, but generalizing beyond volunteers needs care (no random sampling).
+The principal’s choice might be linked to the outcome (picking keen schools), so we couldn’t tell the program’s effect apart from that choice.
 </div>
 </details>
-<div class="qwrong">
-<p><strong>What could go wrong?</strong> <strong>Doing math the numbers don’t allow.</strong> The average jersey number of a team is a perfectly computable, perfectly meaningless number. Before you calculate, ask: what does this number actually stand for?</p>
+<h2 id="page-9-two-kinds-of-mistakes"><span class="secno">1.9</span> Two kinds of mistakes<a class="hlink" href="#page-9-two-kinds-of-mistakes" aria-label="Link to this section">#</a></h2>
+<div class="say" data-who="mateo">
+<p>Even with a fair study, can the numbers still be wrong?</p>
 </div>
-<h2 id="do-it-in-r"><span class="secno">1.9</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
+<div class="say" data-who="rivera">
+<p>Yes, in two different ways. Back to the dartboard. <strong>Random error</strong> is darts scattering around the bullseye: some too high, some too low. It’s annoying, but it averages out, and bigger samples shrink it.</p>
+</div>
+<div class="say" data-who="mateo">
+<p>And the other kind?</p>
+</div>
+<div class="say" data-who="rivera">
+<p><strong>Bias</strong>: all your darts drift to the same wrong spot. If students tell us they sleep more than they really do, every answer leans the same way. A bigger sample doesn’t fix that; you’d just get a very precise wrong answer.</p>
+</div>
+<div class="say" data-who="mateo">
+<p>So bias is worse?</p>
+</div>
+<div class="say" data-who="rivera">
+<p>Usually, yes, because you can’t see it in the data. You prevent it with good design: fair samples, random assignment and well-worded questions. Random error, on the other hand, is exactly what statistics is built to measure. Every confidence interval in this book is a way of saying “here’s how much random error there might be.”</p>
+</div>
+<div class="qnote">
+<p><strong>Remember:</strong> random error scatters and averages out. Bias pushes everything the same wrong way, and only good design prevents it.</p>
+</div>
+<details class="more">
+<summary>
+Go deeper: regression to the mean
+</summary>
+<div>
+If you pick the students with the very highest stigma in September, they’ll probably score a bit lower in May even with no program at all, because part of their extreme score was a bad day (random error) that won’t repeat. That’s why a study needs a control group: to see how much change happens anyway.
+</div>
+</details>
+<details class="check">
+<summary>
+Students all round their sleep up by half an hour. Random error or bias?
+</summary>
+<div>
+Bias: everyone’s answer leans the same way.
+</div>
+</details>
+<h2 id="do-it-in-r"><span class="secno">1.10</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
 <p>However you collect data, it usually ends up as a table: one <strong>row</strong> per student, one <strong>column</strong> per variable (a <strong>data frame</strong>). Check what type R thinks each column is:</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;school_id&quot;</span>, <span class="st">&quot;condition&quot;</span>, <span class="st">&quot;grade&quot;</span>, <span class="st">&quot;sleep_hrs&quot;</span>, <span class="st">&quot;first_gen&quot;</span>, <span class="st">&quot;sought_help&quot;</span>)])</span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;school_id&quot;</span>, <span class="st">&quot;condition&quot;</span>, <span class="st">&quot;grade&quot;</span>, <span class="st">&quot;sleep_hrs&quot;</span>, <span class="st">&quot;first_gen&quot;</span>, <span class="st">&quot;sought_help&quot;</span>)])</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>&#39;data.frame&#39;:   600 obs. of  6 variables:
  $ school_id  : chr  &quot;S01&quot; &quot;S01&quot; &quot;S01&quot; &quot;S01&quot; ...
  $ condition  : Factor w/ 2 levels &quot;control&quot;,&quot;CRMHL&quot;: 1 1 1 1 1 1 1 1 1 1 ...
@@ -443,7 +497,7 @@ It can claim the program caused differences among these volunteers, but generali
  $ sleep_hrs  : num  6.4 8.5 10 8.9 9.2 10.1 7.5 6.6 9.2 6.2 ...
  $ first_gen  : logi  TRUE FALSE FALSE TRUE FALSE FALSE ...
  $ sought_help: int  0 1 NA 0 0 NA 0 1 0 NA ...</code></pre>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(survey<span class="sc">$</span>sought_help, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(survey<span class="sc">$</span>sought_help, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.3173759</code></pre>
 <div class="box code">
 <p>Here’s what each part does:</p>
@@ -452,7 +506,7 @@ It can claim the program caused differences among these volunteers, but generali
 <li>The <strong>mean of a 0/1 variable is the proportion of 1s</strong>: here, the share of students who sought help. <code>na.rm = TRUE</code> skips missing answers.</li>
 </ul>
 </div>
-<h2 id="summary"><span class="secno">1.10</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
+<h2 id="summary"><span class="secno">1.11</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
 <ul>
 <li><strong>Operationalization</strong> turns a construct (an idea like stress) into a measure (a stress survey score).</li>
 <li>Scales of measurement: <strong>nominal</strong> (labels), <strong>ordinal</strong> (order), <strong>interval</strong> (equal gaps), <strong>ratio</strong> (true zero). Variables can also be <strong>continuous</strong> or <strong>discrete</strong>, <strong>categorical</strong> or <strong>quantitative</strong>.</li>
@@ -469,9 +523,10 @@ It can claim the program caused differences among these volunteers, but generali
 </div>
 <h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Construct</dt><dd>An idea we can't observe directly, such as stress or learning.</dd></div><div><dt>Operationalization</dt><dd>Deciding exactly what you'll record to measure a construct.</dd></div><div><dt>Nominal / ordinal / interval / ratio</dt><dd>Labels; ordered labels; equal gaps; equal gaps with a true zero.</dd></div><div><dt>Continuous / discrete</dt><dd>Any value in a range; separate countable values.</dd></div><div><dt>Categorical / quantitative</dt><dd>Values are labels; values are amounts.</dd></div><div><dt>Reliability</dt><dd>Consistency of a measure.</dd></div><div><dt>Validity</dt><dd>Whether a measure, or a conclusion, is about the right thing.</dd></div><div><dt>Internal validity</dt><dd>Confidence that the predictor caused the change in the outcome.</dd></div><div><dt>External validity</dt><dd>Whether results apply beyond the study's people, places and times.</dd></div><div><dt>Predictor (independent variable)</dt><dd>The variable thought to cause or predict the outcome.</dd></div><div><dt>Outcome (dependent variable)</dt><dd>The variable being predicted or affected.</dd></div><div><dt>Random assignment</dt><dd>Using chance to decide who gets which treatment.</dd></div><div><dt>Confound</dt><dd>A third variable that affects both the predictor and the outcome.</dd></div><div><dt>Regression to the mean</dt><dd>Extreme scores tend to be followed by scores closer to average.</dd></div><div><dt>Sampling frame</dt><dd>The list you actually sample from.</dd></div><div><dt>Stratified / cluster sampling</dt><dd>Random samples within each group; random whole groups.</dd></div><div><dt>Bias</dt><dd>A systematic error that doesn't shrink with sample size.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>What does it mean to operationalize a construct? Give an example.</summary><div>Choose something concrete to record for an idea you can't see directly, such as measuring stress with a survey score or heart rate.</div></details><details class="recall"><summary>Why is 80°F not twice as hot as 40°F, but 8 hours of sleep is twice 4 hours?</summary><div>Temperature in °F is interval (0 isn't 'no heat'), while hours of sleep is ratio (0 means none).</div></details><details class="recall"><summary>What's the difference between reliability and validity?</summary><div>Reliability is consistency; validity is measuring the right thing. A measure can be consistent and still wrong.</div></details><details class="recall"><summary>Why does random assignment allow causal conclusions?</summary><div>It makes the groups alike on everything, measured or not, except the treatment.</div></details><details class="recall"><summary>Name three threats to a study's conclusions.</summary><div>Any three of: confounding, selection, history, maturation, testing, regression to the mean, attrition, nonresponse, experimenter bias, demand effects, placebo effects.</div></details><details class="recall"><summary>Why would the most stressed students in September look less stressed in May even with no help?</summary><div>Regression to the mean: part of their extreme score was bad luck that week, and luck doesn't repeat.</div></details><details class="recall"><summary>Does a bigger sample fix bias?</summary><div>No. It shrinks random error but a biased method stays biased, just more precisely.</div></details><details class="recall"><summary>What's the difference between random sampling and random assignment?</summary><div>Random sampling decides who's in the study (generalizing); random assignment decides who gets the treatment (cause and effect).</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "Likert responses (strongly disagree to strongly agree) are best described as:", "o": ["Nominal", "Ordinal", "Continuous"], "a": 1, "w": "They have a clear order, but the distance between \"agree\" and \"strongly agree\" isn't guaranteed to equal the distance between other levels."}, {"q": "The number of times a student visited the counselor is:", "o": ["A natural number (count)", "A real number", "Nominal"], "a": 0, "w": "Counts are whole numbers that can't be negative."}, {"q": "sought_help is coded 0/1 and its mean is 0.32. That means:", "o": ["The average student sought help 0.32 times", "32% of students sought help", "The data are wrong"], "a": 1, "w": "The mean of a 0/1 variable is the proportion of 1s."}, {"q": "You double the size of a volunteer sample. Its bias:", "o": ["Halves", "Stays about the same", "Doubles"], "a": 1, "w": "Bias comes from who gets in, not how many."}, {"q": "Which is the best protection against sampling bias?", "o": ["A very large sample", "Random selection from the whole population", "Asking people to volunteer"], "a": 1, "w": "Randomization gives everyone the same chance of being included."}, {"q": "You have data on every student in your school this year. For conclusions about future students, treat it as:", "o": ["A population", "A sample"], "a": 1, "w": "Future students aren't in it, so it is a sample of the population you care about."}, {"q": "A teacher picks the 15 lowest scorers on a reading test for extra tutoring. Next test, their average rises. What else, besides tutoring, could explain this?", "o": ["Regression to the mean", "Simpson's paradox", "Interval measurement"], "a": 0, "w": "Students picked for extreme scores tend to score closer to average next time by chance, even without tutoring."}, {"q": "Which design best supports the claim that a program caused lower stigma?", "o": ["Comparing students who chose the program with those who didn't", "Randomly assigning schools to get the program or not", "Measuring stigma before and after in program schools only"], "a": 1, "w": "Random assignment balances everything except the program, so differences afterward can be attributed to it."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "What type is each column?", "ask": "R says home_language is \"character.\" Should it be?", "task": "<p>Turn <code>home_language<\/code> into a <b>factor<\/b> (R's type for categories), then look at its levels.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nclass(survey$home_language)\nsurvey$home_language <- ___(survey$home_language)\nlevels(survey$home_language)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nclass(survey$home_language)\nsurvey$home_language <- factor(survey$home_language)\nlevels(survey$home_language)\n", "check": "\nif (!exists(\"survey\") || !is.factor(survey$home_language)) \"home_language should be a factor.\" else TRUE\n", "hint": "The function has the same name as the type: <code>f_____()<\/code>.", "win": "Now R knows it is a category with five levels, not free text."}, {"title": "A proportion from 0s and 1s", "ask": "How can the AVERAGE of yes/no answers mean anything?", "task": "<p><code>sought_help<\/code> is 1 for yes and 0 for no. Take its mean, skipping missing values, and read it as a share of students.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nshare_help <- mean(survey$___, na.rm = TRUE)\nround(share_help, 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nshare_help <- mean(survey$sought_help, na.rm = TRUE)\nround(share_help, 3)\n", "check": "\nif (!exists(\"share_help\") || abs(share_help - 179/564) > 1e-6) \"Take the mean of the sought_help column.\" else TRUE\n", "hint": "The column is called <code>sought_help<\/code>.", "win": "0.317: about 32% of students sought help. The mean of 0/1 data is a proportion."}, {"title": "Draw a random sample", "ask": "Let's do it right: pick 50 students completely at random.", "task": "<p><code>sample(nrow(survey), k)<\/code> picks k random row numbers. Draw 50 and compute their mean sleep. Run it a few times: the answer wobbles around the full-sample mean of 7.91.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nrows <- sample(nrow(survey), ___)\nmy_sample <- survey[rows, ]\nnrow(my_sample)\nmean(my_sample$sleep_hrs)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nrows <- sample(nrow(survey), 50)\nmy_sample <- survey[rows, ]\nnrow(my_sample)\nmean(my_sample$sleep_hrs)\n", "check": "\nif (!exists(\"my_sample\") || nrow(my_sample) != 50) \"my_sample should have 50 rows.\" else TRUE\n", "hint": "The blank is the number of students you want.", "win": "Run it again: each random sample gives a slightly different mean. That wobble is random error, not bias."}, {"title": "A biased \"sample\"", "ask": "What if only students with lots of family support answered?", "task": "<p>Keep only students with <code>family_support<\/code> of 4 or more, then compare their mean help-seeking intention with everyone's.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nsupported <- survey[survey$family_support >= ___, ]\nc(everyone = mean(survey$help_intent, na.rm = TRUE),\n  supported_only = mean(supported$help_intent, na.rm = TRUE))\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nsupported <- survey[survey$family_support >= 4, ]\nc(everyone = mean(survey$help_intent, na.rm = TRUE),\n  supported_only = mean(supported$help_intent, na.rm = TRUE))\n", "check": "\nif (!exists(\"supported\") || nrow(supported) == 0 || min(supported$family_support) < 4 || min(supported$family_support) >= 5) \"Keep students with family_support of 4 or more.\" else TRUE\n", "hint": "The cutoff is 4.", "win": "The supported students report stronger intentions. A survey that reached only them would overstate help-seeking for everyone."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/00d-cleaning.html"><span class="chev">‹</span><span><small>previous</small>0.4. Data cleaning and data quality</span></a><a class="right-next" href="../chapters/02-descriptives.html"><span><small>next</small>2. Descriptive statistics</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-from-an-idea-to-a-number">1.1 From an idea to a number</a></li><li><a href="#page-2-what-kind-of-variable-is-it">1.2 What kind of variable is it?</a></li><li><a href="#page-3-consistent-and-on-target">1.3 Consistent, and on target</a></li><li><a href="#page-4-samples-and-populations">1.4 Samples and populations</a></li><li><a href="#page-5-knobs-and-outcomes">1.5 Knobs and outcomes</a></li><li><a href="#page-6-fair-comparisons">1.6 Fair comparisons</a></li><li><a href="#page-7-threats-and-regression-to-the-mean">1.7 Threats, and regression to the mean</a></li><li><a href="#page-8-bias-vs-random-error-sampling-vs-assignment">1.8 Bias vs random error, sampling vs assignment</a></li><li><a href="#do-it-in-r">1.9 Do it in R</a></li><li><a href="#summary">1.10 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-meet-the-data">1.1 Meet the data</a></li><li><a href="#page-2-two-kinds-of-data-categories-and-numbers">1.2 Two kinds of data: categories and numbers</a></li><li><a href="#page-3-what-math-is-allowed">1.3 What math is allowed?</a></li><li><a href="#page-4-turning-an-idea-into-a-number">1.4 Turning an idea into a number</a></li><li><a href="#page-5-is-the-measure-any-good">1.5 Is the measure any good?</a></li><li><a href="#page-6-samples-and-populations">1.6 Samples and populations</a></li><li><a href="#page-7-causes-and-outcomes">1.7 Causes and outcomes</a></li><li><a href="#page-8-making-the-comparison-fair">1.8 Making the comparison fair</a></li><li><a href="#page-9-two-kinds-of-mistakes">1.9 Two kinds of mistakes</a></li><li><a href="#do-it-in-r">1.10 Do it in R</a></li><li><a href="#summary">1.11 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
+<script src="../assets/cast.js" defer></script>
 <script src="../assets/book.js" defer></script>
 </body></html>

@@ -125,3 +125,19 @@
   });
   window.addEventListener('resize', hide);
 })();
+
+/* Conversations: ::: {.say who="mateo"} -> face + name + speech bubble */
+document.addEventListener('DOMContentLoaded', function () {
+  var names = { rivera: 'Ms. Rivera', mateo: 'Mateo', linh: 'Linh', amara: 'Amara', santos: 'Principal Santos' };
+  document.querySelectorAll('.say').forEach(function (d) {
+    var who = d.getAttribute('data-who') || 'rivera';
+    d.classList.add('say-' + who);
+    var face = document.createElement('div'); face.className = 'say-face';
+    try { if (window.Cast && Cast.headIcon) face.innerHTML = Cast.headIcon({ who: who, mood: d.getAttribute('data-mood') || 'smile' }); } catch (e) {}
+    var bub = document.createElement('div'); bub.className = 'say-bub';
+    var nm = document.createElement('div'); nm.className = 'say-name'; nm.textContent = names[who] || who;
+    bub.appendChild(nm);
+    while (d.firstChild) bub.appendChild(d.firstChild);
+    d.appendChild(face); d.appendChild(bub);
+  });
+});

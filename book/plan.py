@@ -4,7 +4,7 @@ S = lambda o, *names: [('sec', o, x) for x in names]
 ALL = lambda o, n: [('pre', o)] + P(o, *range(1, n + 1)) + S(o, 'Do it in R', 'Cheat sheet', 'Reading the output', 'Summary')
 PLAN = {
  '00a': ALL('01', 7), '00b': ALL('03', 8), '00c': ALL('04', 8), '00d': ALL('07', 9),
- '01': [('pre', '02')] + P('02', 1, 2, 3, 7, 4, 5, 6, 8) + S('02', 'Do it in R', 'Cheat sheet', 'Reading the output', 'Summary'),
+ '01': [('pre', '02')] + [('new', f'c1-0{i}') for i in range(1, 10)] + S('02', 'Do it in R', 'Summary'),
  '02': [('pre', '05')] + P('05', 1, 2, 3, 4, 5, 6) + S('05', 'Do it in R', 'Reading the output', 'Summary'),
  '03': [('new', '03-intro'), ('new', 'distribution')] + P('05', 7) + P('08', 6, 7) + [('new', '03-summary')],
  '04': [('new', '04-intro'), ('new', 'g-anatomy'), ('new', 'g-geoms'), ('new', 'g-function'),

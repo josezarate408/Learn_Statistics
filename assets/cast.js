@@ -347,5 +347,5 @@
     return `<div class="s-story">${meta && meta.title ? `<p class="s-ep">${esc(meta.title)}</p>` : ''}${out}<p class="s-end">— End of Chapter ${esc((meta && meta.id) || '')} —</p></div>`;
   }
 
-  window.Cast = { people: P, panel, strip, owl: owlSVG, tip, portrait, page, mpanel, book, story };
+  window.Cast = { people: P, panel, strip, owl: owlSVG, tip, portrait, page, mpanel, book, story, headIcon };
 })();
