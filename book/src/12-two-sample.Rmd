@@ -1,38 +1,27 @@
 ```{r setup, include=FALSE}
 source("../book/src/_illus.R")
-both <- survey[!is.na(survey$mhl_post), ]
-ts1 <- t.test(survey$sleep_hrs, mu = 9)
-tp <- t.test(both$mhl_post, both$mhl_pre, paired = TRUE)
-ti <- t.test(help_intent ~ condition, data = survey)
-mi <- tapply(survey$help_intent, survey$condition, mean, na.rm = TRUE)
-cohens_d <- function(y, g) { ok <- !is.na(y); y <- y[ok]; g <- droplevels(factor(g[ok]))
-  m <- tapply(y, g, mean); s <- tapply(y, g, sd); n <- tapply(y, g, length); unname((m[2] - m[1]) / sqrt(sum((n - 1) * s^2) / (sum(n) - 2))) }
-dw <- cohens_d(survey$help_intent, survey$condition)
 ```
-Did CRMHL students end up more willing to seek help than control students? Did students know more after the program than before? Both compare **two means**: two groups of different people, or the same people measured twice. This chapter covers the t-tests for both designs, and how to show them honestly in graphs.
+```{r c12setup, include=FALSE}
+p3 <- function(x) sub("^(-?)0\\.", "\\1.", formatC(x, format = "f", digits = 3))
+crs <- na.omit(survey$stigma_post[survey$condition == "CRMHL"]); cos <- na.omit(survey$stigma_post[survey$condition == "control"])
+set.seed(147); a <- sample(crs, 20); b <- sample(cos, 20)
+ma <- mean(a); mb <- mean(b); sa <- sd(a); sb <- sd(b)
+sp2 <- (19 * sa^2 + 19 * sb^2) / 38; sdf <- sqrt(sp2 / 20 + sp2 / 20); tv <- (ma - mb) / sdf
+tc01 <- qt(0.995, 38); t90 <- qt(0.95, 38); dd <- (ma - mb) / sqrt(sp2); rpb <- tv^2 / (tv^2 + 38)
+pr <- na.omit(survey[survey$school_id == "S15", c("student_id", "stigma_pre", "stigma_post")])[1:12, ]
+m1 <- mean(pr$stigma_pre); m2 <- mean(pr$stigma_post); s1 <- sd(pr$stigma_pre); s2 <- sd(pr$stigma_post); r12 <- cor(pr$stigma_pre, pr$stigma_post)
+sD <- sqrt(s1^2 / 12 + s2^2 / 12 - 2 * r12 * (s1 / sqrt(12)) * (s2 / sqrt(12))); tD <- (m2 - m1) / sD
+tcD <- qt(0.975, 11); t90D <- qt(0.95, 11); dif <- pr$stigma_post - pr$stigma_pre
+sh <- survey[!is.na(survey$sought_help), ]
+k1 <- sum(sh$sought_help[sh$condition == "CRMHL"]); n1 <- sum(sh$condition == "CRMHL")
+k2 <- sum(sh$sought_help[sh$condition == "control"]); n2 <- sum(sh$condition == "control")
+P1 <- k1 / n1; P2 <- k2 / n2; Pe <- (k1 + k2) / (n1 + n2); Qe <- 1 - Pe
+sPP <- sqrt(Pe * Qe / n1 + Pe * Qe / n2); zPP <- (P1 - P2) / sPP; sCI <- sqrt(P1 * (1 - P1) / n1 + P2 * (1 - P2) / n2)
+```
+Most research questions compare **two** things: a program group with a control group, or the same students before and after. This chapter takes Chapter 11's logic and applies it to the **difference** between two samples. Two sample means can come from **independent** samples (different, unconnected people) or **correlated** samples (pairs of scores that belong together). There's a test for each, plus a test for the difference between two **proportions**.
 
 ::: {.qnote}
-**The whole chapter in one breath:** a t-test divides the **difference between two means** by its **standard error**. Different people → the **independent t-test** (use Welch's version). The same people twice → the **dependent (paired) t-test**, which works on each person's change. Report the difference, its confidence interval and **Cohen's d**.
-:::
-
-::: {.qprev}
-Chapter 11 compared one sample with a fixed number. Chapter 12 compares two samples with each other.
-:::
-
-::: {.qkey}
-| Word or symbol | In plain words |
-|---|---|
-| independent design (between groups) | different people in each group. |
-| repeated measures (within subjects) | the same people measured in every condition. |
-| independent t-test | compares two separate groups' means. |
-| Welch's t-test | the independent t-test without assuming equal spreads; R's default. |
-| dependent (paired) t-test | compares the same people's two scores, using each person's difference. |
-| standard error of the difference | how much a difference between two means would wobble by luck. |
-| Cohen's *d* | a difference in standard-deviation units: 0.2 small, 0.5 medium, 0.8 large. |
-:::
-
-::: {.qproblem}
-**Did the program make a difference?** We'll compare CRMHL with control students on willingness, and students' knowledge before and after the program.
+**The whole chapter in one breath:** we test H₀ that two populations have the same mean (or proportion). The test statistic is the **difference between the two samples** divided by its **standard error**. For independent samples, that's the **independent t-test**. For pairs, it's the **correlated (paired) t-test**, which is usually more powerful. Report how big the difference is with **Cohen's d** or **r²~pb~**, and give a confidence interval for the difference.
 :::
 
 ::: {.qstudy}
@@ -80,7 +69,244 @@ Each page title says which step it covers, and the pages in brackets above expla
 - **Paired t-test:** Compares two means from the same people (like before and after).
 :::
 
-## Page 1: Step 2 · Looking at the difference
+## Page 1: Idea · The logic of comparing two samples
+
+:::: {.qpage}
+::: {.qstep}
+To decide whether two populations differ, we start, as always, with hypotheses. Usually H₀ says the two population values are **equal**:
+
+- **H₀:** μ~1~ = μ~2~ (the two population means are the same)
+- **H~A~:** μ~1~ ≠ μ~2~
+
+Directional versions (H₀: μ~1~ ≥ μ~2~; H~A~: μ~1~ < μ~2~) work too, chosen before seeing the data.
+
+If we reject H₀, we say the two samples are **significantly different**. Remember what that means: the two samples probably come from populations with different means. It **doesn't** mean the difference is big or important. That's what effect sizes are for.
+:::
+
+::: {.qstep}
+**Why two-sample tests matter.** They're the basis of the **experiment**: one group gets a treatment (the **experimental condition**), the other doesn't (the **control condition**), and everything else is kept the same. If the groups differ at the end on the **dependent variable** (the outcome), the treatment probably caused it.
+
+You can also compare groups that weren't created by the researcher, like boys and girls. Those comparisons are **correlational**: a difference tells you the groups differ, not why. (Boys and girls differ in many ways besides gender.)
+:::
+
+::: {.qstep}
+**The basic idea.** Take a random sample from each population, compute the statistic (say, the mean) for each, and find the **difference**. That difference is itself a statistic, with its own **sampling distribution of differences**: imagine drawing pairs of samples over and over, and recording the difference each time. If H₀ is true, those differences pile up around 0. The sampling distribution tells us how likely our difference would be by chance alone. If it's very unlikely (less than α), we reject H₀.
+:::
+
+::: {.qnote}
+**Analogy:** two bakers each bake a batch of cookies, and you compare the average weights. Even with the same recipe, the batches won't weigh exactly the same. The question is whether the gap is bigger than the usual batch-to-batch wobble.
+:::
+::::
+
+<details class="check"><summary>If two samples are "significantly different," does that mean the difference is large?</summary><div>No. It means the difference is unlikely to be chance, so the populations probably differ. How big the difference is needs an effect size.</div></details>
+
+## Page 2: Step 1 · Two independent samples: the study
+
+:::: {.qpage}
+::: {.qstep}
+Samples are **independent** when the scores in one sample aren't linked to the scores in the other, which is what usually happens with random sampling.
+
+::: {.qstudy}
+**Did the program lower stigma?**
+
+A researcher randomly picks **20 CRMHL students** and **20 control students** and compares their stigma scores at the end of the year (1 to 5; higher means more stigma). She'll reject H₀ only with strong evidence, so she sets **α = .01**, and uses non-directional hypotheses:
+
+- **H₀:** μ~CRMHL~ = μ~control~
+- **H~A~:** μ~CRMHL~ ≠ μ~control~
+
+```{r c12_data}
+crmhl   <- na.omit(survey$stigma_post[survey$condition == "CRMHL"])     # all CRMHL stigma scores
+control <- na.omit(survey$stigma_post[survey$condition == "control"])   # all control stigma scores
+set.seed(147)                                       # makes the random picks repeatable
+a <- sample(crmhl, 20); b <- sample(control, 20)    # 20 random students from each
+a; b
+```
+:::
+:::
+
+::: {.qstep}
+**Assumptions of the independent t-test:**
+
+1. **The data are numerical.** ✓
+2. **The samples are random samples** from the two populations. ✓ (here, randomly drawn from our survey)
+3. **Both populations are normally distributed**, so the sampling distribution of differences is normal too. With samples of 20 or so, it's close to normal even if the populations aren't quite.
+4. **The two populations have the same variance** (σ²~1~ = σ²~2~), called **homogeneity of variance**.
+
+**What if the assumptions are off?** The t-test is **robust**: with fairly large samples (about 10 or more per group) of roughly equal size, small violations of assumptions 3 and 4 barely matter.
+:::
+
+::: {.qstep}
+**Describe first.**
+
+```{r c12_desc}
+round(c(mean_CRMHL = mean(a), mean_control = mean(b), sd_CRMHL = sd(a), sd_control = sd(b)), 3)
+```
+
+CRMHL students average `r f(ma, 3)`, control students `r f(mb, 3)`: a difference of **`r f(ma - mb, 3)`** points. The two SDs are similar (`r f(sa, 2)` and `r f(sb, 2)`), which suggests homogeneity of variance is reasonable.
+:::
+
+::: {.qnote}
+**Analogy:** two separate classrooms taking the same quiz. Nobody in one room is matched with anybody in the other; they're just two groups of strangers.
+:::
+::::
+
+## Page 3: Step 3 · The independent t-test by hand
+
+:::: {.qpage}
+::: {.qstep}
+**The sampling distribution of differences between means:**
+
+1. **Shape:** normal if the populations are normal, and close to normal with bigger samples.
+2. **Mean:** μ~X̄₁−X̄₂~ = μ~1~ − μ~2~. If H₀ (μ~1~ = μ~2~) is true, the mean is 0.
+3. **Standard deviation** (the **standard error of the difference**): σ~X̄₁−X̄₂~ = √(σ²~1~/n~1~ + σ²~2~/n~2~).
+
+As in Chapter 11, we don't know the population variances, so we estimate them. Gosset showed that if the assumptions hold, we can combine the two sample variances into one **pooled estimate**, s²~P~, a weighted average of the two:
+
+$$s_P^2 = \frac{(n_1 - 1)\hat{s}_1^2 + (n_2 - 1)\hat{s}_2^2}{(n_1 - 1) + (n_2 - 1)}$$
+
+Then the estimated standard error of the difference is
+
+$$s_{\bar{X}_1 - \bar{X}_2} = \sqrt{\frac{s_P^2}{n_1} + \frac{s_P^2}{n_2}}$$
+
+and the result follows a t distribution with **df = (n~1~ − 1) + (n~2~ − 1)**.
+:::
+
+::: {.qstep}
+**With our numbers:**
+
+$$s_P^2 = \frac{(19)(`r f(sa, 3)`^2) + (19)(`r f(sb, 3)`^2)}{19 + 19} = `r f(sp2, 4)`$$
+
+$$s_{\bar{X}_1 - \bar{X}_2} = \sqrt{\frac{`r f(sp2, 4)`}{20} + \frac{`r f(sp2, 4)`}{20}} = `r f(sdf, 4)`$$
+
+$$t = \frac{(\bar{X}_1 - \bar{X}_2) - 0}{s_{\bar{X}_1 - \bar{X}_2}} = \frac{`r f(ma - mb, 3)`}{`r f(sdf, 4)`} = `r f(tv)`$$
+
+```{r c12_crit}
+qt(0.995, df = 38)     # two-tailed cut-off for alpha = .01 (0.5% in each tail)
+```
+
+With df = 38 and α = .01, the cut-off is ±`r f(tc01, 3)`. Our t-test value, `r f(tv)`, goes past it, so we **reject H₀**: CRMHL students seem to have lower stigma than control students. A difference this big would happen less than 1% of the time if the populations had the same mean.
+:::
+
+::: {.qnote}
+**Analogy:** the pooled variance is like averaging two thermometers' readings, giving more weight to the one with more measurements behind it.
+:::
+::::
+
+<details class="check"><summary>Two groups have 15 and 18 students. What are the degrees of freedom for the independent t-test?</summary><div>(15 − 1) + (18 − 1) = 31.</div></details>
+
+## Page 4: Step 4 · How big is the difference?
+
+:::: {.qpage}
+::: {.qstep}
+**A confidence interval for the difference.** The point estimate of μ~1~ − μ~2~ is the difference between the sample means, `r f(ma - mb, 3)`. The interval is
+
+$$CI = (\bar{X}_1 - \bar{X}_2) \pm t \times s_{\bar{X}_1 - \bar{X}_2}$$
+
+For 90%, t = `qt(0.95, 38)` = `r f(t90, 3)`:
+
+90% CI = `r f(ma - mb, 3)` ± `r f(t90, 3)` × `r f(sdf, 4)` = `r f(ma - mb, 3)` ± `r f(t90 * sdf, 3)` = **`r f(ma - mb - t90 * sdf, 3)` to `r f(ma - mb + t90 * sdf, 3)`**
+
+The whole interval is below 0, so CRMHL's stigma is believably lower, by somewhere between about `r f(abs(ma - mb + t90 * sdf), 2)` and `r f(abs(ma - mb - t90 * sdf), 2)` points.
+:::
+
+::: {.qstep}
+**Cohen's d** puts the difference in standard-deviation units, using the pooled SD:
+
+$$d = \frac{\bar{X}_1 - \bar{X}_2}{s_P} = \frac{`r f(ma - mb, 3)`}{`r f(sqrt(sp2), 3)`} = `r f(dd)`$$
+
+The units (stigma points) cancel out, leaving a pure number. A d of about 0.2 is small, 0.5 medium and 0.8 large, so `r f(abs(dd))` is **large**: the groups' means are about `r round(abs(dd) * 100)`% of a standard deviation apart.
+:::
+
+::: {.qstep}
+**The point-biserial correlation squared**, r²~pb~ (from Chapter 5), is the share of the variation in scores that goes with group membership:
+
+$$r^2_{pb} = \frac{t^2}{t^2 + df} = \frac{`r f(tv)`^2}{`r f(tv)`^2 + 38} = `r p3(rpb)`$$
+
+About **`r round(rpb * 100)`%** of the differences in stigma scores go with being in CRMHL vs control: modest, but not trivial. (R doesn't print this for t-tests, so compute it by hand.)
+:::
+
+::: {.qnote}
+**Analogy:** the p-value says whether the gap is real; d and r²~pb~ say whether it's a crack or a canyon.
+:::
+::::
+
+## Page 5: Step 3 · The independent t-test in R
+
+:::: {.qpage}
+::: {.qstep}
+R needs one line. `var.equal = TRUE` gives the classic pooled test we did by hand:
+
+```{r c12_tt}
+t.test(a, b, var.equal = TRUE, conf.level = 0.90)    # Student's pooled t-test, with a 90% interval
+```
+
+Same t and same interval as by hand. Leave out `var.equal = TRUE` and R runs **Welch's t-test**, which doesn't assume equal variances and adjusts the df. It's R's default and a safe choice when the SDs or group sizes differ a lot. Here both give almost the same answer.
+:::
+
+::: {.qstep}
+**Checking the assumptions.** Two common checks:
+
+```{r c12_assume}
+shapiro.test(a); shapiro.test(b)          # normality of each group
+g <- data.frame(stigma = c(a, b), group = factor(rep(c("CRMHL", "control"), each = 20)))
+car::leveneTest(stigma ~ group, data = g, center = mean)    # equal variances
+```
+
+- **Shapiro-Wilk test:** H₀ says the population is normal. A small p (< .05) would signal a problem. Both p-values are large, so normality looks fine.
+- **Levene's test:** H₀ says the two variances are equal. Its p is large too, so homogeneity of variance looks fine.
+
+These are tests where you **hope not** to reject H₀.
+
+**Cohen's d** in R (`sd_pooled` is the pooled SD):
+
+```{r c12_d}
+sd_pooled <- sqrt((19 * sd(a)^2 + 19 * sd(b)^2) / 38)
+(mean(a) - mean(b)) / sd_pooled
+```
+:::
+
+::: {.qstep}
+**Writing it up (APA 7):**
+
+> CRMHL students (*M* = `r f(ma)`, *SD* = `r f(sa)`) reported lower stigma than control students (*M* = `r f(mb)`, *SD* = `r f(sb)`), *t*(38) = `r f(tv)`, *p* = `r p3(t.test(a, b, var.equal = TRUE)$p.value)`, *d* = `r f(dd)`, 90% CI for the difference [`r f(ma - mb - t90 * sdf)`, `r f(ma - mb + t90 * sdf)`]. Group accounted for about `r round(rpb * 100)`% of the variation in stigma (*r*²~pb~ = `r p3(rpb)`).
+:::
+::::
+
+## Page 6: Step 2 · Graphs for two groups
+
+:::: {.qpage}
+::: {.qstep}
+A **bar chart with error bars** shows each group's mean, with a bracket for the 90% confidence interval of each mean:
+
+```{r c12_bar, fig.height=3, fig.cap="Mean stigma for the two samples. Brackets show each mean's 90% confidence interval."}
+gs <- aggregate(stigma ~ group, data = g, function(x) c(m = mean(x), se = sd(x) / sqrt(length(x))))
+gs <- data.frame(group = gs$group, m = gs$stigma[, "m"], se = gs$stigma[, "se"])
+ggplot(gs, aes(group, m)) + geom_col(fill = c(blue, orange), width = 0.55) +
+  geom_errorbar(aes(ymin = m - qt(0.95, 19) * se, ymax = m + qt(0.95, 19) * se), width = 0.15) +
+  labs(x = NULL, y = "Mean stigma (1-5)")
+```
+
+A bar only shows the average, though. A **raincloud-style plot** shows everything: the shape of each group's scores (the "cloud"), a box plot, and each student as a dot (the "rain").
+
+```{r c12_rain, fig.height=3, fig.cap="Each dot is one student. The shapes show where scores pile up; the boxes show the median and middle 50%."}
+ggplot(g, aes(group, stigma, fill = group)) + geom_violin(alpha = 0.35, colour = NA) +
+  geom_boxplot(width = 0.15, outlier.shape = NA) + geom_jitter(width = 0.08, height = 0, size = 1.8, alpha = 0.7) +
+  scale_fill_manual(values = c(blue, orange), guide = "none") + coord_flip() + labs(x = NULL, y = "Stigma (1-5)")
+```
+
+The groups overlap a lot, even though their means differ significantly. That's typical, and it's why effect sizes matter.
+:::
+
+::: {.qnote}
+**Analogy:** the bar chart is a headline; the raincloud plot is the full article.
+:::
+::::
+
+::: {.qtip}
+**Tip:** R's `t.test()` uses Welch's version by default. That's a good thing: keep the default unless you have a strong reason not to.
+:::
+
+## Page 7: Step 1 · Correlated samples: pairs of scores
 
 ::: {.qwords}
 **New words on this page**
@@ -90,764 +316,263 @@ Each page title says which step it covers, and the pages in brackets above expla
 
 :::: {.qpage}
 ::: {.qstep}
-**Where we're going.** This chapter compares **two** groups or two time points: do CRMHL students differ from control students? Did students change from before to after the program?
+Two samples are **correlated** when each score in one sample is paired with a score in the other, and the paired scores tend to be similar. A test using correlated samples is usually **more powerful** than an independent t-test: it's more likely to detect a real difference. There are three common ways to get correlated samples:
 
-There are two ways to collect data for comparing two conditions:
-
-- **Independent design:** **different** people in each condition (CRMHL students vs control students).
-- **Repeated measures:** the **same** people in both conditions (each student's knowledge before **and** after).
-
-Think of it like testing two running shoes. You could give shoe A to one group of runners and shoe B to another (independent), or have every runner try both shoes (repeated measures). Trying both is fairer, because each runner is compared with themselves. This matters because the two designs need different t-tests, and different error bars.
-
+1. **Measure the same people twice**, under two conditions or at two times ("test-retest" or **repeated-measures** studies).
+2. **Match pairs** of people on something related to the outcome (like prior grades), then randomly assign one of each pair to each condition (a **matched-pairs** design).
+3. **Use naturally occurring pairs** who are alike, like identical twins, and put one of each pair in each condition.
 :::
 
 ::: {.qstep}
-A good first look at an independent design: each group's mean with **error bars** (95% confidence intervals).
+::: {.qstudy}
+**Before and after**
 
-```{r n12_eb, echo=FALSE, fig.height=2.8, fig.cap="Mean willingness to seek help in each condition, with 95% confidence intervals."}
-ggplot(survey, aes(condition, help_intent, colour = condition)) +
-  stat_summary(fun.data = mean_cl_normal, geom = "pointrange", size = 0.8, linewidth = 1.2) +
-  scale_colour_manual(values = c(control = grey, CRMHL = blue), guide = "none") +
-  labs(x = NULL, y = "Mean willingness (1–7)")
+At CRMHL school S15, a counselor compares 12 students' stigma scores at the **start** of the year (before the program) and at the **end** (after it). She wants to detect a change in either direction, with α = .05:
+
+- **H₀:** μ~before~ = μ~after~
+- **H~A~:** μ~before~ ≠ μ~after~
+
+```{r c12_pairs}
+pr <- na.omit(survey[survey$school_id == "S15", c("student_id", "stigma_pre", "stigma_post")])[1:12, ]
+pr        # each row is one student: before and after
+```
+:::
+
+**Assumptions:** numerical data ✓; random samples (these are the first 12 students at one school, not a random sample, so be cautious about generalizing) and normally distributed populations. With small samples like this, it's worth checking normality.
+
+```{r c12_pdesc}
+round(c(mean_before = mean(pr$stigma_pre), mean_after = mean(pr$stigma_post),
+        sd_before = sd(pr$stigma_pre), sd_after = sd(pr$stigma_post),
+        r = cor(pr$stigma_pre, pr$stigma_post)), 3)
 ```
 
-- **Reading the graph:** each dot is a group's mean willingness; the line through it is the 95% confidence interval, the range where the group's true mean probably lies.
-
-The CRMHL mean is higher, and the two intervals don't overlap.
-
-:::
-
-::: {.qstep}
-**Sampling distributions and the standard error, again.** If the program did nothing, the difference between two sample means would still bounce around zero by luck. The spread of those luck-differences is the **standard error of the difference**. It's the yardstick for "how big a difference does luck usually make?" If luck usually makes differences of about 0.2 points, a difference of 1 point stands out; a difference of 0.1 doesn't. This helps because every t-test is just **difference ÷ standard error of the difference**. The two designs only differ in how they measure that standard error.
-
-:::
-::: {.qnext}
-Two groups differ in this sample, but is it more than luck? Next: the logic of the t-test that answers that.
-:::
-::::
-
-<details class="check"><summary>Each student is tested with and without music. Independent or repeated-measures design?</summary><div>Repeated measures: the same students are in both conditions.</div></details>
-
-## Page 2: Idea · How a t-test works
-
-:::: {.qpage}
-::: {.qstep}
-**The rationale for the t-test**, in four steps:
-
-1. Two samples give two means; they'll differ a little even if the program did nothing.
-2. Work out how much they'd usually differ by luck: the **standard error of the difference**.
-3. Divide the real difference by it: **t = difference ÷ standard error**.
-4. Look up how often luck alone gives a t that big. A t of 1 means the difference is the size luck typically makes; a t of 5 means five times that. Then look it up (the t distribution, Chapter 9): the **p-value**.
-:::
-
-::: {.qstep}
-**The t-test as a general linear model.** Here's a surprise that will save you a lot of learning later. Code the groups as 0 (control) and 1 (CRMHL) and fit a regression (Chapter 6). R does the 0/1 coding itself when the predictor is a category:
-
-```{r n12_glm}
-round(coef(summary(lm(help_intent ~ condition, data = survey))), 3)
-```
-
-The intercept (`r f(coef(lm(help_intent ~ condition, data = survey))[1])`) is the control mean. The slope (`r f(coef(lm(help_intent ~ condition, data = survey))[2])`) is the **difference** between the means, and its t value (`r f(coef(summary(lm(help_intent ~ condition, data = survey)))[2, 3])`) is exactly the Student's t-test. Think of it like a Swiss Army knife: one tool that folds out into many. A **general linear model** is that tool, and the t-test is one of its blades. This helps because t-tests, ANOVA and regression are all the **same model** (outcome = model + error). Learn it once and every later chapter is a variation.
-
+Stigma went from `r f(m1)` to `r f(m2)`. Notice the correlation between before and after: r = `r f(r12)`. Students who started high tended to stay relatively high. That's what makes these samples correlated.
 :::
 
 ::: {.qnote}
-**Assumptions to check:** independence; roughly normal scores in each group (or a large sample); equal spreads (for Student's t only; Welch's t doesn't need it). How to check each one: [Chapter 10, Exploring assumptions](10-assumptions.html).
-:::
-::: {.qnext}
-A t-test is signal ÷ noise. Next: running one for two separate groups of students.
+**Analogy:** weighing yourself before and after a holiday. Comparing you with yourself removes everything that makes you different from other people, so even a small change shows up clearly.
 :::
 ::::
 
-<details class="check"><summary>In lm(outcome ~ group) with groups coded 0 and 1, what does the slope equal?</summary><div>The difference between the two groups' means.</div></details>
-
-## Page 3: Step 3 · The independent t-test
+## Page 8: Step 3 · The correlated t-test by hand
 
 :::: {.qpage}
 ::: {.qstep}
-Willingness to seek help (1–7) in each condition. Dots are students, the box shows the middle half, and the diamond is the mean:
+The sampling distribution of differences between correlated means has the same shape and mean as before (mean 0 if H₀ is true). The difference is in the **standard error**, which gets an extra piece:
 
-```{r o12_p4, echo=FALSE, fig.cap="Willingness to seek help in control and CRMHL schools."}
-ggplot(subset(survey, !is.na(help_intent)), aes(condition, help_intent, colour = condition)) +
-  geom_jitter(width = 0.2, height = 0.15, alpha = 0.25) + geom_boxplot(width = 0.3, fill = NA, outlier.shape = NA, colour = "#323232") +
-  stat_summary(fun = mean, geom = "point", shape = 18, size = 7, colour = orange) +
-  scale_colour_manual(values = c(grey, blue), guide = "none") +
-  lab(1.42, mi[1], f(mi[1]), orange, hjust = 0) + lab(2.42, mi[2], f(mi[2]), orange, hjust = 0) + scale_x_discrete(expand = expansion(add = c(0.5, 0.8))) + labs(x = NULL, y = "Would seek help (1–7)")
-```
-:::
+$$s_{\bar{X}_1 - \bar{X}_2} = \sqrt{\frac{\hat{s}_1^2}{n_1} + \frac{\hat{s}_2^2}{n_2} - 2r\,s_{\bar{X}_1}s_{\bar{X}_2}}$$
 
-::: {.qwhy}
-**Why an independent-samples (Welch) t-test here?**
+The new part, −2r × s~X̄₁~ × s~X̄₂~, **shrinks** the standard error in proportion to the correlation r between the pairs. That makes sense: when paired scores are similar, the two means tend to be similar too, so their difference wobbles less. A smaller standard error means a bigger t, and more power.
 
-- ✔ **Two separate groups** of students (CRMHL and control).
-- ✔ A **number** outcome (willingness 1–7).
-- ✔ **Welch's** version doesn't assume the groups have equal spreads, so it's the safe default.
-
+The df also changes: **df = n~pairs~ − 1**, because the two sets of scores aren't independent of each other.
 :::
 
 ::: {.qstep}
-CRMHL students are **`r f(mi[2] - mi[1])` points** more willing. Welch's t(`r f(ti$parameter)`) = `r f(abs(ti$statistic))`, p-value below .001, 95% confidence interval [`r f(-ti$conf.int[2])`, `r f(-ti$conf.int[1])`]. On the 1–7 scale, CRMHL students are about half a point more willing to seek help, and luck almost never makes a gap that big.
+**With our numbers** (after minus before; the direction doesn't matter for a two-tailed test):
 
-:::
+X̄~after~ − X̄~before~ = `r f(m2)` − `r f(m1)` = `r f(m2 - m1)`
 
-::: {.qformula}
-$$t = \frac{\bar{x}_1 - \bar{x}_2}{\sqrt{\dfrac{s_1^2}{n_1} + \dfrac{s_2^2}{n_2}}}$$
+$$s_{\bar{X}_1 - \bar{X}_2} = \sqrt{\frac{`r f(s1)`^2}{12} + \frac{`r f(s2)`^2}{12} - 2(`r f(r12)`)\left(\frac{`r f(s1)`}{\sqrt{12}}\right)\left(\frac{`r f(s2)`}{\sqrt{12}}\right)} = `r f(sD, 3)`$$
 
-| Symbol | Means | Here |
-|---|---|---|
-| $\bar{x}_1, \bar{x}_2$ | the two group means (control, CRMHL) | `r f(mi[1])`, `r f(mi[2])` |
-| $s_1, s_2$ | each group's SD | `r paste(f(tapply(survey$help_intent, survey$condition, sd, na.rm = TRUE)), collapse = ", ")` |
-| $n_1, n_2$ | each group's size | `r paste(tapply(!is.na(survey$help_intent), survey$condition, sum), collapse = ", ")` |
-| bottom part | the standard error of the gap (Welch: each group keeps its own SD) | `r f(abs(diff(mi)) / abs(ti$statistic), 3)` |
+$$t = \frac{`r f(m2 - m1, 3)` - 0}{`r f(sD, 3)`} = `r f(tD)`$$
 
-**Does R calculate this for you?** Yes: `t.test(help_intent ~ condition, data = survey)` calculates all of it, including the standard error under the fraction.
-:::
+With df = 12 − 1 = 11, the two-tailed cut-off for α = .05 is `qt(0.975, 11)` = ±`r f(tcD, 3)`. Our t goes past it, so we **reject H₀**: stigma dropped from the start to the end of the year.
 
-::: {.qread}
-[Welch Two Sample t-test: t = `r f(ti$statistic)`, df = `r f(ti$parameter)`, p-value = `r rp(ti$p.value)`, 95% CI `r f(ti$conf.int[1])` to `r f(ti$conf.int[2])`, means `r f(mi[1])` (control) and `r f(mi[2])` (CRMHL)]{.rsays}
+**A confidence interval** uses the same formula as before: 90% CI = `r f(m2 - m1, 3)` ± `r f(t90D, 3)` × `r f(sD, 3)` = **`r f(m2 - m1 - t90D * sD)` to `r f(m2 - m1 + t90D * sD)`**.
 
-| R says | In plain English |
-|---|---|
-| means | CRMHL students rated their willingness `r f(mi[2] - mi[1])` points higher on the 1–7 scale. |
-| t = `r f(ti$statistic)` | **t (the t-test value):** Minus only because R did control − CRMHL. The gap is `r f(abs(ti$statistic), 1)` times its standard error. |
-| 95% CI `r f(ti$conf.int[1])` to `r f(ti$conf.int[2])` | **95% CI (confidence interval):** Control minus CRMHL is believably that range: CRMHL is `r f(-ti$conf.int[2])` to `r f(-ti$conf.int[1])` points higher. |
-| p-value | **p-value:** A gap this big would almost never happen if the program made no difference. |
-
-**In APA 7:**
-
-> Students in CRMHL schools reported more willingness to seek help (*M* = `r f(mi[2])`) than students in control schools (*M* = `r f(mi[1])`), Welch's *t*(`r f(ti$parameter)`) = `r f(abs(ti$statistic))`, *p* `r pv(ti$p.value)`, *d* = `r f(dw)`, 95% CI for the difference [`r f(-ti$conf.int[2])`, `r f(-ti$conf.int[1])`].
-:::
-
-<!--THREE-->
-::: {.qthree}
-**📖 One finding, three steps:** are CRMHL students more willing to seek help?
-
-[Step 1 · What R gives you first: the t-test value]{.qthree-s}
-
-R says t (the t-test value) = **`r f(ti$statistic)`**. The gap in willingness is about `r round(abs(ti$statistic))` times bigger than the gap luck usually creates. (The minus sign just means R subtracted CRMHL from control.) The problem is that it's not in any unit you care about.
-
-[Step 2 · Translate to the p-value]{.qthree-s}
-
-p-value **`r pv(ti$p.value)`**. A gap this big would almost never happen by luck if the program did nothing. This helps because it answers "real or luck?" Here: real.
-
-[Step 3 · Translate to the size of the gap]{.qthree-s}
-
-Control averaged **`r f(mi["control"])`**, CRMHL **`r f(mi["CRMHL"])`** on the 1–7 scale, Cohen's d = `r f(dw)`. CRMHL students were about `r f(mi["CRMHL"] - mi["control"], 1)` points more willing to seek help, a small-to-medium effect. This helps because points on the real scale are what people can picture.
-
-:::
-<!--/THREE-->
-
-
-
-::: {.qstep}
-
-Be careful, though: R printed t (the t-test value) = `r f(ti$statistic)` with a **minus** sign. That's only because it subtracted control − CRMHL (control is listed first). Say the direction in words.
-
+Keep the limits in mind: with no control group, we can't tell whether the program caused the drop. Stigma might drop over a school year anyway.
 :::
 
 ::: {.qnote}
-**Use Welch's version** (R's default). It doesn't assume the two groups have equal spreads, and it's almost never worse than the older Student's version.
-:::
-
-
-
-::: {.qback}
-CRMHL students were `r f(mi[2] - mi[1])` points more willing to seek help than control students.
-:::
-
-::: {.qnext}
-R did the work. Next: what's inside the t-test value, piece by piece.
+**Analogy:** if two runners always finish close together, a gap between them on race day is easier to notice than a gap between two runners picked at random.
 :::
 ::::
 
-<details class="check"><summary>R lists control first and prints t (the t-test value) = −5.45. Which group has the higher mean?</summary><div>CRMHL: control − CRMHL is negative, so CRMHL is higher.</div></details>
+<details class="check"><summary>Why does a correlated t-test have a smaller standard error than an independent one?</summary><div>Because the −2r part subtracts from it: when paired scores are similar, the difference between their means wobbles less.</div></details>
 
-## Page 4: Idea · The independent t-test formula
+## Page 9: Step 3 · The correlated t-test in R
+
+::: {.qwords}
+**New words on this page**
+
+- **Non-parametric test:** A test that works with ranks instead of raw scores, so it doesn't need normal data.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
-The top of the equation is the **signal**: the difference between the two means. The bottom is the **noise**: the standard error of that difference, built from each group's spread and size.
+In R, add `paired = TRUE`. The two vectors must be in the same order, so each row is one pair:
 
-- **Bigger difference** → bigger t.
-- **More spread** within groups → bigger noise → smaller t.
-- **More people** → smaller noise → bigger t.
+```{r c12_ptt}
+t.test(pr$stigma_post, pr$stigma_pre, paired = TRUE, conf.level = 0.90)
+```
 
-Think of it like hearing a friend across a room. The difference is their voice (signal); the chatter around you is the noise. A louder voice or a quieter room makes them easier to hear.
+R works with each student's **difference score** (after − before). The "mean difference" is `r f(mean(dif), 3)`, the same as the difference between the means. In fact, the paired t-test is just a one-sample t-test (Chapter 11) on the difference scores, against 0. Its normality check is about those differences:
+
+```{r c12_pdif}
+dif <- pr$stigma_post - pr$stigma_pre       # each student's change
+dif
+shapiro.test(dif)                           # are the changes roughly normal?
+mean(dif) / sd(dif)                         # Cohen's d for pairs
+```
+:::
+
+::: {.qstep}
+**If normality is doubtful**, use the non-parametric **Wilcoxon signed-rank test**, which doesn't assume a particular shape. It ranks the differences by size (ignoring sign), then compares the total of the positive ranks with the total of the negative ones.
+
+```{r c12_wil, warning=FALSE}
+wilcox.test(pr$stigma_post, pr$stigma_pre, paired = TRUE, exact = FALSE)
+```
+
+(`exact = FALSE` tells R to use an approximation, because some students have the same change or no change at all, and the exact method can't handle ties.) If both tests agree, the result isn't an artifact of the assumptions.
+
+**Effect sizes for pairs:**
+
+- **Cohen's d** = mean difference ÷ SD of the differences = `r f(mean(dif) / sd(dif))`: the average change is about `r round(abs(mean(dif) / sd(dif)) * 100)`% of a standard deviation of the changes.
+- **r²~pb~** = t² ÷ (t² + df) = `r f(tD)`² ÷ (`r f(tD)`² + 11) = `r p3(tD^2 / (tD^2 + 11))`: time accounts for about `r round(tD^2 / (tD^2 + 11) * 100)`% of the variation.
 
 :::
 
 ::: {.qstep}
-**Two versions of the noise:**
+**A graph for pairs** connects each student's two scores, so you see every person's change:
 
-- **Student's t-test** ("Student" was the pen name of William Gosset, who invented it while testing beer at the Guinness brewery) pools the two groups' variances into one, so it **assumes equal spreads**. df = n~1~ + n~2~ − 2.
-- **Welch's t-test** keeps each group's variance separate (the formula below) and adjusts the df. It's accurate whether or not the spreads are equal, which is why it's R's default.
-
-```{r n12_two}
-t.test(help_intent ~ condition, data = survey)                    # Welch (default)
-t.test(help_intent ~ condition, data = survey, var.equal = TRUE)  # Student
+```{r c12_pplot, fig.height=3, fig.cap="Each line is one student, from the start to the end of the year."}
+long <- data.frame(id = rep(pr$student_id, 2), time = rep(c("Start", "End"), each = 12), stigma = c(pr$stigma_pre, pr$stigma_post))
+long$time <- factor(long$time, c("Start", "End"))
+ggplot(long, aes(time, stigma, group = id)) + geom_line(colour = "grey60") + geom_point(colour = blue, size = 2.2) + labs(x = NULL, y = "Stigma (1-5)")
 ```
 
-In the code, `help_intent ~ condition` compares willingness between the conditions. `var.equal = TRUE` switches to Student's version. Everything after `#` is a comment. Here the two versions agree (t = `r f(t.test(help_intent ~ condition, data = survey)$statistic)` vs `r f(t.test(help_intent ~ condition, data = survey, var.equal = TRUE)$statistic)`), because the spreads are similar. When they're not, Welch is the one to trust.
-
+Most lines slope down, but a few go up: the average hides individual differences.
 :::
 
-::: {.qformula}
-$$t_{\text{Welch}} = \frac{\bar{x}_1 - \bar{x}_2}{\sqrt{\dfrac{s_1^2}{n_1} + \dfrac{s_2^2}{n_2}}}$$
+::: {.qstep}
+**Writing it up (APA 7):**
 
-$$t_{\text{Student}} = \frac{\bar{x}_1 - \bar{x}_2}{\sqrt{s_p^2\left(\dfrac{1}{n_1} + \dfrac{1}{n_2}\right)}}$$
-
-| Symbol | Means | Here |
-|---|---|---|
-| $\bar{x}_1, \bar{x}_2$ | the two group means | `r f(mi["control"])` and `r f(mi["CRMHL"])` |
-| $s_1^2, s_2^2$ | each group's variance | |
-| $n_1, n_2$ | each group's size | |
-| $s_p^2$ | the pooled variance: both groups' variances averaged, weighted by size | |
-
-**Reading the Welch formula in words:** the difference between the means, divided by the square root of (group 1's variance ÷ its size + group 2's variance ÷ its size).
-
-**Does R calculate this for you?** Yes: `t.test(help_intent ~ condition, data = survey)` uses Welch's version by default.
-:::
-::: {.qnext}
-You've seen what's inside the formula. Next: putting it to work by hand, step by step, with six students per group.
+> At school S15, students' stigma decreased from the start (*M* = `r f(m1)`, *SD* = `r f(s1)`) to the end of the year (*M* = `r f(m2)`, *SD* = `r f(s2)`), *t*(11) = `r f(tD)`, *p* = `r p3(t.test(pr$stigma_post, pr$stigma_pre, paired = TRUE)$p.value)`, *d* = `r f(mean(dif) / sd(dif))`, 90% CI [`r f(m2 - m1 - t90D * sD)`, `r f(m2 - m1 + t90D * sD)`]. A Wilcoxon signed-rank test gave the same conclusion.
 :::
 ::::
 
-<details class="check"><summary>Why can Welch's t-test be used even when the groups' spreads are equal?</summary><div>Because it gives almost the same answer as Student's t-test then, and stays accurate when the spreads differ.</div></details>
-
-## Page 5: Idea · The independent t-test by hand
-
-```{r s12i_data, include=FALSE}
-c12 <- c(3, 4, 4, 5, 3, 5); t12 <- c(5, 6, 4, 6, 5, 6)
-se12 <- sqrt(var(c12) / 6 + var(t12) / 6); ti12 <- (mean(t12) - mean(c12)) / se12
-tw12 <- t.test(t12, c12)
-```
+## Page 10: Step 3 · Two proportions
 
 :::: {.qpage}
 ::: {.qstep}
-**When to use it.** When you compare the averages of **two separate groups of people** (no one is in both) on a numeric variable, you use the independent t-test. For example: are CRMHL students more willing to seek help than control students?
+We can also compare the **proportions** of two independent samples with the **large-sample test of the difference between proportions**.
 
-**What's being tested.** H~0~: μ~1~ = μ~2~, the two population averages are equal (the program makes no difference). The alternative: μ~1~ ≠ μ~2~.
+::: {.qstudy}
+**Who reached out?**
 
-**The formula** (Welch's version, R's default):
+Did CRMHL students seek help more often than control students? Of `r n1` CRMHL students, `r k1` sought help (P~1~ = `r p3(P1)`); of `r n2` control students, `r k2` did (P~2~ = `r p3(P2)`).
 
-$$t = \frac{\bar{x}_1 - \bar{x}_2}{\sqrt{\dfrac{s_1^2}{n_1} + \dfrac{s_2^2}{n_2}}}$$
+- **H₀:** p~CRMHL~ = p~control~
+- **H~A~:** p~CRMHL~ ≠ p~control~, with α = .05
 
-where $\bar{x}_1$ and $\bar{x}_2$ are the two group averages, $s_1^2$ and $s_2^2$ are their variances (standard deviations squared), and *n*~1~ and *n*~2~ are the group sizes.
+:::
 
-**Why a t-test again?** Same reason as in Chapter 11: we only have **samples** of CRMHL and control students, so each group's spread (*s*~1~ and *s*~2~) is an estimate of the true spread in the population. The t distribution builds in a little extra caution for those estimates.
-
+**Assumptions:** the data are categorical (yes/no) ✓; the samples are independent random samples (these students aren't a random sample of all students, so generalize carefully); and the samples are big enough: n × P and n × Q above 10 for both groups (`r k1`, `r n1 - k1`, `r k2`, `r n2 - k2` ✓).
 :::
 
 ::: {.qstep}
-**How to calculate it, step by step:**
+**By hand.** H₀ says the two population proportions are equal but doesn't say what they are, so we estimate the shared value by **pooling** both samples:
 
-1. **Calculate each group's average.**
-2. **Find the difference** between the two averages.
-3. **Calculate each group's variance**, and divide each by its group size.
-4. **Add those two numbers and take the square root.** That's the standard error of the difference.
-5. **Divide step 2 by step 4.** That's the **t-test value**.
-6. **Look up the p-value** (R works out the degrees of freedom and does this for you).
+$$p_{est} = \frac{n_1P_1 + n_2P_2}{n_1 + n_2} = \frac{`r k1` + `r k2`}{`r n1` + `r n2`} = `r p3(Pe)`, \quad q_{est} = 1 - p_{est} = `r p3(Qe)`$$
+
+$$s_{P_1 - P_2} = \sqrt{\frac{p_{est}\,q_{est}}{n_1} + \frac{p_{est}\,q_{est}}{n_2}} = `r p3(sPP)`$$
+
+$$z = \frac{P_1 - P_2}{s_{P_1 - P_2}} = \frac{`r p3(P1)` - `r p3(P2)`}{`r p3(sPP)`} = `r f(zPP)`$$
+
+z = `r f(zPP)` is beyond ±1.96, so we **reject H₀**: CRMHL students sought help more often.
 :::
 
 ::: {.qstep}
-**A worked example.** Six control students and six CRMHL students rate their willingness to seek help (1–7):
+**A confidence interval** for p~1~ − p~2~ uses each sample's own proportion (no pooling, since we're no longer assuming they're equal):
 
-| | Scores | Average | Variance |
-|---|---|---|---|
-| Control | `r paste(c12, collapse = ", ")` | `r f(mean(c12))` | `r f(var(c12))` |
-| CRMHL | `r paste(t12, collapse = ", ")` | `r f(mean(t12))` | `r f(var(t12))` |
+$$s_{P_1 - P_2} = \sqrt{\frac{P_1Q_1}{n_1} + \frac{P_2Q_2}{n_2}} = `r p3(sCI)`$$
 
-1. **Averages:** `r f(mean(c12))` (control) and `r f(mean(t12))` (CRMHL).
-2. **Difference:** `r f(mean(t12))` − `r f(mean(c12))` = **`r f(mean(t12) - mean(c12))`**.
-3. **Variance ÷ size:** `r f(var(c12))` ÷ 6 = `r f(var(c12)/6, 3)` and `r f(var(t12))` ÷ 6 = `r f(var(t12)/6, 3)`.
-4. **Standard error:** √(`r f(var(c12)/6, 3)` + `r f(var(t12)/6, 3)`) = **`r f(se12, 3)`**.
-5. **t-test value:** `r f(mean(t12) - mean(c12))` ÷ `r f(se12, 3)` = **`r f(ti12)`**.
-6. **p-value** `r pv(tw12$p.value)`, with about `r f(tw12$parameter, 1)` degrees of freedom.
+90% CI = `r p3(P1 - P2)` ± 1.65 × `r p3(sCI)` = **`r p3(P1 - P2 - 1.645 * sCI)` to `r p3(P1 - P2 + 1.645 * sCI)`**: CRMHL's help-seeking rate is believably about `r round((P1 - P2 - 1.645 * sCI) * 100)` to `r round((P1 - P2 + 1.645 * sCI) * 100)` percentage points higher.
 
-**What it means:** the CRMHL students average `r f(mean(t12) - mean(c12))` points higher, about `r f(ti12, 1)` standard errors: more than luck usually produces, even with only six students per group.
-:::
+**In R:**
 
-::: {.qstep}
-**Does R calculate this for you? Yes.** In real work you skip all the steps above: one line of R does every one of them. We worked through them by hand once so you know what R is doing. Here is that line, and it gives the same answer. 
-
-```{r s12i_r}
-t.test(c(5, 6, 4, 6, 5, 6), c(3, 4, 4, 5, 3, 5))
-```
-:::
-::: {.qnext}
-The difference is real. Next: how **big** is it? Cohen's d answers in standard-deviation units.
-:::
-::::
-
-<details class="check"><summary>Which part of the calculation gets smaller when you add more students to each group?</summary><div>The standard error (step 4), because each variance is divided by a bigger group size. A smaller standard error makes the t-test value bigger.</div></details>
-
-## Page 6: Step 4 · How big? Cohen's d
-
-:::: {.qpage}
-::: {.qstep}
-A p-value says **whether** there's a difference. **Cohen's d** says **how big**: the difference measured in standard deviations.
-
-```{r o12_p5, echo=FALSE, fig.height=2.9, fig.cap="Cohen's d: the gap between the groups in standard-deviation units."}
-x <- seq(-3.5, 4, 0.02)
-ggplot() + geom_area(aes(x, dnorm(x)), fill = grey, alpha = 0.35) + geom_area(aes(x, dnorm(x, dw)), fill = blue, alpha = 0.3) +
-  geom_line(aes(x, dnorm(x)), colour = grey, linewidth = 1) + geom_line(aes(x, dnorm(x, dw)), colour = blue, linewidth = 1) +
-  annotate("segment", x = 0, xend = dw, y = 0.43, yend = 0.43, arrow = arrow(ends = "both", length = unit(.07, "in")), colour = orange, linewidth = 1) +
-  lab(dw / 2, 0.47, paste0("d = ", f(dw)), orange) + lab(-2.1, 0.22, "control", "#7a8794") + lab(2.6, 0.22, "CRMHL", blue) +
-  labs(x = "Willingness (SD units)", y = NULL) + theme(axis.text.y = element_blank())
+```{r c12_prop}
+prop.test(c(110, 69), n = c(283, 281), correct = FALSE, conf.level = 0.90)
 ```
 
-:::
-
-::: {.qstep}
-For willingness, d = **`r f(dw)`**. The groups' averages are about half a standard deviation apart, a small-to-medium difference (rough guide: 0.2 small, 0.5 medium, 0.8 large).
-
-- **Why context helps:** in school prevention research, 0.2 to 0.3 is typical, so this is a solid effect for a program like this.
-
-:::
-
-::: {.qformula}
-$$d = \frac{\bar{x}_2 - \bar{x}_1}{s_{\text{pooled}}}$$
-
-| Symbol | Means | Here |
-|---|---|---|
-| $d$ | Cohen's *d*: the gap in SD units | `r f(dw)` |
-| $\bar{x}_2 - \bar{x}_1$ | the difference between the group means | `r f(mi[2] - mi[1])` |
-| $s_{\text{pooled}}$ | the two groups' SDs averaged | `r f((mi[2] - mi[1]) / dw)` |
-
-**In plain English:** The gap between two averages, measured in standard deviations. d = 0.5 means the groups sit half a standard deviation apart.
-
-**Does R calculate this for you?** Not in base R, but `cohen.d()` from the **effsize** package gives d and its confidence interval in one line.
-:::
-
-::: {.qstep}
-
-Be careful, though: the curves **overlap** a lot. Plenty of control students are more willing than plenty of CRMHL students. A difference in averages isn't a difference in every person.
-
-:::
-
-
-
-::: {.qback}
-That willingness gap is Cohen's *d* = `r f(dw)`: small-to-medium.
-:::
-
-::: {.qnext}
-So far the two groups were different people. Next: the same people measured twice, which needs a different t-test.
-:::
-::::
-
-<details class="check"><summary>Group A averages 7.6, group B 5.8, pooled SD 1.0. What's Cohen's d?</summary><div>(7.6 − 5.8) ÷ 1.0 = 1.8, a very large difference.</div></details>
-
-## Page 7: Step 3 · The paired t-test
-
-:::: {.qpage}
-::: {.qstep}
-Each line is one student's knowledge score **before** and **after** the program (40 students shown):
-
-```{r o12_p3, echo=FALSE, fig.cap="Knowledge scores for the same students before and after the program."}
-set.seed(3); s40 <- both[sample(nrow(both), 40), ]
-d40 <- data.frame(id = rep(1:40, 2), time = factor(rep(c("Before", "After"), each = 40), levels = c("Before", "After")), score = c(s40$mhl_pre, s40$mhl_post))
-ggplot(d40, aes(time, score, group = id)) + geom_line(alpha = 0.4, colour = blue) + geom_point(colour = blue, alpha = 0.6) +
-  stat_summary(aes(group = 1), fun = mean, geom = "line", colour = orange, linewidth = 2) + stat_summary(aes(group = 1), fun = mean, geom = "point", colour = orange, size = 4) +
-  lab(2.12, mean(both$mhl_post) + 1.2, "average", orange, hjust = 0) + scale_x_discrete(expand = expansion(add = c(0.3, 0.55))) + labs(x = NULL, y = "Knowledge (0–20)")
-```
-:::
-
-::: {.qwhy}
-**Why a paired t-test here?**
-
-- ✔ The **same students** were measured **twice** (before and after).
-- ✔ Their two scores are linked, so we analyze each student's **change**.
-
-**Why not the independent t-test?** It would treat before and after as different people, wasting the pairing and adding noise.
-:::
-
-::: {.qstep}
-Because it's the **same** students, compare each student with **themselves**: work out each one's change, then test whether the average change is 0. Each student is their own comparison. This helps because differences between students (some just know more) drop out, so the test is more sensitive. Like weighing yourself before and after a vacation: what matters is **your** change.
-
-:::
-
-::: {.qstep}
-Knowledge rose by **`r f(tp$estimate, 2)` questions** on average, 95% confidence interval [`r f(tp$conf.int[1])`, `r f(tp$conf.int[2])`], t(`r tp$parameter`) = `r f(tp$statistic, 1)`, p-value below .001. Students answered about `r f(tp$estimate, 1)` more questions correctly after the program, and the interval stays well above 0.
-
-:::
-
-::: {.qformula}
-$$t = \frac{\bar{d}}{s_d / \sqrt{n}}$$
-
-$$d_i = \text{after}_i - \text{before}_i$$
-
-| Symbol | Means | Here |
-|---|---|---|
-| $d_i$ | one student's change score | after − before |
-| $\bar{d}$ | "d-bar": the average change | `r f(tp$estimate)` questions |
-| $s_d$ | the SD of the changes | `r f(sd(both$mhl_post - both$mhl_pre))` |
-| $n$ | number of students with both scores | `r nrow(both)` |
-
-**Does R calculate this for you?** Yes: `t.test(after, before, paired = TRUE)` works out each student's change and does the rest.
-:::
-
-::: {.qread}
-[Paired t-test: t = `r f(tp$statistic)`, df = `r tp$parameter`, p-value = `r rp(tp$p.value)`, 95% CI `r f(tp$conf.int[1])` to `r f(tp$conf.int[2])`, mean difference = `r f(tp$estimate)`]{.rsays}
-
-| R says | In plain English |
-|---|---|
-| mean difference = `r f(tp$estimate)` | On average, students answered about `r f(tp$estimate, 1)` more questions correctly after the program. |
-| t = `r f(tp$statistic)` | **t (the t-test value):** That gain is `r round(tp$statistic)` times bigger than its standard error. Positive = after is higher. |
-| 95% CI | **95% CI (confidence interval):** The true average gain is believably `r f(tp$conf.int[1])` to `r f(tp$conf.int[2])` questions. |
-
-**In APA 7:**
-
-> Mental health knowledge increased from before (*M* = `r f(mean(both$mhl_pre))`) to after the program (*M* = `r f(mean(both$mhl_post))`), *t*(`r tp$parameter`) = `r f(tp$statistic)`, *p* `r pv(tp$p.value)`, mean change = `r f(tp$estimate)`, 95% CI [`r f(tp$conf.int[1])`, `r f(tp$conf.int[2])`].
+R reports `X-squared`, which is z² (`r f(zPP)`² = `r f(zPP^2)`), and the same interval.
 :::
 
 ::: {.qnote}
-**Why pairing is powerful:** big differences **between** students (some just know more) cancel out, leaving only the change. Less noise, clearer signal.
-:::
-
-
-
-::: {.qback}
-Knowledge rose about `r f(tp$estimate, 1)` questions from before to after the program.
-:::
-
-::: {.qnext}
-Paired data need special care in graphs too. Next: why ordinary error bars mislead for repeated measures.
+**Analogy:** pooling for the test is like assuming two coins are identical and flipping both to learn about "the" coin. For the interval, we treat them as two different coins and measure each one separately.
 :::
 ::::
 
-<details class="check"><summary>Why would an independent-samples t-test be wrong for before/after scores from the same students?</summary><div>The two sets of scores aren't independent: they come from the same people. The paired test uses each student's own change.</div></details>
+## Page 11: Practice problems
 
-::: {.qtip}
-**Tip:** R's `t.test()` uses Welch's version by default. That's a good thing: keep the default unless you have a strong reason not to.
-:::
+**1. Fill in the blanks.** Tap each one to check.
 
-## Page 8: Step 2 · Error bars when the same students are measured twice
+<details class="check"><summary>a. Two samples are \_\_\_\_\_ when the scores in one aren't linked to the scores in the other.</summary><div>independent</div></details>
 
-:::: {.qpage}
-::: {.qstep}
-Knowledge before and after the program, for the **same** `r nrow(both)` students, drawn with ordinary error bars:
+<details class="check"><summary>b. The assumption that two populations have the same variance is called \_\_\_\_\_.</summary><div>homogeneity of variance</div></details>
 
-```{r n12_raw, echo=FALSE, fig.height=2.6, fig.cap="Knowledge before and after the program, with ordinary error bars."}
-kk <- data.frame(time = factor(rep(c("Before", "After"), each = nrow(both)), c("Before", "After")), score = c(both$mhl_pre, both$mhl_post))
-ggplot(kk, aes(time, score)) + stat_summary(fun.data = mean_cl_normal, geom = "pointrange", colour = orange, size = 0.8, linewidth = 1.2) +
-  labs(x = NULL, y = "Mean knowledge score", title = "Ordinary error bars")
+<details class="check"><summary>c. For an independent t-test with groups of 12 and 16, df = \_\_\_\_\_.</summary><div>(12 − 1) + (16 − 1) = 26</div></details>
+
+<details class="check"><summary>d. For a correlated t-test with 15 pairs, df = \_\_\_\_\_.</summary><div>15 − 1 = 14</div></details>
+
+<details class="check"><summary>e. A correlated t-test is usually more \_\_\_\_\_ than an independent one, because \_\_\_\_\_.</summary><div>powerful; the correlation between pairs makes the standard error smaller</div></details>
+
+<details class="check"><summary>f. Cohen's d of 0.5 means the means are about \_\_\_\_\_ apart.</summary><div>half a standard deviation</div></details>
+
+<details class="check"><summary>g. A comparison of boys and girls is \_\_\_\_\_, not experimental, so a difference doesn't show \_\_\_\_\_.</summary><div>correlational; what caused it</div></details>
+
+**2. Mental health knowledge.** Compare CRMHL and control students' end-of-year knowledge (`mhl_post`) with 25 random students per group: `set.seed(8)`, then `sample()` 25 from each group's non-missing `mhl_post` scores. Run the pooled t-test (α = .05, two-tailed), and give Cohen's d.
+
+<details class="check"><summary>Answer</summary><div>
+
+```{r c12_ex2, echo=FALSE}
+mc <- na.omit(survey$mhl_post[survey$condition == "CRMHL"]); mk <- na.omit(survey$mhl_post[survey$condition == "control"])
+set.seed(8); xa <- sample(mc, 25); xb <- sample(mk, 25); t2 <- t.test(xa, xb, var.equal = TRUE)
+d2 <- (mean(xa) - mean(xb)) / sqrt((24 * var(xa) + 24 * var(xb)) / 48)
 ```
 
-Think of it like judging whether a diet worked by comparing the average weight of a room before and after. People's weights differ hugely from each other, so the room's average looks fuzzy. But if you compare each person with their own earlier weight, a small loss shows up clearly. The problem is that these error bars include the big differences **between** students (some just know more than others). But a repeated-measures test removes those, because each student is compared with themselves. So the bars look far more uncertain than the test really is.
+CRMHL: *M* = `r f(mean(xa))`; control: *M* = `r f(mean(xb))`. `t.test(xa, xb, var.equal = TRUE)` gives *t*(48) = `r f(t2$statistic)`, *p* = `r p3(t2$p.value)`: `r ifelse(t2$p.value < .05, "reject H₀", "don't reject H₀")`. Cohen's *d* = `r f(d2)`.
 
-:::
+</div></details>
 
-::: {.qstep}
-**The fix: adjust the scores so only the within-student differences remain.** Four steps:
+**3. Knowledge before and after.** At CRMHL school S03, take the first 12 students with both `mhl_pre` and `mhl_post`. Did knowledge change? Run the paired t-test and the Wilcoxon signed-rank test.
 
-1. **Each student's own mean** across the two times.
-2. **The grand mean:** everyone's average across both times (`r f(mean(c(both$mhl_pre, both$mhl_post)))`).
-3. **The adjustment factor** for each student: grand mean − their own mean.
-4. **Adjusted values:** add the adjustment to each of that student's scores.
+<details class="check"><summary>Answer</summary><div>
 
-**A tiny example:** suppose the grand mean is 10. A student who scored 6 before and 8 after has a personal mean of 7, so their adjustment is 10 − 7 = +3: their scores become 9 and 11. Their **change** (+2) is untouched; only their overall level moves to match everyone else's.
-
-```{r n12_adj}
-own   <- (both$mhl_pre + both$mhl_post) / 2           # step 1
-grand <- mean(c(both$mhl_pre, both$mhl_post))          # step 2
-adj   <- grand - own                                   # step 3
-pre_adj  <- both$mhl_pre  + adj                        # step 4
-post_adj <- both$mhl_post + adj
-c(mean(pre_adj), mean(post_adj))                       # the means don't change
-```
-:::
-
-::: {.qstep}
-```{r n12_adjplot, echo=FALSE, fig.height=2.6, fig.cap="The same means with adjusted (within-student) error bars."}
-ka <- data.frame(time = factor(rep(c("Before", "After"), each = nrow(both)), c("Before", "After")), score = c(pre_adj, post_adj))
-ggplot(ka, aes(time, score)) + stat_summary(fun.data = mean_cl_normal, geom = "pointrange", colour = blue, size = 0.8, linewidth = 1.2) +
-  coord_cartesian(ylim = range(ggplot_build(ggplot(kk, aes(time, score)) + stat_summary(fun.data = mean_cl_normal))$data[[1]][, c("ymin", "ymax")])) +
-  labs(x = NULL, y = "Mean knowledge score", title = "Adjusted error bars")
+```{r c12_ex3, echo=FALSE}
+k3 <- na.omit(survey[survey$school_id == "S03", c("mhl_pre", "mhl_post")])[1:12, ]
+t3 <- t.test(k3$mhl_post, k3$mhl_pre, paired = TRUE)
 ```
 
-Each student now has the same personal average, so the differences **between** students are gone. The means are unchanged, but the error bars shrink to show the uncertainty that actually matters for the before–after comparison. This helps because the picture now agrees with the paired t-test (next page).
+Knowledge rose from `r f(mean(k3$mhl_pre))` to `r f(mean(k3$mhl_post))`. `t.test(post, pre, paired = TRUE)` gives *t*(11) = `r f(t3$statistic)`, *p* = `r p3(t3$p.value)`: knowledge increased. The Wilcoxon test (`wilcox.test(post, pre, paired = TRUE, exact = FALSE)`) agrees, p = `r p3(suppressWarnings(wilcox.test(k3$mhl_post, k3$mhl_pre, paired = TRUE, exact = FALSE))$p.value)`.
 
-:::
-::: {.qnext}
-Next: what's inside the paired t-test value, and why it's usually more powerful.
-:::
-::::
+</div></details>
 
-<details class="check"><summary>Why do ordinary error bars overstate the uncertainty in a repeated-measures design?</summary><div>Because they include the differences between people, which a repeated-measures comparison removes by comparing each person with themselves.</div></details>
+**4. Help-seeking by gender.** Among students who answered, `r sum(sh$sought_help[sh$gender == "boy"])` of `r sum(sh$gender == "boy")` boys and `r sum(sh$sought_help[sh$gender == "girl"])` of `r sum(sh$gender == "girl")` girls sought help. Is there a significant difference? Give the 90% CI.
 
-## Page 9: Idea · The paired t-test formula
+<details class="check"><summary>Answer</summary><div>
 
-:::: {.qpage}
-::: {.qstep}
-**The key idea:** the dependent (paired) t-test turns two columns into one: each student's **difference** (after − before). Then it's a one-sample t-test asking whether the average difference is 0.
-
-- **Signal:** the mean difference, `r f(mean(both$mhl_post - both$mhl_pre))` questions.
-- **Noise:** the standard error of the differences = SD of the differences ÷ √n = `r f(sd(both$mhl_post - both$mhl_pre))` ÷ √`r nrow(both)` = `r f(sd(both$mhl_post - both$mhl_pre) / sqrt(nrow(both)), 3)`.
-- **t** = `r f(mean(both$mhl_post - both$mhl_pre))` ÷ `r f(sd(both$mhl_post - both$mhl_pre) / sqrt(nrow(both)), 3)` = **`r f(tp$statistic)`**, with df = n − 1 = `r nrow(both) - 1`.
-
-:::
-
-::: {.qstep}
-```{r n12_paired}
-t.test(both$mhl_post, both$mhl_pre, paired = TRUE)
+```{r c12_ex4, echo=FALSE}
+kb <- sum(sh$sought_help[sh$gender == "boy"]); nb <- sum(sh$gender == "boy"); kg <- sum(sh$sought_help[sh$gender == "girl"]); ng <- sum(sh$gender == "girl")
+pt4 <- prop.test(c(kb, kg), c(nb, ng), correct = FALSE, conf.level = 0.9)
 ```
 
-In the code, the first two arguments are the after and before scores; `paired = TRUE` tells R to pair each student's two scores rather than treat them as separate groups. In the output, `mean difference` (or `mean of the differences`) is the average change. Knowledge rose by about `r f(mean(both$mhl_post - both$mhl_pre), 1)` questions, and a rise that big would essentially never happen by luck (p-value < .001).
+Boys: `r p3(kb / nb)`; girls: `r p3(kg / ng)`. `prop.test(c(`r kb`, `r kg`), n = c(`r nb`, `r ng`), correct = FALSE, conf.level = 0.90)` gives z = `r f(sqrt(pt4$statistic))`, p = `r p3(pt4$p.value)`: `r ifelse(pt4$p.value < .05, "a significant difference", "no significant difference")`. 90% CI for the difference: `r p3(pt4$conf.int[1])` to `r p3(pt4$conf.int[2])`, which includes 0. Because gender isn't assigned by the researcher, this comparison is correlational anyway.
 
-- **Why the differences matter:** students who knew a lot before tended to know a lot after (r = `r f(cor(both$mhl_pre, both$mhl_post))`), so their differences vary much less than their raw scores do. Less noise → a more sensitive test.
+</div></details>
 
-:::
-::: {.qnext}
-Next: the paired t-test by hand, step by step, with eight students measured before and after.
-:::
-::::
+## Summary
 
-<details class="check"><summary>A paired t-test is really which simpler test, done on the differences?</summary><div>A one-sample t-test of whether the mean difference is 0.</div></details>
+- Two-sample tests usually test H₀ that two populations have the **same** mean or proportion. "Significantly different" means the difference is unlikely to be chance, not that it's large or important. In experiments, a significant difference points to a cause; in comparisons of existing groups (like boys and girls), it doesn't.
+- The test statistic comes from the **sampling distribution of differences**: centered on 0 if H₀ is true, with a standard error that we estimate from the samples.
+- **Independent t-test:** pool the two variances (s²~P~), find s~X̄₁−X̄₂~ = √(s²~P~/n~1~ + s²~P~/n~2~), and t = difference ÷ standard error, with df = (n~1~ − 1) + (n~2~ − 1). It assumes normal populations with equal variances, but it's **robust** with about 10+ per group of similar sizes. In R: `t.test(x, y, var.equal = TRUE)`, or the default Welch version. Check with `shapiro.test()` and `car::leveneTest()`.
+- **Correlated t-test:** for repeated measures, matched pairs or natural pairs. The correlation between pairs shrinks the standard error, making it more powerful; df = n~pairs~ − 1. It's the same as a one-sample t-test on the difference scores. In R: `t.test(x, y, paired = TRUE)`; if normality is doubtful, use `wilcox.test(x, y, paired = TRUE)`.
+- **Effect sizes:** Cohen's d = difference ÷ SD (0.2 small, 0.5 medium, 0.8 large); r²~pb~ = t² ÷ (t² + df), the share of variation that goes with the group or condition.
+- **Confidence interval for a difference:** difference ± t × standard error.
+- **Two proportions:** pool the proportions for the test, z = (P~1~ − P~2~) ÷ s~P₁−P₂~; use each sample's own P for the interval. In R: `prop.test(c(k1, k2), n = c(n1, n2), correct = FALSE)`.
+- Show the data, not just the means: bar charts with error bars, raincloud plots for groups, and connected lines for pairs.
 
-## Page 10: Idea · The paired t-test by hand
-
-```{r s12p_data, include=FALSE}
-b12 <- c(3.5, 3.0, 4.0, 2.5, 3.5, 3.0, 4.5, 3.0); a12 <- c(3.0, 2.5, 3.5, 2.5, 2.75, 2.5, 3.5, 3.0)
-d12 <- a12 - b12; tp12 <- t.test(a12, b12, paired = TRUE)
-```
-
-:::: {.qpage}
-::: {.qstep}
-**When to use it.** There are two ways to compare two sets of scores, and it's important to tell them apart:
-
-- With the **difference in averages** (the independent t-test, earlier in this chapter), you compare two **separate** groups of people.
-- With the **average difference** (the paired t-test, this page), each score in one set is **matched** with a score in the other: the same student before and after, or two students paired up because they're alike. You work out each pair's difference, and those differences become **one** sample. The test then boils down to a one-sample t-test (Chapter 11) asking whether the average difference is 0.
-
-**What's being tested.** H~0~: μ~d~ = 0, where μ~d~ is the true average difference (after − before). If the program did nothing, the differences would average zero.
-
-**The formula:**
-
-$$t = \frac{\bar{d}}{s_d / \sqrt{n}}$$
-
-where $\bar{d}$ ("d-bar") is the average of the differences, *s*~d~ is the standard deviation of the differences and *n* is the number of pairs.
-
-**Why a t-test?** We only have a **sample** of students, so the spread of the changes (*s*~d~) is an estimate of the true spread in the population. The t distribution builds in a little extra caution for that estimate (Chapter 11 explains why).
-
-:::
-
-::: {.qstep}
-**How to calculate it, step by step:**
-
-1. **For each pair, find the difference** (after − before).
-2. **Average the differences**: that's $\bar{d}$.
-3. **Find the standard deviation of the differences**, *s*~d~.
-4. **Calculate the standard error**: *s*~d~ ÷ √*n*.
-5. **Divide step 2 by step 4.** That's the **t-test value**, with *n* − 1 degrees of freedom.
-:::
-
-::: {.qstep}
-**A worked example.** Eight CRMHL students' stigma scores (1–5), before and after the program:
-
-| # | Before | After | Change |
-|---|---|---|---|
-`r paste(sprintf("| %d | %s | %s | %s |", 1:8, b12, a12, ifelse(d12 > 0, paste0("+", d12), d12)), collapse = "\n")`
-
-1. **Differences:** the "Change" column (after − before).
-2. **Average difference:** $\bar{d}$ = `r f(sum(d12))` ÷ 8 = **`r f(mean(d12), 3)`**.
-3. **Standard deviation of the differences:** *s*~d~ = **`r f(sd(d12), 3)`**.
-4. **Standard error:** `r f(sd(d12), 3)` ÷ √8 = **`r f(sd(d12)/sqrt(8), 3)`**.
-5. **t-test value:** `r f(mean(d12), 3)` ÷ `r f(sd(d12)/sqrt(8), 3)` = **`r f(tp12$statistic)`**, with 7 degrees of freedom, so p-value `r pv(tp12$p.value)`.
-
-**What it means:** stigma dropped by about `r f(abs(mean(d12)), 2)` points on average, and nearly every student moved in the same direction, which is why such a small group still gives clear evidence.
-:::
-
-::: {.qstep}
-**Does R calculate this for you? Yes.** In real work you skip all the steps above: one line of R does every one of them. We worked through them by hand once so you know what R is doing. Here is that line, and it gives the same answer. `paired = TRUE` tells R the two columns belong to the same students.
-
-```{r s12p_r}
-before <- c(3.5, 3.0, 4.0, 2.5, 3.5, 3.0, 4.5, 3.0)
-after  <- c(3.0, 2.5, 3.5, 2.5, 2.75, 2.5, 3.5, 3.0)
-t.test(after, before, paired = TRUE)
-```
-:::
-::: {.qnext}
-So far the outcome was a score. Next: comparing two groups on a yes/no outcome, as a percentage.
-:::
-::::
-
-<details class="check"><summary>Why can't you use the independent t-test on these before-and-after scores?</summary><div>The two sets of scores come from the same students, so they're linked. The paired test uses each student as their own comparison, which removes the big differences between students.</div></details>
-
-## Page 11: Step 3 · Comparing two groups' percentages
-
-```{r o11-setup-11, include=FALSE}
-source("../book/src/_illus.R")
-tab <- table(survey$condition, survey$sought_help)
-chi <- chisq.test(tab, correct = FALSE)
-V <- unname(sqrt(chi$statistic / (sum(tab) * (min(dim(tab)) - 1))))
-pr <- prop.table(tab, 1)[, "1"]
-obsL <- table(factor(survey$home_language, levels = c("English", "Spanish", "Tagalog", "Vietnamese", "Other")))
-district <- c(0.35, 0.30, 0.10, 0.10, 0.15)
-gof <- chisq.test(obsL, p = district)
-```
-
-
-:::: {.qpage}
-::: {.qstep}
-Did more students seek help in CRMHL schools? <span class="k-odds">110 of 283</span> CRMHL students (`r pc(pr["CRMHL"])`) versus <span class="k-no">69 of 281</span> control students (`r pc(pr["control"])`).
-
-```{r o11_p2, echo=FALSE, fig.height=3.2, fig.cap="The share of students who sought help in each condition."}
-r <- data.frame(condition = factor(c("control", "CRMHL"), levels = c("control", "CRMHL")), x = c(69, 110), n = c(281, 283))
-ci <- t(mapply(function(x, n) prop.test(x, n, correct = FALSE)$conf.int, r$x, r$n)); r$p <- r$x / r$n
-ggplot(r, aes(condition, p, fill = condition)) + geom_col(width = 0.5) + scale_fill_manual(values = c(grey, blue), guide = "none") +
-  geom_errorbar(aes(ymin = ci[, 1], ymax = ci[, 2]), width = 0.12, linewidth = 1) +
-  geom_text(aes(y = ci[, 2] + 0.035, label = pc(p)), family = "Comic Relief", size = 5) +
-  annotate("curve", x = 1.2, y = 0.36, xend = 1.8, yend = 0.5, curvature = -0.3, colour = orange, arrow = arrow(length = unit(.08, "in"))) +
-  lab(1.3, 0.5, "+14 points", orange) +
-  scale_y_continuous(labels = function(v) paste0(round(100 * v), "%"), limits = c(0, 0.56)) + labs(x = NULL, y = "Sought help")
-```
-:::
-
-::: {.qwhy}
-**Why a two-proportion test here?**
-
-- ✔ The outcome is **yes or no**.
-- ✔ There are **two separate groups**, and we compare their **percentages**.
-
-:::
-
-::: {.qstep}
-`prop.test()` checks whether that 14-point gap is bigger than luck: z ≈ 3.7, p-value below .001.
-
-About 14 more students in every 100 sought help in CRMHL schools, and luck almost never makes a gap that big.
-
-- **Why the picture helps:** the two error bars barely overlap.
-
-:::
-
-::: {.qformula}
-```{r o11_c11b, include=FALSE}
-p2t <- prop.test(c(110, 69), c(283, 281), correct = FALSE)
-```
-$$z = \frac{\hat{p}_1 - \hat{p}_2}{\sqrt{\bar{p}(1 - \bar{p})\left(\frac{1}{n_1} + \frac{1}{n_2}\right)}}$$
-
-| Symbol | Means | Here |
-|---|---|---|
-| $\hat{p}_1, \hat{p}_2$ | each group's share | `r f(110/283, 3)` (CRMHL), `r f(69/281, 3)` (control) |
-| $\bar{p}$ | "p-bar": the share for both groups combined | 179 ÷ 564 = `r f(179/564, 3)` |
-| $n_1, n_2$ | group sizes | 283, 281 |
-
-**Does R calculate this for you?** Yes: `prop.test(c(110, 69), c(283, 281), correct = FALSE)` runs this test (it reports χ² = z²), with the p-value and a confidence interval for the difference.
-:::
-
-::: {.qread}
-[X-squared = `r f(p2t$statistic)`, df = 1, p-value = `r rp(p2t$p.value)`, 95% CI `r f(p2t$conf.int[1], 3)` to `r f(p2t$conf.int[2], 3)`, prop 1 = `r f(p2t$estimate[1], 3)`, prop 2 = `r f(p2t$estimate[2], 3)`]{.rsays}
-
-| R says | In plain English |
-|---|---|
-| prop 1, prop 2 | `r pc(p2t$estimate[1])` of CRMHL students and `r pc(p2t$estimate[2])` of control students sought help. |
-| 95% CI | **95% CI (confidence interval):** The real gap is believably between `r round(100 * p2t$conf.int[1])` and `r round(100 * p2t$conf.int[2])` percentage points. |
-| p-value = `r rp(p2t$p.value)` | **p-value:** A gap this big would almost never happen if the program made no difference. |
-
-**In APA 7:**
-
-> More students sought help in CRMHL schools (`r pc(p2t$estimate[1], 1)`) than in control schools (`r pc(p2t$estimate[2], 1)`), χ²(1, *N* = 564) = `r f(p2t$statistic)`, *p* `r pv(p2t$p.value)`, difference = `r round(100 * diff(rev(p2t$estimate)))` percentage points, 95% CI [`r round(100 * p2t$conf.int[1])`, `r round(100 * p2t$conf.int[2])`].
-:::
-
-
-
-::: {.qback}
-Splitting by condition: 39% of CRMHL students vs 25% of control students sought help.
-:::
-
-::: {.qnext}
-Next: the two-proportion test by hand, step by step.
-:::
-::::
-
-<details class="check"><summary>45 of 100 students in one group and 30 of 100 in another sought help. What's the difference in percentage points?</summary><div>45% − 30% = 15 percentage points.</div></details>
-
-## Page 12: Idea · Two percentages by hand
-
-```{r s12q_data, include=FALSE}
-xc <- 10; nc <- 40; xt <- 18; nt <- 40
-pc12 <- xc / nc; pt12 <- xt / nt; pp12 <- (xc + xt) / (nc + nt)
-se12q <- sqrt(pp12 * (1 - pp12) * (1 / nc + 1 / nt)); z12q <- (pt12 - pc12) / se12q; p12q <- 2 * pnorm(-abs(z12q))
-```
-
-:::: {.qpage}
-::: {.qstep}
-**When to use it.** When the outcome is **yes or no** and you're comparing **two separate groups** (for example, the share of CRMHL students vs control students who sought help), you use the two-proportion z-test.
-
-**What's being tested.** H~0~: *p*~1~ = *p*~2~, the two population proportions are equal. The alternative: *p*~1~ ≠ *p*~2~.
-
-**The formula:**
-
-$$z = \frac{\hat{p}_1 - \hat{p}_2}{\sqrt{\hat{p}(1 - \hat{p})\left(\dfrac{1}{n_1} + \dfrac{1}{n_2}\right)}}$$
-
-where $\hat{p}_1$ and $\hat{p}_2$ are the two sample proportions, *n*~1~ and *n*~2~ are the group sizes, and $\hat{p}$ (without a number) is the **pooled** proportion: everyone who said yes, divided by everyone in both groups.
-:::
-
-::: {.qstep}
-**How to calculate it, step by step:**
-
-1. **Calculate each group's proportion**: yeses ÷ group size.
-2. **Find the difference** between the two proportions.
-3. **Calculate the pooled proportion**: all the yeses from both groups ÷ all the people.
-4. **Calculate the standard error** using the pooled proportion (the bottom of the formula).
-5. **Divide step 2 by step 4.** That's the **z-value**. Then look up its p-value.
-:::
-
-::: {.qstep}
-**A worked example.** 40 control students and 40 CRMHL students; `r xc` control and `r xt` CRMHL students sought help.
-
-1. **Proportions:** control `r xc` ÷ 40 = `r f(pc12)`; CRMHL `r xt` ÷ 40 = `r f(pt12)`.
-2. **Difference:** `r f(pt12)` − `r f(pc12)` = **`r f(pt12 - pc12)`**.
-3. **Pooled proportion:** (`r xc` + `r xt`) ÷ 80 = **`r f(pp12)`**.
-4. **Standard error:** √(`r f(pp12)` × `r f(1 - pp12)` × (1/40 + 1/40)) = **`r f(se12q, 3)`**.
-5. **z-value:** `r f(pt12 - pc12)` ÷ `r f(se12q, 3)` = **`r f(z12q)`**, p-value = **`r f(p12q, 3)`**.
-
-**What it means:** 45% vs 25% looks like a big gap, but with only 40 students per group the evidence is borderline (p-value just above .05). The same gap with a few hundred students per group would be clearly significant.
-:::
-
-::: {.qstep}
-**Does R calculate this for you? Yes.** In real work you skip all the steps above: one line of R does every one of them. We worked through them by hand once so you know what R is doing. Here is that line, and it gives the same answer. 
-
-```{r s12q_r}
-prop.test(x = c(18, 10), n = c(40, 40), correct = FALSE)
-```
-:::
-::: {.qnext}
-Last page: how to decide which comparison your design needs.
-:::
-::::
-
-<details class="check"><summary>Why does the standard error use the pooled proportion?</summary><div>Because the null hypothesis says the two groups share one proportion, so the test estimates that shared value from everyone combined.</div></details>
-
-## Page 13: Step 1 · Separate groups or the same students?
-
-:::: {.qpage}
-::: {.qstep}
-What happens if you analyze before–after data with the **wrong** test, the independent t-test?
-
-```{r n12_wrong}
-c(paired = unname(t.test(both$mhl_post, both$mhl_pre, paired = TRUE)$statistic),
-  independent = unname(t.test(both$mhl_post, both$mhl_pre)$statistic))
-```
-
-In the code, it runs both tests on the same data and keeps only each test's t value (`$statistic`); `unname()` just tidies the labels. The `c()` puts the two numbers side by side. The same data give t = `r f(tp$statistic, 1)` with the right test but only `r f(t.test(both$mhl_post, both$mhl_pre)$statistic, 1)` with the wrong one. Ignoring the pairing throws away the fact that each student is their own comparison. The rule of thumb: let the **design** choose the test, never the result.
-
-:::
-
-::: {.qstep}
-**Choosing a design:**
-
-- **Repeated measures** need fewer people and are more sensitive, because differences between people drop out. **The catch:** practice, tiredness or the order of conditions can affect the second measurement.
-- **Independent groups** avoid order effects and suit things you can't undo (like a program), but need more people.
-
-This helps because knowing the trade-off lets you plan the strongest study for your question.
-
-:::
-::::
-
-<details class="check"><summary>A study measures students' stress before and after exam week. Which t-test fits?</summary><div>The dependent (paired) t-test, because the same students are measured twice.</div></details>
-
-## Page 14: Your project: a real question, start to finish
+## Page 12: Your project: a real question, start to finish
 
 ::: {.qwords}
 **New words on this page**
@@ -1026,174 +751,6 @@ Our data passed most checks, but yours might not. Here's what to do for each one
 ::: {.qwrong}
 **What could go wrong?** **Using the wrong t-test for before-and-after data.** Treating the same students' two scores as two separate groups throws away your secret weapon (each student is their own comparison). Let the design pick the test.
 :::
-
-## Do it in R
-
-```{r o12_o12-setup-15, include=FALSE}
-source("../book/src/_illus.R")
-both <- survey[!is.na(survey$mhl_post), ]
-ts1 <- t.test(survey$sleep_hrs, mu = 9)
-tp <- t.test(both$mhl_post, both$mhl_pre, paired = TRUE)
-ti <- t.test(help_intent ~ condition, data = survey)
-mi <- tapply(survey$help_intent, survey$condition, mean, na.rm = TRUE)
-cohens_d <- function(y, g) { ok <- !is.na(y); y <- y[ok]; g <- droplevels(factor(g[ok]))
-  m <- tapply(y, g, mean); s <- tapply(y, g, sd); n <- tapply(y, g, length); unname((m[2] - m[1]) / sqrt(sum((n - 1) * s^2) / (sum(n) - 2))) }
-dw <- cohens_d(survey$help_intent, survey$condition)
-```
-
-
-```{r}
-t.test(survey$sleep_hrs, mu = 9)
-both <- survey[!is.na(survey$mhl_post), ]
-t.test(both$mhl_post, both$mhl_pre, paired = TRUE)
-t.test(help_intent ~ condition, data = survey)
-wilcox.test(counselor_visits ~ condition, data = survey)
-```
-
-::: {.box .code}
-Here's what each part does:
-
-- `t.test(x, mu = 9)`: one-sample t-test, is the mean different from 9?
-- `both` keeps students who have an after score. `t.test(after, before, paired = TRUE)`: paired t-test on each student's change (after − before).
-- `t.test(y ~ group, data = ...)`: Welch's independent-samples t-test. Read `~` as "by."
-- `wilcox.test(y ~ group)`: the rank-based version for skewed data.
-
-:::
-
-## Reading the output and writing it in APA 7
-
-```{r o12_apa-helpers, include=FALSE}
-f  <- function(x, k = 2) gsub("-", "−", formatC(x, format = "f", digits = k))
-nz <- function(x, k = 2) sub("^(−?)0\\.", "\\1.", f(x, k))
-pv <- function(p) if (p < .001) "< .001" else paste("=", nz(p, 3))
-```
-
-```{r o12_apa12-setup, include=FALSE}
-d12 <- survey; d12$condition <- factor(d12$condition, levels = c("control", "CRMHL"))
-ti <- t.test(help_intent ~ condition, data = d12)
-m12 <- tapply(d12$help_intent, d12$condition, mean, na.rm = TRUE)
-s12 <- tapply(d12$help_intent, d12$condition, sd, na.rm = TRUE)
-n12 <- tapply(!is.na(d12$help_intent), d12$condition, sum)
-sp12 <- sqrt(((n12[1] - 1) * s12[1]^2 + (n12[2] - 1) * s12[2]^2) / (sum(n12) - 2))
-dd12 <- (m12[2] - m12[1]) / sp12
-pp <- d12[!is.na(d12$mhl_post) & !is.na(d12$mhl_pre), ]
-tp <- t.test(pp$mhl_post, pp$mhl_pre, paired = TRUE)
-dz <- mean(pp$mhl_post - pp$mhl_pre) / sd(pp$mhl_post - pp$mhl_pre)
-w12 <- wilcox.test(counselor_visits ~ condition, data = d12)
-md12 <- tapply(d12$counselor_visits, d12$condition, median)
-```
-
-The general layout of a test printout is in Chapter 9. Here are the three *t*-test outputs you'll meet, and how each becomes an APA sentence.
-
-### Independent-samples *t* test
-
-```{r o12_apa12-ind}
-t.test(help_intent ~ condition, data = d12)
-```
-
-| What R prints | What it means | In APA |
-|---|---|---|
-| `Welch Two Sample t-test` | Welch's version (doesn't assume equal SDs), R's default | "Welch's *t*" |
-| `t = -5.45` | Signal ÷ noise. Negative because R subtracts CRMHL **from** control (control is listed first) | *t* = 5.45 with the direction in words |
-| `df = 532.87` | Welch's adjusted df (has decimals) | *t*(532.87) |
-| `p-value = 7.648e-08` | 0.00000007648 | *p* < .001 |
-| `95 percent confidence interval: -0.81 -0.38` | CI for control − CRMHL | Flip the signs if you describe CRMHL − control: [0.38, 0.81] |
-| `mean in group control 4.47 … CRMHL 5.06` | Group means | *M* for each group |
-
-R doesn't print the SDs or Cohen's *d*. Get them yourself (the SDs with `tapply()`, *d* as shown earlier in this chapter).
-
-::: {.box .apa}
-Students in CRMHL schools reported greater willingness to seek help (*M* = `r f(m12[2])`, *SD* = `r f(s12[2])`) than students in control schools (*M* = `r f(m12[1])`, *SD* = `r f(s12[1])`), Welch's *t*(`r f(ti$parameter)`) = `r f(abs(ti$statistic))`, *p* `r pv(ti$p.value)`, *d* = `r f(dd12)`, 95% CI for the difference [`r f(-ti$conf.int[2])`, `r f(-ti$conf.int[1])`].
-:::
-
-### Paired *t* test
-
-```{r o12_apa12-paired}
-t.test(pp$mhl_post, pp$mhl_pre, paired = TRUE)
-```
-
-The printout has one estimate, the **mean difference** (after − before), because a paired test works on each student's change. The df is *n* − 1. The effect size for paired data is often written *d*~z~: the mean difference ÷ the SD of the differences.
-
-::: {.box .apa}
-Mental health literacy scores rose from before the program (*M* = `r f(mean(pp$mhl_pre))`, *SD* = `r f(sd(pp$mhl_pre))`) to after it (*M* = `r f(mean(pp$mhl_post))`, *SD* = `r f(sd(pp$mhl_post))`), a mean increase of `r f(tp$estimate)` points, 95% CI [`r f(tp$conf.int[1])`, `r f(tp$conf.int[2])`], paired *t*(`r tp$parameter`) = `r f(tp$statistic)`, *p* `r pv(tp$p.value)`, *d*~z~ = `r f(dz)`.
-:::
-
-### Rank-based test: Wilcoxon–Mann–Whitney
-
-```{r o12_apa12-w}
-wilcox.test(counselor_visits ~ condition, data = d12)
-```
-
-The statistic is *W* (some software calls the same test *U*). Report **medians**, because the test compares ranks. When most values are 0, as here, adding the means helps readers see the shape:
-
-::: {.box .apa}
-Counselor visits did not differ significantly between control (*Mdn* = `r md12[1]`, *M* = `r f(mean(d12$counselor_visits[d12$condition == "control"]))`) and CRMHL schools (*Mdn* = `r md12[2]`, *M* = `r f(mean(d12$counselor_visits[d12$condition == "CRMHL"]))`), Wilcoxon rank-sum *W* = `r format(round(w12$statistic), big.mark = ",")`, *p* `r pv(w12$p.value)`.
-:::
-
-::: {.box .papers}
-The Guide Cymru trial reported its *t* tests in nearly the same pattern: "*t*(755) = 8.22, *p* < 0.001, *g* = 0.32, 95% CI [0.24,0.40]" (Simkiss et al., 2023). Two small differences from APA 7: APA drops the leading zero on *p* (*p* < .001), and puts a space after the comma inside the brackets. Hedges' *g* is a version of *d* corrected for small samples; it is reported the same way.
-:::
-
-### What the numbers mean in plain words
-
-::: {.box .meaning}
-Here's each number from the three tests, decoded:
-
-| Number | Plain-English meaning |
-|---|---|
-| Difference = `r f(m12[2] - m12[1])` points (independent *t*) | On the 1–7 scale, CRMHL students were on average `r f(m12[2] - m12[1])` points **more** willing to seek help than control students. |
-| R's CI [`r f(ti$conf.int[1])`, `r f(ti$conf.int[2])`] is negative | Not a contradiction: R subtracted CRMHL **from** control (control − CRMHL), so CRMHL being higher shows up as a minus. Flip the signs when you describe CRMHL − control: [`r f(-ti$conf.int[2])`, `r f(-ti$conf.int[1])`]. |
-| *d* = `r f(dd12)` | The gap is about half an SD. The average CRMHL student was more willing than about `r round(100 * pnorm(dd12))`% of control students. |
-| Paired: mean difference = `r f(tp$estimate)` | Students' mental health literacy rose by `r f(tp$estimate)` points on average from before to after. Positive because R computed after − before (the first column minus the second). |
-| *d*~z~ = `r f(dz)` | The typical student's change was `r f(dz)` times the spread of changes, a sizeable and consistent improvement. |
-| Wilcoxon *p* `r pv(w12$p.value)` | No clear difference in counselor visits; students in the two conditions had similar ranks. |
-:::
-
-::: {.box .analogy}
-The sign of *t* and of the CI is like reading a thermometer in a doorway: "5 degrees warmer inside" and "−5 degrees going outside" describe the same gap. R picks one direction (the first group minus the second), so always check the order before you read the sign.
-
-**Remember:** the sign depends on which group R subtracts from which; say the direction in words.
-:::
-
-::: {.box .readmore}
-Two free articles:
-
-- [T. K. Kim (2015)](https://doi.org/10.4097/kjae.2015.68.6.540) explains where the *t* statistic comes from (the *t* distribution, used when the population SD is unknown), when to use the independent versus the paired test, and its assumptions.
-- [Lakens (2013)](https://doi.org/10.3389/fpsyg.2013.00863) is a practical guide to calculating and reporting effect sizes such as Cohen's *d* for *t* tests, for designs with separate groups and with repeated measures.
-
-**Use them to read:** the `t`, `df` and `p-value` line, and to add the effect size R doesn't print.
-:::
-
-### Practice
-
-::: {.box .worked}
-**Problem.** Write the results sentence for the paired example above (before mean 3.8, after mean 2.8, t(4) = 3.16, p = .034, 95% CI 0.12 to 1.88).
-
-1. Say what was compared and the direction.
-2. Give the means, test, df, p and the CI of the difference.
-
-**Answer:** "Stigma was lower after the program (*M* = 2.80) than before (*M* = 3.80), a mean decrease of 1.00 point, 95% CI [0.12, 1.88], paired *t*(4) = 3.16, *p* = .034." Every symbol is italic, the means keep two decimals, and the CI is in brackets.
-:::
-
-### Sources for this section
-
-American Psychological Association. (2020). *Publication manual of the American Psychological Association* (7th ed.). https://doi.org/10.1037/0000165-000
-
-Simkiss, N. J., Gray, N. S., Kemp, A. H., Dunne, C., & Snowden, R. J. (2023). A randomised controlled trial evaluating the Guide Cymru mental health literacy intervention programme in year 9 (age 13–14) school pupils in Wales. *BMC Public Health, 23*, Article 1062. https://doi.org/10.1186/s12889-023-15922-2
-
-Kim, T. K. (2015). T test as a parametric statistic. *Korean Journal of Anesthesiology, 68*(6), 540–546. https://doi.org/10.4097/kjae.2015.68.6.540
-
-Lakens, D. (2013). Calculating and reporting effect sizes to facilitate cumulative science: A practical primer for t-tests and ANOVAs. *Frontiers in Psychology, 4*, Article 863. https://doi.org/10.3389/fpsyg.2013.00863
-
-## Summary
-
-- Two designs: **independent** (different people) and **repeated measures** (the same people twice).
-- Every t-test is **difference ÷ standard error of the difference**; the t-test is also a **regression** with a 0/1 predictor.
-- **Independent t-test:** use **Welch's** version (R's default); Student's pools the variances and assumes equal spreads.
-- **Dependent t-test:** a one-sample t-test on each person's **difference**; more sensitive because differences between people drop out.
-- Ordinary error bars overstate uncertainty for repeated measures; **adjust** the scores (grand mean − each person's mean) before plotting.
-- Report the difference, its CI and **Cohen's d**; for percentages, compare two proportions with `prop.test()`.
-- Let the **design** choose the test.
 
 ::: {.qnext}
 **Next chapter:** Chapter 13 shows how to test categories and counts with chi-square, for more than two groups or any two categorical variables.
