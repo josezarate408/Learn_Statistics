@@ -153,10 +153,6 @@ Simpson's paradox shows that numbers need careful reading. Next, the two jobs st
 
 <details class="check"><summary>Tutor Kim beats Tutor Lee in both the easy and the hard class but has a lower overall pass rate. How?</summary><div>Kim teaches mostly the hard class and Lee mostly the easy one. Class difficulty is mixing the overall comparison: Simpson's paradox.</div></details>
 
-::: {.qtip}
-**Tip:** Whenever you see a surprising statistic in the news, ask two questions before you believe it: "compared with what?" and "out of how many?" Those two questions defuse most bad statistics.
-:::
-
 ## Page 4: Describe the spoonful, infer the pot
 
 ::: {.qwords}
@@ -203,6 +199,10 @@ To judge the pot from a spoonful, we need a plan. Next, the four stages every st
 ::::
 
 <details class="check"><summary>20 of 50 surveyed students would talk to a counselor. What's the description, and what's the inference for all 800 students?</summary><div>Description: 40% of the 50. Inference: about 40% of 800, roughly 320 students, give or take.</div></details>
+
+::: {.qtip}
+**Tip:** Whenever you see a surprising statistic in the news, ask two questions before you believe it: "compared with what?" and "out of how many?" Those two questions defuse most bad statistics.
+:::
 
 ## Page 5: Four stages of a study, and overfitting
 
@@ -332,10 +332,6 @@ $$P = \frac{\text{odds}}{1 + \text{odds}}$$
 
 <details class="check"><summary>The probability of turning homework in late is 0.20. What are the odds?</summary><div>0.20 ÷ 0.80 = 0.25: 1 late for every 4 on time.</div></details>
 
-::: {.qwrong}
-**What could go wrong?** **Falling for small numbers.** A school of 20 students with the "best" scores is often just lucky, like a coin landing heads five times in a row. Small groups swing wildly by chance, so always ask: how many people is this based on?
-:::
-
 ## Do it in R
 
 You don't need to type this yet (Chapter 0.2 starts the coding), but here's the Simpson's paradox table:
@@ -372,6 +368,50 @@ Here's what each part does:
 - `grad$rate <- ...` adds a new column: the graduation percentage, rounded with `round()`.
 - Typing `grad` on its own prints the table.
 
+:::
+
+## Page 8: Practice problems
+
+::: {.qwords}
+**New words on this page**
+
+- **Missing data:** Answers that weren't given. Why they're missing (at random or not) decides how to handle them.
+:::
+
+
+
+**1. Fill in the blanks.** Tap each one to check.
+
+<details class="check"><summary>a. Describing the students you measured is \_\_\_\_\_ statistics; using them to say something about students you didn't measure is \_\_\_\_\_ statistics.</summary><div>descriptive; inferential</div></details>
+
+<details class="check"><summary>b. The whole group you want to learn about is the \_\_\_\_\_; the part you actually measure is the \_\_\_\_\_.</summary><div>population; sample</div></details>
+
+<details class="check"><summary>c. When a trend in every subgroup reverses once the groups are combined, that's called \_\_\_\_\_.</summary><div>Simpson's paradox</div></details>
+
+<details class="check"><summary>d. Small groups give more \_\_\_\_\_ averages, so they show up at both the top and the bottom of rankings.</summary><div>extreme (variable) averages, just by chance</div></details>
+
+<details class="check"><summary>e. Studies with exciting results get published while dull ones stay hidden. This is the \_\_\_\_\_ problem.</summary><div>file drawer</div></details>
+
+<details class="check"><summary>f. A model that fits the data you have perfectly but predicts new data badly has been \_\_\_\_\_.</summary><div>overfitted</div></details>
+
+**2. Spoonful and pot.** Our survey has 600 students. Which is the sample and which is the population if a district wants to know about all its middle-school students?
+
+<details class="check"><summary>Answer</summary><div>The 600 students are the **sample**; all the district's middle-school students are the **population**. Like tasting a spoonful of soup to judge the whole pot, it only works if the spoonful is well stirred: the sample needs to be representative (ideally random).</div></details>
+
+**3. School averages.** Each of our 20 schools has an average willingness score. The highest school average is 5.48 and the lowest is 4.15; the overall average is 4.76. A newspaper wants to praise the top school and criticize the bottom one. What would you tell them?
+
+<details class="check"><summary>Answer</summary><div>Each school average is based on only about 27 students, so some spread between schools is just chance (the small-schools mystery). Before praising or blaming, check whether the gap is bigger than chance would produce; Chapter 14 (ANOVA) and Chapter 27 (multilevel models) show how.</div></details>
+
+**4. In R.** Write one line that gives the average willingness to seek help (`help_intent`) for each condition, ignoring missing values.
+
+<details class="check"><summary>Answer</summary><div>
+
+`tapply(survey$help_intent, survey$condition, mean, na.rm = TRUE)` gives control = 4.47 and CRMHL = 5.06.
+
+</div></details>
+
+::: {.qwrong}
+**What could go wrong?** **Falling for small numbers.** A school of 20 students with the "best" scores is often just lucky, like a coin landing heads five times in a row. Small groups swing wildly by chance, so always ask: how many people is this based on?
 :::
 
 ## Summary

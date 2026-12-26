@@ -39,3 +39,20 @@ for _cid in ['05', '06', '07', '11', '12', '20', '13', '14', '15', '16', '17', '
         _items = PLAN[_cid]
         _k = next((i for i, it in enumerate(_items) if it[0] == 'sec'), len(_items))
         PLAN[_cid] = _items[:_k] + [('new', f'wf-{_cid}')] + _items[_k:]
+
+# Extra pages (worked examples by hand, practice problems) added to older chapters,
+# placed before the project page or the summary, whichever comes first.
+EXTRA = {}
+def _add_extra(cid, names):
+    items = PLAN[cid]
+    def stop(it):
+        return ((it[0] == 'new' and (it[1].startswith('wf-') or 'summary' in it[1])) or
+                (it[0] == 'sec' and it[2] == 'Summary'))
+    k = next((i for i, it in enumerate(items) if stop(it)), len(items))
+    PLAN[cid] = items[:k] + [('new', n) for n in names] + items[k:]
+_dir = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'newpages')
+for _cid in list(PLAN):
+    _names = [n for n in (f'hand-{_cid}', f'pr-{_cid}') if _os.path.exists(_os.path.join(_dir, n + '.md'))]
+    if _names and not any(('new', n) in PLAN[_cid] for n in _names):
+        EXTRA[_cid] = _names
+        _add_extra(_cid, _names)

@@ -417,9 +417,6 @@ A histogram of age shows a bar at 150. What should you do?
 Treat it as a data error: check the original record and fix it or mark it missing before any analysis.
 </div>
 </details>
-<div class="qtip">
-<p><strong>Tip:</strong> Make the ugly, quick version of a graph first to see the pattern. Polish only the graphs you’re going to show someone.</p>
-</div>
 <h2 id="page-7-boxplots-box-whisker-diagrams"><span class="secno">4.7</span> Boxplots (box-whisker diagrams)<a class="hlink" href="#page-7-boxplots-box-whisker-diagrams" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
@@ -452,6 +449,9 @@ Why add the dots behind a box plot?
 A box hides how many people there are and how they’re spread; dots show the real data.
 </div>
 </details>
+<div class="qtip">
+<p><strong>Tip:</strong> Make the ugly, quick version of a graph first to see the pattern. Polish only the graphs you’re going to show someone.</p>
+</div>
 <h2 id="page-8-density-plots"><span class="secno">4.8</span> Density plots<a class="hlink" href="#page-8-density-plots" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
@@ -672,10 +672,99 @@ A bar chart shows 48% vs 52% with the axis starting at 46%. What’s wrong?
 The truncated axis makes a small 4-point difference look like a tripling.
 </div>
 </details>
+<h2 id="page-14-practice-problems"><span class="secno">4.14</span> Practice problems<a class="hlink" href="#page-14-practice-problems" aria-label="Link to this section">#</a></h2>
+<p><strong>1. Fill in the blanks.</strong> Tap each one to check.</p>
+<details class="check">
+<summary>
+<ol type="a">
+<li>In ggplot2, <code>aes()</code> maps _____ to visual properties like x, y and colour.
+</summary>
+<div>
+variables
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="2" type="a">
+<li>A _____ shows the distribution of one numerical variable; a _____ shows the relationship between two.
+</summary>
+<div>
+histogram; scatterplot
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="3" type="a">
+<li>When many points sit on top of each other, use _____ or transparency to avoid overplotting.
+</summary>
+<div>
+jitter (<code>geom_jitter()</code>)
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="4" type="a">
+<li>A boxplot’s box shows the _____, and the line inside is the _____.
+</summary>
+<div>
+middle 50% (<span class="gl" tabindex="0" role="button" data-t="Interquartile range (IQR)" data-d="The width of the middle half of the data: the 75th percentile minus the 25th.">IQR</span>); median
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="5" type="a">
+<li>Bars that show means should come with _____ to show uncertainty.
+</summary>
+<div>
+error bars (such as 95% confidence intervals)
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="6" type="a">
+<li>Starting a bar chart’s y-axis far above 0 can _____.
+</summary>
+<div>
+exaggerate small differences (mislead)
+</div>
+</details></li>
+</ol>
+<p><strong>2. Histogram.</strong> Write the code for a histogram of <code>sleep_hrs</code> with bins half an hour wide. What shape do you expect?</p>
+<details class="check">
+<summary>
+Answer
+</summary>
+<div>
+<code>ggplot(survey, aes(sleep_hrs)) + geom_histogram(binwidth = 0.5)</code>. Sleep is roughly symmetrical and bell-shaped, centered near 7.91 hours.
+</div>
+</details>
+<p><strong>3. Scatterplot.</strong> Plot <code>stigma_post</code> (x) against <code>help_intent</code> (y), with jitter and a straight trend line, coloured by condition.</p>
+<details class="check">
+<summary>
+Answer
+</summary>
+<div>
+<code>ggplot(survey, aes(stigma_post, help_intent, colour = condition)) + geom_jitter(width = 0.05, height = 0.2, alpha = 0.5) + geom_smooth(method = "lm", se = FALSE)</code>. Expect a downward trend: more stigma goes with less willingness to seek help.
+</div>
+</details>
+<p><strong>4. Means with error bars.</strong> Show mean willingness by condition with 95% confidence intervals.</p>
+<details class="check">
+<summary>
+Answer
+</summary>
+<div>
+<code>ggplot(survey, aes(condition, help_intent)) + stat_summary(fun = mean, geom = "col") + stat_summary(fun.data = mean_cl_normal, geom = "errorbar", width = 0.2)</code>. Keep the y-axis starting at 0 for bars.
+</div>
+</details>
 <div class="qwrong">
 <p><strong>What could go wrong?</strong> <strong>Graphs that fib.</strong> Chop the bottom off a bar chart’s y-axis and a tiny difference suddenly looks like a cliff. Start bar axes at 0, and show the spread so readers can see how much people vary.</p>
 </div>
-<h2 id="summary"><span class="secno">4.14</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
+<h2 id="summary"><span class="secno">4.15</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
 <ul>
 <li><strong>Always plot your data</strong> before trusting a summary number.</li>
 <li><code>ggplot(data, aes(x, y)) + geom_...()</code>: data, aesthetics and geoms, added in layers with <code>+</code>.</li>
@@ -694,7 +783,7 @@ The truncated axis makes a small 4-point difference look like a tripling.
 </div>
 <h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>ggplot2</dt><dd>R's main graphing package, built on the grammar of graphics.</dd></div><div><dt>Aesthetic (aes)</dt><dd>A mapping from a variable to something visual: x, y, color, fill.</dd></div><div><dt>Geom</dt><dd>The kind of mark drawn: points, bars, boxes, lines.</dd></div><div><dt>Histogram</dt><dd>Bars showing how many values fall into each bin of a numeric variable.</dd></div><div><dt>Bin width</dt><dd>The width of each histogram bar; changing it changes the picture.</dd></div><div><dt>Box plot</dt><dd>A box from Q1 to Q3 with the median inside, and whiskers to the farthest typical values.</dd></div><div><dt>Violin plot</dt><dd>A smoothed outline of a distribution, often drawn with the raw points.</dd></div><div><dt>Bar chart</dt><dd>Bars showing counts or percentages of categories; must start at zero.</dd></div><div><dt>Scatterplot</dt><dd>One dot per case, with one numeric variable on each axis.</dd></div><div><dt>Jitter / transparency</dt><dd>Small random nudges / see-through points that reveal overlapping data.</dd></div><div><dt>Facets</dt><dd>Separate small panels for each group.</dd></div><div><dt>Truncated axis</dt><dd>An axis that doesn't start at zero, which exaggerates bar differences.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>What are the three ingredients of every ggplot?</summary><div>Data, aesthetics (aes: which variable goes where) and geoms (what to draw).</div></details><details class="recall"><summary>Why should you try several bin widths?</summary><div>Too wide hides patterns and too narrow invents them; features that survive several widths are real.</div></details><details class="recall"><summary>Which graph would you use for (a) one numeric variable, (b) a numeric variable across groups, (c) two numeric variables, (d) a categorical variable?</summary><div>(a) histogram, (b) box/violin plot, (c) scatterplot, (d) bar chart.</div></details><details class="recall"><summary>Why must bar charts start at zero?</summary><div>Bar length represents amount; cutting the axis distorts the comparison.</div></details><details class="recall"><summary>Name three ways a graph can mislead.</summary><div>Truncated axes, cherry-picked ranges, dual axes, 3-D or pie charts, means without spread, unequal bins.</div></details><details class="recall"><summary>How do you save a ggplot at publication quality?</summary><div>ggsave('file.png', width = 6, height = 4, dpi = 300), or save as PDF/SVG.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "You want to compare the number of students in each grade level. Which plot fits?", "o": ["Histogram", "Bar plot", "Scatterplot"], "a": 1, "w": "Grade levels are categories, so bars of counts fit. Histograms are for numeric variables split into ranges."}, {"q": "Using Sturges' rule, how many bins for n = 64 values?", "o": ["6", "7", "8"], "a": 1, "w": "log\u2082 64 = 6 exactly, so k = 6 + 1 = 7."}, {"q": "A histogram with 100 bins of 50 values looks jagged with many tiny peaks. The best reading is:", "o": ["The data have many subgroups", "The bins are too narrow, so noise looks like structure", "The data are not normal"], "a": 1, "w": "With very few values per bin, random variation creates bumps that would vanish with wider bins."}, {"q": "You want to compare the share of students who sought help across three grades of different sizes. Which bar chart is best?", "o": ["Counts side by side", "Bars stacked to 100% (position = 'fill')", "A 3-D pie chart for each grade"], "a": 1, "w": "Stacking to 100% shows proportions within each grade, so different group sizes don't distort the comparison."}, {"q": "A scatterplot of 600 students on whole-number scales looks like a neat grid of a few dots. What should you do?", "o": ["Use jitter and transparency so overlapping points show up", "Switch to a pie chart", "Delete duplicate students"], "a": 0, "w": "Many students share the same values; jitter and alpha reveal how many are stacked at each spot."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Summarize a column in one line", "ask": "Give me counselor visits in one line.", "task": "<p><code>summary()<\/code> prints the minimum, quartiles, median, mean and maximum at once.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nvis_summary <- ___(survey$counselor_visits)\nvis_summary\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nvis_summary <- summary(survey$counselor_visits)\nvis_summary\n", "check": "\nif (!exists(\"vis_summary\") || !isTRUE(all.equal(as.numeric(vis_summary), as.numeric(summary(read.csv(\"school_survey.csv\")$counselor_visits))))) \"Use summary() on counselor_visits.\" else TRUE\n", "hint": "The function is literally called <code>summary<\/code>.", "win": "Median 0, mean 1.37, max 20: three numbers that already tell you the shape is skewed."}, {"title": "Draw the shape", "ask": "Can I SEE how sleep is distributed?", "task": "<p>Draw a histogram of sleep. Then change <code>breaks<\/code> to 5 and to 60 and watch the shape change.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nh <- hist(survey$___, breaks = 20, col = \"skyblue\",\n          main = \"Hours of sleep\", xlab = \"Hours\")\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nh <- hist(survey$sleep_hrs, breaks = 20, col = \"skyblue\",\n          main = \"Hours of sleep\", xlab = \"Hours\")\n", "check": "\nif (!exists(\"h\") || !inherits(h, \"histogram\") || sum(h$counts) != 600 || min(h$breaks) > 5) \"Draw the histogram of sleep_hrs.\" else TRUE\n", "hint": "The sleep column is <code>sleep_hrs<\/code>.", "win": "A roughly symmetric bell. Now try breaks = 5 and breaks = 60."}, {"title": "Compare the two conditions", "ask": "Show me post-program stigma side by side for the two conditions.", "task": "<p>A box plot with a formula: <code>outcome ~ group<\/code>.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nb <- boxplot(stigma_post ~ ___, data = survey, col = c(\"#e8643c\", \"#2f6fe0\"),\n             ylab = \"Post-program stigma (1-5)\")\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nb <- boxplot(stigma_post ~ condition, data = survey, col = c(\"#e8643c\", \"#2f6fe0\"),\n             ylab = \"Post-program stigma (1-5)\")\n", "check": "\nif (!exists(\"b\") || !identical(b$names, c(\"CRMHL\", \"control\"))) \"Group by the condition column.\" else TRUE\n", "hint": "The grouping column is <code>condition<\/code>.", "win": "The CRMHL box sits lower: less stigma after the program. Module 6 tests whether that gap is bigger than chance."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/03-standard-scores-normal.html"><span class="chev">‹</span><span><small>previous</small>3. Standard scores and normal distributions</span></a><a class="right-next" href="../chapters/05-pearson-correlation.html"><span><small>next</small>5. Pearson correlation</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-introducing-ggplot2-the-anatomy-of-a-plot">4.1 Introducing ggplot2: the anatomy of a plot</a></li><li><a href="#page-2-geometric-objects-geoms-and-aesthetics">4.2 Geometric objects (geoms) and aesthetics</a></li><li><a href="#page-3-the-anatomy-of-the-ggplot-function-and-stats">4.3 The anatomy of the ggplot() function, and stats</a></li><li><a href="#page-4-graphing-relationships-the-scatterplot">4.4 Graphing relationships: the scatterplot</a></li><li><a href="#page-5-avoiding-overplotting">4.5 Avoiding overplotting</a></li><li><a href="#page-6-histograms-a-good-way-to-spot-obvious-problems">4.6 Histograms: a good way to spot obvious problems</a></li><li><a href="#page-7-boxplots-box-whisker-diagrams">4.7 Boxplots (box-whisker diagrams)</a></li><li><a href="#page-8-density-plots">4.8 Density plots</a></li><li><a href="#page-9-graphing-means-bar-charts-with-error-bars-and-line-graphs">4.9 Graphing means: bar charts with error bars, and line graphs</a></li><li><a href="#page-10-bar-charts-for-counting-categories">4.10 Bar charts for counting categories</a></li><li><a href="#page-11-themes-and-options">4.11 Themes and options</a></li><li><a href="#page-12-saving-graphs-and-putting-it-all-together">4.12 Saving graphs, and putting it all together</a></li><li><a href="#page-13-how-graphs-mislead">4.13 How graphs mislead</a></li><li><a href="#summary">4.14 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-introducing-ggplot2-the-anatomy-of-a-plot">4.1 Introducing ggplot2: the anatomy of a plot</a></li><li><a href="#page-2-geometric-objects-geoms-and-aesthetics">4.2 Geometric objects (geoms) and aesthetics</a></li><li><a href="#page-3-the-anatomy-of-the-ggplot-function-and-stats">4.3 The anatomy of the ggplot() function, and stats</a></li><li><a href="#page-4-graphing-relationships-the-scatterplot">4.4 Graphing relationships: the scatterplot</a></li><li><a href="#page-5-avoiding-overplotting">4.5 Avoiding overplotting</a></li><li><a href="#page-6-histograms-a-good-way-to-spot-obvious-problems">4.6 Histograms: a good way to spot obvious problems</a></li><li><a href="#page-7-boxplots-box-whisker-diagrams">4.7 Boxplots (box-whisker diagrams)</a></li><li><a href="#page-8-density-plots">4.8 Density plots</a></li><li><a href="#page-9-graphing-means-bar-charts-with-error-bars-and-line-graphs">4.9 Graphing means: bar charts with error bars, and line graphs</a></li><li><a href="#page-10-bar-charts-for-counting-categories">4.10 Bar charts for counting categories</a></li><li><a href="#page-11-themes-and-options">4.11 Themes and options</a></li><li><a href="#page-12-saving-graphs-and-putting-it-all-together">4.12 Saving graphs, and putting it all together</a></li><li><a href="#page-13-how-graphs-mislead">4.13 How graphs mislead</a></li><li><a href="#page-14-practice-problems">4.14 Practice problems</a></li><li><a href="#summary">4.15 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>

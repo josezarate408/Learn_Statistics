@@ -1,6 +1,6 @@
 
 
-Chapter 17 crossed two independent variables. **Factorial ANOVA** is the general version, for any number of them. This chapter works through a **three-way ANOVA**: three independent variables at once. Designs with four or more are possible but are very hard to interpret, and they need a lot of participants to fill every cell.
+Chapter 16 crossed two independent variables. **Factorial ANOVA** is the general version, for any number of them. This chapter works through a **three-way ANOVA**: three independent variables at once. Designs with four or more are possible but are very hard to interpret, and they need a lot of participants to fill every cell.
 
 ::: {.qnote}
 **The whole chapter in one breath:** a three-way ANOVA gives **seven** F tests: three **main effects** (A, B, C), three **first-order (two-way) interactions** (A × B, A × C, B × C), and one **second-order (three-way) interaction** (A × B × C). The sums of squares are found the same way as in two-way ANOVA, by comparing means with the grand mean and subtracting the parts already explained. Follow significant interactions with graphs and simple-effects tests, and report η² or ω².

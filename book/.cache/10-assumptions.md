@@ -274,10 +274,6 @@ Next: a formal test of normality, and why you shouldn't trust it on its own.
 
 <details class="check"><summary>You're comparing two groups. Should you check normality for all students together or for each group?</summary><div>For each group (or the residuals), because the test assumes each group's scores are roughly normal.</div></details>
 
-::: {.qtip}
-**Tip:** Look at the plots before you look at any assumption test. Your eyes catch the problems that matter; the tests mostly react to sample size.
-:::
-
 ## Page 5: Testing whether a distribution is normal
 
 ::: {.qwords}
@@ -360,6 +356,10 @@ That's normality. Next: the second big assumption, equal spreads across groups.
 ::::
 
 <details class="check"><summary>Shapiro–Wilk gives p = .02 for 2,000 students, but the Q-Q plot is almost a straight line. Should you worry?</summary><div>Probably not. With huge samples the test flags tiny departures; the plot shows the shape is close to normal, and large samples protect the test anyway.</div></details>
+
+::: {.qtip}
+**Tip:** Look at the plots before you look at any assumption test. Your eyes catch the problems that matter; the tests mostly react to sample size.
+:::
 
 ## Page 6: Testing for homogeneity of variance
 
@@ -753,6 +753,118 @@ Each test adds its own assumptions to the basic four. Tap a test to see its chec
 </details>
 
 ::::
+
+## Page 10: A worked example by hand: skew, kurtosis and variance ratios
+
+
+
+:::: {.qpage}
+::: {.qstep}
+::: {.qstudy}
+**Are counselor visits normal?**
+
+Counselor visits for all 600 students have skew = 3.13 and (excess) kurtosis = 13.21. For a normal distribution, both are 0.
+:::
+
+A rough test turns each into a z score by dividing by its standard error. For large samples, the standard errors are about:
+
+$$SE_{skew} \approx \sqrt{\frac{6}{n}} = \sqrt{\frac{6}{600}} = 0.100, \qquad SE_{kurtosis} \approx \sqrt{\frac{24}{n}} = 0.200$$
+
+$$z_{skew} = \frac{3.13}{0.100} = 31.3, \qquad z_{kurtosis} = \frac{13.21}{0.200} = 66.0$$
+
+Both are far beyond ±1.96 (even beyond ±3.29, a stricter cut-off often used for big samples), so counselor visits are clearly **not** normal: strongly right-skewed with heavy tails.
+
+**But beware:** with large samples, even tiny departures from normality give big z scores. That's why graphs (histograms, Q-Q plots) matter more than these tests when n is large, and why the Central Limit Theorem often rescues tests of means anyway.
+:::
+
+::: {.qstep}
+**Homogeneity of variance by hand.** A quick check is the **variance ratio** (Hartley's F~max~): the largest group variance divided by the smallest. For willingness to seek help:
+
+- control variance = 1.667, CRMHL variance = 1.511
+- ratio = 1.667 ÷ 1.511 = **1.10**
+
+Under about 2 (for groups of similar size) is generally fine; under 4 is often accepted (Chapter 14). Here the variances are close.
+
+
+
+```{.r}
+cv <- survey$counselor_visits
+c(skew = psych::skew(cv), z_skew = psych::skew(cv) / sqrt(6 / length(cv)))
+```
+
+
+
+```{.output}
+     skew    z_skew 
+ 3.130206 31.302064 
+```
+
+
+
+```{.r}
+v <- tapply(survey$help_intent, survey$condition, var, na.rm = TRUE)
+max(v) / min(v)          # variance ratio
+```
+
+
+
+```{.output}
+[1] 1.103208
+```
+
+
+:::
+
+::: {.qnote}
+**Analogy:** a z score for skew is like a metal detector. With a huge sample, it beeps at every bottle cap, so look (graph) before you dig.
+:::
+::::
+
+## Page 11: Practice problems
+
+
+
+**1. Fill in the blanks.** Tap each one to check.
+
+<details class="check"><summary>a. Parametric tests usually assume normality, \_\_\_\_\_, independence and interval-level data.</summary><div>homogeneity of variance</div></details>
+
+<details class="check"><summary>b. For tests of means, normality matters for the \_\_\_\_\_ distribution, which the Central Limit Theorem makes roughly normal in large samples.</summary><div>sampling</div></details>
+
+<details class="check"><summary>c. A \_\_\_\_\_ plot shows normal data as points along a straight line.</summary><div>Q-Q</div></details>
+
+<details class="check"><summary>d. The Shapiro-Wilk test's H₀ is that the data are \_\_\_\_\_.</summary><div>normal (so p < .05 suggests non-normality)</div></details>
+
+<details class="check"><summary>e. Levene's test's H₀ is that the group \_\_\_\_\_ are equal.</summary><div>variances</div></details>
+
+<details class="check"><summary>f. A log or square-root \_\_\_\_\_ can reduce positive skew.</summary><div>transformation</div></details>
+
+**2. Sleep.** Check `sleep_hrs` for normality: skew, kurtosis, a Q-Q plot and Shapiro-Wilk. What do you conclude?
+
+<details class="check"><summary>Answer</summary><div>
+
+
+
+Skew = 0.18, kurtosis = −0.13, both near 0. Shapiro-Wilk: W = 0.996, p = .119. Sleep looks normal: the Q-Q plot (qqnorm(sl); qqline(sl)) shows points close to the line.
+
+</div></details>
+
+**3. A transformation.** Counselor visits are strongly skewed. Try `log(counselor_visits + 1)`. What happens to the skew? Why add 1?
+
+<details class="check"><summary>Answer</summary><div>
+
+Skew drops from 3.13 to 1.05. We add 1 because log(0) is minus infinity, and many students made 0 visits. With this many zeros, a count model or a rank-based test (Chapter 20) may be better than transforming.
+
+</div></details>
+
+**4. Equal variances.** Run Levene's test for `stigma_post` across the four combinations of condition and first-generation status.
+
+<details class="check"><summary>Answer</summary><div>
+
+
+
+`car::leveneTest(stigma_post ~ interaction(condition, first_gen), data = survey)` gives F(3, 560) = 0.29, p = .831: no evidence that the variances differ.
+
+</div></details>
 
 ::: {.qwrong}
 **What could go wrong?** **Panicking over a normality test.** With hundreds of people, normality tests flag tiny, harmless bumps as "significant." Look at the plots, judge how big the problem is, and breathe.

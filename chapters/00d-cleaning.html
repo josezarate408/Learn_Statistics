@@ -249,9 +249,6 @@ Why use trimws() before comparing text?
 “girl” (with a space) and “girl” look different to R; trimws() removes the extra spaces.
 </div>
 </details>
-<div class="qtip">
-<p><strong>Tip:</strong> Never overwrite your raw data file. Save cleaned data under a new name, like <code>survey_clean.csv</code>. Future-you will be grateful.</p>
-</div>
 <h2 id="page-5-step-5-fix-types"><span class="secno">0.4.5</span> Step 5: fix types<a class="hlink" href="#page-5-step-5-fix-types" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
@@ -288,6 +285,9 @@ as.numeric(“7,5”) gives NA. How do you fix it?
 Replace the comma first: as.numeric(gsub(“,”, “.”, “7,5”)) gives 7.5.
 </div>
 </details>
+<div class="qtip">
+<p><strong>Tip:</strong> Never overwrite your raw data file. Save cleaned data under a new name, like <code>survey_clean.csv</code>. Future-you will be grateful.</p>
+</div>
 <h2 id="page-6-step-6-missing-codes-and-impossible-values"><span class="secno">0.4.6</span> Step 6: missing codes and impossible values<a class="hlink" href="#page-6-step-6-missing-codes-and-impossible-values" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
@@ -379,7 +379,7 @@ A reversed item on a 1–5 scale has the answer 2. What’s the reverse-coded va
 <p>Every rule passed <code>stopifnot()</code>, and the clean file is saved next to (not over) the raw one.</p>
 </div>
 <div class="qnext">
-<p>Last page: screen the clean data for <span class="gl" tabindex="0" role="button" data-t="Outlier" data-d="A value far away from most of the others.">outliers</span> and missing values.</p>
+<p>Next: screen the clean data for <span class="gl" tabindex="0" role="button" data-t="Outlier" data-d="A value far away from most of the others.">outliers</span> and missing values.</p>
 </div>
 </div>
 <details class="check">
@@ -417,9 +417,6 @@ A student’s reaction time is flagged as an outlier but it’s real. Should you
 Not automatically. Keep real values; if they matter, report results with and without them.
 </div>
 </details>
-<div class="qwrong">
-<p><strong>What could go wrong?</strong> <strong>Throwing out everyone with a blank.</strong> Deleting every row with any missing answer can quietly wipe out a big chunk of your students, and the ones left may not be typical. Count how many you’d lose, and who they are, first.</p>
-</div>
 <h2 id="cheat-sheet-cleaning-commands"><span class="secno">0.4.10</span> Cheat sheet: cleaning commands<a class="hlink" href="#cheat-sheet-cleaning-commands" aria-label="Link to this section">#</a></h2>
 <table>
 <colgroup>
@@ -467,7 +464,90 @@ Not automatically. Keep real values; if they matter, report results with and wit
 </tr>
 </tbody>
 </table>
-<h2 id="summary"><span class="secno">0.4.11</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
+<h2 id="page-10-practice-problems"><span class="secno">0.4.11</span> Practice problems<a class="hlink" href="#page-10-practice-problems" aria-label="Link to this section">#</a></h2>
+<p><strong>1. Fill in the blanks.</strong> Tap each one to check.</p>
+<details class="check">
+<summary>
+<ol type="a">
+<li>The first step of cleaning is to _____ the data and _____ at it before changing anything.
+</summary>
+<div>
+import; look
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="2" type="a">
+<li>Codes like 999 or −99 that stand for “missing” must be changed to _____ before analysis.
+</summary>
+<div>
+<code>NA</code>
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="3" type="a">
+<li>A sleep value of 30 hours is an _____ value and should be checked and fixed or set to missing.
+</summary>
+<div>
+impossible
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="4" type="a">
+<li>“Girl”, “girl” and “GIRL” should be made _____.
+</summary>
+<div>
+consistent (the same text, e.g. all “girl”)
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="5" type="a">
+<li>Never overwrite the _____ data file; save the cleaned data as a new file.
+</summary>
+<div>
+raw (original)
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="6" type="a">
+<li>Keep every cleaning step in a _____ so someone else can repeat it.
+</summary>
+<div>
+script
+</div>
+</details></li>
+</ol>
+<p><strong>2. Spot the problems.</strong> The raw file has 620 rows. Run <code>summary(raw)</code> and <code>str(raw)</code>. List three kinds of problems you’d look for.</p>
+<details class="check">
+<summary>
+Answer
+</summary>
+<div>
+Look for: numbers stored as text (a column shown as <code>chr</code> that should be numeric), missing-value codes (like 999 or −99) that inflate the means, impossible values (outside the scale’s range), inconsistent spellings in categories (<code>table()</code> each text column), duplicated IDs (<code>sum(duplicated(raw$Student.ID))</code>), extra header rows from the survey software (the first two rows here are labels, not students), and blank rows. Each should be fixed in the script, in the order of the cleaning steps.
+</div>
+</details>
+<p><strong>3. Recode.</strong> Write code that turns any <code>sleep_hrs</code> value above 14 or below 3 into <code>NA</code>.</p>
+<details class="check">
+<summary>
+Answer
+</summary>
+<div>
+<code>dat$sleep_hrs[dat$sleep_hrs &gt; 14 | dat$sleep_hrs &lt; 3] &lt;- NA</code>. The square brackets pick the impossible values; <code>|</code> means “or”.
+</div>
+</details>
+<div class="qwrong">
+<p><strong>What could go wrong?</strong> <strong>Throwing out everyone with a blank.</strong> Deleting every row with any missing answer can quietly wipe out a big chunk of your students, and the ones left may not be typical. Count how many you’d lose, and who they are, first.</p>
+</div>
+<h2 id="summary"><span class="secno">0.4.12</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
 <ul>
 <li>Base R does most cleaning; <span class="gl" tabindex="0" role="button" data-t="Package" data-d="An add-on toolkit for R, installed once with install.packages() and loaded each session with library().">packages</span> such as <strong>dplyr</strong>, <strong>janitor</strong> and <strong>stringr</strong> offer shortcuts. Install a package once with <code>install.packages()</code>, switch it on each session with <code>library()</code>.</li>
 <li>Clean in order: import and look → keep the right people → protect privacy → consistent text → fix types → missing and impossible values → build variables → check and save.</li>
@@ -485,7 +565,7 @@ Not automatically. Keep real values; if they matter, report results with and wit
 </div>
 <h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Data cleaning</dt><dd>Turning raw data into a correct, consistent, analysis-ready file.</dd></div><div><dt>Raw data</dt><dd>The file as it arrived; never edit it by hand.</dd></div><div><dt>Codebook (data dictionary)</dt><dd>A list of every variable's name, meaning, type, allowed values and missing codes.</dd></div><div><dt>Cleaning log</dt><dd>A record of every change made to the data and why.</dd></div><div><dt>Missing-value code</dt><dd>A number like −99 that stands for 'no answer' and must become NA.</dd></div><div><dt>Range check</dt><dd>Comparing each variable's minimum and maximum with what's possible.</dd></div><div><dt>Reverse coding</dt><dd>Flipping an item so it points the same way as the others: (max + min) − x.</dd></div><div><dt>Scale score</dt><dd>An average (or sum) of several items measuring one construct.</dd></div><div><dt>Attention check</dt><dd>A question with an obvious right answer, used to spot careless responders.</dd></div><div><dt>Outlier</dt><dd>A value far from most others: an error, a real extreme, or from a different population.</dd></div><div><dt>Tukey's fences</dt><dd>Q1 − 1.5 × IQR and Q3 + 1.5 × IQR; values outside are flagged.</dd></div><div><dt>Winsorizing</dt><dd>Replacing extreme values with a cutoff value.</dd></div><div><dt>Sensitivity analysis</dt><dd>Running an analysis several ways (e.g., with and without outliers) to see if conclusions change.</dd></div><div><dt>MCAR / MAR / MNAR</dt><dd>Missing completely at random / at random given measured variables / not at random.</dd></div><div><dt>Listwise deletion</dt><dd>Dropping any row with a missing value in any variable used.</dd></div><div><dt>Attrition</dt><dd>Participants dropping out of a study before it ends.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>Why must IDs be standardized before looking for duplicates?</summary><div>Otherwise the same student written as ID007, id007 and ID7 looks like three different people.</div></details><details class="recall"><summary>What's wrong with leaving −99 in a column?</summary><div>R treats it as a real number, so it drags averages down and distorts every statistic.</div></details><details class="recall"><summary>How do you reverse-code a 1–5 item?</summary><div>New value = 6 − old value (max + min − x).</div></details><details class="recall"><summary>Why can the |z| > 3 rule miss outliers?</summary><div>Outliers inflate the standard deviation, which shrinks their own z-scores.</div></details><details class="recall"><summary>What should you do with a student who visited the counselor 20 times?</summary><div>Keep it: it's a real, plausible value. Use methods that resist extremes rather than deleting it.</div></details><details class="recall"><summary>Explain MCAR, MAR and MNAR in one line each.</summary><div>Missing for no reason; missing for a reason you measured; missing because of the unseen value itself.</div></details><details class="recall"><summary>Why is deciding outlier rules after seeing results a problem?</summary><div>You can pick whichever rule gives the answer you want, which is a form of p-hacking.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "A Qualtrics CSV reads into R with every column as text. The most likely cause is:", "o": ["The data have too many missing values", "The extra header rows under the column names", "R can't read Qualtrics files"], "a": 1, "w": "The question-text and ImportId rows sit in the first data rows, so every column contains text. Remove them, then convert types on purpose."}, {"q": "After a left_join() of 600 students to a school file, the result has 630 rows. What happened?", "o": ["30 students had no school", "A key is duplicated in the school file, so some students were copied", "left_join() always adds rows"], "a": 1, "w": "A left join keeps every row of the first table once per match. Extra rows mean a key appears more than once in the second table."}, {"q": "A student finished the survey in a third of the median time but passed the attention check and gave varied answers. You should:", "o": ["Delete the response", "Flag it, and decide using your pre-set rule that combines indicators", "Ignore response times entirely"], "a": 1, "w": "No single indicator is decisive. Combine indicators with a rule set in advance, and report results with and without flagged cases."}, {"q": "Why convert \"8.9 hrs\" with str_extract() before as.numeric()?", "o": ["as.numeric() would turn it into NA and lose the value", "as.numeric() would round it", "It makes the code run faster"], "a": 0, "w": "Conversion turns anything it can't parse into NA. Normalize first, then convert, and compare NA counts before and after."}, {"q": "Why can the z > 3 rule miss real outliers?", "o": ["It only works on small samples", "Outliers inflate the SD, shrinking all z-scores", "It ignores the mean"], "a": 1, "w": "Extreme values increase the standard deviation, so even unusual points end up with modest z-scores. This is masking."}, {"q": "Q1 = 20, Q3 = 30. Where is the upper Tukey fence?", "o": ["35", "45", "60"], "a": 1, "w": "IQR = 10, so the upper fence is 30 + 1.5 \u00d7 10 = 45."}, {"q": "Students with the highest anxiety skip the anxiety questions. Deleting incomplete cases will likely:", "o": ["Have no effect", "Underestimate average anxiety", "Overestimate average anxiety"], "a": 1, "w": "The missing answers are disproportionately high, so the students left look less anxious than the full group."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Drop the extra header rows", "ask": "Qualtrics added two label rows under the header. Remove them.", "task": "<p>Negative indexing drops rows: <code>raw[-(1:2), ]<\/code> removes rows 1 and 2.<\/p>", "starter": "\nraw <- read.csv(\"school_survey_raw.csv\", colClasses = \"character\",\n                check.names = FALSE, na.strings = character(0))\nraw[1:2, 1:3]\nraw <- raw[-(___), ]\nnrow(raw)\n", "solution": "\nraw <- read.csv(\"school_survey_raw.csv\", colClasses = \"character\",\n                check.names = FALSE, na.strings = character(0))\nraw[1:2, 1:3]\nraw <- raw[-(1:2), ]\nnrow(raw)\n", "check": "\nif (!exists(\"raw\") || nrow(raw) != 618) \"Remove exactly rows 1 and 2: -(1:2).\" else TRUE\n", "hint": "Rows 1 through 2: <code>1:2<\/code>.", "win": "618 real responses, still more than 600: previews, non-consents and duplicates are next.", "data": "school_survey_raw.csv"}, {"title": "Keep real, consenting responses", "ask": "Drop the survey previews and anyone who didn't consent.", "task": "<p>Keep rows where <code>Status<\/code> is <code>\"IP Address\"<\/code> and <code>Consent<\/code> is <code>\"Yes\"<\/code>.<\/p>", "starter": "\nraw <- read.csv(\"school_survey_raw.csv\", colClasses = \"character\",\n                check.names = FALSE, na.strings = character(0))\nraw <- raw[-(1:2), ]\nkept <- raw[raw$Status == \"IP Address\" & raw$Consent == \"___\", ]\nnrow(kept)\n", "solution": "\nraw <- read.csv(\"school_survey_raw.csv\", colClasses = \"character\",\n                check.names = FALSE, na.strings = character(0))\nraw <- raw[-(1:2), ]\nkept <- raw[raw$Status == \"IP Address\" & raw$Consent == \"Yes\", ]\nnrow(kept)\n", "check": "\nif (!exists(\"kept\") || nrow(kept) == 0 || any(kept$Consent != \"Yes\") || any(kept$Status != \"IP Address\")) \"Keep Consent == \\\"Yes\\\".\" else TRUE\n", "hint": "Consent is recorded as <code>\"Yes\"<\/code> or <code>\"No\"<\/code>.", "win": "Previews and non-consents are gone. Duplicated student IDs are the next thing to check.", "data": "school_survey_raw.csv"}, {"title": "Normalize gender spellings", "ask": "Collapse all the gender spellings into girl, boy and nonbinary.", "task": "<p>Lowercase and trim first, then map every spelling with a lookup vector.<\/p>", "starter": "\nraw <- read.csv(\"school_survey_raw.csv\", colClasses = \"character\",\n                check.names = FALSE, na.strings = character(0))\nraw <- raw[-(1:2), ]\ng <- trimws(___(raw$Gender))\ntable(g)\nlookup <- c(girl = \"girl\", f = \"girl\", female = \"girl\",\n            boy = \"boy\", m = \"boy\", male = \"boy\",\n            \"non-binary\" = \"nonbinary\", nonbinary = \"nonbinary\")\ngender_clean <- unname(lookup[g])\ntable(gender_clean, useNA = \"ifany\")\n", "solution": "\nraw <- read.csv(\"school_survey_raw.csv\", colClasses = \"character\",\n                check.names = FALSE, na.strings = character(0))\nraw <- raw[-(1:2), ]\ng <- trimws(tolower(raw$Gender))\ntable(g)\nlookup <- c(girl = \"girl\", f = \"girl\", female = \"girl\",\n            boy = \"boy\", m = \"boy\", male = \"boy\",\n            \"non-binary\" = \"nonbinary\", nonbinary = \"nonbinary\")\ngender_clean <- unname(lookup[g])\ntable(gender_clean, useNA = \"ifany\")\n", "check": "\nif (!exists(\"gender_clean\") || sum(gender_clean == \"girl\", na.rm = TRUE) < 300) \"Lowercase with tolower() before the lookup.\" else TRUE\n", "hint": "The function that lowercases text is <code>tolower()<\/code>.", "win": "Three clean categories, plus NA for the blanks. Now counting by gender means something.", "data": "school_survey_raw.csv"}, {"title": "Range check on the raw file", "ask": "Are any sleep values impossible in the RAW survey file?", "task": "<p>Convert the raw sleep text to numbers (text like \"10.1 hrs\" becomes NA for now), then count values below 3 or above 14 hours.<\/p>", "starter": "\nraw <- read.csv(\"school_survey_raw.csv\", colClasses = \"character\", check.names = FALSE)\nraw <- raw[-(1:2), ]\nsleep <- suppressWarnings(as.numeric(raw$Sleep))\nrange(sleep, na.rm = TRUE)\nn_bad <- ___(sleep < 3 | sleep > 14, na.rm = TRUE)\nn_bad\nsleep[which(sleep < 3 | sleep > 14)]\n", "solution": "\nraw <- read.csv(\"school_survey_raw.csv\", colClasses = \"character\", check.names = FALSE)\nraw <- raw[-(1:2), ]\nsleep <- suppressWarnings(as.numeric(raw$Sleep))\nrange(sleep, na.rm = TRUE)\nn_bad <- sum(sleep < 3 | sleep > 14, na.rm = TRUE)\nn_bad\nsleep[which(sleep < 3 | sleep > 14)]\n", "check": "\nif (!exists(\"n_bad\") || !exists(\"sleep\") || n_bad != sum(sleep < 3 | sleep > 14, na.rm = TRUE) || n_bad == 0) \"Count the TRUEs with sum().\" else TRUE\n", "hint": "Adding up TRUEs counts them: <code>sum()<\/code>.", "win": "A few impossible values, like 0.8 hours. Range checks catch typos before they reach your analysis.", "data": "school_survey_raw.csv"}, {"title": "Tukey's fences for counselor visits", "ask": "Which visit counts are unusually high?", "task": "<p>Upper fence = Q3 + 1.5 \u00d7 IQR. Count the students above it.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nv <- survey$counselor_visits\nq <- quantile(v, c(0.25, 0.75))\nupper <- q[2] + 1.5 * (q[2] - q[___])\nn_flag <- sum(v > upper)\nc(upper_fence = unname(upper), flagged = n_flag)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nv <- survey$counselor_visits\nq <- quantile(v, c(0.25, 0.75))\nupper <- q[2] + 1.5 * (q[2] - q[1])\nn_flag <- sum(v > upper)\nc(upper_fence = unname(upper), flagged = n_flag)\n", "check": "\nv0 <- read.csv(\"school_survey.csv\")$counselor_visits; q0 <- quantile(v0, c(.25, .75))\nif (!exists(\"n_flag\") || n_flag != sum(v0 > q0[2] + 1.5 * diff(q0))) \"IQR = Q3 - Q1, so subtract q[1].\" else TRUE\n", "hint": "Q1 is the first element: <code>q[1]<\/code>.", "win": "Several students are flagged. They're unusual, not wrong: keep them and note it."}, {"title": "Who is missing?", "ask": "Are students missing help_intent different at baseline?", "task": "<p>Compare baseline stigma for students with and without a <code>help_intent<\/code> answer.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nmiss <- is.na(survey$___)\nsum(miss)\nround(tapply(survey$stigma_pre, miss, mean), 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nmiss <- is.na(survey$help_intent)\nsum(miss)\nround(tapply(survey$stigma_pre, miss, mean), 3)\n", "check": "\nif (!exists(\"miss\") || sum(miss) != sum(is.na(read.csv(\"school_survey.csv\")$help_intent))) \"Flag missing help_intent.\" else TRUE\n", "hint": "The column is <code>help_intent<\/code>.", "win": "If the two means differ, the missing students aren't a random subset. Chapter 12.2 shows what to do."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/00c-more-r.html"><span class="chev">‹</span><span><small>previous</small>0.3. More R: data frames, scripts and projects</span></a><a class="right-next" href="../chapters/01-basic-concepts.html"><span><small>next</small>1. Basic statistical concepts</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-cleaning-has-an-order">0.4.1 Cleaning has an order</a></li><li><a href="#page-2-the-toolkit">0.4.2 The toolkit</a></li><li><a href="#page-3-steps-12-import-look-keep-the-right-people">0.4.3 Steps 1–2: import, look, keep the right people</a></li><li><a href="#page-4-steps-34-privacy-and-consistent-text">0.4.4 Steps 3–4: privacy and consistent text</a></li><li><a href="#page-5-step-5-fix-types">0.4.5 Step 5: fix types</a></li><li><a href="#page-6-step-6-missing-codes-and-impossible-values">0.4.6 Step 6: missing codes and impossible values</a></li><li><a href="#page-7-step-7-build-the-variables-you-need">0.4.7 Step 7: build the variables you need</a></li><li><a href="#page-8-step-8-check-and-save">0.4.8 Step 8: check and save</a></li><li><a href="#page-9-screen-for-outliers-and-missing-data">0.4.9 Screen for outliers and missing data</a></li><li><a href="#cheat-sheet-cleaning-commands">0.4.10 Cheat sheet: cleaning commands</a></li><li><a href="#summary">0.4.11 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-cleaning-has-an-order">0.4.1 Cleaning has an order</a></li><li><a href="#page-2-the-toolkit">0.4.2 The toolkit</a></li><li><a href="#page-3-steps-12-import-look-keep-the-right-people">0.4.3 Steps 1–2: import, look, keep the right people</a></li><li><a href="#page-4-steps-34-privacy-and-consistent-text">0.4.4 Steps 3–4: privacy and consistent text</a></li><li><a href="#page-5-step-5-fix-types">0.4.5 Step 5: fix types</a></li><li><a href="#page-6-step-6-missing-codes-and-impossible-values">0.4.6 Step 6: missing codes and impossible values</a></li><li><a href="#page-7-step-7-build-the-variables-you-need">0.4.7 Step 7: build the variables you need</a></li><li><a href="#page-8-step-8-check-and-save">0.4.8 Step 8: check and save</a></li><li><a href="#page-9-screen-for-outliers-and-missing-data">0.4.9 Screen for outliers and missing data</a></li><li><a href="#cheat-sheet-cleaning-commands">0.4.10 Cheat sheet: cleaning commands</a></li><li><a href="#page-10-practice-problems">0.4.11 Practice problems</a></li><li><a href="#summary">0.4.12 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>

@@ -657,7 +657,7 @@ The sample mean is 8.49 (SD 1.21). `t.test(x, mu = 7.5)` gives t(15) = 3.26, p =
 
 <details class="check"><summary>Answer</summary><div>
 
-Counselor visits average 1.37 (SD 2.44) and are very right-skewed. With 600 students, the Central Limit Theorem makes the sampling distribution of the mean close to normal, so the t-test is still reasonable. `t.test(survey$counselor_visits, mu = 1)` gives t = 3.68, p = .000. (For a small, skewed sample, use a rank-based test instead: Chapter 13.)
+Counselor visits average 1.37 (SD 2.44) and are very right-skewed. With 600 students, the Central Limit Theorem makes the sampling distribution of the mean close to normal, so the t-test is still reasonable. `t.test(survey$counselor_visits, mu = 1)` gives t = 3.68, p = .000. (For a small, skewed sample, use a rank-based test instead: Chapter 20.)
 
 </div></details>
 

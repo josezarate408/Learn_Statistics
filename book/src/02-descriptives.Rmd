@@ -73,12 +73,6 @@ knitr::kable(survey[c(1:4, which(survey$condition == "CRMHL")[1:4]), c("student_
 
 ## Page 1: The mean: the balance point
 
-::: {.qwords}
-**New words on this page**
-
-- **Mean:** The average: add the values and divide by how many there are.
-:::
-
 :::: {.qpage}
 ::: {.qstep}
 Let's start with the summary everyone already knows: the average. Statisticians call it the **mean**, and you've been calculating it since grade school. Take our five quiz scores, 4, 6, 7, 7 and 9, add them up, and divide by how many there are:
@@ -252,10 +246,6 @@ IQR describes the middle half. Next: the standard deviation, the typical distanc
 
 <details class="check"><summary>The 25th percentile is 7 and the 75th is 9. What's the IQR?</summary><div>9 − 7 = 2.</div></details>
 
-::: {.qtip}
-**Tip:** `summary(data)` gives you the minimum, quartiles, median, mean and maximum of every column in one go. Run it first on any new dataset.
-:::
-
 ## Page 4: Standard deviation: the typical distance
 
 ::: {.qwords}
@@ -322,6 +312,10 @@ Center and spread aren't the whole story. Next: the shape of the data.
 
 <details class="check"><summary>A class's mean is 70 with SD 5. Roughly what range holds the middle two-thirds?</summary><div>65 to 75 (within 1 SD of the mean).</div></details>
 
+::: {.qtip}
+**Tip:** `summary(data)` gives you the minimum, quartiles, median, mean and maximum of every column in one go. Run it first on any new dataset.
+:::
+
 ## Page 5: Shape: skew and kurtosis
 
 ::: {.qwords}
@@ -366,6 +360,24 @@ That's a lot of numbers. Next: get them all in one line.
 
 ## Page 6: One-line summaries
 
+::: {.qwords}
+**New words on this page**
+
+- **Slope:** How much the predicted outcome changes when the predictor goes up by 1.
+- **Coefficient:** A number in a model that tells how much one predictor changes the prediction (b).
+- **Standard error (SE):** How much an estimate would wobble from sample to sample: its typical error.
+- **p-value:** How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.
+- **Alpha (α):** The cut-off for the p-value, usually .05: the false-alarm rate you agree to accept.
+- **Effect size:** How big a difference or relationship is, in a form you can compare across studies (like Cohen's d).
+- **Degrees of freedom (df):** Roughly, how much independent information a test has, set by the sample size and number of groups.
+- **F:** The number ANOVA produces: spread between groups ÷ spread within groups. Near 1 = no difference.
+- **Eta squared (η²):** An effect size: the share of all the spread that the groups explain.
+- **Chi-square (χ²):** A test for counts in categories: how far the counts you saw are from the counts you'd expect by chance.
+- **Odds ratio (OR):** What the odds get multiplied by: above 1 = more likely, below 1 = less likely.
+- **Spearman's correlation:** A correlation computed on ranks, so it handles skewed data, outliers and curved (but steady) relationships.
+- **β (beta):** Means two different things. In regression: a standardized coefficient (a slope in SD units). In hypothesis testing: the chance of a Type II error (missing a real effect).
+:::
+
 :::: {.qpage}
 ::: {.qstep}
 By now you've met a lot of numbers, and calculating them one at a time would get tedious. Fortunately, the `describe()` function from the **psych** package does them all at once, for as many variables as you like:
@@ -391,10 +403,6 @@ Last page. Next: putting it all together.
 ::::
 
 <details class="check"><summary>describe() shows n = 535 for one variable in a 600-student survey. What does that tell you?</summary><div>65 students are missing that variable: check why before analyzing.</div></details>
-
-::: {.qwrong}
-**What could go wrong?** **Letting the mean speak alone.** For counselor visits, the mean makes it sound like everyone pops in now and then. The median is 0: most students never go. Always look at the shape, and give every average a sidekick (a measure of spread).
-:::
 
 ## Do it in R
 
@@ -593,6 +601,103 @@ Doan, N., Patte, K. A., Ferro, M. A., & Leatherdale, S. T. (2020). Reluctancy to
 Freţian, A. M., Graf, P., Kirchhoff, S., Glinphratum, G., Bollweg, T. M., Sauzet, O., & Bauer, U. (2021). The long-term effectiveness of interventions addressing mental health literacy and stigma of mental illness in children and adolescents: Systematic review and meta-analysis. *International Journal of Public Health, 66*, Article 1604072. https://doi.org/10.3389/ijph.2021.1604072
 
 Schober, P., Boer, C., & Schwarte, L. A. (2018). Correlation coefficients: Appropriate use and interpretation. *Anesthesia & Analgesia, 126*(5), 1763–1768. https://doi.org/10.1213/ANE.0000000000002864
+
+## Page 7: A worked example by hand: seven students' sleep
+
+```{r h02, include=FALSE}
+s7 <- survey$sleep_hrs[1:7]; m7 <- mean(s7); d7 <- s7 - m7
+```
+
+:::: {.qpage}
+::: {.qstep}
+::: {.qstudy}
+**How much do these seven students sleep?**
+
+The first seven students in our survey slept: `r paste(s7, collapse = ", ")` hours.
+:::
+
+**Mean:** add them up and divide by 7: `r paste(s7, collapse = " + ")` = `r f(sum(s7), 1)`; `r f(sum(s7), 1)` ÷ 7 = **`r f(m7, 3)`** hours.
+
+**Median:** sort them: `r paste(sort(s7), collapse = ", ")`. With 7 values, the middle one is the 4th: **`r sort(s7)[4]`** hours.
+
+**Range:** largest − smallest = `r max(s7)` − `r min(s7)` = **`r f(max(s7) - min(s7), 1)`** hours.
+:::
+
+::: {.qstep}
+**Standard deviation, step by step.** Find each student's distance from the mean, square it, add the squares, divide by n − 1, and take the square root:
+
+| Student | X | X − X̄ | (X − X̄)² |
+|---|---|---|---|
+`r paste0("| ", 1:7, " | ", s7, " | ", f(d7, 3), " | ", f(d7^2, 3), " |", collapse = "\n")`
+| **Sum** | `r f(sum(s7), 1)` | 0 | **`r f(sum(d7^2), 3)`** |
+
+$$\hat{s}^2 = \frac{\sum(X - \bar{X})^2}{n - 1} = \frac{`r f(sum(d7^2), 3)`}{6} = `r f(sum(d7^2) / 6, 3)`, \qquad \hat{s} = \sqrt{`r f(sum(d7^2) / 6, 3)`} = `r f(sd(s7), 3)`$$
+
+The distances always add up to 0 (that's what makes the mean the balance point), which is why we square them first.
+
+**Check in R:**
+
+```{r h02r}
+s7 <- survey$sleep_hrs[1:7]
+c(mean = mean(s7), median = median(s7), range = diff(range(s7)), sd = sd(s7))
+```
+
+So these students sleep about `r f(m7, 1)` hours on average, and a typical student is about `r f(sd(s7), 1)` hours away from that average.
+:::
+
+::: {.qnote}
+**Analogy:** the standard deviation is like the typical distance of houses from the town center. Some are close, some far; the SD is a fair "typical" distance.
+:::
+::::
+
+## Page 8: Practice problems
+
+```{r pr02, include=FALSE}
+p3 <- function(x) sub("^(-?)0\\.", "\\1.", formatC(x, format = "f", digits = 3))
+cv <- survey$counselor_visits
+```
+
+**1. Fill in the blanks.** Tap each one to check.
+
+<details class="check"><summary>a. The \_\_\_\_\_ is the balance point of the data; the \_\_\_\_\_ is the middle value.</summary><div>mean; median</div></details>
+
+<details class="check"><summary>b. When data are strongly skewed, the \_\_\_\_\_ is usually the better "typical value."</summary><div>median</div></details>
+
+<details class="check"><summary>c. The IQR is the distance between the \_\_\_\_\_ and \_\_\_\_\_ percentiles.</summary><div>25th; 75th</div></details>
+
+<details class="check"><summary>d. The standard deviation is the square root of the \_\_\_\_\_.</summary><div>variance</div></details>
+
+<details class="check"><summary>e. A long tail to the right is \_\_\_\_\_ skew.</summary><div>positive</div></details>
+
+<details class="check"><summary>f. In the SD formula, we divide by n − 1 instead of n because \_\_\_\_\_.</summary><div>it gives an unbiased estimate of the population variance</div></details>
+
+**2. By hand.** Five students made 0, 1, 0, 4 and 10 counselor visits. Find the mean, median and SD. Which "typical value" would you report?
+
+<details class="check"><summary>Answer</summary><div>Mean = 15 ÷ 5 = 3.0. Sorted: 0, 0, 1, 4, 10, so the median is 1. Distances from 3: −3, −2, −3, 1, 7; squares 9, 4, 9, 1, 49, sum 72; variance = 72 ÷ 4 = 18; SD = √18 = 4.24. The one student with 10 visits pulls the mean up, so the **median (1)** better describes a typical student.</div></details>
+
+**3. With all students.** Describe counselor visits (`counselor_visits`) for all `r length(cv)` students: mean, median, SD, IQR and shape.
+
+<details class="check"><summary>Answer</summary><div>
+
+Mean = `r f(mean(cv))`, median = `r median(cv)`, SD = `r f(sd(cv))`, IQR = `r f(IQR(cv))`. Many students made no visits and a few made many, so the data are strongly **positively skewed**: the mean is above the median and the SD is larger than the mean. Report the median and IQR (`median(survey$counselor_visits)`, `IQR(survey$counselor_visits)`).
+
+</div></details>
+
+**4. Compare groups.** Give the mean and SD of `help_intent` for each condition, and say which group's scores are more spread out.
+
+<details class="check"><summary>Answer</summary><div>
+
+```{r pr02_4, echo=FALSE}
+a <- aggregate(help_intent ~ condition, data = survey, function(x) c(mean = mean(x), sd = sd(x)))
+```
+
+`aggregate(help_intent ~ condition, data = survey, function(x) c(mean = mean(x), sd = sd(x)))`: control *M* = `r f(a$help_intent[1, 1])`, *SD* = `r f(a$help_intent[1, 2])`; CRMHL *M* = `r f(a$help_intent[2, 1])`, *SD* = `r f(a$help_intent[2, 2])`. The `r ifelse(a$help_intent[1, 2] > a$help_intent[2, 2], "control", "CRMHL")` group is slightly more spread out, but the SDs are similar.
+
+</div></details>
+
+::: {.qwrong}
+**What could go wrong?** **Letting the mean speak alone.** For counselor visits, the mean makes it sound like everyone pops in now and then. The median is 0: most students never go. Always look at the shape, and give every average a sidekick (a measure of spread).
+:::
 
 ## Summary
 

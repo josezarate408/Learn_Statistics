@@ -40,12 +40,6 @@ knitr::kable(head(raw0[, c("Student ID", "Condition", "Grade", "Sleep", "HelpInt
 ```
 :::
 
-::: {.qwords}
-**New words on this page**
-
-- **Missing data:** Answers that weren't given. Why they're missing (at random or not) decides how to handle them.
-:::
-
 ## Page 1: Cleaning has an order
 
 :::: {.qpage}
@@ -226,10 +220,6 @@ Text is consistent. Next: turn text that should be numbers into numbers.
 
 <details class="check"><summary>Why use trimws() before comparing text?</summary><div>"girl " (with a space) and "girl" look different to R; trimws() removes the extra spaces.</div></details>
 
-::: {.qtip}
-**Tip:** Never overwrite your raw data file. Save cleaned data under a new name, like `survey_clean.csv`. Future-you will be grateful.
-:::
-
 ## Page 5: Step 5: fix types
 
 :::: {.qpage}
@@ -268,6 +258,10 @@ Numbers are numbers. Next: catch the codes and values that can't be real.
 ::::
 
 <details class="check"><summary>as.numeric("7,5") gives NA. How do you fix it?</summary><div>Replace the comma first: as.numeric(gsub(",", ".", "7,5")) gives 7.5.</div></details>
+
+::: {.qtip}
+**Tip:** Never overwrite your raw data file. Save cleaned data under a new name, like `survey_clean.csv`. Future-you will be grateful.
+:::
 
 ## Page 6: Step 6: missing codes and impossible values
 
@@ -389,7 +383,7 @@ Every rule passed `stopifnot()`, and the clean file is saved next to (not over) 
 :::
 
 ::: {.qnext}
-Last page: screen the clean data for outliers and missing values.
+Next: screen the clean data for outliers and missing values.
 :::
 ::::
 
@@ -435,10 +429,6 @@ ggplot(data.frame(rt), aes(rt, "")) + geom_boxplot(fill = "#e9f3f9", colour = bl
 
 <details class="check"><summary>A student's reaction time is flagged as an outlier but it's real. Should you delete it?</summary><div>Not automatically. Keep real values; if they matter, report results with and without them.</div></details>
 
-::: {.qwrong}
-**What could go wrong?** **Throwing out everyone with a blank.** Deleting every row with any missing answer can quietly wipe out a big chunk of your students, and the ones left may not be typical. Count how many you'd lose, and who they are, first.
-:::
-
 ## Cheat sheet: cleaning commands
 
 | Command | What it does |
@@ -451,6 +441,38 @@ ggplot(data.frame(rt), aes(rt, "")) + geom_boxplot(fill = "#e9f3f9", colour = bl
 | `duplicated()`, `is.na()` | Find repeats and missing values |
 | `rowSums()`, `rowMeans()` | Add or average across each row |
 | `stopifnot()`, `write.csv()` | Check rules; save a new file |
+
+## Page 10: Practice problems
+
+```{r pr00d, include=FALSE}
+raw <- read.csv("school_survey_raw.csv")
+```
+
+**1. Fill in the blanks.** Tap each one to check.
+
+<details class="check"><summary>a. The first step of cleaning is to \_\_\_\_\_ the data and \_\_\_\_\_ at it before changing anything.</summary><div>import; look</div></details>
+
+<details class="check"><summary>b. Codes like 999 or −99 that stand for "missing" must be changed to \_\_\_\_\_ before analysis.</summary><div>`NA`</div></details>
+
+<details class="check"><summary>c. A sleep value of 30 hours is an \_\_\_\_\_ value and should be checked and fixed or set to missing.</summary><div>impossible</div></details>
+
+<details class="check"><summary>d. "Girl", "girl " and "GIRL" should be made \_\_\_\_\_.</summary><div>consistent (the same text, e.g. all "girl")</div></details>
+
+<details class="check"><summary>e. Never overwrite the \_\_\_\_\_ data file; save the cleaned data as a new file.</summary><div>raw (original)</div></details>
+
+<details class="check"><summary>f. Keep every cleaning step in a \_\_\_\_\_ so someone else can repeat it.</summary><div>script</div></details>
+
+**2. Spot the problems.** The raw file has `r nrow(raw)` rows. Run `summary(raw)` and `str(raw)`. List three kinds of problems you'd look for.
+
+<details class="check"><summary>Answer</summary><div>Look for: numbers stored as text (a column shown as `chr` that should be numeric), missing-value codes (like 999 or −99) that inflate the means, impossible values (outside the scale's range), inconsistent spellings in categories (`table()` each text column), duplicated IDs (`sum(duplicated(raw$Student.ID))`), extra header rows from the survey software (the first two rows here are labels, not students), and blank rows. Each should be fixed in the script, in the order of the cleaning steps.</div></details>
+
+**3. Recode.** Write code that turns any `sleep_hrs` value above 14 or below 3 into `NA`.
+
+<details class="check"><summary>Answer</summary><div>`dat$sleep_hrs[dat$sleep_hrs > 14 | dat$sleep_hrs < 3] <- NA`. The square brackets pick the impossible values; `|` means "or".</div></details>
+
+::: {.qwrong}
+**What could go wrong?** **Throwing out everyone with a blank.** Deleting every row with any missing answer can quietly wipe out a big chunk of your students, and the ones left may not be typical. Count how many you'd lose, and who they are, first.
+:::
 
 ## Summary
 
