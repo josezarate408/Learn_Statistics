@@ -753,9 +753,6 @@ Model A has deviance 640 and model B (one extra predictor) has deviance 630. How
 A likelihood-ratio test: the drop of 10 is compared with a χ² distribution with 1 df (p &lt; .01).
 </div>
 </details>
-<div class="qtip">
-<p><strong>Tip:</strong> To explain a logistic regression to anyone, convert the results into predicted chances for a few typical people. “39% vs 25%” lands better than “an odds ratio of 1.9.”</p>
-</div>
 <h2 id="page-8-step-5-reading-each-predictor"><span class="secno">23.8</span> Step 5 · Reading each predictor<a class="hlink" href="#page-8-step-5-reading-each-predictor" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
@@ -789,6 +786,9 @@ A predictor has b = 20 and z = 0.1. Should you conclude it doesn’t matter?
 Not necessarily: very large coefficients inflate the standard error and shrink z. Check with a likelihood-ratio test (and look for separation).
 </div>
 </details>
+<div class="qtip">
+<p><strong>Tip:</strong> To explain a logistic regression to anyone, convert the results into predicted chances for a few typical people. “39% vs 25%” lands better than “an odds ratio of 1.9.”</p>
+</div>
 <h2 id="page-9-steps-35-a-worked-example-two-models"><span class="secno">23.9</span> Steps 3–5 · A worked example: two models<a class="hlink" href="#page-9-steps-35-a-worked-example-two-models" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
@@ -1078,13 +1078,116 @@ A multinomial model has 4 outcome categories. How many sets of coefficients does
 3: one for each category compared with the reference category.
 </div>
 </details>
-<h2 id="page-15-your-project-a-real-question-start-to-finish"><span class="secno">23.15</span> Your project: a real question, start to finish<a class="hlink" href="#page-15-your-project-a-real-question-start-to-finish" aria-label="Link to this section">#</a></h2>
+<h2 id="page-15-step-5-a-worked-example-by-hand-odds-odds-ratios-and-predictions"><span class="secno">23.15</span> Step 5 · A worked example by hand: odds, odds ratios and predictions<a class="hlink" href="#page-15-step-5-a-worked-example-by-hand-odds-odds-ratios-and-predictions" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<div class="qstudy">
+<p><strong>Did CRMHL students seek help more often?</strong></p>
+<div class="sourceCode" id="cb39"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>sh <span class="ot">&lt;-</span> survey[<span class="sc">!</span><span class="fu">is.na</span>(survey<span class="sc">$</span>sought_help), ]</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(sh<span class="sc">$</span>condition, sh<span class="sc">$</span>sought_help)        <span class="co"># rows: condition; columns: 0 = no, 1 = yes</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>         
+            0   1
+  control 212  69
+  CRMHL   173 110</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li>This is a table of <strong>counts</strong>: each number is how many students fall in that row-and-column combination.</li><li>Rows are one <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variable</span>’s groups, columns are the other’s. Compare counts across a row (or turn them into percentages) to see whether the groups differ.</li></ul></div>
+</div>
+<p><strong>Odds</strong> = number of “yes” ÷ number of “no” (not ÷ the total, which would be a probability):</p>
+<ul>
+<li>Control: 69 ÷ 212 = <strong>0.325</strong> (about 33 students sought help for every 100 who didn’t)</li>
+<li>CRMHL: 110 ÷ 173 = <strong>0.636</strong></li>
+</ul>
+<p><strong>Odds ratio</strong> = CRMHL odds ÷ control odds = 0.636 ÷ 0.325 = <strong>1.95</strong>: the odds of seeking help were about 2.0 times higher in CRMHL.</p>
+<p><strong>Log-odds:</strong> logistic regression works with the natural log of the odds. log(0.325) = −1.122 is the <span class="gl" tabindex="0" role="button" data-t="Intercept" data-d="The predicted outcome when every predictor is 0: where the line starts.">intercept</span> (control), and log(1.95) = 0.670 is the CRMHL coefficient. Compare with R:</p>
+<div class="sourceCode" id="cb41"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">glm</span>(sought_help <span class="sc">~</span> condition, <span class="at">data =</span> sh, <span class="at">family =</span> binomial))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>   (Intercept) conditionCRMHL 
+    -1.1224798      0.6696685 </code></pre>
+</div>
+<div class="qstep">
+<p><strong>Going back to a probability.</strong> For CRMHL, the predicted log-odds are b<sub>0</sub> + b<sub>1</sub> = −1.122 + 0.670 = −0.453. Turn that into a probability:</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.2954em;vertical-align:-0.7693em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.5261em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7751em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">log-odds</span></span></span></span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">log-odds</span></span></span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.2604em;vertical-align:-0.7693em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.4911em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7401em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">0.453</span></span></span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">0.453</span></span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.389</span></span></span></span></span></p>
+<p>which is exactly 110 ÷ 283, the share of CRMHL students who sought help.</p>
+</div>
+<div class="qnote">
+<p><strong>Analogy:</strong> odds, log-odds and probabilities are like Celsius, Fahrenheit and Kelvin: three scales for the same temperature. Logistic regression does its math in log-odds, and we convert back to whichever scale is easiest to explain.</p>
+</div>
+</div>
+<h2 id="page-16-practice-problems"><span class="secno">23.16</span> Practice problems<a class="hlink" href="#page-16-practice-problems" aria-label="Link to this section">#</a></h2>
+<p><strong>1. Fill in the blanks.</strong> Tap each one to check.</p>
+<details class="check">
+<summary>
+<ol type="a">
+<li>Logistic regression predicts a _____ outcome, like yes/no.
+</summary>
+<div>
+binary (two-category)
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="2" type="a">
+<li>A probability of .20 equals odds of _____.
+</summary>
+<div>
+.20 ÷ .80 = 0.25 (1 to 4)
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="3" type="a">
+<li>An odds ratio of 1 means _____.
+</summary>
+<div>
+no difference (no relationship)
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="4" type="a">
+<li>The coefficients in R’s output are on the _____ scale; <code>exp()</code> turns them into _____.
+</summary>
+<div>
+log-odds; odds ratios
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="5" type="a">
+<li>Instead of R², logistic regression uses measures based on the _____.
+</summary>
+<div>
+deviance (likelihood), such as pseudo-R²
+</div>
+</details></li>
+</ol>
+<p><strong>2. Stigma and help-seeking.</strong> Predict <code>sought_help</code> from <code>stigma_post</code>. What is the odds ratio for each 1-point increase in stigma? What’s the predicted probability of seeking help for a student with stigma = 2 vs 4?</p>
+<details class="check">
+<summary>
+Answer
+</summary>
+<div>
+<p><code>glm(sought_help ~ stigma_post, data = survey, family = binomial)</code>: b = −0.700, odds ratio = exp(b) = 0.50. Each extra point of stigma multiplies the odds of seeking help by about 0.50. Predicted probabilities (<code>predict(..., type = "response")</code>): 0.41 at stigma 2 and 0.15 at stigma 4.</p>
+</div>
+</details>
+<p><strong>3. Two predictors.</strong> Add <code>condition</code> to the model in problem 2. Does condition still matter once stigma is in the model?</p>
+<details class="check">
+<summary>
+Answer
+</summary>
+<div>
+<p>CRMHL coefficient = 0.434 (odds ratio 1.54), p = .025. Condition still predicts help-seeking beyond what stigma explains.</p>
+</div>
+</details>
+<h2 id="page-17-your-project-a-real-question-start-to-finish"><span class="secno">23.17</span> Your project: a real question, start to finish<a class="hlink" href="#page-17-your-project-a-real-question-start-to-finish" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
 <p>Now it’s your turn to see the whole thing done for real. Below, we answer one question about our survey from start to finish, in the same order as the steps at the top of this chapter. Every number comes from the real data, so if you run the code yourself you’ll get the same results. Each step says what we did, what we saw, and what we decided.</p>
 </div>
 <section id="before-the-steps-the-question" class="qstep">
-<h3 id="before-the-steps-the-question"><span class="secno">23.15.1</span> Before the steps: the question<a class="hlink" href="#before-the-steps-the-question" aria-label="Link to this section">#</a></h3>
+<h3 id="before-the-steps-the-question"><span class="secno">23.17.1</span> Before the steps: the question<a class="hlink" href="#before-the-steps-the-question" aria-label="Link to this section">#</a></h3>
 <p><strong>Our question:</strong> Taking students’ starting stigma and family support into account, are CRMHL students more likely to <strong>actually</strong> seek help?</p>
 <p><strong>Why logistic regression?</strong> The outcome is <strong>yes/no</strong> (did they seek help?), and we have <strong>several predictors</strong>. A straight-line regression could predict impossible chances (below 0% or above 100%); logistic regression can’t. Our <span class="gl" tabindex="0" role="button" data-t="Hypothesis" data-d="A specific, testable claim, like &#x27;the program lowers stigma&#x27;.">hypotheses</span>:</p>
 <ul>
@@ -1094,7 +1197,7 @@ A multinomial model has 4 outcome categories. How many sets of coefficients does
 </ul>
 </section>
 <section id="step-1-name-your-variables" class="qstep">
-<h3 id="step-1-name-your-variables"><span class="secno">23.15.2</span> Step 1 · Name your variables<a class="hlink" href="#step-1-name-your-variables" aria-label="Link to this section">#</a></h3>
+<h3 id="step-1-name-your-variables"><span class="secno">23.17.2</span> Step 1 · Name your variables<a class="hlink" href="#step-1-name-your-variables" aria-label="Link to this section">#</a></h3>
 <ul>
 <li><code>sought_help</code>: the outcome (0 = no, 1 = yes).</li>
 <li><code>condition</code>: a category predictor (control or CRMHL).</li>
@@ -1103,11 +1206,11 @@ A multinomial model has 4 outcome categories. How many sets of coefficients does
 </ul>
 </section>
 <section id="step-2-look-at-the-data-before-fitting-anything" class="qstep">
-<h3 id="step-2-look-at-the-data-before-fitting-anything"><span class="secno">23.15.3</span> Step 2 · Look at the data before fitting anything<a class="hlink" href="#step-2-look-at-the-data-before-fitting-anything" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb39"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>d23 <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;sought_help&quot;</span>, <span class="st">&quot;condition&quot;</span>, <span class="st">&quot;stigma_pre&quot;</span>, <span class="st">&quot;family_support&quot;</span>)])</span>
-<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(d23)</span></code></pre></div>
+<h3 id="step-2-look-at-the-data-before-fitting-anything"><span class="secno">23.17.3</span> Step 2 · Look at the data before fitting anything<a class="hlink" href="#step-2-look-at-the-data-before-fitting-anything" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb43"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>d23 <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;sought_help&quot;</span>, <span class="st">&quot;condition&quot;</span>, <span class="st">&quot;stigma_pre&quot;</span>, <span class="st">&quot;family_support&quot;</span>)])</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(d23)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 564</code></pre>
-<div class="sourceCode" id="cb41"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(d23<span class="sc">$</span>sought_help)</span></code></pre></div>
+<div class="sourceCode" id="cb45"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(d23<span class="sc">$</span>sought_help)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
   0   1 
 385 179 </code></pre>
@@ -1117,26 +1220,26 @@ A multinomial model has 4 outcome categories. How many sets of coefficients does
 <p><em>Check: independent students?</em> One row per student; schools are a known clustering (Chapter 27 shows the fix). We continue.</p>
 </section>
 <section id="step-3-fit-the-model" class="qstep">
-<h3 id="step-3-fit-the-model"><span class="secno">23.15.4</span> Step 3 · Fit the model<a class="hlink" href="#step-3-fit-the-model" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb43"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>fit23 <span class="ot">&lt;-</span> <span class="fu">glm</span>(sought_help <span class="sc">~</span> condition <span class="sc">+</span> stigma_pre <span class="sc">+</span> family_support, <span class="at">family =</span> binomial, <span class="at">data =</span> d23)</span></code></pre></div>
+<h3 id="step-3-fit-the-model"><span class="secno">23.17.4</span> Step 3 · Fit the model<a class="hlink" href="#step-3-fit-the-model" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb47"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>fit23 <span class="ot">&lt;-</span> <span class="fu">glm</span>(sought_help <span class="sc">~</span> condition <span class="sc">+</span> stigma_pre <span class="sc">+</span> family_support, <span class="at">family =</span> binomial, <span class="at">data =</span> d23)</span></code></pre></div>
 </section>
 <section id="step-4-check-the-fitted-model" class="qstep">
-<h3 id="step-4-check-the-fitted-model"><span class="secno">23.15.5</span> Step 4 · Check the fitted model<a class="hlink" href="#step-4-check-the-fitted-model" aria-label="Link to this section">#</a></h3>
+<h3 id="step-4-check-the-fitted-model"><span class="secno">23.17.5</span> Step 4 · Check the fitted model<a class="hlink" href="#step-4-check-the-fitted-model" aria-label="Link to this section">#</a></h3>
 <p><em>Check: does each numeric predictor relate to the log-odds in a straight line?</em></p>
-<div class="sourceCode" id="cb44"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">crPlots</span>(fit23, <span class="at">terms =</span> <span class="sc">~</span> stigma_pre <span class="sc">+</span> family_support, <span class="at">layout =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb48"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">crPlots</span>(fit23, <span class="at">terms =</span> <span class="sc">~</span> stigma_pre <span class="sc">+</span> family_support, <span class="at">layout =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch23-p23_c-1.png" /></p>
 <p><strong>Result:</strong> in both plots, the smooth curve (pink) stays close to the straight line (blue). <strong>Passes.</strong></p>
 <p><em>Check: predictors not too similar, and no hugely influential students?</em></p>
-<div class="sourceCode" id="cb45"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">vif</span>(fit23)</span></code></pre></div>
+<div class="sourceCode" id="cb49"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">vif</span>(fit23)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>     condition     stigma_pre family_support 
       1.002408       1.038780       1.039510 </code></pre>
-<div class="sourceCode" id="cb47"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">cooks.distance</span>(fit23))</span></code></pre></div>
+<div class="sourceCode" id="cb51"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">cooks.distance</span>(fit23))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.01148387</code></pre>
 <p><strong>Results:</strong> every <span class="gl" tabindex="0" role="button" data-t="VIF" data-d="Variance inflation factor: how much a predictor overlaps with the others (above about 5–10 is a problem).">VIF</span> is about 1.0, far below 5. The largest Cook’s distance is 0.01, so no single student steers the model, and the standard errors in the output are all reasonable sizes (no sign of perfect separation). All <strong>pass</strong>.</p>
 </section>
 <section id="step-5-read-the-results" class="qstep">
-<h3 id="step-5-read-the-results"><span class="secno">23.15.6</span> Step 5 · Read the results<a class="hlink" href="#step-5-read-the-results" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb49"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit23)</span></code></pre></div>
+<h3 id="step-5-read-the-results"><span class="secno">23.17.6</span> Step 5 · Read the results<a class="hlink" href="#step-5-read-the-results" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb53"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit23)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
 Call:
 glm(formula = sought_help ~ condition + stigma_pre + family_support, 
@@ -1160,7 +1263,7 @@ AIC: 692.53
 
 Number of Fisher Scoring iterations: 4</code></pre>
 <div class="readout"><p class="ro-h">How to read this output</p><ul><li>Each row is one part of the model; the outcome (what we’re predicting) is <code>sought_help</code> (whether the student actually went for help). Because this is a <strong>logistic</strong> model (the outcome is yes/no), the estimates are in <strong>log-odds</strong>, a stretched version of the odds that R works with behind the scenes. Turning one into an <strong>odds ratio</strong> with <code>exp()</code> makes it readable (shown below).</li><li><code>Estimate</code>: the size of each effect (the <strong>coefficient</strong>, written *b*).</li><li><code>Std. Error</code>: the <strong>standard error</strong>, how much that estimate would wobble if we repeated the study with new students.</li><li><code>z value</code>: Estimate ÷ Std. Error (signal ÷ noise); beyond about ±2 is unusual if the true effect were 0.</li><li><code>Pr(&gt;|z|)</code>: the <strong>p-value</strong> for that row: how often luck alone would give an estimate this far from 0. Below .05 = a real effect. The stars (<code><strong>*</code>, <code></strong></code>, <code>*</code>) are just a quick visual of how small it is.</li><li><code>(Intercept)</code> = -0.60: the predicted log-odds of the outcome when every predictor is 0 (or at its reference group, such as control). It’s the starting point of the line, and its p-value usually isn’t of interest.</li><li><code>conditionCRMHL</code> = 0.64: the difference between <code>CRMHL</code> and the reference group (<code>control</code>) on the log-odds of the outcome, comparing students who are alike on the other predictors (p &lt; .001, a real effect). Positive = <code>CRMHL</code> higher. As an odds ratio, exp(0.64) = 1.90: the odds are multiplied by 1.90.</li><li><code>stigma_pre</code> = -0.30: for each 1-point increase in <code>stigma_pre</code> (stigma about mental health, before the program), the predicted log-odds change by -0.30, comparing students who are alike on the other predictors (p = .021, a real effect). As an odds ratio, exp(-0.30) = 0.74: the odds are multiplied by 0.74.</li><li><code>family_support</code> = 0.10: for each 1-point increase in <code>family_support</code> (how supported the student feels at home), the predicted log-odds change by 0.10, comparing students who are alike on the other predictors (p = .462, could be luck). As an odds ratio, exp(0.10) = 1.10: the odds are multiplied by 1.10.</li><li><code>Null deviance</code> (704.9) vs <code>Residual deviance</code> (684.5): how badly a model with no predictors fits, vs this model. A bigger drop = the predictors help more.</li><li><code>AIC: 692.53</code>: a fit score for comparing models; lower is better. On its own the number means nothing.</li></ul><p class="ro-so"><strong>In short:</strong> The predictors that matter here: <code>conditionCRMHL</code>, <code>stigma_pre</code>.</p></div>
-<div class="sourceCode" id="cb51"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(<span class="fu">cbind</span>(<span class="at">OR =</span> <span class="fu">coef</span>(fit23), <span class="fu">confint</span>(fit23)))</span></code></pre></div>
+<div class="sourceCode" id="cb55"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(<span class="fu">cbind</span>(<span class="at">OR =</span> <span class="fu">coef</span>(fit23), <span class="fu">confint</span>(fit23)))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>                      OR     2.5 %    97.5 %
 (Intercept)    0.5487463 0.1491398 2.0026248
 conditionCRMHL 1.9020294 1.3238563 2.7461433
@@ -1175,20 +1278,20 @@ family_support 1.1019028 0.8508754 1.4289552</code></pre>
 </ul>
 </section>
 <section id="step-6-turn-it-into-chances-and-what-next" class="qstep">
-<h3 id="step-6-turn-it-into-chances-and-what-next"><span class="secno">23.15.7</span> Step 6 · Turn it into chances, and what next?<a class="hlink" href="#step-6-turn-it-into-chances-and-what-next" aria-label="Link to this section">#</a></h3>
+<h3 id="step-6-turn-it-into-chances-and-what-next"><span class="secno">23.17.7</span> Step 6 · Turn it into chances, and what next?<a class="hlink" href="#step-6-turn-it-into-chances-and-what-next" aria-label="Link to this section">#</a></h3>
 <p>Odds ratios are hard to picture, so we turn them into predicted chances for two typical students, identical except for condition:</p>
-<div class="sourceCode" id="cb53"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a>typical <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">condition =</span> <span class="fu">c</span>(<span class="st">&quot;control&quot;</span>, <span class="st">&quot;CRMHL&quot;</span>),</span>
-<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>                      <span class="at">stigma_pre =</span> <span class="fu">mean</span>(d23<span class="sc">$</span>stigma_pre), <span class="at">family_support =</span> <span class="fu">mean</span>(d23<span class="sc">$</span>family_support))</span>
-<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a><span class="fu">predict</span>(fit23, typical, <span class="at">type =</span> <span class="st">&quot;response&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb57"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a>typical <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">condition =</span> <span class="fu">c</span>(<span class="st">&quot;control&quot;</span>, <span class="st">&quot;CRMHL&quot;</span>),</span>
+<span id="cb57-2"><a href="#cb57-2" aria-hidden="true" tabindex="-1"></a>                      <span class="at">stigma_pre =</span> <span class="fu">mean</span>(d23<span class="sc">$</span>stigma_pre), <span class="at">family_support =</span> <span class="fu">mean</span>(d23<span class="sc">$</span>family_support))</span>
+<span id="cb57-3"><a href="#cb57-3" aria-hidden="true" tabindex="-1"></a><span class="fu">predict</span>(fit23, typical, <span class="at">type =</span> <span class="st">&quot;response&quot;</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>        1         2 
 0.2461615 0.3831336 </code></pre>
-<div class="sourceCode" id="cb55"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>performance<span class="sc">::</span><span class="fu">r2_tjur</span>(fit23)</span></code></pre></div>
+<div class="sourceCode" id="cb59"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a>performance<span class="sc">::</span><span class="fu">r2_tjur</span>(fit23)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code> Tjur&#39;s R2 
 0.03589517 </code></pre>
 <p><strong>What it says:</strong> a typical control student has about a <strong>25%</strong> chance of seeking help, and an otherwise identical CRMHL student about <strong>38%</strong>. Tjur’s R² is .04: the model explains only a small part of who seeks help, which is normal for real behavior, since many things the survey didn’t measure also matter.</p>
 </section>
 <section id="step-7-answer-the-question-in-plain-words" class="qstep">
-<h3 id="step-7-answer-the-question-in-plain-words"><span class="secno">23.15.8</span> Step 7 · Answer the question in plain words<a class="hlink" href="#step-7-answer-the-question-in-plain-words" aria-label="Link to this section">#</a></h3>
+<h3 id="step-7-answer-the-question-in-plain-words"><span class="secno">23.17.8</span> Step 7 · Answer the question in plain words<a class="hlink" href="#step-7-answer-the-question-in-plain-words" aria-label="Link to this section">#</a></h3>
 <p><strong>Plain answer:</strong> Yes. Even comparing students who started with the same stigma and family support, CRMHL students were more likely to actually seek help: about 38% versus 25%.</p>
 <p><strong>Write-up (APA style):</strong></p>
 <blockquote>
@@ -1196,7 +1299,7 @@ family_support 1.1019028 0.8508754 1.4289552</code></pre>
 </blockquote>
 </section>
 <section id="if-a-check-fails-in-your-own-data" class="qstep">
-<h3 id="if-a-check-fails-in-your-own-data"><span class="secno">23.15.9</span> If a check fails in your own data<a class="hlink" href="#if-a-check-fails-in-your-own-data" aria-label="Link to this section">#</a></h3>
+<h3 id="if-a-check-fails-in-your-own-data"><span class="secno">23.17.9</span> If a check fails in your own data<a class="hlink" href="#if-a-check-fails-in-your-own-data" aria-label="Link to this section">#</a></h3>
 <p>Our data passed most checks, but yours might not. Here’s what to do for each one:</p>
 <ul>
 <li><em>The outcome is coded 0/1:</em> Three or more unordered outcomes need multinomial regression.</li>
@@ -1211,19 +1314,19 @@ family_support 1.1019028 0.8508754 1.4289552</code></pre>
 <div class="qwrong">
 <p><strong>What could go wrong?</strong> <strong>Saying “twice as likely” when you mean “twice the odds.”</strong> Odds and chances are different animals. Convert to predicted chances before explaining results to humans.</p>
 </div>
-<h2 id="do-it-in-r"><span class="secno">23.16</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
+<h2 id="do-it-in-r"><span class="secno">23.18</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
 <p>Everything from the eight pages, in one place:</p>
-<div class="sourceCode" id="cb57"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">glm</span>(sought_help <span class="sc">~</span> condition <span class="sc">+</span> stigma_pre <span class="sc">+</span> family_support,</span>
-<span id="cb57-2"><a href="#cb57-2" aria-hidden="true" tabindex="-1"></a>           <span class="at">family =</span> binomial, <span class="at">data =</span> d)</span>
-<span id="cb57-3"><a href="#cb57-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cbind</span>(<span class="at">OR =</span> <span class="fu">exp</span>(<span class="fu">coef</span>(fit)), <span class="fu">exp</span>(<span class="fu">confint.default</span>(fit))), <span class="dv">2</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb61"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">glm</span>(sought_help <span class="sc">~</span> condition <span class="sc">+</span> stigma_pre <span class="sc">+</span> family_support,</span>
+<span id="cb61-2"><a href="#cb61-2" aria-hidden="true" tabindex="-1"></a>           <span class="at">family =</span> binomial, <span class="at">data =</span> d)</span>
+<span id="cb61-3"><a href="#cb61-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cbind</span>(<span class="at">OR =</span> <span class="fu">exp</span>(<span class="fu">coef</span>(fit)), <span class="fu">exp</span>(<span class="fu">confint.default</span>(fit))), <span class="dv">2</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>                 OR 2.5 % 97.5 %
 (Intercept)    0.55  0.15   2.01
 conditionCRMHL 1.90  1.32   2.74
 stigma_pre     0.74  0.58   0.96
 family_support 1.10  0.85   1.43</code></pre>
 <div class="readout"><p class="ro-h">How to read this output</p><ul><li><code>OR</code>: the <strong>odds ratio</strong> for each predictor. 1 = no effect; above 1 = higher odds of the outcome; below 1 = lower odds. For example, 1.5 means the odds are 1.5 times as high.</li><li><code>2.5 %</code> and <code>97.5 %</code>: the ends of the 95% confidence interval, the plausible range for the true odds ratio. If it doesn’t include 1, the effect is real.</li><li><code>conditionCRMHL</code>: OR = 1.90 (from 1.32 to 2.74): odds 1.90 times as high; a real effect.</li><li><code>stigma_pre</code>: OR = 0.74 (from 0.58 to 0.96): odds 26% lower; a real effect.</li><li><code>family_support</code>: OR = 1.10 (from 0.85 to 1.43): includes 1, so no clear effect.</li></ul></div>
-<div class="sourceCode" id="cb59"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a>new <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">condition =</span> <span class="fu">c</span>(<span class="st">&quot;control&quot;</span>, <span class="st">&quot;CRMHL&quot;</span>), <span class="at">stigma_pre =</span> <span class="dv">3</span>, <span class="at">family_support =</span> <span class="fl">3.5</span>)</span>
-<span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">predict</span>(fit, <span class="at">newdata =</span> new, <span class="at">type =</span> <span class="st">&quot;response&quot;</span>), <span class="dv">2</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb63"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a>new <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">condition =</span> <span class="fu">c</span>(<span class="st">&quot;control&quot;</span>, <span class="st">&quot;CRMHL&quot;</span>), <span class="at">stigma_pre =</span> <span class="dv">3</span>, <span class="at">family_support =</span> <span class="fl">3.5</span>)</span>
+<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">predict</span>(fit, <span class="at">newdata =</span> new, <span class="at">type =</span> <span class="st">&quot;response&quot;</span>), <span class="dv">2</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>   1    2 
 0.24 0.37 </code></pre>
 <div class="box code">
@@ -1235,8 +1338,8 @@ family_support 1.10  0.85   1.43</code></pre>
 </ul>
 </div>
 <p>To compare models, and to make yes/no predictions with a threshold:</p>
-<div class="sourceCode" id="cb61"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a>fit0 <span class="ot">&lt;-</span> <span class="fu">glm</span>(sought_help <span class="sc">~</span> condition, <span class="at">family =</span> binomial, <span class="at">data =</span> d)</span>
-<span id="cb61-2"><a href="#cb61-2" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(fit0, fit, <span class="at">test =</span> <span class="st">&quot;Chisq&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb65"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a>fit0 <span class="ot">&lt;-</span> <span class="fu">glm</span>(sought_help <span class="sc">~</span> condition, <span class="at">family =</span> binomial, <span class="at">data =</span> d)</span>
+<span id="cb65-2"><a href="#cb65-2" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(fit0, fit, <span class="at">test =</span> <span class="st">&quot;Chisq&quot;</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>Analysis of Deviance Table
 
 Model 1: sought_help ~ condition
@@ -1247,8 +1350,8 @@ Model 2: sought_help ~ condition + stigma_pre + family_support
 ---
 Signif. codes:  
 0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
-<div class="sourceCode" id="cb63"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">predict</span>(fit, <span class="at">type =</span> <span class="st">&quot;response&quot;</span>)</span>
-<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">Flagged =</span> <span class="fu">as.integer</span>(p <span class="sc">&gt;=</span> <span class="fl">0.3</span>), <span class="at">Actual =</span> d<span class="sc">$</span>sought_help)</span></code></pre></div>
+<div class="sourceCode" id="cb67"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">predict</span>(fit, <span class="at">type =</span> <span class="st">&quot;response&quot;</span>)</span>
+<span id="cb67-2"><a href="#cb67-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">Flagged =</span> <span class="fu">as.integer</span>(p <span class="sc">&gt;=</span> <span class="fl">0.3</span>), <span class="at">Actual =</span> d<span class="sc">$</span>sought_help)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>       Actual
 Flagged   0   1
       0 204  61
@@ -1261,9 +1364,9 @@ Flagged   0   1
 <li><code>table()</code> crosses the flags with what really happened: the confusion <span class="gl" tabindex="0" role="button" data-t="Matrix" data-d="A grid of numbers handled as one object, like a small spreadsheet.">matrix</span> from Page 12.</li>
 </ul>
 </div>
-<h2 id="reading-the-output-and-writing-it-in-apa-7"><span class="secno">23.17</span> Reading the output and writing it in APA 7<a class="hlink" href="#reading-the-output-and-writing-it-in-apa-7" aria-label="Link to this section">#</a></h2>
-<h3 id="reading-summaryglm"><span class="secno">23.17.1</span> Reading <code>summary(glm())</code><a class="hlink" href="#reading-summaryglm" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb65"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)</span></code></pre></div>
+<h2 id="reading-the-output-and-writing-it-in-apa-7"><span class="secno">23.19</span> Reading the output and writing it in APA 7<a class="hlink" href="#reading-the-output-and-writing-it-in-apa-7" aria-label="Link to this section">#</a></h2>
+<h3 id="reading-summaryglm"><span class="secno">23.19.1</span> Reading <code>summary(glm())</code><a class="hlink" href="#reading-summaryglm" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb69"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
 Call:
 glm(formula = sought_help ~ condition + stigma_pre + family_support, 
@@ -1330,9 +1433,9 @@ Number of Fisher Scoring iterations: 4</code></pre>
 </table>
 <p>The whole-model test is the drop in deviance, 704.86 − 684.53 = 20.33, on 3 df (one per predictor).</p>
 <div class="box apa">
-<p>A logistic regression predicting help-seeking from condition, baseline stigma and family support fit better than an <span class="gl" tabindex="0" role="button" data-t="Intercept" data-d="The predicted outcome when every predictor is 0: where the line starts.">intercept</span>-only model, χ²(3, <em>N</em> = 564) = 20.33, <em>p</em> &lt; .001. Holding the other predictors constant, students in CRMHL schools had higher odds of seeking help than students in control schools, OR = 1.90, 95% CI [1.32, 2.74], <em>p</em> &lt; .001, and each one-point increase in baseline stigma lowered the odds, OR = 0.74, 95% CI [0.58, 0.96], <em>p</em> = .021. For a student with a baseline stigma score of 3 and family support of 3.5 (close to the averages), the predicted probability of seeking help was 24% in control schools and 37% in CRMHL schools.</p>
+<p>A logistic regression predicting help-seeking from condition, baseline stigma and family support fit better than an intercept-only model, χ²(3, <em>N</em> = 564) = 20.33, <em>p</em> &lt; .001. Holding the other predictors constant, students in CRMHL schools had higher odds of seeking help than students in control schools, OR = 1.90, 95% CI [1.32, 2.74], <em>p</em> &lt; .001, and each one-point increase in baseline stigma lowered the odds, OR = 0.74, 95% CI [0.58, 0.96], <em>p</em> = .021. For a student with a baseline stigma score of 3 and family support of 3.5 (close to the averages), the predicted probability of seeking help was 24% in control schools and 37% in CRMHL schools.</p>
 </div>
-<h3 id="an-apa-logistic-regression-table"><span class="secno">23.17.2</span> An APA logistic regression table<a class="hlink" href="#an-apa-logistic-regression-table" aria-label="Link to this section">#</a></h3>
+<h3 id="an-apa-logistic-regression-table"><span class="secno">23.19.2</span> An APA logistic regression table<a class="hlink" href="#an-apa-logistic-regression-table" aria-label="Link to this section">#</a></h3>
 <p><strong>Table 5</strong></p>
 <p><em>Logistic Regression Predicting Help-Seeking</em></p>
 <table style="width:100%;">
@@ -1397,7 +1500,7 @@ Number of Fisher Scoring iterations: 4</code></pre>
 </table>
 <p><em>Note.</em> <em>N</em> = 564. Outcome coded 1 = sought help, 0 = did not. OR = odds ratio; CI = confidence interval.</p>
 <div class="box papers">
-<p>School studies with yes/no outcomes usually report odds ratios with CIs. One large Canadian school study wrote “aOR = 1.76, 95% CI = 1.65, 1.87” for an adjusted odds ratio (Doan et al., 2020). In APA 7 the limits go in brackets: aOR = 1.76, 95% CI [1.65, 1.87]. “aOR” (adjusted odds ratio) signals the model controlled for other <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variables</span>.</p>
+<p>School studies with yes/no outcomes usually report odds ratios with CIs. One large Canadian school study wrote “aOR = 1.76, 95% CI = 1.65, 1.87” for an adjusted odds ratio (Doan et al., 2020). In APA 7 the limits go in brackets: aOR = 1.76, 95% CI [1.65, 1.87]. “aOR” (adjusted odds ratio) signals the model controlled for other variables.</p>
 </div>
 <div class="box mistake">
 <p>The two traps when you write it up:</p>
@@ -1411,7 +1514,7 @@ Number of Fisher Scoring iterations: 4</code></pre>
 <p>Insufficient. (2025, May 13). <em>Interpreting logistic regressions coefficients and odds</em>. Medium. https://medium.com/<span class="citation" data-cites="insufficient/interpreting-logistic-regressions-coefficients-and-odds-3119f5315d8b">@insufficient/interpreting-logistic-regressions-coefficients-and-odds-3119f5315d8b</span></p>
 <p>Sperandei, S. (2014). Understanding logistic regression analysis. <em>Biochemia Medica, 24</em>(1), 12–18. https://doi.org/10.11613/BM.2014.003</p>
 </div>
-<h3 id="practice"><span class="secno">23.17.3</span> Practice<a class="hlink" href="#practice" aria-label="Link to this section">#</a></h3>
+<h3 id="practice"><span class="secno">23.19.3</span> Practice<a class="hlink" href="#practice" aria-label="Link to this section">#</a></h3>
 <div class="box worked">
 <p><strong>Problem.</strong> Write the results for a pilot study: 1 of 4 control students and 3 of 4 CRMHL students sought help (OR = 9, 95% CI 0.37 to 221, <em>p</em> = .18).</p>
 <ol type="1">
@@ -1420,12 +1523,12 @@ Number of Fisher Scoring iterations: 4</code></pre>
 </ol>
 <p><strong>Answer:</strong> “In the pilot, 75% of CRMHL students and 25% of control students sought help (OR = 9.00), but with only eight students the estimate was very imprecise, 95% CI [0.37, 221.00], <em>p</em> = .18.” A huge OR with a huge CI is a reason for a bigger study, not a headline.</p>
 </div>
-<h3 id="sources-for-this-section"><span class="secno">23.17.4</span> Sources for this section<a class="hlink" href="#sources-for-this-section" aria-label="Link to this section">#</a></h3>
+<h3 id="sources-for-this-section"><span class="secno">23.19.4</span> Sources for this section<a class="hlink" href="#sources-for-this-section" aria-label="Link to this section">#</a></h3>
 <p>American Psychological Association. (2020). <em>Publication manual of the American Psychological Association</em> (7th ed.). https://doi.org/10.1037/0000165-000</p>
 <p>Doan, N., Patte, K. A., Ferro, M. A., &amp; Leatherdale, S. T. (2020). Reluctancy towards help-seeking for mental health concerns at secondary school among students in the COMPASS study. <em>International Journal of Environmental Research and Public Health, 17</em>(19), Article 7128. https://doi.org/10.3390/ijerph17197128</p>
 <p>Insufficient. (2025, May 13). <em>Interpreting logistic regressions coefficients and odds</em>. Medium. https://medium.com/<span class="citation" data-cites="insufficient/interpreting-logistic-regressions-coefficients-and-odds-3119f5315d8b">@insufficient/interpreting-logistic-regressions-coefficients-and-odds-3119f5315d8b</span></p>
 <p>Sperandei, S. (2014). Understanding logistic regression analysis. <em>Biochemia Medica, 24</em>(1), 12–18. https://doi.org/10.11613/BM.2014.003</p>
-<h2 id="summary"><span class="secno">23.18</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
+<h2 id="summary"><span class="secno">23.20</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
 <ul>
 <li>Use <strong>logistic regression</strong> for yes/no outcomes: <code>glm(..., family = binomial)</code>. It fits an <strong>S-curve</strong> that keeps chances between 0% and 100%.</li>
 <li><strong>Chance</strong> = yeses out of everyone; <strong>odds</strong> = yeses compared with nos (1 for every 3 = 0.33).</li>
@@ -1441,7 +1544,7 @@ Number of Fisher Scoring iterations: 4</code></pre>
 </div>
 <h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Logistic regression</dt><dd>Regression for a yes/no outcome, modelling the log-odds.</dd></div><div><dt>Odds</dt><dd>p / (1 − p): the chance of yes compared with the chance of no.</dd></div><div><dt>Log-odds (logit)</dt><dd>The natural log of the odds; can be any number.</dd></div><div><dt>Odds ratio (OR)</dt><dd>exp(coefficient): how many times the odds multiply; 1 means no effect.</dd></div><div><dt>Risk ratio</dt><dd>One probability divided by another; not the same as an odds ratio.</dd></div><div><dt>Likelihood-ratio test</dt><dd>Compares nested logistic models (anova(..., test = 'Chisq')).</dd></div><div><dt>Threshold</dt><dd>The cutoff probability for predicting 'yes'.</dd></div><div><dt>Confusion matrix</dt><dd>A table of predictions against reality: TP, FP, FN, TN.</dd></div><div><dt>Recall (sensitivity)</dt><dd>TP / (TP + FN): the share of real cases you catch.</dd></div><div><dt>Precision</dt><dd>TP / (TP + FP): the share of flagged cases that are real.</dd></div><div><dt>Specificity</dt><dd>TN / (TN + FP): the share of non-cases correctly left alone.</dd></div><div><dt>ROC curve / AUC</dt><dd>Recall vs false-positive rate across all thresholds; AUC 0.5 = guessing, 1 = perfect.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>Convert p = 0.2 to odds.</summary><div>0.2 / 0.8 = 0.25.</div></details><details class="recall"><summary>What does exp(coefficient) give you?</summary><div>An odds ratio.</div></details><details class="recall"><summary>An OR of 0.5 for stigma means…?</summary><div>Each one-point increase in stigma halves the odds of the outcome.</div></details><details class="recall"><summary>Why can accuracy be misleading?</summary><div>If one outcome is rare, always predicting the common one looks accurate but finds nothing.</div></details><details class="recall"><summary>What happens to recall and precision when you lower the threshold?</summary><div>Recall goes up; precision usually goes down.</div></details><details class="recall"><summary>What does an AUC of 0.5 mean?</summary><div>The model does no better than a coin flip.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "A probability of 0.75 corresponds to odds of:", "o": ["0.75", "3", "4"], "a": 1, "w": "0.75 / 0.25 = 3, or 3 to 1."}, {"q": "\u03b2\u2081 = 0.69 for a predictor. The odds ratio is about:", "o": ["0.69", "1.69", "2"], "a": 2, "w": "e^0.69 \u2248 2, so each unit doubles the odds."}, {"q": "Which GLM fits the number of counseling visits per student?", "o": ["Logistic", "Poisson", "Linear with a normal outcome"], "a": 1, "w": "Counts are non-negative integers, which suits a Poisson (or negative binomial) model."}, {"q": "Lowering the threshold usually:", "o": ["Raises recall and lowers precision", "Raises both", "Lowers both"], "a": 0, "w": "More students are flagged: more true and more false positives."}, {"q": "An AUC of 0.5 means:", "o": ["Perfect ranking", "No better than random ranking", "50% accuracy"], "a": 1, "w": "The model is as likely to rank a negative above a positive as the reverse."}, {"q": "Why test a classifier on held-out data?", "o": ["To make it run faster", "Because training-data performance overstates how it will do on new cases", "It is required for AUC"], "a": 1, "w": "Models fit their own sample's noise."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Fit a logistic regression", "ask": "Model help-seeking by condition.", "task": "<p><code>glm()<\/code> with <code>family = binomial<\/code> fits logistic regression.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nfit <- glm(sought_help ~ condition, family = ___, data = survey)\nround(coef(fit), 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nfit <- glm(sought_help ~ condition, family = binomial, data = survey)\nround(coef(fit), 3)\n", "check": "\nif (!exists(\"fit\") || !inherits(fit, \"glm\") || fit$family$family != \"binomial\") \"Use family = binomial.\" else TRUE\n", "hint": "The family for yes/no outcomes is <code>binomial<\/code>.", "win": "The control coefficient is \u22120.67 on the log-odds scale."}, {"title": "Turn it into an odds ratio", "ask": "Say it in odds, please.", "task": "<p><code>exp()<\/code> undoes the log.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nfit <- glm(sought_help ~ condition, family = binomial, data = survey)\nor <- ___(coef(fit))\nround(or, 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nfit <- glm(sought_help ~ condition, family = binomial, data = survey)\nor <- exp(coef(fit))\nround(or, 3)\n", "check": "\nif (!exists(\"or\") || abs(or[[\"conditioncontrol\"]] - 0.5119) > 0.001) \"Exponentiate the coefficients with exp().\" else TRUE\n", "hint": "The inverse of the natural log is <code>exp()<\/code>.", "win": "Control students have about 0.51 times the odds of seeking help."}, {"title": "Back to probabilities", "ask": "What is the predicted chance of seeking help in each condition?", "task": "<p><code>predict(..., type = \"response\")<\/code> returns probabilities. Compare with the raw shares.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nfit <- glm(sought_help ~ condition, family = binomial, data = survey)\nprobs <- predict(fit, newdata = data.frame(condition = c(\"CRMHL\", \"control\")), type = \"___\")\nround(probs, 3)\nround(tapply(survey$sought_help, survey$condition, mean, na.rm = TRUE), 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nfit <- glm(sought_help ~ condition, family = binomial, data = survey)\nprobs <- predict(fit, newdata = data.frame(condition = c(\"CRMHL\", \"control\")), type = \"response\")\nround(probs, 3)\nround(tapply(survey$sought_help, survey$condition, mean, na.rm = TRUE), 3)\n", "check": "\nif (!exists(\"probs\") || abs(probs[1] - 110/283) > 1e-4) \"Use type = \\\"response\\\".\" else TRUE\n", "hint": "The probability scale is called <code>\"response\"<\/code>.", "win": "0.389 and 0.246, matching the raw shares exactly for a single-predictor model."}, {"title": "Build a confusion matrix", "ask": "Fit the model and cross-tabulate predictions with reality.", "task": "<p>Predict \"yes\" when the probability is at least 0.3, then make the table.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nd <- na.omit(survey[, c(\"sought_help\", \"condition\", \"stigma_pre\", \"family_support\")])\nfit <- glm(sought_help ~ condition + stigma_pre + family_support, family = binomial, data = d)\np <- predict(fit, type = \"response\")\npred <- as.integer(p >= ___)\ncm <- table(observed = d$sought_help, predicted = pred)\ncm\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nd <- na.omit(survey[, c(\"sought_help\", \"condition\", \"stigma_pre\", \"family_support\")])\nfit <- glm(sought_help ~ condition + stigma_pre + family_support, family = binomial, data = d)\np <- predict(fit, type = \"response\")\npred <- as.integer(p >= 0.3)\ncm <- table(observed = d$sought_help, predicted = pred)\ncm\n", "check": "\nif (!exists(\"pred\") || !exists(\"p\") || !identical(pred, as.integer(p >= 0.3))) \"Use a threshold of 0.3.\" else TRUE\n", "hint": "The threshold is 0.3.", "win": "Rows are reality, columns are predictions. The off-diagonal cells are the mistakes."}, {"title": "Precision and recall", "ask": "Of the students we flag, how many really seek help? And how many do we catch?", "task": "<p>Precision = TP / (TP + FP). Recall = TP / (TP + FN). Fill in the recall denominator.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nd <- na.omit(survey[, c(\"sought_help\", \"condition\", \"stigma_pre\", \"family_support\")])\nfit <- glm(sought_help ~ condition + stigma_pre + family_support, family = binomial, data = d)\npred <- as.integer(predict(fit, type = \"response\") >= 0.3)\nTP <- sum(pred == 1 & d$sought_help == 1); FP <- sum(pred == 1 & d$sought_help == 0)\nFN <- sum(pred == 0 & d$sought_help == 1)\nprecision <- TP / (TP + FP)\nrecall <- TP / (TP + ___)\nround(c(precision = precision, recall = recall), 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nd <- na.omit(survey[, c(\"sought_help\", \"condition\", \"stigma_pre\", \"family_support\")])\nfit <- glm(sought_help ~ condition + stigma_pre + family_support, family = binomial, data = d)\npred <- as.integer(predict(fit, type = \"response\") >= 0.3)\nTP <- sum(pred == 1 & d$sought_help == 1); FP <- sum(pred == 1 & d$sought_help == 0)\nFN <- sum(pred == 0 & d$sought_help == 1)\nprecision <- TP / (TP + FP)\nrecall <- TP / (TP + FN)\nround(c(precision = precision, recall = recall), 3)\n", "check": "\nif (!exists(\"recall\") || length(recall) != 1 || abs(recall - TP / (TP + FN)) > 1e-12) \"Recall divides by everyone who truly sought help: TP + FN.\" else TRUE\n", "hint": "Everyone who really sought help: caught (TP) plus missed (FN).", "win": "Now you can see both kinds of performance instead of one blurry accuracy number."}, {"title": "Move the threshold", "ask": "What happens to recall as the threshold drops?", "task": "<p>Compute recall for thresholds 0.5, 0.4, 0.3 and 0.2 in one go with <code>sapply()<\/code>.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nd <- na.omit(survey[, c(\"sought_help\", \"condition\", \"stigma_pre\", \"family_support\")])\nfit <- glm(sought_help ~ condition + stigma_pre + family_support, family = binomial, data = d)\np <- predict(fit, type = \"response\")\nths <- c(0.5, 0.4, 0.3, ___)\nrecalls <- sapply(ths, function(t) mean(p[d$sought_help == 1] >= t))\nround(rbind(threshold = ths, recall = recalls), 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nd <- na.omit(survey[, c(\"sought_help\", \"condition\", \"stigma_pre\", \"family_support\")])\nfit <- glm(sought_help ~ condition + stigma_pre + family_support, family = binomial, data = d)\np <- predict(fit, type = \"response\")\nths <- c(0.5, 0.4, 0.3, 0.2)\nrecalls <- sapply(ths, function(t) mean(p[d$sought_help == 1] >= t))\nround(rbind(threshold = ths, recall = recalls), 3)\n", "check": "\nif (!exists(\"recalls\") || length(recalls) != 4 || is.unsorted(recalls)) \"Add 0.2 as the fourth threshold.\" else TRUE\n", "hint": "The missing threshold is 0.2.", "win": "Recall climbs as the threshold drops. The price is more false alarms."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/22-factor-analysis.html"><span class="chev">‹</span><span><small>previous</small>22. Exploratory factor analysis and reliability</span></a><a class="right-next" href="../chapters/24-bias-causation.html"><span><small>next</small>24. Bias, confounding and causation</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-idea-why-a-straight-line-fails">23.1 Idea · Why a straight line fails</a></li><li><a href="#page-2-idea-chance-and-odds">23.2 Idea · Chance and odds</a></li><li><a href="#page-3-idea-three-ways-to-say-the-same-thing">23.3 Idea · Three ways to say the same thing</a></li><li><a href="#page-4-step-5-reading-one-finding-in-three-steps">23.4 Step 5 · Reading one finding in three steps</a></li><li><a href="#page-5-steps-3-and-5-comparing-two-groups">23.5 Steps 3 and 5 · Comparing two groups</a></li><li><a href="#page-6-step-5-is-the-effect-real">23.6 Step 5 · Is the effect real?</a></li><li><a href="#page-7-step-5-how-well-does-the-model-fit">23.7 Step 5 · How well does the model fit?</a></li><li><a href="#page-8-step-5-reading-each-predictor">23.8 Step 5 · Reading each predictor</a></li><li><a href="#page-9-steps-35-a-worked-example-two-models">23.9 Steps 3–5 · A worked example: two models</a></li><li><a href="#page-10-step-4-checking-the-assumptions">23.10 Step 4 · Checking the assumptions</a></li><li><a href="#page-11-step-4-unusual-students-and-effect-size">23.11 Step 4 · Unusual students, and effect size</a></li><li><a href="#page-12-step-6-from-chances-to-decisions">23.12 Step 6 · From chances to decisions</a></li><li><a href="#page-13-step-7-writing-it-up">23.13 Step 7 · Writing it up</a></li><li><a href="#page-14-step-6-predicting-several-categories">23.14 Step 6 · Predicting several categories</a></li><li><a href="#page-15-your-project-a-real-question-start-to-finish">23.15 Your project: a real question, start to finish</a><ul><li><a href="#before-the-steps-the-question">23.15.1 Before the steps: the question</a></li><li><a href="#step-1-name-your-variables">23.15.2 Step 1 · Name your variables</a></li><li><a href="#step-2-look-at-the-data-before-fitting-anything">23.15.3 Step 2 · Look at the data before fitting anything</a></li><li><a href="#step-3-fit-the-model">23.15.4 Step 3 · Fit the model</a></li><li><a href="#step-4-check-the-fitted-model">23.15.5 Step 4 · Check the fitted model</a></li><li><a href="#step-5-read-the-results">23.15.6 Step 5 · Read the results</a></li><li><a href="#step-6-turn-it-into-chances-and-what-next">23.15.7 Step 6 · Turn it into chances, and what next?</a></li><li><a href="#step-7-answer-the-question-in-plain-words">23.15.8 Step 7 · Answer the question in plain words</a></li><li><a href="#if-a-check-fails-in-your-own-data">23.15.9 If a check fails in your own data</a></li></ul></li><li><a href="#do-it-in-r">23.16 Do it in R</a></li><li><a href="#reading-the-output-and-writing-it-in-apa-7">23.17 Reading the output and writing it in APA 7</a><ul><li><a href="#reading-summaryglm">23.17.1 Reading summary(glm())</a></li><li><a href="#an-apa-logistic-regression-table">23.17.2 An APA logistic regression table</a></li><li><a href="#practice">23.17.3 Practice</a></li><li><a href="#sources-for-this-section">23.17.4 Sources for this section</a></li></ul></li><li><a href="#summary">23.18 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-idea-why-a-straight-line-fails">23.1 Idea · Why a straight line fails</a></li><li><a href="#page-2-idea-chance-and-odds">23.2 Idea · Chance and odds</a></li><li><a href="#page-3-idea-three-ways-to-say-the-same-thing">23.3 Idea · Three ways to say the same thing</a></li><li><a href="#page-4-step-5-reading-one-finding-in-three-steps">23.4 Step 5 · Reading one finding in three steps</a></li><li><a href="#page-5-steps-3-and-5-comparing-two-groups">23.5 Steps 3 and 5 · Comparing two groups</a></li><li><a href="#page-6-step-5-is-the-effect-real">23.6 Step 5 · Is the effect real?</a></li><li><a href="#page-7-step-5-how-well-does-the-model-fit">23.7 Step 5 · How well does the model fit?</a></li><li><a href="#page-8-step-5-reading-each-predictor">23.8 Step 5 · Reading each predictor</a></li><li><a href="#page-9-steps-35-a-worked-example-two-models">23.9 Steps 3–5 · A worked example: two models</a></li><li><a href="#page-10-step-4-checking-the-assumptions">23.10 Step 4 · Checking the assumptions</a></li><li><a href="#page-11-step-4-unusual-students-and-effect-size">23.11 Step 4 · Unusual students, and effect size</a></li><li><a href="#page-12-step-6-from-chances-to-decisions">23.12 Step 6 · From chances to decisions</a></li><li><a href="#page-13-step-7-writing-it-up">23.13 Step 7 · Writing it up</a></li><li><a href="#page-14-step-6-predicting-several-categories">23.14 Step 6 · Predicting several categories</a></li><li><a href="#page-15-step-5-a-worked-example-by-hand-odds-odds-ratios-and-predictions">23.15 Step 5 · A worked example by hand: odds, odds ratios and predictions</a></li><li><a href="#page-16-practice-problems">23.16 Practice problems</a></li><li><a href="#page-17-your-project-a-real-question-start-to-finish">23.17 Your project: a real question, start to finish</a><ul><li><a href="#before-the-steps-the-question">23.17.1 Before the steps: the question</a></li><li><a href="#step-1-name-your-variables">23.17.2 Step 1 · Name your variables</a></li><li><a href="#step-2-look-at-the-data-before-fitting-anything">23.17.3 Step 2 · Look at the data before fitting anything</a></li><li><a href="#step-3-fit-the-model">23.17.4 Step 3 · Fit the model</a></li><li><a href="#step-4-check-the-fitted-model">23.17.5 Step 4 · Check the fitted model</a></li><li><a href="#step-5-read-the-results">23.17.6 Step 5 · Read the results</a></li><li><a href="#step-6-turn-it-into-chances-and-what-next">23.17.7 Step 6 · Turn it into chances, and what next?</a></li><li><a href="#step-7-answer-the-question-in-plain-words">23.17.8 Step 7 · Answer the question in plain words</a></li><li><a href="#if-a-check-fails-in-your-own-data">23.17.9 If a check fails in your own data</a></li></ul></li><li><a href="#do-it-in-r">23.18 Do it in R</a></li><li><a href="#reading-the-output-and-writing-it-in-apa-7">23.19 Reading the output and writing it in APA 7</a><ul><li><a href="#reading-summaryglm">23.19.1 Reading summary(glm())</a></li><li><a href="#an-apa-logistic-regression-table">23.19.2 An APA logistic regression table</a></li><li><a href="#practice">23.19.3 Practice</a></li><li><a href="#sources-for-this-section">23.19.4 Sources for this section</a></li></ul></li><li><a href="#summary">23.20 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>

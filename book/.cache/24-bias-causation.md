@@ -199,10 +199,6 @@ One shape, the collider, creates fake links. Next: watch it happen.
 
 <details class="check"><summary>The program raises mental health literacy, which raises help-seeking. Should you adjust for literacy to estimate the program's total effect?</summary><div>No. Literacy is a mediator; adjusting for it removes part of the program's effect.</div></details>
 
-::: {.qtip}
-**Tip:** Before claiming a cause, list every other story that could explain the same correlation. If you can't rule them out, say "associated with," not "causes."
-:::
-
 ## Page 4: Collider bias in action
 
 :::: {.qpage}
@@ -239,6 +235,10 @@ Adjusting has limits. Next: randomization, which beats them all.
 ::::
 
 <details class="check"><summary>A study of hospital patients finds two diseases are negatively related, though they aren't in the population. Why?</summary><div>Collider bias: being hospitalized is caused by either disease, and selecting on it creates a fake link.</div></details>
+
+::: {.qtip}
+**Tip:** Before claiming a cause, list every other story that could explain the same correlation. If you can't rule them out, say "associated with," not "causes."
+:::
 
 ## Page 5: Randomization: the gold standard
 
@@ -371,7 +371,7 @@ Because we randomized, we don't need difference-in-differences here, but it's th
 :::
 
 ::: {.qnext}
-Last page: biases hidden in the data before any analysis.
+Next: biases hidden in the data before any analysis.
 :::
 ::::
 
@@ -414,10 +414,6 @@ Also watch for **selection** (who got into the sample), **measurement** (a scale
 
 <details class="check"><summary>A newsletter profiles graduates who succeeded after a program. What bias makes the program look better than it is?</summary><div>Survivorship bias: students who dropped out or struggled never appear.</div></details>
 
-::: {.qwrong}
-**What could go wrong?** **"Significant" doesn't mean "causes."** A significant correlation tells you the link probably isn't luck. It says nothing about which way the arrow points, or whether a third thing is pulling the strings.
-:::
-
 ## Do it in R
 
 
@@ -446,6 +442,78 @@ Here's what each part does:
 - `summary(...)$coefficients["conditionCRMHL", 1:2]` pulls the estimate and its standard error. `rbind()` stacks them so you can compare: similar estimates, smaller SE (standard error) with the adjustment.
 - To adjust for a confounder in observational data, add it the same way: `lm(outcome ~ treatment + confounder)`.
 
+:::
+
+## Page 8: A worked example by hand: checking for confounding
+
+
+
+:::: {.qpage}
+::: {.qstep}
+A confounder is a third variable related to both the "cause" and the "outcome." One simple check: compare the groups **within** each level of the possible confounder.
+
+**Crude comparison.** Did first-generation students seek help less often?
+
+- Continuing-gen: .306 sought help
+- First-gen: .326
+- Crude difference: 0.019
+
+**Stratified comparison.** Is condition a confounder? Split by condition:
+
+| | Continuing-gen | First-gen | Difference |
+|---|---|---|---|
+| Control | .235 (n = 136) | .255 (n = 145) | 0.020 |
+| CRMHL | .393 (n = 112) | .386 (n = 171) | −0.007 |
+
+If the within-condition differences are about the same as the crude difference, condition isn't confounding this comparison. If they shrink, vanish or flip, the crude difference was (partly) due to condition: first-gen students would be unevenly spread across conditions. Here the first-gen students are not spread evenly across conditions (54% of first-gen and 45% of continuing-gen students are in CRMHL), so condition may confound the comparison.
+
+
+
+```{.r}
+d <- survey[!is.na(survey$sought_help), ]
+round(tapply(d$sought_help, list(d$condition, d$first_gen), mean), 3)   # rows: condition; columns: first_gen
+```
+
+
+
+```{.output}
+        FALSE  TRUE
+control 0.235 0.255
+CRMHL   0.393 0.386
+```
+
+
+:::
+
+::: {.qnote}
+**Analogy:** ice-cream sales and sunburns rise together, but only because of a confounder: sunny weather. Comparing on sunny days only (stratifying) makes the fake link disappear.
+:::
+::::
+
+## Page 9: Practice problems
+
+**1. Fill in the blanks.** Tap each one to check.
+
+<details class="check"><summary>a. A variable that causes both the "cause" and the "outcome" is a \_\_\_\_\_.</summary><div>confounder</div></details>
+
+<details class="check"><summary>b. Controlling for a variable that is caused by both the cause and the outcome creates \_\_\_\_\_ bias.</summary><div>collider</div></details>
+
+<details class="check"><summary>c. A diagram of arrows showing what causes what is called a \_\_\_\_\_.</summary><div>DAG (directed acyclic graph)</div></details>
+
+<details class="check"><summary>d. \_\_\_\_\_ breaks the link between confounders and the treatment.</summary><div>Random assignment</div></details>
+
+<details class="check"><summary>e. When people choose whether to join a program, \_\_\_\_\_ bias is a threat.</summary><div>selection</div></details>
+
+**2. Draw the causes.** Family support might affect both stigma and willingness to seek help. Sketch the DAG, and say what you'd control for to estimate the effect of stigma on willingness.
+
+<details class="check"><summary>Answer</summary><div>Family support → stigma, family support → willingness, stigma → willingness. Family support is a confounder (a common cause), so control for it: `lm(help_intent ~ stigma_post + family_support, data = survey)`. Compare the stigma coefficient with and without family support: in this model it's −0.779, vs −0.793 without.</div></details>
+
+**3. Collider.** Suppose only students who sought help were interviewed, and both high stigma (through distress) and high willingness raise the chance of seeking help. Why might stigma and willingness look unrelated or even positively related among the interviewed students?
+
+<details class="check"><summary>Answer</summary><div>Seeking help is a collider (caused by both). Looking only at students who sought help selects on the collider: among them, those with high stigma must have had something else pushing them to seek help, such as high willingness. That creates a distorted relationship that doesn't exist in the full group.</div></details>
+
+::: {.qwrong}
+**What could go wrong?** **"Significant" doesn't mean "causes."** A significant correlation tells you the link probably isn't luck. It says nothing about which way the arrow points, or whether a third thing is pulling the strings.
 :::
 
 ## Summary

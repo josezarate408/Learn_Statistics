@@ -653,10 +653,6 @@ The model fits better than no model. Next: more on testing each predictor, and o
 
 <details class="check"><summary>Model A has deviance 640 and model B (one extra predictor) has deviance 630. How do you test whether B is better?</summary><div>A likelihood-ratio test: the drop of 10 is compared with a χ² distribution with 1 df (p < .01).</div></details>
 
-::: {.qtip}
-**Tip:** To explain a logistic regression to anyone, convert the results into predicted chances for a few typical people. "39% vs 25%" lands better than "an odds ratio of 1.9."
-:::
-
 ## Page 8: Step 5 · Reading each predictor
 
 :::: {.qpage}
@@ -685,6 +681,10 @@ Next: a worked example that builds the model in two steps, condition first and t
 ::::
 
 <details class="check"><summary>A predictor has b = 20 and z = 0.1. Should you conclude it doesn't matter?</summary><div>Not necessarily: very large coefficients inflate the standard error and shrink z. Check with a likelihood-ratio test (and look for separation).</div></details>
+
+::: {.qtip}
+**Tip:** To explain a logistic regression to anyone, convert the results into predicted chances for a few typical people. "39% vs 25%" lands better than "an odds ratio of 1.9."
+:::
 
 ## Page 9: Steps 3–5 · A worked example: two models
 
@@ -932,7 +932,96 @@ The program shifted students upward, and stigma held them back, most strongly at
 
 <details class="check"><summary>A multinomial model has 4 outcome categories. How many sets of coefficients does it estimate?</summary><div>3: one for each category compared with the reference category.</div></details>
 
-## Page 15: Your project: a real question, start to finish
+## Page 15: Step 5 · A worked example by hand: odds, odds ratios and predictions
+
+```{r h23, include=FALSE}
+sh <- survey[!is.na(survey$sought_help), ]
+t23 <- table(sh$condition, sh$sought_help)
+oc <- t23["control", "1"] / t23["control", "0"]; ok <- t23["CRMHL", "1"] / t23["CRMHL", "0"]
+g23 <- glm(sought_help ~ condition, data = sh, family = binomial); b <- coef(g23)
+```
+
+:::: {.qpage}
+::: {.qstep}
+::: {.qstudy}
+**Did CRMHL students seek help more often?**
+
+```{r h23t}
+sh <- survey[!is.na(survey$sought_help), ]
+table(sh$condition, sh$sought_help)        # rows: condition; columns: 0 = no, 1 = yes
+```
+:::
+
+**Odds** = number of "yes" ÷ number of "no" (not ÷ the total, which would be a probability):
+
+- Control: `r t23["control", "1"]` ÷ `r t23["control", "0"]` = **`r f(oc, 3)`** (about `r round(oc * 100)` students sought help for every 100 who didn't)
+- CRMHL: `r t23["CRMHL", "1"]` ÷ `r t23["CRMHL", "0"]` = **`r f(ok, 3)`**
+
+**Odds ratio** = CRMHL odds ÷ control odds = `r f(ok, 3)` ÷ `r f(oc, 3)` = **`r f(ok / oc, 2)`**: the odds of seeking help were about `r f(ok / oc, 1)` times higher in CRMHL.
+
+**Log-odds:** logistic regression works with the natural log of the odds. log(`r f(oc, 3)`) = `r f(log(oc), 3)` is the intercept (control), and log(`r f(ok / oc, 2)`) = `r f(log(ok / oc), 3)` is the CRMHL coefficient. Compare with R:
+
+```{r h23g}
+coef(glm(sought_help ~ condition, data = sh, family = binomial))
+```
+:::
+
+::: {.qstep}
+**Going back to a probability.** For CRMHL, the predicted log-odds are b~0~ + b~1~ = `r f(b[1], 3)` + `r f(b[2], 3)` = `r f(sum(b), 3)`. Turn that into a probability:
+
+$$p = \frac{e^{\text{log-odds}}}{1 + e^{\text{log-odds}}} = \frac{e^{`r f(sum(b), 3)`}}{1 + e^{`r f(sum(b), 3)`}} = `r f(plogis(sum(b)), 3)`$$
+
+which is exactly `r t23["CRMHL", "1"]` ÷ `r sum(t23["CRMHL", ])`, the share of CRMHL students who sought help.
+:::
+
+::: {.qnote}
+**Analogy:** odds, log-odds and probabilities are like Celsius, Fahrenheit and Kelvin: three scales for the same temperature. Logistic regression does its math in log-odds, and we convert back to whichever scale is easiest to explain.
+:::
+::::
+
+## Page 16: Practice problems
+
+```{r pr23, include=FALSE}
+p3 <- function(x) sub("^(-?)0\\.", "\\1.", formatC(x, format = "f", digits = 3))
+```
+
+**1. Fill in the blanks.** Tap each one to check.
+
+<details class="check"><summary>a. Logistic regression predicts a \_\_\_\_\_ outcome, like yes/no.</summary><div>binary (two-category)</div></details>
+
+<details class="check"><summary>b. A probability of .20 equals odds of \_\_\_\_\_.</summary><div>.20 ÷ .80 = 0.25 (1 to 4)</div></details>
+
+<details class="check"><summary>c. An odds ratio of 1 means \_\_\_\_\_.</summary><div>no difference (no relationship)</div></details>
+
+<details class="check"><summary>d. The coefficients in R's output are on the \_\_\_\_\_ scale; `exp()` turns them into \_\_\_\_\_.</summary><div>log-odds; odds ratios</div></details>
+
+<details class="check"><summary>e. Instead of R², logistic regression uses measures based on the \_\_\_\_\_.</summary><div>deviance (likelihood), such as pseudo-R²</div></details>
+
+**2. Stigma and help-seeking.** Predict `sought_help` from `stigma_post`. What is the odds ratio for each 1-point increase in stigma? What's the predicted probability of seeking help for a student with stigma = 2 vs 4?
+
+<details class="check"><summary>Answer</summary><div>
+
+```{r pr23_2, echo=FALSE}
+g2 <- glm(sought_help ~ stigma_post, data = survey, family = binomial); pr <- predict(g2, data.frame(stigma_post = c(2, 4)), type = "response")
+```
+
+`glm(sought_help ~ stigma_post, data = survey, family = binomial)`: b = `r f(coef(g2)[2], 3)`, odds ratio = exp(b) = `r f(exp(coef(g2)[2]), 2)`. Each extra point of stigma multiplies the odds of seeking help by about `r f(exp(coef(g2)[2]), 2)`. Predicted probabilities (`predict(..., type = "response")`): `r f(pr[1], 2)` at stigma 2 and `r f(pr[2], 2)` at stigma 4.
+
+</div></details>
+
+**3. Two predictors.** Add `condition` to the model in problem 2. Does condition still matter once stigma is in the model?
+
+<details class="check"><summary>Answer</summary><div>
+
+```{r pr23_3, echo=FALSE}
+g3 <- summary(glm(sought_help ~ stigma_post + condition, data = survey, family = binomial))$coefficients
+```
+
+CRMHL coefficient = `r f(g3["conditionCRMHL", 1], 3)` (odds ratio `r f(exp(g3["conditionCRMHL", 1]), 2)`), p = `r p3(g3["conditionCRMHL", 4])`. `r ifelse(g3["conditionCRMHL", 4] < .05, "Condition still predicts help-seeking beyond what stigma explains.", "Once stigma is accounted for, condition adds little: part of the program's effect may work through lowering stigma.")`
+
+</div></details>
+
+## Page 17: Your project: a real question, start to finish
 
 :::: {.qpage}
 ::: {.qstep}

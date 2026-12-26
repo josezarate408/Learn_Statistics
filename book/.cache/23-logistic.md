@@ -212,12 +212,6 @@ Chance and odds are two views. Next: why R adds a third, log odds.
 
 ## Page 3: Idea · Three ways to say the same thing
 
-::: {.qwords}
-**New words on this page**
-
-- **Odds ratio (OR):** What the odds get multiplied by: above 1 = more likely, below 1 = less likely.
-:::
-
 :::: {.qpage}
 ::: {.qstep}
 Take Jay: a control student with stigma 3. The model gives him a 24% <span class="k-chance">chance</span> of seeking help, which is <span class="k-odds">odds</span> of 0.31. R takes one more step: the <span class="k-log">log of the odds</span>, ln(0.31) = **−1.16**. Three scales, one student:
@@ -720,10 +714,6 @@ The model fits better than no model. Next: more on testing each predictor, and o
 
 <details class="check"><summary>Model A has deviance 640 and model B (one extra predictor) has deviance 630. How do you test whether B is better?</summary><div>A likelihood-ratio test: the drop of 10 is compared with a χ² distribution with 1 df (p < .01).</div></details>
 
-::: {.qtip}
-**Tip:** To explain a logistic regression to anyone, convert the results into predicted chances for a few typical people. "39% vs 25%" lands better than "an odds ratio of 1.9."
-:::
-
 ## Page 8: Step 5 · Reading each predictor
 
 :::: {.qpage}
@@ -766,6 +756,10 @@ Next: a worked example that builds the model in two steps, condition first and t
 ::::
 
 <details class="check"><summary>A predictor has b = 20 and z = 0.1. Should you conclude it doesn't matter?</summary><div>Not necessarily: very large coefficients inflate the standard error and shrink z. Check with a likelihood-ratio test (and look for separation).</div></details>
+
+::: {.qtip}
+**Tip:** To explain a logistic regression to anyone, convert the results into predicted chances for a few typical people. "39% vs 25%" lands better than "an odds ratio of 1.9."
+:::
 
 ## Page 9: Steps 3–5 · A worked example: two models
 
@@ -1128,7 +1122,109 @@ The program shifted students upward, and stigma held them back, most strongly at
 
 <details class="check"><summary>A multinomial model has 4 outcome categories. How many sets of coefficients does it estimate?</summary><div>3: one for each category compared with the reference category.</div></details>
 
-## Page 15: Your project: a real question, start to finish
+## Page 15: Step 5 · A worked example by hand: odds, odds ratios and predictions
+
+
+
+:::: {.qpage}
+::: {.qstep}
+::: {.qstudy}
+**Did CRMHL students seek help more often?**
+
+
+
+```{.r}
+sh <- survey[!is.na(survey$sought_help), ]
+table(sh$condition, sh$sought_help)        # rows: condition; columns: 0 = no, 1 = yes
+```
+
+
+
+```{.output}
+         
+            0   1
+  control 212  69
+  CRMHL   173 110
+```
+
+
+:::
+
+**Odds** = number of "yes" ÷ number of "no" (not ÷ the total, which would be a probability):
+
+- Control: 69 ÷ 212 = **0.325** (about 33 students sought help for every 100 who didn't)
+- CRMHL: 110 ÷ 173 = **0.636**
+
+**Odds ratio** = CRMHL odds ÷ control odds = 0.636 ÷ 0.325 = **1.95**: the odds of seeking help were about 2.0 times higher in CRMHL.
+
+**Log-odds:** logistic regression works with the natural log of the odds. log(0.325) = −1.122 is the intercept (control), and log(1.95) = 0.670 is the CRMHL coefficient. Compare with R:
+
+
+
+```{.r}
+coef(glm(sought_help ~ condition, data = sh, family = binomial))
+```
+
+
+
+```{.output}
+   (Intercept) conditionCRMHL 
+    -1.1224798      0.6696685 
+```
+
+
+:::
+
+::: {.qstep}
+**Going back to a probability.** For CRMHL, the predicted log-odds are b~0~ + b~1~ = −1.122 + 0.670 = −0.453. Turn that into a probability:
+
+$$p = \frac{e^{\text{log-odds}}}{1 + e^{\text{log-odds}}} = \frac{e^{−0.453}}{1 + e^{−0.453}} = 0.389$$
+
+which is exactly 110 ÷ 283, the share of CRMHL students who sought help.
+:::
+
+::: {.qnote}
+**Analogy:** odds, log-odds and probabilities are like Celsius, Fahrenheit and Kelvin: three scales for the same temperature. Logistic regression does its math in log-odds, and we convert back to whichever scale is easiest to explain.
+:::
+::::
+
+## Page 16: Practice problems
+
+
+
+**1. Fill in the blanks.** Tap each one to check.
+
+<details class="check"><summary>a. Logistic regression predicts a \_\_\_\_\_ outcome, like yes/no.</summary><div>binary (two-category)</div></details>
+
+<details class="check"><summary>b. A probability of .20 equals odds of \_\_\_\_\_.</summary><div>.20 ÷ .80 = 0.25 (1 to 4)</div></details>
+
+<details class="check"><summary>c. An odds ratio of 1 means \_\_\_\_\_.</summary><div>no difference (no relationship)</div></details>
+
+<details class="check"><summary>d. The coefficients in R's output are on the \_\_\_\_\_ scale; `exp()` turns them into \_\_\_\_\_.</summary><div>log-odds; odds ratios</div></details>
+
+<details class="check"><summary>e. Instead of R², logistic regression uses measures based on the \_\_\_\_\_.</summary><div>deviance (likelihood), such as pseudo-R²</div></details>
+
+**2. Stigma and help-seeking.** Predict `sought_help` from `stigma_post`. What is the odds ratio for each 1-point increase in stigma? What's the predicted probability of seeking help for a student with stigma = 2 vs 4?
+
+<details class="check"><summary>Answer</summary><div>
+
+
+
+`glm(sought_help ~ stigma_post, data = survey, family = binomial)`: b = −0.700, odds ratio = exp(b) = 0.50. Each extra point of stigma multiplies the odds of seeking help by about 0.50. Predicted probabilities (`predict(..., type = "response")`): 0.41 at stigma 2 and 0.15 at stigma 4.
+
+</div></details>
+
+**3. Two predictors.** Add `condition` to the model in problem 2. Does condition still matter once stigma is in the model?
+
+<details class="check"><summary>Answer</summary><div>
+
+
+
+CRMHL coefficient = 0.434 (odds ratio 1.54), p = .025. Condition still predicts help-seeking beyond what stigma explains.
+
+</div></details>
+
+## Page 17: Your project: a real question, start to finish
 
 :::: {.qpage}
 ::: {.qstep}

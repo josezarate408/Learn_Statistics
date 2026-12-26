@@ -258,9 +258,6 @@ A bootstrap CI (confidence interval) for a difference runs from −0.54 to −0.
 Yes: the interval doesn’t include 0.
 </div>
 </details>
-<div class="qtip">
-<p><strong>Tip:</strong> Always use <code>set.seed()</code> before bootstrapping or shuffling, so you (and anyone else) get exactly the same answer next time.</p>
-</div>
 <h2 id="page-4-permutation-tests-shuffle-the-labels"><span class="secno">26.4</span> Permutation tests: shuffle the labels<a class="hlink" href="#page-4-permutation-tests-shuffle-the-labels" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
@@ -365,6 +362,9 @@ A permutation test gives p = .40. What does that mean?
 Shuffling the labels at random produced a difference at least as big as the real one 40% of the time: no evidence of a real effect.
 </div>
 </details>
+<div class="qtip">
+<p><strong>Tip:</strong> Always use <code>set.seed()</code> before bootstrapping or shuffling, so you (and anyone else) get exactly the same answer next time.</p>
+</div>
 <h2 id="page-5-cross-validation-practice-tests"><span class="secno">26.5</span> Cross-validation: practice tests<a class="hlink" href="#page-5-cross-validation-practice-tests" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
@@ -384,7 +384,7 @@ Shuffling the labels at random produced a difference at least as big as the real
 <p>Cross-validation shows our willingness model predicts new students almost as well as old ones.</p>
 </div>
 <div class="qnext">
-<p>Last page: what resampling can’t fix.</p>
+<p>Next: what resampling can’t fix.</p>
 </div>
 </div>
 <details class="check">
@@ -421,9 +421,6 @@ A survey only reached students who attended a wellness fair. Can bootstrapping f
 No: the bootstrap resamples the biased sample; it can’t add the students who were never reached.
 </div>
 </details>
-<div class="qwrong">
-<p><strong>What could go wrong?</strong> <strong>Bootstrapping the wrong thing.</strong> If students are grouped in schools, resampling single students pretends they’re independent. Resample whole schools instead (or use a <span class="gl" tabindex="0" role="button" data-t="Multilevel model" data-d="A model for grouped data (students in schools) that knows schoolmates are a bit alike.">multilevel</span> model).</p>
-</div>
 <h2 id="do-it-in-r"><span class="secno">26.7</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>sleep <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(survey<span class="sc">$</span>sleep_hrs)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>boot_med <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">5000</span>, <span class="fu">median</span>(<span class="fu">sample</span>(sleep, <span class="at">replace =</span> <span class="cn">TRUE</span>)))</span>
@@ -498,10 +495,143 @@ No: the bootstrap resamples the biased sample; it can’t add the students who w
 <h3 id="sources-for-this-section"><span class="secno">26.8.1</span> Sources for this section<a class="hlink" href="#sources-for-this-section" aria-label="Link to this section">#</a></h3>
 <p>American Psychological Association. (2020). <em>Publication manual of the American Psychological Association</em> (7th ed.). https://doi.org/10.1037/0000165-000</p>
 <p>Appelbaum, M., Cooper, H., Kline, R. B., Mayo-Wilson, E., Nezu, A. M., &amp; Rao, S. M. (2018). Journal article reporting standards for quantitative research in psychology: The APA Publications and Communications Board task force report. <em>American Psychologist, 73</em>(1), 3–25. https://doi.org/10.1037/amp0000191</p>
-<h2 id="summary"><span class="secno">26.9</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
+<h2 id="page-7-worked-examples-by-hand-a-tiny-bootstrap-and-a-complete-permutation-test"><span class="secno">26.9</span> Worked examples by hand: a tiny bootstrap and a complete permutation test<a class="hlink" href="#page-7-worked-examples-by-hand-a-tiny-bootstrap-and-a-complete-permutation-test" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p><strong>A bootstrap by hand.</strong> Five students slept 6.4, 8.5, 10, 8.9, 9.2 hours (mean 8.60). A <strong>bootstrap sample</strong> draws 5 values <strong>with replacement</strong> from these same 5, so some values repeat and some are left out. Three bootstrap samples:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Sample</th>
+<th>Values</th>
+<th>Mean</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>8.9, 10, 10, 6.4, 8.9</td>
+<td>8.84</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>8.5, 8.9, 9.2, 10, 8.5</td>
+<td>9.02</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>10, 8.9, 10, 9.2, 8.9</td>
+<td>9.40</td>
+</tr>
+</tbody>
+</table>
+<p>Each bootstrap <span class="gl" tabindex="0" role="button" data-t="Mean" data-d="The average: add the values and divide by how many there are.">mean</span> is a little different. Repeat this thousands of times, and the spread of the bootstrap means estimates the <strong>standard error</strong>; the middle 95% of them gives a <strong>95% confidence interval</strong>, with no formula needed:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>x5 <span class="ot">&lt;-</span> survey<span class="sc">$</span>sleep_hrs[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>]</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>boot_means <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">5000</span>, <span class="fu">mean</span>(<span class="fu">sample</span>(x5, <span class="at">replace =</span> <span class="cn">TRUE</span>)))</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">se =</span> <span class="fu">sd</span>(boot_means), <span class="fu">quantile</span>(boot_means, <span class="fu">c</span>(.<span class="dv">025</span>, .<span class="dv">975</span>)))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>     se    2.5%   97.5% 
+0.54081 7.46000 9.54000 </code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li><code>2.5 %</code> and <code>97.5 %</code>: the lower and upper ends of the <strong>95% confidence interval</strong> for each estimate, the range of plausible values for the true number in the population.</li><li>If an interval includes 0, “no effect” is still plausible; if it doesn’t, the effect is real.</li><li><code>0.54081</code>: from 7.46 to 9.54: doesn’t include 0, so a real effect.</li></ul></div>
+<p>(With only 5 students, the interval is wide and rough; the bootstrap works best with bigger samples.)</p>
+</div>
+<div class="qstep">
+<p><strong>A complete permutation test by hand.</strong> Three CRMHL students scored 6, 6, 6 on willingness and three control students scored 5, 5, 1. The observed difference in means is 2.33.</p>
+<p>If condition made no difference, the group labels are arbitrary: any 3 of the 6 scores could have been “CRMHL.” There are only <code>choose(6, 3)</code> = <strong>20</strong> ways to split 6 scores into two groups of 3, so we can list every one and compute each difference:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>ga <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(survey<span class="sc">$</span>help_intent[survey<span class="sc">$</span>condition <span class="sc">==</span> <span class="st">&quot;CRMHL&quot;</span>])[<span class="dv">8</span><span class="sc">:</span><span class="dv">10</span>]       <span class="co"># 3 CRMHL students (the 8th to 10th with answers)</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>gb <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(survey<span class="sc">$</span>help_intent[survey<span class="sc">$</span>condition <span class="sc">==</span> <span class="st">&quot;control&quot;</span>])[<span class="dv">8</span><span class="sc">:</span><span class="dv">10</span>]     <span class="co"># 3 control students (the 8th to 10th with answers)</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>allv <span class="ot">&lt;-</span> <span class="fu">c</span>(ga, gb); obs <span class="ot">&lt;-</span> <span class="fu">mean</span>(ga) <span class="sc">-</span> <span class="fu">mean</span>(gb)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>splits <span class="ot">&lt;-</span> <span class="fu">combn</span>(<span class="dv">6</span>, <span class="dv">3</span>)                                            <span class="co"># all 20 ways to pick the &quot;CRMHL&quot; three</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>diffs <span class="ot">&lt;-</span> <span class="fu">apply</span>(splits, <span class="dv">2</span>, <span class="cf">function</span>(i) <span class="fu">mean</span>(allv[i]) <span class="sc">-</span> <span class="fu">mean</span>(allv[<span class="sc">-</span>i]))</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="fu">sort</span>(<span class="fu">round</span>(diffs, <span class="dv">2</span>))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code> [1] -2.33 -1.67 -1.67 -1.67 -1.67 -1.67 -1.67 -1.00 -1.00
+[10] -1.00  1.00  1.00  1.00  1.67  1.67  1.67  1.67  1.67
+[19]  1.67  2.33</code></pre>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(<span class="fu">abs</span>(diffs) <span class="sc">&gt;=</span> <span class="fu">abs</span>(obs) <span class="sc">-</span> <span class="fl">1e-9</span>)                              <span class="co"># two-sided p-value</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 0.1</code></pre>
+<p>2 of the 20 splits give a difference at least as big (in either direction) as the one we saw, so p = 2 ÷ 20 = 0.10. With bigger groups there are too many splits to list, so we shuffle randomly a few thousand times instead.</p>
+</div>
+<div class="qnote">
+<p><strong>Analogy:</strong> a permutation test is like reshuffling name tags at a party. If the tags don’t matter, the “real” arrangement should look like just another random shuffle.</p>
+</div>
+</div>
+<h2 id="page-8-practice-problems"><span class="secno">26.10</span> Practice problems<a class="hlink" href="#page-8-practice-problems" aria-label="Link to this section">#</a></h2>
+<p><strong>1. Fill in the blanks.</strong> Tap each one to check.</p>
+<details class="check">
+<summary>
+<ol type="a">
+<li>A bootstrap sample is drawn from the data _____ replacement.
+</summary>
+<div>
+with
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="2" type="a">
+<li>The standard deviation of the bootstrap estimates estimates the _____.
+</summary>
+<div>
+<span class="gl" tabindex="0" role="button" data-t="Standard error (SE)" data-d="How much an estimate would wobble from sample to sample: its typical error.">standard error</span>
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="3" type="a">
+<li>A permutation test shuffles the _____ to see what differences chance alone produces.
+</summary>
+<div>
+group labels
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="4" type="a">
+<li>Cross-validation tests a model on data it was _____.
+</summary>
+<div>
+not fitted to (held out)
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="5" type="a">
+<li>Resampling can’t fix a sample that is _____.
+</summary>
+<div>
+biased (unrepresentative) or too small
+</div>
+</details></li>
+</ol>
+<p><strong>2. Median counselor visits.</strong> Bootstrap a 95% CI for the median number of counselor visits among CRMHL students (5,000 resamples, <code>set.seed(2)</code>).</p>
+<details class="check">
+<summary>
+Answer
+</summary>
+<div>
+<p><code>v &lt;- survey$counselor_visits[survey$condition == "CRMHL"]; set.seed(2); bm &lt;- replicate(5000, median(sample(v, replace = TRUE))); quantile(bm, c(.025, .975))</code> gives 0 to 1. With so many zeros, the median barely moves, so the interval is very narrow; a median is a coarse summary for data like this.</p>
+</div>
+</details>
+<p><strong>3. Permutation test.</strong> Test whether willingness differs between conditions with 5,000 random shuffles (<code>set.seed(3)</code>). Compare with the t-test.</p>
+<details class="check">
+<summary>
+Answer
+</summary>
+<div>
+<p>Observed difference (CRMHL − control) = 0.59. In 5,000 shuffles, the largest difference by chance was about 0.42, so none reached 0.59: p &lt; 1/5000 = .0002. The t-test also gives p &lt; .001.</p>
+</div>
+</details>
+<div class="qwrong">
+<p><strong>What could go wrong?</strong> <strong>Bootstrapping the wrong thing.</strong> If students are grouped in schools, resampling single students pretends they’re independent. Resample whole schools instead (or use a <span class="gl" tabindex="0" role="button" data-t="Multilevel model" data-d="A model for grouped data (students in schools) that knows schoolmates are a bit alike.">multilevel</span> model).</p>
+</div>
+<h2 id="summary"><span class="secno">26.11</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
 <ul>
 <li><strong>Resampling</strong> uses your own data, reused many times, instead of formulas.</li>
-<li>The <strong>bootstrap</strong> samples <strong>with replacement</strong> to estimate <span class="gl" tabindex="0" role="button" data-t="Standard error (SE)" data-d="How much an estimate would wobble from sample to sample: its typical error.">standard errors</span> and <strong>percentile CIs</strong> for almost any statistic.</li>
+<li>The <strong>bootstrap</strong> samples <strong>with replacement</strong> to estimate standard errors and <strong>percentile CIs</strong> for almost any statistic.</li>
 <li><strong>Permutation tests</strong> shuffle group labels to build the null <span class="gl" tabindex="0" role="button" data-t="Distribution" data-d="The pattern of all the values: which ones are common and which are rare, often drawn as a histogram.">distribution</span>; p = share of shuffles as extreme as the real result.</li>
 <li>Resample at the <strong>level of the design</strong>: bootstrap or shuffle whole schools when schools were sampled or randomized.</li>
 <li>The bootstrap can’t fix biased samples and struggles with tiny samples and extreme statistics.</li>
@@ -513,7 +643,7 @@ No: the bootstrap resamples the biased sample; it can’t add the students who w
 </div>
 <h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Resampling</dt><dd>Reusing your own data many times to measure uncertainty.</dd></div><div><dt>Bootstrap</dt><dd>Drawing many samples with replacement from your data to see how a statistic varies.</dd></div><div><dt>Sampling with replacement</dt><dd>Each draw puts the item back, so it can be picked again.</dd></div><div><dt>Bootstrap standard error</dt><dd>The SD of the bootstrap statistics.</dd></div><div><dt>Percentile interval</dt><dd>The middle 95% of bootstrap statistics, used as a CI.</dd></div><div><dt>Permutation test</dt><dd>Shuffling group labels to build the null distribution.</dd></div><div><dt>Exchangeability</dt><dd>Under H₀, the labels could be swapped without changing anything.</dd></div><div><dt>Cross-validation</dt><dd>Fitting on part of the data and testing on the rest, rotating the parts.</dd></div><div><dt>Overfitting</dt><dd>A model that fits the sample's noise and predicts new data poorly.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>What does 'with replacement' mean?</summary><div>After a value is drawn it goes back, so it can be drawn again.</div></details><details class="recall"><summary>How do you get a 95% percentile CI from 5,000 bootstrap values?</summary><div>Take the 2.5th and 97.5th percentiles.</div></details><details class="recall"><summary>In a permutation test, what does shuffling the labels create?</summary><div>A world where H₀ is true: the null distribution.</div></details><details class="recall"><summary>Schools were randomized. What should you shuffle?</summary><div>The condition labels across schools, not students.</div></details><details class="recall"><summary>Why is cross-validated error usually bigger than in-sample error?</summary><div>The model is tested on data it didn't see, so it can't fit their noise.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "A permutation test mainly avoids assuming:", "o": ["Random sampling", "Normally distributed data", "Independent observations"], "a": 1, "w": "It builds the null distribution from the data, so normality isn't needed. Independence and exchangeability still are."}, {"q": "In 5,000 shuffles, 40 have a gap at least as extreme as observed. p \u2248", "o": ["0.008", "0.04", "0.4"], "a": 0, "w": "40 / 5,000 = 0.008."}, {"q": "Bootstrapping resamples:", "o": ["Group labels, without replacement", "Data values, with replacement", "New participants from the population"], "a": 1, "w": "The bootstrap treats your sample as a stand-in for the population and resamples it with replacement."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Bootstrap the median", "ask": "A 95% interval for median sleep, no formula.", "task": "<p>Resample with replacement 2,000 times and take the middle 95% of the medians.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nx <- survey$sleep_hrs\nset.seed(66)\nboot_med <- replicate(2000, median(sample(x, replace = ___)))\nci <- quantile(boot_med, c(0.025, 0.975))\nci\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nx <- survey$sleep_hrs\nset.seed(66)\nboot_med <- replicate(2000, median(sample(x, replace = TRUE)))\nci <- quantile(boot_med, c(0.025, 0.975))\nci\n", "check": "\nif (!exists(\"boot_med\") || sd(boot_med) == 0) \"Resample with replace = TRUE (without it, every median is the same).\" else TRUE\n", "hint": "Bootstrap samples are drawn with replacement: <code>TRUE<\/code>.", "win": "A 95% interval for the median, straight from resampling."}, {"title": "Permutation test for visits", "ask": "Did the program change mean counselor visits?", "task": "<p>Shuffle the condition labels 2,000 times and see how often a gap as large as the real one appears.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\ngap <- function(lab) mean(survey$counselor_visits[lab == \"CRMHL\"]) - mean(survey$counselor_visits[lab == \"control\"])\nobs <- gap(survey$condition)\nset.seed(4)\nnull <- replicate(2000, gap(sample(survey$___)))\np_perm <- mean(abs(null) >= abs(obs))\nround(c(observed_gap = obs, p = p_perm), 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\ngap <- function(lab) mean(survey$counselor_visits[lab == \"CRMHL\"]) - mean(survey$counselor_visits[lab == \"control\"])\nobs <- gap(survey$condition)\nset.seed(4)\nnull <- replicate(2000, gap(sample(survey$condition)))\np_perm <- mean(abs(null) >= abs(obs))\nround(c(observed_gap = obs, p = p_perm), 3)\n", "check": "\nif (!exists(\"p_perm\") || !exists(\"null\") || sd(null) == 0) \"Shuffle the condition column.\" else TRUE\n", "hint": "Shuffle the labels: <code>condition<\/code>.", "win": "A large p: the visit gap is well within what shuffling produces."}, {"title": "Bootstrap a difference", "ask": "Give me a bootstrap interval for the stigma gap between conditions.", "task": "<p>Resample within each group, then take the difference in means each time.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\na <- na.omit(survey$stigma_post[survey$condition == \"CRMHL\"])\nb <- na.omit(survey$stigma_post[survey$condition == \"control\"])\nset.seed(7)\ndiffs <- replicate(2000, mean(sample(a, replace = TRUE)) - mean(sample(___, replace = TRUE)))\nround(quantile(diffs, c(0.025, 0.975)), 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\na <- na.omit(survey$stigma_post[survey$condition == \"CRMHL\"])\nb <- na.omit(survey$stigma_post[survey$condition == \"control\"])\nset.seed(7)\ndiffs <- replicate(2000, mean(sample(a, replace = TRUE)) - mean(sample(b, replace = TRUE)))\nround(quantile(diffs, c(0.025, 0.975)), 3)\n", "check": "\nif (!exists(\"diffs\") || abs(mean(diffs) - (-0.422)) > 0.02) \"Resample the control group, b, in the second term.\" else TRUE\n", "hint": "The second group is <code>b<\/code>.", "win": "About \u22120.54 to \u22120.31, very close to the t-test interval."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/25-honest-analysis.html"><span class="chev">‹</span><span><small>previous</small>25. P-hacking and honest analysis</span></a><a class="right-next" href="../chapters/27-multilevel.html"><span><small>next</small>27. Multilevel linear models</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-the-bootstrap-pull-yourself-up">26.1 The bootstrap: pull yourself up</a></li><li><a href="#page-2-a-ci-for-a-median">26.2 A CI for a median</a></li><li><a href="#page-3-a-ci-for-a-difference">26.3 A CI for a difference</a></li><li><a href="#page-4-permutation-tests-shuffle-the-labels">26.4 Permutation tests: shuffle the labels</a></li><li><a href="#page-5-cross-validation-practice-tests">26.5 Cross-validation: practice tests</a></li><li><a href="#page-6-limits">26.6 Limits</a></li><li><a href="#do-it-in-r">26.7 Do it in R</a></li><li><a href="#reading-the-output-and-writing-it-in-apa-7">26.8 Reading the output and writing it in APA 7</a><ul><li><a href="#sources-for-this-section">26.8.1 Sources for this section</a></li></ul></li><li><a href="#summary">26.9 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-the-bootstrap-pull-yourself-up">26.1 The bootstrap: pull yourself up</a></li><li><a href="#page-2-a-ci-for-a-median">26.2 A CI for a median</a></li><li><a href="#page-3-a-ci-for-a-difference">26.3 A CI for a difference</a></li><li><a href="#page-4-permutation-tests-shuffle-the-labels">26.4 Permutation tests: shuffle the labels</a></li><li><a href="#page-5-cross-validation-practice-tests">26.5 Cross-validation: practice tests</a></li><li><a href="#page-6-limits">26.6 Limits</a></li><li><a href="#do-it-in-r">26.7 Do it in R</a></li><li><a href="#reading-the-output-and-writing-it-in-apa-7">26.8 Reading the output and writing it in APA 7</a><ul><li><a href="#sources-for-this-section">26.8.1 Sources for this section</a></li></ul></li><li><a href="#page-7-worked-examples-by-hand-a-tiny-bootstrap-and-a-complete-permutation-test">26.9 Worked examples by hand: a tiny bootstrap and a complete permutation test</a></li><li><a href="#page-8-practice-problems">26.10 Practice problems</a></li><li><a href="#summary">26.11 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>

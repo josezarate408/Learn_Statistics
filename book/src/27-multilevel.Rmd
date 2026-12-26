@@ -454,10 +454,6 @@ Next: letting not just starting levels but **effects** vary from school to schoo
 
 <details class="check"><summary>Which schools get pulled toward the average the most?</summary><div>Small or noisy schools, and those far from the average.</div></details>
 
-::: {.qtip}
-**Tip:** Before fitting any model, ask: what was randomized, and what are people grouped in? The answers tell you what your model needs to include.
-:::
-
 ## Page 8: Step 6 · Random slopes and more
 
 ::: {.qwords}
@@ -502,6 +498,10 @@ We have the ideas. Next: how to judge and compare multilevel models.
 ::::
 
 <details class="check"><summary>A student's support is 4.0, their school's average 3.2, the district's 3.5. Split it into within- and between-school parts.</summary><div>Within: 4.0 − 3.2 = +0.8. Between: 3.2 − 3.5 = −0.3.</div></details>
+
+::: {.qtip}
+**Tip:** Before fitting any model, ask: what was randomized, and what are people grouped in? The answers tell you what your model needs to include.
+:::
 
 ## Page 9: Step 6 · Comparing models
 
@@ -731,7 +731,90 @@ This helps because readers can judge whether the structure was handled properly.
 
 <details class="check"><summary>Name two details about estimation that a multilevel write-up should include.</summary><div>For example: ML or REML, and how degrees of freedom or p-values were obtained (Satterthwaite or Kenward–Roger).</div></details>
 
-## Page 14: Your project: a real question, start to finish
+## Page 14: Step 2 · A worked example by hand: the ICC and the design effect
+
+```{r h27, include=FALSE}
+m0 <- lme4::lmer(help_intent ~ 1 + (1 | school_id), data = survey)
+vc <- as.data.frame(lme4::VarCorr(m0)); tau <- vc$vcov[1]; sig <- vc$vcov[2]; icc <- tau / (tau + sig)
+nb <- mean(table(survey$school_id[!is.na(survey$help_intent)])); deff <- 1 + (nb - 1) * icc; ntot <- sum(!is.na(survey$help_intent))
+```
+
+:::: {.qpage}
+::: {.qstep}
+A model with no predictors, just schools, splits the variation in willingness into two parts:
+
+```{r h27r, message=FALSE}
+m0 <- lme4::lmer(help_intent ~ 1 + (1 | school_id), data = survey)
+lme4::VarCorr(m0)                  # standard deviations of the two parts
+```
+
+- Between schools: τ~00~ = `r f(sqrt(tau), 3)`² = **`r f(tau, 3)`**
+- Within schools (between students): σ² = `r f(sqrt(sig), 3)`² = **`r f(sig, 3)`**
+
+**The intraclass correlation (ICC)** is the share of the variation that lies between schools:
+
+$$ICC = \frac{\tau_{00}}{\tau_{00} + \sigma^2} = \frac{`r f(tau, 3)`}{`r f(tau, 3)` + `r f(sig, 3)`} = `r f(icc, 3)`$$
+
+About `r f(100 * icc, 1)`% of the differences in willingness are differences between schools.
+:::
+
+::: {.qstep}
+**Why even a small ICC matters: the design effect.** Students in the same school are a bit alike, so they carry less independent information than strangers. With about m = `r f(nb, 1)` students per school:
+
+$$\text{Design effect} = 1 + (m - 1) \times ICC = 1 + (`r f(nb, 1)` - 1)(`r f(icc, 3)`) = `r f(deff, 2)`$$
+
+The **effective sample size** is n ÷ design effect = `r ntot` ÷ `r f(deff, 2)` ≈ **`r round(ntot / deff)`**. Analyzing the `r ntot` students as if they were independent would make standard errors too small, by a factor of about √`r f(deff, 2)` = `r f(sqrt(deff), 2)`. That's what multilevel models correct.
+:::
+
+::: {.qnote}
+**Analogy:** asking 30 people from one family about the family's holidays gives you less new information than asking 30 strangers. Classmates are like a loose family: they share teachers and surroundings.
+:::
+::::
+
+## Page 15: Practice problems
+
+```{r pr27, include=FALSE}
+p3 <- function(x) sub("^(-?)0\\.", "\\1.", formatC(x, format = "f", digits = 3))
+```
+
+**1. Fill in the blanks.** Tap each one to check.
+
+<details class="check"><summary>a. When students are nested in schools, their scores are not \_\_\_\_\_.</summary><div>independent</div></details>
+
+<details class="check"><summary>b. The ICC is the share of variation that lies \_\_\_\_\_ groups.</summary><div>between</div></details>
+
+<details class="check"><summary>c. A random intercept lets each school have its own \_\_\_\_\_; a random slope lets each school have its own \_\_\_\_\_.</summary><div>average level; effect of a predictor</div></details>
+
+<details class="check"><summary>d. Estimates for small schools are pulled toward the overall mean. This is called \_\_\_\_\_.</summary><div>shrinkage</div></details>
+
+<details class="check"><summary>e. Ignoring clustering makes standard errors too \_\_\_\_\_ and p-values too \_\_\_\_\_.</summary><div>small; small (too many false alarms)</div></details>
+
+**2. ICC for stigma.** Compute the ICC of `stigma_post` across schools.
+
+<details class="check"><summary>Answer</summary><div>
+
+```{r pr27_2, echo=FALSE, message=FALSE}
+m2 <- lme4::lmer(stigma_post ~ 1 + (1 | school_id), data = survey); v2 <- as.data.frame(lme4::VarCorr(m2))$vcov
+```
+
+`lmer(stigma_post ~ 1 + (1 | school_id), data = survey)`: τ~00~ = `r f(v2[1], 3)`, σ² = `r f(v2[2], 3)`, ICC = `r f(v2[1] / sum(v2), 3)`. About `r round(100 * v2[1] / sum(v2))`% of the variation in stigma is between schools, partly because half the schools got the program.
+
+</div></details>
+
+**3. The program effect, honestly.** Fit `stigma_post ~ condition + (1 | school_id)` and compare the condition standard error with an ordinary `lm()`.
+
+<details class="check"><summary>Answer</summary><div>
+
+```{r pr27_3, echo=FALSE, message=FALSE}
+se_m <- summary(lme4::lmer(stigma_post ~ condition + (1 | school_id), data = survey))$coefficients["conditionCRMHL", ]
+se_l <- summary(lm(stigma_post ~ condition, data = survey))$coefficients["conditionCRMHL", ]
+```
+
+Both give a similar estimate (about `r f(se_m[1], 2)` points lower stigma in CRMHL), but the multilevel standard error is `r f(se_m[2], 3)`, vs `r f(se_l[2], 3)` from `lm()`. The program was assigned to whole schools, so the multilevel model's larger, honest standard error is the right one.
+
+</div></details>
+
+## Page 16: Your project: a real question, start to finish
 
 :::: {.qpage}
 ::: {.qstep}

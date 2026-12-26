@@ -460,10 +460,6 @@ Next: letting not just starting levels but **effects** vary from school to schoo
 
 <details class="check"><summary>Which schools get pulled toward the average the most?</summary><div>Small or noisy schools, and those far from the average.</div></details>
 
-::: {.qtip}
-**Tip:** Before fitting any model, ask: what was randomized, and what are people grouped in? The answers tell you what your model needs to include.
-:::
-
 ## Page 8: Step 6 · Random slopes and more
 
 ::: {.qwords}
@@ -505,6 +501,10 @@ We have the ideas. Next: how to judge and compare multilevel models.
 ::::
 
 <details class="check"><summary>A student's support is 4.0, their school's average 3.2, the district's 3.5. Split it into within- and between-school parts.</summary><div>Within: 4.0 − 3.2 = +0.8. Between: 3.2 − 3.5 = −0.3.</div></details>
+
+::: {.qtip}
+**Tip:** Before fitting any model, ask: what was randomized, and what are people grouped in? The answers tell you what your model needs to include.
+:::
 
 ## Page 9: Step 6 · Comparing models
 
@@ -864,7 +864,91 @@ This helps because readers can judge whether the structure was handled properly.
 
 <details class="check"><summary>Name two details about estimation that a multilevel write-up should include.</summary><div>For example: ML or REML, and how degrees of freedom or p-values were obtained (Satterthwaite or Kenward–Roger).</div></details>
 
-## Page 14: Your project: a real question, start to finish
+## Page 14: Step 2 · A worked example by hand: the ICC and the design effect
+
+
+
+:::: {.qpage}
+::: {.qstep}
+A model with no predictors, just schools, splits the variation in willingness into two parts:
+
+
+
+```{.r}
+m0 <- lme4::lmer(help_intent ~ 1 + (1 | school_id), data = survey)
+lme4::VarCorr(m0)                  # standard deviations of the two parts
+```
+
+
+
+```{.output}
+ Groups    Name        Std.Dev.
+ school_id (Intercept) 0.30649 
+ Residual              1.26022 
+```
+
+
+
+- Between schools: τ~00~ = 0.306² = **0.094**
+- Within schools (between students): σ² = 1.260² = **1.588**
+
+**The intraclass correlation (ICC)** is the share of the variation that lies between schools:
+
+$$ICC = \frac{\tau_{00}}{\tau_{00} + \sigma^2} = \frac{0.094}{0.094 + 1.588} = 0.056$$
+
+About 5.6% of the differences in willingness are differences between schools.
+:::
+
+::: {.qstep}
+**Why even a small ICC matters: the design effect.** Students in the same school are a bit alike, so they carry less independent information than strangers. With about m = 26.8 students per school:
+
+$$\text{Design effect} = 1 + (m - 1) \times ICC = 1 + (26.8 - 1)(0.056) = 2.44$$
+
+The **effective sample size** is n ÷ design effect = 535 ÷ 2.44 ≈ **219**. Analyzing the 535 students as if they were independent would make standard errors too small, by a factor of about √2.44 = 1.56. That's what multilevel models correct.
+:::
+
+::: {.qnote}
+**Analogy:** asking 30 people from one family about the family's holidays gives you less new information than asking 30 strangers. Classmates are like a loose family: they share teachers and surroundings.
+:::
+::::
+
+## Page 15: Practice problems
+
+
+
+**1. Fill in the blanks.** Tap each one to check.
+
+<details class="check"><summary>a. When students are nested in schools, their scores are not \_\_\_\_\_.</summary><div>independent</div></details>
+
+<details class="check"><summary>b. The ICC is the share of variation that lies \_\_\_\_\_ groups.</summary><div>between</div></details>
+
+<details class="check"><summary>c. A random intercept lets each school have its own \_\_\_\_\_; a random slope lets each school have its own \_\_\_\_\_.</summary><div>average level; effect of a predictor</div></details>
+
+<details class="check"><summary>d. Estimates for small schools are pulled toward the overall mean. This is called \_\_\_\_\_.</summary><div>shrinkage</div></details>
+
+<details class="check"><summary>e. Ignoring clustering makes standard errors too \_\_\_\_\_ and p-values too \_\_\_\_\_.</summary><div>small; small (too many false alarms)</div></details>
+
+**2. ICC for stigma.** Compute the ICC of `stigma_post` across schools.
+
+<details class="check"><summary>Answer</summary><div>
+
+
+
+`lmer(stigma_post ~ 1 + (1 | school_id), data = survey)`: τ~00~ = 0.071, σ² = 0.456, ICC = 0.135. About 14% of the variation in stigma is between schools, partly because half the schools got the program.
+
+</div></details>
+
+**3. The program effect, honestly.** Fit `stigma_post ~ condition + (1 | school_id)` and compare the condition standard error with an ordinary `lm()`.
+
+<details class="check"><summary>Answer</summary><div>
+
+
+
+Both give a similar estimate (about −0.42 points lower stigma in CRMHL), but the multilevel standard error is 0.092, vs 0.058 from `lm()`. The program was assigned to whole schools, so the multilevel model's larger, honest standard error is the right one.
+
+</div></details>
+
+## Page 16: Your project: a real question, start to finish
 
 :::: {.qpage}
 ::: {.qstep}
@@ -1196,7 +1280,7 @@ lme4 gives *t* values but no *p* values, and that's on purpose. Don't treat *t* 
 :::
 
 ::: {.box .apa}
-Because schools were randomized, we fitted a linear mixed model with a random intercept for school (20 schools, *N* = 564 students). Schools varied modestly in average stigma (school-level *SD* = 0.16, ICC = .05). Students in CRMHL schools reported lower stigma after the program than students in control schools, *b* = −0.42, *SE* = 0.09, 95% CI [−0.62, −0.23], *t*(18) = −4.60, *p* < .001, with degrees of freedom based on the number of schools.
+Because schools were randomized, we fitted a linear mixed model with a random intercept for school (20 schools, *N* = 564 students). Schools varied modestly in average stigma (school-level *SD* = 0.16, ICC = .06). Students in CRMHL schools reported lower stigma after the program than students in control schools, *b* = −0.42, *SE* = 0.09, 95% CI [−0.62, −0.23], *t*(18) = −4.60, *p* < .001, with degrees of freedom based on the number of schools.
 :::
 
 Note the order: design and random effects first (so readers know the model), then the fixed effect that answers the research question.
@@ -1217,7 +1301,7 @@ Here's each number from the multilevel model, decoded:
 | `(Intercept)` = 2.86 | The predicted stigma for a student in a typical **control** school (the comparison group). |
 | School *SD* = 0.16 | Typical schools' average stigma sits within about 0.16 points of the overall average. |
 | Residual *SD* = 0.68 | Students within the same school differ by about 0.68 points: much more than schools differ from each other. |
-| ICC = .05 | About 5% of all the differences in stigma lie **between** schools; the other 95% lie between students in the same school. |
+| ICC = .06 | About 6% of all the differences in stigma lie **between** schools; the other 94% lie between students in the same school. |
 :::
 
 ::: {.box .readmore}

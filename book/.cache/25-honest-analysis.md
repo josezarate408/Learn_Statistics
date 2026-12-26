@@ -173,10 +173,6 @@ Now you know the traps. Next: habits that keep you honest.
 
 <details class="check"><summary>Why does checking the p-value repeatedly inflate false alarms?</summary><div>The p-value wanders by chance as data come in; stopping the first time it dips below .05 catches those random dips.</div></details>
 
-::: {.qtip}
-**Tip:** Write your analysis plan down (even in a dated email to yourself) before you look at the results. It's the easiest protection against fooling yourself.
-:::
-
 ## Page 4: How to stay honest
 
 :::: {.qpage}
@@ -208,6 +204,10 @@ Honest analysis needs honest reporting. Next: numbers and graphs.
 ::::
 
 <details class="check"><summary>What's the difference between confirmatory and exploratory analyses?</summary><div>Confirmatory analyses were planned before seeing the data; exploratory ones were found along the way and should be labeled as such.</div></details>
+
+::: {.qtip}
+**Tip:** Write your analysis plan down (even in a dated email to yourself) before you look at the results. It's the easiest protection against fooling yourself.
+:::
 
 ## Page 5: Honest numbers and honest graphs
 
@@ -255,7 +255,7 @@ We'll show the full 1–7 scale with error bars, and give absolute numbers.
 :::
 
 ::: {.qnext}
-Last page: significant isn't the same as important.
+Next: significant isn't the same as important.
 :::
 ::::
 
@@ -289,10 +289,6 @@ Compare "The program was significant (*p* < .001)," which tells the reader almos
 ::::
 
 <details class="check"><summary>Rewrite "The intervention was significant (p = .004)" given: means 3.9 vs 3.4 on a 1–5 scale, 95% CI (confidence interval) [0.17, 0.83], d = 0.45.</summary><div>"Students in the intervention reported a stronger sense of belonging (M = 3.9) than control students (M = 3.4), a difference of 0.5 points on a 1–5 scale, 95% CI (confidence interval) [0.17, 0.83], d = 0.45, p = .004."</div></details>
-
-::: {.qwrong}
-**What could go wrong?** **The forking-paths trap.** Try enough analyses and one will "work" by luck. Decide your plan in advance, and report everything you tried.
-:::
 
 ## Do it in R
 
@@ -334,6 +330,115 @@ Here's what each part does:
 - `p.adjust(p, "holm")` and `p.adjust(p, "BH")` correct a set of p-values for running several tests. `rbind()` shows them as two rows.
 - The last lines compute the **relative** reduction (50%), the **absolute** reduction (1 percentage point) and the **number needed to treat** (100).
 
+:::
+
+## Page 7: A worked example by hand: how fast false alarms add up
+
+::: {.qwords}
+**New words on this page**
+
+- **Multiple comparisons:** Running many tests at once, which raises the chance that at least one is a false alarm.
+:::
+
+:::: {.qpage}
+::: {.qstep}
+If every null hypothesis is true and you run k independent tests at α = .05, the chance of **at least one** false alarm is
+
+$$1 - (1 - .05)^k$$
+
+| Tests (k) | 1 | 5 | 10 | 20 | 50 |
+|---|---|---|---|---|---|
+| Chance of ≥ 1 false alarm | .05 | .23 | .40 | .64 | .92 |
+
+With 20 tests, a "significant" result is more likely than not, even when nothing is going on.
+
+**The Bonferroni correction** divides α by the number of tests: with 10 tests, use .05 ÷ 10 = .005 for each. Then the overall chance stays at or below .05: 1 − (1 − .005)¹⁰ = .049.
+:::
+
+::: {.qstep}
+**See it happen.** Give every student 20 columns of pure random noise and correlate each with willingness to seek help. Nothing is real, yet:
+
+
+
+```{.r}
+set.seed(25)
+noise <- replicate(20, rnorm(nrow(survey)))                       # 20 made-up variables
+p <- apply(noise, 2, function(z) cor.test(z, survey$help_intent)$p.value)
+round(sort(p), 3)                                                # the 20 p-values, smallest first
+```
+
+
+
+```{.output}
+ [1] 0.050 0.158 0.161 0.254 0.321 0.337 0.351 0.351 0.403
+[10] 0.423 0.471 0.486 0.503 0.514 0.621 0.716 0.782 0.835
+[19] 0.849 0.914
+```
+
+
+
+```{.r}
+sum(p < .05)                                                     # how many look "significant"
+```
+
+
+
+```{.output}
+[1] 1
+```
+
+
+
+```{.r}
+sum(p.adjust(p, method = "bonferroni") < .05)                    # after Bonferroni
+```
+
+
+
+```{.output}
+[1] 0
+```
+
+
+
+Any "significant" result here is a false alarm, by design. Report how many tests you ran, decide your main tests in advance, and correct for multiple comparisons.
+:::
+
+::: {.qnote}
+**Analogy:** flipping a coin 5 times and getting 5 heads is surprising. Watch 100 people each do it, and someone will; that person's coin isn't special.
+:::
+::::
+
+## Page 8: Practice problems
+
+**1. Fill in the blanks.** Tap each one to check.
+
+<details class="check"><summary>a. Trying many analyses until one is significant is called \_\_\_\_\_.</summary><div>p-hacking</div></details>
+
+<details class="check"><summary>b. Writing down hypotheses and analyses before collecting data is called \_\_\_\_\_.</summary><div>preregistration</div></details>
+
+<details class="check"><summary>c. Checking the p-value repeatedly and stopping when it's below .05 \_\_\_\_\_ the false-alarm rate.</summary><div>inflates (raises)</div></details>
+
+<details class="check"><summary>d. With 8 tests, the Bonferroni-corrected α is \_\_\_\_\_.</summary><div>.05 ÷ 8 = .00625</div></details>
+
+<details class="check"><summary>e. A tiny effect can be significant in a \_\_\_\_\_ sample, so always report an \_\_\_\_\_.</summary><div>large; effect size (with a confidence interval)</div></details>
+
+**2. Big sample, small effect.** With all students, test whether boys and girls differ on `sleep_hrs`. Report p and Cohen's d. Is it important?
+
+<details class="check"><summary>Answer</summary><div>
+
+
+
+`t.test(sleep_hrs ~ gender, data = ...)`: *t* = −0.58, *p* = .564, *d* = 0.05. Not significant, and a *d* this size is tiny: the difference is a few minutes of sleep at most, too small to matter in practice.
+
+</div></details>
+
+**3. Forking paths.** List three choices a researcher could make differently when analyzing "does CRMHL raise willingness?" that could change the result.
+
+<details class="check"><summary>Answer</summary><div>For example: which outcome (willingness, help-seeking, counselor visits); which students to drop as outliers; whether to adjust for covariates (start-of-year scores, gender, grade); whether to analyze subgroups; how to handle missing data; and which test to use. Decide these in advance (preregister), or report all the reasonable versions.</div></details>
+
+::: {.qwrong}
+**What could go wrong?** **The forking-paths trap.** Try enough analyses and one will "work" by luck. Decide your plan in advance, and report everything you tried.
 :::
 
 ## Summary

@@ -292,10 +292,6 @@ Results depend a little on the prior. Next: how to choose one.
 
 <details class="check"><summary>18,000 of 20,000 posterior draws of a difference are above 0. What's the probability the difference is positive?</summary><div>18,000 ÷ 20,000 = 90%.</div></details>
 
-::: {.qtip}
-**Tip:** Try your Bayesian analysis with two or three different reasonable priors. If the answer barely changes, your data are doing the talking.
-:::
-
 ## Page 4: Choosing a prior
 
 :::: {.qpage}
@@ -335,6 +331,10 @@ Next: comparing two whole hypotheses with a Bayes factor.
 ::::
 
 <details class="check"><summary>When does the choice of prior matter most?</summary><div>When the data are scarce. With lots of data, reasonable priors lead to nearly the same posterior.</div></details>
+
+::: {.qtip}
+**Tip:** Try your Bayesian analysis with two or three different reasonable priors. If the answer barely changes, your data are doing the talking.
+:::
 
 ## Page 5: Bayes factors
 
@@ -395,7 +395,7 @@ The Bayes factor overwhelmingly favours a program effect on stigma.
 :::
 
 ::: {.qnext}
-Last page: Bayesian models in practice, and which approach to use.
+Next: Bayesian models in practice, and which approach to use.
 :::
 ::::
 
@@ -438,10 +438,6 @@ That's the end of the book. You started with why small schools fool us and finis
 ::::
 
 <details class="check"><summary>A Bayesian model shows R-hat = 1.15 for one parameter. What should you do?</summary><div>Don't trust it yet: the chains haven't converged. Run more iterations, use a better prior, or simplify the model.</div></details>
-
-::: {.qwrong}
-**What could go wrong?** **Picking the prior after peeking.** Choosing a prior because it gives the answer you like defeats the purpose. Pick it in advance, and show the answer holds with other sensible priors.
-:::
 
 ## Do it in R
 
@@ -529,6 +525,89 @@ American Psychological Association. (2020). *Publication manual of the American 
 Appelbaum, M., Cooper, H., Kline, R. B., Mayo-Wilson, E., Nezu, A. M., & Rao, S. M. (2018). Journal article reporting standards for quantitative research in psychology: The APA Publications and Communications Board task force report. *American Psychologist, 73*(1), 3–25. https://doi.org/10.1037/amp0000191
 
 van de Schoot, R., Kaplan, D., Denissen, J., Asendorpf, J. B., Neyer, F. J., & van Aken, M. A. G. (2014). A gentle introduction to Bayesian analysis: Applications to developmental research. *Child Development, 85*(3), 842–860. https://doi.org/10.1111/cdev.12169
+
+## Page 7: A worked example by hand: updating a belief with data
+
+
+
+:::: {.qpage}
+::: {.qstep}
+**What share of CRMHL students seek help?** Before seeing data, suppose we hold a weak belief: probably somewhere in the middle, but we're not sure. A **Beta(2, 2)** prior says exactly that. Think of it as "2 imaginary students who sought help and 2 who didn't."
+
+**The data:** 110 of 283 CRMHL students sought help.
+
+**Updating is just adding** (for this kind of prior):
+
+- Posterior "yes" count: a = 2 + 110 = **112**
+- Posterior "no" count: b = 2 + 173 = **175**
+
+So the **posterior** is Beta(112, 175).
+
+**Posterior mean** = a ÷ (a + b) = 112 ÷ 287 = **0.390**. Compare with the sample proportion 110 ÷ 283 = 0.389: the 4 imaginary students barely matter next to 283 real ones.
+
+**95% credible interval:** the middle 95% of the posterior:
+
+
+
+```{.r}
+d <- survey[survey$condition == "CRMHL" & !is.na(survey$sought_help), ]
+a1 <- 2 + sum(d$sought_help); b1 <- 2 + sum(d$sought_help == 0)   # posterior Beta(a1, b1)
+qbeta(c(.025, .975), a1, b1)        # 2.5th and 97.5th percentiles
+```
+
+
+
+```{.output}
+[1] 0.3346760 0.4472609
+```
+
+
+
+We can say: given the data and the prior, there's a 95% probability the true share is between 0.335 and 0.447. That direct probability statement is what a credible interval allows and a confidence interval doesn't.
+
+**Probability of a claim:** the chance that more than a third seek help is `1 - pbeta(1/3, 112, 175)` = **0.978**.
+:::
+
+::: {.qnote}
+**Analogy:** a weather forecaster starts with the season's usual chance of rain (the prior), then looks out the window (the data). With a clear view, the window wins.
+:::
+::::
+
+## Page 8: Practice problems
+
+**1. Fill in the blanks.** Tap each one to check.
+
+<details class="check"><summary>a. In Bayesian statistics, the belief before seeing the data is the \_\_\_\_\_; the belief after is the \_\_\_\_\_.</summary><div>prior; posterior</div></details>
+
+<details class="check"><summary>b. A 95% \_\_\_\_\_ interval has a 95% probability of containing the true value, given the data and prior.</summary><div>credible</div></details>
+
+<details class="check"><summary>c. A Bayes factor of 10 means the data are \_\_\_\_\_ times more likely under one hypothesis than the other.</summary><div>10</div></details>
+
+<details class="check"><summary>d. With a lot of data, the prior matters \_\_\_\_\_.</summary><div>very little</div></details>
+
+**2. Control students.** Use a Beta(2, 2) prior and the control students' help-seeking data to find the posterior, its mean and a 95% credible interval.
+
+<details class="check"><summary>Answer</summary><div>
+
+
+
+69 of 281 sought help, so the posterior is Beta(2 + 69, 2 + 212) = Beta(71, 214). Mean = 0.249; 95% credible interval `qbeta(c(.025, .975), 71, 214)` = 0.201 to 0.301.
+
+</div></details>
+
+**3. A strong prior.** A skeptic believes only about 10% of students seek help and is very sure: Beta(10, 90). Update it with the CRMHL data. How much does the strong prior pull the answer?
+
+<details class="check"><summary>Answer</summary><div>
+
+
+
+Posterior Beta(10 + 110, 90 + 173), mean = 0.313, vs 0.389 in the data alone. The prior acts like 100 imaginary students, so it pulls the estimate down noticeably, but 283 real students still dominate. With priors this strong, report the prior and check how much it matters.
+
+</div></details>
+
+::: {.qwrong}
+**What could go wrong?** **Picking the prior after peeking.** Choosing a prior because it gives the answer you like defeats the purpose. Pick it in advance, and show the answer holds with other sensible priors.
+:::
 
 ## Summary
 

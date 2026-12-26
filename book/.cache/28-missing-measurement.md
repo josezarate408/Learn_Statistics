@@ -204,10 +204,6 @@ Mean imputation fails. Next: multiple imputation works.
 
 <details class="check"><summary>Why does mean imputation make results look too certain?</summary><div>It adds fake values exactly at the mean, shrinking the spread, so standard errors come out too small.</div></details>
 
-::: {.qtip}
-**Tip:** Make a table of how many answers are missing for each variable before you do anything else. `colSums(is.na(data))` does it in one line.
-:::
-
 ## Page 5: Multiple imputation
 
 ::: {.qwords}
@@ -286,6 +282,10 @@ Missing data handled. Next: is the measure itself consistent?
 ::::
 
 <details class="check"><summary>Why impute several times instead of once?</summary><div>One filled-in data set treats guesses as real data. The variation across several captures the uncertainty about the missing values.</div></details>
+
+::: {.qtip}
+**Tip:** Make a table of how many answers are missing for each variable before you do anything else. `colSums(is.na(data))` does it in one line.
+:::
 
 ## Page 6: Reliability: is the measure consistent?
 
@@ -442,7 +442,7 @@ One stigma factor fits the four items very well.
 :::
 
 ::: {.qnext}
-Last page: put measurement and paths together in SEM.
+Next: put measurement and paths together in SEM.
 :::
 ::::
 
@@ -542,10 +542,6 @@ So part of why CRMHL students were more willing to seek help is that the program
 ::::
 
 <details class="check"><summary>a = −0.5 and b = −0.8. What's the indirect effect, and is it positive or negative?</summary><div>(−0.5) × (−0.8) = +0.40: positive.</div></details>
-
-::: {.qwrong}
-**What could go wrong?** **Filling blanks with the average.** It feels tidy, but it makes everyone look more alike and your results more certain than they are. Use multiple imputation or FIML instead.
-:::
 
 ## Do it in R
 
@@ -727,6 +723,91 @@ Tavakol, M., & Dennick, R. (2011). Making sense of Cronbach's alpha. *Internatio
 Kang, H. (2013). The prevention and handling of the missing data. *Korean Journal of Anesthesiology, 64*(5), 402–406. https://doi.org/10.4097/kjae.2013.64.5.402
 
 Meule, A. (2019). Contemporary understanding of mediation testing. *Meta-Psychology, 3*. https://doi.org/10.15626/MP.2018.870
+
+## Page 10: A worked example by hand: what mean imputation does
+
+
+
+:::: {.qpage}
+::: {.qstep}
+**How much is missing?** End-of-year knowledge (`mhl_post`) is missing for 36 of 600 students: 36 ÷ 600 = **6.0%**.
+
+**Mean imputation** fills every gap with the average of the observed scores (11.28). It seems harmless, but compare:
+
+| | Observed scores only | After mean imputation |
+|---|---|---|
+| n | 564 | 600 |
+| Mean | 11.278 | 11.278 |
+| SD | 3.666 | 3.554 |
+
+The mean doesn't change, but the **SD shrinks**: 36 students were given exactly the average, so they add nothing to the spread while the n goes up. Why? The SD's numerator (the sum of squared distances) stays the same, but it's divided by a bigger n − 1:
+
+$$\hat{s}_{imputed} = \hat{s}_{observed} \times \sqrt{\frac{n_{obs} - 1}{n - 1}} = 3.666 \times \sqrt{\frac{563}{599}} = 3.554$$
+
+A smaller SD gives smaller standard errors and p-values: the analysis looks more certain than it is. Mean imputation also weakens correlations with other variables. That's why **multiple imputation** is preferred: it fills gaps with plausible values plus random variation, several times over.
+
+
+
+```{.r}
+y <- survey$mhl_post
+yi <- ifelse(is.na(y), mean(y, na.rm = TRUE), y)          # mean imputation
+round(c(sd_observed = sd(y, na.rm = TRUE), sd_imputed = sd(yi)), 3)
+```
+
+
+
+```{.output}
+sd_observed  sd_imputed 
+      3.666       3.554 
+```
+
+
+:::
+
+::: {.qnote}
+**Analogy:** filling the blanks in a class photo with copies of the "average student" makes the class look much more alike than it really is.
+:::
+::::
+
+## Page 11: Practice problems
+
+
+
+**1. Fill in the blanks.** Tap each one to check.
+
+<details class="check"><summary>a. Data missing for reasons unrelated to anything are missing completely at \_\_\_\_\_ (MCAR).</summary><div>random</div></details>
+
+<details class="check"><summary>b. Data whose missingness depends only on observed variables are \_\_\_\_\_ (MAR).</summary><div>missing at random</div></details>
+
+<details class="check"><summary>c. Dropping every case with any missing value is called \_\_\_\_\_ deletion.</summary><div>listwise</div></details>
+
+<details class="check"><summary>d. Multiple imputation creates several \_\_\_\_\_ data sets and combines the results.</summary><div>completed (imputed)</div></details>
+
+<details class="check"><summary>e. A measure that gives consistent results is \_\_\_\_\_; one that measures what it should is \_\_\_\_\_.</summary><div>reliable; valid</div></details>
+
+**2. Who is missing?** Are students missing `mhl_post` more common in one condition? Compare the percentage missing.
+
+<details class="check"><summary>Answer</summary><div>
+
+
+
+`tapply(is.na(survey$mhl_post), survey$condition, mean)`: control 6.3%, CRMHL 5.7%. A χ² test gives p = .864: no evidence that missingness depends on condition.
+
+</div></details>
+
+**3. Multiple imputation.** Use `mice` to impute `mhl_post` and `stigma_post` (5 imputations, `seed = 4`), then fit `lm(mhl_post ~ condition)` and pool the results.
+
+<details class="check"><summary>Answer</summary><div>
+
+
+
+`imp <- mice::mice(survey[, c("condition", "mhl_pre", "mhl_post", "stigma_post", "help_intent")], m = 5, seed = 4)`, then `summary(pool(with(imp, lm(mhl_post ~ condition))))`. CRMHL coefficient = 2.29 (SE 0.285), close to the complete-case estimate of 2.21.
+
+</div></details>
+
+::: {.qwrong}
+**What could go wrong?** **Filling blanks with the average.** It feels tidy, but it makes everyone look more alike and your results more certain than they are. Use multiple imputation or FIML instead.
+:::
 
 ## Summary
 

@@ -212,9 +212,6 @@ The program raises mental health literacy, which raises help-seeking. Should you
 No. Literacy is a mediator; adjusting for it removes part of the program’s effect.
 </div>
 </details>
-<div class="qtip">
-<p><strong>Tip:</strong> Before claiming a cause, list every other story that could explain the same correlation. If you can’t rule them out, say “associated with,” not “causes.”</p>
-</div>
 <h2 id="page-4-collider-bias-in-action"><span class="secno">24.4</span> Collider bias in action<a class="hlink" href="#page-4-collider-bias-in-action" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
@@ -248,6 +245,9 @@ A study of hospital patients finds two diseases are negatively related, though t
 Collider bias: being hospitalized is caused by either disease, and selecting on it creates a fake link.
 </div>
 </details>
+<div class="qtip">
+<p><strong>Tip:</strong> Before claiming a cause, list every other story that could explain the same correlation. If you can’t rule them out, say “associated with,” not “causes.”</p>
+</div>
 <h2 id="page-5-randomization-the-gold-standard"><span class="secno">24.5</span> Randomization: the gold standard<a class="hlink" href="#page-5-randomization-the-gold-standard" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
@@ -391,7 +391,7 @@ To reduce noise and get a more precise estimate. Randomization already handled b
 <p>Because we randomized, we don’t need difference-in-differences here, but it’s the tool if a district adopts CRMHL on its own.</p>
 </div>
 <div class="qnext">
-<p>Last page: biases hidden in the data before any analysis.</p>
+<p>Next: biases hidden in the data before any analysis.</p>
 </div>
 </div>
 <details class="check">
@@ -433,9 +433,6 @@ A newsletter profiles graduates who succeeded after a program. What bias makes t
 Survivorship bias: students who dropped out or struggled never appear.
 </div>
 </details>
-<div class="qwrong">
-<p><strong>What could go wrong?</strong> <strong>“Significant” doesn’t mean “causes.”</strong> A <span class="gl" tabindex="0" role="button" data-t="Statistically significant" data-d="The p-value is below the cut-off (usually .05), so luck alone is an unlikely explanation. It doesn&#x27;t mean big or important.">significant</span> correlation tells you the link probably isn’t luck. It says nothing about which way the arrow points, or whether a third thing is pulling the strings.</p>
-</div>
 <h2 id="do-it-in-r"><span class="secno">24.8</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>m1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(stigma_post <span class="sc">~</span> condition, <span class="at">data =</span> survey)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>m2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(stigma_post <span class="sc">~</span> condition <span class="sc">+</span> stigma_pre, <span class="at">data =</span> survey)</span>
@@ -453,7 +450,126 @@ ANCOVA     -0.3771975 0.04859210</code></pre>
 <li>To adjust for a confounder in observational data, add it the same way: <code>lm(outcome ~ treatment + confounder)</code>.</li>
 </ul>
 </div>
-<h2 id="summary"><span class="secno">24.9</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
+<h2 id="page-8-a-worked-example-by-hand-checking-for-confounding"><span class="secno">24.9</span> A worked example by hand: checking for confounding<a class="hlink" href="#page-8-a-worked-example-by-hand-checking-for-confounding" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>A confounder is a third <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variable</span> related to both the “cause” and the “outcome.” One simple check: compare the groups <strong>within</strong> each level of the possible confounder.</p>
+<p><strong>Crude comparison.</strong> Did first-generation students seek help less often?</p>
+<ul>
+<li>Continuing-gen: .306 sought help</li>
+<li>First-gen: .326</li>
+<li>Crude difference: 0.019</li>
+</ul>
+<p><strong>Stratified comparison.</strong> Is condition a confounder? Split by condition:</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>Continuing-gen</th>
+<th>First-gen</th>
+<th>Difference</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Control</td>
+<td>.235 (n = 136)</td>
+<td>.255 (n = 145)</td>
+<td>0.020</td>
+</tr>
+<tr class="even">
+<td>CRMHL</td>
+<td>.393 (n = 112)</td>
+<td>.386 (n = 171)</td>
+<td>−0.007</td>
+</tr>
+</tbody>
+</table>
+<p>If the within-condition differences are about the same as the crude difference, condition isn’t confounding this comparison. If they shrink, vanish or flip, the crude difference was (partly) due to condition: first-gen students would be unevenly spread across conditions. Here the first-gen students are not spread evenly across conditions (54% of first-gen and 45% of continuing-gen students are in CRMHL), so condition may confound the comparison.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> survey[<span class="sc">!</span><span class="fu">is.na</span>(survey<span class="sc">$</span>sought_help), ]</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">tapply</span>(d<span class="sc">$</span>sought_help, <span class="fu">list</span>(d<span class="sc">$</span>condition, d<span class="sc">$</span>first_gen), mean), <span class="dv">3</span>)   <span class="co"># rows: condition; columns: first_gen</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>        FALSE  TRUE
+control 0.235 0.255
+CRMHL   0.393 0.386</code></pre>
+</div>
+<div class="qnote">
+<p><strong>Analogy:</strong> ice-cream sales and sunburns rise together, but only because of a confounder: sunny weather. Comparing on sunny days only (stratifying) makes the fake link disappear.</p>
+</div>
+</div>
+<h2 id="page-9-practice-problems"><span class="secno">24.10</span> Practice problems<a class="hlink" href="#page-9-practice-problems" aria-label="Link to this section">#</a></h2>
+<p><strong>1. Fill in the blanks.</strong> Tap each one to check.</p>
+<details class="check">
+<summary>
+<ol type="a">
+<li>A variable that causes both the “cause” and the “outcome” is a _____.
+</summary>
+<div>
+confounder
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="2" type="a">
+<li>Controlling for a variable that is caused by both the cause and the outcome creates _____ bias.
+</summary>
+<div>
+collider
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="3" type="a">
+<li>A diagram of arrows showing what causes what is called a _____.
+</summary>
+<div>
+DAG (directed acyclic graph)
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="4" type="a">
+<li>_____ breaks the link between confounders and the treatment.
+</summary>
+<div>
+Random assignment
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="5" type="a">
+<li>When people choose whether to join a program, _____ bias is a threat.
+</summary>
+<div>
+selection
+</div>
+</details></li>
+</ol>
+<p><strong>2. Draw the causes.</strong> Family support might affect both stigma and willingness to seek help. Sketch the DAG, and say what you’d control for to estimate the effect of stigma on willingness.</p>
+<details class="check">
+<summary>
+Answer
+</summary>
+<div>
+Family support → stigma, family support → willingness, stigma → willingness. Family support is a confounder (a common cause), so control for it: <code>lm(help_intent ~ stigma_post + family_support, data = survey)</code>. Compare the stigma <span class="gl" tabindex="0" role="button" data-t="Coefficient" data-d="A number in a model that tells how much one predictor changes the prediction (b).">coefficient</span> with and without family support: in this model it’s −0.779, vs −0.793 without.
+</div>
+</details>
+<p><strong>3. Collider.</strong> Suppose only students who sought help were interviewed, and both high stigma (through distress) and high willingness raise the chance of seeking help. Why might stigma and willingness look unrelated or even positively related among the interviewed students?</p>
+<details class="check">
+<summary>
+Answer
+</summary>
+<div>
+Seeking help is a collider (caused by both). Looking only at students who sought help selects on the collider: among them, those with high stigma must have had something else pushing them to seek help, such as high willingness. That creates a distorted relationship that doesn’t exist in the full group.
+</div>
+</details>
+<div class="qwrong">
+<p><strong>What could go wrong?</strong> <strong>“Significant” doesn’t mean “causes.”</strong> A <span class="gl" tabindex="0" role="button" data-t="Statistically significant" data-d="The p-value is below the cut-off (usually .05), so luck alone is an unlikely explanation. It doesn&#x27;t mean big or important.">significant</span> correlation tells you the link probably isn’t luck. It says nothing about which way the arrow points, or whether a third thing is pulling the strings.</p>
+</div>
+<h2 id="summary"><span class="secno">24.11</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
 <ul>
 <li>Correlation can come from causation, <strong>reverse causation</strong>, <strong>confounding</strong>, chance or <strong>selection</strong>.</li>
 <li>A <strong>confounder</strong> causes both X and Y; adjust for it, but you can only adjust for what you measured (and measured well).</li>
@@ -469,7 +585,7 @@ ANCOVA     -0.3771975 0.04859210</code></pre>
 </div>
 <h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Reverse causation</dt><dd>Y causes X, rather than X causing Y.</dd></div><div><dt>Confounder</dt><dd>A variable that causes both the 'cause' and the outcome, creating a false link.</dd></div><div><dt>Causal diagram (DAG)</dt><dd>Boxes and arrows showing which variables cause which.</dd></div><div><dt>Mediator</dt><dd>A variable on the path from X to Y; how X has its effect.</dd></div><div><dt>Collider</dt><dd>A variable caused by both X and Y; adjusting for it creates a false link.</dd></div><div><dt>Randomized controlled trial</dt><dd>A study that assigns treatment by chance, removing all confounding.</dd></div><div><dt>ANCOVA</dt><dd>Comparing groups while adjusting for a covariate such as a baseline score.</dd></div><div><dt>Difference-in-differences</dt><dd>Comparing changes over time between a treated and an untreated group.</dd></div><div><dt>Regression discontinuity</dt><dd>Comparing people just above and below a treatment cutoff.</dd></div><div><dt>Selection bias</dt><dd>The sample differs systematically from the population of interest.</dd></div><div><dt>Survivorship bias</dt><dd>Only seeing the cases that made it through some filter.</dd></div><div><dt>Non-response bias</dt><dd>People who respond differ from those who don't.</dd></div><div><dt>Data drift</dt><dd>The world changes so a model built on old data stops fitting.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>Name five explanations for a correlation.</summary><div>Causation, reverse causation, confounding, chance, selection.</div></details><details class="recall"><summary>Should you adjust for a mediator when estimating a total effect?</summary><div>No: it would hide part of the real effect.</div></details><details class="recall"><summary>What happens if you adjust for (or select on) a collider?</summary><div>You can create a correlation that doesn't exist.</div></details><details class="recall"><summary>Why does randomization remove confounding?</summary><div>Chance decides treatment, so nothing else can influence who gets it.</div></details><details class="recall"><summary>What does adding a baseline covariate do in a randomized trial?</summary><div>Makes the estimate more precise (smaller standard error).</div></details><details class="recall"><summary>Give an example of survivorship bias in schools.</summary><div>Judging a program only by the students who graduated from it.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "Ice cream sales and drownings rise together. The confounder is most likely:", "o": ["Ice cream causes drowning", "Hot weather", "Lifeguard shortages"], "a": 1, "w": "Heat increases both swimming and ice cream eating."}, {"q": "Why can randomized trials support causal claims?", "o": ["They have large samples", "Random assignment breaks links between treatment and all confounders", "They use p-values"], "a": 1, "w": "Chance, not the confounder, decides who is treated."}, {"q": "Adjusting for family support in a regression controls:", "o": ["All confounders", "Only family support (and only as well as it was measured)", "Nothing"], "a": 1, "w": "Unmeasured confounders remain."}, {"q": "A newsletter features the five schools with the best results. Averaging them overstates the program because of:", "o": ["Recall bias", "Survivorship bias", "Regression to the mean only"], "a": 1, "w": "Only the cases that passed a \"success\" filter are shown."}, {"q": "Doubling a biased sample:", "o": ["Halves the bias", "Leaves the bias and shrinks the random error", "Removes all error"], "a": 1, "w": "MSE = bias\u00b2 + variance; only the variance shrinks."}, {"q": "A model fit to 6th\u20138th graders is used for 11th graders. The main concern is:", "o": ["The operating domain", "Type I error", "Recall bias"], "a": 0, "w": "Its data never covered students like these."}, {"q": "Neighborhood income affects both tutoring use and test scores. Neighborhood income is a:", "o": ["Mediator", "Confounder", "Collider"], "a": 1, "w": "It causes both the exposure and the outcome, opening a backdoor path."}, {"q": "You study only students who were referred to the counselor, and referral depends on both stress and grades. This risks:", "o": ["Confounding", "Collider bias", "Measurement error"], "a": 1, "w": "Selecting on a common effect induces a spurious association between its causes."}, {"q": "Why does randomization support causal claims?", "o": ["It increases n", "It makes treatment independent of all potential outcomes", "It removes measurement error"], "a": 1, "w": "Random assignment makes the groups exchangeable, measured traits and unmeasured ones alike."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Manufacture a fake effect", "ask": "Let's build a world where sleep does NOTHING, and watch a fake effect appear.", "task": "<p>Support drives both sleep and intention. Fit the naive model with sleep only.<\/p>", "starter": "\nset.seed(91)\nsupport <- rnorm(500)\nsleep  <- 0.6 * support + rnorm(500, sd = 0.8)\nintent <- 0 * sleep + 0.6 * support + rnorm(500, sd = 0.8)\nnaive <- coef(lm(intent ~ ___))[\"sleep\"]\nround(naive, 3)\n", "solution": "\nset.seed(91)\nsupport <- rnorm(500)\nsleep  <- 0.6 * support + rnorm(500, sd = 0.8)\nintent <- 0 * sleep + 0.6 * support + rnorm(500, sd = 0.8)\nnaive <- coef(lm(intent ~ sleep))[\"sleep\"]\nround(naive, 3)\n", "check": "\nif (!exists(\"naive\") || is.na(naive) || naive < 0.2) \"Regress intent on sleep alone.\" else TRUE\n", "hint": "Only one predictor: <code>sleep<\/code>.", "win": "A clear positive \"effect\" of sleep, which we know is zero!"}, {"title": "Adjust for the confounder", "ask": "Now hold family support constant.", "task": "<p>Add <code>support<\/code> to the model. Does the sleep coefficient go back to zero?<\/p>", "starter": "\nset.seed(91)\nsupport <- rnorm(500)\nsleep  <- 0.6 * support + rnorm(500, sd = 0.8)\nintent <- 0 * sleep + 0.6 * support + rnorm(500, sd = 0.8)\nadjusted <- coef(lm(intent ~ sleep + ___))[\"sleep\"]\nround(adjusted, 3)\n", "solution": "\nset.seed(91)\nsupport <- rnorm(500)\nsleep  <- 0.6 * support + rnorm(500, sd = 0.8)\nintent <- 0 * sleep + 0.6 * support + rnorm(500, sd = 0.8)\nadjusted <- coef(lm(intent ~ sleep + support))[\"sleep\"]\nround(adjusted, 3)\n", "check": "\nif (!exists(\"adjusted\") || is.na(adjusted) || abs(adjusted) > 0.12) \"Add support as a second predictor.\" else TRUE\n", "hint": "Add <code>support<\/code>.", "win": "Back near zero: the fake effect disappears once the confounder is held constant."}, {"title": "Confounding in the real survey", "ask": "Does the program confound the link between literacy and intention?", "task": "<p>Compare the literacy slope without and with <code>condition<\/code> and baseline literacy.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nb_naive <- coef(lm(help_intent ~ mhl_post, data = survey))[\"mhl_post\"]\nb_adj   <- coef(lm(help_intent ~ mhl_post + ___ + mhl_pre, data = survey))[\"mhl_post\"]\nround(c(naive = b_naive, adjusted = b_adj), 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nb_naive <- coef(lm(help_intent ~ mhl_post, data = survey))[\"mhl_post\"]\nb_adj   <- coef(lm(help_intent ~ mhl_post + condition + mhl_pre, data = survey))[\"mhl_post\"]\nround(c(naive = b_naive, adjusted = b_adj), 3)\n", "check": "\nif (!exists(\"b_adj\") || is.na(b_adj) || abs(b_adj - 0.124) > 0.002) \"Add condition to the model.\" else TRUE\n", "hint": "The program variable is <code>condition<\/code>.", "win": "0.154 shrinks to 0.124: part of the link was the program boosting both."}, {"title": "The randomized effect", "ask": "Estimate the program's effect on stigma change.", "task": "<p>With randomization, a simple difference in mean change estimates the causal effect.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nd <- survey[!is.na(survey$stigma_post), ]\nd$change <- d$stigma_post - d$___\neffect <- mean(d$change[d$condition == \"CRMHL\"]) - mean(d$change[d$condition == \"control\"])\nround(effect, 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nd <- survey[!is.na(survey$stigma_post), ]\nd$change <- d$stigma_post - d$stigma_pre\neffect <- mean(d$change[d$condition == \"CRMHL\"]) - mean(d$change[d$condition == \"control\"])\nround(effect, 3)\n", "check": "\nif (!exists(\"effect\") || effect > -0.2) \"Change = post minus stigma_pre.\" else TRUE\n", "hint": "The baseline column is <code>stigma_pre<\/code>.", "win": "The program lowered stigma by roughly a third of a point more than control."}, {"title": "ANCOVA: adjust for baseline", "ask": "Adjusting for the pre-test should sharpen the estimate.", "task": "<p>Add the baseline score as a covariate and compare the standard error with the unadjusted model.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nm0 <- lm(stigma_post ~ condition, data = survey)\nm1 <- lm(stigma_post ~ condition + ___, data = survey)\nrbind(unadjusted = summary(m0)$coefficients[\"conditioncontrol\", 1:2],\n      adjusted   = summary(m1)$coefficients[\"conditioncontrol\", 1:2])\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nm0 <- lm(stigma_post ~ condition, data = survey)\nm1 <- lm(stigma_post ~ condition + stigma_pre, data = survey)\nrbind(unadjusted = summary(m0)$coefficients[\"conditioncontrol\", 1:2],\n      adjusted   = summary(m1)$coefficients[\"conditioncontrol\", 1:2])\n", "check": "\nif (!exists(\"m1\") || !(\"stigma_pre\" %in% names(coef(m1)))) \"Add stigma_pre.\" else TRUE\n", "hint": "The pre-test is <code>stigma_pre<\/code>.", "win": "A smaller standard error: adjusting for baseline makes the randomized estimate more precise."}, {"title": "Collider bias in action", "ask": "Show me how selecting on a common effect fakes a relationship.", "task": "<p>Two unrelated traits both raise the chance of being referred. Look at the correlation among referred students only.<\/p>", "starter": "\nset.seed(12)\nanxiety <- rnorm(5000); grades <- rnorm(5000)\nreferred <- (anxiety + grades + rnorm(5000)) > 1.5\nr_all <- cor(anxiety, grades)\nr_referred <- cor(anxiety[___], grades[referred])\nround(c(everyone = r_all, referred_only = r_referred), 3)\n", "solution": "\nset.seed(12)\nanxiety <- rnorm(5000); grades <- rnorm(5000)\nreferred <- (anxiety + grades + rnorm(5000)) > 1.5\nr_all <- cor(anxiety, grades)\nr_referred <- cor(anxiety[referred], grades[referred])\nround(c(everyone = r_all, referred_only = r_referred), 3)\n", "check": "\nif (!exists(\"r_referred\") || r_referred > -0.2) \"Select referred students in both vectors.\" else TRUE\n", "hint": "Index both by <code>referred<\/code>.", "win": "Unrelated overall, negatively related among the referred: a fake relationship created by selection.", "data": false}, {"title": "Survivorship in the newsletter", "ask": "Compute the \"featured three\" average and the fair average.", "task": "<p>Get each CRMHL school's mean change, sort them, and average the three biggest drops.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nd <- survey[!is.na(survey$stigma_post) & survey$condition == \"CRMHL\", ]\nchange <- tapply(d$stigma_post - d$stigma_pre, d$school_id, mean)\nfeatured <- mean(sort(change)[1:___])\nround(c(featured_three = featured, all_crmhl = mean(change)), 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nd <- survey[!is.na(survey$stigma_post) & survey$condition == \"CRMHL\", ]\nchange <- tapply(d$stigma_post - d$stigma_pre, d$school_id, mean)\nfeatured <- mean(sort(change)[1:3])\nround(c(featured_three = featured, all_crmhl = mean(change)), 3)\n", "check": "\nif (!exists(\"featured\") || abs(featured - (-0.5875)) > 0.002) \"Average the three most negative changes: [1:3].\" else TRUE\n", "hint": "Three schools: <code>1:3<\/code>.", "win": "\u22120.59 vs. \u22120.39. The newsletter would overstate the program by half."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/23-logistic.html"><span class="chev">‹</span><span><small>previous</small>23. Logistic regression</span></a><a class="right-next" href="../chapters/25-honest-analysis.html"><span><small>next</small>25. P-hacking and honest analysis</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-five-stories-behind-one-correlation">24.1 Five stories behind one correlation</a></li><li><a href="#page-2-confounding-a-fake-effect">24.2 Confounding: a fake effect</a></li><li><a href="#page-3-draw-the-causes-first">24.3 Draw the causes first</a></li><li><a href="#page-4-collider-bias-in-action">24.4 Collider bias in action</a></li><li><a href="#page-5-randomization-the-gold-standard">24.5 Randomization: the gold standard</a></li><li><a href="#page-6-when-you-cant-randomize">24.6 When you can’t randomize</a></li><li><a href="#page-7-biases-in-the-data-itself">24.7 Biases in the data itself</a></li><li><a href="#do-it-in-r">24.8 Do it in R</a></li><li><a href="#summary">24.9 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-five-stories-behind-one-correlation">24.1 Five stories behind one correlation</a></li><li><a href="#page-2-confounding-a-fake-effect">24.2 Confounding: a fake effect</a></li><li><a href="#page-3-draw-the-causes-first">24.3 Draw the causes first</a></li><li><a href="#page-4-collider-bias-in-action">24.4 Collider bias in action</a></li><li><a href="#page-5-randomization-the-gold-standard">24.5 Randomization: the gold standard</a></li><li><a href="#page-6-when-you-cant-randomize">24.6 When you can’t randomize</a></li><li><a href="#page-7-biases-in-the-data-itself">24.7 Biases in the data itself</a></li><li><a href="#do-it-in-r">24.8 Do it in R</a></li><li><a href="#page-8-a-worked-example-by-hand-checking-for-confounding">24.9 A worked example by hand: checking for confounding</a></li><li><a href="#page-9-practice-problems">24.10 Practice problems</a></li><li><a href="#summary">24.11 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>

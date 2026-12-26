@@ -222,10 +222,6 @@ The bootstrap shows uncertainty. Next: shuffling labels tests 'no effect.'
 
 <details class="check"><summary>A bootstrap CI (confidence interval) for a difference runs from −0.54 to −0.31. Is the difference significant?</summary><div>Yes: the interval doesn't include 0.</div></details>
 
-::: {.qtip}
-**Tip:** Always use `set.seed()` before bootstrapping or shuffling, so you (and anyone else) get exactly the same answer next time.
-:::
-
 ## Page 4: Permutation tests: shuffle the labels
 
 :::: {.qpage}
@@ -299,6 +295,10 @@ Bootstrap and permutation judge uncertainty and luck. Next: a third resampling i
 
 <details class="check"><summary>A permutation test gives p = .40. What does that mean?</summary><div>Shuffling the labels at random produced a difference at least as big as the real one 40% of the time: no evidence of a real effect.</div></details>
 
+::: {.qtip}
+**Tip:** Always use `set.seed()` before bootstrapping or shuffling, so you (and anyone else) get exactly the same answer next time.
+:::
+
 ## Page 5: Cross-validation: practice tests
 
 :::: {.qpage}
@@ -331,7 +331,7 @@ Cross-validation shows our willingness model predicts new students almost as wel
 :::
 
 ::: {.qnext}
-Last page: what resampling can't fix.
+Next: what resampling can't fix.
 :::
 ::::
 
@@ -367,10 +367,6 @@ Last page: what resampling can't fix.
 ::::
 
 <details class="check"><summary>A survey only reached students who attended a wellness fair. Can bootstrapping fix that?</summary><div>No: the bootstrap resamples the biased sample; it can't add the students who were never reached.</div></details>
-
-::: {.qwrong}
-**What could go wrong?** **Bootstrapping the wrong thing.** If students are grouped in schools, resampling single students pretends they're independent. Resample whole schools instead (or use a multilevel model).
-:::
 
 ## Do it in R
 
@@ -446,6 +442,129 @@ Because resampling is random, your *p* and CI limits can shift slightly each tim
 American Psychological Association. (2020). *Publication manual of the American Psychological Association* (7th ed.). https://doi.org/10.1037/0000165-000
 
 Appelbaum, M., Cooper, H., Kline, R. B., Mayo-Wilson, E., Nezu, A. M., & Rao, S. M. (2018). Journal article reporting standards for quantitative research in psychology: The APA Publications and Communications Board task force report. *American Psychologist, 73*(1), 3–25. https://doi.org/10.1037/amp0000191
+
+## Page 7: Worked examples by hand: a tiny bootstrap and a complete permutation test
+
+
+
+:::: {.qpage}
+::: {.qstep}
+**A bootstrap by hand.** Five students slept 6.4, 8.5, 10, 8.9, 9.2 hours (mean 8.60). A **bootstrap sample** draws 5 values **with replacement** from these same 5, so some values repeat and some are left out. Three bootstrap samples:
+
+| Sample | Values | Mean |
+|---|---|---|
+| 1 | 8.9, 10, 10, 6.4, 8.9 | 8.84 |
+| 2 | 8.5, 8.9, 9.2, 10, 8.5 | 9.02 |
+| 3 | 10, 8.9, 10, 9.2, 8.9 | 9.40 |
+
+Each bootstrap mean is a little different. Repeat this thousands of times, and the spread of the bootstrap means estimates the **standard error**; the middle 95% of them gives a **95% confidence interval**, with no formula needed:
+
+
+
+```{.r}
+x5 <- survey$sleep_hrs[1:5]
+set.seed(1)
+boot_means <- replicate(5000, mean(sample(x5, replace = TRUE)))
+c(se = sd(boot_means), quantile(boot_means, c(.025, .975)))
+```
+
+
+
+```{.output}
+     se    2.5%   97.5% 
+0.54081 7.46000 9.54000 
+```
+
+
+
+(With only 5 students, the interval is wide and rough; the bootstrap works best with bigger samples.)
+:::
+
+::: {.qstep}
+**A complete permutation test by hand.** Three CRMHL students scored 6, 6, 6 on willingness and three control students scored 5, 5, 1. The observed difference in means is 2.33.
+
+If condition made no difference, the group labels are arbitrary: any 3 of the 6 scores could have been "CRMHL." There are only `choose(6, 3)` = **20** ways to split 6 scores into two groups of 3, so we can list every one and compute each difference:
+
+
+
+```{.r}
+ga <- na.omit(survey$help_intent[survey$condition == "CRMHL"])[8:10]       # 3 CRMHL students (the 8th to 10th with answers)
+gb <- na.omit(survey$help_intent[survey$condition == "control"])[8:10]     # 3 control students (the 8th to 10th with answers)
+allv <- c(ga, gb); obs <- mean(ga) - mean(gb)
+splits <- combn(6, 3)                                            # all 20 ways to pick the "CRMHL" three
+diffs <- apply(splits, 2, function(i) mean(allv[i]) - mean(allv[-i]))
+sort(round(diffs, 2))
+```
+
+
+
+```{.output}
+ [1] -2.33 -1.67 -1.67 -1.67 -1.67 -1.67 -1.67 -1.00 -1.00
+[10] -1.00  1.00  1.00  1.00  1.67  1.67  1.67  1.67  1.67
+[19]  1.67  2.33
+```
+
+
+
+```{.r}
+mean(abs(diffs) >= abs(obs) - 1e-9)                              # two-sided p-value
+```
+
+
+
+```{.output}
+[1] 0.1
+```
+
+
+
+2 of the 20 splits give a difference at least as big (in either direction) as the one we saw, so p = 2 ÷ 20 = 0.10. With bigger groups there are too many splits to list, so we shuffle randomly a few thousand times instead.
+:::
+
+::: {.qnote}
+**Analogy:** a permutation test is like reshuffling name tags at a party. If the tags don't matter, the "real" arrangement should look like just another random shuffle.
+:::
+::::
+
+## Page 8: Practice problems
+
+
+
+**1. Fill in the blanks.** Tap each one to check.
+
+<details class="check"><summary>a. A bootstrap sample is drawn from the data \_\_\_\_\_ replacement.</summary><div>with</div></details>
+
+<details class="check"><summary>b. The standard deviation of the bootstrap estimates estimates the \_\_\_\_\_.</summary><div>standard error</div></details>
+
+<details class="check"><summary>c. A permutation test shuffles the \_\_\_\_\_ to see what differences chance alone produces.</summary><div>group labels</div></details>
+
+<details class="check"><summary>d. Cross-validation tests a model on data it was \_\_\_\_\_.</summary><div>not fitted to (held out)</div></details>
+
+<details class="check"><summary>e. Resampling can't fix a sample that is \_\_\_\_\_.</summary><div>biased (unrepresentative) or too small</div></details>
+
+**2. Median counselor visits.** Bootstrap a 95% CI for the median number of counselor visits among CRMHL students (5,000 resamples, `set.seed(2)`).
+
+<details class="check"><summary>Answer</summary><div>
+
+
+
+`v <- survey$counselor_visits[survey$condition == "CRMHL"]; set.seed(2); bm <- replicate(5000, median(sample(v, replace = TRUE))); quantile(bm, c(.025, .975))` gives 0 to 1. With so many zeros, the median barely moves, so the interval is very narrow; a median is a coarse summary for data like this.
+
+</div></details>
+
+**3. Permutation test.** Test whether willingness differs between conditions with 5,000 random shuffles (`set.seed(3)`). Compare with the t-test.
+
+<details class="check"><summary>Answer</summary><div>
+
+
+
+Observed difference (CRMHL − control) = 0.59. In 5,000 shuffles, the largest difference by chance was about 0.42, so none reached 0.59: p < 1/5000 = .0002. The t-test also gives p < .001.
+
+</div></details>
+
+::: {.qwrong}
+**What could go wrong?** **Bootstrapping the wrong thing.** If students are grouped in schools, resampling single students pretends they're independent. Resample whole schools instead (or use a multilevel model).
+:::
 
 ## Summary
 
