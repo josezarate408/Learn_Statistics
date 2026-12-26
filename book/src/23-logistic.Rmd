@@ -914,6 +914,108 @@ The program shifted students upward, and stigma held them back, most strongly at
 
 <details class="check"><summary>A multinomial model has 4 outcome categories. How many sets of coefficients does it estimate?</summary><div>3: one for each category compared with the reference category.</div></details>
 
+## Page 15: Step by step: checks, test, next steps
+
+:::: {.qpage}
+::: {.qstep}
+Here's the whole routine for this test, in the order you'd do it with your own data. The order matters: **the assumption checks come before the test**, because they decide which test you run. Each check names the variable it's about, the R code to check it, what "passing" looks like, and what to do if it fails.
+:::
+
+::: {.qstep}
+### Logistic regression
+
+**When to use it.** A **yes/no outcome** and one or more predictors.
+
+**Step 1. Name your variables.**
+
+- `sought_help`: yes/no outcome (0 or 1)
+- `condition`: category predictor
+- `stigma_pre`: numeric predictor
+- `family_support`: numeric predictor
+
+**Step 2. Check the assumptions, one at a time.**
+
+*Check 1.* **The outcome is coded 0/1** (or as a two-level factor).
+
+```{r, eval=FALSE}
+table(survey$sought_help)
+```
+
+**Passes if:** Two values.
+
+**If it fails:** Three or more unordered outcomes need multinomial regression.
+
+*Check 2.* **Enough events**: about 10 or more of the rarer outcome per predictor.
+
+```{r, eval=FALSE}
+min(table(survey$sought_help)) / 3   # 3 predictors
+```
+
+**Passes if:** 10 or more.
+
+**If it fails:** Use fewer predictors.
+
+*Check 3.* **Each numeric predictor relates to the log-odds in a straight line.**
+
+```{r, eval=FALSE}
+fit <- glm(sought_help ~ condition + stigma_pre + family_support, family = binomial, data = survey)
+car::crPlots(fit)
+```
+
+**Passes if:** The smooth line follows the straight line in each plot.
+
+**If it fails:** Add a squared term or split the predictor into groups.
+
+*Check 4.* **Predictors not too similar** (multicollinearity).
+
+```{r, eval=FALSE}
+car::vif(fit)
+```
+
+**Passes if:** Every VIF below about 5.
+
+**If it fails:** Drop or combine overlapping predictors.
+
+*Check 5.* **No hugely influential students, and no perfect separation.**
+
+```{r, eval=FALSE}
+plot(fit, which = 4)   # Cook's distance
+summary(fit)   # watch for huge SEs
+```
+
+**Passes if:** No extreme Cook's distances, and standard errors of reasonable size.
+
+**If it fails:** Huge SEs suggest a predictor perfectly predicts the outcome; combine categories.
+
+*Check 6.* **Independent students.**
+
+How to check: Check the design.
+
+**Passes if:** Each student counted once.
+
+**If it fails:** Schools: multilevel logistic model, `lme4::glmer()`.
+
+**Step 3. Run the test.**
+
+```{r, eval=FALSE}
+fit <- glm(sought_help ~ condition + stigma_pre + family_support, family = binomial, data = survey)
+summary(fit)
+exp(cbind(OR = coef(fit), confint(fit)))   # odds ratios
+```
+
+**Step 4. What to do next.**
+
+- Read the **odds ratios**: above 1 raises the odds, below 1 lowers them. A 95% CI that excludes 1 means the predictor is significant.
+- Turn the results into **predicted chances**, which are easier to explain: `predict(fit, type = "response")`.
+- Check how well the model fits, for example with `performance::r2_tjur(fit)`.
+
+**Step 5. Write it up** (replace the x's with your numbers):
+
+> CRMHL students had higher odds of seeking help, OR = x.xx, 95% CI [x.xx, x.xx], *p* < .001, controlling for stigma and family support.
+:::
+
+::::
+
 ::: {.qwrong}
 **What could go wrong?** **Saying "twice as likely" when you mean "twice the odds."** Odds and chances are different animals. Convert to predicted chances before explaining results to humans.
 :::

@@ -546,10 +546,6 @@ We have r for our sample. Next: could a correlation this big be luck? The p-valu
 
 <details class="check"><summary>r = −0.8 between absences and grades. Describe it.</summary><div>A strong negative relationship: students with more absences tend to have lower grades.</div></details>
 
-::: {.qtip}
-**Tip:** `cor(data)` on several columns gives you every correlation at once. Wrap it in `round(..., 2)` so it's readable.
-:::
-
 ## Page 7: Is r significant? And its confidence interval
 
 ::: {.qwords}
@@ -633,6 +629,10 @@ The correlation is real, not luck. Next: an important warning: real doesn't mean
 ::::
 
 <details class="check"><summary>A study of 20 people finds r = .30, p = .20. Does that show there's no relationship?</summary><div>No. It means the data can't rule out zero; the confidence interval would be wide, including both zero and fairly strong correlations.</div></details>
+
+::: {.qtip}
+**Tip:** `cor(data)` on several columns gives you every correlation at once. Wrap it in `round(..., 2)` so it's readable.
+:::
 
 ## Page 8: A word of warning: correlation and causality
 
@@ -1012,10 +1012,6 @@ For Spearman: *r*~s~(533) = −.41, *p* < .001. For Kendall: τ = −.32, *p* < 
 
 <details class="check"><summary>r = .40. What share of the spread in one variable goes along with the other?</summary><div>r² = .16, about 16%.</div></details>
 
-::: {.qwrong}
-**What could go wrong?** **Trusting r without looking.** A perfect U-shape can have r ≈ 0, and one wild outlier can conjure a big r out of nothing. Always plot first. And say it with me: correlation isn't causation.
-:::
-
 ## Summary
 
 - Look first: a scatterplot shows **direction**, **strength** and **form**.
@@ -1025,6 +1021,125 @@ For Spearman: *r*~s~(533) = −.41, *p* < .001. For Kendall: τ = −.32, *p* < 
 - **Spearman** and **Kendall** use ranks for skewed data, outliers and ties; **point-biserial** handles a true two-group variable and **biserial** a cut continuous one.
 - Compare correlations from different people with a test for **independent rs**, and from the same people with a test for **dependent rs**.
 - *r* is an effect size (.1 small, .3 medium, .5 large); *r*² is the share of shared spread. Report *r*(df), *p* and the 95% CI.
+
+## Page 14: Step by step: checks, test, next steps
+
+::: {.qwords}
+**New words on this page**
+
+- **Chi-square (χ²):** A test for counts in categories: how far the counts you saw are from the counts you'd expect by chance.
+- **Partial correlation:** The correlation between two variables after removing the overlap that each shares with a third.
+- **Multilevel model:** A model for grouped data (students in schools) that knows schoolmates are a bit alike.
+:::
+
+:::: {.qpage}
+::: {.qstep}
+Here's the whole routine for this test, in the order you'd do it with your own data. The order matters: **the assumption checks come before the test**, because they decide which test you run. Each check names the variable it's about, the R code to check it, what "passing" looks like, and what to do if it fails.
+:::
+
+::: {.qstep}
+### Pearson's correlation
+
+**When to use it.** Two **numeric** variables measured on the same students, and you want the strength and direction of their straight-line relationship.
+
+**Step 1. Name your variables.**
+
+- `stigma_post`: first numeric variable (1 to 5)
+- `help_intent`: second numeric variable (1 to 7)
+
+**Step 2. Check the assumptions, one at a time.**
+
+*Check 1.* **Both variables are numeric** (`stigma_post` and `help_intent`).
+
+
+
+```{.r}
+str(survey[, c("stigma_post", "help_intent")])
+```
+
+
+
+**Passes if:** Both show `num` or `int`.
+
+**If it fails:** A category (like `condition`) needs a different tool: a t-test (Chapter 12) or chi-square (Chapter 13).
+
+*Check 2.* **The relationship is a straight line, not a curve** (the two variables together).
+
+
+
+```{.r}
+plot(survey$stigma_post, survey$help_intent)
+```
+
+
+
+**Passes if:** The cloud of points slopes up or down roughly in a straight line, or shows no pattern.
+
+**If it fails:** A clear curve (like a U-shape) means r will miss it. Describe the curve, or use Spearman's rho if it only rises (or falls) steadily.
+
+*Check 3.* **No extreme outliers** in either variable.
+
+
+
+```{.r}
+boxplot(survey$stigma_post); boxplot(survey$help_intent)
+```
+
+
+
+**Passes if:** No points far beyond the whiskers, and the scatterplot has no lone point pulling the pattern.
+
+**If it fails:** Check it's not a typo (Chapter 0.4). If it's real, report r with and without it, or use Spearman's rho, which uses ranks.
+
+*Check 4.* **Each variable is roughly normal**, mainly for the p-value and confidence interval.
+
+
+
+```{.r}
+hist(survey$stigma_post); hist(survey$help_intent)
+```
+
+
+
+**Passes if:** Roughly hill-shaped. With 564 students, mild skew is fine.
+
+**If it fails:** With a small sample and strong skew, use Spearman's rho: `cor.test(x, y, method = "spearman")`.
+
+*Check 5.* **Each student counted once** (independence).
+
+How to check: Check the design, not the data: one row per student?
+
+**Passes if:** Yes, one row per student.
+
+**If it fails:** Repeated rows per person need a multilevel model (Chapter 27).
+
+**Step 3. Run the test.**
+
+
+
+```{.r}
+cor.test(survey$stigma_post, survey$help_intent)
+```
+
+
+
+**Step 4. What to do next.**
+
+- Read **r** (direction and strength), its **95% confidence interval** and the **p-value**.
+- Square r to get **r²**: the share of the spread in one variable that goes with the other.
+- Worried a third variable explains the link? Go to partial correlation (Chapter 7).
+- Want to predict one from the other? Go to regression (Chapter 6).
+
+**Step 5. Write it up** (replace the x's with your numbers):
+
+> Stigma and willingness to seek help were negatively correlated, *r*(df) = −.xx, 95% CI [−.xx, −.xx], *p* < .001.
+:::
+
+::::
+
+::: {.qwrong}
+**What could go wrong?** **Trusting r without looking.** A perfect U-shape can have r ≈ 0, and one wild outlier can conjure a big r out of nothing. Always plot first. And say it with me: correlation isn't causation.
+:::
 
 ::: {.qnext}
 **Next chapter:** Chapter 6 shows how to predict one variable from others with linear regression.

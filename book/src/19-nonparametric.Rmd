@@ -98,12 +98,6 @@ Rank tests swap scores for their place in line. Next: the rank version of the in
 
 ## Page 2: Comparing two independent conditions: the Wilcoxon rank-sum test
 
-::: {.qwords}
-**New words on this page**
-
-- **Mann–Whitney test:** Another name for the Wilcoxon rank-sum test for two separate groups.
-:::
-
 :::: {.qpage}
 ::: {.qstep}
 **Theory.** This is the rank version of the independent t-test (Chapter 12). Put all students from both groups in one line, sorted by counselor visits, and rank them (ties share the average rank). Then add up the ranks in each group.
@@ -153,10 +147,6 @@ Next: the rank version of the paired t-test, for the same people measured twice.
 
 <details class="check"><summary>For a rank-sum test, which summary should you report for each group: the mean or the median?</summary><div>The median, since the test is based on ranks rather than means.</div></details>
 
-::: {.qtip}
-**Tip:** Report medians (not means) alongside rank-based tests, because that's closer to what the test actually compares.
-:::
-
 ## Page 3: Comparing two related conditions: the Wilcoxon signed-rank test
 
 :::: {.qpage}
@@ -199,6 +189,10 @@ Next: three or more separate groups, the rank version of one-way ANOVA.
 ::::
 
 <details class="check"><summary>What does the signed-rank test do with students whose score didn't change?</summary><div>It drops their zero differences before ranking.</div></details>
+
+::: {.qtip}
+**Tip:** Report medians (not means) alongside rank-based tests, because that's closer to what the test actually compares.
+:::
 
 ## Page 4: Differences between several independent groups: the Kruskal–Wallis test
 
@@ -323,10 +317,6 @@ Stigma fell from before to after, rose slightly from after to later, and stayed 
 
 <details class="check"><summary>In Friedman's ANOVA, are scores ranked across all people or within each person?</summary><div>Within each person, across the conditions or times.</div></details>
 
-::: {.qwrong}
-**What could go wrong?** **Reporting means for a rank test.** Rank tests compare places in line, not averages. Report medians so your summary matches your test.
-:::
-
 ## Summary
 
 - **Non-parametric tests** work on **ranks**, so skew, outliers and ordinal scales can't distort them. They lose a little power when data are normal.
@@ -335,6 +325,81 @@ Stigma fell from before to after, rose slightly from after to later, and stayed 
 - **Same people three or more times:** Friedman's ANOVA (χ²~F~), followed by corrected signed-rank tests.
 - Effect sizes: *r* = z ÷ √N for two conditions; η²~H~ for Kruskal–Wallis; Kendall's *W* for Friedman. Report medians.
 - Our data: no change in visits; clear gains in knowledge and willingness; and a lasting drop in stigma, the same conclusions as the parametric tests.
+
+## Page 6: Step by step: checks, test, next steps
+
+:::: {.qpage}
+::: {.qstep}
+Here's the whole routine for this test, in the order you'd do it with your own data. The order matters: **the assumption checks come before the test**, because they decide which test you run. Each check names the variable it's about, the R code to check it, what "passing" looks like, and what to do if it fails.
+:::
+
+::: {.qstep}
+### Non-parametric (rank-based) tests
+
+**When to use it.** Your data break the normality assumption with a small sample, have extreme outliers, or are ordinal (ranked) rather than truly numeric.
+
+**Step 1. Name your variables.**
+
+- `counselor_visits`: a skewed count (example outcome)
+- `condition`: two separate groups
+
+**Step 2. Check the assumptions, one at a time.**
+
+*Check 1.* **Pick the test that matches your design.**
+
+```{r, eval=FALSE}
+wilcox.test(y ~ group)               # two separate groups (Mann–Whitney)
+wilcox.test(x, y, paired = TRUE)     # same students twice (signed-rank)
+kruskal.test(y ~ group)              # 3+ separate groups (Kruskal–Wallis)
+friedman.test(scores_matrix)         # same students 3+ times (Friedman)
+```
+
+**Passes if:** You've matched the design (separate groups vs the same students).
+
+**If it fails:** Mixing up separate and paired designs gives the wrong answer.
+
+*Check 2.* **Similar shape in each group**, if you want to talk about medians.
+
+```{r, eval=FALSE}
+hist(survey$counselor_visits[survey$condition == "CRMHL"])
+hist(survey$counselor_visits[survey$condition == "control"])
+```
+
+**Passes if:** The groups have similar shapes; then a significant result means the medians differ.
+
+**If it fails:** Different shapes: describe the result as one group tending to score higher ("stochastic dominance"), not as different medians.
+
+*Check 3.* **Independent observations** (except within paired designs).
+
+How to check: Check the design.
+
+**Passes if:** Yes.
+
+**If it fails:** Clustered data need a multilevel model.
+
+**Step 3. Run the test.**
+
+```{r, eval=FALSE}
+wilcox.test(counselor_visits ~ condition, data = survey, exact = FALSE)
+```
+
+**Step 4. What to do next.**
+
+- Read **W** (or **V**, **H** or χ² for the other tests) and the **p-value**.
+- Report **medians** (and IQRs) rather than means.
+- Add an effect size: `effectsize::rank_biserial(counselor_visits ~ condition, data = survey)`.
+- Significant Kruskal–Wallis? Follow up with pairwise tests: `pairwise.wilcox.test(y, group, p.adjust.method = "holm")`.
+
+**Step 5. Write it up** (replace the x's with your numbers):
+
+> CRMHL students made more counselor visits (*Mdn* = x) than control students (*Mdn* = x), *W* = xxxxx, *p* = .xxx, *r*~rb~ = .xx.
+:::
+
+::::
+
+::: {.qwrong}
+**What could go wrong?** **Reporting means for a rank test.** Rank tests compare places in line, not averages. Report medians so your summary matches your test.
+:::
 
 ::: {.qnext}
 **Next chapter:** Chapter 21 shows how to analyze several outcomes at once (MANOVA).

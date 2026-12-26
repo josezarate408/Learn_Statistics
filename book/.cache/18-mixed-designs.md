@@ -314,10 +314,6 @@ Small numbers, because generalized η² counts all sources of spread, including 
 
 <details class="check"><summary>Why are generalized η² values often small in mixed designs?</summary><div>Because the denominator includes all sources of variation, including large differences between people.</div></details>
 
-::: {.qwrong}
-**What could go wrong?** **Staring at the wrong row.** In a mixed design, the main effect of condition averages over time. The real question, did the groups change differently, lives in the condition × time interaction.
-:::
-
 ## Summary
 
 - A **mixed design** has at least one **between-subjects** factor and one **within-subjects** factor; in a program evaluation, the **group × time interaction** is usually the key test.
@@ -325,6 +321,112 @@ Small numbers, because generalized η² counts all sources of spread, including 
 - Interpret **from the top down**; follow up interactions with **simple effects** (groups compared at each time).
 - The same model is a **multilevel regression**, which avoids sphericity and handles missing time points.
 - Report corrected F, df, p and **generalized η²**. Our data: CRMHL lowered stigma, the effect lasted six months, and it was the same for both family backgrounds.
+
+## Page 5: Step by step: checks, test, next steps
+
+:::: {.qpage}
+::: {.qstep}
+Here's the whole routine for this test, in the order you'd do it with your own data. The order matters: **the assumption checks come before the test**, because they decide which test you run. Each check names the variable it's about, the R code to check it, what "passing" looks like, and what to do if it fails.
+:::
+
+::: {.qstep}
+### Mixed-design ANOVA
+
+**When to use it.** At least one **between-subjects** factor (different students) and one **within-subjects** factor (same students over time).
+
+**Step 1. Name your variables.**
+
+- `stigma`: numeric outcome, in long format
+- `condition`: between-subjects factor (different students)
+- `time`: within-subjects factor (same students, three times)
+- `id`: student ID
+
+**Step 2. Check the assumptions, one at a time.**
+
+*Check 1.* **Long format, every student at every time, each student in one condition.**
+
+
+
+```{.r}
+table(l18$condition, l18$time)
+```
+
+
+
+**Passes if:** Equal counts across times within each condition.
+
+**If it fails:** Missing times: consider a mixed-effects model (`lmer()`).
+
+*Check 2.* **Roughly normal in each condition × time cell.**
+
+
+
+```{.r}
+car::qqPlot(stigma ~ interaction(condition, time), data = l18)
+```
+
+
+
+**Passes if:** Points near the line; large cells tolerate mild skew.
+
+**If it fails:** Robust or mixed-effects methods.
+
+*Check 3.* **Equal spread across the between-subjects groups at each time** (homogeneity of variance).
+
+
+
+```{.r}
+for (t in levels(l18$time)) print(car::leveneTest(stigma ~ condition, data = l18[l18$time == t, ]))
+```
+
+
+
+**Passes if:** Levene's p > .05 at each time.
+
+**If it fails:** Be cautious if the group sizes are also unequal; consider a mixed-effects model.
+
+*Check 4.* **Sphericity for the within-subjects factor.**
+
+
+
+```{.r}
+mx <- afex::aov_ez(id = "id", dv = "stigma", data = l18, between = "condition", within = "time")
+summary(mx)
+```
+
+
+
+**Passes if:** Mauchly's p > .05.
+
+**If it fails:** Use the Greenhouse–Geisser correction (afex's default).
+
+**Step 3. Run the test.**
+
+
+
+```{.r}
+mx <- afex::aov_ez(id = "id", dv = "stigma", data = l18, between = "condition", within = "time")
+mx
+```
+
+
+
+**Step 4. What to do next.**
+
+- Read the **condition × time interaction** first: it answers "did the groups change differently?"
+- If significant, compare the groups at each time: `pairs(emmeans::emmeans(mx, ~ condition | time))`, and plot the means.
+- Then read the main effects, only if there's no interaction.
+
+**Step 5. Write it up** (replace the x's with your numbers):
+
+> There was a condition × time interaction, *F*(x.xx, xxx.xx) = xx.xx, *p* < .001, η²~G~ = .xx: stigma fell more in CRMHL schools than in control schools.
+:::
+
+::::
+
+::: {.qwrong}
+**What could go wrong?** **Staring at the wrong row.** In a mixed design, the main effect of condition averages over time. The real question, did the groups change differently, lives in the condition × time interaction.
+:::
 
 ::: {.qnext}
 **Next chapter:** Chapter 20 shows how to use tests that rely on ranks when assumptions fail (non-parametric tests).

@@ -167,10 +167,6 @@ Our data meet them. Next: fitting the ANCOVA in R and reading the adjusted means
 
 <details class="check"><summary>The slope of the covariate differs a lot between groups. What does that mean for ANCOVA?</summary><div>The homogeneity of regression slopes assumption is broken: the group difference depends on the covariate's value, so a single adjusted effect is misleading.</div></details>
 
-::: {.qtip}
-**Tip:** Measure your covariate before the program starts. If it's measured afterwards, the program might have changed it.
-:::
-
 ## Page 3: ANCOVA in R: fitting and interpreting the model
 
 ::: {.qwords}
@@ -255,6 +251,10 @@ The adjusted groups differ. Next: as with ANOVA, finding **which** groups differ
 ::::
 
 <details class="check"><summary>What does an adjusted mean in ANCOVA represent?</summary><div>The group's mean outcome if every group had the same (average) score on the covariate.</div></details>
+
+::: {.qtip}
+**Tip:** Measure your covariate before the program starts. If it's measured afterwards, the program might have changed it.
+:::
 
 ## Page 4: Planned contrasts and post hoc tests in ANCOVA
 
@@ -440,10 +440,6 @@ The program effect stays just as clear with robust standard errors.
 
 <details class="check"><summary>Why is ANCOVA most trustworthy in randomized studies?</summary><div>Randomization makes the groups similar on the covariate, so the covariate only reduces noise rather than having to repair differences between groups.</div></details>
 
-::: {.qwrong}
-**What could go wrong?** **Adjusting for something the program changed.** If the covariate was measured after the program, adjusting for it can erase part of the very effect you're looking for. Covariates come before the program.
-:::
-
 ## Summary
 
 - **ANCOVA** adds a continuous **covariate** to ANOVA. It reduces error and compares **adjusted means**: group means as if everyone had the same covariate score.
@@ -451,6 +447,116 @@ The program effect stays just as clear with robust standard errors.
 - Fit with `lm(outcome ~ covariate + group)` and `car::Anova(type = 3)` with sum-to-zero contrasts; get adjusted means with `emmeans()`.
 - Follow up with contrasts or post hoc tests on the adjusted means; use robust standard errors or the bootstrap if assumptions wobble.
 - Report F for the covariate and the group, partial η² and the adjusted means. Our data: adjusting for starting stigma, CRMHL students ended clearly lower.
+
+## Page 6: Step by step: checks, test, next steps
+
+:::: {.qpage}
+::: {.qstep}
+Here's the whole routine for this test, in the order you'd do it with your own data. The order matters: **the assumption checks come before the test**, because they decide which test you run. Each check names the variable it's about, the R code to check it, what "passing" looks like, and what to do if it fails.
+:::
+
+::: {.qstep}
+### ANCOVA
+
+**When to use it.** A **numeric** outcome compared across groups, **adjusting for a numeric covariate** (often a pre-test score).
+
+**Step 1. Name your variables.**
+
+- `stigma_post`: numeric outcome
+- `condition`: groups
+- `stigma_pre`: numeric covariate (measured before the program)
+
+**Step 2. Check the assumptions, one at a time.**
+
+*Check 1.* **The covariate was measured before the groups were treated** (`stigma_pre`).
+
+How to check: Check the design.
+
+**Passes if:** Yes: measured before the program.
+
+**If it fails:** A covariate the program could change may remove part of the real effect; drop it or rethink the analysis.
+
+*Check 2.* **The covariate relates to the outcome in a straight line** (`stigma_pre` vs `stigma_post`).
+
+
+
+```{.r}
+plot(survey$stigma_pre, survey$stigma_post)
+```
+
+
+
+**Passes if:** A roughly straight pattern.
+
+**If it fails:** A curve? Add a squared term or transform the covariate.
+
+*Check 3.* **The covariate's slope is the same in every group** (homogeneity of regression slopes).
+
+
+
+```{.r}
+car::Anova(lm(stigma_post ~ stigma_pre * condition, data = survey), type = 3)
+```
+
+
+
+**Passes if:** The `stigma_pre:condition` line is **not** significant.
+
+**If it fails:** The slopes differ, so one adjustment doesn't fit all groups. Report the interaction instead (the program's effect depends on the starting score).
+
+*Check 4.* **Residuals roughly normal, with similar spread across groups.**
+
+
+
+```{.r}
+anc <- lm(stigma_post ~ stigma_pre + condition, data = survey)
+plot(anc, which = 1:2)
+car::leveneTest(residuals(anc) ~ condition, data = anc$model)
+```
+
+
+
+**Passes if:** Flat residual plot, points near the Q-Q line, Levene's test p > .05.
+
+**If it fails:** Use robust standard errors (as for regression), or a rank-based alternative.
+
+*Check 5.* **Independent students.**
+
+How to check: Check the design.
+
+**Passes if:** Each student counted once.
+
+**If it fails:** Schools: multilevel model (Chapter 27).
+
+**Step 3. Run the test.**
+
+
+
+```{.r}
+anc <- lm(stigma_post ~ stigma_pre + condition, data = survey)
+car::Anova(anc, type = 3)
+emmeans::emmeans(anc, ~ condition)   # adjusted means
+```
+
+
+
+**Step 4. What to do next.**
+
+- Read the **condition** line: **F**, **df** and **p**.
+- Report the **adjusted means** from `emmeans()` (each group's mean if everyone had started equal).
+- Add an effect size: `effectsize::eta_squared(car::Anova(anc, type = 3), partial = TRUE)`.
+- More than two groups? Use `pairs(emmeans::emmeans(anc, ~ condition))` for post hoc comparisons.
+
+**Step 5. Write it up** (replace the x's with your numbers):
+
+> Controlling for stigma before the program, condition affected stigma after it, *F*(1, xxx) = xx.xx, *p* < .001, η²~p~ = .xx; adjusted means were x.xx (CRMHL) and x.xx (control).
+:::
+
+::::
+
+::: {.qwrong}
+**What could go wrong?** **Adjusting for something the program changed.** If the covariate was measured after the program, adjusting for it can erase part of the very effect you're looking for. Covariates come before the program.
+:::
 
 ::: {.qnext}
 **Next chapter:** Chapter 16 shows how to study two factors at once and how they combine (two-way ANOVA).

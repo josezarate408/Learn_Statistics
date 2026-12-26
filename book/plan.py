@@ -31,3 +31,11 @@ PLAN = {
  '23': [('pre', '16')] + P('16', 1, 2, 3, 4, 5, 6) + [('new', 'lg-fit'), ('new', 'lg-z'), ('new', 'lg-models')] + [('new', 'lg-assume'), ('new', 'lg-diag'), ('page', '16', 8), ('new', 'lg-report'), ('new', 'lg-multi')] + S('16', 'Do it in R', 'Reading the output', 'Summary'), '24': ALL('17', 7), '25': ALL('18', 6), '26': ALL('19', 6),
  '27': [('pre', '20')] + P('20', 1, 2, 3) + [('new', 'ml-theory')] + P('20', 4, 5, 6, 7) + [('new', 'ml-fit'), ('new', 'ml-practical'), ('new', 'ml-steps'), ('new', 'ml-growth'), ('new', 'ml-report')] + S('20', 'Do it in R', 'Reading the output', 'Summary'), '28': ALL('21', 9), '29': ALL('22', 6),
 }
+
+# Step-by-step workflow page for each inferential chapter, placed before the end-of-chapter sections
+import os as _os
+for _cid in ['05', '06', '07', '11', '12', '20', '13', '14', '15', '16', '17', '18', '19', '21', '22', '23', '27']:
+    if _os.path.exists(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'newpages', f'wf-{_cid}.md')) and ('new', f'wf-{_cid}') not in PLAN[_cid]:
+        _items = PLAN[_cid]
+        _k = next((i for i, it in enumerate(_items) if it[0] == 'sec'), len(_items))
+        PLAN[_cid] = _items[:_k] + [('new', f'wf-{_cid}')] + _items[_k:]

@@ -477,10 +477,6 @@ Dropping any single item would lower α (only barely for `open4`, the weakest it
 
 <details class="check"><summary>A 40-item questionnaire covering four different topics has α = .93. Does that show the items measure one thing?</summary><div>No. Alpha rises with the number of items and doesn't test whether items measure a single construct; compute it per subscale and use factor analysis for structure.</div></details>
 
-::: {.qwrong}
-**What could go wrong?** **Forgetting the backwards question.** One reverse-worded item that you forgot to flip can make a perfectly good scale look unreliable. Reverse it before computing α.
-:::
-
 ## Summary
 
 - **Factor analysis** finds hidden **factors** that explain why items go together; **PCA** reduces data without a model of hidden causes.
@@ -489,6 +485,122 @@ Dropping any single item would lower α (only barely for `open4`, the weakest it
 - **Rotate** (oblique, like oblimin, when factors may correlate), then name factors from their high-loading items. Report method, rotation, loadings and variance explained.
 - **Reliability:** Cronbach's α (or ω) per subscale, about .70 or more; **reverse** reverse-worded items first; α rises with items and doesn't prove one dimension.
 - Our questionnaire: three clear factors (stigma, openness, peer support), each with acceptable reliability.
+
+## Page 7: Step by step: checks, test, next steps
+
+:::: {.qpage}
+::: {.qstep}
+Here's the whole routine for this test, in the order you'd do it with your own data. The order matters: **the assumption checks come before the test**, because they decide which test you run. Each check names the variable it's about, the R code to check it, what "passing" looks like, and what to do if it fails.
+:::
+
+::: {.qstep}
+### Exploratory factor analysis
+
+**When to use it.** Many questionnaire **items**, and you want to know how many hidden factors explain the way they move together.
+
+**Step 1. Name your variables.**
+
+- `att`: 12 items: stig1–stig4, open1–open4, peer1–peer4
+
+**Step 2. Check the assumptions, one at a time.**
+
+*Check 1.* **Enough students**: at least 5 to 10 per item, and ideally 200+.
+
+
+
+```{.r}
+nrow(att); ncol(att)
+```
+
+
+
+**Passes if:** Here, 600 students for 12 items.
+
+**If it fails:** Small samples give unstable factors; collect more data or use fewer items.
+
+*Check 2.* **Items correlate enough to share factors** (sampling adequacy).
+
+
+
+```{.r}
+psych::KMO(att)
+```
+
+
+
+**Passes if:** Overall KMO (`MSA`) above 0.6, ideally above 0.8.
+
+**If it fails:** Drop items with low individual MSA (below about 0.5).
+
+*Check 3.* **The correlations aren't all zero** (Bartlett's test).
+
+
+
+```{.r}
+psych::cortest.bartlett(cor(att), n = nrow(att))
+```
+
+
+
+**Passes if:** P < .05.
+
+**If it fails:** The items share nothing: factor analysis isn't useful.
+
+*Check 4.* **Reverse-worded items flipped first.**
+
+
+
+```{.r}
+att$open4 <- 6 - att$open4   # on a 1 to 5 scale
+```
+
+
+
+**Passes if:** All items point the same way.
+
+**If it fails:** Unflipped items show negative loadings and lower reliability.
+
+*Check 5.* **How many factors?**
+
+
+
+```{.r}
+psych::fa.parallel(att, fa = "fa")
+```
+
+
+
+**Passes if:** Keep the number parallel analysis suggests, and check the scree plot and whether the factors make sense.
+
+**If it fails:** Try one more and one fewer factor; choose the clearest solution.
+
+**Step 3. Run the test.**
+
+
+
+```{.r}
+efa <- psych::fa(att, nfactors = 3, rotate = "oblimin", fm = "ml")
+print(efa$loadings, cutoff = 0.3)
+```
+
+
+
+**Step 4. What to do next.**
+
+- Read the **loadings**: which items belong to which factor (loadings above about 0.4).
+- Name each factor from its items.
+- Check each factor's **reliability**: `psych::alpha(att[, c("open1", "open2", "open3", "open4")])`. An alpha above about .70 is acceptable.
+
+**Step 5. Write it up** (replace the x's with your numbers):
+
+> An exploratory factor analysis (maximum likelihood, oblimin rotation) of the 12 items supported three factors (KMO = .xx; Bartlett's χ²(66) = xxx, *p* < .001), explaining xx% of the variance.
+:::
+
+::::
+
+::: {.qwrong}
+**What could go wrong?** **Forgetting the backwards question.** One reverse-worded item that you forgot to flip can make a perfectly good scale look unreliable. Reverse it before computing α.
+:::
 
 ::: {.qnext}
 **Next chapter:** Chapter 23 shows how to predict yes/no outcomes with logistic regression.

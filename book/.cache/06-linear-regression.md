@@ -560,10 +560,6 @@ One of our predictors, condition, is a category (control or CRMHL), not a number
 
 <details class="check"><summary>What does "holding the other predictors constant" mean?</summary><div>Comparing two students who are the same on every other predictor in the model and differ only on the one you're reading.</div></details>
 
-::: {.qtip}
-**Tip:** After fitting a model, always run `plot(model)`. Four quick pictures can save you from a lot of wrong conclusions.
-:::
-
 ## Page 8: Categorical predictors: dummy coding
 
 ::: {.qwords}
@@ -633,6 +629,10 @@ Now every kind of predictor is covered. Next: reading each coefficient in a mult
 ::::
 
 <details class="check"><summary>A categorical predictor has 4 groups. How many dummy variables does the regression need?</summary><div>3: one for each group except the reference group.</div></details>
+
+::: {.qtip}
+**Tip:** After fitting a model, always run `plot(model)`. Four quick pictures can save you from a lot of wrong conclusions.
+:::
 
 ## Page 9: Reading every coefficient
 
@@ -1045,6 +1045,132 @@ This helps because readers can see every predictor's size, precision and signifi
 ::::
 
 <details class="check"><summary>Which three parts belong in a regression write-up?</summary><div>The overall model (F, p, R²), each predictor (b, CI, p) and the diagnostic checks.</div></details>
+
+## Page 16: Step by step: checks, test, next steps
+
+:::: {.qpage}
+::: {.qstep}
+Here's the whole routine for this test, in the order you'd do it with your own data. The order matters: **the assumption checks come before the test**, because they decide which test you run. Each check names the variable it's about, the R code to check it, what "passing" looks like, and what to do if it fails.
+:::
+
+::: {.qstep}
+### Linear regression
+
+**When to use it.** A **numeric outcome** and one or more **predictors** (numeric or categories), and you want to predict the outcome or see each predictor's effect while holding the others steady.
+
+**Step 1. Name your variables.**
+
+- `help_intent`: outcome (1 to 7)
+- `stigma_post`: numeric predictor
+- `family_support`: numeric predictor
+- `condition`: category predictor (control or CRMHL)
+
+**Step 2. Check the assumptions, one at a time.**
+
+*Check 1.* **Linearity: each numeric predictor relates to the outcome in a straight line** (`stigma_post`, `family_support` vs `help_intent`).
+
+
+
+```{.r}
+fit <- lm(help_intent ~ stigma_post + family_support + condition, data = survey)
+plot(fit, which = 1)   # residuals vs fitted
+```
+
+
+
+**Passes if:** The red line in the residuals-vs-fitted plot stays roughly flat around 0.
+
+**If it fails:** Add a curve term (for example `I(stigma_post^2)`) or transform the predictor.
+
+*Check 2.* **Equal spread of the residuals** (homoscedasticity) across the predicted values.
+
+
+
+```{.r}
+plot(fit, which = 3)   # scale-location
+```
+
+
+
+**Passes if:** The points form an even band, with no funnel shape.
+
+**If it fails:** Use robust standard errors: `lmtest::coeftest(fit, vcov = sandwich::vcovHC(fit, type = "HC3"))`.
+
+*Check 3.* **Residuals roughly normal** (this is about the misses, not the raw variables).
+
+
+
+```{.r}
+plot(fit, which = 2)   # Q-Q plot
+```
+
+
+
+**Passes if:** The points hug the diagonal line. With a large sample, small wiggles at the ends are fine.
+
+**If it fails:** With a small sample and a strong bend, use bootstrapped confidence intervals (Chapter 26).
+
+*Check 4.* **No single student steering the line** (influential points).
+
+
+
+```{.r}
+plot(fit, which = 5)   # residuals vs leverage, with Cook's distance
+```
+
+
+
+**Passes if:** No point beyond the dashed Cook's distance lines (roughly, Cook's D below 1).
+
+**If it fails:** Check for typos, then report the model with and without that student.
+
+*Check 5.* **Predictors not too similar to each other** (multicollinearity), when you have two or more.
+
+
+
+```{.r}
+car::vif(fit)
+```
+
+
+
+**Passes if:** Every VIF below about 5.
+
+**If it fails:** Drop or combine predictors that measure nearly the same thing.
+
+*Check 6.* **Independent students.**
+
+How to check: Check the design: are students clustered in schools?
+
+**Passes if:** No clustering, or the clustering is small.
+
+**If it fails:** Students in 20 schools are clustered, so check with a multilevel model (Chapter 27).
+
+**Step 3. Run the test.**
+
+
+
+```{.r}
+fit <- lm(help_intent ~ stigma_post + family_support + condition, data = survey)
+summary(fit)
+confint(fit)
+```
+
+
+
+**Step 4. What to do next.**
+
+- Read each **b** (the `Estimate` column): how much the outcome changes for a 1-point step in that predictor, holding the others steady.
+- Check each predictor's **p-value** and **confidence interval**.
+- Read **R²** (and adjusted R²): how much of the outcome's spread the model explains.
+- The outcome is yes/no instead of a number? Use logistic regression (Chapter 23).
+
+**Step 5. Write it up** (replace the x's with your numbers):
+
+> Stigma predicted lower willingness to seek help, *b* = −x.xx, 95% CI [−x.xx, −x.xx], *p* < .001, holding family support and condition constant; the model explained xx% of the variance, *R*² = .xx.
+:::
+
+::::
 
 ::: {.qwrong}
 **What could go wrong?** **Driving off the edge of the map.** The line was fitted to stigma scores from 1 to 5. Asking it about a score of 8 is like using a map of your town to navigate another country. Don't predict beyond your data.

@@ -241,9 +241,6 @@ Why are generalized η² values often small in mixed designs?
 Because the denominator includes all sources of variation, including large differences between people.
 </div>
 </details>
-<div class="qwrong">
-<p><strong>What could go wrong?</strong> <strong>Staring at the wrong row.</strong> In a mixed design, the main effect of condition averages over time. The real question, did the groups change differently, lives in the condition × time interaction.</p>
-</div>
 <h2 id="summary"><span class="secno">19.5</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
 <ul>
 <li>A <strong>mixed design</strong> has at least one <strong>between-subjects</strong> factor and one <strong>within-subjects</strong> factor; in a program evaluation, the <strong>group × time interaction</strong> is usually the key test.</li>
@@ -252,13 +249,64 @@ Because the denominator includes all sources of variation, including large diffe
 <li>The same model is a <strong>multilevel regression</strong>, which avoids sphericity and handles missing time points.</li>
 <li>Report corrected F, df, p and <strong>generalized η²</strong>. Our data: CRMHL lowered stigma, the effect lasted six months, and it was the same for both family backgrounds.</li>
 </ul>
+<h2 id="page-5-step-by-step-checks-test-next-steps"><span class="secno">19.6</span> Step by step: checks, test, next steps<a class="hlink" href="#page-5-step-by-step-checks-test-next-steps" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Here’s the whole routine for this test, in the order you’d do it with your own data. The order matters: <strong>the assumption checks come before the test</strong>, because they decide which test you run. Each check names the variable it’s about, the R code to check it, what “passing” looks like, and what to do if it fails.</p>
+</div>
+<section id="mixed-design-anova" class="qstep">
+<h3 id="mixed-design-anova"><span class="secno">19.6.1</span> Mixed-design ANOVA<a class="hlink" href="#mixed-design-anova" aria-label="Link to this section">#</a></h3>
+<p><strong>When to use it.</strong> At least one <strong>between-subjects</strong> factor (different students) and one <strong>within-subjects</strong> factor (same students over time).</p>
+<p><strong>Step 1. Name your variables.</strong></p>
+<ul>
+<li><code>stigma</code>: numeric outcome, in long format</li>
+<li><code>condition</code>: between-subjects factor (different students)</li>
+<li><code>time</code>: within-subjects factor (same students, three times)</li>
+<li><code>id</code>: student ID</li>
+</ul>
+<p><strong>Step 2. Check the assumptions, one at a time.</strong></p>
+<p><em>Check 1.</em> <strong>Long format, every student at every time, each student in one condition.</strong></p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(l18<span class="sc">$</span>condition, l18<span class="sc">$</span>time)</span></code></pre></div>
+<p><strong>Passes if:</strong> Equal counts across times within each condition.</p>
+<p><strong>If it fails:</strong> Missing times: consider a mixed-effects model (<code>lmer()</code>).</p>
+<p><em>Check 2.</em> <strong>Roughly normal in each condition × time cell.</strong></p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">qqPlot</span>(stigma <span class="sc">~</span> <span class="fu">interaction</span>(condition, time), <span class="at">data =</span> l18)</span></code></pre></div>
+<p><strong>Passes if:</strong> Points near the line; large cells tolerate mild <span class="gl" tabindex="0" role="button" data-t="Skew" data-d="Lopsidedness: a long tail of values stretching out on one side.">skew</span>.</p>
+<p><strong>If it fails:</strong> Robust or mixed-effects methods.</p>
+<p><em>Check 3.</em> <strong>Equal spread across the between-subjects groups at each time</strong> (<span class="gl" tabindex="0" role="button" data-t="Homogeneity of variance" data-d="Groups have about the same spread. Also called equal variances or homoscedasticity.">homogeneity of variance</span>).</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (t <span class="cf">in</span> <span class="fu">levels</span>(l18<span class="sc">$</span>time)) <span class="fu">print</span>(car<span class="sc">::</span><span class="fu">leveneTest</span>(stigma <span class="sc">~</span> condition, <span class="at">data =</span> l18[l18<span class="sc">$</span>time <span class="sc">==</span> t, ]))</span></code></pre></div>
+<p><strong>Passes if:</strong> Levene’s p &gt; .05 at each time.</p>
+<p><strong>If it fails:</strong> Be cautious if the group sizes are also unequal; consider a mixed-effects model.</p>
+<p><em>Check 4.</em> <strong>Sphericity for the within-subjects factor.</strong></p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>mx <span class="ot">&lt;-</span> afex<span class="sc">::</span><span class="fu">aov_ez</span>(<span class="at">id =</span> <span class="st">&quot;id&quot;</span>, <span class="at">dv =</span> <span class="st">&quot;stigma&quot;</span>, <span class="at">data =</span> l18, <span class="at">between =</span> <span class="st">&quot;condition&quot;</span>, <span class="at">within =</span> <span class="st">&quot;time&quot;</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(mx)</span></code></pre></div>
+<p><strong>Passes if:</strong> <span class="gl" tabindex="0" role="button" data-t="Mauchly&#x27;s test" data-d="A test of sphericity. A small p-value says the assumption is broken.">Mauchly</span>’s p &gt; .05.</p>
+<p><strong>If it fails:</strong> Use the Greenhouse–Geisser correction (afex’s default).</p>
+<p><strong>Step 3. Run the test.</strong></p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>mx <span class="ot">&lt;-</span> afex<span class="sc">::</span><span class="fu">aov_ez</span>(<span class="at">id =</span> <span class="st">&quot;id&quot;</span>, <span class="at">dv =</span> <span class="st">&quot;stigma&quot;</span>, <span class="at">data =</span> l18, <span class="at">between =</span> <span class="st">&quot;condition&quot;</span>, <span class="at">within =</span> <span class="st">&quot;time&quot;</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>mx</span></code></pre></div>
+<p><strong>Step 4. What to do next.</strong></p>
+<ul>
+<li>Read the <strong>condition × time interaction</strong> first: it answers “did the groups change differently?”</li>
+<li>If significant, compare the groups at each time: <code>pairs(emmeans::emmeans(mx, ~ condition | time))</code>, and plot the means.</li>
+<li>Then read the main effects, only if there’s no interaction.</li>
+</ul>
+<p><strong>Step 5. Write it up</strong> (replace the x’s with your numbers):</p>
+<blockquote>
+<p>There was a condition × time interaction, <em>F</em>(x.xx, xxx.xx) = xx.xx, <em>p</em> &lt; .001, η²<sub>G</sub> = .xx: stigma fell more in CRMHL schools than in control schools.</p>
+</blockquote>
+</section>
+</div>
+<div class="qwrong">
+<p><strong>What could go wrong?</strong> <strong>Staring at the wrong row.</strong> In a mixed design, the main effect of condition averages over time. The real question, did the groups change differently, lives in the condition × time interaction.</p>
+</div>
 <div class="qnext">
 <p><strong>Next chapter:</strong> Chapter 20 shows how to use tests that rely on ranks when assumptions fail (<span class="gl" tabindex="0" role="button" data-t="Non-parametric test" data-d="A test that works with ranks instead of raw scores, so it doesn&#x27;t need normal data.">non-parametric</span> tests).</p>
 <p><a href="19-nonparametric.html">Go to Chapter 20 →</a></p>
 </div>
 <h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Mixed design</dt><dd>A design with at least one between-groups factor and one repeated-measures factor.</dd></div><div><dt>Fixed effect</dt><dd>An effect that is one number for everyone, like the program&#x27;s average effect.</dd></div><div><dt>Random effect</dt><dd>An effect allowed to differ from group to group (like each school&#x27;s own starting level); the model estimates how much it varies.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>Why can't you ignore the time factor and just compare post-test scores?</summary><div>Groups may differ at the start; the interaction uses each student's change.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "What is a mixed design?", "o": ["At least one between-subjects factor and at least one within-subjects factor", "A design that mixes up the data randomly", "Any design with missing data"], "a": 0, "w": "For example, condition (different students) \u00d7 time (same students measured again)."}, {"q": "In our program evaluation, which effect tells you whether the program worked?", "o": ["The condition \u00d7 time interaction", "The main effect of time", "The main effect of condition"], "a": 0, "w": "If the CRMHL group changes more over time than the control group, the lines diverge: that's the interaction."}, {"q": "Which assumption applies to the within-subjects part of a mixed design?", "o": ["Sphericity", "Linearity of logits", "Independence of the repeated scores"], "a": 0, "w": "The repeated part needs sphericity, while the between part needs equal variances across groups."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/17-repeated-measures-anova.html"><span class="chev">‹</span><span><small>previous</small>18. Repeated-measures ANOVA</span></a><a class="right-next" href="../chapters/19-nonparametric.html"><span><small>next</small>20. Non-parametric tests</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-mixed-designs-entering-and-exploring-the-data">19.1 Mixed designs: entering and exploring the data</a></li><li><a href="#page-2-mixed-anova">19.2 Mixed ANOVA</a></li><li><a href="#page-3-mixed-designs-as-a-glm-and-following-up">19.3 Mixed designs as a GLM, and following up</a></li><li><a href="#page-4-effect-sizes-reporting-and-robust-analysis">19.4 Effect sizes, reporting and robust analysis</a></li><li><a href="#summary">19.5 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-mixed-designs-entering-and-exploring-the-data">19.1 Mixed designs: entering and exploring the data</a></li><li><a href="#page-2-mixed-anova">19.2 Mixed ANOVA</a></li><li><a href="#page-3-mixed-designs-as-a-glm-and-following-up">19.3 Mixed designs as a GLM, and following up</a></li><li><a href="#page-4-effect-sizes-reporting-and-robust-analysis">19.4 Effect sizes, reporting and robust analysis</a></li><li><a href="#summary">19.5 Summary</a></li><li><a href="#page-5-step-by-step-checks-test-next-steps">19.6 Step by step: checks, test, next steps</a><ul><li><a href="#mixed-design-anova">19.6.1 Mixed-design ANOVA</a></li></ul></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>

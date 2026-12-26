@@ -30,6 +30,7 @@ Chapter 12 compared two groups' percentages. Chapter 13 goes further: any number
 We use `survey`, our school mental-health survey (the file `school_survey.csv`): **600 students** from **20 middle schools**, one row per student and one column per variable. Half the schools taught the CRMHL program and half didn't (control). This chapter uses these columns:
 
 - `condition`: which program the student's school got. *Values:* "control" or "CRMHL"
+- `home_language`: main language spoken at home. *Values:* English, Spanish, Tagalog, Vietnamese, Other
 - `sought_help`: whether the student actually went for help. *Values:* 0 = no, 1 = yes
 
 **Sample, not population.** These 600 students are a **sample**: the students we actually measured. The **population** is everyone we care about: all middle-school students like them. We can't survey them all, so every p-value and confidence interval in this chapter uses the sample to make an educated guess about the population.
@@ -291,10 +292,6 @@ That's the idea. Next: the chi-square test by hand, step by step, with a small t
 
 <details class="check"><summary>What does "expected" mean in a test of independence?</summary><div>The count each cell would have if the two variables were unrelated: every group at the overall rate.</div></details>
 
-::: {.qtip}
-**Tip:** `chisq.test(table)$expected` shows the expected count for every cell. Check that most are 5 or more before trusting the test.
-:::
-
 ## Page 4: The chi-square test, step by step
 
 
@@ -368,6 +365,10 @@ The two variables are related. Next: which cells drive it?
 ::::
 
 <details class="check"><summary>Every observed count exactly equals its expected count. What is χ²?</summary><div>0: there's no gap anywhere between what you saw and what "unrelated" predicts.</div></details>
+
+::: {.qtip}
+**Tip:** `chisq.test(table)$expected` shows the expected count for every cell. Check that most are 5 or more before trusting the test.
+:::
 
 ## Page 5: Which cells matter?
 
@@ -451,7 +452,7 @@ Cramér's *V* = 0.15: a real but small relationship.
 :::
 
 ::: {.qnext}
-Last page: when χ² (chi-square) works, and what to use when it doesn't.
+Next: when χ² (chi-square) works, and what to use when it doesn't.
 :::
 ::::
 
@@ -469,9 +470,160 @@ Last page: when χ² (chi-square) works, and what to use when it doesn't.
 **Problem solved:** yes. CRMHL students were more likely to seek help (39% vs 25%), the difference is too big to be chance (χ²(1) = 13.33, *p* < .001), and it's a small-to-modest effect. Every expected count was well above 5, so the χ² (chi-square) test was appropriate.
 :::
 
+::: {.qnext}
+Next: step by step: checks, test, next steps.
+:::
 ::::
 
 <details class="check"><summary>A 2 × 2 table has an expected count of 3 in one cell. Which test should you use?</summary><div>Fisher's exact test.</div></details>
+
+## Page 8: Step by step: checks, test, next steps
+
+:::: {.qpage}
+::: {.qstep}
+Here's the whole routine for each test in this chapter, in the order you'd do it with your own data. The order matters: **the assumption checks come before the test**, because they decide which test you run. Each check names the variable it's about, the R code to check it, what "passing" looks like, and what to do if it fails.
+:::
+
+::: {.qstep}
+### Chi-square test of independence
+
+**When to use it.** Two **categorical** variables, and you want to know whether they're related.
+
+**Step 1. Name your variables.**
+
+- `condition`: first category (control or CRMHL)
+- `sought_help`: second category (no or yes)
+
+**Step 2. Check the assumptions, one at a time.**
+
+*Check 1.* **Both variables are categories, and you have counts** (not percentages).
+
+
+
+```{.r}
+tab <- table(survey$condition, survey$sought_help)
+tab
+```
+
+
+
+**Passes if:** A table of whole-number counts.
+
+**If it fails:** A numeric outcome needs a t-test or ANOVA.
+
+*Check 2.* **Each student appears in exactly one cell** (independence).
+
+How to check: Check the design.
+
+**Passes if:** Every student is counted once.
+
+**If it fails:** The same students measured twice? Use McNemar's test: `mcnemar.test()`.
+
+*Check 3.* **Expected counts large enough**: every expected count at least 5.
+
+
+
+```{.r}
+chisq.test(tab)$expected
+```
+
+
+
+**Passes if:** All expected counts are 5 or more.
+
+**If it fails:** For a 2 × 2 table use Fisher's exact test (`fisher.test(tab)`); for bigger tables, combine small categories.
+
+**Step 3. Run the test.**
+
+
+
+```{.r}
+chisq.test(tab, correct = FALSE)
+```
+
+
+
+**Step 4. What to do next.**
+
+- Read **χ²**, **df** and the **p-value**.
+- Add an effect size: `effectsize::cramers_v(tab)`.
+- Bigger than 2 × 2? Look at the standardized residuals, `chisq.test(tab)$stdres`, to see which cells drive the result (values beyond ±2).
+
+**Step 5. Write it up** (replace the x's with your numbers):
+
+> Condition and help-seeking were related, χ²(1, *N* = xxx) = xx.xx, *p* < .001, Cramér's *V* = .xx.
+:::
+
+::: {.qstep}
+### Chi-square goodness-of-fit test
+
+**When to use it.** One **categorical** variable, and you want to know whether its counts match a set of expected shares.
+
+**Step 1. Name your variables.**
+
+- `home_language`: one category with several answers
+- **expected shares**: the shares you compare with (for example, district figures)
+
+**Step 2. Check the assumptions, one at a time.**
+
+*Check 1.* **One categorical variable with counts.**
+
+
+
+```{.r}
+table(survey$home_language)
+```
+
+
+
+**Passes if:** A count for each answer.
+
+**If it fails:** A numeric variable needs a one-sample t-test.
+
+*Check 2.* **Expected counts at least 5** in every category.
+
+
+
+```{.r}
+n <- sum(!is.na(survey$home_language)); n * p_expected
+```
+
+
+
+**Passes if:** All 5 or more.
+
+**If it fails:** Combine small categories, or use an exact test.
+
+*Check 3.* **Each student counted once.**
+
+How to check: Check the design.
+
+**Passes if:** Yes.
+
+**If it fails:** Repeated answers per person break the test.
+
+**Step 3. Run the test.**
+
+
+
+```{.r}
+p_expected <- c(0.40, 0.08, 0.35, 0.07, 0.10)   # your expected shares, in the table's order; must add to 1
+chisq.test(table(survey$home_language), p = p_expected)
+```
+
+
+
+**Step 4. What to do next.**
+
+- Read **χ²**, **df** and the **p-value**.
+- Look at `chisq.test(...)$stdres` to see which categories differ most from expected.
+
+**Step 5. Write it up** (replace the x's with your numbers):
+
+> The language mix differed from the district figures, χ²(df, *N* = xxx) = xx.xx, *p* = .xxx.
+:::
+
+::::
 
 ::: {.qwrong}
 **What could go wrong?** **Chi-square on tiny counts.** If many cells expect fewer than about 5 people, the test gets wobbly. And each person must land in exactly one cell: no double-counting.

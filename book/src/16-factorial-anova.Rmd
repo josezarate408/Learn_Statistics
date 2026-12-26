@@ -124,10 +124,6 @@ Next: what a three-way interaction would look like, if we had one.
 
 <details class="check"><summary>Why should you look at the three-way interaction before the main effects?</summary><div>If it's significant, the main effects and two-way interactions change depending on the other factors, so they can't be interpreted on their own.</div></details>
 
-::: {.qtip}
-**Tip:** With three factors, interpret from the top down: start with the three-way interaction, and only read lower effects on their own if the higher ones aren't significant.
-:::
-
 ## Page 3: What a three-way interaction looks like
 
 :::: {.qpage}
@@ -157,6 +153,10 @@ A three-way interaction is an interaction that changes across a third factor. Ne
 ::::
 
 <details class="check"><summary>The A × B interaction plot looks the same for every level of C. Is there a three-way interaction?</summary><div>No. A three-way interaction means the A × B pattern changes across levels of C.</div></details>
+
+::: {.qtip}
+**Tip:** With three factors, interpret from the top down: start with the three-way interaction, and only read lower effects on their own if the higher ones aren't significant.
+:::
 
 ## Page 4: Following up: simple interactions and simple effects
 
@@ -231,10 +231,6 @@ Only condition explains a noticeable share (`r f(an3[2, "Sum Sq"] / (an3[2, "Sum
 
 <details class="check"><summary>Why are designs with four or more factors rarely used?</summary><div>They have many interactions (15 effects with four factors) that are hard to interpret, and they need very large samples.</div></details>
 
-::: {.qwrong}
-**What could go wrong?** **Seeing faces in clouds.** With 8 cell means, your eye will always spot some pattern. Trust the test, and treat surprising patterns as ideas to check in new data, not discoveries.
-:::
-
 ## Summary
 
 - A **factorial ANOVA** crosses three or more factors. A 2 × 2 × 2 design has 8 cells and 7 effects: 3 main effects, 3 two-way interactions and 1 three-way interaction.
@@ -242,6 +238,94 @@ Only condition explains a noticeable share (`r f(an3[2, "Sum Sq"] / (an3[2, "Sum
 - Interpret **from the top down**: a significant higher-order interaction means lower effects can't be read alone.
 - A **three-way interaction** means a two-way interaction changes across the levels of the third factor. Follow it up with **simple interactions**, then **simple effects**, adjusting for the extra tests.
 - Interactions need much larger samples than main effects. Our data: a clear program effect, with no reliable dependence on background or gender.
+
+## Page 6: Step by step: checks, test, next steps
+
+:::: {.qpage}
+::: {.qstep}
+Here's the whole routine for this test, in the order you'd do it with your own data. The order matters: **the assumption checks come before the test**, because they decide which test you run. Each check names the variable it's about, the R code to check it, what "passing" looks like, and what to do if it fails.
+:::
+
+::: {.qstep}
+### Factorial ANOVA (three or more factors)
+
+**When to use it.** A **numeric** outcome and **three or more factors**, including their interactions.
+
+**Step 1. Name your variables.**
+
+- `help_intent`: numeric outcome
+- `condition`: factor 1
+- `fg`: factor 2
+- `gender`: factor 3
+
+**Step 2. Check the assumptions, one at a time.**
+
+*Check 1.* **Enough students in every combination of all the factors.**
+
+```{r, eval=FALSE}
+ftable(table(survey$condition, survey$fg, survey$gender))
+```
+
+**Passes if:** No empty cells, ideally 15 to 20+ students in each.
+
+**If it fails:** Combine small groups, or drop a factor: each factor multiplies the number of cells.
+
+*Check 2.* **Roughly normal residuals.**
+
+```{r, eval=FALSE}
+fit3 <- lm(help_intent ~ condition * fg * gender, data = survey)
+plot(fit3, which = 2)
+```
+
+**Passes if:** Points near the Q-Q line.
+
+**If it fails:** Robust methods, or simplify the model.
+
+*Check 3.* **Similar spread in every cell.**
+
+```{r, eval=FALSE}
+car::leveneTest(help_intent ~ condition * fg * gender, data = survey)
+```
+
+**Passes if:** Levene's p > .05, or similar SDs.
+
+**If it fails:** Use HC3 robust standard errors in `car::Anova()`.
+
+*Check 4.* **Unequal cells: choose Type III sums of squares, with sum-to-zero contrasts.**
+
+```{r, eval=FALSE}
+options(contrasts = c("contr.sum", "contr.poly"))
+```
+
+**Passes if:** Set before fitting, then use `type = 3`.
+
+**If it fails:** Without this setting, Type III results can be wrong.
+
+**Step 3. Run the test.**
+
+```{r, eval=FALSE}
+options(contrasts = c("contr.sum", "contr.poly"))
+fit3 <- lm(help_intent ~ condition * fg * gender, data = survey)
+car::Anova(fit3, type = 3)
+```
+
+**Step 4. What to do next.**
+
+- Start with the **highest-order interaction** (the three-way line) and work down.
+- **Significant three-way interaction:** look at the two-way interaction separately at each level of the third factor: `emmeans::emmeans(fit3, pairwise ~ condition | fg * gender)`.
+- Then two-way interactions, then main effects, only where nothing above them is significant.
+- Add partial eta squared for each effect.
+
+**Step 5. Write it up** (replace the x's with your numbers):
+
+> The three-way interaction was not significant, *F*(x, xxx) = x.xx, *p* = .xx; …
+:::
+
+::::
+
+::: {.qwrong}
+**What could go wrong?** **Seeing faces in clouds.** With 8 cell means, your eye will always spot some pattern. Trust the test, and treat surprising patterns as ideas to check in new data, not discoveries.
+:::
 
 ::: {.qnext}
 **Next chapter:** Chapter 18 shows how to analyze the same people measured several times (repeated-measures ANOVA).

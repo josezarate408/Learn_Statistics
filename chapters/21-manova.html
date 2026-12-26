@@ -127,9 +127,6 @@ What does the off-diagonal of an SSCP matrix capture?
 How pairs of outcomes vary together (their cross-products), which ANOVA ignores.
 </div>
 </details>
-<div class="qtip">
-<p><strong>Tip:</strong> Report <span class="gl" tabindex="0" role="button" data-t="MANOVA test statistics" data-d="Four ways (Pillai&#x27;s trace, Wilks&#x27; lambda, Hotelling&#x27;s trace, Roy&#x27;s root) of summarizing group differences across several outcomes. Pillai&#x27;s is the most robust.">Pillai’s trace</span> by default. It’s the MANOVA statistic that holds up best when assumptions wobble.</p>
-</div>
 <h2 id="page-3-practical-issues-assumptions-and-choosing-a-test-statistic"><span class="secno">21.3</span> Practical issues: assumptions and choosing a test statistic<a class="hlink" href="#page-3-practical-issues-assumptions-and-choosing-a-test-statistic" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
@@ -155,7 +152,7 @@ approx F 10.976 11.756           12.401 37.111</code></pre>
 <ul>
 <li><strong>Pillai’s trace:</strong> the most <strong>robust</strong>, especially with unequal groups or wobbly assumptions. A good default.</li>
 <li><strong>Wilks’s lambda:</strong> the classic; the share of variance <strong>not</strong> explained (smaller = bigger effect).</li>
-<li><strong>Hotelling’s trace</strong> and <strong>Roy’s largest root:</strong> Roy’s is most powerful when the groups differ along a <strong>single</strong> dimension (as here), but least robust.</li>
+<li><strong>Hotelling’s trace</strong> and <strong>Roy’s largest root:</strong> <span class="gl" tabindex="0" role="button" data-t="MANOVA test statistics" data-d="Four ways (Pillai&#x27;s trace, Wilks&#x27; lambda, Hotelling&#x27;s trace, Roy&#x27;s root) of summarizing group differences across several outcomes. Pillai&#x27;s is the most robust.">Roy’s</span> is most powerful when the groups differ along a <strong>single</strong> dimension (as here), but least robust.</li>
 </ul>
 <p>All four agree here: the groups differ (p-value &lt; .001).</p>
 </div>
@@ -178,6 +175,9 @@ Which MANOVA statistic is the most robust when assumptions are shaky?
 Pillai’s trace.
 </div>
 </details>
+<div class="qtip">
+<p><strong>Tip:</strong> Report Pillai’s trace by default. It’s the MANOVA statistic that holds up best when assumptions wobble.</p>
+</div>
 <h2 id="page-4-manova-using-r"><span class="secno">21.4</span> MANOVA using R<a class="hlink" href="#page-4-manova-using-r" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
@@ -297,9 +297,6 @@ A discriminant function has large weights on stigma (+) and knowledge (−). How
 A group with relatively high stigma and low knowledge.
 </div>
 </details>
-<div class="qwrong">
-<p><strong>What could go wrong?</strong> <strong>The kitchen-sink MANOVA.</strong> Throwing in every outcome you measured makes MANOVA weaker, not stronger. Pick outcomes that belong together for a reason.</p>
-</div>
 <h2 id="summary"><span class="secno">21.6</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
 <ul>
 <li><strong>MANOVA</strong> tests group differences on <strong>several related outcomes</strong> together, controlling false alarms and using how the outcomes co-vary.</li>
@@ -309,13 +306,62 @@ A group with relatively high stigma and low knowledge.
 <li>Follow up with corrected univariate ANOVAs or, better, <strong>discriminant analysis</strong>, which finds the combination of outcomes that separates the groups.</li>
 <li>Our data: the groups differed along one dimension, mainly stigma and knowledge, separating CRMHL from control students.</li>
 </ul>
+<h2 id="page-6-step-by-step-checks-test-next-steps"><span class="secno">21.7</span> Step by step: checks, test, next steps<a class="hlink" href="#page-6-step-by-step-checks-test-next-steps" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Here’s the whole routine for this test, in the order you’d do it with your own data. The order matters: <strong>the assumption checks come before the test</strong>, because they decide which test you run. Each check names the variable it’s about, the R code to check it, what “passing” looks like, and what to do if it fails.</p>
+</div>
+<section id="manova" class="qstep">
+<h3 id="manova"><span class="secno">21.7.1</span> MANOVA<a class="hlink" href="#manova" aria-label="Link to this section">#</a></h3>
+<p><strong>When to use it.</strong> <strong>Several related numeric outcomes</strong> compared across groups at once.</p>
+<p><strong>Step 1. Name your variables.</strong></p>
+<ul>
+<li><strong>stigma_post, mhl_post, help_intent</strong>: three numeric outcomes</li>
+<li><code>condition</code>: groups</li>
+</ul>
+<p><strong>Step 2. Check the assumptions, one at a time.</strong></p>
+<p><em>Check 1.</em> <strong>Outcomes are related, but not nearly identical.</strong></p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>md <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;condition&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;mhl_post&quot;</span>, <span class="st">&quot;help_intent&quot;</span>)])</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(md[, <span class="sc">-</span><span class="dv">1</span>])</span></code></pre></div>
+<p><strong>Passes if:</strong> Correlations moderate (roughly .2 to .7).</p>
+<p><strong>If it fails:</strong> Near zero: run separate ANOVAs. Above about .9: the outcomes measure the same thing, so combine them.</p>
+<p><em>Check 2.</em> <strong>More students than outcomes in every group.</strong></p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(md<span class="sc">$</span>condition)</span></code></pre></div>
+<p><strong>Passes if:</strong> Every group has far more students than outcomes (here, more than 3).</p>
+<p><strong>If it fails:</strong> Too few students: the test can’t run or has little power.</p>
+<p><em>Check 3.</em> <strong>Multivariate normality and no multivariate outliers.</strong></p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>d2 <span class="ot">&lt;-</span> <span class="fu">mahalanobis</span>(md[, <span class="sc">-</span><span class="dv">1</span>], <span class="fu">colMeans</span>(md[, <span class="sc">-</span><span class="dv">1</span>]), <span class="fu">cov</span>(md[, <span class="sc">-</span><span class="dv">1</span>]))</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(d2 <span class="sc">&gt;</span> <span class="fu">qchisq</span>(<span class="fl">0.999</span>, <span class="at">df =</span> <span class="dv">3</span>))</span></code></pre></div>
+<p><strong>Passes if:</strong> Few or no students beyond the cutoff.</p>
+<p><strong>If it fails:</strong> Check those students for errors; report with and without them.</p>
+<p><em>Check 4.</em> <strong>Equal covariance matrices across groups</strong> (Box’s M test).</p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>heplots<span class="sc">::</span><span class="fu">boxM</span>(md[, <span class="sc">-</span><span class="dv">1</span>], md<span class="sc">$</span>condition)   <span class="co"># needs the heplots package</span></span></code></pre></div>
+<p><strong>Passes if:</strong> Box’s M p &gt; .001 (it’s very sensitive, so use a strict cutoff).</p>
+<p><strong>If it fails:</strong> Use <strong>Pillai’s trace</strong> (R’s default), which is the most robust.</p>
+<p><strong>Step 3. Run the test.</strong></p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>mv <span class="ot">&lt;-</span> <span class="fu">manova</span>(<span class="fu">cbind</span>(stigma_post, mhl_post, help_intent) <span class="sc">~</span> condition, <span class="at">data =</span> md)</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(mv, <span class="at">test =</span> <span class="st">&quot;Pillai&quot;</span>)</span></code></pre></div>
+<p><strong>Step 4. What to do next.</strong></p>
+<ul>
+<li>Read <strong>Pillai’s trace</strong>, its <strong>F</strong> and the <strong>p-value</strong>.</li>
+<li>If significant, look at each outcome: <code>summary.aov(mv)</code> (with a Bonferroni or <span class="gl" tabindex="0" role="button" data-t="Holm correction" data-d="A step-by-step version of Bonferroni that keeps false alarms down but misses fewer real effects.">Holm</span> correction), or use discriminant analysis to see which combination separates the groups: <code>MASS::lda(condition ~ stigma_post + mhl_post + help_intent, data = md)</code>.</li>
+</ul>
+<p><strong>Step 5. Write it up</strong> (replace the x’s with your numbers):</p>
+<blockquote>
+<p>Condition affected the outcomes together, Pillai’s trace = .xx, <em>F</em>(3, xxx) = xx.xx, <em>p</em> &lt; .001. Follow-up ANOVAs showed …</p>
+</blockquote>
+</section>
+</div>
+<div class="qwrong">
+<p><strong>What could go wrong?</strong> <strong>The kitchen-sink MANOVA.</strong> Throwing in every outcome you measured makes MANOVA weaker, not stronger. Pick outcomes that belong together for a reason.</p>
+</div>
 <div class="qnext">
 <p><strong>Next chapter:</strong> Chapter 22 shows how to find the hidden factors behind a set of questions, and check <span class="gl" tabindex="0" role="button" data-t="Reliability (Cronbach&#x27;s α)" data-d="How consistently a set of items measures the same thing, from 0 to 1 (about .70 or higher is acceptable).">reliability</span>.</p>
 <p><a href="22-factor-analysis.html">Go to Chapter 22 →</a></p>
 </div>
-<h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>MANOVA test statistics</dt><dd>Four ways (Pillai&#x27;s trace, Wilks&#x27; lambda, Hotelling&#x27;s trace, Roy&#x27;s root) of summarizing group differences across several outcomes. Pillai&#x27;s is the most robust.</dd></div><div><dt>Eigenvalue</dt><dd>How much of the items&#x27; shared variation a factor explains; used to decide how many factors to keep.</dd></div><div><dt>Variate</dt><dd>A weighted combination of several variables, like a recipe that mixes outcomes into one score.</dd></div><div><dt>Discriminant analysis</dt><dd>Finds the combination of outcomes that best separates the groups; a common follow-up to MANOVA.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>What assumption replaces equal variances in MANOVA?</summary><div>Equal covariance matrices across groups (Box's M test).</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "When is MANOVA used?", "o": ["Comparing groups on several related outcomes at once", "Comparing two means only", "Predicting a yes/no outcome"], "a": 0, "w": "MANOVA tests the outcomes together, for example stigma, knowledge and willingness."}, {"q": "Why not just run a separate ANOVA for every outcome?", "o": ["More tests raise the chance of a false alarm, and separate tests miss how outcomes combine", "ANOVA can't handle more than one group", "Separate ANOVAs are always identical to MANOVA"], "a": 0, "w": "MANOVA guards the overall error rate and can spot group differences in a combination of outcomes."}, {"q": "Which MANOVA test statistic is usually recommended because it's the most robust?", "o": ["Pillai's trace", "Roy's largest root", "Cohen's d"], "a": 0, "w": "Pillai's trace holds up best when assumptions are shaky."}, {"q": "What does discriminant analysis add after a significant MANOVA?", "o": ["It shows which combination of outcomes best separates the groups", "It removes outliers", "It turns MANOVA into a t-test"], "a": 0, "w": "The discriminant functions describe the 'direction' in which the groups differ."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/19-nonparametric.html"><span class="chev">‹</span><span><small>previous</small>20. Non-parametric tests</span></a><a class="right-next" href="../chapters/22-factor-analysis.html"><span><small>next</small>22. Exploratory factor analysis and reliability</span><span class="chev">›</span></a></nav>
+<h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Eigenvalue</dt><dd>How much of the items&#x27; shared variation a factor explains; used to decide how many factors to keep.</dd></div><div><dt>Variate</dt><dd>A weighted combination of several variables, like a recipe that mixes outcomes into one score.</dd></div><div><dt>MANOVA test statistics</dt><dd>Four ways (Pillai&#x27;s trace, Wilks&#x27; lambda, Hotelling&#x27;s trace, Roy&#x27;s root) of summarizing group differences across several outcomes. Pillai&#x27;s is the most robust.</dd></div><div><dt>Discriminant analysis</dt><dd>Finds the combination of outcomes that best separates the groups; a common follow-up to MANOVA.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>What assumption replaces equal variances in MANOVA?</summary><div>Equal covariance matrices across groups (Box's M test).</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "When is MANOVA used?", "o": ["Comparing groups on several related outcomes at once", "Comparing two means only", "Predicting a yes/no outcome"], "a": 0, "w": "MANOVA tests the outcomes together, for example stigma, knowledge and willingness."}, {"q": "Why not just run a separate ANOVA for every outcome?", "o": ["More tests raise the chance of a false alarm, and separate tests miss how outcomes combine", "ANOVA can't handle more than one group", "Separate ANOVAs are always identical to MANOVA"], "a": 0, "w": "MANOVA guards the overall error rate and can spot group differences in a combination of outcomes."}, {"q": "Which MANOVA test statistic is usually recommended because it's the most robust?", "o": ["Pillai's trace", "Roy's largest root", "Cohen's d"], "a": 0, "w": "Pillai's trace holds up best when assumptions are shaky."}, {"q": "What does discriminant analysis add after a significant MANOVA?", "o": ["It shows which combination of outcomes best separates the groups", "It removes outliers", "It turns MANOVA into a t-test"], "a": 0, "w": "The discriminant functions describe the 'direction' in which the groups differ."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/19-nonparametric.html"><span class="chev">‹</span><span><small>previous</small>20. Non-parametric tests</span></a><a class="right-next" href="../chapters/22-factor-analysis.html"><span><small>next</small>22. Exploratory factor analysis and reliability</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-when-to-use-manova-and-how-it-differs-from-anova">21.1 When to use MANOVA, and how it differs from ANOVA</a></li><li><a href="#page-2-theory-of-manova-matrices-and-the-test-statistic">21.2 Theory of MANOVA: matrices and the test statistic</a></li><li><a href="#page-3-practical-issues-assumptions-and-choosing-a-test-statistic">21.3 Practical issues: assumptions and choosing a test statistic</a></li><li><a href="#page-4-manova-using-r">21.4 MANOVA using R</a></li><li><a href="#page-5-following-up-manova-with-discriminant-analysis">21.5 Following up MANOVA with discriminant analysis</a></li><li><a href="#summary">21.6 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-when-to-use-manova-and-how-it-differs-from-anova">21.1 When to use MANOVA, and how it differs from ANOVA</a></li><li><a href="#page-2-theory-of-manova-matrices-and-the-test-statistic">21.2 Theory of MANOVA: matrices and the test statistic</a></li><li><a href="#page-3-practical-issues-assumptions-and-choosing-a-test-statistic">21.3 Practical issues: assumptions and choosing a test statistic</a></li><li><a href="#page-4-manova-using-r">21.4 MANOVA using R</a></li><li><a href="#page-5-following-up-manova-with-discriminant-analysis">21.5 Following up MANOVA with discriminant analysis</a></li><li><a href="#summary">21.6 Summary</a></li><li><a href="#page-6-step-by-step-checks-test-next-steps">21.7 Step by step: checks, test, next steps</a><ul><li><a href="#manova">21.7.1 MANOVA</a></li></ul></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>

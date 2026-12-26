@@ -404,10 +404,6 @@ Uncertainty is honest now. Next: how schools borrow strength from each other.
 
 <details class="check"><summary>Ignoring clustering usually makes p-values too small or too large?</summary><div>Too small: the standard errors are too small, so results look more certain than they are.</div></details>
 
-::: {.qtip}
-**Tip:** Before fitting any model, ask: what was randomized, and what are people grouped in? The answers tell you what your model needs to include.
-:::
-
 ## Page 7: Shrinkage: borrowing strength
 
 :::: {.qpage}
@@ -438,6 +434,10 @@ Next: letting not just starting levels but **effects** vary from school to schoo
 ::::
 
 <details class="check"><summary>Which schools get pulled toward the average the most?</summary><div>Small or noisy schools, and those far from the average.</div></details>
+
+::: {.qtip}
+**Tip:** Before fitting any model, ask: what was randomized, and what are people grouped in? The answers tell you what your model needs to include.
+:::
 
 ## Page 8: Random slopes and more
 
@@ -838,6 +838,109 @@ This helps because readers can judge whether the structure was handled properly.
 ::::
 
 <details class="check"><summary>Name two details about estimation that a multilevel write-up should include.</summary><div>For example: ML or REML, and how degrees of freedom or p-values were obtained (Satterthwaite or Kenward–Roger).</div></details>
+
+## Page 14: Step by step: checks, test, next steps
+
+:::: {.qpage}
+::: {.qstep}
+Here's the whole routine for this test, in the order you'd do it with your own data. The order matters: **the assumption checks come before the test**, because they decide which test you run. Each check names the variable it's about, the R code to check it, what "passing" looks like, and what to do if it fails.
+:::
+
+::: {.qstep}
+### Multilevel (mixed-effects) model
+
+**When to use it.** Students **clustered** in groups (schools, classes) or **repeated measurements** of the same students.
+
+**Step 1. Name your variables.**
+
+- `stigma_post`: numeric outcome
+- `condition`: predictor measured at the school level
+- `school_id`: cluster (20 schools)
+
+**Step 2. Check the assumptions, one at a time.**
+
+*Check 1.* **Is there clustering worth modeling?** Check the ICC.
+
+
+
+```{.r}
+m0 <- lme4::lmer(stigma_post ~ 1 + (1 | school_id), data = survey)
+performance::icc(m0)
+```
+
+
+
+**Passes if:** Any ICC above about .05, or a design with clusters, means use a multilevel model.
+
+**If it fails:** ICC near 0: ordinary regression gives similar answers, but the multilevel model is still safe.
+
+*Check 2.* **Enough clusters.**
+
+
+
+```{.r}
+length(unique(survey$school_id))
+```
+
+
+
+**Passes if:** About 20 or more clusters; 30+ is better for school-level effects.
+
+**If it fails:** Few clusters: use REML with the Kenward–Roger correction (`lmerTest`), or cluster-robust standard errors.
+
+*Check 3.* **Residuals roughly normal, with even spread.**
+
+
+
+```{.r}
+m1 <- lmerTest::lmer(stigma_post ~ condition + (1 | school_id), data = survey)
+plot(m1); qqnorm(resid(m1)); qqline(resid(m1))
+```
+
+
+
+**Passes if:** An even cloud and points near the Q-Q line.
+
+**If it fails:** A transformation or robust methods.
+
+*Check 4.* **School-level effects roughly normal.**
+
+
+
+```{.r}
+qqnorm(lme4::ranef(m1)$school_id[, 1])
+```
+
+
+
+**Passes if:** Points roughly on a line (with 20 schools, judge loosely).
+
+**If it fails:** Report it as a limitation; results are usually robust.
+
+**Step 3. Run the test.**
+
+
+
+```{.r}
+m1 <- lmerTest::lmer(stigma_post ~ condition + (1 | school_id), data = survey)
+summary(m1)
+confint(m1)
+```
+
+
+
+**Step 4. What to do next.**
+
+- Read the **fixed effect** of condition (its estimate, SE, df and p), corrected for clustering.
+- Read the **random effect** variances: how much schools differ from each other.
+- Add predictors (like the pre-test) and random slopes if theory says effects vary by school (Chapter 27).
+
+**Step 5. Write it up** (replace the x's with your numbers):
+
+> Accounting for clustering in 20 schools (ICC = .xx), CRMHL students reported lower stigma, *b* = −x.xx, *SE* = x.xx, *t*(df) = −x.xx, *p* = .xxx.
+:::
+
+::::
 
 ::: {.qwrong}
 **What could go wrong?** **Counting students when schools were randomized.** If the program was handed out school by school, your real sample size is closer to 20 schools than 600 students. Ignore that and your results look far more certain than they are.

@@ -124,9 +124,6 @@ Why should you look at the three-way interaction before the main effects?
 If it’s significant, the main effects and two-way interactions change depending on the other factors, so they can’t be interpreted on their own.
 </div>
 </details>
-<div class="qtip">
-<p><strong>Tip:</strong> With three factors, interpret from the top down: start with the three-way interaction, and only read lower effects on their own if the higher ones aren’t significant.</p>
-</div>
 <h2 id="page-3-what-a-three-way-interaction-looks-like"><span class="secno">17.3</span> What a three-way interaction looks like<a class="hlink" href="#page-3-what-a-three-way-interaction-looks-like" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
@@ -160,6 +157,9 @@ The A × B interaction plot looks the same for every level of C. Is there a thre
 No. A three-way interaction means the A × B pattern changes across levels of C.
 </div>
 </details>
+<div class="qtip">
+<p><strong>Tip:</strong> With three factors, interpret from the top down: start with the three-way interaction, and only read lower effects on their own if the higher ones aren’t significant.</p>
+</div>
 <h2 id="page-4-following-up-simple-interactions-and-simple-effects"><span class="secno">17.4</span> Following up: simple interactions and simple effects<a class="hlink" href="#page-4-following-up-simple-interactions-and-simple-effects" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
@@ -255,9 +255,6 @@ Why are designs with four or more factors rarely used?
 They have many interactions (15 effects with four factors) that are hard to interpret, and they need very large samples.
 </div>
 </details>
-<div class="qwrong">
-<p><strong>What could go wrong?</strong> <strong>Seeing faces in clouds.</strong> With 8 cell means, your eye will always spot some pattern. Trust the test, and treat surprising patterns as ideas to check in new data, not discoveries.</p>
-</div>
 <h2 id="summary"><span class="secno">17.6</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
 <ul>
 <li>A <strong>factorial ANOVA</strong> crosses three or more factors. A 2 × 2 × 2 design has 8 cells and 7 effects: 3 main effects, 3 two-way interactions and 1 three-way interaction.</li>
@@ -266,13 +263,66 @@ They have many interactions (15 effects with four factors) that are hard to inte
 <li>A <strong>three-way interaction</strong> means a two-way interaction changes across the levels of the third factor. Follow it up with <strong>simple interactions</strong>, then <strong>simple effects</strong>, adjusting for the extra tests.</li>
 <li>Interactions need much larger samples than main effects. Our data: a clear program effect, with no reliable dependence on background or gender.</li>
 </ul>
+<h2 id="page-6-step-by-step-checks-test-next-steps"><span class="secno">17.7</span> Step by step: checks, test, next steps<a class="hlink" href="#page-6-step-by-step-checks-test-next-steps" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Here’s the whole routine for this test, in the order you’d do it with your own data. The order matters: <strong>the assumption checks come before the test</strong>, because they decide which test you run. Each check names the variable it’s about, the R code to check it, what “passing” looks like, and what to do if it fails.</p>
+</div>
+<section id="factorial-anova-three-or-more-factors" class="qstep">
+<h3 id="factorial-anova-three-or-more-factors"><span class="secno">17.7.1</span> Factorial ANOVA (three or more factors)<a class="hlink" href="#factorial-anova-three-or-more-factors" aria-label="Link to this section">#</a></h3>
+<p><strong>When to use it.</strong> A <strong>numeric</strong> <span class="gl" tabindex="0" role="button" data-t="Outcome" data-d="The variable you are trying to predict or explain (also called the dependent variable).">outcome</span> and <strong>three or more factors</strong>, including their interactions.</p>
+<p><strong>Step 1. Name your variables.</strong></p>
+<ul>
+<li><code>help_intent</code>: numeric outcome</li>
+<li><code>condition</code>: factor 1</li>
+<li><code>fg</code>: factor 2</li>
+<li><code>gender</code>: factor 3</li>
+</ul>
+<p><strong>Step 2. Check the assumptions, one at a time.</strong></p>
+<p><em>Check 1.</em> <strong>Enough students in every combination of all the factors.</strong></p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ftable</span>(<span class="fu">table</span>(survey<span class="sc">$</span>condition, survey<span class="sc">$</span>fg, survey<span class="sc">$</span>gender))</span></code></pre></div>
+<p><strong>Passes if:</strong> No empty cells, ideally 15 to 20+ students in each.</p>
+<p><strong>If it fails:</strong> Combine small groups, or drop a factor: each factor multiplies the number of cells.</p>
+<p><em>Check 2.</em> <strong>Roughly normal residuals.</strong></p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>fit3 <span class="ot">&lt;-</span> <span class="fu">lm</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg <span class="sc">*</span> gender, <span class="at">data =</span> survey)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit3, <span class="at">which =</span> <span class="dv">2</span>)</span></code></pre></div>
+<p><strong>Passes if:</strong> Points near the Q-Q line.</p>
+<p><strong>If it fails:</strong> <span class="gl" tabindex="0" role="button" data-t="Robust" data-d="Still gives trustworthy answers when an assumption is broken.">Robust</span> methods, or simplify the model.</p>
+<p><em>Check 3.</em> <strong>Similar spread in every cell.</strong></p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">leveneTest</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg <span class="sc">*</span> gender, <span class="at">data =</span> survey)</span></code></pre></div>
+<p><strong>Passes if:</strong> Levene’s p &gt; .05, or similar SDs.</p>
+<p><strong>If it fails:</strong> Use HC3 robust <span class="gl" tabindex="0" role="button" data-t="Standard error (SE)" data-d="How much an estimate would wobble from sample to sample: its typical error.">standard errors</span> in <code>car::Anova()</code>.</p>
+<p><em>Check 4.</em> <strong>Unequal cells: choose Type III sums of squares, with sum-to-zero contrasts.</strong></p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(<span class="at">contrasts =</span> <span class="fu">c</span>(<span class="st">&quot;contr.sum&quot;</span>, <span class="st">&quot;contr.poly&quot;</span>))</span></code></pre></div>
+<p><strong>Passes if:</strong> Set before fitting, then use <code>type = 3</code>.</p>
+<p><strong>If it fails:</strong> Without this setting, <span class="gl" tabindex="0" role="button" data-t="Type III sums of squares" data-d="A way of splitting the spread that tests each effect after all the others; the usual choice when groups are unequal in size.">Type III</span> results can be wrong.</p>
+<p><strong>Step 3. Run the test.</strong></p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(<span class="at">contrasts =</span> <span class="fu">c</span>(<span class="st">&quot;contr.sum&quot;</span>, <span class="st">&quot;contr.poly&quot;</span>))</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>fit3 <span class="ot">&lt;-</span> <span class="fu">lm</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg <span class="sc">*</span> gender, <span class="at">data =</span> survey)</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">Anova</span>(fit3, <span class="at">type =</span> <span class="dv">3</span>)</span></code></pre></div>
+<p><strong>Step 4. What to do next.</strong></p>
+<ul>
+<li>Start with the <strong>highest-order interaction</strong> (the three-way line) and work down.</li>
+<li><strong>Significant three-way interaction:</strong> look at the two-way interaction separately at each level of the third factor: <code>emmeans::emmeans(fit3, pairwise ~ condition | fg * gender)</code>.</li>
+<li>Then two-way interactions, then main effects, only where nothing above them is significant.</li>
+<li>Add partial eta squared for each effect.</li>
+</ul>
+<p><strong>Step 5. Write it up</strong> (replace the x’s with your numbers):</p>
+<blockquote>
+<p>The three-way interaction was not significant, <em>F</em>(x, xxx) = x.xx, <em>p</em> = .xx; …</p>
+</blockquote>
+</section>
+</div>
+<div class="qwrong">
+<p><strong>What could go wrong?</strong> <strong>Seeing faces in clouds.</strong> With 8 cell means, your eye will always spot some pattern. Trust the test, and treat surprising patterns as ideas to check in new data, not discoveries.</p>
+</div>
 <div class="qnext">
 <p><strong>Next chapter:</strong> Chapter 18 shows how to analyze the same people measured several times (<span class="gl" tabindex="0" role="button" data-t="Repeated measures" data-d="Measuring the same people more than once, like before, after and later.">repeated-measures</span> ANOVA).</p>
 <p><a href="17-repeated-measures-anova.html">Go to Chapter 18 →</a></p>
 </div>
 <h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Multiple comparisons</dt><dd>Running many tests at once, which raises the chance that at least one is a false alarm.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>Why does adding factors quickly need many more participants?</summary><div>Every extra factor multiplies the number of cells, and each cell needs enough people.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "What does a three-way interaction mean?", "o": ["A two-way interaction that changes depending on a third factor", "Three main effects all significant", "Three groups being compared"], "a": 0, "w": "\"Interaction of an interaction\": the way two factors combine differs across levels of the third."}, {"q": "A 2 \u00d7 3 \u00d7 2 design has how many cells (groups)?", "o": ["12", "7", "6"], "a": 0, "w": "Multiply the levels: 2 \u00d7 3 \u00d7 2 = 12."}, {"q": "If a three-way interaction is significant, what should you do next?", "o": ["Look at the two-way interaction separately at each level of the third factor", "Report only the main effects", "Ignore it because it's hard to explain"], "a": 0, "w": "Simple interaction analyses break it into two-way plots you can actually read."}, {"q": "Why are unbalanced (unequal group size) designs trickier?", "o": ["The factors become correlated, so the order and type of sums of squares matter", "R can't run them", "Interactions disappear"], "a": 0, "w": "With unequal cells, Type II or Type III sums of squares give different answers, so you need to choose and report one."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/15-two-way-anova.html"><span class="chev">‹</span><span><small>previous</small>16. Two-way ANOVA</span></a><a class="right-next" href="../chapters/17-repeated-measures-anova.html"><span><small>next</small>18. Repeated-measures ANOVA</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-from-two-factors-to-three">17.1 From two factors to three</a></li><li><a href="#page-2-fitting-a-three-way-anova-in-r">17.2 Fitting a three-way ANOVA in R</a></li><li><a href="#page-3-what-a-three-way-interaction-looks-like">17.3 What a three-way interaction looks like</a></li><li><a href="#page-4-following-up-simple-interactions-and-simple-effects">17.4 Following up: simple interactions and simple effects</a></li><li><a href="#page-5-effect-sizes-sample-size-and-reporting">17.5 Effect sizes, sample size and reporting</a></li><li><a href="#summary">17.6 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-from-two-factors-to-three">17.1 From two factors to three</a></li><li><a href="#page-2-fitting-a-three-way-anova-in-r">17.2 Fitting a three-way ANOVA in R</a></li><li><a href="#page-3-what-a-three-way-interaction-looks-like">17.3 What a three-way interaction looks like</a></li><li><a href="#page-4-following-up-simple-interactions-and-simple-effects">17.4 Following up: simple interactions and simple effects</a></li><li><a href="#page-5-effect-sizes-sample-size-and-reporting">17.5 Effect sizes, sample size and reporting</a></li><li><a href="#summary">17.6 Summary</a></li><li><a href="#page-6-step-by-step-checks-test-next-steps">17.7 Step by step: checks, test, next steps</a><ul><li><a href="#factorial-anova-three-or-more-factors">17.7.1 Factorial ANOVA (three or more factors)</a></li></ul></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>

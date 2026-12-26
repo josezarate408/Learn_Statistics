@@ -97,7 +97,6 @@ MANOVA tests several outcomes together. Next: how it does that, under the hood.
 ::: {.qwords}
 **New words on this page**
 
-- **MANOVA test statistics:** Four ways (Pillai's trace, Wilks' lambda, Hotelling's trace, Roy's root) of summarizing group differences across several outcomes. Pillai's is the most robust.
 - **Eigenvalue:** How much of the items' shared variation a factor explains; used to decide how many factors to keep.
 - **Variate:** A weighted combination of several variables, like a recipe that mixes outcomes into one score.
 :::
@@ -149,15 +148,12 @@ Next: the practical side: its assumptions, and which of its four test statistics
 
 <details class="check"><summary>What does the off-diagonal of an SSCP matrix capture?</summary><div>How pairs of outcomes vary together (their cross-products), which ANOVA ignores.</div></details>
 
-::: {.qtip}
-**Tip:** Report Pillai's trace by default. It's the MANOVA statistic that holds up best when assumptions wobble.
-:::
-
 ## Page 3: Practical issues: assumptions and choosing a test statistic
 
 ::: {.qwords}
 **New words on this page**
 
+- **MANOVA test statistics:** Four ways (Pillai's trace, Wilks' lambda, Hotelling's trace, Roy's root) of summarizing group differences across several outcomes. Pillai's is the most robust.
 - **Discriminant analysis:** Finds the combination of outcomes that best separates the groups; a common follow-up to MANOVA.
 :::
 
@@ -204,6 +200,10 @@ Next: running MANOVA in R.
 ::::
 
 <details class="check"><summary>Which MANOVA statistic is the most robust when assumptions are shaky?</summary><div>Pillai's trace.</div></details>
+
+::: {.qtip}
+**Tip:** Report Pillai's trace by default. It's the MANOVA statistic that holds up best when assumptions wobble.
+:::
 
 ## Page 4: MANOVA using R
 
@@ -297,10 +297,6 @@ ggplot(ldp, aes(LD1, fill = grp)) + geom_density(alpha = 0.4) + labs(x = "Discri
 
 <details class="check"><summary>A discriminant function has large weights on stigma (+) and knowledge (−). How would you describe a group with high scores on it?</summary><div>A group with relatively high stigma and low knowledge.</div></details>
 
-::: {.qwrong}
-**What could go wrong?** **The kitchen-sink MANOVA.** Throwing in every outcome you measured makes MANOVA weaker, not stronger. Pick outcomes that belong together for a reason.
-:::
-
 ## Summary
 
 - **MANOVA** tests group differences on **several related outcomes** together, controlling false alarms and using how the outcomes co-vary.
@@ -309,6 +305,90 @@ ggplot(ldp, aes(LD1, fill = grp)) + geom_density(alpha = 0.4) + labs(x = "Discri
 - Assumptions: independence, multivariate normality and **homogeneous covariance matrices** (Box's M).
 - Follow up with corrected univariate ANOVAs or, better, **discriminant analysis**, which finds the combination of outcomes that separates the groups.
 - Our data: the groups differed along one dimension, mainly stigma and knowledge, separating CRMHL from control students.
+
+## Page 6: Step by step: checks, test, next steps
+
+:::: {.qpage}
+::: {.qstep}
+Here's the whole routine for this test, in the order you'd do it with your own data. The order matters: **the assumption checks come before the test**, because they decide which test you run. Each check names the variable it's about, the R code to check it, what "passing" looks like, and what to do if it fails.
+:::
+
+::: {.qstep}
+### MANOVA
+
+**When to use it.** **Several related numeric outcomes** compared across groups at once.
+
+**Step 1. Name your variables.**
+
+- **stigma_post, mhl_post, help_intent**: three numeric outcomes
+- `condition`: groups
+
+**Step 2. Check the assumptions, one at a time.**
+
+*Check 1.* **Outcomes are related, but not nearly identical.**
+
+```{r, eval=FALSE}
+md <- na.omit(survey[, c("condition", "stigma_post", "mhl_post", "help_intent")])
+cor(md[, -1])
+```
+
+**Passes if:** Correlations moderate (roughly .2 to .7).
+
+**If it fails:** Near zero: run separate ANOVAs. Above about .9: the outcomes measure the same thing, so combine them.
+
+*Check 2.* **More students than outcomes in every group.**
+
+```{r, eval=FALSE}
+table(md$condition)
+```
+
+**Passes if:** Every group has far more students than outcomes (here, more than 3).
+
+**If it fails:** Too few students: the test can't run or has little power.
+
+*Check 3.* **Multivariate normality and no multivariate outliers.**
+
+```{r, eval=FALSE}
+d2 <- mahalanobis(md[, -1], colMeans(md[, -1]), cov(md[, -1]))
+sum(d2 > qchisq(0.999, df = 3))
+```
+
+**Passes if:** Few or no students beyond the cutoff.
+
+**If it fails:** Check those students for errors; report with and without them.
+
+*Check 4.* **Equal covariance matrices across groups** (Box's M test).
+
+```{r, eval=FALSE}
+heplots::boxM(md[, -1], md$condition)   # needs the heplots package
+```
+
+**Passes if:** Box's M p > .001 (it's very sensitive, so use a strict cutoff).
+
+**If it fails:** Use **Pillai's trace** (R's default), which is the most robust.
+
+**Step 3. Run the test.**
+
+```{r, eval=FALSE}
+mv <- manova(cbind(stigma_post, mhl_post, help_intent) ~ condition, data = md)
+summary(mv, test = "Pillai")
+```
+
+**Step 4. What to do next.**
+
+- Read **Pillai's trace**, its **F** and the **p-value**.
+- If significant, look at each outcome: `summary.aov(mv)` (with a Bonferroni or Holm correction), or use discriminant analysis to see which combination separates the groups: `MASS::lda(condition ~ stigma_post + mhl_post + help_intent, data = md)`.
+
+**Step 5. Write it up** (replace the x's with your numbers):
+
+> Condition affected the outcomes together, Pillai's trace = .xx, *F*(3, xxx) = xx.xx, *p* < .001. Follow-up ANOVAs showed …
+:::
+
+::::
+
+::: {.qwrong}
+**What could go wrong?** **The kitchen-sink MANOVA.** Throwing in every outcome you measured makes MANOVA weaker, not stronger. Pick outcomes that belong together for a reason.
+:::
 
 ::: {.qnext}
 **Next chapter:** Chapter 22 shows how to find the hidden factors behind a set of questions, and check reliability.

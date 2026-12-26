@@ -1020,6 +1020,115 @@ $$\omega^2 = \frac{SS_{\text{between}} - df_{\text{between}} \times MS_{\text{wi
 
 <details class="check"><summary>Why is ω² usually a little smaller than η²?</summary><div>Because η² describes the sample and overestimates the population effect; ω² corrects for that bias.</div></details>
 
+## Page 15: Step by step: checks, test, next steps
+
+:::: {.qpage}
+::: {.qstep}
+Here's the whole routine for this test, in the order you'd do it with your own data. The order matters: **the assumption checks come before the test**, because they decide which test you run. Each check names the variable it's about, the R code to check it, what "passing" looks like, and what to do if it fails.
+:::
+
+::: {.qstep}
+### One-way ANOVA
+
+**When to use it.** A **numeric** outcome compared across **three or more separate groups**.
+
+**Step 1. Name your variables.**
+
+- `help_intent`: numeric outcome (1 to 7)
+- `group`: four separate groups (condition × first-generation status)
+
+**Step 2. Check the assumptions, one at a time.**
+
+*Check 1.* **The outcome is numeric and the groups are separate students.**
+
+
+
+```{.r}
+table(survey$group)
+```
+
+
+
+**Passes if:** Three or more groups, each student in one.
+
+**If it fails:** The same students in every condition? Use repeated-measures ANOVA (Chapter 18).
+
+*Check 2.* **Roughly normal within each group, or large groups** (`help_intent` in each group).
+
+
+
+```{.r}
+car::qqPlot(help_intent ~ group, data = survey)
+```
+
+
+
+**Passes if:** Points near the line in each group. With 30+ per group, mild skew is fine.
+
+**If it fails:** Small groups and strong skew? Use the Kruskal–Wallis test: `kruskal.test(help_intent ~ group, data = survey)` (Chapter 20).
+
+*Check 3.* **Similar spread in every group** (homogeneity of variance).
+
+
+
+```{.r}
+tapply(survey$help_intent, survey$group, sd, na.rm = TRUE)
+car::leveneTest(help_intent ~ group, data = survey)
+```
+
+
+
+**Passes if:** The largest SD is no more than about twice the smallest, and Levene's p > .05 (though with big samples, judge the SDs, not just p).
+
+**If it fails:** Use Welch's ANOVA: `oneway.test(help_intent ~ group, data = survey)`, and the Games–Howell post hoc test.
+
+*Check 4.* **No extreme outliers** in any group.
+
+
+
+```{.r}
+boxplot(help_intent ~ group, data = survey)
+```
+
+
+
+**Passes if:** No wild points.
+
+**If it fails:** Check for typos; report with and without them.
+
+*Check 5.* **Independent students.**
+
+How to check: Check the design.
+
+**Passes if:** Each student in one group.
+
+**If it fails:** Clustered in schools: multilevel model (Chapter 27).
+
+**Step 3. Run the test.**
+
+
+
+```{.r}
+fit <- aov(help_intent ~ group, data = survey)
+summary(fit)
+```
+
+
+
+**Step 4. What to do next.**
+
+- Read **F**, both **df** and the **p-value**. A significant F says *some* groups differ, not which ones.
+- If significant, run a **post hoc test** to find which pairs differ: `TukeyHSD(fit)`.
+- Add an effect size: `effectsize::eta_squared(fit)`.
+- Not significant? Report it and stop: no post hoc tests.
+
+**Step 5. Write it up** (replace the x's with your numbers):
+
+> Willingness to seek help differed across the four groups, *F*(3, xxx) = xx.xx, *p* < .001, η² = .xx. Tukey tests showed …
+:::
+
+::::
+
 ::: {.qwrong}
 **What could go wrong?** **Testing every pair with no correction.** With 4 groups there are 6 pairs, and six uncorrected tests give about a 1-in-4 chance of a false alarm. That's not science; that's a lottery. Use contrasts or a post hoc test.
 :::
