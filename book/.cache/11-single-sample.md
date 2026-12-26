@@ -1,27 +1,9 @@
 
-Do our students sleep enough? Do more of them seek help than the district's usual 25%? Both questions compare **one sample** with a **fixed number** from outside the data. This chapter covers the tests and intervals for that: the one-sample t-test for a mean and the one-proportion test for a percentage.
+
+Chapter 9 showed the logic of testing a hypothesis about a population, but it cheated a little: it treated the sample's standard deviation as if it were the population's. This chapter fixes that, using the **t distribution**, and then does the same kind of test for **proportions** (percentages of "yes" answers). It's called **single-sample inference** because each test uses one sample to learn about one population value. Chapter 12 compares two samples.
 
 ::: {.qnote}
-**The whole chapter in one breath:** compare your sample's mean (or percentage) with a benchmark by dividing the gap by its standard error. Use the **t distribution** for means (because the spread is estimated from the sample) and report the gap with its **confidence interval**.
-:::
-
-::: {.qprev}
-Chapter 10 checked the assumptions tests need. Chapter 11 runs the simplest tests: one sample against a fixed number.
-:::
-
-::: {.qkey}
-| Word or symbol | In plain words |
-|---|---|
-| benchmark (μ~0~ or *p*~0~) | the fixed number you compare with, from outside your data. |
-| one-sample t-test | tests whether a mean differs from a benchmark. |
-| one-proportion test | tests whether a percentage differs from a benchmark. |
-| t distribution | a bell curve with fatter tails, used when the SD is estimated from the sample. |
-| p̂ ("p-hat") | the proportion in your sample. |
-| margin of error | half the width of a confidence interval. |
-:::
-
-::: {.qproblem}
-**How do our students compare with outside benchmarks?** We'll test their sleep against the recommended 9 hours and their help-seeking against the district's 25%.
+**The whole chapter in one breath:** when we estimate the population SD from a sample, our test statistic follows a **t distribution** instead of the normal curve. The t distribution has fatter tails, especially for small samples, so results have to be a bit more extreme to count. The **one-sample t-test** compares a sample mean with a fixed number. For proportions, the **binomial test** and the **large-sample z-test** compare a sample's share of "yes" answers with a fixed share.
 :::
 
 ::: {.qstudy}
@@ -129,185 +111,289 @@ You can pick the test. Next: why all three are *t*-tests rather than z-tests. (S
 
 ## Page 2: Idea · Why a t-test? Because we only have a sample
 
-::: {.qwords}
-**New words on this page**
-
-- **Paired t-test:** Compares two means from the same people (like before and after).
-:::
-
-
-
 :::: {.qpage}
 ::: {.qstep}
-Every test in this chapter starts from the same honest admission: **we didn't measure everyone.** Our 600 students are a **sample**. The question we really care about is about the **population**: all middle-school students like them. A test uses the sample to make an educated guess about that population, and the t-test is the tool for doing that with averages.
+Every test in the rest of the book follows the same four steps from Chapter 9. The details change; the logic doesn't.
 
-Here's why it's a *t*-test rather than a *z*-test. Every test of an average is built the same way, as **signal ÷ noise**:
+**Testing a hypothesis:**
 
-$$\text{test value} = \frac{\text{difference we found}}{\text{standard error}}$$
+1. State the null hypothesis (H₀) and the alternative (H~A~), and choose an α level (usually .05).
+2. Get a random (or at least representative) sample from the population.
+3. Use the sampling distribution of your statistic to find how likely your sample result would be if H₀ were true (the p-value).
+4. If that probability is less than α, reject H₀. Otherwise, don't reject it.
 
-The **standard error** (the noise) depends on how spread out students are, measured by the **standard deviation (SD)**. And that's the catch. To use a z-test, you need the **population SD**, written σ ("sigma"): the true spread for *every* student in the population. We never know σ. All we have is the SD of the students we measured, written *s*, which is an **estimate** of σ.
-:::
+**Estimating a population value with a confidence interval:**
 
-::: {.qstep}
-**Using an estimate adds a second layer of luck.** Our sample's average might be a little off by chance, and so might our sample's SD. If *s* happens to come out too small, the standard error looks too small, and the test value looks bigger and more impressive than it should. The **t distribution** is the normal curve's more cautious cousin: it has slightly **fatter tails**, so you need a bit more evidence before calling a result "real." That extra caution is exactly the price of estimating the spread instead of knowing it.
-
-Think of it like measuring a room. A z-test is like measuring with a certified steel ruler: you trust every mark. A t-test is like measuring with a ruler you made yourself out of cardboard. It's probably close, but you leave a little extra margin in case your marks are slightly off. The more carefully made your ruler (the more students you measured), the less margin you need.
-
-**How much extra caution?** It depends on the **degrees of freedom (df)**, which for one group is the number of students minus 1. The table shows the cutoff a test value has to pass to reach p < .05 (two-sided). The z-test's cutoff is always 1.96.
-
-| Students measured (*n*) | Degrees of freedom (*n* − 1) | t-test cutoff | z-test cutoff |
-|---|---|---|---|
-| 6 | 5 | 2.57 | 1.96 |
-| 11 | 10 | 2.23 | 1.96 |
-| 31 | 30 | 2.04 | 1.96 |
-| 101 | 100 | 1.98 | 1.96 |
-| 600 | 599 | 1.96 | 1.96 |
-
-With 6 students, the t-test demands a test value above 2.57, a much higher bar than 1.96. With our 600 students, the two cutoffs are practically the same (1.964 vs 1.960), because an SD estimated from 600 people is very close to the truth. So the t-test is never *wrong* for averages: with small samples it protects you, and with big samples it costs you nothing.
+1. Get a random or representative sample, and choose a confidence level (like 90% or 95%).
+2. Compute the statistic that estimates the population value (like the sample mean).
+3. Use the sampling distribution of that statistic to build the interval around it.
 :::
 
 ::: {.qnote}
-**Remember: which test, when?**
-
-- **The average of one group, compared with a number** (sleep vs 9 hours): **one-sample t-test.** We estimate the SD from our sample.
-- **The same students measured twice** (knowledge before vs after): **paired t-test.** We estimate the SD of the changes from our sample.
-- **Two separate groups** (CRMHL vs control): **independent (Welch) t-test**, in Chapter 12. We estimate each group's SD from our sample.
-- **A percentage** (the share who sought help): **z-test for a proportion**, later in this chapter. A percentage's spread comes straight from the percentage itself, so nothing extra is estimated, and z is the right tool.
-- **An average when the population SD is truly known** (rare, such as a test designed to have SD = 15 in the population): a z-test. In real research you'll almost never be in this situation, which is why R's `t.test()` is the everyday tool and base R doesn't even include a z-test function for averages.
-
-:::
-
-::: {.qstep}
-**In our data.** Our students' sleep has a sample SD of *s* = 1.19 hours. That number is our best guess at σ, the spread for all students. Because it's a guess, every average we test in this chapter gets a t-test, and R's output will always say `t =` and `df =`.
-:::
-
-::: {.qnext}
-Next: the simplest t-test, one group vs a fixed number.
+**Analogy:** these steps are like a recipe you'll cook over and over with different ingredients. Once you know the recipe, each new test is just a new ingredient.
 :::
 ::::
-
-<details class="check"><summary>Why do we usually use a t-test instead of a z-test to test an average?</summary><div>Because we only have a sample, so the population's standard deviation (σ) is unknown. We estimate it with the sample's SD (s), and the t distribution adds a little extra caution for that guess. With large samples, t and z give almost the same answer.</div></details>
 
 ## Page 3: Step 3 · One group vs a fixed number
 
 :::: {.qpage}
 ::: {.qstep}
-Experts recommend about **9 hours** of sleep for teenagers. Our students average **7.91 hours**.
+The Central Limit Theorem says the standard error of the mean is σ/√n, where σ is the **population** SD. But we almost never know σ. (If we knew everything about the population, we wouldn't need a sample!) So we estimate it from the sample with ŝ ("s-hat"), the sample SD that divides by n − 1, which is what R's `sd()` gives. That gives the **estimated standard error of the mean**:
 
+$$s_{\bar{X}} = \frac{\hat{s}}{\sqrt{n}}$$
 
-
-![Our students' sleep compared with a benchmark.](figures/ch11-o12_p2-1.png)
-
-
-:::
-
-::: {.qwhy}
-**Why a one-sample t-test here?**
-
-- ✔ **One group** of students.
-- ✔ Compared with a **fixed number** (9 hours) that comes from outside the data.
-
+The new symbol s~X̄~ replaces σ~X̄~ as a reminder that it's an **estimate**.
 :::
 
 ::: {.qstep}
-Signal: −1.09 hours. Noise: the standard error of the mean. R gives t(599) = −22.4, p-value below .001. Our students sleep clearly **less** than 9 hours, about 1.1 hours short. (The minus sign means "below 9.") Be careful, though: this describes students in general, not a program effect.
+**Why that matters.** Compare the two versions of the test statistic:
 
-:::
+- With the true standard error: (X̄ − μ) ÷ σ~X̄~. The bottom is a fixed number, the same for every sample, so this follows the normal curve.
+- With the estimated standard error: (X̄ − μ) ÷ s~X̄~. Now the bottom **changes from sample to sample**, because each sample gives a slightly different SD.
 
-::: {.qformula}
-$$t = \frac{\bar{x} - \mu_0}{s / \sqrt{n}}$$
+Sometimes the estimate is too small, which makes the result look bigger than it should; sometimes it's too big. All that extra wobble piles up more values in the middle **and** in the tails. The result follows a different curve: the **t distribution**. It was worked out by William Gosset, a chemist at the Guinness brewery in Dublin, who published under the pen name "Student," so it's often called **Student's t**.
 
-$$df = n - 1$$
 
-| Symbol | Means | Here |
-|---|---|---|
-| $\bar{x}$ | your sample's mean | 7.91 hours |
-| $\mu_0$ | "mu-zero": the fixed number you compare with | 9 hours |
-| $s$ | the sample's standard deviation | 1.19 |
-| $n$ | sample size | 600 |
-| $s/\sqrt{n}$ | the standard error of the mean | 0.048 |
 
-**Does R calculate this for you?** Yes: `t.test(survey$sleep_hrs, mu = 9)` does the whole calculation and prints `t =`, `df =` and the p-value.
-:::
+![The normal curve compared with two t distributions. Small samples (n = 5) give a t curve with a lower peak and fatter tails; with n = 10 it's already closer to normal.](figures/ch11-c11_t-1.png)
 
-::: {.qread}
-[One Sample t-test: t = −22.45, df = 599, p-value = 1.9e-81, 95% CI 7.82 to 8.01, mean of x = 7.91]{.rsays}
 
-| R says | In plain English |
-|---|---|
-| mean of x = 7.91 | Our students average 7.91 hours of sleep. |
-| t = −22.45 | **t (the t-test value):** That's 22 standard errors **below** 9 (minus = below). |
-| p-value | **p-value:** If students really averaged 9 hours, a sample this low would essentially never happen. |
-| 95% CI | **95% CI (confidence interval):** The true average is believably 7.82 to 8.01 hours: well short of 9. |
 
-**In APA 7:**
-
-> Students slept less than the recommended 9 hours (*M* = 7.91, *SD* = 1.19), *t*(599) = −22.45, *p* < .001, 95% CI [7.82, 8.01].
+The t distribution is centered on 0 like the normal curve, but it's a bit "pointier" with more area out in the tails (statisticians call that **leptokurtic**). The smaller the sample, the fatter the tails. As samples get bigger, the sample SD gets more stable, and the t curve gets closer to normal; by about n = 25 the two are almost the same.
 :::
 
 ::: {.qnote}
-**Why t and not z?** A z-test assumes you **know** the population's spread, which almost never happens. You estimate it from your sample, and the t distribution adds a little extra width for that guesswork, at **any** sample size.
-:::
-
-
-
-::: {.qback}
-First, a baseline fact about our students: they sleep less than the recommended 9 hours.
-:::
-
-::: {.qnext}
-That's the idea. Next: the one-sample t-test, step by step, with eight students you could work out on paper.
+**Analogy:** measuring with a ruler you made yourself, instead of an official one. Your ruler is probably close, but it might be a little off, so you allow extra room for error. The t distribution's fatter tails are that extra room.
 :::
 ::::
 
-<details class="check"><summary>A one-sample t-test gives t (the t-test value) = −22.4. What does the minus sign mean?</summary><div>The sample mean is below the fixed number you compared it with.</div></details>
+<details class="check"><summary>Why does the t distribution have fatter tails than the normal curve?</summary><div>Because the standard error is estimated from the sample, and that estimate is sometimes too small, which pushes some results farther out into the tails.</div></details>
 
 ## Page 4: Idea · The one-sample t-test by hand
 
-
-
 :::: {.qpage}
 ::: {.qstep}
-**When to use it.** When you've measured **one group** on a **numeric variable** and want to know whether the group's average differs from a **known or claimed number** (a benchmark), you use the one-sample t-test. For example, sleep experts recommend about 9 hours a night for teenagers. Do our students' sleep averages fall short?
+The exact shape of a t distribution depends on its **degrees of freedom (df)**: the number of values in the sample that are **free to vary** when estimating something.
 
-**What's being tested.** The **null hypothesis** says the population average equals the benchmark: in symbols, H~0~: μ = μ~0~, where μ ("mu") is the true average for all students and μ~0~ is the benchmark (here, 9 hours). The **alternative hypothesis** says it doesn't: μ ≠ 9 (or, if you only care about one direction, μ < 9).
-
-**The formula:**
-
-$$t = \frac{\bar{x} - \mu_0}{s / \sqrt{n}}$$
-
-where $\bar{x}$ is your sample's average, μ~0~ is the benchmark, *s* is the sample's standard deviation and *n* is the number of people. The bottom, *s* ÷ √*n*, is the **standard error**: how much the average would wobble from sample to sample.
-:::
-
-::: {.qstep}
-**How to calculate it, step by step:**
-
-1. **Calculate the sample average**, x̄, by adding up the scores and dividing by *n*.
-2. **Find x̄ − μ~0~**, the gap between your average and the benchmark.
-3. **Calculate the standard error**, *s* ÷ √*n*.
-4. **Divide step 2 by step 3.** That's the **t-test value**: how many standard errors your average sits from the benchmark.
-5. **Look up the p-value** for that t-test value, with *n* − 1 degrees of freedom (R does this for you).
-:::
-
-::: {.qstep}
-**A worked example.** Eight students report their hours of sleep: 7.5, 8, 6.5, 7, 9, 6, 7.5, 8.
-
-1. **Average:** x̄ = 59.50 ÷ 8 = **7.438** hours.
-2. **Gap:** 7.438 − 9 = **−1.562** hours.
-3. **Standard error:** the standard deviation is *s* = 0.943, so SE = 0.943 ÷ √8 = **0.333**.
-4. **t-test value:** −1.562 ÷ 0.333 = **−4.69**.
-5. **Look up the p-value:** with 7 degrees of freedom, p-value = .002.
-
-**What it means:** these students average about 1.6 hours less than the recommended 9, and a gap that big would be very unlikely if the true average really were 9.
-:::
-
-::: {.qstep}
-**Does R calculate this for you? Yes.** In real work you skip all the steps above: one line of R does every one of them. We worked through them by hand once so you know what R is doing. Here is that line, and it gives the same answer. `mu = 9` sets the benchmark.
+Take 5 students' sleep hours. To estimate the mean, all 5 values contribute freely, so the mean is based on 5 independent pieces of information. Now estimate the SD. First we find each student's distance from the sample mean:
 
 
 
 ```{.r}
-t.test(c(7.5, 8, 6.5, 7, 9, 6, 7.5, 8), mu = 9)
+sl5 <- survey$sleep_hrs[c(1, 2, 3, 4, 5)]      # 5 students' sleep
+sl5
+```
+
+
+
+```{.output}
+[1]  6.4  8.5 10.0  8.9  9.2
+```
+
+
+
+```{.r}
+dev <- sl5 - mean(sl5)                          # each student's distance from the mean
+round(dev, 2)
+```
+
+
+
+```{.output}
+[1] -2.2 -0.1  1.4  0.3  0.6
+```
+
+
+
+```{.r}
+sum(dev)                                        # the distances always add up to 0
+```
+
+
+
+```{.output}
+[1] 1.776357e-15
+```
+
+
+
+The distances from the mean **always add up to 0**. So once you know any 4 of them, the fifth is fixed: it has to be whatever makes the total 0. Only 4 are free to vary. The SD is based on n − 1 = **4 degrees of freedom**.
+:::
+
+::: {.qstep}
+For a one-sample t-test, **df = n − 1**. In other tests, df can be n − 2, n − 3 and so on, depending on how many things are estimated from the data along the way. The rule of thumb: df = the sample size minus the number of things you had to estimate first.
+:::
+
+::: {.qnote}
+**Analogy:** five friends split a $50 bill. Once four have said what they're paying, the fifth has no choice; their share is whatever's left. Four friends were "free to choose."
+:::
+::::
+
+<details class="check"><summary>A sample has 20 students. What are the degrees of freedom for a one-sample t-test?</summary><div>20 − 1 = 19.</div></details>
+
+## Page 5: Step 4 · Reading the interval: the t distribution
+
+:::: {.qpage}
+::: {.qstep}
+::: {.qstudy}
+**Living up to the claim?**
+
+The CRMHL program's developers claim that students who complete it score, on average, **at least 5.0** on willingness to seek help (a 1-to-7 scale). This claim is made up for the example. A counselor at CRMHL school S12 doubts it. She takes the first 14 students from her school who answered the survey:
+
+4, 3, 5, 6, 5, 7, 3, 4, 5, 4, 4, 5, 2, 4
+
+Mean X̄ = 4.36, SD ŝ = 1.28, n = 14.
+:::
+:::
+
+::: {.qstep}
+**Assumptions.** The t-test needs:
+
+1. **Numerical data:** willingness is a number. ✓
+2. **A random sample** from the population. These 14 students aren't a random sample of all CRMHL students, so the results apply most clearly to this school.
+3. **A roughly normal population.** With small samples, it helps if the scores aren't heavily lopsided. One-peaked, not-too-skewed data are usually fine.
+
+**Step 1: hypotheses.** The counselor only wants to know whether students score **below** the claim, so she uses directional hypotheses, with α = .05:
+
+- **H₀:** μ ≥ 5.0
+- **H~A~:** μ < 5.0
+
+:::
+
+::: {.qstep}
+**Steps 2–3: the test statistic.** First the estimated standard error:
+
+$$s_{\bar{X}} = \frac{\hat{s}}{\sqrt{n}} = \frac{1.28}{\sqrt{14}} = 0.341$$
+
+Then the t-test value, written t~X̄~ because it tests a sample mean:
+
+$$t_{\bar{X}} = \frac{\bar{X} - \mu_{H_0}}{s_{\bar{X}}} = \frac{4.36 - 5.00}{0.341} = −1.88$$
+:::
+
+::: {.qstep}
+**Step 4: compare with the critical value.** Now we need the cut-off from a t distribution with df = 14 − 1 = 13. Older books use a printed table; R uses `qt()` ("quantile of t"):
+
+
+
+```{.r}
+qt(0.05, df = 13)       # one-tailed cut-off: the lowest 5% of the t distribution
+```
+
+
+
+```{.output}
+[1] -1.770933
+```
+
+
+
+```{.r}
+qt(0.975, df = 13)      # two-tailed cut-off: 2.5% in each tail
+```
+
+
+
+```{.output}
+[1] 2.160369
+```
+
+
+
+The one-tailed cut-off is **−1.77**. That's farther out than the normal curve's −1.65, because the t distribution's fatter tails mean you have to go farther to reach the most extreme 5%. Our t = −1.88 goes past −1.77 (Figure 11.2), so the counselor **rejects H₀**: students at her school seem to score below the claimed 5.0.
+
+
+
+![The t distribution with df = 13. The shaded area is the lowest 5% (the area of rejection); the orange line is the counselor's t-test value.](figures/ch11-c11_rej-1.png)
+
+
+
+Notice that with a **two-tailed** test, the cut-off would be ±2.16, and −1.88 wouldn't reach it. The choice of hypotheses, made **before** looking at the data, decided the outcome.
+:::
+
+::: {.qnote}
+**Analogy:** the critical value is a finish line. With a small sample (a less reliable ruler), the finish line moves a little farther away, so your result has to run farther to cross it.
+:::
+::::
+
+<details class="check"><summary>For a one-tailed t-test with df = 13 and α = .05, what t-test value do you need to pass?</summary><div>−1.77 (in the predicted direction).</div></details>
+
+## Page 6: Step 4 · Intervals for percentages, and sample size
+
+:::: {.qpage}
+::: {.qstep}
+Having rejected the claim, the counselor wants an estimate of her school's actual average. The sample mean, 4.36, is the point estimate. For a 90% confidence interval, Chapter 9 used X̄ ± 1.65 × σ~X̄~. Now that the standard error is estimated, we swap in the t distribution's cut-off (for df = 13, two-tailed, 90%) instead of 1.65:
+
+$$CI = \bar{X} \pm t \times s_{\bar{X}}$$
+
+
+
+```{.r}
+qt(0.95, df = 13)       # t cut-off for a 90% interval (5% in each tail)
+```
+
+
+
+```{.output}
+[1] 1.770933
+```
+
+
+
+90% CI = 4.36 ± 1.77 × 0.341 = 4.36 ± 0.60 = **3.75 to 4.96**
+
+We can be 90% confident that the interval from 3.75 to 4.96 includes her school's true average. The interval doesn't include 5.0, which matches rejecting H₀ with the one-tailed test at α = .05.
+:::
+
+::: {.qnote}
+**Analogy:** the same fishing net as before, but cast a little wider because we're less sure of the water (we had to estimate the SD).
+:::
+::::
+
+::: {.qtip}
+**Tip:** `t.test(x, mu = 9)` tests whether the average of x differs from 9. Change `mu` to whatever benchmark you care about.
+:::
+
+## Page 7: Step 3 · One percentage vs a benchmark
+
+:::: {.qpage}
+::: {.qstep}
+R does all of this in one line with `t.test()`. Here's a second school: 8 students from CRMHL school S10, tested against the same claim.
+
+
+
+```{.r}
+s10 <- head(survey$help_intent[survey$school_id == "S10" & !is.na(survey$help_intent)], 8)   # 8 students at school S10
+s10
+```
+
+
+
+```{.output}
+[1] 3 5 4 7 1 5 5 4
+```
+
+
+
+```{.r}
+mean(s10); sd(s10)
+```
+
+
+
+```{.output}
+[1] 4.25
+```
+
+
+
+```{.output}
+[1] 1.752549
+```
+
+
+
+```{.r}
+t.test(s10, mu = 5, alternative = "less")    # H0: mu >= 5, HA: mu < 5
 ```
 
 
@@ -316,70 +402,150 @@ t.test(c(7.5, 8, 6.5, 7, 9, 6, 7.5, 8), mu = 9)
 
 	One Sample t-test
 
-data:  c(7.5, 8, 6.5, 7, 9, 6, 7.5, 8)
-t = -4.6888, df = 7, p-value = 0.002238
-alternative hypothesis: true mean is not equal to 9
+data:  s10
+t = -1.2104, df = 7, p-value = 0.1327
+alternative hypothesis: true mean is less than 5
 95 percent confidence interval:
- 6.649512 8.225488
+     -Inf 5.423918
 sample estimates:
 mean of x 
-   7.4375 
+     4.25 
 ```
 
 
+
+- `mu = 5` is the value in H₀.
+- `alternative = "less"` makes it a one-tailed test in the "below" direction. Use `"greater"` for above, or leave it out for two-tailed.
+- For a 90% interval, add `conf.level = 0.90`. (With a one-tailed test, R reports a one-sided interval, which is why one end shows `-Inf`; leave out `alternative` to get the usual two-sided one.)
+
+This time t = −1.21 and p = .133, above .05, so we **don't reject H₀**. School S10's average of 4.25 is below 5.0, but with only 8 students, a gap like that could easily be chance. Not rejecting H₀ doesn't prove the claim is true; it means this small sample can't tell.
 :::
-::: {.qnext}
-You can test an average against a benchmark. Next: what makes a confidence interval narrower, and why small samples use the t distribution.
+
+::: {.qnote}
+**Analogy:** a blurry photo of a far-off sign. You can't make out what it says, but that doesn't mean the sign is blank. A bigger sample is a sharper camera.
 :::
 ::::
 
-<details class="check"><summary>A one-sample t-test gives t = 0.4. In plain words, what does that mean?</summary><div>The sample average is only 0.4 standard errors from the benchmark: well within what luck alone usually produces, so there's no real evidence of a difference.</div></details>
-
-::: {.qtip}
-**Tip:** `t.test(x, mu = 9)` tests whether the average of x differs from 9. Change `mu` to whatever benchmark you care about.
-:::
-
-## Page 5: Step 4 · Reading the interval: the t distribution
-
-
-
+## Page 8: Idea · The one-proportion z-test by hand
 
 :::: {.qpage}
 ::: {.qstep}
-An interval gets **narrower** (more precise) with:
+Some questions are about **percentages**, not averages: what share of students sought help? When a variable has just two values (yes/no), the **sample proportion** is
 
-- **more data** (the standard error shrinks);
-- **less spread** in the data;
-- **less confidence** (a 90% interval is narrower than a 95% one, but misses more often).
+$$P = \frac{\text{number in the category}}{\text{total number of cases}}$$
 
+The share in the other category is Q = 1 − P. In the population, the matching values are written with small letters, p and q. (Don't mix up this p, the population proportion, with a p-value!)
 :::
 
 ::: {.qstep}
-We have to estimate the SD from the sample too, which adds a little extra uncertainty. So instead of the normal curve we use the **t distribution**, which has heavier tails for small samples. The multiplier is about **2.78** with 5 students, **2.05** with 30, and **1.96** with 1,000. This helps because small samples get the wider intervals they deserve; with big samples, it hardly matters.
+::: {.qstudy}
+**More students reaching out?**
 
-
-
-![The t distribution has fatter tails than the normal curve when samples are small.](figures/ch11-o09_p6-1.png)
-
-
-
+Suppose a national survey found that **25%** of middle-school students sought help for a mental health concern in a year (a made-up figure for this example). Do CRMHL students differ? We take a random sample of 60 CRMHL students: **24** of them sought help, so P = 24/60 = **.400**.
 :::
 
+- **H₀:** p = .25
+- **H~A~:** p ≠ .25 (two-tailed, because a difference either way would interest us)
+- α = .05
+
+The **binomial test** (Chapter 8's binomial theorem) computes the exact probability of results like ours if p really were .25. It assumes the students' answers are independent of each other.
 
 
 
-::: {.qback}
-With 600 students, *t* (the t-test multiplier) is almost exactly 1.96; with a sample of 5 we'd need a much wider interval.
+```{.r}
+binom.test(24, n = 60, p = 0.25, conf.level = 0.90)   # 24 "yes" out of 60, tested against .25
+```
+
+
+
+```{.output}
+
+	Exact binomial test
+
+data:  24 and 60
+number of successes = 24, number of trials = 60,
+p-value = 0.01064
+alternative hypothesis: true probability of success is not equal to 0.25
+90 percent confidence interval:
+ 0.2933249 0.5143509
+sample estimates:
+probability of success 
+                   0.4 
+```
+
+
+
+p = .011, below .05, so we **reject H₀**: CRMHL students seem to seek help more often than the 25% benchmark. The 90% interval for their true proportion runs from .293 to .514.
 :::
 
-::: {.qnext}
-Means are covered. Next: intervals for percentages, and how many people you need.
+::: {.qnote}
+**Analogy:** if a coin that should land heads 25% of the time lands heads 24 times in 60 flips (40%), you'd start to suspect the coin. The binomial test says exactly how suspicious to be.
 :::
 ::::
 
-<details class="check"><summary>Why is the t multiplier bigger for small samples?</summary><div>With few data, the SD estimate itself is shaky, so the interval needs extra width.</div></details>
+## Page 9: Your project: a real question, start to finish
 
-## Page 6: Step 4 · Intervals for percentages, and sample size
+:::: {.qpage}
+::: {.qstep}
+With a big enough sample, the sampling distribution of P is close to a normal curve, so we can use a z-test. The big advantage: you only need the sample proportion and n, not the raw data. "Big enough" means both n × p and n × q are above 5. Here 60 × .25 = 15 and 60 × .75 = 45. ✓
+
+If H₀ is true, the sampling distribution of P has mean p and standard deviation
+
+$$\sigma_P = \sqrt{\frac{p \times q}{n}} = \sqrt{\frac{.25 \times .75}{60}} = .056$$
+
+and the test statistic is
+
+$$z_P = \frac{P - p}{\sigma_P} = \frac{.400 - .25}{.056} = 2.68$$
+
+z = 2.68 is beyond ±1.96, so we **reject H₀**, the same decision as the binomial test.
+:::
+
+::: {.qstep}
+**A confidence interval for p.** Having rejected p = .25, we can't use .25 to build the interval. Instead we estimate the standard error from the sample, using P and Q:
+
+$$s_P = \sqrt{\frac{P \times Q}{n}} = \sqrt{\frac{.400 \times .600}{60}} = .063$$
+
+90% CI = P ± 1.65 × s~P~ = .400 ± 1.65 × .063 = **.296 to .504**
+
+Check that n × P and n × Q are both above 5 (24 and 36). ✓ The interval is close to the binomial test's.
+
+
+
+```{.r}
+prop.test(24, n = 60, p = 0.25, correct = FALSE, conf.level = 0.90)   # the z-test (R reports χ², which is z squared)
+```
+
+
+
+```{.output}
+
+	1-sample proportions test without continuity
+	correction
+
+data:  24 out of 60, null probability 0.25
+X-squared = 7.2, df = 1, p-value = 0.00729
+alternative hypothesis: true p is not equal to 0.25
+90 percent confidence interval:
+ 0.3024626 0.5061668
+sample estimates:
+  p 
+0.4 
+```
+
+
+
+R's `prop.test()` reports `X-squared`, which is just z²: 2.68² = 7.20.
+:::
+
+::: {.qnote}
+**Analogy:** the binomial test counts every possible outcome exactly, like counting every grain of sand. The large-sample test approximates with a smooth curve, like estimating the sand by the bucketful. With enough sand, the bucket estimate is plenty accurate.
+:::
+::::
+
+## Page 10: Intervals for proportions, and sample size
+
+
+
 
 :::: {.qpage}
 ::: {.qstep}
@@ -457,169 +623,65 @@ We can put an interval around a percentage. Next: testing a percentage against a
 
 <details class="check"><summary>To halve a poll's margin of error, how much bigger must the sample be?</summary><div>About 4 times bigger (the square root again).</div></details>
 
-## Page 7: Step 3 · One percentage vs a benchmark
+## Page 11: Practice problems
+
+**1. Fill in the blanks.** Tap each one to check.
+
+<details class="check"><summary>a. In the four steps of hypothesis testing, the third step uses the \_\_\_\_\_ of the statistic.</summary><div>sampling distribution</div></details>
+
+<details class="check"><summary>b. The problem glossed over in Chapter 9 was that we didn't know \_\_\_\_\_.</summary><div>σ, the population standard deviation</div></details>
+
+<details class="check"><summary>c. When σ~X̄~ is estimated from ŝ and n is small, (X̄ − μ) ÷ s~X̄~ is not \_\_\_\_\_ in shape.</summary><div>normal</div></details>
+
+<details class="check"><summary>d. Compared with the normal curve, the t distribution is \_\_\_\_\_, because \_\_\_\_\_.</summary><div>leptokurtic (pointier, with fatter tails); the estimated standard error varies from sample to sample</div></details>
+
+<details class="check"><summary>e. In estimating μ from a sample, df = \_\_\_\_\_; in estimating σ, df = \_\_\_\_\_.</summary><div>n; n − 1, because the distances from the mean must add up to 0</div></details>
+
+<details class="check"><summary>f. For a two-tailed test, t = 2.06 with df = 7 and α = .05. Do you reject H₀?</summary><div>No: the critical value for df = 7 is ±2.36 (`qt(0.975, 7)`).</div></details>
+
+<details class="check"><summary>g. In a binomial test, P = \_\_\_\_\_ and Q = \_\_\_\_\_.</summary><div>the share in the category of interest; 1 − P</div></details>
+
+<details class="check"><summary>h. The main advantage of the large-sample test of a proportion is \_\_\_\_\_.</summary><div>you only need the sample proportion and n, not the raw data</div></details>
+
+**2. Sleep.** A school pamphlet claims middle-school students sleep only 7.5 hours a night (a made-up claim). Take a random sample of 16 students: `set.seed(16); x <- sample(survey$sleep_hrs, 16)`. (a) Test H₀: μ = 7.5 at α = .05 (two-tailed). (b) Give the 90% confidence interval.
+
+<details class="check"><summary>Answer</summary><div>
 
 
 
+The sample mean is 8.49 (SD 1.21). `t.test(x, mu = 7.5)` gives t(15) = 3.26, p = .005: reject H₀; these students sleep a different amount than the pamphlet says. `t.test(x, conf.level = 0.90)` gives a 90% interval of 7.96 to 9.02.
 
-:::: {.qpage}
-::: {.qstep}
-District records say about **25%** of students seek help from a counselor each year. In our sample, **179 of 564** did: **31.7%**.
+</div></details>
 
-- **The question:** is 31.7% a real increase over 25%, or just luck?
+**3. Counselor visits.** Using all students, test whether the average number of counselor visits differs from 1.0. Describe the data first. Is a t-test reasonable here?
 
+<details class="check"><summary>Answer</summary><div>
 
+Counselor visits average 1.37 (SD 2.44) and are very right-skewed. With 600 students, the Central Limit Theorem makes the sampling distribution of the mean close to normal, so the t-test is still reasonable. `t.test(survey$counselor_visits, mu = 1)` gives t = 3.68, p = .000. (For a small, skewed sample, use a rank-based test instead: Chapter 13.)
 
-![The share of students who sought help, compared with a benchmark.](figures/ch11-o11_p1-1.png)
+</div></details>
 
+**4. A proportion.** Of the 283 CRMHL students who answered, 110 sought help. A district goal is 30% (made up). (a) Write non-directional hypotheses. (b) Check n × p and n × q. (c) Run the large-sample test and give the 90% CI.
 
-
-:::
-
-::: {.qwhy}
-**Why a one-proportion test here?**
-
-- ✔ The outcome is **yes or no** (sought help), so we're working with a **percentage**.
-- ✔ We compare **one group** against a **known benchmark** (25%).
-
-**Why not a t-test?** A t-test compares averages of scores. Yes/no answers are counts, so we test the percentage.
-:::
-
-::: {.qstep}
-Think of a basketball player who usually makes **25%** of their three-pointers and this season is hitting **31.7%**. Hot streak or real improvement? Same logic as Chapter 9: signal ÷ noise. R gives you the gap is 6.7 points and the noise (standard error) is 1.8 points, so z ≈ **3.7** and the p-value is below .001. The gap is almost 4 times bigger than luck usually makes, so a jump this big would almost never happen by chance.
-
-:::
-
-::: {.qformula}
-
-$$z = \frac{\hat{p} - p_0}{SE}$$
-
-$$SE = \sqrt{\frac{p_0(1 - p_0)}{n}}$$
-
-| Symbol | Means | Here |
-|---|---|---|
-| $\hat{p}$ | "p-hat": the share in your sample | 179 ÷ 564 = 0.317 |
-| $p_0$ | the benchmark you compare with | 0.25 |
-| $n$ | sample size | 564 |
-| $SE$ | how much a sample share wobbles if the benchmark is true | 0.018 |
-| $z$ | how many SEs your share is from the benchmark | 3.70 |
-
-**Does R calculate this for you?** Yes: `prop.test(179, 564, p = 0.25, correct = FALSE)` runs this test. It reports χ², which is simply this z-test value squared, plus the p-value and a confidence interval.
-:::
-
-::: {.qread}
-[prop.test(179, 564, p = 0.25): X-squared = 13.65, df = 1, p-value = 0.000, sample estimate p = 0.317]{.rsays}
-
-| R says | In plain English |
-|---|---|
-| p = 0.317 | 31.7% of our students sought help. |
-| X-squared = 13.65 | **X-squared (the chi-square value, χ²):** This is *z*² (3.70² ≈ 13.65): the same test written another way. |
-| p-value = 0.000 | **p-value:** If the true rate were 25%, a sample this high would be very rare. |
-
-**In APA 7:**
-
-> Of the 564 students, 179 (31.7%) sought help, more than the district benchmark of 25%, χ²(1, *N* = 564) = 13.65, *p* < .001.
-:::
-
-::: {.qstep}
-**Why it helps to look:** the error bar (the 95% confidence interval) sits entirely above 25%. That's what a significant result looks like.
-:::
+<details class="check"><summary>Answer</summary><div>
 
 
 
-::: {.qback}
-Overall, 31.7% of our students sought help, more than the district's usual 25%.
-:::
+(a) H₀: p = .30; H~A~: p ≠ .30. (b) 283 × .30 = 84.9 and 283 × .70 = 198.1, both above 5. (c) P = .389, z = (.389 − .30) ÷ .027 = 3.26: reject H₀. 90% CI: .341 to .436. In R: `prop.test(kc, nc, p = 0.30, correct = FALSE, conf.level = 0.90)`.
 
-::: {.qnext}
-That's the idea for percentages. Last page: the one-proportion z-test, step by step.
-:::
-::::
-
-<details class="check"><summary>A one-proportion test compares your sample's share with what?</summary><div>A known benchmark value, like the district's usual 25%.</div></details>
-
-## Page 8: Idea · The one-proportion z-test by hand
-
-
-
-:::: {.qpage}
-::: {.qstep}
-**When to use it.** When the variable is **categorical** with two answers (sought help: yes or no) and you're studying **one group**, you use this test to check a claim about the **population proportion**: the share of everyone in the population who has that characteristic. For example, suppose a national report says **25%** of students have sought help for their mental health. Is the share in our district different?
-
-**What's being tested.** The null hypothesis is H~0~: *p* = *p*~0~, where *p* is the true proportion in the population and *p*~0~ is the claimed value. If the claim is 25%, *p*~0~ = 0.25. The alternative is one of *p* > *p*~0~, *p* < *p*~0~ or *p* ≠ *p*~0~.
-
-**The formula:**
-
-$$z = \frac{\hat{p} - p_0}{\sqrt{\dfrac{p_0(1 - p_0)}{n}}}$$
-
-where $\hat{p}$ ("p-hat") is the proportion in your sample with the characteristic, *p*~0~ is the claimed value, *n* is the sample size, and *z* is a value on the standard normal curve (Chapter 3).
-:::
-
-::: {.qstep}
-**How to calculate it, step by step:**
-
-1. **Calculate the sample proportion**, $\hat{p}$: the number of people in the sample with the characteristic, divided by *n*.
-2. **Find** $\hat{p}$ − *p*~0~, the gap between your sample and the claim.
-3. **Calculate the standard error**: √[*p*~0~ × (1 − *p*~0~) ÷ *n*].
-4. **Divide step 2 by step 3.** That's the **z-value**.
-5. **Look up the p-value** for that z-value on the normal curve.
-
-**A condition to check first:** this formula works when *n* × *p*~0~ and *n* × (1 − *p*~0~) are both at least 10. Here, 50 × 0.25 = 12.5 and 50 × 0.75 = 37.5. Good to go.
-:::
-
-::: {.qstep}
-**A worked example.** We survey 50 students; 18 say they've sought help.
-
-1. **Sample proportion:** $\hat{p}$ = 18 ÷ 50 = **0.36**.
-2. **Gap:** 0.36 − 0.25 = **0.11**.
-3. **Standard error:** √(0.25 × 0.75 ÷ 50) = **0.061**.
-4. **z-value:** 0.11 ÷ 0.061 = **1.80**.
-5. **p-value** (two-sided): **0.072**.
-
-**What it means:** 36% is higher than the claimed 25%, but with only 50 students, a gap this size could fairly easily happen by luck (p-value above .05). We can't say our district differs from the national figure.
-:::
-
-::: {.qstep}
-**Does R calculate this for you? Yes.** In real work you skip all the steps above: one line of R does every one of them. We worked through them by hand once so you know what R is doing. Here is that line, and it gives the same answer. `prop.test()` does the same test (it reports χ², which is simply z²):
-
-
-
-```{.r}
-prop.test(x = 18, n = 50, p = 0.25, correct = FALSE)
-```
-
-
-
-```{.output}
-
-	1-sample proportions test without continuity
-	correction
-
-data:  18 out of 50, null probability 0.25
-X-squared = 3.2267, df = 1, p-value = 0.07245
-alternative hypothesis: true p is not equal to 0.25
-95 percent confidence interval:
- 0.2413875 0.4985898
-sample estimates:
-   p 
-0.36 
-```
-
-
-:::
-::::
-
-<details class="check"><summary>Why does the standard error use p₀ (the claimed value) instead of p̂?</summary><div>Because the test asks how surprising your sample would be if the claim were true, so it uses the spread you'd expect under that claim.</div></details>
+</div></details>
 
 ## Summary
 
-- A **single-sample** test compares one sample with a fixed **benchmark** from outside the data.
-- **Mean:** the one-sample t-test, t = (sample mean − benchmark) ÷ (SD ÷ √n), with df = n − 1. Our students sleep clearly less than 9 hours.
-- **Percentage:** the one-proportion test, z = (p̂ − p~0~) ÷ its SE; `prop.test()` gives the test and a good interval. More of our students sought help than the district's 25%.
-- The **t distribution** gives intervals the extra width they need when the SD is estimated; intervals narrow with more data, less spread or lower confidence.
-- Plan sample size before collecting data: about 1,000 people pin a percentage to ±3 points.
+- The **four steps** of a test and the **three steps** of a confidence interval stay the same for every test in the book.
+- We almost never know σ, so we estimate it with ŝ and get the **estimated standard error**, s~X̄~ = ŝ/√n.
+- With an estimated standard error, the test statistic follows the **t distribution**: centered on 0 like the normal curve, but with fatter tails, especially for small samples. Its shape depends on the **degrees of freedom**; for one sample, df = n − 1. By about n = 25, it's almost normal.
+- The **one-sample t-test**: t = (X̄ − μ) ÷ s~X̄~, compared with a cut-off from `qt()`. In R: `t.test(x, mu = ...)`, adding `alternative = "less"` or `"greater"` for a one-tailed test.
+- A confidence interval for μ: X̄ ± t × s~X̄~, with t from the t distribution instead of 1.65 or 1.96.
+- For **proportions**: P = number in the category ÷ n, and Q = 1 − P. The **binomial test** (`binom.test()`) gives an exact p-value. With a big enough sample (n × p and n × q both above 5), the **large-sample z-test** works: z = (P − p) ÷ √(pq/n). Its interval is P ± z × √(PQ/n). In R: `prop.test(..., correct = FALSE)`.
+- Not rejecting H₀ doesn't prove it's true; small samples often can't tell.
 
-## Page 9: Your project: a real question, start to finish
+## Page 12: Your project: a real question, start to finish
 
 :::: {.qpage}
 ::: {.qstep}

@@ -17,12 +17,9 @@
 <button class="hb" id="themebtn" aria-label="Color mode" title="Light/Dark"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M448 256c0-106-86-192-192-192v384c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256 114.6 0 256 0s256 114.6 256 256z"/></svg></button>
 <button class="hb" id="searchbtn" aria-label="Search" title="Search"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></button>
 <button class="hb" id="tocbtn" aria-label="On this page" aria-expanded="false" title="Contents"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg></button></div></header>
-<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>11. Single-sample statistical inference<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><p class="lede">Is my group&#x27;s average really different from the benchmark?</p><p>Do our students sleep enough? Do more of them seek help than the district’s usual 25%? Both questions compare <strong>one sample</strong> with a <strong>fixed number</strong> from outside the data. This chapter covers the tests and intervals for that: the one-sample <span class="gl" tabindex="0" role="button" data-t="t-test" data-d="A test that compares two means (or one mean with a fixed number).">t-test</span> for a mean and the one-proportion test for a percentage.</p>
+<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>11. Single-sample statistical inference<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><p class="lede">Is my group&#x27;s average really different from the benchmark?</p><p>Chapter 9 showed the logic of testing a <span class="gl" tabindex="0" role="button" data-t="Hypothesis" data-d="A specific, testable claim, like &#x27;the program lowers stigma&#x27;.">hypothesis</span> about a <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>, but it cheated a little: it treated the <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">sample</span>’s <span class="gl" tabindex="0" role="button" data-t="Standard deviation (SD)" data-d="The typical distance of scores from the mean. Small = scores bunched together; big = spread out.">standard deviation</span> as if it were the population’s. This chapter fixes that, using the <strong>t distribution</strong>, and then does the same kind of test for <strong>proportions</strong> (percentages of “yes” answers). It’s called <strong>single-sample inference</strong> because each test uses one sample to learn about one population value. Chapter 12 compares two samples.</p>
 <div class="qnote">
-<p><strong>The whole chapter in one breath:</strong> compare your <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">sample</span>’s mean (or percentage) with a benchmark by dividing the gap by its <span class="gl" tabindex="0" role="button" data-t="Standard error (SE)" data-d="How much an estimate would wobble from sample to sample: its typical error.">standard error</span>. Use the <strong>t distribution</strong> for means (because the spread is estimated from the sample) and report the gap with its <strong>confidence interval</strong>.</p>
-</div>
-<div class="qproblem">
-<p><strong>How do our students compare with outside benchmarks?</strong> We’ll test their sleep against the recommended 9 hours and their help-seeking against the district’s 25%.</p>
+<p><strong>The whole chapter in one breath:</strong> when we estimate the population SD from a sample, our <span class="gl" tabindex="0" role="button" data-t="Test statistic" data-d="The single number a test produces (t, F or χ²): signal divided by noise.">test statistic</span> follows a <strong>t distribution</strong> instead of the <span class="gl" tabindex="0" role="button" data-t="Normal distribution" data-d="The symmetric bell-shaped pattern where most values sit near the middle and fewer sit far out.">normal curve</span>. The t <span class="gl" tabindex="0" role="button" data-t="Distribution" data-d="The pattern of all the values: which ones are common and which are rare, often drawn as a histogram.">distribution</span> has fatter tails, especially for small samples, so results have to be a bit more extreme to count. The <strong>one-sample t-test</strong> compares a sample mean with a fixed number. For <span class="gl" tabindex="0" role="button" data-t="Proportion" data-d="A share out of 1: 0.25 means 25%.">proportions</span>, the <strong>binomial test</strong> and the <strong>large-sample z-test</strong> compare a sample’s share of “yes” answers with a fixed share.</p>
 </div>
 <div class="qstudy">
 <p><strong>The study</strong></p>
@@ -91,7 +88,7 @@
 </table>
 </div>
 <div class="qroad">
-<p><strong>The steps in this chapter.</strong> You’ll meet the one-sample t-test and one-proportion z-test. Every one of them is done in the same order:</p>
+<p><strong>The steps in this chapter.</strong> You’ll meet the one-sample <span class="gl" tabindex="0" role="button" data-t="t-test" data-d="A test that compares two means (or one mean with a fixed number).">t-test</span> and one-proportion z-test. Every one of them is done in the same order:</p>
 <ol type="1">
 <li><strong>Name your variables:</strong> which is the <span class="gl" tabindex="0" role="button" data-t="Outcome" data-d="The variable you are trying to predict or explain (also called the dependent variable).">outcome</span>, and is it a number or a category? <em>(Page 1)</em></li>
 <li><strong>Look at the data before testing:</strong> check the <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variable</span> types, the shape (normal, or a large sample), <span class="gl" tabindex="0" role="button" data-t="Outlier" data-d="A value far away from most of the others.">outliers</span>, and that each student is counted once. <em>(Page 9)</em></li>
@@ -119,7 +116,7 @@
 <p>With three or more groups, use <span class="gl" tabindex="0" role="button" data-t="ANOVA" data-d="Analysis of variance: a test of whether three or more group means differ, by comparing spread between groups with spread within groups.">ANOVA</span> (Ch 14); with a yes/no outcome, <span class="gl" tabindex="0" role="button" data-t="Chi-square (χ²)" data-d="A test for counts in categories: how far the counts you saw are from the counts you&#x27;d expect by chance.">chi-square</span> (Ch 13).</p>
 </div>
 <div class="qstep">
-<p>All three compute the same thing: the <strong>t-test value</strong> = difference ÷ standard error of that difference. Each asks “how many times bigger than luck is this difference?”</p>
+<p>All three compute the same thing: the <strong>t-test value</strong> = difference ÷ <span class="gl" tabindex="0" role="button" data-t="Standard error (SE)" data-d="How much an estimate would wobble from sample to sample: its typical error.">standard error</span> of that difference. Each asks “how many times bigger than luck is this difference?”</p>
 <ul>
 <li><strong>The only differences:</strong> <strong>which</strong> difference they test, and <strong>how</strong> they measure its noise.</li>
 </ul>
@@ -142,234 +139,124 @@ Paired: the same people, measured twice.
 <h2 id="page-2-idea-why-a-t-test-because-we-only-have-a-sample"><span class="secno">11.2</span> Idea · Why a t-test? Because we only have a sample<a class="hlink" href="#page-2-idea-why-a-t-test-because-we-only-have-a-sample" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p>Every test in this chapter starts from the same honest admission: <strong>we didn’t measure everyone.</strong> Our 600 students are a <strong>sample</strong>. The question we really care about is about the <strong>population</strong>: all middle-school students like them. A test uses the sample to make an educated guess about that <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>, and the t-test is the tool for doing that with averages.</p>
-<p>Here’s why it’s a <em>t</em>-test rather than a <em>z</em>-test. Every test of an average is built the same way, as <strong>signal ÷ noise</strong>:</p>
-<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord text"><span class="mord">test value</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0574em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">standard error</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">difference we found</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
-<p>The <strong>standard error</strong> (the noise) depends on how spread out students are, measured by the <strong>standard deviation (SD)</strong>. And that’s the catch. To use a z-test, you need the <strong>population SD</strong>, written <span class="gl" tabindex="0" role="button" data-t="σ (sigma)" data-d="The population standard deviation.">σ</span> (“sigma”): the true spread for <em>every</em> student in the population. We never know σ. All we have is the SD of the students we measured, written <em>s</em>, which is an <strong>estimate</strong> of σ.</p>
-</div>
-<div class="qstep">
-<p><strong>Using an estimate adds a second layer of luck.</strong> Our sample’s average might be a little off by chance, and so might our sample’s SD. If <em>s</em> happens to come out too small, the standard error looks too small, and the test value looks bigger and more impressive than it should. The <strong>t distribution</strong> is the <span class="gl" tabindex="0" role="button" data-t="Normal distribution" data-d="The symmetric bell-shaped pattern where most values sit near the middle and fewer sit far out.">normal curve</span>’s more cautious cousin: it has slightly <strong>fatter tails</strong>, so you need a bit more evidence before calling a result “real.” That extra caution is exactly the price of estimating the spread instead of knowing it.</p>
-<p>Think of it like measuring a room. A z-test is like measuring with a certified steel ruler: you trust every mark. A t-test is like measuring with a ruler you made yourself out of cardboard. It’s probably close, but you leave a little extra margin in case your marks are slightly off. The more carefully made your ruler (the more students you measured), the less margin you need.</p>
-<p><strong>How much extra caution?</strong> It depends on the <strong>degrees of freedom (df)</strong>, which for one group is the number of students minus 1. The table shows the cutoff a test value has to pass to reach p &lt; .05 (two-sided). The z-test’s cutoff is always 1.96.</p>
-<table>
-<colgroup>
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-<col style="width: 25%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th>Students measured (<em>n</em>)</th>
-<th>Degrees of freedom (<em>n</em> − 1)</th>
-<th>t-test cutoff</th>
-<th>z-test cutoff</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>6</td>
-<td>5</td>
-<td>2.57</td>
-<td>1.96</td>
-</tr>
-<tr class="even">
-<td>11</td>
-<td>10</td>
-<td>2.23</td>
-<td>1.96</td>
-</tr>
-<tr class="odd">
-<td>31</td>
-<td>30</td>
-<td>2.04</td>
-<td>1.96</td>
-</tr>
-<tr class="even">
-<td>101</td>
-<td>100</td>
-<td>1.98</td>
-<td>1.96</td>
-</tr>
-<tr class="odd">
-<td>600</td>
-<td>599</td>
-<td>1.96</td>
-<td>1.96</td>
-</tr>
-</tbody>
-</table>
-<p>With 6 students, the t-test demands a test value above 2.57, a much higher bar than 1.96. With our 600 students, the two cutoffs are practically the same (1.964 vs 1.960), because an SD estimated from 600 people is very close to the truth. So the t-test is never <em>wrong</em> for averages: with small samples it protects you, and with big samples it costs you nothing.</p>
+<p>Every test in the rest of the book follows the same four steps from Chapter 9. The details change; the logic doesn’t.</p>
+<p><strong>Testing a hypothesis:</strong></p>
+<ol type="1">
+<li>State the <span class="gl" tabindex="0" role="button" data-t="Null hypothesis" data-d="The &#x27;nothing is going on&#x27; starting assumption (no difference, no relationship) that a test tries to rule out.">null hypothesis</span> (<span class="gl" tabindex="0" role="button" data-t="H₀ (H-zero)" data-d="The null hypothesis: the &quot;nothing is going on&quot; statement being tested.">H₀</span>) and the alternative (H<sub>A</sub>), and choose an <span class="gl" tabindex="0" role="button" data-t="Alpha (α)" data-d="The cut-off for the p-value, usually .05: the false-alarm rate you agree to accept.">α</span> level (usually .05).</li>
+<li>Get a random (or at least representative) sample from the population.</li>
+<li>Use the <span class="gl" tabindex="0" role="button" data-t="Sampling distribution" data-d="The pattern of results (like means) you would get if you repeated the study many times.">sampling distribution</span> of your statistic to find how likely your sample result would be if H₀ were true (the p-value).</li>
+<li>If that <span class="gl" tabindex="0" role="button" data-t="Probability" data-d="How likely something is, from 0 (never) to 1 (always).">probability</span> is less than α, reject H₀. Otherwise, don’t reject it.</li>
+</ol>
+<p><strong>Estimating a population value with a confidence interval:</strong></p>
+<ol type="1">
+<li>Get a random or representative sample, and choose a confidence level (like 90% or 95%).</li>
+<li>Compute the statistic that estimates the population value (like the sample mean).</li>
+<li>Use the sampling distribution of that statistic to build the interval around it.</li>
+</ol>
 </div>
 <div class="qnote">
-<p><strong>Remember: which test, when?</strong></p>
-<ul>
-<li><strong>The average of one group, compared with a number</strong> (sleep vs 9 hours): <strong>one-sample t-test.</strong> We estimate the SD from our sample.</li>
-<li><strong>The same students measured twice</strong> (knowledge before vs after): <strong>paired t-test.</strong> We estimate the SD of the changes from our sample.</li>
-<li><strong>Two separate groups</strong> (CRMHL vs control): <strong>independent (Welch) t-test</strong>, in Chapter 12. We estimate each group’s SD from our sample.</li>
-<li><strong>A percentage</strong> (the share who sought help): <strong>z-test for a proportion</strong>, later in this chapter. A percentage’s spread comes straight from the percentage itself, so nothing extra is estimated, and z is the right tool.</li>
-<li><strong>An average when the population SD is truly known</strong> (rare, such as a test designed to have SD = 15 in the population): a z-test. In real research you’ll almost never be in this situation, which is why R’s <code>t.test()</code> is the everyday tool and base R doesn’t even include a z-test function for averages.</li>
-</ul>
-</div>
-<div class="qstep">
-<p><strong>In our data.</strong> Our students’ sleep has a sample SD of <em>s</em> = 1.19 hours. That number is our best guess at σ, the spread for all students. Because it’s a guess, every average we test in this chapter gets a t-test, and R’s output will always say <code>t =</code> and <code>df =</code>.</p>
-</div>
-<div class="qnext">
-<p>Next: the simplest t-test, one group vs a fixed number.</p>
+<p><strong>Analogy:</strong> these steps are like a recipe you’ll cook over and over with different ingredients. Once you know the recipe, each new test is just a new ingredient.</p>
 </div>
 </div>
-<details class="check">
-<summary>
-Why do we usually use a t-test instead of a z-test to test an average?
-</summary>
-<div>
-Because we only have a sample, so the population’s <span class="gl" tabindex="0" role="button" data-t="Standard deviation (SD)" data-d="The typical distance of scores from the mean. Small = scores bunched together; big = spread out.">standard deviation</span> (σ) is unknown. We estimate it with the sample’s SD (s), and the t <span class="gl" tabindex="0" role="button" data-t="Distribution" data-d="The pattern of all the values: which ones are common and which are rare, often drawn as a histogram.">distribution</span> adds a little extra caution for that guess. With large samples, t and z give almost the same answer.
-</div>
-</details>
 <h2 id="page-3-step-3-one-group-vs-a-fixed-number"><span class="secno">11.3</span> Step 3 · One group vs a fixed number<a class="hlink" href="#page-3-step-3-one-group-vs-a-fixed-number" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p>Experts recommend about <strong>9 hours</strong> of sleep for teenagers. Our students average <strong>7.91 hours</strong>.</p>
-<figure>
-<img loading="lazy" src="../figures/ch11-o12_p2-1.png" alt="Our students’ sleep compared with a benchmark." />
-<figcaption><span class="caption-number">Figure 11.1: </span>Our students’ sleep compared with a benchmark.</figcaption>
-</figure>
-</div>
-<div class="qwhy">
-<p><strong>Why a one-sample t-test here?</strong></p>
-<ul>
-<li>✔ <strong>One group</strong> of students.</li>
-<li>✔ Compared with a <strong>fixed number</strong> (9 hours) that comes from outside the data.</li>
-</ul>
+<p>The <span class="gl" tabindex="0" role="button" data-t="Central limit theorem" data-d="The fact that sample means form a bell shape when samples are big enough, even if the raw data aren&#x27;t bell-shaped.">Central Limit Theorem</span> says the standard error of the <span class="gl" tabindex="0" role="button" data-t="Mean" data-d="The average: add the values and divide by how many there are.">mean</span> is <span class="gl" tabindex="0" role="button" data-t="σ (sigma)" data-d="The population standard deviation.">σ</span>/√n, where σ is the <strong>population</strong> SD. But we almost never know σ. (If we knew everything about the population, we wouldn’t need a sample!) So we estimate it from the sample with ŝ (“s-hat”), the sample SD that divides by n − 1, which is what R’s <code>sd()</code> gives. That gives the <strong>estimated standard error of the mean</strong>:</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6598em;vertical-align:-0.2293em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.4707em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord accent mtight"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8201em;"><span style="top:-2.7em;"><span class="pstrut" style="height:2.7em;"></span><span class="mord mathnormal mtight" style="margin-right:0.07847em;">X</span></span><span style="top:-2.9523em;"><span class="pstrut" style="height:2.7em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord mtight">ˉ</span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2293em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.3014em;vertical-align:-0.93em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.3097em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8003em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord mathnormal">n</span></span></span><span style="top:-2.7603em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='1.08em' viewBox='0 0 400000 1080' preserveAspectRatio='xMinYMin slice'><path d='M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2397em;"><span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">s</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">^</span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.93em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
+<p>The new symbol s<sub><span class="gl" tabindex="0" role="button" data-t="X̄ (X-bar)" data-d="A sample mean.">X̄</span></sub> replaces σ<sub>X̄</sub> as a reminder that it’s an <strong>estimate</strong>.</p>
 </div>
 <div class="qstep">
-<p>Signal: −1.09 hours. Noise: the standard error of the mean. R gives t(599) = −22.4, p-value below .001. Our students sleep clearly <strong>less</strong> than 9 hours, about 1.1 hours short. (The minus sign means “below 9.”) Be careful, though: this describes students in general, not a program effect.</p>
-</div>
-<div class="qformula">
-<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.2006em;vertical-align:-0.9403em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.2603em;"><span style="top:-2.3097em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="mord">/</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8003em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord mathnormal">n</span></span></span><span style="top:-2.7603em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='1.08em' viewBox='0 0 400000 1080' preserveAspectRatio='xMinYMin slice'><path d='M95,702
-c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
-c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
-c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
-s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
-c69,-144,104.5,-217.7,106.5,-221
-l0 -0
-c5.3,-9.3,12,-14,20,-14
-H400000v40H845.2724
-s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
-c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
-M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2397em;"><span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.5678em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">x</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.2222em;"><span class="mord">ˉ</span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">μ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.9403em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
-<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">df</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></span></p>
-<details class="symbols"><summary>What each symbol means</summary><table>
-<thead>
-<tr class="header">
-<th>Symbol</th>
-<th>Means</th>
-<th>Here</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5678em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.5678em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">x</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.2222em;"><span class="mord">ˉ</span></span></span></span></span></span></span></span></span></span></td>
-<td>your sample’s mean</td>
-<td>7.91 hours</td>
-</tr>
-<tr class="even">
-<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">μ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td>
-<td>“mu-zero”: the fixed number you compare with</td>
-<td>9 hours</td>
-</tr>
-<tr class="odd">
-<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span></td>
-<td>the sample’s standard deviation</td>
-<td>1.19</td>
-</tr>
-<tr class="even">
-<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span></td>
-<td>sample size</td>
-<td>600</td>
-</tr>
-<tr class="odd">
-<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0503em;vertical-align:-0.25em;"></span><span class="mord mathnormal">s</span><span class="mord">/</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8003em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord mathnormal">n</span></span></span><span style="top:-2.7603em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='1.08em' viewBox='0 0 400000 1080' preserveAspectRatio='xMinYMin slice'><path d='M95,702
-c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
-c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
-c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
-s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
-c69,-144,104.5,-217.7,106.5,-221
-l0 -0
-c5.3,-9.3,12,-14,20,-14
-H400000v40H845.2724
-s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
-c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
-M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2397em;"><span></span></span></span></span></span></span></span></span></td>
-<td>the standard error of the mean</td>
-<td>0.048</td>
-</tr>
-</tbody>
-</table></details>
-<p><strong>Does R calculate this for you?</strong> Yes: <code>t.test(survey$sleep_hrs, mu = 9)</code> does the whole calculation and prints <code>t =</code>, <code>df =</code> and the p-value.</p>
-</div>
-<div class="qread">
-<p><span class="rsays">One Sample t-test: t = −22.45, df = 599, p-value = 1.9e-81, 95% CI 7.82 to 8.01, <span class="gl" tabindex="0" role="button" data-t="Mean" data-d="The average: add the values and divide by how many there are.">mean</span> of x = 7.91</span></p>
-<table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th>R says</th>
-<th>In plain English</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>mean of x = 7.91</td>
-<td>Our students average 7.91 hours of sleep.</td>
-</tr>
-<tr class="even">
-<td>t = −22.45</td>
-<td><strong>t (the t-test value):</strong> That’s 22 standard errors <strong>below</strong> 9 (minus = below).</td>
-</tr>
-<tr class="odd">
-<td>p-value</td>
-<td><strong>p-value:</strong> If students really averaged 9 hours, a sample this low would essentially never happen.</td>
-</tr>
-<tr class="even">
-<td>95% CI</td>
-<td><strong>95% CI (confidence interval):</strong> The true average is believably 7.82 to 8.01 hours: well short of 9.</td>
-</tr>
-</tbody>
-</table>
-<p><strong>In APA 7:</strong></p>
-<blockquote>
-<p>Students slept less than the recommended 9 hours (<em>M</em> = 7.91, <em>SD</em> = 1.19), <em>t</em>(599) = −22.45, <em>p</em> &lt; .001, 95% CI [7.82, 8.01].</p>
-</blockquote>
+<p><strong>Why that matters.</strong> Compare the two versions of the test statistic:</p>
+<ul>
+<li>With the true standard error: (X̄ − <span class="gl" tabindex="0" role="button" data-t="μ (mu)" data-d="The population mean.">μ</span>) ÷ σ<sub>X̄</sub>. The bottom is a fixed number, the same for every sample, so this follows the normal curve.</li>
+<li>With the estimated standard error: (X̄ − μ) ÷ s<sub>X̄</sub>. Now the bottom <strong>changes from sample to sample</strong>, because each sample gives a slightly different SD.</li>
+</ul>
+<p>Sometimes the estimate is too small, which makes the result look bigger than it should; sometimes it’s too big. All that extra wobble piles up more values in the middle <strong>and</strong> in the tails. The result follows a different curve: the <strong>t distribution</strong>. It was worked out by William Gosset, a chemist at the Guinness brewery in Dublin, who published under the pen name “Student,” so it’s often called <strong>Student’s t</strong>.</p>
+<figure>
+<img loading="lazy" src="../figures/ch11-c11_t-1.png" alt="The normal curve compared with two t distributions. Small samples (n = 5) give a t curve with a lower peak and fatter tails; with n = 10 it’s already closer to normal." />
+<figcaption><span class="caption-number">Figure 11.1: </span>The normal curve compared with two t distributions. Small samples (n = 5) give a t curve with a lower peak and fatter tails; with n = 10 it’s already closer to normal.</figcaption>
+</figure>
+<p>The t distribution is centered on 0 like the normal curve, but it’s a bit “pointier” with more area out in the tails (statisticians call that <strong>leptokurtic</strong>). The smaller the sample, the fatter the tails. As samples get bigger, the sample SD gets more stable, and the t curve gets closer to normal; by about n = 25 the two are almost the same.</p>
 </div>
 <div class="qnote">
-<p><strong>Why t and not z?</strong> A z-test assumes you <strong>know</strong> the population’s spread, which almost never happens. You estimate it from your sample, and the t distribution adds a little extra width for that guesswork, at <strong>any</strong> sample size.</p>
-</div>
-<div class="qback">
-<p>First, a baseline fact about our students: they sleep less than the recommended 9 hours.</p>
-</div>
-<div class="qnext">
-<p>That’s the idea. Next: the one-sample t-test, step by step, with eight students you could work out on paper.</p>
+<p><strong>Analogy:</strong> measuring with a ruler you made yourself, instead of an official one. Your ruler is probably close, but it might be a little off, so you allow extra room for error. The t distribution’s fatter tails are that extra room.</p>
 </div>
 </div>
 <details class="check">
 <summary>
-A one-sample t-test gives t (the t-test value) = −22.4. What does the minus sign mean?
+Why does the t distribution have fatter tails than the normal curve?
 </summary>
 <div>
-The sample mean is below the fixed number you compared it with.
+Because the standard error is estimated from the sample, and that estimate is sometimes too small, which pushes some results farther out into the tails.
 </div>
 </details>
 <h2 id="page-4-idea-the-one-sample-t-test-by-hand"><span class="secno">11.4</span> Idea · The one-sample t-test by hand<a class="hlink" href="#page-4-idea-the-one-sample-t-test-by-hand" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p><strong>When to use it.</strong> When you’ve measured <strong>one group</strong> on a <strong>numeric variable</strong> and want to know whether the group’s average differs from a <strong>known or claimed number</strong> (a benchmark), you use the one-sample t-test. For example, sleep experts recommend about 9 hours a night for teenagers. Do our students’ sleep averages fall short?</p>
-<p><strong>What’s being tested.</strong> The <strong>null hypothesis</strong> says the population average equals the benchmark: in symbols, H<sub>0</sub>: <span class="gl" tabindex="0" role="button" data-t="μ (mu)" data-d="The population mean.">μ</span> = μ<sub>0</sub>, where μ (“mu”) is the true average for all students and μ<sub>0</sub> is the benchmark (here, 9 hours). The <strong>alternative hypothesis</strong> says it doesn’t: μ ≠ 9 (or, if you only care about one direction, μ &lt; 9).</p>
-<p><strong>The formula:</strong></p>
-<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.2006em;vertical-align:-0.9403em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.2603em;"><span style="top:-2.3097em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="mord">/</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8003em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord mathnormal">n</span></span></span><span style="top:-2.7603em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='1.08em' viewBox='0 0 400000 1080' preserveAspectRatio='xMinYMin slice'><path d='M95,702
+<p>The exact shape of a t distribution depends on its <strong>degrees of freedom (df)</strong>: the number of values in the sample that are <strong>free to vary</strong> when estimating something.</p>
+<p>Take 5 students’ sleep hours. To estimate the mean, all 5 values contribute freely, so the mean is based on 5 independent pieces of information. Now estimate the SD. First we find each student’s distance from the sample mean:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>sl5 <span class="ot">&lt;-</span> survey<span class="sc">$</span>sleep_hrs[<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>)]      <span class="co"># 5 students&#39; sleep</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>sl5</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1]  6.4  8.5 10.0  8.9  9.2</code></pre>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>dev <span class="ot">&lt;-</span> sl5 <span class="sc">-</span> <span class="fu">mean</span>(sl5)                          <span class="co"># each student&#39;s distance from the mean</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(dev, <span class="dv">2</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] -2.2 -0.1  1.4  0.3  0.6</code></pre>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(dev)                                        <span class="co"># the distances always add up to 0</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 1.776357e-15</code></pre>
+<p>The distances from the mean <strong>always add up to 0</strong>. So once you know any 4 of them, the fifth is fixed: it has to be whatever makes the total 0. Only 4 are free to vary. The SD is based on n − 1 = <strong>4 degrees of freedom</strong>.</p>
+</div>
+<div class="qstep">
+<p>For a one-sample t-test, <strong>df = n − 1</strong>. In other tests, df can be n − 2, n − 3 and so on, depending on how many things are estimated from the data along the way. The rule of thumb: df = the sample size minus the number of things you had to estimate first.</p>
+</div>
+<div class="qnote">
+<p><strong>Analogy:</strong> five friends split a $50 bill. Once four have said what they’re paying, the fifth has no choice; their share is whatever’s left. Four friends were “free to choose.”</p>
+</div>
+</div>
+<details class="check">
+<summary>
+A sample has 20 students. What are the degrees of freedom for a one-sample t-test?
+</summary>
+<div>
+20 − 1 = 19.
+</div>
+</details>
+<h2 id="page-5-step-4-reading-the-interval-the-t-distribution"><span class="secno">11.5</span> Step 4 · Reading the interval: the t distribution<a class="hlink" href="#page-5-step-4-reading-the-interval-the-t-distribution" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<div class="qstudy">
+<p><strong>Living up to the claim?</strong></p>
+<p>The CRMHL program’s developers claim that students who complete it score, on average, <strong>at least 5.0</strong> on willingness to seek help (a 1-to-7 scale). This claim is made up for the example. A counselor at CRMHL school S12 doubts it. She takes the first 14 students from her school who answered the survey:</p>
+<p>4, 3, 5, 6, 5, 7, 3, 4, 5, 4, 4, 5, 2, 4</p>
+<p>Mean X̄ = 4.36, SD ŝ = 1.28, n = 14.</p>
+</div>
+</div>
+<div class="qstep">
+<p><strong>Assumptions.</strong> The t-test needs:</p>
+<ol type="1">
+<li><strong>Numerical data:</strong> willingness is a number. ✓</li>
+<li><strong>A random sample</strong> from the population. These 14 students aren’t a random sample of all CRMHL students, so the results apply most clearly to this school.</li>
+<li><strong>A roughly normal population.</strong> With small samples, it helps if the scores aren’t heavily lopsided. One-peaked, not-too-skewed data are usually fine.</li>
+</ol>
+<p><strong>Step 1: hypotheses.</strong> The counselor only wants to know whether students score <strong>below</strong> the claim, so she uses directional hypotheses, with α = .05:</p>
+<ul>
+<li><strong>H₀:</strong> μ ≥ 5.0</li>
+<li><strong>H<sub>A</sub>:</strong> μ &lt; 5.0</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Steps 2–3: the test statistic.</strong> First the estimated standard error:</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6598em;vertical-align:-0.2293em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.4707em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord accent mtight"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8201em;"><span style="top:-2.7em;"><span class="pstrut" style="height:2.7em;"></span><span class="mord mathnormal mtight" style="margin-right:0.07847em;">X</span></span><span style="top:-2.9523em;"><span class="pstrut" style="height:2.7em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord mtight">ˉ</span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2293em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.3014em;vertical-align:-0.93em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.3097em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8003em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord mathnormal">n</span></span></span><span style="top:-2.7603em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='1.08em' viewBox='0 0 400000 1080' preserveAspectRatio='xMinYMin slice'><path d='M95,702
 c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
 c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
 c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
@@ -380,98 +267,215 @@ c5.3,-9.3,12,-14,20,-14
 H400000v40H845.2724
 s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
 c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
-M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2397em;"><span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.5678em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">x</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.2222em;"><span class="mord">ˉ</span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">μ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.9403em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
-<p>where <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5678em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.5678em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">x</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.2222em;"><span class="mord">ˉ</span></span></span></span></span></span></span></span></span></span> is your sample’s average, μ<sub>0</sub> is the benchmark, <em>s</em> is the sample’s standard deviation and <em>n</em> is the number of people. The bottom, <em>s</em> ÷ √<em>n</em>, is the <strong>standard error</strong>: how much the average would wobble from sample to sample.</p>
+M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2397em;"><span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">s</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1944em;"><span class="mord">^</span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.93em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.2514em;vertical-align:-0.93em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.2028em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">14</span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='1.08em' viewBox='0 0 400000 1080' preserveAspectRatio='xMinYMin slice'><path d='M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1.28</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.93em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.341</span></span></span></span></span></p>
+<p>Then the t-test value, written t<sub>X̄</sub> because it tests a sample mean:</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.2293em;"></span><span class="mord"><span class="mord mathnormal">t</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.4707em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord accent mtight"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8201em;"><span style="top:-2.7em;"><span class="pstrut" style="height:2.7em;"></span><span class="mord mathnormal mtight" style="margin-right:0.07847em;">X</span></span><span style="top:-2.9523em;"><span class="pstrut" style="height:2.7em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord mtight">ˉ</span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2293em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4124em;vertical-align:-0.9153em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.4971em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.4707em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord accent mtight"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8201em;"><span style="top:-2.7em;"><span class="pstrut" style="height:2.7em;"></span><span class="mord mathnormal mtight" style="margin-right:0.07847em;">X</span></span><span style="top:-2.9523em;"><span class="pstrut" style="height:2.7em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord mtight">ˉ</span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2293em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8201em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span></span><span style="top:-3.2523em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">ˉ</span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">μ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.08125em;">H</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3173em;"><span style="top:-2.357em;margin-left:-0.0813em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2501em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.9153em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0.341</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">4.36</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">5.00</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">1.88</span></span></span></span></span></p>
 </div>
 <div class="qstep">
-<p><strong>How to calculate it, step by step:</strong></p>
-<ol type="1">
-<li><strong>Calculate the sample average</strong>, <span class="gl" tabindex="0" role="button" data-t="X̄ (X-bar)" data-d="A sample mean.">x̄</span>, by adding up the scores and dividing by <em>n</em>.</li>
-<li><strong>Find x̄ − μ<sub>0</sub></strong>, the gap between your average and the benchmark.</li>
-<li><strong>Calculate the standard error</strong>, <em>s</em> ÷ √<em>n</em>.</li>
-<li><strong>Divide step 2 by step 3.</strong> That’s the <strong>t-test value</strong>: how many standard errors your average sits from the benchmark.</li>
-<li><strong>Look up the p-value</strong> for that t-test value, with <em>n</em> − 1 <span class="gl" tabindex="0" role="button" data-t="Degrees of freedom (df)" data-d="Roughly, how much independent information a test has, set by the sample size and number of groups.">degrees of freedom</span> (R does this for you).</li>
-</ol>
-</div>
-<div class="qstep">
-<p><strong>A worked example.</strong> Eight students report their hours of sleep: 7.5, 8, 6.5, 7, 9, 6, 7.5, 8.</p>
-<ol type="1">
-<li><strong>Average:</strong> x̄ = 59.50 ÷ 8 = <strong>7.438</strong> hours.</li>
-<li><strong>Gap:</strong> 7.438 − 9 = <strong>−1.562</strong> hours.</li>
-<li><strong>Standard error:</strong> the standard deviation is <em>s</em> = 0.943, so SE = 0.943 ÷ √8 = <strong>0.333</strong>.</li>
-<li><strong>t-test value:</strong> −1.562 ÷ 0.333 = <strong>−4.69</strong>.</li>
-<li><strong>Look up the p-value:</strong> with 7 degrees of freedom, p-value = .002.</li>
-</ol>
-<p><strong>What it means:</strong> these students average about 1.6 hours less than the recommended 9, and a gap that big would be very unlikely if the true average really were 9.</p>
-</div>
-<div class="qstep">
-<p><strong>Does R calculate this for you? Yes.</strong> In real work you skip all the steps above: one line of R does every one of them. We worked through them by hand once so you know what R is doing. Here is that line, and it gives the same answer. <code>mu = 9</code> sets the benchmark.</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(<span class="fu">c</span>(<span class="fl">7.5</span>, <span class="dv">8</span>, <span class="fl">6.5</span>, <span class="dv">7</span>, <span class="dv">9</span>, <span class="dv">6</span>, <span class="fl">7.5</span>, <span class="dv">8</span>), <span class="at">mu =</span> <span class="dv">9</span>)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>
-    One Sample t-test
-
-data:  c(7.5, 8, 6.5, 7, 9, 6, 7.5, 8)
-t = -4.6888, df = 7, p-value = 0.002238
-alternative hypothesis: true mean is not equal to 9
-95 percent confidence interval:
- 6.649512 8.225488
-sample estimates:
-mean of x 
-   7.4375 </code></pre>
-<div class="readout"><p class="ro-h">How to read this output</p><ul><li>The first line names the test. <strong>One Sample t-test</strong>: compares one group’s average with a fixed number.</li><li><code>data:</code> c(7.5, 8, 6.5, 7, 9, 6, 7.5, 8): the data this test used.</li><li><code>t = -4.6888</code>: the <strong>t-test value</strong>. Think of it as signal ÷ noise: the difference (signal) divided by how much that difference would wobble from sample to sample by chance (noise, the <strong>standard error</strong>). Here the signal is 4.69 times the noise. Values beyond about ±2 are unusual if there were no real difference. The sign shows direction: positive means the average is above the comparison number.</li><li><code>df = 7</code>: the <strong>degrees of freedom</strong>, roughly the number of students minus the number of averages estimated. It tells R which t-curve to compare the t-test value with (more students = a narrower curve).</li><li><code>p-value</code> = 0.002238 (p = .002): the <strong>p-value</strong>: if there were truly nothing going on in the whole population, how often would luck alone give a result at least this big? Here, about 2 in 1,000 times. Below .05, so luck is a poor explanation: we treat the result as <strong>real</strong>.</li><li><code>alternative hypothesis:</code> true mean is not equal to 9. This is the possibility the test is looking for evidence of. The opposite (“equal to 0”, nothing going on) is the <strong>null hypothesis</strong>. A two-sided test counts a difference in either direction.</li><li><code>95 percent confidence interval: 6.649512 to 8.225488</code>: the range of plausible values for the true average in the population. Think of it as a net cast around the answer: wide = uncertain, narrow = <span class="gl" tabindex="0" role="button" data-t="Precision" data-d="How little a statistic bounces around from sample to sample. Precise = a narrow sampling distribution.">precise</span>. It does not include 9.00, so “no difference” is not a plausible value.</li><li><code>sample estimates</code>: <code>mean of x</code> = 7.44: the group’s average.</li></ul><p class="ro-so"><strong>In short:</strong> Because p is below .05, the result is unlikely to be just luck.</p></div>
-</div>
-<div class="qnext">
-<p>You can test an average against a benchmark. Next: what makes a confidence interval narrower, and why small samples use the t distribution.</p>
-</div>
-</div>
-<details class="check">
-<summary>
-A one-sample t-test gives t = 0.4. In plain words, what does that mean?
-</summary>
-<div>
-The sample average is only 0.4 standard errors from the benchmark: well within what luck alone usually produces, so there’s no real evidence of a difference.
-</div>
-</details>
-<div class="qtip">
-<p><strong>Tip:</strong> <code>t.test(x, mu = 9)</code> tests whether the average of x differs from 9. Change <code>mu</code> to whatever benchmark you care about.</p>
-</div>
-<h2 id="page-5-step-4-reading-the-interval-the-t-distribution"><span class="secno">11.5</span> Step 4 · Reading the interval: the t distribution<a class="hlink" href="#page-5-step-4-reading-the-interval-the-t-distribution" aria-label="Link to this section">#</a></h2>
-<div class="qpage">
-<div class="qstep">
-<p>An interval gets <strong>narrower</strong> (more precise) with:</p>
-<ul>
-<li><strong>more data</strong> (the standard error shrinks);</li>
-<li><strong>less spread</strong> in the data;</li>
-<li><strong>less confidence</strong> (a 90% interval is narrower than a 95% one, but misses more often).</li>
-</ul>
-</div>
-<div class="qstep">
-<p>We have to estimate the SD from the sample too, which adds a little extra uncertainty. So instead of the normal curve we use the <strong>t distribution</strong>, which has heavier tails for small samples. The multiplier is about <strong>2.78</strong> with 5 students, <strong>2.05</strong> with 30, and <strong>1.96</strong> with 1,000. This helps because small samples get the wider intervals they deserve; with big samples, it hardly matters.</p>
+<p><strong>Step 4: compare with the critical value.</strong> Now we need the cut-off from a t distribution with df = 14 − 1 = 13. Older books use a printed table; R uses <code>qt()</code> (“quantile of t”):</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">qt</span>(<span class="fl">0.05</span>, <span class="at">df =</span> <span class="dv">13</span>)       <span class="co"># one-tailed cut-off: the lowest 5% of the t distribution</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] -1.770933</code></pre>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">qt</span>(<span class="fl">0.975</span>, <span class="at">df =</span> <span class="dv">13</span>)      <span class="co"># two-tailed cut-off: 2.5% in each tail</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 2.160369</code></pre>
+<p>The <span class="gl" tabindex="0" role="button" data-t="One- vs two-tailed" data-d="Two-tailed tests look for a difference in either direction; one-tailed tests look in only one direction.">one-tailed</span> cut-off is <strong>−1.77</strong>. That’s farther out than the normal curve’s −1.65, because the t distribution’s fatter tails mean you have to go farther to reach the most extreme 5%. Our t = −1.88 goes past −1.77 (Figure 11.2), so the counselor <strong>rejects H₀</strong>: students at her school seem to score below the claimed 5.0.</p>
 <figure>
-<img loading="lazy" src="../figures/ch11-o09_p6-1.png" alt="The t distribution has fatter tails than the normal curve when samples are small." />
-<figcaption><span class="caption-number">Figure 11.2: </span>The t distribution has fatter tails than the normal curve when samples are small.</figcaption>
+<img loading="lazy" src="../figures/ch11-c11_rej-1.png" alt="The t distribution with df = 13. The shaded area is the lowest 5% (the area of rejection); the orange line is the counselor’s t-test value." />
+<figcaption><span class="caption-number">Figure 11.2: </span>The t distribution with df = 13. The shaded area is the lowest 5% (the area of rejection); the orange line is the counselor’s t-test value.</figcaption>
 </figure>
+<p>Notice that with a <strong>two-tailed</strong> test, the cut-off would be ±2.16, and −1.88 wouldn’t reach it. The choice of hypotheses, made <strong>before</strong> looking at the data, decided the outcome.</p>
 </div>
-<div class="qback">
-<p>With 600 students, <em>t</em> (the t-test multiplier) is almost exactly 1.96; with a sample of 5 we’d need a much wider interval.</p>
-</div>
-<div class="qnext">
-<p>Means are covered. Next: intervals for percentages, and how many people you need.</p>
+<div class="qnote">
+<p><strong>Analogy:</strong> the critical value is a finish line. With a small sample (a less reliable ruler), the finish line moves a little farther away, so your result has to run farther to cross it.</p>
 </div>
 </div>
 <details class="check">
 <summary>
-Why is the t multiplier bigger for small samples?
+For a one-tailed t-test with df = 13 and α = .05, what t-test value do you need to pass?
 </summary>
 <div>
-With few data, the SD estimate itself is shaky, so the interval needs extra width.
+−1.77 (in the predicted direction).
 </div>
 </details>
 <h2 id="page-6-step-4-intervals-for-percentages-and-sample-size"><span class="secno">11.6</span> Step 4 · Intervals for percentages, and sample size<a class="hlink" href="#page-6-step-4-intervals-for-percentages-and-sample-size" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p>179 of 564 students sought help, so the sample <span class="gl" tabindex="0" role="button" data-t="Proportion" data-d="A share out of 1: 0.25 means 25%.">proportion</span> is <strong>p̂ = 0.317</strong> (about 32%). Its standard error is √(p̂(1 − p̂) ÷ n), and <code>prop.test()</code> gives a good interval:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.test</span>(<span class="dv">179</span>, <span class="dv">564</span>, <span class="at">correct =</span> <span class="cn">FALSE</span>)<span class="sc">$</span>conf.int</span></code></pre></div>
+<p>Having rejected the claim, the counselor wants an estimate of her school’s actual average. The sample mean, 4.36, is the <span class="gl" tabindex="0" role="button" data-t="Point estimate" data-d="A single best guess for a population value, like using the sample mean for the population mean.">point estimate</span>. For a 90% confidence interval, Chapter 9 used X̄ ± 1.65 × σ<sub>X̄</sub>. Now that the standard error is estimated, we swap in the t distribution’s cut-off (for df = 13, two-tailed, 90%) instead of 1.65:</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9034em;vertical-align:-0.0833em;"></span><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8201em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span></span><span style="top:-3.2523em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">ˉ</span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">±</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6984em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6598em;vertical-align:-0.2293em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.4707em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord accent mtight"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8201em;"><span style="top:-2.7em;"><span class="pstrut" style="height:2.7em;"></span><span class="mord mathnormal mtight" style="margin-right:0.07847em;">X</span></span><span style="top:-2.9523em;"><span class="pstrut" style="height:2.7em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord mtight">ˉ</span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2293em;"><span></span></span></span></span></span></span></span></span></span></span></p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">qt</span>(<span class="fl">0.95</span>, <span class="at">df =</span> <span class="dv">13</span>)       <span class="co"># t cut-off for a 90% interval (5% in each tail)</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 1.770933</code></pre>
+<p>90% CI = 4.36 ± 1.77 × 0.341 = 4.36 ± 0.60 = <strong>3.75 to 4.96</strong></p>
+<p>We can be 90% confident that the interval from 3.75 to 4.96 includes her school’s true average. The interval doesn’t include 5.0, which matches rejecting H₀ with the one-tailed test at α = .05.</p>
+</div>
+<div class="qnote">
+<p><strong>Analogy:</strong> the same fishing net as before, but cast a little wider because we’re less sure of the water (we had to estimate the SD).</p>
+</div>
+</div>
+<div class="qtip">
+<p><strong>Tip:</strong> <code>t.test(x, mu = 9)</code> tests whether the average of x differs from 9. Change <code>mu</code> to whatever benchmark you care about.</p>
+</div>
+<h2 id="page-7-step-3-one-percentage-vs-a-benchmark"><span class="secno">11.7</span> Step 3 · One percentage vs a benchmark<a class="hlink" href="#page-7-step-3-one-percentage-vs-a-benchmark" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>R does all of this in one line with <code>t.test()</code>. Here’s a second school: 8 students from CRMHL school S10, tested against the same claim.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>s10 <span class="ot">&lt;-</span> <span class="fu">head</span>(survey<span class="sc">$</span>help_intent[survey<span class="sc">$</span>school_id <span class="sc">==</span> <span class="st">&quot;S10&quot;</span> <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(survey<span class="sc">$</span>help_intent)], <span class="dv">8</span>)   <span class="co"># 8 students at school S10</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>s10</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 3 5 4 7 1 5 5 4</code></pre>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(s10); <span class="fu">sd</span>(s10)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 4.25</code></pre>
+<pre class="output" aria-label="R output"><code>[1] 1.752549</code></pre>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(s10, <span class="at">mu =</span> <span class="dv">5</span>, <span class="at">alternative =</span> <span class="st">&quot;less&quot;</span>)    <span class="co"># H0: mu &gt;= 5, HA: mu &lt; 5</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+    One Sample t-test
+
+data:  s10
+t = -1.2104, df = 7, p-value = 0.1327
+alternative hypothesis: true mean is less than 5
+95 percent confidence interval:
+     -Inf 5.423918
+sample estimates:
+mean of x 
+     4.25 </code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li>The first line names the test. <strong>One Sample t-test</strong>: compares one group’s average with a fixed number.</li><li><code>data:</code> s10: the data this test used.</li><li><code>t = -1.2104</code>: the <strong>t-test value</strong>. Think of it as signal ÷ noise: the difference (signal) divided by how much that difference would wobble from sample to sample by chance (noise, the <strong>standard error</strong>). Here the signal is 1.21 times the noise. Values beyond about ±2 are unusual if there were no real difference. The sign shows direction: positive means the average is above the comparison number.</li><li><code>df = 7</code>: the <strong>degrees of freedom</strong>, roughly the number of students minus the number of averages estimated. It tells R which t-curve to compare the t-test value with (more students = a narrower curve).</li><li><code>p-value</code> = 0.1327 (p = .133): the <strong>p-value</strong>: if there were truly nothing going on in the whole population, how often would luck alone give a result at least this big? Here, about 13 in 100 times. Above .05, so luck could easily explain it: <strong>no clear evidence</strong> of anything beyond no difference.</li><li><code>alternative hypothesis:</code> true mean is less than 5. This is the possibility the test is looking for evidence of. The opposite (“equal to 0”, nothing going on) is the <strong>null hypothesis</strong>. A two-sided test counts a difference in either direction.</li><li><code>sample estimates</code>: <code>mean of x</code> = 4.25: the group’s average.</li></ul><p class="ro-so"><strong>In short:</strong> Because p is above .05, the result could easily be just luck.</p></div>
+<ul>
+<li><code>mu = 5</code> is the value in H₀.</li>
+<li><code>alternative = "less"</code> makes it a one-tailed test in the “below” direction. Use <code>"greater"</code> for above, or leave it out for two-tailed.</li>
+<li>For a 90% interval, add <code>conf.level = 0.90</code>. (With a one-tailed test, R reports a one-sided interval, which is why one end shows <code>-Inf</code>; leave out <code>alternative</code> to get the usual two-sided one.)</li>
+</ul>
+<p>This time t = −1.21 and p = .133, above .05, so we <strong>don’t reject H₀</strong>. School S10’s average of 4.25 is below 5.0, but with only 8 students, a gap like that could easily be chance. Not rejecting H₀ doesn’t prove the claim is true; it means this small sample can’t tell.</p>
+</div>
+<div class="qnote">
+<p><strong>Analogy:</strong> a blurry photo of a far-off sign. You can’t make out what it says, but that doesn’t mean the sign is blank. A bigger sample is a sharper camera.</p>
+</div>
+</div>
+<h2 id="page-8-idea-the-one-proportion-z-test-by-hand"><span class="secno">11.8</span> Idea · The one-proportion z-test by hand<a class="hlink" href="#page-8-idea-the-one-proportion-z-test-by-hand" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Some questions are about <strong>percentages</strong>, not averages: what share of students sought help? When a variable has just two values (yes/no), the <strong>sample proportion</strong> is</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0574em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">total number of cases</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord">number in the category</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
+<p>The share in the other category is Q = 1 − P. In the population, the matching values are written with small letters, p and q. (Don’t mix up this p, the population proportion, with a p-value!)</p>
+</div>
+<div class="qstep">
+<div class="qstudy">
+<p><strong>More students reaching out?</strong></p>
+<p>Suppose a national survey found that <strong>25%</strong> of middle-school students sought help for a mental health concern in a year (a made-up figure for this example). Do CRMHL students differ? We take a random sample of 60 CRMHL students: <strong>24</strong> of them sought help, so P = 24/60 = <strong>.400</strong>.</p>
+</div>
+<ul>
+<li><strong>H₀:</strong> p = .25</li>
+<li><strong>H<sub>A</sub>:</strong> p ≠ .25 (two-tailed, because a difference either way would interest us)</li>
+<li>α = .05</li>
+</ul>
+<p>The <strong>binomial test</strong> (Chapter 8’s <span class="gl" tabindex="0" role="button" data-t="Binomial" data-d="The rule for the chance of getting a certain number of yeses in a set number of tries, when each try is yes or no.">binomial theorem</span>) computes the exact probability of results like ours if p really were .25. It assumes the students’ answers are <span class="gl" tabindex="0" role="button" data-t="Independence" data-d="Each person&#x27;s score is not influenced by anyone else&#x27;s in the data.">independent</span> of each other.</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">binom.test</span>(<span class="dv">24</span>, <span class="at">n =</span> <span class="dv">60</span>, <span class="at">p =</span> <span class="fl">0.25</span>, <span class="at">conf.level =</span> <span class="fl">0.90</span>)   <span class="co"># 24 &quot;yes&quot; out of 60, tested against .25</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+    Exact binomial test
+
+data:  24 and 60
+number of successes = 24, number of trials = 60,
+p-value = 0.01064
+alternative hypothesis: true probability of success is not equal to 0.25
+90 percent confidence interval:
+ 0.2933249 0.5143509
+sample estimates:
+probability of success 
+                   0.4 </code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li>The first line names the test. <strong>Exact binomial test</strong>: compares an observed share of “yes” answers with a fixed value.</li><li><code>data:</code> 24 and 60: the data this test used.</li><li><code>number of successes = 24</code>.</li><li><code>number of trials = 60</code>.</li><li><code>p-value</code> = 0.01064 (p = .011): the <strong>p-value</strong>: if there were truly nothing going on in the whole population, how often would luck alone give a result at least this big? Here, about 1 in 100 times. Below .05, so luck is a poor explanation: we treat the result as <strong>real</strong>.</li><li><code>alternative hypothesis:</code> true probability of success is not equal to 0.25. This is the possibility the test is looking for evidence of. The opposite (“equal to 0”, nothing going on) is the <strong>null hypothesis</strong>. A two-sided test counts a difference in either direction.</li><li><code>90 percent confidence interval: 0.2933249 to 0.5143509</code>: the range of plausible values for the true value in the population. Think of it as a net cast around the answer: wide = uncertain, narrow = <span class="gl" tabindex="0" role="button" data-t="Precision" data-d="How little a statistic bounces around from sample to sample. Precise = a narrow sampling distribution.">precise</span>. It does not include 0, so “no difference” is not a plausible value.</li><li><code>sample estimates</code>: <code>probability of success</code> = 0.40.</li></ul><p class="ro-so"><strong>In short:</strong> Because p is below .05, the result is unlikely to be just luck.</p></div>
+<p>p = .011, below .05, so we <strong>reject H₀</strong>: CRMHL students seem to seek help more often than the 25% benchmark. The 90% interval for their true proportion runs from .293 to .514.</p>
+</div>
+<div class="qnote">
+<p><strong>Analogy:</strong> if a coin that should land heads 25% of the time lands heads 24 times in 60 flips (40%), you’d start to suspect the coin. The binomial test says exactly how suspicious to be.</p>
+</div>
+</div>
+<h2 id="page-9-your-project-a-real-question-start-to-finish"><span class="secno">11.9</span> Your project: a real question, start to finish<a class="hlink" href="#page-9-your-project-a-real-question-start-to-finish" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>With a big enough sample, the sampling distribution of P is close to a normal curve, so we can use a z-test. The big advantage: you only need the sample proportion and n, not the raw data. “Big enough” means both n × p and n × q are above 5. Here 60 × .25 = 15 and 60 × .75 = 45. ✓</p>
+<p>If H₀ is true, the sampling distribution of P has mean p and standard deviation</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">P</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.44em;vertical-align:-0.819em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.621em;"><span class="svg-align" style="top:-4.4em;"><span class="pstrut" style="height:4.4em;"></span><span class="mord" style="padding-left:1em;"><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.2603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">n</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span><span style="top:-3.581em;"><span class="pstrut" style="height:4.4em;"></span><span class="hide-tail" style="min-width:1.02em;height:2.48em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='2.48em' viewBox='0 0 400000 2592' preserveAspectRatio='xMinYMin slice'><path d='M424,2478
+c-1.3,-0.7,-38.5,-172,-111.5,-514c-73,-342,-109.8,-513.3,-110.5,-514
+c0,-2,-10.7,14.3,-32,49c-4.7,7.3,-9.8,15.7,-15.5,25c-5.7,9.3,-9.8,16,-12.5,20
+s-5,7,-5,7c-4,-3.3,-8.3,-7.7,-13,-13s-13,-13,-13,-13s76,-122,76,-122s77,-121,77,-121
+s209,968,209,968c0,-2,84.7,-361.7,254,-1079c169.3,-717.3,254.7,-1077.7,256,-1081
+l0 -0c4,-6.7,10,-10,18,-10 H400000
+v40H1014.6
+s-87.3,378.7,-272.6,1166c-185.3,787.3,-279.3,1182.3,-282,1185
+c-2,6,-10,9,-24,9
+c-8,0,-12,-0.7,-12,-2z M1001 80
+h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.819em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.44em;vertical-align:-0.7884em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6516em;"><span class="svg-align" style="top:-4.4em;"><span class="pstrut" style="height:4.4em;"></span><span class="mord" style="padding-left:1em;"><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">60</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">.25</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">.75</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span><span style="top:-3.6116em;"><span class="pstrut" style="height:4.4em;"></span><span class="hide-tail" style="min-width:1.02em;height:2.48em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='2.48em' viewBox='0 0 400000 2592' preserveAspectRatio='xMinYMin slice'><path d='M424,2478
+c-1.3,-0.7,-38.5,-172,-111.5,-514c-73,-342,-109.8,-513.3,-110.5,-514
+c0,-2,-10.7,14.3,-32,49c-4.7,7.3,-9.8,15.7,-15.5,25c-5.7,9.3,-9.8,16,-12.5,20
+s-5,7,-5,7c-4,-3.3,-8.3,-7.7,-13,-13s-13,-13,-13,-13s76,-122,76,-122s77,-121,77,-121
+s209,968,209,968c0,-2,84.7,-361.7,254,-1079c169.3,-717.3,254.7,-1077.7,256,-1081
+l0 -0c4,-6.7,10,-10,18,-10 H400000
+v40H1014.6
+s-87.3,378.7,-272.6,1166c-185.3,787.3,-279.3,1182.3,-282,1185
+c-2,6,-10,9,-24,9
+c-8,0,-12,-0.7,-12,-2z M1001 80
+h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7884em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">.056</span></span></span></span></span></p>
+<p>and the test statistic is</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">P</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.1963em;vertical-align:-0.836em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">P</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">p</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">.056</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">.400</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">.25</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2.68</span></span></span></span></span></p>
+<p>z = 2.68 is beyond ±1.96, so we <strong>reject H₀</strong>, the same decision as the binomial test.</p>
+</div>
+<div class="qstep">
+<p><strong>A confidence interval for p.</strong> Having rejected p = .25, we can’t use .25 to build the interval. Instead we estimate the standard error from the sample, using P and Q:</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">P</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.44em;vertical-align:-0.769em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.671em;"><span class="svg-align" style="top:-4.4em;"><span class="pstrut" style="height:4.4em;"></span><span class="mord" style="padding-left:1em;"><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">n</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">Q</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span><span style="top:-3.631em;"><span class="pstrut" style="height:4.4em;"></span><span class="hide-tail" style="min-width:1.02em;height:2.48em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='2.48em' viewBox='0 0 400000 2592' preserveAspectRatio='xMinYMin slice'><path d='M424,2478
+c-1.3,-0.7,-38.5,-172,-111.5,-514c-73,-342,-109.8,-513.3,-110.5,-514
+c0,-2,-10.7,14.3,-32,49c-4.7,7.3,-9.8,15.7,-15.5,25c-5.7,9.3,-9.8,16,-12.5,20
+s-5,7,-5,7c-4,-3.3,-8.3,-7.7,-13,-13s-13,-13,-13,-13s76,-122,76,-122s77,-121,77,-121
+s209,968,209,968c0,-2,84.7,-361.7,254,-1079c169.3,-717.3,254.7,-1077.7,256,-1081
+l0 -0c4,-6.7,10,-10,18,-10 H400000
+v40H1014.6
+s-87.3,378.7,-272.6,1166c-185.3,787.3,-279.3,1182.3,-282,1185
+c-2,6,-10,9,-24,9
+c-8,0,-12,-0.7,-12,-2z M1001 80
+h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.769em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.44em;vertical-align:-0.7884em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6516em;"><span class="svg-align" style="top:-4.4em;"><span class="pstrut" style="height:4.4em;"></span><span class="mord" style="padding-left:1em;"><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">60</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">.400</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">.600</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span><span style="top:-3.6116em;"><span class="pstrut" style="height:4.4em;"></span><span class="hide-tail" style="min-width:1.02em;height:2.48em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='2.48em' viewBox='0 0 400000 2592' preserveAspectRatio='xMinYMin slice'><path d='M424,2478
+c-1.3,-0.7,-38.5,-172,-111.5,-514c-73,-342,-109.8,-513.3,-110.5,-514
+c0,-2,-10.7,14.3,-32,49c-4.7,7.3,-9.8,15.7,-15.5,25c-5.7,9.3,-9.8,16,-12.5,20
+s-5,7,-5,7c-4,-3.3,-8.3,-7.7,-13,-13s-13,-13,-13,-13s76,-122,76,-122s77,-121,77,-121
+s209,968,209,968c0,-2,84.7,-361.7,254,-1079c169.3,-717.3,254.7,-1077.7,256,-1081
+l0 -0c4,-6.7,10,-10,18,-10 H400000
+v40H1014.6
+s-87.3,378.7,-272.6,1166c-185.3,787.3,-279.3,1182.3,-282,1185
+c-2,6,-10,9,-24,9
+c-8,0,-12,-0.7,-12,-2z M1001 80
+h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7884em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">.063</span></span></span></span></span></p>
+<p>90% CI = P ± 1.65 × s<sub>P</sub> = .400 ± 1.65 × .063 = <strong>.296 to .504</strong></p>
+<p>Check that n × P and n × Q are both above 5 (24 and 36). ✓ The interval is close to the binomial test’s.</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.test</span>(<span class="dv">24</span>, <span class="at">n =</span> <span class="dv">60</span>, <span class="at">p =</span> <span class="fl">0.25</span>, <span class="at">correct =</span> <span class="cn">FALSE</span>, <span class="at">conf.level =</span> <span class="fl">0.90</span>)   <span class="co"># the z-test (R reports χ², which is z squared)</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+    1-sample proportions test without continuity
+    correction
+
+data:  24 out of 60, null probability 0.25
+X-squared = 7.2, df = 1, p-value = 0.00729
+alternative hypothesis: true p is not equal to 0.25
+90 percent confidence interval:
+ 0.3024626 0.5061668
+sample estimates:
+  p 
+0.4 </code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li>The first line names the test. <strong>One-sample test of a proportion</strong>: compares one group’s share of “yes” answers with a fixed value.</li><li><code>data:</code> 24 out of 60, null probability 0.25: the data this test used.</li><li><code>X-squared = 7.2</code>: the <strong>chi-square value</strong> (χ²): adds up how far each observed count is from the count expected if there were no relationship. 0 = a perfect match; bigger = a bigger mismatch.</li><li><code>df = 1</code>: the <strong>degrees of freedom</strong>, roughly the number of students minus the number of averages estimated. It tells R which t-curve to compare the t-test value with (more students = a narrower curve).</li><li><code>p-value</code> = 0.00729 (p = .007): the <strong>p-value</strong>: if there were truly nothing going on in the whole population, how often would luck alone give a result at least this big? Here, about 7 in 1,000 times. Below .05, so luck is a poor explanation: we treat the result as <strong>real</strong>.</li><li><code>alternative hypothesis:</code> true p is not equal to 0.25. This is the possibility the test is looking for evidence of. The opposite (“equal to 0”, nothing going on) is the <strong>null hypothesis</strong>. A two-sided test counts a difference in either direction.</li><li><code>90 percent confidence interval: 0.3024626 to 0.5061668</code>: the range of plausible values for the true proportion in the population. Think of it as a net cast around the answer: wide = uncertain, narrow = precise. It does not include 0.25, so “no difference” is not a plausible value.</li><li><code>sample estimates</code>: <code>p</code> = 0.40.</li></ul><p class="ro-so"><strong>In short:</strong> Because p is below .05, the result is unlikely to be just luck.</p></div>
+<p>R’s <code>prop.test()</code> reports <code>X-squared</code>, which is just z²: 2.68² = 7.20.</p>
+</div>
+<div class="qnote">
+<p><strong>Analogy:</strong> the binomial test counts every possible outcome exactly, like counting every grain of sand. The large-sample test approximates with a smooth curve, like estimating the sand by the bucketful. With enough sand, the bucket estimate is plenty accurate.</p>
+</div>
+</div>
+<h2 id="page-10-intervals-for-proportions-and-sample-size"><span class="secno">11.10</span> Intervals for proportions, and sample size<a class="hlink" href="#page-10-intervals-for-proportions-and-sample-size" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>179 of 564 students sought help, so the sample proportion is <strong>p̂ = 0.317</strong> (about 32%). Its standard error is √(p̂(1 − p̂) ÷ n), and <code>prop.test()</code> gives a good interval:</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.test</span>(<span class="dv">179</span>, <span class="dv">564</span>, <span class="at">correct =</span> <span class="cn">FALSE</span>)<span class="sc">$</span>conf.int</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.2803079 0.3569148
 attr(,&quot;conf.level&quot;)
 [1] 0.95</code></pre>
@@ -570,212 +574,128 @@ To halve a poll’s margin of error, how much bigger must the sample be?
 About 4 times bigger (the square root again).
 </div>
 </details>
-<h2 id="page-7-step-3-one-percentage-vs-a-benchmark"><span class="secno">11.7</span> Step 3 · One percentage vs a benchmark<a class="hlink" href="#page-7-step-3-one-percentage-vs-a-benchmark" aria-label="Link to this section">#</a></h2>
-<div class="qpage">
-<div class="qstep">
-<p>District records say about <strong>25%</strong> of students seek help from a counselor each year. In our sample, <strong>179 of 564</strong> did: <strong>31.7%</strong>.</p>
-<ul>
-<li><strong>The question:</strong> is 31.7% a real increase over 25%, or just luck?</li>
-</ul>
-<figure>
-<img loading="lazy" src="../figures/ch11-o11_p1-1.png" alt="The share of students who sought help, compared with a benchmark." />
-<figcaption><span class="caption-number">Figure 11.3: </span>The share of students who sought help, compared with a benchmark.</figcaption>
-</figure>
-</div>
-<div class="qwhy">
-<p><strong>Why a one-proportion test here?</strong></p>
-<ul>
-<li>✔ The outcome is <strong>yes or no</strong> (sought help), so we’re working with a <strong>percentage</strong>.</li>
-<li>✔ We compare <strong>one group</strong> against a <strong>known benchmark</strong> (25%).</li>
-</ul>
-<p><strong>Why not a t-test?</strong> A t-test compares averages of scores. Yes/no answers are counts, so we test the percentage.</p>
-</div>
-<div class="qstep">
-<p>Think of a basketball player who usually makes <strong>25%</strong> of their three-pointers and this season is hitting <strong>31.7%</strong>. Hot streak or real improvement? Same logic as Chapter 9: signal ÷ noise. R gives you the gap is 6.7 points and the noise (standard error) is 1.8 points, so z ≈ <strong>3.7</strong> and the p-value is below .001. The gap is almost 4 times bigger than luck usually makes, so a jump this big would almost never happen by chance.</p>
-</div>
-<div class="qformula">
-<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0574em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05764em;">SE</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">p</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
-<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">SE</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.44em;vertical-align:-0.7356em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.7044em;"><span class="svg-align" style="top:-4.4em;"><span class="pstrut" style="height:4.4em;"></span><span class="mord" style="padding-left:1em;"><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">n</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span><span style="top:-3.6644em;"><span class="pstrut" style="height:4.4em;"></span><span class="hide-tail" style="min-width:1.02em;height:2.48em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='2.48em' viewBox='0 0 400000 2592' preserveAspectRatio='xMinYMin slice'><path d='M424,2478
-c-1.3,-0.7,-38.5,-172,-111.5,-514c-73,-342,-109.8,-513.3,-110.5,-514
-c0,-2,-10.7,14.3,-32,49c-4.7,7.3,-9.8,15.7,-15.5,25c-5.7,9.3,-9.8,16,-12.5,20
-s-5,7,-5,7c-4,-3.3,-8.3,-7.7,-13,-13s-13,-13,-13,-13s76,-122,76,-122s77,-121,77,-121
-s209,968,209,968c0,-2,84.7,-361.7,254,-1079c169.3,-717.3,254.7,-1077.7,256,-1081
-l0 -0c4,-6.7,10,-10,18,-10 H400000
-v40H1014.6
-s-87.3,378.7,-272.6,1166c-185.3,787.3,-279.3,1182.3,-282,1185
-c-2,6,-10,9,-24,9
-c-8,0,-12,-0.7,-12,-2z M1001 80
-h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7356em;"><span></span></span></span></span></span></span></span></span></span></p>
-<details class="symbols"><summary>What each symbol means</summary><table>
-<colgroup>
-<col style="width: 33%" />
-<col style="width: 33%" />
-<col style="width: 33%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th>Symbol</th>
-<th>Means</th>
-<th>Here</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">p</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span></span></span></span></td>
-<td>“p-hat”: the share in your sample</td>
-<td>179 ÷ 564 = 0.317</td>
-</tr>
-<tr class="even">
-<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td>
-<td>the benchmark you compare with</td>
-<td>0.25</td>
-</tr>
-<tr class="odd">
-<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span></td>
-<td>sample size</td>
-<td>564</td>
-</tr>
-<tr class="even">
-<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05764em;">SE</span></span></span></span></td>
-<td>how much a sample share wobbles if the benchmark is true</td>
-<td>0.018</td>
-</tr>
-<tr class="odd">
-<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span></span></span></span></td>
-<td>how many SEs your share is from the benchmark</td>
-<td>3.70</td>
-</tr>
-</tbody>
-</table></details>
-<p><strong>Does R calculate this for you?</strong> Yes: <code>prop.test(179, 564, p = 0.25, correct = FALSE)</code> runs this test. It reports χ², which is simply this z-test value squared, plus the p-value and a confidence interval.</p>
-</div>
-<div class="qread">
-<p><span class="rsays">prop.test(179, 564, p = 0.25): X-squared = 13.65, df = 1, p-value = 0.000, sample estimate p = 0.317</span></p>
-<table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th>R says</th>
-<th>In plain English</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>p = 0.317</td>
-<td>31.7% of our students sought help.</td>
-</tr>
-<tr class="even">
-<td>X-squared = 13.65</td>
-<td><strong>X-squared (the chi-square value, χ²):</strong> This is <em>z</em>² (3.70² ≈ 13.65): the same test written another way.</td>
-</tr>
-<tr class="odd">
-<td>p-value = 0.000</td>
-<td><strong>p-value:</strong> If the true rate were 25%, a sample this high would be very rare.</td>
-</tr>
-</tbody>
-</table>
-<p><strong>In APA 7:</strong></p>
-<blockquote>
-<p>Of the 564 students, 179 (31.7%) sought help, more than the district benchmark of 25%, χ²(1, <em>N</em> = 564) = 13.65, <em>p</em> &lt; .001.</p>
-</blockquote>
-</div>
-<div class="qstep">
-<p><strong>Why it helps to look:</strong> the error bar (the 95% confidence interval) sits entirely above 25%. That’s what a <span class="gl" tabindex="0" role="button" data-t="Statistically significant" data-d="The p-value is below the cut-off (usually .05), so luck alone is an unlikely explanation. It doesn&#x27;t mean big or important.">significant</span> result looks like.</p>
-</div>
-<div class="qback">
-<p>Overall, 31.7% of our students sought help, more than the district’s usual 25%.</p>
-</div>
-<div class="qnext">
-<p>That’s the idea for percentages. Last page: the one-proportion z-test, step by step.</p>
-</div>
-</div>
+<h2 id="page-11-practice-problems"><span class="secno">11.11</span> Practice problems<a class="hlink" href="#page-11-practice-problems" aria-label="Link to this section">#</a></h2>
+<p><strong>1. Fill in the blanks.</strong> Tap each one to check.</p>
 <details class="check">
 <summary>
-A one-proportion test compares your sample’s share with what?
+<ol type="a">
+<li>In the four steps of hypothesis testing, the third step uses the _____ of the statistic.
 </summary>
 <div>
-A known benchmark value, like the district’s usual 25%.
+sampling distribution
 </div>
-</details>
-<h2 id="page-8-idea-the-one-proportion-z-test-by-hand"><span class="secno">11.8</span> Idea · The one-proportion z-test by hand<a class="hlink" href="#page-8-idea-the-one-proportion-z-test-by-hand" aria-label="Link to this section">#</a></h2>
-<div class="qpage">
-<div class="qstep">
-<p><strong>When to use it.</strong> When the variable is <strong>categorical</strong> with two answers (sought help: yes or no) and you’re studying <strong>one group</strong>, you use this test to check a claim about the <strong>population proportion</strong>: the share of everyone in the population who has that characteristic. For example, suppose a national report says <strong>25%</strong> of students have sought help for their mental health. Is the share in our district different?</p>
-<p><strong>What’s being tested.</strong> The <span class="gl" tabindex="0" role="button" data-t="Null hypothesis" data-d="The &#x27;nothing is going on&#x27; starting assumption (no difference, no relationship) that a test tries to rule out.">null hypothesis</span> is H<sub>0</sub>: <em>p</em> = <em>p</em><sub>0</sub>, where <em>p</em> is the true proportion in the population and <em>p</em><sub>0</sub> is the claimed value. If the claim is 25%, <em>p</em><sub>0</sub> = 0.25. The alternative is one of <em>p</em> &gt; <em>p</em><sub>0</sub>, <em>p</em> &lt; <em>p</em><sub>0</sub> or <em>p</em> ≠ <em>p</em><sub>0</sub>.</p>
-<p><strong>The formula:</strong></p>
-<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.04398em;">z</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:3.7014em;vertical-align:-2.33em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.11em;"><span class="pstrut" style="height:3.6555em;"></span><span class="mord"><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6555em;"><span class="svg-align" style="top:-4.4em;"><span class="pstrut" style="height:4.4em;"></span><span class="mord" style="padding-left:1em;"><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">n</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span><span style="top:-3.6155em;"><span class="pstrut" style="height:4.4em;"></span><span class="hide-tail" style="min-width:1.02em;height:2.48em;"><svg xmlns="http://www.w3.org/2000/svg" width='400em' height='2.48em' viewBox='0 0 400000 2592' preserveAspectRatio='xMinYMin slice'><path d='M424,2478
-c-1.3,-0.7,-38.5,-172,-111.5,-514c-73,-342,-109.8,-513.3,-110.5,-514
-c0,-2,-10.7,14.3,-32,49c-4.7,7.3,-9.8,15.7,-15.5,25c-5.7,9.3,-9.8,16,-12.5,20
-s-5,7,-5,7c-4,-3.3,-8.3,-7.7,-13,-13s-13,-13,-13,-13s76,-122,76,-122s77,-121,77,-121
-s209,968,209,968c0,-2,84.7,-361.7,254,-1079c169.3,-717.3,254.7,-1077.7,256,-1081
-l0 -0c4,-6.7,10,-10,18,-10 H400000
-v40H1014.6
-s-87.3,378.7,-272.6,1166c-185.3,787.3,-279.3,1182.3,-282,1185
-c-2,6,-10,9,-24,9
-c-8,0,-12,-0.7,-12,-2z M1001 80
-h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7845em;"><span></span></span></span></span></span></span></span><span style="top:-3.8855em;"><span class="pstrut" style="height:3.6555em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-4.3325em;"><span class="pstrut" style="height:3.6555em;"></span><span class="mord"><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">p</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:2.33em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
-<p>where <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">p</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span></span></span></span> (“p-hat”) is the proportion in your sample with the characteristic, <em>p</em><sub>0</sub> is the claimed value, <em>n</em> is the sample size, and <em>z</em> is a value on the standard normal curve (Chapter 3).</p>
-</div>
-<div class="qstep">
-<p><strong>How to calculate it, step by step:</strong></p>
-<ol type="1">
-<li><strong>Calculate the sample proportion</strong>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">p</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span></span></span></span>: the number of people in the sample with the characteristic, divided by <em>n</em>.</li>
-<li><strong>Find</strong> <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">p</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span></span></span></span> − <em>p</em><sub>0</sub>, the gap between your sample and the claim.</li>
-<li><strong>Calculate the standard error</strong>: √[<em>p</em><sub>0</sub> × (1 − <em>p</em><sub>0</sub>) ÷ <em>n</em>].</li>
-<li><strong>Divide step 2 by step 3.</strong> That’s the <strong>z-value</strong>.</li>
-<li><strong>Look up the p-value</strong> for that z-value on the normal curve.</li>
+</details></li>
 </ol>
-<p><strong>A condition to check first:</strong> this formula works when <em>n</em> × <em>p</em><sub>0</sub> and <em>n</em> × (1 − <em>p</em><sub>0</sub>) are both at least 10. Here, 50 × 0.25 = 12.5 and 50 × 0.75 = 37.5. Good to go.</p>
-</div>
-<div class="qstep">
-<p><strong>A worked example.</strong> We survey 50 students; 18 say they’ve sought help.</p>
-<ol type="1">
-<li><strong>Sample proportion:</strong> <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6944em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">p</span></span><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.1667em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span></span></span></span> = 18 ÷ 50 = <strong>0.36</strong>.</li>
-<li><strong>Gap:</strong> 0.36 − 0.25 = <strong>0.11</strong>.</li>
-<li><strong>Standard error:</strong> √(0.25 × 0.75 ÷ 50) = <strong>0.061</strong>.</li>
-<li><strong>z-value:</strong> 0.11 ÷ 0.061 = <strong>1.80</strong>.</li>
-<li><strong>p-value</strong> (two-sided): <strong>0.072</strong>.</li>
-</ol>
-<p><strong>What it means:</strong> 36% is higher than the claimed 25%, but with only 50 students, a gap this size could fairly easily happen by luck (p-value above .05). We can’t say our district differs from the national figure.</p>
-</div>
-<div class="qstep">
-<p><strong>Does R calculate this for you? Yes.</strong> In real work you skip all the steps above: one line of R does every one of them. We worked through them by hand once so you know what R is doing. Here is that line, and it gives the same answer. <code>prop.test()</code> does the same test (it reports χ², which is simply z²):</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.test</span>(<span class="at">x =</span> <span class="dv">18</span>, <span class="at">n =</span> <span class="dv">50</span>, <span class="at">p =</span> <span class="fl">0.25</span>, <span class="at">correct =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>
-    1-sample proportions test without continuity
-    correction
-
-data:  18 out of 50, null probability 0.25
-X-squared = 3.2267, df = 1, p-value = 0.07245
-alternative hypothesis: true p is not equal to 0.25
-95 percent confidence interval:
- 0.2413875 0.4985898
-sample estimates:
-   p 
-0.36 </code></pre>
-<div class="readout"><p class="ro-h">How to read this output</p><ul><li>The first line names the test. <strong>One-sample test of a proportion</strong>: compares one group’s share of “yes” answers with a fixed value.</li><li><code>data:</code> 18 out of 50, null <span class="gl" tabindex="0" role="button" data-t="Probability" data-d="How likely something is, from 0 (never) to 1 (always).">probability</span> 0.25: the data this test used.</li><li><code>X-squared = 3.2267</code>: the <strong>chi-square value</strong> (χ²): adds up how far each observed count is from the count expected if there were no relationship. 0 = a perfect match; bigger = a bigger mismatch.</li><li><code>df = 1</code>: the <strong>degrees of freedom</strong>, roughly the number of students minus the number of averages estimated. It tells R which t-curve to compare the t-test value with (more students = a narrower curve).</li><li><code>p-value</code> = 0.07245 (p = .072): the <strong>p-value</strong>: if there were truly nothing going on in the whole population, how often would luck alone give a result at least this big? Here, about 7 in 100 times. Above .05, so luck could easily explain it: <strong>no clear evidence</strong> of anything beyond no difference.</li><li><code>alternative hypothesis:</code> true p is not equal to 0.25. This is the possibility the test is looking for evidence of. The opposite (“equal to 0”, nothing going on) is the <strong>null hypothesis</strong>. A two-sided test counts a difference in either direction.</li><li><code>95 percent confidence interval: 0.2413875 to 0.4985898</code>: the range of plausible values for the true proportion in the population. Think of it as a net cast around the answer: wide = uncertain, narrow = precise. It includes 0.25, so “no difference” is still a plausible value.</li><li><code>sample estimates</code>: <code>p</code> = 0.36.</li></ul><p class="ro-so"><strong>In short:</strong> Because p is above .05, the result could easily be just luck.</p></div>
-</div>
-</div>
 <details class="check">
 <summary>
-Why does the standard error use p₀ (the claimed value) instead of p̂?
+<ol start="2" type="a">
+<li>The problem glossed over in Chapter 9 was that we didn’t know _____.
 </summary>
 <div>
-Because the test asks how surprising your sample would be if the claim were true, so it uses the spread you’d expect under that claim.
+σ, the population standard deviation
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="3" type="a">
+<li>When σ<sub>X̄</sub> is estimated from ŝ and n is small, (X̄ − μ) ÷ s<sub>X̄</sub> is not _____ in shape.
+</summary>
+<div>
+normal
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="4" type="a">
+<li>Compared with the normal curve, the t distribution is _____, because _____.
+</summary>
+<div>
+leptokurtic (pointier, with fatter tails); the estimated standard error varies from sample to sample
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="5" type="a">
+<li>In estimating μ from a sample, df = _____; in estimating σ, df = _____.
+</summary>
+<div>
+n; n − 1, because the distances from the mean must add up to 0
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="6" type="a">
+<li>For a two-tailed test, t = 2.06 with df = 7 and α = .05. Do you reject H₀?
+</summary>
+<div>
+No: the critical value for df = 7 is ±2.36 (<code>qt(0.975, 7)</code>).
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="7" type="a">
+<li>In a binomial test, P = _____ and Q = _____.
+</summary>
+<div>
+the share in the category of interest; 1 − P
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="8" type="a">
+<li>The main advantage of the large-sample test of a proportion is _____.
+</summary>
+<div>
+you only need the sample proportion and n, not the raw data
+</div>
+</details></li>
+</ol>
+<p><strong>2. Sleep.</strong> A school pamphlet claims middle-school students sleep only 7.5 hours a night (a made-up claim). Take a random sample of 16 students: <code>set.seed(16); x &lt;- sample(survey$sleep_hrs, 16)</code>. (a) Test H₀: μ = 7.5 at α = .05 (two-tailed). (b) Give the 90% confidence interval.</p>
+<details class="check">
+<summary>
+Answer
+</summary>
+<div>
+<p>The sample mean is 8.49 (SD 1.21). <code>t.test(x, mu = 7.5)</code> gives t(15) = 3.26, p = .005: reject H₀; these students sleep a different amount than the pamphlet says. <code>t.test(x, conf.level = 0.90)</code> gives a 90% interval of 7.96 to 9.02.</p>
 </div>
 </details>
-<h2 id="summary"><span class="secno">11.9</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
+<p><strong>3. Counselor visits.</strong> Using all students, test whether the average number of counselor visits differs from 1.0. Describe the data first. Is a t-test reasonable here?</p>
+<details class="check">
+<summary>
+Answer
+</summary>
+<div>
+<p>Counselor visits average 1.37 (SD 2.44) and are very right-skewed. With 600 students, the Central Limit Theorem makes the sampling distribution of the mean close to normal, so the t-test is still reasonable. <code>t.test(survey$counselor_visits, mu = 1)</code> gives t = 3.68, p = .000. (For a small, <span class="gl" tabindex="0" role="button" data-t="Skew" data-d="Lopsidedness: a long tail of values stretching out on one side.">skewed</span> sample, use a <span class="gl" tabindex="0" role="button" data-t="Ranks" data-d="Replacing each score with its place in line (1st, 2nd, 3rd…).">rank-based</span> test instead: Chapter 13.)</p>
+</div>
+</details>
+<p><strong>4. A proportion.</strong> Of the 283 CRMHL students who answered, 110 sought help. A district goal is 30% (made up). (a) Write non-directional hypotheses. (b) Check n × p and n × q. (c) Run the large-sample test and give the 90% CI.</p>
+<details class="check">
+<summary>
+Answer
+</summary>
+<div>
+<ol type="a">
+<li>H₀: p = .30; H<sub>A</sub>: p ≠ .30. (b) 283 × .30 = 84.9 and 283 × .70 = 198.1, both above 5. (c) P = .389, z = (.389 − .30) ÷ .027 = 3.26: reject H₀. 90% CI: .341 to .436. In R: <code>prop.test(kc, nc, p = 0.30, correct = FALSE, conf.level = 0.90)</code>.</li>
+</ol>
+</div>
+</details>
+<h2 id="summary"><span class="secno">11.12</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
 <ul>
-<li>A <strong>single-sample</strong> test compares one sample with a fixed <strong>benchmark</strong> from outside the data.</li>
-<li><strong>Mean:</strong> the one-sample t-test, t = (sample mean − benchmark) ÷ (SD ÷ √n), with df = n − 1. Our students sleep clearly less than 9 hours.</li>
-<li><strong>Percentage:</strong> the one-proportion test, z = (p̂ − p<sub>0</sub>) ÷ its SE; <code>prop.test()</code> gives the test and a good interval. More of our students sought help than the district’s 25%.</li>
-<li>The <strong>t distribution</strong> gives intervals the extra width they need when the SD is estimated; intervals narrow with more data, less spread or lower confidence.</li>
-<li>Plan sample size before collecting data: about 1,000 people pin a percentage to ±3 points.</li>
+<li>The <strong>four steps</strong> of a test and the <strong>three steps</strong> of a confidence interval stay the same for every test in the book.</li>
+<li>We almost never know σ, so we estimate it with ŝ and get the <strong>estimated standard error</strong>, s<sub>X̄</sub> = ŝ/√n.</li>
+<li>With an estimated standard error, the test statistic follows the <strong>t distribution</strong>: centered on 0 like the normal curve, but with fatter tails, especially for small samples. Its shape depends on the <strong>degrees of freedom</strong>; for one sample, df = n − 1. By about n = 25, it’s almost normal.</li>
+<li>The <strong>one-sample t-test</strong>: t = (X̄ − μ) ÷ s<sub>X̄</sub>, compared with a cut-off from <code>qt()</code>. In R: <code>t.test(x, mu = ...)</code>, adding <code>alternative = "less"</code> or <code>"greater"</code> for a one-tailed test.</li>
+<li>A confidence interval for μ: X̄ ± t × s<sub>X̄</sub>, with t from the t distribution instead of 1.65 or 1.96.</li>
+<li>For <strong>proportions</strong>: P = number in the category ÷ n, and Q = 1 − P. The <strong>binomial test</strong> (<code>binom.test()</code>) gives an exact p-value. With a big enough sample (n × p and n × q both above 5), the <strong>large-sample z-test</strong> works: z = (P − p) ÷ √(pq/n). Its interval is P ± z × √(PQ/n). In R: <code>prop.test(..., correct = FALSE)</code>.</li>
+<li>Not rejecting H₀ doesn’t prove it’s true; small samples often can’t tell.</li>
 </ul>
-<h2 id="page-9-your-project-a-real-question-start-to-finish"><span class="secno">11.10</span> Your project: a real question, start to finish<a class="hlink" href="#page-9-your-project-a-real-question-start-to-finish" aria-label="Link to this section">#</a></h2>
+<h2 id="page-12-your-project-a-real-question-start-to-finish"><span class="secno">11.13</span> Your project: a real question, start to finish<a class="hlink" href="#page-12-your-project-a-real-question-start-to-finish" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
 <p>Now it’s your turn to see the whole thing done for real. Below, we answer one question about our survey from start to finish, in the same order as the steps at the top of this chapter. Every number comes from the real data, so if you run the code yourself you’ll get the same results. Each step says what we did, what we saw, and what we decided.</p>
@@ -784,9 +704,9 @@ Because the test asks how surprising your sample would be if the claim were true
 <p>This chapter has two tests, so there are two short projects, each following the same five steps.</p>
 </div>
 <section id="project-a-do-our-students-get-9-hours-of-sleep" class="qstep">
-<h3 id="project-a-do-our-students-get-9-hours-of-sleep"><span class="secno">11.10.1</span> Project A: Do our students get 9 hours of sleep?<a class="hlink" href="#project-a-do-our-students-get-9-hours-of-sleep" aria-label="Link to this section">#</a></h3>
+<h3 id="project-a-do-our-students-get-9-hours-of-sleep"><span class="secno">11.13.1</span> Project A: Do our students get 9 hours of sleep?<a class="hlink" href="#project-a-do-our-students-get-9-hours-of-sleep" aria-label="Link to this section">#</a></h3>
 <p><strong>Our question:</strong> On school nights, do our students sleep the 9 hours that sleep guidelines recommend for this age (9 to 12 hours)?</p>
-<p><strong>Why a one-sample t-test?</strong> One group, one <strong>number</strong> (hours of sleep), and a <strong>fixed number</strong> to compare with (9). Our <span class="gl" tabindex="0" role="button" data-t="Hypothesis" data-d="A specific, testable claim, like &#x27;the program lowers stigma&#x27;.">hypotheses</span>:</p>
+<p><strong>Why a one-sample t-test?</strong> One group, one <strong>number</strong> (hours of sleep), and a <strong>fixed number</strong> to compare with (9). Our hypotheses:</p>
 <ul>
 <li><strong>H₀:</strong> the population’s average sleep is 9 hours (μ, “mu”, = 9).</li>
 <li><strong>H₁:</strong> it isn’t 9 hours (μ ≠ 9).</li>
@@ -794,18 +714,18 @@ Because the test asks how surprising your sample would be if the claim were true
 </ul>
 <p><strong>Step 1 · Name your variables.</strong> <code>sleep_hrs</code>, a number (hours). The benchmark is 9.</p>
 <p><strong>Step 2 · Look at the data before testing.</strong></p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(survey<span class="sc">$</span>sleep_hrs)</span></code></pre></div>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(survey<span class="sc">$</span>sleep_hrs)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
   4.500   7.100   7.900   7.914   8.800  12.000 </code></pre>
 <div class="readout"><p class="ro-h">How to read this output</p><ul><li><code>summary()</code> gives six numbers that describe a number variable:</li><li><code>Min.</code> = 4.500 and <code>Max.</code> = 12.000: the lowest and highest scores.</li><li><code>1st Qu.</code> = 7.100: the <strong>first quartile</strong>: a quarter of students score at or below this. <code>3rd Qu.</code> = 8.800: three quarters score at or below this. The middle half of students fall between the two.</li><li><code>Median</code> = 7.900: the middle score when everyone is lined up. <code>Mean</code> = 7.914: the average. The mean and <span class="gl" tabindex="0" role="button" data-t="Median" data-d="The middle value once the data are lined up from smallest to largest.">median</span> are close, so the scores are fairly balanced.</li></ul></div>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(survey<span class="sc">$</span>sleep_hrs, <span class="at">main =</span> <span class="st">&quot;&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;Hours of sleep&quot;</span>)</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">qqnorm</span>(survey<span class="sc">$</span>sleep_hrs, <span class="at">main =</span> <span class="st">&quot;&quot;</span>); <span class="fu">qqline</span>(survey<span class="sc">$</span>sleep_hrs)</span></code></pre></div>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(survey<span class="sc">$</span>sleep_hrs, <span class="at">main =</span> <span class="st">&quot;&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;Hours of sleep&quot;</span>)</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="fu">qqnorm</span>(survey<span class="sc">$</span>sleep_hrs, <span class="at">main =</span> <span class="st">&quot;&quot;</span>); <span class="fu">qqline</span>(survey<span class="sc">$</span>sleep_hrs)</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch11-p11_a-1.png" /></p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span></code></pre></div>
-<p><strong>What we see:</strong> all 600 students answered. Sleep runs from 4.5 to 12 hours, with no impossible values like 24. The <span class="gl" tabindex="0" role="button" data-t="Histogram" data-d="A bar graph showing how many values fall in each range.">histogram</span> is hill-shaped and the Q-Q points sit close to the line, so the data are roughly normal (and with 600 students, mild <span class="gl" tabindex="0" role="button" data-t="Skew" data-d="Lopsidedness: a long tail of values stretching out on one side.">skew</span> wouldn’t matter anyway). Each student is counted once. All checks <strong>pass</strong>.</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span></code></pre></div>
+<p><strong>What we see:</strong> all 600 students answered. Sleep runs from 4.5 to 12 hours, with no impossible values like 24. The <span class="gl" tabindex="0" role="button" data-t="Histogram" data-d="A bar graph showing how many values fall in each range.">histogram</span> is hill-shaped and the Q-Q points sit close to the line, so the data are roughly normal (and with 600 students, mild skew wouldn’t matter anyway). Each student is counted once. All checks <strong>pass</strong>.</p>
 <p><strong>Step 3 · Run the test.</strong></p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(survey<span class="sc">$</span>sleep_hrs, <span class="at">mu =</span> <span class="dv">9</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(survey<span class="sc">$</span>sleep_hrs, <span class="at">mu =</span> <span class="dv">9</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     One Sample t-test
 
@@ -818,9 +738,9 @@ sample estimates:
 mean of x 
  7.913833 </code></pre>
 <div class="readout"><p class="ro-h">How to read this output</p><ul><li>The first line names the test. <strong>One Sample t-test</strong>: compares one group’s average with a fixed number.</li><li><code>data:</code> survey$sleep_hrs: the data this test used.</li><li><code>t = -22.447</code>: the <strong>t-test value</strong>. Think of it as signal ÷ noise: the difference (signal) divided by how much that difference would wobble from sample to sample by chance (noise, the <strong>standard error</strong>). Here the signal is 22.45 times the noise. Values beyond about ±2 are unusual if there were no real difference. The sign shows direction: positive means the average is above the comparison number.</li><li><code>df = 599</code>: the <strong>degrees of freedom</strong>, roughly the number of students minus the number of averages estimated. It tells R which t-curve to compare the t-test value with (more students = a narrower curve).</li><li><code>p-value</code> = &lt;2.2e-16 (p &lt; .001): the <strong>p-value</strong>: if there were truly nothing going on in the whole population, how often would luck alone give a result at least this big? Here, fewer than 1 in 1,000 times. Below .05, so luck is a poor explanation: we treat the result as <strong>real</strong>.</li><li><code>alternative hypothesis:</code> true mean is not equal to 9. This is the possibility the test is looking for evidence of. The opposite (“equal to 0”, nothing going on) is the <strong>null hypothesis</strong>. A two-sided test counts a difference in either direction.</li><li><code>95 percent confidence interval: 7.818802 to 8.008865</code>: the range of plausible values for the true average in the population. Think of it as a net cast around the answer: wide = uncertain, narrow = precise. It does not include 9.00, so “no difference” is not a plausible value.</li><li><code>sample estimates</code>: <code>mean of x</code> = 7.91: the group’s average.</li></ul><p class="ro-so"><strong>In short:</strong> Because p is below .05, the result is unlikely to be just luck.</p></div>
-<p><strong>Step 4 · Read the results.</strong> The average is 7.91 hours (SD = 1.19). The t-test value is −22.45 with 599 degrees of freedom, and p &lt; .001. The 95% confidence interval for the average, 7.82 to 8.01 hours, is nowhere near 9. We <strong>reject H₀</strong>.</p>
+<p><strong>Step 4 · Read the results.</strong> The average is 7.91 hours (SD = 1.19). The t-test value is −22.45 with 599 <span class="gl" tabindex="0" role="button" data-t="Degrees of freedom (df)" data-d="Roughly, how much independent information a test has, set by the sample size and number of groups.">degrees of freedom</span>, and p &lt; .001. The 95% confidence interval for the average, 7.82 to 8.01 hours, is nowhere near 9. We <strong>reject H₀</strong>.</p>
 <p>How big is the gap?</p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>effectsize<span class="sc">::</span><span class="fu">cohens_d</span>(survey<span class="sc">$</span>sleep_hrs, <span class="at">mu =</span> <span class="dv">9</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>effectsize<span class="sc">::</span><span class="fu">cohens_d</span>(survey<span class="sc">$</span>sleep_hrs, <span class="at">mu =</span> <span class="dv">9</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>Cohen&#39;s d |         95% CI
 --------------------------
 -0.92     | [-1.01, -0.82]
@@ -834,7 +754,7 @@ mean of x
 </blockquote>
 </section>
 <section id="project-b-is-the-share-who-sought-help-different-from-25" class="qstep">
-<h3 id="project-b-is-the-share-who-sought-help-different-from-25"><span class="secno">11.10.2</span> Project B: Is the share who sought help different from 25%?<a class="hlink" href="#project-b-is-the-share-who-sought-help-different-from-25" aria-label="Link to this section">#</a></h3>
+<h3 id="project-b-is-the-share-who-sought-help-different-from-25"><span class="secno">11.13.2</span> Project B: Is the share who sought help different from 25%?<a class="hlink" href="#project-b-is-the-share-who-sought-help-different-from-25" aria-label="Link to this section">#</a></h3>
 <p><strong>Our question:</strong> Suppose a national report says 25% of middle-school students have sought help for their mental health. Is the share in our district different? (Here, 25% is just the comparison value we chose to test against.)</p>
 <p><strong>Why a one-proportion z-test?</strong> One group, one <strong>yes/no</strong> variable, and a <strong>benchmark percentage</strong>. Our hypotheses:</p>
 <ul>
@@ -844,18 +764,18 @@ mean of x
 </ul>
 <p><strong>Step 1 · Name your variables.</strong> <code>sought_help</code>, yes/no (0 = no, 1 = yes). The benchmark is 0.25.</p>
 <p><strong>Step 2 · Look at the data before testing.</strong></p>
-<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>sought_help, <span class="at">useNA =</span> <span class="st">&quot;ifany&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>sought_help, <span class="at">useNA =</span> <span class="st">&quot;ifany&quot;</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
    0    1 &lt;NA&gt; 
  385  179   36 </code></pre>
-<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(survey<span class="sc">$</span>sought_help))</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">expected_yes =</span> n <span class="sc">*</span> <span class="fl">0.25</span>, <span class="at">expected_no =</span> n <span class="sc">*</span> <span class="fl">0.75</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(survey<span class="sc">$</span>sought_help))</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">expected_yes =</span> n <span class="sc">*</span> <span class="fl">0.25</span>, <span class="at">expected_no =</span> n <span class="sc">*</span> <span class="fl">0.75</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>expected_yes  expected_no 
          141          423 </code></pre>
 <p><strong>What we see:</strong> 179 students said yes and 385 said no; 36 didn’t answer. If the benchmark were true, we’d expect about 141 yeses and 423 nos. Both are well above 10, so the test’s condition <strong>passes</strong>. Each student is counted once.</p>
 <p><strong>Step 3 · Run the test.</strong></p>
-<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">sum</span>(survey<span class="sc">$</span>sought_help <span class="sc">==</span> <span class="dv">1</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.test</span>(x, n, <span class="at">p =</span> <span class="fl">0.25</span>, <span class="at">correct =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb38"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">sum</span>(survey<span class="sc">$</span>sought_help <span class="sc">==</span> <span class="dv">1</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.test</span>(x, n, <span class="at">p =</span> <span class="fl">0.25</span>, <span class="at">correct =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     1-sample proportions test without continuity
     correction
@@ -876,19 +796,19 @@ sample estimates:
 </blockquote>
 </section>
 <section id="if-a-check-fails-in-your-own-data" class="qstep">
-<h3 id="if-a-check-fails-in-your-own-data"><span class="secno">11.10.3</span> If a check fails in your own data<a class="hlink" href="#if-a-check-fails-in-your-own-data" aria-label="Link to this section">#</a></h3>
+<h3 id="if-a-check-fails-in-your-own-data"><span class="secno">11.13.3</span> If a check fails in your own data<a class="hlink" href="#if-a-check-fails-in-your-own-data" aria-label="Link to this section">#</a></h3>
 <p>Our data passed most checks, but yours might not. Here’s what to do for each one:</p>
 <p><strong>One-sample t-test</strong></p>
 <ul>
 <li><em>The variable is numeric:</em> A yes/no variable needs the one-proportion test (next workflow).</li>
 <li><em>Roughly normal, or a large sample:</em> Small sample and strongly skewed? Use the <span class="gl" tabindex="0" role="button" data-t="Wilcoxon test" data-d="A rank-based test that replaces the t-test (rank-sum for two groups, signed-rank for paired scores).">Wilcoxon</span> signed-rank test: <code>wilcox.test(survey$sleep_hrs, mu = 9)</code> (Chapter 20).</li>
 <li><em>No extreme outliers:</em> Check for typos first (Chapter 0.4).</li>
-<li><em>Each student counted once (<span class="gl" tabindex="0" role="button" data-t="Independence" data-d="Each person&#x27;s score is not influenced by anyone else&#x27;s in the data.">independence</span>):</em> Clustered data need a <span class="gl" tabindex="0" role="button" data-t="Multilevel model" data-d="A model for grouped data (students in schools) that knows schoolmates are a bit alike.">multilevel</span> model (Chapter 27).</li>
+<li><em>Each student counted once (independence):</em> Clustered data need a <span class="gl" tabindex="0" role="button" data-t="Multilevel model" data-d="A model for grouped data (students in schools) that knows schoolmates are a bit alike.">multilevel</span> model (Chapter 27).</li>
 </ul>
 <p><strong>One-proportion z-test</strong></p>
 <ul>
 <li><em>The variable is yes/no:</em> A numeric variable needs the one-sample t-test.</li>
-<li><em>Enough yeses and nos expected:</em> Use the exact <span class="gl" tabindex="0" role="button" data-t="Binomial" data-d="The rule for the chance of getting a certain number of yeses in a set number of tries, when each try is yes or no.">binomial</span> test: <code>binom.test(x, n, p = 0.25)</code>.</li>
+<li><em>Enough yeses and nos expected:</em> Use the exact binomial test: <code>binom.test(x, n, p = 0.25)</code>.</li>
 <li><em>Each student counted once (independence):</em> Clustered data need a multilevel logistic model.</li>
 </ul>
 </section>
@@ -902,7 +822,7 @@ sample estimates:
 </div>
 <h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>One-sample t-test</dt><dd>Tests whether a mean differs from a fixed value.</dd></div><div><dt>Paired t-test</dt><dd>Tests whether the average within-person change is zero.</dd></div><div><dt>Independent-samples t-test</dt><dd>Tests whether two separate groups have different means.</dd></div><div><dt>Welch's t-test</dt><dd>The independent-samples t-test without assuming equal variances (R's default).</dd></div><div><dt>Student's t-test</dt><dd>The independent-samples t-test that pools the two variances.</dd></div><div><dt>z-test</dt><dd>Like a t-test but uses a known population SD; rarely appropriate with real data.</dd></div><div><dt>Cohen's d</dt><dd>The difference between means divided by the pooled SD.</dd></div><div><dt>Hedges' g</dt><dd>Cohen's d with a small-sample correction.</dd></div><div><dt>Skewness / kurtosis</dt><dd>Lopsidedness / heaviness of the tails.</dd></div><div><dt>Q-Q plot</dt><dd>A plot that shows how close data are to a normal distribution.</dd></div><div><dt>Shapiro–Wilk test</dt><dd>A test of normality; use with caution.</dd></div><div><dt>Wilcoxon rank-sum (Mann–Whitney)</dt><dd>A rank-based test for two independent groups.</dd></div><div><dt>Wilcoxon signed-rank</dt><dd>A rank-based test for paired data.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>Which t-test for: (a) sleep vs 9 hours, (b) knowledge before vs after in the same students, (c) program vs control schools?</summary><div>(a) one-sample, (b) paired, (c) independent-samples (Welch).</div></details><details class="recall"><summary>Why is a paired test more powerful than treating before and after as separate groups?</summary><div>Each person is compared with themselves, so stable differences between people cancel out.</div></details><details class="recall"><summary>Why prefer Welch's t-test?</summary><div>It doesn't assume equal variances and is accurate whether or not they're equal.</div></details><details class="recall"><summary>Why does a big sample make a normality test less useful?</summary><div>It flags tiny, harmless departures, while the central limit theorem makes them unimportant.</div></details><details class="recall"><summary>What does Cohen's d = 0.5 mean?</summary><div>The group means differ by half a standard deviation.</div></details><details class="recall"><summary>When would you use a Wilcoxon test?</summary><div>Small samples with strong skew or outliers, or ordinal data.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "Means differ by 3 points and the pooled SD is 12. Cohen's d is:", "o": ["0.25", "0.36", "4"], "a": 0, "w": "d = 3 / 12 = 0.25, a small effect."}, {"q": "You measure the same students before and after a program. Which test fits?", "o": ["Two-sample t-test", "Paired t-test", "One-sample t-test against 0 on the raw scores"], "a": 1, "w": "Repeated measures on the same people call for a paired test on each person's difference."}, {"q": "A study of 50,000 students finds p < 0.001 with d = 0.03. The best summary is:", "o": ["A large, important effect", "A reliably detected but tiny effect", "A false positive"], "a": 1, "w": "Huge samples make tiny effects significant. d = 0.03 is about three hundredths of a standard deviation."}, {"q": "A Q-Q plot shows points bending upward at the right end. The data are most likely:", "o": ["Left-skewed", "Right-skewed", "Normal"], "a": 1, "w": "The largest values are larger than a normal would produce: a long right tail."}, {"q": "With n = 3,000, the Shapiro\u2013Wilk test gives p = .002 but the Q-Q plot looks nearly straight. You should:", "o": ["Switch to a nonparametric test", "Treat the data as close enough to normal for a t-test", "Remove values until p > .05"], "a": 1, "w": "Large samples make trivial departures significant, and the CLT protects mean-based tests."}, {"q": "When is a one-sample z-test (rather than t) appropriate?", "o": ["When n is over 30", "When the population SD is known", "When the data are skewed"], "a": 1, "w": "The z-test needs a known \u03c3. With \u03c3 estimated, use t at any sample size."}, {"q": "The Wilcoxon signed-rank test is used for:", "o": ["Two independent groups", "Paired data or one sample", "Three or more groups"], "a": 1, "w": "The signed-rank test works on differences: paired data, or one sample versus a fixed value."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Welch's t-test for intention", "ask": "Did the program raise help-seeking intention?", "task": "<p>Formula interface: <code>outcome ~ group<\/code>.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nres <- t.test(help_intent ~ ___, data = survey)\nres\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nres <- t.test(help_intent ~ condition, data = survey)\nres\n", "check": "\nif (!exists(\"res\") || !grepl(\"condition\", res$data.name)) \"Group by condition.\" else TRUE\n", "hint": "The grouping column is <code>condition<\/code>.", "win": "About 0.6 points higher in CRMHL schools, p < 0.001."}, {"title": "Paired: did literacy grow?", "ask": "Same students, before and after. How much did literacy change?", "task": "<p>Add <code>paired = TRUE<\/code> so R compares each student with themselves.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nres <- t.test(survey$mhl_post, survey$mhl_pre, paired = ___)\nround(c(mean_change = unname(res$estimate), t = unname(res$statistic)), 3)\nround(res$conf.int, 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nres <- t.test(survey$mhl_post, survey$mhl_pre, paired = TRUE)\nround(c(mean_change = unname(res$estimate), t = unname(res$statistic)), 3)\nround(res$conf.int, 3)\n", "check": "\nif (!exists(\"res\") || !grepl(\"Paired\", res$method)) \"Set paired = TRUE.\" else TRUE\n", "hint": "paired needs a logical value.", "win": "An average gain of about 1.4 points, a very large t, because each student serves as their own control."}, {"title": "Cohen's d", "ask": "How big is the intention effect, in plain terms?", "task": "<p>d = (mean difference) / pooled SD. Fill in the pooled SD's denominator: n\u2081 + n\u2082 \u2212 2.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\na <- na.omit(survey$help_intent[survey$condition == \"CRMHL\"])\nb <- na.omit(survey$help_intent[survey$condition == \"control\"])\nsp <- sqrt(((length(a) - 1) * var(a) + (length(b) - 1) * var(b)) / (length(a) + length(b) - ___))\nd <- (mean(a) - mean(b)) / sp\nround(d, 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\na <- na.omit(survey$help_intent[survey$condition == \"CRMHL\"])\nb <- na.omit(survey$help_intent[survey$condition == \"control\"])\nsp <- sqrt(((length(a) - 1) * var(a) + (length(b) - 1) * var(b)) / (length(a) + length(b) - 2))\nd <- (mean(a) - mean(b)) / sp\nround(d, 3)\n", "check": "\nif (!exists(\"d\") || abs(d - 0.471) > 0.001) \"Subtract 2: one degree of freedom per group mean.\" else TRUE\n", "hint": "Two groups, two means estimated: subtract 2.", "win": "d \u2248 0.47: a medium effect, about half a standard deviation."}, {"title": "Wilcoxon rank-sum test", "ask": "Did the program change counselor visits?", "task": "<p><code>wilcox.test(outcome ~ group)<\/code> compares ranks instead of means.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nres <- ___(counselor_visits ~ condition, data = survey)\nres$p.value\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nres <- wilcox.test(counselor_visits ~ condition, data = survey)\nres$p.value\n", "check": "\nif (!exists(\"res\") || !grepl(\"Wilcoxon\", res$method)) \"Use wilcox.test().\" else TRUE\n", "hint": "The function is <code>wilcox.test<\/code>.", "win": "p \u2248 0.60: no evidence the program changed how often students visited."}, {"title": "See ranks in action", "ask": "Why don't outliers matter to ranks?", "task": "<p>Change the last value to something enormous and watch the ranks.<\/p>", "starter": "\nx <- c(0, 0, 1, 2, 3, 20)\nrank(x)\nx[6] <- ___\nrank(x)\n", "solution": "\nx <- c(0, 0, 1, 2, 3, 20)\nrank(x)\nx[6] <- 2000\nrank(x)\n", "check": "\nif (!exists(\"x\") || x[6] <= 20) \"Make the last value much bigger than 20.\" else TRUE\n", "hint": "Try 2000.", "win": "The ranks don't change at all: the biggest value is still just rank 6.", "data": false}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/10-assumptions.html"><span class="chev">‹</span><span><small>previous</small>10. Exploring assumptions</span></a><a class="right-next" href="../chapters/12-two-sample.html"><span><small>next</small>12. Two-sample statistical inference</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-step-1-which-test-fits-your-variables">11.1 Step 1 · Which test fits your variables?</a></li><li><a href="#page-2-idea-why-a-t-test-because-we-only-have-a-sample">11.2 Idea · Why a t-test? Because we only have a sample</a></li><li><a href="#page-3-step-3-one-group-vs-a-fixed-number">11.3 Step 3 · One group vs a fixed number</a></li><li><a href="#page-4-idea-the-one-sample-t-test-by-hand">11.4 Idea · The one-sample t-test by hand</a></li><li><a href="#page-5-step-4-reading-the-interval-the-t-distribution">11.5 Step 4 · Reading the interval: the t distribution</a></li><li><a href="#page-6-step-4-intervals-for-percentages-and-sample-size">11.6 Step 4 · Intervals for percentages, and sample size</a></li><li><a href="#page-7-step-3-one-percentage-vs-a-benchmark">11.7 Step 3 · One percentage vs a benchmark</a></li><li><a href="#page-8-idea-the-one-proportion-z-test-by-hand">11.8 Idea · The one-proportion z-test by hand</a></li><li><a href="#summary">11.9 Summary</a></li><li><a href="#page-9-your-project-a-real-question-start-to-finish">11.10 Your project: a real question, start to finish</a><ul><li><a href="#project-a-do-our-students-get-9-hours-of-sleep">11.10.1 Project A: Do our students get 9 hours of sleep?</a></li><li><a href="#project-b-is-the-share-who-sought-help-different-from-25">11.10.2 Project B: Is the share who sought help different from 25%?</a></li><li><a href="#if-a-check-fails-in-your-own-data">11.10.3 If a check fails in your own data</a></li></ul></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-step-1-which-test-fits-your-variables">11.1 Step 1 · Which test fits your variables?</a></li><li><a href="#page-2-idea-why-a-t-test-because-we-only-have-a-sample">11.2 Idea · Why a t-test? Because we only have a sample</a></li><li><a href="#page-3-step-3-one-group-vs-a-fixed-number">11.3 Step 3 · One group vs a fixed number</a></li><li><a href="#page-4-idea-the-one-sample-t-test-by-hand">11.4 Idea · The one-sample t-test by hand</a></li><li><a href="#page-5-step-4-reading-the-interval-the-t-distribution">11.5 Step 4 · Reading the interval: the t distribution</a></li><li><a href="#page-6-step-4-intervals-for-percentages-and-sample-size">11.6 Step 4 · Intervals for percentages, and sample size</a></li><li><a href="#page-7-step-3-one-percentage-vs-a-benchmark">11.7 Step 3 · One percentage vs a benchmark</a></li><li><a href="#page-8-idea-the-one-proportion-z-test-by-hand">11.8 Idea · The one-proportion z-test by hand</a></li><li><a href="#page-9-your-project-a-real-question-start-to-finish">11.9 Your project: a real question, start to finish</a></li><li><a href="#page-10-intervals-for-proportions-and-sample-size">11.10 Intervals for proportions, and sample size</a></li><li><a href="#page-11-practice-problems">11.11 Practice problems</a></li><li><a href="#summary">11.12 Summary</a></li><li><a href="#page-12-your-project-a-real-question-start-to-finish">11.13 Your project: a real question, start to finish</a><ul><li><a href="#project-a-do-our-students-get-9-hours-of-sleep">11.13.1 Project A: Do our students get 9 hours of sleep?</a></li><li><a href="#project-b-is-the-share-who-sought-help-different-from-25">11.13.2 Project B: Is the share who sought help different from 25%?</a></li><li><a href="#if-a-check-fails-in-your-own-data">11.13.3 If a check fails in your own data</a></li></ul></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
