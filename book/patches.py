@@ -36,8 +36,6 @@ WRONG = {
 }
 # small inserts into text that comes from the older chapter sources: (anchor, replacement)
 PATCH = {
- '05': [("Chapter 4 drew scatterplots. Chapter 5 turns a scatterplot into one number, and tests it.\n:::",
-         "Chapter 4 drew scatterplots. Chapter 5 turns a scatterplot into one number, and tests it.\n:::\n\n::: {.qtip}\n**Remember:** You'll meet **p-values** in this chapter and the next, before we've properly explained them. For now, read a p-value as *how easily luck alone could produce a result like this*. Small (below .05) means luck is a poor explanation. Chapter 9 shows exactly where the number comes from.\n:::")],
  '06': [("Chapter 6 turns that into a prediction line, with as many predictors as you need.\n:::",
          "Chapter 6 turns that into a prediction line, with as many predictors as you need.\n:::\n\n::: {.qtip}\n**Remember:** You'll meet **p-values** in this chapter, before we've properly explained them. For now, read a p-value as *how easily luck alone could produce a result like this*. Small (below .05) means luck is a poor explanation. Chapter 9 shows exactly where the number comes from.\n:::")],
  '23': [("Now the outcome is yes or no: did the student seek help?\n:::",

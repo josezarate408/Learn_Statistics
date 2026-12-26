@@ -9,12 +9,13 @@ TITLES = {
 }
 
 TITLES.update({
- '05': {1: "Step 2 · Look at the scatterplot first", 2: "Idea · Covariance: how two things move together", 3: "Idea · From covariance to r",
-        4: "Idea · Working out r by hand", 5: "Steps 1–3 in R: the data and the procedure", 6: "Step 3 · Running the correlation in R",
-        7: "Step 3 · Reading r: significance and confidence interval", 8: "Step 4 · What r can't tell you: causation",
-        9: "Step 2 · If the checks fail: Spearman and Kendall", 10: "Step 2 · If the checks fail: bootstrapping r",
-        11: "Step 1 · When one variable is a category", 12: "Step 4 · Comparing correlations", 13: "Steps 4–5 · Effect size and writing it up",
-        14: "Your project: a real question, start to finish"},
+ '05': {1: "Step 2 · Ten students and a scatterplot", 2: "Idea · Pearson's r by hand: the average product of z-scores",
+        3: "Step 3 · How strong is r? And what r² adds", 4: "Step 3 · Running the correlation in R",
+        5: "Step 3 · Reading r: significance and confidence interval", 6: "Step 2 · Cautions 1 and 2: curves and small samples",
+        7: "Step 4 · Caution 3: correlation is not causation", 8: "Step 2 · Cautions 4 and 5: restricted range and mixed groups",
+        9: "Idea · A whole correlational study: the correlation matrix", 10: "Step 1 · Other correlations: Spearman, point-biserial and eta",
+        11: "Step 2 · If the checks fail: bootstrapping r", 12: "Step 4 · Comparing correlations", 13: "Steps 4–5 · Effect size and writing it up",
+        14: "Practice problems", 15: "Your project: a real question, start to finish"},
  '07': {1: "Idea · What partial correlation does", 2: "Step 3 · Partial correlation in R", 3: "Step 3 · Reading it: when controlling changes nothing",
         4: "Step 4 · Semi-partial (part) correlations", 5: "Step 5 · Writing it up", 6: "Your project: a real question, start to finish"},
  '11': {1: "Step 1 · Which test fits your variables?", 2: "Idea · Why a t-test? Because we only have a sample", 3: "Step 3 · One group vs a fixed number",
