@@ -1,30 +1,11 @@
 
-We only ever see a **sample**, but we want to know about **everyone** like them. This chapter explains how samples vary (the **sampling distribution**), how to put a range on an estimate (**confidence intervals**) and how to decide whether a result is bigger than luck (**hypothesis testing**). Every test in the rest of the book uses these ideas.
+
+Everything so far has described the students we actually measured. From here on, the question changes: **what can our sample tell us about students we didn't measure?** That's **statistical inference**, and it rests on one idea: the **sampling distribution**, which tells us how much a statistic like the mean bounces around from sample to sample just by chance.
+
+This is the chapter that makes the rest of the book work. If it clicks, you understand the logic behind every t-test, ANOVA and regression that follows. Take it slowly; it's normal to read it twice.
 
 ::: {.qnote}
-**The whole chapter in one breath:** sample averages vary in a predictable, bell-shaped way, and their typical miss is the **standard error**. Estimate ± about 2 standard errors gives a **95% confidence interval**. Divide a result by its standard error and you get a **test statistic**, whose tail area under its distribution (t, χ² or F) is the **p-value**.
-:::
-
-::: {.qprev}
-Chapter 8 introduced probability and distributions. Chapter 9 uses them to learn about a population from one sample.
-:::
-
-::: {.qkey}
-| Word or symbol | In plain words |
-|---|---|
-| population / sample | everyone you want to know about / the people you actually measured. |
-| sampling distribution | how an estimate (like a mean) would vary across many samples. |
-| standard error (SE) | the typical distance between a sample's estimate and the truth. |
-| confidence interval (CI) | a range of believable values for the true value, usually 95%. |
-| null hypothesis (H~0~) | the "nothing is going on" claim a test checks. |
-| test statistic | a result divided by its noise: *t*, χ² or *F*. |
-| p-value | how often luck alone would give a result at least this big if H~0~ were true. |
-| α (alpha) | the cut-off for "significant," usually .05. |
-| power | the chance of detecting an effect that's really there. |
-:::
-
-::: {.qproblem}
-**Is the 0.42-point stigma gap between CRMHL and control students real, or luck?** We'll build every tool needed to answer that, and answer it.
+**The whole chapter in one breath:** a **sampling distribution** shows the values a statistic takes across many random samples. The **Central Limit Theorem** says the sampling distribution of the mean is roughly normal, centered on the population mean, with SD = σ/√n (the **standard error**). **Hypothesis testing** asks whether our sample is unlikely if the null hypothesis were true; **confidence intervals** give a range of plausible population values. Both can be wrong (**Type I** and **Type II errors**), and **power** is the chance of catching a real effect.
 :::
 
 ::: {.qstudy}
@@ -57,117 +38,86 @@ A school district wanted to know whether a **culturally relevant mental health l
 
 :::
 
-## Page 1: The truth is unknown
+## Page 1: A sampling distribution you can see all of
 
 :::: {.qpage}
 ::: {.qstep}
-Let's **pretend** our 600 students are the whole population, so we know the truth: average sleep **μ = 7.91 hours**. Now do what real researchers do: measure only **25** students.
+Imagine a tiny "population" of just three students from school S01, and their willingness-to-seek-help scores: `ID020` = 3, `ID001` = 4 and `ID002` = 5. Its mean is μ ("mu") = 4.00, and its standard deviation is σ ("sigma") ≈ .816:
+
+$$\mu = \frac{\sum X}{N} = \frac{12}{3} = 4.00 \qquad \sigma = \sqrt{\frac{\sum (X - \mu)^2}{N}} = \sqrt{\frac{2}{3}} \approx .816$$
+
+Now draw a random sample of **3** scores **with replacement** (a student can be picked more than once) and compute its mean. How many different samples are possible? 3 × 3 × 3 = 27. R lists them all:
+
+
+
+```{.r}
+tiny <- c(3, 4, 5)
+samples <- expand.grid(d1 = tiny, d2 = tiny, d3 = tiny)    # all 27 samples
+samples$mean <- rowMeans(samples)
+head(samples)
+```
+
+
+
+```{.output}
+  d1 d2 d3     mean
+1  3  3  3 3.000000
+2  4  3  3 3.333333
+3  5  3  3 3.666667
+4  3  4  3 3.333333
+5  4  4  3 3.666667
+6  5  4  3 4.000000
+```
+
+
+
+```{.r}
+table(round(samples$mean, 2))                               # how often each mean occurs
+```
+
+
+
+```{.output}
+
+   3 3.33 3.67    4 4.33 4.67    5 
+   1    3    6    7    6    3    1 
+```
+
+
 :::
 
 ::: {.qstep}
-One sample of 25 gave a mean of 7.87 hours. Another gave 7.99. Another 7.76. Every sample tells a slightly different story, just by the luck of who got picked. The problem is that in real life you only get **one** sample. How far off might it be?
+Turning those counts into probabilities gives the **sampling distribution of the mean** for samples of 3:
 
+
+
+|Sample mean | Probability|
+|:-----------|-----------:|
+|3           | 1/27 = .037|
+|3.33        | 3/27 = .111|
+|3.67        | 6/27 = .222|
+|4           | 7/27 = .259|
+|4.33        | 6/27 = .222|
+|4.67        | 3/27 = .111|
+|5           | 1/27 = .037|
+
+
+
+The mean of these 27 sample means is **4.000**, exactly μ. Their standard deviation (treating the 27 as the whole set) is **0.471**, smaller than σ = .816, because averages bounce around less than single scores.
+
+A **sampling distribution** is a probability distribution in which the "event" is a statistic: here, the mean of a random sample of a given size. We could make one for any statistic (the median, the range, the SD...), and each sample size gives a different one.
 :::
 
-::: {.qnote}
-**Remember the soup:** each spoonful tastes a little different, but they all cluster around the pot's true taste.
-:::
+::: {.qstep}
+What's it good for? It gives the chance of getting different sample values. For example, the chance of a sample mean **above 4.00** is the sum for 4.33, 4.67 and 5.00: 6/27 + 3/27 + 1/27 = 10/27 ≈ .37.
 
-
-
-::: {.qback}
-One sample of 25 gives one answer; another gives a slightly different one. Which is right?
-:::
-
-::: {.qnext}
-Every sample tells a different story. Next: pile up those stories and see their shape.
+The catch: real populations are huge, and we never know all their values, so we can't list every sample. That's where theory comes in.
 :::
 ::::
 
-<details class="check"><summary>Why do two random samples from the same population give different means?</summary><div>Luck of the draw: different students end up in each sample.</div></details>
+<details class="check"><summary>From a population of 4 scores, how many samples of size 2 are possible with replacement?</summary><div>4 × 4 = 16.</div></details>
 
-## Page 2: The sampling distribution
-
-:::: {.qpage}
-::: {.qstep}
-Take 4,000 samples of 25, compute each mean, and pile them up:
-
-
-
-![The sampling distribution: means of many random samples of 25 students.](figures/ch09-o09_p2-1.png)
-
-
-:::
-
-::: {.qstep}
-This pile is the **sampling distribution**: every mean you *could* have gotten. It's **centered on the truth** (samples aren't biased up or down), and it's **much narrower** than the spread of individual students (SD 0.23 vs 1.19). This helps because averages are calmer than individuals, so one sample mean is usually close to the truth.
-
-:::
-
-
-
-::: {.qback}
-The pile of sample means is centered on the truth: our estimate isn't biased, just noisy.
-:::
-
-::: {.qnext}
-The pile has a spread. Next: measure it with one number, the standard error.
-:::
-::::
-
-<details class="check"><summary>What does the sampling distribution of the mean show?</summary><div>All the sample means you could get from repeated samples, and how much they vary.</div></details>
-
-## Page 3: The standard error
-
-:::: {.qpage}
-::: {.qstep}
-The spread of that pile has a name: the **standard error**. It's the typical distance between a sample's average and the truth. You don't need 4,000 samples to find it: **SE (standard error) = SD ÷ √n** = 1.19 ÷ √25 = **0.237** hours. A sample of 25 students usually lands within about 0.24 hours of the true average. This helps because it puts a size on the luck of sampling, from just one sample.
-
-:::
-
-::: {.qformula}
-$$SE = \frac{s}{\sqrt{n}}$$
-
-| Symbol | Means | Here |
-|---|---|---|
-| $SE$ | standard error: typical distance between a sample mean and the truth | 0.237 hours |
-| $s$ | the standard deviation of individual students | 1.19 |
-| $n$ | sample size | 25 |
-| $\sqrt{n}$ | square root of *n*: why 4× the sample only halves the SE | √25 = 5 |
-
-**In plain English:** How much would your average wobble from sample to sample? Take the spread of the scores and divide by the square root of the sample size. Four times the people = half the wobble.
-
-**Does R calculate this for you?** Not as its own base-R function, but it's one line: `sd(x) / sqrt(length(x))`. Every test output also prints standard errors for you, for example the `Std. Error` column of `summary(lm(...))`.
-:::
-
-::: {.qstep}
-Bigger samples, smaller error:
-
-
-
-![Means of small and large samples. Bigger samples give means that wobble less.](figures/ch09-o09_p3-1.png)
-
-
-:::
-
-::: {.qnote}
-**The catch:** because of the square root, **4 times** the sample only **halves** the error. Going from 100 to 400 students buys less than going from 25 to 100.
-:::
-
-
-
-::: {.qback}
-With all 600 students, the standard error is only 0.048 hours: a very precise estimate.
-:::
-
-::: {.qnext}
-The SE (standard error) shrinks with sample size. Next: why the pile is bell-shaped even when data aren't.
-:::
-::::
-
-<details class="check"><summary>SD = 10 and n = 100. What's the standard error?</summary><div>10 ÷ √100 = 1.</div></details>
-
-## Page 4: The central limit theorem
+## Page 2: The Central Limit Theorem
 
 ::: {.qwords}
 **New words on this page**
@@ -177,174 +127,435 @@ The SE (standard error) shrinks with sample size. Next: why the pile is bell-sha
 
 :::: {.qpage}
 ::: {.qstep}
-Counselor visits are wildly skewed. But look at the **means** of samples of 30:
+For real populations, mathematicians worked out what the sampling distribution of the mean looks like, from just the population's mean and SD. It's the **Central Limit Theorem (CLT)**:
 
-
-
-![The central limit theorem: counselor visits are very skewed, but means of samples of 30 form a bell shape.](figures/ch09-o09_p4-1.png)
-
-
-:::
-
-::: {.qstep}
-This is the **central limit theorem**: whatever shape the data have, **averages of enough values** pile up in a bell curve. Even though counselor visits are lopsided, their sample averages are bell-shaped. This helps because it's why the bell curve (and the tests built on it) works even when the data themselves aren't bell-shaped.
-
-:::
-
-::: {.qnote}
-**Why n − 1 in the SD?** A sample's values sit closer to their own mean than to the true mean, so dividing by *n* underestimates the spread. Dividing by *n* − 1 fixes it.
+1. If the population is normal, the sampling distribution of the mean is normal. If the population **isn't** normal, the sampling distribution still **tends toward normal**, more so as the sample size grows.
+2. Its mean equals the population mean: **μ~X̄~ = μ**.
+3. Its standard deviation, called the **standard error of the mean**, is **σ~X̄~ = σ / √n**.
 :::
 
 ::: {.qformula}
-$$s = \sqrt{\frac{\sum (x - \bar{x})^2}{n - 1}}$$
+$$\sigma_{\bar{X}} = \frac{\sigma}{\sqrt{n}}$$
 
-| Symbol | Means | Read it |
+| Symbol | Means | Tiny population |
 |---|---|---|
-| $s$ | the sample standard deviation | estimates the population's $\sigma$ (sigma) |
-| $x - \bar{x}$ | each value's distance from the sample mean | squared so negatives don't cancel |
-| $n - 1$ | one less than the sample size | corrects for using $\bar{x}$ instead of the true $\mu$ |
+| $\sigma$ | the population's standard deviation | .816 |
+| $n$ | the sample size | 3 |
+| $\sigma_{\bar{X}}$ | the standard error: how much sample means vary | .816 ÷ √3 = .471 |
 
-**In plain English:** The standard deviation: square each distance from average, add them, divide by n − 1, then take the square root to get back to the original units.
+**In plain English:** sample means vary less than single scores, and the bigger the sample, the less they vary.
 
-**Does R calculate this for you?** Yes: `sd(x)`.
+**Does R calculate this for you?** Yes, for a sample: `sd(x) / sqrt(length(x))`.
 :::
 
-
-
-::: {.qback}
-Even though some variables are skewed, our average sleep behaves like a bell curve, so the usual formulas work.
-:::
-
-::: {.qnext}
-Means are bell-shaped. Next: turn that into a range that catches the truth.
-:::
-::::
-
-<details class="check"><summary>The data are strongly skewed. Can the sample mean still have a roughly normal sampling distribution?</summary><div>Yes, with a large enough sample: that's the central limit theorem.</div></details>
-
-## Page 5: Confidence intervals
-
-:::: {.qpage}
 ::: {.qstep}
-About 95% of sample means land within **2 standard errors** of the truth. So if you go 2 SEs either way from your estimate, you'll catch the truth about 95% of the time. That range, **estimate ± 2 SE (standard error)**, is a **95% confidence interval**. It's a range of believable values for the true average. This helps because a single number hides its uncertainty; a range shows it.
+Check it on the tiny population: .816 ÷ √3 = **.471**, exactly the SD of the 27 sample means.
+
+**Now a real, lopsided population.** Treat all 600 students as the population and look at **counselor visits**, which are very skewed (most students have 0 or 1). R draws 5,000 random samples of 5, 15 and 50 students and plots the means (Figure 9.1):
+
+
+
+![Counselor visits: the population (top) is very lopsided, but the means of random samples become bell-shaped as n grows, and narrower.](figures/ch09-c9_clt-1.png)
+
+
 
 
 
 ```{.r}
-t.test(survey$sleep_hrs)$conf.int
+cv <- survey$counselor_visits
+c(population_mean = mean(cv), population_sd = sd(cv))
 ```
 
 
 
 ```{.output}
-[1] 7.818802 8.008865
-attr(,"conf.level")
-[1] 0.95
+population_mean   population_sd 
+       1.366667        2.441753 
 ```
 
 
 
-:::
-
-::: {.qwhy}
-**Why a t-based confidence interval here?**
-
-- ✔ We're estimating an **average** of a **number** (hours of sleep).
-- ✔ We estimate the spread from the sample, so we use the *t* (the t-test value) distribution, not the normal.
-
-**Why not something else?** For a **percentage** (yes/no data) we use a proportion interval (Chapter 11). For a **median**, the bootstrap (Chapter 26).
-:::
-
-::: {.qnote}
-**Assumptions to check:** a random (representative) sample; independence; the average behaves like a bell curve; for a percentage. How to check each one, and what to do if one fails: [Chapter 10, Exploring assumptions](10-assumptions.html).
-:::
+```{.r}
+means50 <- replicate(5000, mean(sample(cv, 50)))
+c(mean_of_means = mean(means50), sd_of_means = sd(means50), theory = sd(cv) / sqrt(50))
+```
 
 
 
-
-
-::: {.qformula}
-$$\bar{x} \pm t^{*} \times \frac{s}{\sqrt{n}}$$
-
-| Symbol | Means | Here (all 600 students) |
-|---|---|---|
-| $\bar{x}$ | the sample mean | 7.91 |
-| $t^{*}$ | "t-star": the multiplier for 95% (about 2) | 1.964 |
-| $s/\sqrt{n}$ | the standard error | 0.048 |
-| $\pm$ | go that far below and above | [7.82, 8.01] |
-
-**Does R calculate this for you?** Yes: `t.test(survey$sleep_hrs)` prints the 95% confidence interval. `qt(0.975, df)` gives *t*\* if you ever want it.
-:::
-
-::: {.qread}
-[95 percent confidence interval: 7.8188 8.0089]{.rsays}
-
-| R says | In plain English |
-|---|---|
-| 7.82 to 8.01 | Students like these believably average between 7.82 and 8.01 hours of sleep. |
-| 95 percent | **95% CI (confidence interval):** Intervals built this way catch the true average 95% of the time. |
-
-**In APA 7:**
-
-> Students slept an average of 7.91 hours on school nights (*SD* = 1.19), 95% CI [7.82, 8.01].
-:::
-
-<!--THREE-->
-::: {.qthree}
-**📖 One finding, three steps:** how much students sleep
-
-[Step 1 · What R gives you first: the sample average]{.qthree-s}
-
-R says the mean is **7.91** hours. The 600 students in our sample slept about 7.9 hours on average. The problem is that a different 600 students would give a slightly different average. How far off could ours be?
-
-[Step 2 · Translate to the standard error]{.qthree-s}
-
-R works out SE (standard error) = SD ÷ √n = 0.048 hours. Averages from samples this size typically miss the true average by about 3 minutes. This helps because it puts a size on the luck of sampling.
-
-[Step 3 · Translate to a range: the 95% confidence interval]{.qthree-s}
-
-About 2 SEs either side: **7.82 to 8.01** hours. The true average for students like these is very likely between about 7.8 and 8.0 hours. This helps because a range is honest: it says both what we think and how sure we are.
-
-:::
-<!--/THREE-->
+```{.output}
+mean_of_means   sd_of_means        theory 
+    1.3692480     0.3241357     0.3453161 
+```
 
 
 
-::: {.qstep}
-Be careful, though: "95% confident" describes the **method**, not one interval. Here are 100 intervals from 100 samples of 30. About 95 catch the true mean (blue) and about 5 miss (orange):.
-
-
-
-![Confidence intervals from 50 samples. About 95% of them catch the true mean.](figures/ch09-o09_p5-1.png)
-
-
-
+The sample means center on the population mean, and their SD matches σ/√n, just as the CLT says, even though the population is nowhere near normal. With a roughly one-peaked population, samples of 10–15 are often enough for a near-normal sampling distribution.
 :::
 
 ::: {.qnote}
-**Like throwing a ring at a peg** you can't see: a good ring-toss method lands around the peg 95% of the time. Any single throw either got it or didn't.
-:::
-
-
-
-::: {.qback}
-The 95% confidence interval for average sleep is 7.82 to 8.01 hours.
-:::
-
-::: {.qnext}
-Confidence intervals for means use the t distribution. Next: meet the t distribution and its cousins, χ² and F, which every test in this book uses.
+**Analogy:** one student's answer is like one coin flip, wildly unpredictable. The average of 50 students is like the share of heads in 50 flips: it settles near the truth, and its wobble follows a bell curve.
 :::
 ::::
 
-<details class="check"><summary>A 95% CI (confidence interval) is [7.8, 8.0]. Is it right to say "there's a 95% chance the true mean is in this interval"?</summary><div>Not strictly: the method catches the truth 95% of the time. (A Bayesian credible interval, Chapter 29, does mean that.)</div></details>
+<details class="check"><summary>A population has σ = 12. What is the standard error for samples of 36?</summary><div>12 ÷ √36 = 2.</div></details>
 
-## Page 6: The t, chi-square and F distributions
+## Page 3: Hypothesis testing: the counselor's question
+
+:::: {.qpage}
+::: {.qstep}
+::: {.qstudy}
+**The counselor's question**
+
+Last year's district health survey found that middle-school students slept **8.2 hours** a night on average (a made-up figure for this example). This year, after a phone-in-bed policy changed, the counselor wonders whether students are sleeping a different amount. She draws a **random sample of 100 students** from our survey and finds:
+
+X̄ = 7.90 hours, s = 1.19 hours.
+:::
+
+Her sample mean is lower than 8.2. But samples bounce around. Is 7.90 a difference that could easily happen by chance, or a sign that the population has really changed?
+:::
+
+::: {.qstep}
+**The hypotheses.** A **hypothesis** is a testable statement about a population. The one we test is the **null hypothesis**, H₀ ("H-zero"): the "nothing has changed" statement. Its logical opposite is the **alternative hypothesis**, H~A~ (or H₁). They always come together:
+
+- **H₀:** μ = 8.2 hours (this year's population mean is the same)
+- **H~A~:** μ ≠ 8.2 hours (it's different, in either direction)
+
+"Null" doesn't mean empty or unimportant; H₀ is the starting point of inference. And notice: we can **reject** H₀, or **fail to reject** it, but we can never prove it's true.
+:::
+
+::: {.qstep}
+**The logic** (read this twice):
+
+> **If H₀ were true** and the population mean really were 8.2, is a sample mean of 7.90, from 100 students, likely to occur through random sampling? If it's a value that could easily happen by chance, we have no reason to reject H₀. If it's a value that would rarely happen if H₀ were true, we conclude H₀ is probably wrong and reject it.
+
+To decide what's "likely," we need the sampling distribution of the mean **if H₀ were true**. The CLT gives it: a normal curve centered on μ = 8.2, with standard error σ/√n. We don't know σ, so for now we use the sample SD as a stand-in (Chapter 11 handles this properly with the t-test):
+
+σ~X̄~ = 1.19 ÷ √100 = **0.119** hours
+:::
+
+::: {.qnote}
+**Analogy:** a courtroom. H₀ is "innocent." The evidence (the sample) has to be very unlikely under innocence before we convict, and "not guilty" isn't the same as "proven innocent."
+:::
+::::
+
+<details class="check"><summary>A researcher tests whether a new program changes average test scores from 70. Write H₀ and H_A.</summary><div>H₀: μ = 70; H_A: μ ≠ 70.</div></details>
+
+## Page 4: The α level, areas of rejection and the z-test
 
 ::: {.qwords}
 **New words on this page**
 
 - **Test statistic:** The single number a test produces (t, F or χ²): signal divided by noise.
 :::
+
+:::: {.qpage}
+::: {.qstep}
+How unlikely is "unlikely enough"? We set a **criterion of unlikeliness** in advance, called the **alpha level (α)**. The usual choices are **.05** and **.01**. With α = .05, we reject H₀ if our sample mean is among the most extreme 5% of values that would occur if H₀ were true.
+
+Those extreme values are in the **tails** of the sampling distribution. Because H~A~ says "different in either direction," we split the 5% into 2.5% in each tail. These are the **areas of rejection** (Figure 9.2):
+
+
+
+![The sampling distribution of the mean if H₀ (μ = 8.2) were true, with 2.5% areas of rejection in each tail. The orange line is the counselor's sample mean.](figures/ch09-c9_rej-1.png)
+
+
+
+The cut-offs are 1.96 standard errors either side of 8.2 (because 95% of a normal curve lies within ±1.96 SDs):
+
+- Lower: 8.2 − 1.96 × 0.119 = **7.97**
+- Upper: 8.2 + 1.96 × 0.119 = **8.43**
+
+The counselor's 7.90 falls below 7.97, in the lower area of rejection.
+:::
+
+::: {.qstep}
+**The quicker way: a z-test.** Instead of finding the cut-offs, turn the sample mean into a z-score on the sampling distribution, and compare it with ±1.96:
+
+$$z_{\bar{X}} = \frac{\bar{X} - \mu_{H_0}}{\sigma_{\bar{X}}} = \frac{7.90 - 8.20}{0.119} = −2.50$$
+
+
+
+```{.r}
+set.seed(5); sl100 <- sample(survey$sleep_hrs, 100)   # the counselor's random sample
+se <- sd(sl100) / sqrt(100)
+z <- (mean(sl100) - 8.2) / se
+z
+```
+
+
+
+```{.output}
+[1] -2.497171
+```
+
+
+
+```{.r}
+2 * pnorm(-abs(z))                                     # two-tailed p-value
+```
+
+
+
+```{.output}
+[1] 0.01251887
+```
+
+
+
+z = −2.50 is beyond −1.96, and the p-value (0.013) is below .05. Used this way, z is a **test statistic**: it has no descriptive job, only a decision job.
+
+**Decision:** reject H₀. Students seem to sleep less this year than last year's 8.2 hours.
+:::
+
+::: {.qstep}
+**"Significant" doesn't mean "important."** We say the sample mean differs **significantly** from 8.2. In statistics that only means "unlikely to be chance": H₀ was rejected. Whether 0.30 hours (about 18 minutes) less sleep matters in practice is a separate question, for the counselor and the students, not for the p-value.
+:::
+::::
+
+<details class="check"><summary>With α = .05 and a two-tailed test, a z-test gives z = 1.50. What do you decide?</summary><div>Fail to reject H₀: 1.50 doesn't reach ±1.96.</div></details>
+
+## Page 5: Directional hypotheses: one-tailed tests
+
+::: {.qwords}
+**New words on this page**
+
+- **One- vs two-tailed:** Two-tailed tests look for a difference in either direction; one-tailed tests look in only one direction.
+:::
+
+:::: {.qpage}
+::: {.qstep}
+Our hypotheses were **non-directional** ("different"), so an unusual mean **either** below or above 8.2 could reject H₀. That's a **two-tailed test**.
+
+Suppose instead the counselor only cared whether students sleep **less**. Then the hypotheses are **directional**:
+
+- **H₀:** μ ≥ 8.2 hours
+- **H~A~:** μ < 8.2 hours
+
+Now H₀ can only be rejected by a mean that's **lower** than 8.2; no mean above 8.2, however high, counts. So the whole 5% area of rejection goes in the **lower tail**, and the cut-off is 1.645 standard errors below the mean instead of 1.96 (Figure 9.3):
+
+
+
+![A one-tailed test: all 5% of the area of rejection is in the lower tail.](figures/ch09-c9_one-1.png)
+
+
+
+- Two-tailed cut-off: 8.2 − 1.96 × 0.119 = 7.97
+- One-tailed cut-off: 8.2 − 1.645 × 0.119 = 8.01
+
+A one-tailed test needs a **less extreme** sample mean to reject H₀, so it's more **powerful**: better at detecting a real difference in the predicted direction. In R: `pnorm(z)` gives the one-tailed p-value for "less than."
+:::
+
+::: {.qwrong}
+**What could go wrong?** Deciding on a one-tailed test **after** seeing which way the data went. That quietly doubles your real α from .05 to .10. Choose one- or two-tailed **before** collecting data; when in doubt, use two tails.
+:::
+::::
+
+<details class="check"><summary>For a one-tailed test at α = .05, what z-score must you pass?</summary><div>1.645 in the predicted direction (−1.645 for "less than").</div></details>
+
+## Page 6: Confidence intervals: estimating the population mean
+
+:::: {.qpage}
+::: {.qstep}
+Rejecting H₀ says the mean probably isn't 8.2. So what **is** it? Our best single guess, the **point estimate**, is the sample mean, 7.90. A **confidence interval** adds a range around it that has a known chance of including the population mean.
+
+**The 90% confidence interval.** Picture two sampling distributions, one sitting below our sample mean and one above, each placed so that exactly 5% of its area lies beyond 7.90 (Figure 9.4). Their centers are the "worst case" population means: if μ were any farther away, our sample would have been among the most unlikely 10% of results.
+
+
+
+![The logic of the 90% confidence interval: the lowest and highest population means that would still make our sample mean a fairly ordinary result.](figures/ch09-c9_ci-1.png)
+
+
+
+$$90\%\ CI = \bar{X} \pm 1.645\,\sigma_{\bar{X}} = 7.90 \pm 1.645(0.119) = 7.71 \text{ to } 8.10$$
+:::
+
+::: {.qstep}
+**The 95% confidence interval** uses 1.96 instead:
+
+$$95\%\ CI = \bar{X} \pm 1.96\,\sigma_{\bar{X}} = 7.67 \text{ to } 8.14$$
+
+In general: **CI = X̄ ± z × σ~X̄~**, where z is the two-tailed cut-off for the level you want (1.645 for 90%, 1.96 for 95%, 2.58 for 99%). More confidence means a **wider** interval.
+
+
+
+```{.r}
+mean(sl100) + c(-1, 1) * qnorm(0.975) * se    # 95% CI; qnorm(0.975) = 1.96
+```
+
+
+
+```{.output}
+[1] 7.671677 8.136323
+```
+
+
+
+Notice that 8.2 is **outside** the 95% interval, which matches our decision to reject H₀ at α = .05.
+:::
+
+::: {.qstep}
+**Two points about wording.** The population mean doesn't move; the **interval** changes from sample to sample. So say the interval "includes" (or "brackets") μ, not that μ "falls inside" it. And once the interval is computed, it either contains μ or it doesn't; the 95% describes the **method**: across many samples, 95% of intervals built this way include μ. Opinion polls use the same idea to estimate the percentage of voters who hold some view (Chapter 11 shows how).
+
+Because we used all 600 students as our "population," we can check: the real mean sleep of all 600 is 7.91, inside both intervals.
+:::
+::::
+
+<details class="check"><summary>A sample has X̄ = 50 and standard error 2. What is the 95% confidence interval?</summary><div>50 ± 1.96 × 2 = 46.08 to 53.92.</div></details>
+
+::: {.qtip}
+**Tip:** When you read "p < .05," immediately ask: how big is the effect, and how wide is the confidence interval? The p-value alone never tells the whole story.
+:::
+
+## Page 7: Two ways to be wrong: Type I and Type II errors
+
+::: {.qwords}
+**New words on this page**
+
+- **Type I error:** A false alarm: concluding there's an effect when there isn't.
+- **Type II error:** A miss: failing to find an effect that is really there.
+:::
+
+:::: {.qpage}
+::: {.qstep}
+Any decision about H₀ can be wrong.
+
+**Type I error: rejecting H₀ when it's true.** The counselor's 7.90 was unlikely if μ were 8.2, but not impossible; she might just have drawn one of those rare samples. The chance of a Type I error is the α level itself:
+
+$$\alpha = p(\text{rejecting } H_0 \mid H_0 \text{ is true})$$
+
+With α = .05, if H₀ is true, 5% of samples will lead us to reject it wrongly. You can lower that risk by choosing α = .01 or .001. But there's a catch.
+:::
+
+::: {.qstep}
+**Type II error: failing to reject H₀ when it's false.** Its chance is called **β** ("beta"):
+
+$$\beta = p(\text{not rejecting } H_0 \mid H_0 \text{ is false})$$
+
+Suppose the counselor's sample mean had been **8.05** instead. Then z = (8.05 − 8.2) ÷ 0.119 = −1.27: not past −1.96, so she wouldn't reject H₀. If the population really had changed, that's a Type II error. How likely is it?
+
+Say the true mean is really 8.05. The real samples come from a "true situation" sampling distribution centered on 8.05, while the test still uses the H₀ cut-offs (7.97 and 8.43). β is the share of the true-situation curve that lands **between** the cut-offs, where H₀ isn't rejected (Figure 9.5):
+
+
+
+![Grey: the sampling distribution if H₀ (μ = 8.2) were true. Blue: the true situation (μ = 8.05). The shaded blue area, between the H₀ cut-offs, is β, the chance of a Type II error.](figures/ch09-c9_beta-1.png)
+
+
+
+
+
+```{.r}
+lower <- 8.2 - 1.96 * se; upper <- 8.2 + 1.96 * se    # the H0 cut-offs
+pnorm(upper, mean = 8.05, sd = se) - pnorm(lower, mean = 8.05, sd = se)   # beta
+```
+
+
+
+```{.output}
+[1] 0.7556999
+```
+
+
+
+About **0.76**: if the true mean were 8.05, the counselor would miss the change roughly 76% of the time. Discouraging, and typical: β is usually unknown and often large.
+:::
+
+::: {.qstep}
+**How β moves.** Slide the true mean closer to 8.2 and β grows toward 1 − α (.95): tiny differences are almost never detected. Slide it farther away and β shrinks toward 0. And anything that lowers α (fewer Type I errors) raises β (more Type II errors).
+:::
+::::
+
+<details class="check"><summary>A study fails to find an effect that really exists. Which error is that?</summary><div>A Type II error.</div></details>
+
+## Page 8: Statistical power, and what controls it
+
+:::: {.qpage}
+::: {.qstep}
+Rather than dwell on errors, researchers talk about **power**: the probability of correctly rejecting H₀ when it's false.
+
+$$\text{Power} = p(\text{rejecting } H_0 \mid H_0 \text{ is false}) = 1 - \beta$$
+
+In the last example, power = 1 − 0.76 = **0.24**. Five things control it:
+
+1. **How wrong H₀ is.** Big differences are easier to find than small ones. The farther the true mean is from 8.2, the less the two curves overlap, and the higher the power.
+2. **How much scores vary in the population (σ).** Less variation means narrower sampling distributions and less overlap. Careful, consistent measurement reduces the "noise."
+3. **Sample size.** Larger n makes σ/√n smaller, so the curves get skinnier. This is the factor researchers control most easily.
+4. **The α level.** A stricter α (like .01) pushes the cut-offs out and **lowers** power. α = .05 is a balance between too many Type I errors and too little power.
+5. **One- vs. two-tailed.** A one-tailed test in the correct direction has more power; in the wrong direction, almost none.
+:::
+
+::: {.qstep}
+**Sample size and power** for the counselor's problem, if the true mean were 8.05 (a 0.15-hour difference):
+
+
+
+![Power to detect a true mean of 8.05 (vs. 8.2) at α = .05, two-tailed, as the sample grows. Power rises quickly at first, then levels off.](figures/ch09-c9_pow-1.png)
+
+
+
+With 100 students, power is about 0.24; it takes roughly 500 students to reach .80. Power rises steeply for small samples and then flattens, so very high power gets expensive. In R, `power.t.test()` does these calculations for t-tests.
+
+Very large samples bring the opposite problem: they can detect differences so small they don't matter (a few minutes of sleep), which is why "significant" never means "important" on its own.
+:::
+::::
+
+<details class="check"><summary>Name two things a researcher can do to increase power.</summary><div>Use a larger sample; measure more consistently (smaller σ); use α = .05 rather than .01; use a one-tailed test if the direction was predicted in advance.</div></details>
+
+## Page 9: Good estimators: bias and precision
+
+:::: {.qpage}
+::: {.qstep}
+A statistic used to estimate a population value should be **unbiased** and **precise**.
+
+**Bias.** A statistic is an **unbiased estimator** if its **expected value** (its average across all possible samples) equals the population value. The sample mean is unbiased: in the tiny population, the average of the 27 sample means was exactly μ = 4.00.
+
+The variance is trickier. Back in the tiny population (σ² = .666), compute two versions of the variance for each of the 27 samples: S², dividing by n, and ŝ² ("s-hat squared"), dividing by n − 1:
+
+
+
+```{.r}
+v_n  <- apply(samples[, 1:3], 1, function(x) sum((x - mean(x))^2) / 3)   # S², divide by n
+v_n1 <- apply(samples[, 1:3], 1, var)                                     # ŝ², divide by n − 1
+c(mean_S2 = mean(v_n), mean_s2hat = mean(v_n1), population = 2 / 3)
+```
+
+
+
+```{.output}
+   mean_S2 mean_s2hat population 
+ 0.4444444  0.6666667  0.6666667 
+```
+
+
+
+Dividing by n **underestimates** the population variance on average (0.444 vs .666): it's **biased**. Dividing by n − 1 hits it exactly. That's why R's `var()` and `sd()` divide by n − 1. (Oddly, ŝ itself, the square root, is slightly biased for σ, but much less so than S.)
+:::
+
+::: {.qstep}
+**Precision.** A statistic is **precise** if its sampling distribution is **narrow**, so any one sample's value is likely close to the truth. Compare the mean and the median in the tiny population:
+
+
+
+```{.r}
+meds <- apply(samples[, 1:3], 1, median)
+c(sd_of_means = sqrt(mean((samples$mean - 4)^2)), sd_of_medians = sqrt(mean((meds - 4)^2)))
+```
+
+
+
+```{.output}
+  sd_of_means sd_of_medians 
+    0.4714045     0.7200823 
+```
+
+
+
+Both are unbiased (both average 4.00), but sample medians bounce around more (0.720 vs .471). The mean is the more precise estimator, one reason it's used so much.
+:::
+::::
+
+<details class="check"><summary>Why do R's sd() and var() divide by n − 1?</summary><div>Because dividing by n underestimates the population variance on average; n − 1 makes the sample variance an unbiased estimator.</div></details>
+
+## Page 10: The t, chi-square and F distributions
 
 :::: {.qpage}
 ::: {.qstep}
@@ -395,446 +606,7 @@ These distributions tell us what luck alone looks like. Next: the logic of using
 
 <details class="check"><summary>Which distribution would you use for a test comparing four groups' means?</summary><div>The F distribution (one-way ANOVA).</div></details>
 
-## Page 7: The question, and the courtroom
-
-
-
-
-:::: {.qpage}
-::: {.qstep}
-Two groups of students, two averages. <span class="k-odds">CRMHL schools</span> averaged 2.44 on stigma; <span class="k-no">control schools</span> averaged 2.86. The gap is **0.42 points**.
-
-
-
-![Stigma after the program in control and CRMHL schools.](figures/ch09-o10_p1-1.png)
-
-
-:::
-
-::: {.qstep}
-But any two groups differ a little just by luck: which students happened to land in each one. The problem is that a gap of 0.42 could be a real program effect, or just luck.
-
-- **The question:** is 0.42 **bigger than luck** would produce?
-
-:::
-
-::: {.qstep}
-Hypothesis testing works like a **courtroom**. Start by assuming innocence: the <span class="k-no">null hypothesis</span> (H~0~) says the program does **nothing**. Then ask how surprising the evidence would be if that were true. We don't try to prove the program works; we check whether "it does nothing" is hard to believe. The rule of thumb: very surprising evidence → reject "innocent."
-
-:::
-
-::: {.qnote}
-**Remember:** a big p-value doesn't prove innocence (no effect). It means the evidence isn't strong enough to convict.
-:::
-
-
-
-::: {.qback}
-We start by assuming the program did nothing (the null hypothesis) and ask how surprising our gap would be.
-:::
-
-::: {.qnext}
-We need a way to measure evidence. Next: signal over noise.
-:::
-::::
-
-<details class="check"><summary>What does the null hypothesis say for the CRMHL study?</summary><div>That the program has no effect: the two groups' true average stigma is the same.</div></details>
-
-::: {.qtip}
-**Tip:** When you read "p < .05," immediately ask: how big is the effect, and how wide is the confidence interval? The p-value alone never tells the whole story.
-:::
-
-## Page 8: Signal over noise
-
-:::: {.qpage}
-::: {.qstep}
-Picture hearing a friend at a loud concert. What matters isn't how loud your friend is, but how loud they are **compared with the crowd**.
-:::
-
-::: {.qstep}
-The <span class="k-yes">signal</span> is the gap we found: 0.42 points. The <span class="k-no">noise</span> is the **standard error**: how much a gap would wobble from sample to sample by luck alone (0.058 points). The noise tells us how big a gap luck usually makes.
-
-
-
-![A test statistic is signal divided by noise.](figures/ch09-o10_p2-1.png)
-
-
-
-:::
-
-::: {.qstep}
-Divide signal by noise and you get the **t-test value**: t = 0.42 ÷ 0.058 = **7.2**. The gap is about 7 times bigger than the gap luck usually makes. That's a loud, clear voice over the crowd. The problem is that "7.2" still doesn't say how *unlikely* that is. The next page turns it into a chance.
-
-:::
-
-::: {.qformula}
-$$t = \frac{\bar{x}_1 - \bar{x}_2}{SE}$$
-
-$$SE = \sqrt{\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2}}$$
-
-| Symbol | Means | Here |
-|---|---|---|
-| $t$ | the test statistic: signal ÷ noise | 7.24 |
-| $\bar{x}_1, \bar{x}_2$ | the two group means (control, CRMHL) | 2.86, 2.44 |
-| $s_1, s_2$ | each group's standard deviation | 0.69, 0.69 |
-| $n_1, n_2$ | how many students in each group | 281, 283 |
-| $SE$ | standard error: how much the gap wobbles by luck | 0.058 |
-
-**In plain English:** Signal ÷ noise. The gap between the two averages, divided by how big a gap luck usually makes. t = 5 means "five times bigger than luck's usual wobble."
-
-**Does R calculate this for you?** Yes: `t.test()` calculates the difference, the standard error and the t-test value, then prints `t =`, `df =` and the p-value.
-:::
-
-::: {.qnote}
-**Reminder:** test statistic = signal ÷ noise. Most tests in this book (*t*, *z* (the z-score), *F* (the F-test value), χ² (chi-square)) have this same shape.
-:::
-
-
-
-::: {.qback}
-The gap is 7.2 times its standard error: a strong signal.
-:::
-
-::: {.qnext}
-A big ratio is strong evidence. Next: how big is 'big'? The p-value answers by shuffling.
-:::
-::::
-
-<details class="check"><summary>Two studies find the same 0.4-point gap. Study A has SE (standard error) 0.2, study B has SE (standard error) 0.05. Which gives stronger evidence?</summary><div>Study B: t (the t-test value) = 0.4 ÷ 0.05 = 8, versus 2 for study A. Same signal, much less noise.</div></details>
-
-## Page 9: Where the p-value comes from
-
-::: {.qwords}
-**New words on this page**
-
-- **One- vs two-tailed:** Two-tailed tests look for a difference in either direction; one-tailed tests look in only one direction.
-:::
-
-:::: {.qpage}
-::: {.qstep}
-If the program did **nothing**, the "CRMHL" and "control" labels would be meaningless. So **shuffle the labels** at random and recompute the gap. That's one gap that pure luck produced.
-:::
-
-::: {.qstep}
-Do it thousands of times. The grey pile shows every gap luck produced. The <span class="k-yes">real gap</span> is way out on its own:
-
-
-
-```{.output .warn}
-Warning: Removed 2 rows containing missing values
-(`geom_bar()`).
-```
-
-
-
-```{.output .warn}
-Warning: Removed 1 rows containing missing values
-(`geom_vline()`).
-```
-
-
-
-```{.output .warn}
-Warning: Removed 1 rows containing missing values
-(`geom_text()`).
-```
-
-
-
-```{.output .warn}
-Warning: Removed 1 rows containing missing values
-(`geom_curve()`).
-```
-
-
-
-![Gaps between groups after shuffling the labels many times. The real gap is far out in the tail.](figures/ch09-o10_p3-1.png)
-
-
-:::
-
-::: {.qstep}
-The **p-value** is the share of luck-gaps at least as big as the real one. Here: **none of 3,000**. If the program did nothing, a gap this big would almost never happen. This helps because it turns "how surprising?" into a number between 0 and 1. Small = surprising.
-
-:::
-
-::: {.qformula}
-$$p = \frac{\text{number of shuffles with } |\text{gap}| \ge |\text{real gap}|}{\text{number of shuffles}}$$
-
-| Symbol | Means | Here |
-|---|---|---|
-| $p$ | the p-value | less than 1 ÷ 3,000 |
-| $|\text{gap}|$ | size of a gap, ignoring its sign (two-tailed) | real gap = 0.42 |
-
-**In plain English:** Shuffle the group labels lots of times. The p-value is simply the share of shuffles that produced a gap at least as big as the real one.
-
-**Does R calculate this for you?** Not in one built-in command, but a short loop with `sample()` does all the shuffling for you (Chapter 26 shows it). Ordinary tests like `t.test()` give a p-value directly.
-:::
-
-::: {.qnote}
-**The p-value in one sentence:** how often pure luck would match or beat your result, **if nothing were going on**.
-:::
-
-
-
-::: {.qback}
-Shuffling the condition labels never produced a gap as big as ours.
-:::
-
-::: {.qnext}
-Shuffling shows the idea. Next: the t-test does the same thing with math.
-:::
-::::
-
-<details class="check"><summary>You shuffle 1,000 times and 40 shuffled gaps are at least as big as yours. What's the p-value?</summary><div>40 ÷ 1,000 = 0.04.</div></details>
-
-## Page 10: The t-test does it with math
-
-::: {.qwords}
-**New words on this page**
-
-- **Cohen's d:** The difference between two means in standard-deviation units: 0.2 small, 0.5 medium, 0.8 large.
-- **Welch's t-test:** A version of the t-test that doesn't assume the two groups have equal spreads; R's default.
-:::
-
-:::: {.qpage}
-::: {.qstep}
-Statisticians worked out what that pile of luck-gaps looks like without shuffling: a **t distribution**. `t.test()` uses it to give the same answer in one line:
-
-
-
-```{.output}
-
-	Welch Two Sample t-test
-
-data:  stigma_post by condition
-t = -7.2391, df = 561.99, p-value = 1.492e-12
-alternative hypothesis: true difference in means between group CRMHL and group control is not equal to 0
-95 percent confidence interval:
- -0.5367343 -0.3076314
-sample estimates:
-  mean in group CRMHL mean in group control 
-             2.441696              2.863879 
-```
-
-
-:::
-
-::: {.qwhy}
-**Why a t-test here?**
-
-- ✔ The outcome (stigma) is a **number**, so we compare **averages**.
-- ✔ There are exactly **two groups** (CRMHL and control).
-- ✔ They're **separate students**, not the same students measured twice.
-
-Think of it like picking a kitchen tool: a measuring cup for milk, a scale for flour. Each test is the right tool for one kind of question.
-
-| Your question | Outcome | The right tool |
-|---|---|---|
-| Do two groups differ on average? | a number | **t-test** (Ch 9, 12) |
-| Do three or more groups differ? | a number | **ANOVA** (Ch 14) |
-| Do groups differ in how often "yes" happens? | yes/no or categories | **chi-square** (Ch 13) |
-| How much does one number predict another? | a number | **regression** (Ch 6) |
-| How much do things predict a yes/no outcome? | yes/no | **logistic regression** (Ch 23) |
-| Students grouped in schools? | any | **multilevel model** (Ch 27) |
-:::
-
-::: {.qnote}
-**Assumptions to check:** independence; roughly normal scores in each group; equal spreads (homogeneity of variance); no extreme outliers. How to check each one, and what to do if one fails: [Chapter 10, Exploring assumptions](10-assumptions.html).
-:::
-
-
-
-
-::: {.qstep}
-Read the three key lines:
-
-- **t (the t-test value) = −7.24:** signal ÷ noise. It's positive only because R subtracted control − CRMHL (control is listed first), so say the direction in words.
-- **p-value = 1.5e-12:** tiny. Write it as p < .001. **What this means:** a gap this big would almost never happen by luck.
-- **95% CI (confidence interval) −0.54 to −0.31:** the range of believable gaps. **Why it helps:** it doesn't include 0, and it shows how big the gap could be.
-
-:::
-
-::: {.qread}
-[t = −7.24, df = 561.99, p-value = 1.5e-12, 95% CI −0.54 to −0.31, means 2.86 and 2.44]{.rsays}
-
-| R says | In plain English |
-|---|---|
-| means 2.86 vs 2.44 | CRMHL students ended with about 0.42 points **less** stigma on the 1–5 scale. |
-| t = −7.24 | **t (the t-test value):** That gap is about -7 times bigger than luck alone would make it. |
-| df = 561.99 | Degrees of freedom: how much information the test had (Welch's version has decimals). |
-| p-value = 1.5e-12 | **p-value:** If the program did nothing, a gap this big would almost never happen. |
-| 95% CI −0.54 to −0.31 | **95% CI (confidence interval):** The real gap is believably between −0.54 and −0.31 points. |
-
-**In APA 7:**
-
-> Students in CRMHL schools reported less stigma (*M* = 2.44, *SD* = 0.69) than students in control schools (*M* = 2.86, *SD* = 0.69), Welch's *t*(561.99) = 7.24, *p* < .001, *d* = 0.61, 95% CI for the difference [−0.54, −0.31].
-:::
-
-<!--THREE-->
-::: {.qthree}
-**📖 One finding, three steps:** is the 0.42-point stigma gap real?
-
-[Step 1 · What R gives you first: the t-test value]{.qthree-s}
-
-R says t (the t-test value) = **−7.24**. The gap between the groups is about 7 times bigger than the gap that luck alone usually produces (its standard error). The problem is that "−7.24" isn't in any unit you care about, and on its own it doesn't say "real" or "luck."
-
-[Step 2 · Translate to the p-value]{.qthree-s}
-
-R turns the t-test value into p-value **< .001**. If the program did nothing, a gap this big would almost never happen just by luck. This helps because it answers the yes/no question: real or luck? Here: real. Be careful, though: a tiny p-value says the gap is real, not that it's **big**.
-
-[Step 3 · Translate to the size of the gap]{.qthree-s}
-
-Control students averaged **2.86**, CRMHL students **2.44**: a gap of **0.42** points on the 1–5 scale (95% CI (confidence interval) −0.54 to −0.31), Cohen's d = 0.61. CRMHL students ended with stigma about 0.42 points lower, a medium-sized difference. This helps because a gap in real points (plus its range) is what a principal can understand and act on.
-
-:::
-<!--/THREE-->
-
-
-
-::: {.qnote}
-**Why is t positive if CRMHL is lower?** R subtracts in the order it lists the groups. The sign tells you the order, not the finding.
-:::
-
-
-
-::: {.qback}
-The t-test agrees: *p* (the p-value) is tiny and the 95% CI (−0.54 to −0.31) doesn't include 0.
-:::
-
-::: {.qnext}
-We have a p-value. Next: where do we draw the line?
-:::
-::::
-
-<details class="check"><summary>A t-test prints t (the t-test value) = −2.4. What can you say about direction without looking at the means?</summary><div>Only that the second group listed has the higher mean. Check which group R listed first, then say the direction in words.</div></details>
-
-## Page 11: Drawing the line at 0.05
-
-:::: {.qpage}
-::: {.qstep}
-To make a yes/no call, pick a cutoff **before** seeing the data: the **significance level α** (alpha), usually **0.05**.
-
-- **p below 0.05** → **statistically significant**: reject "no effect."
-- **p of 0.05 or more** → not significant: the data are consistent with no effect.
-
-Be careful, though: "not significant" doesn't **prove** there's no effect; it means we couldn't tell.
-
-:::
-
-::: {.qstep}
-**Why 0.05 is the false-alarm rate:** these are p-values from 3,000 fake studies where **nothing** was going on. They're spread evenly, so about <span class="k-yes">5%</span> land under 0.05 just by luck:
-
-
-
-![p-values from many studies when nothing is going on: about 5% fall below .05 by chance.](figures/ch09-o10_p5-1.png)
-
-
-
-:::
-
-::: {.qformula}
-$$\text{reject } H_0 \text{ if } p < \alpha$$
-
-| Symbol | Means | Usually |
-|---|---|---|
-| $H_0$ | the null hypothesis: no effect | "the program does nothing" |
-| $\alpha$ | alpha: the false-alarm rate you accept, chosen in advance | 0.05 |
-| $p$ | the p-value from your test | from R |
-
-**In plain English:** If the p-value is below your cut-off (usually .05), you stop believing "nothing is going on." That's the whole decision rule.
-
-**Does R calculate this for you?** R gives you the p-value. The decision is yours: you compare it with 0.05 (your α). R never decides for you.
-:::
-
-::: {.qstep}
-**One tail or two?** A **two-tailed** test watches both doors: the program might lower *or* raise stigma. The rule of thumb: use two tails unless you chose one direction **before** seeing the data. Be careful, though: switching to one tail afterward doubles your false alarms.
-
-:::
-
-::: {.qnote}
-**Remember:** report the exact p (like *p* = .022), not just which side of 0.05 it fell. 0.049 and 0.051 are nearly the same evidence.
-:::
-
-
-
-::: {.qback}
-*p* (the p-value) is far below our pre-set α of 0.05: statistically significant.
-:::
-
-::: {.qnext}
-Every line can be crossed by mistake. Next: the two ways to be wrong, and power.
-:::
-::::
-
-<details class="check"><summary>With α = 0.05, decide: p = 0.022, p = 0.051, p = 0.0004.</summary><div>Significant, not significant, significant. But 0.051 is nearly the same evidence as 0.049, so report exact values.</div></details>
-
-## Page 12: Two ways to be wrong, and power
-
-::: {.qwords}
-**New words on this page**
-
-- **Type I error:** A false alarm: concluding there's an effect when there isn't.
-- **Type II error:** A miss: failing to find an effect that is really there.
-:::
-
-:::: {.qpage}
-::: {.qstep}
-Think of a **smoke alarm**.
-
-| | No real fire | Real fire |
-|---|---|---|
-| **Alarm sounds** | <span class="k-yes">Type I error</span>: false alarm (rate α) | Correct! (power) |
-| **Silent** | Correct | <span class="k-no">Type II error</span>: missed fire |
-:::
-
-::: {.qstep}
-**Power** is the chance of catching an effect that's really there. Aim for at least 80%. Power grows with **bigger effects** and **more students**:
-
-
-
-![Power: the chance of detecting a real effect grows with effect size and sample size.](figures/ch09-o10_p6-1.png)
-
-
-
-:::
-
-::: {.qformula}
-$$\text{power} = 1 - \beta$$
-
-| Symbol | Means | Aim for |
-|---|---|---|
-| $\beta$ | beta: the chance of missing a real effect (Type II error) | 0.20 or less |
-| $1 - \beta$ | power: the chance of catching a real effect | 0.80 or more |
-| $\alpha$ | the chance of a false alarm (Type I error) | 0.05 |
-
-**In plain English:** β (beta) is the chance of missing a real effect. Power is the opposite: the chance you'll catch it. Power of .80 = an 80% chance of spotting a real effect.
-
-**Does R calculate this for you?** Yes: `power.t.test()` calculates power, or the sample size you need for a chosen power, for t-tests.
-:::
-
-::: {.qstep}
-**The problem with small studies:** they miss real effects, and when they *do* reach significance they tend to **exaggerate** the effect.
-
-- **The fix:** plan the sample size **before** collecting data with `power.t.test()`.
-- **What this means in practice:** for a medium effect (0.5 SD), you need about **64 students per group**.
-
-:::
-
-
-
-::: {.qback}
-With about 280 students per group, our power to detect an effect this size was very high, so a miss was unlikely.
-:::
-
-::: {.qnext}
-One test has a 5% false-alarm rate. Next: what happens when you run many.
-:::
-::::
-
-<details class="check"><summary>A study has 30% power. What does that mean?</summary><div>If the effect is real, the study will detect it only 30% of the time: it misses it 7 times out of 10.</div></details>
-
-## Page 13: Running many tests
+## Page 11: Running many tests
 
 ::: {.qwords}
 **New words on this page**
@@ -886,13 +658,19 @@ If we had also tested 19 other outcomes, we'd adjust; stigma was our one planned
 :::
 
 ::: {.qnext}
-Last page: a p-value says whether, not how big, and what it doesn't mean.
+Next: a p-value says whether, not how big, and what it doesn't mean.
 :::
 ::::
 
 <details class="check"><summary>You test 10 outcomes where nothing is going on. What's the chance of at least one "significant" result?</summary><div>1 − 0.95¹⁰ = 0.40, a 40% chance.</div></details>
 
-## Page 14: How big? And what a p-value is NOT
+## Page 12: How big? And what a p-value is NOT
+
+::: {.qwords}
+**New words on this page**
+
+- **Cohen's d:** The difference between two means in standard-deviation units: 0.2 small, 0.5 medium, 0.8 large.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -918,7 +696,7 @@ $$s_{\text{pooled}} = \sqrt{\frac{(n_1 - 1)s_1^2 + (n_2 - 1)s_2^2}{n_1 + n_2 - 2
 | $d$ | Cohen's *d*: the gap in standard deviations | 0.61 |
 | $\bar{x}_1 - \bar{x}_2$ | the gap between the means | 0.42 |
 | $s_{\text{pooled}}$ | the two groups' SDs averaged together | 0.69 |
-| $n_1, n_2$ | group sizes | 283, 281 |
+| $n_1, n_2$ | group sizes | 281, 283 |
 
 **In plain English:** The gap between two averages, measured in standard deviations. d = 0.5 means the groups sit half a standard deviation apart.
 
@@ -944,12 +722,75 @@ A **confidence interval** answers both questions at once. If 0 is outside the in
 
 
 ::: {.qsolved}
-**Problem solved:** the gap is very unlikely to be luck (*p* < .001), it's medium-sized (Cohen's *d* = 0.61), and the true difference is believably between −0.54 and −0.31 points. The CRMHL program lowered stigma.
+**Problem solved:** the gap is very unlikely to be luck (*p* < .001), it's medium-sized (Cohen's *d* = 0.61), and the true difference is believably between 0.31 and 0.54 points. The CRMHL program lowered stigma.
 :::
 
+::: {.qnext}
+Next: practice problems.
+:::
 ::::
 
 <details class="check"><summary>A news story says p = 0.03 means "only a 3% chance the result is due to chance." What's wrong?</summary><div>The p-value is the chance of data this extreme <b>if</b> nothing were going on, not the chance that nothing is going on.</div></details>
+
+## Page 13: Practice problems
+
+**1. Fill in the blanks.** Tap each one to check.
+
+<details class="check"><summary>a. The key to statistical inference is the concept of \_\_\_\_\_.</summary><div>the sampling distribution</div></details>
+
+<details class="check"><summary>b. For the population {5, 7, 9}, μ = \_\_\_\_\_ and σ = \_\_\_\_\_.</summary><div>7; √(8/3) ≈ 1.63</div></details>
+
+<details class="check"><summary>c. The sampling distribution of X̄ for that population with n = 4 has \_\_\_\_\_ samples.</summary><div>3⁴ = 81</div></details>
+
+<details class="check"><summary>d. According to the CLT, σ_X̄ = \_\_\_\_\_.</summary><div>σ / √n</div></details>
+
+<details class="check"><summary>e. H₀ is called the \_\_\_\_\_, and its logical opposite is \_\_\_\_\_.</summary><div>null hypothesis; the alternative hypothesis (H_A)</div></details>
+
+<details class="check"><summary>f. The criterion of unlikeliness is called the \_\_\_\_\_ and is usually set at \_\_\_\_\_ or \_\_\_\_\_.</summary><div>alpha level (α); .05; .01</div></details>
+
+<details class="check"><summary>g. The most unlikely values fall in the \_\_\_\_\_ of a sampling distribution.</summary><div>tails</div></details>
+
+<details class="check"><summary>h. If α = .05, z must exceed \_\_\_\_\_ to reject a non-directional H₀.</summary><div>±1.96</div></details>
+
+<details class="check"><summary>i. p(rejecting H₀ | H₀ is true) is a \_\_\_\_\_, and its probability is \_\_\_\_\_.</summary><div>Type I error; α</div></details>
+
+<details class="check"><summary>j. p(not rejecting H₀ | H₀ is false) is a \_\_\_\_\_, symbolized \_\_\_\_\_.</summary><div>Type II error; β</div></details>
+
+<details class="check"><summary>k. 1 − β is the \_\_\_\_\_ of a test.</summary><div>power</div></details>
+
+<details class="check"><summary>l. The three power factors under the researcher's control are \_\_\_\_\_.</summary><div>sample size, the α level, and one- vs. two-tailed testing (and, partly, measurement precision)</div></details>
+
+<details class="check"><summary>m. An unbiased estimator is one whose \_\_\_\_\_ equals the parameter.</summary><div>expected value (average across all samples)</div></details>
+
+<details class="check"><summary>n. The median is an unbiased estimator of the population median, but not as \_\_\_\_\_ as the mean.</summary><div>precise</div></details>
+
+**2. Sleep by gender.** Treat each group below as a random sample, and use its SD as σ (as on the z-test page).
+
+
+
+|Group |   n| Mean|   SD|
+|:-----|---:|----:|----:|
+|girl  | 302| 7.95| 1.22|
+|boy   | 276| 7.89| 1.16|
+
+
+
+(a) Write non-directional hypotheses for each group, testing whether the mean is 8.2 hours. (b) Test each at α = .05. (c) Give the 90% confidence interval for each.
+
+<details class="check"><summary>Answer</summary><div>
+
+
+
+|Group |Std. error |z     |Decision  |90% CI       |
+|:-----|:----------|:-----|:---------|:------------|
+|girl  |0.070      |−3.60 |reject H₀ |7.83 to 8.06 |
+|boy   |0.070      |−4.46 |reject H₀ |7.78 to 8.00 |
+
+
+
+(a) For each group, H₀: μ = 8.2 and H_A: μ ≠ 8.2. In R, for girls: `x <- survey$sleep_hrs[survey$gender == "girl"]; se <- sd(x) / sqrt(length(x)); (mean(x) - 8.2) / se`. A group is significantly different from 8.2 when |z| > 1.96; equivalently, 8.2 falls outside its 95% interval.
+
+</div></details>
 
 ::: {.qwrong}
 **What could go wrong?** **Misreading the p-value.** It is not the chance that nothing is going on, and p > .05 does not prove there's no effect (you may just need more data). A p-value only says how surprising your data would be if nothing were going on.
@@ -970,13 +811,13 @@ t.test(stigma_post ~ condition, data = survey)
 	Welch Two Sample t-test
 
 data:  stigma_post by condition
-t = -7.2391, df = 561.99, p-value = 1.492e-12
-alternative hypothesis: true difference in means between group CRMHL and group control is not equal to 0
+t = 7.2391, df = 561.99, p-value = 1.492e-12
+alternative hypothesis: true difference in means between group control and group CRMHL is not equal to 0
 95 percent confidence interval:
- -0.5367343 -0.3076314
+ 0.3076314 0.5367343
 sample estimates:
-  mean in group CRMHL mean in group control 
-             2.441696              2.863879 
+mean in group control   mean in group CRMHL 
+             2.863879              2.441696 
 ```
 
 
@@ -1134,12 +975,13 @@ Schober, P., Bossers, S. M., & Schwarte, L. A. (2018). Statistical significance 
 
 ## Summary
 
-- We measure a **sample** to learn about a **population**. Sample estimates vary; their **sampling distribution** is centered on the truth and much narrower than the data.
-- The **standard error** (SD ÷ √n) is an estimate's typical miss. Thanks to the **central limit theorem**, averages are bell-shaped even when data aren't.
-- A **95% confidence interval** is roughly estimate ± 2 SE. "95%" describes the method: about 95 of 100 such intervals catch the truth.
-- **Hypothesis testing:** assume no effect (H~0~), turn the result into a test statistic (signal ÷ noise) and find the **p-value**: the tail area of its **t, χ² or F** distribution.
-- Below **α = .05** → statistically significant. Watch for both errors (false alarms and misses), aim for **80% power**, adjust for **many tests** and always report an **effect size** and a CI.
-- A p-value is **not** the chance the null is true, and p > .05 doesn't prove no effect.
+- A **sampling distribution** shows the values a statistic takes across all possible random samples of a given size. For a tiny population you can list them all; for real ones, theory takes over.
+- The **Central Limit Theorem:** the sampling distribution of the mean tends toward normal (even for skewed data), is centered on μ, and has a **standard error** of σ/√n.
+- **Hypothesis testing:** state H₀ and H~A~, choose α (.05 or .01), find where the sample statistic falls on the sampling distribution if H₀ were true (a **z-test**: z = (X̄ − μ~H₀~)/σ~X̄~), and reject H₀ if it lands in an **area of rejection**. Two-tailed tests split α between both tails; one-tailed tests put it all in one tail and must be chosen in advance.
+- **Confidence interval:** X̄ ± z × σ~X̄~ (1.645 for 90%, 1.96 for 95%). The percentage describes the method, not one interval.
+- **Type I error** (rejecting a true H₀) has probability α; **Type II error** (missing a false H₀) has probability β. **Power** = 1 − β, and depends on how wrong H₀ is, σ, n, α, and one- vs. two-tailed testing.
+- Good estimators are **unbiased** (the mean; variance with n − 1) and **precise** (the mean beats the median).
+- "Significant" means unlikely to be chance, not important. Always report an **effect size** and a confidence interval, and adjust when running **many tests**.
 
 ::: {.qnext}
 **Next chapter:** Chapter 10 shows how to check the assumptions that every test leans on.

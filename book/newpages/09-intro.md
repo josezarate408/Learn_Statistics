@@ -1,28 +1,16 @@
-We only ever see a **sample**, but we want to know about **everyone** like them. This chapter explains how samples vary (the **sampling distribution**), how to put a range on an estimate (**confidence intervals**) and how to decide whether a result is bigger than luck (**hypothesis testing**). Every test in the rest of the book uses these ideas.
+```{r c9setup, include=FALSE}
+set.seed(5); sl100 <- sample(survey$sleep_hrs, 100)
+xb <- mean(sl100); s100 <- sd(sl100); se <- s100 / sqrt(100); mu0 <- 8.2
+zv <- (xb - mu0) / se
+lo2 <- mu0 - 1.96 * se; hi2 <- mu0 + 1.96 * se; lo1 <- mu0 - 1.645 * se
+xb2 <- 8.05; z2 <- (xb2 - mu0) / se
+beta2 <- pnorm(hi2, xb2, se) - pnorm(lo2, xb2, se)
+tiny <- c(ID020 = 3, ID001 = 4, ID002 = 5)
+```
+Everything so far has described the students we actually measured. From here on, the question changes: **what can our sample tell us about students we didn't measure?** That's **statistical inference**, and it rests on one idea: the **sampling distribution**, which tells us how much a statistic like the mean bounces around from sample to sample just by chance.
+
+This is the chapter that makes the rest of the book work. If it clicks, you understand the logic behind every t-test, ANOVA and regression that follows. Take it slowly; it's normal to read it twice.
 
 ::: {.qnote}
-**The whole chapter in one breath:** sample averages vary in a predictable, bell-shaped way, and their typical miss is the **standard error**. Estimate ± about 2 standard errors gives a **95% confidence interval**. Divide a result by its standard error and you get a **test statistic**, whose tail area under its distribution (t, χ² or F) is the **p-value**.
+**The whole chapter in one breath:** a **sampling distribution** shows the values a statistic takes across many random samples. The **Central Limit Theorem** says the sampling distribution of the mean is roughly normal, centered on the population mean, with SD = σ/√n (the **standard error**). **Hypothesis testing** asks whether our sample is unlikely if the null hypothesis were true; **confidence intervals** give a range of plausible population values. Both can be wrong (**Type I** and **Type II errors**), and **power** is the chance of catching a real effect.
 :::
-
-::: {.qprev}
-Chapter 8 introduced probability and distributions. Chapter 9 uses them to learn about a population from one sample.
-:::
-
-::: {.qkey}
-| Word or symbol | In plain words |
-|---|---|
-| population / sample | everyone you want to know about / the people you actually measured. |
-| sampling distribution | how an estimate (like a mean) would vary across many samples. |
-| standard error (SE) | the typical distance between a sample's estimate and the truth. |
-| confidence interval (CI) | a range of believable values for the true value, usually 95%. |
-| null hypothesis (H~0~) | the "nothing is going on" claim a test checks. |
-| test statistic | a result divided by its noise: *t*, χ² or *F*. |
-| p-value | how often luck alone would give a result at least this big if H~0~ were true. |
-| α (alpha) | the cut-off for "significant," usually .05. |
-| power | the chance of detecting an effect that's really there. |
-:::
-
-::: {.qproblem}
-**Is the 0.42-point stigma gap between CRMHL and control students real, or luck?** We'll build every tool needed to answer that, and answer it.
-:::
-

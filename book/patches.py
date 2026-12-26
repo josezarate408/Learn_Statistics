@@ -41,7 +41,6 @@ PATCH = {
 }
 
 
-PATCH.setdefault('09', []).append(("we use a proportion interval (Page 7). For a **median**, the bootstrap (Page 8).", "we use a proportion interval (Chapter 11). For a **median**, the bootstrap (Chapter 26)."))
 PATCH.setdefault('13', []).extend([("ANOVA won't say *which* group differs; that comes on Page 6.", "ANOVA won't say *which* group differs; that comes later in this chapter (planned contrasts and post hoc tests, Pages 9–12)."),
                                     ("(Tukey's test on Page 6 shows exactly which pairs", "(Tukey's test on Page 12 shows exactly which pairs")])
 PATCH.setdefault('20', []).append(("(otherwise use Fisher's exact test, Page 8)", "(otherwise use Fisher's exact test, Page 6)"))

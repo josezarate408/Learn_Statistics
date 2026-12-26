@@ -364,7 +364,7 @@ Is seeking help independent of which program a student's school got?
 - p(S | CRMHL) = 110/283 = **.389**
 - p(S | control) = 69/281 = **.246**
 
-The conditional probabilities differ a lot, so they're **not** independent: knowing a student's school got CRMHL changes the chance they sought help. (Chapter 14 tests whether a difference like this could be luck.)
+The conditional probabilities differ a lot, so they're **not** independent: knowing a student's school got CRMHL changes the chance they sought help. (Chapter 13 tests whether a difference like this could be luck.)
 
 
 
