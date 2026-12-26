@@ -417,12 +417,12 @@ Only **condition** is significant, F(1, 505) = 30.16, p < .001. None of the inte
 ```{.r}
 gm <- aggregate(help_intent ~ condition + grade + gender, data = sa, mean)
 ggplot(gm, aes(grade, help_intent, colour = condition, group = condition)) + geom_line(linewidth = 1.1) + geom_point(size = 2.5) +
-  facet_wrap(~gender) + scale_colour_manual(values = c(orange, blue)) + labs(x = "Grade", y = "Mean willingness (1-7)", colour = NULL)
+  facet_wrap(~gender) + scale_colour_manual(values = c(orange, blue)) + labs(x = "Grade", y = "Mean willingness (1-7)", colour = NULL) + theme(legend.position = "bottom")
 ```
 
 
 
-![Mean willingness by grade and condition, separately for boys and girls. The CRMHL lines are higher everywhere, and the patterns are similar: no interactions.](figures/ch16-c16_fullplot-1.png)
+![Mean willingness by grade and condition, separately for boys and girls. The CRMHL lines are higher in almost every grade. The zigzags look big only because the y-axis is zoomed in; they are small and not significant.](figures/ch16-c16_fullplot-1.png)
 
 
 
