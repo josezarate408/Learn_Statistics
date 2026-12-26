@@ -228,6 +228,7 @@ A long right tail: more large values than a normal distribution would have (righ
 <pre class="output" aria-label="R output"><code>                   n mean   sd skew kurtosis
 sleep_hrs        600 7.91 1.19 0.18    -0.13
 counselor_visits 600 1.37 2.44 3.13    13.21</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li>Each row is one variable; each column is one description of it:</li><li><code>n</code>: number of students with an answer. <code>mean</code>: the average. <code>sd</code>: the <strong>standard deviation</strong>, how far scores typically sit from the average.</li><li><code>median</code>: the middle score. <code>min</code> / <code>max</code>: lowest and highest.</li><li><code>skew</code>: lopsidedness (0 = balanced; positive = a long tail of high scores; negative = a long tail of low scores). <code>kurtosis</code>: how heavy the tails are (0 = like a normal curve).</li></ul></div>
 </div>
 <div class="qstep">
 <ul>
@@ -287,12 +288,14 @@ For each group (or the residuals), because the test assumes each group’s score
 
 data:  survey$sleep_hrs
 W = 0.99589, p-value = 0.1185</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li>The first line names the test. <strong>Shapiro-Wilk normality test</strong>: checks whether the scores look like they came from a normal (bell-shaped) curve.</li><li><code>data:</code> survey$sleep_hrs: the data this test used.</li><li><code>W = 0.99589</code>: how closely the scores match a normal curve, from 0 to 1. 1 means perfectly normal; 0.99589 is very close.</li><li><code>p-value</code> = 0.1185 (p = .118): if the assumption held perfectly, a result this far off would turn up about 12 in 100 times. Above .05, so there is <strong>no sign of a problem</strong> with this assumption.</li></ul><p class="ro-so"><strong>In short:</strong> This check finds no problem, so the assumption looks reasonable.</p></div>
 <div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">shapiro.test</span>(survey<span class="sc">$</span>counselor_visits)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Shapiro-Wilk normality test
 
 data:  survey$counselor_visits
 W = 0.60947, p-value &lt; 2.2e-16</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li>The first line names the test. <strong>Shapiro-Wilk normality test</strong>: checks whether the scores look like they came from a normal (bell-shaped) curve.</li><li><code>data:</code> survey$counselor_visits: the data this test used.</li><li><code>W = 0.60947</code>: how closely the scores match a normal curve, from 0 to 1. 1 means perfectly normal; 0.60947 is somewhat off.</li><li><code>p-value</code> = &lt;2.2e-16 (p &lt; .001): if the assumption held perfectly, a result this far off would turn up fewer than 1 in 1,000 times. Below .05, so the check <strong>flags a problem</strong> with this assumption.</li></ul><p class="ro-so"><strong>In short:</strong> This check flags a problem, so look at a plot before deciding what to do.</p></div>
 <ul>
 <li><strong>Sleep:</strong> p-value = 0.12, not <span class="gl" tabindex="0" role="button" data-t="Statistically significant" data-d="The p-value is below the cut-off (usually .05), so luck alone is an unlikely explanation. It doesn&#x27;t mean big or important.">significant</span>. <strong>What this means:</strong> no evidence against normality.</li>
 <li><strong>Visits:</strong> W = 0.61, p-value below .001. <strong>What this means:</strong> clearly not normal, which matches the picture.</li>
@@ -340,6 +343,7 @@ group   1  2.7425 0.0983 .
 ---
 Signif. codes:  
 0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li>The first line names the test: <strong>Levene’s test</strong> checks whether the groups are equally spread out (<span class="gl" tabindex="0" role="button" data-t="Homogeneity of variance" data-d="Groups have about the same spread. Also called equal variances or homoscedasticity.">equal variances</span>), an assumption of t-tests and ANOVA. <code>center = median</code> makes it less sensitive to outliers.</li><li><code>Df</code> (1 and 533): <span class="gl" tabindex="0" role="button" data-t="Degrees of freedom (df)" data-d="Roughly, how much independent information a test has, set by the sample size and number of groups.">degrees of freedom</span>: (number of groups − 1) and (students − number of groups).</li><li><code>F value</code> = 2.7425: how much the groups’ spreads differ (near 1 = similar spreads).</li><li><code>p-value</code> = 0.0983 (p = .098): if the assumption held perfectly, a result this far off would turn up about 10 in 100 times. Above .05, so there is <strong>no sign of a problem</strong> with this assumption.</li></ul><p class="ro-so"><strong>In short:</strong> The groups are spread out similarly enough, so this assumption looks fine.</p></div>
 <p>In the code, <code>help_intent ~ condition</code> means “willingness, split by condition.” <code>car::</code> tells R to use <code>leveneTest()</code> from the <strong>car</strong> package. R gives you F(1, 533) = 2.74, p-value = 0.098. No clear evidence that the two groups’ spreads differ.</p>
 <ul>
 <li><strong>Note:</strong> <code>leveneTest()</code> uses the <span class="gl" tabindex="0" role="button" data-t="Median" data-d="The middle value once the data are lined up from smallest to largest.">median</span> by default (the Brown–Forsythe version), which is sturdier when data are skewed.</li>

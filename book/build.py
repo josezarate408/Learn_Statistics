@@ -86,6 +86,8 @@ def postprocess(h, c):
     # pandoc keeps the backslash of an escaped pipe inside code in table cells
     h = re.sub(r'<td>(.*?)</td>', lambda m: '<td>' + m.group(1).replace('\\|', '|') + '</td>', h, flags=re.S)
     h = h.replace('<pre class="output">', '<pre class="output" aria-label="R output">')
+    from readout import annotate
+    h = annotate(h)
     # figures: number them, fix paths
     fig = [0]
 

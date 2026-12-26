@@ -819,6 +819,12 @@ We have a model we like. Next: can a few unusual students be driving the results
 
 ## Page 12: Step 4 · Outliers and influential students
 
+::: {.qwords}
+**New words on this page**
+
+- **Power:** The chance a study finds an effect that is really there. More people = more power.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
 A model can fit well overall and still be dragged around by a few students. Two different problems:

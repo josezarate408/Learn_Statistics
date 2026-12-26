@@ -433,12 +433,6 @@ The sentence tells the reader the link existed, what you controlled for, and tha
 
 ## Page 6: Your project: a real question, start to finish
 
-::: {.qwords}
-**New words on this page**
-
-- **Transformation:** Applying the same math (like a log or square root) to every score to change the data's shape.
-:::
-
 :::: {.qpage}
 ::: {.qstep}
 Now it's your turn to see the whole thing done for real. Below, we answer one question about our survey from start to finish, in the same order as the steps at the top of this chapter. Every number comes from the real data, so if you run the code yourself you'll get the same results. Each step says what we did, what we saw, and what we decided.

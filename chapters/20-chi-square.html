@@ -513,6 +513,7 @@ The count each cell would have if the two variables were unrelated: every group 
 
 data:  counts
 X-squared = 5.6426, df = 1, p-value = 0.01753</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li>The first line names the test. <strong>Pearson's chi-squared test</strong>: checks whether two categorical variables are related, by comparing the counts in each cell with the counts we’d expect if they were unrelated.</li><li><code>data:</code> counts: the data this test used.</li><li><code>X-squared = 5.6426</code>: the <strong>chi-square value</strong> (χ²): adds up how far each observed count is from the count expected if there were no relationship. 0 = a perfect match; bigger = a bigger mismatch.</li><li><code>df = 1</code>: the <strong>degrees of freedom</strong>, set by the number of groups or table cells, not by the number of students. It tells R which chi-square curve to compare the test value with.</li><li><code>p-value</code> = 0.01753 (p = .018): the <strong>p-value</strong>: if there were truly nothing going on in the whole <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>, how often would luck alone give a result at least this big? Here, about 2 in 100 times. Below .05, so luck is a poor explanation: we treat the result as <strong>real</strong>.</li></ul><p class="ro-so"><strong>In short:</strong> Because p is below .05, the result is unlikely to be just luck.</p></div>
 </div>
 <div class="qnext">
 <p>The two variables are related. Next: which cells drive it?</p>
@@ -664,7 +665,7 @@ Fisher’s exact test.
 <p><strong>Our question:</strong> Is a student’s home language related to whether they sought help?</p>
 <p><strong>Why chi-square?</strong> Both variables are <strong>categories</strong> (five languages; yes or no), and we have <strong>counts</strong>. A two-group comparison of percentages (Chapter 12) can’t handle five groups, but the chi-square test of independence can. Our <span class="gl" tabindex="0" role="button" data-t="Hypothesis" data-d="A specific, testable claim, like &#x27;the program lowers stigma&#x27;.">hypotheses</span>:</p>
 <ul>
-<li><strong>H₀:</strong> home language and help-seeking are unrelated in the <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>.</li>
+<li><strong>H₀:</strong> home language and help-seeking are unrelated in the population.</li>
 <li><strong>H₁:</strong> they’re related.</li>
 <li><strong>α = .05.</strong></li>
 </ul>
@@ -687,6 +688,7 @@ Fisher’s exact test.
   Spanish    120  66
   Tagalog     51  12
   Vietnamese  46  16</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li>This is a table of <strong>counts</strong>: each number is how many students fall in that row-and-column combination.</li><li>Rows are one variable’s groups, columns are the other’s. Compare counts across a row (or turn them into percentages) to see whether the groups differ.</li></ul></div>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">prop.table</span>(tab20, <span class="dv">1</span>), <span class="dv">3</span>)    <span class="co"># the share in each row</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>            
                  0     1
@@ -716,6 +718,7 @@ Fisher’s exact test.
 
 data:  tab20
 X-squared = 8.5154, df = 4, p-value = 0.07442</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li>The first line names the test. <strong>Pearson's chi-squared test</strong>: checks whether two categorical variables are related, by comparing the counts in each cell with the counts we’d expect if they were unrelated.</li><li><code>data:</code> tab20: the data this test used.</li><li><code>X-squared = 8.5154</code>: the <strong>chi-square value</strong> (χ²): adds up how far each observed count is from the count expected if there were no relationship. 0 = a perfect match; bigger = a bigger mismatch.</li><li><code>df = 4</code>: the <strong>degrees of freedom</strong>, set by the number of groups or table cells, not by the number of students. It tells R which chi-square curve to compare the test value with.</li><li><code>p-value</code> = 0.07442 (p = .074): the <strong>p-value</strong>: if there were truly nothing going on in the whole population, how often would luck alone give a result at least this big? Here, about 7 in 100 times. Above .05, so luck could easily explain it: <strong>no clear evidence</strong> of anything beyond no relationship.</li></ul><p class="ro-so"><strong>In short:</strong> Because p is above .05, the result could easily be just luck.</p></div>
 </section>
 <section id="step-4-read-the-results" class="qstep">
 <h3 id="step-4-read-the-results"><span class="secno">13.8.5</span> Step 4 · Read the results<a class="hlink" href="#step-4-read-the-results" aria-label="Link to this section">#</a></h3>
@@ -726,6 +729,7 @@ X-squared = 8.5154, df = 4, p-value = 0.07442</code></pre>
 0.09              | [0.00, 1.00]
 
 - One-sided CIs: upper bound fixed at [1.00].</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li><code>Cramer's V (adj.)</code>: the effect size for a chi-square test, from 0 (no relationship) to 1 (perfectly related). Rough guide for a 2-column table: .1 small, .3 medium, .5 large. "adj." means it’s corrected for a small upward bias.</li><li>Here it is 0.09, a <strong>tiny</strong> relationship. <code>95% CI</code> [0.00, 1.00]: the plausible range; the upper end is fixed at 1 because R only reports a lower limit.</li></ul></div>
 <div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">chisq.test</span>(tab20)<span class="sc">$</span>stdres, <span class="dv">2</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>            
                  0     1
@@ -778,6 +782,7 @@ alternative hypothesis: two.sided
 sample estimates:
    prop 1    prop 2 
 0.3886926 0.2455516 </code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li>The first line names the test. <strong>Two-sample test of proportions</strong>: compares the share (percentage) of “yes” answers in two groups.</li><li><code>data:</code> c(110, 69) out of c(283, 281): the data this test used.</li><li><code>X-squared = 13.335</code>: the <strong>chi-square value</strong> (χ²): adds up how far each observed count is from the count expected if there were no relationship. 0 = a perfect match; bigger = a bigger mismatch.</li><li><code>df = 1</code>: the <strong>degrees of freedom</strong>, set by the number of groups or table cells, not by the number of students. It tells R which chi-square curve to compare the test value with.</li><li><code>p-value</code> = 0.0002605 (p &lt; .001): the <strong>p-value</strong>: if there were truly nothing going on in the whole population, how often would luck alone give a result at least this big? Here, fewer than 1 in 1,000 times. Below .05, so luck is a poor explanation: we treat the result as <strong>real</strong>.</li><li><code>alternative hypothesis: two.sided</code>: the test counts a difference in either direction.</li><li><code>95 percent confidence interval: 0.06726005 to 0.21902191</code>: the range of plausible values for the true difference between the two proportions in the population. Think of it as a net cast around the answer: wide = uncertain, narrow = precise. It does not include 0, so “no difference” is not a plausible value.</li><li><code>sample estimates</code>: <code>prop 1</code> = 0.39: the share of “yes” answers (39%); <code>prop 2</code> = 0.25: the share of “yes” answers (25%).</li></ul><p class="ro-so"><strong>In short:</strong> Because p is below .05, the result is unlikely to be just luck.</p></div>
 <div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">table</span>(survey<span class="sc">$</span>condition, survey<span class="sc">$</span>sought_help)</span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>chi <span class="ot">&lt;-</span> <span class="fu">chisq.test</span>(tab, <span class="at">correct =</span> <span class="cn">FALSE</span>)</span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>chi</span></code></pre></div>
@@ -786,6 +791,7 @@ sample estimates:
 
 data:  tab
 X-squared = 13.335, df = 1, p-value = 0.0002605</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li>The first line names the test. <strong>Pearson's chi-squared test</strong>: checks whether two categorical variables are related, by comparing the counts in each cell with the counts we’d expect if they were unrelated.</li><li><code>data:</code> tab: the data this test used.</li><li><code>X-squared = 13.335</code>: the <strong>chi-square value</strong> (χ²): adds up how far each observed count is from the count expected if there were no relationship. 0 = a perfect match; bigger = a bigger mismatch.</li><li><code>df = 1</code>: the <strong>degrees of freedom</strong>, set by the number of groups or table cells, not by the number of students. It tells R which chi-square curve to compare the test value with.</li><li><code>p-value</code> = 0.0002605 (p &lt; .001): the <strong>p-value</strong>: if there were truly nothing going on in the whole population, how often would luck alone give a result at least this big? Here, fewer than 1 in 1,000 times. Below .05, so luck is a poor explanation: we treat the result as <strong>real</strong>.</li></ul><p class="ro-so"><strong>In short:</strong> Because p is below .05, the result is unlikely to be just luck.</p></div>
 <div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(chi<span class="sc">$</span>expected, <span class="dv">1</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>         
               0    1
@@ -819,6 +825,7 @@ Condition   0   1
 
 data:  tab11a
 X-squared = 13.335, df = 1, p-value = 0.0002605</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li>The first line names the test. <strong>Pearson's chi-squared test</strong>: checks whether two categorical variables are related, by comparing the counts in each cell with the counts we’d expect if they were unrelated.</li><li><code>data:</code> tab11a: the data this test used.</li><li><code>X-squared = 13.335</code>: the <strong>chi-square value</strong> (χ²): adds up how far each observed count is from the count expected if there were no relationship. 0 = a perfect match; bigger = a bigger mismatch.</li><li><code>df = 1</code>: the <strong>degrees of freedom</strong>, set by the number of groups or table cells, not by the number of students. It tells R which chi-square curve to compare the test value with.</li><li><code>p-value</code> = 0.0002605 (p &lt; .001): the <strong>p-value</strong>: if there were truly nothing going on in the whole population, how often would luck alone give a result at least this big? Here, fewer than 1 in 1,000 times. Below .05, so luck is a poor explanation: we treat the result as <strong>real</strong>.</li></ul><p class="ro-so"><strong>In short:</strong> Because p is below .05, the result is unlikely to be just luck.</p></div>
 <table>
 <colgroup>
 <col style="width: 33%" />

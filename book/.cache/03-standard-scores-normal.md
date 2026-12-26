@@ -1,30 +1,11 @@
 
-Suppose a student tells you they sleep 9 hours a night. Is that a lot? It depends entirely on everyone else. If most students sleep 6 hours, 9 is a lot; if most sleep 9, it's perfectly ordinary. A single number only means something once you know where it sits among all the others, and that "all the others" has a name: the **distribution**.
 
-This chapter does three things. First, it pins down what a distribution is (the word gets used in three different ways, which trips up almost everyone). Second, it introduces **z-scores**, a way of describing any score by how far it sits from the average. And third, it meets the most famous shape in statistics, the bell-shaped **normal curve**, which lets us turn z-scores into statements like "only 5% of students sleep less than this."
+Noah, a 7th grader at school S01, scored **11** on the mental health knowledge quiz at the start of the year. Is that good? The quiz has 20 questions, so 11 is 55%. That sounds like a failing grade, but maybe the quiz was hard and 11 beat most of the class. Or maybe everyone else scored 18. On its own, the number **11** tells us almost nothing.
+
+This chapter solves that problem. A score only means something once you know **where it stands among everyone else's**, and statisticians have built special scores, called **standard scores**, that say exactly that. We'll meet two of them (percentile ranks and z-scores), see why z-scores win, and then meet the bell-shaped **normal curve**, which turns a z-score into "better than 82% of students."
 
 ::: {.qnote}
-**The whole chapter in one breath:** a **distribution** shows where all the values fall. A **z-score** says how many standard deviations a value is from the mean. For bell-shaped (normal) data, z-scores tell you exactly how unusual a value is.
-:::
-
-::: {.qprev}
-Chapter 2 summarized data with a center (mean, median) and a spread (SD). Chapter 3 uses those two numbers to place any single value inside the whole distribution.
-:::
-
-::: {.qkey}
-| Word or symbol | In plain words |
-|---|---|
-| distribution | where all the values fall: which values are common and which are rare. |
-| z-score (*z*) | how many standard deviations a value is above (+) or below (−) the mean. |
-| standard score | another name for a z-score. |
-| normal distribution | the symmetric, bell-shaped curve. Many measurements are roughly normal. |
-| standard normal | a normal curve with mean 0 and SD 1: the curve of z-scores. |
-| percentile | the percent of values below a given value. |
-| Q-Q plot | a graph that checks whether data are roughly normal. |
-:::
-
-::: {.qproblem}
-**Is 9 hours of sleep unusual for our students?** By the end of the chapter we'll answer with a z-score and a percentile.
+**The whole chapter in one breath:** a raw score means little on its own. A **z-score** says how many standard deviations a score sits above (+) or below (−) the average, so it shows relative standing and lets you compare scores from different tests. For bell-shaped data, the **normal curve** turns a z-score into a percentage.
 :::
 
 ::: {.qstudy}
@@ -57,13 +38,318 @@ A school district wanted to know whether a **culturally relevant mental health l
 
 :::
 
+## Page 1: The problem: what does 11 out of 20 mean?
+
 ::: {.qwords}
 **New words on this page**
 
 - **Distribution:** The pattern of all the values: which ones are common and which are rare, often drawn as a histogram.
 :::
 
-## Page 1: What is a distribution?
+:::: {.qpage}
+::: {.qstep}
+Here are Noah and 14 classmates from the same school: their scores on the knowledge quiz at the **start** of the year (Quiz 1) and at the **end** (Quiz 2). It's the same 20-question quiz both times. Noah is `ID009`.
+
+
+
+|Student          | Quiz 1 (start)| Quiz 2 (end)|
+|:----------------|--------------:|------------:|
+|ID001            |              8|            7|
+|ID002            |             11|            9|
+|ID004            |             15|           13|
+|ID005            |             11|           10|
+|ID007            |             15|           13|
+|ID008            |             12|           11|
+|**ID009 (Noah)** |             11|           12|
+|ID011            |              7|            8|
+|ID012            |             10|           10|
+|ID013            |              7|            3|
+|ID014            |              6|            4|
+|ID015            |             12|            8|
+|ID016            |             14|           13|
+|ID017            |              7|            6|
+|ID018            |              9|            9|
+|**Mean**         |          10.33|         9.07|
+|**SD**           |           2.97|         3.15|
+
+
+
+The last two rows are the class **mean** (the average) and **SD** (the standard deviation, the typical distance of a score from the average; Chapter 2).
+:::
+
+::: {.qstep}
+Noah got 11 on Quiz 1 and 12 on Quiz 2. Did he do better at the end of the year? His raw score went up by one point, but that alone doesn't settle it. Turning scores into percentages (55% and 60%) doesn't help either: a percentage only says how many questions he got right, not whether that was good. And grading rules like "90% = A, 80% = B" are just conventions someone chose.
+
+The only way to give a score real meaning is to ask **how it compares with everyone else's**: its position in the distribution. That's exactly what a **standard score** does. It transforms a raw score into a number that shows its relative position.
+:::
+
+::: {.qnote}
+**Analogy:** knowing a runner finished a race in 50 minutes tells you little. Knowing they beat most of the field tells you a lot. Standard scores turn "50 minutes" into "beat most of the field."
+:::
+
+::: {.qnext}
+The most familiar standard score is one you already know from school reports: the percentile rank. Next: what it does well, and its hidden flaw.
+:::
+::::
+
+<details class="check"><summary>A student scores 16 out of 20. Without knowing anything else, can you say whether that's a good score?</summary><div>No. It depends on how everyone else scored. If the class average was 18, 16 is below average.</div></details>
+
+## Page 2: Percentile ranks, and their hidden flaw
+
+::: {.qwords}
+**New words on this page**
+
+- **Transformation:** Applying the same math (like a log or square root) to every score to change the data's shape.
+:::
+
+:::: {.qpage}
+::: {.qstep}
+A **percentile rank** is the percentage of scores that are **equal to or lower than** a given score. On Quiz 1, 10 of the 15 students (Noah included) scored 11 or less, so Noah's percentile rank is 10 ÷ 15 = **67%**. He did as well as or better than two-thirds of his class. Much more meaningful than "11"!
+:::
+
+::: {.qstep}
+But percentile ranks have a serious problem: they **stretch and squeeze the distances between scores**. Look at all 600 students' Quiz 1 scores in Figure 3.1. Going from 9 to 10 points moves a student from the 44% mark to the 60% mark, a jump of 16 percentile points. Going from 16 to 17 points, the same one-point gain, moves them from 98.8% to 99.5%: less than 1 percentile point.
+
+
+
+![Quiz 1 score vs. percentile rank for all students. In the middle, where most students are, one point moves you a long way; at the ends, hardly at all.](figures/ch03-c3_prank-1.png)
+
+
+
+Statisticians call this a **nonlinear transformation**: a change that alters the relative distances between scores. The curve in Figure 3.1 isn't a straight line, and that's the giveaway.
+:::
+
+::: {.qnote}
+**Analogy:** percentile ranks are like finishing places in a race. 1st, 2nd and 3rd sound evenly spaced, but 1st might have won by ten minutes and 2nd beaten 3rd by one second. Places throw away the gaps.
+:::
+
+::: {.qstep}
+Because the real distances are lost, you **can't do ordinary math on percentile ranks**. Averaging them, for example, gives misleading answers. So we need a standard score that shows relative position **and** keeps the distances between scores intact.
+:::
+
+::: {.qnext}
+That score is the z-score. Next: how it works, by hand and in R.
+:::
+::::
+
+<details class="check"><summary>Why does the same 1-point gain change the percentile rank a lot in the middle but very little at the top?</summary><div>Most students score in the middle, so one point passes many of them. Few students score near the top, so one point passes almost no one.</div></details>
+
+## Page 3: z-scores: position that keeps the distances
+
+:::: {.qpage}
+::: {.qstep}
+A **z-score** says how many **standard deviations** a score lies above or below the **mean**. You get it in two moves: subtract the mean (how far is the score from average?), then divide by the standard deviation (how far is that, in "typical distances"?).
+
+For Noah on Quiz 1, the class mean was 10.33 and the SD 2.97:
+
+z = (11 − 10.33) ÷ 2.97 = 0.67 ÷ 2.97 = **0.22**
+:::
+
+::: {.qformula}
+$$z = \frac{X - \bar{X}}{s}$$
+
+| Symbol | Means | Noah, Quiz 1 |
+|---|---|---|
+| $X$ | the score you care about | 11 |
+| $\bar{X}$ ("X-bar") | the mean of the scores | 10.33 |
+| $s$ | the standard deviation of the scores | 2.97 |
+| $z$ | the z-score: SDs above (+) or below (−) the mean | 0.22 |
+
+**In plain English:** (your score − the average) ÷ the typical spread.
+
+**Does R calculate this for you?** Yes: `scale(cls$mhl_pre)` turns a whole column into z-scores at once. For one score, type `(11 - mean(cls$mhl_pre)) / sd(cls$mhl_pre)`.
+:::
+
+::: {.qstep}
+How do we read **0.22**? First, the sign: it's **positive**, so Noah scored **above** the class average (a negative z-score would mean below). Second, the size: 0.22 is about a fifth of a standard deviation, so he was only a little above average. A z-score of 0 is exactly average; ±1 is one typical distance away; beyond ±2 is unusual.
+
+The units cancel out, too. The top of the fraction is in quiz points, and so is the bottom, so the z-score has **no units**. It's a pure "how many standard deviations" number, which is what lets us compare it with anything.
+:::
+
+::: {.qstep}
+Here is the whole class converted to z-scores with `scale()`:
+
+
+
+|Student          | Quiz 1| z-score|
+|:----------------|------:|-------:|
+|ID001            |      8|   −0.79|
+|ID002            |     11|    0.22|
+|ID004            |     15|    1.57|
+|ID005            |     11|    0.22|
+|ID007            |     15|    1.57|
+|ID008            |     12|    0.56|
+|**ID009 (Noah)** |     11|    0.22|
+|ID011            |      7|   −1.12|
+|ID012            |     10|   −0.11|
+|ID013            |      7|   −1.12|
+|ID014            |      6|   −1.46|
+|ID015            |     12|    0.56|
+|ID016            |     14|    1.24|
+|ID017            |      7|   −1.12|
+|ID018            |      9|   −0.45|
+|**Mean**         |  10.33|   −0.00|
+|**SD**           |   2.97|    1.00|
+
+
+
+Look at the last two rows. The z-scores have a mean of **0.00** and an SD of **1.00**. That always happens, for any set of scores: converting to z-scores resets the average to 0 and the typical distance to 1.
+
+And unlike percentile ranks, z-scores **keep the distances**. Students 1 point apart in raw score are always 0.34 z-units apart, wherever they sit. That makes the z-score a **linear transformation**: it only shifts and rescales, so the scores keep their spacing.
+:::
+
+::: {.qnote}
+**Analogy:** a z-score is like converting a price into "how many hours of work it costs." Whatever the currency, the answer means the same thing to everyone.
+:::
+
+::: {.qnext}
+Now we can finally answer the question from page 1: did Noah do better at the end of the year?
+:::
+::::
+
+<details class="check"><summary>The class mean is 10 and the SD is 2. What is the z-score for a score of 7, and what does it mean?</summary><div>(7 − 10) ÷ 2 = −1.5: one and a half standard deviations below the average.</div></details>
+
+## Page 4: Comparing scores from different tests
+
+:::: {.qpage}
+::: {.qstep}
+On Quiz 2 the class mean was 9.07 and the SD 3.15. Noah's z-score:
+
+z = (12 − 9.07) ÷ 3.15 = 2.93 ÷ 3.15 = **0.93**
+
+On Quiz 1 he was 0.22 SDs above average; on Quiz 2 he was 0.93 SDs above. His raw score only rose by 1 point, but the class average actually **fell** (from 10.33 to 9.07), so relative to his classmates Noah moved up a lot. He **improved his standing**. Raw scores and percentages hid that.
+:::
+
+::: {.qstep}
+The same trick compares scores on **completely different scales**. Among all students at the end of the year, Noah's stigma score was 3.5 (on a 1-to-5 scale, average 2.65, SD 0.72) and his knowledge score was 12 (on a 0-to-20 scale, average 11.28, SD 3.67). Which stands out more?
+
+- Stigma: z = (3.5 − 2.65) ÷ 0.72 = **1.17**
+- Knowledge: z = (12 − 11.28) ÷ 3.67 = **0.20**
+
+His knowledge is close to average, but his stigma is more than one SD **above** average (higher stigma = more negative beliefs about mental health). The raw numbers 3.5 and 12 could never tell you that.
+:::
+
+::: {.qnote}
+**Remember:** compare z-scores, not raw scores, whenever two scores come from different tests, different times or different scales.
+:::
+
+::: {.qnext}
+z-scores change the numbers, but do they change the *shape* of the data? Next.
+:::
+::::
+
+<details class="check"><summary>Ana's z-score is +0.4 in math and +1.2 in reading. In which subject does she stand out more?</summary><div>Reading: she is 1.2 standard deviations above the average there, versus 0.4 in math.</div></details>
+
+## Page 5: z-scores change the units, not the shape
+
+:::: {.qpage}
+::: {.qstep}
+Converting to z-scores moves the center to 0 and rescales the spread to 1, but it has **no effect on the shape** of the distribution. Counselor visits are lopsided (right-skewed): most students have 0 or 1 visits and a few have many. Their z-scores are lopsided in exactly the same way (Figure 3.2).
+
+
+
+![Counselor visits as raw counts (top) and as z-scores (bottom). Only the numbers on the bottom axis change; the shape is identical.](figures/ch03-c3_shape-1.png)
+
+
+:::
+
+::: {.qnote}
+**Analogy:** switching a thermometer from Fahrenheit to Celsius changes every number but not the weather. z-scores relabel the axis; the data look exactly the same.
+:::
+
+::: {.qwrong}
+**What could go wrong?** A common myth is that z-scores "make data normal." They don't. Skewed data stay skewed after `scale()`.
+:::
+
+::: {.qnext}
+Some people dislike negative numbers and decimals. Next: other standard scores built from z.
+:::
+::::
+
+<details class="check"><summary>A teacher converts skewed test scores to z-scores. Are the z-scores now bell-shaped?</summary><div>No. The shape doesn't change; only the mean (now 0) and SD (now 1) change.</div></details>
+
+::: {.qtip}
+**Tip:** In R, `scale(x)` turns a whole column into z-scores at once. No need to do the arithmetic by hand.
+:::
+
+## Page 6: Other standard scores: T, SAT-style and IQ-style
+
+:::: {.qpage}
+::: {.qstep}
+z-scores can be negative and usually have decimals, which some people find hard to read. So other standard scores take a z-score and stretch it onto a friendlier scale. The recipe is always the same: **multiply by the SD you want, then add the mean you want.**
+:::
+
+::: {.qformula}
+$$\text{new score} = z \times \text{desired SD} + \text{desired mean}$$
+
+| Score | Mean | SD | Formula | Noah, Quiz 1 (z = 0.22) |
+|---|---|---|---|---|
+| T-score | 50 | 10 | z × 10 + 50 | 52.2 |
+| SAT-style | 500 | 100 | z × 100 + 500 | 522 |
+| IQ-style | 100 | 15 | z × 15 + 100 | 103.4 |
+
+**In plain English:** a z of 0 becomes the new mean; a z of +1 becomes the mean plus one new SD.
+
+**Does R calculate this for you?** Yes, in one line: `scale(cls$mhl_pre) * 10 + 50` gives T-scores for the whole class.
+:::
+
+::: {.qstep}
+Notice that nothing about Noah's standing changed: his T-score of 52.2 is still a little above the mean of 50. Only the scale is new. T-scores are common in psychological and educational tests, including many mental health screening tools.
+:::
+
+::: {.qnext}
+Standard scores show position. The normal curve turns position into a percentage. Next: meet the normal distributions.
+:::
+::::
+
+<details class="check"><summary>A student has z = −1. What is their T-score?</summary><div>−1 × 10 + 50 = 40.</div></details>
+
+## Page 7: Normal distributions: a family of bell curves
+
+:::: {.qpage}
+::: {.qstep}
+"The normal distribution" is really a **family** of smooth, symmetric, bell-shaped curves. Every member has the same basic shape, but two numbers set where it sits and how wide it is:
+
+- the **mean**, written μ ("mu"), slides the curve left or right;
+- the **standard deviation**, written σ ("sigma"), makes it skinnier or fatter.
+
+μ and σ are the curve's **parameters**. Because they can take any values, there are infinitely many normal curves. Figure 3.3 shows three.
+
+
+
+![Three normal curves for hours of sleep. A: μ = 8, σ = 1. B: same mean, σ = 2 (short and wide). C: μ = 9.5, σ = 0.6 (tall and skinny).](figures/ch03-c3_family-1.png)
+
+
+:::
+
+::: {.qformula}
+$$Y = \frac{1}{\sigma\sqrt{2\pi}}\, e^{-(X-\mu)^2 / 2\sigma^2}$$
+
+| Symbol | Means |
+|---|---|
+| $Y$ | the height of the curve |
+| $X$ | any point on the horizontal axis |
+| $\mu$ | the mean of the curve |
+| $\sigma$ | the standard deviation of the curve |
+| $\pi$, $e$ | fixed math constants, about 3.1416 and 2.7183 |
+
+**In plain English:** plug in a mean and an SD, and this draws one bell curve. You will never need to calculate it by hand.
+
+**Does R calculate this for you?** Yes: `dnorm(x, mean, sd)` gives the height of the curve at any point.
+:::
+
+::: {.qstep}
+Every normal curve peaks at its mean and falls off **symmetrically** on both sides. Far from the mean, it gets closer and closer to the horizontal axis but never quite touches it (it's **asymptotic**). That means a perfect normal curve allows values stretching to infinity, which no real variable does. Like the formula for a sphere, which no real ball fits exactly, the normal curve is a model that's close enough to be very useful.
+:::
+
+::: {.qnext}
+Next: fitting a normal curve to real data, and using it to answer "what share of students...?"
+:::
+::::
+
+<details class="check"><summary>Two normal curves have the same mean, but curve B has a bigger standard deviation. How do they look different?</summary><div>B is shorter and wider; both are centered in the same place.</div></details>
+
+## Page 8: The normal curve and real data: areas are percentages
 
 ::: {.qwords}
 **New words on this page**
@@ -73,172 +359,60 @@ A school district wanted to know whether a **culturally relevant mental health l
 
 :::: {.qpage}
 ::: {.qstep}
-A **distribution** is simply a description of where all the values fall: which values are common and which are rare. Think of a seating chart for a stadium after the crowd has arrived. It doesn't tell you anything about one particular fan, but it shows you where everyone is sitting, packed into some sections and empty in others. Once you can see the whole crowd like that, it's easy to say whether any one seat is in a busy spot or out on its own.
-:::
-
-::: {.qstep}
-Here's the confusing part. Statisticians use the word "distribution" for three different things, and they rarely tell you which one they mean. Figure 3.1 shows all three, using our students' sleep.
+Our students' sleep has a mean of 7.91 hours and an SD of 1.19. Figure 3.4 shows the real data as bars with a normal curve (μ = 7.91, σ = 1.19) laid on top. The smooth curve is a pretty good match for the bars.
 
 
 
-![Three meanings of distribution, all using sleep: the data from 600 students (top), a smooth probability model (middle), and the averages of 2,000 random samples of 25 students (bottom).](figures/ch03-n03_three-1.png)
+![Sleep for 600 students (bars) with a normal curve fitted on top.](figures/ch03-c3_fit-1.png)
 
 
 :::
 
 ::: {.qstep}
-The top panel is **the data's distribution**: what we actually saw. Each bar counts how many of our 600 real students slept that many hours. This is the kind of distribution you'll describe with the tools from Chapter 2 and draw with the tools from Chapter 4.
-
-The middle panel is a **probability distribution**. It isn't data at all; it's a *model*, a smooth idealized version of the bars, the shape we'd expect if we could measure millions of students instead of 600. Its job is to let us work out chances, such as "what share of students sleep less than 6 hours?", which we'll do later in this chapter.
-
-The bottom panel is a **sampling distribution**, and it's the strangest of the three. Here the computer picked 25 students at random, worked out their average sleep, and then did the same thing 2,000 times. Each bar counts *averages*, not students. Notice how much narrower it is than the top panel: a single student can easily sleep 5 or 10 hours, but an average of 25 students almost never lands that far from the overall mean. Sampling distributions are the foundation of every test from Chapter 9 onward, so you'll see this idea again.
-:::
-
-::: {.qnote}
-**Remember:** whenever you read the word "distribution," ask yourself: a distribution of *what*? Of the data, of a model, or of an average?
-:::
-
-::: {.qstep}
-Distributions also come in a handful of common **shapes**, shown in Figure 3.2.
+Here's the key idea: **the area under the curve is a percentage of students.** The whole curve holds 100%. The area to the left of any value is the share of students below it. So "what share of students sleep less than 6 hours?" becomes "how much of the curve lies left of 6?" (Figure 3.5).
 
 
 
-![Four common shapes of distribution.](figures/ch03-n03_shapes-1.png)
+![The shaded area is the share of students who sleep less than 6 hours.](figures/ch03-c3_area-1.png)
 
 
 
-A **symmetric** distribution looks the same on both sides, like a mirror image. A **right-skewed** one has a long tail stretching out to the right, the way counselor visits do (most students near zero, a few with many). A **left-skewed** one is the reverse. And a distribution with **two peaks** usually means you've mixed two different groups together, like the heights of a class that includes both fourth-graders and their parents. The shape matters because it tells you which summaries to trust: the mean works well for symmetric data, while skewed data call for the median (Chapter 2).
-:::
-
-::: {.qback}
-Back to our 9-hour sleeper: our students' sleep looks roughly symmetric, which is good news. It means the normal curve should describe it well, and we'll use that shortly.
-:::
-
-::: {.qnext}
-A distribution shows where everyone sits. Next: how to describe where **one** score sits inside it, using z-scores.
-:::
-::::
-
-<details class="check"><summary>You take 1,000 samples of 30 students and plot each sample's average stigma. Which kind of distribution is that?</summary><div>A sampling distribution: it shows how an average varies from sample to sample.</div></details>
-
-## Page 2: z-scores: comparing apples and oranges
-
-::: {.qwords}
-**New words on this page**
-
-- **Power:** The chance a study finds an effect that is really there. More people = more power.
-:::
-
-:::: {.qpage}
-::: {.qstep}
-Now we can answer our question properly. "Nine hours" on its own doesn't tell us whether that's typical, but we know two useful things about our students: their average sleep is 7.91 hours, and the standard deviation (the typical distance from the average, Chapter 1) is 1.19 hours. So we can ask: how many standard deviations above the average is 9 hours?
-
-That number is called a **z-score** (or a **standard score**). You get it by subtracting the mean and dividing by the standard deviation:
-
-z = (9 − 7.91) ÷ 1.19 = **0.92**
-
-So a student who sleeps 9 hours is about 0.9 standard deviations above the average, as Figure 3.3 shows. A z-score of 0 means exactly average, positive z-scores are above average, and negative ones are below it.
-
-
-
-![A student who sleeps 9 hours, placed on the scale of z-scores (standard deviations from the mean).](figures/ch03-o05_p7-1.png)
-
-
-
+R measures areas with `pnorm()`. The z-score for 6 hours is (6 − 7.91) ÷ 1.19 = −1.61, and `pnorm(6, mean = 7.91, sd = 1.19)` gives 0.053: about **5%** of students. In the real data, 4% actually do, so the model works.
 :::
 
 ::: {.qformula}
-$$z = \frac{x - \bar{x}}{s}$$
+$$\text{share below } X = \texttt{pnorm}(X,\ \mu,\ \sigma)$$
 
-| Symbol | Means | Here |
-|---|---|---|
-| $x$ | one value | 9 hours |
-| $\bar{x}$ | the mean | 7.91 |
-| $s$ | the standard deviation | 1.19 |
-| $z$ | how many SDs above (+) or below (−) the mean | 0.92 |
+| You want | R code |
+|---|---|
+| share **below** a value | `pnorm(6, 7.91, 1.19)` |
+| share **above** a value | `1 - pnorm(6, 7.91, 1.19)` |
+| share **between** two values | `pnorm(9, 7.91, 1.19) - pnorm(6, 7.91, 1.19)` |
+| the value at a **percentile** (e.g. the 90th) | `qnorm(0.90, 7.91, 1.19)` |
 
-**In plain English:** Your score minus the average, divided by the typical spread. The answer is "how many standard deviations above (+) or below (−) average am I?"
+**In plain English:** `pnorm()` turns a value into a percentage; `qnorm()` turns a percentage back into a value.
 
-**Does R calculate this for you?** Yes: `scale(survey$stigma_post)` turns a whole column into z-scores in one step. For one score, type it: `(4.0 - mean(x)) / sd(x)`.
+**Does R calculate this for you?** Yes, these functions replace the printed "z-table" in older textbooks.
 :::
 
 ::: {.qstep}
-The real power of z-scores is that they put completely different measurements on the same ruler. Think of them as a universal translator: whatever the original units, a z-score always says the same thing, "this many standard deviations above or below average."
+Every normal curve shares the **68–95–99.7 rule**: about 68% of values fall within 1 SD of the mean, about 95% within 2 SDs, and about 99.7% within 3 SDs. For sleep, that means about 95% of students sleep between 5.5 and 10.3 hours.
 
-Here's the classic example. Maya scored **1300** on the SAT, and Jordan scored **28** on the ACT. Who did better? You can't compare the raw numbers, because the SAT runs from 400 to 1600 and the ACT from 1 to 36. But you can compare z-scores. Using round numbers for the example, say the SAT has a mean of 1050 and a standard deviation of 200, and the ACT a mean of 20 and a standard deviation of 5. Then:
-
-- Maya: z = (1300 − 1050) ÷ 200 = **1.25**
-- Jordan: z = (28 − 20) ÷ 5 = **1.6**
-
-Jordan is 1.6 standard deviations above average and Maya 1.25, so relative to everyone else who took the same test, Jordan did better, even though 28 looks like a much smaller number than 1300. In R, `scale(x)` turns a whole column of scores into z-scores in one go.
-:::
-
-
-
-::: {.qback}
-So our 9-hour sleeper is 0.92 standard deviations above average: more sleep than most students get, but not extreme. To say exactly what share of students sleep less than that, we need the normal curve.
-:::
-
-::: {.qnext}
-A z-score tells you how far a score is from average, in standard deviations. Next: for bell-shaped data, it also tells you how rare that score is.
-:::
-::::
-
-<details class="check"><summary>A test has mean 60 and SD 8. What's the z-score for 76?</summary><div>(76 − 60) ÷ 8 = 2: two SDs above the mean.</div></details>
-
-::: {.qtip}
-**Tip:** In R, `scale(x)` turns a whole column into z-scores at once. No need to do the arithmetic by hand.
-:::
-
-## Page 3: The normal curve: probabilities are areas
-
-
-
-
-:::: {.qpage}
-::: {.qstep}
-Lots of things in nature are shaped like a bell: most values bunch up in the middle, and fewer and fewer turn up as you move out to either side. Heights, reaction times and test scores often look like this, because each one is the sum of many small random nudges (a bit of this gene, a bit of that habit, a bit of luck on the day). Statisticians call this shape the **normal distribution**, or simply the **normal curve**.
-
-Our students' sleep is close to normal, with a mean of 7.91 hours and a standard deviation of 1.19. Once we're willing to treat it as a normal curve, we can answer questions about chances. For example, what share of students sleep **less than 6 hours**? The answer is the **area** under the curve to the left of 6, shaded in Figure 3.4. The whole area under the curve counts as 1 (that is, 100% of students), so the shaded slice is the share we want.
-
-
-
-![The normal curve for sleep (mean 7.91 hours, SD 1.19). The shaded area is the share of students who sleep less than 6 hours.](figures/ch03-o08_p6-1.png)
-
-
-
-You don't need to measure areas by hand; R does it with `pnorm()`. Running `pnorm(6, mean = 7.91, sd = 1.19)` gives 0.054, so about 5% of students sleep less than 6 hours. You can also ask the question the other way round: how much sleep puts a student in the top 10%? `qnorm(0.90, 7.91, 1.19)` answers 9.4 hours. (Think of `p` as "probability from a value" and `q` as "value from a probability.")
-:::
-
-::: {.qstep}
-Every normal curve, whatever its mean and standard deviation, shares the same proportions, summed up in the **68–95–99.7 rule**: about 68% of values fall within 1 standard deviation of the mean, about 95% within 2, and about 99.7% within 3 (Figure 3.5). It's worth memorizing, because it lets you picture a whole distribution from just two numbers. For our students, it means roughly 95% of them sleep between 5.5 and 10.3 hours.
-
-
-
-![The 68–95–99.7 rule: the share of values within 1, 2 and 3 standard deviations of the mean.](figures/ch03-o08_p6b-1.png)
-
-
-
+Back to page 1's style of question: what about a student who sleeps 9 hours? z = 0.92, and `pnorm(9, 7.91, 1.19)` = 0.82, so they sleep more than about **82%** of students: more than most, but not unusual.
 :::
 
 ::: {.qnote}
-**Tip:** if your data aren't bell-shaped, the 68–95–99.7 rule doesn't apply. There is a weaker promise that holds for *any* shape, called Chebyshev's rule: at least 75% of values always fall within 2 standard deviations of the mean. Think of it as a minimum warranty.
-:::
-
-
-
-::: {.qback}
-For a roughly normal variable like sleep, chances are simply areas under the curve: about 5% of our students sleep under 6 hours.
+**Three meanings of "distribution":** the bars are the **data's distribution** (what we saw); the smooth curve is a **probability distribution** (a model). From Chapter 9 you'll also meet **sampling distributions** (how averages vary from sample to sample). When you read "distribution," ask: of what?
 :::
 
 ::: {.qnext}
-The normal curve turns questions about chances into areas. Last page: how to check that your data really are bell-shaped, and how z-scores connect it all.
+All of this depends on the data really being bell-shaped. Last page: how to check.
 :::
 ::::
 
-<details class="check"><summary>Scores are normal with mean 100 and SD 15. About what share score between 70 and 130?</summary><div>95%: that's within 2 SDs of the mean.</div></details>
+<details class="check"><summary>Scores are normal with mean 100 and SD 15. About what share score between 70 and 130?</summary><div>About 95%: that's within 2 SDs of the mean.</div></details>
 
-## Page 4: Is it normal? z-scores
+## Page 9: Is it normal? Checking with a Q-Q plot
 
 ::: {.qwords}
 **New words on this page**
@@ -249,51 +423,101 @@ The normal curve turns questions about chances into areas. Last page: how to che
 
 :::: {.qpage}
 ::: {.qstep}
-Everything on the previous page depends on the data really being bell-shaped, so it's worth checking. A histogram gives you a rough idea, but a better tool is a **Q-Q plot** (short for quantile–quantile plot). It lines up your data against where the values would fall if the data were perfectly normal. If the data are normal, the points fall along a straight line, as they do for sleep in Figure 3.6.
+A histogram gives a rough idea of the shape, but a better tool is a **Q-Q plot** (quantile–quantile plot). It lines up your data against where the values *would* fall if they were perfectly normal. If the data are normal, the dots sit on the straight line.
 
 
 
-![A Q-Q plot of our students' sleep. The points follow the line closely, so sleep is close to normal.](figures/ch03-o08_p7-1.png)
+![Q-Q plots. Sleep follows the line closely (close to normal); counselor visits curve away (skewed).](figures/ch03-c3_qq-1.png)
 
 
 
-If the points bend away from the line in a curve, the data are skewed; if they peel away only at the two ends, there are more extreme values than a normal curve would have.
+If the dots bend away from the line in a curve, the data are skewed. If they peel away only at the two ends, there are more extreme values than a normal curve expects. In R: `qqnorm(survey$sleep_hrs); qqline(survey$sleep_hrs)`.
 :::
 
-::: {.qstep}
-Now we can join the two halves of the chapter together. Convert any normal variable into z-scores and you always get the same curve, with a mean of 0 and a standard deviation of 1. This is called the **standard normal distribution**, and it means a single R function works for every normal curve: `pnorm(z)` tells you the share of values below any z-score. For example, a z-score of 1.5 has 93% of values below it. In other words, it sits at about the 93th **percentile** (the percentage of people who score lower).
-:::
-
-::: {.qformula}
-$$z = \frac{x - \mu}{\sigma}$$
-
-$$P(X < x) = \texttt{pnorm(z)}$$
-
-| Symbol | Means | Sleep |
-|---|---|---|
-| $x$ | a value | 6 hours |
-| $\mu$ | the mean of the normal curve | 7.91 |
-| $\sigma$ | its standard deviation | 1.19 |
-| $z$ | SDs from the mean | −1.61 |
-| `pnorm(z)` | share below *x* | 0.054 |
-
-**In plain English:** Same recipe as before, just with Greek letters for the whole population: (score − population average) ÷ population spread.
-
-**Does R calculate this for you?** Yes: `pnorm(z)` gives the share of the normal curve below any z-score, and `qnorm()` goes the other way, so you never need a z-table.
-:::
-
-
-
-::: {.qback}
-Which finally answers our question. Our 9-hour sleeper has a z-score of about 0.9, and `pnorm(0.9)` is about 0.82, so they sleep more than roughly 82% of students. More than most, but far from unusual. And because the Q-Q plot shows sleep is close to normal, we can trust that answer.
-:::
-
-::: {.qnext}
-Last page. Next: putting it all together.
+::: {.qwrong}
+**What could go wrong?** Using the normal curve on lopsided data. Ask `pnorm()` about counselor visits and it will confidently give you wrong percentages. Check the shape first.
 :::
 ::::
 
-<details class="check"><summary>A Q-Q plot bends upward sharply at the right end. What does that suggest?</summary><div>A long right tail: the data are right-skewed.</div></details>
+<details class="check"><summary>A Q-Q plot bends sharply upward at the right end. What does that suggest?</summary><div>A long right tail: the data are right-skewed.</div></details>
+
+## Page 10: Practice problems
+
+**1. Fill in the blanks.** Tap each one to check.
+
+<details class="check"><summary>a. Standard scores are designed to show \_\_\_\_\_ in a distribution.</summary><div>relative position (where a score stands compared with everyone else)</div></details>
+
+<details class="check"><summary>b. Percentile ranks are poor for statistics because they are \_\_\_\_\_ and obscure \_\_\_\_\_.</summary><div>nonlinear; the distances between scores</div></details>
+
+<details class="check"><summary>c. The "unit" of a z-score is \_\_\_\_\_.</summary><div>one standard deviation</div></details>
+
+<details class="check"><summary>d. If your z-score on a quiz is −2.85, you did \_\_\_\_\_.</summary><div>very poorly: almost 3 standard deviations below the average</div></details>
+
+<details class="check"><summary>e. When a set of scores is converted to z-scores, the new mean is \_\_\_\_\_ and the standard deviation is \_\_\_\_\_.</summary><div>0 and 1</div></details>
+
+<details class="check"><summary>f. T-scores have a mean of \_\_\_\_\_ and a standard deviation of \_\_\_\_\_.</summary><div>50 and 10</div></details>
+
+<details class="check"><summary>g. There is a \_\_\_\_\_ of normal distributions, whose exact shape depends on \_\_\_\_\_ and \_\_\_\_\_.</summary><div>family; the mean (μ) and the standard deviation (σ)</div></details>
+
+<details class="check"><summary>h. The \_\_\_\_\_ under the normal curve gives the percentage of values in a range.</summary><div>area</div></details>
+
+**2. Make your own score.** You want a "V-score" with a mean of 100 and an SD of 25. What's the conversion formula?
+
+<details class="check"><summary>Answer</summary><div>V = z × 25 + 100</div></details>
+
+**3. Complete the table.** Here are end-of-year knowledge scores for 11 students at a CRMHL school (S03). The mean is 11.36 and the SD is 2.25. For each student, find the percentile rank (if scores are tied, give them all the same rank: the share of scores equal to or lower), the z-score and the T-score.
+
+
+
+|Student | Score| Percentile rank | z-score | T-score |
+|:-------|-----:|:---------------:|:-------:|:-------:|
+|ID061   |    10|                 |         |         |
+|ID062   |    12|                 |         |         |
+|ID063   |    10|                 |         |         |
+|ID064   |    13|                 |         |         |
+|ID065   |     8|                 |         |         |
+|ID066   |     9|                 |         |         |
+|ID067   |    10|                 |         |         |
+|ID068   |    12|                 |         |         |
+|ID069   |    12|                 |         |         |
+|ID070   |    13|                 |         |         |
+|ID071   |    16|                 |         |         |
+
+
+
+<details class="check"><summary>Answers</summary>
+
+
+
+|Student | Score| Percentile rank| z-score| T-score|
+|:-------|-----:|---------------:|-------:|-------:|
+|ID061   |    10|             45%|   −0.61|    43.9|
+|ID062   |    12|             73%|    0.28|    52.8|
+|ID063   |    10|             45%|   −0.61|    43.9|
+|ID064   |    13|             91%|    0.73|    57.3|
+|ID065   |     8|              9%|   −1.50|    35.0|
+|ID066   |     9|             18%|   −1.05|    39.5|
+|ID067   |    10|             45%|   −0.61|    43.9|
+|ID068   |    12|             73%|    0.28|    52.8|
+|ID069   |    12|             73%|    0.28|    52.8|
+|ID070   |    13|             91%|    0.73|    57.3|
+|ID071   |    16|            100%|    2.06|    70.6|
+
+
+
+In R: `scale(c3$mhl_post)` for z-scores, and `scale(c3$mhl_post) * 10 + 50` for T-scores.
+
+</details>
+
+**4. Normal curve problems.** Sleep is close to normal with μ = 7.91 hours and σ = 1.19. Use `pnorm()` and `qnorm()`.
+
+<details class="check"><summary>a. What percentage of students sleep less than 9 hours?</summary><div>`pnorm(9, 7.91, 1.19)` = 0.820, about 82%.</div></details>
+
+<details class="check"><summary>b. What percentage sleep more than 7 hours?</summary><div>`1 - pnorm(7, 7.91, 1.19)` = 0.780, about 78%.</div></details>
+
+<details class="check"><summary>c. How many hours of sleep marks the 60th percentile?</summary><div>`qnorm(0.60, 7.91, 1.19)` = 8.21 hours.</div></details>
+
+<details class="check"><summary>d. What percentage sleep between 6 and 7 hours?</summary><div>`pnorm(7, 7.91, 1.19) - pnorm(6, 7.91, 1.19)` = 0.167, about 17%.</div></details>
 
 ::: {.qwrong}
 **What could go wrong?** **Forcing the bell curve onto lopsided data.** The 68–95–99.7% rule only works for bell-shaped data. Use it on counselor visits and it will confidently tell you nonsense. Check the shape first.
@@ -301,11 +525,12 @@ Last page. Next: putting it all together.
 
 ## Summary
 
-- A **distribution** shows where all the values fall. Always ask "distribution of what?": the data, a model, or an average.
-- Shapes matter: symmetric data suit the mean; skewed data suit the median; two peaks may mean two groups.
-- A **z-score** is the number of standard deviations from the mean: z = (value − mean) ÷ SD. It puts different scales on one ruler.
-- The **normal distribution** is the symmetric bell curve. About 68% of values fall within 1 SD, 95% within 2 and 99.7% within 3.
-- For normal data, `pnorm(z)` turns a z-score into a **percentile**; check normality with a **Q-Q plot**.
+- A raw score means little on its own. A **standard score** shows where a score stands among everyone else's.
+- A **percentile rank** is the percentage of scores at or below a score. It's easy to read but **nonlinear**: it distorts the distances between scores, so you can't do math with it.
+- A **z-score** = (score − mean) ÷ SD: how many standard deviations above (+) or below (−) average. It keeps distances, has no units, and lets you compare scores from different tests.
+- Converting to z-scores always gives a mean of 0 and an SD of 1, but **doesn't change the shape**.
+- Other standard scores are z-scores rescaled: T = z × 10 + 50; IQ-style = z × 15 + 100.
+- **Normal distributions** are a family of bell curves set by μ (mean) and σ (SD). The **area** under the curve is a percentage: `pnorm()` and `qnorm()` do the work. Check normality with a **Q-Q plot**.
 
 ::: {.qnext}
 **Next chapter:** Chapter 4 shows how to draw graphs that show what numbers hide.
