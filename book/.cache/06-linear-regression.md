@@ -372,6 +372,7 @@ One predictor works. Real outcomes have many causes, so next we add more predict
 **New words on this page**
 
 - **Standardized coefficient (β):** A slope in standard-deviation units, so predictors with different units can be compared.
+- **β (beta):** Means two different things. In regression: a standardized coefficient (a slope in SD units). In hypothesis testing: the chance of a Type II error (missing a real effect).
 :::
 
 :::: {.qpage}

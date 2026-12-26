@@ -158,9 +158,9 @@ def sidebar(cur, rel):
             c = next(x for x in CHS if x['n'] == ch['n'])
             on = ' class="on"' if cur and cur['n'] == c['n'] else ''
             if c['ready']:
-                s.append(f'<li{on}><a href="{rel}{c["href"]}"><span class="cn">{c["n"]}.</span> {html.escape(c["title"])}</a></li>')
+                s.append(f'<li{on}><a href="{rel}{c["href"]}"><span class="cn">Chapter {c["n"]}</span> {html.escape(c["title"])}</a></li>')
             else:
-                s.append(f'<li class="soon"><span><span class="cn">{c["n"]}.</span> {html.escape(c["title"])} <em>soon</em></span></li>')
+                s.append(f'<li class="soon"><span><span class="cn">Chapter {c["n"]}</span> {html.escape(c["title"])} <em>soon</em></span></li>')
         s.append('</ul>')
     return ''.join(s)
 
@@ -269,7 +269,7 @@ def build_chapter(c, search):
     prv = ready[i - 1] if i else None
     nxt = ready[i + 1] if i + 1 < len(ready) else None
     pn = '<nav class="prev-next-area">' + (f'<a class="left-prev" href="../{prv["href"]}"><span class="chev">‹</span><span><small>previous</small>{prv["n"]}. {html.escape(prv["title"])}</span></a>' if prv else '<span></span>') + (f'<a class="right-next" href="../{nxt["href"]}"><span><small>next</small>{nxt["n"]}. {html.escape(nxt["title"])}</span><span class="chev">›</span></a>' if nxt else '<span></span>') + '</nav>'
-    head = f'<h1>{c["n"]}. {html.escape(c["title"])}<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1>'
+    head = f'<h1><span class="chlabel">Chapter {c["n"]}</span>{html.escape(c["title"])}<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1>'
     pname = next((pp['name'] for pp in TOC['parts'] for ch in pp['chapters'] if str(ch.get('id') or f"{int(ch['n']):02d}") == c['id']), '')
     tag, intro = PARTS.get(pname, ('', ''))
     big = ''
@@ -280,7 +280,7 @@ def build_chapter(c, search):
     bq = BIGQ.get(c['id'], '')
     big = f'<p class="lede">{html.escape(bq)}</p>' if bq else ''
     full = head + big + body + em
-    open(os.path.join(OUT, c['file'] + '.html'), 'w').write(page(f'{c["n"]}. {c["title"]}', full, '../', c, toc_html(toc), pn))
+    open(os.path.join(OUT, c['file'] + '.html'), 'w').write(page(f'Chapter {c["n"]}: {c["title"]}', full, '../', c, toc_html(toc), pn))
     # search entries, one per numbered section
     parts = re.split(r'(<h[23] id="[^"]+">)', body)
     title, hid = c['title'], ''
@@ -300,7 +300,7 @@ def build_index():
         for ch in p['chapters']:
             c = next(x for x in CHS if x['n'] == ch['n'])
             if c['ready']:
-                rows.append(f'<li><a href="{c["href"]}"><span class="cn">{c["n"]}.</span> {html.escape(c["title"])}</a><span class="prog" data-ch="{c["n"]}"></span><span class="cdesc"><i>{html.escape(BIGQ.get(c["id"], ""))}</i> {html.escape(DESC.get(c["id"], ""))}</span></li>')
+                rows.append(f'<li><a href="{c["href"]}"><span class="cn">Chapter {c["n"]}:</span> {html.escape(c["title"])}</a><span class="prog" data-ch="{c["n"]}"></span><span class="cdesc"><i>{html.escape(BIGQ.get(c["id"], ""))}</i> {html.escape(DESC.get(c["id"], ""))}</span></li>')
             else:
                 rows.append(f'<li class="soon"><span><span class="cn">{c["n"]}.</span> {html.escape(c["title"])} <em>coming soon</em></span></li>')
         tag, intro = PARTS.get(p['name'], ('', ''))
