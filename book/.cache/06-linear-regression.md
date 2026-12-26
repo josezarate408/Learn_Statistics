@@ -50,15 +50,15 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 ::: {.qroad}
 **The steps in this chapter.** Here's the order you'll work in for linear regression:
 
-1. **Name your variables:** `help_intent` (outcome); `stigma_post` (numeric predictor); `family_support` (numeric predictor); `condition` (category predictor).
-2. **Look at the data before fitting anything:** look at each variable (type, missing values, scatterplots); each student counted once (independence).
-3. **Fit the model** in R. You need it first, because the next checks are run on the fitted model.
-4. **Check the fitted model:** linearity: each numeric predictor relates to the outcome in a straight line; equal spread of the residuals; residuals roughly normal; no single student steering the line; predictors not too similar to each other.
-5. **Read the results:** only once the checks pass (or you've switched to the fix they point to).
-6. **Decide what's next:** effect size, follow-up tests, and when to stop.
-7. **Write it up.**
+1. **Name your variables:** `help_intent` (outcome); `stigma_post` (numeric predictor); `family_support` (numeric predictor); `condition` (category predictor). *(Pages 1, 7, 8)*
+2. **Look at the data before fitting anything:** look at each variable (type, missing values, scatterplots); each student counted once (independence). *(Pages 6, 13)*
+3. **Fit the model** in R. You need it first, because the next checks are run on the fitted model. *(Pages 2, 6)*
+4. **Check the fitted model:** linearity: each numeric predictor relates to the outcome in a straight line; equal spread of the residuals; residuals roughly normal; no single student steering the line; predictors not too similar to each other. *(Pages 12, 13)*
+5. **Read the results:** only once the checks pass (or you've switched to the fix they point to). *(Pages 3, 4, 5, 9)*
+6. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Pages 10, 11, 14)*
+7. **Write it up.** *(Page 15)*
 
-The pages explain each idea first. The last page, *Step by step*, walks through these steps in this order, with the R code for each.
+The pages in brackets explain each step. They teach the ideas in learning order, so reading the results comes before checking the model; in your own analysis, do the steps in the order above. The last page, *Step by step*, walks through these steps in this order, with the R code for each.
 :::
 
 ## Page 1: An introduction to regression: some important information about straight lines
@@ -375,9 +375,11 @@ We know how well the whole model fits. Next: is each predictor's slope really di
 
 1. **Look:** scatterplots of each predictor with the outcome.
 2. **Fit:** `model <- lm(outcome ~ predictor, data = mydata)`.
-3. **Read:** `summary(model)` for the fit and the slopes; `confint(model)` for their intervals.
-4. **Check:** outliers, influential cases and assumptions (Pages 12–13).
+3. **Check:** outliers, influential cases and assumptions, using the fitted model (Pages 12–13).
+4. **Read:** `summary(model)` for the fit and the slopes; `confint(model)` for their intervals.
 5. **Report.**
+
+In your own analysis, check (step 3) before you read (step 4): if a check fails, the numbers in `summary()` may not be trustworthy. This chapter teaches *reading* first, because the checks only make sense once you know what a slope and a residual are.
 :::
 
 ::: {.qstep}
@@ -887,6 +889,8 @@ No single student is pulling the line. Next: checking the assumptions that the p
 
 :::: {.qpage}
 ::: {.qstep}
+**When do these checks happen?** In your own analysis: right after you fit the model and **before** you read `summary()` (Step 4 in the box at the start of this chapter). We cover them here, after the results pages, only because you now know what residuals and slopes are.
+
 **Why check assumptions?** The p-values and confidence intervals from a regression are only trustworthy if certain conditions hold. Think of them as the safety checks before a flight: the plane might fly fine without them, but you want to know. (Chapter 10 covers assumptions in depth; here we check them for this model.)
 
 **Independence of errors: the Durbin–Watson test.** The "errors" are the residuals (each student's miss). Are neighbouring residuals related (as when data are collected in order)?

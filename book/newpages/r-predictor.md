@@ -8,9 +8,11 @@
 
 1. **Look:** scatterplots of each predictor with the outcome.
 2. **Fit:** `model <- lm(outcome ~ predictor, data = mydata)`.
-3. **Read:** `summary(model)` for the fit and the slopes; `confint(model)` for their intervals.
-4. **Check:** outliers, influential cases and assumptions (Pages 12–13).
+3. **Check:** outliers, influential cases and assumptions, using the fitted model (Pages 12–13).
+4. **Read:** `summary(model)` for the fit and the slopes; `confint(model)` for their intervals.
 5. **Report.**
+
+In your own analysis, check (step 3) before you read (step 4): if a check fails, the numbers in `summary()` may not be trustworthy. This chapter teaches *reading* first, because the checks only make sense once you know what a slope and a residual are.
 :::
 
 ::: {.qstep}

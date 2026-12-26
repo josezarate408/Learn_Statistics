@@ -43,15 +43,15 @@
 <div class="qroad">
 <p><strong>The steps in this chapter.</strong> Here’s the order you’ll work in for linear regression:</p>
 <ol type="1">
-<li><strong>Name your variables:</strong> <code>help_intent</code> (<span class="gl" tabindex="0" role="button" data-t="Outcome" data-d="The variable you are trying to predict or explain (also called the dependent variable).">outcome</span>); <code>stigma_post</code> (numeric predictor); <code>family_support</code> (numeric predictor); <code>condition</code> (category predictor).</li>
-<li><strong>Look at the data before fitting anything:</strong> look at each variable (type, <span class="gl" tabindex="0" role="button" data-t="Missing data" data-d="Answers that weren&#x27;t given. Why they&#x27;re missing (at random or not) decides how to handle them.">missing values</span>, <span class="gl" tabindex="0" role="button" data-t="Scatterplot" data-d="A graph with one dot per person, placing two measurements against each other.">scatterplots</span>); each student counted once (<span class="gl" tabindex="0" role="button" data-t="Independence" data-d="Each person&#x27;s score is not influenced by anyone else&#x27;s in the data.">independence</span>).</li>
-<li><strong>Fit the model</strong> in R. You need it first, because the next checks are run on the fitted model.</li>
-<li><strong>Check the fitted model:</strong> linearity: each numeric predictor relates to the outcome in a straight line; equal spread of the <span class="gl" tabindex="0" role="button" data-t="Residual" data-d="A prediction error: a person&#x27;s actual score minus the score the model predicted.">residuals</span>; residuals roughly normal; no single student steering the line; predictors not too similar to each other.</li>
-<li><strong>Read the results:</strong> only once the checks pass (or you’ve switched to the fix they point to).</li>
-<li><strong>Decide what’s next:</strong> <span class="gl" tabindex="0" role="button" data-t="Effect size" data-d="How big a difference or relationship is, in a form you can compare across studies (like Cohen&#x27;s d).">effect size</span>, follow-up tests, and when to stop.</li>
-<li><strong>Write it up.</strong></li>
+<li><strong>Name your variables:</strong> <code>help_intent</code> (<span class="gl" tabindex="0" role="button" data-t="Outcome" data-d="The variable you are trying to predict or explain (also called the dependent variable).">outcome</span>); <code>stigma_post</code> (numeric predictor); <code>family_support</code> (numeric predictor); <code>condition</code> (category predictor). <em>(Pages 1, 7, 8)</em></li>
+<li><strong>Look at the data before fitting anything:</strong> look at each variable (type, <span class="gl" tabindex="0" role="button" data-t="Missing data" data-d="Answers that weren&#x27;t given. Why they&#x27;re missing (at random or not) decides how to handle them.">missing values</span>, <span class="gl" tabindex="0" role="button" data-t="Scatterplot" data-d="A graph with one dot per person, placing two measurements against each other.">scatterplots</span>); each student counted once (<span class="gl" tabindex="0" role="button" data-t="Independence" data-d="Each person&#x27;s score is not influenced by anyone else&#x27;s in the data.">independence</span>). <em>(Pages 6, 13)</em></li>
+<li><strong>Fit the model</strong> in R. You need it first, because the next checks are run on the fitted model. <em>(Pages 2, 6)</em></li>
+<li><strong>Check the fitted model:</strong> linearity: each numeric predictor relates to the outcome in a straight line; equal spread of the <span class="gl" tabindex="0" role="button" data-t="Residual" data-d="A prediction error: a person&#x27;s actual score minus the score the model predicted.">residuals</span>; residuals roughly normal; no single student steering the line; predictors not too similar to each other. <em>(Pages 12, 13)</em></li>
+<li><strong>Read the results:</strong> only once the checks pass (or you’ve switched to the fix they point to). <em>(Pages 3, 4, 5, 9)</em></li>
+<li><strong>Decide what’s next:</strong> <span class="gl" tabindex="0" role="button" data-t="Effect size" data-d="How big a difference or relationship is, in a form you can compare across studies (like Cohen&#x27;s d).">effect size</span>, follow-up tests, and when to stop. <em>(Pages 10, 11, 14)</em></li>
+<li><strong>Write it up.</strong> <em>(Page 15)</em></li>
 </ol>
-<p>The pages explain each idea first. The last page, <em>Step by step</em>, walks through these steps in this order, with the R code for each.</p>
+<p>The pages in brackets explain each step. They teach the ideas in learning order, so reading the results comes before checking the model; in your own analysis, do the steps in the order above. The last page, <em>Step by step</em>, walks through these steps in this order, with the R code for each.</p>
 </div>
 <h2 id="page-1-an-introduction-to-regression-some-important-information-about-straight-lines"><span class="secno">6.1</span> An introduction to regression: some important information about straight lines<a class="hlink" href="#page-1-an-introduction-to-regression-some-important-information-about-straight-lines" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
@@ -413,10 +413,11 @@ Misses from the mean total 45.5 and misses from the line total 25.5. What’s R�
 <ol type="1">
 <li><strong>Look:</strong> scatterplots of each predictor with the outcome.</li>
 <li><strong>Fit:</strong> <code>model &lt;- lm(outcome ~ predictor, data = mydata)</code>.</li>
+<li><strong>Check:</strong> outliers, influential cases and assumptions, using the fitted model (Pages 12–13).</li>
 <li><strong>Read:</strong> <code>summary(model)</code> for the fit and the slopes; <code>confint(model)</code> for their intervals.</li>
-<li><strong>Check:</strong> outliers, influential cases and assumptions (Pages 12–13).</li>
 <li><strong>Report.</strong></li>
 </ol>
+<p>In your own analysis, check (step 3) before you read (step 4): if a check fails, the numbers in <code>summary()</code> may not be trustworthy. This chapter teaches <em>reading</em> first, because the checks only make sense once you know what a slope and a residual are.</p>
 </div>
 <div class="qstep">
 <p><code>fit1</code> is the one-predictor model from earlier in this chapter: <code>lm(help_intent ~ stigma_post, data = …)</code>. The <code>~</code> (tilde) means “is predicted by”: willingness is predicted by stigma. <code>summary()</code> prints everything about it:</p>
@@ -871,6 +872,7 @@ An outlier (badly predicted) but not influential (removing them wouldn’t chang
 <h2 id="page-13-testing-the-models-assumptions-and-what-to-do-if-they-fail"><span class="secno">6.13</span> Testing the model’s assumptions, and what to do if they fail<a class="hlink" href="#page-13-testing-the-models-assumptions-and-what-to-do-if-they-fail" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
+<p><strong>When do these checks happen?</strong> In your own analysis: right after you fit the model and <strong>before</strong> you read <code>summary()</code> (Step 4 in the box at the start of this chapter). We cover them here, after the results pages, only because you now know what residuals and slopes are.</p>
 <p><strong>Why check assumptions?</strong> The p-values and confidence intervals from a regression are only trustworthy if certain conditions hold. Think of them as the safety checks before a flight: the plane might fly fine without them, but you want to know. (Chapter 10 covers assumptions in depth; here we check them for this model.)</p>
 <p><strong>Independence of errors: the Durbin–Watson test.</strong> The “errors” are the residuals (each student’s miss). Are neighbouring residuals related (as when data are collected in order)?</p>
 <div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">durbinWatsonTest</span>(fit2)</span></code></pre></div>

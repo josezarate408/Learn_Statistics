@@ -370,6 +370,11 @@ def plain(s):
     s = s[0].lower() + s[1:]
     return {'independent students': 'each student counted once (independence)', 'look at each variable first': 'look at each variable (type, missing values, scatterplots)'}.get(s, s)
 
+PAGES = {'06': {'vars': 'Pages 1, 7, 8', 'before': 'Pages 6, 13', 'fit': 'Pages 2, 6', 'after': 'Pages 12, 13', 'read': 'Pages 3, 4, 5, 9', 'next': 'Pages 10, 11, 14', 'write': 'Page 15'}}
+def pg(cid, k):
+    s = PAGES.get(cid, {}).get(k)
+    return f" *({s})*" if s else ""
+
 def roadmap(cid, wfs):
     """Short 'steps in this chapter' box for the chapter opening."""
     if len(wfs) > 1:
@@ -388,18 +393,18 @@ def roadmap(cid, wfs):
     fit, show = split_run(w['run'])
     lines = ["::: {.qroad}", f"**The steps in this chapter.** Here's the order you'll work in for {w['title'][0].lower() + w['title'][1:] if not w['title'].startswith(('Pearson', 'ANCOVA', 'MANOVA', 'ANOVA')) else w['title']}:", ""]
     n = 1
-    lines.append(f"{n}. **Name your variables:** " + "; ".join(f"`{v}` ({r.split('(')[0].strip()})" if ' ' not in v and ',' not in v and not v[0].isdigit() else f"{v} ({r.split('(')[0].strip()})" for v, r in w['vars']) + "."); n += 1
+    lines.append(f"{n}. **Name your variables:** " + "; ".join(f"`{v}` ({r.split('(')[0].strip()})" if ' ' not in v and ',' not in v and not v[0].isdigit() else f"{v} ({r.split('(')[0].strip()})" for v, r in w['vars']) + "." + pg(cid, 'vars')); n += 1
     if before:
-        lines.append(f"{n}. **Look at the data before fitting anything:** " + "; ".join(plain(c[0]) for c in before) + "."); n += 1
+        lines.append(f"{n}. **Look at the data before fitting anything:** " + "; ".join(plain(c[0]) for c in before) + "." + pg(cid, 'before')); n += 1
     if after:
-        lines.append(f"{n}. **Fit the model** in R. You need it first, because the next checks are run on the fitted model."); n += 1
-        lines.append(f"{n}. **Check the fitted model:** " + "; ".join(plain(c[0]) for c in after) + "."); n += 1
-        lines.append(f"{n}. **Read the results:** only once the checks pass (or you've switched to the fix they point to)."); n += 1
+        lines.append(f"{n}. **Fit the model** in R. You need it first, because the next checks are run on the fitted model." + pg(cid, 'fit')); n += 1
+        lines.append(f"{n}. **Check the fitted model:** " + "; ".join(plain(c[0]) for c in after) + "." + pg(cid, 'after')); n += 1
+        lines.append(f"{n}. **Read the results:** only once the checks pass (or you've switched to the fix they point to)." + pg(cid, 'read')); n += 1
     else:
         lines.append(f"{n}. **Run the test** in R, then **read the results**."); n += 1
-    lines.append(f"{n}. **Decide what's next:** effect size, follow-up tests, and when to stop."); n += 1
-    lines.append(f"{n}. **Write it up.**")
-    lines += ["", "The pages explain each idea first. The last page, *Step by step*, walks through these steps in this order, with the R code for each.", ":::", ""]
+    lines.append(f"{n}. **Decide what's next:** effect size, follow-up tests, and when to stop." + pg(cid, 'next')); n += 1
+    lines.append(f"{n}. **Write it up.**" + pg(cid, 'write'))
+    lines += ["", ("The pages in brackets explain each step. They teach the ideas in learning order, so reading the results comes before checking the model; in your own analysis, do the steps in the order above. " if cid in PAGES else "The pages explain each idea first. ") + "The last page, *Step by step*, walks through these steps in this order, with the R code for each.", ":::", ""]
     return "\n".join(lines)
 
 def chunk_code(code):
