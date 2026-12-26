@@ -58,6 +58,8 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 :::
 
 ::: {.qroad}
+**This chapter's question:** Do CRMHL students have lower stigma than control students once we account for students being grouped in 20 schools?
+
 **The steps in this chapter.** Here's the order you'll work in for multilevel (mixed-effects) model:
 
 1. **Name your variables:** `stigma_post` (numeric outcome); `condition` (predictor measured at the school level); `school_id` (cluster). *(Page 1)*
@@ -68,7 +70,7 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 6. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Pages 8, 9, 12)*
 7. **Write it up.** *(Page 13)*
 
-Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page puts all the steps together in this order, with the R code for each.
+Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page answers this chapter's question with our real data, following these steps one by one, with the R code and output for each.
 :::
 
 ## Page 1: Step 1 · Data in groups
@@ -853,42 +855,61 @@ This helps because readers can judge whether the structure was handled properly.
 
 <details class="check"><summary>Name two details about estimation that a multilevel write-up should include.</summary><div>For example: ML or REML, and how degrees of freedom or p-values were obtained (Satterthwaite or Kenward–Roger).</div></details>
 
-## Page 14: All the steps together, with code
+## Page 14: Your project: a real question, start to finish
 
 :::: {.qpage}
 ::: {.qstep}
-Here's the whole routine for this test, in the order you'd do it with your own data. Some checks look at the **raw data**, so you do them before anything else. Others look at the **fitted model** (for example, its residuals: the gaps between what it predicts and what really happened), so you have to fit the model first and check it **before you read any results**.
+Now it's your turn to see the whole thing done for real. Below, we answer one question about our survey from start to finish, in the same order as the steps at the top of this chapter. Every number comes from the real data, so if you run the code yourself you'll get the same results. Each step says what we did, what we saw, and what we decided.
 :::
 
 ::: {.qstep}
-### Multilevel (mixed-effects) model
+### Before the steps: the question
 
-**When to use it.** Students **clustered** in groups (schools, classes) or **repeated measurements** of the same students.
+**Our question:** Do CRMHL students have lower stigma than control students once we account for students being grouped in 20 schools?
 
-**Step 1. Name your variables.**
+**Why a multilevel model?** Students in the same school are more alike than students from different schools, and the program was given to **whole schools**. An ordinary regression treats all 600 students as independent, which makes it overconfident. A multilevel model accounts for the grouping. Our hypotheses:
 
-- `stigma_post`: numeric outcome
-- `condition`: predictor measured at the school level
-- `school_id`: cluster (20 schools)
+- **H₀:** accounting for schools, condition makes no difference to stigma (*b* = 0).
+- **H₁:** it does.
+- **α = .05.**
 
-**Step 2. Look at the data before fitting anything.**
+:::
 
-*Check 1.* **Is there clustering worth modeling?** Check the ICC.
+::: {.qstep}
+### Step 1 · Name your variables
+
+- `stigma_post`: the outcome (1 to 5).
+- `condition`: the predictor, which applies to whole schools (control or CRMHL).
+- `school_id`: the cluster (20 schools).
+
+:::
+
+::: {.qstep}
+### Step 2 · Look at the data before fitting the main model
+
+*Check: is there clustering worth modeling?* We fit an "empty" model with no predictors, just to measure how alike schoolmates are:
 
 
 
 ```{.r}
-m0 <- lme4::lmer(stigma_post ~ 1 + (1 | school_id), data = survey)
-performance::icc(m0)
+m0_27 <- lme4::lmer(stigma_post ~ 1 + (1 | school_id), data = survey)
+performance::icc(m0_27)
 ```
 
 
 
-**Passes if:** Any ICC above about .05, or a design with clusters, means use a multilevel model.
+```{.output}
+# Intraclass Correlation Coefficient
 
-**If it fails:** ICC near 0: ordinary regression gives similar answers, but the multilevel model is still safe.
+    Adjusted ICC: 0.135
+  Unadjusted ICC: 0.135
+```
 
-*Check 2.* **Enough clusters.**
+
+
+**Result:** the ICC (intraclass correlation) is .135: 13.5% of the differences in stigma lie **between schools**. That's well above .05, so clustering matters and we need the multilevel model.
+
+*Check: enough clusters?*
 
 
 
@@ -898,72 +919,154 @@ length(unique(survey$school_id))
 
 
 
-**Passes if:** About 20 or more clusters; 30+ is better for school-level effects.
-
-**If it fails:** Few clusters: use REML with the Kenward–Roger correction (`lmerTest`), or cluster-robust standard errors.
-
-**Step 3. Fit the model.** The remaining checks look at the fitted model, so it has to exist first. Don't read the results yet.
-
-
-
-```{.r}
-m1 <- lmerTest::lmer(stigma_post ~ condition + (1 | school_id), data = survey)
+```{.output}
+[1] 20
 ```
 
 
 
-**Step 4. Check the fitted model.**
-
-*Check 3.* **Residuals roughly normal, with even spread.**
-
-
-
 ```{.r}
-plot(m1); qqnorm(resid(m1)); qqline(resid(m1))
+table(tapply(as.character(survey$condition), survey$school_id, unique))
 ```
 
 
 
-**Passes if:** An even cloud and points near the Q-Q line.
+```{.output}
 
-**If it fails:** A transformation or robust methods.
-
-*Check 4.* **School-level effects roughly normal.**
-
-
-
-```{.r}
-qqnorm(lme4::ranef(m1)$school_id[, 1])
+  CRMHL control 
+     10      10 
 ```
 
 
 
-**Passes if:** Points roughly on a line (with 20 schools, judge loosely).
-
-**If it fails:** Report it as a limitation; results are usually robust.
-
-**Step 5. Read the results** (now that the checks are done).
-
-
-
-```{.r}
-summary(m1)
-confint(m1)
-```
-
-
-
-**Step 6. What to do next.**
-
-- Read the **fixed effect** of condition (its estimate, SE, df and p), corrected for clustering.
-- Read the **random effect** variances: how much schools differ from each other.
-- Add predictors (like the pre-test) and random slopes if theory says effects vary by school (Chapter 27).
-
-**Step 7. Write it up** (replace the x's with your numbers):
-
-> Accounting for clustering in 20 schools (ICC = .xx), CRMHL students reported lower stigma, *b* = −x.xx, *SE* = x.xx, *t*(df) = −x.xx, *p* = .xxx.
+**Result:** 20 schools, 10 in each condition. That's at the low end but workable, as long as we use the Kenward–Roger or Satterthwaite correction (which **lmerTest** does) for honest p-values.
 :::
 
+::: {.qstep}
+### Step 3 · Fit the model
+
+
+
+```{.r}
+m1_27 <- lmerTest::lmer(stigma_post ~ condition + (1 | school_id), data = survey)
+```
+
+
+:::
+
+::: {.qstep}
+### Step 4 · Check the fitted model
+
+
+
+```{.r}
+par(mfrow = c(1, 2), mar = c(4, 4, 2.5, 1))
+plot(fitted(m1_27), resid(m1_27), xlab = "Fitted", ylab = "Residuals"); abline(h = 0, lty = 2)
+qqnorm(resid(m1_27), main = ""); qqline(resid(m1_27))
+```
+
+
+
+![](figures/ch27-p27_d-1.png)
+
+
+
+```{.r}
+par(mfrow = c(1, 1))
+```
+
+
+
+**Results:** the residuals form an even band around 0 (two clusters of fitted values, one per condition), and the Q-Q points follow the line. **Passes.** With only 20 schools, the school-level effects are hard to judge, but nothing looks alarming.
+:::
+
+::: {.qstep}
+### Step 5 · Read the results
+
+
+
+```{.r}
+summary(m1_27)$coefficients
+```
+
+
+
+```{.output}
+                 Estimate Std. Error       df   t value
+(Intercept)     2.8644644 0.06516533 17.95556 43.956880
+conditionCRMHL -0.4239763 0.09209630 17.90728 -4.603619
+                   Pr(>|t|)
+(Intercept)    9.839894e-20
+conditionCRMHL 2.232349e-04
+```
+
+
+
+```{.r}
+confint(m1_27, quiet = TRUE)
+```
+
+
+
+```{.output}
+                     2.5 %     97.5 %
+.sig01          0.07316024  0.2451112
+.sigma          0.63704982  0.7174811
+(Intercept)     2.73728079  2.9917086
+conditionCRMHL -0.60386940 -0.2442720
+```
+
+
+
+**What it says:** CRMHL students' stigma is 0.42 points lower, SE = 0.09, t(17.9) = −4.60, p < .001, 95% CI [−0.60, −0.24]. We **reject H₀**. Notice the degrees of freedom: about 18, not about 560. That's because the program was assigned to only 20 schools, so the effective sample size for this question is the number of schools.
+
+Compare an ordinary regression that ignores schools:
+
+
+
+```{.r}
+round(coef(summary(lm(stigma_post ~ condition, data = survey)))[2, ], 3)
+```
+
+
+
+```{.output}
+  Estimate Std. Error    t value   Pr(>|t|) 
+    -0.422      0.058     -7.239      0.000 
+```
+
+
+
+The estimate is almost the same (−0.42), but its SE is 0.06 instead of 0.09: about a third too small, so the ordinary regression is overconfident. Here the conclusion survives, but with a smaller effect or fewer schools, ignoring clustering could turn luck into a "finding."
+:::
+
+::: {.qstep}
+### Step 6 · What next?
+
+The random-effect SD for schools is 0.16 (`summary(m1_27)` shows it under "Random effects"): schools differ somewhat even within the same condition. Natural next steps: add the pre-test as a predictor (it usually shrinks the SE further), and check whether the program's effect varies from school to school with a random slope (Page 8).
+:::
+
+::: {.qstep}
+### Step 7 · Answer the question in plain words
+
+**Plain answer:** Yes. Even after accounting for students being grouped in schools, CRMHL students had lower stigma, by about 0.4 points. Ignoring the schools would have made us overconfident about how precise that estimate is.
+
+**Write-up (APA style):**
+
+> A multilevel model with students nested in 20 schools (ICC = .135) showed that CRMHL students reported lower stigma than control students, *b* = −0.42, *SE* = 0.09, *t*(17.9) = −4.60, *p* < .001, 95% CI [−0.60, −0.24] (Satterthwaite degrees of freedom).
+:::
+
+::: {.qstep}
+### If a check fails in your own data
+
+Our data passed most checks, but yours might not. Here's what to do for each one:
+
+- *Is there clustering worth modeling?:* ICC near 0: ordinary regression gives similar answers, but the multilevel model is still safe.
+- *Enough clusters:* Few clusters: use REML with the Kenward–Roger correction (`lmerTest`), or cluster-robust standard errors.
+- *Residuals roughly normal, with even spread:* A transformation or robust methods.
+- *School-level effects roughly normal:* Report it as a limitation; results are usually robust.
+
+:::
 ::::
 
 ::: {.qwrong}

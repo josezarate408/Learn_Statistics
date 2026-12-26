@@ -37,6 +37,7 @@
 <p><strong>Sample, not population.</strong> These 600 students are a <strong>sample</strong>: the students we actually measured. The <strong>population</strong> is everyone we care about: all middle-school students like them. We can’t survey them all, so every <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> and <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span> in this chapter uses the <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">sample</span> to make an educated guess about the <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>.</p>
 </div>
 <div class="qroad">
+<p><strong>This chapter’s question:</strong> After the program, do CRMHL students have lower stigma than control students <strong>who started with the same stigma</strong>?</p>
 <p><strong>The steps in this chapter.</strong> Here’s the order you’ll work in for ANCOVA:</p>
 <ol type="1">
 <li><strong>Name your variables:</strong> <code>stigma_post</code> (numeric outcome); <code>condition</code> (groups); <code>stigma_pre</code> (numeric covariate). <em>(Page 1)</em></li>
@@ -47,7 +48,7 @@
 <li><strong>Decide what’s next:</strong> <span class="gl" tabindex="0" role="button" data-t="Effect size" data-d="How big a difference or relationship is, in a form you can compare across studies (like Cohen&#x27;s d).">effect size</span>, follow-up tests, and when to stop. <em>(Pages 4, 5)</em></li>
 <li><strong>Write it up.</strong> <em>(Page 5)</em></li>
 </ol>
-<p>Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged <em>Idea</em> explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page puts all the steps together in this order, with the R code for each.</p>
+<p>Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged <em>Idea</em> explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page answers this chapter’s question with our real data, following these steps one by one, with the R code and output for each.</p>
 </div>
 <h2 id="page-1-idea-what-ancova-does"><span class="secno">15.1</span> Idea · What ANCOVA does<a class="hlink" href="#page-1-idea-what-ancova-does" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
@@ -310,59 +311,128 @@ Randomization makes the groups similar on the covariate, so the covariate only r
 <li>Follow up with contrasts or post hoc tests on the adjusted means; use robust standard errors or the bootstrap if assumptions wobble.</li>
 <li>Report F for the covariate and the group, partial η² and the adjusted means. Our data: adjusting for starting stigma, CRMHL students ended clearly lower.</li>
 </ul>
-<h2 id="page-6-all-the-steps-together-with-code"><span class="secno">15.7</span> All the steps together, with code<a class="hlink" href="#page-6-all-the-steps-together-with-code" aria-label="Link to this section">#</a></h2>
+<h2 id="page-6-your-project-a-real-question-start-to-finish"><span class="secno">15.7</span> Your project: a real question, start to finish<a class="hlink" href="#page-6-your-project-a-real-question-start-to-finish" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p>Here’s the whole routine for this test, in the order you’d do it with your own data. Some checks look at the <strong>raw data</strong>, so you do them before anything else. Others look at the <strong>fitted model</strong> (for example, its residuals: the gaps between what it predicts and what really happened), so you have to fit the model first and check it <strong>before you read any results</strong>.</p>
+<p>Now it’s your turn to see the whole thing done for real. Below, we answer one question about our survey from start to finish, in the same order as the steps at the top of this chapter. Every number comes from the real data, so if you run the code yourself you’ll get the same results. Each step says what we did, what we saw, and what we decided.</p>
 </div>
-<section id="ancova" class="qstep">
-<h3 id="ancova"><span class="secno">15.7.1</span> ANCOVA<a class="hlink" href="#ancova" aria-label="Link to this section">#</a></h3>
-<p><strong>When to use it.</strong> A <strong>numeric</strong> outcome compared across groups, <strong>adjusting for a numeric covariate</strong> (often a pre-test score).</p>
-<p><strong>Step 1. Name your variables.</strong></p>
+<section id="before-the-steps-the-question" class="qstep">
+<h3 id="before-the-steps-the-question"><span class="secno">15.7.1</span> Before the steps: the question<a class="hlink" href="#before-the-steps-the-question" aria-label="Link to this section">#</a></h3>
+<p><strong>Our question:</strong> After the program, do CRMHL students have lower stigma than control students <strong>who started with the same stigma</strong>?</p>
+<p><strong>Why ANCOVA?</strong> The outcome is a <strong>number</strong>, we’re comparing <strong>groups</strong>, and we want to <strong>adjust for a starting score</strong> (a covariate). ANCOVA compares the groups as if everyone had started level. Our <span class="gl" tabindex="0" role="button" data-t="Hypothesis" data-d="A specific, testable claim, like &#x27;the program lowers stigma&#x27;.">hypotheses</span>:</p>
 <ul>
-<li><code>stigma_post</code>: numeric outcome</li>
-<li><code>condition</code>: groups</li>
-<li><code>stigma_pre</code>: numeric covariate (measured before the program)</li>
+<li><strong>H₀:</strong> adjusting for starting stigma, the two groups have the same average stigma afterwards.</li>
+<li><strong>H₁:</strong> they differ.</li>
+<li><strong>α = .05.</strong></li>
 </ul>
-<p><strong>Step 2. Look at the data before fitting anything.</strong></p>
-<p><em>Check 1.</em> <strong>The covariate was measured before the groups were treated</strong> (<code>stigma_pre</code>).</p>
-<p>How to check: Check the design.</p>
-<p><strong>Passes if:</strong> Yes: measured before the program.</p>
-<p><strong>If it fails:</strong> A covariate the program could change may remove part of the real effect; drop it or rethink the analysis.</p>
-<p><em>Check 2.</em> <strong>The covariate relates to the outcome in a straight line</strong> (<code>stigma_pre</code> vs <code>stigma_post</code>).</p>
-<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(survey<span class="sc">$</span>stigma_pre, survey<span class="sc">$</span>stigma_post)</span></code></pre></div>
-<p><strong>Passes if:</strong> A roughly straight pattern.</p>
-<p><strong>If it fails:</strong> A curve? Add a squared term or transform the covariate.</p>
-<p><em>Check 3.</em> <strong>The covariate’s slope is the same in every group</strong> (homogeneity of regression slopes).</p>
-<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">Anova</span>(<span class="fu">lm</span>(stigma_post <span class="sc">~</span> stigma_pre <span class="sc">*</span> condition, <span class="at">data =</span> survey), <span class="at">type =</span> <span class="dv">3</span>)</span></code></pre></div>
-<p><strong>Passes if:</strong> The <code>stigma_pre:condition</code> line is <strong>not</strong> significant.</p>
-<p><strong>If it fails:</strong> The slopes differ, so one adjustment doesn’t fit all groups. Report the interaction instead (the program’s effect depends on the starting score).</p>
-<p><em>Check 4.</em> <strong>Independent students.</strong></p>
-<p>How to check: Check the design.</p>
-<p><strong>Passes if:</strong> Each student counted once.</p>
-<p><strong>If it fails:</strong> Schools: <span class="gl" tabindex="0" role="button" data-t="Multilevel model" data-d="A model for grouped data (students in schools) that knows schoolmates are a bit alike.">multilevel</span> model (Chapter 27).</p>
-<p><strong>Step 3. Fit the model.</strong> The remaining checks look at the fitted model, so it has to exist first. Don’t read the results yet.</p>
-<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>anc <span class="ot">&lt;-</span> <span class="fu">lm</span>(stigma_post <span class="sc">~</span> stigma_pre <span class="sc">+</span> condition, <span class="at">data =</span> survey)</span></code></pre></div>
-<p><strong>Step 4. Check the fitted model.</strong></p>
-<p><em>Check 5.</em> <strong>Residuals roughly normal, with similar spread across groups.</strong></p>
-<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(anc, <span class="at">which =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)</span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">leveneTest</span>(<span class="fu">residuals</span>(anc) <span class="sc">~</span> condition, <span class="at">data =</span> anc<span class="sc">$</span>model)</span></code></pre></div>
-<p><strong>Passes if:</strong> Flat residual plot, points near the Q-Q line, <span class="gl" tabindex="0" role="button" data-t="Levene&#x27;s test" data-d="A test of whether groups have equal spreads. A small p-value says the spreads differ.">Levene’s test</span> p &gt; .05.</p>
-<p><strong>If it fails:</strong> Use robust standard errors (as for regression), or a <span class="gl" tabindex="0" role="button" data-t="Ranks" data-d="Replacing each score with its place in line (1st, 2nd, 3rd…).">rank-based</span> alternative.</p>
-<p><strong>Step 5. Read the results</strong> (now that the checks are done).</p>
-<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">Anova</span>(anc, <span class="at">type =</span> <span class="dv">3</span>)</span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>emmeans<span class="sc">::</span><span class="fu">emmeans</span>(anc, <span class="sc">~</span> condition)   <span class="co"># adjusted means</span></span></code></pre></div>
-<p><strong>Step 6. What to do next.</strong></p>
+</section>
+<section id="step-1-name-your-variables" class="qstep">
+<h3 id="step-1-name-your-variables"><span class="secno">15.7.2</span> Step 1 · Name your variables<a class="hlink" href="#step-1-name-your-variables" aria-label="Link to this section">#</a></h3>
 <ul>
-<li>Read the <strong>condition</strong> line: <strong>F</strong>, <strong>df</strong> and <strong>p</strong>.</li>
-<li>Report the <strong>adjusted means</strong> from <code>emmeans()</code> (each group’s mean if everyone had started equal).</li>
-<li>Add an effect size: <code>effectsize::eta_squared(car::Anova(anc, type = 3), partial = TRUE)</code>.</li>
-<li>More than two groups? Use <code>pairs(emmeans::emmeans(anc, ~ condition))</code> for post hoc comparisons.</li>
+<li><code>stigma_post</code>: the outcome, stigma after the program (1 to 5).</li>
+<li><code>condition</code>: the groups (control or CRMHL).</li>
+<li><code>stigma_pre</code>: the covariate, stigma <strong>before</strong> the program (1 to 5).</li>
 </ul>
-<p><strong>Step 7. Write it up</strong> (replace the x’s with your numbers):</p>
+</section>
+<section id="step-2-look-at-the-data-before-fitting-anything" class="qstep">
+<h3 id="step-2-look-at-the-data-before-fitting-anything"><span class="secno">15.7.3</span> Step 2 · Look at the data before fitting anything<a class="hlink" href="#step-2-look-at-the-data-before-fitting-anything" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>ad14 <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;stigma_pre&quot;</span>, <span class="st">&quot;condition&quot;</span>)])</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(ad14)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 564</code></pre>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">tapply</span>(ad14<span class="sc">$</span>stigma_post, ad14<span class="sc">$</span>condition, mean), <span class="dv">2</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>control   CRMHL 
+   2.86    2.44 </code></pre>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(ad14<span class="sc">$</span>stigma_pre, ad14<span class="sc">$</span>stigma_post, <span class="at">xlab =</span> <span class="st">&quot;Stigma before&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Stigma after&quot;</span>)</span></code></pre></div>
+<p><img loading="lazy" src="../figures/ch14-p14_a-1.png" /></p>
+<p><strong>What we see:</strong> 564 students. Before any adjustment, control students average 2.86 afterwards and CRMHL students 2.44.</p>
+<p><em>Check: was the covariate measured before the program?</em> Yes, so the program couldn’t have changed it. <strong>Passes.</strong></p>
+<p><em>Check: does the covariate relate to the outcome in a straight line?</em> The <span class="gl" tabindex="0" role="button" data-t="Scatterplot" data-d="A graph with one dot per person, placing two measurements against each other.">scatterplot</span> rises in a straight-line pattern (r = .55). <strong>Passes.</strong></p>
+<p><em>Check: is the covariate’s slope the same in both groups?</em></p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">Anova</span>(<span class="fu">lm</span>(stigma_post <span class="sc">~</span> stigma_pre <span class="sc">*</span> condition, <span class="at">data =</span> ad14), <span class="at">type =</span> <span class="dv">3</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>Anova Table (Type III tests)
+
+Response: stigma_post
+                      Sum Sq  Df  F value  Pr(&gt;F)    
+(Intercept)           25.823   1  77.6911 &lt; 2e-16 ***
+stigma_pre            38.482   1 115.7804 &lt; 2e-16 ***
+condition              1.071   1   3.2210 0.07324 .  
+stigma_pre:condition   0.003   1   0.0105 0.91856    
+Residuals            186.130 560                     
+---
+Signif. codes:  
+0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<p><strong>Result:</strong> look only at the <code>stigma_pre:condition</code> line: p = .92, not significant. The slopes are the same in both groups, so one adjustment fits everyone. <strong>Passes.</strong> (Ignore the other lines in this table; this model exists only for this check.)</p>
+</section>
+<section id="step-3-fit-the-model" class="qstep">
+<h3 id="step-3-fit-the-model"><span class="secno">15.7.4</span> Step 3 · Fit the model<a class="hlink" href="#step-3-fit-the-model" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>anc14 <span class="ot">&lt;-</span> <span class="fu">lm</span>(stigma_post <span class="sc">~</span> stigma_pre <span class="sc">+</span> condition, <span class="at">data =</span> ad14)</span></code></pre></div>
+</section>
+<section id="step-4-check-the-fitted-model" class="qstep">
+<h3 id="step-4-check-the-fitted-model"><span class="secno">15.7.5</span> Step 4 · Check the fitted model<a class="hlink" href="#step-4-check-the-fitted-model" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">4</span>, <span class="fl">2.5</span>, <span class="dv">1</span>))</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(anc14, <span class="at">which =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)</span></code></pre></div>
+<p><img loading="lazy" src="../figures/ch14-p14_d-1.png" /></p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">leveneTest</span>(<span class="fu">residuals</span>(anc14) <span class="sc">~</span> ad14<span class="sc">$</span>condition)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>Levene&#39;s Test for Homogeneity of Variance (center = median)
+       Df F value Pr(&gt;F)
+group   1  0.5957 0.4406
+      562               </code></pre>
+<p><strong>Results:</strong> the residuals-vs-fitted line is flat (the diagonal stripes just come from stigma being averaged in quarter-points), the Q-Q points follow the line, and <span class="gl" tabindex="0" role="button" data-t="Levene&#x27;s test" data-d="A test of whether groups have equal spreads. A small p-value says the spreads differ.">Levene’s test</span> on the residuals gives p = .44, so the spread is similar in both groups. All <strong>pass</strong>.</p>
+</section>
+<section id="step-5-read-the-results" class="qstep">
+<h3 id="step-5-read-the-results"><span class="secno">15.7.6</span> Step 5 · Read the results<a class="hlink" href="#step-5-read-the-results" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">Anova</span>(anc14, <span class="at">type =</span> <span class="dv">3</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>Anova Table (Type III tests)
+
+Response: stigma_post
+             Sum Sq  Df F value    Pr(&gt;F)    
+(Intercept)  54.216   1 163.404 &lt; 2.2e-16 ***
+stigma_pre   83.385   1 251.321 &lt; 2.2e-16 ***
+condition    19.993   1  60.257 3.967e-14 ***
+Residuals   186.133 561                      
+---
+Signif. codes:  
+0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>emmeans<span class="sc">::</span><span class="fu">emmeans</span>(anc14, <span class="sc">~</span> condition)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code> condition emmean     SE  df lower.CL upper.CL
+ control     2.84 0.0344 561     2.77     2.91
+ CRMHL       2.46 0.0343 561     2.40     2.53
+
+Confidence level used: 0.95 </code></pre>
+<p><strong>What it says:</strong> the <code>condition</code> line gives F(1, 561) = 60.26, p &lt; .001, so we <strong>reject H₀</strong>. The adjusted means, each group’s average if everyone had started with the same stigma, are 2.84 for control and 2.46 for CRMHL. CRMHL students ended about 0.38 points lower.</p>
+</section>
+<section id="step-6-how-big-and-what-next" class="qstep">
+<h3 id="step-6-how-big-and-what-next"><span class="secno">15.7.7</span> Step 6 · How big, and what next?<a class="hlink" href="#step-6-how-big-and-what-next" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>effectsize<span class="sc">::</span><span class="fu">eta_squared</span>(car<span class="sc">::</span><span class="fu">Anova</span>(anc14, <span class="at">type =</span> <span class="dv">3</span>), <span class="at">partial =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># Effect Size for ANOVA (Type III)
+
+Parameter  | Eta2 (partial) |       95% CI
+------------------------------------------
+stigma_pre |           0.31 | [0.26, 1.00]
+condition  |           0.10 | [0.06, 1.00]
+
+- One-sided CIs: upper bound fixed at [1.00].</code></pre>
+<p>Partial η² = .10 for condition: a <strong>medium</strong> effect. With only two groups, no post hoc tests are needed. With three or more, you’d compare the adjusted means with <code>pairs(emmeans(...))</code> (Page 4).</p>
+</section>
+<section id="step-7-answer-the-question-in-plain-words" class="qstep">
+<h3 id="step-7-answer-the-question-in-plain-words"><span class="secno">15.7.8</span> Step 7 · Answer the question in plain words<a class="hlink" href="#step-7-answer-the-question-in-plain-words" aria-label="Link to this section">#</a></h3>
+<p><strong>Plain answer:</strong> Yes. Comparing students who started with the same stigma, CRMHL students ended the program with noticeably lower stigma than control students.</p>
+<p><strong>Write-up (APA style):</strong></p>
 <blockquote>
-<p>Controlling for stigma before the program, condition affected stigma after it, <em>F</em>(1, xxx) = xx.xx, <em>p</em> &lt; .001, η²<sub>p</sub> = .xx; adjusted means were x.xx (CRMHL) and x.xx (control).</p>
+<p>Controlling for stigma before the program, condition had a significant effect on stigma afterwards, <em>F</em>(1, 561) = 60.26, <em>p</em> &lt; .001, partial η² = .10. Adjusted means were lower for CRMHL students (<em>M</em> = 2.46) than for control students (<em>M</em> = 2.84). The covariate’s slope did not differ between conditions, <em>F</em>(1, 560) = 0.01, <em>p</em> = .92.</p>
 </blockquote>
+</section>
+<section id="if-a-check-fails-in-your-own-data" class="qstep">
+<h3 id="if-a-check-fails-in-your-own-data"><span class="secno">15.7.9</span> If a check fails in your own data<a class="hlink" href="#if-a-check-fails-in-your-own-data" aria-label="Link to this section">#</a></h3>
+<p>Our data passed most checks, but yours might not. Here’s what to do for each one:</p>
+<ul>
+<li><em>The covariate was measured before the groups were treated:</em> A covariate the program could change may remove part of the real effect; drop it or rethink the analysis.</li>
+<li><em>The covariate relates to the outcome in a straight line:</em> A curve? Add a squared term or transform the covariate.</li>
+<li><em>The covariate’s slope is the same in every group:</em> The slopes differ, so one adjustment doesn’t fit all groups. Report the interaction instead (the program’s effect depends on the starting score).</li>
+<li><em>Residuals roughly normal, with similar spread across groups:</em> Use robust standard errors (as for regression), or a <span class="gl" tabindex="0" role="button" data-t="Ranks" data-d="Replacing each score with its place in line (1st, 2nd, 3rd…).">rank-based</span> alternative.</li>
+<li><em>Each student counted once (independence):</em> Schools: <span class="gl" tabindex="0" role="button" data-t="Multilevel model" data-d="A model for grouped data (students in schools) that knows schoolmates are a bit alike.">multilevel</span> model (Chapter 27).</li>
+</ul>
 </section>
 </div>
 <div class="qwrong">
@@ -374,7 +444,7 @@ Randomization makes the groups similar on the covariate, so the covariate only r
 </div>
 <h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Covariate</dt><dd>An extra measured variable you account for so the group comparison is fairer, like starting stigma.</dd></div><div><dt>ANCOVA</dt><dd>ANOVA plus a covariate: compares groups after adjusting for a variable measured beforehand.</dd></div><div><dt>Homogeneity of regression slopes</dt><dd>ANCOVA&#x27;s assumption that the covariate relates to the outcome the same way in every group.</dd></div><div><dt>Interaction</dt><dd>When the effect of one factor depends on another, like a program that helps one group more than another.</dd></div><div><dt>Type III sums of squares</dt><dd>A way of splitting the spread that tests each effect after all the others; the usual choice when groups are unequal in size.</dd></div><div><dt>Contrast coding</dt><dd>How R turns a category into numbers for a model; sum-to-zero coding is needed for Type III tests.</dd></div><div><dt>Adjusted mean</dt><dd>A group&#x27;s mean after accounting for the covariate, as if all groups had started at the same level.</dd></div><div><dt>Partial eta squared</dt><dd>Eta squared for one effect, leaving out the spread explained by the other effects.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>What effect size goes with ANCOVA?</summary><div>Partial eta squared (ηp²): the share of spread the effect explains, after the covariate.</div></details><details class="recall"><summary>Why might ANCOVA give a smaller p-value than ANOVA on the same data?</summary><div>The covariate soaks up noise inside the groups, so the signal stands out more.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "What does ANCOVA add to an ordinary ANOVA?", "o": ["It adjusts the group comparison for a covariate, such as a pre-test score", "It compares more than two outcomes", "It removes the need for random assignment"], "a": 0, "w": "ANCOVA compares the groups as if they had started equal on the covariate, and usually reduces the noise too."}, {"q": "What is an adjusted mean?", "o": ["A group's predicted mean if every group had the same covariate value", "The mean after removing outliers", "The median of each group"], "a": 0, "w": "Adjusted (marginal) means put every group on the same starting line on the covariate."}, {"q": "What does homogeneity of regression slopes mean?", "o": ["The covariate relates to the outcome in the same way in every group", "Every group has the same mean", "The outcome is normally distributed"], "a": 0, "w": "If the lines have very different slopes, one adjustment can't fit every group. Check it with a group \u00d7 covariate interaction."}, {"q": "Why should the covariate usually be measured before the treatment?", "o": ["So the treatment can't have changed it", "Because R requires it", "So it has a larger effect"], "a": 0, "w": "If the program changed the covariate, adjusting for it can remove part of the program's real effect."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/13-one-way-anova.html"><span class="chev">‹</span><span><small>previous</small>14. One-way ANOVA</span></a><a class="right-next" href="../chapters/15-two-way-anova.html"><span><small>next</small>16. Two-way ANOVA</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-idea-what-ancova-does">15.1 Idea · What ANCOVA does</a></li><li><a href="#page-2-steps-2-and-4-checking-ancovas-assumptions">15.2 Steps 2 and 4 · Checking ANCOVA’s assumptions</a></li><li><a href="#page-3-steps-3-and-5-fitting-and-reading-the-model">15.3 Steps 3 and 5 · Fitting and reading the model</a></li><li><a href="#page-4-step-6-contrasts-and-post-hoc-tests">15.4 Step 6 · Contrasts and post hoc tests</a></li><li><a href="#page-5-steps-67-robust-ancova-effect-sizes-and-writing-it-up">15.5 Steps 6–7 · Robust ANCOVA, effect sizes and writing it up</a></li><li><a href="#summary">15.6 Summary</a></li><li><a href="#page-6-all-the-steps-together-with-code">15.7 All the steps together, with code</a><ul><li><a href="#ancova">15.7.1 ANCOVA</a></li></ul></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-idea-what-ancova-does">15.1 Idea · What ANCOVA does</a></li><li><a href="#page-2-steps-2-and-4-checking-ancovas-assumptions">15.2 Steps 2 and 4 · Checking ANCOVA’s assumptions</a></li><li><a href="#page-3-steps-3-and-5-fitting-and-reading-the-model">15.3 Steps 3 and 5 · Fitting and reading the model</a></li><li><a href="#page-4-step-6-contrasts-and-post-hoc-tests">15.4 Step 6 · Contrasts and post hoc tests</a></li><li><a href="#page-5-steps-67-robust-ancova-effect-sizes-and-writing-it-up">15.5 Steps 6–7 · Robust ANCOVA, effect sizes and writing it up</a></li><li><a href="#summary">15.6 Summary</a></li><li><a href="#page-6-your-project-a-real-question-start-to-finish">15.7 Your project: a real question, start to finish</a><ul><li><a href="#before-the-steps-the-question">15.7.1 Before the steps: the question</a></li><li><a href="#step-1-name-your-variables">15.7.2 Step 1 · Name your variables</a></li><li><a href="#step-2-look-at-the-data-before-fitting-anything">15.7.3 Step 2 · Look at the data before fitting anything</a></li><li><a href="#step-3-fit-the-model">15.7.4 Step 3 · Fit the model</a></li><li><a href="#step-4-check-the-fitted-model">15.7.5 Step 4 · Check the fitted model</a></li><li><a href="#step-5-read-the-results">15.7.6 Step 5 · Read the results</a></li><li><a href="#step-6-how-big-and-what-next">15.7.7 Step 6 · How big, and what next?</a></li><li><a href="#step-7-answer-the-question-in-plain-words">15.7.8 Step 7 · Answer the question in plain words</a></li><li><a href="#if-a-check-fails-in-your-own-data">15.7.9 If a check fails in your own data</a></li></ul></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>

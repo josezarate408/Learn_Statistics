@@ -35,6 +35,7 @@
 <p><strong>Sample, not population.</strong> These 600 students are a <strong>sample</strong>: the students we actually measured. The <strong>population</strong> is everyone we care about: all middle-school students like them. We can’t survey them all, so every <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> and <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span> in this chapter uses the <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">sample</span> to make an educated guess about the <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>.</p>
 </div>
 <div class="qroad">
+<p><strong>This chapter’s questions:</strong> (1) Is a student’s home language related to whether they sought help?</p>
 <p><strong>The steps in this chapter.</strong> You’ll meet the chi-square test of <span class="gl" tabindex="0" role="button" data-t="Independence" data-d="Each person&#x27;s score is not influenced by anyone else&#x27;s in the data.">independence</span> and chi-square goodness-of-fit test. Every one of them is done in the same order:</p>
 <ol type="1">
 <li><strong>Name your variables:</strong> which is the outcome, and is it a number or a category? <em>(Page 1)</em></li>
@@ -43,7 +44,7 @@
 <li><strong>Read the results:</strong> the test value, p-value and confidence interval, then the <span class="gl" tabindex="0" role="button" data-t="Effect size" data-d="How big a difference or relationship is, in a form you can compare across studies (like Cohen&#x27;s d).">effect size</span>. <em>(Pages 5, 6)</em></li>
 <li><strong>Write it up.</strong> <em>(Page 8)</em></li>
 </ol>
-<p>Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged <em>Idea</em> explain how a test works rather than a step you do. The last page puts all the steps together in this order, with the R code for each test.</p>
+<p>Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged <em>Idea</em> explain how a test works rather than a step you do. The last page answers these questions with our real data, following the steps one by one, with the R code and output for each test.</p>
 </div>
 <h2 id="page-1-idea-saw-versus-expected"><span class="secno">13.1</span> Idea · Saw versus expected<a class="hlink" href="#page-1-idea-saw-versus-expected" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
@@ -591,7 +592,7 @@ The bigger study has the bigger χ² (chi-square). V is about the same in both.
 <p><strong>Problem solved:</strong> yes. CRMHL students were more likely to seek help (39% vs 25%), the difference is too big to be chance (χ²(1) = 13.33, <em>p</em> &lt; .001), and it’s a small-to-modest effect. Every expected count was well above 5, so the χ² (chi-square) test was appropriate.</p>
 </div>
 <div class="qnext">
-<p>Next: step by step: checks, test, next steps.</p>
+<p>Next: your project: a real question, start to finish.</p>
 </div>
 </div>
 <details class="check">
@@ -602,86 +603,118 @@ A 2 × 2 table has an expected count of 3 in one cell. Which test should you use
 Fisher’s exact test.
 </div>
 </details>
-<h2 id="page-8-all-the-steps-together-with-code"><span class="secno">13.8</span> All the steps together, with code<a class="hlink" href="#page-8-all-the-steps-together-with-code" aria-label="Link to this section">#</a></h2>
+<h2 id="page-8-your-project-a-real-question-start-to-finish"><span class="secno">13.8</span> Your project: a real question, start to finish<a class="hlink" href="#page-8-your-project-a-real-question-start-to-finish" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p>Here’s the whole routine for each test in this chapter, in the order you’d do it with your own data. Some checks look at the <strong>raw data</strong>, so you do them before anything else. Others look at the <strong>fitted model</strong> (for example, its <span class="gl" tabindex="0" role="button" data-t="Residual" data-d="A prediction error: a person&#x27;s actual score minus the score the model predicted.">residuals</span>: the gaps between what it predicts and what really happened), so you have to fit the model first and check it <strong>before you read any results</strong>.</p>
+<p>Now it’s your turn to see the whole thing done for real. Below, we answer one question about our survey from start to finish, in the same order as the steps at the top of this chapter. Every number comes from the real data, so if you run the code yourself you’ll get the same results. Each step says what we did, what we saw, and what we decided.</p>
 </div>
-<section id="chi-square-test-of-independence" class="qstep">
-<h3 id="chi-square-test-of-independence"><span class="secno">13.8.1</span> Chi-square test of independence<a class="hlink" href="#chi-square-test-of-independence" aria-label="Link to this section">#</a></h3>
-<p><strong>When to use it.</strong> Two <strong>categorical</strong> variables, and you want to know whether they’re related.</p>
-<p><strong>Step 1. Name your variables.</strong></p>
+<section id="before-the-steps-the-question" class="qstep">
+<h3 id="before-the-steps-the-question"><span class="secno">13.8.1</span> Before the steps: the question<a class="hlink" href="#before-the-steps-the-question" aria-label="Link to this section">#</a></h3>
+<p><strong>Our question:</strong> Is a student’s home language related to whether they sought help?</p>
+<p><strong>Why chi-square?</strong> Both variables are <strong>categories</strong> (five languages; yes or no), and we have <strong>counts</strong>. A two-group comparison of percentages (Chapter 12) can’t handle five groups, but the chi-square test of independence can. Our <span class="gl" tabindex="0" role="button" data-t="Hypothesis" data-d="A specific, testable claim, like &#x27;the program lowers stigma&#x27;.">hypotheses</span>:</p>
 <ul>
-<li><code>condition</code>: first category (control or CRMHL)</li>
-<li><code>sought_help</code>: second category (no or yes)</li>
+<li><strong>H₀:</strong> home language and help-seeking are unrelated in the population.</li>
+<li><strong>H₁:</strong> they’re related.</li>
+<li><strong>α = .05.</strong></li>
 </ul>
-<p><strong>Step 2. Look at the data before fitting anything.</strong></p>
-<p><em>Check 1.</em> <strong>Both variables are categories, and you have counts</strong> (not percentages).</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">table</span>(survey<span class="sc">$</span>condition, survey<span class="sc">$</span>sought_help)</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>tab</span></code></pre></div>
-<p><strong>Passes if:</strong> A table of whole-number counts.</p>
-<p><strong>If it fails:</strong> A numeric outcome needs a <span class="gl" tabindex="0" role="button" data-t="t-test" data-d="A test that compares two means (or one mean with a fixed number).">t-test</span> or <span class="gl" tabindex="0" role="button" data-t="ANOVA" data-d="Analysis of variance: a test of whether three or more group means differ, by comparing spread between groups with spread within groups.">ANOVA</span>.</p>
-<p><em>Check 2.</em> <strong>Each student appears in exactly one cell</strong> (independence).</p>
-<p>How to check: Check the design.</p>
-<p><strong>Passes if:</strong> Every student is counted once.</p>
-<p><strong>If it fails:</strong> The same students measured twice? Use McNemar’s test: <code>mcnemar.test()</code>.</p>
-<p><em>Check 3.</em> <strong>Expected counts large enough</strong>: every expected count at least 5.</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(tab)<span class="sc">$</span>expected</span></code></pre></div>
-<p><strong>Passes if:</strong> All expected counts are 5 or more.</p>
-<p><strong>If it fails:</strong> For a 2 × 2 table use Fisher’s exact test (<code>fisher.test(tab)</code>); for bigger tables, combine small categories.</p>
-<p><strong>Step 3. Run the test and read the results.</strong></p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(tab, <span class="at">correct =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
-<p><strong>Step 4. What to do next.</strong></p>
+</section>
+<section id="step-1-name-your-variables" class="qstep">
+<h3 id="step-1-name-your-variables"><span class="secno">13.8.2</span> Step 1 · Name your variables<a class="hlink" href="#step-1-name-your-variables" aria-label="Link to this section">#</a></h3>
 <ul>
-<li>Read <strong>χ²</strong>, <strong>df</strong> and the <strong>p-value</strong>.</li>
-<li>Add an effect size: <code>effectsize::cramers_v(tab)</code>.</li>
-<li>Bigger than 2 × 2? Look at the standardized residuals, <code>chisq.test(tab)$stdres</code>, to see which cells drive the result (values beyond ±2).</li>
+<li><code>home_language</code>: a category with five answers (English, Spanish, Tagalog, Vietnamese, Other).</li>
+<li><code>sought_help</code>: a category with two answers (0 = no, 1 = yes).</li>
 </ul>
-<p><strong>Step 5. Write it up</strong> (replace the x’s with your numbers):</p>
+</section>
+<section id="step-2-look-at-the-data-before-testing" class="qstep">
+<h3 id="step-2-look-at-the-data-before-testing"><span class="secno">13.8.3</span> Step 2 · Look at the data before testing<a class="hlink" href="#step-2-look-at-the-data-before-testing" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>tab20 <span class="ot">&lt;-</span> <span class="fu">table</span>(survey<span class="sc">$</span>home_language, survey<span class="sc">$</span>sought_help)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>tab20</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>            
+               0   1
+  English    124  68
+  Other       44  17
+  Spanish    120  66
+  Tagalog     51  12
+  Vietnamese  46  16</code></pre>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">prop.table</span>(tab20, <span class="dv">1</span>), <span class="dv">3</span>)    <span class="co"># the share in each row</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>            
+                 0     1
+  English    0.646 0.354
+  Other      0.721 0.279
+  Spanish    0.645 0.355
+  Tagalog    0.810 0.190
+  Vietnamese 0.742 0.258</code></pre>
+<p><strong>What we see:</strong> about 35% of English- and Spanish-speaking students sought help, 28% of “Other,” 26% of Vietnamese and 19% of Tagalog speakers. The question is whether gaps like these are bigger than luck would produce.</p>
+<p><em>Check: is each student in exactly one cell?</em> Yes: one language, one answer. <strong>Passes.</strong></p>
+<p><em>Check: are the expected counts at least 5?</em></p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">chisq.test</span>(tab20)<span class="sc">$</span>expected, <span class="dv">1</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>            
+                 0    1
+  English    131.1 60.9
+  Other       41.6 19.4
+  Spanish    127.0 59.0
+  Tagalog     43.0 20.0
+  Vietnamese  42.3 19.7</code></pre>
+<p><strong>Result:</strong> the smallest expected count is 19.4, well above 5. <strong>Passes.</strong></p>
+</section>
+<section id="step-3-run-the-test" class="qstep">
+<h3 id="step-3-run-the-test"><span class="secno">13.8.4</span> Step 3 · Run the test<a class="hlink" href="#step-3-run-the-test" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(tab20)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+    Pearson&#39;s Chi-squared test
+
+data:  tab20
+X-squared = 8.5154, df = 4, p-value = 0.07442</code></pre>
+</section>
+<section id="step-4-read-the-results" class="qstep">
+<h3 id="step-4-read-the-results"><span class="secno">13.8.5</span> Step 4 · Read the results<a class="hlink" href="#step-4-read-the-results" aria-label="Link to this section">#</a></h3>
+<p><strong>What it says:</strong> χ²(4) = 8.52, p = .074. That’s above our cutoff of .05, so we <strong>don’t reject H₀</strong>: the gaps between languages could reasonably be luck.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>effectsize<span class="sc">::</span><span class="fu">cramers_v</span>(tab20)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>Cramer&#39;s V (adj.) |       95% CI
+--------------------------------
+0.09              | [0.00, 1.00]
+
+- One-sided CIs: upper bound fixed at [1.00].</code></pre>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">chisq.test</span>(tab20)<span class="sc">$</span>stdres, <span class="dv">2</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>            
+                 0     1
+  English    -1.35  1.35
+  Other       0.69 -0.69
+  Spanish    -1.34  1.34
+  Tagalog     2.30 -2.30
+  Vietnamese  1.06 -1.06</code></pre>
+<p>Cramér’s V = .09, a <strong>small</strong> relationship at most. The standardized <span class="gl" tabindex="0" role="button" data-t="Residual" data-d="A prediction error: a person&#x27;s actual score minus the score the model predicted.">residuals</span> show Tagalog speakers sought help less than expected (2.30 beyond ±2). But here’s an important lesson: <strong>when the overall test isn’t significant, don’t go hunting through the cells for something that is.</strong> With five languages, one cell crossing ±2 by luck isn’t surprising. The honest summary is “no clear relationship,” with a note that Tagalog-speaking students might be worth studying with a bigger sample.</p>
+</section>
+<section id="step-5-answer-the-question-in-plain-words" class="qstep">
+<h3 id="step-5-answer-the-question-in-plain-words"><span class="secno">13.8.6</span> Step 5 · Answer the question in plain words<a class="hlink" href="#step-5-answer-the-question-in-plain-words" aria-label="Link to this section">#</a></h3>
+<p><strong>Plain answer:</strong> No clear relationship. The share who sought help varied a little by home language, but not more than luck could explain.</p>
+<p><strong>Write-up (APA style):</strong></p>
 <blockquote>
-<p>Condition and help-seeking were related, χ²(1, <em>N</em> = xxx) = xx.xx, <em>p</em> &lt; .001, Cramér’s <em>V</em> = .xx.</p>
+<p>Home language was not significantly related to help-seeking, χ²(4, <em>N</em> = 564) = 8.52, <em>p</em> = .074, Cramér’s <em>V</em> = .09. Rates ranged from 19% (Tagalog) to 35% (English and Spanish).</p>
 </blockquote>
 </section>
-<section id="chi-square-goodness-of-fit-test" class="qstep">
-<h3 id="chi-square-goodness-of-fit-test"><span class="secno">13.8.2</span> Chi-square goodness-of-fit test<a class="hlink" href="#chi-square-goodness-of-fit-test" aria-label="Link to this section">#</a></h3>
-<p><strong>When to use it.</strong> One <strong>categorical</strong> variable, and you want to know whether its counts match a set of expected shares.</p>
-<p><strong>Step 1. Name your variables.</strong></p>
+<section id="if-a-check-fails-in-your-own-data" class="qstep">
+<h3 id="if-a-check-fails-in-your-own-data"><span class="secno">13.8.7</span> If a check fails in your own data<a class="hlink" href="#if-a-check-fails-in-your-own-data" aria-label="Link to this section">#</a></h3>
+<p>Our data passed most checks, but yours might not. Here’s what to do for each one:</p>
+<p><strong>Chi-square test of independence</strong></p>
 <ul>
-<li><code>home_language</code>: one category with several answers</li>
-<li><strong>expected shares</strong>: the shares you compare with (for example, district figures)</li>
+<li><em>Both variables are categories, and you have counts:</em> A numeric outcome needs a <span class="gl" tabindex="0" role="button" data-t="t-test" data-d="A test that compares two means (or one mean with a fixed number).">t-test</span> or <span class="gl" tabindex="0" role="button" data-t="ANOVA" data-d="Analysis of variance: a test of whether three or more group means differ, by comparing spread between groups with spread within groups.">ANOVA</span>.</li>
+<li><em>Each student appears in exactly one cell:</em> The same students measured twice? Use McNemar’s test: <code>mcnemar.test()</code>.</li>
+<li><em>Expected counts large enough:</em> For a 2 × 2 table use Fisher’s exact test (<code>fisher.test(tab)</code>); for bigger tables, combine small categories.</li>
 </ul>
-<p><strong>Step 2. Look at the data before fitting anything.</strong></p>
-<p><em>Check 1.</em> <strong>One categorical variable with counts.</strong></p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>home_language)</span></code></pre></div>
-<p><strong>Passes if:</strong> A count for each answer.</p>
-<p><strong>If it fails:</strong> A numeric variable needs a one-sample t-test.</p>
-<p><em>Check 2.</em> <strong>Expected counts at least 5</strong> in every category.</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(survey<span class="sc">$</span>home_language)); n <span class="sc">*</span> p_expected</span></code></pre></div>
-<p><strong>Passes if:</strong> All 5 or more.</p>
-<p><strong>If it fails:</strong> Combine small categories, or use an exact test.</p>
-<p><em>Check 3.</em> <strong>Each student counted once.</strong></p>
-<p>How to check: Check the design.</p>
-<p><strong>Passes if:</strong> Yes.</p>
-<p><strong>If it fails:</strong> Repeated answers per person break the test.</p>
-<p><strong>Step 3. Run the test and read the results.</strong></p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>p_expected <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.40</span>, <span class="fl">0.08</span>, <span class="fl">0.35</span>, <span class="fl">0.07</span>, <span class="fl">0.10</span>)   <span class="co"># your expected shares, in the table&#39;s order; must add to 1</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(<span class="fu">table</span>(survey<span class="sc">$</span>home_language), <span class="at">p =</span> p_expected)</span></code></pre></div>
-<p><strong>Step 4. What to do next.</strong></p>
+<p><strong>Chi-square goodness-of-fit test</strong></p>
 <ul>
-<li>Read <strong>χ²</strong>, <strong>df</strong> and the <strong>p-value</strong>.</li>
-<li>Look at <code>chisq.test(...)$stdres</code> to see which categories differ most from expected.</li>
+<li><em>One categorical variable with counts:</em> A numeric variable needs a one-sample t-test.</li>
+<li><em>Expected counts at least 5:</em> Combine small categories, or use an exact test.</li>
+<li><em>Each student counted once:</em> Repeated answers per person break the test.</li>
 </ul>
-<p><strong>Step 5. Write it up</strong> (replace the x’s with your numbers):</p>
-<blockquote>
-<p>The language mix differed from the district figures, χ²(df, <em>N</em> = xxx) = xx.xx, <em>p</em> = .xxx.</p>
-</blockquote>
 </section>
 </div>
 <div class="qwrong">
 <p><strong>What could go wrong?</strong> <strong>Chi-square on tiny counts.</strong> If many cells expect fewer than about 5 people, the test gets wobbly. And each person must land in exactly one cell: no double-counting.</p>
 </div>
 <h2 id="do-it-in-r"><span class="secno">13.9</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.test</span>(<span class="fu">c</span>(<span class="dv">110</span>, <span class="dv">69</span>), <span class="fu">c</span>(<span class="dv">283</span>, <span class="dv">281</span>), <span class="at">correct =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.test</span>(<span class="fu">c</span>(<span class="dv">110</span>, <span class="dv">69</span>), <span class="fu">c</span>(<span class="dv">283</span>, <span class="dv">281</span>), <span class="at">correct =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     2-sample test for equality of proportions without
     continuity correction
@@ -694,20 +727,20 @@ alternative hypothesis: two.sided
 sample estimates:
    prop 1    prop 2 
 0.3886926 0.2455516 </code></pre>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">table</span>(survey<span class="sc">$</span>condition, survey<span class="sc">$</span>sought_help)</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>chi <span class="ot">&lt;-</span> <span class="fu">chisq.test</span>(tab, <span class="at">correct =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>chi</span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">table</span>(survey<span class="sc">$</span>condition, survey<span class="sc">$</span>sought_help)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>chi <span class="ot">&lt;-</span> <span class="fu">chisq.test</span>(tab, <span class="at">correct =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>chi</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Pearson&#39;s Chi-squared test
 
 data:  tab
 X-squared = 13.335, df = 1, p-value = 0.0002605</code></pre>
-<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(chi<span class="sc">$</span>expected, <span class="dv">1</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(chi<span class="sc">$</span>expected, <span class="dv">1</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>         
               0    1
   control 191.8 89.2
   CRMHL   193.2 89.8</code></pre>
-<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(chi<span class="sc">$</span>stdres, <span class="dv">2</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(chi<span class="sc">$</span>stdres, <span class="dv">2</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>         
               0     1
   control  3.65 -3.65
@@ -723,13 +756,13 @@ X-squared = 13.335, df = 1, p-value = 0.0002605</code></pre>
 </div>
 <h2 id="reading-the-output-and-writing-it-in-apa-7"><span class="secno">13.10</span> Reading the output and writing it in APA 7<a class="hlink" href="#reading-the-output-and-writing-it-in-apa-7" aria-label="Link to this section">#</a></h2>
 <h3 id="reading-chisq.test-output"><span class="secno">13.10.1</span> Reading <code>chisq.test()</code> output<a class="hlink" href="#reading-chisq.test-output" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>tab11a <span class="ot">&lt;-</span> <span class="fu">table</span>(<span class="at">Condition =</span> d11<span class="sc">$</span>condition, <span class="at">Sought_help =</span> d11<span class="sc">$</span>sought_help)</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>tab11a</span></code></pre></div>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>tab11a <span class="ot">&lt;-</span> <span class="fu">table</span>(<span class="at">Condition =</span> d11<span class="sc">$</span>condition, <span class="at">Sought_help =</span> d11<span class="sc">$</span>sought_help)</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>tab11a</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>         Sought_help
 Condition   0   1
   control 212  69
   CRMHL   173 110</code></pre>
-<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(tab11a, <span class="at">correct =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(tab11a, <span class="at">correct =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Pearson&#39;s Chi-squared test
 
@@ -909,7 +942,7 @@ X-squared = 13.335, df = 1, p-value = 0.0002605</code></pre>
 </div>
 <h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Categorical variable</dt><dd>A variable whose values are categories, analyzed with counts.</dd></div><div><dt>One-proportion z-test</dt><dd>Tests whether a sample proportion differs from a target value.</dd></div><div><dt>Pooled proportion</dt><dd>The overall proportion, used to compute the SE when H₀ says two groups are equal.</dd></div><div><dt>Chi-square statistic</dt><dd>The sum of (observed − expected)² / expected across cells.</dd></div><div><dt>Goodness-of-fit test</dt><dd>Tests whether one categorical variable matches expected proportions.</dd></div><div><dt>Contingency table</dt><dd>A table of counts crossing two categorical variables.</dd></div><div><dt>Test of independence</dt><dd>A chi-square test of whether two categorical variables are related.</dd></div><div><dt>Expected count</dt><dd>Row total × column total / grand total, under independence.</dd></div><div><dt>Standardized residual</dt><dd>How far a cell's count is from expected, in SE units; beyond ±2 is notable.</dd></div><div><dt>Cramér's V</dt><dd>An effect size for chi-square, from 0 (none) to 1.</dd></div><div><dt>Relative risk</dt><dd>One group's rate divided by another's.</dd></div><div><dt>Fisher's exact test</dt><dd>A test for 2×2 tables that works with small counts.</dd></div><div><dt>McNemar's test</dt><dd>A test for paired yes/no data, such as before and after.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>Write the chi-square formula and explain why we divide by E.</summary><div>Σ(O − E)²/E. Dividing by E puts differences on a fair scale relative to how big each count was expected to be.</div></details><details class="recall"><summary>How do you get the expected count for a cell in a contingency table?</summary><div>Row total × column total ÷ grand total.</div></details><details class="recall"><summary>What are the degrees of freedom for a 3 × 4 table?</summary><div>(3 − 1) × (4 − 1) = 6.</div></details><details class="recall"><summary>Why report an effect size like Cramér's V or a risk difference?</summary><div>χ² grows with sample size, so it doesn't say how strong the relationship is.</div></details><details class="recall"><summary>When would you use Fisher's exact test or McNemar's test?</summary><div>Fisher: expected counts are small. McNemar: the same people answered yes/no twice (paired).</div></details><details class="recall"><summary>What's the relationship between χ² and z for a 2×2 table?</summary><div>χ² = z²; they're the same test.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "Under H\u2080: p\u2081 = p\u2082, the standard error uses:", "o": ["Each group's own p\u0302", "The pooled proportion", "0.5"], "a": 1, "w": "If the null is true, both groups share one rate, best estimated by pooling."}, {"q": "A two-proportion z-test gives z = 2. prop.test() reports X-squared =", "o": ["2", "4", "1.41"], "a": 1, "w": "\u03c7\u00b2 = z\u00b2."}, {"q": "Group sizes of 12 with 2 and 7 successes. Which test?", "o": ["z-test", "fisher.test()", "t-test"], "a": 1, "w": "Too few successes for the normal approximation; use an exact test."}, {"q": "Row totals are 100 and 100, column totals are 60 and 140, N = 200. The expected count in row 1, column 1 is:", "o": ["30", "50", "60"], "a": 0, "w": "E = 100 \u00d7 60 / 200 = 30."}, {"q": "A 3 \u00d7 4 table has how many degrees of freedom?", "o": ["6", "7", "12"], "a": 0, "w": "(3 \u2212 1)(4 \u2212 1) = 6."}, {"q": "Several expected counts are below 5 in a 2 \u00d7 2 table. A good choice is:", "o": ["Run the chi-square test anyway", "Fisher's exact test", "Convert counts to percentages first"], "a": 1, "w": "Fisher's exact test doesn't rely on the large-sample approximation."}, {"q": "Doubling N with the same percentages makes Cram\u00e9r's V:", "o": ["Double", "Stay the same", "Halve"], "a": 1, "w": "\u03c7\u00b2 doubles, but V divides by N, so the effect size doesn't change."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Two-proportion test", "ask": "Run the test for the program effect on help-seeking.", "task": "<p><code>prop.test()<\/code> takes the counts of yeses and the group sizes.<\/p>", "starter": "\nres <- prop.test(x = c(110, 69), n = c(283, ___), correct = FALSE)\nres\np_two <- res$p.value\n", "solution": "\nres <- prop.test(x = c(110, 69), n = c(283, 281), correct = FALSE)\nres\np_two <- res$p.value\n", "check": "\nif (!exists(\"p_two\") || abs(p_two - prop.test(c(110, 69), c(283, 281), correct = FALSE)$p.value) > 1e-12) \"The control group had 281 students.\" else TRUE\n", "hint": "281 control students answered.", "win": "p \u2248 0.0003, with a 95% CI for the gap of about 7 to 22 points."}, {"title": "The pooled z by hand", "ask": "Where does that number come from?", "task": "<p>Pool the groups for the SE, then divide the gap by it. Check that z\u00b2 matches X-squared.<\/p>", "starter": "\nx1 <- 110; n1 <- 283; x2 <- 69; n2 <- 281\npool <- (x1 + x2) / (n1 + ___)\nse <- sqrt(pool * (1 - pool) * (1 / n1 + 1 / n2))\nz <- (x1 / n1 - x2 / n2) / se\nround(c(z = z, z_squared = z^2), 3)\n", "solution": "\nx1 <- 110; n1 <- 283; x2 <- 69; n2 <- 281\npool <- (x1 + x2) / (n1 + n2)\nse <- sqrt(pool * (1 - pool) * (1 / n1 + 1 / n2))\nz <- (x1 / n1 - x2 / n2) / se\nround(c(z = z, z_squared = z^2), 3)\n", "check": "\nif (!exists(\"pool\") || abs(pool - 179/564) > 1e-12) \"Pool: all successes over all students, n1 + n2.\" else TRUE\n", "hint": "All students: <code>n1 + n2<\/code>.", "win": "z = 3.65 and z\u00b2 = 13.3, the same X-squared prop.test reported."}, {"title": "Make the table", "ask": "Cross-tabulate condition by help-seeking.", "task": "<p><code>table(rows, columns)<\/code> counts every combination.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\ntab <- table(survey$condition, survey$___)\ntab\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\ntab <- table(survey$condition, survey$sought_help)\ntab\n", "check": "\nif (!exists(\"tab\") || !all(dim(tab) == c(2, 2)) || tab[\"CRMHL\", \"1\"] != 110) \"Cross condition with sought_help.\" else TRUE\n", "hint": "The help-seeking column is <code>sought_help<\/code>.", "win": "110 of the CRMHL students and 69 of the control students sought help."}, {"title": "Expected counts by hand", "ask": "What would the table look like if the program did nothing?", "task": "<p>Expected = row total \u00d7 column total / grand total. <code>outer()<\/code> multiplies every row total by every column total.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\ntab <- table(survey$condition, survey$sought_help)\nexpected <- outer(rowSums(tab), colSums(tab)) / ___(tab)\nround(expected, 1)\nchi2 <- sum((tab - expected)^2 / expected)\nround(chi2, 2)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\ntab <- table(survey$condition, survey$sought_help)\nexpected <- outer(rowSums(tab), colSums(tab)) / sum(tab)\nround(expected, 1)\nchi2 <- sum((tab - expected)^2 / expected)\nround(chi2, 2)\n", "check": "\nif (!exists(\"chi2\") || abs(chi2 - 13.335) > 0.01) \"Divide by the grand total: sum(tab).\" else TRUE\n", "hint": "The grand total is <code>sum(tab)<\/code>.", "win": "\u03c7\u00b2 = 13.33, the same as the two-proportion test squared (Chapter 6.3)."}, {"title": "Does grade matter?", "ask": "Is help-seeking related to grade?", "task": "<p>Run <code>chisq.test()<\/code> on the grade \u00d7 help-seeking table.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nres <- chisq.test(table(survey$___, survey$sought_help))\nres\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nres <- chisq.test(table(survey$grade, survey$sought_help))\nres\n", "check": "\nif (!exists(\"res\") || res$parameter != 2) \"Use the grade column (3 grades, so df = 2).\" else TRUE\n", "hint": "The column is <code>grade<\/code>.", "win": "p is large: help-seeking rates look about the same across grades 6, 7 and 8."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/12-two-sample.html"><span class="chev">‹</span><span><small>previous</small>12. Two-sample statistical inference</span></a><a class="right-next" href="../chapters/13-one-way-anova.html"><span><small>next</small>14. One-way ANOVA</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-idea-saw-versus-expected">13.1 Idea · Saw versus expected</a></li><li><a href="#page-2-step-3-does-the-sample-match-goodness-of-fit">13.2 Step 3 · Does the sample match? (goodness of fit)</a></li><li><a href="#page-3-step-3-are-two-variables-related-independence">13.3 Step 3 · Are two variables related? (independence)</a></li><li><a href="#page-4-idea-the-chi-square-test-by-hand">13.4 Idea · The chi-square test by hand</a></li><li><a href="#page-5-step-4-which-cells-matter">13.5 Step 4 · Which cells matter?</a></li><li><a href="#page-6-step-4-how-strong-is-the-relationship">13.6 Step 4 · How strong is the relationship?</a></li><li><a href="#page-7-step-2-checking-the-assumptions">13.7 Step 2 · Checking the assumptions</a></li><li><a href="#page-8-all-the-steps-together-with-code">13.8 All the steps together, with code</a><ul><li><a href="#chi-square-test-of-independence">13.8.1 Chi-square test of independence</a></li><li><a href="#chi-square-goodness-of-fit-test">13.8.2 Chi-square goodness-of-fit test</a></li></ul></li><li><a href="#do-it-in-r">13.9 Do it in R</a></li><li><a href="#reading-the-output-and-writing-it-in-apa-7">13.10 Reading the output and writing it in APA 7</a><ul><li><a href="#reading-chisq.test-output">13.10.1 Reading chisq.test() output</a></li><li><a href="#a-chi-square-table-in-apa-7">13.10.2 A chi-square table in APA 7</a></li><li><a href="#what-the-numbers-mean-in-plain-words">13.10.3 What the numbers mean in plain words</a></li><li><a href="#sources-for-this-section">13.10.4 Sources for this section</a></li></ul></li><li><a href="#summary">13.11 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-idea-saw-versus-expected">13.1 Idea · Saw versus expected</a></li><li><a href="#page-2-step-3-does-the-sample-match-goodness-of-fit">13.2 Step 3 · Does the sample match? (goodness of fit)</a></li><li><a href="#page-3-step-3-are-two-variables-related-independence">13.3 Step 3 · Are two variables related? (independence)</a></li><li><a href="#page-4-idea-the-chi-square-test-by-hand">13.4 Idea · The chi-square test by hand</a></li><li><a href="#page-5-step-4-which-cells-matter">13.5 Step 4 · Which cells matter?</a></li><li><a href="#page-6-step-4-how-strong-is-the-relationship">13.6 Step 4 · How strong is the relationship?</a></li><li><a href="#page-7-step-2-checking-the-assumptions">13.7 Step 2 · Checking the assumptions</a></li><li><a href="#page-8-your-project-a-real-question-start-to-finish">13.8 Your project: a real question, start to finish</a><ul><li><a href="#before-the-steps-the-question">13.8.1 Before the steps: the question</a></li><li><a href="#step-1-name-your-variables">13.8.2 Step 1 · Name your variables</a></li><li><a href="#step-2-look-at-the-data-before-testing">13.8.3 Step 2 · Look at the data before testing</a></li><li><a href="#step-3-run-the-test">13.8.4 Step 3 · Run the test</a></li><li><a href="#step-4-read-the-results">13.8.5 Step 4 · Read the results</a></li><li><a href="#step-5-answer-the-question-in-plain-words">13.8.6 Step 5 · Answer the question in plain words</a></li><li><a href="#if-a-check-fails-in-your-own-data">13.8.7 If a check fails in your own data</a></li></ul></li><li><a href="#do-it-in-r">13.9 Do it in R</a></li><li><a href="#reading-the-output-and-writing-it-in-apa-7">13.10 Reading the output and writing it in APA 7</a><ul><li><a href="#reading-chisq.test-output">13.10.1 Reading chisq.test() output</a></li><li><a href="#a-chi-square-table-in-apa-7">13.10.2 A chi-square table in APA 7</a></li><li><a href="#what-the-numbers-mean-in-plain-words">13.10.3 What the numbers mean in plain words</a></li><li><a href="#sources-for-this-section">13.10.4 Sources for this section</a></li></ul></li><li><a href="#summary">13.11 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>

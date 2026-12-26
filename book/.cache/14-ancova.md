@@ -38,6 +38,8 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 :::
 
 ::: {.qroad}
+**This chapter's question:** After the program, do CRMHL students have lower stigma than control students **who started with the same stigma**?
+
 **The steps in this chapter.** Here's the order you'll work in for ANCOVA:
 
 1. **Name your variables:** `stigma_post` (numeric outcome); `condition` (groups); `stigma_pre` (numeric covariate). *(Page 1)*
@@ -48,7 +50,7 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 6. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Pages 4, 5)*
 7. **Write it up.** *(Page 5)*
 
-Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page puts all the steps together in this order, with the R code for each.
+Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page answers this chapter's question with our real data, following these steps one by one, with the R code and output for each.
 :::
 
 ::: {.qwords}
@@ -462,120 +464,254 @@ The program effect stays just as clear with robust standard errors.
 - Follow up with contrasts or post hoc tests on the adjusted means; use robust standard errors or the bootstrap if assumptions wobble.
 - Report F for the covariate and the group, partial η² and the adjusted means. Our data: adjusting for starting stigma, CRMHL students ended clearly lower.
 
-## Page 6: All the steps together, with code
+## Page 6: Your project: a real question, start to finish
 
 :::: {.qpage}
 ::: {.qstep}
-Here's the whole routine for this test, in the order you'd do it with your own data. Some checks look at the **raw data**, so you do them before anything else. Others look at the **fitted model** (for example, its residuals: the gaps between what it predicts and what really happened), so you have to fit the model first and check it **before you read any results**.
+Now it's your turn to see the whole thing done for real. Below, we answer one question about our survey from start to finish, in the same order as the steps at the top of this chapter. Every number comes from the real data, so if you run the code yourself you'll get the same results. Each step says what we did, what we saw, and what we decided.
 :::
 
 ::: {.qstep}
-### ANCOVA
+### Before the steps: the question
 
-**When to use it.** A **numeric** outcome compared across groups, **adjusting for a numeric covariate** (often a pre-test score).
+**Our question:** After the program, do CRMHL students have lower stigma than control students **who started with the same stigma**?
 
-**Step 1. Name your variables.**
+**Why ANCOVA?** The outcome is a **number**, we're comparing **groups**, and we want to **adjust for a starting score** (a covariate). ANCOVA compares the groups as if everyone had started level. Our hypotheses:
 
-- `stigma_post`: numeric outcome
-- `condition`: groups
-- `stigma_pre`: numeric covariate (measured before the program)
+- **H₀:** adjusting for starting stigma, the two groups have the same average stigma afterwards.
+- **H₁:** they differ.
+- **α = .05.**
 
-**Step 2. Look at the data before fitting anything.**
-
-*Check 1.* **The covariate was measured before the groups were treated** (`stigma_pre`).
-
-How to check: Check the design.
-
-**Passes if:** Yes: measured before the program.
-
-**If it fails:** A covariate the program could change may remove part of the real effect; drop it or rethink the analysis.
-
-*Check 2.* **The covariate relates to the outcome in a straight line** (`stigma_pre` vs `stigma_post`).
-
-
-
-```{.r}
-plot(survey$stigma_pre, survey$stigma_post)
-```
-
-
-
-**Passes if:** A roughly straight pattern.
-
-**If it fails:** A curve? Add a squared term or transform the covariate.
-
-*Check 3.* **The covariate's slope is the same in every group** (homogeneity of regression slopes).
-
-
-
-```{.r}
-car::Anova(lm(stigma_post ~ stigma_pre * condition, data = survey), type = 3)
-```
-
-
-
-**Passes if:** The `stigma_pre:condition` line is **not** significant.
-
-**If it fails:** The slopes differ, so one adjustment doesn't fit all groups. Report the interaction instead (the program's effect depends on the starting score).
-
-*Check 4.* **Independent students.**
-
-How to check: Check the design.
-
-**Passes if:** Each student counted once.
-
-**If it fails:** Schools: multilevel model (Chapter 27).
-
-**Step 3. Fit the model.** The remaining checks look at the fitted model, so it has to exist first. Don't read the results yet.
-
-
-
-```{.r}
-anc <- lm(stigma_post ~ stigma_pre + condition, data = survey)
-```
-
-
-
-**Step 4. Check the fitted model.**
-
-*Check 5.* **Residuals roughly normal, with similar spread across groups.**
-
-
-
-```{.r}
-plot(anc, which = 1:2)
-car::leveneTest(residuals(anc) ~ condition, data = anc$model)
-```
-
-
-
-**Passes if:** Flat residual plot, points near the Q-Q line, Levene's test p > .05.
-
-**If it fails:** Use robust standard errors (as for regression), or a rank-based alternative.
-
-**Step 5. Read the results** (now that the checks are done).
-
-
-
-```{.r}
-car::Anova(anc, type = 3)
-emmeans::emmeans(anc, ~ condition)   # adjusted means
-```
-
-
-
-**Step 6. What to do next.**
-
-- Read the **condition** line: **F**, **df** and **p**.
-- Report the **adjusted means** from `emmeans()` (each group's mean if everyone had started equal).
-- Add an effect size: `effectsize::eta_squared(car::Anova(anc, type = 3), partial = TRUE)`.
-- More than two groups? Use `pairs(emmeans::emmeans(anc, ~ condition))` for post hoc comparisons.
-
-**Step 7. Write it up** (replace the x's with your numbers):
-
-> Controlling for stigma before the program, condition affected stigma after it, *F*(1, xxx) = xx.xx, *p* < .001, η²~p~ = .xx; adjusted means were x.xx (CRMHL) and x.xx (control).
 :::
 
+::: {.qstep}
+### Step 1 · Name your variables
+
+- `stigma_post`: the outcome, stigma after the program (1 to 5).
+- `condition`: the groups (control or CRMHL).
+- `stigma_pre`: the covariate, stigma **before** the program (1 to 5).
+
+:::
+
+::: {.qstep}
+### Step 2 · Look at the data before fitting anything
+
+
+
+```{.r}
+ad14 <- na.omit(survey[, c("stigma_post", "stigma_pre", "condition")])
+nrow(ad14)
+```
+
+
+
+```{.output}
+[1] 564
+```
+
+
+
+```{.r}
+round(tapply(ad14$stigma_post, ad14$condition, mean), 2)
+```
+
+
+
+```{.output}
+control   CRMHL 
+   2.86    2.44 
+```
+
+
+
+```{.r}
+plot(ad14$stigma_pre, ad14$stigma_post, xlab = "Stigma before", ylab = "Stigma after")
+```
+
+
+
+![](figures/ch14-p14_a-1.png)
+
+
+
+**What we see:** 564 students. Before any adjustment, control students average 2.86 afterwards and CRMHL students 2.44.
+
+*Check: was the covariate measured before the program?* Yes, so the program couldn't have changed it. **Passes.**
+
+*Check: does the covariate relate to the outcome in a straight line?* The scatterplot rises in a straight-line pattern (r = .55). **Passes.**
+
+*Check: is the covariate's slope the same in both groups?*
+
+
+
+```{.r}
+car::Anova(lm(stigma_post ~ stigma_pre * condition, data = ad14), type = 3)
+```
+
+
+
+```{.output}
+Anova Table (Type III tests)
+
+Response: stigma_post
+                      Sum Sq  Df  F value  Pr(>F)    
+(Intercept)           25.823   1  77.6911 < 2e-16 ***
+stigma_pre            38.482   1 115.7804 < 2e-16 ***
+condition              1.071   1   3.2210 0.07324 .  
+stigma_pre:condition   0.003   1   0.0105 0.91856    
+Residuals            186.130 560                     
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+```
+
+
+
+**Result:** look only at the `stigma_pre:condition` line: p = .92, not significant. The slopes are the same in both groups, so one adjustment fits everyone. **Passes.** (Ignore the other lines in this table; this model exists only for this check.)
+:::
+
+::: {.qstep}
+### Step 3 · Fit the model
+
+
+
+```{.r}
+anc14 <- lm(stigma_post ~ stigma_pre + condition, data = ad14)
+```
+
+
+:::
+
+::: {.qstep}
+### Step 4 · Check the fitted model
+
+
+
+```{.r}
+par(mfrow = c(1, 2), mar = c(4, 4, 2.5, 1))
+plot(anc14, which = 1:2)
+```
+
+
+
+![](figures/ch14-p14_d-1.png)
+
+
+
+```{.r}
+par(mfrow = c(1, 1))
+car::leveneTest(residuals(anc14) ~ ad14$condition)
+```
+
+
+
+```{.output}
+Levene's Test for Homogeneity of Variance (center = median)
+       Df F value Pr(>F)
+group   1  0.5957 0.4406
+      562               
+```
+
+
+
+**Results:** the residuals-vs-fitted line is flat (the diagonal stripes just come from stigma being averaged in quarter-points), the Q-Q points follow the line, and Levene's test on the residuals gives p = .44, so the spread is similar in both groups. All **pass**.
+:::
+
+::: {.qstep}
+### Step 5 · Read the results
+
+
+
+```{.r}
+car::Anova(anc14, type = 3)
+```
+
+
+
+```{.output}
+Anova Table (Type III tests)
+
+Response: stigma_post
+             Sum Sq  Df F value    Pr(>F)    
+(Intercept)  54.216   1 163.404 < 2.2e-16 ***
+stigma_pre   83.385   1 251.321 < 2.2e-16 ***
+condition    19.993   1  60.257 3.967e-14 ***
+Residuals   186.133 561                      
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+```
+
+
+
+```{.r}
+emmeans::emmeans(anc14, ~ condition)
+```
+
+
+
+```{.output}
+ condition emmean     SE  df lower.CL upper.CL
+ control     2.84 0.0344 561     2.77     2.91
+ CRMHL       2.46 0.0343 561     2.40     2.53
+
+Confidence level used: 0.95 
+```
+
+
+
+**What it says:** the `condition` line gives F(1, 561) = 60.26, p < .001, so we **reject H₀**. The adjusted means, each group's average if everyone had started with the same stigma, are 2.84 for control and 2.46 for CRMHL. CRMHL students ended about 0.38 points lower.
+:::
+
+::: {.qstep}
+### Step 6 · How big, and what next?
+
+
+
+```{.r}
+effectsize::eta_squared(car::Anova(anc14, type = 3), partial = TRUE)
+```
+
+
+
+```{.output}
+# Effect Size for ANOVA (Type III)
+
+Parameter  | Eta2 (partial) |       95% CI
+------------------------------------------
+stigma_pre |           0.31 | [0.26, 1.00]
+condition  |           0.10 | [0.06, 1.00]
+
+- One-sided CIs: upper bound fixed at [1.00].
+```
+
+
+
+Partial η² = .10 for condition: a **medium** effect. With only two groups, no post hoc tests are needed. With three or more, you'd compare the adjusted means with `pairs(emmeans(...))` (Page 4).
+:::
+
+::: {.qstep}
+### Step 7 · Answer the question in plain words
+
+**Plain answer:** Yes. Comparing students who started with the same stigma, CRMHL students ended the program with noticeably lower stigma than control students.
+
+**Write-up (APA style):**
+
+> Controlling for stigma before the program, condition had a significant effect on stigma afterwards, *F*(1, 561) = 60.26, *p* < .001, partial η² = .10. Adjusted means were lower for CRMHL students (*M* = 2.46) than for control students (*M* = 2.84). The covariate's slope did not differ between conditions, *F*(1, 560) = 0.01, *p* = .92.
+:::
+
+::: {.qstep}
+### If a check fails in your own data
+
+Our data passed most checks, but yours might not. Here's what to do for each one:
+
+- *The covariate was measured before the groups were treated:* A covariate the program could change may remove part of the real effect; drop it or rethink the analysis.
+- *The covariate relates to the outcome in a straight line:* A curve? Add a squared term or transform the covariate.
+- *The covariate's slope is the same in every group:* The slopes differ, so one adjustment doesn't fit all groups. Report the interaction instead (the program's effect depends on the starting score).
+- *Residuals roughly normal, with similar spread across groups:* Use robust standard errors (as for regression), or a rank-based alternative.
+- *Each student counted once (independence):* Schools: multilevel model (Chapter 27).
+
+:::
 ::::
 
 ::: {.qwrong}

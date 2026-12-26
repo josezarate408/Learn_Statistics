@@ -46,6 +46,8 @@ We use `survey`, our school mental-health survey (the file `school_survey.csv`):
 :::
 
 ::: {.qroad}
+**This chapter's questions:** (1) Is a student's home language related to whether they sought help?
+
 **The steps in this chapter.** You'll meet the chi-square test of independence and chi-square goodness-of-fit test. Every one of them is done in the same order:
 
 1. **Name your variables:** which is the outcome, and is it a number or a category? *(Page 1)*
@@ -54,7 +56,7 @@ We use `survey`, our school mental-health survey (the file `school_survey.csv`):
 4. **Read the results:** the test value, p-value and confidence interval, then the effect size. *(Pages 5, 6)*
 5. **Write it up.** *(Page 8)*
 
-Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how a test works rather than a step you do. The last page puts all the steps together in this order, with the R code for each test.
+Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how a test works rather than a step you do. The last page answers these questions with our real data, following the steps one by one, with the R code and output for each test.
 :::
 
 ## Page 1: Idea · Saw versus expected
@@ -494,134 +496,111 @@ Next: when χ² (chi-square) works, and what to use when it doesn't.
 :::
 
 ::: {.qnext}
-Next: step by step: checks, test, next steps.
+Next: your project: a real question, start to finish.
 :::
 ::::
 
 <details class="check"><summary>A 2 × 2 table has an expected count of 3 in one cell. Which test should you use?</summary><div>Fisher's exact test.</div></details>
 
-## Page 8: All the steps together, with code
+## Page 8: Your project: a real question, start to finish
 
 :::: {.qpage}
 ::: {.qstep}
-Here's the whole routine for each test in this chapter, in the order you'd do it with your own data. Some checks look at the **raw data**, so you do them before anything else. Others look at the **fitted model** (for example, its residuals: the gaps between what it predicts and what really happened), so you have to fit the model first and check it **before you read any results**.
+Now it's your turn to see the whole thing done for real. Below, we answer one question about our survey from start to finish, in the same order as the steps at the top of this chapter. Every number comes from the real data, so if you run the code yourself you'll get the same results. Each step says what we did, what we saw, and what we decided.
 :::
 
 ::: {.qstep}
-### Chi-square test of independence
+### Before the steps: the question
 
-**When to use it.** Two **categorical** variables, and you want to know whether they're related.
+**Our question:** Is a student's home language related to whether they sought help?
 
-**Step 1. Name your variables.**
+**Why chi-square?** Both variables are **categories** (five languages; yes or no), and we have **counts**. A two-group comparison of percentages (Chapter 12) can't handle five groups, but the chi-square test of independence can. Our hypotheses:
 
-- `condition`: first category (control or CRMHL)
-- `sought_help`: second category (no or yes)
+- **H₀:** home language and help-seeking are unrelated in the population.
+- **H₁:** they're related.
+- **α = .05.**
 
-**Step 2. Look at the data before fitting anything.**
-
-*Check 1.* **Both variables are categories, and you have counts** (not percentages).
-
-```{r, eval=FALSE}
-tab <- table(survey$condition, survey$sought_help)
-tab
-```
-
-**Passes if:** A table of whole-number counts.
-
-**If it fails:** A numeric outcome needs a t-test or ANOVA.
-
-*Check 2.* **Each student appears in exactly one cell** (independence).
-
-How to check: Check the design.
-
-**Passes if:** Every student is counted once.
-
-**If it fails:** The same students measured twice? Use McNemar's test: `mcnemar.test()`.
-
-*Check 3.* **Expected counts large enough**: every expected count at least 5.
-
-```{r, eval=FALSE}
-chisq.test(tab)$expected
-```
-
-**Passes if:** All expected counts are 5 or more.
-
-**If it fails:** For a 2 × 2 table use Fisher's exact test (`fisher.test(tab)`); for bigger tables, combine small categories.
-
-**Step 3. Run the test and read the results.**
-
-```{r, eval=FALSE}
-chisq.test(tab, correct = FALSE)
-```
-
-**Step 4. What to do next.**
-
-- Read **χ²**, **df** and the **p-value**.
-- Add an effect size: `effectsize::cramers_v(tab)`.
-- Bigger than 2 × 2? Look at the standardized residuals, `chisq.test(tab)$stdres`, to see which cells drive the result (values beyond ±2).
-
-**Step 5. Write it up** (replace the x's with your numbers):
-
-> Condition and help-seeking were related, χ²(1, *N* = xxx) = xx.xx, *p* < .001, Cramér's *V* = .xx.
 :::
 
 ::: {.qstep}
-### Chi-square goodness-of-fit test
+### Step 1 · Name your variables
 
-**When to use it.** One **categorical** variable, and you want to know whether its counts match a set of expected shares.
+- `home_language`: a category with five answers (English, Spanish, Tagalog, Vietnamese, Other).
+- `sought_help`: a category with two answers (0 = no, 1 = yes).
 
-**Step 1. Name your variables.**
-
-- `home_language`: one category with several answers
-- **expected shares**: the shares you compare with (for example, district figures)
-
-**Step 2. Look at the data before fitting anything.**
-
-*Check 1.* **One categorical variable with counts.**
-
-```{r, eval=FALSE}
-table(survey$home_language)
-```
-
-**Passes if:** A count for each answer.
-
-**If it fails:** A numeric variable needs a one-sample t-test.
-
-*Check 2.* **Expected counts at least 5** in every category.
-
-```{r, eval=FALSE}
-n <- sum(!is.na(survey$home_language)); n * p_expected
-```
-
-**Passes if:** All 5 or more.
-
-**If it fails:** Combine small categories, or use an exact test.
-
-*Check 3.* **Each student counted once.**
-
-How to check: Check the design.
-
-**Passes if:** Yes.
-
-**If it fails:** Repeated answers per person break the test.
-
-**Step 3. Run the test and read the results.**
-
-```{r, eval=FALSE}
-p_expected <- c(0.40, 0.08, 0.35, 0.07, 0.10)   # your expected shares, in the table's order; must add to 1
-chisq.test(table(survey$home_language), p = p_expected)
-```
-
-**Step 4. What to do next.**
-
-- Read **χ²**, **df** and the **p-value**.
-- Look at `chisq.test(...)$stdres` to see which categories differ most from expected.
-
-**Step 5. Write it up** (replace the x's with your numbers):
-
-> The language mix differed from the district figures, χ²(df, *N* = xxx) = xx.xx, *p* = .xxx.
 :::
 
+::: {.qstep}
+### Step 2 · Look at the data before testing
+
+```{r p20_a, warning=FALSE, message=FALSE}
+tab20 <- table(survey$home_language, survey$sought_help)
+tab20
+round(prop.table(tab20, 1), 3)    # the share in each row
+```
+
+**What we see:** about 35% of English- and Spanish-speaking students sought help, 28% of "Other," 26% of Vietnamese and 19% of Tagalog speakers. The question is whether gaps like these are bigger than luck would produce.
+
+*Check: is each student in exactly one cell?* Yes: one language, one answer. **Passes.**
+
+*Check: are the expected counts at least 5?*
+
+```{r p20_b, warning=FALSE, message=FALSE}
+round(chisq.test(tab20)$expected, 1)
+```
+
+**Result:** the smallest expected count is 19.4, well above 5. **Passes.**
+:::
+
+::: {.qstep}
+### Step 3 · Run the test
+
+```{r p20_c, warning=FALSE, message=FALSE}
+chisq.test(tab20)
+```
+:::
+
+::: {.qstep}
+### Step 4 · Read the results
+
+**What it says:** χ²(4) = 8.52, p = .074. That's above our cutoff of .05, so we **don't reject H₀**: the gaps between languages could reasonably be luck.
+
+```{r p20_d, warning=FALSE, message=FALSE}
+effectsize::cramers_v(tab20)
+round(chisq.test(tab20)$stdres, 2)
+```
+
+Cramér's V = .09, a **small** relationship at most. The standardized residuals show Tagalog speakers sought help less than expected (2.30 beyond ±2). But here's an important lesson: **when the overall test isn't significant, don't go hunting through the cells for something that is.** With five languages, one cell crossing ±2 by luck isn't surprising. The honest summary is "no clear relationship," with a note that Tagalog-speaking students might be worth studying with a bigger sample.
+:::
+
+::: {.qstep}
+### Step 5 · Answer the question in plain words
+
+**Plain answer:** No clear relationship. The share who sought help varied a little by home language, but not more than luck could explain.
+
+**Write-up (APA style):**
+
+> Home language was not significantly related to help-seeking, χ²(4, *N* = 564) = 8.52, *p* = .074, Cramér's *V* = .09. Rates ranged from 19% (Tagalog) to 35% (English and Spanish).
+:::
+
+::: {.qstep}
+### If a check fails in your own data
+
+Our data passed most checks, but yours might not. Here's what to do for each one:
+
+**Chi-square test of independence**
+
+- *Both variables are categories, and you have counts:* A numeric outcome needs a t-test or ANOVA.
+- *Each student appears in exactly one cell:* The same students measured twice? Use McNemar's test: `mcnemar.test()`.
+- *Expected counts large enough:* For a 2 × 2 table use Fisher's exact test (`fisher.test(tab)`); for bigger tables, combine small categories.
+
+**Chi-square goodness-of-fit test**
+
+- *One categorical variable with counts:* A numeric variable needs a one-sample t-test.
+- *Expected counts at least 5:* Combine small categories, or use an exact test.
+- *Each student counted once:* Repeated answers per person break the test.
+
+:::
 ::::
 
 ::: {.qwrong}

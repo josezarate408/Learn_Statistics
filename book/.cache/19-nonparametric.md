@@ -51,6 +51,8 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 :::
 
 ::: {.qroad}
+**This chapter's question:** Do CRMHL students make more visits to the school counselor than control students?
+
 **The steps in this chapter.** Here's the order you'll work in for non-parametric (rank-based) tests:
 
 1. **Name your variables:** `counselor_visits` (a skewed count); `condition` (two separate groups). *(Page 1)*
@@ -59,7 +61,7 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 4. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Pages 2 to 5)*
 5. **Write it up.** *(Page 6)*
 
-Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page puts all the steps together in this order, with the R code for each.
+Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page answers this chapter's question with our real data, following these steps one by one, with the R code and output for each.
 :::
 
 ## Page 1: Step 1 · When to use a rank-based test
@@ -525,66 +527,108 @@ Stigma fell from before to after, rose slightly from after to later, and stayed 
 - Effect sizes: *r* = z ÷ √N for two conditions; η²~H~ for Kruskal–Wallis; Kendall's *W* for Friedman. Report medians.
 - Our data: no change in visits; clear gains in knowledge and willingness; and a lasting drop in stigma, the same conclusions as the parametric tests.
 
-## Page 6: All the steps together, with code
+## Page 6: Your project: a real question, start to finish
 
 :::: {.qpage}
 ::: {.qstep}
-Here's the whole routine for this test, in the order you'd do it with your own data. Some checks look at the **raw data**, so you do them before anything else. Others look at the **fitted model** (for example, its residuals: the gaps between what it predicts and what really happened), so you have to fit the model first and check it **before you read any results**.
+Now it's your turn to see the whole thing done for real. Below, we answer one question about our survey from start to finish, in the same order as the steps at the top of this chapter. Every number comes from the real data, so if you run the code yourself you'll get the same results. Each step says what we did, what we saw, and what we decided.
 :::
 
 ::: {.qstep}
-### Non-parametric (rank-based) tests
+### Before the steps: the question
 
-**When to use it.** Your data break the normality assumption with a small sample, have extreme outliers, or are ordinal (ranked) rather than truly numeric.
+**Our question:** Do CRMHL students make more visits to the school counselor than control students?
 
-**Step 1. Name your variables.**
+**Why a rank-based test?** Counselor visits are a **count**, and most students made **zero** visits, so the data are very lopsided. Instead of comparing means, the Mann–Whitney test (also called the Wilcoxon rank-sum test) ranks everyone and compares the groups' ranks. Our hypotheses:
 
-- `counselor_visits`: a skewed count (example outcome)
-- `condition`: two separate groups
+- **H₀:** neither group tends to have more visits than the other.
+- **H₁:** one group tends to have more.
+- **α = .05.**
 
-**Step 2. Look at the data before fitting anything.**
+:::
 
-*Check 1.* **Pick the test that matches your design.**
+::: {.qstep}
+### Step 1 · Name your variables
 
+- `counselor_visits`: the outcome (0, 1, 2, …), a skewed count.
+- `condition`: two separate groups (control or CRMHL).
 
+:::
 
-```{.r}
-wilcox.test(y ~ group)               # two separate groups (Mann–Whitney)
-wilcox.test(x, y, paired = TRUE)     # same students twice (signed-rank)
-kruskal.test(y ~ group)              # 3+ separate groups (Kruskal–Wallis)
-friedman.test(scores_matrix)         # same students 3+ times (Friedman)
-```
-
-
-
-**Passes if:** You've matched the design (separate groups vs the same students).
-
-**If it fails:** Mixing up separate and paired designs gives the wrong answer.
-
-*Check 2.* **Similar shape in each group**, if you want to talk about medians.
+::: {.qstep}
+### Step 2 · Look at the data before testing
 
 
 
 ```{.r}
-hist(survey$counselor_visits[survey$condition == "CRMHL"])
-hist(survey$counselor_visits[survey$condition == "control"])
+table(survey$counselor_visits)
 ```
 
 
 
-**Passes if:** The groups have similar shapes; then a significant result means the medians differ.
+```{.output}
 
-**If it fails:** Different shapes: describe the result as one group tending to score higher ("stochastic dominance"), not as different medians.
+  0   1   2   3   4   5   6   7   8   9  10  11  12  13 
+326 105  58  35  30  10   9   7   5   2   5   1   2   2 
+ 15  17  20 
+  1   1   1 
+```
 
-*Check 3.* **Independent observations** (except within paired designs).
 
-How to check: Check the design.
 
-**Passes if:** Yes.
+```{.r}
+psych::skew(survey$counselor_visits)
+```
 
-**If it fails:** Clustered data need a multilevel model.
 
-**Step 3. Run the test and read the results.**
+
+```{.output}
+[1] 3.130206
+```
+
+
+
+```{.r}
+hist(survey$counselor_visits, breaks = 20, main = "", xlab = "Counselor visits")
+```
+
+
+
+![](figures/ch19-p19_a-1.png)
+
+
+
+**What we see:** 326 of 600 students made no visits, and a few made 10 or more. The skew is 3.13, which is **strongly right-skewed**. A t-test compares means, and a few heavy users would drag the means around, so a rank-based test is the better choice. This is the normality check pointing us to a different test.
+
+*Check: matched the test to the design?* Two **separate** groups, so Mann–Whitney (not the paired signed-rank test). **Passes.**
+
+*Check: similar shapes in the two groups?*
+
+
+
+```{.r}
+par(mfrow = c(1, 2))
+hist(survey$counselor_visits[survey$condition == "control"], breaks = 20, main = "Control", xlab = "Visits")
+hist(survey$counselor_visits[survey$condition == "CRMHL"], breaks = 20, main = "CRMHL", xlab = "Visits")
+```
+
+
+
+![](figures/ch19-p19_b-1.png)
+
+
+
+```{.r}
+par(mfrow = c(1, 1))
+```
+
+
+
+**Result:** both groups have the same lopsided shape. **Passes**, so a significant result would mean one group's typical value is higher.
+:::
+
+::: {.qstep}
+### Step 3 · Run the test and read the results
 
 
 
@@ -594,18 +638,75 @@ wilcox.test(counselor_visits ~ condition, data = survey, exact = FALSE)
 
 
 
-**Step 4. What to do next.**
+```{.output}
 
-- Read **W** (or **V**, **H** or χ² for the other tests) and the **p-value**.
-- Report **medians** (and IQRs) rather than means.
-- Add an effect size: `effectsize::rank_biserial(counselor_visits ~ condition, data = survey)`.
-- Significant Kruskal–Wallis? Follow up with pairwise tests: `pairwise.wilcox.test(y, group, p.adjust.method = "holm")`.
+	Wilcoxon rank sum test with continuity correction
 
-**Step 5. Write it up** (replace the x's with your numbers):
+data:  counselor_visits by condition
+W = 43970, p-value = 0.595
+alternative hypothesis: true location shift is not equal to 0
+```
 
-> CRMHL students made more counselor visits (*Mdn* = x) than control students (*Mdn* = x), *W* = xxxxx, *p* = .xxx, *r*~rb~ = .xx.
+
+
+```{.r}
+tapply(survey$counselor_visits, survey$condition, median)
+```
+
+
+
+```{.output}
+control   CRMHL 
+      0       0 
+```
+
+
+
+**What it says:** W = 43,970, p = .60. That's well above .05, so we **don't reject H₀**. The medians are 0 in both groups (half of each group never visited).
 :::
 
+::: {.qstep}
+### Step 4 · How big, and what next?
+
+
+
+```{.r}
+effectsize::rank_biserial(counselor_visits ~ condition, data = survey)
+```
+
+
+
+```{.output}
+r (rank biserial) |        95% CI
+---------------------------------
+-0.02             | [-0.11, 0.07]
+```
+
+
+
+The rank-biserial correlation is −.02, practically **zero**. A non-significant result like this is still a result worth reporting: the program changed attitudes (earlier chapters) without changing how often students visited the counselor, at least in this school year.
+:::
+
+::: {.qstep}
+### Step 5 · Answer the question in plain words
+
+**Plain answer:** No. CRMHL and control students visited the counselor about equally often; most students in both groups didn't visit at all.
+
+**Write-up (APA style):**
+
+> Counselor visits did not differ between CRMHL and control students (both *Mdn* = 0), Mann–Whitney *W* = 43,970, *p* = .60, rank-biserial *r* = −.02.
+:::
+
+::: {.qstep}
+### If a check fails in your own data
+
+Our data passed most checks, but yours might not. Here's what to do for each one:
+
+- *Pick the test that matches your design:* Mixing up separate and paired designs gives the wrong answer.
+- *Similar shape in each group:* Different shapes: describe the result as one group tending to score higher ("stochastic dominance"), not as different medians.
+- *Independent observations:* Clustered data need a multilevel model.
+
+:::
 ::::
 
 ::: {.qwrong}

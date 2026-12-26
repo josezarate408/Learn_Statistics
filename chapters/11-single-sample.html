@@ -36,6 +36,7 @@
 <p><strong>Sample, not population.</strong> These 600 students are a <strong>sample</strong>: the students we actually measured. The <strong>population</strong> is everyone we care about: all middle-school students like them. We can’t survey them all, so every <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> and <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span> in this chapter uses the sample to make an educated guess about the <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>.</p>
 </div>
 <div class="qroad">
+<p><strong>This chapter’s questions:</strong> (1) On school nights, do our students sleep the 9 hours that sleep guidelines recommend for this age (9 to 12 hours)? (2) Suppose a national report says 25% of middle-school students have sought help for their mental health. Is the share in our district different? (Here, 25% is just the comparison value we chose to test against.)</p>
 <p><strong>The steps in this chapter.</strong> You’ll meet the one-sample t-test and one-proportion z-test. Every one of them is done in the same order:</p>
 <ol type="1">
 <li><strong>Name your variables:</strong> which is the <span class="gl" tabindex="0" role="button" data-t="Outcome" data-d="The variable you are trying to predict or explain (also called the dependent variable).">outcome</span>, and is it a number or a category? <em>(Page 1)</em></li>
@@ -44,7 +45,7 @@
 <li><strong>Read the results:</strong> the test value, p-value and confidence interval, then the <span class="gl" tabindex="0" role="button" data-t="Effect size" data-d="How big a difference or relationship is, in a form you can compare across studies (like Cohen&#x27;s d).">effect size</span>. <em>(Pages 5, 6)</em></li>
 <li><strong>Write it up.</strong> <em>(Page 9)</em></li>
 </ol>
-<p>Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged <em>Idea</em> explain how a test works rather than a step you do. The last page puts all the steps together in this order, with the R code for each test.</p>
+<p>Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged <em>Idea</em> explain how a test works rather than a step you do. The last page answers these questions with our real data, following the steps one by one, with the R code and output for each test.</p>
 </div>
 <h2 id="page-1-step-1-which-test-fits-your-variables"><span class="secno">11.1</span> Step 1 · Which test fits your variables?<a class="hlink" href="#page-1-step-1-which-test-fits-your-variables" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
@@ -718,84 +719,118 @@ Because the test asks how surprising your sample would be if the claim were true
 <li>The <strong>t distribution</strong> gives intervals the extra width they need when the SD is estimated; intervals narrow with more data, less spread or lower confidence.</li>
 <li>Plan sample size before collecting data: about 1,000 people pin a percentage to ±3 points.</li>
 </ul>
-<h2 id="page-9-all-the-steps-together-with-code"><span class="secno">11.10</span> All the steps together, with code<a class="hlink" href="#page-9-all-the-steps-together-with-code" aria-label="Link to this section">#</a></h2>
+<h2 id="page-9-your-project-a-real-question-start-to-finish"><span class="secno">11.10</span> Your project: a real question, start to finish<a class="hlink" href="#page-9-your-project-a-real-question-start-to-finish" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p>Here’s the whole routine for each test in this chapter, in the order you’d do it with your own data. Some checks look at the <strong>raw data</strong>, so you do them before anything else. Others look at the <strong>fitted model</strong> (for example, its <span class="gl" tabindex="0" role="button" data-t="Residual" data-d="A prediction error: a person&#x27;s actual score minus the score the model predicted.">residuals</span>: the gaps between what it predicts and what really happened), so you have to fit the model first and check it <strong>before you read any results</strong>.</p>
+<p>Now it’s your turn to see the whole thing done for real. Below, we answer one question about our survey from start to finish, in the same order as the steps at the top of this chapter. Every number comes from the real data, so if you run the code yourself you’ll get the same results. Each step says what we did, what we saw, and what we decided.</p>
 </div>
-<section id="one-sample-t-test" class="qstep">
-<h3 id="one-sample-t-test"><span class="secno">11.10.1</span> One-sample t-test<a class="hlink" href="#one-sample-t-test" aria-label="Link to this section">#</a></h3>
-<p><strong>When to use it.</strong> One group, one <strong>numeric</strong> variable, and a <strong>fixed number</strong> to compare its average with (a benchmark).</p>
-<p><strong>Step 1. Name your variables.</strong></p>
+<div class="qstep">
+<p>This chapter has two tests, so there are two short projects, each following the same five steps.</p>
+</div>
+<section id="project-a-do-our-students-get-9-hours-of-sleep" class="qstep">
+<h3 id="project-a-do-our-students-get-9-hours-of-sleep"><span class="secno">11.10.1</span> Project A: Do our students get 9 hours of sleep?<a class="hlink" href="#project-a-do-our-students-get-9-hours-of-sleep" aria-label="Link to this section">#</a></h3>
+<p><strong>Our question:</strong> On school nights, do our students sleep the 9 hours that sleep guidelines recommend for this age (9 to 12 hours)?</p>
+<p><strong>Why a one-sample t-test?</strong> One group, one <strong>number</strong> (hours of sleep), and a <strong>fixed number</strong> to compare with (9). Our <span class="gl" tabindex="0" role="button" data-t="Hypothesis" data-d="A specific, testable claim, like &#x27;the program lowers stigma&#x27;.">hypotheses</span>:</p>
 <ul>
-<li><code>sleep_hrs</code>: numeric variable (hours)</li>
-<li><strong>9</strong>: the benchmark (recommended hours)</li>
+<li><strong>H₀:</strong> the population’s average sleep is 9 hours (μ, “mu”, = 9).</li>
+<li><strong>H₁:</strong> it isn’t 9 hours (μ ≠ 9).</li>
+<li><strong>α = .05.</strong></li>
 </ul>
-<p><strong>Step 2. Look at the data before fitting anything.</strong></p>
-<p><em>Check 1.</em> <strong>The variable is numeric</strong> (<code>sleep_hrs</code>).</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(survey<span class="sc">$</span>sleep_hrs)</span></code></pre></div>
-<p><strong>Passes if:</strong> <code>num</code>.</p>
-<p><strong>If it fails:</strong> A yes/no variable needs the one-proportion test (next workflow).</p>
-<p><em>Check 2.</em> <strong>Roughly normal, or a large sample</strong> (<code>sleep_hrs</code>).</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(survey<span class="sc">$</span>sleep_hrs)</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">qqnorm</span>(survey<span class="sc">$</span>sleep_hrs); <span class="fu">qqline</span>(survey<span class="sc">$</span>sleep_hrs)</span></code></pre></div>
-<p><strong>Passes if:</strong> A rough hill shape and points near the line. With 30+ students, mild <span class="gl" tabindex="0" role="button" data-t="Skew" data-d="Lopsidedness: a long tail of values stretching out on one side.">skew</span> is fine (the <span class="gl" tabindex="0" role="button" data-t="Central limit theorem" data-d="The fact that sample means form a bell shape when samples are big enough, even if the raw data aren&#x27;t bell-shaped.">central limit theorem</span>, Chapter 9).</p>
-<p><strong>If it fails:</strong> Small sample and strongly skewed? Use the <span class="gl" tabindex="0" role="button" data-t="Wilcoxon test" data-d="A rank-based test that replaces the t-test (rank-sum for two groups, signed-rank for paired scores).">Wilcoxon</span> signed-rank test: <code>wilcox.test(survey$sleep_hrs, mu = 9)</code> (Chapter 20).</p>
-<p><em>Check 3.</em> <strong>No extreme outliers.</strong></p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">boxplot</span>(survey<span class="sc">$</span>sleep_hrs)</span></code></pre></div>
-<p><strong>Passes if:</strong> No wild values (like 24 hours).</p>
-<p><strong>If it fails:</strong> Check for typos first (Chapter 0.4).</p>
-<p><em>Check 4.</em> <strong>Independent students.</strong></p>
-<p>How to check: Check the design.</p>
-<p><strong>Passes if:</strong> Each student measured once.</p>
-<p><strong>If it fails:</strong> Clustered data need a <span class="gl" tabindex="0" role="button" data-t="Multilevel model" data-d="A model for grouped data (students in schools) that knows schoolmates are a bit alike.">multilevel</span> model (Chapter 27).</p>
-<p><strong>Step 3. Run the test and read the results.</strong></p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(survey<span class="sc">$</span>sleep_hrs, <span class="at">mu =</span> <span class="dv">9</span>)</span></code></pre></div>
-<p><strong>Step 4. What to do next.</strong></p>
-<ul>
-<li>Read the <strong>mean</strong>, the <strong>t-test value</strong>, <strong>df</strong> and the <strong>p-value</strong>.</li>
-<li>Read the <strong>95% confidence interval</strong>: does it include the benchmark (9)?</li>
-<li>Add an effect size: <code>effectsize::cohens_d(survey$sleep_hrs, mu = 9)</code>.</li>
-</ul>
-<p><strong>Step 5. Write it up</strong> (replace the x’s with your numbers):</p>
+<p><strong>Step 1 · Name your variables.</strong> <code>sleep_hrs</code>, a number (hours). The benchmark is 9.</p>
+<p><strong>Step 2 · Look at the data before testing.</strong></p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(survey<span class="sc">$</span>sleep_hrs)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+  4.500   7.100   7.900   7.914   8.800  12.000 </code></pre>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(survey<span class="sc">$</span>sleep_hrs, <span class="at">main =</span> <span class="st">&quot;&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;Hours of sleep&quot;</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">qqnorm</span>(survey<span class="sc">$</span>sleep_hrs, <span class="at">main =</span> <span class="st">&quot;&quot;</span>); <span class="fu">qqline</span>(survey<span class="sc">$</span>sleep_hrs)</span></code></pre></div>
+<p><img loading="lazy" src="../figures/ch11-p11_a-1.png" /></p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span></code></pre></div>
+<p><strong>What we see:</strong> all 600 students answered. Sleep runs from 4.5 to 12 hours, with no impossible values like 24. The <span class="gl" tabindex="0" role="button" data-t="Histogram" data-d="A bar graph showing how many values fall in each range.">histogram</span> is hill-shaped and the Q-Q points sit close to the line, so the data are roughly normal (and with 600 students, mild <span class="gl" tabindex="0" role="button" data-t="Skew" data-d="Lopsidedness: a long tail of values stretching out on one side.">skew</span> wouldn’t matter anyway). Each student is counted once. All checks <strong>pass</strong>.</p>
+<p><strong>Step 3 · Run the test.</strong></p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(survey<span class="sc">$</span>sleep_hrs, <span class="at">mu =</span> <span class="dv">9</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+    One Sample t-test
+
+data:  survey$sleep_hrs
+t = -22.447, df = 599, p-value &lt; 2.2e-16
+alternative hypothesis: true mean is not equal to 9
+95 percent confidence interval:
+ 7.818802 8.008865
+sample estimates:
+mean of x 
+ 7.913833 </code></pre>
+<p><strong>Step 4 · Read the results.</strong> The average is 7.91 hours (SD = 1.19). The t-test value is −22.45 with 599 degrees of freedom, and p &lt; .001. The 95% confidence interval for the average, 7.82 to 8.01 hours, is nowhere near 9. We <strong>reject H₀</strong>.</p>
+<p>How big is the gap?</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>effectsize<span class="sc">::</span><span class="fu">cohens_d</span>(survey<span class="sc">$</span>sleep_hrs, <span class="at">mu =</span> <span class="dv">9</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>Cohen&#39;s d |         95% CI
+--------------------------
+-0.92     | [-1.01, -0.82]
+
+- Deviation from a difference of 9.</code></pre>
+<p>d = −0.92, a <strong>large</strong> effect: students sleep almost a full standard deviation less than recommended.</p>
+<p><strong>Step 5 · Answer the question in plain words.</strong> No. On average, our students sleep about 7.9 hours on school nights, about an hour short of the recommended 9.</p>
 <blockquote>
-<p>Students slept less than the recommended 9 hours (<em>M</em> = x.xx, <em>SD</em> = x.xx), <em>t</em>(df) = −x.xx, <em>p</em> &lt; .001, 95% CI [x.xx, x.xx].</p>
+<p>Students slept less than the recommended 9 hours (<em>M</em> = 7.91, <em>SD</em> = 1.19), <em>t</em>(599) = −22.45, <em>p</em> &lt; .001, 95% CI [7.82, 8.01], <em>d</em> = −0.92.</p>
 </blockquote>
 </section>
-<section id="one-proportion-z-test" class="qstep">
-<h3 id="one-proportion-z-test"><span class="secno">11.10.2</span> One-proportion z-test<a class="hlink" href="#one-proportion-z-test" aria-label="Link to this section">#</a></h3>
-<p><strong>When to use it.</strong> One group, one <strong>yes/no</strong> variable, and a <strong>benchmark percentage</strong> to compare with.</p>
-<p><strong>Step 1. Name your variables.</strong></p>
+<section id="project-b-is-the-share-who-sought-help-different-from-25" class="qstep">
+<h3 id="project-b-is-the-share-who-sought-help-different-from-25"><span class="secno">11.10.2</span> Project B: Is the share who sought help different from 25%?<a class="hlink" href="#project-b-is-the-share-who-sought-help-different-from-25" aria-label="Link to this section">#</a></h3>
+<p><strong>Our question:</strong> Suppose a national report says 25% of middle-school students have sought help for their mental health. Is the share in our district different? (Here, 25% is just the comparison value we chose to test against.)</p>
+<p><strong>Why a one-proportion z-test?</strong> One group, one <strong>yes/no</strong> variable, and a <strong>benchmark percentage</strong>. Our hypotheses:</p>
 <ul>
-<li><code>sought_help</code>: yes/no variable (0 = no, 1 = yes)</li>
-<li><strong>0.25</strong>: the benchmark share (25%)</li>
+<li><strong>H₀:</strong> the population share is 25% (<em>p</em> = .25).</li>
+<li><strong>H₁:</strong> it isn’t.</li>
+<li><strong>α = .05.</strong></li>
 </ul>
-<p><strong>Step 2. Look at the data before fitting anything.</strong></p>
-<p><em>Check 1.</em> <strong>The variable is yes/no</strong> (<code>sought_help</code>).</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>sought_help)</span></code></pre></div>
-<p><strong>Passes if:</strong> Two values only.</p>
-<p><strong>If it fails:</strong> A numeric variable needs the one-sample t-test.</p>
-<p><em>Check 2.</em> <strong>Enough yeses and nos expected</strong>: <em>n</em> × <em>p</em><sub>0</sub> and <em>n</em> × (1 − <em>p</em><sub>0</sub>) both at least 10.</p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(survey<span class="sc">$</span>sought_help))</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(n <span class="sc">*</span> <span class="fl">0.25</span>, n <span class="sc">*</span> <span class="fl">0.75</span>)</span></code></pre></div>
-<p><strong>Passes if:</strong> Both numbers are 10 or more.</p>
-<p><strong>If it fails:</strong> Use the exact binomial test: <code>binom.test(x, n, p = 0.25)</code>.</p>
-<p><em>Check 3.</em> <strong>Independent students.</strong></p>
-<p>How to check: Check the design.</p>
-<p><strong>Passes if:</strong> Each student counted once.</p>
-<p><strong>If it fails:</strong> Clustered data need a multilevel logistic model.</p>
-<p><strong>Step 3. Run the test and read the results.</strong></p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">sum</span>(survey<span class="sc">$</span>sought_help <span class="sc">==</span> <span class="dv">1</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>); n <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(survey<span class="sc">$</span>sought_help))</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.test</span>(x, n, <span class="at">p =</span> <span class="fl">0.25</span>, <span class="at">correct =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
-<p><strong>Step 4. What to do next.</strong></p>
-<ul>
-<li>Read the <strong>sample percentage</strong>, the <strong>p-value</strong> and the <strong>95% confidence interval</strong> for the percentage.</li>
-<li>Does the interval include the benchmark (25%)?</li>
-</ul>
-<p><strong>Step 5. Write it up</strong> (replace the x’s with your numbers):</p>
+<p><strong>Step 1 · Name your variables.</strong> <code>sought_help</code>, yes/no (0 = no, 1 = yes). The benchmark is 0.25.</p>
+<p><strong>Step 2 · Look at the data before testing.</strong></p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>sought_help, <span class="at">useNA =</span> <span class="st">&quot;ifany&quot;</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+   0    1 &lt;NA&gt; 
+ 385  179   36 </code></pre>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(survey<span class="sc">$</span>sought_help))</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">expected_yes =</span> n <span class="sc">*</span> <span class="fl">0.25</span>, <span class="at">expected_no =</span> n <span class="sc">*</span> <span class="fl">0.75</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>expected_yes  expected_no 
+         141          423 </code></pre>
+<p><strong>What we see:</strong> 179 students said yes and 385 said no; 36 didn’t answer. If the benchmark were true, we’d expect about 141 yeses and 423 nos. Both are well above 10, so the test’s condition <strong>passes</strong>. Each student is counted once.</p>
+<p><strong>Step 3 · Run the test.</strong></p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">sum</span>(survey<span class="sc">$</span>sought_help <span class="sc">==</span> <span class="dv">1</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.test</span>(x, n, <span class="at">p =</span> <span class="fl">0.25</span>, <span class="at">correct =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+    1-sample proportions test without continuity
+    correction
+
+data:  x out of n, null probability 0.25
+X-squared = 13.655, df = 1, p-value = 0.0002197
+alternative hypothesis: true p is not equal to 0.25
+95 percent confidence interval:
+ 0.2803079 0.3569148
+sample estimates:
+        p 
+0.3173759 </code></pre>
+<p><strong>Step 4 · Read the results.</strong> 31.7% of our students had sought help. The test gives χ²(1) = 13.65 (that’s the z-test value squared), p &lt; .001. The 95% confidence interval for the share runs from 28.0% to 35.7%, which doesn’t include 25%. We <strong>reject H₀</strong>.</p>
+<p><strong>Step 5 · Answer the question in plain words.</strong> Yes. About 32% of our students had sought help, noticeably more than the 25% benchmark.</p>
 <blockquote>
-<p>xx% of students had sought help, higher than the 25% benchmark, χ²(1) = xx.xx, <em>p</em> &lt; .001, 95% CI [xx%, xx%].</p>
+<p>31.7% of students (179 of 564) had sought help, more than the 25% benchmark, χ²(1) = 13.65, <em>p</em> &lt; .001, 95% CI [28.0%, 35.7%].</p>
 </blockquote>
+</section>
+<section id="if-a-check-fails-in-your-own-data" class="qstep">
+<h3 id="if-a-check-fails-in-your-own-data"><span class="secno">11.10.3</span> If a check fails in your own data<a class="hlink" href="#if-a-check-fails-in-your-own-data" aria-label="Link to this section">#</a></h3>
+<p>Our data passed most checks, but yours might not. Here’s what to do for each one:</p>
+<p><strong>One-sample t-test</strong></p>
+<ul>
+<li><em>The variable is numeric:</em> A yes/no variable needs the one-proportion test (next workflow).</li>
+<li><em>Roughly normal, or a large sample:</em> Small sample and strongly skewed? Use the <span class="gl" tabindex="0" role="button" data-t="Wilcoxon test" data-d="A rank-based test that replaces the t-test (rank-sum for two groups, signed-rank for paired scores).">Wilcoxon</span> signed-rank test: <code>wilcox.test(survey$sleep_hrs, mu = 9)</code> (Chapter 20).</li>
+<li><em>No extreme outliers:</em> Check for typos first (Chapter 0.4).</li>
+<li><em>Each student counted once (<span class="gl" tabindex="0" role="button" data-t="Independence" data-d="Each person&#x27;s score is not influenced by anyone else&#x27;s in the data.">independence</span>):</em> Clustered data need a <span class="gl" tabindex="0" role="button" data-t="Multilevel model" data-d="A model for grouped data (students in schools) that knows schoolmates are a bit alike.">multilevel</span> model (Chapter 27).</li>
+</ul>
+<p><strong>One-proportion z-test</strong></p>
+<ul>
+<li><em>The variable is yes/no:</em> A numeric variable needs the one-sample t-test.</li>
+<li><em>Enough yeses and nos expected:</em> Use the exact binomial test: <code>binom.test(x, n, p = 0.25)</code>.</li>
+<li><em>Each student counted once (independence):</em> Clustered data need a multilevel logistic model.</li>
+</ul>
 </section>
 </div>
 <div class="qwrong">
@@ -807,7 +842,7 @@ Because the test asks how surprising your sample would be if the claim were true
 </div>
 <h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>One-sample t-test</dt><dd>Tests whether a mean differs from a fixed value.</dd></div><div><dt>Paired t-test</dt><dd>Tests whether the average within-person change is zero.</dd></div><div><dt>Independent-samples t-test</dt><dd>Tests whether two separate groups have different means.</dd></div><div><dt>Welch's t-test</dt><dd>The independent-samples t-test without assuming equal variances (R's default).</dd></div><div><dt>Student's t-test</dt><dd>The independent-samples t-test that pools the two variances.</dd></div><div><dt>z-test</dt><dd>Like a t-test but uses a known population SD; rarely appropriate with real data.</dd></div><div><dt>Cohen's d</dt><dd>The difference between means divided by the pooled SD.</dd></div><div><dt>Hedges' g</dt><dd>Cohen's d with a small-sample correction.</dd></div><div><dt>Skewness / kurtosis</dt><dd>Lopsidedness / heaviness of the tails.</dd></div><div><dt>Q-Q plot</dt><dd>A plot that shows how close data are to a normal distribution.</dd></div><div><dt>Shapiro–Wilk test</dt><dd>A test of normality; use with caution.</dd></div><div><dt>Wilcoxon rank-sum (Mann–Whitney)</dt><dd>A rank-based test for two independent groups.</dd></div><div><dt>Wilcoxon signed-rank</dt><dd>A rank-based test for paired data.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>Which t-test for: (a) sleep vs 9 hours, (b) knowledge before vs after in the same students, (c) program vs control schools?</summary><div>(a) one-sample, (b) paired, (c) independent-samples (Welch).</div></details><details class="recall"><summary>Why is a paired test more powerful than treating before and after as separate groups?</summary><div>Each person is compared with themselves, so stable differences between people cancel out.</div></details><details class="recall"><summary>Why prefer Welch's t-test?</summary><div>It doesn't assume equal variances and is accurate whether or not they're equal.</div></details><details class="recall"><summary>Why does a big sample make a normality test less useful?</summary><div>It flags tiny, harmless departures, while the central limit theorem makes them unimportant.</div></details><details class="recall"><summary>What does Cohen's d = 0.5 mean?</summary><div>The group means differ by half a standard deviation.</div></details><details class="recall"><summary>When would you use a Wilcoxon test?</summary><div>Small samples with strong skew or outliers, or ordinal data.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "Means differ by 3 points and the pooled SD is 12. Cohen's d is:", "o": ["0.25", "0.36", "4"], "a": 0, "w": "d = 3 / 12 = 0.25, a small effect."}, {"q": "You measure the same students before and after a program. Which test fits?", "o": ["Two-sample t-test", "Paired t-test", "One-sample t-test against 0 on the raw scores"], "a": 1, "w": "Repeated measures on the same people call for a paired test on each person's difference."}, {"q": "A study of 50,000 students finds p < 0.001 with d = 0.03. The best summary is:", "o": ["A large, important effect", "A reliably detected but tiny effect", "A false positive"], "a": 1, "w": "Huge samples make tiny effects significant. d = 0.03 is about three hundredths of a standard deviation."}, {"q": "A Q-Q plot shows points bending upward at the right end. The data are most likely:", "o": ["Left-skewed", "Right-skewed", "Normal"], "a": 1, "w": "The largest values are larger than a normal would produce: a long right tail."}, {"q": "With n = 3,000, the Shapiro\u2013Wilk test gives p = .002 but the Q-Q plot looks nearly straight. You should:", "o": ["Switch to a nonparametric test", "Treat the data as close enough to normal for a t-test", "Remove values until p > .05"], "a": 1, "w": "Large samples make trivial departures significant, and the CLT protects mean-based tests."}, {"q": "When is a one-sample z-test (rather than t) appropriate?", "o": ["When n is over 30", "When the population SD is known", "When the data are skewed"], "a": 1, "w": "The z-test needs a known \u03c3. With \u03c3 estimated, use t at any sample size."}, {"q": "The Wilcoxon signed-rank test is used for:", "o": ["Two independent groups", "Paired data or one sample", "Three or more groups"], "a": 1, "w": "The signed-rank test works on differences: paired data, or one sample versus a fixed value."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Welch's t-test for intention", "ask": "Did the program raise help-seeking intention?", "task": "<p>Formula interface: <code>outcome ~ group<\/code>.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nres <- t.test(help_intent ~ ___, data = survey)\nres\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nres <- t.test(help_intent ~ condition, data = survey)\nres\n", "check": "\nif (!exists(\"res\") || !grepl(\"condition\", res$data.name)) \"Group by condition.\" else TRUE\n", "hint": "The grouping column is <code>condition<\/code>.", "win": "About 0.6 points higher in CRMHL schools, p < 0.001."}, {"title": "Paired: did literacy grow?", "ask": "Same students, before and after. How much did literacy change?", "task": "<p>Add <code>paired = TRUE<\/code> so R compares each student with themselves.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nres <- t.test(survey$mhl_post, survey$mhl_pre, paired = ___)\nround(c(mean_change = unname(res$estimate), t = unname(res$statistic)), 3)\nround(res$conf.int, 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nres <- t.test(survey$mhl_post, survey$mhl_pre, paired = TRUE)\nround(c(mean_change = unname(res$estimate), t = unname(res$statistic)), 3)\nround(res$conf.int, 3)\n", "check": "\nif (!exists(\"res\") || !grepl(\"Paired\", res$method)) \"Set paired = TRUE.\" else TRUE\n", "hint": "paired needs a logical value.", "win": "An average gain of about 1.4 points, a very large t, because each student serves as their own control."}, {"title": "Cohen's d", "ask": "How big is the intention effect, in plain terms?", "task": "<p>d = (mean difference) / pooled SD. Fill in the pooled SD's denominator: n\u2081 + n\u2082 \u2212 2.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\na <- na.omit(survey$help_intent[survey$condition == \"CRMHL\"])\nb <- na.omit(survey$help_intent[survey$condition == \"control\"])\nsp <- sqrt(((length(a) - 1) * var(a) + (length(b) - 1) * var(b)) / (length(a) + length(b) - ___))\nd <- (mean(a) - mean(b)) / sp\nround(d, 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\na <- na.omit(survey$help_intent[survey$condition == \"CRMHL\"])\nb <- na.omit(survey$help_intent[survey$condition == \"control\"])\nsp <- sqrt(((length(a) - 1) * var(a) + (length(b) - 1) * var(b)) / (length(a) + length(b) - 2))\nd <- (mean(a) - mean(b)) / sp\nround(d, 3)\n", "check": "\nif (!exists(\"d\") || abs(d - 0.471) > 0.001) \"Subtract 2: one degree of freedom per group mean.\" else TRUE\n", "hint": "Two groups, two means estimated: subtract 2.", "win": "d \u2248 0.47: a medium effect, about half a standard deviation."}, {"title": "Wilcoxon rank-sum test", "ask": "Did the program change counselor visits?", "task": "<p><code>wilcox.test(outcome ~ group)<\/code> compares ranks instead of means.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nres <- ___(counselor_visits ~ condition, data = survey)\nres$p.value\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nres <- wilcox.test(counselor_visits ~ condition, data = survey)\nres$p.value\n", "check": "\nif (!exists(\"res\") || !grepl(\"Wilcoxon\", res$method)) \"Use wilcox.test().\" else TRUE\n", "hint": "The function is <code>wilcox.test<\/code>.", "win": "p \u2248 0.60: no evidence the program changed how often students visited."}, {"title": "See ranks in action", "ask": "Why don't outliers matter to ranks?", "task": "<p>Change the last value to something enormous and watch the ranks.<\/p>", "starter": "\nx <- c(0, 0, 1, 2, 3, 20)\nrank(x)\nx[6] <- ___\nrank(x)\n", "solution": "\nx <- c(0, 0, 1, 2, 3, 20)\nrank(x)\nx[6] <- 2000\nrank(x)\n", "check": "\nif (!exists(\"x\") || x[6] <= 20) \"Make the last value much bigger than 20.\" else TRUE\n", "hint": "Try 2000.", "win": "The ranks don't change at all: the biggest value is still just rank 6.", "data": false}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/10-assumptions.html"><span class="chev">‹</span><span><small>previous</small>10. Exploring assumptions</span></a><a class="right-next" href="../chapters/12-two-sample.html"><span><small>next</small>12. Two-sample statistical inference</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-step-1-which-test-fits-your-variables">11.1 Step 1 · Which test fits your variables?</a></li><li><a href="#page-2-idea-why-a-t-test-because-we-only-have-a-sample">11.2 Idea · Why a t-test? Because we only have a sample</a></li><li><a href="#page-3-step-3-one-group-vs-a-fixed-number">11.3 Step 3 · One group vs a fixed number</a></li><li><a href="#page-4-idea-the-one-sample-t-test-by-hand">11.4 Idea · The one-sample t-test by hand</a></li><li><a href="#page-5-step-4-reading-the-interval-the-t-distribution">11.5 Step 4 · Reading the interval: the t distribution</a></li><li><a href="#page-6-step-4-intervals-for-percentages-and-sample-size">11.6 Step 4 · Intervals for percentages, and sample size</a></li><li><a href="#page-7-step-3-one-percentage-vs-a-benchmark">11.7 Step 3 · One percentage vs a benchmark</a></li><li><a href="#page-8-idea-the-one-proportion-z-test-by-hand">11.8 Idea · The one-proportion z-test by hand</a></li><li><a href="#summary">11.9 Summary</a></li><li><a href="#page-9-all-the-steps-together-with-code">11.10 All the steps together, with code</a><ul><li><a href="#one-sample-t-test">11.10.1 One-sample t-test</a></li><li><a href="#one-proportion-z-test">11.10.2 One-proportion z-test</a></li></ul></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-step-1-which-test-fits-your-variables">11.1 Step 1 · Which test fits your variables?</a></li><li><a href="#page-2-idea-why-a-t-test-because-we-only-have-a-sample">11.2 Idea · Why a t-test? Because we only have a sample</a></li><li><a href="#page-3-step-3-one-group-vs-a-fixed-number">11.3 Step 3 · One group vs a fixed number</a></li><li><a href="#page-4-idea-the-one-sample-t-test-by-hand">11.4 Idea · The one-sample t-test by hand</a></li><li><a href="#page-5-step-4-reading-the-interval-the-t-distribution">11.5 Step 4 · Reading the interval: the t distribution</a></li><li><a href="#page-6-step-4-intervals-for-percentages-and-sample-size">11.6 Step 4 · Intervals for percentages, and sample size</a></li><li><a href="#page-7-step-3-one-percentage-vs-a-benchmark">11.7 Step 3 · One percentage vs a benchmark</a></li><li><a href="#page-8-idea-the-one-proportion-z-test-by-hand">11.8 Idea · The one-proportion z-test by hand</a></li><li><a href="#summary">11.9 Summary</a></li><li><a href="#page-9-your-project-a-real-question-start-to-finish">11.10 Your project: a real question, start to finish</a><ul><li><a href="#project-a-do-our-students-get-9-hours-of-sleep">11.10.1 Project A: Do our students get 9 hours of sleep?</a></li><li><a href="#project-b-is-the-share-who-sought-help-different-from-25">11.10.2 Project B: Is the share who sought help different from 25%?</a></li><li><a href="#if-a-check-fails-in-your-own-data">11.10.3 If a check fails in your own data</a></li></ul></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>

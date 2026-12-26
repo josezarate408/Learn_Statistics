@@ -41,6 +41,8 @@ We use the same **600 students** from **20 middle schools** as the rest of the b
 :::
 
 ::: {.qroad}
+**This chapter's question:** Do the 12 attitude questions really measure three separate things (stigma, openness and peer attitudes), as they were designed to?
+
 **The steps in this chapter.** Here's the order you'll work in for exploratory factor analysis:
 
 1. **Name your variables:** `att` (12 items: stig1–stig4, open1–open4, peer1–peer4). *(Page 1)*
@@ -49,7 +51,7 @@ We use the same **600 students** from **20 middle schools** as the rest of the b
 4. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Page 6)*
 5. **Write it up.** *(Page 5)*
 
-Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page puts all the steps together in this order, with the R code for each.
+Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page answers this chapter's question with our real data, following these steps one by one, with the R code and output for each.
 :::
 
 ::: {.qwords}
@@ -498,116 +500,215 @@ Dropping any single item would lower α (only barely for `open4`, the weakest it
 - **Reliability:** Cronbach's α (or ω) per subscale, about .70 or more; **reverse** reverse-worded items first; α rises with items and doesn't prove one dimension.
 - Our questionnaire: three clear factors (stigma, openness, peer support), each with acceptable reliability.
 
-## Page 7: All the steps together, with code
+## Page 7: Your project: a real question, start to finish
 
 :::: {.qpage}
 ::: {.qstep}
-Here's the whole routine for this test, in the order you'd do it with your own data. Some checks look at the **raw data**, so you do them before anything else. Others look at the **fitted model** (for example, its residuals: the gaps between what it predicts and what really happened), so you have to fit the model first and check it **before you read any results**.
+Now it's your turn to see the whole thing done for real. Below, we answer one question about our survey from start to finish, in the same order as the steps at the top of this chapter. Every number comes from the real data, so if you run the code yourself you'll get the same results. Each step says what we did, what we saw, and what we decided.
 :::
 
 ::: {.qstep}
-### Exploratory factor analysis
+### Before the steps: the question
 
-**When to use it.** Many questionnaire **items**, and you want to know how many hidden factors explain the way they move together.
+**Our question:** Do the 12 attitude questions really measure three separate things (stigma, openness and peer attitudes), as they were designed to?
 
-**Step 1. Name your variables.**
-
-- `att`: 12 items: stig1–stig4, open1–open4, peer1–peer4
-
-**Step 2. Look at the data before fitting anything.**
-
-*Check 1.* **Enough students**: at least 5 to 10 per item, and ideally 200+.
-
-
-
-```{.r}
-nrow(att); ncol(att)
-```
-
-
-
-**Passes if:** Here, 600 students for 12 items.
-
-**If it fails:** Small samples give unstable factors; collect more data or use fewer items.
-
-*Check 2.* **Items correlate enough to share factors** (sampling adequacy).
-
-
-
-```{.r}
-psych::KMO(att)
-```
-
-
-
-**Passes if:** Overall KMO (`MSA`) above 0.6, ideally above 0.8.
-
-**If it fails:** Drop items with low individual MSA (below about 0.5).
-
-*Check 3.* **The correlations aren't all zero** (Bartlett's test).
-
-
-
-```{.r}
-psych::cortest.bartlett(cor(att), n = nrow(att))
-```
-
-
-
-**Passes if:** P < .05.
-
-**If it fails:** The items share nothing: factor analysis isn't useful.
-
-*Check 4.* **Reverse-worded items flipped first.**
-
-
-
-```{.r}
-att$open4 <- 6 - att$open4   # on a 1 to 5 scale
-```
-
-
-
-**Passes if:** All items point the same way.
-
-**If it fails:** Unflipped items show negative loadings and lower reliability.
-
-*Check 5.* **How many factors?**
-
-
-
-```{.r}
-psych::fa.parallel(att, fa = "fa")
-```
-
-
-
-**Passes if:** Keep the number parallel analysis suggests, and check the scree plot and whether the factors make sense.
-
-**If it fails:** Try one more and one fewer factor; choose the clearest solution.
-
-**Step 3. Run the test and read the results.**
-
-
-
-```{.r}
-efa <- psych::fa(att, nfactors = 3, rotate = "oblimin", fm = "ml")
-print(efa$loadings, cutoff = 0.3)
-```
-
-
-
-**Step 4. What to do next.**
-
-- Read the **loadings**: which items belong to which factor (loadings above about 0.4).
-- Name each factor from its items.
-- Check each factor's **reliability**: `psych::alpha(att[, c("open1", "open2", "open3", "open4")])`. An alpha above about .70 is acceptable.
-
-**Step 5. Write it up** (replace the x's with your numbers):
-
-> An exploratory factor analysis (maximum likelihood, oblimin rotation) of the 12 items supported three factors (KMO = .xx; Bartlett's χ²(66) = xxx, *p* < .001), explaining xx% of the variance.
+**Why factor analysis?** We have many questionnaire **items**, and we want to know how many hidden factors explain the way they move together. There's no single p-value at the heart of this one; instead, several checks and judgments lead to a decision.
 :::
 
+::: {.qstep}
+### Step 1 · Name your variables
+
+- `stig1`–`stig4`: stigma items. `open1`–`open4`: openness items (`open4` is worded backwards). `peer1`–`peer4`: peer-attitude items. All are 1-to-5 ratings, from `school_attitudes.csv`.
+
+:::
+
+::: {.qstep}
+### Step 2 · Look at the data before running the analysis
+
+
+
+```{.r}
+att22 <- read.csv("school_attitudes.csv")[, -1]
+att22$open4 <- 6 - att22$open4      # flip the backwards item first (1↔5, 2↔4)
+dim(att22)
+```
+
+
+
+```{.output}
+[1] 600  12
+```
+
+
+
+**What we see:** 600 students and 12 items, 50 students per item. **Passes** (5 to 10 per item is the usual minimum).
+
+*Check: do the items correlate enough to share factors?*
+
+
+
+```{.r}
+psych::KMO(att22)$MSA
+```
+
+
+
+```{.output}
+[1] 0.7650662
+```
+
+
+
+```{.r}
+psych::cortest.bartlett(cor(att22), n = nrow(att22))
+```
+
+
+
+```{.output}
+$chisq
+[1] 1242.488
+
+$p.value
+[1] 1.528339e-216
+
+$df
+[1] 66
+```
+
+
+
+**Results:** the KMO is .77 ("middling to good"; above .6 is needed), and every item's own value is at least .73. Bartlett's test, χ²(66) = 1242.5, p < .001, confirms the items aren't unrelated. Both **pass**.
+
+*Check: how many factors?*
+
+
+
+```{.r}
+psych::fa.parallel(att22, fa = "fa")
+```
+
+
+
+![](figures/ch22-p22_c-1.png)
+
+
+
+```{.output}
+Parallel analysis suggests that the number of factors =  3  and the number of components =  NA 
+```
+
+
+
+**Result:** parallel analysis suggests **3** factors, matching the design.
+:::
+
+::: {.qstep}
+### Step 3 · Run the analysis and read the results
+
+
+
+```{.r}
+efa22 <- psych::fa(att22, nfactors = 3, rotate = "oblimin", fm = "ml")
+print(efa22$loadings, cutoff = 0.3)
+```
+
+
+
+```{.output}
+
+Loadings:
+      ML3    ML1    ML2   
+stig1  0.707              
+stig2  0.645              
+stig3  0.620              
+stig4  0.494              
+open1         0.723       
+open2         0.659       
+open3         0.591       
+open4         0.454       
+peer1                0.616
+peer2                0.665
+peer3                0.564
+peer4                0.513
+
+                 ML3   ML1   ML2
+SS loadings    1.552 1.515 1.406
+Proportion Var 0.129 0.126 0.117
+Cumulative Var 0.129 0.256 0.373
+```
+
+
+
+**What it says:** a clean pattern. The four `stig` items load on one factor (.49 to .71), the four `open` items on another (.45 to .72) and the four `peer` items on the third (.51 to .67). No item loads strongly on two factors. Together, the three factors explain 37% of the variance in the items.
+:::
+
+::: {.qstep}
+### Step 4 · Check reliability
+
+
+
+```{.r}
+psych::alpha(att22[, c("stig1", "stig2", "stig3", "stig4")])$total$raw_alpha
+```
+
+
+
+```{.output}
+[1] 0.7115753
+```
+
+
+
+```{.r}
+psych::alpha(att22[, c("open1", "open2", "open3", "open4")])$total$raw_alpha
+```
+
+
+
+```{.output}
+[1] 0.6997633
+```
+
+
+
+```{.r}
+psych::alpha(att22[, c("peer1", "peer2", "peer3", "peer4")])$total$raw_alpha
+```
+
+
+
+```{.output}
+[1] 0.6793056
+```
+
+
+
+**What it says:** Cronbach's α (alpha) is .71 for stigma, .70 for openness and .68 for peer attitudes. The first two are acceptable (about .70 or higher); peer attitudes is just under, so it's worth noting as a limitation. Four-item scales often land around here.
+:::
+
+::: {.qstep}
+### Step 5 · Answer the question in plain words
+
+**Plain answer:** Yes. The 12 questions sort cleanly into the three intended groups, and each group is reasonably reliable, though the peer-attitudes items hang together a little less tightly.
+
+**Write-up (APA style):**
+
+> An exploratory factor analysis (maximum likelihood, oblimin rotation) of the 12 attitude items was appropriate, KMO = .77, Bartlett's χ²(66) = 1242.5, *p* < .001. Parallel analysis supported three factors, which matched the intended stigma, openness and peer-attitude scales (loadings .45–.72) and together explained 37% of the variance. Internal consistency was α = .71, .70 and .68, respectively.
+:::
+
+::: {.qstep}
+### If a check fails in your own data
+
+Our data passed most checks, but yours might not. Here's what to do for each one:
+
+- *Enough students:* Small samples give unstable factors; collect more data or use fewer items.
+- *Items correlate enough to share factors:* Drop items with low individual MSA (below about 0.5).
+- *The correlations aren't all zero:* The items share nothing: factor analysis isn't useful.
+- *Reverse-worded items flipped first:* Unflipped items show negative loadings and lower reliability.
+- *How many factors?:* Try one more and one fewer factor; choose the clearest solution.
+
+:::
 ::::
 
 ::: {.qwrong}

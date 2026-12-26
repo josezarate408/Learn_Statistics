@@ -48,6 +48,8 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 :::
 
 ::: {.qroad}
+**This chapter's question:** After taking stigma and family support into account, are students in CRMHL schools more willing to seek help than students in control schools?
+
 **The steps in this chapter.** Here's the order you'll work in for linear regression:
 
 1. **Name your variables:** `help_intent` (outcome); `stigma_post` (numeric predictor); `family_support` (numeric predictor); `condition` (category predictor). *(Pages 1, 7, 8)*
@@ -58,7 +60,13 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 6. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Pages 10, 11, 14)*
 7. **Write it up.** *(Page 15)*
 
-Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page puts all the steps together in this order, with the R code for each.
+Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page answers this chapter's question with our real data, following these steps one by one, with the R code and output for each.
+:::
+
+::: {.qwords}
+**New words on this page**
+
+- **Residual:** A prediction error: a person's actual score minus the score the model predicted.
 :::
 
 ## Page 1: Step 1 · What regression does
@@ -1057,156 +1065,271 @@ This helps because readers can see every predictor's size, precision and signifi
 
 <details class="check"><summary>Which three parts belong in a regression write-up?</summary><div>The overall model (F, p, R²), each predictor (b, CI, p) and the diagnostic checks.</div></details>
 
-## Page 16: All the steps together, with code
+## Page 16: Your project: a real question, start to finish
 
 :::: {.qpage}
 ::: {.qstep}
-Here's the whole routine for this test, in the order you'd do it with your own data. Some checks look at the **raw data**, so you do them before anything else. Others look at the **fitted model** (for example, its residuals: the gaps between what it predicts and what really happened), so you have to fit the model first and check it **before you read any results**.
+Now it's your turn to see the whole thing done for real. Below, we answer one question about our survey from start to finish, in the same order as the steps at the top of this chapter. Every number comes from the real data, so if you run the code yourself you'll get the same results. Each step says what we did, what we saw, and what we decided.
 :::
 
 ::: {.qstep}
-### Linear regression
+### Before the steps: the question
 
-**When to use it.** A **numeric outcome** and one or more **predictors** (numeric or categories), and you want to predict the outcome or see each predictor's effect while holding the others steady.
+**Our question:** After taking stigma and family support into account, are students in CRMHL schools more willing to seek help than students in control schools?
 
-**Step 1. Name your variables.**
+**Why regression?** The outcome is a **number**, and we have **several predictors** (two numbers and one category). We want each predictor's effect while **holding the others steady**. That's multiple linear regression. Our hypotheses, written before looking at results:
 
-- `help_intent`: outcome (1 to 7)
-- `stigma_post`: numeric predictor
-- `family_support`: numeric predictor
-- `condition`: category predictor (control or CRMHL)
+- **H₀:** once stigma and family support are held constant, condition makes no difference (its *b* = 0).
+- **H₁:** it does make a difference (*b* ≠ 0).
+- **α = .05.** (The same logic applies to each predictor's *b*.)
 
-**Step 2. Look at the data before fitting anything.**
-
-*Check 1.* **Look at each variable first**: types, missing values, and a scatterplot of each numeric predictor against the outcome.
-
-
-
-```{.r}
-str(survey[, c("help_intent", "stigma_post", "family_support", "condition")])
-plot(survey$stigma_post, survey$help_intent)
-plot(survey$family_support, survey$help_intent)
-```
-
-
-
-**Passes if:** The outcome is numeric, categories are factors, and each scatterplot shows a rough straight-line pattern (or none), with no wild points.
-
-**If it fails:** Fix typos and coding first (Chapter 0.4). A clear curve means you'll need a curve term in the model.
-
-*Check 2.* **Independent students.**
-
-How to check: Check the design: are students clustered in schools?
-
-**Passes if:** No clustering, or the clustering is small.
-
-**If it fails:** Students in 20 schools are clustered, so check with a multilevel model (Chapter 27).
-
-**Step 3. Fit the model.** The remaining checks look at the fitted model, so it has to exist first. Don't read the results yet.
-
-
-
-```{.r}
-fit <- lm(help_intent ~ stigma_post + family_support + condition, data = survey)
-```
-
-
-
-**Step 4. Check the fitted model.**
-
-*Check 3.* **Linearity: each numeric predictor relates to the outcome in a straight line** (`stigma_post`, `family_support` vs `help_intent`).
-
-
-
-```{.r}
-plot(fit, which = 1)   # residuals vs fitted
-```
-
-
-
-**Passes if:** The red line in the residuals-vs-fitted plot stays roughly flat around 0.
-
-**If it fails:** Add a curve term (for example `I(stigma_post^2)`) or transform the predictor.
-
-*Check 4.* **Equal spread of the residuals** (homoscedasticity) across the predicted values.
-
-
-
-```{.r}
-plot(fit, which = 3)   # scale-location
-```
-
-
-
-**Passes if:** The points form an even band, with no funnel shape.
-
-**If it fails:** Use robust standard errors: `lmtest::coeftest(fit, vcov = sandwich::vcovHC(fit, type = "HC3"))`.
-
-*Check 5.* **Residuals roughly normal** (this is about the misses, not the raw variables).
-
-
-
-```{.r}
-plot(fit, which = 2)   # Q-Q plot
-```
-
-
-
-**Passes if:** The points hug the diagonal line. With a large sample, small wiggles at the ends are fine.
-
-**If it fails:** With a small sample and a strong bend, use bootstrapped confidence intervals (Chapter 26).
-
-*Check 6.* **No single student steering the line** (influential points).
-
-
-
-```{.r}
-plot(fit, which = 5)   # residuals vs leverage, with Cook's distance
-```
-
-
-
-**Passes if:** No point beyond the dashed Cook's distance lines (roughly, Cook's D below 1).
-
-**If it fails:** Check for typos, then report the model with and without that student.
-
-*Check 7.* **Predictors not too similar to each other** (multicollinearity), when you have two or more.
-
-
-
-```{.r}
-car::vif(fit)
-```
-
-
-
-**Passes if:** Every VIF below about 5.
-
-**If it fails:** Drop or combine predictors that measure nearly the same thing.
-
-**Step 5. Read the results** (now that the checks are done).
-
-
-
-```{.r}
-summary(fit)
-confint(fit)
-```
-
-
-
-**Step 6. What to do next.**
-
-- Read each **b** (the `Estimate` column): how much the outcome changes for a 1-point step in that predictor, holding the others steady.
-- Check each predictor's **p-value** and **confidence interval**.
-- Read **R²** (and adjusted R²): how much of the outcome's spread the model explains.
-- The outcome is yes/no instead of a number? Use logistic regression (Chapter 23).
-
-**Step 7. Write it up** (replace the x's with your numbers):
-
-> Stigma predicted lower willingness to seek help, *b* = −x.xx, 95% CI [−x.xx, −x.xx], *p* < .001, holding family support and condition constant; the model explained xx% of the variance, *R*² = .xx.
 :::
 
+::: {.qstep}
+### Step 1 · Name your variables
+
+- `help_intent`: the **outcome**, willingness to seek help (1 to 7).
+- `stigma_post`: a numeric **predictor** (1 to 5).
+- `family_support`: a numeric **predictor** (1 to 5).
+- `condition`: a category **predictor** (control or CRMHL). Control is the reference group, so the model compares CRMHL with control.
+
+:::
+
+::: {.qstep}
+### Step 2 · Look at the data before fitting anything
+
+
+
+```{.r}
+d6 <- na.omit(survey[, c("help_intent", "stigma_post", "family_support", "condition")])
+nrow(d6)
+```
+
+
+
+```{.output}
+[1] 535
+```
+
+
+
+```{.r}
+str(d6)
+```
+
+
+
+```{.output}
+'data.frame':	535 obs. of  4 variables:
+ $ help_intent   : int  4 5 4 5 4 6 4 5 5 1 ...
+ $ stigma_post   : num  2.75 4 2 2.75 2.25 2.5 3.5 2 2.75 2 ...
+ $ family_support: num  4.3 2.4 2.9 4.5 4.2 4.5 2.4 3.6 5 3.8 ...
+ $ condition     : Factor w/ 2 levels "control","CRMHL": 1 1 1 1 1 1 1 1 1 1 ...
+ - attr(*, "na.action")= 'omit' Named int [1:65] 3 6 10 19 39 47 53 59 72 73 ...
+  ..- attr(*, "names")= chr [1:65] "3" "6" "10" "19" ...
+```
+
+
+
+**What we see:** 535 students have all four variables. The three numbers are stored as numbers (`num`) and condition as a category (`Factor`), which is what `lm()` needs.
+
+*Check: does each numeric predictor relate to the outcome in a straight line?*
+
+
+
+```{.r}
+par(mfrow = c(1, 2))
+plot(d6$stigma_post, d6$help_intent, xlab = "Stigma", ylab = "Willingness")
+plot(d6$family_support, d6$help_intent, xlab = "Family support", ylab = "Willingness")
+```
+
+
+
+![](figures/ch06-p06_b-1.png)
+
+
+
+```{.r}
+par(mfrow = c(1, 1))
+```
+
+
+
+**Result:** stigma shows a clear downhill straight line. Family support shows only a weak, flat pattern. Neither shows a curve or wild points. **Passes.**
+
+*Check: is each student independent?* Each student is one row, but students are grouped in 20 schools. We note this and carry on; Chapter 27 checks it properly (and the program effect holds up there).
+:::
+
+::: {.qstep}
+### Step 3 · Fit the model
+
+The next checks are run on the fitted model, so we fit it now, **without reading the results yet**:
+
+
+
+```{.r}
+fit6 <- lm(help_intent ~ stigma_post + family_support + condition, data = d6)
+```
+
+
+:::
+
+::: {.qstep}
+### Step 4 · Check the fitted model
+
+
+
+```{.r}
+par(mfrow = c(2, 2), mar = c(4, 4, 2.5, 1))
+plot(fit6, id.n = 0)
+```
+
+
+
+![](figures/ch06-p06_d-1.png)
+
+
+
+```{.r}
+par(mfrow = c(1, 1))
+```
+
+
+
+**Results, plot by plot:**
+
+- **Residuals vs Fitted** (top left): the red line stays flat around 0, so the relationships are straight lines. **Passes.** (The diagonal stripes appear because willingness is answered in whole numbers, so the misses fall on a few lines. That's normal for rating scales and not a problem.)
+- **Q-Q Residuals** (top right): the points hug the diagonal, with slight wiggles at the ends. With 535 students that's fine. **Passes.**
+- **Scale-Location** (bottom left): an even band with no funnel, so the residuals have equal spread. **Passes.**
+- **Residuals vs Leverage** (bottom right): no student is near the dashed Cook's distance lines, so no single student is steering the line. **Passes.**
+
+Two numeric checks back this up:
+
+
+
+```{.r}
+car::vif(fit6)
+```
+
+
+
+```{.output}
+   stigma_post family_support      condition 
+      1.108725       1.025413       1.087681 
+```
+
+
+
+```{.r}
+car::ncvTest(fit6)
+```
+
+
+
+```{.output}
+Non-constant Variance Score Test 
+Variance formula: ~ fitted.values 
+Chisquare = 0.08319334, Df = 1, p = 0.77302
+```
+
+
+
+**Results:** every VIF is between 1.03 and 1.11, far below 5, so the predictors don't overlap too much. The test for unequal spread gives p = .77, so there's no sign of a problem. All checks pass, so we can trust the results.
+:::
+
+::: {.qstep}
+### Step 5 · Read the results
+
+
+
+```{.r}
+summary(fit6)
+```
+
+
+
+```{.output}
+
+Call:
+lm(formula = help_intent ~ stigma_post + family_support + condition, 
+    data = d6)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-4.1078 -0.8075 -0.0084  0.8517  2.8286 
+
+Coefficients:
+               Estimate Std. Error t value Pr(>|t|)    
+(Intercept)     6.22073    0.35593  17.478  < 2e-16 ***
+stigma_post    -0.72139    0.07376  -9.780  < 2e-16 ***
+family_support  0.08681    0.07141   1.216  0.22466    
+conditionCRMHL  0.29421    0.10433   2.820  0.00498 ** 
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 1.157 on 531 degrees of freedom
+Multiple R-squared:  0.206,	Adjusted R-squared:  0.2015 
+F-statistic: 45.92 on 3 and 531 DF,  p-value: < 2.2e-16
+```
+
+
+
+```{.r}
+confint(fit6)
+```
+
+
+
+```{.output}
+                     2.5 %     97.5 %
+(Intercept)     5.52153141  6.9199273
+stigma_post    -0.86630006 -0.5764864
+family_support -0.05347320  0.2270950
+conditionCRMHL  0.08926066  0.4991581
+```
+
+
+
+**What it says:**
+
+- `stigma_post`: *b* = −0.72, 95% CI [−0.87, −0.58], p < .001. For each extra point of stigma, willingness is 0.72 points lower, for students with the same family support and condition.
+- `family_support`: *b* = 0.09, 95% CI [−0.05, 0.23], p = .23. Not significant once stigma is in the model.
+- `conditionCRMHL`: *b* = 0.29, 95% CI [0.09, 0.50], p = .005. CRMHL students score 0.29 points higher than control students **with the same stigma and family support**. So we **reject H₀** for condition.
+- The whole model: R² = .21, F(3, 531) = 45.92, p < .001. Together, the three predictors explain 21% of the spread in willingness.
+
+:::
+
+::: {.qstep}
+### Step 6 · What next?
+
+The model explains a fair share (21%), and stigma is the strongest predictor. Family support adds nothing once stigma is known, so you could compare a model without it (Page 11). Because students are clustered in schools, the next careful step would be a multilevel model (Chapter 27). And if the outcome were yes/no, such as *actually* seeking help, you'd switch to logistic regression (Chapter 23).
+:::
+
+::: {.qstep}
+### Step 7 · Answer the question in plain words
+
+**Plain answer:** Yes. Even after accounting for stigma and family support, CRMHL students were somewhat more willing to seek help. Stigma mattered most; family support didn't add anything once stigma was in the model.
+
+**Write-up (APA style):**
+
+> A multiple regression predicting willingness to seek help from stigma, family support and condition explained 21% of the variance, *R*² = .21, *F*(3, 531) = 45.92, *p* < .001. Higher stigma predicted lower willingness, *b* = −0.72, 95% CI [−0.87, −0.58], *p* < .001, and CRMHL students reported higher willingness than control students, *b* = 0.29, 95% CI [0.09, 0.50], *p* = .005. Family support was not a significant predictor, *b* = 0.09, 95% CI [−0.05, 0.23], *p* = .23.
+:::
+
+::: {.qstep}
+### If a check fails in your own data
+
+Our data passed most checks, but yours might not. Here's what to do for each one:
+
+- *Look at each variable (type, missing values, scatterplots):* Fix typos and coding first (Chapter 0.4). A clear curve means you'll need a curve term in the model.
+- *Linearity: each numeric predictor relates to the outcome in a straight line:* Add a curve term (for example `I(stigma_post^2)`) or transform the predictor.
+- *Equal spread of the residuals:* Use robust standard errors: `lmtest::coeftest(fit, vcov = sandwich::vcovHC(fit, type = "HC3"))`.
+- *Residuals roughly normal:* With a small sample and a strong bend, use bootstrapped confidence intervals (Chapter 26).
+- *No single student steering the line:* Check for typos, then report the model with and without that student.
+- *Predictors not too similar to each other:* Drop or combine predictors that measure nearly the same thing.
+- *Each student counted once (independence):* Students in 20 schools are clustered, so check with a multilevel model (Chapter 27).
+
+:::
 ::::
 
 ::: {.qwrong}

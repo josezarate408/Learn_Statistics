@@ -41,6 +41,7 @@
 <p><strong>Sample, not population.</strong> These 600 students are a <strong>sample</strong>: the students we actually measured. The <strong>population</strong> is everyone we care about: all middle-school students like them. We can’t survey them all, so every <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> and confidence interval in this chapter uses the <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">sample</span> to make an educated guess about the <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>.</p>
 </div>
 <div class="qroad">
+<p><strong>This chapter’s questions:</strong> (1) Are students in CRMHL schools more willing to seek help than students in control schools? (2) Did students’ mental health knowledge go up from before to after the program? (3) Did a larger share of CRMHL students actually seek help than control students?</p>
 <p><strong>The steps in this chapter.</strong> You’ll meet the <span class="gl" tabindex="0" role="button" data-t="Independent t-test" data-d="Compares the means of two separate groups of people.">independent t-test</span>, <span class="gl" tabindex="0" role="button" data-t="Paired t-test" data-d="Compares two means from the same people (like before and after).">paired t-test</span> and two-proportion z-test. Every one of them is done in the same order:</p>
 <ol type="1">
 <li><strong>Name your variables:</strong> which is the <span class="gl" tabindex="0" role="button" data-t="Outcome" data-d="The variable you are trying to predict or explain (also called the dependent variable).">outcome</span>, and is it a number or a category? <em>(Page 13)</em></li>
@@ -49,7 +50,7 @@
 <li><strong>Read the results:</strong> the test value, p-value and confidence interval, then the <span class="gl" tabindex="0" role="button" data-t="Effect size" data-d="How big a difference or relationship is, in a form you can compare across studies (like Cohen&#x27;s d).">effect size</span>. <em>(Pages 3, 6, 7)</em></li>
 <li><strong>Write it up.</strong> <em>(Page 14)</em></li>
 </ol>
-<p>Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged <em>Idea</em> explain how a test works rather than a step you do. The last page puts all the steps together in this order, with the R code for each test.</p>
+<p>Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged <em>Idea</em> explain how a test works rather than a step you do. The last page answers these questions with our real data, following the steps one by one, with the R code and output for each test.</p>
 </div>
 <h2 id="page-1-step-2-looking-at-the-difference"><span class="secno">12.1</span> Step 2 · Looking at the difference<a class="hlink" href="#page-1-step-2-looking-at-the-difference" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
@@ -1084,156 +1085,43 @@ A study measures students’ stress before and after exam week. Which t-test fit
 The dependent (paired) t-test, because the same students are measured twice.
 </div>
 </details>
-<h2 id="page-14-all-the-steps-together-with-code"><span class="secno">12.14</span> All the steps together, with code<a class="hlink" href="#page-14-all-the-steps-together-with-code" aria-label="Link to this section">#</a></h2>
+<h2 id="page-14-your-project-a-real-question-start-to-finish"><span class="secno">12.14</span> Your project: a real question, start to finish<a class="hlink" href="#page-14-your-project-a-real-question-start-to-finish" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p>Here’s the whole routine for each test in this chapter, in the order you’d do it with your own data. Some checks look at the <strong>raw data</strong>, so you do them before anything else. Others look at the <strong>fitted model</strong> (for example, its <span class="gl" tabindex="0" role="button" data-t="Residual" data-d="A prediction error: a person&#x27;s actual score minus the score the model predicted.">residuals</span>: the gaps between what it predicts and what really happened), so you have to fit the model first and check it <strong>before you read any results</strong>.</p>
+<p>Now it’s your turn to see the whole thing done for real. Below, we answer one question about our survey from start to finish, in the same order as the steps at the top of this chapter. Every number comes from the real data, so if you run the code yourself you’ll get the same results. Each step says what we did, what we saw, and what we decided.</p>
 </div>
-<section id="independent-t-test" class="qstep">
-<h3 id="independent-t-test"><span class="secno">12.14.1</span> Independent t-test<a class="hlink" href="#independent-t-test" aria-label="Link to this section">#</a></h3>
-<p><strong>When to use it.</strong> A <strong>numeric</strong> outcome compared between <strong>two separate groups</strong> of different students.</p>
-<p><strong>Step 1. Name your variables.</strong></p>
-<ul>
-<li><code>help_intent</code>: numeric outcome (1 to 7)</li>
-<li><code>condition</code>: grouping variable: control or CRMHL (different students)</li>
-</ul>
-<p><strong>Step 2. Look at the data before fitting anything.</strong></p>
-<p><em>Check 1.</em> <strong>The outcome is numeric and the groups are separate people</strong> (<code>help_intent</code> by <code>condition</code>).</p>
-<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>condition)</span></code></pre></div>
-<p><strong>Passes if:</strong> Two groups, and no student appears in both.</p>
-<p><strong>If it fails:</strong> The same students twice? Use the paired t-test (next workflow).</p>
-<p><em>Check 2.</em> <strong>Roughly normal within each group, or large groups</strong> (<code>help_intent</code> in each condition).</p>
-<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">qqPlot</span>(help_intent <span class="sc">~</span> condition, <span class="at">data =</span> survey)</span></code></pre></div>
-<p><strong>Passes if:</strong> Points mostly near the line in both groups. With 30+ per group, mild <span class="gl" tabindex="0" role="button" data-t="Skew" data-d="Lopsidedness: a long tail of values stretching out on one side.">skew</span> is fine.</p>
-<p><strong>If it fails:</strong> Small groups and strong skew? Use the <span class="gl" tabindex="0" role="button" data-t="Mann–Whitney test" data-d="Another name for the Wilcoxon rank-sum test for two separate groups.">Mann–Whitney</span> test: <code>wilcox.test(help_intent ~ condition, data = survey)</code> (Chapter 20).</p>
-<p><em>Check 3.</em> <strong>Similar spread in the two groups</strong> (<span class="gl" tabindex="0" role="button" data-t="Homogeneity of variance" data-d="Groups have about the same spread. Also called equal variances or homoscedasticity.">equal variances</span>).</p>
-<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tapply</span>(survey<span class="sc">$</span>help_intent, survey<span class="sc">$</span>condition, sd, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">leveneTest</span>(help_intent <span class="sc">~</span> condition, <span class="at">data =</span> survey)</span></code></pre></div>
-<p><strong>Passes if:</strong> The SDs are within about 2× of each other. (Either way, R’s default <strong>Welch</strong> t-test already allows unequal spreads.)</p>
-<p><strong>If it fails:</strong> Nothing to change: keep Welch’s test, the default. Only use <code>var.equal = TRUE</code> if you have a strong reason.</p>
-<p><em>Check 4.</em> <strong>No extreme outliers</strong> in either group.</p>
-<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">boxplot</span>(help_intent <span class="sc">~</span> condition, <span class="at">data =</span> survey)</span></code></pre></div>
-<p><strong>Passes if:</strong> No wild points beyond the whiskers.</p>
-<p><strong>If it fails:</strong> Check for typos; report with and without them, or use Mann–Whitney.</p>
-<p><em>Check 5.</em> <strong>Independent students.</strong></p>
-<p>How to check: Check the design.</p>
-<p><strong>Passes if:</strong> Each student in one group, measured once.</p>
-<p><strong>If it fails:</strong> Students clustered in schools: check with a <span class="gl" tabindex="0" role="button" data-t="Multilevel model" data-d="A model for grouped data (students in schools) that knows schoolmates are a bit alike.">multilevel</span> model (Chapter 27).</p>
-<p><strong>Step 3. Run the test and read the results.</strong></p>
-<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(help_intent <span class="sc">~</span> condition, <span class="at">data =</span> survey)   <span class="co"># Welch by default</span></span></code></pre></div>
-<p><strong>Step 4. What to do next.</strong></p>
-<ul>
-<li>Read each <strong>group mean</strong>, the <strong>t-test value</strong>, <strong>df</strong>, the <strong>p-value</strong> and the <strong>95% CI</strong> for the difference.</li>
-<li>Add an effect size: <code>effectsize::cohens_d(help_intent ~ condition, data = survey)</code>.</li>
-<li>Three or more groups? Use one-way ANOVA (Chapter 14).</li>
-</ul>
-<p><strong>Step 5. Write it up</strong> (replace the x’s with your numbers):</p>
-<blockquote>
-<p>CRMHL students were more willing to seek help (<em>M</em> = x.xx, <em>SD</em> = x.xx) than control students (<em>M</em> = x.xx, <em>SD</em> = x.xx), Welch’s <em>t</em>(df) = x.xx, <em>p</em> &lt; .001, <em>d</em> = 0.xx.</p>
-</blockquote>
-</section>
-<section id="paired-t-test" class="qstep">
-<h3 id="paired-t-test"><span class="secno">12.14.2</span> Paired t-test<a class="hlink" href="#paired-t-test" aria-label="Link to this section">#</a></h3>
-<p><strong>When to use it.</strong> A <strong>numeric</strong> variable measured <strong>twice on the same students</strong> (before and after).</p>
-<p><strong>Step 1. Name your variables.</strong></p>
-<ul>
-<li><code>mhl_pre</code>: knowledge before (0 to 20)</li>
-<li><code>mhl_post</code>: knowledge after, same students</li>
-</ul>
-<p><strong>Step 2. Look at the data before fitting anything.</strong></p>
-<p><em>Check 1.</em> <strong>The two scores belong to the same students</strong> (<code>mhl_pre</code>, <code>mhl_post</code>).</p>
-<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>both <span class="ot">&lt;-</span> survey[<span class="sc">!</span><span class="fu">is.na</span>(survey<span class="sc">$</span>mhl_post), ]</span>
-<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(both)</span></code></pre></div>
-<p><strong>Passes if:</strong> One row per student, with both scores.</p>
-<p><strong>If it fails:</strong> Different students in each column? Use the independent t-test.</p>
-<p><em>Check 2.</em> <strong>The differences are roughly normal, or there are many pairs</strong> (check <code>mhl_post − mhl_pre</code>, not each column).</p>
-<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> both<span class="sc">$</span>mhl_post <span class="sc">-</span> both<span class="sc">$</span>mhl_pre</span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(d); <span class="fu">qqnorm</span>(d); <span class="fu">qqline</span>(d)</span></code></pre></div>
-<p><strong>Passes if:</strong> The changes form a rough hill. With 30+ pairs, mild skew is fine.</p>
-<p><strong>If it fails:</strong> Few pairs and strong skew? Use the <span class="gl" tabindex="0" role="button" data-t="Wilcoxon test" data-d="A rank-based test that replaces the t-test (rank-sum for two groups, signed-rank for paired scores).">Wilcoxon</span> signed-rank test: <code>wilcox.test(both$mhl_post, both$mhl_pre, paired = TRUE)</code>.</p>
-<p><em>Check 3.</em> <strong>No extreme changes</strong> (outliers in the differences).</p>
-<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">boxplot</span>(d)</span></code></pre></div>
-<p><strong>Passes if:</strong> No wild changes (like +20).</p>
-<p><strong>If it fails:</strong> Check for data-entry errors; report with and without them.</p>
-<p><strong>Step 3. Run the test and read the results.</strong></p>
-<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>both <span class="ot">&lt;-</span> survey[<span class="sc">!</span><span class="fu">is.na</span>(survey<span class="sc">$</span>mhl_post), ]</span>
-<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(both<span class="sc">$</span>mhl_post, both<span class="sc">$</span>mhl_pre, <span class="at">paired =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
-<p><strong>Step 4. What to do next.</strong></p>
-<ul>
-<li>Read the <strong>mean change</strong>, the <strong>t-test value</strong>, <strong>df</strong>, the <strong>p-value</strong> and the <strong>95% CI</strong> for the change.</li>
-<li>Add an effect size for the change: <code>effectsize::cohens_d(both$mhl_post, both$mhl_pre, paired = TRUE)</code>.</li>
-<li>Three or more time points? Use repeated-measures ANOVA (Chapter 18).</li>
-</ul>
-<p><strong>Step 5. Write it up</strong> (replace the x’s with your numbers):</p>
-<blockquote>
-<p>Knowledge rose from before (<em>M</em> = x.xx) to after the program (<em>M</em> = x.xx), <em>t</em>(df) = x.xx, <em>p</em> &lt; .001, mean change = x.xx, 95% CI [x.xx, x.xx].</p>
-</blockquote>
-</section>
-<section id="two-proportion-z-test" class="qstep">
-<h3 id="two-proportion-z-test"><span class="secno">12.14.3</span> Two-proportion z-test<a class="hlink" href="#two-proportion-z-test" aria-label="Link to this section">#</a></h3>
-<p><strong>When to use it.</strong> A <strong>yes/no</strong> outcome compared between <strong>two separate groups</strong>.</p>
-<p><strong>Step 1. Name your variables.</strong></p>
-<ul>
-<li><code>sought_help</code>: yes/no outcome</li>
-<li><code>condition</code>: two separate groups</li>
-</ul>
-<p><strong>Step 2. Look at the data before fitting anything.</strong></p>
-<p><em>Check 1.</em> <strong>The outcome is yes/no and the groups are separate students.</strong></p>
-<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>condition, survey<span class="sc">$</span>sought_help)</span></code></pre></div>
-<p><strong>Passes if:</strong> A 2 × 2 table of counts.</p>
-<p><strong>If it fails:</strong> More than two groups or answers? Use chi-square (Chapter 13).</p>
-<p><em>Check 2.</em> <strong>Enough yeses and nos in each group</strong>: at least about 5 to 10 in every cell.</p>
-<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>condition, survey<span class="sc">$</span>sought_help)</span></code></pre></div>
-<p><strong>Passes if:</strong> Every cell has 10 or more.</p>
-<p><strong>If it fails:</strong> Small counts? Use Fisher’s exact test: <code>fisher.test(table(...))</code>.</p>
-<p><em>Check 3.</em> <strong>Independent students.</strong></p>
-<p>How to check: Check the design.</p>
-<p><strong>Passes if:</strong> Each student counted once.</p>
-<p><strong>If it fails:</strong> Clustered data need a multilevel logistic model.</p>
-<p><strong>Step 3. Run the test and read the results.</strong></p>
-<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">table</span>(survey<span class="sc">$</span>condition, survey<span class="sc">$</span>sought_help)</span>
-<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.test</span>(tab[, <span class="st">&quot;1&quot;</span>], <span class="fu">rowSums</span>(tab), <span class="at">correct =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
-<p><strong>Step 4. What to do next.</strong></p>
-<ul>
-<li>Read each group’s <strong>percentage</strong>, the <strong>p-value</strong> and the <strong>95% CI</strong> for the difference in percentages.</li>
-<li>Want to adjust for other variables? Use <span class="gl" tabindex="0" role="button" data-t="Logistic regression" data-d="Regression for a yes/no outcome; it predicts the chance of &#x27;yes&#x27;.">logistic regression</span> (Chapter 23).</li>
-</ul>
-<p><strong>Step 5. Write it up</strong> (replace the x’s with your numbers):</p>
-<blockquote>
-<p>More CRMHL students sought help (xx%) than control students (xx%), χ²(1) = xx.xx, <em>p</em> &lt; .001, difference = xx percentage points, 95% CI [xx, xx].</p>
-</blockquote>
-</section>
+<div class="qstep">
+<p>This chapter has three tests, so there are three short projects. Each one follows the same five steps.</p>
 </div>
-<div class="qwrong">
-<p><strong>What could go wrong?</strong> <strong>Using the wrong t-test for before-and-after data.</strong> Treating the same students’ two scores as two separate groups throws away your secret weapon (each student is their own comparison). Let the design pick the test.</p>
-</div>
-<h2 id="do-it-in-r"><span class="secno">12.15</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
-<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(survey<span class="sc">$</span>sleep_hrs, <span class="at">mu =</span> <span class="dv">9</span>)</span></code></pre></div>
+<section id="project-a-are-crmhl-students-more-willing-to-seek-help" class="qstep">
+<h3 id="project-a-are-crmhl-students-more-willing-to-seek-help"><span class="secno">12.14.1</span> Project A: Are CRMHL students more willing to seek help?<a class="hlink" href="#project-a-are-crmhl-students-more-willing-to-seek-help" aria-label="Link to this section">#</a></h3>
+<p><strong>Our question:</strong> Are students in CRMHL schools more willing to seek help than students in control schools?</p>
+<p><strong>Why an independent t-test?</strong> The outcome is a <strong>number</strong>, and we’re comparing <strong>two separate groups</strong> of different students. Our <span class="gl" tabindex="0" role="button" data-t="Hypothesis" data-d="A specific, testable claim, like &#x27;the program lowers stigma&#x27;.">hypotheses</span>:</p>
+<ul>
+<li><strong>H₀:</strong> the two groups have the same average willingness in the population.</li>
+<li><strong>H₁:</strong> their averages differ.</li>
+<li><strong>α = .05.</strong></li>
+</ul>
+<p><strong>Step 1 · Name your variables.</strong> <code>help_intent</code>, the outcome (1 to 7). <code>condition</code>, the two groups (control or CRMHL).</p>
+<p><strong>Step 2 · Look at the data before testing.</strong></p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tapply</span>(survey<span class="sc">$</span>help_intent, survey<span class="sc">$</span>condition, mean, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code> control    CRMHL 
+4.470588 5.064639 </code></pre>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tapply</span>(survey<span class="sc">$</span>help_intent, survey<span class="sc">$</span>condition, sd, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code> control    CRMHL 
+1.291135 1.229257 </code></pre>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>condition[<span class="sc">!</span><span class="fu">is.na</span>(survey<span class="sc">$</span>help_intent)])</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
-    One Sample t-test
-
-data:  survey$sleep_hrs
-t = -22.447, df = 599, p-value &lt; 2.2e-16
-alternative hypothesis: true mean is not equal to 9
-95 percent confidence interval:
- 7.818802 8.008865
-sample estimates:
-mean of x 
- 7.913833 </code></pre>
-<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>both <span class="ot">&lt;-</span> survey[<span class="sc">!</span><span class="fu">is.na</span>(survey<span class="sc">$</span>mhl_post), ]</span>
-<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(both<span class="sc">$</span>mhl_post, both<span class="sc">$</span>mhl_pre, <span class="at">paired =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>
-    Paired t-test
-
-data:  both$mhl_post and both$mhl_pre
-t = 14.741, df = 563, p-value &lt; 2.2e-16
-alternative hypothesis: true mean difference is not equal to 0
-95 percent confidence interval:
- 1.252491 1.637580
-sample estimates:
-mean difference 
-       1.445035 </code></pre>
-<div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(help_intent <span class="sc">~</span> condition, <span class="at">data =</span> survey)</span></code></pre></div>
+control   CRMHL 
+    272     263 </code></pre>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">boxplot</span>(help_intent <span class="sc">~</span> condition, <span class="at">data =</span> survey, <span class="at">ylab =</span> <span class="st">&quot;Willingness&quot;</span>)</span></code></pre></div>
+<p><img loading="lazy" src="../figures/ch12-p12_a-1.png" /></p>
+<p><strong>What we see:</strong> control students average 4.47 (SD = 1.29, <em>n</em> = 272) and CRMHL students 5.06 (SD = 1.23, <em>n</em> = 263). The boxes show no wild outliers.</p>
+<p><em>Check: roughly normal in each group?</em> With more than 260 students per group, the <span class="gl" tabindex="0" role="button" data-t="Central limit theorem" data-d="The fact that sample means form a bell shape when samples are big enough, even if the raw data aren&#x27;t bell-shaped.">central limit theorem</span> covers us even if the shapes were a bit off. <strong>Passes.</strong></p>
+<p><em>Check: similar spread?</em> The SDs (1.29 and 1.23) are nearly the same. And R’s default Welch t-test doesn’t need equal spreads anyway. <strong>Passes.</strong></p>
+<p><em>Check: each student counted once, in one group?</em> Yes. <strong>Passes.</strong></p>
+<p><strong>Step 3 · Run the test.</strong></p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(help_intent <span class="sc">~</span> condition, <span class="at">data =</span> survey)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Welch Two Sample t-test
 
@@ -1245,7 +1133,174 @@ alternative hypothesis: true difference in means between group control and group
 sample estimates:
 mean in group control   mean in group CRMHL 
              4.470588              5.064639 </code></pre>
-<div class="sourceCode" id="cb38"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">wilcox.test</span>(counselor_visits <span class="sc">~</span> condition, <span class="at">data =</span> survey)</span></code></pre></div>
+<p><strong>Step 4 · Read the results.</strong> R subtracts in the order the groups appear (control minus CRMHL), so the difference is negative: CRMHL students score 0.59 points <strong>higher</strong>. Welch’s t(532.9) = −5.45, p &lt; .001, and the 95% confidence interval for the difference runs from 0.38 to 0.81 points. We <strong>reject H₀</strong>.</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>effectsize<span class="sc">::</span><span class="fu">cohens_d</span>(help_intent <span class="sc">~</span> condition, <span class="at">data =</span> survey)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>Cohen&#39;s d |         95% CI
+--------------------------
+-0.47     | [-0.64, -0.30]
+
+- Estimated using pooled SD.</code></pre>
+<p>d = 0.47 (R prints −0.47 because of the subtraction order), a <strong>medium</strong> effect.</p>
+<p><strong>Step 5 · Answer the question in plain words.</strong> Yes. CRMHL students were more willing to seek help, by about half a point on the 7-point scale.</p>
+<blockquote>
+<p>CRMHL students reported greater willingness to seek help (<em>M</em> = 5.06, <em>SD</em> = 1.23) than control students (<em>M</em> = 4.47, <em>SD</em> = 1.29), Welch’s <em>t</em>(532.9) = 5.45, <em>p</em> &lt; .001, difference = 0.59, 95% CI [0.38, 0.81], <em>d</em> = 0.47.</p>
+</blockquote>
+</section>
+<section id="project-b-did-knowledge-go-up-from-before-to-after" class="qstep">
+<h3 id="project-b-did-knowledge-go-up-from-before-to-after"><span class="secno">12.14.2</span> Project B: Did knowledge go up from before to after?<a class="hlink" href="#project-b-did-knowledge-go-up-from-before-to-after" aria-label="Link to this section">#</a></h3>
+<p><strong>Our question:</strong> Did students’ mental health knowledge go up from before to after the program?</p>
+<p><strong>Why a paired t-test?</strong> The <strong>same students</strong> took the knowledge quiz <strong>twice</strong>. Our hypotheses:</p>
+<ul>
+<li><strong>H₀:</strong> the average change in the population is 0.</li>
+<li><strong>H₁:</strong> it isn’t 0.</li>
+<li><strong>α = .05.</strong></li>
+</ul>
+<p><strong>Step 1 · Name your variables.</strong> <code>mhl_pre</code> and <code>mhl_post</code>, knowledge before and after (0 to 20), for the same students.</p>
+<p><strong>Step 2 · Look at the data before testing.</strong> For a paired test, what matters is each student’s <strong>change</strong>, so we check the changes:</p>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>both <span class="ot">&lt;-</span> survey[<span class="sc">!</span><span class="fu">is.na</span>(survey<span class="sc">$</span>mhl_post), ]</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(both)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 564</code></pre>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>change <span class="ot">&lt;-</span> both<span class="sc">$</span>mhl_post <span class="sc">-</span> both<span class="sc">$</span>mhl_pre</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(change)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+ -5.000   0.000   1.000   1.445   3.000   7.000 </code></pre>
+<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(change, <span class="at">main =</span> <span class="st">&quot;&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;Change in knowledge (after minus before)&quot;</span>)</span></code></pre></div>
+<p><img loading="lazy" src="../figures/ch12-p12_d-1.png" /></p>
+<p><strong>What we see:</strong> 564 students have both scores. The changes form a hill centered a little above 0, with no wild values. <strong>Passes.</strong> (<span class="gl" tabindex="0" role="button" data-t="Skew" data-d="Lopsidedness: a long tail of values stretching out on one side.">Skew</span> is −0.01, essentially symmetric.)</p>
+<p><strong>Step 3 · Run the test.</strong></p>
+<div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(both<span class="sc">$</span>mhl_post, both<span class="sc">$</span>mhl_pre, <span class="at">paired =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+    Paired t-test
+
+data:  both$mhl_post and both$mhl_pre
+t = 14.741, df = 563, p-value &lt; 2.2e-16
+alternative hypothesis: true mean difference is not equal to 0
+95 percent confidence interval:
+ 1.252491 1.637580
+sample estimates:
+mean difference 
+       1.445035 </code></pre>
+<p><strong>Step 4 · Read the results.</strong> Knowledge rose from an average of 9.83 to 11.28, a change of 1.45 points (SD of the changes = 2.33). t(563) = 14.74, p &lt; .001, and the 95% confidence interval for the change runs from 1.25 to 1.64. We <strong>reject H₀</strong>.</p>
+<div class="sourceCode" id="cb38"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>effectsize<span class="sc">::</span><span class="fu">cohens_d</span>(both<span class="sc">$</span>mhl_post, both<span class="sc">$</span>mhl_pre, <span class="at">paired =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>Cohen&#39;s d |       95% CI
+------------------------
+0.62      | [0.53, 0.71]</code></pre>
+<p>d = 0.62, a <strong>medium-to-large</strong> change. One caution: this includes students from <strong>both</strong> conditions, so it shows that knowledge rose, not that the program caused it. Comparing the change in the two groups needs a <span class="gl" tabindex="0" role="button" data-t="Mixed design" data-d="A design with at least one between-groups factor and one repeated-measures factor.">mixed design</span> (Chapter 19).</p>
+<p><strong>Step 5 · Answer the question in plain words.</strong> Yes. On average, students knew about 1.5 more quiz answers after the program than before.</p>
+<blockquote>
+<p>Mental health knowledge increased from before (<em>M</em> = 9.83) to after the program (<em>M</em> = 11.28), <em>t</em>(563) = 14.74, <em>p</em> &lt; .001, mean change = 1.45, 95% CI [1.25, 1.64], <em>d</em> = 0.62.</p>
+</blockquote>
+</section>
+<section id="project-c-did-more-crmhl-students-actually-seek-help" class="qstep">
+<h3 id="project-c-did-more-crmhl-students-actually-seek-help"><span class="secno">12.14.3</span> Project C: Did more CRMHL students actually seek help?<a class="hlink" href="#project-c-did-more-crmhl-students-actually-seek-help" aria-label="Link to this section">#</a></h3>
+<p><strong>Our question:</strong> Did a larger share of CRMHL students actually seek help than control students?</p>
+<p><strong>Why a two-proportion test?</strong> The outcome is <strong>yes/no</strong>, and we’re comparing <strong>two separate groups</strong>. Our hypotheses:</p>
+<ul>
+<li><strong>H₀:</strong> the two groups have the same share in the population.</li>
+<li><strong>H₁:</strong> the shares differ.</li>
+<li><strong>α = .05.</strong></li>
+</ul>
+<p><strong>Step 1 · Name your variables.</strong> <code>sought_help</code>, the outcome (0 or 1). <code>condition</code>, the two groups.</p>
+<p><strong>Step 2 · Look at the data before testing.</strong></p>
+<div class="sourceCode" id="cb40"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>tab <span class="ot">&lt;-</span> <span class="fu">table</span>(survey<span class="sc">$</span>condition, survey<span class="sc">$</span>sought_help)</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>tab</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>         
+            0   1
+  control 212  69
+  CRMHL   173 110</code></pre>
+<div class="sourceCode" id="cb42"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">prop.table</span>(tab, <span class="dv">1</span>), <span class="dv">3</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>         
+              0     1
+  control 0.754 0.246
+  CRMHL   0.611 0.389</code></pre>
+<p><strong>What we see:</strong> 69 of 281 control students (24.6%) and 110 of 283 CRMHL students (38.9%) sought help. Every <span class="gl" tabindex="0" role="button" data-t="Cell" data-d="One combination of factor levels, like control girls.">cell</span> of the table has well over 10 students, so the test’s condition <strong>passes</strong>. Each student is counted once.</p>
+<p><strong>Step 3 · Run the test.</strong></p>
+<div class="sourceCode" id="cb44"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.test</span>(tab[, <span class="st">&quot;1&quot;</span>], <span class="fu">rowSums</span>(tab), <span class="at">correct =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+    2-sample test for equality of proportions without
+    continuity correction
+
+data:  tab[, &quot;1&quot;] out of rowSums(tab)
+X-squared = 13.335, df = 1, p-value = 0.0002605
+alternative hypothesis: two.sided
+95 percent confidence interval:
+ -0.21902191 -0.06726005
+sample estimates:
+   prop 1    prop 2 
+0.2455516 0.3886926 </code></pre>
+<p><strong>Step 4 · Read the results.</strong> χ²(1) = 13.33, p &lt; .001. The difference is 14.3 percentage points; R shows its 95% confidence interval as control minus CRMHL, −21.9 to −6.7 points. We <strong>reject H₀</strong>.</p>
+<p><strong>Step 5 · Answer the question in plain words.</strong> Yes. About 39% of CRMHL students sought help, compared with about 25% of control students.</p>
+<blockquote>
+<p>More CRMHL students sought help (38.9%) than control students (24.6%), χ²(1, <em>N</em> = 564) = 13.33, <em>p</em> &lt; .001, difference = 14.3 percentage points, 95% CI [6.7, 21.9].</p>
+</blockquote>
+</section>
+<section id="if-a-check-fails-in-your-own-data" class="qstep">
+<h3 id="if-a-check-fails-in-your-own-data"><span class="secno">12.14.4</span> If a check fails in your own data<a class="hlink" href="#if-a-check-fails-in-your-own-data" aria-label="Link to this section">#</a></h3>
+<p>Our data passed most checks, but yours might not. Here’s what to do for each one:</p>
+<p><strong>Independent t-test</strong></p>
+<ul>
+<li><em>The outcome is numeric and the groups are separate people:</em> The same students twice? Use the paired t-test (next workflow).</li>
+<li><em>Roughly normal within each group, or large groups:</em> Small groups and strong skew? Use the <span class="gl" tabindex="0" role="button" data-t="Mann–Whitney test" data-d="Another name for the Wilcoxon rank-sum test for two separate groups.">Mann–Whitney</span> test: <code>wilcox.test(help_intent ~ condition, data = survey)</code> (Chapter 20).</li>
+<li><em>Similar spread in the two groups:</em> Nothing to change: keep Welch’s test, the default. Only use <code>var.equal = TRUE</code> if you have a strong reason.</li>
+<li><em>No extreme outliers:</em> Check for typos; report with and without them, or use Mann–Whitney.</li>
+<li><em>Each student counted once (independence):</em> Students clustered in schools: check with a <span class="gl" tabindex="0" role="button" data-t="Multilevel model" data-d="A model for grouped data (students in schools) that knows schoolmates are a bit alike.">multilevel</span> model (Chapter 27).</li>
+</ul>
+<p><strong>Paired t-test</strong></p>
+<ul>
+<li><em>The two scores belong to the same students:</em> Different students in each column? Use the independent t-test.</li>
+<li><em>The differences are roughly normal, or there are many pairs:</em> Few pairs and strong skew? Use the <span class="gl" tabindex="0" role="button" data-t="Wilcoxon test" data-d="A rank-based test that replaces the t-test (rank-sum for two groups, signed-rank for paired scores).">Wilcoxon</span> signed-rank test: <code>wilcox.test(both$mhl_post, both$mhl_pre, paired = TRUE)</code>.</li>
+<li><em>No extreme changes:</em> Check for data-entry errors; report with and without them.</li>
+</ul>
+<p><strong>Two-proportion z-test</strong></p>
+<ul>
+<li><em>The outcome is yes/no and the groups are separate students:</em> More than two groups or answers? Use chi-square (Chapter 13).</li>
+<li><em>Enough yeses and nos in each group:</em> Small counts? Use Fisher’s exact test: <code>fisher.test(table(...))</code>.</li>
+<li><em>Each student counted once (independence):</em> Clustered data need a multilevel logistic model.</li>
+</ul>
+</section>
+</div>
+<div class="qwrong">
+<p><strong>What could go wrong?</strong> <strong>Using the wrong t-test for before-and-after data.</strong> Treating the same students’ two scores as two separate groups throws away your secret weapon (each student is their own comparison). Let the design pick the test.</p>
+</div>
+<h2 id="do-it-in-r"><span class="secno">12.15</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
+<div class="sourceCode" id="cb46"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(survey<span class="sc">$</span>sleep_hrs, <span class="at">mu =</span> <span class="dv">9</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+    One Sample t-test
+
+data:  survey$sleep_hrs
+t = -22.447, df = 599, p-value &lt; 2.2e-16
+alternative hypothesis: true mean is not equal to 9
+95 percent confidence interval:
+ 7.818802 8.008865
+sample estimates:
+mean of x 
+ 7.913833 </code></pre>
+<div class="sourceCode" id="cb48"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>both <span class="ot">&lt;-</span> survey[<span class="sc">!</span><span class="fu">is.na</span>(survey<span class="sc">$</span>mhl_post), ]</span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(both<span class="sc">$</span>mhl_post, both<span class="sc">$</span>mhl_pre, <span class="at">paired =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+    Paired t-test
+
+data:  both$mhl_post and both$mhl_pre
+t = 14.741, df = 563, p-value &lt; 2.2e-16
+alternative hypothesis: true mean difference is not equal to 0
+95 percent confidence interval:
+ 1.252491 1.637580
+sample estimates:
+mean difference 
+       1.445035 </code></pre>
+<div class="sourceCode" id="cb50"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(help_intent <span class="sc">~</span> condition, <span class="at">data =</span> survey)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+    Welch Two Sample t-test
+
+data:  help_intent by condition
+t = -5.4515, df = 532.87, p-value = 7.648e-08
+alternative hypothesis: true difference in means between group control and group CRMHL is not equal to 0
+95 percent confidence interval:
+ -0.8081126 -0.3799885
+sample estimates:
+mean in group control   mean in group CRMHL 
+             4.470588              5.064639 </code></pre>
+<div class="sourceCode" id="cb52"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="fu">wilcox.test</span>(counselor_visits <span class="sc">~</span> condition, <span class="at">data =</span> survey)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Wilcoxon rank sum test with continuity correction
 
@@ -1264,7 +1319,7 @@ alternative hypothesis: true location shift is not equal to 0</code></pre>
 <h2 id="reading-the-output-and-writing-it-in-apa-7"><span class="secno">12.16</span> Reading the output and writing it in APA 7<a class="hlink" href="#reading-the-output-and-writing-it-in-apa-7" aria-label="Link to this section">#</a></h2>
 <p>The general layout of a test printout is in Chapter 9. Here are the three <em>t</em>-test outputs you’ll meet, and how each becomes an APA sentence.</p>
 <h3 id="independent-samples-t-test"><span class="secno">12.16.1</span> Independent-samples <em>t</em> test<a class="hlink" href="#independent-samples-t-test" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb40"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(help_intent <span class="sc">~</span> condition, <span class="at">data =</span> d12)</span></code></pre></div>
+<div class="sourceCode" id="cb54"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(help_intent <span class="sc">~</span> condition, <span class="at">data =</span> d12)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Welch Two Sample t-test
 
@@ -1326,8 +1381,8 @@ mean in group control   mean in group CRMHL
 <div class="box apa">
 <p>Students in CRMHL schools reported greater willingness to seek help (<em>M</em> = 5.06, <em>SD</em> = 1.23) than students in control schools (<em>M</em> = 4.47, <em>SD</em> = 1.29), Welch’s <em>t</em>(532.87) = 5.45, <em>p</em> &lt; .001, <em>d</em> = 0.47, 95% CI for the difference [0.38, 0.81].</p>
 </div>
-<h3 id="paired-t-test-1"><span class="secno">12.16.2</span> Paired <em>t</em> test<a class="hlink" href="#paired-t-test-1" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb42"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(pp<span class="sc">$</span>mhl_post, pp<span class="sc">$</span>mhl_pre, <span class="at">paired =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<h3 id="paired-t-test"><span class="secno">12.16.2</span> Paired <em>t</em> test<a class="hlink" href="#paired-t-test" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb56"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(pp<span class="sc">$</span>mhl_post, pp<span class="sc">$</span>mhl_pre, <span class="at">paired =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Paired t-test
 
@@ -1344,7 +1399,7 @@ mean difference
 <p>Mental health literacy scores rose from before the program (<em>M</em> = 9.83, <em>SD</em> = 2.93) to after it (<em>M</em> = 11.28, <em>SD</em> = 3.67), a mean increase of 1.45 points, 95% CI [1.25, 1.64], paired <em>t</em>(563) = 14.74, <em>p</em> &lt; .001, <em>d</em><sub>z</sub> = 0.62.</p>
 </div>
 <h3 id="rank-based-test-wilcoxonmannwhitney"><span class="secno">12.16.3</span> Rank-based test: Wilcoxon–Mann–Whitney<a class="hlink" href="#rank-based-test-wilcoxonmannwhitney" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb44"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="fu">wilcox.test</span>(counselor_visits <span class="sc">~</span> condition, <span class="at">data =</span> d12)</span></code></pre></div>
+<div class="sourceCode" id="cb58"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a><span class="fu">wilcox.test</span>(counselor_visits <span class="sc">~</span> condition, <span class="at">data =</span> d12)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Wilcoxon rank sum test with continuity correction
 
@@ -1442,7 +1497,7 @@ alternative hypothesis: true location shift is not equal to 0</code></pre>
 </div>
 <h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>One-sample t-test</dt><dd>Tests whether a mean differs from a fixed value.</dd></div><div><dt>Paired t-test</dt><dd>Tests whether the average within-person change is zero.</dd></div><div><dt>Independent-samples t-test</dt><dd>Tests whether two separate groups have different means.</dd></div><div><dt>Welch's t-test</dt><dd>The independent-samples t-test without assuming equal variances (R's default).</dd></div><div><dt>Student's t-test</dt><dd>The independent-samples t-test that pools the two variances.</dd></div><div><dt>z-test</dt><dd>Like a t-test but uses a known population SD; rarely appropriate with real data.</dd></div><div><dt>Cohen's d</dt><dd>The difference between means divided by the pooled SD.</dd></div><div><dt>Hedges' g</dt><dd>Cohen's d with a small-sample correction.</dd></div><div><dt>Skewness / kurtosis</dt><dd>Lopsidedness / heaviness of the tails.</dd></div><div><dt>Q-Q plot</dt><dd>A plot that shows how close data are to a normal distribution.</dd></div><div><dt>Shapiro–Wilk test</dt><dd>A test of normality; use with caution.</dd></div><div><dt>Wilcoxon rank-sum (Mann–Whitney)</dt><dd>A rank-based test for two independent groups.</dd></div><div><dt>Wilcoxon signed-rank</dt><dd>A rank-based test for paired data.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>Which t-test for: (a) sleep vs 9 hours, (b) knowledge before vs after in the same students, (c) program vs control schools?</summary><div>(a) one-sample, (b) paired, (c) independent-samples (Welch).</div></details><details class="recall"><summary>Why is a paired test more powerful than treating before and after as separate groups?</summary><div>Each person is compared with themselves, so stable differences between people cancel out.</div></details><details class="recall"><summary>Why prefer Welch's t-test?</summary><div>It doesn't assume equal variances and is accurate whether or not they're equal.</div></details><details class="recall"><summary>Why does a big sample make a normality test less useful?</summary><div>It flags tiny, harmless departures, while the central limit theorem makes them unimportant.</div></details><details class="recall"><summary>What does Cohen's d = 0.5 mean?</summary><div>The group means differ by half a standard deviation.</div></details><details class="recall"><summary>When would you use a Wilcoxon test?</summary><div>Small samples with strong skew or outliers, or ordinal data.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "Means differ by 3 points and the pooled SD is 12. Cohen's d is:", "o": ["0.25", "0.36", "4"], "a": 0, "w": "d = 3 / 12 = 0.25, a small effect."}, {"q": "You measure the same students before and after a program. Which test fits?", "o": ["Two-sample t-test", "Paired t-test", "One-sample t-test against 0 on the raw scores"], "a": 1, "w": "Repeated measures on the same people call for a paired test on each person's difference."}, {"q": "A study of 50,000 students finds p < 0.001 with d = 0.03. The best summary is:", "o": ["A large, important effect", "A reliably detected but tiny effect", "A false positive"], "a": 1, "w": "Huge samples make tiny effects significant. d = 0.03 is about three hundredths of a standard deviation."}, {"q": "A Q-Q plot shows points bending upward at the right end. The data are most likely:", "o": ["Left-skewed", "Right-skewed", "Normal"], "a": 1, "w": "The largest values are larger than a normal would produce: a long right tail."}, {"q": "With n = 3,000, the Shapiro\u2013Wilk test gives p = .002 but the Q-Q plot looks nearly straight. You should:", "o": ["Switch to a nonparametric test", "Treat the data as close enough to normal for a t-test", "Remove values until p > .05"], "a": 1, "w": "Large samples make trivial departures significant, and the CLT protects mean-based tests."}, {"q": "When is a one-sample z-test (rather than t) appropriate?", "o": ["When n is over 30", "When the population SD is known", "When the data are skewed"], "a": 1, "w": "The z-test needs a known \u03c3. With \u03c3 estimated, use t at any sample size."}, {"q": "The Wilcoxon signed-rank test is used for:", "o": ["Two independent groups", "Paired data or one sample", "Three or more groups"], "a": 1, "w": "The signed-rank test works on differences: paired data, or one sample versus a fixed value."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Welch's t-test for intention", "ask": "Did the program raise help-seeking intention?", "task": "<p>Formula interface: <code>outcome ~ group<\/code>.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nres <- t.test(help_intent ~ ___, data = survey)\nres\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nres <- t.test(help_intent ~ condition, data = survey)\nres\n", "check": "\nif (!exists(\"res\") || !grepl(\"condition\", res$data.name)) \"Group by condition.\" else TRUE\n", "hint": "The grouping column is <code>condition<\/code>.", "win": "About 0.6 points higher in CRMHL schools, p < 0.001."}, {"title": "Paired: did literacy grow?", "ask": "Same students, before and after. How much did literacy change?", "task": "<p>Add <code>paired = TRUE<\/code> so R compares each student with themselves.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nres <- t.test(survey$mhl_post, survey$mhl_pre, paired = ___)\nround(c(mean_change = unname(res$estimate), t = unname(res$statistic)), 3)\nround(res$conf.int, 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nres <- t.test(survey$mhl_post, survey$mhl_pre, paired = TRUE)\nround(c(mean_change = unname(res$estimate), t = unname(res$statistic)), 3)\nround(res$conf.int, 3)\n", "check": "\nif (!exists(\"res\") || !grepl(\"Paired\", res$method)) \"Set paired = TRUE.\" else TRUE\n", "hint": "paired needs a logical value.", "win": "An average gain of about 1.4 points, a very large t, because each student serves as their own control."}, {"title": "Cohen's d", "ask": "How big is the intention effect, in plain terms?", "task": "<p>d = (mean difference) / pooled SD. Fill in the pooled SD's denominator: n\u2081 + n\u2082 \u2212 2.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\na <- na.omit(survey$help_intent[survey$condition == \"CRMHL\"])\nb <- na.omit(survey$help_intent[survey$condition == \"control\"])\nsp <- sqrt(((length(a) - 1) * var(a) + (length(b) - 1) * var(b)) / (length(a) + length(b) - ___))\nd <- (mean(a) - mean(b)) / sp\nround(d, 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\na <- na.omit(survey$help_intent[survey$condition == \"CRMHL\"])\nb <- na.omit(survey$help_intent[survey$condition == \"control\"])\nsp <- sqrt(((length(a) - 1) * var(a) + (length(b) - 1) * var(b)) / (length(a) + length(b) - 2))\nd <- (mean(a) - mean(b)) / sp\nround(d, 3)\n", "check": "\nif (!exists(\"d\") || abs(d - 0.471) > 0.001) \"Subtract 2: one degree of freedom per group mean.\" else TRUE\n", "hint": "Two groups, two means estimated: subtract 2.", "win": "d \u2248 0.47: a medium effect, about half a standard deviation."}, {"title": "Wilcoxon rank-sum test", "ask": "Did the program change counselor visits?", "task": "<p><code>wilcox.test(outcome ~ group)<\/code> compares ranks instead of means.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nres <- ___(counselor_visits ~ condition, data = survey)\nres$p.value\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nres <- wilcox.test(counselor_visits ~ condition, data = survey)\nres$p.value\n", "check": "\nif (!exists(\"res\") || !grepl(\"Wilcoxon\", res$method)) \"Use wilcox.test().\" else TRUE\n", "hint": "The function is <code>wilcox.test<\/code>.", "win": "p \u2248 0.60: no evidence the program changed how often students visited."}, {"title": "See ranks in action", "ask": "Why don't outliers matter to ranks?", "task": "<p>Change the last value to something enormous and watch the ranks.<\/p>", "starter": "\nx <- c(0, 0, 1, 2, 3, 20)\nrank(x)\nx[6] <- ___\nrank(x)\n", "solution": "\nx <- c(0, 0, 1, 2, 3, 20)\nrank(x)\nx[6] <- 2000\nrank(x)\n", "check": "\nif (!exists(\"x\") || x[6] <= 20) \"Make the last value much bigger than 20.\" else TRUE\n", "hint": "Try 2000.", "win": "The ranks don't change at all: the biggest value is still just rank 6.", "data": false}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/11-single-sample.html"><span class="chev">‹</span><span><small>previous</small>11. Single-sample statistical inference</span></a><a class="right-next" href="../chapters/20-chi-square.html"><span><small>next</small>13. Chi-square tests</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-step-2-looking-at-the-difference">12.1 Step 2 · Looking at the difference</a></li><li><a href="#page-2-idea-how-a-t-test-works">12.2 Idea · How a t-test works</a></li><li><a href="#page-3-step-3-the-independent-t-test">12.3 Step 3 · The independent t-test</a></li><li><a href="#page-4-idea-the-independent-t-test-formula">12.4 Idea · The independent t-test formula</a></li><li><a href="#page-5-idea-the-independent-t-test-by-hand">12.5 Idea · The independent t-test by hand</a></li><li><a href="#page-6-step-4-how-big-cohens-d">12.6 Step 4 · How big? Cohen’s d</a></li><li><a href="#page-7-step-3-the-paired-t-test">12.7 Step 3 · The paired t-test</a></li><li><a href="#page-8-step-2-error-bars-when-the-same-students-are-measured-twice">12.8 Step 2 · Error bars when the same students are measured twice</a></li><li><a href="#page-9-idea-the-paired-t-test-formula">12.9 Idea · The paired t-test formula</a></li><li><a href="#page-10-idea-the-paired-t-test-by-hand">12.10 Idea · The paired t-test by hand</a></li><li><a href="#page-11-step-3-comparing-two-groups-percentages">12.11 Step 3 · Comparing two groups’ percentages</a></li><li><a href="#page-12-idea-two-percentages-by-hand">12.12 Idea · Two percentages by hand</a></li><li><a href="#page-13-step-1-separate-groups-or-the-same-students">12.13 Step 1 · Separate groups or the same students?</a></li><li><a href="#page-14-all-the-steps-together-with-code">12.14 All the steps together, with code</a><ul><li><a href="#independent-t-test">12.14.1 Independent t-test</a></li><li><a href="#paired-t-test">12.14.2 Paired t-test</a></li><li><a href="#two-proportion-z-test">12.14.3 Two-proportion z-test</a></li></ul></li><li><a href="#do-it-in-r">12.15 Do it in R</a></li><li><a href="#reading-the-output-and-writing-it-in-apa-7">12.16 Reading the output and writing it in APA 7</a><ul><li><a href="#independent-samples-t-test">12.16.1 Independent-samples t test</a></li><li><a href="#paired-t-test-1">12.16.2 Paired t test</a></li><li><a href="#rank-based-test-wilcoxonmannwhitney">12.16.3 Rank-based test: Wilcoxon–Mann–Whitney</a></li><li><a href="#what-the-numbers-mean-in-plain-words">12.16.4 What the numbers mean in plain words</a></li><li><a href="#practice">12.16.5 Practice</a></li><li><a href="#sources-for-this-section">12.16.6 Sources for this section</a></li></ul></li><li><a href="#summary">12.17 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-step-2-looking-at-the-difference">12.1 Step 2 · Looking at the difference</a></li><li><a href="#page-2-idea-how-a-t-test-works">12.2 Idea · How a t-test works</a></li><li><a href="#page-3-step-3-the-independent-t-test">12.3 Step 3 · The independent t-test</a></li><li><a href="#page-4-idea-the-independent-t-test-formula">12.4 Idea · The independent t-test formula</a></li><li><a href="#page-5-idea-the-independent-t-test-by-hand">12.5 Idea · The independent t-test by hand</a></li><li><a href="#page-6-step-4-how-big-cohens-d">12.6 Step 4 · How big? Cohen’s d</a></li><li><a href="#page-7-step-3-the-paired-t-test">12.7 Step 3 · The paired t-test</a></li><li><a href="#page-8-step-2-error-bars-when-the-same-students-are-measured-twice">12.8 Step 2 · Error bars when the same students are measured twice</a></li><li><a href="#page-9-idea-the-paired-t-test-formula">12.9 Idea · The paired t-test formula</a></li><li><a href="#page-10-idea-the-paired-t-test-by-hand">12.10 Idea · The paired t-test by hand</a></li><li><a href="#page-11-step-3-comparing-two-groups-percentages">12.11 Step 3 · Comparing two groups’ percentages</a></li><li><a href="#page-12-idea-two-percentages-by-hand">12.12 Idea · Two percentages by hand</a></li><li><a href="#page-13-step-1-separate-groups-or-the-same-students">12.13 Step 1 · Separate groups or the same students?</a></li><li><a href="#page-14-your-project-a-real-question-start-to-finish">12.14 Your project: a real question, start to finish</a><ul><li><a href="#project-a-are-crmhl-students-more-willing-to-seek-help">12.14.1 Project A: Are CRMHL students more willing to seek help?</a></li><li><a href="#project-b-did-knowledge-go-up-from-before-to-after">12.14.2 Project B: Did knowledge go up from before to after?</a></li><li><a href="#project-c-did-more-crmhl-students-actually-seek-help">12.14.3 Project C: Did more CRMHL students actually seek help?</a></li><li><a href="#if-a-check-fails-in-your-own-data">12.14.4 If a check fails in your own data</a></li></ul></li><li><a href="#do-it-in-r">12.15 Do it in R</a></li><li><a href="#reading-the-output-and-writing-it-in-apa-7">12.16 Reading the output and writing it in APA 7</a><ul><li><a href="#independent-samples-t-test">12.16.1 Independent-samples t test</a></li><li><a href="#paired-t-test">12.16.2 Paired t test</a></li><li><a href="#rank-based-test-wilcoxonmannwhitney">12.16.3 Rank-based test: Wilcoxon–Mann–Whitney</a></li><li><a href="#what-the-numbers-mean-in-plain-words">12.16.4 What the numbers mean in plain words</a></li><li><a href="#practice">12.16.5 Practice</a></li><li><a href="#sources-for-this-section">12.16.6 Sources for this section</a></li></ul></li><li><a href="#summary">12.17 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>

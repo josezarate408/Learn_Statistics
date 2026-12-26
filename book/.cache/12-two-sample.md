@@ -45,6 +45,8 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 :::
 
 ::: {.qroad}
+**This chapter's questions:** (1) Are students in CRMHL schools more willing to seek help than students in control schools? (2) Did students' mental health knowledge go up from before to after the program? (3) Did a larger share of CRMHL students actually seek help than control students?
+
 **The steps in this chapter.** You'll meet the independent t-test, paired t-test and two-proportion z-test. Every one of them is done in the same order:
 
 1. **Name your variables:** which is the outcome, and is it a number or a category? *(Page 13)*
@@ -53,7 +55,7 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 4. **Read the results:** the test value, p-value and confidence interval, then the effect size. *(Pages 3, 6, 7)*
 5. **Write it up.** *(Page 14)*
 
-Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how a test works rather than a step you do. The last page puts all the steps together in this order, with the R code for each test.
+Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how a test works rather than a step you do. The last page answers these questions with our real data, following the steps one by one, with the R code and output for each test.
 :::
 
 ::: {.qwords}
@@ -962,130 +964,167 @@ This helps because knowing the trade-off lets you plan the strongest study for y
 
 <details class="check"><summary>A study measures students' stress before and after exam week. Which t-test fits?</summary><div>The dependent (paired) t-test, because the same students are measured twice.</div></details>
 
-## Page 14: All the steps together, with code
+## Page 14: Your project: a real question, start to finish
 
 ::: {.qwords}
 **New words on this page**
 
+- **Cell:** One combination of factor levels, like control girls.
+- **Mixed design:** A design with at least one between-groups factor and one repeated-measures factor.
 - **Mann–Whitney test:** Another name for the Wilcoxon rank-sum test for two separate groups.
 :::
 
 :::: {.qpage}
 ::: {.qstep}
-Here's the whole routine for each test in this chapter, in the order you'd do it with your own data. Some checks look at the **raw data**, so you do them before anything else. Others look at the **fitted model** (for example, its residuals: the gaps between what it predicts and what really happened), so you have to fit the model first and check it **before you read any results**.
+Now it's your turn to see the whole thing done for real. Below, we answer one question about our survey from start to finish, in the same order as the steps at the top of this chapter. Every number comes from the real data, so if you run the code yourself you'll get the same results. Each step says what we did, what we saw, and what we decided.
 :::
 
 ::: {.qstep}
-### Independent t-test
+This chapter has three tests, so there are three short projects. Each one follows the same five steps.
+:::
 
-**When to use it.** A **numeric** outcome compared between **two separate groups** of different students.
+::: {.qstep}
+### Project A: Are CRMHL students more willing to seek help?
 
-**Step 1. Name your variables.**
+**Our question:** Are students in CRMHL schools more willing to seek help than students in control schools?
 
-- `help_intent`: numeric outcome (1 to 7)
-- `condition`: grouping variable: control or CRMHL (different students)
+**Why an independent t-test?** The outcome is a **number**, and we're comparing **two separate groups** of different students. Our hypotheses:
 
-**Step 2. Look at the data before fitting anything.**
+- **H₀:** the two groups have the same average willingness in the population.
+- **H₁:** their averages differ.
+- **α = .05.**
 
-*Check 1.* **The outcome is numeric and the groups are separate people** (`help_intent` by `condition`).
+**Step 1 · Name your variables.** `help_intent`, the outcome (1 to 7). `condition`, the two groups (control or CRMHL).
 
-
-
-```{.r}
-table(survey$condition)
-```
-
-
-
-**Passes if:** Two groups, and no student appears in both.
-
-**If it fails:** The same students twice? Use the paired t-test (next workflow).
-
-*Check 2.* **Roughly normal within each group, or large groups** (`help_intent` in each condition).
+**Step 2 · Look at the data before testing.**
 
 
 
 ```{.r}
-car::qqPlot(help_intent ~ condition, data = survey)
+tapply(survey$help_intent, survey$condition, mean, na.rm = TRUE)
 ```
 
 
 
-**Passes if:** Points mostly near the line in both groups. With 30+ per group, mild skew is fine.
-
-**If it fails:** Small groups and strong skew? Use the Mann–Whitney test: `wilcox.test(help_intent ~ condition, data = survey)` (Chapter 20).
-
-*Check 3.* **Similar spread in the two groups** (equal variances).
+```{.output}
+ control    CRMHL 
+4.470588 5.064639 
+```
 
 
 
 ```{.r}
 tapply(survey$help_intent, survey$condition, sd, na.rm = TRUE)
-car::leveneTest(help_intent ~ condition, data = survey)
 ```
 
 
 
-**Passes if:** The SDs are within about 2× of each other. (Either way, R's default **Welch** t-test already allows unequal spreads.)
-
-**If it fails:** Nothing to change: keep Welch's test, the default. Only use `var.equal = TRUE` if you have a strong reason.
-
-*Check 4.* **No extreme outliers** in either group.
+```{.output}
+ control    CRMHL 
+1.291135 1.229257 
+```
 
 
 
 ```{.r}
-boxplot(help_intent ~ condition, data = survey)
+table(survey$condition[!is.na(survey$help_intent)])
 ```
 
 
 
-**Passes if:** No wild points beyond the whiskers.
+```{.output}
 
-**If it fails:** Check for typos; report with and without them, or use Mann–Whitney.
-
-*Check 5.* **Independent students.**
-
-How to check: Check the design.
-
-**Passes if:** Each student in one group, measured once.
-
-**If it fails:** Students clustered in schools: check with a multilevel model (Chapter 27).
-
-**Step 3. Run the test and read the results.**
+control   CRMHL 
+    272     263 
+```
 
 
 
 ```{.r}
-t.test(help_intent ~ condition, data = survey)   # Welch by default
+boxplot(help_intent ~ condition, data = survey, ylab = "Willingness")
 ```
 
 
 
-**Step 4. What to do next.**
+![](figures/ch12-p12_a-1.png)
 
-- Read each **group mean**, the **t-test value**, **df**, the **p-value** and the **95% CI** for the difference.
-- Add an effect size: `effectsize::cohens_d(help_intent ~ condition, data = survey)`.
-- Three or more groups? Use one-way ANOVA (Chapter 14).
 
-**Step 5. Write it up** (replace the x's with your numbers):
 
-> CRMHL students were more willing to seek help (*M* = x.xx, *SD* = x.xx) than control students (*M* = x.xx, *SD* = x.xx), Welch's *t*(df) = x.xx, *p* < .001, *d* = 0.xx.
+**What we see:** control students average 4.47 (SD = 1.29, *n* = 272) and CRMHL students 5.06 (SD = 1.23, *n* = 263). The boxes show no wild outliers.
+
+*Check: roughly normal in each group?* With more than 260 students per group, the central limit theorem covers us even if the shapes were a bit off. **Passes.**
+
+*Check: similar spread?* The SDs (1.29 and 1.23) are nearly the same. And R's default Welch t-test doesn't need equal spreads anyway. **Passes.**
+
+*Check: each student counted once, in one group?* Yes. **Passes.**
+
+**Step 3 · Run the test.**
+
+
+
+```{.r}
+t.test(help_intent ~ condition, data = survey)
+```
+
+
+
+```{.output}
+
+	Welch Two Sample t-test
+
+data:  help_intent by condition
+t = -5.4515, df = 532.87, p-value = 7.648e-08
+alternative hypothesis: true difference in means between group control and group CRMHL is not equal to 0
+95 percent confidence interval:
+ -0.8081126 -0.3799885
+sample estimates:
+mean in group control   mean in group CRMHL 
+             4.470588              5.064639 
+```
+
+
+
+**Step 4 · Read the results.** R subtracts in the order the groups appear (control minus CRMHL), so the difference is negative: CRMHL students score 0.59 points **higher**. Welch's t(532.9) = −5.45, p < .001, and the 95% confidence interval for the difference runs from 0.38 to 0.81 points. We **reject H₀**.
+
+
+
+```{.r}
+effectsize::cohens_d(help_intent ~ condition, data = survey)
+```
+
+
+
+```{.output}
+Cohen's d |         95% CI
+--------------------------
+-0.47     | [-0.64, -0.30]
+
+- Estimated using pooled SD.
+```
+
+
+
+d = 0.47 (R prints −0.47 because of the subtraction order), a **medium** effect.
+
+**Step 5 · Answer the question in plain words.** Yes. CRMHL students were more willing to seek help, by about half a point on the 7-point scale.
+
+> CRMHL students reported greater willingness to seek help (*M* = 5.06, *SD* = 1.23) than control students (*M* = 4.47, *SD* = 1.29), Welch's *t*(532.9) = 5.45, *p* < .001, difference = 0.59, 95% CI [0.38, 0.81], *d* = 0.47.
 :::
 
 ::: {.qstep}
-### Paired t-test
+### Project B: Did knowledge go up from before to after?
 
-**When to use it.** A **numeric** variable measured **twice on the same students** (before and after).
+**Our question:** Did students' mental health knowledge go up from before to after the program?
 
-**Step 1. Name your variables.**
+**Why a paired t-test?** The **same students** took the knowledge quiz **twice**. Our hypotheses:
 
-- `mhl_pre`: knowledge before (0 to 20)
-- `mhl_post`: knowledge after, same students
+- **H₀:** the average change in the population is 0.
+- **H₁:** it isn't 0.
+- **α = .05.**
 
-**Step 2. Look at the data before fitting anything.**
+**Step 1 · Name your variables.** `mhl_pre` and `mhl_post`, knowledge before and after (0 to 20), for the same students.
 
-*Check 1.* **The two scores belong to the same students** (`mhl_pre`, `mhl_post`).
+**Step 2 · Look at the data before testing.** For a paired test, what matters is each student's **change**, so we check the changes:
 
 
 
@@ -1096,130 +1135,199 @@ nrow(both)
 
 
 
-**Passes if:** One row per student, with both scores.
-
-**If it fails:** Different students in each column? Use the independent t-test.
-
-*Check 2.* **The differences are roughly normal, or there are many pairs** (check `mhl_post − mhl_pre`, not each column).
-
-
-
-```{.r}
-d <- both$mhl_post - both$mhl_pre
-hist(d); qqnorm(d); qqline(d)
+```{.output}
+[1] 564
 ```
 
 
 
-**Passes if:** The changes form a rough hill. With 30+ pairs, mild skew is fine.
-
-**If it fails:** Few pairs and strong skew? Use the Wilcoxon signed-rank test: `wilcox.test(both$mhl_post, both$mhl_pre, paired = TRUE)`.
-
-*Check 3.* **No extreme changes** (outliers in the differences).
-
-
-
 ```{.r}
-boxplot(d)
+change <- both$mhl_post - both$mhl_pre
+summary(change)
 ```
 
 
 
-**Passes if:** No wild changes (like +20).
-
-**If it fails:** Check for data-entry errors; report with and without them.
-
-**Step 3. Run the test and read the results.**
+```{.output}
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+ -5.000   0.000   1.000   1.445   3.000   7.000 
+```
 
 
 
 ```{.r}
-both <- survey[!is.na(survey$mhl_post), ]
+hist(change, main = "", xlab = "Change in knowledge (after minus before)")
+```
+
+
+
+![](figures/ch12-p12_d-1.png)
+
+
+
+**What we see:** 564 students have both scores. The changes form a hill centered a little above 0, with no wild values. **Passes.** (Skew is −0.01, essentially symmetric.)
+
+**Step 3 · Run the test.**
+
+
+
+```{.r}
 t.test(both$mhl_post, both$mhl_pre, paired = TRUE)
 ```
 
 
 
-**Step 4. What to do next.**
+```{.output}
 
-- Read the **mean change**, the **t-test value**, **df**, the **p-value** and the **95% CI** for the change.
-- Add an effect size for the change: `effectsize::cohens_d(both$mhl_post, both$mhl_pre, paired = TRUE)`.
-- Three or more time points? Use repeated-measures ANOVA (Chapter 18).
+	Paired t-test
 
-**Step 5. Write it up** (replace the x's with your numbers):
+data:  both$mhl_post and both$mhl_pre
+t = 14.741, df = 563, p-value < 2.2e-16
+alternative hypothesis: true mean difference is not equal to 0
+95 percent confidence interval:
+ 1.252491 1.637580
+sample estimates:
+mean difference 
+       1.445035 
+```
 
-> Knowledge rose from before (*M* = x.xx) to after the program (*M* = x.xx), *t*(df) = x.xx, *p* < .001, mean change = x.xx, 95% CI [x.xx, x.xx].
+
+
+**Step 4 · Read the results.** Knowledge rose from an average of 9.83 to 11.28, a change of 1.45 points (SD of the changes = 2.33). t(563) = 14.74, p < .001, and the 95% confidence interval for the change runs from 1.25 to 1.64. We **reject H₀**.
+
+
+
+```{.r}
+effectsize::cohens_d(both$mhl_post, both$mhl_pre, paired = TRUE)
+```
+
+
+
+```{.output}
+Cohen's d |       95% CI
+------------------------
+0.62      | [0.53, 0.71]
+```
+
+
+
+d = 0.62, a **medium-to-large** change. One caution: this includes students from **both** conditions, so it shows that knowledge rose, not that the program caused it. Comparing the change in the two groups needs a mixed design (Chapter 19).
+
+**Step 5 · Answer the question in plain words.** Yes. On average, students knew about 1.5 more quiz answers after the program than before.
+
+> Mental health knowledge increased from before (*M* = 9.83) to after the program (*M* = 11.28), *t*(563) = 14.74, *p* < .001, mean change = 1.45, 95% CI [1.25, 1.64], *d* = 0.62.
 :::
 
 ::: {.qstep}
-### Two-proportion z-test
+### Project C: Did more CRMHL students actually seek help?
 
-**When to use it.** A **yes/no** outcome compared between **two separate groups**.
+**Our question:** Did a larger share of CRMHL students actually seek help than control students?
 
-**Step 1. Name your variables.**
+**Why a two-proportion test?** The outcome is **yes/no**, and we're comparing **two separate groups**. Our hypotheses:
 
-- `sought_help`: yes/no outcome
-- `condition`: two separate groups
+- **H₀:** the two groups have the same share in the population.
+- **H₁:** the shares differ.
+- **α = .05.**
 
-**Step 2. Look at the data before fitting anything.**
+**Step 1 · Name your variables.** `sought_help`, the outcome (0 or 1). `condition`, the two groups.
 
-*Check 1.* **The outcome is yes/no and the groups are separate students.**
-
-
-
-```{.r}
-table(survey$condition, survey$sought_help)
-```
-
-
-
-**Passes if:** A 2 × 2 table of counts.
-
-**If it fails:** More than two groups or answers? Use chi-square (Chapter 13).
-
-*Check 2.* **Enough yeses and nos in each group**: at least about 5 to 10 in every cell.
-
-
-
-```{.r}
-table(survey$condition, survey$sought_help)
-```
-
-
-
-**Passes if:** Every cell has 10 or more.
-
-**If it fails:** Small counts? Use Fisher's exact test: `fisher.test(table(...))`.
-
-*Check 3.* **Independent students.**
-
-How to check: Check the design.
-
-**Passes if:** Each student counted once.
-
-**If it fails:** Clustered data need a multilevel logistic model.
-
-**Step 3. Run the test and read the results.**
+**Step 2 · Look at the data before testing.**
 
 
 
 ```{.r}
 tab <- table(survey$condition, survey$sought_help)
+tab
+```
+
+
+
+```{.output}
+         
+            0   1
+  control 212  69
+  CRMHL   173 110
+```
+
+
+
+```{.r}
+round(prop.table(tab, 1), 3)
+```
+
+
+
+```{.output}
+         
+              0     1
+  control 0.754 0.246
+  CRMHL   0.611 0.389
+```
+
+
+
+**What we see:** 69 of 281 control students (24.6%) and 110 of 283 CRMHL students (38.9%) sought help. Every cell of the table has well over 10 students, so the test's condition **passes**. Each student is counted once.
+
+**Step 3 · Run the test.**
+
+
+
+```{.r}
 prop.test(tab[, "1"], rowSums(tab), correct = FALSE)
 ```
 
 
 
-**Step 4. What to do next.**
+```{.output}
 
-- Read each group's **percentage**, the **p-value** and the **95% CI** for the difference in percentages.
-- Want to adjust for other variables? Use logistic regression (Chapter 23).
+	2-sample test for equality of proportions without
+	continuity correction
 
-**Step 5. Write it up** (replace the x's with your numbers):
+data:  tab[, "1"] out of rowSums(tab)
+X-squared = 13.335, df = 1, p-value = 0.0002605
+alternative hypothesis: two.sided
+95 percent confidence interval:
+ -0.21902191 -0.06726005
+sample estimates:
+   prop 1    prop 2 
+0.2455516 0.3886926 
+```
 
-> More CRMHL students sought help (xx%) than control students (xx%), χ²(1) = xx.xx, *p* < .001, difference = xx percentage points, 95% CI [xx, xx].
+
+
+**Step 4 · Read the results.** χ²(1) = 13.33, p < .001. The difference is 14.3 percentage points; R shows its 95% confidence interval as control minus CRMHL, −21.9 to −6.7 points. We **reject H₀**.
+
+**Step 5 · Answer the question in plain words.** Yes. About 39% of CRMHL students sought help, compared with about 25% of control students.
+
+> More CRMHL students sought help (38.9%) than control students (24.6%), χ²(1, *N* = 564) = 13.33, *p* < .001, difference = 14.3 percentage points, 95% CI [6.7, 21.9].
 :::
 
+::: {.qstep}
+### If a check fails in your own data
+
+Our data passed most checks, but yours might not. Here's what to do for each one:
+
+**Independent t-test**
+
+- *The outcome is numeric and the groups are separate people:* The same students twice? Use the paired t-test (next workflow).
+- *Roughly normal within each group, or large groups:* Small groups and strong skew? Use the Mann–Whitney test: `wilcox.test(help_intent ~ condition, data = survey)` (Chapter 20).
+- *Similar spread in the two groups:* Nothing to change: keep Welch's test, the default. Only use `var.equal = TRUE` if you have a strong reason.
+- *No extreme outliers:* Check for typos; report with and without them, or use Mann–Whitney.
+- *Each student counted once (independence):* Students clustered in schools: check with a multilevel model (Chapter 27).
+
+**Paired t-test**
+
+- *The two scores belong to the same students:* Different students in each column? Use the independent t-test.
+- *The differences are roughly normal, or there are many pairs:* Few pairs and strong skew? Use the Wilcoxon signed-rank test: `wilcox.test(both$mhl_post, both$mhl_pre, paired = TRUE)`.
+- *No extreme changes:* Check for data-entry errors; report with and without them.
+
+**Two-proportion z-test**
+
+- *The outcome is yes/no and the groups are separate students:* More than two groups or answers? Use chi-square (Chapter 13).
+- *Enough yeses and nos in each group:* Small counts? Use Fisher's exact test: `fisher.test(table(...))`.
+- *Each student counted once (independence):* Clustered data need a multilevel logistic model.
+
+:::
 ::::
 
 ::: {.qwrong}

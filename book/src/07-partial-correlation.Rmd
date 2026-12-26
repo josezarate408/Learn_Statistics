@@ -41,6 +41,8 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 :::
 
 ::: {.qroad}
+**This chapter's question:** Students with more family support say they're more willing to seek help. Is that because they feel less stigma?
+
 **The steps in this chapter.** Here's the order you'll work in for partial correlation:
 
 1. **Name your variables:** `family_support` (first variable); `help_intent` (second variable); `stigma_post` (control variable). *(Page 1)*
@@ -49,7 +51,13 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 4. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Page 4)*
 5. **Write it up.** *(Page 5)*
 
-Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page puts all the steps together in this order, with the R code for each.
+Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page answers this chapter's question with our real data, following these steps one by one, with the R code and output for each.
+:::
+
+::: {.qwords}
+**New words on this page**
+
+- **Partial correlation:** The correlation between two variables after removing the overlap that each shares with a third.
 :::
 
 ## Page 1: Idea · What partial correlation does
@@ -318,7 +326,7 @@ The sentence tells the reader the link existed, what you controlled for, and tha
 - A **semi-partial (part) correlation** removes the control from X only; its square is the rise in R² when X is added to a regression.
 - Partial correlations remove only what you measured; they don't prove cause.
 
-## Page 6: All the steps together, with code
+## Page 6: Your project: a real question, start to finish
 
 ::: {.qwords}
 **New words on this page**
@@ -328,82 +336,92 @@ The sentence tells the reader the link existed, what you controlled for, and tha
 
 :::: {.qpage}
 ::: {.qstep}
-Here's the whole routine for this test, in the order you'd do it with your own data. Some checks look at the **raw data**, so you do them before anything else. Others look at the **fitted model** (for example, its residuals: the gaps between what it predicts and what really happened), so you have to fit the model first and check it **before you read any results**.
+Now it's your turn to see the whole thing done for real. Below, we answer one question about our survey from start to finish, in the same order as the steps at the top of this chapter. Every number comes from the real data, so if you run the code yourself you'll get the same results. Each step says what we did, what we saw, and what we decided.
 :::
 
 ::: {.qstep}
-### Partial correlation
+### Before the steps: the question
 
-**When to use it.** Two **numeric** variables, and you suspect a **third numeric variable** explains some of their link.
+**Our question:** Students with more family support say they're more willing to seek help. Is that because they feel less stigma?
 
-**Step 1. Name your variables.**
+**Why a partial correlation?** All three variables are **numbers**, and we want the link between two of them **after removing a third**. That's a partial correlation. Our hypotheses:
 
-- `family_support`: first variable
-- `help_intent`: second variable
-- `stigma_post`: control variable (the one removed)
+- **H₀:** once stigma is removed, family support and willingness aren't related (partial ρ = 0).
+- **H₁:** they're still related.
+- **α = .05.**
 
-**Step 2. Look at the data before fitting anything.**
-
-*Check 1.* **All three variables are numeric.**
-
-```{r, eval=FALSE}
-str(survey[, c("family_support", "help_intent", "stigma_post")])
-```
-
-**Passes if:** All `num` or `int`.
-
-**If it fails:** A category as the control variable? Use regression with it as a predictor (Chapter 6).
-
-*Check 2.* **Each pair has a straight-line relationship** (all three pairs).
-
-```{r, eval=FALSE}
-pairs(survey[, c("family_support", "help_intent", "stigma_post")])
-```
-
-**Passes if:** No clear curves in any of the three scatterplots.
-
-**If it fails:** A curve breaks the method; describe it or transform the variable.
-
-*Check 3.* **No extreme outliers** in any of the three.
-
-```{r, eval=FALSE}
-boxplot(survey[, c("family_support", "help_intent", "stigma_post")])
-```
-
-**Passes if:** Nothing far beyond the whiskers.
-
-**If it fails:** Check for typos; report results with and without the outlier.
-
-*Check 4.* **Same students for all three** (complete cases).
-
-```{r, eval=FALSE}
-pd <- na.omit(survey[, c("family_support", "help_intent", "stigma_post")])
-nrow(pd)
-```
-
-**Passes if:** You know how many students have all three.
-
-**If it fails:** A big drop in students is worth reporting (Chapter 28 covers missing data).
-
-**Step 3. Run the test and read the results.**
-
-```{r, eval=FALSE}
-pd <- na.omit(survey[, c("family_support", "help_intent", "stigma_post")])
-cor.test(pd$family_support, pd$help_intent)        # before
-ppcor::pcor.test(pd$family_support, pd$help_intent, pd$stigma_post)   # after removing stigma
-```
-
-**Step 4. What to do next.**
-
-- Compare the **ordinary r** with the **partial r**. A big drop means the control variable explained much of the link.
-- A link that stays about the same means it doesn't run through the control variable.
-- Need several control variables or a category? Use multiple regression (Chapter 6).
-
-**Step 5. Write it up** (replace the x's with your numbers):
-
-> Family support and willingness to seek help were correlated, *r* = .xx, and remained so after controlling for stigma, partial *r* = .xx, *p* < .001.
 :::
 
+::: {.qstep}
+### Step 1 · Name your variables
+
+- `family_support` (1 to 5) and `help_intent` (1 to 7): the two variables we're linking.
+- `stigma_post` (1 to 5): the **control variable**, the one we remove.
+
+:::
+
+::: {.qstep}
+### Step 2 · Look at the data before testing
+
+```{r p07_a, warning=FALSE, message=FALSE}
+pd7 <- na.omit(survey[, c("family_support", "help_intent", "stigma_post")])
+nrow(pd7)
+round(cor(pd7), 2)
+```
+
+**What we see:** 535 students have all three. Family support and willingness are only weakly related (.12). But family support also goes with lower stigma (−.16), and stigma strongly goes with lower willingness (−.44). That's a hint that stigma might explain part of the family-support link.
+
+*Check: straight lines and no wild points, for all three pairs?*
+
+```{r p07_b, warning=FALSE, message=FALSE, fig.height=4.6}
+pairs(pd7)
+```
+
+**Result:** no curves and no points far from the rest. **Passes.** Each student is one row, so independence **passes** too (schools: see Chapter 27).
+:::
+
+::: {.qstep}
+### Step 3 · Run the test and read the results
+
+First the ordinary correlation, then the partial one. To get the partial correlation, we take stigma out of each variable (keeping what regression can't explain, the residuals) and correlate what's left. The **ppcor** package's `pcor.test()` gives the same answer in one line.
+
+```{r p07_c, warning=FALSE, message=FALSE}
+cor.test(pd7$family_support, pd7$help_intent)                  # before
+r_fs <- resid(lm(family_support ~ stigma_post, data = pd7))    # family support, stigma removed
+r_hi <- resid(lm(help_intent ~ stigma_post, data = pd7))       # willingness, stigma removed
+cor.test(r_fs, r_hi)                                           # after: the partial correlation
+```
+
+**What it says:** before removing stigma, r = .12, p = .007: a small but significant link. After removing stigma, the partial r = .06, p = .20: no longer significant. So we **don't reject H₀**: once stigma is accounted for, there's no clear link left.
+:::
+
+::: {.qstep}
+### Step 4 · What next?
+
+The link roughly halved and lost significance, so much of family support's connection with willingness seems to run **through** lower stigma. To see how much of willingness family support explains *on its own*, use a semi-partial correlation (Page 4). To control for several variables at once, or for a category, use multiple regression (Chapter 6).
+:::
+
+::: {.qstep}
+### Step 5 · Answer the question in plain words
+
+**Plain answer:** Mostly yes. Family support was linked to willingness, but once we took stigma out, the link shrank to nearly zero.
+
+**Write-up (APA style):**
+
+> Family support was weakly correlated with willingness to seek help, *r*(533) = .12, *p* = .007, but this association was not significant after controlling for stigma, partial *r* = .06, *p* = .20.
+:::
+
+::: {.qstep}
+### If a check fails in your own data
+
+Our data passed most checks, but yours might not. Here's what to do for each one:
+
+- *All three variables are numeric:* A category as the control variable? Use regression with it as a predictor (Chapter 6).
+- *Each pair has a straight-line relationship:* A curve breaks the method; describe it or transform the variable.
+- *No extreme outliers:* Check for typos; report results with and without the outlier.
+- *Same students for all three:* A big drop in students is worth reporting (Chapter 28 covers missing data).
+
+:::
 ::::
 
 ::: {.qwrong}

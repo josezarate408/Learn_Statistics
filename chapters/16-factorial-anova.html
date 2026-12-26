@@ -29,6 +29,7 @@
 <p>We use <code>survey</code>, our school mental-health survey (the file <code>school_survey.csv</code>): <strong>600 students</strong> from <strong>20 middle schools</strong>, one row per student and one column per <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variable</span>. Half the schools taught the CRMHL program and half didn’t (control). This chapter uses these columns:</p>
 <ul>
 <li><code>condition</code>: which program the student’s school got. <em>Values:</em> “control” or “CRMHL”</li>
+<li><code>grade</code>: the student’s grade. <em>Values:</em> 6, 7 or 8</li>
 <li><code>gender</code>: the student’s gender. <em>Values:</em> girl, boy, nonbinary</li>
 <li><code>first_gen</code>: whether the student is first-generation (parents did not go to college). <em>Values:</em> TRUE or FALSE</li>
 <li><code>help_intent</code>: willingness to seek help if struggling. <em>Values:</em> 1 to 7 (higher = more willing)</li>
@@ -37,6 +38,7 @@
 <p><strong>Sample, not population.</strong> These 600 students are a <strong>sample</strong>: the students we actually measured. The <strong>population</strong> is everyone we care about: all middle-school students like them. We can’t survey them all, so every <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> and <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span> in this chapter uses the <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">sample</span> to make an educated guess about the <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>.</p>
 </div>
 <div class="qroad">
+<p><strong>This chapter’s question:</strong> Does the program’s effect on willingness depend on first-generation status and grade <strong>together</strong>?</p>
 <p><strong>The steps in this chapter.</strong> Here’s the order you’ll work in for factorial ANOVA (three or more factors):</p>
 <ol type="1">
 <li><strong>Name your variables:</strong> <code>help_intent</code> (numeric <span class="gl" tabindex="0" role="button" data-t="Outcome" data-d="The variable you are trying to predict or explain (also called the dependent variable).">outcome</span>); <code>condition</code> (factor 1); <code>fg</code> (factor 2); <code>gender</code> (factor 3). <em>(Page 1)</em></li>
@@ -47,7 +49,7 @@
 <li><strong>Decide what’s next:</strong> <span class="gl" tabindex="0" role="button" data-t="Effect size" data-d="How big a difference or relationship is, in a form you can compare across studies (like Cohen&#x27;s d).">effect size</span>, follow-up tests, and when to stop. <em>(Page 4)</em></li>
 <li><strong>Write it up.</strong> <em>(Page 5)</em></li>
 </ol>
-<p>Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged <em>Idea</em> explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page puts all the steps together in this order, with the R code for each.</p>
+<p>Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged <em>Idea</em> explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page answers this chapter’s question with our real data, following these steps one by one, with the R code and output for each.</p>
 </div>
 <h2 id="page-1-idea-from-two-factors-to-three"><span class="secno">17.1</span> Idea · From two factors to three<a class="hlink" href="#page-1-idea-from-two-factors-to-three" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
@@ -276,55 +278,128 @@ They have many interactions (15 effects with four factors) that are hard to inte
 <li>A <strong>three-way interaction</strong> means a two-way interaction changes across the levels of the third factor. Follow it up with <strong>simple interactions</strong>, then <strong>simple effects</strong>, adjusting for the extra tests.</li>
 <li>Interactions need much larger samples than main effects. Our data: a clear program effect, with no reliable dependence on background or gender.</li>
 </ul>
-<h2 id="page-6-all-the-steps-together-with-code"><span class="secno">17.7</span> All the steps together, with code<a class="hlink" href="#page-6-all-the-steps-together-with-code" aria-label="Link to this section">#</a></h2>
+<h2 id="page-6-your-project-a-real-question-start-to-finish"><span class="secno">17.7</span> Your project: a real question, start to finish<a class="hlink" href="#page-6-your-project-a-real-question-start-to-finish" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p>Here’s the whole routine for this test, in the order you’d do it with your own data. Some checks look at the <strong>raw data</strong>, so you do them before anything else. Others look at the <strong>fitted model</strong> (for example, its residuals: the gaps between what it predicts and what really happened), so you have to fit the model first and check it <strong>before you read any results</strong>.</p>
+<p>Now it’s your turn to see the whole thing done for real. Below, we answer one question about our survey from start to finish, in the same order as the steps at the top of this chapter. Every number comes from the real data, so if you run the code yourself you’ll get the same results. Each step says what we did, what we saw, and what we decided.</p>
 </div>
-<section id="factorial-anova-three-or-more-factors" class="qstep">
-<h3 id="factorial-anova-three-or-more-factors"><span class="secno">17.7.1</span> Factorial ANOVA (three or more factors)<a class="hlink" href="#factorial-anova-three-or-more-factors" aria-label="Link to this section">#</a></h3>
-<p><strong>When to use it.</strong> A <strong>numeric</strong> outcome and <strong>three or more factors</strong>, including their interactions.</p>
-<p><strong>Step 1. Name your variables.</strong></p>
+<section id="before-the-steps-the-question" class="qstep">
+<h3 id="before-the-steps-the-question"><span class="secno">17.7.1</span> Before the steps: the question<a class="hlink" href="#before-the-steps-the-question" aria-label="Link to this section">#</a></h3>
+<p><strong>Our question:</strong> Does the program’s effect on willingness depend on first-generation status and grade <strong>together</strong>?</p>
+<p><strong>Why a factorial (three-way) ANOVA?</strong> The outcome is a <strong>number</strong>, and we have <strong>three grouping variables</strong>. A three-way interaction asks whether the way two factors combine changes with the third. Our <span class="gl" tabindex="0" role="button" data-t="Hypothesis" data-d="A specific, testable claim, like &#x27;the program lowers stigma&#x27;.">hypotheses</span>:</p>
 <ul>
-<li><code>help_intent</code>: numeric outcome</li>
-<li><code>condition</code>: factor 1</li>
-<li><code>fg</code>: factor 2</li>
-<li><code>gender</code>: factor 3</li>
+<li><strong>Three-way interaction. H₀:</strong> the condition × generation pattern is the same in every grade. <strong>H₁:</strong> it differs.</li>
+<li><strong>Two-way interactions and main effects:</strong> the same logic, one level down.</li>
+<li><strong>α = .05.</strong></li>
 </ul>
-<p><strong>Step 2. Look at the data before fitting anything.</strong></p>
-<p><em>Check 1.</em> <strong>Enough students in every combination of all the factors.</strong></p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ftable</span>(<span class="fu">table</span>(survey<span class="sc">$</span>condition, survey<span class="sc">$</span>fg, survey<span class="sc">$</span>gender))</span></code></pre></div>
-<p><strong>Passes if:</strong> No empty cells, ideally 15 to 20+ students in each.</p>
-<p><strong>If it fails:</strong> Combine small groups, or drop a factor: each factor multiplies the number of cells.</p>
-<p><em>Check 2.</em> <strong>Similar spread in every cell.</strong></p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">leveneTest</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg <span class="sc">*</span> gender, <span class="at">data =</span> survey)</span></code></pre></div>
-<p><strong>Passes if:</strong> Levene’s p &gt; .05, or similar SDs.</p>
-<p><strong>If it fails:</strong> Use HC3 <span class="gl" tabindex="0" role="button" data-t="Robust" data-d="Still gives trustworthy answers when an assumption is broken.">robust</span> <span class="gl" tabindex="0" role="button" data-t="Standard error (SE)" data-d="How much an estimate would wobble from sample to sample: its typical error.">standard errors</span> in <code>car::Anova()</code>.</p>
-<p><em>Check 3.</em> <strong>Unequal cells: choose Type III sums of squares, with sum-to-zero contrasts.</strong></p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(<span class="at">contrasts =</span> <span class="fu">c</span>(<span class="st">&quot;contr.sum&quot;</span>, <span class="st">&quot;contr.poly&quot;</span>))</span></code></pre></div>
-<p><strong>Passes if:</strong> Set before fitting, then use <code>type = 3</code>.</p>
-<p><strong>If it fails:</strong> Without this setting, Type III results can be wrong.</p>
-<p><strong>Step 3. Fit the model.</strong> The remaining checks look at the fitted model, so it has to exist first. Don’t read the results yet.</p>
-<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(<span class="at">contrasts =</span> <span class="fu">c</span>(<span class="st">&quot;contr.sum&quot;</span>, <span class="st">&quot;contr.poly&quot;</span>))</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>fit3 <span class="ot">&lt;-</span> <span class="fu">lm</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg <span class="sc">*</span> gender, <span class="at">data =</span> survey)</span></code></pre></div>
-<p><strong>Step 4. Check the fitted model.</strong></p>
-<p><em>Check 4.</em> <strong>Roughly normal residuals.</strong></p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit3, <span class="at">which =</span> <span class="dv">2</span>)</span></code></pre></div>
-<p><strong>Passes if:</strong> Points near the Q-Q line.</p>
-<p><strong>If it fails:</strong> Robust methods, or simplify the model.</p>
-<p><strong>Step 5. Read the results</strong> (now that the checks are done).</p>
-<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">Anova</span>(fit3, <span class="at">type =</span> <span class="dv">3</span>)</span></code></pre></div>
-<p><strong>Step 6. What to do next.</strong></p>
+</section>
+<section id="step-1-name-your-variables" class="qstep">
+<h3 id="step-1-name-your-variables"><span class="secno">17.7.2</span> Step 1 · Name your variables<a class="hlink" href="#step-1-name-your-variables" aria-label="Link to this section">#</a></h3>
 <ul>
-<li>Start with the <strong>highest-order interaction</strong> (the three-way line) and work down.</li>
-<li><strong>Significant three-way interaction:</strong> look at the two-way interaction separately at each level of the third factor: <code>emmeans::emmeans(fit3, pairwise ~ condition | fg * gender)</code>.</li>
-<li>Then two-way interactions, then main effects, only where nothing above them is significant.</li>
-<li>Add partial eta squared for each effect.</li>
+<li><code>help_intent</code>: the outcome (1 to 7).</li>
+<li><code>condition</code>: factor 1 (control or CRMHL).</li>
+<li><code>fg</code>: factor 2 (continuing- or first-generation).</li>
+<li><code>grade</code>: factor 3 (6, 7 or 8), treated as a category.</li>
 </ul>
-<p><strong>Step 7. Write it up</strong> (replace the x’s with your numbers):</p>
+</section>
+<section id="step-2-look-at-the-data-before-fitting-anything" class="qstep">
+<h3 id="step-2-look-at-the-data-before-fitting-anything"><span class="secno">17.7.3</span> Step 2 · Look at the data before fitting anything<a class="hlink" href="#step-2-look-at-the-data-before-fitting-anything" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>survey<span class="sc">$</span>fg <span class="ot">&lt;-</span> <span class="fu">factor</span>(<span class="fu">ifelse</span>(survey<span class="sc">$</span>first_gen, <span class="st">&quot;first-gen&quot;</span>, <span class="st">&quot;continuing-gen&quot;</span>), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;continuing-gen&quot;</span>, <span class="st">&quot;first-gen&quot;</span>))</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>survey<span class="sc">$</span>gradef <span class="ot">&lt;-</span> <span class="fu">factor</span>(survey<span class="sc">$</span>grade)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ftable</span>(<span class="fu">table</span>(survey<span class="sc">$</span>condition, survey<span class="sc">$</span>fg, survey<span class="sc">$</span>gradef))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>                         6  7  8
+                                
+control continuing-gen  41 63 48
+        first-gen       52 45 51
+CRMHL   continuing-gen  32 41 47
+        first-gen       52 56 72</code></pre>
+<p><strong>What we see:</strong> 2 × 2 × 3 = 12 cells, each with 32 to 72 students. That’s enough to estimate a three-way interaction. <strong>Passes.</strong></p>
+<p><strong>A decision worth knowing about.</strong> We first thought about using gender as the third factor. But some combinations would contain only 4 nonbinary students: far too few to estimate an interaction reliably. Dropping those students to make the analysis work wouldn’t be fair to them, so we asked about grade instead. This is the cell-size check doing its job <strong>before</strong> any model is fitted.</p>
+<p><em>Check: similar spread in every cell?</em></p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">leveneTest</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg <span class="sc">*</span> gradef, <span class="at">data =</span> survey)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>Levene&#39;s Test for Homogeneity of Variance (center = median)
+       Df F value Pr(&gt;F)
+group  11  0.5134 0.8947
+      523               </code></pre>
+<p><strong>Result:</strong> p = .89. <strong>Passes.</strong></p>
+<p><em>Check: unequal cells, so choose Type III with sum-to-zero contrasts.</em> We set that up <strong>before</strong> fitting:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(<span class="at">contrasts =</span> <span class="fu">c</span>(<span class="st">&quot;contr.sum&quot;</span>, <span class="st">&quot;contr.poly&quot;</span>))</span></code></pre></div>
+</section>
+<section id="step-3-fit-the-model" class="qstep">
+<h3 id="step-3-fit-the-model"><span class="secno">17.7.4</span> Step 3 · Fit the model<a class="hlink" href="#step-3-fit-the-model" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>fit16 <span class="ot">&lt;-</span> <span class="fu">lm</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg <span class="sc">*</span> gradef, <span class="at">data =</span> survey)</span></code></pre></div>
+</section>
+<section id="step-4-check-the-fitted-model" class="qstep">
+<h3 id="step-4-check-the-fitted-model"><span class="secno">17.7.5</span> Step 4 · Check the fitted model<a class="hlink" href="#step-4-check-the-fitted-model" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">4</span>, <span class="fl">2.5</span>, <span class="dv">1</span>))</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit16, <span class="at">which =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)</span></code></pre></div>
+<p><img loading="lazy" src="../figures/ch16-p16_e-1.png" /></p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span></code></pre></div>
+<p><strong>Results:</strong> the 12 columns of residuals have similar spreads, and the Q-Q points follow the line. <strong>Passes.</strong></p>
+</section>
+<section id="step-5-read-the-results-from-the-top-down" class="qstep">
+<h3 id="step-5-read-the-results-from-the-top-down"><span class="secno">17.7.6</span> Step 5 · Read the results (from the top down)<a class="hlink" href="#step-5-read-the-results-from-the-top-down" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">Anova</span>(fit16, <span class="at">type =</span> <span class="dv">3</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>Anova Table (Type III tests)
+
+Response: help_intent
+                     Sum Sq  Df   F value    Pr(&gt;F)    
+(Intercept)         11570.1   1 7326.1673 &lt; 2.2e-16 ***
+condition              41.3   1   26.1218 4.502e-07 ***
+fg                      5.7   1    3.5959   0.05847 .  
+gradef                  2.7   2    0.8668   0.42091    
+condition:fg            0.5   1    0.3115   0.57698    
+condition:gradef        9.2   2    2.9032   0.05573 .  
+fg:gradef               4.1   2    1.3112   0.27039    
+condition:fg:gradef     0.7   2    0.2066   0.81339    
+Residuals             826.0 523                        
+---
+Signif. codes:  
+0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<p><strong>What it says</strong>, starting with the highest-order interaction:</p>
+<ul>
+<li><code>condition:fg:gradef</code>: F(2, 523) = 0.21, p = .81. <strong>No three-way interaction.</strong></li>
+<li>The two-way interactions are not significant either (condition × grade comes closest, p = .056).</li>
+<li><code>condition</code>: F(1, 523) = 26.12, p &lt; .001. CRMHL students are more willing to seek help.</li>
+<li><code>fg</code> (p = .06) and <code>gradef</code> (p = .42): not significant.</li>
+</ul>
+</section>
+<section id="step-6-how-big-and-what-next" class="qstep">
+<h3 id="step-6-how-big-and-what-next"><span class="secno">17.7.7</span> Step 6 · How big, and what next?<a class="hlink" href="#step-6-how-big-and-what-next" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>effectsize<span class="sc">::</span><span class="fu">eta_squared</span>(car<span class="sc">::</span><span class="fu">Anova</span>(fit16, <span class="at">type =</span> <span class="dv">3</span>), <span class="at">partial =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># Effect Size for ANOVA (Type III)
+
+Parameter           | Eta2 (partial) |       95% CI
+---------------------------------------------------
+condition           |           0.05 | [0.02, 1.00]
+fg                  |       6.83e-03 | [0.00, 1.00]
+gradef              |       3.30e-03 | [0.00, 1.00]
+condition:fg        |       5.95e-04 | [0.00, 1.00]
+condition:gradef    |           0.01 | [0.00, 1.00]
+fg:gradef           |       4.99e-03 | [0.00, 1.00]
+condition:fg:gradef |       7.90e-04 | [0.00, 1.00]
+
+- One-sided CIs: upper bound fixed at [1.00].</code></pre>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(<span class="at">contrasts =</span> <span class="fu">c</span>(<span class="st">&quot;contr.treatment&quot;</span>, <span class="st">&quot;contr.poly&quot;</span>))   <span class="co"># back to R&#39;s default</span></span></code></pre></div>
+<p>Partial η² = .05 for condition, and around .01 or less for everything else. With no significant interactions, there’s nothing to break down with <span class="gl" tabindex="0" role="button" data-t="Simple effect" data-d="The effect of one factor within just one level of another, used to unpack an interaction.">simple effects</span> (Page 4). The condition × grade result (p = .056) is close enough to mention as worth checking in future data, but not to interpret as a finding.</p>
+</section>
+<section id="step-7-answer-the-question-in-plain-words" class="qstep">
+<h3 id="step-7-answer-the-question-in-plain-words"><span class="secno">17.7.8</span> Step 7 · Answer the question in plain words<a class="hlink" href="#step-7-answer-the-question-in-plain-words" aria-label="Link to this section">#</a></h3>
+<p><strong>Plain answer:</strong> No. The program’s effect didn’t depend on generation status, grade, or the two together; it helped about equally across all 12 groups.</p>
+<p><strong>Write-up (APA style):</strong></p>
 <blockquote>
-<p>The three-way interaction was not significant, <em>F</em>(x, xxx) = x.xx, <em>p</em> = .xx; …</p>
+<p>A 2 (condition) × 2 (generation status) × 3 (grade) ANOVA with Type III sums of squares showed a main effect of condition, <em>F</em>(1, 523) = 26.12, <em>p</em> &lt; .001, partial η² = .05. The three-way interaction was not significant, <em>F</em>(2, 523) = 0.21, <em>p</em> = .81, nor were any two-way interactions (all <em>p</em>s &gt; .05).</p>
 </blockquote>
+</section>
+<section id="if-a-check-fails-in-your-own-data" class="qstep">
+<h3 id="if-a-check-fails-in-your-own-data"><span class="secno">17.7.9</span> If a check fails in your own data<a class="hlink" href="#if-a-check-fails-in-your-own-data" aria-label="Link to this section">#</a></h3>
+<p>Our data passed most checks, but yours might not. Here’s what to do for each one:</p>
+<ul>
+<li><em>Enough students in every combination of all the factors:</em> Combine small groups, or drop a factor: each factor multiplies the number of cells.</li>
+<li><em>Roughly normal residuals:</em> <span class="gl" tabindex="0" role="button" data-t="Robust" data-d="Still gives trustworthy answers when an assumption is broken.">Robust</span> methods, or simplify the model.</li>
+<li><em>Similar spread in every cell:</em> Use HC3 robust <span class="gl" tabindex="0" role="button" data-t="Standard error (SE)" data-d="How much an estimate would wobble from sample to sample: its typical error.">standard errors</span> in <code>car::Anova()</code>.</li>
+<li><em>Unequal cells: choose Type III sums of squares, with sum-to-zero contrasts:</em> Without this setting, Type III results can be wrong.</li>
+</ul>
 </section>
 </div>
 <div class="qwrong">
@@ -336,7 +411,7 @@ They have many interactions (15 effects with four factors) that are hard to inte
 </div>
 <h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Multiple comparisons</dt><dd>Running many tests at once, which raises the chance that at least one is a false alarm.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>Why does adding factors quickly need many more participants?</summary><div>Every extra factor multiplies the number of cells, and each cell needs enough people.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "What does a three-way interaction mean?", "o": ["A two-way interaction that changes depending on a third factor", "Three main effects all significant", "Three groups being compared"], "a": 0, "w": "\"Interaction of an interaction\": the way two factors combine differs across levels of the third."}, {"q": "A 2 \u00d7 3 \u00d7 2 design has how many cells (groups)?", "o": ["12", "7", "6"], "a": 0, "w": "Multiply the levels: 2 \u00d7 3 \u00d7 2 = 12."}, {"q": "If a three-way interaction is significant, what should you do next?", "o": ["Look at the two-way interaction separately at each level of the third factor", "Report only the main effects", "Ignore it because it's hard to explain"], "a": 0, "w": "Simple interaction analyses break it into two-way plots you can actually read."}, {"q": "Why are unbalanced (unequal group size) designs trickier?", "o": ["The factors become correlated, so the order and type of sums of squares matter", "R can't run them", "Interactions disappear"], "a": 0, "w": "With unequal cells, Type II or Type III sums of squares give different answers, so you need to choose and report one."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/15-two-way-anova.html"><span class="chev">‹</span><span><small>previous</small>16. Two-way ANOVA</span></a><a class="right-next" href="../chapters/17-repeated-measures-anova.html"><span><small>next</small>18. Repeated-measures ANOVA</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-idea-from-two-factors-to-three">17.1 Idea · From two factors to three</a></li><li><a href="#page-2-steps-3-and-5-fitting-a-three-way-anova-in-r">17.2 Steps 3 and 5 · Fitting a three-way ANOVA in R</a></li><li><a href="#page-3-step-5-what-a-three-way-interaction-looks-like">17.3 Step 5 · What a three-way interaction looks like</a></li><li><a href="#page-4-step-6-following-up-simple-interactions">17.4 Step 6 · Following up: simple interactions</a></li><li><a href="#page-5-steps-67-effect-sizes-sample-size-and-writing-it-up">17.5 Steps 6–7 · Effect sizes, sample size and writing it up</a></li><li><a href="#summary">17.6 Summary</a></li><li><a href="#page-6-all-the-steps-together-with-code">17.7 All the steps together, with code</a><ul><li><a href="#factorial-anova-three-or-more-factors">17.7.1 Factorial ANOVA (three or more factors)</a></li></ul></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-idea-from-two-factors-to-three">17.1 Idea · From two factors to three</a></li><li><a href="#page-2-steps-3-and-5-fitting-a-three-way-anova-in-r">17.2 Steps 3 and 5 · Fitting a three-way ANOVA in R</a></li><li><a href="#page-3-step-5-what-a-three-way-interaction-looks-like">17.3 Step 5 · What a three-way interaction looks like</a></li><li><a href="#page-4-step-6-following-up-simple-interactions">17.4 Step 6 · Following up: simple interactions</a></li><li><a href="#page-5-steps-67-effect-sizes-sample-size-and-writing-it-up">17.5 Steps 6–7 · Effect sizes, sample size and writing it up</a></li><li><a href="#summary">17.6 Summary</a></li><li><a href="#page-6-your-project-a-real-question-start-to-finish">17.7 Your project: a real question, start to finish</a><ul><li><a href="#before-the-steps-the-question">17.7.1 Before the steps: the question</a></li><li><a href="#step-1-name-your-variables">17.7.2 Step 1 · Name your variables</a></li><li><a href="#step-2-look-at-the-data-before-fitting-anything">17.7.3 Step 2 · Look at the data before fitting anything</a></li><li><a href="#step-3-fit-the-model">17.7.4 Step 3 · Fit the model</a></li><li><a href="#step-4-check-the-fitted-model">17.7.5 Step 4 · Check the fitted model</a></li><li><a href="#step-5-read-the-results-from-the-top-down">17.7.6 Step 5 · Read the results (from the top down)</a></li><li><a href="#step-6-how-big-and-what-next">17.7.7 Step 6 · How big, and what next?</a></li><li><a href="#step-7-answer-the-question-in-plain-words">17.7.8 Step 7 · Answer the question in plain words</a></li><li><a href="#if-a-check-fails-in-your-own-data">17.7.9 If a check fails in your own data</a></li></ul></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>

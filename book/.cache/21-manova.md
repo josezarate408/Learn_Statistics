@@ -42,6 +42,8 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 :::
 
 ::: {.qroad}
+**This chapter's question:** Do CRMHL and control students differ on stigma, knowledge and willingness to seek help **considered together**?
+
 **The steps in this chapter.** Here's the order you'll work in for MANOVA:
 
 1. **Name your variables:** stigma_post, mhl_post, help_intent (three numeric outcomes); `condition` (groups). *(Page 1)*
@@ -50,7 +52,7 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 4. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Page 5)*
 5. **Write it up.** *(Page 6)*
 
-Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page puts all the steps together in this order, with the R code for each.
+Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page answers this chapter's question with our real data, following these steps one by one, with the R code and output for each.
 :::
 
 ## Page 1: Step 1 · When to use MANOVA
@@ -479,104 +481,227 @@ The first function does almost all the work (99% of the separation). Its biggest
 - Follow up with corrected univariate ANOVAs or, better, **discriminant analysis**, which finds the combination of outcomes that separates the groups.
 - Our data: the groups differed along one dimension, mainly stigma and knowledge, separating CRMHL from control students.
 
-## Page 6: All the steps together, with code
+## Page 6: Your project: a real question, start to finish
 
 :::: {.qpage}
 ::: {.qstep}
-Here's the whole routine for this test, in the order you'd do it with your own data. Some checks look at the **raw data**, so you do them before anything else. Others look at the **fitted model** (for example, its residuals: the gaps between what it predicts and what really happened), so you have to fit the model first and check it **before you read any results**.
+Now it's your turn to see the whole thing done for real. Below, we answer one question about our survey from start to finish, in the same order as the steps at the top of this chapter. Every number comes from the real data, so if you run the code yourself you'll get the same results. Each step says what we did, what we saw, and what we decided.
 :::
 
 ::: {.qstep}
-### MANOVA
+### Before the steps: the question
 
-**When to use it.** **Several related numeric outcomes** compared across groups at once.
+**Our question:** Do CRMHL and control students differ on stigma, knowledge and willingness to seek help **considered together**?
 
-**Step 1. Name your variables.**
+**Why MANOVA?** We have **several related numeric outcomes** and **groups** to compare. Testing all three together controls false alarms and can spot a difference in the *combination* of outcomes. Our hypotheses:
 
-- **stigma_post, mhl_post, help_intent**: three numeric outcomes
-- `condition`: groups
+- **H₀:** the groups have the same averages on all three outcomes, taken together.
+- **H₁:** they differ on the combination.
+- **α = .05.**
 
-**Step 2. Look at the data before fitting anything.**
+:::
 
-*Check 1.* **Outcomes are related, but not nearly identical.**
+::: {.qstep}
+### Step 1 · Name your variables
+
+- `stigma_post` (1 to 5), `mhl_post` (0 to 20) and `help_intent` (1 to 7): the three outcomes.
+- `condition`: the groups (control or CRMHL).
+
+:::
+
+::: {.qstep}
+### Step 2 · Look at the data before testing
 
 
 
 ```{.r}
-md <- na.omit(survey[, c("condition", "stigma_post", "mhl_post", "help_intent")])
-cor(md[, -1])
+md21 <- na.omit(survey[, c("condition", "stigma_post", "mhl_post", "help_intent")])
+nrow(md21)
 ```
 
 
 
-**Passes if:** Correlations moderate (roughly .2 to .7).
-
-**If it fails:** Near zero: run separate ANOVAs. Above about .9: the outcomes measure the same thing, so combine them.
-
-*Check 2.* **More students than outcomes in every group.**
-
-
-
-```{.r}
-table(md$condition)
+```{.output}
+[1] 535
 ```
 
 
 
-**Passes if:** Every group has far more students than outcomes (here, more than 3).
+```{.r}
+table(md21$condition)
+```
 
-**If it fails:** Too few students: the test can't run or has little power.
 
-*Check 3.* **Multivariate normality and no multivariate outliers.**
+
+```{.output}
+
+control   CRMHL 
+    272     263 
+```
 
 
 
 ```{.r}
-d2 <- mahalanobis(md[, -1], colMeans(md[, -1]), cov(md[, -1]))
+round(cor(md21[, -1]), 2)
+```
+
+
+
+```{.output}
+            stigma_post mhl_post help_intent
+stigma_post        1.00    -0.08       -0.44
+mhl_post          -0.08     1.00        0.43
+help_intent       -0.44     0.43        1.00
+```
+
+
+
+**What we see:** 535 students (272 control, 263 CRMHL), far more than the 3 outcomes. **Passes.** Willingness relates moderately to both stigma (−.44) and knowledge (.43). Stigma and knowledge are barely related (−.08), but no pair is so high (above .9) that two outcomes are really the same thing. **Passes.**
+
+*Check: any multivariate outliers?* (students unusual on the combination of outcomes)
+
+
+
+```{.r}
+d2 <- mahalanobis(md21[, -1], colMeans(md21[, -1]), cov(md21[, -1]))
 sum(d2 > qchisq(0.999, df = 3))
 ```
 
 
 
-**Passes if:** Few or no students beyond the cutoff.
-
-**If it fails:** Check those students for errors; report with and without them.
-
-*Check 4.* **Equal covariance matrices across groups** (Box's M test).
-
-
-
-```{.r}
-heplots::boxM(md[, -1], md$condition)   # needs the heplots package
+```{.output}
+[1] 0
 ```
 
 
 
-**Passes if:** Box's M p > .001 (it's very sensitive, so use a strict cutoff).
+**Result:** 0 students beyond the strict cutoff. **Passes.**
 
-**If it fails:** Use **Pillai's trace** (R's default), which is the most robust.
-
-**Step 3. Run the test and read the results.**
-
-
-
-```{.r}
-mv <- manova(cbind(stigma_post, mhl_post, help_intent) ~ condition, data = md)
-summary(mv, test = "Pillai")
-```
-
-
-
-**Step 4. What to do next.**
-
-- Read **Pillai's trace**, its **F** and the **p-value**.
-- If significant, look at each outcome: `summary.aov(mv)` (with a Bonferroni or Holm correction), or use discriminant analysis to see which combination separates the groups: `MASS::lda(condition ~ stigma_post + mhl_post + help_intent, data = md)`.
-
-**Step 5. Write it up** (replace the x's with your numbers):
-
-> Condition affected the outcomes together, Pillai's trace = .xx, *F*(3, xxx) = xx.xx, *p* < .001. Follow-up ANOVAs showed …
+*Check: equal covariance matrices (Box's M)?* Box's M needs the **heplots** package, and it's very sensitive with big samples. With groups this close in size (272 vs 263), we use **Pillai's trace**, the most robust test statistic, which protects us either way.
 :::
 
+::: {.qstep}
+### Step 3 · Run the test and read the results
+
+
+
+```{.r}
+mv21 <- manova(cbind(stigma_post, mhl_post, help_intent) ~ condition, data = md21)
+summary(mv21, test = "Pillai")
+```
+
+
+
+```{.output}
+           Df  Pillai approx F num Df den Df    Pr(>F)
+condition   1 0.15781   33.165      3    531 < 2.2e-16
+Residuals 533                                         
+             
+condition ***
+Residuals    
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+```
+
+
+
+**What it says:** Pillai's trace = .16, F(3, 531) = 33.17, p < .001. We **reject H₀**: the groups differ on the combination of outcomes.
+:::
+
+::: {.qstep}
+### Step 4 · Which outcomes, and what next?
+
+
+
+```{.r}
+summary.aov(mv21)
+```
+
+
+
+```{.output}
+ Response stigma_post :
+             Df  Sum Sq Mean Sq F value    Pr(>F)    
+condition     1  21.768 21.7677  46.245 2.807e-11 ***
+Residuals   533 250.882  0.4707                      
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+ Response mhl_post :
+             Df Sum Sq Mean Sq F value    Pr(>F)    
+condition     1  636.8  636.75  52.694 1.387e-12 ***
+Residuals   533 6440.7   12.08                      
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+ Response help_intent :
+             Df Sum Sq Mean Sq F value    Pr(>F)    
+condition     1  47.19  47.186   29.67 7.833e-08 ***
+Residuals   533 847.67   1.590                      
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+```
+
+
+
+```{.r}
+MASS::lda(condition ~ stigma_post + mhl_post + help_intent, data = md21)
+```
+
+
+
+```{.output}
+Call:
+lda(condition ~ stigma_post + mhl_post + help_intent, data = md21)
+
+Prior probabilities of groups:
+  control     CRMHL 
+0.5084112 0.4915888 
+
+Group means:
+        stigma_post mhl_post help_intent
+control    2.848346 10.10294    4.470588
+CRMHL      2.444867 12.28517    5.064639
+
+Coefficients of linear discriminants:
+                    LD1
+stigma_post -1.01526334
+mhl_post     0.21341065
+help_intent -0.01870799
+```
+
+
+
+**What it says:** each outcome differs on its own: stigma, F(1, 533) = 46.25; knowledge, F(1, 533) = 52.69; and willingness, F(1, 533) = 29.67 (all p < .001, still significant after a Bonferroni correction). CRMHL students have lower stigma (2.44 vs 2.85), more knowledge (12.29 vs 10.10) and more willingness (5.06 vs 4.47).
+
+The discriminant analysis shows which combination separates the groups best. Its coefficients depend on each scale's units, so we compare them after multiplying by each outcome's SD: stigma and knowledge carry almost all the weight, while willingness adds almost nothing once those two are known. In other words, the groups are told apart mainly by stigma and knowledge.
+:::
+
+::: {.qstep}
+### Step 5 · Answer the question in plain words
+
+**Plain answer:** Yes. Taken together, CRMHL students differed from control students: lower stigma, more knowledge and more willingness to seek help, with stigma and knowledge separating the groups most.
+
+**Write-up (APA style):**
+
+> A one-way MANOVA showed that condition affected stigma, knowledge and willingness to seek help together, Pillai's trace = .16, *F*(3, 531) = 33.17, *p* < .001. Follow-up ANOVAs were significant for stigma, *F*(1, 533) = 46.25, knowledge, *F*(1, 533) = 52.69, and willingness, *F*(1, 533) = 29.67 (all *p*s < .001).
+:::
+
+::: {.qstep}
+### If a check fails in your own data
+
+Our data passed most checks, but yours might not. Here's what to do for each one:
+
+- *Outcomes are related, but not nearly identical:* Near zero: run separate ANOVAs. Above about .9: the outcomes measure the same thing, so combine them.
+- *More students than outcomes in every group:* Too few students: the test can't run or has little power.
+- *Multivariate normality and no multivariate outliers:* Check those students for errors; report with and without them.
+- *Equal covariance matrices across groups:* Use **Pillai's trace** (R's default), which is the most robust.
+
+:::
 ::::
 
 ::: {.qwrong}

@@ -44,6 +44,8 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 :::
 
 ::: {.qroad}
+**This chapter's question:** Did stigma change differently over time in CRMHL schools than in control schools?
+
 **The steps in this chapter.** Here's the order you'll work in for mixed-design ANOVA:
 
 1. **Name your variables:** `stigma` (numeric outcome, in long format); `condition` (between-subjects factor); `time` (within-subjects factor); `id` (student ID). *(Page 1)*
@@ -54,13 +56,7 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 6. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Page 3)*
 7. **Write it up.** *(Page 4)*
 
-Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page puts all the steps together in this order, with the R code for each.
-:::
-
-::: {.qwords}
-**New words on this page**
-
-- **Mixed design:** A design with at least one between-groups factor and one repeated-measures factor.
+Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page answers this chapter's question with our real data, following these steps one by one, with the R code and output for each.
 :::
 
 ## Page 1: Steps 1–2 · Entering and exploring the data
@@ -336,116 +332,262 @@ Small numbers, because generalized η² counts all sources of spread, including 
 - The same model is a **multilevel regression**, which avoids sphericity and handles missing time points.
 - Report corrected F, df, p and **generalized η²**. Our data: CRMHL lowered stigma, the effect lasted six months, and it was the same for both family backgrounds.
 
-## Page 5: All the steps together, with code
+## Page 5: Your project: a real question, start to finish
 
 :::: {.qpage}
 ::: {.qstep}
-Here's the whole routine for this test, in the order you'd do it with your own data. Some checks look at the **raw data**, so you do them before anything else. Others look at the **fitted model** (for example, its residuals: the gaps between what it predicts and what really happened), so you have to fit the model first and check it **before you read any results**.
+Now it's your turn to see the whole thing done for real. Below, we answer one question about our survey from start to finish, in the same order as the steps at the top of this chapter. Every number comes from the real data, so if you run the code yourself you'll get the same results. Each step says what we did, what we saw, and what we decided.
 :::
 
 ::: {.qstep}
-### Mixed-design ANOVA
+### Before the steps: the question
 
-**When to use it.** At least one **between-subjects** factor (different students) and one **within-subjects** factor (same students over time).
+**Our question:** Did stigma change differently over time in CRMHL schools than in control schools?
 
-**Step 1. Name your variables.**
+**Why a mixed design?** The outcome is a **number**. One factor compares **different students** (condition), and the other measures the **same students over time** (time). The question "did they change differently?" is the **interaction**. Our hypotheses:
 
-- `stigma`: numeric outcome, in long format
-- `condition`: between-subjects factor (different students)
-- `time`: within-subjects factor (same students, three times)
-- `id`: student ID
+- **Interaction. H₀:** both groups change in the same way over time. **H₁:** their patterns of change differ.
+- **α = .05.**
 
-**Step 2. Look at the data before fitting anything.**
-
-*Check 1.* **Long format, every student at every time, each student in one condition.**
-
-
-
-```{.r}
-table(l18$condition, l18$time)
-```
-
-
-
-**Passes if:** Equal counts across times within each condition.
-
-**If it fails:** Missing times: consider a mixed-effects model (`lmer()`).
-
-*Check 2.* **Roughly normal in each condition × time cell.**
-
-
-
-```{.r}
-car::qqPlot(stigma ~ interaction(condition, time), data = l18)
-```
-
-
-
-**Passes if:** Points near the line; large cells tolerate mild skew.
-
-**If it fails:** Robust or mixed-effects methods.
-
-*Check 3.* **Equal spread across the between-subjects groups at each time** (homogeneity of variance).
-
-
-
-```{.r}
-for (t in levels(l18$time)) print(car::leveneTest(stigma ~ condition, data = l18[l18$time == t, ]))
-```
-
-
-
-**Passes if:** Levene's p > .05 at each time.
-
-**If it fails:** Be cautious if the group sizes are also unequal; consider a mixed-effects model.
-
-**Step 3. Fit the model.** The remaining checks look at the fitted model, so it has to exist first. Don't read the results yet.
-
-
-
-```{.r}
-mx <- afex::aov_ez(id = "id", dv = "stigma", data = l18, between = "condition", within = "time")
-```
-
-
-
-**Step 4. Check the fitted model.**
-
-*Check 4.* **Sphericity for the within-subjects factor.**
-
-
-
-```{.r}
-summary(mx)
-```
-
-
-
-**Passes if:** Mauchly's p > .05.
-
-**If it fails:** Use the Greenhouse–Geisser correction (afex's default).
-
-**Step 5. Read the results** (now that the checks are done).
-
-
-
-```{.r}
-mx
-```
-
-
-
-**Step 6. What to do next.**
-
-- Read the **condition × time interaction** first: it answers "did the groups change differently?"
-- If significant, compare the groups at each time: `pairs(emmeans::emmeans(mx, ~ condition | time))`, and plot the means.
-- Then read the main effects, only if there's no interaction.
-
-**Step 7. Write it up** (replace the x's with your numbers):
-
-> There was a condition × time interaction, *F*(x.xx, xxx.xx) = xx.xx, *p* < .001, η²~G~ = .xx: stigma fell more in CRMHL schools than in control schools.
 :::
 
+::: {.qstep}
+### Step 1 · Name your variables
+
+- `stigma`: the outcome (1 to 5), in long format.
+- `condition`: between-subjects (control or CRMHL, different students).
+- `time`: within-subjects (before, after, later: the same students).
+- `id`: student ID.
+
+:::
+
+::: {.qstep}
+### Step 2 · Look at the data before fitting anything
+
+
+
+```{.r}
+fu18p <- read.csv("school_followup.csv")
+w18p <- na.omit(merge(survey[, c("student_id", "condition", "stigma_pre", "stigma_post")], fu18p, by = "student_id"))
+p18 <- data.frame(id = factor(rep(w18p$student_id, 3)), condition = rep(w18p$condition, 3),
+                  time = factor(rep(c("Before", "After", "Later"), each = nrow(w18p)), levels = c("Before", "After", "Later")),
+                  stigma = c(w18p$stigma_pre, w18p$stigma_post, w18p$stigma_followup))
+table(w18p$condition)
+```
+
+
+
+```{.output}
+
+control   CRMHL 
+    254     266 
+```
+
+
+
+```{.r}
+round(tapply(p18$stigma, list(p18$condition, p18$time), mean), 2)
+```
+
+
+
+```{.output}
+        Before After Later
+control   2.94  2.88  2.83
+CRMHL     2.84  2.45  2.51
+```
+
+
+
+**What we see:** 254 control and 266 CRMHL students have all three scores. The two groups start close (2.94 vs 2.84). Then control students barely change (2.88, 2.83), while CRMHL students drop (2.45, 2.51). That's what an interaction looks like in a table.
+
+*Check: equal spread between the groups at each time?*
+
+
+
+```{.r}
+for (t in levels(p18$time)) print(car::leveneTest(stigma ~ condition, data = p18[p18$time == t, ]))
+```
+
+
+
+```{.output}
+Levene's Test for Homogeneity of Variance (center = median)
+       Df F value  Pr(>F)  
+group   1  4.4672 0.03503 *
+      518                  
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+Levene's Test for Homogeneity of Variance (center = median)
+       Df F value Pr(>F)
+group   1   0.585 0.4447
+      518               
+Levene's Test for Homogeneity of Variance (center = median)
+       Df F value Pr(>F)
+group   1  0.8411 0.3595
+      518               
+```
+
+
+
+**Result:** after (p = .44) and later (p = .36) pass. **Before narrowly fails** (p = .035). The groups are almost the same size (254 vs 266), and ANOVA handles unequal spreads well when group sizes are close, so we carry on and mention it in the write-up.
+:::
+
+::: {.qstep}
+### Step 3 · Fit the model
+
+
+
+```{.r}
+mx18 <- afex::aov_ez(id = "id", dv = "stigma", data = p18, between = "condition", within = "time")
+```
+
+
+:::
+
+::: {.qstep}
+### Step 4 · Check the fitted model: sphericity
+
+
+
+```{.r}
+summary(mx18)
+```
+
+
+
+```{.output}
+
+Univariate Type III Repeated-Measures ANOVA Assuming Sphericity
+
+                Sum Sq num Df Error SS den Df  F value
+(Intercept)    11713.6      1   642.29    518 9446.932
+condition         31.4      1   642.29    518   25.333
+time              17.5      2   192.06   1036   47.148
+condition:time     6.8      2   192.06   1036   18.456
+                  Pr(>F)    
+(Intercept)    < 2.2e-16 ***
+condition      6.665e-07 ***
+time           < 2.2e-16 ***
+condition:time 1.331e-08 ***
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+
+Mauchly Tests for Sphericity
+
+               Test statistic    p-value
+time                   0.4319 5.5934e-95
+condition:time         0.4319 5.5934e-95
+
+
+Greenhouse-Geisser and Huynh-Feldt Corrections
+ for Departure from Sphericity
+
+                GG eps Pr(>F[GG])    
+time           0.63772  6.711e-14 ***
+condition:time 0.63772  2.715e-06 ***
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+                  HF eps   Pr(>F[HF])
+time           0.6385891 6.475172e-14
+condition:time 0.6385891 2.680544e-06
+```
+
+
+
+**Result:** Mauchly's test gives p < .001, so sphericity **fails**, just as in Chapter 18. afex applies the Greenhouse–Geisser correction (ε = 0.64) automatically, so we report the corrected results.
+:::
+
+::: {.qstep}
+### Step 5 · Read the results (interaction first)
+
+
+
+```{.r}
+mx18
+```
+
+
+
+```{.output}
+Anova Table (Type 3 tests)
+
+Response: stigma
+          Effect           df  MSE         F  ges p.value
+1      condition       1, 518 1.24 25.33 *** .036   <.001
+2           time 1.28, 660.67 0.29 47.15 *** .021   <.001
+3 condition:time 1.28, 660.67 0.29 18.46 *** .008   <.001
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '+' 0.1 ' ' 1
+
+Sphericity correction method: GG 
+```
+
+
+
+**What it says:**
+
+- `condition:time`: F(1.28, 660.67) = 18.46, p < .001. **Significant**: the two groups changed differently. We **reject H₀**. Because there's an interaction, we don't interpret the main effects on their own.
+
+:::
+
+::: {.qstep}
+### Step 6 · Follow up the interaction
+
+
+
+```{.r}
+pairs(emmeans::emmeans(mx18, ~ condition | time))
+```
+
+
+
+```{.output}
+time = Before:
+ contrast        estimate     SE  df t.ratio p.value
+ control - CRMHL    0.106 0.0640 518   1.665  0.0966
+
+time = After:
+ contrast        estimate     SE  df t.ratio p.value
+ control - CRMHL    0.425 0.0606 518   7.010  <.0001
+
+time = Later:
+ contrast        estimate     SE  df t.ratio p.value
+ control - CRMHL    0.320 0.0681 518   4.706  <.0001
+```
+
+
+
+**What it says:** comparing the groups at each time, they didn't differ before the program (difference 0.11, p = .10), but control students had higher stigma right after (by 0.43, p < .001) and six months later (by 0.32, p < .001). The generalized η² for the interaction is .008, a small effect overall, which is typical when one group stays flat across three time points.
+:::
+
+::: {.qstep}
+### Step 7 · Answer the question in plain words
+
+**Plain answer:** Yes. The two groups started at about the same level, but stigma dropped in CRMHL schools and stayed lower six months later, while it barely moved in control schools.
+
+**Write-up (APA style):**
+
+> A 2 (condition) × 3 (time) mixed ANOVA, Greenhouse–Geisser corrected, showed a condition × time interaction, *F*(1.28, 660.67) = 18.46, *p* < .001, η²~G~ = .008. The groups did not differ before the program (*p* = .10), but CRMHL students reported lower stigma than control students after the program (difference = 0.43, *p* < .001) and six months later (difference = 0.32, *p* < .001). Levene's test was significant at baseline only (*p* = .035); group sizes were nearly equal.
+:::
+
+::: {.qstep}
+### If a check fails in your own data
+
+Our data passed most checks, but yours might not. Here's what to do for each one:
+
+- *Long format, every student at every time, each student in one condition:* Missing times: consider a mixed-effects model (`lmer()`).
+- *Roughly normal in each condition × time cell:* Robust or mixed-effects methods.
+- *Equal spread across the between-subjects groups at each time:* Be cautious if the group sizes are also unequal; consider a mixed-effects model.
+- *Sphericity for the within-subjects factor:* Use the Greenhouse–Geisser correction (afex's default).
+
+:::
 ::::
 
 ::: {.qwrong}

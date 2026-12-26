@@ -30,6 +30,7 @@ Chapter 16 crossed two factors. Chapter 17 adds a third, and shows how the same 
 We use `survey`, our school mental-health survey (the file `school_survey.csv`): **600 students** from **20 middle schools**, one row per student and one column per variable. Half the schools taught the CRMHL program and half didn't (control). This chapter uses these columns:
 
 - `condition`: which program the student's school got. *Values:* "control" or "CRMHL"
+- `grade`: the student's grade. *Values:* 6, 7 or 8
 - `gender`: the student's gender. *Values:* girl, boy, nonbinary
 - `first_gen`: whether the student is first-generation (parents did not go to college). *Values:* TRUE or FALSE
 - `help_intent`: willingness to seek help if struggling. *Values:* 1 to 7 (higher = more willing)
@@ -40,6 +41,8 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 :::
 
 ::: {.qroad}
+**This chapter's question:** Does the program's effect on willingness depend on first-generation status and grade **together**?
+
 **The steps in this chapter.** Here's the order you'll work in for factorial ANOVA (three or more factors):
 
 1. **Name your variables:** `help_intent` (numeric outcome); `condition` (factor 1); `fg` (factor 2); `gender` (factor 3). *(Page 1)*
@@ -50,7 +53,7 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 6. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Page 4)*
 7. **Write it up.** *(Page 5)*
 
-Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page puts all the steps together in this order, with the R code for each.
+Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page answers this chapter's question with our real data, following these steps one by one, with the R code and output for each.
 :::
 
 ## Page 1: Idea · From two factors to three
@@ -354,118 +357,233 @@ Only condition explains a noticeable share (0.053); every interaction explains u
 - A **three-way interaction** means a two-way interaction changes across the levels of the third factor. Follow it up with **simple interactions**, then **simple effects**, adjusting for the extra tests.
 - Interactions need much larger samples than main effects. Our data: a clear program effect, with no reliable dependence on background or gender.
 
-## Page 6: All the steps together, with code
+## Page 6: Your project: a real question, start to finish
 
 :::: {.qpage}
 ::: {.qstep}
-Here's the whole routine for this test, in the order you'd do it with your own data. Some checks look at the **raw data**, so you do them before anything else. Others look at the **fitted model** (for example, its residuals: the gaps between what it predicts and what really happened), so you have to fit the model first and check it **before you read any results**.
+Now it's your turn to see the whole thing done for real. Below, we answer one question about our survey from start to finish, in the same order as the steps at the top of this chapter. Every number comes from the real data, so if you run the code yourself you'll get the same results. Each step says what we did, what we saw, and what we decided.
 :::
 
 ::: {.qstep}
-### Factorial ANOVA (three or more factors)
+### Before the steps: the question
 
-**When to use it.** A **numeric** outcome and **three or more factors**, including their interactions.
+**Our question:** Does the program's effect on willingness depend on first-generation status and grade **together**?
 
-**Step 1. Name your variables.**
+**Why a factorial (three-way) ANOVA?** The outcome is a **number**, and we have **three grouping variables**. A three-way interaction asks whether the way two factors combine changes with the third. Our hypotheses:
 
-- `help_intent`: numeric outcome
-- `condition`: factor 1
-- `fg`: factor 2
-- `gender`: factor 3
+- **Three-way interaction. H₀:** the condition × generation pattern is the same in every grade. **H₁:** it differs.
+- **Two-way interactions and main effects:** the same logic, one level down.
+- **α = .05.**
 
-**Step 2. Look at the data before fitting anything.**
-
-*Check 1.* **Enough students in every combination of all the factors.**
-
-
-
-```{.r}
-ftable(table(survey$condition, survey$fg, survey$gender))
-```
-
-
-
-**Passes if:** No empty cells, ideally 15 to 20+ students in each.
-
-**If it fails:** Combine small groups, or drop a factor: each factor multiplies the number of cells.
-
-*Check 2.* **Similar spread in every cell.**
-
-
-
-```{.r}
-car::leveneTest(help_intent ~ condition * fg * gender, data = survey)
-```
-
-
-
-**Passes if:** Levene's p > .05, or similar SDs.
-
-**If it fails:** Use HC3 robust standard errors in `car::Anova()`.
-
-*Check 3.* **Unequal cells: choose Type III sums of squares, with sum-to-zero contrasts.**
-
-
-
-```{.r}
-options(contrasts = c("contr.sum", "contr.poly"))
-```
-
-
-
-**Passes if:** Set before fitting, then use `type = 3`.
-
-**If it fails:** Without this setting, Type III results can be wrong.
-
-**Step 3. Fit the model.** The remaining checks look at the fitted model, so it has to exist first. Don't read the results yet.
-
-
-
-```{.r}
-options(contrasts = c("contr.sum", "contr.poly"))
-fit3 <- lm(help_intent ~ condition * fg * gender, data = survey)
-```
-
-
-
-**Step 4. Check the fitted model.**
-
-*Check 4.* **Roughly normal residuals.**
-
-
-
-```{.r}
-plot(fit3, which = 2)
-```
-
-
-
-**Passes if:** Points near the Q-Q line.
-
-**If it fails:** Robust methods, or simplify the model.
-
-**Step 5. Read the results** (now that the checks are done).
-
-
-
-```{.r}
-car::Anova(fit3, type = 3)
-```
-
-
-
-**Step 6. What to do next.**
-
-- Start with the **highest-order interaction** (the three-way line) and work down.
-- **Significant three-way interaction:** look at the two-way interaction separately at each level of the third factor: `emmeans::emmeans(fit3, pairwise ~ condition | fg * gender)`.
-- Then two-way interactions, then main effects, only where nothing above them is significant.
-- Add partial eta squared for each effect.
-
-**Step 7. Write it up** (replace the x's with your numbers):
-
-> The three-way interaction was not significant, *F*(x, xxx) = x.xx, *p* = .xx; …
 :::
 
+::: {.qstep}
+### Step 1 · Name your variables
+
+- `help_intent`: the outcome (1 to 7).
+- `condition`: factor 1 (control or CRMHL).
+- `fg`: factor 2 (continuing- or first-generation).
+- `grade`: factor 3 (6, 7 or 8), treated as a category.
+
+:::
+
+::: {.qstep}
+### Step 2 · Look at the data before fitting anything
+
+
+
+```{.r}
+survey$fg <- factor(ifelse(survey$first_gen, "first-gen", "continuing-gen"), levels = c("continuing-gen", "first-gen"))
+survey$gradef <- factor(survey$grade)
+ftable(table(survey$condition, survey$fg, survey$gradef))
+```
+
+
+
+```{.output}
+                         6  7  8
+                                
+control continuing-gen  41 63 48
+        first-gen       52 45 51
+CRMHL   continuing-gen  32 41 47
+        first-gen       52 56 72
+```
+
+
+
+**What we see:** 2 × 2 × 3 = 12 cells, each with 32 to 72 students. That's enough to estimate a three-way interaction. **Passes.**
+
+**A decision worth knowing about.** We first thought about using gender as the third factor. But some combinations would contain only 4 nonbinary students: far too few to estimate an interaction reliably. Dropping those students to make the analysis work wouldn't be fair to them, so we asked about grade instead. This is the cell-size check doing its job **before** any model is fitted.
+
+*Check: similar spread in every cell?*
+
+
+
+```{.r}
+car::leveneTest(help_intent ~ condition * fg * gradef, data = survey)
+```
+
+
+
+```{.output}
+Levene's Test for Homogeneity of Variance (center = median)
+       Df F value Pr(>F)
+group  11  0.5134 0.8947
+      523               
+```
+
+
+
+**Result:** p = .89. **Passes.**
+
+*Check: unequal cells, so choose Type III with sum-to-zero contrasts.* We set that up **before** fitting:
+
+
+
+```{.r}
+options(contrasts = c("contr.sum", "contr.poly"))
+```
+
+
+:::
+
+::: {.qstep}
+### Step 3 · Fit the model
+
+
+
+```{.r}
+fit16 <- lm(help_intent ~ condition * fg * gradef, data = survey)
+```
+
+
+:::
+
+::: {.qstep}
+### Step 4 · Check the fitted model
+
+
+
+```{.r}
+par(mfrow = c(1, 2), mar = c(4, 4, 2.5, 1))
+plot(fit16, which = 1:2)
+```
+
+
+
+![](figures/ch16-p16_e-1.png)
+
+
+
+```{.r}
+par(mfrow = c(1, 1))
+```
+
+
+
+**Results:** the 12 columns of residuals have similar spreads, and the Q-Q points follow the line. **Passes.**
+:::
+
+::: {.qstep}
+### Step 5 · Read the results (from the top down)
+
+
+
+```{.r}
+car::Anova(fit16, type = 3)
+```
+
+
+
+```{.output}
+Anova Table (Type III tests)
+
+Response: help_intent
+                     Sum Sq  Df   F value    Pr(>F)    
+(Intercept)         11570.1   1 7326.1673 < 2.2e-16 ***
+condition              41.3   1   26.1218 4.502e-07 ***
+fg                      5.7   1    3.5959   0.05847 .  
+gradef                  2.7   2    0.8668   0.42091    
+condition:fg            0.5   1    0.3115   0.57698    
+condition:gradef        9.2   2    2.9032   0.05573 .  
+fg:gradef               4.1   2    1.3112   0.27039    
+condition:fg:gradef     0.7   2    0.2066   0.81339    
+Residuals             826.0 523                        
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+```
+
+
+
+**What it says**, starting with the highest-order interaction:
+
+- `condition:fg:gradef`: F(2, 523) = 0.21, p = .81. **No three-way interaction.**
+- The two-way interactions are not significant either (condition × grade comes closest, p = .056).
+- `condition`: F(1, 523) = 26.12, p < .001. CRMHL students are more willing to seek help.
+- `fg` (p = .06) and `gradef` (p = .42): not significant.
+
+:::
+
+::: {.qstep}
+### Step 6 · How big, and what next?
+
+
+
+```{.r}
+effectsize::eta_squared(car::Anova(fit16, type = 3), partial = TRUE)
+```
+
+
+
+```{.output}
+# Effect Size for ANOVA (Type III)
+
+Parameter           | Eta2 (partial) |       95% CI
+---------------------------------------------------
+condition           |           0.05 | [0.02, 1.00]
+fg                  |       6.83e-03 | [0.00, 1.00]
+gradef              |       3.30e-03 | [0.00, 1.00]
+condition:fg        |       5.95e-04 | [0.00, 1.00]
+condition:gradef    |           0.01 | [0.00, 1.00]
+fg:gradef           |       4.99e-03 | [0.00, 1.00]
+condition:fg:gradef |       7.90e-04 | [0.00, 1.00]
+
+- One-sided CIs: upper bound fixed at [1.00].
+```
+
+
+
+```{.r}
+options(contrasts = c("contr.treatment", "contr.poly"))   # back to R's default
+```
+
+
+
+Partial η² = .05 for condition, and around .01 or less for everything else. With no significant interactions, there's nothing to break down with simple effects (Page 4). The condition × grade result (p = .056) is close enough to mention as worth checking in future data, but not to interpret as a finding.
+:::
+
+::: {.qstep}
+### Step 7 · Answer the question in plain words
+
+**Plain answer:** No. The program's effect didn't depend on generation status, grade, or the two together; it helped about equally across all 12 groups.
+
+**Write-up (APA style):**
+
+> A 2 (condition) × 2 (generation status) × 3 (grade) ANOVA with Type III sums of squares showed a main effect of condition, *F*(1, 523) = 26.12, *p* < .001, partial η² = .05. The three-way interaction was not significant, *F*(2, 523) = 0.21, *p* = .81, nor were any two-way interactions (all *p*s > .05).
+:::
+
+::: {.qstep}
+### If a check fails in your own data
+
+Our data passed most checks, but yours might not. Here's what to do for each one:
+
+- *Enough students in every combination of all the factors:* Combine small groups, or drop a factor: each factor multiplies the number of cells.
+- *Roughly normal residuals:* Robust methods, or simplify the model.
+- *Similar spread in every cell:* Use HC3 robust standard errors in `car::Anova()`.
+- *Unequal cells: choose Type III sums of squares, with sum-to-zero contrasts:* Without this setting, Type III results can be wrong.
+
+:::
 ::::
 
 ::: {.qwrong}

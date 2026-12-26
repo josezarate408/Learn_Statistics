@@ -47,6 +47,7 @@
 <p><strong>Sample, not population.</strong> These 600 students are a <strong>sample</strong>: the students we actually measured. The <strong>population</strong> is everyone we care about: all middle-school students like them. We can’t survey them all, so every <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span> and <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span> in this chapter uses the <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">sample</span> to make an educated guess about the <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>.</p>
 </div>
 <div class="qroad">
+<p><strong>This chapter’s question:</strong> Do CRMHL students make more visits to the school counselor than control students?</p>
 <p><strong>The steps in this chapter.</strong> Here’s the order you’ll work in for <span class="gl" tabindex="0" role="button" data-t="Non-parametric test" data-d="A test that works with ranks instead of raw scores, so it doesn&#x27;t need normal data.">non-parametric</span> (rank-based) tests:</p>
 <ol type="1">
 <li><strong>Name your variables:</strong> <code>counselor_visits</code> (a skewed count); <code>condition</code> (two separate groups). <em>(Page 1)</em></li>
@@ -55,7 +56,7 @@
 <li><strong>Decide what’s next:</strong> effect size, follow-up tests, and when to stop. <em>(Pages 2 to 5)</em></li>
 <li><strong>Write it up.</strong> <em>(Page 6)</em></li>
 </ol>
-<p>Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged <em>Idea</em> explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page puts all the steps together in this order, with the R code for each.</p>
+<p>Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged <em>Idea</em> explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page answers this chapter’s question with our real data, following these steps one by one, with the R code and output for each.</p>
 </div>
 <h2 id="page-1-step-1-when-to-use-a-rank-based-test"><span class="secno">20.1</span> Step 1 · When to use a rank-based test<a class="hlink" href="#page-1-step-1-when-to-use-a-rank-based-test" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
@@ -359,49 +360,88 @@ Within each person, across the conditions or times.
 <li>Effect sizes: <em>r</em> = z ÷ √N for two conditions; η²<sub>H</sub> for Kruskal–Wallis; Kendall’s <em>W</em> for Friedman. Report medians.</li>
 <li>Our data: no change in visits; clear gains in knowledge and willingness; and a lasting drop in stigma, the same conclusions as the <span class="gl" tabindex="0" role="button" data-t="Parametric test" data-d="A test that assumes the data follow a particular shape, usually normal (like the t-test or ANOVA).">parametric</span> tests.</li>
 </ul>
-<h2 id="page-6-all-the-steps-together-with-code"><span class="secno">20.7</span> All the steps together, with code<a class="hlink" href="#page-6-all-the-steps-together-with-code" aria-label="Link to this section">#</a></h2>
+<h2 id="page-6-your-project-a-real-question-start-to-finish"><span class="secno">20.7</span> Your project: a real question, start to finish<a class="hlink" href="#page-6-your-project-a-real-question-start-to-finish" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p>Here’s the whole routine for this test, in the order you’d do it with your own data. Some checks look at the <strong>raw data</strong>, so you do them before anything else. Others look at the <strong>fitted model</strong> (for example, its <span class="gl" tabindex="0" role="button" data-t="Residual" data-d="A prediction error: a person&#x27;s actual score minus the score the model predicted.">residuals</span>: the gaps between what it predicts and what really happened), so you have to fit the model first and check it <strong>before you read any results</strong>.</p>
+<p>Now it’s your turn to see the whole thing done for real. Below, we answer one question about our survey from start to finish, in the same order as the steps at the top of this chapter. Every number comes from the real data, so if you run the code yourself you’ll get the same results. Each step says what we did, what we saw, and what we decided.</p>
 </div>
-<section id="non-parametric-rank-based-tests" class="qstep">
-<h3 id="non-parametric-rank-based-tests"><span class="secno">20.7.1</span> Non-parametric (rank-based) tests<a class="hlink" href="#non-parametric-rank-based-tests" aria-label="Link to this section">#</a></h3>
-<p><strong>When to use it.</strong> Your data break the normality assumption with a small sample, have extreme outliers, or are ordinal (ranked) rather than truly numeric.</p>
-<p><strong>Step 1. Name your variables.</strong></p>
+<section id="before-the-steps-the-question" class="qstep">
+<h3 id="before-the-steps-the-question"><span class="secno">20.7.1</span> Before the steps: the question<a class="hlink" href="#before-the-steps-the-question" aria-label="Link to this section">#</a></h3>
+<p><strong>Our question:</strong> Do CRMHL students make more visits to the school counselor than control students?</p>
+<p><strong>Why a rank-based test?</strong> Counselor visits are a <strong>count</strong>, and most students made <strong>zero</strong> visits, so the data are very lopsided. Instead of comparing means, the <span class="gl" tabindex="0" role="button" data-t="Mann–Whitney test" data-d="Another name for the Wilcoxon rank-sum test for two separate groups.">Mann–Whitney</span> test (also called the Wilcoxon rank-sum test) ranks everyone and compares the groups’ ranks. Our <span class="gl" tabindex="0" role="button" data-t="Hypothesis" data-d="A specific, testable claim, like &#x27;the program lowers stigma&#x27;.">hypotheses</span>:</p>
 <ul>
-<li><code>counselor_visits</code>: a skewed count (example outcome)</li>
-<li><code>condition</code>: two separate groups</li>
+<li><strong>H₀:</strong> neither group tends to have more visits than the other.</li>
+<li><strong>H₁:</strong> one group tends to have more.</li>
+<li><strong>α = .05.</strong></li>
 </ul>
-<p><strong>Step 2. Look at the data before fitting anything.</strong></p>
-<p><em>Check 1.</em> <strong>Pick the test that matches your design.</strong></p>
-<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">wilcox.test</span>(y <span class="sc">~</span> group)               <span class="co"># two separate groups (Mann–Whitney)</span></span>
-<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="fu">wilcox.test</span>(x, y, <span class="at">paired =</span> <span class="cn">TRUE</span>)     <span class="co"># same students twice (signed-rank)</span></span>
-<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="fu">kruskal.test</span>(y <span class="sc">~</span> group)              <span class="co"># 3+ separate groups (Kruskal–Wallis)</span></span>
-<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a><span class="fu">friedman.test</span>(scores_matrix)         <span class="co"># same students 3+ times (Friedman)</span></span></code></pre></div>
-<p><strong>Passes if:</strong> You’ve matched the design (separate groups vs the same students).</p>
-<p><strong>If it fails:</strong> Mixing up separate and paired designs gives the wrong answer.</p>
-<p><em>Check 2.</em> <strong>Similar shape in each group</strong>, if you want to talk about medians.</p>
-<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(survey<span class="sc">$</span>counselor_visits[survey<span class="sc">$</span>condition <span class="sc">==</span> <span class="st">&quot;CRMHL&quot;</span>])</span>
-<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(survey<span class="sc">$</span>counselor_visits[survey<span class="sc">$</span>condition <span class="sc">==</span> <span class="st">&quot;control&quot;</span>])</span></code></pre></div>
-<p><strong>Passes if:</strong> The groups have similar shapes; then a significant result means the medians differ.</p>
-<p><strong>If it fails:</strong> Different shapes: describe the result as one group tending to score higher (“stochastic dominance”), not as different medians.</p>
-<p><em>Check 3.</em> <strong>Independent observations</strong> (except within paired designs).</p>
-<p>How to check: Check the design.</p>
-<p><strong>Passes if:</strong> Yes.</p>
-<p><strong>If it fails:</strong> Clustered data need a <span class="gl" tabindex="0" role="button" data-t="Multilevel model" data-d="A model for grouped data (students in schools) that knows schoolmates are a bit alike.">multilevel</span> model.</p>
-<p><strong>Step 3. Run the test and read the results.</strong></p>
-<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">wilcox.test</span>(counselor_visits <span class="sc">~</span> condition, <span class="at">data =</span> survey, <span class="at">exact =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
-<p><strong>Step 4. What to do next.</strong></p>
+</section>
+<section id="step-1-name-your-variables" class="qstep">
+<h3 id="step-1-name-your-variables"><span class="secno">20.7.2</span> Step 1 · Name your variables<a class="hlink" href="#step-1-name-your-variables" aria-label="Link to this section">#</a></h3>
 <ul>
-<li>Read <strong>W</strong> (or <strong>V</strong>, <strong>H</strong> or χ² for the other tests) and the <strong>p-value</strong>.</li>
-<li>Report <strong>medians</strong> (and IQRs) rather than means.</li>
-<li>Add an effect size: <code>effectsize::rank_biserial(counselor_visits ~ condition, data = survey)</code>.</li>
-<li>Significant Kruskal–Wallis? Follow up with pairwise tests: <code>pairwise.wilcox.test(y, group, p.adjust.method = "holm")</code>.</li>
+<li><code>counselor_visits</code>: the outcome (0, 1, 2, …), a skewed count.</li>
+<li><code>condition</code>: two separate groups (control or CRMHL).</li>
 </ul>
-<p><strong>Step 5. Write it up</strong> (replace the x’s with your numbers):</p>
+</section>
+<section id="step-2-look-at-the-data-before-testing" class="qstep">
+<h3 id="step-2-look-at-the-data-before-testing"><span class="secno">20.7.3</span> Step 2 · Look at the data before testing<a class="hlink" href="#step-2-look-at-the-data-before-testing" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>counselor_visits)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+  0   1   2   3   4   5   6   7   8   9  10  11  12  13 
+326 105  58  35  30  10   9   7   5   2   5   1   2   2 
+ 15  17  20 
+  1   1   1 </code></pre>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>psych<span class="sc">::</span><span class="fu">skew</span>(survey<span class="sc">$</span>counselor_visits)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 3.130206</code></pre>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(survey<span class="sc">$</span>counselor_visits, <span class="at">breaks =</span> <span class="dv">20</span>, <span class="at">main =</span> <span class="st">&quot;&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;Counselor visits&quot;</span>)</span></code></pre></div>
+<p><img loading="lazy" src="../figures/ch19-p19_a-1.png" /></p>
+<p><strong>What we see:</strong> 326 of 600 students made no visits, and a few made 10 or more. The skew is 3.13, which is <strong>strongly right-skewed</strong>. A t-test compares means, and a few heavy users would drag the means around, so a rank-based test is the better choice. This is the normality check pointing us to a different test.</p>
+<p><em>Check: matched the test to the design?</em> Two <strong>separate</strong> groups, so Mann–Whitney (not the paired signed-rank test). <strong>Passes.</strong></p>
+<p><em>Check: similar shapes in the two groups?</em></p>
+<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(survey<span class="sc">$</span>counselor_visits[survey<span class="sc">$</span>condition <span class="sc">==</span> <span class="st">&quot;control&quot;</span>], <span class="at">breaks =</span> <span class="dv">20</span>, <span class="at">main =</span> <span class="st">&quot;Control&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;Visits&quot;</span>)</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(survey<span class="sc">$</span>counselor_visits[survey<span class="sc">$</span>condition <span class="sc">==</span> <span class="st">&quot;CRMHL&quot;</span>], <span class="at">breaks =</span> <span class="dv">20</span>, <span class="at">main =</span> <span class="st">&quot;CRMHL&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;Visits&quot;</span>)</span></code></pre></div>
+<p><img loading="lazy" src="../figures/ch19-p19_b-1.png" /></p>
+<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span></code></pre></div>
+<p><strong>Result:</strong> both groups have the same lopsided shape. <strong>Passes</strong>, so a significant result would mean one group’s typical value is higher.</p>
+</section>
+<section id="step-3-run-the-test-and-read-the-results" class="qstep">
+<h3 id="step-3-run-the-test-and-read-the-results"><span class="secno">20.7.4</span> Step 3 · Run the test and read the results<a class="hlink" href="#step-3-run-the-test-and-read-the-results" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">wilcox.test</span>(counselor_visits <span class="sc">~</span> condition, <span class="at">data =</span> survey, <span class="at">exact =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+    Wilcoxon rank sum test with continuity correction
+
+data:  counselor_visits by condition
+W = 43970, p-value = 0.595
+alternative hypothesis: true location shift is not equal to 0</code></pre>
+<div class="sourceCode" id="cb38"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tapply</span>(survey<span class="sc">$</span>counselor_visits, survey<span class="sc">$</span>condition, median)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>control   CRMHL 
+      0       0 </code></pre>
+<p><strong>What it says:</strong> W = 43,970, p = .60. That’s well above .05, so we <strong>don’t reject H₀</strong>. The medians are 0 in both groups (half of each group never visited).</p>
+</section>
+<section id="step-4-how-big-and-what-next" class="qstep">
+<h3 id="step-4-how-big-and-what-next"><span class="secno">20.7.5</span> Step 4 · How big, and what next?<a class="hlink" href="#step-4-how-big-and-what-next" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb40"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>effectsize<span class="sc">::</span><span class="fu">rank_biserial</span>(counselor_visits <span class="sc">~</span> condition, <span class="at">data =</span> survey)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>r (rank biserial) |        95% CI
+---------------------------------
+-0.02             | [-0.11, 0.07]</code></pre>
+<p>The rank-biserial <span class="gl" tabindex="0" role="button" data-t="Correlation" data-d="A number from −1 to +1 for how strongly two measurements move together in a straight line.">correlation</span> is −.02, practically <strong>zero</strong>. A non-significant result like this is still a result worth reporting: the program changed attitudes (earlier chapters) without changing how often students visited the counselor, at least in this school year.</p>
+</section>
+<section id="step-5-answer-the-question-in-plain-words" class="qstep">
+<h3 id="step-5-answer-the-question-in-plain-words"><span class="secno">20.7.6</span> Step 5 · Answer the question in plain words<a class="hlink" href="#step-5-answer-the-question-in-plain-words" aria-label="Link to this section">#</a></h3>
+<p><strong>Plain answer:</strong> No. CRMHL and control students visited the counselor about equally often; most students in both groups didn’t visit at all.</p>
+<p><strong>Write-up (APA style):</strong></p>
 <blockquote>
-<p>CRMHL students made more counselor visits (<em>Mdn</em> = x) than control students (<em>Mdn</em> = x), <em>W</em> = xxxxx, <em>p</em> = .xxx, <em>r</em><sub>rb</sub> = .xx.</p>
+<p>Counselor visits did not differ between CRMHL and control students (both <em>Mdn</em> = 0), Mann–Whitney <em>W</em> = 43,970, <em>p</em> = .60, rank-biserial <em>r</em> = −.02.</p>
 </blockquote>
+</section>
+<section id="if-a-check-fails-in-your-own-data" class="qstep">
+<h3 id="if-a-check-fails-in-your-own-data"><span class="secno">20.7.7</span> If a check fails in your own data<a class="hlink" href="#if-a-check-fails-in-your-own-data" aria-label="Link to this section">#</a></h3>
+<p>Our data passed most checks, but yours might not. Here’s what to do for each one:</p>
+<ul>
+<li><em>Pick the test that matches your design:</em> Mixing up separate and paired designs gives the wrong answer.</li>
+<li><em>Similar shape in each group:</em> Different shapes: describe the result as one group tending to score higher (“stochastic dominance”), not as different medians.</li>
+<li><em>Independent observations:</em> Clustered data need a <span class="gl" tabindex="0" role="button" data-t="Multilevel model" data-d="A model for grouped data (students in schools) that knows schoolmates are a bit alike.">multilevel</span> model.</li>
+</ul>
 </section>
 </div>
 <div class="qwrong">
@@ -413,7 +453,7 @@ Within each person, across the conditions or times.
 </div>
 <h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Permutation test</dt><dd>A test that shuffles group labels many times to see how often chance alone gives a result this big.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>Which test replaces the paired t-test?</summary><div>The Wilcoxon signed-rank test.</div></details><details class="recall"><summary>Which effect size often goes with rank tests?</summary><div>r = z ÷ √N (or the rank-biserial correlation).</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "What do most non-parametric tests work with instead of the raw scores?", "o": ["Ranks", "Means", "Standard deviations"], "a": 0, "w": "They sort everyone and use positions (1st, 2nd, \u2026), so extreme values lose their pull."}, {"q": "Which test is the non-parametric partner of the independent-samples t-test?", "o": ["Mann\u2013Whitney U (Wilcoxon rank-sum)", "Wilcoxon signed-rank", "Kruskal\u2013Wallis"], "a": 0, "w": "Two separate groups \u2192 Mann\u2013Whitney (R: wilcox.test)."}, {"q": "Which test replaces one-way ANOVA with three or more independent groups?", "o": ["Kruskal\u2013Wallis", "Friedman", "Spearman"], "a": 0, "w": "Kruskal\u2013Wallis ranks everyone and compares the groups' average ranks."}, {"q": "What's a trade-off of non-parametric tests?", "o": ["They can have a little less power when the data really are normal", "They always need larger alpha", "They can't give p-values"], "a": 0, "w": "With well-behaved data, the parametric test can be slightly better at spotting real effects."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/18-mixed-designs.html"><span class="chev">‹</span><span><small>previous</small>19. Mixed designs</span></a><a class="right-next" href="../chapters/21-manova.html"><span><small>next</small>21. Multivariate analysis of variance (MANOVA)</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-step-1-when-to-use-a-rank-based-test">20.1 Step 1 · When to use a rank-based test</a></li><li><a href="#page-2-step-3-two-separate-groups-mannwhitney">20.2 Step 3 · Two separate groups: Mann–Whitney</a></li><li><a href="#page-3-step-3-same-students-twice-wilcoxon-signed-rank">20.3 Step 3 · Same students twice: Wilcoxon signed-rank</a></li><li><a href="#page-4-step-3-several-separate-groups-kruskalwallis">20.4 Step 3 · Several separate groups: Kruskal–Wallis</a></li><li><a href="#page-5-step-3-same-students-several-times-friedman">20.5 Step 3 · Same students several times: Friedman</a></li><li><a href="#summary">20.6 Summary</a></li><li><a href="#page-6-all-the-steps-together-with-code">20.7 All the steps together, with code</a><ul><li><a href="#non-parametric-rank-based-tests">20.7.1 Non-parametric (rank-based) tests</a></li></ul></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-step-1-when-to-use-a-rank-based-test">20.1 Step 1 · When to use a rank-based test</a></li><li><a href="#page-2-step-3-two-separate-groups-mannwhitney">20.2 Step 3 · Two separate groups: Mann–Whitney</a></li><li><a href="#page-3-step-3-same-students-twice-wilcoxon-signed-rank">20.3 Step 3 · Same students twice: Wilcoxon signed-rank</a></li><li><a href="#page-4-step-3-several-separate-groups-kruskalwallis">20.4 Step 3 · Several separate groups: Kruskal–Wallis</a></li><li><a href="#page-5-step-3-same-students-several-times-friedman">20.5 Step 3 · Same students several times: Friedman</a></li><li><a href="#summary">20.6 Summary</a></li><li><a href="#page-6-your-project-a-real-question-start-to-finish">20.7 Your project: a real question, start to finish</a><ul><li><a href="#before-the-steps-the-question">20.7.1 Before the steps: the question</a></li><li><a href="#step-1-name-your-variables">20.7.2 Step 1 · Name your variables</a></li><li><a href="#step-2-look-at-the-data-before-testing">20.7.3 Step 2 · Look at the data before testing</a></li><li><a href="#step-3-run-the-test-and-read-the-results">20.7.4 Step 3 · Run the test and read the results</a></li><li><a href="#step-4-how-big-and-what-next">20.7.5 Step 4 · How big, and what next?</a></li><li><a href="#step-5-answer-the-question-in-plain-words">20.7.6 Step 5 · Answer the question in plain words</a></li><li><a href="#if-a-check-fails-in-your-own-data">20.7.7 If a check fails in your own data</a></li></ul></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>

@@ -38,6 +38,8 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 :::
 
 ::: {.qroad}
+**This chapter's question:** Does the program's effect on willingness to seek help depend on whether a student is first-generation?
+
 **The steps in this chapter.** Here's the order you'll work in for two-way ANOVA:
 
 1. **Name your variables:** `help_intent` (numeric outcome); `condition` (factor 1); `fg` (factor 2). *(Page 1)*
@@ -48,14 +50,13 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 6. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Pages 9, 10)*
 7. **Write it up.** *(Page 10)*
 
-Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page puts all the steps together in this order, with the R code for each.
+Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page answers this chapter's question with our real data, following these steps one by one, with the R code and output for each.
 :::
 
 ::: {.qwords}
 **New words on this page**
 
 - **Factor:** In ANOVA, a grouping variable like condition or gender.
-- **Cell:** One combination of factor levels, like control girls.
 :::
 
 ## Page 1: Idea · Two factors at once
@@ -747,27 +748,37 @@ The program explains about 5% of the variance it could explain; the other two ex
 - Follow up with **simple effects** (one factor within each level of the other) or corrected **post hoc** comparisons.
 - Report F, df, p and **partial η²** for each effect. Our data: a clear program effect for both backgrounds, and no interaction.
 
-## Page 11: All the steps together, with code
+## Page 11: Your project: a real question, start to finish
 
 :::: {.qpage}
 ::: {.qstep}
-Here's the whole routine for this test, in the order you'd do it with your own data. Some checks look at the **raw data**, so you do them before anything else. Others look at the **fitted model** (for example, its residuals: the gaps between what it predicts and what really happened), so you have to fit the model first and check it **before you read any results**.
+Now it's your turn to see the whole thing done for real. Below, we answer one question about our survey from start to finish, in the same order as the steps at the top of this chapter. Every number comes from the real data, so if you run the code yourself you'll get the same results. Each step says what we did, what we saw, and what we decided.
 :::
 
 ::: {.qstep}
-### Two-way ANOVA
+### Before the steps: the question
 
-**When to use it.** A **numeric** outcome and **two grouping variables** (factors), and you want each one's effect and whether they **interact**.
+**Our question:** Does the program's effect on willingness to seek help depend on whether a student is first-generation?
 
-**Step 1. Name your variables.**
+**Why two-way ANOVA?** The outcome is a **number**, and we have **two grouping variables** (condition and generation status). We want each one's effect **and** whether they **interact**, which is exactly the "does it depend on" part of the question. Our hypotheses, one set per effect:
 
-- `help_intent`: numeric outcome
-- `condition`: factor 1 (control or CRMHL)
-- `fg`: factor 2 (continuing- or first-generation)
+- **Interaction. H₀:** the program's effect is the same for first- and continuing-generation students. **H₁:** it differs.
+- **Main effects. H₀:** no difference between conditions (or between generation groups), averaging over the other factor.
+- **α = .05.**
 
-**Step 2. Look at the data before fitting anything.**
+:::
 
-*Check 1.* **Both factors are categories, with separate students in every combination.**
+::: {.qstep}
+### Step 1 · Name your variables
+
+- `help_intent`: the outcome (1 to 7).
+- `condition`: factor 1 (control or CRMHL).
+- `fg`: factor 2 (continuing- or first-generation), made at the start of this chapter.
+
+:::
+
+::: {.qstep}
+### Step 2 · Look at the data before fitting anything
 
 
 
@@ -777,11 +788,29 @@ table(survey$condition, survey$fg)
 
 
 
-**Passes if:** Every cell has students (ideally 20 or more).
+```{.output}
+         
+          continuing-gen first-gen
+  control            152       148
+  CRMHL              120       180
+```
 
-**If it fails:** An empty or tiny cell means you can't estimate the interaction; combine groups or drop the factor.
 
-*Check 2.* **Similar spread in every combination** (homogeneity of variance).
+
+```{.r}
+interaction.plot(survey$fg, survey$condition, survey$help_intent, fun = function(x) mean(x, na.rm = TRUE),
+                 xlab = "", ylab = "Mean willingness", trace.label = "")
+```
+
+
+
+![](figures/ch15-p15_a-1.png)
+
+
+
+**What we see:** every combination has 120 to 180 students, plenty for each cell. In the interaction plot, the CRMHL line sits above the control line for both generation groups, and the lines are roughly parallel. That hints at a program effect but no interaction, though the test will decide.
+
+*Check: similar spread in every combination?*
 
 
 
@@ -791,80 +820,165 @@ car::leveneTest(help_intent ~ condition * fg, data = survey)
 
 
 
-**Passes if:** Levene's p > .05, or SDs within about 2× of each other.
-
-**If it fails:** Use robust (HC3) standard errors: `car::Anova(fit, type = 2, white.adjust = "hc3")`.
-
-*Check 3.* **Unequal cell sizes?** Decide the type of sums of squares.
-
-
-
-```{.r}
-table(survey$condition, survey$fg)
+```{.output}
+Levene's Test for Homogeneity of Variance (center = median)
+       Df F value Pr(>F)
+group   3  1.0708  0.361
+      531               
 ```
 
 
 
-**Passes if:** Equal sizes: any type gives the same answer.
+**Result:** p = .36. **Passes.**
 
-**If it fails:** Unequal: use Type II (`car::Anova(fit, type = 2)`) when the interaction isn't significant, Type III when it is (Chapter 17).
-
-*Check 4.* **Independent students.**
-
-How to check: Check the design.
-
-**Passes if:** Each student counted once.
-
-**If it fails:** Schools: multilevel model (Chapter 27).
-
-**Step 3. Fit the model.** The remaining checks look at the fitted model, so it has to exist first. Don't read the results yet.
-
-
-
-```{.r}
-fit <- lm(help_intent ~ condition * fg, data = survey)
-```
-
-
-
-**Step 4. Check the fitted model.**
-
-*Check 5.* **Roughly normal residuals** (within each combination).
-
-
-
-```{.r}
-plot(fit, which = 2)
-```
-
-
-
-**Passes if:** Points near the Q-Q line; with big cells, mild skew is fine.
-
-**If it fails:** Use robust methods, or a rank-based alternative.
-
-**Step 5. Read the results** (now that the checks are done).
-
-
-
-```{.r}
-car::Anova(fit, type = 2)
-```
-
-
-
-**Step 6. What to do next.**
-
-- Read the **interaction** line first (`condition:fg`).
-- **Significant interaction:** the effect of one factor depends on the other. Plot it and run simple effects: `emmeans::emmeans(fit, pairwise ~ condition | fg)`. Don't interpret the main effects on their own.
-- **No interaction:** read the two **main effects**.
-- Add effect sizes: `effectsize::eta_squared(car::Anova(fit, type = 2), partial = TRUE)`.
-
-**Step 7. Write it up** (replace the x's with your numbers):
-
-> There was a main effect of condition, *F*(1, xxx) = xx.xx, *p* < .001, η²~p~ = .xx, but no condition × generation interaction, *F*(1, xxx) = x.xx, *p* = .xx.
+*Check: unequal cell sizes?* Yes (120 to 180), so the type of sums of squares matters. We'll use **Type II**, the usual choice when the interaction turns out not to be significant (Page 8).
 :::
 
+::: {.qstep}
+### Step 3 · Fit the model
+
+
+
+```{.r}
+fit15 <- lm(help_intent ~ condition * fg, data = survey)
+```
+
+
+:::
+
+::: {.qstep}
+### Step 4 · Check the fitted model
+
+
+
+```{.r}
+par(mfrow = c(1, 2), mar = c(4, 4, 2.5, 1))
+plot(fit15, which = 1:2)
+```
+
+
+
+![](figures/ch15-p15_d-1.png)
+
+
+
+```{.r}
+par(mfrow = c(1, 1))
+```
+
+
+
+**Results:** with only four groups, the residuals-vs-fitted plot shows four columns of similar height, and the Q-Q points follow the line closely. **Passes.**
+:::
+
+::: {.qstep}
+### Step 5 · Read the results
+
+
+
+```{.r}
+car::Anova(fit15, type = 2)
+```
+
+
+
+```{.output}
+Anova Table (Type II tests)
+
+Response: help_intent
+             Sum Sq  Df F value    Pr(>F)    
+condition     44.29   1 27.9270 1.842e-07 ***
+fg             4.73   1  2.9850   0.08462 .  
+condition:fg   0.83   1  0.5219   0.47035    
+Residuals    842.10 531                      
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+```
+
+
+
+```{.r}
+emmeans::emmeans(fit15, ~ condition * fg)
+```
+
+
+
+```{.output}
+ condition fg             emmean    SE  df lower.CL
+ control   continuing-gen   4.33 0.110 531     4.12
+ CRMHL     continuing-gen   5.00 0.123 531     4.76
+ control   first-gen        4.60 0.106 531     4.39
+ CRMHL     first-gen        5.11 0.100 531     4.91
+ upper.CL
+     4.55
+     5.24
+     4.81
+     5.30
+
+Confidence level used: 0.95 
+```
+
+
+
+**What it says**, starting with the interaction:
+
+- `condition:fg`: F(1, 531) = 0.52, p = .47. **Not significant**: the program's effect doesn't depend on generation status. Because there's no interaction, we can read the main effects on their own.
+- `condition`: F(1, 531) = 27.93, p < .001. CRMHL students are more willing (about 5.0 to 5.1) than control students (about 4.3 to 4.6) in both generation groups.
+- `fg`: F(1, 531) = 2.99, p = .08. Not significant.
+
+:::
+
+::: {.qstep}
+### Step 6 · How big, and what next?
+
+
+
+```{.r}
+effectsize::eta_squared(car::Anova(fit15, type = 2), partial = TRUE)
+```
+
+
+
+```{.output}
+# Effect Size for ANOVA (Type II)
+
+Parameter    | Eta2 (partial) |       95% CI
+--------------------------------------------
+condition    |           0.05 | [0.02, 1.00]
+fg           |       5.59e-03 | [0.00, 1.00]
+condition:fg |       9.82e-04 | [0.00, 1.00]
+
+- One-sided CIs: upper bound fixed at [1.00].
+```
+
+
+
+Partial η² = .05 for condition (small to medium), and practically 0 for generation status and the interaction. Since the interaction isn't significant, there are no simple effects to follow up (Page 9 shows what you'd do if it were).
+:::
+
+::: {.qstep}
+### Step 7 · Answer the question in plain words
+
+**Plain answer:** No. The program helped first-generation and continuing-generation students about equally: CRMHL students were more willing to seek help in both groups.
+
+**Write-up (APA style):**
+
+> A 2 (condition) × 2 (generation status) ANOVA with Type II sums of squares showed a main effect of condition, *F*(1, 531) = 27.93, *p* < .001, partial η² = .05, with higher willingness in CRMHL schools. Neither the main effect of generation status, *F*(1, 531) = 2.99, *p* = .08, nor the interaction, *F*(1, 531) = 0.52, *p* = .47, was significant.
+:::
+
+::: {.qstep}
+### If a check fails in your own data
+
+Our data passed most checks, but yours might not. Here's what to do for each one:
+
+- *Both factors are categories, with separate students in every combination:* An empty or tiny cell means you can't estimate the interaction; combine groups or drop the factor.
+- *Roughly normal residuals:* Use robust methods, or a rank-based alternative.
+- *Similar spread in every combination:* Use robust (HC3) standard errors: `car::Anova(fit, type = 2, white.adjust = "hc3")`.
+- *Unequal cell sizes?:* Unequal: use Type II (`car::Anova(fit, type = 2)`) when the interaction isn't significant, Type III when it is (Chapter 17).
+- *Each student counted once (independence):* Schools: multilevel model (Chapter 27).
+
+:::
 ::::
 
 ::: {.qwrong}

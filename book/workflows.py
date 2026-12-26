@@ -1,6 +1,6 @@
 """Step-by-step workflows: variables -> assumption checks (per variable) -> run -> what next -> write-up.
 Generates newpages/wf-<cid>.md. Chapter numbers in text use the OLD numbering (renum() maps them)."""
-import os
+import os, re
 
 # Each workflow: title, when, vars [(name, role)], checks [(what, how_code, passes, fails)], run (code), next [..], report
 W = {}
@@ -398,18 +398,21 @@ def roadmap(cid, wfs):
     if len(wfs) > 1:
         lc = lambda t: t[0].lower() + t[1:]
         names = ', '.join(lc(w['title']) for w in wfs[:-1]) + ' and ' + lc(wfs[-1]['title'])
-        return ("::: {.qroad}\n**The steps in this chapter.** You'll meet the " + names + ". Every one of them is done in the same order:\n\n" +
+        qs = questions(cid)
+        qline = ("**This chapter's questions:** " + " ".join(f"({i}) {q}" for i, q in enumerate(qs, 1)) + "\n\n") if qs else ""
+        return ("::: {.qroad}\n" + qline + "**The steps in this chapter.** You'll meet the " + names + ". Every one of them is done in the same order:\n\n" +
                 "1. **Name your variables:** which is the outcome, and is it a number or a category?" + pg(cid, 'vars') + "\n" +
                 "2. **Look at the data before testing:** check the variable types, the shape (normal, or a large sample), outliers, and that each student is counted once." + pg(cid, 'before') + "\n" +
                 "3. **Run the test** in R." + pg(cid, 'run') + "\n" +
                 "4. **Read the results:** the test value, p-value and confidence interval, then the effect size." + pg(cid, 'read') + "\n" +
                 "5. **Write it up.**" + pg(cid, 'write') + "\n\n" +
-                ("Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how a test works rather than a step you do. " if cid in PAGES else "The pages explain each idea first. ") + "The last page puts all the steps together in this order, with the R code for each test.\n:::\n")
+                ("Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how a test works rather than a step you do. " if cid in PAGES else "The pages explain each idea first. ") + ("The last page answers these questions with our real data, following the steps one by one, with the R code and output for each test.\n:::\n" if questions(cid) else "The last page puts all the steps together in this order, with the R code for each test.\n:::\n"))
     w = wfs[0]
     before = [c for c in w['checks'] if phase(c[1]) == 'before']
     after = [c for c in w['checks'] if phase(c[1]) == 'after']
     fit, show = split_run(w['run'])
-    lines = ["::: {.qroad}", f"**The steps in this chapter.** Here's the order you'll work in for {w['title'][0].lower() + w['title'][1:] if not w['title'].startswith(('Pearson', 'ANCOVA', 'MANOVA', 'ANOVA')) else w['title']}:", ""]
+    qs = questions(cid)
+    lines = ["::: {.qroad}"] + ([f"**This chapter's question:** {qs[0]}", ""] if qs else []) + [f"**The steps in this chapter.** Here's the order you'll work in for {w['title'][0].lower() + w['title'][1:] if not w['title'].startswith(('Pearson', 'ANCOVA', 'MANOVA', 'ANOVA')) else w['title']}:", ""]
     n = 1
     lines.append(f"{n}. **Name your variables:** " + "; ".join(f"`{v}` ({r.split('(')[0].strip()})" if ' ' not in v and ',' not in v and not v[0].isdigit() else f"{v} ({r.split('(')[0].strip()})" for v, r in w['vars']) + "." + pg(cid, 'vars')); n += 1
     if before:
@@ -422,7 +425,7 @@ def roadmap(cid, wfs):
         lines.append(f"{n}. **Run the test** in R, then **read the results**." + pg(cid, 'read')); n += 1
     lines.append(f"{n}. **Decide what's next:** effect size, follow-up tests, and when to stop." + pg(cid, 'next')); n += 1
     lines.append(f"{n}. **Write it up.**" + pg(cid, 'write'))
-    lines += ["", ("Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. " if cid in PAGES else "The pages explain each idea first. ") + "The last page puts all the steps together in this order, with the R code for each.", ":::", ""]
+    lines += ["", ("Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. " if cid in PAGES else "The pages explain each idea first. ") + ("The last page answers this chapter's question with our real data, following these steps one by one, with the R code and output for each." if questions(cid) else "The last page puts all the steps together in this order, with the R code for each."), ":::", ""]
     return "\n".join(lines)
 
 def chunk_code(code):
@@ -436,6 +439,22 @@ def check_block(i, what, how, ok, bad, fitlines=()):
     elif not ('(' in how or '<-' in how or '$' in how): out += [f"How to check: {how}", ""]
     out += [f"**Passes if:** {ok[0].upper() + ok[1:]}", "", f"**If it fails:** {bad[0].upper() + bad[1:]}", ""]
     return out
+
+def fail_guide(wfs):
+    out = ["::: {.qstep}", "### If a check fails in your own data", "",
+           "Our data passed most checks, but yours might not. Here's what to do for each one:", ""]
+    for w in wfs:
+        if len(wfs) > 1: out += [f"**{w['title']}**", ""]
+        for what, how, ok, bad in w['checks']:
+            out.append(f"- *{plain(what)[0].upper() + plain(what)[1:]}:* {bad[0].upper() + bad[1:]}")
+        out.append("")
+    out += [":::", ""]
+    return "\n".join(out)
+
+def questions(cid):
+    proj = os.path.join(os.path.dirname(os.path.abspath(__file__)), "projects", f"{cid}.md")
+    if not os.path.exists(proj): return []
+    return re.findall(r"\*\*Our question:\*\* (.+)", open(proj).read())
 
 def render(cid, wfs):
     out = ["## Page: Step by step: checks, test, next steps", "",
@@ -472,6 +491,14 @@ def render(cid, wfs):
 
 if __name__ == "__main__":
     for cid, wfs in W.items():
-        open(f"newpages/wf-{cid}.md", "w").write(render(cid, wfs))
+        proj = os.path.join("projects", f"{cid}.md")
+        if os.path.exists(proj):
+            body = open(proj).read().rstrip()
+            assert body.endswith("::::")
+            body = body[:-4].rstrip() + "\n\n" + fail_guide(wfs) + "::::\n"
+            body = re.sub(r"```\{r (p\d+_[a-z])(,?)", lambda m: "```{r " + m.group(1) + ", warning=FALSE, message=FALSE" + m.group(2), body)
+            open(f"newpages/wf-{cid}.md", "w").write(open("projects/_head.md").read() + "\n" + body)
+        else:
+            open(f"newpages/wf-{cid}.md", "w").write(render(cid, wfs))
     import json; json.dump({cid: roadmap(cid, wfs) for cid, wfs in W.items()}, open("roadmaps.json", "w"))
     print(len(W), "workflow pages")

@@ -46,6 +46,8 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 :::
 
 ::: {.qroad}
+**This chapter's question:** In CRMHL schools, did students' stigma change from before the program, to right after it, to six months later?
+
 **The steps in this chapter.** Here's the order you'll work in for repeated-measures ANOVA:
 
 1. **Name your variables:** `stigma` (numeric outcome, in long format); `time` (within-subjects factor: before, after, 6 months); `id` (student ID). *(Page 1)*
@@ -56,7 +58,7 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 6. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Page 4)*
 7. **Write it up.** *(Page 6)*
 
-Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page puts all the steps together in this order, with the R code for each.
+Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page answers this chapter's question with our real data, following these steps one by one, with the R code and output for each.
 :::
 
 ::: {.qwords}
@@ -360,91 +362,123 @@ Each effect is tested against its **own** error term (how consistently students 
 - Follow up with corrected pairwise comparisons or **trend** contrasts; report the corrected F, ε and **generalized η²**.
 - **Factorial repeated-measures** designs test each effect against its own error term; 2-level factors never violate sphericity.
 
-## Page 6: All the steps together, with code
+## Page 6: Your project: a real question, start to finish
 
 :::: {.qpage}
 ::: {.qstep}
-Here's the whole routine for this test, in the order you'd do it with your own data. Some checks look at the **raw data**, so you do them before anything else. Others look at the **fitted model** (for example, its residuals: the gaps between what it predicts and what really happened), so you have to fit the model first and check it **before you read any results**.
+Now it's your turn to see the whole thing done for real. Below, we answer one question about our survey from start to finish, in the same order as the steps at the top of this chapter. Every number comes from the real data, so if you run the code yourself you'll get the same results. Each step says what we did, what we saw, and what we decided.
 :::
 
 ::: {.qstep}
-### Repeated-measures ANOVA
+### Before the steps: the question
 
-**When to use it.** A **numeric** variable measured on the **same students three or more times** (or under three or more conditions).
+**Our question:** In CRMHL schools, did students' stigma change from before the program, to right after it, to six months later?
 
-**Step 1. Name your variables.**
+**Why repeated-measures ANOVA?** The outcome is a **number**, measured on the **same students three times**. Our hypotheses:
 
-- `stigma`: numeric outcome, in long format (one row per student per time)
-- `time`: within-subjects factor: before, after, 6 months
-- `id`: student ID
+- **H₀:** average stigma is the same at all three times in the population.
+- **H₁:** it differs at one time or more.
+- **α = .05.**
 
-**Step 2. Look at the data before fitting anything.**
-
-*Check 1.* **Data in long format, with every student measured at every time.**
-
-```{r, eval=FALSE}
-head(l16); table(table(l16$id))
-```
-
-**Passes if:** Each ID appears once per time point.
-
-**If it fails:** Students with missing times are dropped; a mixed-effects model (`lmer()`) can keep them.
-
-*Check 2.* **Roughly normal at each time point, or many students.**
-
-```{r, eval=FALSE}
-car::qqPlot(stigma ~ time, data = l16)
-```
-
-**Passes if:** Points near the line at each time; with 30+ students, mild skew is fine.
-
-**If it fails:** Use the Friedman test: `friedman.test()` (Chapter 20).
-
-*Check 3.* **No extreme outliers** at any time point.
-
-```{r, eval=FALSE}
-boxplot(stigma ~ time, data = l16)
-```
-
-**Passes if:** No wild points.
-
-**If it fails:** Check for typos; report with and without them.
-
-**Step 3. Fit the model.** The remaining checks look at the fitted model, so it has to exist first. Don't read the results yet.
-
-```{r, eval=FALSE}
-rm <- afex::aov_ez(id = "id", dv = "stigma", data = l16, within = "time")
-```
-
-**Step 4. Check the fitted model.**
-
-*Check 4.* **Sphericity: the differences between every pair of times have similar spread.**
-
-```{r, eval=FALSE}
-summary(rm)   # shows Mauchly's test
-```
-
-**Passes if:** Mauchly's test p > .05 (only matters with three or more time points).
-
-**If it fails:** Apply the **Greenhouse–Geisser correction** (afex reports it as `GG`), which shrinks the df. It's safest to report it anyway.
-
-**Step 5. Read the results** (now that the checks are done).
-
-```{r, eval=FALSE}
-rm   # Greenhouse–Geisser corrected by default
-```
-
-**Step 6. What to do next.**
-
-- Read **F**, the corrected **df** and the **p-value**.
-- If significant, find which times differ: `pairs(emmeans::emmeans(rm, ~ time), adjust = "holm")`.
-- Report the effect size afex gives (generalized eta squared, `ges`).
-
-**Step 7. Write it up** (replace the x's with your numbers):
-
-> Stigma changed over time, *F*(x.xx, xxx.xx) = xx.xx, *p* < .001, η²~G~ = .xx (Greenhouse–Geisser corrected). Holm-adjusted comparisons showed …
 :::
 
+::: {.qstep}
+### Step 1 · Name your variables
+
+- `stigma`: the outcome (1 to 5), measured three times.
+- `time`: before, after, six months later (within-subjects: the same students each time).
+- `id`: each student's ID, so R knows which scores belong together.
+
+:::
+
+::: {.qstep}
+### Step 2 · Look at the data before fitting anything
+
+Repeated-measures data must be in **long format**: one row per student per time. We build it from the survey and the follow-up file:
+
+```{r p17_a, warning=FALSE, message=FALSE}
+fu17 <- read.csv("school_followup.csv")
+w17 <- na.omit(merge(survey[, c("student_id", "condition", "stigma_pre", "stigma_post")], fu17, by = "student_id"))
+w17 <- w17[w17$condition == "CRMHL", ]
+p17 <- data.frame(id = factor(rep(w17$student_id, 3)),
+                  time = factor(rep(c("Before", "After", "Later"), each = nrow(w17)), levels = c("Before", "After", "Later")),
+                  stigma = c(w17$stigma_pre, w17$stigma_post, w17$stigma_followup))
+nrow(w17)
+round(tapply(p17$stigma, p17$time, mean), 2)
+```
+
+**What we see:** 266 CRMHL students have all three scores. Average stigma goes from 2.84 before, to 2.45 right after, to 2.51 six months later.
+
+*Check: every student measured at every time?* Yes, because we kept only students with all three. **Passes.**
+
+*Check: roughly normal at each time, no wild outliers?*
+
+```{r p17_b, warning=FALSE, message=FALSE, fig.height=3.2}
+boxplot(stigma ~ time, data = p17, ylab = "Stigma")
+```
+
+**Result:** the boxes are similar in shape and stay within the 1-to-5 scale. With 266 students, mild skew is fine. **Passes.**
+:::
+
+::: {.qstep}
+### Step 3 · Fit the model
+
+```{r p17_c, warning=FALSE, message=FALSE}
+rm17 <- afex::aov_ez(id = "id", dv = "stigma", data = p17, within = "time")
+```
+:::
+
+::: {.qstep}
+### Step 4 · Check the fitted model: sphericity
+
+```{r p17_d, warning=FALSE, message=FALSE}
+summary(rm17)
+```
+
+**Result:** look for "Mauchly Tests for Sphericity": p < .001. **This check fails**: the differences between pairs of times don't have similar spreads (the before-to-after changes vary more than the after-to-later ones). That's very common. The fix is built in: the **Greenhouse–Geisser correction**, shown just below as `GG eps` = 0.66. It shrinks the degrees of freedom so the p-value isn't too optimistic. afex applies it by default, so we simply report the corrected result.
+:::
+
+::: {.qstep}
+### Step 5 · Read the results
+
+```{r p17_e, warning=FALSE, message=FALSE}
+rm17
+```
+
+**What it says:** with the Greenhouse–Geisser correction, F(1.32, 349.71) = 61.51, p < .001. The decimal degrees of freedom are what the correction produces. We **reject H₀**: stigma changed over time.
+:::
+
+::: {.qstep}
+### Step 6 · How big, and which times differ?
+
+```{r p17_f, warning=FALSE, message=FALSE}
+pairs(emmeans::emmeans(rm17, ~ time), adjust = "holm")
+```
+
+**What it says:** the effect size afex prints, generalized η² (`ges`), is .049: small to medium. The Holm-adjusted comparisons show stigma dropped from before to after (by 0.39, p < .001) and was still lower six months later than before (by 0.33, p < .001). It crept back up slightly between after and later (by 0.06, p = .006), but most of the drop held.
+:::
+
+::: {.qstep}
+### Step 7 · Answer the question in plain words
+
+**Plain answer:** Yes. In CRMHL schools, stigma dropped right after the program and stayed mostly lower six months later, with only a small rebound.
+
+**Write-up (APA style):**
+
+> A one-way repeated-measures ANOVA showed that stigma changed over time, *F*(1.32, 349.71) = 61.51, *p* < .001, η²~G~ = .049 (Greenhouse–Geisser corrected; Mauchly's test indicated a violation of sphericity). Holm-adjusted comparisons showed that stigma fell from before (*M* = 2.84) to after the program (*M* = 2.45), *p* < .001, and remained below baseline six months later (*M* = 2.51), *p* < .001, with a small rebound between after and six months, *p* = .006.
+:::
+
+::: {.qstep}
+### If a check fails in your own data
+
+Our data passed most checks, but yours might not. Here's what to do for each one:
+
+- *Data in long format, with every student measured at every time:* Students with missing times are dropped; a mixed-effects model (`lmer()`) can keep them.
+- *Roughly normal at each time point, or many students:* Use the Friedman test: `friedman.test()` (Chapter 20).
+- *Sphericity: the differences between every pair of times have similar spread:* Apply the **Greenhouse–Geisser correction** (afex reports it as `GG`), which shrinks the df. It's safest to report it anyway.
+- *No extreme outliers:* Check for typos; report with and without them.
+
+:::
 ::::
 
 ::: {.qwrong}

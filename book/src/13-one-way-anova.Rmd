@@ -60,6 +60,8 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 :::
 
 ::: {.qroad}
+**This chapter's question:** Does willingness to seek help differ across four groups of students: control or CRMHL, each split into continuing- and first-generation students?
+
 **The steps in this chapter.** Here's the order you'll work in for one-way ANOVA:
 
 1. **Name your variables:** `help_intent` (numeric outcome); `group` (four separate groups). *(Page 1)*
@@ -68,7 +70,7 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 4. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Pages 9 to 13)*
 5. **Write it up.** *(Page 14)*
 
-Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page puts all the steps together in this order, with the R code for each.
+Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page answers this chapter's question with our real data, following these steps one by one, with the R code and output for each.
 :::
 
 ## Page 1: Step 1 · One question for many groups
@@ -921,93 +923,110 @@ $$\omega^2 = \frac{SS_{\text{between}} - df_{\text{between}} \times MS_{\text{wi
 
 <details class="check"><summary>Why is ω² usually a little smaller than η²?</summary><div>Because η² describes the sample and overestimates the population effect; ω² corrects for that bias.</div></details>
 
-## Page 15: All the steps together, with code
+## Page 15: Your project: a real question, start to finish
 
 :::: {.qpage}
 ::: {.qstep}
-Here's the whole routine for this test, in the order you'd do it with your own data. Some checks look at the **raw data**, so you do them before anything else. Others look at the **fitted model** (for example, its residuals: the gaps between what it predicts and what really happened), so you have to fit the model first and check it **before you read any results**.
+Now it's your turn to see the whole thing done for real. Below, we answer one question about our survey from start to finish, in the same order as the steps at the top of this chapter. Every number comes from the real data, so if you run the code yourself you'll get the same results. Each step says what we did, what we saw, and what we decided.
 :::
 
 ::: {.qstep}
-### One-way ANOVA
+### Before the steps: the question
 
-**When to use it.** A **numeric** outcome compared across **three or more separate groups**.
+**Our question:** Does willingness to seek help differ across four groups of students: control or CRMHL, each split into continuing- and first-generation students?
 
-**Step 1. Name your variables.**
+**Why one-way ANOVA?** The outcome is a **number**, and we're comparing **more than two separate groups**. Running a t-test for every pair would pile up false alarms (Chapter 9), so one ANOVA tests all four at once. Our hypotheses:
 
-- `help_intent`: numeric outcome (1 to 7)
-- `group`: four separate groups (condition × first-generation status)
+- **H₀:** all four groups have the same average willingness in the population.
+- **H₁:** at least one group differs.
+- **α = .05.**
 
-**Step 2. Look at the data before fitting anything.**
+:::
 
-*Check 1.* **The outcome is numeric and the groups are separate students.**
+::: {.qstep}
+### Step 1 · Name your variables
 
-```{r, eval=FALSE}
-table(survey$group)
+- `help_intent`: the outcome (1 to 7).
+- `group`: four separate groups (control or CRMHL × continuing- or first-generation), made at the start of this chapter.
+
+:::
+
+::: {.qstep}
+### Step 2 · Look at the data before testing
+
+```{r p13_a, warning=FALSE, message=FALSE, fig.height=3.4}
+round(tapply(survey$help_intent, survey$group, mean, na.rm = TRUE), 2)
+round(tapply(survey$help_intent, survey$group, sd, na.rm = TRUE), 2)
+table(survey$group[!is.na(survey$help_intent)])
+boxplot(help_intent ~ group, data = survey, las = 2, xlab = "", ylab = "Willingness", cex.axis = 0.7)
 ```
 
-**Passes if:** Three or more groups, each student in one.
+**What we see:** the averages run from 4.33 (control, continuing-gen) to 5.11 (CRMHL, first-gen). Each group has 105 to 158 students, and the boxes show no wild outliers.
 
-**If it fails:** The same students in every condition? Use repeated-measures ANOVA (Chapter 18).
+*Check: roughly normal in each group?* With over 100 students per group, mild skew is fine. **Passes.**
 
-*Check 2.* **Roughly normal within each group, or large groups** (`help_intent` in each group).
+*Check: similar spread?*
 
-```{r, eval=FALSE}
-car::qqPlot(help_intent ~ group, data = survey)
-```
-
-**Passes if:** Points near the line in each group. With 30+ per group, mild skew is fine.
-
-**If it fails:** Small groups and strong skew? Use the Kruskal–Wallis test: `kruskal.test(help_intent ~ group, data = survey)` (Chapter 20).
-
-*Check 3.* **Similar spread in every group** (homogeneity of variance).
-
-```{r, eval=FALSE}
-tapply(survey$help_intent, survey$group, sd, na.rm = TRUE)
+```{r p13_b, warning=FALSE, message=FALSE}
 car::leveneTest(help_intent ~ group, data = survey)
 ```
 
-**Passes if:** The largest SD is no more than about twice the smallest, and Levene's p > .05 (though with big samples, judge the SDs, not just p).
+**Result:** the SDs are all between 1.20 and 1.30, and Levene's test gives p = .36. **Passes**, so we can use the ordinary ANOVA (rather than Welch's).
 
-**If it fails:** Use Welch's ANOVA: `oneway.test(help_intent ~ group, data = survey)`, and the Games–Howell post hoc test.
-
-*Check 4.* **No extreme outliers** in any group.
-
-```{r, eval=FALSE}
-boxplot(help_intent ~ group, data = survey)
-```
-
-**Passes if:** No wild points.
-
-**If it fails:** Check for typos; report with and without them.
-
-*Check 5.* **Independent students.**
-
-How to check: Check the design.
-
-**Passes if:** Each student in one group.
-
-**If it fails:** Clustered in schools: multilevel model (Chapter 27).
-
-**Step 3. Run the test and read the results.**
-
-```{r, eval=FALSE}
-fit <- aov(help_intent ~ group, data = survey)
-summary(fit)
-```
-
-**Step 4. What to do next.**
-
-- Read **F**, both **df** and the **p-value**. A significant F says *some* groups differ, not which ones.
-- If significant, run a **post hoc test** to find which pairs differ: `TukeyHSD(fit)`.
-- Add an effect size: `effectsize::eta_squared(fit)`.
-- Not significant? Report it and stop: no post hoc tests.
-
-**Step 5. Write it up** (replace the x's with your numbers):
-
-> Willingness to seek help differed across the four groups, *F*(3, xxx) = xx.xx, *p* < .001, η² = .xx. Tukey tests showed …
+*Check: each student in one group?* Yes. **Passes.**
 :::
 
+::: {.qstep}
+### Step 3 · Run the test and read the results
+
+```{r p13_c, warning=FALSE, message=FALSE}
+fit13 <- aov(help_intent ~ group, data = survey)
+summary(fit13)
+```
+
+**What it says:** F(3, 531) = 11.09, p < .001. We **reject H₀**: at least one group's average differs. But F doesn't say *which* groups, so we need a follow-up.
+:::
+
+::: {.qstep}
+### Step 4 · How big, and which groups differ?
+
+```{r p13_d, warning=FALSE, message=FALSE}
+effectsize::eta_squared(fit13)
+TukeyHSD(fit13)
+```
+
+**What it says:** η² (eta squared) = .06, so group explains 6% of the spread in willingness: a **medium** effect. Tukey's test compares every pair while keeping the overall false-alarm rate at 5%:
+
+- Both CRMHL groups score higher than control continuing-gen students (by 0.67 and 0.77 points, both p < .001).
+- CRMHL first-gen students also score higher than control first-gen students (by 0.51, p = .003).
+- CRMHL continuing-gen vs control first-gen is close but not significant (0.40, p = .07).
+- Within each condition, first-gen and continuing-gen students don't differ (p = .91 and p = .30).
+
+The pattern is about **condition**, not generation status. Chapter 16 tests that idea directly with a two-way ANOVA.
+:::
+
+::: {.qstep}
+### Step 5 · Answer the question in plain words
+
+**Plain answer:** Yes. The groups differed, and the difference came from the program: CRMHL students were more willing to seek help whether or not they were first-generation, while generation status itself made little difference.
+
+**Write-up (APA style):**
+
+> Willingness to seek help differed across the four groups, *F*(3, 531) = 11.09, *p* < .001, η² = .06. Tukey tests showed that CRMHL students scored higher than control students (differences of 0.51 to 0.77 points, *p*s ≤ .003, except CRMHL continuing-generation vs control first-generation, *p* = .07), while first- and continuing-generation students did not differ within either condition.
+:::
+
+::: {.qstep}
+### If a check fails in your own data
+
+Our data passed most checks, but yours might not. Here's what to do for each one:
+
+- *The outcome is numeric and the groups are separate students:* The same students in every condition? Use repeated-measures ANOVA (Chapter 18).
+- *Roughly normal within each group, or large groups:* Small groups and strong skew? Use the Kruskal–Wallis test: `kruskal.test(help_intent ~ group, data = survey)` (Chapter 20).
+- *Similar spread in every group:* Use Welch's ANOVA: `oneway.test(help_intent ~ group, data = survey)`, and the Games–Howell post hoc test.
+- *No extreme outliers:* Check for typos; report with and without them.
+- *Each student counted once (independence):* Clustered in schools: multilevel model (Chapter 27).
+
+:::
 ::::
 
 ::: {.qwrong}

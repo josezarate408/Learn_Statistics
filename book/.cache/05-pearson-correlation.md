@@ -46,6 +46,8 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 :::
 
 ::: {.qroad}
+**This chapter's question:** Do students who feel more stigma about mental health say they're less willing to seek help?
+
 **The steps in this chapter.** Here's the order you'll work in for Pearson's correlation:
 
 1. **Name your variables:** `stigma_post` (first numeric variable); `help_intent` (second numeric variable). *(Page 11)*
@@ -54,7 +56,7 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 4. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Pages 8, 12, 13)*
 5. **Write it up.** *(Page 13)*
 
-Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page puts all the steps together in this order, with the R code for each.
+Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page answers this chapter's question with our real data, following these steps one by one, with the R code and output for each.
 :::
 
 ::: {.qwords}
@@ -1024,120 +1026,204 @@ For Spearman: *r*~s~(533) = −.41, *p* < .001. For Kendall: τ = −.32, *p* < 
 - Compare correlations from different people with a test for **independent rs**, and from the same people with a test for **dependent rs**.
 - *r* is an effect size (.1 small, .3 medium, .5 large); *r*² is the share of shared spread. Report *r*(df), *p* and the 95% CI.
 
-## Page 14: All the steps together, with code
+## Page 14: Your project: a real question, start to finish
 
 ::: {.qwords}
 **New words on this page**
 
-- **Residual:** A prediction error: a person's actual score minus the score the model predicted.
+- **Null hypothesis:** The 'nothing is going on' starting assumption (no difference, no relationship) that a test tries to rule out.
+- **Alpha (α):** The cut-off for the p-value, usually .05: the false-alarm rate you agree to accept.
 - **Chi-square (χ²):** A test for counts in categories: how far the counts you saw are from the counts you'd expect by chance.
-- **Partial correlation:** The correlation between two variables after removing the overlap that each shares with a third.
 - **Multilevel model:** A model for grouped data (students in schools) that knows schoolmates are a bit alike.
 :::
 
 :::: {.qpage}
 ::: {.qstep}
-Here's the whole routine for this test, in the order you'd do it with your own data. Some checks look at the **raw data**, so you do them before anything else. Others look at the **fitted model** (for example, its residuals: the gaps between what it predicts and what really happened), so you have to fit the model first and check it **before you read any results**.
+Now it's your turn to see the whole thing done for real. Below, we answer one question about our survey from start to finish, in the same order as the steps at the top of this chapter. Every number comes from the real data, so if you run the code yourself you'll get the same results. Each step says what we did, what we saw, and what we decided.
 :::
 
 ::: {.qstep}
-### Pearson's correlation
+### Before the steps: the question
 
-**When to use it.** Two **numeric** variables measured on the same students, and you want the strength and direction of their straight-line relationship.
+**Our question:** Do students who feel more stigma about mental health say they're less willing to seek help?
 
-**Step 1. Name your variables.**
+**Why a correlation?** Both things are **numbers** measured on the **same students**, and we want to know how strongly they move together. That's Pearson's correlation. Before looking at any results, we write down what we're testing:
 
-- `stigma_post`: first numeric variable (1 to 5)
-- `help_intent`: second numeric variable (1 to 7)
+- **H₀ (null hypothesis):** in the population, there's no straight-line relationship between stigma and willingness (ρ, "rho", = 0).
+- **H₁ (alternative):** there is one (ρ ≠ 0).
+- **α (alpha) = .05:** our cutoff for "unlikely to be luck."
 
-**Step 2. Look at the data before fitting anything.**
-
-*Check 1.* **Both variables are numeric** (`stigma_post` and `help_intent`).
-
-
-
-```{.r}
-str(survey[, c("stigma_post", "help_intent")])
-```
-
-
-
-**Passes if:** Both show `num` or `int`.
-
-**If it fails:** A category (like `condition`) needs a different tool: a t-test (Chapter 12) or chi-square (Chapter 13).
-
-*Check 2.* **The relationship is a straight line, not a curve** (the two variables together).
-
-
-
-```{.r}
-plot(survey$stigma_post, survey$help_intent)
-```
-
-
-
-**Passes if:** The cloud of points slopes up or down roughly in a straight line, or shows no pattern.
-
-**If it fails:** A clear curve (like a U-shape) means r will miss it. Describe the curve, or use Spearman's rho if it only rises (or falls) steadily.
-
-*Check 3.* **No extreme outliers** in either variable.
-
-
-
-```{.r}
-boxplot(survey$stigma_post); boxplot(survey$help_intent)
-```
-
-
-
-**Passes if:** No points far beyond the whiskers, and the scatterplot has no lone point pulling the pattern.
-
-**If it fails:** Check it's not a typo (Chapter 0.4). If it's real, report r with and without it, or use Spearman's rho, which uses ranks.
-
-*Check 4.* **Each variable is roughly normal**, mainly for the p-value and confidence interval.
-
-
-
-```{.r}
-hist(survey$stigma_post); hist(survey$help_intent)
-```
-
-
-
-**Passes if:** Roughly hill-shaped. With 564 students, mild skew is fine.
-
-**If it fails:** With a small sample and strong skew, use Spearman's rho: `cor.test(x, y, method = "spearman")`.
-
-*Check 5.* **Each student counted once** (independence).
-
-How to check: Check the design, not the data: one row per student?
-
-**Passes if:** Yes, one row per student.
-
-**If it fails:** Repeated rows per person need a multilevel model (Chapter 27).
-
-**Step 3. Run the test and read the results.**
-
-
-
-```{.r}
-cor.test(survey$stigma_post, survey$help_intent)
-```
-
-
-
-**Step 4. What to do next.**
-
-- Read **r** (direction and strength), its **95% confidence interval** and the **p-value**.
-- Square r to get **r²**: the share of the spread in one variable that goes with the other.
-- Worried a third variable explains the link? Go to partial correlation (Chapter 7).
-- Want to predict one from the other? Go to regression (Chapter 6).
-
-**Step 5. Write it up** (replace the x's with your numbers):
-
-> Stigma and willingness to seek help were negatively correlated, *r*(df) = −.xx, 95% CI [−.xx, −.xx], *p* < .001.
 :::
 
+::: {.qstep}
+### Step 1 · Name your variables
+
+- `stigma_post`: stigma after the program, a number from 1 to 5.
+- `help_intent`: willingness to seek help, a number from 1 to 7.
+
+:::
+
+::: {.qstep}
+### Step 2 · Look at the data before testing
+
+First, keep only the students who answered both questions:
+
+
+
+```{.r}
+cd <- na.omit(survey[, c("stigma_post", "help_intent")])
+nrow(cd)
+```
+
+
+
+```{.output}
+[1] 535
+```
+
+
+
+```{.r}
+summary(cd)
+```
+
+
+
+```{.output}
+  stigma_post    help_intent   
+ Min.   :1.00   Min.   :1.000  
+ 1st Qu.:2.25   1st Qu.:4.000  
+ Median :2.75   Median :5.000  
+ Mean   :2.65   Mean   :4.763  
+ 3rd Qu.:3.25   3rd Qu.:6.000  
+ Max.   :5.00   Max.   :7.000  
+```
+
+
+
+**What we see:** 535 students have both scores (65 skipped at least one). The scores stay inside their scales, so there are no typos to fix.
+
+*Check: is the pattern a straight line?*
+
+
+
+```{.r}
+plot(cd$stigma_post, cd$help_intent, xlab = "Stigma", ylab = "Willingness")
+```
+
+
+
+![](figures/ch05-p05_b-1.png)
+
+
+
+**Result:** the cloud slopes downhill in a rough straight line, with no curve. **Passes.**
+
+*Check: any extreme outliers, and is each variable roughly normal?*
+
+
+
+```{.r}
+psych::skew(cd$stigma_post)
+```
+
+
+
+```{.output}
+[1] 0.03723359
+```
+
+
+
+```{.r}
+psych::skew(cd$help_intent)
+```
+
+
+
+```{.output}
+[1] -0.1228496
+```
+
+
+
+**Result:** the skew values (0.04 and −0.12) are close to 0, so both variables are roughly symmetric, and on bounded 1-to-5 and 1-to-7 scales nothing can be wildly extreme. With 535 students this easily **passes**.
+
+*Check: is each student counted once?* Yes: one row per student. **Passes.** (Students are grouped in 20 schools; Chapter 27 shows how to handle that.)
+:::
+
+::: {.qstep}
+### Step 3 · Run the test and read the results
+
+
+
+```{.r}
+cor.test(cd$stigma_post, cd$help_intent)
+```
+
+
+
+```{.output}
+
+	Pearson's product-moment correlation
+
+data:  cd$stigma_post and cd$help_intent
+t = -11.239, df = 533, p-value < 2.2e-16
+alternative hypothesis: true correlation is not equal to 0
+95 percent confidence interval:
+ -0.5037795 -0.3665293
+sample estimates:
+       cor 
+-0.4377007 
+```
+
+
+
+**What it says:** r = −0.44. The minus sign means the relationship is **negative**: students with more stigma tend to be less willing to seek help. The 95% confidence interval runs from −0.50 to −0.37 and doesn't include 0, and p < .001, which is far below .05. So we **reject H₀**: the relationship is very unlikely to be luck.
+:::
+
+::: {.qstep}
+### Step 4 · How big, and what next?
+
+
+
+```{.r}
+cor(cd$stigma_post, cd$help_intent)^2
+```
+
+
+
+```{.output}
+[1] 0.1915819
+```
+
+
+
+**What it says:** r² = 0.19, so about **19%** of the spread in willingness goes along with stigma. A correlation of about .44 is a **medium-to-large** effect (rough guide: .1 small, .3 medium, .5 large). Two cautions for what comes next: a correlation can't tell us that stigma *causes* lower willingness (Page 8), and if we want to *predict* willingness from stigma, the next chapter's regression does that.
+:::
+
+::: {.qstep}
+### Step 5 · Answer the question in plain words
+
+**Plain answer:** Yes. Students who felt more stigma said they were less willing to seek help, and the link was fairly strong.
+
+**Write-up (APA style):**
+
+> Stigma and willingness to seek help were negatively correlated, *r*(533) = −.44, 95% CI [−.50, −.37], *p* < .001; stigma accounted for about 19% of the variance in willingness.
+:::
+
+::: {.qstep}
+### If a check fails in your own data
+
+Our data passed most checks, but yours might not. Here's what to do for each one:
+
+- *Both variables are numeric:* A category (like `condition`) needs a different tool: a t-test (Chapter 12) or chi-square (Chapter 13).
+- *The relationship is a straight line, not a curve:* A clear curve (like a U-shape) means r will miss it. Describe the curve, or use Spearman's rho if it only rises (or falls) steadily.
+- *No extreme outliers:* Check it's not a typo (Chapter 0.4). If it's real, report r with and without it, or use Spearman's rho, which uses ranks.
+- *Each variable is roughly normal:* With a small sample and strong skew, use Spearman's rho: `cor.test(x, y, method = "spearman")`.
+- *Each student counted once:* Repeated rows per person need a multilevel model (Chapter 27).
+
+:::
 ::::
 
 ::: {.qwrong}
