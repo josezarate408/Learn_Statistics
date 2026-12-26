@@ -377,7 +377,7 @@ PAGES = {
  '11': {'vars': 'Page 1', 'before': 'Page 5', 'run': 'Pages 7, 8, 9', 'read': 'Pages 5, 6, 7', 'write': 'Page 12'},
  '12': {'vars': 'Pages 2, 7', 'before': 'Pages 2, 5, 9', 'run': 'Pages 5, 9, 10', 'read': 'Pages 4, 5, 9', 'write': 'Pages 5, 9'},
  '20': {'vars': 'Page 1', 'before': 'Page 7', 'run': 'Pages 2, 3', 'read': 'Pages 5, 6', 'write': 'Page 8'},
- '13': {'vars': 'Page 1', 'before': 'Pages 6, 8', 'read': 'Pages 7, 8', 'next': 'Pages 9 to 13', 'write': 'Page 14'},
+ '13': {'vars': 'Page 3', 'before': 'Pages 3, 6', 'read': 'Pages 5, 6', 'next': 'Pages 7 to 10', 'write': 'Page 8'},
  '14': {'vars': 'Page 1', 'before': 'Page 2', 'fit': 'Page 3', 'after': 'Page 2', 'read': 'Page 3', 'next': 'Pages 4, 5', 'write': 'Page 5'},
  '15': {'vars': 'Page 1', 'before': 'Pages 6, 8', 'fit': 'Pages 6, 7', 'after': 'Page 10', 'read': 'Pages 3, 7', 'next': 'Pages 9, 10', 'write': 'Page 10'},
  '16': {'vars': 'Page 1', 'before': 'Page 5', 'fit': 'Page 2', 'after': 'Page 6', 'read': 'Pages 2, 3', 'next': 'Page 4', 'write': 'Page 5'},

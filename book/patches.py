@@ -41,8 +41,6 @@ PATCH = {
 }
 
 
-PATCH.setdefault('13', []).extend([("ANOVA won't say *which* group differs; that comes on Page 6.", "ANOVA won't say *which* group differs; that comes later in this chapter (planned contrasts and post hoc tests, Pages 9–12)."),
-                                    ("(Tukey's test on Page 6 shows exactly which pairs", "(Tukey's test on Page 12 shows exactly which pairs")])
 PATCH.setdefault('20', []).append(("(otherwise use Fisher's exact test, Page 8)", "(otherwise use Fisher's exact test, Page 6)"))
 PATCH.setdefault('23', []).append(("the confusion matrix from Page 8.", "the confusion matrix from Page 12."))
 PATCH.setdefault('05', []).append(("we'd use Spearman (next page).", "we'd use Spearman (Page 8)."))

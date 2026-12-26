@@ -370,6 +370,12 @@ def h_coef(t, code_text):
             B.append(f'`{name}` = {f2(b)}: the **interaction**: how much the effect of one predictor changes depending on the other{ptxt}.')
             continue
         fac = next((f for f in FACTORS if name.startswith(f) and name != f), None)
+        mpoly = re.search(r'\.(L|Q|C|\^\d+)$', name)
+        if mpoly:
+            kind = {'L': 'linear (straight-line)', 'Q': 'quadratic (one bend)', 'C': 'cubic (two bends)'}.get(mpoly.group(1), 'higher-order')
+            B.append(f'`{name}` = {f2(b)}: the **{kind} trend** across the ordered groups. {"Positive" if b > 0 else "Negative"} means the means {"rise" if b > 0 else "fall"} along that pattern{ptxt}.' if mpoly.group(1) == 'L' else
+                     f'`{name}` = {f2(b)}: the **{kind} trend** across the ordered groups: how much the pattern of means bends{ptxt}.')
+            continue
         if name.startswith('scale('):
             v = name[6:-1]
             B.append(f'`{name}` = {f2(b)}: for each 1 standard deviation higher on {vname(v)}, the predicted {"log-odds change" if logistic else "outcome changes"} by {f2(b)}{ptxt}.{orx}')

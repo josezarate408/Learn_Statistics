@@ -1,38 +1,9 @@
 
-What if you have **more than two** groups? CRMHL vs control, crossed with first-generation vs continuing-generation, gives four groups of students. **Analysis of variance (ANOVA)** compares all their means at once. This chapter explains it in eight illustrated pages.
+
+Chapter 12 compared two groups. What if there are **three or more**? The **one-way analysis of variance (ANOVA)**, invented by Sir Ronald Fisher early in the 20th century, tests whether two or more group means differ, all in one test. "One-way" means there's one independent variable (one grouping variable), with any number of **levels** (groups).
 
 ::: {.qnote}
-**The whole chapter in one breath:** ANOVA asks **one** question: are the group means farther apart than the spread **inside** the groups would explain? That ratio is the **F-test value (F)**. If F is big, follow up to find **which** groups differ.
-:::
-
-::: {.qprev}
-Chapter 12 compared two groups' averages, and Chapter 13 handled categories. Now we compare the averages of three or more groups with one test: ANOVA.
-:::
-
-::: {.qkey}
-| Word or symbol | In plain words |
-|---|---|
-| t-test | a test that compares means (one group vs a number, or two groups). It gives a *t* value and a p-value. |
-| *F* (F value) | the number ANOVA and regression produce: spread between groups ÷ spread within groups. Near 1 = no difference. |
-| df (degrees of freedom) | roughly, how much independent information a test has; set by the sample size and the number of groups. You report it in APA. |
-| p-value (*p*) | how often luck alone would give a result at least this big if nothing were going on. Small (below .05) = luck is a poor explanation. |
-| CI (confidence interval) | a range of believable values for the true effect, usually 95%. |
-| η² (eta squared) | an effect size: the share of all the spread that the groups explain. |
-| H₀ (null hypothesis) | the 'nothing is going on' starting assumption a test tries to rule out. |
-:::
-
-
-
-
-
-
-
-
-
-
-
-::: {.qproblem}
-**Does willingness to seek help differ across four groups: control or CRMHL, crossed with first-generation or continuing-generation?** ANOVA answers it with one test.
+**The whole chapter in one breath:** ANOVA's test statistic, the **F ratio**, compares two estimates of the population variance. The **within-groups estimate** reflects only random variation inside groups. The **between-groups estimate** comes from how spread out the group means are; it also grows when the population means really differ. If F is much bigger than 1, we reject H₀ that all the population means are equal. Then **post hoc** tests (like **Tukey's HSD**) find which groups differ, and **η²** or **ω²** says how big the effect is.
 :::
 
 ::: {.qstudy}
@@ -78,7 +49,334 @@ A school district wanted to know whether a **culturally relevant mental health l
 Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page answers this chapter's question with our real data, following these steps one by one, with the R code and output for each.
 :::
 
-## Page 1: Step 1 · One question for many groups
+## Page 1: Idea · Why not just run lots of t-tests?
+
+:::: {.qpage}
+::: {.qstep}
+The levels of an independent variable can be **ordered** (amounts, like 0, 500, 1,000 and 2,000 mg of vitamin C, or low to high family support) or **unordered categories** (like three teaching methods, or five home languages). Either way, ANOVA tests:
+
+- **H₀:** μ~1~ = μ~2~ = μ~3~ = … = μ~K~ (all K population means are equal)
+- **H~A~:** at least two population means are not equal
+
+:::
+
+::: {.qstep}
+**The problem with many t-tests.** Why not compare every pair of groups with t-tests? With K groups, the number of pairs is
+
+$$\text{Number of comparisons} = \frac{K(K - 1)}{2}$$
+
+Four groups (A, B, C, D) give 4 × 3 ÷ 2 = **6** pairs: A–B, A–C, A–D, B–C, B–D, C–D.
+
+Each test at α = .05 has a 5% chance of a Type I error (a false alarm). But the chance of **at least one** false alarm across C tests grows fast:
+
+$$p(\text{at least one Type I error}) = 1 - (1 - \alpha)^C$$
+
+
+
+```{.r}
+1 - (1 - 0.05)^6      # six tests at alpha = .05
+```
+
+
+
+```{.output}
+[1] 0.2649081
+```
+
+
+
+```{.r}
+1 - (1 - 0.01)^6      # six tests at alpha = .01
+```
+
+
+
+```{.output}
+[1] 0.05851985
+```
+
+
+
+With six tests at .05, there's about a **26%** chance of at least one false alarm, even if H₀ is true for all of them. Using α = .01 for each test cuts that to about 6%, but then real differences get harder to detect (more Type II errors, less power). Fisher's solution was a single test of all the means at once, which keeps the chance of a false alarm at α.
+:::
+
+::: {.qnote}
+**Analogy:** buying lottery tickets. One ticket rarely wins, but buy enough tickets and something "wins" by luck. Each extra t-test is another ticket for a false alarm.
+:::
+::::
+
+<details class="check"><summary>How many pairwise comparisons are there with 5 groups?</summary><div>5 × 4 ÷ 2 = 10.</div></details>
+
+## Page 2: Idea · The F distribution
+
+:::: {.qpage}
+::: {.qstep}
+The **F ratio** is the ratio of two **independent, unbiased estimates of the same population variance**, σ². To see how it behaves, imagine a thought experiment. A normal population has σ = 15, so σ² = 225. We draw two random samples (sizes n~1~ = 5 and n~2~ = 20), estimate the variance from each (ŝ²~1~ and ŝ²~2~, using n − 1), and divide:
+
+$$F = \frac{\hat{s}_1^2}{\hat{s}_2^2}$$
+
+
+
+```{.r}
+set.seed(3)
+v1 <- var(rnorm(5, mean = 100, sd = 15))     # variance estimate from a sample of 5
+v2 <- var(rnorm(20, mean = 100, sd = 15))    # variance estimate from a sample of 20
+c(v1 = v1, v2 = v2, F = v1 / v2)
+```
+
+
+
+```{.output}
+         v1          v2           F 
+ 94.5855524 149.5900004   0.6322986 
+```
+
+
+
+Both estimate 225, but small samples give jumpy estimates, so F "bounces around." Repeat this many times and you get the **sampling distribution of F**:
+
+1. F can never be negative, because variances can't be negative.
+2. F can be close to 0 (if the top estimate happens to be small) or quite large (if the top estimate happens to be large).
+3. Bigger samples make both estimates more stable, so F stays closer to 1.
+4. Because both estimates aim at the same number, the average F is about **1.00**.
+:::
+
+::: {.qstep}
+The exact shape depends on **two** df: one for the top (numerator) estimate and one for the bottom (denominator). With samples of 5 and 20, that's df = 4 and 19.
+
+
+
+![Two F distributions. Both are positively skewed; the curve depends on the df of the top and bottom estimates.](figures/ch13-c13_fdist-1.png)
+
+
+
+Both curves are **positively skewed** (a long tail to the right). With large df on both, the curve becomes more symmetrical, centered near 1.
+:::
+
+::: {.qnote}
+**Analogy:** two people guessing the same jar of jellybeans. Divide one guess by the other and you'll usually get something near 1. A ratio far from 1 suggests they weren't guessing about the same jar.
+:::
+::::
+
+<details class="check"><summary>Why can't F be negative?</summary><div>Because it's a ratio of two variances, and variances (averages of squared distances) are never negative.</div></details>
+
+## Page 3: Step 1 · The study and the assumptions
+
+:::: {.qpage}
+::: {.qstep}
+::: {.qstudy}
+**Does family support go with willingness to seek help?**
+
+Students rated how supported they feel by their family. We split them into four equal-sized groups, from **Low** to **High** support, and take a random sample of **5 students from each group**. The dependent variable is willingness to seek help (1 to 7). We use α = .05.
+
+- **H₀:** μ~Low~ = μ~Medium-low~ = μ~Medium-high~ = μ~High~
+- **H~A~:** at least two population means are not equal
+
+
+
+```{.r}
+survey$support <- cut(survey$family_support, quantile(survey$family_support, 0:4 / 4, na.rm = TRUE),
+                      include.lowest = TRUE, labels = c("Low", "Medium-low", "Medium-high", "High"))   # 4 equal-sized groups
+dd <- survey[!is.na(survey$help_intent) & !is.na(survey$support), ]       # students with both answers
+set.seed(886)
+small <- do.call(rbind, lapply(split(dd, dd$support), function(g) g[sample(nrow(g), 5), c("student_id", "support", "help_intent")]))
+split(small$help_intent, small$support)       # the 5 scores in each group
+```
+
+
+
+```{.output}
+$Low
+[1] 2 3 4 5 4
+
+$`Medium-low`
+[1] 4 3 5 4 3
+
+$`Medium-high`
+[1] 3 5 4 4 5
+
+$High
+[1] 7 5 6 6 4
+```
+
+
+:::
+
+This isn't an experiment: family support wasn't assigned by a researcher. A significant result will show that the groups differ, not why.
+:::
+
+::: {.qstep}
+**Assumptions** (the same as the independent t-test):
+
+1. **The data are numerical.** ✓
+2. **The samples are random and independent** of one another (different, unconnected students). ✓
+3. **The populations are normally distributed.** We can't really check this with 5 per group. If the populations are one-peaked and not badly skewed, it matters little, especially with 20+ per group.
+4. **The populations have equal variances** (homogeneity of variance). A quick "eyeball" check: divide the largest sample variance by the smallest. If the ratio is under about **4 to 1**, the assumption is usually OK. Levene's test checks it formally.
+
+
+
+```{.r}
+round(rbind(mean = tapply(small$help_intent, small$support, mean),
+            variance = tapply(small$help_intent, small$support, var)), 2)
+```
+
+
+
+```{.output}
+         Low Medium-low Medium-high High
+mean     3.6        3.8         4.2  5.6
+variance 1.3        0.7         0.7  1.3
+```
+
+
+
+The largest variance (1.3) ÷ smallest (0.7) ≈ 1.9, well under 4. The means rise from 3.6 to 5.6, and the overall (**grand**) mean of all 20 scores is $\bar{\bar{X}}$ = 4.3.
+:::
+
+::: {.qnote}
+**Analogy:** ANOVA's assumptions are like the rules for a fair race: every runner on the same kind of track (numerical data), running separately (independence), with a similar amount of wobble (equal variances).
+:::
+::::
+
+## Page 4: Step 3 · ANOVA by hand: two estimates of σ²
+
+::: {.qwords}
+**New words on this page**
+
+- **Between-groups:** About differences between separate groups: a design with different people in each group, or (in ANOVA) the spread between the group means.
+- **Within-groups:** About differences inside: a design measuring the same people more than once, or (in ANOVA) the spread of scores inside each group.
+:::
+
+:::: {.qpage}
+::: {.qstep}
+**Estimate 1: within groups.** Because all four populations are assumed to have the same variance, we **pool** the four samples' variances, as with the independent t-test:
+
+$$s_{WG}^2 = \frac{\sum(X_1 - \bar{X}_1)^2 + \dots + \sum(X_K - \bar{X}_K)^2}{(n_1 - 1) + \dots + (n_K - 1)}$$
+
+The top is the pooled **within-groups sum of squares** (SS~WG~); the bottom is its df (df~WG~). Each score is compared only with **its own group's mean**, so this estimate reflects only random variation, **not** any differences between the population means.
+
+For our data, each group's sum of squares is its variance × 4:
+
+$$s_{WG}^2 = \frac{5.2 + 2.8 + 2.8 + 5.2}{4 + 4 + 4 + 4} = \frac{16.0}{16} = 1.00$$
+:::
+
+::: {.qstep}
+**Estimate 2: between groups.** The second estimate comes, indirectly, from how spread out the **group means** are. From the Central Limit Theorem, the variance of sample means is s²~X̄~ = ŝ²/n. Rearranged: **ŝ² = n × s²~X̄~**. So if we estimate the variance of the means, multiplying by n gives an estimate of the population variance.
+
+Treat the four means as if they were scores:
+
+$$s_{\bar{X}}^2 = \frac{\sum(\bar{X} - \bar{\bar{X}})^2}{K - 1} = \frac{(−0.7)^2 + (−0.5)^2 + (−0.1)^2 + (1.3)^2}{4 - 1} = 0.813$$
+
+$$s_{BG}^2 = n \times s_{\bar{X}}^2 = 5 \times 0.813 = 4.067$$
+
+with df~BG~ = K − 1 = 3.
+:::
+
+::: {.qstep}
+**The F ratio:**
+
+$$F = \frac{s_{BG}^2}{s_{WG}^2} = \frac{4.067}{1.00} = 4.07$$
+
+**What does it mean?**
+
+| | If H₀ is true | If H₀ is false |
+|---|---|---|
+| s²~WG~ estimates | σ² | σ² |
+| s²~BG~ estimates | σ² | σ² + differences among the μ's |
+
+If H₀ is true, both estimates aim at σ² and F should be near 1. If H₀ is false, the between-groups estimate also picks up the real differences between the population means, so F gets bigger. That's why the F test is **always one-tailed**: only large values count against H₀.
+
+
+
+```{.r}
+qf(0.95, df1 = 3, df2 = 16)     # the F cut-off for alpha = .05 with df = 3 and 16
+```
+
+
+
+```{.output}
+[1] 3.238872
+```
+
+
+
+Our F = 4.07 is larger than 3.24, so we **reject H₀**: at least two of the population means differ.
+
+
+
+![The F distribution for df = 3 and 16. The shaded area is the top 5% (the area of rejection); the orange line is our F.](figures/ch13-c13_rej-1.png)
+
+
+:::
+
+::: {.qnote}
+**Analogy:** the within-groups estimate measures the normal "background noise." The between-groups estimate measures noise **plus** any real signal. F asks: is there more here than noise?
+:::
+::::
+
+<details class="check"><summary>If H₀ is true, what value should F be close to?</summary><div>About 1, because both estimates are estimating the same population variance.</div></details>
+
+## Page 5: Step 3 · Splitting up the variation: the source table
+
+::: {.qwords}
+**New words on this page**
+
+- **Mean square (MS):** A sum of squares divided by its degrees of freedom: an average amount of spread.
+:::
+
+:::: {.qpage}
+::: {.qstep}
+"Analysis of variance" literally means **breaking the total variation into parts**. Sums of squares add up, just like variances:
+
+- **SS~Total~:** every score's squared distance from the **grand** mean: $\sum(X - \bar{\bar{X}})^2$ = **28.2**
+- **SS~WG~:** every score's squared distance from **its group's** mean = **16.0** (from the last page)
+- **SS~BG~:** n × the squared distances of the group means from the grand mean = 5 × 2.44 = **12.2**
+
+$$SS_{Total} = SS_{BG} + SS_{WG} \quad\Rightarrow\quad 28.2 = 12.2 + 16.0$$
+
+Each variance estimate is a sum of squares divided by its df. The results go in an **ANOVA source table**:
+
+| Source | Sum of squares | df | Mean square | F |
+|---|---|---|---|---|
+| Between groups | 12.20 | 3 | 4.067 | 4.07 |
+| Within groups | 16.00 | 16 | 1.000 | |
+| Total | 28.20 | 19 | | |
+
+"**Mean square**" is the old-fashioned (still used) name for a variance estimate: a sum of squares divided by its df.
+:::
+
+::: {.qstep}
+**In R**, `aov()` fits the ANOVA and `summary()` prints the source table:
+
+
+
+```{.r}
+fit_small <- aov(help_intent ~ support, data = small)   # outcome ~ grouping variable
+summary(fit_small)
+```
+
+
+
+```{.output}
+            Df Sum Sq Mean Sq F value Pr(>F)  
+support      3   12.2   4.067   4.067 0.0252 *
+Residuals   16   16.0   1.000                 
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+```
+
+
+
+R labels the within-groups row **Residuals**. The numbers match our hand calculation, and R adds the p-value: p = .025, below .05.
+:::
+
+::: {.qnote}
+**Analogy:** a pie chart of all the variation in scores. One slice is "differences between groups," the other is "differences among students in the same group." ANOVA compares the slices, allowing for how many pieces each is cut into (the df).
+:::
+::::
+
+## Page 6: Step 3 · One-way ANOVA with all the students
 
 ::: {.qwords}
 **New words on this page**
@@ -89,588 +387,226 @@ Each page title says which step it covers, and the pages in brackets above expla
 
 :::: {.qpage}
 ::: {.qstep}
-Three study methods, four students each, one quiz:
-
-
-
-![Quiz scores in three groups.](figures/ch13-o13_p1-1.png)
-
-
-:::
-
-::: {.qwhy}
-**Why ANOVA here?**
-
-- ✔ The outcome is a **number** (quiz score; later, willingness).
-- ✔ There are **three or more groups**.
-- ✔ We want **one** test of "do any groups differ?" instead of many t-tests that pile up false alarms.
-
-:::
-
-::: {.qstep}
-You *could* run a t-test for every pair: 3 tests. The problem is that every test is a lottery ticket for a false alarm. 3 tests at 0.05 give about a **14%** chance of at least one.
-
-- **Why ANOVA helps:** it asks **one** question about all the groups at once, so the false-alarm chance stays at 5%.
-
-:::
-
-::: {.qstep}
-The <span class="k-no">null hypothesis</span>: every group has the same true average. The alternative: **at least one** differs. Be careful, though: ANOVA won't say *which* group differs; that comes later in this chapter (planned contrasts and post hoc tests, Pages 9–12).
-
-:::
-
-
-
-::: {.qback}
-Four groups means six pairwise t-tests; ANOVA asks one question first.
-:::
-
-::: {.qnext}
-One question for many groups. Next: how ANOVA splits the spread to answer it.
-:::
-::::
-
-<details class="check"><summary>Why not just run a t-test for every pair of groups?</summary><div>Each test adds a chance of a false alarm. ANOVA asks one question about all the groups, keeping the false-alarm rate at 5%.</div></details>
-
-## Page 2: Idea · Splitting the spread
-
-:::: {.qpage}
-::: {.qstep}
-Each student's distance from **everyone's average** splits into two parts:
-
-
-
-![Splitting the spread: differences between group means versus differences within groups.](figures/ch13-o13_p2-1.png)
-
-
-:::
-
-::: {.qstep}
-Two parts:
-
-- <span style="color:#d64545;font-weight:700">Between groups</span>: how far your **group's** average is from everyone's. **What this means:** the part the study method explains.
-- <span class="k-no">Within groups</span>: how far **you** are from your own group's average. **What this means:** noise. Students differ even when they study the same way.
-
-:::
-
-::: {.qstep}
-Think of commute times. Part of the difference is **which neighborhood** you live in (between), and part is personal: when you leave, which route you take (within).
-
-Square and add the distances and you get **sums of squares**. Here: between = 32, within = 6, total = 38. Most of the spread (32 of 38) comes from which method students used.
-
-:::
-
-::: {.qformula}
-$$SS_{\text{between}} = \sum n_g (\bar{x}_g - \bar{x})^2$$
-
-$$SS_{\text{within}} = \sum (x - \bar{x}_g)^2$$
-
-| Symbol | Means | Here |
-|---|---|---|
-| $SS$ | "sum of squares": squared distances added up | between 32, within 6 |
-| $\bar{x}_g$ | a group's mean | flashcards 7, rereading 5, practice tests 9 |
-| $\bar{x}$ | everyone's mean (the grand mean) | 7 |
-| $n_g$ | students in that group | 4 |
-| $x$ | one student's score | e.g., 8 |
-
-**In plain English:** How far is each group's average from the overall average? Square those distances, weight each by the group's size, add them up.
-
-**Does R calculate this for you?** Yes: `summary(aov(help_intent ~ group, data = survey))` prints every sum of squares (the `Sum Sq` column). You never add them up yourself.
-:::
-
-
-
-::: {.qback}
-Willingness varies **between** our four groups and **within** each group; ANOVA compares the two.
-:::
-
-::: {.qnext}
-The spread splits in two. Next: compare the parts with the F ratio.
-:::
-::::
-
-<details class="check"><summary>A student scores 9; their group averages 8; everyone averages 7. Split their distance of 2.</summary><div>Between: 8 − 7 = 1. Within: 9 − 8 = 1.</div></details>
-
-## Page 3: Idea · The F ratio
-
-::: {.qwords}
-**New words on this page**
-
-- **Mean square (MS):** A sum of squares divided by its degrees of freedom: an average amount of spread.
-- **Between-groups:** About differences between separate groups: a design with different people in each group, or (in ANOVA) the spread between the group means.
-- **Within-groups:** About differences inside: a design measuring the same people more than once, or (in ANOVA) the spread of scores inside each group.
-:::
-
-:::: {.qpage}
-::: {.qstep}
-Turn each sum of squares into an average (divide by its degrees of freedom) and compare them. That's the **F-test value**:
-
-F = between-group variance ÷ within-group variance = (32 ÷ 2) ÷ (6 ÷ 9) = 16 ÷ 0.67 = **24**
-:::
-
-::: {.qformula}
-$$F = \frac{MS_{\text{between}}}{MS_{\text{within}}}$$
-
-$$MS = \frac{SS}{df}$$
-
-$$df_{\text{between}} = k - 1$$
-
-$$df_{\text{within}} = N - k$$
-
-| Symbol | Means | Here |
-|---|---|---|
-| $MS$ | "mean square": a sum of squares divided by its df | 32 ÷ 2 = 16; 6 ÷ 9 = 0.67 |
-| $k$ | number of groups | 3 |
-| $N$ | total number of students | 12 |
-| $F$ | between-group spread ÷ within-group spread | 24 |
-
-**In plain English:** Spread between the group averages ÷ spread inside the groups. Around 1 = the groups differ no more than people within a group do. Way bigger than 1 = something's going on.
-
-**Does R calculate this for you?** Yes: the same `aov()` table prints `Mean Sq`, the `F value` and its p-value (`Pr(>F)`).
-:::
-
-::: {.qstep}
-
-It's signal ÷ noise again. If the method didn't matter, the two would be about the same size and **F ≈ 1**. Here the groups are 24 times more spread out than the noise inside them.
-
-- **Translate to the p-value:** below .001. Differences this big almost never happen by luck.
-
-
-
-![The F distribution, with our F-test value marked.](figures/ch13-o13_p3-1.png)
-
-
-
-:::
-
-::: {.qnote}
-**Reminder:** F ≈ 1 means the groups differ about as much as luck would make them. Big F (the F-test value) = real differences somewhere.
-:::
-
-
-
-::: {.qback}
-The F ratio will tell us whether the four group means are farther apart than students within each group are.
-:::
-
-::: {.qnext}
-F compares the spread between groups with the spread inside them. Next: calculating F by hand, step by step, with three small groups.
-:::
-::::
-
-<details class="check"><summary>An ANOVA gives F (the F-test value) = 1.1. What does that suggest?</summary><div>The group means differ about as much as you'd expect from the spread inside the groups: no evidence of a real difference.</div></details>
-
-## Page 4: Idea · One-way ANOVA by hand
-
-
-
-:::: {.qpage}
-::: {.qstep}
-**When to use it.** When you compare the averages of **three or more separate groups** on a numeric variable, you use one-way ANOVA. (With exactly two groups, you'd use the independent t-test; ANOVA gives the same answer then.)
-
-**What's being tested.** H~0~: all the population averages are equal (μ~1~ = μ~2~ = μ~3~). The alternative: at least one average differs from the others. Notice the alternative doesn't say **which** one; that's a job for follow-up tests later in the chapter.
-
-**The formula:**
-
-$$F = \frac{SS_{\text{between}} / (k - 1)}{SS_{\text{within}} / (N - k)}$$
-
-where SS~between~ is how spread out the group averages are, SS~within~ is how spread out the scores are inside each group, *k* is the number of groups and *N* is the total number of people. Each SS divided by its degrees of freedom is called a **mean square** (MS).
-:::
-
-::: {.qstep}
-**How to calculate it, step by step:**
-
-1. **Find each group's average, and the grand average** (everyone together).
-2. **Calculate SS~between~**: for each group, (group average − grand average)², times the group size; add them up.
-3. **Calculate SS~within~**: for each person, (their score − their group's average)²; add them all up.
-4. **Turn each into a mean square**: MS~between~ = SS~between~ ÷ (*k* − 1); MS~within~ = SS~within~ ÷ (*N* − *k*).
-5. **Divide MS~between~ by MS~within~.** That's the **F-test value**. Then look up its p-value with (*k* − 1, *N* − *k*) degrees of freedom.
-:::
-
-::: {.qstep}
-**A worked example.** Three groups of four students rate something on a 1–7 scale:
-
-| Group | Scores | Group average |
-|---|---|---|
-| A | 2, 3, 3, 4 | 3.00 |
-| B | 4, 5, 5, 6 | 5.00 |
-| C | 5, 6, 7, 6 | 6.00 |
-
-1. **Averages:** groups 3.00, 5.00 and 6.00; grand average **4.67**.
-2. **SS~between~:** 4 × (3.00 − 4.67)² + 4 × (5.00 − 4.67)² + 4 × (6.00 − 4.67)² = **18.67**.
-3. **SS~within~:** group A contributes 2.00, B 2.00 and C 2.00, for a total of **6.00**.
-4. **Mean squares:** MS~between~ = 18.67 ÷ 2 = **9.33**; MS~within~ = 6.00 ÷ 9 = **0.667**.
-5. **F-test value:** 9.33 ÷ 0.667 = **14.0**, with 2 and 9 degrees of freedom, so p-value = .002.
-
-**What it means:** the group averages are far more spread out than the scores inside each group, so at least one group really differs.
-:::
-
-::: {.qstep}
-**Does R calculate this for you? Yes.** In real work you skip all the steps above: one line of R does every one of them. We worked through them by hand once so you know what R is doing. Here is that line, and it gives the same answer. the data go in long format, one row per student.
+Five students per group is good for learning the arithmetic, but now let's use **everyone** with answers (535 students):
 
 
 
 ```{.r}
-toy <- data.frame(group = rep(c("A", "B", "C"), each = 4), score = c(2, 3, 3, 4, 4, 5, 5, 6, 5, 6, 7, 6))
-summary(aov(score ~ group, data = toy))
+aggregate(help_intent ~ support, data = dd, function(x) round(c(n = length(x), mean = mean(x), sd = sd(x)), 2))
 ```
 
 
 
 ```{.output}
-            Df Sum Sq Mean Sq F value  Pr(>F)   
-group        2  18.67   9.333      14 0.00173 **
-Residuals    9   6.00   0.667                   
+      support help_intent.n help_intent.mean
+1         Low        148.00             4.63
+2  Medium-low        122.00             4.70
+3 Medium-high        127.00             4.69
+4        High        138.00             5.03
+  help_intent.sd
+1           1.33
+2           1.26
+3           1.37
+4           1.18
+```
+
+
+
+```{.r}
+car::leveneTest(help_intent ~ support, data = dd, center = mean)     # equal variances?
+```
+
+
+
+```{.output}
+Levene's Test for Homogeneity of Variance (center = mean)
+       Df F value  Pr(>F)  
+group   3  2.3279 0.07368 .
+      531                  
 ---
 Signif. codes:  
 0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ```
 
 
-:::
-::: {.qnext}
-You can calculate F by hand. Next: a surprise. ANOVA is just regression in disguise.
-:::
-::::
 
-<details class="check"><summary>If all three groups had exactly the same average, what would SS between be, and what would F be?</summary><div>SS between would be 0, so F would be 0: no spread at all between the group averages.</div></details>
-
-## Page 5: Idea · ANOVA as regression
-
-::: {.qwords}
-**New words on this page**
-
-- **Dummy variable:** A 0/1 column that lets a category (like control vs CRMHL) go into a regression.
-:::
-
-:::: {.qpage}
-::: {.qstep}
-With **two** groups, ANOVA and the t-test are the same test: **F (the F-test value) = t²**. For stigma by condition, 52.4 = 7.24². You'd reach the same conclusion either way.
-
-:::
-
-::: {.qstep}
-With more groups, ANOVA is a regression with **one dummy variable per group** (except the reference group). Each coefficient is that group's average minus the reference group's average. This helps because one tool (regression) covers t-tests, ANOVA and more. Chapter 6 builds on this.
-
-:::
-
-::: {.qnote}
-**Big picture:** t-tests, ANOVA and regression are one family: the **general linear model**. Learn regression and you've learned them all.
-:::
-
-
-
-::: {.qsolved}
-**Problem solved:** willingness differs across the four groups (*F*(3, 531) = 11.09, *p* < .001). The differences come from the program, not from first-generation status: CRMHL students were more willing whether or not they were first-generation.
-:::
-
-::: {.qnext}
-We understand what ANOVA does. Next: the routine for running one in R, from data to write-up.
-:::
-::::
-
-<details class="check"><summary>A t-test gives t (the t-test value) = 3. What would a one-way ANOVA on the same two groups give?</summary><div>F (the F-test value) = 3² = 9.</div></details>
-
-## Page 6: Steps 1–3 in R: the general procedure
-
-::: {.qwords}
-**New words on this page**
-
-- **Estimated marginal means:** The group means a model predicts (after any adjustments), which you can then compare; R's emmeans package computes them.
-:::
-
-:::: {.qpage}
-::: {.qstep}
-**Packages:** base R's `aov()`, `lm()` and `oneway.test()`; **car** for `leveneTest()` and `Anova()`; **emmeans** for contrasts and follow-ups.
-
-**Our data.** Four groups of students: control and CRMHL schools, each split into continuing-generation and first-generation students (first in their family to go to college). The outcome is willingness to seek help (1–7).
-
-**General procedure** (the same six steps for any ANOVA in this book):
-
-1. **Enter the data** in **long format**: one row per student, one column saying which group they're in, one column for the score.
-2. **Explore:** each group's mean, SD and size, plus a plot.
-3. **Check assumptions** (Chapter 10), especially equal spreads.
-4. **Run the main analysis:** the ANOVA (and Welch's ANOVA if spreads differ).
-5. **Follow up:** planned contrasts **or** post hoc tests.
-6. **Report** F, df, p and an effect size.
-:::
-
-::: {.qstep}
-**Entering the data.** Long format looks like this; `group` must be a **factor** (R's word for a category with a fixed set of levels, like the four groups):
-
-| student_id | group | help_intent |
-|---|---|---|
-| ID001 | control, first-gen | 4 |
-| ID002 | CRMHL, continuing-gen | 6 |
-| … | … | … |
-:::
-
-::: {.qstep}
-**Exploring the data:**
+The means rise a little with more family support, mostly in the High group. The SDs are similar, and Levene's test isn't significant (H₀ for Levene's test is that the variances are equal, so a large p is what we want).
 
 
 
 ```{.r}
-aggregate(help_intent ~ group, data = survey, function(x) c(mean = mean(x), sd = sd(x), n = length(x)))
-```
-
-
-
-```{.output}
-                    group help_intent.mean help_intent.sd
-1 control, continuing-gen         4.333333       1.270131
-2      control, first-gen         4.600000       1.301908
-3   CRMHL, continuing-gen         5.000000       1.278521
-4        CRMHL, first-gen         5.107595       1.197585
-  help_intent.n
-1    132.000000
-2    140.000000
-3    105.000000
-4    158.000000
-```
-
-
-
-In the code, `aggregate(help_intent ~ group, ...)` splits willingness by group and applies the function at the end to each piece; that function returns the mean, SD and number of students (`length()`). The two CRMHL groups have higher means, and all four SDs are similar (about 1.2 to 1.4), a good sign for the equal-spread assumption.
-
-:::
-
-::: {.qstep}
-**The main analysis:**
-
-
-
-```{.r}
-fit <- aov(help_intent ~ group, data = survey)
+fit <- aov(help_intent ~ support, data = dd)
 summary(fit)
 ```
 
 
 
 ```{.output}
-             Df Sum Sq Mean Sq F value   Pr(>F)    
-group         3   52.7  17.583   11.09 4.54e-07 ***
-Residuals   531  842.1   1.586                     
+             Df Sum Sq Mean Sq F value Pr(>F)  
+support       3   13.6   4.543   2.737 0.0429 *
+Residuals   531  881.2   1.660                 
 ---
 Signif. codes:  
 0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
-65 observations deleted due to missingness
 ```
 
 
 
-In the code, `aov()` ("analysis of variance") fits the ANOVA, and we store it as `fit`. `summary(fit)` prints the ANOVA table: the `group` row holds the spread between the groups, the `Residuals` row the spread inside them, and `F value` with `Pr(>F)` the test. The next pages read this table line by line.
+F(3, 531) = 2.74, p = .043. Below .05, so we **reject H₀**: willingness to seek help differs across the family-support groups. But which groups differ? The F test only says "at least two."
 :::
-::: {.qnext}
-That's the plan. Next: following it with our real data.
-:::
-::::
-
-<details class="check"><summary>What format should data be in for aov(): one column per group, or one column for group membership?</summary><div>Long format: one column saying which group each person is in, and one column for the score.</div></details>
-
-## Page 7: Step 3 · Running it: a real example
-
-::: {.qwords}
-**New words on this page**
-
-- **Tukey's HSD:** A post hoc test that compares every pair of groups while keeping the overall false-alarm rate at 5%.
-:::
-
-:::: {.qpage}
-::: {.qstep}
-Willingness to seek help (1–7) in four groups. Dots are means; bars are 95% CIs:
-
-
-
-![Mean willingness to seek help in the four groups, with 95% confidence intervals.](figures/ch13-o13_p4-1.png)
-
-
-:::
-
-::: {.qstep}
-The ANOVA: F(3, 531) = 11.09, p-value below .001. At least one group's average willingness differs from the others, by more than luck would explain.
-
-- **The picture adds:** the two CRMHL groups seem to sit higher.
-
-:::
-
-::: {.qread}
-
-
-```{.output}
-             Df Sum Sq Mean Sq F value   Pr(>F)    
-group         3   52.7  17.583   11.09 4.54e-07 ***
-Residuals   531  842.1   1.586                     
----
-Signif. codes:  
-0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
-65 observations deleted due to missingness
-```
-
-
-
-| R says | In plain English |
-|---|---|
-| group row | The **between-groups** part: how far apart the four group means are. |
-| Residuals row | The **within-groups** part: how much students differ inside their own group. |
-| F value = 11.09 | **F (the F-test value):** The group means are 11.1 times more spread out than luck predicts. |
-| Df 3 and 531 | **Df (degrees of freedom):** (4 groups − 1) and (students − 4 groups). Both go in the write-up. |
-| Pr(>F) = 4.5e-07 | **p-value:** At least one group's mean really differs. |
-
-**In APA 7:**
-
-> Willingness to seek help differed across the four groups, *F*(3, 531) = 11.09, *p* < .001, η² = .06.
-:::
-
-<!--THREE-->
-::: {.qthree}
-**📖 One finding, three steps:** do the four groups differ in willingness?
-
-[Step 1 · What R gives you first: the F-test value]{.qthree-s}
-
-R says F (the F-test value) = **11.09**. The spread **between** the four group averages is about 11 times the spread you'd expect from differences **inside** the groups. The problem is that it says nothing about **which** groups differ, or by how much.
-
-[Step 2 · Translate to the p-value]{.qthree-s}
-
-p-value **< .001**. Differences this big among four group averages would almost never happen by luck. This helps because it tells you there's something real to look for. Be careful, though: "at least one group differs" is all it says.
-
-[Step 3 · Translate to group averages and size]{.qthree-s}
-
-Averages: control, continuing-gen 4.33; control, first-gen 4.60; CRMHL, continuing-gen 5.00; CRMHL, first-gen 5.11. η² (eta squared, an effect size) = 0.06. The two CRMHL groups are more willing than the two control groups, and group membership explains about 6% of the differences in willingness (Tukey's test on Page 12 shows exactly which pairs differ). This helps because averages and a percentage are what readers can actually use.
-
-:::
-<!--/THREE-->
-
-
 
 ::: {.qnote}
-**Reading the ANOVA table:** the `group` row is "between," the `Residuals` row is "within." F is their mean squares divided. Df comes in two numbers: (groups − 1, students − groups).
-:::
-
-
-
-::: {.qback}
-*F*(3, 531) = 11.09, *p* < .001: at least one group differs.
-:::
-
-::: {.qnext}
-We have F and its p-value. Next: what F does and doesn't tell you, and how well ANOVA copes with broken assumptions.
+**Analogy:** F is a smoke alarm. It tells you there's smoke somewhere in the house, but not which room. Post hoc tests go room by room.
 :::
 ::::
-
-<details class="check"><summary>An ANOVA compares 4 groups of 150 students. What are the two degrees of freedom?</summary><div>4 − 1 = 3, and 600 − 4 = 596.</div></details>
 
 ::: {.qtip}
 **Tip:** Decide which comparisons you care about before you look at the data. Then you can use planned contrasts, which are more powerful than testing every pair.
 :::
 
-## Page 8: Step 3 · Reading F, and when ANOVA is robust
+## Page 7: Step 4 · Which groups differ? Post hoc tests
+
+::: {.qwords}
+**New words on this page**
+
+- **Tukey's HSD:** A post hoc test that compares every pair of groups while keeping the overall false-alarm rate at 5%.
+- **Conservative test:** A cautious test: it raises fewer false alarms but misses more real effects.
+- **Liberal test:** A less cautious test: it finds more real effects but raises more false alarms.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
-**Interpreting F.** A significant F says the group means are not all equal.
+After rejecting H₀, **post hoc** ("after the fact") comparisons test the pairs of means. They differ in how strongly they protect against false alarms:
 
-- **What it tells you:** at least one group differs from at least one other, by more than luck would explain.
-- **What it doesn't tell you:** **which** groups differ, or by how much. That's the job of planned contrasts and post hoc tests (next pages).
+- **Conservative** methods guard hard against Type I errors, but miss more real differences.
+- **Liberal** methods find more differences, but with more false alarms.
 
-Think of it like a car's "check engine" light: it tells you something is wrong somewhere, not which part. Be careful, though: a non-significant F doesn't prove the means are equal. It only says the data can't show a difference; with more students, one might appear.
-
-:::
-
-::: {.qstep}
-**Is ANOVA robust?** "Robust" means it still gives roughly correct p-values when assumptions are bent.
-
-- **Non-normality:** fairly robust, especially with equal group sizes and decent samples (the central limit theorem helps).
-- **Unequal spreads:** much less robust when group sizes **differ**. The F-test can raise too many false alarms (if the bigger groups have smaller spreads) or miss real effects.
-- **Independence:** not robust at all. Clustered data (students grouped in schools) need a multilevel model (Chapter 27).
-
-:::
-
-::: {.qstep}
-**The safeguard: Welch's ANOVA** doesn't assume equal spreads. It's the ANOVA version of Welch's t-test (Chapter 12), and `oneway.test()` runs it:
+**Tukey's Honestly Significant Difference (HSD)** test sits in between. It tests every pair, adjusting the p-values so the chance of **any** false alarm across the whole set stays at α. It assumes the overall F was significant.
 
 
 
 ```{.r}
-oneway.test(help_intent ~ group, data = survey)
+TukeyHSD(fit, conf.level = 0.95)
 ```
 
 
 
 ```{.output}
+  Tukey multiple comparisons of means
+    95% family-wise confidence level
 
-	One-way analysis of means (not assuming equal
-	variances)
+Fit: aov(formula = help_intent ~ support, data = dd)
 
-data:  help_intent and group
-F = 11.256, num df = 3.00, denom df = 282.14,
-p-value = 5.357e-07
+$support
+                              diff         lwr       upr
+Medium-low-Low          0.07653965 -0.32944761 0.4825269
+Medium-high-Low         0.05666099 -0.34492165 0.4582436
+High-Low                0.40060713  0.00773256 0.7934817
+Medium-high-Medium-low -0.01987866 -0.44075954 0.4010022
+High-Medium-low         0.32406747 -0.08851285 0.7366478
+High-Medium-high        0.34394614 -0.06430071 0.7521930
+                           p adj
+Medium-low-Low         0.9622262
+Medium-high-Low        0.9835432
+High-Low               0.0436987
+Medium-high-Medium-low 0.9993549
+High-Medium-low        0.1803120
+High-Medium-high       0.1326255
 ```
 
 
 
-Welch's F (11.26) matches the ordinary F (11.09). Same conclusion, so the equal-spread assumption isn't driving the result.
 
+
+Each row is one pair: `diff` is the difference between the means, `lwr` and `upr` give a 95% confidence interval for it, and `p adj` is the adjusted p-value. Here, only High-Low is significant (p adj < .05). The High-support group is more willing to seek help than the Low group; the other pairs could easily differ by chance.
+:::
+
+::: {.qstep}
+**Planned contrasts** are an alternative: if you decide **before** seeing the data which few comparisons matter (say, "High vs everyone else"), you can test just those, with more power. The next pages show how.
 :::
 
 ::: {.qnote}
-**Assumptions to check:** independence; roughly normal residuals; equal spreads in every group (homogeneity of variance). How to check each one: [Chapter 10, Exploring assumptions](10-assumptions.html).
-:::
-::: {.qnext}
-F says groups differ. Next: by how much? Eta squared measures the size of the effect.
+**Analogy:** Tukey's test is like a referee who knows you're taking 6 shots, and raises the bar for each one so the total chance of a lucky goal stays fair.
 :::
 ::::
 
-<details class="check"><summary>F is significant. Can you now say the CRMHL first-gen group differs from the control first-gen group?</summary><div>Not yet. A significant F only says at least one pair differs; you need contrasts or post hoc tests to say which.</div></details>
+## Page 8: Step 4 · How big is the effect? η², ω² and a graph
 
-## Page 9: Step 4 · How big? Eta squared
+::: {.qwords}
+**New words on this page**
+
+- **Omega squared (ω²):** A less biased version of eta squared, better for small samples.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
-**η²** (eta squared) is the share of all the spread that the groups explain: between ÷ total. Ours is **η² = 0.059**.
+A significant F says the means probably differ, not by how much. **Eta squared (η²)** is the share of the total variation that goes with the independent variable:
+
+$$\eta^2 = \frac{SS_{BG}}{SS_{BG} + SS_{WG}}$$
+
+It's read like r² or r²~pb~.
+
+- **Small sample:** η² = 12.2 ÷ 28.2 = **.433**. About 43% of the variation goes with family support.
+- **All students:** η² = **.015**, only about 1.5%.
+
+The small sample's huge η² comes from just 20 students and isn't trustworthy.
+
+**Omega squared (ω²)** corrects η²'s tendency to **overestimate** the effect, which is worst with small samples (η² is a **biased estimator**):
+
+$$\omega^2 = \frac{SS_{BG} - (df_{BG})(s_{WG}^2)}{SS_{Total} + s_{WG}^2}$$
+
+For all students, ω² = **.010**. The wise thing is to report both.
 
 
 
-![Eta squared: the share of all the spread in willingness explained by group.](figures/ch13-o13_p5-1.png)
+```{.r}
+ss <- summary(fit)[[1]][["Sum Sq"]]; ms <- summary(fit)[[1]][["Mean Sq"]]   # sums of squares and mean squares
+c(eta_sq = ss[1] / sum(ss), omega_sq = (ss[1] - 3 * ms[2]) / (sum(ss) + ms[2]))
+```
 
 
 
-:::
+```{.output}
+     eta_sq    omega_sq 
+0.015230271 0.009648706 
+```
 
-::: {.qformula}
-$$\eta^2 = \frac{SS_{\text{between}}}{SS_{\text{total}}}$$
 
-| Symbol | Means | Here |
-|---|---|---|
-| $\eta^2$ | eta squared: share of the spread explained by the groups | 0.059 |
-| $SS_{\text{between}}$ | spread between the group means | 52.7 |
-| $SS_{\text{total}}$ | all the spread (between + within) | 894.9 |
 
-**In plain English:** Of all the differences between students, what share lines up with which group they're in? η² = .10 means 10%.
-
-**Does R calculate this for you?** Not printed by `aov()`, but `eta_squared()` from the **effectsize** package gives it in one line, or you divide two numbers from the `Sum Sq` column.
+So with all the students, the result is **statistically significant but small**: family support accounts for very little of the differences in willingness to seek help.
 :::
 
 ::: {.qstep}
+**A function graph** shows how the mean of the dependent variable changes across the levels of the independent variable. When the levels are **ordered** (like low to high support), lines connecting the means suggest the trend. For unordered categories (like home languages), use separate points or bars without lines.
 
-About 6% of why students differ in willingness comes from which group they're in; the rest is everything else about them. This helps because the p-value said the differences are real; η² (eta squared, an effect size) says how much they matter. Rough guide: .01 small, .06 medium, .14 large.
+
+
+```{.r}
+gm <- aggregate(help_intent ~ support, data = dd, function(x) c(m = mean(x), se = sd(x) / sqrt(length(x))))
+gm <- data.frame(support = gm$support, m = gm$help_intent[, "m"], se = gm$help_intent[, "se"])
+ggplot(gm, aes(support, m, group = 1)) + geom_line(colour = blue, linewidth = 1.1) + geom_point(size = 3, colour = blue) +
+  geom_errorbar(aes(ymin = m - 1.65 * se, ymax = m + 1.65 * se), width = 0.12) + labs(x = "Family support", y = "Mean willingness (1-7)")
+```
+
+
+
+![Mean willingness to seek help across family-support groups, with 90% confidence intervals.](figures/ch13-c13_fn-1.png)
+
 
 :::
 
+::: {.qstep}
+**Writing it up (APA 7):**
 
-
-::: {.qback}
-The groups explain about 6% of the spread in willingness.
+> A one-way ANOVA showed that willingness to seek help differed across the four family-support groups, *F*(3, 531) = 2.74, *p* = .043, η² = .015, ω² = .010. Tukey's HSD tests showed that students with high family support were more willing to seek help than students with low support; no other pairs differed. The effect was small.
 :::
 
-::: {.qnext}
-We still don't know **which** groups differ. Next: the first way to find out, planned contrasts, for when you have predictions.
+::: {.qnote}
+**Analogy:** a small effect can still be real, like a weak magnet. It does pull, but you'd barely notice it next to everything else.
 :::
 ::::
 
-<details class="check"><summary>SS between = 32 and SS total = 38. What's η² (eta squared, an effect size)?</summary><div>32 ÷ 38 = 0.84: the groups explain 84% of the spread.</div></details>
-
-## Page 10: Step 4 · Planned contrasts
+## Page 9: Step 4 · Planned contrasts: choosing them and defining weights
 
 ::: {.qwords}
 **New words on this page**
@@ -753,7 +689,7 @@ Next: more kinds of contrasts, including R's ready-made ones and trends across o
 
 <details class="check"><summary>Do the weights −1, −1, +2, 0 make a valid contrast?</summary><div>Yes: they add up to 0 and compare two chunks (the first two groups against the third), with the fourth group left out.</div></details>
 
-## Page 11: Step 4 · More kinds of contrasts
+## Page 10: Step 4 · Non-orthogonal, standard and polynomial contrasts
 
 ::: {.qwords}
 **New words on this page**
@@ -811,15 +747,6 @@ R gives you `.L` is the linear trend and `.Q` the quadratic trend. Neither is si
 
 
 
-```{.output .warn}
-Warning: Removed 65 rows containing non-finite values
-(`stat_summary()`).
-Removed 65 rows containing non-finite values
-(`stat_summary()`).
-```
-
-
-
 ![Mean willingness to seek help across grades 6, 7 and 8.](figures/ch13-n13_trendplot-1.png)
 
 
@@ -830,230 +757,78 @@ Contrasts need predictions made in advance. Next: what to do when you had none: 
 
 <details class="check"><summary>Groups are low, medium and high doses. Scores rise from low to medium and then flatten. Which trend would be significant?</summary><div>Probably both a linear trend (overall rise) and a quadratic trend (the bend where it flattens).</div></details>
 
-## Page 12: Step 4 · Post hoc tests: which groups differ?
+## Page 11: Practice problems
+
+**1. Fill in the blanks.** Tap each one to check.
+
+<details class="check"><summary>a. The principles behind ANOVA were developed by \_\_\_\_\_.</summary><div>Sir Ronald Fisher</div></details>
+
+<details class="check"><summary>b. Unlike the two-sample t-test, ANOVA allows comparisons among \_\_\_\_\_.</summary><div>two or more (usually three or more) group means, in one test</div></details>
+
+<details class="check"><summary>c. The problem with using many t-tests to compare three or more groups is that \_\_\_\_\_.</summary><div>the chance of at least one Type I error (false alarm) grows with every test</div></details>
+
+<details class="check"><summary>d. With five groups and H₀ true, α = .05 for each of the 10 pairwise t-tests gives a chance of at least one Type I error of \_\_\_\_\_.</summary><div>1 − (.95)¹⁰ ≈ .40</div></details>
+
+<details class="check"><summary>e. F can never be \_\_\_\_\_, because \_\_\_\_\_.</summary><div>negative; it's a ratio of two variances</div></details>
+
+<details class="check"><summary>f. If H₀ is true or false, s²~WG~ estimates only \_\_\_\_\_. If H₀ is false, s²~BG~ estimates \_\_\_\_\_.</summary><div>σ²; σ² plus the differences among the population means</div></details>
+
+<details class="check"><summary>g. The F test is always one-tailed because \_\_\_\_\_.</summary><div>only large F values (between-groups estimate inflated by real differences) count against H₀</div></details>
+
+<details class="check"><summary>h. In a one-way ANOVA, SS~Total~ equals \_\_\_\_\_ plus \_\_\_\_\_.</summary><div>SS~BG~; SS~WG~</div></details>
+
+<details class="check"><summary>i. If F gives a p value below α, \_\_\_\_\_ are done to find which means differ. Tukey's HSD controls the \_\_\_\_\_.</summary><div>post hoc comparisons; overall chance of a Type I error across all the pairs</div></details>
+
+<details class="check"><summary>j. η² measures \_\_\_\_\_; ω² is needed because \_\_\_\_\_.</summary><div>the share of the total variation that goes with the independent variable; η² overestimates the effect, especially in small samples</div></details>
+
+**2. Stigma and family support.** Run a one-way ANOVA on end-of-year stigma (`stigma_post`) across the four family-support groups, with all students. Check Levene's test, run Tukey's HSD, and compute η².
+
+<details class="check"><summary>Answer</summary><div>
+
+
+
+`aov(stigma_post ~ support, data = ...)` gives *F*(3, 560) = 4.94, *p* = .002, η² = .026. Stigma is highest in the Low-support group (*M* = 2.83). Tukey's HSD: significant pairs are Medium-low-Low; Medium-high-Low; High-Low. Significant, but a small effect.
+
+</div></details>
+
+**3. Home language.** Does willingness to seek help (`help_intent`) differ across the five home languages? These are unordered categories, so what kind of graph fits?
+
+<details class="check"><summary>Answer</summary><div>
+
+
+
+*F*(4, 530) = 0.42, *p* = .794: no significant difference, so no post hoc tests are needed. Because the languages have no natural order, show the means as points or bars with error bars, **without** connecting lines.
+
+</div></details>
+
+**4. Grade.** Compare willingness to seek help across grades 6, 7 and 8. (Tip: make grade a factor first with `factor(survey$grade)`, or R will treat it as a number and run a regression with 1 df.)
+
+<details class="check"><summary>Answer</summary><div>
+
+
+
+*F*(2, 532) = 0.92, *p* = .398: the grades don't differ significantly.
+
+</div></details>
+
+## Summary
+
+- **One-way ANOVA** tests H₀ that two or more population means are all equal, with **one** test. Running many t-tests instead inflates the chance of a false alarm: 1 − (1 − α)^C for C tests.
+- The **F ratio** divides two independent, unbiased estimates of the population variance. It can't be negative, its distribution is positively skewed, its shape depends on two df, and its average is about 1.
+- The **within-groups estimate** (s²~WG~ = SS~WG~ ÷ df~WG~) reflects only random variation inside groups. The **between-groups estimate** (s²~BG~ = n × the variance of the group means, with df = K − 1) reflects random variation **plus** any real differences among the population means. F = s²~BG~ ÷ s²~WG~; a large F means reject H₀. The test is always one-tailed.
+- Sums of squares add up: SS~Total~ = SS~BG~ + SS~WG~. The **source table** lists each SS, df, mean square (SS ÷ df), F and p. In R: `summary(aov(y ~ group, data = ...))`.
+- Assumptions: numerical data, independent random samples, normal populations, equal variances (largest ÷ smallest variance under about 4; Levene's test). ANOVA is fairly robust with 20+ per group.
+- After a significant F, **post hoc** tests such as **Tukey's HSD** (`TukeyHSD()`) find which pairs differ while controlling false alarms.
+- Effect size: **η²** = SS~BG~ ÷ SS~Total~, the share of variation that goes with the groups; **ω²** corrects η²'s overestimate. Report both.
+- A **function graph** shows the means across levels: connect the points for ordered levels; use separate points or bars for unordered categories.
+
+## Page 12: Your project: a real question, start to finish
 
 ::: {.qwords}
 **New words on this page**
 
-- **Bonferroni correction:** A strict fix for many tests: divide .05 by the number of tests (or multiply each p-value by it).
 - **Games–Howell test:** A post hoc test for when groups have unequal spreads or sizes.
-- **Conservative test:** A cautious test: it raises fewer false alarms but misses more real effects.
-- **Liberal test:** A less cautious test: it finds more real effects but raises more false alarms.
 :::
-
-:::: {.qpage}
-::: {.qstep}
-**Where we are.** The ANOVA said "yes, at least one group is different" (a significant F). But it didn't say **which** groups. We have four groups, so there are six possible pairs to compare:
-
-- control continuing-gen vs control first-gen
-- control continuing-gen vs CRMHL continuing-gen
-- … and four more pairs like these.
-
-A **post hoc test** compares those pairs. "Post hoc" is Latin for **"after this"**: you run these tests **after** the ANOVA, when you had no specific prediction about which pairs would differ.
-
-Think of it like a smoke alarm. The ANOVA is the alarm: it tells you there's smoke somewhere in the house. Post hoc tests walk from room to room to find the fire.
-:::
-
-::: {.qstep}
-**The problem: many tests pile up false alarms.** Each test at the .05 level has a 5% chance of a **false alarm** (a Type I error: calling a difference real when it's just luck). Run one test and you accept a 5% risk. Run six, and the risks add up:
-
-- chance of **no** false alarm in one test = 0.95
-- chance of no false alarm in six tests = 0.95 × 0.95 × 0.95 × 0.95 × 0.95 × 0.95 ≈ 0.74
-- so the chance of **at least one** false alarm ≈ 1 − 0.74 = **0.26**, or about 26%.
-
-Think of it like buying lottery tickets. One ticket rarely wins. Buy six and your chance of "winning" (here, a false alarm) goes way up. If you test every pair at .05 with no correction, about one study in four would report a "difference" that isn't there.
-
-:::
-
-::: {.qstep}
-**The fix: make each test stricter.** Post hoc methods raise the bar for each pair so that the risk across **all** the pairs stays near 5%. They do it by **adjusting** the p-values: making each one bigger so it can still be compared with .05.
-
-- **Bonferroni:** the simplest. Multiply each p-value by the number of tests (here 6). A pair with p = .02 becomes .12: no longer significant.
-- **Holm:** a smarter version of Bonferroni. It sorts the p-values from smallest to largest and multiplies the smallest by 6, the next by 5, then 4, and so on. It protects just as well but misses fewer real differences, so it's a good default.
-- **Tukey's HSD** ("honestly significant difference"): built specially for comparing every pair of group means. Best when groups have similar spreads and sizes.
-- **Games–Howell:** like Tukey, but safe when the groups have **different spreads or sizes**.
-
-**The trade-off.** A stricter test raises fewer false alarms but **misses** more real differences (a Type II error). Every method picks a balance between the two. A **conservative** test leans toward caution; a **liberal** test leans toward finding things.
-:::
-
-::: {.qstep}
-**Which one should you use?**
-
-| Your situation | Use |
-|---|---|
-| Comparing every pair, groups have similar spreads and sizes | **Tukey's HSD** |
-| Comparing every pair, spreads or group sizes differ | **Games–Howell** |
-| Only a few comparisons, or a mix of tests | **Holm** (or Bonferroni if you want the simplest) |
-| You predicted specific comparisons **before** seeing the data | Not post hoc: use **planned contrasts** (the previous pages) |
-:::
-
-::: {.qstep}
-**Post hoc tests in R.** `pairwise.t.test()` runs a t-test for every pair and adjusts the p-values:
-
-
-
-```{.r}
-pairwise.t.test(survey$help_intent, survey$group, p.adjust.method = "holm")
-```
-
-
-
-```{.output}
-
-	Pairwise comparisons using t tests with pooled SD 
-
-data:  survey$help_intent and survey$group 
-
-                      control, continuing-gen
-control, first-gen    0.1630                 
-CRMHL, continuing-gen 0.0003                 
-CRMHL, first-gen      1.6e-06                
-                      control, first-gen
-control, first-gen    -                 
-CRMHL, continuing-gen 0.0426            
-CRMHL, first-gen      0.0022            
-                      CRMHL, continuing-gen
-control, first-gen    -                    
-CRMHL, continuing-gen -                    
-CRMHL, first-gen      0.4977               
-
-P value adjustment method: holm 
-```
-
-
-
-Here's how to read it: it's a grid. Find one group along the side and another along the top; the number where they meet is the **adjusted p-value** for that pair. The pairs below .05 are all **CRMHL vs control** pairs. Within each condition, first-gen and continuing-gen students don't differ. The program made the difference; family background didn't.
-
-:::
-::: {.qnext}
-Next: the most popular post hoc test, Tukey's HSD, step by step in R.
-:::
-::::
-
-<details class="check"><summary>You compare 4 pairs and one has p = .03 before any correction. With Bonferroni, is it still significant?</summary><div>No. Bonferroni multiplies it by the number of tests: .03 × 4 = .12, which is above .05.</div></details>
-
-<details class="check"><summary>Your four groups have quite different sizes and spreads. Which post hoc test fits best?</summary><div>Games–Howell, which doesn't assume equal spreads or group sizes.</div></details>
-
-## Page 13: Step 4 · Post hoc tests in R: Tukey's HSD
-
-:::: {.qpage}
-::: {.qstep}
-A big F is a **smoke alarm**: there's smoke somewhere in the house. **Post hoc tests** walk room to room. **Tukey's HSD** compares every pair of groups while keeping the false-alarm rate at 5%:
-
-
-
-![Tukey's HSD: each pair of groups' difference with its 95% confidence interval.](figures/ch13-o13_p6-1.png)
-
-
-
-:::
-
-::: {.qwhy}
-**Why Tukey's HSD here?**
-
-- ✔ ANOVA said **something** differs, and now we compare **every pair**.
-- ✔ Tukey keeps the false-alarm rate at 5% across all those comparisons.
-
-:::
-
-::: {.qstep}
-Each row is one pair (first group minus second). <span class="k-odds">blue</span> intervals miss 0: a real difference. <span class="k-no">Grey</span> ones cross 0: can't tell.
-
-- **Here:** three pairs are clearly different, all CRMHL vs control. Within the same condition, first-generation and continuing-generation students barely differ.
-
-:::
-
-::: {.qread}
-
-
-
-```{.output}
-                                               diff   lwr
-CRMHL, continuing-gen-control, continuing-gen 0.667 0.242
-CRMHL, first-gen-control, continuing-gen      0.774 0.392
-                                                upr p adj
-CRMHL, continuing-gen-control, continuing-gen 1.091     0
-CRMHL, first-gen-control, continuing-gen      1.157     0
-```
-
-
-
-| R says | In plain English |
-|---|---|
-| diff = 0.67 | Continuing-gen students in CRMHL schools were 0.67 points more willing than continuing-gen students in control schools. |
-| lwr, upr | The true gap is believably 0.24 to 1.09; it doesn't include 0. |
-| p adj = 0.000 | The p-value, already adjusted for making 6 comparisons. |
-
-**In APA 7:**
-
-> Tukey's HSD tests showed that continuing-generation students in CRMHL schools reported more willingness than those in control schools, *M*~diff~ = 0.67, 95% CI [0.24, 1.09], *p*~adj~ < .001.
-:::
-
-::: {.qnote}
-**Planned contrasts** are the alternative when you decided your comparisons **in advance** (like "CRMHL groups vs control groups"). Fewer tests, more power.
-:::
-
-
-
-::: {.qback}
-Tukey's tests show the clear differences are all CRMHL vs control; generation status barely matters.
-:::
-
-::: {.qnext}
-Last page: a better effect size for small samples, and how to report the whole analysis.
-:::
-::::
-
-<details class="check"><summary>A Tukey interval for one pair runs from −0.12 to 0.66. Is that pair significantly different?</summary><div>No: the interval includes 0.</div></details>
-
-## Page 14: Step 5 · Effect size and writing it up
-
-::: {.qwords}
-**New words on this page**
-
-- **Omega squared (ω²):** A less biased version of eta squared, better for small samples.
-:::
-
-:::: {.qpage}
-::: {.qstep}
-**Effect sizes for ANOVA:**
-
-**Why an effect size?** The p-value says the groups differ; the effect size says by **how much**. With hundreds of students, even a trivial difference can be significant.
-
-- **η² (eta squared)** = between-group SS ÷ total SS = 0.059: the share of spread explained in **this** sample.
-- **ω² (omega squared)** = 0.054: a less biased estimate for the **population**, slightly smaller than η².
-
-Group membership explains about 5% of the differences in willingness: a small-to-medium effect (rough guide: .01 small, .06 medium, .14 large).
-
-- **For a contrast or pair,** report Cohen's *d* or *r*.
-
-:::
-
-::: {.qformula}
-$$\omega^2 = \frac{SS_{\text{between}} - df_{\text{between}} \times MS_{\text{within}}}{SS_{\text{total}} + MS_{\text{within}}}$$
-
-| Symbol | Means | Here |
-|---|---|---|
-| $SS_{\text{between}}$ | spread between group means | 52.7 |
-| $df_{\text{between}}$ | number of groups − 1 | 3 |
-| $MS_{\text{within}}$ | average spread inside groups | 1.59 |
-| $SS_{\text{total}}$ | all the spread | 894.9 |
-
-**In plain English:** Eta squared, but with a small honesty tax: it subtracts the bit that groups would explain by luck alone, so it doesn't oversell the effect.
-
-**Does R calculate this for you?** Yes, with a package: `omega_squared()` from **effectsize**. Base R doesn't print it.
-:::
-
-::: {.qstep}
-**Reporting** in APA style. *F*(3, df) is the F-test value with its two degrees of freedom (groups − 1, and students − groups):
-
-> Willingness to seek help differed across the four groups, *F*(3, 531) = 11.09, *p* < .001, ω² = .05. A planned contrast showed that CRMHL students were more willing than control students, *t*(531) = 5.33, *p* < .001, whereas first-generation and continuing-generation students did not differ within either condition (both *p*s > .05).
-:::
-::::
-
-<details class="check"><summary>Why is ω² usually a little smaller than η²?</summary><div>Because η² describes the sample and overestimates the population effect; ω² corrects for that bias.</div></details>
-
-## Page 15: Your project: a real question, start to finish
 
 :::: {.qpage}
 ::: {.qstep}
@@ -1302,271 +1077,6 @@ Our data passed most checks, but yours might not. Here's what to do for each one
 ::: {.qwrong}
 **What could go wrong?** **Testing every pair with no correction.** With 4 groups there are 6 pairs, and six uncorrected tests give about a 1-in-4 chance of a false alarm. That's not science; that's a lottery. Use contrasts or a post hoc test.
 :::
-
-## Do it in R
-
-
-
-```{.r}
-fit <- aov(help_intent ~ group, data = survey)
-summary(fit)
-```
-
-
-
-```{.output}
-             Df Sum Sq Mean Sq F value   Pr(>F)    
-group         3   52.7  17.583   11.09 4.54e-07 ***
-Residuals   531  842.1   1.586                     
----
-Signif. codes:  
-0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
-65 observations deleted due to missingness
-```
-
-
-
-```{.r}
-TukeyHSD(fit)
-```
-
-
-
-```{.output}
-  Tukey multiple comparisons of means
-    95% family-wise confidence level
-
-Fit: aov(formula = help_intent ~ group, data = survey)
-
-$group
-                                                   diff
-control, first-gen-control, continuing-gen    0.2666667
-CRMHL, continuing-gen-control, continuing-gen 0.6666667
-CRMHL, first-gen-control, continuing-gen      0.7742616
-CRMHL, continuing-gen-control, first-gen      0.4000000
-CRMHL, first-gen-control, first-gen           0.5075949
-CRMHL, first-gen-CRMHL, continuing-gen        0.1075949
-                                                      lwr
-control, first-gen-control, continuing-gen    -0.12707798
-CRMHL, continuing-gen-control, continuing-gen  0.24226826
-CRMHL, first-gen-control, continuing-gen       0.39155612
-CRMHL, continuing-gen-control, first-gen      -0.01899184
-CRMHL, first-gen-control, first-gen            0.13089395
-CRMHL, first-gen-CRMHL, continuing-gen        -0.30104035
-                                                    upr
-control, first-gen-control, continuing-gen    0.6604113
-CRMHL, continuing-gen-control, continuing-gen 1.0910651
-CRMHL, first-gen-control, continuing-gen      1.1569671
-CRMHL, continuing-gen-control, first-gen      0.8189918
-CRMHL, first-gen-control, first-gen           0.8842959
-CRMHL, first-gen-CRMHL, continuing-gen        0.5162302
-                                                  p adj
-control, first-gen-control, continuing-gen    0.3012551
-CRMHL, continuing-gen-control, continuing-gen 0.0003445
-CRMHL, first-gen-control, continuing-gen      0.0000016
-CRMHL, continuing-gen-control, first-gen      0.0674617
-CRMHL, first-gen-control, first-gen           0.0031193
-CRMHL, first-gen-CRMHL, continuing-gen        0.9052147
-```
-
-
-
-```{.r}
-oneway.test(help_intent ~ group, data = survey)
-```
-
-
-
-```{.output}
-
-	One-way analysis of means (not assuming equal
-	variances)
-
-data:  help_intent and group
-F = 11.256, num df = 3.00, denom df = 282.14,
-p-value = 5.357e-07
-```
-
-
-
-::: {.box .code}
-Here's what each part does:
-
-- `aov(outcome ~ group, data = ...)` fits a one-way ANOVA. `summary()` prints the table: the `group` row is between groups, `Residuals` is within.
-- `TukeyHSD(fit)` compares every pair of groups: `diff` is the difference, `lwr`/`upr` the 95% CI (confidence interval), `p adj` the adjusted p-value.
-- `oneway.test()` is Welch's ANOVA for unequal spreads. `kruskal.test()` is the rank-based version.
-
-:::
-
-## Reading the output and writing it in APA 7
-
-
-
-
-
-### Reading the ANOVA table
-
-
-
-```{.r}
-summary(aov(help_intent ~ group, data = survey))
-```
-
-
-
-```{.output}
-             Df Sum Sq Mean Sq F value   Pr(>F)    
-group         3   52.7  17.583   11.09 4.54e-07 ***
-Residuals   531  842.1   1.586                     
----
-Signif. codes:  
-0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
-65 observations deleted due to missingness
-```
-
-
-
-| What R prints | What it means | In APA |
-|---|---|---|
-| Row `group`, column `Df` (3) | Between-groups df: number of groups − 1 | First number in *F*(3, 531) |
-| Row `Residuals`, column `Df` (531) | Within-groups df: *N* − number of groups | Second number in *F*(3, 531) |
-| `Sum Sq` | Sums of squares (between and within) | Used to compute η² |
-| `Mean Sq` | Sum Sq ÷ Df | Rarely reported in text |
-| `F value` 11.09 | Between-groups Mean Sq ÷ within-groups Mean Sq | *F* = 11.09 |
-| `Pr(>F)` 4.54e-07 | The *p* value, in scientific notation | *p* < .001 |
-| `***` and `Signif. codes` | Stars marking *p* below .001, .01, .05 | Don't copy the stars into the text; give the exact *p* |
-| `65 observations deleted due to missingness` | Students without a `help_intent` score were dropped | Report the *N* actually analyzed (535) |
-
-R doesn't print η². Compute it from the sums of squares, as earlier in this chapter: between ÷ total.
-
-### Reading Tukey's HSD
-
-
-
-```{.r}
-TukeyHSD(aov(help_intent ~ group, data = survey))
-```
-
-
-
-```{.output}
-  Tukey multiple comparisons of means
-    95% family-wise confidence level
-
-Fit: aov(formula = help_intent ~ group, data = survey)
-
-$group
-                                                   diff
-control, first-gen-control, continuing-gen    0.2666667
-CRMHL, continuing-gen-control, continuing-gen 0.6666667
-CRMHL, first-gen-control, continuing-gen      0.7742616
-CRMHL, continuing-gen-control, first-gen      0.4000000
-CRMHL, first-gen-control, first-gen           0.5075949
-CRMHL, first-gen-CRMHL, continuing-gen        0.1075949
-                                                      lwr
-control, first-gen-control, continuing-gen    -0.12707798
-CRMHL, continuing-gen-control, continuing-gen  0.24226826
-CRMHL, first-gen-control, continuing-gen       0.39155612
-CRMHL, continuing-gen-control, first-gen      -0.01899184
-CRMHL, first-gen-control, first-gen            0.13089395
-CRMHL, first-gen-CRMHL, continuing-gen        -0.30104035
-                                                    upr
-control, first-gen-control, continuing-gen    0.6604113
-CRMHL, continuing-gen-control, continuing-gen 1.0910651
-CRMHL, first-gen-control, continuing-gen      1.1569671
-CRMHL, continuing-gen-control, first-gen      0.8189918
-CRMHL, first-gen-control, first-gen           0.8842959
-CRMHL, first-gen-CRMHL, continuing-gen        0.5162302
-                                                  p adj
-control, first-gen-control, continuing-gen    0.3012551
-CRMHL, continuing-gen-control, continuing-gen 0.0003445
-CRMHL, first-gen-control, continuing-gen      0.0000016
-CRMHL, continuing-gen-control, first-gen      0.0674617
-CRMHL, first-gen-control, first-gen           0.0031193
-CRMHL, first-gen-CRMHL, continuing-gen        0.9052147
-```
-
-
-
-Each row is one pair: `diff` is the first-named group's mean minus the second's, `lwr` and `upr` are a 95% CI for that difference (adjusted for the number of comparisons), and `p adj` is the adjusted *p* value. A pair whose CI doesn't include 0 differs significantly.
-
-::: {.box .apa}
-Willingness to seek help differed across the four groups, *F*(3, 531) = 11.09, *p* < .001, η² = .06. Tukey's HSD tests showed that CRMHL continuing-generation students (*M* = 5.00, *SD* = 1.28) were more willing than control continuing-generation students (*M* = 4.33, *SD* = 1.27), *p* < .001, and that CRMHL first-generation students (*M* = 5.11, *SD* = 1.20) were more willing than control first-generation students (*M* = 4.60, *SD* = 1.30), *p* = .003.
-:::
-
-### An APA ANOVA table
-
-With several groups, put the descriptives in a table and the *F* test in the text or the note:
-
-**Table 3**
-
-*Willingness to Seek Help by Condition and Family Background*
-
-| Group | *n* | *M* | *SD* |
-|---|---|---|---|
-| Control, continuing-generation | 132 | 4.33 | 1.27 |
-| Control, first-generation | 140 | 4.60 | 1.30 |
-| CRMHL, continuing-generation | 105 | 5.00 | 1.28 |
-| CRMHL, first-generation | 158 | 5.11 | 1.20 |
-
-*Note.* Willingness was rated 1–7. *F*(3, 531) = 11.09, *p* < .001, η² = .06.
-
-::: {.box .mistake}
-η² can't exceed 1, so it drops the leading zero (η² = .06). And it's a Greek letter, so it isn't italic.
-:::
-
-### What the numbers mean in plain words
-
-::: {.box .meaning}
-Here's each number from the ANOVA and Tukey tests, decoded:
-
-| Number | Plain-English meaning |
-|---|---|
-| *F* = 11.09, *p* < .001 | The four group means differ by more than chance would explain, but *F* doesn't say **which** groups differ. |
-| η² = .06 | Knowing which group a student is in explains about 6% of the differences in willingness. The other 94% are differences between students in the same group. |
-| Tukey `diff` = 0.67 | CRMHL continuing-generation students scored 0.67 points **higher** than control continuing-generation students. Tukey's `diff` is always the first-named group minus the second. |
-| Its CI [0.24, 1.09] | The true gap is plausibly in this range; it doesn't include 0, so the difference is clear. |
-| A pair with `p adj` above .05 | No clear difference between those two groups, which isn't proof they're identical. |
-:::
-
-::: {.box .readmore}
-Two short articles by H.-Y. Kim:
-
-- [Kim (2014a)](https://doi.org/10.5395/rde.2014.39.1.74) explains why comparing several means is called analysis of **variance**: *F* compares the variation **between** groups with the variation **within** them, and running many *t* tests instead inflates false alarms.
-- [Kim (2015)](https://doi.org/10.5395/rde.2015.40.2.172) compares post-hoc procedures, including Tukey's, and when each is used.
-
-**Use them to read:** the `Sum Sq`, `Mean Sq` and `F value` columns, and the `TukeyHSD()` table.
-:::
-
-### Practice
-
-::: {.box .worked}
-Practice data: nine students try three apps for learning vocabulary and take a 10-word quiz. App A: **2, 3, 4**. App B: **4, 5, 6**. App C: **6, 7, 8**.
-
-**Problem.** Write the results paragraph.
-
-**Answer:** "Quiz scores differed across the three apps, *F*(2, 6) = 12.00, *p* = .008, $\eta^2$ = .80. Tukey's HSD showed that App C (*M* = 7.0) outperformed App A (*M* = 3.0), *p* = .006; App B (*M* = 5.0) did not differ significantly from either."
-:::
-
-### Sources for this section
-
-American Psychological Association. (2020). *Publication manual of the American Psychological Association* (7th ed.). https://doi.org/10.1037/0000165-000
-
-American Psychological Association. (n.d.). *Sample tables*. APA Style. https://apastyle.apa.org/style-grammar-guidelines/tables-figures/sample-tables
-
-Kim, H.-Y. (2014a). Analysis of variance (ANOVA) comparing means of more than two groups. *Restorative Dentistry & Endodontics, 39*(1), 74–77. https://doi.org/10.5395/rde.2014.39.1.74
-
-Kim, H.-Y. (2015). Statistical notes for clinical researchers: Post-hoc multiple comparisons. *Restorative Dentistry & Endodontics, 40*(2), 172–176. https://doi.org/10.5395/rde.2015.40.2.172
-
-## Summary
-
-- **ANOVA** tests whether several group means are all equal, with one test instead of many t-tests.
-- It splits variability: $SS_{\text{total}} = SS_{\text{between}} + SS_{\text{within}}$.
-- $F = MS_{\text{between}} / MS_{\text{within}}$: about 1 if $H_0$ is true, large if groups really differ. df = $(k - 1, N - k)$.
-- **Eta squared** = $SS_{\text{between}} / SS_{\text{total}}$, the share of variation explained.
-- A significant F needs follow-up: **Tukey's HSD** for all pairs, or **planned contrasts** for specific questions.
-- Assumptions: independence, roughly normal residuals, equal variances. Alternatives: **Welch's ANOVA** (`oneway.test`) and **Kruskal–Wallis**.
-- With two groups, $F = t^2$. ANOVA is a special case of regression.
 
 ::: {.qnext}
 **Next chapter:** Chapter 15 shows how to compare groups after accounting for a covariate (ANCOVA).
