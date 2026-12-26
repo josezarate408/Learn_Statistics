@@ -59,7 +59,7 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 4. **Decide what's next:** effect size, follow-up tests, and when to stop.
 5. **Write it up.**
 
-The pages explain each idea first. The last page, *Step by step*, walks through these steps in this order, with the R code for each.
+The pages explain each idea first. The last page puts all the steps together in this order, with the R code for each.
 :::
 
 ## Page 1: One question for many groups
@@ -320,6 +320,12 @@ You can calculate F by hand. Next: a surprise. ANOVA is just regression in disgu
 <details class="check"><summary>If all three groups had exactly the same average, what would SS between be, and what would F be?</summary><div>SS between would be 0, so F would be 0: no spread at all between the group averages.</div></details>
 
 ## Page 5: ANOVA as regression
+
+::: {.qwords}
+**New words on this page**
+
+- **Dummy variable:** A 0/1 column that lets a category (like control vs CRMHL) go into a regression.
+:::
 
 :::: {.qpage}
 ::: {.qstep}

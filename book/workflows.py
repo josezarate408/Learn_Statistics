@@ -386,7 +386,7 @@ def roadmap(cid, wfs):
                 "3. **Run the test** in R.\n"
                 "4. **Read the results:** the test value, p-value and confidence interval, then the effect size.\n"
                 "5. **Write it up.**\n\n"
-                "The pages explain each idea first. The last page, *Step by step*, puts all of it in this order with the R code for each test.\n:::\n")
+                "The pages explain each idea first. The last page puts all the steps together in this order, with the R code for each test.\n:::\n")
     w = wfs[0]
     before = [c for c in w['checks'] if phase(c[1]) == 'before']
     after = [c for c in w['checks'] if phase(c[1]) == 'after']
@@ -404,7 +404,7 @@ def roadmap(cid, wfs):
         lines.append(f"{n}. **Run the test** in R, then **read the results**."); n += 1
     lines.append(f"{n}. **Decide what's next:** effect size, follow-up tests, and when to stop." + pg(cid, 'next')); n += 1
     lines.append(f"{n}. **Write it up.**" + pg(cid, 'write'))
-    lines += ["", ("The pages in brackets explain each step. They teach the ideas in learning order, so reading the results comes before checking the model; in your own analysis, do the steps in the order above. " if cid in PAGES else "The pages explain each idea first. ") + "The last page, *Step by step*, walks through these steps in this order, with the R code for each.", ":::", ""]
+    lines += ["", ("The pages in brackets explain each step. They teach the ideas in learning order, so reading the results comes before checking the model; in your own analysis, do the steps in the order above. " if cid in PAGES else "The pages explain each idea first. ") + "The last page puts all the steps together in this order, with the R code for each.", ":::", ""]
     return "\n".join(lines)
 
 def chunk_code(code):

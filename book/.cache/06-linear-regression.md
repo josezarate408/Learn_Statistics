@@ -58,10 +58,10 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 6. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Pages 10, 11, 14)*
 7. **Write it up.** *(Page 15)*
 
-The pages in brackets explain each step. They teach the ideas in learning order, so reading the results comes before checking the model; in your own analysis, do the steps in the order above. The last page, *Step by step*, walks through these steps in this order, with the R code for each.
+The pages in brackets explain each step. They teach the ideas in learning order, so reading the results comes before checking the model; in your own analysis, do the steps in the order above. The last page puts all the steps together in this order, with the R code for each.
 :::
 
-## Page 1: An introduction to regression: some important information about straight lines
+## Page 1: Step 1 · What regression does
 
 ::: {.qwords}
 **New words on this page**
@@ -106,7 +106,7 @@ A line has a starting point (intercept) and a slope. Next: how R picks the **bes
 
 <details class="check"><summary>A regression line has slope 0. What does that say about the predictor?</summary><div>The predicted outcome is the same at every value of the predictor, so it doesn't help predict the outcome.</div></details>
 
-## Page 2: The method of least squares
+## Page 2: Step 3 · Fitting the line: least squares
 
 :::: {.qpage}
 ::: {.qstep}
@@ -160,7 +160,7 @@ We have the line. Next: read what its slope means, one point at a time.
 
 <details class="check"><summary>A student's actual willingness is 5 and the line predicts 4.3. What's the residual?</summary><div>5 − 4.3 = 0.7 (above the line).</div></details>
 
-## Page 3: Reading the line: 1 point more
+## Page 3: Step 5 · Reading the slope
 
 :::: {.qpage}
 ::: {.qstep}
@@ -223,7 +223,7 @@ The slope tells the change. Next: the intercept, and using the line to predict.
 
 <details class="check"><summary>The slope is −0.79. What's the predicted difference between students with stigma 1 and stigma 4?</summary><div>3 points × −0.79 = −2.38: about 2.4 points less willing.</div></details>
 
-## Page 4: The intercept, and using the model
+## Page 4: Step 5 · The intercept and predictions
 
 ::: {.qwords}
 **New words on this page**
@@ -286,13 +286,12 @@ We can predict a score from the line. Next: how good are those predictions? R² 
 
 <details class="check"><summary>Intercept 6.86, slope −0.79. Predict willingness for stigma 3.</summary><div>6.86 − 0.79 × 3 = 4.49.</div></details>
 
-## Page 5: Assessing the goodness of fit: sums of squares, R and R²
+## Page 5: Step 5 · How well does the line fit? R²
 
 ::: {.qwords}
 **New words on this page**
 
 - **F:** The number ANOVA produces: spread between groups ÷ spread within groups. Near 1 = no difference.
-- **Sum of squares (SS):** Total squared distance from a mean: ANOVA's way of measuring how much spread there is to explain.
 - **Adjusted R²:** R² with a penalty for each extra predictor: an estimate of how much the model would explain in the population.
 :::
 
@@ -358,7 +357,7 @@ We know how well the whole model fits. Next: is each predictor's slope really di
 
 <details class="check"><summary>Misses from the mean total 45.5 and misses from the line total 25.5. What's R²?</summary><div>(45.5 − 25.5) ÷ 45.5 = 0.44: the line explains 44% of the spread.</div></details>
 
-## Page 6: Assessing individual predictors, and the general procedure in R
+## Page 6: Steps 2–5 in R: look, fit, check, read
 
 ::: {.qwords}
 **New words on this page**
@@ -458,7 +457,7 @@ One predictor works. Real outcomes have many causes, so next we add more predict
 
 <details class="check"><summary>A predictor's slope has a 95% confidence interval from −0.10 to 0.40. Is the predictor significant?</summary><div>No: the interval includes 0, so a slope of zero (no relationship) is believable.</div></details>
 
-## Page 7: Multiple regression: the basics
+## Page 7: Step 1 · Adding more predictors
 
 ::: {.qwords}
 **New words on this page**
@@ -575,13 +574,7 @@ One of our predictors, condition, is a category (control or CRMHL), not a number
 
 <details class="check"><summary>What does "holding the other predictors constant" mean?</summary><div>Comparing two students who are the same on every other predictor in the model and differ only on the one you're reading.</div></details>
 
-## Page 8: Categorical predictors: dummy coding
-
-::: {.qwords}
-**New words on this page**
-
-- **Dummy variable:** A 0/1 column that lets a category (like control vs CRMHL) go into a regression.
-:::
+## Page 8: Step 1 · A category as a predictor
 
 :::: {.qpage}
 ::: {.qstep}
@@ -649,7 +642,7 @@ Now every kind of predictor is covered. Next: reading each coefficient in a mult
 **Tip:** After fitting a model, always run `plot(model)`. Four quick pictures can save you from a lot of wrong conclusions.
 :::
 
-## Page 9: Reading every coefficient
+## Page 9: Step 5 · Reading every coefficient
 
 ::: {.qwords}
 **New words on this page**
@@ -689,11 +682,12 @@ Each coefficient is read the same way. Next: how to judge the whole multiple reg
 
 <details class="check"><summary>The family support coefficient is 0.09. What does 2 more points of family support do?</summary><div>Adds 2 × 0.09 = 0.18 points of predicted willingness.</div></details>
 
-## Page 10: Multiple regression: fit, parsimony and methods
+## Page 10: Step 6 · Which predictors to keep
 
 ::: {.qwords}
 **New words on this page**
 
+- **Sum of squares (SS):** Total squared distance from a mean: ANOVA's way of measuring how much spread there is to explain.
 - **AIC and BIC:** Fit scores that reward good fit but penalize extra complexity; smaller is better.
 :::
 
@@ -736,7 +730,7 @@ We can build models. Next: how to compare two models, and how to compare predict
 
 <details class="check"><summary>Adding a fourth predictor raises R² from .206 to .207 but lowers adjusted R². What does that suggest?</summary><div>The new predictor adds almost nothing; the tiny rise in R² is the kind any predictor would give by chance.</div></details>
 
-## Page 11: Comparing models, and standardized betas
+## Page 11: Step 6 · Comparing models
 
 :::: {.qpage}
 ::: {.qstep}
@@ -801,7 +795,7 @@ We have a model we like. Next: can a few unusual students be driving the results
 
 <details class="check"><summary>What does anova(model1, model2) test?</summary><div>Whether the predictors added in model 2 explain significantly more of the outcome than model 1 (the change in R²).</div></details>
 
-## Page 12: How accurate is my model? Outliers and influential cases
+## Page 12: Step 4 · Outliers and influential students
 
 :::: {.qpage}
 ::: {.qstep}
@@ -875,7 +869,7 @@ No single student is pulling the line. Next: checking the assumptions that the p
 
 <details class="check"><summary>A student has a large residual but tiny Cook's distance. Outlier, influential case, both or neither?</summary><div>An outlier (badly predicted) but not influential (removing them wouldn't change the model much).</div></details>
 
-## Page 13: Testing the model's assumptions, and what to do if they fail
+## Page 13: Step 4 · Checking the assumptions
 
 ::: {.qwords}
 **New words on this page**
@@ -995,7 +989,7 @@ The model is sound for these students. Next: would it work as well for **new** s
 
 <details class="check"><summary>The Residuals vs Fitted plot fans out from narrow on the left to wide on the right. Which assumption is broken?</summary><div>Equal spread of residuals (homoscedasticity): the spread grows with the predicted values.</div></details>
 
-## Page 14: Generalization: will the model work on new students?
+## Page 14: Step 6 · Will it work on new students?
 
 ::: {.qwords}
 **New words on this page**
@@ -1035,7 +1029,7 @@ Last page: putting it all together in an APA write-up.
 
 <details class="check"><summary>Why is R² from your own sample usually too optimistic?</summary><div>The model is fitted to that sample, including its random noise, so it predicts new people less well.</div></details>
 
-## Page 15: How to report multiple regression
+## Page 15: Step 7 · Writing it up
 
 :::: {.qpage}
 ::: {.qstep}
@@ -1063,7 +1057,7 @@ This helps because readers can see every predictor's size, precision and signifi
 
 <details class="check"><summary>Which three parts belong in a regression write-up?</summary><div>The overall model (F, p, R²), each predictor (b, CI, p) and the diagnostic checks.</div></details>
 
-## Page 16: Step by step: checks, test, next steps
+## Page 16: All the steps together, with code
 
 :::: {.qpage}
 ::: {.qstep}

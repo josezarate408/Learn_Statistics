@@ -8,6 +8,7 @@ from rcalc import RCALC, Y as RCALC_LEAD
 from prosify import prosify
 from captions import CAP
 from databox import databox
+from titles import TITLES
 from patches import TIP
 from plan import PLAN
 TOC = yaml.safe_load(open('toc.yml'))
@@ -83,6 +84,12 @@ def fix_bridge(body, it, nxt):
     else:
         rep = 'Last page. Next: putting it all together.'
     return QN.sub(lambda m: m.group(1) + rep + m.group(3), body)
+
+def retitle(cid, body):
+    for n, t in TITLES.get(cid, {}).items():
+        body, k = re.subn(r'(?m)^## Page %d: .*$' % n, '## Page %d: %s' % (n, t), body)
+        assert k == 1, (cid, n)
+    return body
 
 def chapter_end(cid):
     i = ORDER.index(cid)
@@ -188,7 +195,7 @@ def compose(cid):
     body = re.sub(r'\*\*Checking it in R:\*\* ?', '**Does R calculate this for you? Yes.** In real work you skip all the steps above: one line of R does every one of them. We worked through them by hand once so you know what R is doing. Here is that line, and it gives the same answer. ', body)
     if cid in QPREV:
         body = re.sub(r'(::: \{\.qprev\}\n).*?(\n:::)', lambda m: m.group(1) + QPREV[cid] + m.group(2), body, count=1, flags=re.S)
-    txt = f'```{{r setup, include=FALSE}}\n{setup}\n```\n' + renum(strip_assume(body)).rstrip() + chapter_end(cid)
+    txt = f'```{{r setup, include=FALSE}}\n{setup}\n```\n' + renum(retitle(cid, strip_assume(body))).rstrip() + chapter_end(cid)
     open(f"src/{cid}-{c['slug']}.Rmd", 'w').write(txt)
     return page
 
