@@ -196,10 +196,6 @@ Next: three or more separate groups, the rank version of one-way ANOVA.
 
 <details class="check"><summary>What does the signed-rank test do with students whose score didn't change?</summary><div>It drops their zero differences before ranking.</div></details>
 
-::: {.qtip}
-**Tip:** Report medians (not means) alongside rank-based tests, because that's closer to what the test actually compares.
-:::
-
 ## Page 4: Step 3 · Several separate groups: Kruskal–Wallis
 
 ::: {.qwords}
@@ -272,6 +268,10 @@ Last page: three or more measurements of the same people, the rank version of re
 
 <details class="check"><summary>Your groups are ordered (low, medium, high dose) and you expect scores to rise across them. Which test fits best?</summary><div>The Jonckheere–Terpstra test, which tests for an ordered trend.</div></details>
 
+::: {.qtip}
+**Tip:** Report medians (not means) alongside rank-based tests, because that's closer to what the test actually compares.
+:::
+
 ## Page 5: Step 3 · Same students several times: Friedman
 
 :::: {.qpage}
@@ -323,6 +323,107 @@ Stigma fell from before to after, rose slightly from after to later, and stayed 
 
 <details class="check"><summary>In Friedman's ANOVA, are scores ranked across all people or within each person?</summary><div>Within each person, across the conditions or times.</div></details>
 
+## Page 6: Step 3 · Worked examples by hand: ranking the scores
+
+```{r h19, include=FALSE}
+set.seed(5); a <- sample(na.omit(survey$sleep_hrs[survey$condition == "CRMHL"]), 5); b <- sample(na.omit(survey$sleep_hrs[survey$condition == "control"]), 5)
+rk <- rank(c(a, b)); Ra <- sum(rk[1:5]); Rb <- sum(rk[6:10]); U <- Ra - 5 * 6 / 2
+k8 <- na.omit(survey[survey$condition == "CRMHL", c("mhl_pre", "mhl_post")])[1:8, ]
+dd <- k8$mhl_post - k8$mhl_pre; nz <- dd[dd != 0]; rr <- rank(abs(nz)); Tp <- sum(rr[nz > 0]); Tm <- sum(rr[nz < 0])
+```
+
+:::: {.qpage}
+::: {.qstep}
+**Mann–Whitney U by hand.** Five CRMHL and five control students' sleep hours:
+
+- CRMHL: `r paste(a, collapse = ", ")`
+- Control: `r paste(b, collapse = ", ")`
+
+**Step 1:** rank all 10 values together, from smallest (1) to largest (10). Tied values get the average of their ranks.
+
+| Hours | `r paste(c(a, b)[order(c(a, b))], collapse = " | ")` |
+|---|`r paste(rep("---", 10), collapse = "|")`|
+| Group | `r paste(rep(c("CRMHL", "control"), each = 5)[order(c(a, b))], collapse = " | ")` |
+| Rank | `r paste(sort(rk), collapse = " | ")` |
+
+**Step 2:** add up each group's ranks: CRMHL R~1~ = `r Ra`, control R~2~ = `r Rb`. (They must total n(n + 1)/2 = 10 × 11 ÷ 2 = 55.)
+
+**Step 3:** U = R~1~ − n~1~(n~1~ + 1)/2 = `r Ra` − 5 × 6 ÷ 2 = **`r U`**.
+
+If the groups were mixed evenly, U would be near n~1~ × n~2~ ÷ 2 = 12.5. R calls U "W":
+
+```{r h19u}
+set.seed(5)
+a <- sample(na.omit(survey$sleep_hrs[survey$condition == "CRMHL"]), 5)
+b <- sample(na.omit(survey$sleep_hrs[survey$condition == "control"]), 5)
+wilcox.test(a, b)
+```
+
+W = `r U`, p = `r f(wilcox.test(a, b)$p.value, 3)`: with only 5 per group, a gap like this could easily be chance.
+:::
+
+::: {.qstep}
+**Wilcoxon signed-rank by hand.** Eight CRMHL students' knowledge before and after. Their changes (after − before) are: `r paste(dd, collapse = ", ")`.
+
+1. Drop any zero changes (`r sum(dd == 0)` here).
+2. Rank the remaining changes by size, **ignoring the sign**: `r paste(rr, collapse = ", ")`.
+3. Add the ranks of the positive changes (T+ = **`r Tp`**) and the negative ones (T− = **`r Tm`**).
+
+If knowledge didn't change, T+ and T− would be about equal. Here nearly all the rank total is positive: knowledge went up. R reports V = T+:
+
+```{r h19w, warning=FALSE}
+k8 <- na.omit(survey[survey$condition == "CRMHL", c("mhl_pre", "mhl_post")])[1:8, ]
+wilcox.test(k8$mhl_post, k8$mhl_pre, paired = TRUE, exact = FALSE)
+```
+:::
+
+::: {.qnote}
+**Analogy:** ranking is like a race where only finishing places count, not times. One runner being far ahead counts as just "1st," so extreme scores can't dominate.
+:::
+::::
+
+## Page 7: Practice problems
+
+```{r pr19, include=FALSE}
+p3 <- function(x) sub("^(-?)0\\.", "\\1.", formatC(x, format = "f", digits = 3))
+```
+
+**1. Fill in the blanks.** Tap each one to check.
+
+<details class="check"><summary>a. Rank-based tests replace each score with its \_\_\_\_\_.</summary><div>rank</div></details>
+
+<details class="check"><summary>b. The rank-based version of the independent t-test is the \_\_\_\_\_ test.</summary><div>Mann–Whitney (Wilcoxon rank-sum)</div></details>
+
+<details class="check"><summary>c. The rank-based version of the paired t-test is the \_\_\_\_\_ test.</summary><div>Wilcoxon signed-rank</div></details>
+
+<details class="check"><summary>d. Kruskal–Wallis replaces the \_\_\_\_\_; Friedman replaces the \_\_\_\_\_.</summary><div>one-way ANOVA; one-way repeated-measures ANOVA</div></details>
+
+<details class="check"><summary>e. Tied scores get the \_\_\_\_\_ of the ranks they share.</summary><div>average</div></details>
+
+**2. Counselor visits.** Visits are very skewed. Compare CRMHL and control with a Mann–Whitney test, and report the medians.
+
+<details class="check"><summary>Answer</summary><div>
+
+```{r pr19_2, echo=FALSE}
+w2 <- wilcox.test(counselor_visits ~ condition, data = survey, exact = FALSE); md <- tapply(survey$counselor_visits, survey$condition, median)
+```
+
+`wilcox.test(counselor_visits ~ condition, data = survey)`: W = `r w2$statistic`, p = `r p3(w2$p.value)`. Medians: control `r md[1]`, CRMHL `r md[2]`. `r ifelse(w2$p.value < .05, "The groups differ.", "No significant difference in visits between conditions.")`
+
+</div></details>
+
+**3. Kruskal–Wallis.** Compare counselor visits across grades 6, 7 and 8.
+
+<details class="check"><summary>Answer</summary><div>
+
+```{r pr19_3, echo=FALSE}
+k3 <- kruskal.test(counselor_visits ~ factor(grade), data = survey)
+```
+
+`kruskal.test(counselor_visits ~ factor(grade), data = survey)`: χ²(`r k3$parameter`) = `r f(k3$statistic)`, p = `r p3(k3$p.value)`. `r ifelse(k3$p.value < .05, "The grades differ; follow up with pairwise Mann–Whitney tests with a correction.", "No significant difference between grades.")`
+
+</div></details>
+
 ## Summary
 
 - **Non-parametric tests** work on **ranks**, so skew, outliers and ordinal scales can't distort them. They lose a little power when data are normal.
@@ -332,7 +433,7 @@ Stigma fell from before to after, rose slightly from after to later, and stayed 
 - Effect sizes: *r* = z ÷ √N for two conditions; η²~H~ for Kruskal–Wallis; Kendall's *W* for Friedman. Report medians.
 - Our data: no change in visits; clear gains in knowledge and willingness; and a lasting drop in stigma, the same conclusions as the parametric tests.
 
-## Page 6: Your project: a real question, start to finish
+## Page 8: Your project: a real question, start to finish
 
 :::: {.qpage}
 ::: {.qstep}

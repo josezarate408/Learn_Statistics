@@ -224,10 +224,6 @@ Next: running MANOVA in R.
 
 <details class="check"><summary>Which MANOVA statistic is the most robust when assumptions are shaky?</summary><div>Pillai's trace.</div></details>
 
-::: {.qtip}
-**Tip:** Report Pillai's trace by default. It's the MANOVA statistic that holds up best when assumptions wobble.
-:::
-
 ## Page 4: Step 3 · MANOVA in R
 
 ::: {.qwords}
@@ -283,6 +279,10 @@ The groups differ on the outcomes together. Last page: discriminant analysis sho
 
 <details class="check"><summary>How do you tell manova() that there are three outcomes?</summary><div>Combine them on the left of the formula with <code>cbind(y1, y2, y3)</code>.</div></details>
 
+::: {.qtip}
+**Tip:** Report Pillai's trace by default. It's the MANOVA statistic that holds up best when assumptions wobble.
+:::
+
 ## Page 5: Step 4 · Following up with discriminant analysis
 
 :::: {.qpage}
@@ -326,6 +326,87 @@ ggplot(ldp, aes(LD1, fill = grp)) + geom_density(alpha = 0.4) + labs(x = "Discri
 
 <details class="check"><summary>A discriminant function has large weights on stigma (+) and knowledge (−). How would you describe a group with high scores on it?</summary><div>A group with relatively high stigma and low knowledge.</div></details>
 
+## Page 6: Step 3 · A worked example by hand: Wilks's lambda
+
+```{r h21, include=FALSE}
+d21 <- na.omit(survey[, c("condition", "stigma_post", "mhl_post")])
+set.seed(21); x21 <- rbind(d21[d21$condition == "control", ][sample(sum(d21$condition == "control"), 5), ], d21[d21$condition == "CRMHL", ][sample(sum(d21$condition == "CRMHL"), 5), ])
+Y <- as.matrix(x21[, 2:3]); g <- x21$condition
+gm <- colMeans(Y); m1 <- colMeans(Y[g == "control", ]); m2 <- colMeans(Y[g == "CRMHL", ])
+W <- crossprod(scale(Y[g == "control", ], scale = FALSE)) + crossprod(scale(Y[g == "CRMHL", ], scale = FALSE))
+B <- 5 * (tcrossprod(m1 - gm) + tcrossprod(m2 - gm))
+L <- det(W) / det(W + B)
+fm <- function(M) paste0("\\begin{bmatrix} ", f(M[1, 1], 2), " & ", f(M[1, 2], 2), " \\\\ ", f(M[2, 1], 2), " & ", f(M[2, 2], 2), " \\end{bmatrix}")
+```
+
+:::: {.qpage}
+::: {.qstep}
+MANOVA compares groups on **several outcomes at once**. With two outcomes, the "sums of squares" become 2 × 2 **matrices** (sums of squares and cross-products, SSCP): the diagonal holds each outcome's sum of squares, and the off-diagonal holds how the two outcomes vary **together**.
+
+::: {.qstudy}
+**Five control and five CRMHL students**, measured on stigma and knowledge at the end of the year.
+
+```{r h21d}
+aggregate(cbind(stigma_post, mhl_post) ~ condition, data = x21, function(x) round(mean(x), 2))   # group means on both outcomes
+```
+:::
+
+**Within-groups SSCP (W):** each student's distances from their group's means, squared and cross-multiplied, summed:
+
+$$W = `r fm(W)`$$
+
+**Between-groups SSCP (B):** each group's mean distances from the grand means, times 5 students:
+
+$$B = `r fm(B)`$$
+
+**Wilks's lambda (Λ)** compares the "size" (determinant) of the within-groups matrix with that of the total:
+
+$$\Lambda = \frac{|W|}{|W + B|} = \frac{`r f(det(W), 1)`}{`r f(det(W + B), 1)`} = `r f(L, 3)`$$
+
+Λ is like the share of variation **not** explained by the groups, so smaller is better: Λ = `r f(L, 3)` means the groups account for about `r round((1 - L) * 100)`% of the combined variation in the two outcomes. (For a 2 × 2 matrix, the determinant is top-left × bottom-right − top-right × bottom-left.)
+
+```{r h21r}
+summary(manova(cbind(stigma_post, mhl_post) ~ condition, data = x21), test = "Wilks")
+```
+
+R's Wilks value matches; it also converts Λ to an approximate F test.
+:::
+
+::: {.qnote}
+**Analogy:** judging two teams on both speed and strength at once. MANOVA looks at the whole picture, including whether fast players also tend to be strong, instead of judging each skill separately.
+:::
+::::
+
+## Page 7: Practice problems
+
+```{r pr21, include=FALSE}
+p3 <- function(x) sub("^(-?)0\\.", "\\1.", formatC(x, format = "f", digits = 3))
+```
+
+**1. Fill in the blanks.** Tap each one to check.
+
+<details class="check"><summary>a. MANOVA compares groups on two or more \_\_\_\_\_ variables at once.</summary><div>dependent (outcome)</div></details>
+
+<details class="check"><summary>b. Running separate ANOVAs on each outcome inflates the chance of a \_\_\_\_\_ error and ignores how the outcomes \_\_\_\_\_.</summary><div>Type I; correlate</div></details>
+
+<details class="check"><summary>c. Wilks's Λ near 0 means the groups explain \_\_\_\_\_ of the variation; near 1 means \_\_\_\_\_.</summary><div>a lot; very little</div></details>
+
+<details class="check"><summary>d. Pillai's trace is often recommended because it's the most \_\_\_\_\_.</summary><div>robust (to violated assumptions)</div></details>
+
+<details class="check"><summary>e. A follow-up that finds the combination of outcomes that best separates the groups is \_\_\_\_\_.</summary><div>discriminant analysis</div></details>
+
+**2. Three outcomes.** Run a MANOVA comparing conditions on `stigma_post`, `mhl_post` and `help_intent`, using Pillai's trace. Then look at the separate ANOVAs.
+
+<details class="check"><summary>Answer</summary><div>
+
+```{r pr21_2, echo=FALSE}
+m2 <- manova(cbind(stigma_post, mhl_post, help_intent) ~ condition, data = survey); s2 <- summary(m2, test = "Pillai")$stats
+```
+
+`summary(manova(cbind(stigma_post, mhl_post, help_intent) ~ condition, data = survey), test = "Pillai")`: Pillai = `r f(s2[1, 2], 3)`, approx. *F*(`r s2[1, 4]`, `r s2[1, 5]`) = `r f(s2[1, 3])`, *p* < .001. `summary.aov(m2)` then shows each outcome differs by condition: lower stigma, more knowledge and more willingness in CRMHL.
+
+</div></details>
+
 ## Summary
 
 - **MANOVA** tests group differences on **several related outcomes** together, controlling false alarms and using how the outcomes co-vary.
@@ -335,7 +416,7 @@ ggplot(ldp, aes(LD1, fill = grp)) + geom_density(alpha = 0.4) + labs(x = "Discri
 - Follow up with corrected univariate ANOVAs or, better, **discriminant analysis**, which finds the combination of outcomes that separates the groups.
 - Our data: the groups differed along one dimension, mainly stigma and knowledge, separating CRMHL from control students.
 
-## Page 6: Your project: a real question, start to finish
+## Page 8: Your project: a real question, start to finish
 
 :::: {.qpage}
 ::: {.qstep}

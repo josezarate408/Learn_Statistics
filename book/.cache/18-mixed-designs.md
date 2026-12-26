@@ -213,10 +213,6 @@ The key result is the interaction. Next: the same model as a regression, and how
 
 <details class="check"><summary>The condition main effect and the condition × time interaction are both significant. Which do you interpret first?</summary><div>The interaction: it says the condition difference changes over time, so the main effect (averaged over time) doesn't tell the whole story.</div></details>
 
-::: {.qtip}
-**Tip:** In a mixed design, the interaction between group and time is usually the answer to your research question. Find that row first.
-:::
-
 ## Page 3: Step 6 · Following up the interaction
 
 ::: {.qwords}
@@ -311,6 +307,10 @@ Last page: effect sizes, the write-up and a robust check.
 
 <details class="check"><summary>Why is "no difference before the program" good news in this analysis?</summary><div>It shows the groups started out similar, so later differences can be credited to the program.</div></details>
 
+::: {.qtip}
+**Tip:** In a mixed design, the interaction between group and time is usually the answer to your research question. Find that row first.
+:::
+
 ## Page 4: Steps 6–7 · Effect sizes, robust options and writing it up
 
 :::: {.qpage}
@@ -340,6 +340,40 @@ Small numbers, because generalized η² counts all sources of spread, including 
 
 <details class="check"><summary>Why are generalized η² values often small in mixed designs?</summary><div>Because the denominator includes all sources of variation, including large differences between people.</div></details>
 
+## Page 5: Practice problems
+
+
+
+**1. Fill in the blanks.** Tap each one to check.
+
+<details class="check"><summary>a. A mixed design has at least one \_\_\_\_\_ factor and at least one \_\_\_\_\_ factor.</summary><div>between-subjects; within-subjects (repeated-measures)</div></details>
+
+<details class="check"><summary>b. The between-subjects effect is tested against differences between \_\_\_\_\_.</summary><div>participants (the between-subjects error)</div></details>
+
+<details class="check"><summary>c. In a program evaluation with a pre-test and post-test, the key effect is usually the \_\_\_\_\_.</summary><div>group × time interaction</div></details>
+
+<details class="check"><summary>d. Sphericity only matters for within-subjects factors with \_\_\_\_\_ levels.</summary><div>three or more</div></details>
+
+**2. Knowledge before and after.** Run a 2 (condition) × 2 (time: `mhl_pre`, `mhl_post`) mixed ANOVA. Is the interaction significant? What does it mean?
+
+<details class="check"><summary>Answer</summary><div>
+
+
+
+`afex::aov_ez(id = "id", dv = "mhl", data = long, between = "condition", within = "time")`: condition × time *F*(1, 562) = 184.45, *p* <.001. Knowledge rose much more for CRMHL students than for control students: the program's effect shows up as a difference in **change**.
+
+</div></details>
+
+**3. The same question another way.** For a pre/post design with two groups, the interaction test is equivalent to an independent t-test on the **change scores**. Check: compute `mhl_post − mhl_pre` and compare the groups.
+
+<details class="check"><summary>Answer</summary><div>
+
+
+
+`t.test(I(mhl_post - mhl_pre) ~ condition, data = k, var.equal = TRUE)` gives *t* = −13.58; *t*² = 184.45, the same as the interaction F.
+
+</div></details>
+
 ## Summary
 
 - A **mixed design** has at least one **between-subjects** factor and one **within-subjects** factor; in a program evaluation, the **group × time interaction** is usually the key test.
@@ -348,7 +382,7 @@ Small numbers, because generalized η² counts all sources of spread, including 
 - The same model is a **multilevel regression**, which avoids sphericity and handles missing time points.
 - Report corrected F, df, p and **generalized η²**. Our data: CRMHL lowered stigma, the effect lasted six months, and it was the same for both family backgrounds.
 
-## Page 5: Your project: a real question, start to finish
+## Page 6: Your project: a real question, start to finish
 
 :::: {.qpage}
 ::: {.qstep}

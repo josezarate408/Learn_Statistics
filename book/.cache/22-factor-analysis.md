@@ -242,10 +242,6 @@ The data are suitable. Next: running the factor analysis and naming the factors.
 
 <details class="check"><summary>KMO = .45. What should you conclude?</summary><div>The items don't share enough variance for factor analysis to be useful; reconsider the item set.</div></details>
 
-::: {.qtip}
-**Tip:** Run `fa.parallel()` to decide how many factors to keep. It's more trustworthy than the old "eigenvalue above 1" rule.
-:::
-
 ## Page 4: Step 3 · Running the factor analysis in R
 
 ::: {.qwords}
@@ -387,6 +383,10 @@ Next: how to write up a factor analysis.
 
 <details class="check"><summary>An item loads −.45 on a factor whose other items load +.6 to +.7. What's the most likely reason?</summary><div>The item is worded in the opposite direction (reverse-keyed), so it needs reversing before scoring.</div></details>
 
+::: {.qtip}
+**Tip:** Run `fa.parallel()` to decide how many factors to keep. It's more trustworthy than the old "eigenvalue above 1" rule.
+:::
+
 ## Page 5: Step 5 · Writing it up
 
 :::: {.qpage}
@@ -506,6 +506,84 @@ Dropping any single item would lower α (only barely for `open4`, the weakest it
 
 <details class="check"><summary>A 40-item questionnaire covering four different topics has α = .93. Does that show the items measure one thing?</summary><div>No. Alpha rises with the number of items and doesn't test whether items measure a single construct; compute it per subscale and use factor analysis for structure.</div></details>
 
+## Page 7: Step 4 · A worked example by hand: Cronbach's alpha
+
+
+
+:::: {.qpage}
+::: {.qstep}
+The four stigma items (`stig1` to `stig4`, each 1 to 5) are added up to make the stigma score. Are they consistent with each other? **Cronbach's alpha** answers that:
+
+$$\alpha = \frac{k}{k - 1}\left(1 - \frac{\sum s^2_{item}}{s^2_{total}}\right)$$
+
+where k is the number of items, Σs²~item~ is the sum of the items' variances, and s²~total~ is the variance of the total score.
+
+For our 564 students:
+
+- Item variances: 0.828, 0.799, 0.826, 0.789; their sum = **3.242**
+- Variance of the total (sum of the 4 items) = **8.374**
+
+$$\alpha = \frac{4}{3}\left(1 - \frac{3.242}{8.374}\right) = 1.333 \times 0.613 = 0.817$$
+
+**Why it works:** if the items measure the same thing, they rise and fall together, so the total varies much more than the items do separately (the covariances add up). Then Σs²~item~ ÷ s²~total~ is small and α is high. Values around .70 or higher are usually considered acceptable; above .90 may mean the items are redundant.
+
+
+
+```{.r}
+it <- na.omit(survey[, c("stig1", "stig2", "stig3", "stig4")])
+psych::alpha(it)$total$raw_alpha        # R's alpha
+```
+
+
+
+```{.output}
+[1] 0.817182
+```
+
+
+:::
+
+::: {.qnote}
+**Analogy:** four judges scoring the same diver. If their scores move up and down together from dive to dive, they agree (high α); if each judge is all over the place, they don't.
+:::
+::::
+
+## Page 8: Practice problems
+
+
+
+**1. Fill in the blanks.** Tap each one to check.
+
+<details class="check"><summary>a. Factor analysis looks for a few unseen \_\_\_\_\_ that explain the correlations among many items.</summary><div>factors (latent variables)</div></details>
+
+<details class="check"><summary>b. A \_\_\_\_\_ shows each factor's eigenvalue, to help decide how many factors to keep.</summary><div>scree plot</div></details>
+
+<details class="check"><summary>c. A factor loading is like the \_\_\_\_\_ between an item and a factor.</summary><div>correlation</div></details>
+
+<details class="check"><summary>d. Oblique rotation allows the factors to \_\_\_\_\_; orthogonal rotation does not.</summary><div>correlate</div></details>
+
+<details class="check"><summary>e. Cronbach's α measures \_\_\_\_\_.</summary><div>internal consistency (reliability) of a set of items</div></details>
+
+**2. Three scales.** The file `school_attitudes.csv` has 12 items: `stig1`–`stig4`, `open1`–`open4` and `peer1`–`peer4`. Run a 3-factor analysis with oblique rotation. Do the items group as expected?
+
+<details class="check"><summary>Answer</summary><div>
+
+
+
+`psych::fa(att[, -1], nfactors = 3, rotate = "oblimin", fm = "ml")`. Each item's largest loading: stig1 → factor 1; stig2 → factor 1; stig3 → factor 1; stig4 → factor 1; open1 → factor 2; open2 → factor 2; open3 → factor 2; open4 → factor 2; peer1 → factor 3; peer2 → factor 3; peer3 → factor 3; peer4 → factor 3. Items from the same scale load on the same factor, so the three scales hold together.
+
+</div></details>
+
+**3. Reliability of each scale.** Compute Cronbach's α for the openness items and the peer items. Watch out: `open4` is worded the opposite way.
+
+<details class="check"><summary>Answer</summary><div>
+
+
+
+First reverse-score `open4` (on a 1–5 scale, new = 6 − old): `att$open4r <- 6 - att$open4`. Then `psych::alpha(att[, c("open1", "open2", "open3", "open4r")])` gives α = 0.70. Without reversing, α comes out misleadingly low (0.22), because `open4` pulls against the others. The peer items give α = 0.68.
+
+</div></details>
+
 ## Summary
 
 - **Factor analysis** finds hidden **factors** that explain why items go together; **PCA** reduces data without a model of hidden causes.
@@ -515,7 +593,7 @@ Dropping any single item would lower α (only barely for `open4`, the weakest it
 - **Reliability:** Cronbach's α (or ω) per subscale, about .70 or more; **reverse** reverse-worded items first; α rises with items and doesn't prove one dimension.
 - Our questionnaire: three clear factors (stigma, openness, peer support), each with acceptable reliability.
 
-## Page 7: Your project: a real question, start to finish
+## Page 9: Your project: a real question, start to finish
 
 :::: {.qpage}
 ::: {.qstep}

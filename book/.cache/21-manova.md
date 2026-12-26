@@ -303,10 +303,6 @@ Next: running MANOVA in R.
 
 <details class="check"><summary>Which MANOVA statistic is the most robust when assumptions are shaky?</summary><div>Pillai's trace.</div></details>
 
-::: {.qtip}
-**Tip:** Report Pillai's trace by default. It's the MANOVA statistic that holds up best when assumptions wobble.
-:::
-
 ## Page 4: Step 3 · MANOVA in R
 
 ::: {.qwords}
@@ -431,6 +427,10 @@ The groups differ on the outcomes together. Last page: discriminant analysis sho
 
 <details class="check"><summary>How do you tell manova() that there are three outcomes?</summary><div>Combine them on the left of the formula with <code>cbind(y1, y2, y3)</code>.</div></details>
 
+::: {.qtip}
+**Tip:** Report Pillai's trace by default. It's the MANOVA statistic that holds up best when assumptions wobble.
+:::
+
 ## Page 5: Step 4 · Following up with discriminant analysis
 
 :::: {.qpage}
@@ -498,6 +498,101 @@ The first function does almost all the work (99% of the separation). Its biggest
 
 <details class="check"><summary>A discriminant function has large weights on stigma (+) and knowledge (−). How would you describe a group with high scores on it?</summary><div>A group with relatively high stigma and low knowledge.</div></details>
 
+## Page 6: Step 3 · A worked example by hand: Wilks's lambda
+
+
+
+:::: {.qpage}
+::: {.qstep}
+MANOVA compares groups on **several outcomes at once**. With two outcomes, the "sums of squares" become 2 × 2 **matrices** (sums of squares and cross-products, SSCP): the diagonal holds each outcome's sum of squares, and the off-diagonal holds how the two outcomes vary **together**.
+
+::: {.qstudy}
+**Five control and five CRMHL students**, measured on stigma and knowledge at the end of the year.
+
+
+
+```{.r}
+aggregate(cbind(stigma_post, mhl_post) ~ condition, data = x21, function(x) round(mean(x), 2))   # group means on both outcomes
+```
+
+
+
+```{.output}
+  condition stigma_post mhl_post
+1   control        2.85     10.4
+2     CRMHL        2.45     14.2
+```
+
+
+:::
+
+**Within-groups SSCP (W):** each student's distances from their group's means, squared and cross-multiplied, summed:
+
+$$W = \begin{bmatrix} 7.25 & 2.85 \\ 2.85 & 20.00 \end{bmatrix}$$
+
+**Between-groups SSCP (B):** each group's mean distances from the grand means, times 5 students:
+
+$$B = \begin{bmatrix} 0.40 & −3.80 \\ −3.80 & 36.10 \end{bmatrix}$$
+
+**Wilks's lambda (Λ)** compares the "size" (determinant) of the within-groups matrix with that of the total:
+
+$$\Lambda = \frac{|W|}{|W + B|} = \frac{136.9}{428.3} = 0.320$$
+
+Λ is like the share of variation **not** explained by the groups, so smaller is better: Λ = 0.320 means the groups account for about 68% of the combined variation in the two outcomes. (For a 2 × 2 matrix, the determinant is top-left × bottom-right − top-right × bottom-left.)
+
+
+
+```{.r}
+summary(manova(cbind(stigma_post, mhl_post) ~ condition, data = x21), test = "Wilks")
+```
+
+
+
+```{.output}
+          Df   Wilks approx F num Df den Df  Pr(>F)  
+condition  1 0.31961   7.4508      2      7 0.01846 *
+Residuals  8                                         
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+```
+
+
+
+R's Wilks value matches; it also converts Λ to an approximate F test.
+:::
+
+::: {.qnote}
+**Analogy:** judging two teams on both speed and strength at once. MANOVA looks at the whole picture, including whether fast players also tend to be strong, instead of judging each skill separately.
+:::
+::::
+
+## Page 7: Practice problems
+
+
+
+**1. Fill in the blanks.** Tap each one to check.
+
+<details class="check"><summary>a. MANOVA compares groups on two or more \_\_\_\_\_ variables at once.</summary><div>dependent (outcome)</div></details>
+
+<details class="check"><summary>b. Running separate ANOVAs on each outcome inflates the chance of a \_\_\_\_\_ error and ignores how the outcomes \_\_\_\_\_.</summary><div>Type I; correlate</div></details>
+
+<details class="check"><summary>c. Wilks's Λ near 0 means the groups explain \_\_\_\_\_ of the variation; near 1 means \_\_\_\_\_.</summary><div>a lot; very little</div></details>
+
+<details class="check"><summary>d. Pillai's trace is often recommended because it's the most \_\_\_\_\_.</summary><div>robust (to violated assumptions)</div></details>
+
+<details class="check"><summary>e. A follow-up that finds the combination of outcomes that best separates the groups is \_\_\_\_\_.</summary><div>discriminant analysis</div></details>
+
+**2. Three outcomes.** Run a MANOVA comparing conditions on `stigma_post`, `mhl_post` and `help_intent`, using Pillai's trace. Then look at the separate ANOVAs.
+
+<details class="check"><summary>Answer</summary><div>
+
+
+
+`summary(manova(cbind(stigma_post, mhl_post, help_intent) ~ condition, data = survey), test = "Pillai")`: Pillai = 0.158, approx. *F*(3, 531) = 33.17, *p* < .001. `summary.aov(m2)` then shows each outcome differs by condition: lower stigma, more knowledge and more willingness in CRMHL.
+
+</div></details>
+
 ## Summary
 
 - **MANOVA** tests group differences on **several related outcomes** together, controlling false alarms and using how the outcomes co-vary.
@@ -507,7 +602,7 @@ The first function does almost all the work (99% of the separation). Its biggest
 - Follow up with corrected univariate ANOVAs or, better, **discriminant analysis**, which finds the combination of outcomes that separates the groups.
 - Our data: the groups differed along one dimension, mainly stigma and knowledge, separating CRMHL from control students.
 
-## Page 6: Your project: a real question, start to finish
+## Page 8: Your project: a real question, start to finish
 
 :::: {.qpage}
 ::: {.qstep}

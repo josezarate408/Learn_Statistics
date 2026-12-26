@@ -222,9 +222,6 @@ The condition main effect and the condition × time interaction are both signifi
 The interaction: it says the condition difference changes over time, so the <span class="gl" tabindex="0" role="button" data-t="Main effect" data-d="The effect of one factor averaged over the other factors.">main effect</span> (averaged over time) doesn’t tell the whole story.
 </div>
 </details>
-<div class="qtip">
-<p><strong>Tip:</strong> In a mixed design, the interaction between group and time is usually the answer to your research question. Find that row first.</p>
-</div>
 <h2 id="page-3-step-6-following-up-the-interaction"><span class="secno">19.3</span> Step 6 · Following up the interaction<a class="hlink" href="#page-3-step-6-following-up-the-interaction" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
@@ -291,6 +288,9 @@ Why is “no difference before the program” good news in this analysis?
 It shows the groups started out similar, so later differences can be credited to the program.
 </div>
 </details>
+<div class="qtip">
+<p><strong>Tip:</strong> In a mixed design, the interaction between group and time is usually the answer to your research question. Find that row first.</p>
+</div>
 <h2 id="page-4-steps-67-effect-sizes-robust-options-and-writing-it-up"><span class="secno">19.4</span> Steps 6–7 · Effect sizes, robust options and writing it up<a class="hlink" href="#page-4-steps-67-effect-sizes-robust-options-and-writing-it-up" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
@@ -322,7 +322,67 @@ Why are generalized η² values often small in mixed designs?
 Because the denominator includes all sources of variation, including large differences between people.
 </div>
 </details>
-<h2 id="summary"><span class="secno">19.5</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
+<h2 id="page-5-practice-problems"><span class="secno">19.5</span> Practice problems<a class="hlink" href="#page-5-practice-problems" aria-label="Link to this section">#</a></h2>
+<p><strong>1. Fill in the blanks.</strong> Tap each one to check.</p>
+<details class="check">
+<summary>
+<ol type="a">
+<li>A mixed design has at least one _____ factor and at least one _____ factor.
+</summary>
+<div>
+between-subjects; within-subjects (<span class="gl" tabindex="0" role="button" data-t="Repeated measures" data-d="Measuring the same people more than once, like before, after and later.">repeated-measures</span>)
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="2" type="a">
+<li>The between-subjects effect is tested against differences between _____.
+</summary>
+<div>
+participants (the between-subjects error)
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="3" type="a">
+<li>In a program evaluation with a pre-test and post-test, the key effect is usually the _____.
+</summary>
+<div>
+group × time interaction
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="4" type="a">
+<li>Sphericity only matters for within-subjects factors with _____ levels.
+</summary>
+<div>
+three or more
+</div>
+</details></li>
+</ol>
+<p><strong>2. Knowledge before and after.</strong> Run a 2 (condition) × 2 (time: <code>mhl_pre</code>, <code>mhl_post</code>) mixed ANOVA. Is the interaction significant? What does it mean?</p>
+<details class="check">
+<summary>
+Answer
+</summary>
+<div>
+<p><code>afex::aov_ez(id = "id", dv = "mhl", data = long, between = "condition", within = "time")</code>: condition × time <em>F</em>(1, 562) = 184.45, <em>p</em> &lt;.001. Knowledge rose much more for CRMHL students than for control students: the program’s effect shows up as a difference in <strong>change</strong>.</p>
+</div>
+</details>
+<p><strong>3. The same question another way.</strong> For a pre/post design with two groups, the interaction test is equivalent to an <span class="gl" tabindex="0" role="button" data-t="Independent t-test" data-d="Compares the means of two separate groups of people.">independent t-test</span> on the <strong>change scores</strong>. Check: compute <code>mhl_post − mhl_pre</code> and compare the groups.</p>
+<details class="check">
+<summary>
+Answer
+</summary>
+<div>
+<p><code>t.test(I(mhl_post - mhl_pre) ~ condition, data = k, var.equal = TRUE)</code> gives <em>t</em> = −13.58; <em>t</em>² = 184.45, the same as the interaction F.</p>
+</div>
+</details>
+<h2 id="summary"><span class="secno">19.6</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
 <ul>
 <li>A <strong>mixed design</strong> has at least one <strong>between-subjects</strong> factor and one <strong>within-subjects</strong> factor; in a program evaluation, the <strong>group × time interaction</strong> is usually the key test.</li>
 <li>Between effects are tested against differences between people; within effects against inconsistent change within people, with a <strong>sphericity</strong> correction.</li>
@@ -330,13 +390,13 @@ Because the denominator includes all sources of variation, including large diffe
 <li>The same model is a <strong>multilevel regression</strong>, which avoids sphericity and handles missing time points.</li>
 <li>Report corrected F, df, p and <strong>generalized η²</strong>. Our data: CRMHL lowered stigma, the effect lasted six months, and it was the same for both family backgrounds.</li>
 </ul>
-<h2 id="page-5-your-project-a-real-question-start-to-finish"><span class="secno">19.6</span> Your project: a real question, start to finish<a class="hlink" href="#page-5-your-project-a-real-question-start-to-finish" aria-label="Link to this section">#</a></h2>
+<h2 id="page-6-your-project-a-real-question-start-to-finish"><span class="secno">19.7</span> Your project: a real question, start to finish<a class="hlink" href="#page-6-your-project-a-real-question-start-to-finish" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
 <p>Now it’s your turn to see the whole thing done for real. Below, we answer one question about our survey from start to finish, in the same order as the steps at the top of this chapter. Every number comes from the real data, so if you run the code yourself you’ll get the same results. Each step says what we did, what we saw, and what we decided.</p>
 </div>
 <section id="before-the-steps-the-question" class="qstep">
-<h3 id="before-the-steps-the-question"><span class="secno">19.6.1</span> Before the steps: the question<a class="hlink" href="#before-the-steps-the-question" aria-label="Link to this section">#</a></h3>
+<h3 id="before-the-steps-the-question"><span class="secno">19.7.1</span> Before the steps: the question<a class="hlink" href="#before-the-steps-the-question" aria-label="Link to this section">#</a></h3>
 <p><strong>Our question:</strong> Did stigma change differently over time in CRMHL schools than in control schools?</p>
 <p><strong>Why a mixed design?</strong> The outcome is a <strong>number</strong>. One factor compares <strong>different students</strong> (condition), and the other measures the <strong>same students over time</strong> (time). The question “did they change differently?” is the <strong>interaction</strong>. Our <span class="gl" tabindex="0" role="button" data-t="Hypothesis" data-d="A specific, testable claim, like &#x27;the program lowers stigma&#x27;.">hypotheses</span>:</p>
 <ul>
@@ -345,7 +405,7 @@ Because the denominator includes all sources of variation, including large diffe
 </ul>
 </section>
 <section id="step-1-name-your-variables" class="qstep">
-<h3 id="step-1-name-your-variables"><span class="secno">19.6.2</span> Step 1 · Name your variables<a class="hlink" href="#step-1-name-your-variables" aria-label="Link to this section">#</a></h3>
+<h3 id="step-1-name-your-variables"><span class="secno">19.7.2</span> Step 1 · Name your variables<a class="hlink" href="#step-1-name-your-variables" aria-label="Link to this section">#</a></h3>
 <ul>
 <li><code>stigma</code>: the outcome (1 to 5), in long format.</li>
 <li><code>condition</code>: between-subjects (control or CRMHL, different students).</li>
@@ -354,7 +414,7 @@ Because the denominator includes all sources of variation, including large diffe
 </ul>
 </section>
 <section id="step-2-look-at-the-data-before-fitting-anything" class="qstep">
-<h3 id="step-2-look-at-the-data-before-fitting-anything"><span class="secno">19.6.3</span> Step 2 · Look at the data before fitting anything<a class="hlink" href="#step-2-look-at-the-data-before-fitting-anything" aria-label="Link to this section">#</a></h3>
+<h3 id="step-2-look-at-the-data-before-fitting-anything"><span class="secno">19.7.3</span> Step 2 · Look at the data before fitting anything<a class="hlink" href="#step-2-look-at-the-data-before-fitting-anything" aria-label="Link to this section">#</a></h3>
 <div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>fu18p <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;school_followup.csv&quot;</span>)</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>w18p <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(<span class="fu">merge</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;student_id&quot;</span>, <span class="st">&quot;condition&quot;</span>, <span class="st">&quot;stigma_pre&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>)], fu18p, <span class="at">by =</span> <span class="st">&quot;student_id&quot;</span>))</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>p18 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(w18p<span class="sc">$</span>student_id, <span class="dv">3</span>)), <span class="at">condition =</span> <span class="fu">rep</span>(w18p<span class="sc">$</span>condition, <span class="dv">3</span>),</span>
@@ -390,11 +450,11 @@ group   1  0.8411 0.3595
 <p><strong>Result:</strong> after (p = .44) and later (p = .36) pass. <strong>Before narrowly fails</strong> (p = .035). The groups are almost the same size (254 vs 266), and ANOVA handles unequal spreads well when group sizes are close, so we carry on and mention it in the write-up.</p>
 </section>
 <section id="step-3-fit-the-model" class="qstep">
-<h3 id="step-3-fit-the-model"><span class="secno">19.6.4</span> Step 3 · Fit the model<a class="hlink" href="#step-3-fit-the-model" aria-label="Link to this section">#</a></h3>
+<h3 id="step-3-fit-the-model"><span class="secno">19.7.4</span> Step 3 · Fit the model<a class="hlink" href="#step-3-fit-the-model" aria-label="Link to this section">#</a></h3>
 <div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>mx18 <span class="ot">&lt;-</span> afex<span class="sc">::</span><span class="fu">aov_ez</span>(<span class="at">id =</span> <span class="st">&quot;id&quot;</span>, <span class="at">dv =</span> <span class="st">&quot;stigma&quot;</span>, <span class="at">data =</span> p18, <span class="at">between =</span> <span class="st">&quot;condition&quot;</span>, <span class="at">within =</span> <span class="st">&quot;time&quot;</span>)</span></code></pre></div>
 </section>
 <section id="step-4-check-the-fitted-model-sphericity" class="qstep">
-<h3 id="step-4-check-the-fitted-model-sphericity"><span class="secno">19.6.5</span> Step 4 · Check the fitted model: sphericity<a class="hlink" href="#step-4-check-the-fitted-model-sphericity" aria-label="Link to this section">#</a></h3>
+<h3 id="step-4-check-the-fitted-model-sphericity"><span class="secno">19.7.5</span> Step 4 · Check the fitted model: sphericity<a class="hlink" href="#step-4-check-the-fitted-model-sphericity" aria-label="Link to this section">#</a></h3>
 <div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(mx18)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
 Univariate Type III Repeated-Measures ANOVA Assuming Sphericity
@@ -434,11 +494,11 @@ Signif. codes:
                   HF eps   Pr(&gt;F[HF])
 time           0.6385891 6.475172e-14
 condition:time 0.6385891 2.680544e-06</code></pre>
-<div class="readout"><p class="ro-h">How to read this output</p><ul><li>This is the full <span class="gl" tabindex="0" role="button" data-t="Repeated measures" data-d="Measuring the same people more than once, like before, after and later.">repeated-measures</span> ANOVA printout, in three parts.</li><li><code>Sum Sq</code>: <strong>sum of squares</strong>, the amount of variation (differences between students) each row accounts for.</li><li><code>num Df</code>: degrees of freedom of the effect (number of levels − 1).</li><li><code>Error SS</code>: the leftover variation used as the yardstick for that effect.</li><li><code>den Df</code>: degrees of freedom of the error term the effect is compared with.</li><li><code>F value</code>: the <strong>F value</strong> = the effect’s Mean Sq ÷ the Residuals’ Mean Sq. Like signal ÷ noise: near 1 = the effect is no bigger than chance differences; bigger = a bigger effect.</li><li><code>(Intercept)</code> row: tests whether the overall average is 0, which is never the question. Skip it.</li><li>Part 1, row <code>condition</code>: F = 25.33, p &lt; .001: assuming sphericity, the scores really change over time.</li><li>Part 1, row <code>time</code>: F = 47.15, p &lt; .001: assuming sphericity, the scores really change over time.</li><li>Part 1, row <code>condition:time</code>: F = 18.46, p &lt; .001: assuming sphericity, the scores really change over time.</li><li>Part 2, <strong>Mauchly’s test</strong> of sphericity (whether the spread of the differences is the same for every pair of times): statistic = 0.4319, p &lt; .001. Below .05, so sphericity is <strong>violated</strong>: don’t trust the Part 1 p-value; use Part 3.</li><li>Part 3, corrections: <code>GG eps</code> = 0.63772 is the <strong>Greenhouse-Geisser epsilon</strong> (1 = no problem; lower = bigger problem). R shrinks the degrees of freedom by it, and the corrected p-value is <code>Pr(&gt;F[GG])</code>: p &lt; .001. <code>HF eps</code> is a slightly less strict alternative (<span class="gl" tabindex="0" role="button" data-t="Huynh–Feldt correction" data-d="A milder fix for broken sphericity than Greenhouse–Geisser.">Huynh-Feldt</span>).</li></ul><p class="ro-so"><strong>In short:</strong> Report the corrected (Greenhouse-Geisser) result when <span class="gl" tabindex="0" role="button" data-t="Mauchly&#x27;s test" data-d="A test of sphericity. A small p-value says the assumption is broken.">Mauchly</span>’s test is significant.</p></div>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li>This is the full repeated-measures ANOVA printout, in three parts.</li><li><code>Sum Sq</code>: <strong>sum of squares</strong>, the amount of variation (differences between students) each row accounts for.</li><li><code>num Df</code>: degrees of freedom of the effect (number of levels − 1).</li><li><code>Error SS</code>: the leftover variation used as the yardstick for that effect.</li><li><code>den Df</code>: degrees of freedom of the error term the effect is compared with.</li><li><code>F value</code>: the <strong>F value</strong> = the effect’s Mean Sq ÷ the Residuals’ Mean Sq. Like signal ÷ noise: near 1 = the effect is no bigger than chance differences; bigger = a bigger effect.</li><li><code>(Intercept)</code> row: tests whether the overall average is 0, which is never the question. Skip it.</li><li>Part 1, row <code>condition</code>: F = 25.33, p &lt; .001: assuming sphericity, the scores really change over time.</li><li>Part 1, row <code>time</code>: F = 47.15, p &lt; .001: assuming sphericity, the scores really change over time.</li><li>Part 1, row <code>condition:time</code>: F = 18.46, p &lt; .001: assuming sphericity, the scores really change over time.</li><li>Part 2, <strong>Mauchly’s test</strong> of sphericity (whether the spread of the differences is the same for every pair of times): statistic = 0.4319, p &lt; .001. Below .05, so sphericity is <strong>violated</strong>: don’t trust the Part 1 p-value; use Part 3.</li><li>Part 3, corrections: <code>GG eps</code> = 0.63772 is the <strong>Greenhouse-Geisser epsilon</strong> (1 = no problem; lower = bigger problem). R shrinks the degrees of freedom by it, and the corrected p-value is <code>Pr(&gt;F[GG])</code>: p &lt; .001. <code>HF eps</code> is a slightly less strict alternative (<span class="gl" tabindex="0" role="button" data-t="Huynh–Feldt correction" data-d="A milder fix for broken sphericity than Greenhouse–Geisser.">Huynh-Feldt</span>).</li></ul><p class="ro-so"><strong>In short:</strong> Report the corrected (Greenhouse-Geisser) result when <span class="gl" tabindex="0" role="button" data-t="Mauchly&#x27;s test" data-d="A test of sphericity. A small p-value says the assumption is broken.">Mauchly</span>’s test is significant.</p></div>
 <p><strong>Result:</strong> Mauchly’s test gives p &lt; .001, so sphericity <strong>fails</strong>, just as in Chapter 18. afex applies the Greenhouse–Geisser correction (ε = 0.64) automatically, so we report the corrected results.</p>
 </section>
 <section id="step-5-read-the-results-interaction-first" class="qstep">
-<h3 id="step-5-read-the-results-interaction-first"><span class="secno">19.6.6</span> Step 5 · Read the results (interaction first)<a class="hlink" href="#step-5-read-the-results-interaction-first" aria-label="Link to this section">#</a></h3>
+<h3 id="step-5-read-the-results-interaction-first"><span class="secno">19.7.6</span> Step 5 · Read the results (interaction first)<a class="hlink" href="#step-5-read-the-results-interaction-first" aria-label="Link to this section">#</a></h3>
 <div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>mx18</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>Anova Table (Type 3 tests)
 
@@ -459,7 +519,7 @@ Sphericity correction method: GG </code></pre>
 </ul>
 </section>
 <section id="step-6-follow-up-the-interaction" class="qstep">
-<h3 id="step-6-follow-up-the-interaction"><span class="secno">19.6.7</span> Step 6 · Follow up the interaction<a class="hlink" href="#step-6-follow-up-the-interaction" aria-label="Link to this section">#</a></h3>
+<h3 id="step-6-follow-up-the-interaction"><span class="secno">19.7.7</span> Step 6 · Follow up the interaction<a class="hlink" href="#step-6-follow-up-the-interaction" aria-label="Link to this section">#</a></h3>
 <div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pairs</span>(emmeans<span class="sc">::</span><span class="fu">emmeans</span>(mx18, <span class="sc">~</span> condition <span class="sc">|</span> time))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>time = Before:
  contrast        estimate     SE  df t.ratio p.value
@@ -476,7 +536,7 @@ time = Later:
 <p><strong>What it says:</strong> comparing the groups at each time, they didn’t differ before the program (difference 0.11, p = .10), but control students had higher stigma right after (by 0.43, p &lt; .001) and six months later (by 0.32, p &lt; .001). The generalized η² for the interaction is .008, a small effect overall, which is typical when one group stays flat across three time points.</p>
 </section>
 <section id="step-7-answer-the-question-in-plain-words" class="qstep">
-<h3 id="step-7-answer-the-question-in-plain-words"><span class="secno">19.6.8</span> Step 7 · Answer the question in plain words<a class="hlink" href="#step-7-answer-the-question-in-plain-words" aria-label="Link to this section">#</a></h3>
+<h3 id="step-7-answer-the-question-in-plain-words"><span class="secno">19.7.8</span> Step 7 · Answer the question in plain words<a class="hlink" href="#step-7-answer-the-question-in-plain-words" aria-label="Link to this section">#</a></h3>
 <p><strong>Plain answer:</strong> Yes. The two groups started at about the same level, but stigma dropped in CRMHL schools and stayed lower six months later, while it barely moved in control schools.</p>
 <p><strong>Write-up (APA style):</strong></p>
 <blockquote>
@@ -484,7 +544,7 @@ time = Later:
 </blockquote>
 </section>
 <section id="if-a-check-fails-in-your-own-data" class="qstep">
-<h3 id="if-a-check-fails-in-your-own-data"><span class="secno">19.6.9</span> If a check fails in your own data<a class="hlink" href="#if-a-check-fails-in-your-own-data" aria-label="Link to this section">#</a></h3>
+<h3 id="if-a-check-fails-in-your-own-data"><span class="secno">19.7.9</span> If a check fails in your own data<a class="hlink" href="#if-a-check-fails-in-your-own-data" aria-label="Link to this section">#</a></h3>
 <p>Our data passed most checks, but yours might not. Here’s what to do for each one:</p>
 <ul>
 <li><em>Long format, every student at every time, each student in one condition:</em> Missing times: consider a mixed-effects model (<code>lmer()</code>).</li>
@@ -503,7 +563,7 @@ time = Later:
 </div>
 <h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Epsilon (ε)</dt><dd>How badly sphericity is broken, from 1 (not at all) down to its lowest possible value; used to shrink the degrees of freedom.</dd></div><div><dt>Fixed effect</dt><dd>An effect that is one number for everyone, like the program&#x27;s average effect.</dd></div><div><dt>Random effect</dt><dd>An effect allowed to differ from group to group (like each school&#x27;s own starting level); the model estimates how much it varies.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>Why can't you ignore the time factor and just compare post-test scores?</summary><div>Groups may differ at the start; the interaction uses each student's change.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "What is a mixed design?", "o": ["At least one between-subjects factor and at least one within-subjects factor", "A design that mixes up the data randomly", "Any design with missing data"], "a": 0, "w": "For example, condition (different students) \u00d7 time (same students measured again)."}, {"q": "In our program evaluation, which effect tells you whether the program worked?", "o": ["The condition \u00d7 time interaction", "The main effect of time", "The main effect of condition"], "a": 0, "w": "If the CRMHL group changes more over time than the control group, the lines diverge: that's the interaction."}, {"q": "Which assumption applies to the within-subjects part of a mixed design?", "o": ["Sphericity", "Linearity of logits", "Independence of the repeated scores"], "a": 0, "w": "The repeated part needs sphericity, while the between part needs equal variances across groups."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/17-repeated-measures-anova.html"><span class="chev">‹</span><span><small>previous</small>18. Repeated-measures ANOVA</span></a><a class="right-next" href="../chapters/19-nonparametric.html"><span><small>next</small>20. Non-parametric tests</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-steps-12-entering-and-exploring-the-data">19.1 Steps 1–2 · Entering and exploring the data</a></li><li><a href="#page-2-steps-3-and-5-fitting-and-reading-a-mixed-anova">19.2 Steps 3 and 5 · Fitting and reading a mixed ANOVA</a></li><li><a href="#page-3-step-6-following-up-the-interaction">19.3 Step 6 · Following up the interaction</a></li><li><a href="#page-4-steps-67-effect-sizes-robust-options-and-writing-it-up">19.4 Steps 6–7 · Effect sizes, robust options and writing it up</a></li><li><a href="#summary">19.5 Summary</a></li><li><a href="#page-5-your-project-a-real-question-start-to-finish">19.6 Your project: a real question, start to finish</a><ul><li><a href="#before-the-steps-the-question">19.6.1 Before the steps: the question</a></li><li><a href="#step-1-name-your-variables">19.6.2 Step 1 · Name your variables</a></li><li><a href="#step-2-look-at-the-data-before-fitting-anything">19.6.3 Step 2 · Look at the data before fitting anything</a></li><li><a href="#step-3-fit-the-model">19.6.4 Step 3 · Fit the model</a></li><li><a href="#step-4-check-the-fitted-model-sphericity">19.6.5 Step 4 · Check the fitted model: sphericity</a></li><li><a href="#step-5-read-the-results-interaction-first">19.6.6 Step 5 · Read the results (interaction first)</a></li><li><a href="#step-6-follow-up-the-interaction">19.6.7 Step 6 · Follow up the interaction</a></li><li><a href="#step-7-answer-the-question-in-plain-words">19.6.8 Step 7 · Answer the question in plain words</a></li><li><a href="#if-a-check-fails-in-your-own-data">19.6.9 If a check fails in your own data</a></li></ul></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-steps-12-entering-and-exploring-the-data">19.1 Steps 1–2 · Entering and exploring the data</a></li><li><a href="#page-2-steps-3-and-5-fitting-and-reading-a-mixed-anova">19.2 Steps 3 and 5 · Fitting and reading a mixed ANOVA</a></li><li><a href="#page-3-step-6-following-up-the-interaction">19.3 Step 6 · Following up the interaction</a></li><li><a href="#page-4-steps-67-effect-sizes-robust-options-and-writing-it-up">19.4 Steps 6–7 · Effect sizes, robust options and writing it up</a></li><li><a href="#page-5-practice-problems">19.5 Practice problems</a></li><li><a href="#summary">19.6 Summary</a></li><li><a href="#page-6-your-project-a-real-question-start-to-finish">19.7 Your project: a real question, start to finish</a><ul><li><a href="#before-the-steps-the-question">19.7.1 Before the steps: the question</a></li><li><a href="#step-1-name-your-variables">19.7.2 Step 1 · Name your variables</a></li><li><a href="#step-2-look-at-the-data-before-fitting-anything">19.7.3 Step 2 · Look at the data before fitting anything</a></li><li><a href="#step-3-fit-the-model">19.7.4 Step 3 · Fit the model</a></li><li><a href="#step-4-check-the-fitted-model-sphericity">19.7.5 Step 4 · Check the fitted model: sphericity</a></li><li><a href="#step-5-read-the-results-interaction-first">19.7.6 Step 5 · Read the results (interaction first)</a></li><li><a href="#step-6-follow-up-the-interaction">19.7.7 Step 6 · Follow up the interaction</a></li><li><a href="#step-7-answer-the-question-in-plain-words">19.7.8 Step 7 · Answer the question in plain words</a></li><li><a href="#if-a-check-fails-in-your-own-data">19.7.9 If a check fails in your own data</a></li></ul></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>

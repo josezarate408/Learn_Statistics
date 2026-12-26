@@ -379,10 +379,6 @@ We know what each piece means. Next: the routine for running it in R.
 
 <details class="check"><summary>In a 3 × 2 design, how many degrees of freedom does the interaction have?</summary><div>(3 − 1) × (2 − 1) = 2.</div></details>
 
-::: {.qtip}
-**Tip:** Draw the interaction plot before reading the ANOVA table. The picture tells you what the numbers will say.
-:::
-
 ## Page 6: Steps 1–3 in R: data, contrasts and fitting
 
 ::: {.qwords}
@@ -463,6 +459,10 @@ Next: fitting the model to our data and reading the table.
 ::::
 
 <details class="check"><summary>You want Type III sums of squares in R. What must you set first?</summary><div>Sum-to-zero contrasts, for example <code>options(contrasts = c("contr.sum", "contr.poly"))</code>.</div></details>
+
+::: {.qtip}
+**Tip:** Draw the interaction plot before reading the ANOVA table. The picture tells you what the numbers will say.
+:::
 
 ## Page 7: Steps 3 and 5 · Fitting and reading a two-way ANOVA
 
@@ -754,6 +754,126 @@ The program explains about 5% of the variance it could explain; the other two ex
 
 <details class="check"><summary>What does partial η² leave out of the denominator, compared with η²?</summary><div>The other effects' sums of squares: it's this effect's SS divided by (this effect's SS + residual SS).</div></details>
 
+## Page 11: Step 3 · A worked example by hand: a 2 × 2 ANOVA
+
+
+
+:::: {.qpage}
+::: {.qstep}
+::: {.qstudy}
+**Condition × background, 5 students per cell**
+
+Willingness to seek help (1 to 7) for 20 randomly chosen students: 5 in each combination of condition (A) and background (B).
+
+
+
+```{.r}
+s15 <- survey[!is.na(survey$help_intent), ]
+s15$background <- ifelse(s15$first_gen, "first-gen", "continuing-gen")
+set.seed(1)
+x15 <- do.call(rbind, lapply(split(s15, list(s15$condition, s15$background)),
+               function(g) g[sample(nrow(g), 5), c("condition", "background", "help_intent")]))
+round(tapply(x15$help_intent, list(x15$condition, x15$background), mean), 2)   # cell means
+```
+
+
+
+```{.output}
+        continuing-gen first-gen
+control            4.8       4.2
+CRMHL              5.4       6.2
+```
+
+
+:::
+
+Grand mean = 5.150. Condition means: control 4.50, CRMHL 5.80. Background means: continuing-gen 5.10, first-gen 5.20.
+:::
+
+::: {.qstep}
+**The sums of squares:**
+
+- **Total:** Σ(X − grand mean)² = **28.55**
+- **Condition (A):** 10 scores per level × Σ(level mean − grand mean)² = **8.45**
+- **Background (B):** **0.05**
+- **Cells:** 5 scores per cell × Σ(cell mean − grand mean)² = 10.95
+- **Interaction (A × B):** SS~cells~ − SS~A~ − SS~B~ = **2.45**
+- **Within cells (residual):** SS~Total~ − SS~cells~ = **17.60**, with df = 20 − 4 = 16
+
+Each effect has df = 1, so its F = SS ÷ (SS~W~ ÷ 16) = SS ÷ 1.100:
+
+| Source | SS | df | F |
+|---|---|---|---|
+| Condition | 8.45 | 1 | 7.68 |
+| Background | 0.05 | 1 | 0.05 |
+| Condition × background | 2.45 | 1 | 2.23 |
+| Within cells | 17.60 | 16 | |
+
+The cut-off for df = 1 and 16 is `qf(0.95, 1, 16)` = 4.49.
+
+
+
+```{.r}
+summary(aov(help_intent ~ condition * background, data = x15))    # matches the hand calculation
+```
+
+
+
+```{.output}
+                     Df Sum Sq Mean Sq F value Pr(>F)  
+condition             1   8.45    8.45   7.682 0.0136 *
+background            1   0.05    0.05   0.045 0.8339  
+condition:background  1   2.45    2.45   2.227 0.1550  
+Residuals            16  17.60    1.10                 
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+```
+
+
+:::
+
+::: {.qnote}
+**Analogy:** sorting laundry by colour and by fabric. Each sort explains some of the differences in the pile; the interaction asks whether colour matters differently for cotton than for wool.
+:::
+::::
+
+## Page 12: Practice problems
+
+
+
+**1. Fill in the blanks.** Tap each one to check.
+
+<details class="check"><summary>a. A two-way ANOVA tests two \_\_\_\_\_ effects and one \_\_\_\_\_.</summary><div>main; interaction</div></details>
+
+<details class="check"><summary>b. An interaction means \_\_\_\_\_.</summary><div>the effect of one factor depends on the level of the other</div></details>
+
+<details class="check"><summary>c. On an interaction graph, \_\_\_\_\_ lines suggest no interaction.</summary><div>parallel</div></details>
+
+<details class="check"><summary>d. With unequal group sizes, use Type \_\_\_\_\_ sums of squares.</summary><div>III</div></details>
+
+<details class="check"><summary>e. To follow up an interaction, test \_\_\_\_\_ effects: one factor within each level of the other.</summary><div>simple</div></details>
+
+**2. Stigma.** Run a two-way ANOVA on `stigma_post` with condition and gender (boys and girls only), using Type III sums of squares. Which effects are significant? Draw the interaction plot.
+
+<details class="check"><summary>Answer</summary><div>
+
+
+
+Condition: *F*(1, 542) = 49.53, *p* < .001. Gender: *F* = 1.86, *p* = .173. Interaction: *F* = 0.58, *p* = .446. Only condition matters; the lines on `interaction.plot(d2$condition, d2$gender, d2$stigma_post)` are roughly parallel.
+
+</div></details>
+
+**3. Simple effects.** Using `emmeans`, compare CRMHL with control separately for first-generation and continuing-generation students on `help_intent`.
+
+<details class="check"><summary>Answer</summary><div>
+
+
+
+`emmeans(lm(help_intent ~ condition * first_gen, data = survey), pairwise ~ condition | first_gen)`: the control − CRMHL difference is −0.67 (p < .001) for continuing-gen students and −0.51 (p < .001) for first-gen students. The program helps both groups.
+
+</div></details>
+
 ## Summary
 
 - A **two-way ANOVA** crosses two factors and tests each **main effect** and their **interaction**. It's a regression with dummy variables and their product.
@@ -763,7 +883,7 @@ The program explains about 5% of the variance it could explain; the other two ex
 - Follow up with **simple effects** (one factor within each level of the other) or corrected **post hoc** comparisons.
 - Report F, df, p and **partial η²** for each effect. Our data: a clear program effect for both backgrounds, and no interaction.
 
-## Page 11: Your project: a real question, start to finish
+## Page 13: Your project: a real question, start to finish
 
 :::: {.qpage}
 ::: {.qstep}

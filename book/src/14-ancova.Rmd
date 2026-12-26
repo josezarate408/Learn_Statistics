@@ -207,10 +207,6 @@ The adjusted groups differ. Next: as with ANOVA, finding **which** groups differ
 
 <details class="check"><summary>What does an adjusted mean in ANCOVA represent?</summary><div>The group's mean outcome if every group had the same (average) score on the covariate.</div></details>
 
-::: {.qtip}
-**Tip:** Measure your covariate before the program starts. If it's measured afterwards, the program might have changed it.
-:::
-
 ## Page 4: Step 6 · Contrasts and post hoc tests
 
 :::: {.qpage}
@@ -265,6 +261,10 @@ Last page: a robust check, the effect size, and the write-up.
 
 <details class="check"><summary>In ANCOVA, are post hoc tests run on the raw group means or the adjusted means?</summary><div>On the adjusted means.</div></details>
 
+::: {.qtip}
+**Tip:** Measure your covariate before the program starts. If it's measured afterwards, the program might have changed it.
+:::
+
 ## Page 5: Steps 6–7 · Robust ANCOVA, effect sizes and writing it up
 
 ::: {.qwords}
@@ -307,6 +307,90 @@ The program effect stays just as clear with robust standard errors.
 
 <details class="check"><summary>Why is ANCOVA most trustworthy in randomized studies?</summary><div>Randomization makes the groups similar on the covariate, so the covariate only reduces noise rather than having to repair differences between groups.</div></details>
 
+## Page 6: Step 5 · A worked example by hand: adjusted means
+
+```{r h14, include=FALSE}
+d14 <- survey[!is.na(survey$stigma_post) & !is.na(survey$stigma_pre), ]
+my <- tapply(d14$stigma_post, d14$condition, mean); mx <- tapply(d14$stigma_pre, d14$condition, mean); gx <- mean(d14$stigma_pre)
+bw <- coef(lm(stigma_post ~ condition + stigma_pre, data = d14))["stigma_pre"]
+adj <- my - bw * (mx - gx)
+```
+
+:::: {.qpage}
+::: {.qstep}
+ANCOVA compares groups **as if** they had started at the same level of the covariate. The key numbers are the **adjusted means**. Here's how they're found, using end-of-year stigma (outcome) and start-of-year stigma (covariate):
+
+| | Control | CRMHL |
+|---|---|---|
+| Mean stigma at the start (covariate, X̄) | `r f(mx[1], 3)` | `r f(mx[2], 3)` |
+| Mean stigma at the end (outcome, Ȳ) | `r f(my[1], 3)` | `r f(my[2], 3)` |
+
+The grand mean of the covariate (all `r nrow(d14)` students) is `r f(gx, 3)`.
+
+**Step 1: the common slope.** Within each group, how much does end-of-year stigma rise for each 1 point of starting stigma? ANCOVA pools the two groups into one **within-groups slope**, b~w~ = **`r f(bw, 3)`** (the stigma_pre coefficient in `lm(stigma_post ~ condition + stigma_pre)`).
+
+**Step 2: adjust each group's mean** to where it would be if the group had started at the grand mean:
+
+$$\bar{Y}_{adj} = \bar{Y} - b_w(\bar{X}_{group} - \bar{X}_{grand})$$
+
+- Control: `r f(my[1], 3)` − `r f(bw, 3)` × (`r f(mx[1], 3)` − `r f(gx, 3)`) = **`r f(adj[1], 3)`**
+- CRMHL: `r f(my[2], 3)` − `r f(bw, 3)` × (`r f(mx[2], 3)` − `r f(gx, 3)`) = **`r f(adj[2], 3)`**
+
+The control group started a little `r ifelse(mx[1] > mx[2], "higher", "lower")`, so its mean is adjusted `r ifelse(mx[1] > gx, "down", "up")`, and CRMHL's is adjusted `r ifelse(mx[2] > gx, "down", "up")`. The adjusted difference is `r f(adj[2] - adj[1], 3)`, compared with a raw difference of `r f(my[2] - my[1], 3)`.
+
+```{r h14r}
+fit14 <- lm(stigma_post ~ condition + stigma_pre, data = survey)
+emmeans::emmeans(fit14, ~ condition)       # R's adjusted means
+```
+:::
+
+::: {.qnote}
+**Analogy:** a golf handicap. Players who start out stronger get their scores adjusted, so you can compare how well each played relative to where they started.
+:::
+::::
+
+## Page 7: Practice problems
+
+```{r pr14, include=FALSE}
+p3 <- function(x) sub("^(-?)0\\.", "\\1.", formatC(x, format = "f", digits = 3))
+```
+
+**1. Fill in the blanks.** Tap each one to check.
+
+<details class="check"><summary>a. A covariate is a \_\_\_\_\_ variable that's related to the outcome and measured before the treatment.</summary><div>continuous (numerical)</div></details>
+
+<details class="check"><summary>b. ANCOVA reduces the \_\_\_\_\_ variance, which makes the group comparison more powerful.</summary><div>error (within-groups)</div></details>
+
+<details class="check"><summary>c. The means ANCOVA compares are called \_\_\_\_\_ means.</summary><div>adjusted (estimated marginal)</div></details>
+
+<details class="check"><summary>d. The homogeneity of regression slopes assumption says \_\_\_\_\_.</summary><div>the covariate–outcome slope is the same in every group (no group × covariate interaction)</div></details>
+
+<details class="check"><summary>e. The covariate should be \_\_\_\_\_ of the treatment.</summary><div>independent (unaffected by it), ideally measured before it</div></details>
+
+**2. Knowledge.** Run an ANCOVA on end-of-year knowledge (`mhl_post`) by condition, with starting knowledge (`mhl_pre`) as the covariate. Report F, p and the adjusted means.
+
+<details class="check"><summary>Answer</summary><div>
+
+```{r pr14_2, echo=FALSE}
+f2 <- lm(mhl_post ~ condition + mhl_pre, data = survey); a2 <- car::Anova(f2, type = 3); e2 <- summary(emmeans::emmeans(f2, ~ condition))
+```
+
+`car::Anova(lm(mhl_post ~ condition + mhl_pre, data = survey), type = 3)`: condition *F*(1, `r a2["Residuals", "Df"]`) = `r f(a2["condition", "F value"])`, *p* < .001. Adjusted means: control `r f(e2$emmean[1])`, CRMHL `r f(e2$emmean[2])`. CRMHL students know more at the end, even after accounting for what they knew at the start.
+
+</div></details>
+
+**3. Check the slopes.** Test homogeneity of regression slopes for problem 2.
+
+<details class="check"><summary>Answer</summary><div>
+
+```{r pr14_3, echo=FALSE}
+f3 <- anova(lm(mhl_post ~ condition * mhl_pre, data = survey))
+```
+
+Add the interaction: `anova(lm(mhl_post ~ condition * mhl_pre, data = survey))`. The condition × mhl_pre row gives *F* = `r f(f3["condition:mhl_pre", "F value"])`, *p* = `r p3(f3["condition:mhl_pre", "Pr(>F)"])`: `r ifelse(f3["condition:mhl_pre", "Pr(>F)"] < .05, "the slopes differ, so a single adjusted difference is misleading.", "no evidence the slopes differ, so the ANCOVA is fine.")`
+
+</div></details>
+
 ## Summary
 
 - **ANCOVA** adds a continuous **covariate** to ANOVA. It reduces error and compares **adjusted means**: group means as if everyone had the same covariate score.
@@ -315,7 +399,7 @@ The program effect stays just as clear with robust standard errors.
 - Follow up with contrasts or post hoc tests on the adjusted means; use robust standard errors or the bootstrap if assumptions wobble.
 - Report F for the covariate and the group, partial η² and the adjusted means. Our data: adjusting for starting stigma, CRMHL students ended clearly lower.
 
-## Page 6: Your project: a real question, start to finish
+## Page 8: Your project: a real question, start to finish
 
 :::: {.qpage}
 ::: {.qstep}

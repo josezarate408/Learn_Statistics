@@ -423,9 +423,6 @@ In a 3 × 2 design, how many degrees of freedom does the interaction have?
 (3 − 1) × (2 − 1) = 2.
 </div>
 </details>
-<div class="qtip">
-<p><strong>Tip:</strong> Draw the interaction plot before reading the ANOVA table. The picture tells you what the numbers will say.</p>
-</div>
 <h2 id="page-6-steps-13-in-r-data-contrasts-and-fitting"><span class="secno">16.6</span> Steps 1–3 in R: data, contrasts and fitting<a class="hlink" href="#page-6-steps-13-in-r-data-contrasts-and-fitting" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
@@ -477,6 +474,9 @@ You want Type III sums of squares in R. What must you set first?
 <span class="gl" tabindex="0" role="button" data-t="Contrast coding" data-d="How R turns a category into numbers for a model; sum-to-zero coding is needed for Type III tests.">Sum-to-zero</span> contrasts, for example <code>options(contrasts = c(“contr.sum”, “contr.poly”))</code>.
 </div>
 </details>
+<div class="qtip">
+<p><strong>Tip:</strong> Draw the interaction plot before reading the ANOVA table. The picture tells you what the numbers will say.</p>
+</div>
 <h2 id="page-7-steps-3-and-5-fitting-and-reading-a-two-way-anova"><span class="secno">16.7</span> Steps 3 and 5 · Fitting and reading a two-way ANOVA<a class="hlink" href="#page-7-steps-3-and-5-fitting-and-reading-a-two-way-anova" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
@@ -747,7 +747,158 @@ What does partial η² leave out of the denominator, compared with η²?
 The other effects’ sums of squares: it’s this effect’s SS divided by (this effect’s SS + residual SS).
 </div>
 </details>
-<h2 id="summary"><span class="secno">16.11</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
+<h2 id="page-11-step-3-a-worked-example-by-hand-a-2-2-anova"><span class="secno">16.11</span> Step 3 · A worked example by hand: a 2 × 2 ANOVA<a class="hlink" href="#page-11-step-3-a-worked-example-by-hand-a-2-2-anova" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<div class="qstudy">
+<p><strong>Condition × background, 5 students per cell</strong></p>
+<p>Willingness to seek help (1 to 7) for 20 randomly chosen students: 5 in each combination of condition (A) and background (B).</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>s15 <span class="ot">&lt;-</span> survey[<span class="sc">!</span><span class="fu">is.na</span>(survey<span class="sc">$</span>help_intent), ]</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>s15<span class="sc">$</span>background <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(s15<span class="sc">$</span>first_gen, <span class="st">&quot;first-gen&quot;</span>, <span class="st">&quot;continuing-gen&quot;</span>)</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>x15 <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(<span class="fu">split</span>(s15, <span class="fu">list</span>(s15<span class="sc">$</span>condition, s15<span class="sc">$</span>background)),</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>               <span class="cf">function</span>(g) g[<span class="fu">sample</span>(<span class="fu">nrow</span>(g), <span class="dv">5</span>), <span class="fu">c</span>(<span class="st">&quot;condition&quot;</span>, <span class="st">&quot;background&quot;</span>, <span class="st">&quot;help_intent&quot;</span>)]))</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">tapply</span>(x15<span class="sc">$</span>help_intent, <span class="fu">list</span>(x15<span class="sc">$</span>condition, x15<span class="sc">$</span>background), mean), <span class="dv">2</span>)   <span class="co"># cell means</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>        continuing-gen first-gen
+control            4.8       4.2
+CRMHL              5.4       6.2</code></pre>
+</div>
+<p>Grand mean = 5.150. Condition means: control 4.50, CRMHL 5.80. Background means: continuing-gen 5.10, first-gen 5.20.</p>
+</div>
+<div class="qstep">
+<p><strong>The sums of squares:</strong></p>
+<ul>
+<li><strong>Total:</strong> <span class="gl" tabindex="0" role="button" data-t="σ (sigma)" data-d="The population standard deviation.">Σ</span>(X − grand mean)² = <strong>28.55</strong></li>
+<li><strong>Condition (A):</strong> 10 scores per level × Σ(level mean − grand mean)² = <strong>8.45</strong></li>
+<li><strong>Background (B):</strong> <strong>0.05</strong></li>
+<li><strong>Cells:</strong> 5 scores per cell × Σ(cell mean − grand mean)² = 10.95</li>
+<li><strong>Interaction (A × B):</strong> SS<sub>cells</sub> − SS<sub>A</sub> − SS<sub>B</sub> = <strong>2.45</strong></li>
+<li><strong>Within cells (residual):</strong> SS<sub>Total</sub> − SS<sub>cells</sub> = <strong>17.60</strong>, with df = 20 − 4 = 16</li>
+</ul>
+<p>Each effect has df = 1, so its F = SS ÷ (SS<sub>W</sub> ÷ 16) = SS ÷ 1.100:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>SS</th>
+<th>df</th>
+<th>F</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Condition</td>
+<td>8.45</td>
+<td>1</td>
+<td>7.68</td>
+</tr>
+<tr class="even">
+<td>Background</td>
+<td>0.05</td>
+<td>1</td>
+<td>0.05</td>
+</tr>
+<tr class="odd">
+<td>Condition × background</td>
+<td>2.45</td>
+<td>1</td>
+<td>2.23</td>
+</tr>
+<tr class="even">
+<td>Within cells</td>
+<td>17.60</td>
+<td>16</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>The cut-off for df = 1 and 16 is <code>qf(0.95, 1, 16)</code> = 4.49.</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">aov</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> background, <span class="at">data =</span> x15))    <span class="co"># matches the hand calculation</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>                     Df Sum Sq Mean Sq F value Pr(&gt;F)  
+condition             1   8.45    8.45   7.682 0.0136 *
+background            1   0.05    0.05   0.045 0.8339  
+condition:background  1   2.45    2.45   2.227 0.1550  
+Residuals            16  17.60    1.10                 
+---
+Signif. codes:  
+0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li>This is an <strong>ANOVA table</strong>: each row is one source of differences between students.</li><li>The outcome is <code>help_intent</code> (willingness to seek help if struggling).</li><li><code>Df</code>: <strong>degrees of freedom</strong>. For an effect: number of groups − 1. For <code>Residuals</code>: number of students minus the number of groups.</li><li><code>Sum Sq</code>: <strong>sum of squares</strong>, the amount of variation (differences between students) each row accounts for.</li><li><code>Mean Sq</code>: <strong>mean square</strong> = Sum Sq ÷ Df, the average variation per degree of freedom.</li><li><code>F value</code>: the <strong>F value</strong> = the effect’s Mean Sq ÷ the Residuals’ Mean Sq. Like signal ÷ noise: near 1 = the effect is no bigger than chance differences; bigger = a bigger effect.</li><li><code>Pr(&gt;F)</code>: the <strong>p-value</strong> for each row; below .05 = a real effect. The stars are a quick visual of how small it is.</li><li><code>condition</code> (which program the student's school got): F = 7.68, p = .014 → a real effect.</li><li><code>background</code>: F = 0.04, p = .834 → could be luck.</li><li><code>condition:background</code> (the <strong>interaction</strong>: does the effect of <code>condition</code> depend on <code>background</code>?): F = 2.23, p = .155 → could be luck.</li><li><code>Residuals</code> row: the leftover differences between students that the model can’t explain. It’s the yardstick (noise) the other rows are compared with.</li></ul><p class="ro-so"><strong>In short:</strong> Real effects: <code>condition</code>.</p></div>
+</div>
+<div class="qnote">
+<p><strong>Analogy:</strong> sorting laundry by colour and by fabric. Each sort explains some of the differences in the pile; the interaction asks whether colour matters differently for cotton than for wool.</p>
+</div>
+</div>
+<h2 id="page-12-practice-problems"><span class="secno">16.12</span> Practice problems<a class="hlink" href="#page-12-practice-problems" aria-label="Link to this section">#</a></h2>
+<p><strong>1. Fill in the blanks.</strong> Tap each one to check.</p>
+<details class="check">
+<summary>
+<ol type="a">
+<li>A two-way ANOVA tests two _____ effects and one _____.
+</summary>
+<div>
+main; interaction
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="2" type="a">
+<li>An interaction means _____.
+</summary>
+<div>
+the effect of one factor depends on the level of the other
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="3" type="a">
+<li>On an interaction graph, _____ lines suggest no interaction.
+</summary>
+<div>
+parallel
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="4" type="a">
+<li>With unequal group sizes, use Type _____ sums of squares.
+</summary>
+<div>
+III
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="5" type="a">
+<li>To follow up an interaction, test _____ effects: one factor within each level of the other.
+</summary>
+<div>
+simple
+</div>
+</details></li>
+</ol>
+<p><strong>2. Stigma.</strong> Run a two-way ANOVA on <code>stigma_post</code> with condition and gender (boys and girls only), using Type III sums of squares. Which effects are significant? Draw the interaction plot.</p>
+<details class="check">
+<summary>
+Answer
+</summary>
+<div>
+<p>Condition: <em>F</em>(1, 542) = 49.53, <em>p</em> &lt; .001. Gender: <em>F</em> = 1.86, <em>p</em> = .173. Interaction: <em>F</em> = 0.58, <em>p</em> = .446. Only condition matters; the lines on <code>interaction.plot(d2$condition, d2$gender, d2$stigma_post)</code> are roughly parallel.</p>
+</div>
+</details>
+<p><strong>3. Simple effects.</strong> Using <code>emmeans</code>, compare CRMHL with control separately for first-generation and continuing-generation students on <code>help_intent</code>.</p>
+<details class="check">
+<summary>
+Answer
+</summary>
+<div>
+<p><code>emmeans(lm(help_intent ~ condition * first_gen, data = survey), pairwise ~ condition | first_gen)</code>: the control − CRMHL difference is −0.67 (p &lt; .001) for continuing-gen students and −0.51 (p &lt; .001) for first-gen students. The program helps both groups.</p>
+</div>
+</details>
+<h2 id="summary"><span class="secno">16.13</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
 <ul>
 <li>A <strong>two-way ANOVA</strong> crosses two factors and tests each <strong>main effect</strong> and their <strong>interaction</strong>. It’s a regression with dummy variables and their product.</li>
 <li>Behind the scenes: SS<sub>T</sub> = SS<sub>A</sub> + SS<sub>B</sub> + SS<sub>A×B</sub> + SS<sub>R</sub>; each F = (effect SS ÷ df) ÷ (residual SS ÷ df).</li>
@@ -756,13 +907,13 @@ The other effects’ sums of squares: it’s this effect’s SS divided by (this
 <li>Follow up with <strong>simple effects</strong> (one factor within each level of the other) or corrected <strong>post hoc</strong> comparisons.</li>
 <li>Report F, df, p and <strong>partial η²</strong> for each effect. Our data: a clear program effect for both backgrounds, and no interaction.</li>
 </ul>
-<h2 id="page-11-your-project-a-real-question-start-to-finish"><span class="secno">16.12</span> Your project: a real question, start to finish<a class="hlink" href="#page-11-your-project-a-real-question-start-to-finish" aria-label="Link to this section">#</a></h2>
+<h2 id="page-13-your-project-a-real-question-start-to-finish"><span class="secno">16.14</span> Your project: a real question, start to finish<a class="hlink" href="#page-13-your-project-a-real-question-start-to-finish" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
 <p>Now it’s your turn to see the whole thing done for real. Below, we answer one question about our survey from start to finish, in the same order as the steps at the top of this chapter. Every number comes from the real data, so if you run the code yourself you’ll get the same results. Each step says what we did, what we saw, and what we decided.</p>
 </div>
 <section id="before-the-steps-the-question" class="qstep">
-<h3 id="before-the-steps-the-question"><span class="secno">16.12.1</span> Before the steps: the question<a class="hlink" href="#before-the-steps-the-question" aria-label="Link to this section">#</a></h3>
+<h3 id="before-the-steps-the-question"><span class="secno">16.14.1</span> Before the steps: the question<a class="hlink" href="#before-the-steps-the-question" aria-label="Link to this section">#</a></h3>
 <p><strong>Our question:</strong> Does the program’s effect on willingness to seek help depend on whether a student is first-generation?</p>
 <p><strong>Why two-way ANOVA?</strong> The outcome is a <strong>number</strong>, and we have <strong>two grouping variables</strong> (condition and generation status). We want each one’s effect <strong>and</strong> whether they <strong>interact</strong>, which is exactly the “does it depend on” part of the question. Our <span class="gl" tabindex="0" role="button" data-t="Hypothesis" data-d="A specific, testable claim, like &#x27;the program lowers stigma&#x27;.">hypotheses</span>, one set per effect:</p>
 <ul>
@@ -772,7 +923,7 @@ The other effects’ sums of squares: it’s this effect’s SS divided by (this
 </ul>
 </section>
 <section id="step-1-name-your-variables" class="qstep">
-<h3 id="step-1-name-your-variables"><span class="secno">16.12.2</span> Step 1 · Name your variables<a class="hlink" href="#step-1-name-your-variables" aria-label="Link to this section">#</a></h3>
+<h3 id="step-1-name-your-variables"><span class="secno">16.14.2</span> Step 1 · Name your variables<a class="hlink" href="#step-1-name-your-variables" aria-label="Link to this section">#</a></h3>
 <ul>
 <li><code>help_intent</code>: the outcome (1 to 7).</li>
 <li><code>condition</code>: factor 1 (control or CRMHL).</li>
@@ -780,19 +931,19 @@ The other effects’ sums of squares: it’s this effect’s SS divided by (this
 </ul>
 </section>
 <section id="step-2-look-at-the-data-before-fitting-anything" class="qstep">
-<h3 id="step-2-look-at-the-data-before-fitting-anything"><span class="secno">16.12.3</span> Step 2 · Look at the data before fitting anything<a class="hlink" href="#step-2-look-at-the-data-before-fitting-anything" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>condition, survey<span class="sc">$</span>fg)</span></code></pre></div>
+<h3 id="step-2-look-at-the-data-before-fitting-anything"><span class="secno">16.14.3</span> Step 2 · Look at the data before fitting anything<a class="hlink" href="#step-2-look-at-the-data-before-fitting-anything" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>condition, survey<span class="sc">$</span>fg)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>         
           continuing-gen first-gen
   control            152       148
   CRMHL              120       180</code></pre>
 <div class="readout"><p class="ro-h">How to read this output</p><ul><li>This is a table of <strong>counts</strong>: each number is how many students fall in that row-and-column combination.</li><li>Rows are one variable’s groups, columns are the other’s. Compare counts across a row (or turn them into percentages) to see whether the groups differ.</li></ul></div>
-<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">interaction.plot</span>(survey<span class="sc">$</span>fg, survey<span class="sc">$</span>condition, survey<span class="sc">$</span>help_intent, <span class="at">fun =</span> <span class="cf">function</span>(x) <span class="fu">mean</span>(x, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>                 <span class="at">xlab =</span> <span class="st">&quot;&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Mean willingness&quot;</span>, <span class="at">trace.label =</span> <span class="st">&quot;&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">interaction.plot</span>(survey<span class="sc">$</span>fg, survey<span class="sc">$</span>condition, survey<span class="sc">$</span>help_intent, <span class="at">fun =</span> <span class="cf">function</span>(x) <span class="fu">mean</span>(x, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>                 <span class="at">xlab =</span> <span class="st">&quot;&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Mean willingness&quot;</span>, <span class="at">trace.label =</span> <span class="st">&quot;&quot;</span>)</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch15-p15_a-1.png" /></p>
 <p><strong>What we see:</strong> every combination has 120 to 180 students, plenty for each cell. In the interaction plot, the CRMHL line sits above the control line for both generation groups, and the lines are roughly parallel. That hints at a program effect but no interaction, though the test will decide.</p>
 <p><em>Check: similar spread in every combination?</em></p>
-<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">leveneTest</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg, <span class="at">data =</span> survey)</span></code></pre></div>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">leveneTest</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg, <span class="at">data =</span> survey)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>Levene&#39;s Test for Homogeneity of Variance (center = median)
        Df F value Pr(&gt;F)
 group   3  1.0708  0.361
@@ -802,20 +953,20 @@ group   3  1.0708  0.361
 <p><em>Check: unequal cell sizes?</em> Yes (120 to 180), so the type of sums of squares matters. We’ll use <strong>Type II</strong>, the usual choice when the interaction turns out not to be significant (Page 8).</p>
 </section>
 <section id="step-3-fit-the-model" class="qstep">
-<h3 id="step-3-fit-the-model"><span class="secno">16.12.4</span> Step 3 · Fit the model<a class="hlink" href="#step-3-fit-the-model" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>fit15 <span class="ot">&lt;-</span> <span class="fu">lm</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg, <span class="at">data =</span> survey)</span></code></pre></div>
+<h3 id="step-3-fit-the-model"><span class="secno">16.14.4</span> Step 3 · Fit the model<a class="hlink" href="#step-3-fit-the-model" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>fit15 <span class="ot">&lt;-</span> <span class="fu">lm</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg, <span class="at">data =</span> survey)</span></code></pre></div>
 </section>
 <section id="step-4-check-the-fitted-model" class="qstep">
-<h3 id="step-4-check-the-fitted-model"><span class="secno">16.12.5</span> Step 4 · Check the fitted model<a class="hlink" href="#step-4-check-the-fitted-model" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">4</span>, <span class="fl">2.5</span>, <span class="dv">1</span>))</span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit15, <span class="at">which =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)</span></code></pre></div>
+<h3 id="step-4-check-the-fitted-model"><span class="secno">16.14.5</span> Step 4 · Check the fitted model<a class="hlink" href="#step-4-check-the-fitted-model" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">4</span>, <span class="fl">2.5</span>, <span class="dv">1</span>))</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit15, <span class="at">which =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch15-p15_d-1.png" /></p>
-<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span></code></pre></div>
 <p><strong>Results:</strong> with only four groups, the residuals-vs-fitted plot shows four columns of similar height, and the Q-Q points follow the line closely. <strong>Passes.</strong></p>
 </section>
 <section id="step-5-read-the-results" class="qstep">
-<h3 id="step-5-read-the-results"><span class="secno">16.12.6</span> Step 5 · Read the results<a class="hlink" href="#step-5-read-the-results" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">Anova</span>(fit15, <span class="at">type =</span> <span class="dv">2</span>)</span></code></pre></div>
+<h3 id="step-5-read-the-results"><span class="secno">16.14.6</span> Step 5 · Read the results<a class="hlink" href="#step-5-read-the-results" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">Anova</span>(fit15, <span class="at">type =</span> <span class="dv">2</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>Anova Table (Type II tests)
 
 Response: help_intent
@@ -828,7 +979,7 @@ Residuals    842.10 531
 Signif. codes:  
 0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
 <div class="readout"><p class="ro-h">How to read this output</p><ul><li>This is an <strong>ANOVA table</strong>: each row is one source of differences between students.</li><li>The outcome is <code>help_intent</code> (willingness to seek help if struggling).</li><li><code>Sum Sq</code>: <strong>sum of squares</strong>, the amount of variation (differences between students) each row accounts for.</li><li><code>Df</code>: <strong>degrees of freedom</strong>. For an effect: number of groups − 1. For <code>Residuals</code>: number of students minus the number of groups.</li><li><code>F value</code>: the <strong>F value</strong> = the effect’s Mean Sq ÷ the Residuals’ Mean Sq. Like signal ÷ noise: near 1 = the effect is no bigger than chance differences; bigger = a bigger effect.</li><li><code>Pr(&gt;F)</code>: the <strong>p-value</strong> for each row; below .05 = a real effect. The stars are a quick visual of how small it is.</li><li><code>condition</code> (which program the student's school got): F = 27.93, p &lt; .001 → a real effect.</li><li><code>fg</code> (first-generation status): F = 2.98, p = .085 → could be luck.</li><li><code>condition:fg</code> (the <strong>interaction</strong>: does the effect of <code>condition</code> depend on <code>fg</code>?): F = 0.52, p = .470 → could be luck.</li><li><code>Residuals</code> row: the leftover differences between students that the model can’t explain. It’s the yardstick (noise) the other rows are compared with.</li></ul><p class="ro-so"><strong>In short:</strong> Real effects: <code>condition</code>.</p></div>
-<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>emmeans<span class="sc">::</span><span class="fu">emmeans</span>(fit15, <span class="sc">~</span> condition <span class="sc">*</span> fg)</span></code></pre></div>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>emmeans<span class="sc">::</span><span class="fu">emmeans</span>(fit15, <span class="sc">~</span> condition <span class="sc">*</span> fg)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code> condition fg             emmean    SE  df lower.CL
  control   continuing-gen   4.33 0.110 531     4.12
  CRMHL     continuing-gen   5.00 0.123 531     4.76
@@ -850,8 +1001,8 @@ Confidence level used: 0.95 </code></pre>
 </ul>
 </section>
 <section id="step-6-how-big-and-what-next" class="qstep">
-<h3 id="step-6-how-big-and-what-next"><span class="secno">16.12.7</span> Step 6 · How big, and what next?<a class="hlink" href="#step-6-how-big-and-what-next" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>effectsize<span class="sc">::</span><span class="fu">eta_squared</span>(car<span class="sc">::</span><span class="fu">Anova</span>(fit15, <span class="at">type =</span> <span class="dv">2</span>), <span class="at">partial =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<h3 id="step-6-how-big-and-what-next"><span class="secno">16.14.7</span> Step 6 · How big, and what next?<a class="hlink" href="#step-6-how-big-and-what-next" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>effectsize<span class="sc">::</span><span class="fu">eta_squared</span>(car<span class="sc">::</span><span class="fu">Anova</span>(fit15, <span class="at">type =</span> <span class="dv">2</span>), <span class="at">partial =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code># Effect Size for ANOVA (Type II)
 
 Parameter    | Eta2 (partial) |       95% CI
@@ -865,7 +1016,7 @@ condition:fg |       9.82e-04 | [0.00, 1.00]
 <p>Partial η² = .05 for condition (small to medium), and practically 0 for generation status and the interaction. Since the interaction isn’t significant, there are no simple effects to follow up (Page 9 shows what you’d do if it were).</p>
 </section>
 <section id="step-7-answer-the-question-in-plain-words" class="qstep">
-<h3 id="step-7-answer-the-question-in-plain-words"><span class="secno">16.12.8</span> Step 7 · Answer the question in plain words<a class="hlink" href="#step-7-answer-the-question-in-plain-words" aria-label="Link to this section">#</a></h3>
+<h3 id="step-7-answer-the-question-in-plain-words"><span class="secno">16.14.8</span> Step 7 · Answer the question in plain words<a class="hlink" href="#step-7-answer-the-question-in-plain-words" aria-label="Link to this section">#</a></h3>
 <p><strong>Plain answer:</strong> No. The program helped first-generation and continuing-generation students about equally: CRMHL students were more willing to seek help in both groups.</p>
 <p><strong>Write-up (APA style):</strong></p>
 <blockquote>
@@ -873,7 +1024,7 @@ condition:fg |       9.82e-04 | [0.00, 1.00]
 </blockquote>
 </section>
 <section id="if-a-check-fails-in-your-own-data" class="qstep">
-<h3 id="if-a-check-fails-in-your-own-data"><span class="secno">16.12.9</span> If a check fails in your own data<a class="hlink" href="#if-a-check-fails-in-your-own-data" aria-label="Link to this section">#</a></h3>
+<h3 id="if-a-check-fails-in-your-own-data"><span class="secno">16.14.9</span> If a check fails in your own data<a class="hlink" href="#if-a-check-fails-in-your-own-data" aria-label="Link to this section">#</a></h3>
 <p>Our data passed most checks, but yours might not. Here’s what to do for each one:</p>
 <ul>
 <li><em>Both factors are categories, with separate students in every combination:</em> An empty or tiny cell means you can’t estimate the interaction; combine groups or drop the factor.</li>
@@ -893,7 +1044,7 @@ condition:fg |       9.82e-04 | [0.00, 1.00]
 </div>
 <h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Factorial design</dt><dd>A study with two or more grouping factors, crossing every level of each.</dd></div><div><dt>Cell</dt><dd>One combination of factor levels, such as CRMHL × first-gen.</dd></div><div><dt>Main effect</dt><dd>The effect of one factor, averaging over the other.</dd></div><div><dt>Interaction</dt><dd>When the effect of one factor depends on the level of another; non-parallel lines.</dd></div><div><dt>Partial eta squared</dt><dd>An effect's SS divided by (its SS + within SS).</dd></div><div><dt>Type I / II / III SS</dt><dd>Different ways of splitting variation when cells are unequal in size.</dd></div><div><dt>Simple effect</dt><dd>The effect of one factor at a single level of another.</dd></div><div><dt>Within-subjects factor</dt><dd>A factor where every person is measured at every level (e.g., time).</dd></div><div><dt>Between-subjects factor</dt><dd>A factor where each person is in only one level (e.g., condition).</dd></div><div><dt>Mixed ANOVA</dt><dd>An ANOVA with both within- and between-subjects factors.</dd></div><div><dt>Long format</dt><dd>One row per person per measurement.</dd></div><div><dt>Sphericity</dt><dd>Equal variance of the differences between every pair of time points.</dd></div><div><dt>Greenhouse–Geisser correction</dt><dd>Shrinks the degrees of freedom when sphericity is violated.</dd></div><div><dt>Friedman test</dt><dd>A rank-based alternative to one-way repeated-measures ANOVA.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>In a 2 × 3 design, how many cells are there?</summary><div>Six.</div></details><details class="recall"><summary>How do you spot an interaction in a plot?</summary><div>The lines aren't parallel.</div></details><details class="recall"><summary>Why can main effects mislead when there's an interaction?</summary><div>The 'average' effect can hide that a factor helps one group and not another.</div></details><details class="recall"><summary>Why are repeated-measures designs powerful?</summary><div>Each person acts as their own control, removing person-to-person differences.</div></details><details class="recall"><summary>What does the Greenhouse–Geisser correction fix?</summary><div>Violations of sphericity, by reducing the degrees of freedom.</div></details><details class="recall"><summary>What's the main limitation of repeated-measures ANOVA with missing data?</summary><div>It drops anyone missing any time point; mixed models don't.</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "Which set of weights is a valid contrast for three groups?", "o": ["(1, 1, 1)", "(1, \u22120.5, \u22120.5)", "(1, 0, 0)"], "a": 1, "w": "Contrast weights must sum to zero."}, {"q": "In an unbalanced design, the Type I sum of squares for factor B changes when you enter B first instead of second. Why?", "o": ["Rounding error", "The factors are correlated, so they share explained variance", "R has a bug"], "a": 1, "w": "Unequal cells correlate the factors; Type I gives the shared part to whichever factor enters first."}, {"q": "SPSS and JASP report which type of sums of squares by default?", "o": ["Type I", "Type II", "Type III"], "a": 2, "w": "Type III, which in R requires sum-to-zero contrasts and drop1() or the car package."}, {"q": "There's a clear condition \u00d7 grade interaction. The best follow-up is:", "o": ["Interpret the main effect of condition", "Test the simple effects of condition within each grade", "Drop the interaction term"], "a": 1, "w": "With an interaction, the effect depends on grade, so examine it at each level."}, {"q": "In a repeated-measures ANOVA, what is removed from the error term?", "o": ["The time effect", "Stable differences between people", "The interaction"], "a": 1, "w": "The subjects' sum of squares (stable individual differences) is separated out, so the error is only within-person inconsistency."}, {"q": "Sphericity can't be violated when there are:", "o": ["Two time points", "Three time points", "More than 30 people"], "a": 0, "w": "With two time points there is only one difference, so there is nothing to compare."}, {"q": "Mauchly's test is significant. A common response is to:", "o": ["Abandon the analysis", "Report the Greenhouse\u2013Geisser corrected F test", "Use more decimal places"], "a": 1, "w": "The correction reduces the df so the F test keeps its error rate."}, {"q": "In a pre/post/follow-up study with a control group, the key test of whether the program worked is usually:", "o": ["The main effect of time", "The main effect of condition", "The time \u00d7 condition interaction"], "a": 2, "w": "The interaction asks whether the groups changed differently over time."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Two factors and their interaction", "ask": "Fit condition \u00d7 first_gen on post-program stigma.", "task": "<p><code>A * B<\/code> includes both main effects and their interaction.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nfit <- aov(stigma_post ~ condition ___ first_gen, data = survey)\nsummary(fit)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nfit <- aov(stigma_post ~ condition * first_gen, data = survey)\nsummary(fit)\n", "check": "\nif (!exists(\"fit\") || !(\"condition:first_gen\" %in% trimws(rownames(summary(fit)[[1]])))) \"Use * to include the interaction.\" else TRUE\n", "hint": "The star <code>*<\/code> gives main effects plus interaction.", "win": "Strong condition effect; interaction p \u2248 0.74: the program works about equally for first-gen students."}, {"title": "Cell means", "ask": "Show me the four group averages.", "task": "<p><code>tapply()<\/code> with a list of two factors gives a 2 \u00d7 2 table of means.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\ncells <- tapply(survey$stigma_post, list(survey$condition, survey$___), mean, na.rm = TRUE)\nround(cells, 2)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\ncells <- tapply(survey$stigma_post, list(survey$condition, survey$first_gen), mean, na.rm = TRUE)\nround(cells, 2)\n", "check": "\nif (!exists(\"cells\") || !all(dim(cells) == c(2, 2))) \"The second factor is first_gen.\" else TRUE\n", "hint": "The second factor is <code>first_gen<\/code>.", "win": "The program gap is about the same in both columns."}, {"title": "Draw the interaction plot", "ask": "Are the lines parallel?", "task": "<p><code>interaction.plot(x.factor, trace.factor, response)<\/code>.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nd <- survey[!is.na(survey$stigma_post), ]\ninteraction.plot(d$condition, d$first_gen, d$___, col = c(\"#2f6fe0\", \"#c2185b\"), lwd = 3,\n                 xlab = \"Condition\", ylab = \"Mean post-program stigma\", trace.label = \"First-gen\")\nok <- TRUE\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nd <- survey[!is.na(survey$stigma_post), ]\ninteraction.plot(d$condition, d$first_gen, d$stigma_post, col = c(\"#2f6fe0\", \"#c2185b\"), lwd = 3,\n                 xlab = \"Condition\", ylab = \"Mean post-program stigma\", trace.label = \"First-gen\")\nok <- TRUE\n", "check": "\nif (!exists(\"ok\")) \"Plot stigma_post as the response.\" else TRUE\n", "hint": "The response is <code>stigma_post<\/code>.", "win": "Nearly parallel lines: no meaningful interaction."}, {"title": "Join the follow-up data", "ask": "Attach the six-month scores to the main survey.", "task": "<p><code>merge()<\/code> joins two tables by a shared ID column.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nfu <- read.csv(\"school_followup.csv\")\nboth <- merge(survey, fu, by = \"___\")\nnrow(both)\nround(colMeans(both[, c(\"stigma_pre\", \"stigma_post\", \"stigma_followup\")], na.rm = TRUE), 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nfu <- read.csv(\"school_followup.csv\")\nboth <- merge(survey, fu, by = \"student_id\")\nnrow(both)\nround(colMeans(both[, c(\"stigma_pre\", \"stigma_post\", \"stigma_followup\")], na.rm = TRUE), 3)\n", "check": "\nif (!exists(\"both\") || !(\"stigma_followup\" %in% names(both)) || nrow(both) == 0) \"Join by student_id.\" else TRUE\n", "hint": "Both files share <code>student_id<\/code>.", "win": "Three time points per student, side by side.", "data": ["school_survey.csv", "school_followup.csv"]}, {"title": "Did the program effect last?", "ask": "Compare the conditions at follow-up.", "task": "<p>Welch t-test on the follow-up scores by condition.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nboth <- merge(survey, read.csv(\"school_followup.csv\"), by = \"student_id\")\nres <- t.test(stigma_followup ~ ___, data = both)\nround(c(res$estimate, p = res$p.value), 4)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nboth <- merge(survey, read.csv(\"school_followup.csv\"), by = \"student_id\")\nres <- t.test(stigma_followup ~ condition, data = both)\nround(c(res$estimate, p = res$p.value), 4)\n", "check": "\nif (!exists(\"res\") || !grepl(\"condition\", res$data.name)) \"Group by condition.\" else TRUE\n", "hint": "Compare by <code>condition<\/code>.", "win": "Compare the gap with the post-test gap of 0.42: has it held up?", "data": ["school_survey.csv", "school_followup.csv"]}, {"title": "Reshape to long format", "ask": "Stack the three time points into one column.", "task": "<p><code>reshape()<\/code> in base R turns wide data long. Fill in the direction.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nboth <- merge(survey, read.csv(\"school_followup.csv\"), by = \"student_id\")\nwide <- both[, c(\"student_id\", \"condition\", \"stigma_pre\", \"stigma_post\", \"stigma_followup\")]\nlong <- reshape(wide, direction = \"___\", varying = c(\"stigma_pre\", \"stigma_post\", \"stigma_followup\"),\n                v.names = \"stigma\", timevar = \"time\", times = c(\"pre\", \"post\", \"followup\"), idvar = \"student_id\")\nhead(long[order(long$student_id), ], 6)\naggregate(stigma ~ condition + time, data = long, FUN = mean)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nboth <- merge(survey, read.csv(\"school_followup.csv\"), by = \"student_id\")\nwide <- both[, c(\"student_id\", \"condition\", \"stigma_pre\", \"stigma_post\", \"stigma_followup\")]\nlong <- reshape(wide, direction = \"long\", varying = c(\"stigma_pre\", \"stigma_post\", \"stigma_followup\"),\n                v.names = \"stigma\", timevar = \"time\", times = c(\"pre\", \"post\", \"followup\"), idvar = \"student_id\")\nhead(long[order(long$student_id), ], 6)\naggregate(stigma ~ condition + time, data = long, FUN = mean)\n", "check": "\nif (!exists(\"long\") || nrow(long) != 3 * nrow(wide)) \"direction = \\\"long\\\".\" else TRUE\n", "hint": "You are going from wide to <code>\"long\"<\/code>.", "win": "Three rows per student: the shape that repeated-measures and mixed models expect.", "data": ["school_survey.csv", "school_followup.csv"]}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/14-ancova.html"><span class="chev">‹</span><span><small>previous</small>15. Analysis of covariance (ANCOVA)</span></a><a class="right-next" href="../chapters/16-factorial-anova.html"><span><small>next</small>17. Factorial ANOVA</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-idea-two-factors-at-once">16.1 Idea · Two factors at once</a></li><li><a href="#page-2-idea-what-an-interaction-looks-like">16.2 Idea · What an interaction looks like</a></li><li><a href="#page-3-step-5-reading-interaction-graphs">16.3 Step 5 · Reading interaction graphs</a></li><li><a href="#page-4-idea-two-way-anova-as-regression">16.4 Idea · Two-way ANOVA as regression</a></li><li><a href="#page-5-idea-behind-the-scenes-splitting-the-spread">16.5 Idea · Behind the scenes: splitting the spread</a></li><li><a href="#page-6-steps-13-in-r-data-contrasts-and-fitting">16.6 Steps 1–3 in R: data, contrasts and fitting</a></li><li><a href="#page-7-steps-3-and-5-fitting-and-reading-a-two-way-anova">16.7 Steps 3 and 5 · Fitting and reading a two-way ANOVA</a></li><li><a href="#page-8-step-2-unequal-group-sizes">16.8 Step 2 · Unequal group sizes</a></li><li><a href="#page-9-step-6-simple-effects-and-post-hoc-tests">16.9 Step 6 · Simple effects and post hoc tests</a></li><li><a href="#page-10-steps-67-robust-options-effect-sizes-and-writing-it-up">16.10 Steps 6–7 · Robust options, effect sizes and writing it up</a></li><li><a href="#summary">16.11 Summary</a></li><li><a href="#page-11-your-project-a-real-question-start-to-finish">16.12 Your project: a real question, start to finish</a><ul><li><a href="#before-the-steps-the-question">16.12.1 Before the steps: the question</a></li><li><a href="#step-1-name-your-variables">16.12.2 Step 1 · Name your variables</a></li><li><a href="#step-2-look-at-the-data-before-fitting-anything">16.12.3 Step 2 · Look at the data before fitting anything</a></li><li><a href="#step-3-fit-the-model">16.12.4 Step 3 · Fit the model</a></li><li><a href="#step-4-check-the-fitted-model">16.12.5 Step 4 · Check the fitted model</a></li><li><a href="#step-5-read-the-results">16.12.6 Step 5 · Read the results</a></li><li><a href="#step-6-how-big-and-what-next">16.12.7 Step 6 · How big, and what next?</a></li><li><a href="#step-7-answer-the-question-in-plain-words">16.12.8 Step 7 · Answer the question in plain words</a></li><li><a href="#if-a-check-fails-in-your-own-data">16.12.9 If a check fails in your own data</a></li></ul></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-idea-two-factors-at-once">16.1 Idea · Two factors at once</a></li><li><a href="#page-2-idea-what-an-interaction-looks-like">16.2 Idea · What an interaction looks like</a></li><li><a href="#page-3-step-5-reading-interaction-graphs">16.3 Step 5 · Reading interaction graphs</a></li><li><a href="#page-4-idea-two-way-anova-as-regression">16.4 Idea · Two-way ANOVA as regression</a></li><li><a href="#page-5-idea-behind-the-scenes-splitting-the-spread">16.5 Idea · Behind the scenes: splitting the spread</a></li><li><a href="#page-6-steps-13-in-r-data-contrasts-and-fitting">16.6 Steps 1–3 in R: data, contrasts and fitting</a></li><li><a href="#page-7-steps-3-and-5-fitting-and-reading-a-two-way-anova">16.7 Steps 3 and 5 · Fitting and reading a two-way ANOVA</a></li><li><a href="#page-8-step-2-unequal-group-sizes">16.8 Step 2 · Unequal group sizes</a></li><li><a href="#page-9-step-6-simple-effects-and-post-hoc-tests">16.9 Step 6 · Simple effects and post hoc tests</a></li><li><a href="#page-10-steps-67-robust-options-effect-sizes-and-writing-it-up">16.10 Steps 6–7 · Robust options, effect sizes and writing it up</a></li><li><a href="#page-11-step-3-a-worked-example-by-hand-a-2-2-anova">16.11 Step 3 · A worked example by hand: a 2 × 2 ANOVA</a></li><li><a href="#page-12-practice-problems">16.12 Practice problems</a></li><li><a href="#summary">16.13 Summary</a></li><li><a href="#page-13-your-project-a-real-question-start-to-finish">16.14 Your project: a real question, start to finish</a><ul><li><a href="#before-the-steps-the-question">16.14.1 Before the steps: the question</a></li><li><a href="#step-1-name-your-variables">16.14.2 Step 1 · Name your variables</a></li><li><a href="#step-2-look-at-the-data-before-fitting-anything">16.14.3 Step 2 · Look at the data before fitting anything</a></li><li><a href="#step-3-fit-the-model">16.14.4 Step 3 · Fit the model</a></li><li><a href="#step-4-check-the-fitted-model">16.14.5 Step 4 · Check the fitted model</a></li><li><a href="#step-5-read-the-results">16.14.6 Step 5 · Read the results</a></li><li><a href="#step-6-how-big-and-what-next">16.14.7 Step 6 · How big, and what next?</a></li><li><a href="#step-7-answer-the-question-in-plain-words">16.14.8 Step 7 · Answer the question in plain words</a></li><li><a href="#if-a-check-fails-in-your-own-data">16.14.9 If a check fails in your own data</a></li></ul></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>

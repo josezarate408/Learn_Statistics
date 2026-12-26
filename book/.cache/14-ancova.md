@@ -284,10 +284,6 @@ The adjusted groups differ. Next: as with ANOVA, finding **which** groups differ
 
 <details class="check"><summary>What does an adjusted mean in ANCOVA represent?</summary><div>The group's mean outcome if every group had the same (average) score on the covariate.</div></details>
 
-::: {.qtip}
-**Tip:** Measure your covariate before the program starts. If it's measured afterwards, the program might have changed it.
-:::
-
 ## Page 4: Step 6 · Contrasts and post hoc tests
 
 :::: {.qpage}
@@ -404,6 +400,10 @@ Last page: a robust check, the effect size, and the write-up.
 
 <details class="check"><summary>In ANCOVA, are post hoc tests run on the raw group means or the adjusted means?</summary><div>On the adjusted means.</div></details>
 
+::: {.qtip}
+**Tip:** Measure your covariate before the program starts. If it's measured afterwards, the program might have changed it.
+:::
+
 ## Page 5: Steps 6–7 · Robust ANCOVA, effect sizes and writing it up
 
 ::: {.qwords}
@@ -472,6 +472,93 @@ The program effect stays just as clear with robust standard errors.
 
 <details class="check"><summary>Why is ANCOVA most trustworthy in randomized studies?</summary><div>Randomization makes the groups similar on the covariate, so the covariate only reduces noise rather than having to repair differences between groups.</div></details>
 
+## Page 6: Step 5 · A worked example by hand: adjusted means
+
+
+
+:::: {.qpage}
+::: {.qstep}
+ANCOVA compares groups **as if** they had started at the same level of the covariate. The key numbers are the **adjusted means**. Here's how they're found, using end-of-year stigma (outcome) and start-of-year stigma (covariate):
+
+| | Control | CRMHL |
+|---|---|---|
+| Mean stigma at the start (covariate, X̄) | 2.922 | 2.837 |
+| Mean stigma at the end (outcome, Ȳ) | 2.864 | 2.442 |
+
+The grand mean of the covariate (all 564 students) is 2.879.
+
+**Step 1: the common slope.** Within each group, how much does end-of-year stigma rise for each 1 point of starting stigma? ANCOVA pools the two groups into one **within-groups slope**, b~w~ = **0.528** (the stigma_pre coefficient in `lm(stigma_post ~ condition + stigma_pre)`).
+
+**Step 2: adjust each group's mean** to where it would be if the group had started at the grand mean:
+
+$$\bar{Y}_{adj} = \bar{Y} - b_w(\bar{X}_{group} - \bar{X}_{grand})$$
+
+- Control: 2.864 − 0.528 × (2.922 − 2.879) = **2.841**
+- CRMHL: 2.442 − 0.528 × (2.837 − 2.879) = **2.464**
+
+The control group started a little higher, so its mean is adjusted down, and CRMHL's is adjusted up. The adjusted difference is −0.377, compared with a raw difference of −0.422.
+
+
+
+```{.r}
+fit14 <- lm(stigma_post ~ condition + stigma_pre, data = survey)
+emmeans::emmeans(fit14, ~ condition)       # R's adjusted means
+```
+
+
+
+```{.output}
+ condition emmean     SE  df lower.CL upper.CL
+ control     2.84 0.0344 561     2.77     2.91
+ CRMHL       2.46 0.0343 561     2.40     2.53
+
+Confidence level used: 0.95 
+```
+
+
+:::
+
+::: {.qnote}
+**Analogy:** a golf handicap. Players who start out stronger get their scores adjusted, so you can compare how well each played relative to where they started.
+:::
+::::
+
+## Page 7: Practice problems
+
+
+
+**1. Fill in the blanks.** Tap each one to check.
+
+<details class="check"><summary>a. A covariate is a \_\_\_\_\_ variable that's related to the outcome and measured before the treatment.</summary><div>continuous (numerical)</div></details>
+
+<details class="check"><summary>b. ANCOVA reduces the \_\_\_\_\_ variance, which makes the group comparison more powerful.</summary><div>error (within-groups)</div></details>
+
+<details class="check"><summary>c. The means ANCOVA compares are called \_\_\_\_\_ means.</summary><div>adjusted (estimated marginal)</div></details>
+
+<details class="check"><summary>d. The homogeneity of regression slopes assumption says \_\_\_\_\_.</summary><div>the covariate–outcome slope is the same in every group (no group × covariate interaction)</div></details>
+
+<details class="check"><summary>e. The covariate should be \_\_\_\_\_ of the treatment.</summary><div>independent (unaffected by it), ideally measured before it</div></details>
+
+**2. Knowledge.** Run an ANCOVA on end-of-year knowledge (`mhl_post`) by condition, with starting knowledge (`mhl_pre`) as the covariate. Report F, p and the adjusted means.
+
+<details class="check"><summary>Answer</summary><div>
+
+
+
+`car::Anova(lm(mhl_post ~ condition + mhl_pre, data = survey), type = 3)`: condition *F*(1, 561) = 183.90, *p* < .001. Adjusted means: control 10.12, CRMHL 12.43. CRMHL students know more at the end, even after accounting for what they knew at the start.
+
+</div></details>
+
+**3. Check the slopes.** Test homogeneity of regression slopes for problem 2.
+
+<details class="check"><summary>Answer</summary><div>
+
+
+
+Add the interaction: `anova(lm(mhl_post ~ condition * mhl_pre, data = survey))`. The condition × mhl_pre row gives *F* = 0.10, *p* = .753: no evidence the slopes differ, so the ANCOVA is fine.
+
+</div></details>
+
 ## Summary
 
 - **ANCOVA** adds a continuous **covariate** to ANOVA. It reduces error and compares **adjusted means**: group means as if everyone had the same covariate score.
@@ -480,7 +567,7 @@ The program effect stays just as clear with robust standard errors.
 - Follow up with contrasts or post hoc tests on the adjusted means; use robust standard errors or the bootstrap if assumptions wobble.
 - Report F for the covariate and the group, partial η² and the adjusted means. Our data: adjusting for starting stigma, CRMHL students ended clearly lower.
 
-## Page 6: Your project: a real question, start to finish
+## Page 8: Your project: a real question, start to finish
 
 :::: {.qpage}
 ::: {.qstep}

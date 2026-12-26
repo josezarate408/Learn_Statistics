@@ -258,9 +258,6 @@ Which MANOVA statistic is the most robust when assumptions are shaky?
 Pillai’s trace.
 </div>
 </details>
-<div class="qtip">
-<p><strong>Tip:</strong> Report Pillai’s trace by default. It’s the MANOVA statistic that holds up best when assumptions wobble.</p>
-</div>
 <h2 id="page-4-step-3-manova-in-r"><span class="secno">21.4</span> Step 3 · MANOVA in R<a class="hlink" href="#page-4-step-3-manova-in-r" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
@@ -341,6 +338,9 @@ How do you tell manova() that there are three outcomes?
 Combine them on the left of the formula with <code>cbind(y1, y2, y3)</code>.
 </div>
 </details>
+<div class="qtip">
+<p><strong>Tip:</strong> Report Pillai’s trace by default. It’s the MANOVA statistic that holds up best when assumptions wobble.</p>
+</div>
 <h2 id="page-5-step-4-following-up-with-discriminant-analysis"><span class="secno">21.5</span> Step 4 · Following up with discriminant analysis<a class="hlink" href="#page-5-step-4-following-up-with-discriminant-analysis" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
@@ -382,7 +382,100 @@ A discriminant function has large weights on stigma (+) and knowledge (−). How
 A group with relatively high stigma and low knowledge.
 </div>
 </details>
-<h2 id="summary"><span class="secno">21.6</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
+<h2 id="page-6-step-3-a-worked-example-by-hand-wilkss-lambda"><span class="secno">21.6</span> Step 3 · A worked example by hand: Wilks’s lambda<a class="hlink" href="#page-6-step-3-a-worked-example-by-hand-wilkss-lambda" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>MANOVA compares groups on <strong>several outcomes at once</strong>. With two outcomes, the “sums of squares” become 2 × 2 <strong>matrices</strong> (sums of squares and cross-products, SSCP): the diagonal holds each outcome’s sum of squares, and the off-diagonal holds how the two outcomes vary <strong>together</strong>.</p>
+<div class="qstudy">
+<p><strong>Five control and five CRMHL students</strong>, measured on stigma and knowledge at the end of the year.</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">aggregate</span>(<span class="fu">cbind</span>(stigma_post, mhl_post) <span class="sc">~</span> condition, <span class="at">data =</span> x21, <span class="cf">function</span>(x) <span class="fu">round</span>(<span class="fu">mean</span>(x), <span class="dv">2</span>))   <span class="co"># group means on both outcomes</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>  condition stigma_post mhl_post
+1   control        2.85     10.4
+2     CRMHL        2.45     14.2</code></pre>
+</div>
+<p><strong>Within-groups SSCP (W):</strong> each student’s distances from their group’s means, squared and cross-multiplied, summed:</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4em;vertical-align:-0.95em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">[</span></span><span class="mord"><span class="mtable"><span class="col-align-c"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.45em;"><span style="top:-3.61em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">7.25</span></span></span><span style="top:-2.41em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2.85</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.95em;"><span></span></span></span></span></span><span class="arraycolsep" style="width:0.5em;"></span><span class="arraycolsep" style="width:0.5em;"></span><span class="col-align-c"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.45em;"><span style="top:-3.61em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2.85</span></span></span><span style="top:-2.41em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">20.00</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.95em;"><span></span></span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">]</span></span></span></span></span></span></span></p>
+<p><strong>Between-groups SSCP (B):</strong> each group’s mean distances from the grand means, times 5 students:</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4em;vertical-align:-0.95em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">[</span></span><span class="mord"><span class="mtable"><span class="col-align-c"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.45em;"><span style="top:-3.61em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0.40</span></span></span><span style="top:-2.41em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">−</span><span class="mord">3.80</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.95em;"><span></span></span></span></span></span><span class="arraycolsep" style="width:0.5em;"></span><span class="arraycolsep" style="width:0.5em;"></span><span class="col-align-c"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.45em;"><span style="top:-3.61em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">−</span><span class="mord">3.80</span></span></span><span style="top:-2.41em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">36.10</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.95em;"><span></span></span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">]</span></span></span></span></span></span></span></p>
+<p><strong>Wilks’s lambda (Λ)</strong> compares the “size” (determinant) of the within-groups matrix with that of the total:</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">Λ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.363em;vertical-align:-0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">∣</span><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.05017em;">B</span><span class="mord">∣</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">∣</span><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="mord">∣</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">428.3</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">136.9</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.320</span></span></span></span></span></p>
+<p>Λ is like the share of variation <strong>not</strong> explained by the groups, so smaller is better: Λ = 0.320 means the groups account for about 68% of the combined variation in the two outcomes. (For a 2 × 2 matrix, the determinant is top-left × bottom-right − top-right × bottom-left.)</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">manova</span>(<span class="fu">cbind</span>(stigma_post, mhl_post) <span class="sc">~</span> condition, <span class="at">data =</span> x21), <span class="at">test =</span> <span class="st">&quot;Wilks&quot;</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>          Df   Wilks approx F num Df den Df  Pr(&gt;F)  
+condition  1 0.31961   7.4508      2      7 0.01846 *
+Residuals  8                                         
+---
+Signif. codes:  
+0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li>This is an <strong>ANOVA table</strong>: each row is one source of differences between students.</li><li><code>Df</code>: <strong>degrees of freedom</strong>. For an effect: number of groups − 1. For <code>Residuals</code>: number of students minus the number of groups.</li><li><code>approx F</code>: Pillai’s trace turned into an F value, so R can get a p-value.</li><li><code>num Df</code>: degrees of freedom of the effect (number of levels − 1).</li><li><code>den Df</code>: degrees of freedom of the error term the effect is compared with.</li><li><code>Pr(&gt;F)</code>: the <strong>p-value</strong> for each row; below .05 = a real effect. The stars are a quick visual of how small it is.</li><li><code>condition</code> (which program the student's school got): F = 7.45, p = .018 → a real effect.</li><li><code>Residuals</code> row: the leftover differences between students that the model can’t explain. It’s the yardstick (noise) the other rows are compared with.</li></ul><p class="ro-so"><strong>In short:</strong> Real effects: <code>condition</code>.</p></div>
+<p>R’s Wilks value matches; it also converts Λ to an approximate F test.</p>
+</div>
+<div class="qnote">
+<p><strong>Analogy:</strong> judging two teams on both speed and strength at once. MANOVA looks at the whole picture, including whether fast players also tend to be strong, instead of judging each skill separately.</p>
+</div>
+</div>
+<h2 id="page-7-practice-problems"><span class="secno">21.7</span> Practice problems<a class="hlink" href="#page-7-practice-problems" aria-label="Link to this section">#</a></h2>
+<p><strong>1. Fill in the blanks.</strong> Tap each one to check.</p>
+<details class="check">
+<summary>
+<ol type="a">
+<li>MANOVA compares groups on two or more _____ variables at once.
+</summary>
+<div>
+dependent (outcome)
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="2" type="a">
+<li>Running separate ANOVAs on each outcome inflates the chance of a _____ error and ignores how the outcomes _____.
+</summary>
+<div>
+Type I; correlate
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="3" type="a">
+<li>Wilks’s Λ near 0 means the groups explain _____ of the variation; near 1 means _____.
+</summary>
+<div>
+a lot; very little
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="4" type="a">
+<li>Pillai’s trace is often recommended because it’s the most _____.
+</summary>
+<div>
+robust (to violated assumptions)
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="5" type="a">
+<li>A follow-up that finds the combination of outcomes that best separates the groups is _____.
+</summary>
+<div>
+discriminant analysis
+</div>
+</details></li>
+</ol>
+<p><strong>2. Three outcomes.</strong> Run a MANOVA comparing conditions on <code>stigma_post</code>, <code>mhl_post</code> and <code>help_intent</code>, using Pillai’s trace. Then look at the separate ANOVAs.</p>
+<details class="check">
+<summary>
+Answer
+</summary>
+<div>
+<p><code>summary(manova(cbind(stigma_post, mhl_post, help_intent) ~ condition, data = survey), test = "Pillai")</code>: Pillai = 0.158, approx. <em>F</em>(3, 531) = 33.17, <em>p</em> &lt; .001. <code>summary.aov(m2)</code> then shows each outcome differs by condition: lower stigma, more knowledge and more willingness in CRMHL.</p>
+</div>
+</details>
+<h2 id="summary"><span class="secno">21.8</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
 <ul>
 <li><strong>MANOVA</strong> tests group differences on <strong>several related outcomes</strong> together, controlling false alarms and using how the outcomes co-vary.</li>
 <li>It compares the between-group (<strong>H</strong>) and within-group (<strong>E</strong>) <strong>SSCP matrices</strong> through the eigenvalues of HE<sup>−1</sup>.</li>
@@ -391,13 +484,13 @@ A group with relatively high stigma and low knowledge.
 <li>Follow up with corrected univariate ANOVAs or, better, <strong>discriminant analysis</strong>, which finds the combination of outcomes that separates the groups.</li>
 <li>Our data: the groups differed along one dimension, mainly stigma and knowledge, separating CRMHL from control students.</li>
 </ul>
-<h2 id="page-6-your-project-a-real-question-start-to-finish"><span class="secno">21.7</span> Your project: a real question, start to finish<a class="hlink" href="#page-6-your-project-a-real-question-start-to-finish" aria-label="Link to this section">#</a></h2>
+<h2 id="page-8-your-project-a-real-question-start-to-finish"><span class="secno">21.9</span> Your project: a real question, start to finish<a class="hlink" href="#page-8-your-project-a-real-question-start-to-finish" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
 <p>Now it’s your turn to see the whole thing done for real. Below, we answer one question about our survey from start to finish, in the same order as the steps at the top of this chapter. Every number comes from the real data, so if you run the code yourself you’ll get the same results. Each step says what we did, what we saw, and what we decided.</p>
 </div>
 <section id="before-the-steps-the-question" class="qstep">
-<h3 id="before-the-steps-the-question"><span class="secno">21.7.1</span> Before the steps: the question<a class="hlink" href="#before-the-steps-the-question" aria-label="Link to this section">#</a></h3>
+<h3 id="before-the-steps-the-question"><span class="secno">21.9.1</span> Before the steps: the question<a class="hlink" href="#before-the-steps-the-question" aria-label="Link to this section">#</a></h3>
 <p><strong>Our question:</strong> Do CRMHL and control students differ on stigma, knowledge and willingness to seek help <strong>considered together</strong>?</p>
 <p><strong>Why MANOVA?</strong> We have <strong>several related numeric outcomes</strong> and <strong>groups</strong> to compare. Testing all three together controls false alarms and can spot a difference in the <em>combination</em> of outcomes. Our hypotheses:</p>
 <ul>
@@ -407,22 +500,22 @@ A group with relatively high stigma and low knowledge.
 </ul>
 </section>
 <section id="step-1-name-your-variables" class="qstep">
-<h3 id="step-1-name-your-variables"><span class="secno">21.7.2</span> Step 1 · Name your variables<a class="hlink" href="#step-1-name-your-variables" aria-label="Link to this section">#</a></h3>
+<h3 id="step-1-name-your-variables"><span class="secno">21.9.2</span> Step 1 · Name your variables<a class="hlink" href="#step-1-name-your-variables" aria-label="Link to this section">#</a></h3>
 <ul>
 <li><code>stigma_post</code> (1 to 5), <code>mhl_post</code> (0 to 20) and <code>help_intent</code> (1 to 7): the three outcomes.</li>
 <li><code>condition</code>: the groups (control or CRMHL).</li>
 </ul>
 </section>
 <section id="step-2-look-at-the-data-before-testing" class="qstep">
-<h3 id="step-2-look-at-the-data-before-testing"><span class="secno">21.7.3</span> Step 2 · Look at the data before testing<a class="hlink" href="#step-2-look-at-the-data-before-testing" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>md21 <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;condition&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;mhl_post&quot;</span>, <span class="st">&quot;help_intent&quot;</span>)])</span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(md21)</span></code></pre></div>
+<h3 id="step-2-look-at-the-data-before-testing"><span class="secno">21.9.3</span> Step 2 · Look at the data before testing<a class="hlink" href="#step-2-look-at-the-data-before-testing" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>md21 <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;condition&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;mhl_post&quot;</span>, <span class="st">&quot;help_intent&quot;</span>)])</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(md21)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 535</code></pre>
-<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(md21<span class="sc">$</span>condition)</span></code></pre></div>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(md21<span class="sc">$</span>condition)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
 control   CRMHL 
     272     263 </code></pre>
-<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cor</span>(md21[, <span class="sc">-</span><span class="dv">1</span>]), <span class="dv">2</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cor</span>(md21[, <span class="sc">-</span><span class="dv">1</span>]), <span class="dv">2</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>            stigma_post mhl_post help_intent
 stigma_post        1.00    -0.08       -0.44
 mhl_post          -0.08     1.00        0.43
@@ -430,16 +523,16 @@ help_intent       -0.44     0.43        1.00</code></pre>
 <div class="readout"><p class="ro-h">How to read this output</p><ul><li>This is a <strong>correlation matrix</strong>: each number is the correlation (r, from −1 to 1) between the row variable and the column variable.</li><li>The <code>1.00</code>s on the diagonal are each variable with itself; ignore them. The table is a mirror image, so you only need one half.</li><li>Rough guide: .1 small, .3 medium, .5 large. Negative = as one goes up, the other goes down.</li><li>The strongest link here: <code>stigma_post</code> and <code>help_intent</code>, r = -0.44.</li></ul></div>
 <p><strong>What we see:</strong> 535 students (272 control, 263 CRMHL), far more than the 3 outcomes. <strong>Passes.</strong> Willingness relates moderately to both stigma (−.44) and knowledge (.43). Stigma and knowledge are barely related (−.08), but no pair is so high (above .9) that two outcomes are really the same thing. <strong>Passes.</strong></p>
 <p><em>Check: any multivariate outliers?</em> (students unusual on the combination of outcomes)</p>
-<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>d2 <span class="ot">&lt;-</span> <span class="fu">mahalanobis</span>(md21[, <span class="sc">-</span><span class="dv">1</span>], <span class="fu">colMeans</span>(md21[, <span class="sc">-</span><span class="dv">1</span>]), <span class="fu">cov</span>(md21[, <span class="sc">-</span><span class="dv">1</span>]))</span>
-<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(d2 <span class="sc">&gt;</span> <span class="fu">qchisq</span>(<span class="fl">0.999</span>, <span class="at">df =</span> <span class="dv">3</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>d2 <span class="ot">&lt;-</span> <span class="fu">mahalanobis</span>(md21[, <span class="sc">-</span><span class="dv">1</span>], <span class="fu">colMeans</span>(md21[, <span class="sc">-</span><span class="dv">1</span>]), <span class="fu">cov</span>(md21[, <span class="sc">-</span><span class="dv">1</span>]))</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(d2 <span class="sc">&gt;</span> <span class="fu">qchisq</span>(<span class="fl">0.999</span>, <span class="at">df =</span> <span class="dv">3</span>))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0</code></pre>
 <p><strong>Result:</strong> 0 students beyond the strict cutoff. <strong>Passes.</strong></p>
 <p><em>Check: equal covariance matrices (Box’s M)?</em> Box’s M needs the <strong>heplots</strong> package, and it’s very sensitive with big samples. With groups this close in size (272 vs 263), we use <strong>Pillai’s trace</strong>, the most robust test statistic, which protects us either way.</p>
 </section>
 <section id="step-3-run-the-test-and-read-the-results" class="qstep">
-<h3 id="step-3-run-the-test-and-read-the-results"><span class="secno">21.7.4</span> Step 3 · Run the test and read the results<a class="hlink" href="#step-3-run-the-test-and-read-the-results" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>mv21 <span class="ot">&lt;-</span> <span class="fu">manova</span>(<span class="fu">cbind</span>(stigma_post, mhl_post, help_intent) <span class="sc">~</span> condition, <span class="at">data =</span> md21)</span>
-<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(mv21, <span class="at">test =</span> <span class="st">&quot;Pillai&quot;</span>)</span></code></pre></div>
+<h3 id="step-3-run-the-test-and-read-the-results"><span class="secno">21.9.4</span> Step 3 · Run the test and read the results<a class="hlink" href="#step-3-run-the-test-and-read-the-results" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>mv21 <span class="ot">&lt;-</span> <span class="fu">manova</span>(<span class="fu">cbind</span>(stigma_post, mhl_post, help_intent) <span class="sc">~</span> condition, <span class="at">data =</span> md21)</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(mv21, <span class="at">test =</span> <span class="st">&quot;Pillai&quot;</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>           Df  Pillai approx F num Df den Df    Pr(&gt;F)
 condition   1 0.15781   33.165      3    531 &lt; 2.2e-16
 Residuals 533                                         
@@ -453,8 +546,8 @@ Signif. codes:
 <p><strong>What it says:</strong> Pillai’s trace = .16, F(3, 531) = 33.17, p &lt; .001. We <strong>reject H₀</strong>: the groups differ on the combination of outcomes.</p>
 </section>
 <section id="step-4-which-outcomes-and-what-next" class="qstep">
-<h3 id="step-4-which-outcomes-and-what-next"><span class="secno">21.7.5</span> Step 4 · Which outcomes, and what next?<a class="hlink" href="#step-4-which-outcomes-and-what-next" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary.aov</span>(mv21)</span></code></pre></div>
+<h3 id="step-4-which-outcomes-and-what-next"><span class="secno">21.9.5</span> Step 4 · Which outcomes, and what next?<a class="hlink" href="#step-4-which-outcomes-and-what-next" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary.aov</span>(mv21)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code> Response stigma_post :
              Df  Sum Sq Mean Sq F value    Pr(&gt;F)    
 condition     1  21.768 21.7677  46.245 2.807e-11 ***
@@ -479,7 +572,7 @@ Residuals   533 847.67   1.590
 Signif. codes:  
 0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
 <div class="readout"><p class="ro-h">How to read this output</p><ul><li>This output is one ANOVA for each outcome, one after another (the follow-up after a MANOVA). Read each block the same way:</li><li><code>Df</code>: <strong>degrees of freedom</strong>. For an effect: number of groups − 1. For <code>Residuals</code>: number of students minus the number of groups.</li><li><code>Sum Sq</code>: <strong>sum of squares</strong>, the amount of variation (differences between students) each row accounts for.</li><li><code>Mean Sq</code>: <strong>mean square</strong> = Sum Sq ÷ Df, the average variation per degree of freedom.</li><li><code>F value</code>: the <strong>F value</strong> = the effect’s Mean Sq ÷ the Residuals’ Mean Sq. Like signal ÷ noise: near 1 = the effect is no bigger than chance differences; bigger = a bigger effect.</li><li><code>Pr(&gt;F)</code>: the <strong>p-value</strong>; below .05 = the groups really differ on that outcome.</li><li>Outcome <code>stigma_post</code> (stigma after the program (the average of stig1 to stig4)): F = 46.24, p &lt; .001 → the groups really differ.</li><li>Outcome <code>mhl_post</code> (mental health literacy: a knowledge quiz score, after the program): F = 52.69, p &lt; .001 → the groups really differ.</li><li>Outcome <code>help_intent</code> (willingness to seek help if struggling): F = 29.67, p &lt; .001 → the groups really differ.</li></ul><p class="ro-so"><strong>In short:</strong> The groups differ on <code>stigma_post</code>, <code>mhl_post</code>, <code>help_intent</code>.</p></div>
-<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>MASS<span class="sc">::</span><span class="fu">lda</span>(condition <span class="sc">~</span> stigma_post <span class="sc">+</span> mhl_post <span class="sc">+</span> help_intent, <span class="at">data =</span> md21)</span></code></pre></div>
+<div class="sourceCode" id="cb39"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>MASS<span class="sc">::</span><span class="fu">lda</span>(condition <span class="sc">~</span> stigma_post <span class="sc">+</span> mhl_post <span class="sc">+</span> help_intent, <span class="at">data =</span> md21)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>Call:
 lda(condition ~ stigma_post + mhl_post + help_intent, data = md21)
 
@@ -501,7 +594,7 @@ help_intent -0.01870799</code></pre>
 <p>The discriminant analysis shows which combination separates the groups best. Its <span class="gl" tabindex="0" role="button" data-t="Coefficient" data-d="A number in a model that tells how much one predictor changes the prediction (b).">coefficients</span> depend on each scale’s units, so we compare them after multiplying by each outcome’s SD: stigma and knowledge carry almost all the weight, while willingness adds almost nothing once those two are known. In other words, the groups are told apart mainly by stigma and knowledge.</p>
 </section>
 <section id="step-5-answer-the-question-in-plain-words" class="qstep">
-<h3 id="step-5-answer-the-question-in-plain-words"><span class="secno">21.7.6</span> Step 5 · Answer the question in plain words<a class="hlink" href="#step-5-answer-the-question-in-plain-words" aria-label="Link to this section">#</a></h3>
+<h3 id="step-5-answer-the-question-in-plain-words"><span class="secno">21.9.6</span> Step 5 · Answer the question in plain words<a class="hlink" href="#step-5-answer-the-question-in-plain-words" aria-label="Link to this section">#</a></h3>
 <p><strong>Plain answer:</strong> Yes. Taken together, CRMHL students differed from control students: lower stigma, more knowledge and more willingness to seek help, with stigma and knowledge separating the groups most.</p>
 <p><strong>Write-up (APA style):</strong></p>
 <blockquote>
@@ -509,7 +602,7 @@ help_intent -0.01870799</code></pre>
 </blockquote>
 </section>
 <section id="if-a-check-fails-in-your-own-data" class="qstep">
-<h3 id="if-a-check-fails-in-your-own-data"><span class="secno">21.7.7</span> If a check fails in your own data<a class="hlink" href="#if-a-check-fails-in-your-own-data" aria-label="Link to this section">#</a></h3>
+<h3 id="if-a-check-fails-in-your-own-data"><span class="secno">21.9.7</span> If a check fails in your own data<a class="hlink" href="#if-a-check-fails-in-your-own-data" aria-label="Link to this section">#</a></h3>
 <p>Our data passed most checks, but yours might not. Here’s what to do for each one:</p>
 <ul>
 <li><em>Outcomes are related, but not nearly identical:</em> Near zero: run separate ANOVAs. Above about .9: the outcomes measure the same thing, so combine them.</li>
@@ -528,7 +621,7 @@ help_intent -0.01870799</code></pre>
 </div>
 <h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>MANOVA</dt><dd>Multivariate ANOVA: compares groups on several outcomes at once.</dd></div><div><dt>Eigenvalue</dt><dd>How much of the items&#x27; shared variation a factor explains; used to decide how many factors to keep.</dd></div><div><dt>Variate</dt><dd>A weighted combination of several variables, like a recipe that mixes outcomes into one score.</dd></div><div><dt>MANOVA test statistics</dt><dd>Four ways (Pillai&#x27;s trace, Wilks&#x27; lambda, Hotelling&#x27;s trace, Roy&#x27;s root) of summarizing group differences across several outcomes. Pillai&#x27;s is the most robust.</dd></div><div><dt>Discriminant analysis</dt><dd>Finds the combination of outcomes that best separates the groups; a common follow-up to MANOVA.</dd></div><div><dt>Bonferroni correction</dt><dd>A strict fix for many tests: divide .05 by the number of tests (or multiply each p-value by it).</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>What assumption replaces equal variances in MANOVA?</summary><div>Equal covariance matrices across groups (Box's M test).</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "When is MANOVA used?", "o": ["Comparing groups on several related outcomes at once", "Comparing two means only", "Predicting a yes/no outcome"], "a": 0, "w": "MANOVA tests the outcomes together, for example stigma, knowledge and willingness."}, {"q": "Why not just run a separate ANOVA for every outcome?", "o": ["More tests raise the chance of a false alarm, and separate tests miss how outcomes combine", "ANOVA can't handle more than one group", "Separate ANOVAs are always identical to MANOVA"], "a": 0, "w": "MANOVA guards the overall error rate and can spot group differences in a combination of outcomes."}, {"q": "Which MANOVA test statistic is usually recommended because it's the most robust?", "o": ["Pillai's trace", "Roy's largest root", "Cohen's d"], "a": 0, "w": "Pillai's trace holds up best when assumptions are shaky."}, {"q": "What does discriminant analysis add after a significant MANOVA?", "o": ["It shows which combination of outcomes best separates the groups", "It removes outliers", "It turns MANOVA into a t-test"], "a": 0, "w": "The discriminant functions describe the 'direction' in which the groups differ."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/19-nonparametric.html"><span class="chev">‹</span><span><small>previous</small>20. Non-parametric tests</span></a><a class="right-next" href="../chapters/22-factor-analysis.html"><span><small>next</small>22. Exploratory factor analysis and reliability</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-step-1-when-to-use-manova">21.1 Step 1 · When to use MANOVA</a></li><li><a href="#page-2-idea-how-manova-works">21.2 Idea · How MANOVA works</a></li><li><a href="#page-3-step-2-assumptions-and-choosing-a-test-statistic">21.3 Step 2 · Assumptions, and choosing a test statistic</a></li><li><a href="#page-4-step-3-manova-in-r">21.4 Step 3 · MANOVA in R</a></li><li><a href="#page-5-step-4-following-up-with-discriminant-analysis">21.5 Step 4 · Following up with discriminant analysis</a></li><li><a href="#summary">21.6 Summary</a></li><li><a href="#page-6-your-project-a-real-question-start-to-finish">21.7 Your project: a real question, start to finish</a><ul><li><a href="#before-the-steps-the-question">21.7.1 Before the steps: the question</a></li><li><a href="#step-1-name-your-variables">21.7.2 Step 1 · Name your variables</a></li><li><a href="#step-2-look-at-the-data-before-testing">21.7.3 Step 2 · Look at the data before testing</a></li><li><a href="#step-3-run-the-test-and-read-the-results">21.7.4 Step 3 · Run the test and read the results</a></li><li><a href="#step-4-which-outcomes-and-what-next">21.7.5 Step 4 · Which outcomes, and what next?</a></li><li><a href="#step-5-answer-the-question-in-plain-words">21.7.6 Step 5 · Answer the question in plain words</a></li><li><a href="#if-a-check-fails-in-your-own-data">21.7.7 If a check fails in your own data</a></li></ul></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-step-1-when-to-use-manova">21.1 Step 1 · When to use MANOVA</a></li><li><a href="#page-2-idea-how-manova-works">21.2 Idea · How MANOVA works</a></li><li><a href="#page-3-step-2-assumptions-and-choosing-a-test-statistic">21.3 Step 2 · Assumptions, and choosing a test statistic</a></li><li><a href="#page-4-step-3-manova-in-r">21.4 Step 3 · MANOVA in R</a></li><li><a href="#page-5-step-4-following-up-with-discriminant-analysis">21.5 Step 4 · Following up with discriminant analysis</a></li><li><a href="#page-6-step-3-a-worked-example-by-hand-wilkss-lambda">21.6 Step 3 · A worked example by hand: Wilks’s lambda</a></li><li><a href="#page-7-practice-problems">21.7 Practice problems</a></li><li><a href="#summary">21.8 Summary</a></li><li><a href="#page-8-your-project-a-real-question-start-to-finish">21.9 Your project: a real question, start to finish</a><ul><li><a href="#before-the-steps-the-question">21.9.1 Before the steps: the question</a></li><li><a href="#step-1-name-your-variables">21.9.2 Step 1 · Name your variables</a></li><li><a href="#step-2-look-at-the-data-before-testing">21.9.3 Step 2 · Look at the data before testing</a></li><li><a href="#step-3-run-the-test-and-read-the-results">21.9.4 Step 3 · Run the test and read the results</a></li><li><a href="#step-4-which-outcomes-and-what-next">21.9.5 Step 4 · Which outcomes, and what next?</a></li><li><a href="#step-5-answer-the-question-in-plain-words">21.9.6 Step 5 · Answer the question in plain words</a></li><li><a href="#if-a-check-fails-in-your-own-data">21.9.7 If a check fails in your own data</a></li></ul></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
