@@ -41,7 +41,6 @@ PATCH = {
 }
 
 
-PATCH.setdefault('20', []).append(("(otherwise use Fisher's exact test, Page 8)", "(otherwise use Fisher's exact test, Page 6)"))
 PATCH.setdefault('23', []).append(("the confusion matrix from Page 8.", "the confusion matrix from Page 12."))
 PATCH.setdefault('05', []).append(("we'd use Spearman (next page).", "we'd use Spearman (Page 8)."))
 

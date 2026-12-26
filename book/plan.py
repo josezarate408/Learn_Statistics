@@ -25,7 +25,7 @@ PLAN = {
  '17': [('new', 'c17-intro')] + [('new', f'c17-{i:02d}') for i in range(1, 8)] + [('new', 'c17-summary')],
  '18': [('new', 'mx-intro'), ('new', 'mx1'), ('new', 'mx2'), ('new', 'mx3'), ('new', 'mx4'), ('new', 'mx-summary')],
  '19': [('new', 'np-intro'), ('new', 'np1'), ('new', 'np2'), ('new', 'np3'), ('new', 'np4'), ('new', 'np5'), ('new', 'np-summary')],
- '20': [('new', '16-intro')] + P('11', 3, 4, 5) + [('new', 'sbs-chi')] + P('11', 6, 7, 8) + S('11', 'Do it in R', 'Reading the output') + [('new', '16-summary')],
+ '20': [('new', 'c20-intro')] + [('new', f'c20-{i:02d}') for i in range(1, 8)] + [('new', 'c20-summary')],
  '21': [('new', 'mv-intro'), ('new', 'mv1'), ('new', 'mv2'), ('new', 'mv3'), ('new', 'mv4'), ('new', 'mv5'), ('new', 'mv-summary')],
  '22': [('new', 'fa-intro'), ('new', 'fa1'), ('new', 'fa2'), ('new', 'fa3'), ('new', 'fa4'), ('new', 'fa5'), ('new', 'fa6'), ('new', 'fa-summary')],
  '23': [('pre', '16')] + P('16', 1, 2, 3, 4, 5, 6) + [('new', 'lg-fit'), ('new', 'lg-z'), ('new', 'lg-models')] + [('new', 'lg-assume'), ('new', 'lg-diag'), ('page', '16', 8), ('new', 'lg-report'), ('new', 'lg-multi')] + S('16', 'Do it in R', 'Reading the output', 'Summary'), '24': ALL('17', 7), '25': ALL('18', 6), '26': ALL('19', 6),
