@@ -1,9 +1,14 @@
 ## Summary
 
-- A straight line is an **intercept** plus a **slope**; regression finds the line with the smallest squared misses (**least squares**).
-- **Goodness of fit:** R² (share explained), the F-test (better than the mean?), adjusted R² and AIC (rewarding simpler models).
-- **Each predictor:** its slope, t-test (b ÷ SE) and confidence interval. Standardized betas compare predictors on one ruler.
-- **Methods:** forced entry or hierarchical entry by theory; compare models with `anova(m1, m2)`. Avoid stepwise for testing ideas.
-- **Accuracy:** standardized residuals (about 5% beyond ±2), Cook's distance (above 1), leverage and DFBeta; Durbin–Watson for independence, VIF for multicollinearity and the four `plot(model)` panels for the residuals. If assumptions fail, bootstrap the slopes.
-- **Generalization:** cross-validate, and have enough people (about 50 + 8k for the model, 104 + k per predictor).
+- **Linear regression** writes the equation Y′ = A + B₁X₁ + B₂X₂ + … that best predicts a criterion (Y) from one or more predictors. One predictor makes a line; two make a plane.
+- The **least-squares criterion** picks A and the B values that make Σ(Y − Y′)², the squared prediction errors (residuals), as small as possible. In R: `lm()`.
+- Each **B** is a predictor's unique effect in its own units, holding the others constant. **β** (standardized) puts all predictors in SD units so they can be compared. Each B gets a **t-test** (B ÷ standard error) and a p-value.
+- Keep predictors that contribute; beware **multicollinearity** (predictors that overlap strongly).
+- The **F-test** checks the equation as a whole. **R²** is the share of Y predicted (adjusted R² corrects for shrinkage), and the **standard error of estimate** is the typical prediction error.
+- A **prediction interval** shows how uncertain a single prediction is: `predict(model, newdata, interval = "prediction")`.
+- Total variance = unpredicted variance + predicted variance, and r² = predicted ÷ total.
+- Always check outliers and assumptions with `plot(model)`.
 - **Categories** enter as **dummy variables** (one per group except the reference).
+- **Building models:** enter predictors by theory and compare models with `anova(m1, m2)`; avoid stepwise selection for testing ideas.
+- **Accuracy checks:** standardized residuals (about 5% beyond ±2), Cook's distance (above 1), leverage and DFBeta; Durbin–Watson for independence, VIF for multicollinearity.
+- **Generalizing:** cross-validate, and have enough students (about 50 + 8k for the whole model, 104 + k for each predictor, where k is the number of predictors).

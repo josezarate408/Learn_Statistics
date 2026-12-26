@@ -1,28 +1,23 @@
-Correlation says stigma and willingness move together. **Regression** goes further: it draws the best straight line through the data, says **how much** willingness changes for each point of stigma, **predicts** new students, and handles several predictors at once.
+```{r c6setup, include=FALSE}
+rd <- na.omit(survey[, c("student_id", "help_intent", "stigma_post", "mhl_post", "mhl_pre", "family_support")])
+g1 <- lm(help_intent ~ stigma_post, data = rd)
+g2 <- lm(help_intent ~ stigma_post + mhl_post, data = rd)
+g3 <- lm(help_intent ~ stigma_post + mhl_post + mhl_pre, data = rd)
+g4 <- lm(help_intent ~ stigma_post + mhl_post + mhl_pre + family_support, data = rd)
+b1 <- coef(g1); b2 <- coef(g2); b3 <- coef(g3)
+pm1 <- unname(b1[1] + b1[2] * 4)
+pm2 <- unname(b2[1] + b2[2] * 4 + b2[3] * 16)
+pm3 <- unname(b3[1] + b3[2] * 4 + b3[3] * 16 + b3[4] * 15)
+R2 <- function(m) summary(m)$r.squared
+```
+In Chapter 5, stigma and willingness to seek help were correlated (r = `r f(cor(rd$stigma_post, rd$help_intent))`). A school counselor wants to go one step further: **for a new student, can we predict how willing they'll be to seek help, from things we can measure?** If so, the school could reach out early to students who are likely to struggle in silence.
+
+That's what **linear regression** does. It finds the straight-line equation that best predicts one variable (the **criterion**, Y) from one or more others (the **predictors**, X). With one predictor it's **bivariate** (simple) regression; with two or more it's **multiple** regression. Everything here is done in R with our survey.
 
 ::: {.qnote}
-**The whole chapter in one breath:** regression fits the line that makes the squared misses as small as possible. Check **how well** it fits (R², the F-test), **what each predictor adds** (its slope, t-test and confidence interval), whether it's **accurate** (outliers, influential cases, assumptions) and whether it will **generalize** to new people.
+**The whole chapter in one breath:** regression writes an equation, Y′ = A + B₁X₁ + B₂X₂ + …, chosen so the squared prediction errors are as small as possible (**least squares**). Each B says how much the prediction changes per unit of its predictor, holding the others constant. **R²** says how much of Y the equation predicts, and the **standard error of estimate** says how far off a typical prediction is.
 :::
 
-::: {.qprev}
-Chapter 5 measured how strongly two variables go together. Chapter 6 turns that into a prediction line, with as many predictors as you need.
+::: {.qtip}
+**Remember:** You'll meet **p-values** in this chapter, before we've properly explained them. For now, read a p-value as *how easily luck alone could produce a result like this*. Small (below .05) means luck is a poor explanation. Chapter 9 shows exactly where the number comes from.
 :::
-
-::: {.qkey}
-| Word or symbol | In plain words |
-|---|---|
-| outcome (*Y*) | the variable you're predicting (willingness). |
-| predictor (*X*) | a variable you predict from (stigma, family support, condition). |
-| intercept (*b*~0~) | the predicted outcome when every predictor is 0. |
-| slope (*b*~1~) | how much the predicted outcome changes for each 1-point rise in a predictor. |
-| residual | a person's actual score minus their predicted score: the miss. |
-| R² | the share of the outcome's spread the model explains. |
-| adjusted R² | R² with a penalty for each extra predictor. |
-| standardized beta (β) | a slope in standard-deviation units, for comparing predictors. |
-| dummy variable | a 0/1 column that lets a category enter a regression. |
-:::
-
-::: {.qproblem}
-**What predicts willingness to seek help?** By the end of the chapter we'll have a tested model with stigma, family support and the program, checked and reported.
-:::
-
