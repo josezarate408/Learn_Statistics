@@ -159,6 +159,13 @@ Adjusting fixes confounding. Next: draw the causes first to know what to adjust 
 
 ## Page 3: Draw the causes first
 
+::: {.qwords}
+**New words on this page**
+
+- **Mediator:** A variable on the path between cause and outcome (X causes M, M causes Y).
+- **Collider:** A variable caused by both things you're studying; controlling for it creates a fake link.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
 Before you choose what to adjust for, draw arrows for what causes what. Three shapes matter:

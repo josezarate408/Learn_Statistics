@@ -1,11 +1,11 @@
 
 
-Everything so far has described the students we actually measured. From here on, the question changes: **what can our sample tell us about students we didn't measure?** That's **statistical inference**, and it rests on one idea: the **sampling distribution**, which tells us how much a statistic like the mean bounces around from sample to sample just by chance.
+Everything so far has described the students we actually measured. From here on, the question changes: **what can our sample tell us about students we didn't measure?** That's called **statistical inference**. It rests on one idea, the **sampling distribution**. A sampling distribution shows how much a number like the average would bounce around if we drew sample after sample, just by chance.
 
 This is the chapter that makes the rest of the book work. If it clicks, you understand the logic behind every t-test, ANOVA and regression that follows. Take it slowly; it's normal to read it twice.
 
 ::: {.qnote}
-**The whole chapter in one breath:** a **sampling distribution** shows the values a statistic takes across many random samples. The **Central Limit Theorem** says the sampling distribution of the mean is roughly normal, centered on the population mean, with SD = σ/√n (the **standard error**). **Hypothesis testing** asks whether our sample is unlikely if the null hypothesis were true; **confidence intervals** give a range of plausible population values. Both can be wrong (**Type I** and **Type II errors**), and **power** is the chance of catching a real effect.
+**The whole chapter in one breath:** a **sampling distribution** shows the values a statistic takes across many random samples. The **Central Limit Theorem** says the sampling distribution of the mean is roughly normal, centered on the population mean, with SD = σ/√n (the **standard error**). **Hypothesis testing** asks: would a sample like ours be unusual if nothing were going on? **Confidence intervals** give a range of believable values for the whole population. Both can be wrong (**Type I** and **Type II errors**), and **power** is the chance of catching a real effect.
 :::
 
 ::: {.qstudy}
@@ -42,7 +42,7 @@ A school district wanted to know whether a **culturally relevant mental health l
 
 :::: {.qpage}
 ::: {.qstep}
-Imagine a tiny "population" of just three students from school S01, and their willingness-to-seek-help scores: `ID020` = 3, `ID001` = 4 and `ID002` = 5. Its mean is μ ("mu") = 4.00, and its standard deviation is σ ("sigma") ≈ .816:
+Imagine a tiny "population" of just three students from school S01, and their willingness-to-seek-help scores: `ID020` = 3, `ID001` = 4 and `ID002` = 5. For a **population**, statisticians write the mean as μ ("mu") and the standard deviation as σ ("sigma"). Here μ = 4.00 and σ ≈ .816. (In the formulas, Σ, "sigma," means "add them all up.")
 
 $$\mu = \frac{\sum X}{N} = \frac{12}{3} = 4.00 \qquad \sigma = \sqrt{\frac{\sum (X - \mu)^2}{N}} = \sqrt{\frac{2}{3}} \approx .816$$
 
@@ -51,10 +51,10 @@ Now draw a random sample of **3** scores **with replacement** (a student can be 
 
 
 ```{.r}
-tiny <- c(3, 4, 5)
+tiny <- c(3, 4, 5)   # the three scores
 samples <- expand.grid(d1 = tiny, d2 = tiny, d3 = tiny)    # all 27 samples
-samples$mean <- rowMeans(samples)
-head(samples)
+samples$mean <- rowMeans(samples)   # the mean of each sample
+head(samples)   # show the first 6 samples
 ```
 
 
@@ -129,9 +129,9 @@ The catch: real populations are huge, and we never know all their values, so we 
 ::: {.qstep}
 For real populations, mathematicians worked out what the sampling distribution of the mean looks like, from just the population's mean and SD. It's the **Central Limit Theorem (CLT)**:
 
-1. If the population is normal, the sampling distribution of the mean is normal. If the population **isn't** normal, the sampling distribution still **tends toward normal**, more so as the sample size grows.
-2. Its mean equals the population mean: **μ~X̄~ = μ**.
-3. Its standard deviation, called the **standard error of the mean**, is **σ~X̄~ = σ / √n**.
+1. **Shape:** the sample means form a normal (bell) curve if the population is normal. Even if the population **isn't** normal, the sample means still **head toward a bell shape**, more and more as samples get bigger.
+2. **Center:** the average of all the sample means equals the population mean. (In symbols: μ~X̄~ = μ, where X̄, "X-bar," stands for a sample mean.)
+3. **Spread:** the standard deviation of the sample means is called the **standard error of the mean**. It equals the population SD divided by the square root of the sample size. (In symbols: σ~X̄~ = σ / √n.)
 :::
 
 ::: {.qformula}
@@ -162,8 +162,8 @@ Check it on the tiny population: .816 ÷ √3 = **.471**, exactly the SD of the 
 
 
 ```{.r}
-cv <- survey$counselor_visits
-c(population_mean = mean(cv), population_sd = sd(cv))
+cv <- survey$counselor_visits   # the whole "population" of 600
+c(population_mean = mean(cv), population_sd = sd(cv))   # the true mean and SD
 ```
 
 
@@ -176,8 +176,8 @@ population_mean   population_sd
 
 
 ```{.r}
-means50 <- replicate(5000, mean(sample(cv, 50)))
-c(mean_of_means = mean(means50), sd_of_means = sd(means50), theory = sd(cv) / sqrt(50))
+means50 <- replicate(5000, mean(sample(cv, 50)))   # 5,000 times: pick 50 students at random, take their mean
+c(mean_of_means = mean(means50), sd_of_means = sd(means50), theory = sd(cv) / sqrt(50))   # compare with the CLT's prediction
 ```
 
 
@@ -206,7 +206,7 @@ The sample means center on the population mean, and their SD matches σ/√n, ju
 ::: {.qstudy}
 **The counselor's question**
 
-Last year's district health survey found that middle-school students slept **8.2 hours** a night on average (a made-up figure for this example). This year, after a phone-in-bed policy changed, the counselor wonders whether students are sleeping a different amount. She draws a **random sample of 100 students** from our survey and finds:
+Last year's district health survey found that middle-school students slept **8.2 hours** a night on average (a made-up figure for this example). This year, the district started a "no phones at bedtime" campaign, and the counselor wonders whether students are now sleeping a different amount. She draws a **random sample of 100 students** from our survey and finds:
 
 X̄ = 7.90 hours, s = 1.19 hours.
 :::
@@ -246,6 +246,7 @@ To decide what's "likely," we need the sampling distribution of the mean **if H�
 **New words on this page**
 
 - **Test statistic:** The single number a test produces (t, F or χ²): signal divided by noise.
+- **Area of rejection:** The extreme tail(s) of a sampling distribution. If a result lands there, we reject the null hypothesis.
 :::
 
 :::: {.qpage}
@@ -277,9 +278,9 @@ $$z_{\bar{X}} = \frac{\bar{X} - \mu_{H_0}}{\sigma_{\bar{X}}} = \frac{7.90 - 8.20
 
 ```{.r}
 set.seed(5); sl100 <- sample(survey$sleep_hrs, 100)   # the counselor's random sample
-se <- sd(sl100) / sqrt(100)
-z <- (mean(sl100) - 8.2) / se
-z
+se <- sd(sl100) / sqrt(100)   # standard error = SD ÷ √n
+z <- (mean(sl100) - 8.2) / se   # how many standard errors from 8.2?
+z   # print it
 ```
 
 
@@ -302,13 +303,17 @@ z
 
 
 
-z = −2.50 is beyond −1.96, and the p-value (0.013) is below .05. Used this way, z is a **test statistic**: it has no descriptive job, only a decision job.
+In the formula, μ~H₀~ is the population mean that H₀ claims (8.2), and σ~X̄~ is the standard error. z = −2.50 is beyond −1.96, and the p-value (0.013) is below .05. When a number like z is used to make this kind of decision, it's called a **test statistic**.
 
 **Decision:** reject H₀. Students seem to sleep less this year than last year's 8.2 hours.
 :::
 
 ::: {.qstep}
 **"Significant" doesn't mean "important."** We say the sample mean differs **significantly** from 8.2. In statistics that only means "unlikely to be chance": H₀ was rejected. Whether 0.30 hours (about 18 minutes) less sleep matters in practice is a separate question, for the counselor and the students, not for the p-value.
+:::
+
+::: {.qnote}
+**Analogy:** α is like the bar a high jumper has to clear before we believe they're special. We set it at the most extreme 5% of what chance alone would produce.
 :::
 ::::
 
@@ -348,6 +353,10 @@ A one-tailed test needs a **less extreme** sample mean to reject H₀, so it's m
 ::: {.qwrong}
 **What could go wrong?** Deciding on a one-tailed test **after** seeing which way the data went. That quietly doubles your real α from .05 to .10. Choose one- or two-tailed **before** collecting data; when in doubt, use two tails.
 :::
+
+::: {.qnote}
+**Analogy:** a one-tailed test is like a smoke detector watching only one room. It's more sensitive in that room, but it can't detect a fire anywhere else.
+:::
 ::::
 
 <details class="check"><summary>For a one-tailed test at α = .05, what z-score must you pass?</summary><div>1.645 in the predicted direction (−1.645 for "less than").</div></details>
@@ -358,7 +367,12 @@ A one-tailed test needs a **less extreme** sample mean to reject H₀, so it's m
 ::: {.qstep}
 Rejecting H₀ says the mean probably isn't 8.2. So what **is** it? Our best single guess, the **point estimate**, is the sample mean, 7.90. A **confidence interval** adds a range around it that has a known chance of including the population mean.
 
-**The 90% confidence interval.** Picture two sampling distributions, one sitting below our sample mean and one above, each placed so that exactly 5% of its area lies beyond 7.90 (Figure 9.4). Their centers are the "worst case" population means: if μ were any farther away, our sample would have been among the most unlikely 10% of results.
+**The 90% confidence interval.** Ask: how low or how high could the population mean be, and still make our sample mean of 7.90 a fairly ordinary result? Figure 9.4 answers with two curves:
+
+- The **left curve** shows samples from the lowest believable population mean. Only 5% of its samples come out higher than 7.90.
+- The **right curve** shows samples from the highest believable population mean. Only 5% of its samples come out lower than 7.90.
+
+The centers of those two curves are the ends of the interval. If the population mean were any farther out, our sample would have been a rare, unlucky result.
 
 
 
@@ -394,9 +408,13 @@ Notice that 8.2 is **outside** the 95% interval, which matches our decision to r
 :::
 
 ::: {.qstep}
-**Two points about wording.** The population mean doesn't move; the **interval** changes from sample to sample. So say the interval "includes" (or "brackets") μ, not that μ "falls inside" it. And once the interval is computed, it either contains μ or it doesn't; the 95% describes the **method**: across many samples, 95% of intervals built this way include μ. Opinion polls use the same idea to estimate the percentage of voters who hold some view (Chapter 11 shows how).
+**Two points about wording.** First, the population mean is fixed; it's the **interval** that changes from sample to sample. So we say the interval "includes" the population mean, rather than the mean "falling inside" it. Second, "95%" describes the **method**, not one interval. If we drew many samples and built an interval from each, about 95 out of 100 of those intervals would include the true mean. Any one interval either includes it or doesn't. Opinion polls use the same idea to estimate the percentage of voters who hold some view (Chapter 11 shows how).
 
 Because we used all 600 students as our "population," we can check: the real mean sleep of all 600 is 7.91, inside both intervals.
+:::
+
+::: {.qnote}
+**Analogy:** a confidence interval is like a fishing net. A 95% net is built so that 95 out of 100 casts catch the fish (the true population mean).
 :::
 ::::
 
@@ -419,7 +437,7 @@ Because we used all 600 students as our "population," we can check: the real mea
 ::: {.qstep}
 Any decision about H₀ can be wrong.
 
-**Type I error: rejecting H₀ when it's true.** The counselor's 7.90 was unlikely if μ were 8.2, but not impossible; she might just have drawn one of those rare samples. The chance of a Type I error is the α level itself:
+**Type I error: rejecting H₀ when it's actually true.** The counselor's sample mean of 7.90 would be unlikely if the population mean were really 8.2, but not impossible. She might just have drawn one of those rare, unusual samples. The chance of a Type I error is the α level itself:
 
 $$\alpha = p(\text{rejecting } H_0 \mid H_0 \text{ is true})$$
 
@@ -433,7 +451,12 @@ $$\beta = p(\text{not rejecting } H_0 \mid H_0 \text{ is false})$$
 
 Suppose the counselor's sample mean had been **8.05** instead. Then z = (8.05 − 8.2) ÷ 0.119 = −1.27: not past −1.96, so she wouldn't reject H₀. If the population really had changed, that's a Type II error. How likely is it?
 
-Say the true mean is really 8.05. The real samples come from a "true situation" sampling distribution centered on 8.05, while the test still uses the H₀ cut-offs (7.97 and 8.43). β is the share of the true-situation curve that lands **between** the cut-offs, where H₀ isn't rejected (Figure 9.5):
+Here's how to find out. Suppose the true population mean really is 8.05. Then, step by step:
+
+1. Real samples would vary around 8.05, not around 8.2. That's the blue "true situation" curve in Figure 9.5.
+2. But the counselor's test still uses the cut-offs worked out from 8.2: 7.97 and 8.43.
+3. Any sample mean that lands **between** those cut-offs leads her to keep H₀, which would be a mistake.
+4. So β is the share of the blue curve that falls between the cut-offs (the shaded part).
 
 
 
@@ -460,7 +483,7 @@ About **0.76**: if the true mean were 8.05, the counselor would miss the change 
 :::
 
 ::: {.qstep}
-**How β moves.** Slide the true mean closer to 8.2 and β grows toward 1 − α (.95): tiny differences are almost never detected. Slide it farther away and β shrinks toward 0. And anything that lowers α (fewer Type I errors) raises β (more Type II errors).
+**How β changes.** Imagine sliding the blue curve. The closer the true mean is to 8.2, the more the two curves overlap, and the bigger β gets (up to .95): tiny differences are almost never detected. The farther away it is, the smaller β gets, down toward 0. There's also a trade-off: making α stricter (fewer Type I errors) makes β bigger (more Type II errors).
 :::
 ::::
 
@@ -496,11 +519,22 @@ With 100 students, power is about 0.24; it takes roughly 500 students to reach .
 
 Very large samples bring the opposite problem: they can detect differences so small they don't matter (a few minutes of sleep), which is why "significant" never means "important" on its own.
 :::
+
+::: {.qnote}
+**Analogy:** power is like a flashlight in a dark room. A bigger sample is a brighter beam, and a bigger effect is a bigger object to find.
+:::
 ::::
 
 <details class="check"><summary>Name two things a researcher can do to increase power.</summary><div>Use a larger sample; measure more consistently (smaller σ); use α = .05 rather than .01; use a one-tailed test if the direction was predicted in advance.</div></details>
 
 ## Page 9: Good estimators: bias and precision
+
+::: {.qwords}
+**New words on this page**
+
+- **Bias (in estimation):** An unbiased statistic is right on average across many samples; a biased one is systematically too high or too low.
+- **Expected value:** The average a statistic would have across all possible samples.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -508,14 +542,14 @@ A statistic used to estimate a population value should be **unbiased** and **pre
 
 **Bias.** A statistic is an **unbiased estimator** if its **expected value** (its average across all possible samples) equals the population value. The sample mean is unbiased: in the tiny population, the average of the 27 sample means was exactly μ = 4.00.
 
-The variance is trickier. Back in the tiny population (σ² = .666), compute two versions of the variance for each of the 27 samples: S², dividing by n, and ŝ² ("s-hat squared"), dividing by n − 1:
+The variance is trickier. Remember that the variance is the SD squared; the tiny population's variance is .816² ≈ .666. There are two ways to compute a sample's variance. One divides by n (called S²); the other divides by n − 1 (called ŝ², "s-hat squared"). Let's compute both for all 27 samples and see which one averages out to the true .666:
 
 
 
 ```{.r}
 v_n  <- apply(samples[, 1:3], 1, function(x) sum((x - mean(x))^2) / 3)   # S², divide by n
 v_n1 <- apply(samples[, 1:3], 1, var)                                     # ŝ², divide by n − 1
-c(mean_S2 = mean(v_n), mean_s2hat = mean(v_n1), population = 2 / 3)
+c(mean_S2 = mean(v_n), mean_s2hat = mean(v_n1), population = 2 / 3)   # average of each version vs the true variance
 ```
 
 
@@ -527,7 +561,7 @@ c(mean_S2 = mean(v_n), mean_s2hat = mean(v_n1), population = 2 / 3)
 
 
 
-Dividing by n **underestimates** the population variance on average (0.444 vs .666): it's **biased**. Dividing by n − 1 hits it exactly. That's why R's `var()` and `sd()` divide by n − 1. (Oddly, ŝ itself, the square root, is slightly biased for σ, but much less so than S.)
+Dividing by n comes out **too small** on average (0.444 instead of .666), so it's **biased**. Dividing by n − 1 hits .666 exactly. That's why R's `var()` and `sd()` divide by n − 1.
 :::
 
 ::: {.qstep}
@@ -536,8 +570,8 @@ Dividing by n **underestimates** the population variance on average (0.444 vs .6
 
 
 ```{.r}
-meds <- apply(samples[, 1:3], 1, median)
-c(sd_of_means = sqrt(mean((samples$mean - 4)^2)), sd_of_medians = sqrt(mean((meds - 4)^2)))
+meds <- apply(samples[, 1:3], 1, median)   # the median of each sample (apply(..., 1, ...) works row by row)
+c(sd_of_means = sqrt(mean((samples$mean - 4)^2)), sd_of_medians = sqrt(mean((meds - 4)^2)))   # how much means vs medians bounce around 4
 ```
 
 
@@ -550,6 +584,10 @@ c(sd_of_means = sqrt(mean((samples$mean - 4)^2)), sd_of_medians = sqrt(mean((med
 
 
 Both are unbiased (both average 4.00), but sample medians bounce around more (0.720 vs .471). The mean is the more precise estimator, one reason it's used so much.
+:::
+
+::: {.qnote}
+**Analogy:** bias is like a bathroom scale that always reads 2 pounds too light. Precision is how much the reading jumps around each time you step on it.
 :::
 ::::
 
@@ -977,9 +1015,9 @@ Schober, P., Bossers, S. M., & Schwarte, L. A. (2018). Statistical significance 
 
 - A **sampling distribution** shows the values a statistic takes across all possible random samples of a given size. For a tiny population you can list them all; for real ones, theory takes over.
 - The **Central Limit Theorem:** the sampling distribution of the mean tends toward normal (even for skewed data), is centered on μ, and has a **standard error** of σ/√n.
-- **Hypothesis testing:** state H₀ and H~A~, choose α (.05 or .01), find where the sample statistic falls on the sampling distribution if H₀ were true (a **z-test**: z = (X̄ − μ~H₀~)/σ~X̄~), and reject H₀ if it lands in an **area of rejection**. Two-tailed tests split α between both tails; one-tailed tests put it all in one tail and must be chosen in advance.
-- **Confidence interval:** X̄ ± z × σ~X̄~ (1.645 for 90%, 1.96 for 95%). The percentage describes the method, not one interval.
-- **Type I error** (rejecting a true H₀) has probability α; **Type II error** (missing a false H₀) has probability β. **Power** = 1 − β, and depends on how wrong H₀ is, σ, n, α, and one- vs. two-tailed testing.
+- **Hypothesis testing**, step by step: (1) state the null hypothesis (H₀, "nothing has changed") and the alternative (H~A~); (2) choose α, usually .05; (3) ask where your sample result would fall if H₀ were true, for example with a **z-test**; (4) if it lands in the extreme tails (the **area of rejection**), reject H₀. A two-tailed test watches both tails; a one-tailed test watches one, and must be chosen before seeing the data.
+- **Confidence interval:** sample mean ± z × standard error (z = 1.645 for 90%, 1.96 for 95%). It gives a range of believable values for the population mean. "95%" means 95 out of 100 intervals built this way would include the true mean.
+- A **Type I error** is a false alarm (rejecting H₀ when it's true); its chance is α. A **Type II error** is a miss (keeping H₀ when it's false); its chance is β. **Power** (1 − β) is the chance of catching a real effect. It goes up with bigger effects, less spread in the scores, bigger samples, a less strict α, and a correctly chosen one-tailed test.
 - Good estimators are **unbiased** (the mean; variance with n − 1) and **precise** (the mean beats the median).
 - "Significant" means unlikely to be chance, not important. Always report an **effect size** and a confidence interval, and adjust when running **many tests**.
 

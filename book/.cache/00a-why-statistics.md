@@ -166,6 +166,10 @@ Simpson's paradox shows that numbers need careful reading. Next, the two jobs st
 - **Sample:** The smaller group you actually measured, used to learn about the population.
 - **Descriptive statistics:** Numbers and graphs that summarize the data you have, like an average.
 - **Inference:** Using a sample to make a careful guess about the whole population.
+- **Parameter:** A number that describes a whole population, like the population mean (μ). We usually estimate it from a sample.
+- **μ (mu):** The population mean.
+- **σ (sigma):** The population standard deviation.
+- **X̄ (X-bar):** A sample mean.
 :::
 
 :::: {.qpage}

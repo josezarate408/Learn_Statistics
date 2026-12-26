@@ -53,6 +53,13 @@ Each page title says which step it covers, and the pages in brackets above expla
 
 ## Page 1: Idea · The problem: a third variable in the triangle
 
+::: {.qwords}
+**New words on this page**
+
+- **Zero-order correlation:** An ordinary correlation, with no variables removed (controlled for).
+- **Order of a partial correlation:** How many variables are removed: first-order removes one, second-order removes two.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
 Here are the three variables and their correlations (Figure 7.1):
@@ -69,7 +76,7 @@ End-of-year knowledge and willingness correlate 0.43. But start-of-year knowledg
 ::: {.qstep}
 **The names.** Number the variables: 1 = end-of-year knowledge, 2 = willingness, 3 = start-of-year knowledge.
 
-- **r~12.3~** is the **first-order partial correlation**: the correlation between 1 and 2 with variable 3 removed. "First-order" because one variable is removed.
+- **r~12.3~** (read "r one-two point three") is the **first-order partial correlation**: the correlation between 1 and 2 with variable 3 removed. The numbers before the dot are the two variables being correlated; the number after the dot is the one removed. "First-order" means one variable is removed.
 - Remove two variables (3 and 4) and it's a **second-order partial**, r~12.34~. Removing more than one is called **higher-order partialling**.
 - A plain Pearson correlation, with nothing removed, is a **zero-order** correlation.
 
@@ -82,8 +89,8 @@ Partial correlation needs the same things as Pearson's r: all variables are **nu
 
 
 ```{.r}
-pr <- psych::partial.r(kd, c("mhl_post", "help_intent"), "mhl_pre")
-pr
+pr <- psych::partial.r(kd, c("mhl_post", "help_intent"), "mhl_pre")   # correlate the first two, removing the third
+pr   # print it
 ```
 
 
@@ -99,14 +106,14 @@ help_intent      0.3         1.0
 
 Removing start-of-year knowledge lowers the correlation from 0.43 to **0.30**. A clear drop, but a real link remains: among students who **started** the year with the same knowledge, those who learned more were still more willing to seek help.
 
-Is 0.30 statistically significant? Test it like any correlation, with one fewer degree of freedom for each variable removed (df = n − 3 here):
+Is 0.30 statistically significant? We test it like an ordinary correlation, with one change to the **degrees of freedom** (df). For an ordinary correlation, df is the number of students minus 2. For a partial correlation, subtract one more for each variable removed, so here df = n − 3:
 
 
 
 ```{.r}
-n <- nrow(kd)
+n <- nrow(kd)   # number of students
 t_val <- p123 * sqrt((n - 3) / (1 - p123^2))   # the t-test value for a correlation
-round(c(t = t_val, df = n - 3), 2)
+round(c(t = t_val, df = n - 3), 2)   # show the t-test value and degrees of freedom
 ```
 
 
@@ -158,7 +165,7 @@ How does R "remove" a variable? With the regression residuals from Chapter 6. Si
 ```{.r}
 fit_k <- lm(mhl_post ~ mhl_pre, data = kd)       # step 1
 fit_w <- lm(help_intent ~ mhl_pre, data = kd)    # step 4
-coef(fit_k); coef(fit_w)
+coef(fit_k); coef(fit_w)   # the two regression equations
 ```
 
 
@@ -221,7 +228,7 @@ Now put all five columns in one correlation matrix:
 
 
 ```{.r}
-round(cor(data.frame(start = kd$mhl_pre, know = kd$mhl_post, willing = kd$help_intent, res_k, res_w)), 3)
+round(cor(data.frame(start = kd$mhl_pre, know = kd$mhl_post, willing = kd$help_intent, res_k, res_w)), 3)   # correlations among the 3 originals and the 2 residual columns
 ```
 
 
@@ -269,7 +276,7 @@ $$r_{12.3} = \frac{r_{12} - r_{13}\,r_{23}}{\sqrt{(1 - r_{13}^2)(1 - r_{23}^2)}}
 | $r_{23}$ | correlation of 2 and 3 (willingness, start knowledge) | 0.326 |
 | $r_{12.3}$ | the partial correlation | 0.300 |
 
-**In plain English:** take the original correlation, subtract the part that travels through variable 3 (r~13~ × r~23~), then rescale.
+**In plain English:** start with the original correlation, subtract the part that travels through variable 3 (r~13~ × r~23~), then divide by the bottom of the fraction to put the answer back on the usual −1 to +1 scale.
 
 **Does R calculate this for you?** Yes: `psych::partial.r()`, or the residual method on the last page.
 :::
@@ -282,6 +289,10 @@ By hand: (0.432 − 0.773 × 0.326) ÷ √((1 − 0.773²)(1 − 0.326²)) = 0.1
 
 ::: {.qstep}
 **It works in any direction.** We could ask the reverse question: is **start-of-year** knowledge linked to willingness once **end-of-year** knowledge is removed? r~23.1~ = −0.01. Almost nothing: what students knew at the start only matters for willingness through what they know at the end. Which variable to remove is a **logical** choice, based on your question, not a statistical one.
+:::
+
+::: {.qnote}
+**Analogy:** partialling only changes a correlation when the removed variable is a bridge between the other two. If it's connected to only one side, removing it doesn't cut any path between them.
 :::
 ::::
 
@@ -304,7 +315,7 @@ The steps are the same, except each regression now uses **both** removed variabl
 
 
 ```{.r}
-psych::partial.r(kd, c("mhl_post", "help_intent"), c("mhl_pre", "stigma_post"))
+psych::partial.r(kd, c("mhl_post", "help_intent"), c("mhl_pre", "stigma_post"))   # now remove two variables
 ```
 
 
@@ -322,7 +333,11 @@ help_intent     0.28        1.00
 ::: {.qstep}
 The correlation barely moves: from 0.30 (removing start-of-year knowledge) to 0.28 (removing both). Stigma is strongly linked to willingness (−0.44), but hardly at all to knowledge (−0.08), so it isn't a pathway **between** them.
 
-In principle you can partial out any number of variables, but it's rare to see more than three. Once two or three are removed, the shared information is usually "used up," and removing more changes little, for the same reason that regression equations rarely have more than a few useful predictors.
+You can partial out as many variables as you like, but more than three is rare. After two or three, there's usually nothing left to remove: the variables tend to overlap, so the first few already took out what they share. It's the same reason regression equations rarely have more than a few useful predictors.
+:::
+
+::: {.qnote}
+**Analogy:** removing more and more variables is like wringing out a towel. The first squeeze gets most of the water out; later squeezes get very little.
 :::
 ::::
 
@@ -344,7 +359,7 @@ In principle you can partial out any number of variables, but it's rare to see m
 ::: {.qstep}
 So far we removed the third variable from **both** the predictor and the criterion. Sometimes it makes sense to remove it from **only one**. That's a **part correlation**, also called a **semi-partial correlation**.
 
-**Example.** Does **start-of-year** knowledge have any link with willingness of its own, apart from what it shares with end-of-year knowledge? We should remove end-of-year knowledge from start-of-year knowledge, but **not** from willingness: willingness is the real outcome we care about, and taking knowledge out of it would leave a variable that doesn't exist in the real world.
+**Example.** Does **start-of-year** knowledge have any link with willingness of its own, apart from what it shares with end-of-year knowledge? So we remove end-of-year knowledge from start-of-year knowledge, but **not** from willingness. Why not? Willingness is the real outcome we care about. A version of willingness with knowledge taken out isn't something any real student has.
 
 Number them: 1 = willingness, 2 = start-of-year knowledge, 3 = end-of-year knowledge. The part correlation is written r~1(2.3)~: the correlation of willingness with **residualized** start-of-year knowledge.
 
@@ -384,10 +399,10 @@ Both are essentially **zero** (−0.01 and −0.01). Start-of-year knowledge has
 ::: {.qstep}
 **Two things to notice.**
 
-1. **The part correlation is always smaller than (or equal to) the partial**, in size. In the partial, the removed variable is gone from **both** sides. In the part correlation, the criterion still contains everything related to the removed variable, and that extra variation acts like noise and dilutes the correlation.
-2. **They're close here** because start-of-year knowledge had little of its own to offer in the first place. The more unique association there is, the bigger the gap between part and partial.
+1. **The part correlation is never bigger than the partial** (ignoring the sign). In the partial, the removed variable is cleaned out of **both** variables. In the part correlation, it's cleaned out of only one, so the other still contains extra differences that have nothing to do with the link we're measuring. Those extra differences act like background noise and weaken the correlation.
+2. **They're nearly equal here** because start-of-year knowledge had almost nothing of its own to offer. When a predictor does have a strong link of its own, the gap between part and partial gets bigger.
 
-A useful way to think about it is **shared variance**. If 30% of the variation in X comes from some common factor Z, and 20% of the variation in Y also comes from Z, and X and Y share nothing else, their correlation is √(.30 × .20) = √.06 = .25, entirely due to Z. Partialling Z out of both would leave nothing.
+**Shared variance** is another way to picture this. Imagine Z causes 30% of the differences in X and 20% of the differences in Y, and X and Y have nothing else in common. Then X and Y will still correlate √(.30 × .20) = √.06 = .25, purely because of Z. Partialling Z out of both would bring that correlation down to 0.
 :::
 
 ::: {.qnote}
@@ -399,22 +414,16 @@ A useful way to think about it is **shared variance**. If 30% of the variation i
 
 ## Page 6: Step 5 · An important caution, and writing it up
 
-::: {.qwords}
-**New words on this page**
-
-- **AIC and BIC:** Fit scores that reward good fit but penalize extra complexity; smaller is better.
-:::
-
 :::: {.qpage}
 ::: {.qstep}
-**Partial correlation is more limited than multiple regression.** It's best when you care about **one** predictor and the criterion, and the variables you remove are just nuisances with no real interest of their own. If the removed variables might **also** affect the criterion, partialling them out throws away information about the role they play. Then you should run a multiple regression and see which variables predict best.
+**Partial correlation is more limited than multiple regression.** It works best when you care about **one** predictor and the outcome, and the variables you remove are just getting in the way. But what if the removed variables might **also** matter for the outcome? Partialling them out throws away what they could tell you. Then it's better to run a multiple regression (Chapter 6), which shows how much each variable matters.
 
 For our question, a regression with all three variables tells the fuller story:
 
 
 
 ```{.r}
-summary(lm(help_intent ~ mhl_post + mhl_pre + stigma_post, data = kd))$coefficients
+summary(lm(help_intent ~ mhl_post + mhl_pre + stigma_post, data = kd))$coefficients   # a regression with all three predictors
 ```
 
 
@@ -434,7 +443,7 @@ stigma_post 5.342168e-28
 
 
 
-End-of-year knowledge and stigma both predict willingness; start-of-year knowledge adds nothing once end-of-year knowledge is in. Removing variables one at a time by their p-values ("backward" selection; in R, `step()` does something similar using a fit score called AIC) would drop start-of-year knowledge and keep the other two.
+End-of-year knowledge and stigma both predict willingness; start-of-year knowledge adds nothing once end-of-year knowledge is in. If we dropped the weakest variable first and refit (called **backward selection**), start-of-year knowledge would go and the other two would stay. In R, the `step()` function does something similar automatically.
 :::
 
 ::: {.qstep}
@@ -443,6 +452,10 @@ End-of-year knowledge and stigma both predict willingness; start-of-year knowled
 > End-of-year mental health knowledge was positively correlated with willingness to seek help, *r*(533) = .43, *p* < .001. Because start-of-year knowledge was correlated with both variables, its influence was removed using partial correlation. With start-of-year knowledge controlled, the correlation between end-of-year knowledge and willingness dropped to *r*(532) = .30, *p* < .001.
 
 (APA style drops the leading zero for correlations, since they can't go above 1.)
+:::
+
+::: {.qnote}
+**Analogy:** a partial correlation is a zoom lens on one relationship. Multiple regression is the wide-angle shot that shows what every variable is doing.
 :::
 ::::
 

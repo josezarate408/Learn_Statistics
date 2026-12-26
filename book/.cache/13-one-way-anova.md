@@ -474,7 +474,6 @@ That's the plan. Next: following it with our real data.
 **New words on this page**
 
 - **Tukey's HSD:** A post hoc test that compares every pair of groups while keeping the overall false-alarm rate at 5%.
-- **Eta squared (η²):** An effect size: the share of all the spread that the groups explain.
 :::
 
 :::: {.qpage}

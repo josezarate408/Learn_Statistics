@@ -10,7 +10,7 @@ pm2 <- unname(b2[1] + b2[2] * 4 + b2[3] * 16)
 pm3 <- unname(b3[1] + b3[2] * 4 + b3[3] * 16 + b3[4] * 15)
 R2 <- function(m) summary(m)$r.squared
 ```
-In Chapter 5, stigma and willingness to seek help were correlated (r = `r f(cor(rd$stigma_post, rd$help_intent))`). A school counselor wants to go one step further: **for a new student, can we predict how willing they'll be to seek help, from things we can measure?** If so, the school could reach out early to students who are likely to struggle in silence.
+In Chapter 5, stigma and willingness to seek help were correlated (r = `r f(cor(rd$stigma_post, rd$help_intent))`). A school counselor wants to go one step further. **For a new student, can we predict how willing they'll be to seek help, using things we can measure?** If so, the school could reach out early to students who might otherwise struggle in silence.
 
 That's what **linear regression** does. It finds the straight-line equation that best predicts one variable (the **criterion**, Y) from one or more others (the **predictors**, X). With one predictor it's **bivariate** (simple) regression; with two or more it's **multiple** regression. Everything here is done in R with our survey.
 

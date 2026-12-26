@@ -2,10 +2,10 @@
 
 A counselor at one of our CRMHL schools picks a student at random to check in with. How likely is it that the student has already sought help this year? If she picks two students, how likely is it that **both** have? If she picks four, how many should she expect?
 
-Questions like these are about **probability**: numbers that describe how likely things are. Probability is the engine underneath every p-value and confidence interval in the rest of the book, because those all ask "how likely is this result if only chance were at work?" This chapter gives the "bare bones": the terms, the main rules, and the idea of a probability distribution, all with our students.
+Questions like these are about **probability**: numbers that describe how likely something is. Probability is the engine behind every p-value and confidence interval in the rest of the book, because those all ask, "How likely is this result if only chance were at work?" This chapter covers just the basics: the terms, the main rules, and the idea of a probability distribution, all using our students.
 
 ::: {.qnote}
-**The whole chapter in one breath:** a probability is a number from 0 to 1. For equally likely outcomes, it's (outcomes that produce the event) ÷ (all outcomes). "Or" questions use the **addition theorem**, "and" questions the **multiplication theorem**, and a **probability distribution** lists how likely every possible value is, like the **binomial** for counting yeses.
+**The whole chapter in one breath:** a probability is a number from 0 to 1. When every outcome is equally likely, it's (the number of outcomes you're interested in) ÷ (the number of possible outcomes). Questions with "or" use the **addition theorem**; questions with "and" use the **multiplication theorem**. A **probability distribution** lists how likely each possible value is. The **binomial** is one of these: it counts how many "yes" answers to expect.
 :::
 
 ::: {.qstudy}
@@ -51,7 +51,7 @@ Probabilities run from **0** (it can't happen) to **1** (it must happen).
 :::
 
 ::: {.qstep}
-**Not.** The probability that the student did **not** seek help is written p(¬S); the "¬" means "not." Every student either sought help or didn't, so the two must add up to 1:
+**Not.** The probability that the student did **not** seek help is written p(¬S). The symbol "¬" just means "not." Every student either sought help or didn't, so these two probabilities must add up to 1:
 
 p(S) + p(¬S) = 1, so p(¬S) = 1 − .317 = **.683**
 :::
@@ -102,17 +102,30 @@ Flip a fair coin: 2 equally likely outcomes, 1 of them heads, so p(heads) = 1/2 
 ::: {.qnote}
 **Remember:** whatever the source, all three follow the same rules on the next pages.
 :::
+
+::: {.qnote}
+**Analogy:** three ways to guess whether it will rain tomorrow: theory (like a coin flip), records (how often it rained on days like this before), or your gut (looking at the sky).
+:::
 ::::
 
 <details class="check"><summary>A weather app says there's a 70% chance of rain. Which kind of probability is that?</summary><div>Mostly empirical (how often similar weather patterns led to rain in the past), refined by forecasters' judgment, so partly subjective too.</div></details>
 
 ## Page 3: Outcome spaces and outcome trees
 
+::: {.qwords}
+**New words on this page**
+
+- **Elementary event:** One single outcome of a random experiment, like rolling a 4.
+- **Outcome space:** The full list of everything that could happen in a random experiment.
+- **Outcome tree:** A branching diagram that lists every possible outcome, one branch per choice.
+- **Sampling without replacement:** Not putting anything back, so each person can be drawn only once. Real samples of people work this way.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
 Theoretical probability starts with a **simple random experiment**: a process whose result is due entirely to chance, like flipping a coin or picking a student's name out of a hat. Each possible result is an **outcome**, and the set of all outcomes is the **outcome space**.
 
-Roll one die: the outcome space is {1, 2, 3, 4, 5, 6}. "Rolling a 1" is a single outcome, called an **elementary event**. "Rolling an even number" is made of three outcomes (2, 4, 6), so p(even) = 3/6 = .50.
+Roll one die. The outcome space is {1, 2, 3, 4, 5, 6}: everything that could happen. "Rolling a 1" is a single outcome, called an **elementary event**. "Rolling an even number" includes three outcomes (2, 4 and 6), so p(even) = 3/6 = .50.
 :::
 
 ::: {.qstep}
@@ -123,8 +136,8 @@ The outcome space isn't obvious, so we list every possible pair. On paper this i
 
 
 ```{.r}
-vol <- c("ID001 (6th)", "ID005 (6th)", "ID004 (7th)", "ID008 (7th)", "ID002 (8th)")
-pairs <- expand.grid(first = vol, second = vol)
+vol <- c("ID001 (6th)", "ID005 (6th)", "ID004 (7th)", "ID008 (7th)", "ID002 (8th)")   # the 5 volunteers
+pairs <- expand.grid(first = vol, second = vol)   # every possible (first, second) pair
 nrow(pairs)                                             # all outcomes
 ```
 
@@ -137,7 +150,7 @@ nrow(pairs)                                             # all outcomes
 
 
 ```{.r}
-no7 <- !grepl("7th", pairs$first) & !grepl("7th", pairs$second)
+no7 <- !grepl("7th", pairs$first) & !grepl("7th", pairs$second)   # TRUE when neither name contains "7th" (grepl = "does it contain?"; ! = not)
 sum(no7)                                                # outcomes with no 7th grader
 ```
 
@@ -171,13 +184,13 @@ sum(no7) / nrow(pairs)                                  # the probability
 :::
 
 ::: {.qstep}
-**Without replacement.** Now she draws two different names (no putting back). The first draw still has 5 possibilities, but the second has only 4, so there are 5 × 4 = 20 outcomes, and 3 × 2 = 6 of them have no 7th grader:
+**Without replacement.** Now she draws two different names (no putting back). The first draw still has 5 possibilities, but the second draw has only 4 (the first student is already out). That makes 5 × 4 = 20 outcomes. How many have no 7th grader? There are 3 non-7th graders for the first pick and then 2 left for the second, so 3 × 2 = 6:
 
 
 
 ```{.r}
 pairs2 <- pairs[pairs$first != pairs$second, ]          # can't pick the same student twice
-nrow(pairs2)
+nrow(pairs2)   # how many outcomes now
 ```
 
 
@@ -189,7 +202,7 @@ nrow(pairs2)
 
 
 ```{.r}
-mean(!grepl("7th", pairs2$first) & !grepl("7th", pairs2$second))
+mean(!grepl("7th", pairs2$first) & !grepl("7th", pairs2$second))   # share of pairs with no 7th grader
 ```
 
 
@@ -202,6 +215,10 @@ mean(!grepl("7th", pairs2$first) & !grepl("7th", pairs2$second))
 
 p = 6/20 = **.30**. Sampling **without replacement** is how real samples of people work: you don't survey the same student twice.
 :::
+
+::: {.qnote}
+**Analogy:** an outcome tree is like a map of every route through a maze. Each complete path from start to finish is one possible outcome.
+:::
 ::::
 
 <details class="check"><summary>A bag has 3 green and 2 yellow marbles. Draw one, replace it, draw again. How many outcomes are there?</summary><div>5 × 5 = 25.</div></details>
@@ -212,13 +229,14 @@ p = 6/20 = **.30**. Sampling **without replacement** is how real samples of peop
 **New words on this page**
 
 - **Factorial design:** A design that crosses two or more factors, so every combination of groups is measured.
+- **Factorial (!):** Multiply a number by every whole number below it: 4! = 4 × 3 × 2 × 1 = 24.
 :::
 
 :::: {.qpage}
 ::: {.qstep}
 Outcome trees grow fast. Two shortcuts count outcomes without drawing them:
 
-- **With replacement:** if each of **E** stages (draws) has **O** possible outcomes, there are **O^E^** outcomes. Drawing 3 names with replacement from 5: 5³ = 125. Flipping 5 coins: 2⁵ = 32.
+- **With replacement:** multiply the number of choices for each draw. Drawing 3 names (with replacement) from 5 people: 5 × 5 × 5 = 5³ = 125 outcomes. Flipping 5 coins: 2 × 2 × 2 × 2 × 2 = 2⁵ = 32. (In general: O choices per draw and E draws give O^E^ outcomes.)
 - **Without replacement:** multiply down from O, one step per draw. Drawing 2 from 5: 5 × 4 = 20. Drawing all 5 in order: 5 × 4 × 3 × 2 × 1 = 120, written **5!** ("5 factorial").
 
 In R: `5^3`, `factorial(5)`, and `choose(n, k)` counts the ways to pick k people from n **when order doesn't matter**.
@@ -267,11 +285,21 @@ choose(21, 4) / choose(30, 4)       # the probability
 
 About **.218**: roughly a 1 in 5 chance, simply because this school has more girls than boys.
 :::
+
+::: {.qnote}
+**Analogy:** counting rules are like working out the seats in a theater by multiplying rows by seats per row, instead of counting every seat one by one.
+:::
 ::::
 
 <details class="check"><summary>How many ways can 3 students be picked from 10, if order doesn't matter?</summary><div>choose(10, 3) = 120.</div></details>
 
 ## Page 5: The addition theorem: "A or B"
+
+::: {.qwords}
+**New words on this page**
+
+- **Mutually exclusive:** Two events that can't both happen at once, like being in grade 6 and grade 7.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -284,7 +312,7 @@ $$p(A \text{ or } B) = p(A) + p(B) - p(A \text{ and } B)$$
 
 
 ```{.r}
-table(ph$gender, ph$sought_help)
+table(ph$gender, ph$sought_help)   # count students in each gender × sought-help cell (0 = no, 1 = yes)
 ```
 
 
@@ -327,6 +355,10 @@ mean(ph$gender == "girl" | ph$sought_help == 1)    # R counts "or" directly: the
 ::: {.qstep}
 **Mutually exclusive events.** If two events **can't both happen**, p(A and B) = 0 and the rule simplifies to p(A or B) = p(A) + p(B). A student can't be in grade 6 **and** grade 7, so p(grade 6 or grade 7) = 168/564 + 187/564 = .629.
 :::
+
+::: {.qnote}
+**Analogy:** count the people at a party who like pizza, then the people who like soda. Anyone who likes both got counted twice, so you subtract them once.
+:::
 ::::
 
 <details class="check"><summary>p(A) = .30, p(B) = .50 and p(A and B) = .10. What is p(A or B)?</summary><div>.30 + .50 − .10 = .70.</div></details>
@@ -336,6 +368,12 @@ mean(ph$gender == "girl" | ph$sought_help == 1)    # R counts "or" directly: the
 :::
 
 ## Page 6: The multiplication theorem: "A and B"
+
+::: {.qwords}
+**New words on this page**
+
+- **Conditional probability:** The chance of something given that something else has already happened, written p(B | A).
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -392,11 +430,22 @@ prop.table(table(ph$condition, ph$sought_help), margin = 1)   # p(sought help | 
 
 Add them: .433. The chance both did is .101 and neither is .466, and the three add up to 1.
 :::
+
+::: {.qnote}
+**Analogy:** conditional probability is like drawing cards without putting them back. Once one red card is gone, the deck has changed, so the chance of the next red card changes too.
+:::
 ::::
 
 <details class="check"><summary>Two events are independent, with p(A) = .20 and p(B) = .50. What is p(A and B)?</summary><div>.20 × .50 = .10.</div></details>
 
 ## Page 7: Probability distributions and the binomial theorem
+
+::: {.qwords}
+**New words on this page**
+
+- **Binomial:** The rule for the chance of getting a certain number of yeses in a set number of tries, when each try is yes or no.
+- **Discrete:** Can take only separate values, like counts (0, 1, 2...), with nothing in between.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -434,7 +483,7 @@ By hand, 2 heads: 4! ÷ (2! × 2!) × .5² × .5² = 6 × .25 × .25 = .375. In 
 
 
 ```{.r}
-dbinom(0:4, size = 4, prob = 0.5)
+dbinom(0:4, size = 4, prob = 0.5)   # chance of 0, 1, 2, 3, 4 heads in 4 flips
 ```
 
 
@@ -452,8 +501,8 @@ dbinom(0:4, size = 4, prob = 0.5)
 
 
 ```{.r}
-p_help <- mean(ph$sought_help == 1)
-round(dbinom(0:4, size = 4, prob = p_help), 3)
+p_help <- mean(ph$sought_help == 1)   # share of students who sought help
+round(dbinom(0:4, size = 4, prob = p_help), 3)   # chance of 0 to 4 help-seekers among 4 students
 ```
 
 
@@ -480,6 +529,13 @@ The theory and the real draws match closely.
 
 ## Page 8: Continuous distributions: areas under a curve
 
+::: {.qwords}
+**New words on this page**
+
+- **Continuous:** Can take any value in a range, like hours of sleep (7.25, 7.3, ...).
+- **Real limits:** The edges a whole number covers on a smooth curve: 4 covers 3.5 to 4.5.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
 A **continuous probability distribution** describes a variable that can take any value in a range, like hours of sleep. There, probability is the **area under the curve** between two values (Chapter 3's normal curve did exactly this).
@@ -494,13 +550,13 @@ A continuous curve can also stand in for a discrete distribution when there are 
 :::
 
 ::: {.qstep}
-**What's the chance of 4, 5 or 6 help-seekers?** On a continuous curve, the whole number 4 covers the stretch from 3.5 to 4.5 (its **real limits**), so "4, 5 or 6" means the area from 3.5 to 6.5:
+**What's the chance of 4, 5 or 6 help-seekers?** There's one small trick. A smooth curve has no gaps between whole numbers, so we let the number 4 stand for everything from 3.5 to 4.5. These edges are called the **real limits**. So "4, 5 or 6" means the area under the curve from 3.5 to 6.5:
 
 
 
 ```{.r}
-p_help <- mean(ph$sought_help == 1)
-mu <- 16 * p_help; sg <- sqrt(16 * p_help * (1 - p_help))
+p_help <- mean(ph$sought_help == 1)   # share of students who sought help
+mu <- 16 * p_help; sg <- sqrt(16 * p_help * (1 - p_help))   # the binomial's mean and SD for 16 students
 pnorm(6.5, mu, sg) - pnorm(3.5, mu, sg)      # normal curve area
 ```
 
@@ -525,6 +581,10 @@ sum(dbinom(4:6, 16, p_help))                 # exact binomial answer
 
 
 .579 vs .580: the normal curve is a very good approximation. The rest of the book leans on continuous distributions like the normal, t, chi-square and F, because they tell us **what chance alone would produce**.
+:::
+
+::: {.qnote}
+**Analogy:** a continuous curve is like a ramp, and whole numbers are like stairs. The real limits mark which stretch of the ramp belongs to each step.
 :::
 ::::
 

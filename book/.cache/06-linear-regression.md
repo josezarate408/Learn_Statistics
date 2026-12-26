@@ -1,6 +1,6 @@
 
 
-In Chapter 5, stigma and willingness to seek help were correlated (r = −0.44). A school counselor wants to go one step further: **for a new student, can we predict how willing they'll be to seek help, from things we can measure?** If so, the school could reach out early to students who are likely to struggle in silence.
+In Chapter 5, stigma and willingness to seek help were correlated (r = −0.44). A school counselor wants to go one step further. **For a new student, can we predict how willing they'll be to seek help, using things we can measure?** If so, the school could reach out early to students who might otherwise struggle in silence.
 
 That's what **linear regression** does. It finds the straight-line equation that best predicts one variable (the **criterion**, Y) from one or more others (the **predictors**, X). With one predictor it's **bivariate** (simple) regression; with two or more it's **multiple** regression. Everything here is done in R with our survey.
 
@@ -96,7 +96,7 @@ With **two** predictors, the equation gets a second slope:
 
 $$Y = A + B_1X_1 + B_2X_2$$
 
-B₁ says how much Y changes per unit of X₁, and B₂ per unit of X₂. A is still Y when both are 0. With two predictors you can't draw a line any more; the equation makes a flat, tilted surface, a **plane**, floating above the X₁–X₂ floor (Figure 6.2 shows Y = 10 − 1.00X₁ + 1.75X₂).
+B₁ says how much Y changes per unit of X₁, and B₂ per unit of X₂. A is still Y when both are 0. With two predictors, the picture is no longer a line. It becomes a flat, tilted surface called a **plane**, like a sheet of cardboard held at an angle above the floor. Figure 6.2 shows the plane for Y = 10 − 1.00X₁ + 1.75X₂.
 
 
 
@@ -115,6 +115,13 @@ Add a third predictor (Y = A + B₁X₁ + B₂X₂ + B₃X₃) and you'd need fo
 <details class="check"><summary>In Y = 5 + 2X, what is Y when X = 3?</summary><div>5 + 2 × 3 = 11.</div></details>
 
 ## Page 2: Step 3 · One predictor: the least-squares line
+
+::: {.qwords}
+**New words on this page**
+
+- **Least squares:** The rule regression uses to choose its line: make the sum of the squared prediction errors as small as possible.
+- **Y′ (Y-prime):** A predicted score from a regression equation.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -145,8 +152,8 @@ In R, `lm()` ("linear model") finds that line:
 
 
 ```{.r}
-g1 <- lm(help_intent ~ stigma_post, data = rd)
-coef(g1)
+g1 <- lm(help_intent ~ stigma_post, data = rd)   # lm() = linear model; read ~ as "predicted by"
+coef(g1)   # show the intercept (A) and slope (B)
 ```
 
 
@@ -158,7 +165,11 @@ coef(g1)
 
 
 
-So the equation is **Y′ = 6.86 − 0.79(stigma)**. A student with zero stigma would be predicted at 6.86 (the intercept, A; zero is just off our 1–5 scale), and each extra point of stigma lowers predicted willingness by 0.79 points (the slope, B).
+So the equation is **Y′ = 6.86 − 0.79(stigma)**. Reading it:
+
+- 6.86 is the **intercept** (A): the predicted willingness for a student with a stigma score of 0. Our scale starts at 1, so this is just the starting point of the line, not a real student.
+- −0.79 is the **slope** (B): each extra point of stigma lowers predicted willingness by 0.79 points.
+
 :::
 
 ::: {.qstep}
@@ -173,6 +184,10 @@ In R: `predict(g1, data.frame(stigma_post = 4))`.
 
 ::: {.qnote}
 **Remember:** an equation from a sample only predicts well for new students if the sample's A and B are close to the population's. That needs a large, representative sample.
+:::
+
+::: {.qnote}
+**Analogy:** picture a stiff rod laid across the cloud of dots, with a spring connecting each dot to the rod. The rod settles where the springs pull least overall. That resting place is the least-squares line.
 :::
 ::::
 
@@ -190,13 +205,13 @@ In Chapter 5, mental health **knowledge** also correlated with willingness (r = 
 
 
 
-The plane tilts **down** along stigma and **up** along knowledge. Least squares picks A, B₁ and B₂ to make Σ(Y − Y′)² as small as possible, just as before:
+The plane tilts **down** along stigma and **up** along knowledge. Just as with one predictor, R picks the numbers in the equation (A, B₁ and B₂) that make the squared prediction errors as small as possible:
 
 
 
 ```{.r}
-g2 <- lm(help_intent ~ stigma_post + mhl_post, data = rd)
-coef(g2)
+g2 <- lm(help_intent ~ stigma_post + mhl_post, data = rd)   # two predictors, joined with +
+coef(g2)   # intercept, then one slope per predictor
 ```
 
 
@@ -227,8 +242,8 @@ Her high knowledge partly makes up for her high stigma.
 
 
 ```{.r}
-g3 <- lm(help_intent ~ stigma_post + mhl_post + mhl_pre, data = rd)
-coef(g3)
+g3 <- lm(help_intent ~ stigma_post + mhl_post + mhl_pre, data = rd)   # add a third predictor
+coef(g3)   # the new equation's numbers
 ```
 
 
@@ -366,8 +381,8 @@ Now the full analysis. We enter all four predictors at once (stigma, end-of-year
 
 
 ```{.r}
-g4 <- lm(help_intent ~ stigma_post + mhl_post + mhl_pre + family_support, data = rd)
-summary(g4)
+g4 <- lm(help_intent ~ stigma_post + mhl_post + mhl_pre + family_support, data = rd)   # all four predictors at once
+summary(g4)   # the full report: coefficients, R², F-test
 ```
 
 
@@ -404,14 +419,15 @@ The **Coefficients** block is the heart of it. The rows are the parts of the equ
 :::
 
 ::: {.qstep}
-**`Estimate`: the B values.** These are the **unstandardized partial regression coefficients**, and they give the equation in **raw-score form**:
+**`Estimate`: the B values.** These are the numbers in the prediction equation. Their full technical name is **unstandardized partial regression coefficients** (unpacked just below). Plugging them in gives the equation:
 
 Y′ = 4.72 − 0.73(stigma) + 0.133(knowledge end) + 0.015(knowledge start) + 0.094(family support)
 
-- **Unstandardized** means each B is in its variable's own units (points of stigma, quiz points...).
-- **Partial** means each B is that predictor's **unique** contribution, **holding all the other predictors constant**.
+- **Coefficient** just means a number that multiplies a variable in an equation.
+- **Unstandardized** means each B is in its variable's own units (points of stigma, quiz points...). This is also called the **raw-score form** of the equation.
+- **Partial** means each B is that predictor's **own, unique** contribution, **with all the other predictors held constant**. In other words: among students who are alike on all the other predictors, how much does this one matter?
 
-Because the units differ, you **can't compare B values directly**. Stigma's B (−0.73) is much bigger than knowledge's (0.133), but one point of stigma is a large step (its SD is 0.71), while one quiz point is a small one (SD 3.64).
+Because the units differ, you **can't compare B values directly** to see which predictor matters more. Stigma's B (−0.73) is much bigger than knowledge's (0.133). But that's partly because one point of stigma is a big step (most students fall within about 0.71 points of the average), while one quiz point is a small step (most students fall within about 3.64 points).
 :::
 
 ::: {.qstep}
@@ -425,13 +441,13 @@ $$t = \frac{B}{\text{Std. Error}}$$
 :::
 
 ::: {.qstep}
-**β ("beta"): the standardized coefficients.** To compare predictors fairly, convert every variable to z-scores first. Then all the slopes are in the same units (standard deviations), and the intercept becomes 0. R's `summary()` doesn't print them, but `scale()` gets them:
+**β ("beta"): the standardized coefficients.** To compare predictors fairly, first turn every variable into z-scores (Chapter 3). Now every slope is measured in the same unit, standard deviations, so they can be compared directly. R's `summary()` doesn't print the β values, but `scale()` (which makes z-scores) gets them:
 
 
 
 ```{.r}
-g4z <- lm(scale(help_intent) ~ scale(stigma_post) + scale(mhl_post) + scale(mhl_pre) + scale(family_support), data = rd)
-round(coef(g4z)[-1], 3)
+g4z <- lm(scale(help_intent) ~ scale(stigma_post) + scale(mhl_post) + scale(mhl_pre) + scale(family_support), data = rd)   # scale() turns each variable into z-scores first
+round(coef(g4z)[-1], 3)   # the β values ([-1] skips the intercept, which is 0)
 ```
 
 
@@ -447,7 +463,12 @@ round(coef(g4z)[-1], 3)
 
 $$\beta_i = B_i \left(\frac{s_{X_i}}{s_Y}\right)$$
 
-(each B times its predictor's SD, divided by the criterion's SD). Now the sizes compare directly: for each SD of stigma, willingness changes −0.40 SDs; for each SD of end-of-year knowledge, 0.37 SDs. Stigma and knowledge are about equally strong; start-of-year knowledge and family support add little.
+In words: each B, times its predictor's SD, divided by the outcome's SD. Now the sizes can be compared:
+
+- one SD more stigma → willingness changes by −0.40 SDs;
+- one SD more end-of-year knowledge → willingness changes by 0.37 SDs.
+
+So stigma and knowledge are about equally strong (one lowers willingness, the other raises it), while start-of-year knowledge and family support add little.
 :::
 
 ::: {.qnote}
@@ -463,6 +484,7 @@ $$\beta_i = B_i \left(\frac{s_{X_i}}{s_Y}\right)$$
 **New words on this page**
 
 - **Multicollinearity:** When predictors overlap so much that the model can't tell their effects apart.
+- **VIF:** Variance inflation factor: how much a predictor overlaps with the others (above about 5–10 is a problem).
 :::
 
 :::: {.qpage}
@@ -472,7 +494,7 @@ Look at the p-values in the four-predictor model:
 
 
 ```{.r}
-round(summary(g4)$coefficients[, c("Estimate", "Pr(>|t|)")], 3)
+round(summary(g4)$coefficients[, c("Estimate", "Pr(>|t|)")], 3)   # just the B values and their p-values
 ```
 
 
@@ -495,14 +517,14 @@ family_support    0.094    0.147
 :::
 
 ::: {.qstep}
-That last point needs the phrase "**when all four are in the equation**." Each B is a predictor's **unique** contribution, after the others. Start- and end-of-year knowledge correlate 0.77: they largely measure the same thing, so they have to "split" their shared predictive power, and the earlier one is left with almost nothing unique.
+How can a variable that correlates with willingness not matter? The key phrase is "**when all four are in the equation**." Each B shows only what a predictor adds **beyond** the others. Start- and end-of-year knowledge correlate 0.77, so they largely measure the same thing. Once end-of-year knowledge is in the equation, start-of-year knowledge has almost nothing extra to add.
 
-When two or more predictors are strongly correlated with each other, that's called **multicollinearity**, and it's always undesirable: it makes the B values unstable and their standard errors bigger. In R, `car::vif(g4)` gives each predictor's **variance inflation factor**; values above about 5 signal trouble.
+When two or more predictors are strongly correlated with each other, that's called **multicollinearity**. It's a problem because it makes the B values jumpy and less certain. In R, `car::vif(g4)` gives each predictor a **variance inflation factor (VIF)**, a warning score for overlap. Values above about 5 signal trouble.
 
 
 
 ```{.r}
-round(car::vif(g4), 2)
+round(car::vif(g4), 2)   # VIF: an overlap warning score for each predictor
 ```
 
 
@@ -525,7 +547,7 @@ The general lesson: **look for predictors that are relatively independent of eac
 
 
 ```{.r}
-summary(g2)$coefficients
+summary(g2)$coefficients   # the final two-predictor model
 ```
 
 
@@ -541,6 +563,10 @@ mhl_post     0.1426923 0.01244953  11.46166 2.469947e-27
 
 The B values for stigma and knowledge are almost the same as in the four-predictor model, because the predictors we dropped never shared much with them.
 :::
+
+::: {.qnote}
+**Analogy:** multicollinearity is like two coworkers who did a project together and each claim the credit. You can't tell how much each one did on their own.
+:::
 ::::
 
 <details class="check"><summary>Two predictors correlate .85 with each other. What problem does that cause in a regression?</summary><div>Multicollinearity: they split their shared predictive power, so their B values become unstable and may not be significant.</div></details>
@@ -552,6 +578,7 @@ The B values for stigma and knowledge are almost the same as in the four-predict
 
 - **F:** The number ANOVA produces: spread between groups ÷ spread within groups. Near 1 = no difference.
 - **Adjusted R²:** R² with a penalty for each extra predictor: an estimate of how much the model would explain in the population.
+- **Standard error of estimate:** How far off a regression's predictions typically are, in the outcome's units.
 :::
 
 :::: {.qpage}
@@ -561,7 +588,7 @@ The B values for stigma and knowledge are almost the same as in the four-predict
 
 
 ```{.r}
-anova(lm(help_intent ~ 1, data = rd), g2)
+anova(lm(help_intent ~ 1, data = rd), g2)   # compare "no predictors" (~ 1) with our model
 ```
 
 
@@ -590,7 +617,7 @@ Model 1 has no predictors (it predicts everyone at the mean); Model 2 is our equ
 - **R, the multiple correlation:** the correlation between the actual scores (Y) and the predicted scores (Y′). It runs from 0 to 1. Here R = √R² = **0.59**.
 - **R², the coefficient of multiple determination** (`Multiple R-squared`): the share of the differences in willingness the equation predicts. Here **0.352**: about 35%. For comparison, stigma alone gave 0.192, and adding start-of-year knowledge would add only 0.000.
 - **Adjusted R²:** R² corrected for the fact that the B values are tuned to *this* sample. On a new sample R² would usually **shrink** a little; adjusted R² (0.349) estimates that. Small samples and many predictors mean more shrinkage, so many researchers report adjusted R².
-- **The standard error of estimate** (R's `Residual standard error`, also called RMSE): how far off a typical prediction is. Here **1.04** points on the 1–7 willingness scale.
+- **The standard error of estimate:** how far off a typical prediction is. Here **1.04** points on the 1–7 willingness scale. R labels it `Residual standard error`; some programs call it RMSE.
 
 :::
 
@@ -604,15 +631,26 @@ $$s_{Y \cdot X} = \sqrt{\frac{\sum (Y - Y')^2}{n - k - 1}}$$
 | $k$ | number of predictors | 2 |
 | $s_{Y \cdot X}$ | standard error of estimate: the typical error | 1.04 |
 
-**In plain English:** the standard deviation of the prediction errors. 0 = perfect predictions; with useless predictors it's about the SD of Y itself (1.29 here).
+**In plain English:** the typical size of the prediction errors. 0 would mean every prediction is perfect. If the predictors were useless, it would be about the same as the SD of willingness itself (1.29 here), because the equation would be no better than guessing the average for everyone.
 
 **Does R calculate this for you?** Yes: `sigma(g2)`, or `Residual standard error` in `summary(g2)`.
+:::
+
+::: {.qnote}
+**Analogy:** R² is like the grade the equation earns for predicting. The standard error of estimate is like a forecaster's usual miss: "my forecasts are typically off by about 1 point."
 :::
 ::::
 
 <details class="check"><summary>R² = .35. What does that mean in words?</summary><div>The equation predicts 35% of the differences in the criterion between people; 65% is left unexplained.</div></details>
 
 ## Page 8: Step 5 · A range around one prediction
+
+::: {.qwords}
+**New words on this page**
+
+- **Prediction interval:** A range likely to contain one new person's actual score, around their predicted score.
+- **Point estimate:** A single best guess for a population value, like using the sample mean for the population mean.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -635,7 +673,7 @@ Maya's predicted willingness, from stigma and knowledge, is 4.46. That's a **poi
 
 
 ```{.r}
-predict(g2, data.frame(stigma_post = 4, mhl_post = 16), interval = "prediction", level = 0.90)
+predict(g2, data.frame(stigma_post = 4, mhl_post = 16), interval = "prediction", level = 0.90)   # Maya's prediction, with a 90% range
 ```
 
 
@@ -651,9 +689,13 @@ predict(g2, data.frame(stigma_post = 4, mhl_post = 16), interval = "prediction",
 
 Either way, the range runs from about 2.7 to 6.2 on a 1–7 scale: nearly half the scale. **A prediction for one person can be deceptively precise**, so use it to decide who to check in with, not to label a student.
 :::
+
+::: {.qnote}
+**Analogy:** a prediction for one student is like a weather forecast: "20 degrees, give or take 3." The prediction interval is the "give or take."
+:::
 ::::
 
-<details class="check"><summary>Why is a prediction interval for one student so much wider than the confidence interval for a B value?</summary><div>Because individual students vary a lot around the line; the interval has to cover that person-to-person scatter, not just uncertainty in the equation.</div></details>
+<details class="check"><summary>Why is a prediction interval for one student so much wider than the confidence interval for a B value?</summary><div>Because one student's score can land far from the line. The prediction interval has to cover that student-to-student scatter, while the interval for a B value only covers uncertainty about the line itself.</div></details>
 
 ::: {.qtip}
 **Tip:** After fitting a model, always run `plot(model)`. Four quick pictures can save you from a lot of wrong conclusions.
@@ -688,11 +730,11 @@ $$(Y - \bar{Y}) = (Y - Y') + (Y' - \bar{Y})$$
 
 **Total distance = unpredicted distance + predicted distance.** Take `ID015`: willingness 2, which is 1.80 below the mean. Why so low? Partly because of high stigma: the line predicts 2.29, so 1.51 of the gap is **predicted** by stigma. The rest is **unpredicted**: other reasons the equation doesn't know about.
 
-Square these distances, add them up and divide by n, and a neat thing happens (the cross-product term adds up to zero): the variances add up too.
+Now square each piece, add them up across all 5 students, and divide by 5. The same split works for the variances (the variance is the SD squared):
 
 $$s^2_Y = s^2_{Y \cdot X} + s^2_{Y'}$$
 
-**Total variance = unpredicted variance + predicted variance:** 2.56 = 1.25 + 1.31.
+In words: **total variance = unpredicted variance + predicted variance**. Here, s²~Y~ is how much willingness varies overall, s²~Y·X~ is how much the prediction errors vary, and s²~Y′~ is how much the predictions vary. For our 5 students: 2.56 = 1.25 + 1.31.
 :::
 
 ::: {.qstep}
@@ -939,7 +981,6 @@ No single student is pulling the line. Next: checking the assumptions that the p
 - **Homogeneity of variance:** Groups have about the same spread. Also called equal variances or homoscedasticity.
 - **Heteroscedasticity:** The spread of scores (or prediction errors) is uneven: wider for some groups or values than others.
 - **Robust:** Still gives trustworthy answers when an assumption is broken.
-- **VIF:** Variance inflation factor: how much a predictor overlaps with the others (above about 5–10 is a problem).
 :::
 
 :::: {.qpage}
@@ -1497,7 +1538,7 @@ Here's what each part does:
 
 - **Linear regression** writes the equation Y′ = A + B₁X₁ + B₂X₂ + … that best predicts a criterion (Y) from one or more predictors. One predictor makes a line; two make a plane.
 - The **least-squares criterion** picks A and the B values that make Σ(Y − Y′)², the squared prediction errors (residuals), as small as possible. In R: `lm()`.
-- Each **B** is a predictor's unique effect in its own units, holding the others constant. **β** (standardized) puts all predictors in SD units so they can be compared. Each B gets a **t-test** (B ÷ standard error) and a p-value.
+- Each **B** says how much the prediction changes when that predictor goes up by 1, comparing students who are alike on the other predictors. **β** values do the same in SD units, so predictors can be compared fairly. Each B gets a **t-test** (B ÷ its standard error) and a p-value.
 - Keep predictors that contribute; beware **multicollinearity** (predictors that overlap strongly).
 - The **F-test** checks the equation as a whole. **R²** is the share of Y predicted (adjusted R² corrects for shrinkage), and the **standard error of estimate** is the typical prediction error.
 - A **prediction interval** shows how uncertain a single prediction is: `predict(model, newdata, interval = "prediction")`.

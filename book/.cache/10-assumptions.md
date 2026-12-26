@@ -367,6 +367,7 @@ That's normality. Next: the second big assumption, equal spreads across groups.
 **New words on this page**
 
 - **Levene's test:** A test of whether groups have equal spreads. A small p-value says the spreads differ.
+- **Welch's t-test:** A version of the t-test that doesn't assume the two groups have equal spreads; R's default.
 :::
 
 :::: {.qpage}
@@ -456,6 +457,12 @@ We can now spot problems. Next: what to do about them, starting with outliers.
 <details class="check"><summary>Group variances are 4.9 and 7.0. What is Hartley's Fmax, and is it worrying?</summary><div>7.0 ÷ 4.9 ≈ 1.4, under the rough guide of 2, so the spreads are similar enough.</div></details>
 
 ## Page 7: Correcting problems: dealing with outliers
+
+::: {.qwords}
+**New words on this page**
+
+- **Ranks:** Replacing each score with its place in line (1st, 2nd, 3rd…).
+:::
 
 :::: {.qpage}
 ::: {.qstep}

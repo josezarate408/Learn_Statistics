@@ -38,6 +38,13 @@ A school district wanted to know whether a **culturally relevant mental health l
 
 :::
 
+::: {.qwords}
+**New words on this page**
+
+- **Percentile rank:** The percentage of scores at or below a given score. A percentile rank of 80 means you did as well as or better than 80% of the group.
+- **Standard score:** A score converted so it shows position in the group, like a z-score or T-score.
+:::
+
 ## Page 1: The problem: what does 11 out of 20 mean?
 
 ::: {.qwords}
@@ -74,7 +81,7 @@ Here are Noah and 14 classmates from the same school: their scores on the knowle
 
 
 
-The last two rows are the class **mean** (the average) and **SD** (the standard deviation, the typical distance of a score from the average; Chapter 2).
+The last two rows give the class **mean** (the average score) and the **SD**, the standard deviation from Chapter 2. The SD is the typical distance between a student's score and the average.
 :::
 
 ::: {.qstep}
@@ -100,6 +107,7 @@ The most familiar standard score is one you already know from school reports: th
 **New words on this page**
 
 - **Transformation:** Applying the same math (like a log or square root) to every score to change the data's shape.
+- **Nonlinear transformation:** A change that squeezes some gaps between scores and stretches others, like turning scores into percentile ranks.
 :::
 
 :::: {.qpage}
@@ -108,7 +116,7 @@ A **percentile rank** is the percentage of scores that are **equal to or lower t
 :::
 
 ::: {.qstep}
-But percentile ranks have a serious problem: they **stretch and squeeze the distances between scores**. Look at all 600 students' Quiz 1 scores in Figure 3.1. Going from 9 to 10 points moves a student from the 44% mark to the 60% mark, a jump of 16 percentile points. Going from 16 to 17 points, the same one-point gain, moves them from 98.8% to 99.5%: less than 1 percentile point.
+But percentile ranks have a serious problem: they **stretch and squeeze the distances between scores**. Look at all 600 students' Quiz 1 scores in Figure 3.1. A student who goes from 9 to 10 points moves from a percentile rank of 44% to 60%: a jump of 16 percentile points. A student who goes from 16 to 17 points gains the same single point, but moves only from 98.8% to 99.5%: less than 1 percentile point.
 
 
 
@@ -135,6 +143,12 @@ That score is the z-score. Next: how it works, by hand and in R.
 <details class="check"><summary>Why does the same 1-point gain change the percentile rank a lot in the middle but very little at the top?</summary><div>Most students score in the middle, so one point passes many of them. Few students score near the top, so one point passes almost no one.</div></details>
 
 ## Page 3: z-scores: position that keeps the distances
+
+::: {.qwords}
+**New words on this page**
+
+- **Linear transformation:** Changing every score by the same multiply-and-add rule (like turning scores into z-scores). The spacing between scores is kept.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -195,7 +209,7 @@ Here is the whole class converted to z-scores with `scale()`:
 
 Look at the last two rows. The z-scores have a mean of **0.00** and an SD of **1.00**. That always happens, for any set of scores: converting to z-scores resets the average to 0 and the typical distance to 1.
 
-And unlike percentile ranks, z-scores **keep the distances**. Students 1 point apart in raw score are always 0.34 z-units apart, wherever they sit. That makes the z-score a **linear transformation**: it only shifts and rescales, so the scores keep their spacing.
+And unlike percentile ranks, z-scores **keep the distances**. Students 1 point apart in raw score are always 0.34 z-units apart, wherever they sit. That makes the z-score a **linear transformation**: every score is moved and stretched in exactly the same way, so the spacing between scores is kept.
 :::
 
 ::: {.qnote}
@@ -221,7 +235,12 @@ On Quiz 1 he was 0.22 SDs above average; on Quiz 2 he was 0.93 SDs above. His ra
 :::
 
 ::: {.qstep}
-The same trick compares scores on **completely different scales**. Among all students at the end of the year, Noah's stigma score was 3.5 (on a 1-to-5 scale, average 2.65, SD 0.72) and his knowledge score was 12 (on a 0-to-20 scale, average 11.28, SD 3.67). Which stands out more?
+The same trick compares scores on **completely different scales**. Here are two of Noah's end-of-year scores, compared with all the students in the survey:
+
+- **Stigma:** 3.5, on a 1-to-5 scale. The average student scored 2.65, with an SD of 0.72.
+- **Knowledge:** 12, on a 0-to-20 scale. The average student scored 11.28, with an SD of 3.67.
+
+The two scales are completely different, so the raw numbers can't be compared. Which score stands out more?
 
 - Stigma: z = (3.5 − 2.65) ÷ 0.72 = **1.17**
 - Knowledge: z = (12 − 11.28) ÷ 3.67 = **0.20**
@@ -231,6 +250,10 @@ His knowledge is close to average, but his stigma is more than one SD **above** 
 
 ::: {.qnote}
 **Remember:** compare z-scores, not raw scores, whenever two scores come from different tests, different times or different scales.
+:::
+
+::: {.qnote}
+**Analogy:** comparing raw scores from different tests is like comparing prices in dollars and in yen. z-scores convert both into the same currency: "how far from typical."
 :::
 
 ::: {.qnext}
@@ -254,7 +277,7 @@ Converting to z-scores moves the center to 0 and rescales the spread to 1, but i
 :::
 
 ::: {.qnote}
-**Analogy:** switching a thermometer from Fahrenheit to Celsius changes every number but not the weather. z-scores relabel the axis; the data look exactly the same.
+**Analogy:** switching a thermometer from Fahrenheit to Celsius changes every number, but the weather stays the same. z-scores work the same way: they change the numbers on the axis, but the shape of the data stays exactly the same.
 :::
 
 ::: {.qwrong}
@@ -273,6 +296,12 @@ Some people dislike negative numbers and decimals. Next: other standard scores b
 :::
 
 ## Page 6: Other standard scores: T, SAT-style and IQ-style
+
+::: {.qwords}
+**New words on this page**
+
+- **T-score:** A standard score with a mean of 50 and an SD of 10: T = z × 10 + 50.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -297,6 +326,10 @@ $$\text{new score} = z \times \text{desired SD} + \text{desired mean}$$
 Notice that nothing about Noah's standing changed: his T-score of 52.2 is still a little above the mean of 50. Only the scale is new. T-scores are common in psychological and educational tests, including many mental health screening tools.
 :::
 
+::: {.qnote}
+**Analogy:** other standard scores are like clothing size systems. A size "M" in one country might be "40" in another, but it's the same shirt. A z of +1 is "60" as a T-score and "115" as an IQ-style score, but it's the same position.
+:::
+
 ::: {.qnext}
 Standard scores show position. The normal curve turns position into a percentage. Next: meet the normal distributions.
 :::
@@ -306,6 +339,12 @@ Standard scores show position. The normal curve turns position into a percentage
 
 ## Page 7: Normal distributions: a family of bell curves
 
+::: {.qwords}
+**New words on this page**
+
+- **Asymptotic:** Getting closer and closer to a line without ever touching it, like the tails of the normal curve.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
 "The normal distribution" is really a **family** of smooth, symmetric, bell-shaped curves. Every member has the same basic shape, but two numbers set where it sits and how wide it is:
@@ -313,7 +352,7 @@ Standard scores show position. The normal curve turns position into a percentage
 - the **mean**, written μ ("mu"), slides the curve left or right;
 - the **standard deviation**, written σ ("sigma"), makes it skinnier or fatter.
 
-μ and σ are the curve's **parameters**. Because they can take any values, there are infinitely many normal curves. Figure 3.3 shows three.
+μ and σ are called the curve's **parameters**: the two settings that decide exactly which bell curve you get. Because they can take any values, there are endless normal curves. Figure 3.3 shows three.
 
 
 
@@ -340,6 +379,10 @@ $$Y = \frac{1}{\sigma\sqrt{2\pi}}\, e^{-(X-\mu)^2 / 2\sigma^2}$$
 
 ::: {.qstep}
 Every normal curve peaks at its mean and falls off **symmetrically** on both sides. Far from the mean, it gets closer and closer to the horizontal axis but never quite touches it (it's **asymptotic**). That means a perfect normal curve allows values stretching to infinity, which no real variable does. Like the formula for a sphere, which no real ball fits exactly, the normal curve is a model that's close enough to be very useful.
+:::
+
+::: {.qnote}
+**Analogy:** the mean decides where the bell sits on the shelf, and the SD decides how wide the bell is.
 :::
 
 ::: {.qnext}
@@ -398,11 +441,15 @@ $$\text{share below } X = \texttt{pnorm}(X,\ \mu,\ \sigma)$$
 ::: {.qstep}
 Every normal curve shares the **68–95–99.7 rule**: about 68% of values fall within 1 SD of the mean, about 95% within 2 SDs, and about 99.7% within 3 SDs. For sleep, that means about 95% of students sleep between 5.5 and 10.3 hours.
 
-Back to page 1's style of question: what about a student who sleeps 9 hours? z = 0.92, and `pnorm(9, 7.91, 1.19)` = 0.82, so they sleep more than about **82%** of students: more than most, but not unusual.
+One more example: what about a student who sleeps 9 hours? Their z-score is 0.92, and `pnorm(9, 7.91, 1.19)` gives 0.82. So they sleep more than about **82%** of students. That's more than most, but not unusual.
 :::
 
 ::: {.qnote}
 **Three meanings of "distribution":** the bars are the **data's distribution** (what we saw); the smooth curve is a **probability distribution** (a model). From Chapter 9 you'll also meet **sampling distributions** (how averages vary from sample to sample). When you read "distribution," ask: of what?
+:::
+
+::: {.qnote}
+**Analogy:** think of the whole curve as a pie holding 100% of the students. `pnorm()` tells you how big the slice to the left of a value is.
 :::
 
 ::: {.qnext}
@@ -436,6 +483,10 @@ If the dots bend away from the line in a curve, the data are skewed. If they pee
 
 ::: {.qwrong}
 **What could go wrong?** Using the normal curve on lopsided data. Ask `pnorm()` about counselor visits and it will confidently give you wrong percentages. Check the shape first.
+:::
+
+::: {.qnote}
+**Analogy:** a Q-Q plot is like laying your data against a ruler's straight edge. If the dots line up with the edge, the data are close to normal; if they bend away, they aren't.
 :::
 ::::
 

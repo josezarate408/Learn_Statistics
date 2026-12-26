@@ -348,9 +348,9 @@ def h_coef(t, code_text):
     yn = vname(y) if y else 'the outcome'
     B = []
     B.append(f'Each row is one part of the model; the outcome (what we’re predicting) is {yn}.'
-             + (' Because this is a **logistic** model, estimates are in **log-odds**; turn one into an **odds ratio** with `exp()` (shown below).' if logistic else ''))
+             + (' Because this is a **logistic** model (the outcome is yes/no), the estimates are in **log-odds**, a stretched version of the odds that R works with behind the scenes. Turning one into an **odds ratio** with `exp()` makes it readable (shown below).' if logistic else ''))
     colex = {'Estimate': '`Estimate`: the size of each effect (the **coefficient**, written *b*).',
-             'Std. Error': '`Std. Error`: the **standard error**, how much that estimate would wobble from sample to sample by chance.',
+             'Std. Error': '`Std. Error`: the **standard error**, how much that estimate would wobble if we repeated the study with new students.',
              't value': '`t value`: the **t-test value** = Estimate ÷ Std. Error (signal ÷ noise); beyond about ±2 is unusual if the true effect were 0.',
              'z value': '`z value`: Estimate ÷ Std. Error (signal ÷ noise); beyond about ±2 is unusual if the true effect were 0.',
              'df': '`df`: degrees of freedom; with schools in the model it reflects the 20 schools, not the 600 students.'}
@@ -378,10 +378,10 @@ def h_coef(t, code_text):
             ref = FACTORS.get(fac)
             refs = f'the reference group (`{ref}`)' if ref else 'the reference group (the first group, not listed)'
             B.append(f'`{name}` = {f2(b)}: the difference between `{lvl}` and {refs} on {"the log-odds of the outcome" if logistic else yn}, '
-                     f'holding the other predictors constant{ptxt}. {"Positive" if b > 0 else "Negative"} = `{lvl}` {"higher" if b > 0 else "lower"}.{orx}')
+                     f'comparing students who are alike on the other predictors{ptxt}. {"Positive" if b > 0 else "Negative"} = `{lvl}` {"higher" if b > 0 else "lower"}.{orx}')
         else:
             B.append(f'`{name}` = {f2(b)}: for each 1-point increase in {vname(name)}, the predicted {"log-odds change" if logistic else "outcome changes"} by {f2(b)}, '
-                     f'holding the other predictors constant{ptxt}.{orx}')
+                     f'comparing students who are alike on the other predictors{ptxt}.{orx}')
     # summary(lm) extras
     m = re.search(r'Residual standard error:\s*([\d.]+) on (\d+) degrees', t)
     if m: B.append(f'`Residual standard error: {m.group(1)}`: on average, predictions miss the actual scores by about {f2(m.group(1))} points.')

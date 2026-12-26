@@ -81,7 +81,6 @@ Each page title says which step it covers, and the pages in brackets above expla
 **New words on this page**
 
 - **Main effect:** The effect of one factor averaged over the other factors.
-- **Factorial design:** A design that crosses two or more factors, so every combination of groups is measured.
 :::
 
 :::: {.qpage}

@@ -2,7 +2,7 @@
 
 Stigma is the belief that having a mental health problem is shameful. If stigma keeps students from asking for help, then a program that lowers stigma should make students more willing to seek help. So here is our question: **do students who feel more stigma say they're less willing to seek help?**
 
-Two numbers measured on the same students, and a question about whether they move together: that's a question about **correlation**. This chapter builds the main tool, **Pearson's r**, from a table of 10 students, then shows how to read it, when it misleads, and how to analyze a whole set of variables at once.
+Two numbers measured on the same students, and a question about whether they move together: that's a question about **correlation**. This chapter builds the main tool for this, **Pearson's r**, starting from a table of just 10 students. Then it shows how to read r, when r can mislead you, and how to look at many variables at once.
 
 ::: {.qnote}
 **The whole chapter in one breath:** a **scatterplot** shows whether two number variables move together. **Pearson's r** puts that on a scale from −1 to +1: the sign gives the direction, the size gives the strength. **r²** says how much of one variable the other predicts. And a correlation never proves cause.
@@ -45,10 +45,10 @@ A school district wanted to know whether a **culturally relevant mental health l
 ::: {.qroad}
 **The steps in this chapter.** Here's the order you'll work in for Pearson's correlation:
 
-1. **Name your variables:** `stigma_post` (first numeric variable); `help_intent` (second numeric variable). *(Page 11)*
-2. **Look at the data before fitting anything:** both variables are numeric; the relationship is a straight line, not a curve; no extreme outliers; each variable is roughly normal; each student counted once. *(Pages 1, 9, 10)*
-3. **Run the test** in R, then **read the results**. *(Pages 5, 6, 7)*
-4. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Pages 8, 12, 13)*
+1. **Name your variables:** `stigma_post` (first numeric variable); `help_intent` (second numeric variable). *(Pages 1, 10)*
+2. **Look at the data before fitting anything:** both variables are numeric; the relationship is a straight line, not a curve; no extreme outliers; each variable is roughly normal; each student counted once. *(Pages 1, 6, 8, 11)*
+3. **Run the test** in R, then **read the results**. *(Pages 3, 4, 5)*
+4. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Pages 7, 12, 13)*
 5. **Write it up.** *(Page 13)*
 
 Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page answers this chapter's question with our real data, following these steps one by one, with the R code and output for each.
@@ -63,6 +63,12 @@ Each page title says which step it covers, and the pages in brackets above expla
 :::
 
 ## Page 1: Step 2 · Ten students and a scatterplot
+
+::: {.qwords}
+**New words on this page**
+
+- **Criterion variable:** The variable you're trying to predict (the outcome), usually called Y.
+:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -157,7 +163,7 @@ $$r = \frac{\sum z_X z_Y}{n - 1}$$
 | $n$ | the number of students (pairs of scores) | 10 |
 | $r$ | Pearson's correlation | −0.49 |
 
-**In plain English:** r is (almost) the average of the z-score products. We divide by n − 1 rather than n because the z-scores used the sample standard deviation, which also divides by n − 1; some books use n with a slightly different SD, and get the same r.
+**In plain English:** r is (almost) the average of the z-score products: add them up and divide by the number of students. We divide by n − 1 instead of n only because R's standard deviation also uses n − 1, and the two have to match. You don't need to worry about this detail; R's `cor()` handles it.
 
 **Does R calculate this for you?** Yes: `cor(ten$stigma_post, ten$help_intent)` gives r in one step.
 :::
@@ -224,7 +230,7 @@ r = −0.44. Is that big? Next: reading the size and sign of r, and its partner 
 Because r is built from z-scores, it can only run from **−1 to +1**. That makes it a **bounded statistic**.
 
 - The **sign** gives the **direction**: + for positive (direct), − for negative (inverse).
-- The **size**, ignoring the sign, gives the **strength**. 0 means no straight-line relationship; ±1 means a **perfect** straight line, every dot exactly on it.
+- The **size** (the number, ignoring the + or −) gives the **strength**. 0 means no straight-line relationship at all. +1 or −1 means a **perfect** straight line, with every dot exactly on it.
 
 One common guide for putting r into words (other books use .1, .3 and .5 as small, medium and large):
 
@@ -255,6 +261,10 @@ For example, stigma (r = −0.44) and knowledge (r = 0.43) predict willingness a
 
 ::: {.qnote}
 **Remember:** report both. r gives the direction and is the standard statistic; r² makes sizes easy to compare.
+:::
+
+::: {.qnote}
+**Analogy:** picture all the reasons students differ in willingness as one pie. r² is the size of the slice that the predictor accounts for; for stigma, about a fifth of the pie.
 :::
 
 ::: {.qnext}
@@ -504,7 +514,7 @@ To see how much r bounces, R drew 2,000 random groups of 10 students from our da
 
 
 
-With just 10 students, r ranged from about −0.80 to 0.13 (the middle 90%), and 21% of groups showed r weaker than −.20, which would look like "nothing." Small samples give very rough correlations. A sample of 35 or more is a sensible minimum when you can get it.
+With just 10 students, most groups (the middle 90%) gave an r somewhere between −0.80 and 0.13. And 21% of the groups gave an r so weak (closer to 0 than −.20) that it would look like there was no relationship at all. Small samples give very rough correlations. A sample of 35 or more is a sensible minimum when you can get it.
 :::
 
 ::: {.qnote}
@@ -520,6 +530,7 @@ With just 10 students, r ranged from about −0.80 to 0.13 (the middle 90%), and
 **New words on this page**
 
 - **Partial correlation:** The correlation between two variables after removing the overlap that each shares with a third.
+- **Spurious correlation:** A correlation produced by a third variable that affects both, not by one variable causing the other.
 :::
 
 :::: {.qpage}
@@ -538,7 +549,7 @@ For our stigma finding:
 - **B.** Reversed: students who are unwilling to seek help may justify it by adopting more stigmatizing beliefs.
 - **C.** Both: each feeds the other.
 - **D. Mediated:** stigma leads to embarrassment, and embarrassment lowers willingness.
-- **E. Spurious:** a third variable, such as family attitudes about mental health, could raise stigma **and** lower willingness, with no direct link between them. "Spurious" doesn't mean the correlation is fake, only that it doesn't come from X acting on Y.
+- **E. Spurious:** a third variable causes both. For example, a family that treats mental health as shameful could raise a student's stigma **and** lower their willingness, even if stigma itself has no effect on willingness. "Spurious" doesn't mean the correlation is fake; the numbers really do go together. It means X isn't what's causing Y.
 - **F. Mixed:** part direct, part due to a third variable.
 
 :::
@@ -550,6 +561,10 @@ A lot of research effort goes into **ruling out third variables**. One way is to
 ::: {.qnote}
 **Remember:** a correlation shows that two things go together. It never, on its own, shows which one causes the other.
 :::
+
+::: {.qnote}
+**Analogy:** umbrellas and wet sidewalks show up together, but umbrellas don't make sidewalks wet. Rain, a third variable, causes both.
+:::
 ::::
 
 <details class="check"><summary>Ice cream sales and drowning are positively correlated. What's the most likely explanation?</summary><div>A spurious correlation: hot weather (a third variable) increases both.</div></details>
@@ -560,9 +575,16 @@ A lot of research effort goes into **ruling out third variables**. One way is to
 
 ## Page 8: Step 2 · Cautions 4 and 5: restricted range and mixed groups
 
+::: {.qwords}
+**New words on this page**
+
+- **Restricted range:** When your sample covers only part of the possible scores. It usually makes correlations look weaker than they are.
+- **Discontinuous groups:** Groups whose averages differ a lot. Combining them can create or hide a correlation.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
-**Caution 4: a restricted range shrinks r.** Suppose a school ran a stigma workshop only for students whose stigma score was 3 or higher, and then looked at the correlation within that group. Among all 535 students, r = −0.44. Among only the 208 students with stigma of 3 or more, r = **−0.25** (Figure 5.7).
+**Caution 4: a restricted range shrinks r.** "Restricted range" means you only have part of the possible scores. Suppose a school invited only students with stigma scores of 3 or higher to a workshop, and then computed the correlation for just those students. Among all 535 students, r = −0.44. Among only the 208 students with stigma of 3 or more, r = **−0.25** (Figure 5.7).
 
 
 
@@ -574,7 +596,7 @@ The relationship didn't change; we just looked at a narrower slice. **When one o
 :::
 
 ::: {.qstep}
-**Caution 5: mixing different groups can create or hide a correlation.** If two groups differ a lot in their averages on both variables (they're **discontinuous**), combining them can produce a correlation that exists in neither group alone. Figure 5.8 shows made-up data: within Group A and within Group B there's no relationship, but pooled together the "super cloud" slopes downward.
+**Caution 5: mixing different groups can create or hide a correlation.** Sometimes two groups sit in very different places: one group is higher on both variables, the other lower on both. Statisticians call such groups **discontinuous**. If you combine them, you can get a correlation that doesn't exist inside either group. Figure 5.8 shows made-up data: within Group A and within Group B there's no relationship, but pooled together the "super cloud" slopes downward.
 
 
 
@@ -583,6 +605,10 @@ The relationship didn't change; we just looked at a narrower slice. **When one o
 
 
 In our data the stigma–willingness link holds up within each condition: r = −0.42 in control schools and −0.38 in CRMHL schools. Checking obvious subgroups like this is good practice.
+:::
+
+::: {.qnote}
+**Analogy:** restricted range is like asking whether height matters in basketball by watching only professional players. They're all tall, so height seems not to matter, even though it does.
 :::
 ::::
 
@@ -605,8 +631,8 @@ Real studies usually have several possible predictors. Here's ours: which studen
 
 
 ```{.r}
-cm <- na.omit(survey[, c("stigma_post", "mhl_post", "family_support", "sleep_hrs", "help_intent")])
-round(sapply(cm, function(v) c(mean = mean(v), sd = sd(v), min = min(v), max = max(v))), 2)
+cm <- na.omit(survey[, c("stigma_post", "mhl_post", "family_support", "sleep_hrs", "help_intent")])   # keep these 5 columns, and only students who answered all 5
+round(sapply(cm, function(v) c(mean = mean(v), sd = sd(v), min = min(v), max = max(v))), 2)   # for each column: mean, SD, lowest and highest value
 ```
 
 
@@ -635,7 +661,7 @@ Each variable uses most of its possible range, and none has a tiny SD, so restri
 
 
 ```{.r}
-round(cor(cm), 2)
+round(cor(cm), 2)   # every pairwise correlation, rounded to 2 decimals
 ```
 
 
@@ -689,6 +715,9 @@ Each cell is the r for its row and column variables. The 1s on the diagonal are 
 
 - **ANOVA:** Analysis of variance: a test of whether three or more group means differ, by comparing spread between groups with spread within groups.
 - **Eta squared (η²):** An effect size: the share of all the spread that the groups explain.
+- **Monotonic:** Always moving in one direction: as one variable goes up, the other keeps going up (or keeps going down), though not necessarily in a straight line.
+- **Point-biserial correlation:** Pearson's r between a number variable and a two-group variable coded 0 and 1.
+- **Eta (η):** The strength of the link between a group variable and a number variable. Squared (η²), it's the share of differences the groups explain.
 :::
 
 :::: {.qpage}
@@ -697,7 +726,7 @@ Pearson's r needs two **number** variables with a roughly **straight-line** rela
 
 - **Spearman's rho (r~s~):** Pearson's r computed on **ranks** (1st, 2nd, 3rd...). It measures whether two variables rise or fall together at all (a **monotonic** relationship), even if not in a straight line, and it's less thrown by outliers. For stigma and willingness, rho = −0.41, close to Pearson's −0.44. In R: `cor(x, y, method = "spearman")`.
 - **Point-biserial correlation (r~pb~):** Pearson's r between a number variable and a **two-group** variable coded 0 and 1. For condition (control = 0, CRMHL = 1) and willingness, r~pb~ = 0.23: CRMHL students tend to be a bit more willing. The sign just depends on which group you coded 1.
-- **The correlation ratio eta (η):** the strength of the link between a **category** variable with any number of groups and a number variable. Its square, **η²** (eta squared), is the share of the outcome explained by the groups, and it shows up as an effect size for ANOVA (Chapter 14). Grade (6, 7 or 8) explains only 0.3% of the differences in willingness.
+- **The correlation ratio eta (η):** the strength of the link between a **category** variable with any number of groups and a number variable. Its square, **η²** (eta squared), is the share of the differences in the outcome that the groups explain. You'll meet it again as an **effect size** (a measure of how big an effect is) for ANOVA in Chapter 14. Grade (6, 7 or 8) explains only 0.3% of the differences in willingness.
 
 :::
 
@@ -707,6 +736,10 @@ Pearson's r needs two **number** variables with a roughly **straight-line** rela
 | two numbers, curved but steady pattern, or ranks, or outliers | Spearman's rho |
 | a number and a two-group variable | point-biserial r |
 | a number and a variable with several groups | eta (η) or η² |
+
+::: {.qnote}
+**Analogy:** Pearson's r, Spearman's rho, point-biserial r and eta are like tools in a toolbox. Pick the one that fits the kinds of variables you have.
+:::
 ::::
 
 <details class="check"><summary>You want the correlation between gender (two groups) and test score. Which correlation fits?</summary><div>The point-biserial correlation.</div></details>
@@ -718,6 +751,7 @@ Pearson's r needs two **number** variables with a roughly **straight-line** rela
 
 - **Bootstrap:** Resampling your own data thousands of times to see how much an estimate wobbles, without formulas.
 - **Kendall's tau:** Another rank-based correlation, better for small samples with many tied scores.
+- **Sampling with replacement:** Putting each person (or ball, or card) back after drawing, so they could be drawn again.
 :::
 
 :::: {.qpage}
@@ -948,6 +982,7 @@ For Spearman: *r*~s~(533) = −.41, *p* < .001. For Kendall: τ = −.32, *p* < 
 - **Alpha (α):** The cut-off for the p-value, usually .05: the false-alarm rate you agree to accept.
 - **Chi-square (χ²):** A test for counts in categories: how far the counts you saw are from the counts you'd expect by chance.
 - **Multilevel model:** A model for grouped data (students in schools) that knows schoolmates are a bit alike.
+- **H₀ (H-zero):** The null hypothesis: the "nothing is going on" statement being tested.
 :::
 
 :::: {.qpage}

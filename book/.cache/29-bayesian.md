@@ -62,12 +62,6 @@ A school district wanted to know whether a **culturally relevant mental health l
 
 :::
 
-::: {.qwords}
-**New words on this page**
-
-- **Bayesian statistics:** An approach that updates a starting belief (the prior) with data to get a final belief (the posterior).
-:::
-
 ## Page 1: Updating a belief
 
 ::: {.qwords}

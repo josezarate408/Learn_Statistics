@@ -9,7 +9,7 @@ rall <- cor(cd$stigma_post, cd$help_intent)
 ```
 Stigma is the belief that having a mental health problem is shameful. If stigma keeps students from asking for help, then a program that lowers stigma should make students more willing to seek help. So here is our question: **do students who feel more stigma say they're less willing to seek help?**
 
-Two numbers measured on the same students, and a question about whether they move together: that's a question about **correlation**. This chapter builds the main tool, **Pearson's r**, from a table of 10 students, then shows how to read it, when it misleads, and how to analyze a whole set of variables at once.
+Two numbers measured on the same students, and a question about whether they move together: that's a question about **correlation**. This chapter builds the main tool for this, **Pearson's r**, starting from a table of just 10 students. Then it shows how to read r, when r can mislead you, and how to look at many variables at once.
 
 ::: {.qnote}
 **The whole chapter in one breath:** a **scatterplot** shows whether two number variables move together. **Pearson's r** puts that on a scale from −1 to +1: the sign gives the direction, the size gives the strength. **r²** says how much of one variable the other predicts. And a correlation never proves cause.
