@@ -28,6 +28,7 @@ W['06'] = [dict(
  when="A **numeric outcome** and one or more **predictors** (numeric or categories), and you want to predict the outcome or see each predictor's effect while holding the others steady.",
  vars=[("help_intent", "outcome (1 to 7)"), ("stigma_post", "numeric predictor"), ("family_support", "numeric predictor"), ("condition", "category predictor (control or CRMHL)")],
  checks=[
+  ("**Look at each variable first**: types, missing values, and a scatterplot of each numeric predictor against the outcome.", "str(survey[, c(\"help_intent\", \"stigma_post\", \"family_support\", \"condition\")])\nplot(survey$stigma_post, survey$help_intent)\nplot(survey$family_support, survey$help_intent)", "the outcome is numeric, categories are factors, and each scatterplot shows a rough straight-line pattern (or none), with no wild points.", "fix typos and coding first (Chapter 0.4). A clear curve means you'll need a curve term in the model."),
   ("**Linearity: each numeric predictor relates to the outcome in a straight line** (`stigma_post`, `family_support` vs `help_intent`).", "fit <- lm(help_intent ~ stigma_post + family_support + condition, data = survey)\nplot(fit, which = 1)   # residuals vs fitted", "the red line in the residuals-vs-fitted plot stays roughly flat around 0.", "add a curve term (for example `I(stigma_post^2)`) or transform the predictor."),
   ("**Equal spread of the residuals** (homoscedasticity) across the predicted values.", "plot(fit, which = 3)   # scale-location", "the points form an even band, with no funnel shape.", "use robust standard errors: `lmtest::coeftest(fit, vcov = sandwich::vcovHC(fit, type = \"HC3\"))`."),
   ("**Residuals roughly normal** (this is about the misses, not the raw variables).", "plot(fit, which = 2)   # Q-Q plot", "the points hug the diagonal line. With a large sample, small wiggles at the ends are fine.", "with a small sample and a strong bend, use bootstrapped confidence intervals (Chapter 26)."),
@@ -344,34 +345,110 @@ W['27'] = [dict(
  report="Accounting for clustering in 20 schools (ICC = .xx), CRMHL students reported lower stigma, *b* = −x.xx, *SE* = x.xx, *t*(df) = −x.xx, *p* = .xxx.")]
 
 
+
+AFTER_MARKERS = ("plot(fit", "plot(anc", "plot(fit3", "residuals(", "vif(", "crPlots", "aov_ez", "resid(", "ranef(", "plot(m1")
+BEFORE_OVERRIDE = ("performance::icc(m0)", "options(contrasts")
+def phase(how):
+    if any(m in how for m in BEFORE_OVERRIDE): return 'before'
+    return 'after' if any(m in how for m in AFTER_MARKERS) else 'before'
+
+def split_run(run):
+    """Fitting lines (model <- ...) vs lines that show results."""
+    fit, show = [], []
+    for ln in run.strip().split('\n'):
+        (fit if ('<-' in ln and any(k in ln for k in ('lm(', 'glm(', 'aov(', 'aov_ez(', 'lmer(', 'manova(', 'fa('))) or ln.startswith('options(') else show).append(ln)
+    return fit, show
+
+def strip_fit(code, fitlines):
+    keep = [ln for ln in code.split('\n') if ln.strip() not in [f.strip() for f in fitlines] and not (ln.strip().startswith(tuple(f.split('<-')[0].strip() + ' <-' for f in fitlines if '<-' in f)))]
+    return '\n'.join(keep).strip()
+
+def plain(s):
+    import re
+    m = re.search(r'\*\*(.+?)\*\*', s); s = m.group(1) if m else s
+    s = re.sub(r'`([^`]*)`', r'\1', s).rstrip('.: ')
+    s = s[0].lower() + s[1:]
+    return {'independent students': 'each student counted once (independence)', 'look at each variable first': 'look at each variable (type, missing values, scatterplots)'}.get(s, s)
+
+def roadmap(cid, wfs):
+    """Short 'steps in this chapter' box for the chapter opening."""
+    if len(wfs) > 1:
+        lc = lambda t: t[0].lower() + t[1:]
+        names = ', '.join(lc(w['title']) for w in wfs[:-1]) + ' and ' + lc(wfs[-1]['title'])
+        return ("::: {.qroad}\n**The steps in this chapter.** You'll meet the " + names + ". Every one of them is done in the same order:\n\n"
+                "1. **Name your variables:** which is the outcome, and is it a number or a category?\n"
+                "2. **Look at the data before testing:** check the variable types, the shape (normal, or a large sample), outliers, and that each student is counted once.\n"
+                "3. **Run the test** in R.\n"
+                "4. **Read the results:** the test value, p-value and confidence interval, then the effect size.\n"
+                "5. **Write it up.**\n\n"
+                "The pages explain each idea first. The last page, *Step by step*, puts all of it in this order with the R code for each test.\n:::\n")
+    w = wfs[0]
+    before = [c for c in w['checks'] if phase(c[1]) == 'before']
+    after = [c for c in w['checks'] if phase(c[1]) == 'after']
+    fit, show = split_run(w['run'])
+    lines = ["::: {.qroad}", f"**The steps in this chapter.** Here's the order you'll work in for {w['title'][0].lower() + w['title'][1:] if not w['title'].startswith(('Pearson', 'ANCOVA', 'MANOVA', 'ANOVA')) else w['title']}:", ""]
+    n = 1
+    lines.append(f"{n}. **Name your variables:** " + "; ".join(f"`{v}` ({r.split('(')[0].strip()})" if ' ' not in v and ',' not in v and not v[0].isdigit() else f"{v} ({r.split('(')[0].strip()})" for v, r in w['vars']) + "."); n += 1
+    if before:
+        lines.append(f"{n}. **Look at the data before fitting anything:** " + "; ".join(plain(c[0]) for c in before) + "."); n += 1
+    if after:
+        lines.append(f"{n}. **Fit the model** in R. You need it first, because the next checks are run on the fitted model."); n += 1
+        lines.append(f"{n}. **Check the fitted model:** " + "; ".join(plain(c[0]) for c in after) + "."); n += 1
+        lines.append(f"{n}. **Read the results:** only once the checks pass (or you've switched to the fix they point to)."); n += 1
+    else:
+        lines.append(f"{n}. **Run the test** in R, then **read the results**."); n += 1
+    lines.append(f"{n}. **Decide what's next:** effect size, follow-up tests, and when to stop."); n += 1
+    lines.append(f"{n}. **Write it up.**")
+    lines += ["", "The pages explain each idea first. The last page, *Step by step*, walks through these steps in this order, with the R code for each.", ":::", ""]
+    return "\n".join(lines)
+
 def chunk_code(code):
     return "```{r, eval=FALSE}\n" + code.strip() + "\n```"
+
+def check_block(i, what, how, ok, bad, fitlines=()):
+    out = [f"*Check {i}.* {what}", ""]
+    code = how if ('(' in how or '<-' in how or '$' in how) else None
+    if code and fitlines: code = strip_fit(code, fitlines) or None
+    if code: out += [chunk_code(code), ""]
+    elif not ('(' in how or '<-' in how or '$' in how): out += [f"How to check: {how}", ""]
+    out += [f"**Passes if:** {ok[0].upper() + ok[1:]}", "", f"**If it fails:** {bad[0].upper() + bad[1:]}", ""]
+    return out
 
 def render(cid, wfs):
     out = ["## Page: Step by step: checks, test, next steps", "",
            ":::: {.qpage}", "::: {.qstep}",
            "Here's the whole routine for " + ("this test" if len(wfs) == 1 else "each test in this chapter") +
-           ", in the order you'd do it with your own data. The order matters: **the assumption checks come before the test**, because they decide which test you run. "
-           "Each check names the variable it's about, the R code to check it, what \"passing\" looks like, and what to do if it fails.", ":::", ""]
+           ", in the order you'd do it with your own data. Some checks look at the **raw data**, so you do them before anything else. "
+           "Others look at the **fitted model** (for example, its residuals: the gaps between what it predicts and what really happened), so you have to fit the model first and check it **before you read any results**.", ":::", ""]
     for w in wfs:
+        before = [c for c in w['checks'] if phase(c[1]) == 'before']
+        after = [c for c in w['checks'] if phase(c[1]) == 'after']
+        fit, show = split_run(w['run'])
         out += ["::: {.qstep}", f"### {w['title']}", "", f"**When to use it.** {w['when']}", "",
                 "**Step 1. Name your variables.**", ""]
         out += [f"- `{n}`: {r}" if not n[0].isdigit() and ',' not in n and ' ' not in n else f"- **{n}**: {r}" for n, r in w['vars']]
-        out += ["", "**Step 2. Check the assumptions, one at a time.**", ""]
-        for i, (what, how, ok, bad) in enumerate(w['checks'], 1):
-            code = how if ('(' in how or '<-' in how or '$' in how) else None
-            out.append(f"*Check {i}.* {what}")
-            out.append("")
-            if code: out += [chunk_code(code), ""]
-            else: out += [f"How to check: {how}", ""]
-            out += [f"**Passes if:** {ok[0].upper() + ok[1:]}", "", f"**If it fails:** {bad[0].upper() + bad[1:]}", ""]
-        out += ["**Step 3. Run the test.**", "", chunk_code(w['run']), "",
-                "**Step 4. What to do next.**", ""] + [f"- {x}" for x in w['next']] + ["",
-                "**Step 5. Write it up** (replace the x's with your numbers):", "", f"> {w['report']}", ":::", ""]
+        s = 2
+        out += ["", f"**Step {s}. Look at the data before fitting anything.**", ""]
+        for i, c in enumerate(before, 1): out += check_block(i, *c)
+        s += 1
+        if after:
+            out += [f"**Step {s}. Fit the model.** The remaining checks look at the fitted model, so it has to exist first. Don't read the results yet.", "", chunk_code('\n'.join(fit)), ""]
+            s += 1
+            out += [f"**Step {s}. Check the fitted model.**", ""]
+            for i, c in enumerate(after, len(before) + 1): out += check_block(i, *c, fitlines=fit)
+            s += 1
+            out += [f"**Step {s}. Read the results** (now that the checks are done).", "", chunk_code('\n'.join(show) if show else '\n'.join(fit)), ""]
+        else:
+            out += [f"**Step {s}. Run the test and read the results.**", "", chunk_code(w['run']), ""]
+        s += 1
+        out += [f"**Step {s}. What to do next.**", ""] + [f"- {x}" for x in w['next']] + [""]
+        s += 1
+        out += [f"**Step {s}. Write it up** (replace the x's with your numbers):", "", f"> {w['report']}", ":::", ""]
     out += ["::::", ""]
     return "\n".join(out)
 
 if __name__ == "__main__":
     for cid, wfs in W.items():
         open(f"newpages/wf-{cid}.md", "w").write(render(cid, wfs))
+    import json; json.dump({cid: roadmap(cid, wfs) for cid, wfs in W.items()}, open("roadmaps.json", "w"))
     print(len(W), "workflow pages")

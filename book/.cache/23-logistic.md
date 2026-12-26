@@ -61,6 +61,26 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 **Sample, not population.** These 600 students are a **sample**: the students we actually measured. The **population** is everyone we care about: all middle-school students like them. We can't survey them all, so every p-value and confidence interval in this chapter uses the sample to make an educated guess about the population.
 :::
 
+::: {.qroad}
+**The steps in this chapter.** Here's the order you'll work in for logistic regression:
+
+1. **Name your variables:** `sought_help` (yes/no outcome); `condition` (category predictor); `stigma_pre` (numeric predictor); `family_support` (numeric predictor).
+2. **Look at the data before fitting anything:** the outcome is coded 0/1; enough events; each student counted once (independence).
+3. **Fit the model** in R. You need it first, because the next checks are run on the fitted model.
+4. **Check the fitted model:** each numeric predictor relates to the log-odds in a straight line; predictors not too similar; no hugely influential students, and no perfect separation.
+5. **Read the results:** only once the checks pass (or you've switched to the fix they point to).
+6. **Decide what's next:** effect size, follow-up tests, and when to stop.
+7. **Write it up.**
+
+The pages explain each idea first. The last page, *Step by step*, walks through these steps in this order, with the R code for each.
+:::
+
+::: {.qwords}
+**New words on this page**
+
+- **Log odds:** The natural log of the odds: the scale on which logistic regression draws a straight line.
+:::
+
 ## Page 1: Why a straight line fails
 
 :::: {.qpage}
@@ -181,7 +201,6 @@ Chance and odds are two views. Next: why R adds a third, log odds.
 **New words on this page**
 
 - **Odds ratio (OR):** What the odds get multiplied by: above 1 = more likely, below 1 = less likely.
-- **Log odds:** The natural log of the odds: the scale on which logistic regression draws a straight line.
 :::
 
 :::: {.qpage}
@@ -1097,7 +1116,7 @@ The program shifted students upward, and stigma held them back, most strongly at
 
 :::: {.qpage}
 ::: {.qstep}
-Here's the whole routine for this test, in the order you'd do it with your own data. The order matters: **the assumption checks come before the test**, because they decide which test you run. Each check names the variable it's about, the R code to check it, what "passing" looks like, and what to do if it fails.
+Here's the whole routine for this test, in the order you'd do it with your own data. Some checks look at the **raw data**, so you do them before anything else. Others look at the **fitted model** (for example, its residuals: the gaps between what it predicts and what really happened), so you have to fit the model first and check it **before you read any results**.
 :::
 
 ::: {.qstep}
@@ -1112,7 +1131,7 @@ Here's the whole routine for this test, in the order you'd do it with your own d
 - `stigma_pre`: numeric predictor
 - `family_support`: numeric predictor
 
-**Step 2. Check the assumptions, one at a time.**
+**Step 2. Look at the data before fitting anything.**
 
 *Check 1.* **The outcome is coded 0/1** (or as a two-level factor).
 
@@ -1142,12 +1161,31 @@ min(table(survey$sought_help)) / 3   # 3 predictors
 
 **If it fails:** Use fewer predictors.
 
-*Check 3.* **Each numeric predictor relates to the log-odds in a straight line.**
+*Check 3.* **Independent students.**
+
+How to check: Check the design.
+
+**Passes if:** Each student counted once.
+
+**If it fails:** Schools: multilevel logistic model, `lme4::glmer()`.
+
+**Step 3. Fit the model.** The remaining checks look at the fitted model, so it has to exist first. Don't read the results yet.
 
 
 
 ```{.r}
 fit <- glm(sought_help ~ condition + stigma_pre + family_support, family = binomial, data = survey)
+```
+
+
+
+**Step 4. Check the fitted model.**
+
+*Check 4.* **Each numeric predictor relates to the log-odds in a straight line.**
+
+
+
+```{.r}
 car::crPlots(fit)
 ```
 
@@ -1157,7 +1195,7 @@ car::crPlots(fit)
 
 **If it fails:** Add a squared term or split the predictor into groups.
 
-*Check 4.* **Predictors not too similar** (multicollinearity).
+*Check 5.* **Predictors not too similar** (multicollinearity).
 
 
 
@@ -1171,7 +1209,7 @@ car::vif(fit)
 
 **If it fails:** Drop or combine overlapping predictors.
 
-*Check 5.* **No hugely influential students, and no perfect separation.**
+*Check 6.* **No hugely influential students, and no perfect separation.**
 
 
 
@@ -1186,33 +1224,24 @@ summary(fit)   # watch for huge SEs
 
 **If it fails:** Huge SEs suggest a predictor perfectly predicts the outcome; combine categories.
 
-*Check 6.* **Independent students.**
-
-How to check: Check the design.
-
-**Passes if:** Each student counted once.
-
-**If it fails:** Schools: multilevel logistic model, `lme4::glmer()`.
-
-**Step 3. Run the test.**
+**Step 5. Read the results** (now that the checks are done).
 
 
 
 ```{.r}
-fit <- glm(sought_help ~ condition + stigma_pre + family_support, family = binomial, data = survey)
 summary(fit)
 exp(cbind(OR = coef(fit), confint(fit)))   # odds ratios
 ```
 
 
 
-**Step 4. What to do next.**
+**Step 6. What to do next.**
 
 - Read the **odds ratios**: above 1 raises the odds, below 1 lowers them. A 95% CI that excludes 1 means the predictor is significant.
 - Turn the results into **predicted chances**, which are easier to explain: `predict(fit, type = "response")`.
 - Check how well the model fits, for example with `performance::r2_tjur(fit)`.
 
-**Step 5. Write it up** (replace the x's with your numbers):
+**Step 7. Write it up** (replace the x's with your numbers):
 
 > CRMHL students had higher odds of seeking help, OR = x.xx, 95% CI [x.xx, x.xx], *p* < .001, controlling for stigma and family support.
 :::

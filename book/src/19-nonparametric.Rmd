@@ -52,6 +52,18 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 **Sample, not population.** These 600 students are a **sample**: the students we actually measured. The **population** is everyone we care about: all middle-school students like them. We can't survey them all, so every p-value and confidence interval in this chapter uses the sample to make an educated guess about the population.
 :::
 
+::: {.qroad}
+**The steps in this chapter.** Here's the order you'll work in for non-parametric (rank-based) tests:
+
+1. **Name your variables:** `counselor_visits` (a skewed count); `condition` (two separate groups).
+2. **Look at the data before fitting anything:** pick the test that matches your design; similar shape in each group; independent observations.
+3. **Run the test** in R, then **read the results**.
+4. **Decide what's next:** effect size, follow-up tests, and when to stop.
+5. **Write it up.**
+
+The pages explain each idea first. The last page, *Step by step*, walks through these steps in this order, with the R code for each.
+:::
+
 ## Page 1: When to use non-parametric tests
 
 :::: {.qpage}
@@ -330,7 +342,7 @@ Stigma fell from before to after, rose slightly from after to later, and stayed 
 
 :::: {.qpage}
 ::: {.qstep}
-Here's the whole routine for this test, in the order you'd do it with your own data. The order matters: **the assumption checks come before the test**, because they decide which test you run. Each check names the variable it's about, the R code to check it, what "passing" looks like, and what to do if it fails.
+Here's the whole routine for this test, in the order you'd do it with your own data. Some checks look at the **raw data**, so you do them before anything else. Others look at the **fitted model** (for example, its residuals: the gaps between what it predicts and what really happened), so you have to fit the model first and check it **before you read any results**.
 :::
 
 ::: {.qstep}
@@ -343,7 +355,7 @@ Here's the whole routine for this test, in the order you'd do it with your own d
 - `counselor_visits`: a skewed count (example outcome)
 - `condition`: two separate groups
 
-**Step 2. Check the assumptions, one at a time.**
+**Step 2. Look at the data before fitting anything.**
 
 *Check 1.* **Pick the test that matches your design.**
 
@@ -377,7 +389,7 @@ How to check: Check the design.
 
 **If it fails:** Clustered data need a multilevel model.
 
-**Step 3. Run the test.**
+**Step 3. Run the test and read the results.**
 
 ```{r, eval=FALSE}
 wilcox.test(counselor_visits ~ condition, data = survey, exact = FALSE)

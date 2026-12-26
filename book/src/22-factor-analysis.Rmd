@@ -42,10 +42,23 @@ We use the same **600 students** from **20 middle schools** as the rest of the b
 **Sample, not population.** These 600 students are a **sample**: the students we actually measured. The **population** is everyone we care about: all middle-school students like them. We can't survey them all, so every p-value and confidence interval in this chapter uses the sample to make an educated guess about the population.
 :::
 
+::: {.qroad}
+**The steps in this chapter.** Here's the order you'll work in for exploratory factor analysis:
+
+1. **Name your variables:** `att` (12 items: stig1–stig4, open1–open4, peer1–peer4).
+2. **Look at the data before fitting anything:** enough students; items correlate enough to share factors; the correlations aren't all zero; reverse-worded items flipped first; how many factors?.
+3. **Run the test** in R, then **read the results**.
+4. **Decide what's next:** effect size, follow-up tests, and when to stop.
+5. **Write it up.**
+
+The pages explain each idea first. The last page, *Step by step*, walks through these steps in this order, with the R code for each.
+:::
+
 ::: {.qwords}
 **New words on this page**
 
 - **Factor analysis:** Finds a few hidden factors that explain why groups of questionnaire items go together.
+- **Reverse-keyed item:** An item worded the opposite way, whose scores must be flipped before adding items up.
 :::
 
 ## Page 1: When to use factor analysis, and what factors are
@@ -198,7 +211,6 @@ The data are suitable. Next: running the factor analysis and naming the factors.
 **New words on this page**
 
 - **Factor loading:** How strongly an item relates to a factor, like a correlation (above about .40 = belongs).
-- **Reverse-keyed item:** An item worded the opposite way, whose scores must be flipped before adding items up.
 :::
 
 :::: {.qpage}
@@ -344,7 +356,7 @@ Dropping any single item would lower α (only barely for `open4`, the weakest it
 
 :::: {.qpage}
 ::: {.qstep}
-Here's the whole routine for this test, in the order you'd do it with your own data. The order matters: **the assumption checks come before the test**, because they decide which test you run. Each check names the variable it's about, the R code to check it, what "passing" looks like, and what to do if it fails.
+Here's the whole routine for this test, in the order you'd do it with your own data. Some checks look at the **raw data**, so you do them before anything else. Others look at the **fitted model** (for example, its residuals: the gaps between what it predicts and what really happened), so you have to fit the model first and check it **before you read any results**.
 :::
 
 ::: {.qstep}
@@ -356,7 +368,7 @@ Here's the whole routine for this test, in the order you'd do it with your own d
 
 - `att`: 12 items: stig1–stig4, open1–open4, peer1–peer4
 
-**Step 2. Check the assumptions, one at a time.**
+**Step 2. Look at the data before fitting anything.**
 
 *Check 1.* **Enough students**: at least 5 to 10 per item, and ideally 200+.
 
@@ -408,7 +420,7 @@ psych::fa.parallel(att, fa = "fa")
 
 **If it fails:** Try one more and one fewer factor; choose the clearest solution.
 
-**Step 3. Run the test.**
+**Step 3. Run the test and read the results.**
 
 ```{r, eval=FALSE}
 efa <- psych::fa(att, nfactors = 3, rotate = "oblimin", fm = "ml")

@@ -39,6 +39,20 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 **Sample, not population.** These 600 students are a **sample**: the students we actually measured. The **population** is everyone we care about: all middle-school students like them. We can't survey them all, so every p-value and confidence interval in this chapter uses the sample to make an educated guess about the population.
 :::
 
+::: {.qroad}
+**The steps in this chapter.** Here's the order you'll work in for factorial ANOVA (three or more factors):
+
+1. **Name your variables:** `help_intent` (numeric outcome); `condition` (factor 1); `fg` (factor 2); `gender` (factor 3).
+2. **Look at the data before fitting anything:** enough students in every combination of all the factors; similar spread in every cell; unequal cells: choose Type III sums of squares, with sum-to-zero contrasts.
+3. **Fit the model** in R. You need it first, because the next checks are run on the fitted model.
+4. **Check the fitted model:** roughly normal residuals.
+5. **Read the results:** only once the checks pass (or you've switched to the fix they point to).
+6. **Decide what's next:** effect size, follow-up tests, and when to stop.
+7. **Write it up.**
+
+The pages explain each idea first. The last page, *Step by step*, walks through these steps in this order, with the R code for each.
+:::
+
 ## Page 1: From two factors to three
 
 :::: {.qpage}
@@ -344,7 +358,7 @@ Only condition explains a noticeable share (0.053); every interaction explains u
 
 :::: {.qpage}
 ::: {.qstep}
-Here's the whole routine for this test, in the order you'd do it with your own data. The order matters: **the assumption checks come before the test**, because they decide which test you run. Each check names the variable it's about, the R code to check it, what "passing" looks like, and what to do if it fails.
+Here's the whole routine for this test, in the order you'd do it with your own data. Some checks look at the **raw data**, so you do them before anything else. Others look at the **fitted model** (for example, its residuals: the gaps between what it predicts and what really happened), so you have to fit the model first and check it **before you read any results**.
 :::
 
 ::: {.qstep}
@@ -359,7 +373,7 @@ Here's the whole routine for this test, in the order you'd do it with your own d
 - `fg`: factor 2
 - `gender`: factor 3
 
-**Step 2. Check the assumptions, one at a time.**
+**Step 2. Look at the data before fitting anything.**
 
 *Check 1.* **Enough students in every combination of all the factors.**
 
@@ -375,22 +389,7 @@ ftable(table(survey$condition, survey$fg, survey$gender))
 
 **If it fails:** Combine small groups, or drop a factor: each factor multiplies the number of cells.
 
-*Check 2.* **Roughly normal residuals.**
-
-
-
-```{.r}
-fit3 <- lm(help_intent ~ condition * fg * gender, data = survey)
-plot(fit3, which = 2)
-```
-
-
-
-**Passes if:** Points near the Q-Q line.
-
-**If it fails:** Robust methods, or simplify the model.
-
-*Check 3.* **Similar spread in every cell.**
+*Check 2.* **Similar spread in every cell.**
 
 
 
@@ -404,7 +403,7 @@ car::leveneTest(help_intent ~ condition * fg * gender, data = survey)
 
 **If it fails:** Use HC3 robust standard errors in `car::Anova()`.
 
-*Check 4.* **Unequal cells: choose Type III sums of squares, with sum-to-zero contrasts.**
+*Check 3.* **Unequal cells: choose Type III sums of squares, with sum-to-zero contrasts.**
 
 
 
@@ -418,26 +417,51 @@ options(contrasts = c("contr.sum", "contr.poly"))
 
 **If it fails:** Without this setting, Type III results can be wrong.
 
-**Step 3. Run the test.**
+**Step 3. Fit the model.** The remaining checks look at the fitted model, so it has to exist first. Don't read the results yet.
 
 
 
 ```{.r}
 options(contrasts = c("contr.sum", "contr.poly"))
 fit3 <- lm(help_intent ~ condition * fg * gender, data = survey)
+```
+
+
+
+**Step 4. Check the fitted model.**
+
+*Check 4.* **Roughly normal residuals.**
+
+
+
+```{.r}
+plot(fit3, which = 2)
+```
+
+
+
+**Passes if:** Points near the Q-Q line.
+
+**If it fails:** Robust methods, or simplify the model.
+
+**Step 5. Read the results** (now that the checks are done).
+
+
+
+```{.r}
 car::Anova(fit3, type = 3)
 ```
 
 
 
-**Step 4. What to do next.**
+**Step 6. What to do next.**
 
 - Start with the **highest-order interaction** (the three-way line) and work down.
 - **Significant three-way interaction:** look at the two-way interaction separately at each level of the third factor: `emmeans::emmeans(fit3, pairwise ~ condition | fg * gender)`.
 - Then two-way interactions, then main effects, only where nothing above them is significant.
 - Add partial eta squared for each effect.
 
-**Step 5. Write it up** (replace the x's with your numbers):
+**Step 7. Write it up** (replace the x's with your numbers):
 
 > The three-way interaction was not significant, *F*(x, xxx) = x.xx, *p* = .xx; …
 :::

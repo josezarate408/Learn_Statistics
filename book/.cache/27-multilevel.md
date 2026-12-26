@@ -57,6 +57,20 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 **Sample, not population.** These 600 students are a **sample**: the students we actually measured. The **population** is everyone we care about: all middle-school students like them. We can't survey them all, so every p-value and confidence interval in this chapter uses the sample to make an educated guess about the population.
 :::
 
+::: {.qroad}
+**The steps in this chapter.** Here's the order you'll work in for multilevel (mixed-effects) model:
+
+1. **Name your variables:** `stigma_post` (numeric outcome); `condition` (predictor measured at the school level); `school_id` (cluster).
+2. **Look at the data before fitting anything:** is there clustering worth modeling?; enough clusters.
+3. **Fit the model** in R. You need it first, because the next checks are run on the fitted model.
+4. **Check the fitted model:** residuals roughly normal, with even spread; school-level effects roughly normal.
+5. **Read the results:** only once the checks pass (or you've switched to the fix they point to).
+6. **Decide what's next:** effect size, follow-up tests, and when to stop.
+7. **Write it up.**
+
+The pages explain each idea first. The last page, *Step by step*, walks through these steps in this order, with the R code for each.
+:::
+
 ## Page 1: Data in groups
 
 :::: {.qpage}
@@ -843,7 +857,7 @@ This helps because readers can judge whether the structure was handled properly.
 
 :::: {.qpage}
 ::: {.qstep}
-Here's the whole routine for this test, in the order you'd do it with your own data. The order matters: **the assumption checks come before the test**, because they decide which test you run. Each check names the variable it's about, the R code to check it, what "passing" looks like, and what to do if it fails.
+Here's the whole routine for this test, in the order you'd do it with your own data. Some checks look at the **raw data**, so you do them before anything else. Others look at the **fitted model** (for example, its residuals: the gaps between what it predicts and what really happened), so you have to fit the model first and check it **before you read any results**.
 :::
 
 ::: {.qstep}
@@ -857,7 +871,7 @@ Here's the whole routine for this test, in the order you'd do it with your own d
 - `condition`: predictor measured at the school level
 - `school_id`: cluster (20 schools)
 
-**Step 2. Check the assumptions, one at a time.**
+**Step 2. Look at the data before fitting anything.**
 
 *Check 1.* **Is there clustering worth modeling?** Check the ICC.
 
@@ -888,12 +902,23 @@ length(unique(survey$school_id))
 
 **If it fails:** Few clusters: use REML with the Kenward–Roger correction (`lmerTest`), or cluster-robust standard errors.
 
-*Check 3.* **Residuals roughly normal, with even spread.**
+**Step 3. Fit the model.** The remaining checks look at the fitted model, so it has to exist first. Don't read the results yet.
 
 
 
 ```{.r}
 m1 <- lmerTest::lmer(stigma_post ~ condition + (1 | school_id), data = survey)
+```
+
+
+
+**Step 4. Check the fitted model.**
+
+*Check 3.* **Residuals roughly normal, with even spread.**
+
+
+
+```{.r}
 plot(m1); qqnorm(resid(m1)); qqline(resid(m1))
 ```
 
@@ -917,25 +942,24 @@ qqnorm(lme4::ranef(m1)$school_id[, 1])
 
 **If it fails:** Report it as a limitation; results are usually robust.
 
-**Step 3. Run the test.**
+**Step 5. Read the results** (now that the checks are done).
 
 
 
 ```{.r}
-m1 <- lmerTest::lmer(stigma_post ~ condition + (1 | school_id), data = survey)
 summary(m1)
 confint(m1)
 ```
 
 
 
-**Step 4. What to do next.**
+**Step 6. What to do next.**
 
 - Read the **fixed effect** of condition (its estimate, SE, df and p), corrected for clustering.
 - Read the **random effect** variances: how much schools differ from each other.
 - Add predictors (like the pre-test) and random slopes if theory says effects vary by school (Chapter 27).
 
-**Step 5. Write it up** (replace the x's with your numbers):
+**Step 7. Write it up** (replace the x's with your numbers):
 
 > Accounting for clustering in 20 schools (ICC = .xx), CRMHL students reported lower stigma, *b* = −x.xx, *SE* = x.xx, *t*(df) = −x.xx, *p* = .xxx.
 :::

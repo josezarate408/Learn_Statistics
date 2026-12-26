@@ -44,6 +44,24 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 **Sample, not population.** These 600 students are a **sample**: the students we actually measured. The **population** is everyone we care about: all middle-school students like them. We can't survey them all, so every p-value and confidence interval in this chapter uses the sample to make an educated guess about the population.
 :::
 
+::: {.qroad}
+**The steps in this chapter.** You'll meet the independent t-test, paired t-test and two-proportion z-test. Every one of them is done in the same order:
+
+1. **Name your variables:** which is the outcome, and is it a number or a category?
+2. **Look at the data before testing:** check the variable types, the shape (normal, or a large sample), outliers, and that each student is counted once.
+3. **Run the test** in R.
+4. **Read the results:** the test value, p-value and confidence interval, then the effect size.
+5. **Write it up.**
+
+The pages explain each idea first. The last page, *Step by step*, puts all of it in this order with the R code for each test.
+:::
+
+::: {.qwords}
+**New words on this page**
+
+- **Independent t-test:** Compares the means of two separate groups of people.
+:::
+
 ## Page 1: Looking at differences
 
 ::: {.qwords}
@@ -144,12 +162,6 @@ A t-test is signal ÷ noise. Next: running one for two separate groups of studen
 <details class="check"><summary>In lm(outcome ~ group) with groups coded 0 and 1, what does the slope equal?</summary><div>The difference between the two groups' means.</div></details>
 
 ## Page 3: The independent t-test
-
-::: {.qwords}
-**New words on this page**
-
-- **Independent t-test:** Compares the means of two separate groups of people.
-:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -960,7 +972,7 @@ This helps because knowing the trade-off lets you plan the strongest study for y
 
 :::: {.qpage}
 ::: {.qstep}
-Here's the whole routine for each test in this chapter, in the order you'd do it with your own data. The order matters: **the assumption checks come before the test**, because they decide which test you run. Each check names the variable it's about, the R code to check it, what "passing" looks like, and what to do if it fails.
+Here's the whole routine for each test in this chapter, in the order you'd do it with your own data. Some checks look at the **raw data**, so you do them before anything else. Others look at the **fitted model** (for example, its residuals: the gaps between what it predicts and what really happened), so you have to fit the model first and check it **before you read any results**.
 :::
 
 ::: {.qstep}
@@ -973,7 +985,7 @@ Here's the whole routine for each test in this chapter, in the order you'd do it
 - `help_intent`: numeric outcome (1 to 7)
 - `condition`: grouping variable: control or CRMHL (different students)
 
-**Step 2. Check the assumptions, one at a time.**
+**Step 2. Look at the data before fitting anything.**
 
 *Check 1.* **The outcome is numeric and the groups are separate people** (`help_intent` by `condition`).
 
@@ -1040,7 +1052,7 @@ How to check: Check the design.
 
 **If it fails:** Students clustered in schools: check with a multilevel model (Chapter 27).
 
-**Step 3. Run the test.**
+**Step 3. Run the test and read the results.**
 
 
 
@@ -1071,7 +1083,7 @@ t.test(help_intent ~ condition, data = survey)   # Welch by default
 - `mhl_pre`: knowledge before (0 to 20)
 - `mhl_post`: knowledge after, same students
 
-**Step 2. Check the assumptions, one at a time.**
+**Step 2. Look at the data before fitting anything.**
 
 *Check 1.* **The two scores belong to the same students** (`mhl_pre`, `mhl_post`).
 
@@ -1117,7 +1129,7 @@ boxplot(d)
 
 **If it fails:** Check for data-entry errors; report with and without them.
 
-**Step 3. Run the test.**
+**Step 3. Run the test and read the results.**
 
 
 
@@ -1149,7 +1161,7 @@ t.test(both$mhl_post, both$mhl_pre, paired = TRUE)
 - `sought_help`: yes/no outcome
 - `condition`: two separate groups
 
-**Step 2. Check the assumptions, one at a time.**
+**Step 2. Look at the data before fitting anything.**
 
 *Check 1.* **The outcome is yes/no and the groups are separate students.**
 
@@ -1187,7 +1199,7 @@ How to check: Check the design.
 
 **If it fails:** Clustered data need a multilevel logistic model.
 
-**Step 3. Run the test.**
+**Step 3. Run the test and read the results.**
 
 
 

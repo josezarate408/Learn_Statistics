@@ -47,13 +47,26 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 **Sample, not population.** These 600 students are a **sample**: the students we actually measured. The **population** is everyone we care about: all middle-school students like them. We can't survey them all, so every p-value and confidence interval in this chapter uses the sample to make an educated guess about the population.
 :::
 
+::: {.qroad}
+**The steps in this chapter.** Here's the order you'll work in for linear regression:
+
+1. **Name your variables:** `help_intent` (outcome); `stigma_post` (numeric predictor); `family_support` (numeric predictor); `condition` (category predictor).
+2. **Look at the data before fitting anything:** look at each variable (type, missing values, scatterplots); each student counted once (independence).
+3. **Fit the model** in R. You need it first, because the next checks are run on the fitted model.
+4. **Check the fitted model:** linearity: each numeric predictor relates to the outcome in a straight line; equal spread of the residuals; residuals roughly normal; no single student steering the line; predictors not too similar to each other.
+5. **Read the results:** only once the checks pass (or you've switched to the fix they point to).
+6. **Decide what's next:** effect size, follow-up tests, and when to stop.
+7. **Write it up.**
+
+The pages explain each idea first. The last page, *Step by step*, walks through these steps in this order, with the R code for each.
+:::
+
 ## Page 1: An introduction to regression: some important information about straight lines
 
 ::: {.qwords}
 **New words on this page**
 
 - **Intercept:** The predicted outcome when every predictor is 0: where the line starts.
-- **Residual:** A prediction error: a person's actual score minus the score the model predicted.
 :::
 
 :::: {.qpage}
@@ -1050,7 +1063,7 @@ This helps because readers can see every predictor's size, precision and signifi
 
 :::: {.qpage}
 ::: {.qstep}
-Here's the whole routine for this test, in the order you'd do it with your own data. The order matters: **the assumption checks come before the test**, because they decide which test you run. Each check names the variable it's about, the R code to check it, what "passing" looks like, and what to do if it fails.
+Here's the whole routine for this test, in the order you'd do it with your own data. Some checks look at the **raw data**, so you do them before anything else. Others look at the **fitted model** (for example, its residuals: the gaps between what it predicts and what really happened), so you have to fit the model first and check it **before you read any results**.
 :::
 
 ::: {.qstep}
@@ -1065,14 +1078,49 @@ Here's the whole routine for this test, in the order you'd do it with your own d
 - `family_support`: numeric predictor
 - `condition`: category predictor (control or CRMHL)
 
-**Step 2. Check the assumptions, one at a time.**
+**Step 2. Look at the data before fitting anything.**
 
-*Check 1.* **Linearity: each numeric predictor relates to the outcome in a straight line** (`stigma_post`, `family_support` vs `help_intent`).
+*Check 1.* **Look at each variable first**: types, missing values, and a scatterplot of each numeric predictor against the outcome.
+
+
+
+```{.r}
+str(survey[, c("help_intent", "stigma_post", "family_support", "condition")])
+plot(survey$stigma_post, survey$help_intent)
+plot(survey$family_support, survey$help_intent)
+```
+
+
+
+**Passes if:** The outcome is numeric, categories are factors, and each scatterplot shows a rough straight-line pattern (or none), with no wild points.
+
+**If it fails:** Fix typos and coding first (Chapter 0.4). A clear curve means you'll need a curve term in the model.
+
+*Check 2.* **Independent students.**
+
+How to check: Check the design: are students clustered in schools?
+
+**Passes if:** No clustering, or the clustering is small.
+
+**If it fails:** Students in 20 schools are clustered, so check with a multilevel model (Chapter 27).
+
+**Step 3. Fit the model.** The remaining checks look at the fitted model, so it has to exist first. Don't read the results yet.
 
 
 
 ```{.r}
 fit <- lm(help_intent ~ stigma_post + family_support + condition, data = survey)
+```
+
+
+
+**Step 4. Check the fitted model.**
+
+*Check 3.* **Linearity: each numeric predictor relates to the outcome in a straight line** (`stigma_post`, `family_support` vs `help_intent`).
+
+
+
+```{.r}
 plot(fit, which = 1)   # residuals vs fitted
 ```
 
@@ -1082,7 +1130,7 @@ plot(fit, which = 1)   # residuals vs fitted
 
 **If it fails:** Add a curve term (for example `I(stigma_post^2)`) or transform the predictor.
 
-*Check 2.* **Equal spread of the residuals** (homoscedasticity) across the predicted values.
+*Check 4.* **Equal spread of the residuals** (homoscedasticity) across the predicted values.
 
 
 
@@ -1096,7 +1144,7 @@ plot(fit, which = 3)   # scale-location
 
 **If it fails:** Use robust standard errors: `lmtest::coeftest(fit, vcov = sandwich::vcovHC(fit, type = "HC3"))`.
 
-*Check 3.* **Residuals roughly normal** (this is about the misses, not the raw variables).
+*Check 5.* **Residuals roughly normal** (this is about the misses, not the raw variables).
 
 
 
@@ -1110,7 +1158,7 @@ plot(fit, which = 2)   # Q-Q plot
 
 **If it fails:** With a small sample and a strong bend, use bootstrapped confidence intervals (Chapter 26).
 
-*Check 4.* **No single student steering the line** (influential points).
+*Check 6.* **No single student steering the line** (influential points).
 
 
 
@@ -1124,7 +1172,7 @@ plot(fit, which = 5)   # residuals vs leverage, with Cook's distance
 
 **If it fails:** Check for typos, then report the model with and without that student.
 
-*Check 5.* **Predictors not too similar to each other** (multicollinearity), when you have two or more.
+*Check 7.* **Predictors not too similar to each other** (multicollinearity), when you have two or more.
 
 
 
@@ -1138,34 +1186,25 @@ car::vif(fit)
 
 **If it fails:** Drop or combine predictors that measure nearly the same thing.
 
-*Check 6.* **Independent students.**
-
-How to check: Check the design: are students clustered in schools?
-
-**Passes if:** No clustering, or the clustering is small.
-
-**If it fails:** Students in 20 schools are clustered, so check with a multilevel model (Chapter 27).
-
-**Step 3. Run the test.**
+**Step 5. Read the results** (now that the checks are done).
 
 
 
 ```{.r}
-fit <- lm(help_intent ~ stigma_post + family_support + condition, data = survey)
 summary(fit)
 confint(fit)
 ```
 
 
 
-**Step 4. What to do next.**
+**Step 6. What to do next.**
 
 - Read each **b** (the `Estimate` column): how much the outcome changes for a 1-point step in that predictor, holding the others steady.
 - Check each predictor's **p-value** and **confidence interval**.
 - Read **R²** (and adjusted R²): how much of the outcome's spread the model explains.
 - The outcome is yes/no instead of a number? Use logistic regression (Chapter 23).
 
-**Step 5. Write it up** (replace the x's with your numbers):
+**Step 7. Write it up** (replace the x's with your numbers):
 
 > Stigma predicted lower willingness to seek help, *b* = −x.xx, 95% CI [−x.xx, −x.xx], *p* < .001, holding family support and condition constant; the model explained xx% of the variance, *R*² = .xx.
 :::

@@ -45,6 +45,18 @@ We use `survey`, our school mental-health survey (the file `school_survey.csv`):
 **Sample, not population.** These 600 students are a **sample**: the students we actually measured. The **population** is everyone we care about: all middle-school students like them. We can't survey them all, so every p-value and confidence interval in this chapter uses the sample to make an educated guess about the population.
 :::
 
+::: {.qroad}
+**The steps in this chapter.** You'll meet the chi-square test of independence and chi-square goodness-of-fit test. Every one of them is done in the same order:
+
+1. **Name your variables:** which is the outcome, and is it a number or a category?
+2. **Look at the data before testing:** check the variable types, the shape (normal, or a large sample), outliers, and that each student is counted once.
+3. **Run the test** in R.
+4. **Read the results:** the test value, p-value and confidence interval, then the effect size.
+5. **Write it up.**
+
+The pages explain each idea first. The last page, *Step by step*, puts all of it in this order with the R code for each test.
+:::
+
 ## Page 1: The χ² idea: saw versus expected
 
 ::: {.qwords}
@@ -492,7 +504,7 @@ Next: step by step: checks, test, next steps.
 
 :::: {.qpage}
 ::: {.qstep}
-Here's the whole routine for each test in this chapter, in the order you'd do it with your own data. The order matters: **the assumption checks come before the test**, because they decide which test you run. Each check names the variable it's about, the R code to check it, what "passing" looks like, and what to do if it fails.
+Here's the whole routine for each test in this chapter, in the order you'd do it with your own data. Some checks look at the **raw data**, so you do them before anything else. Others look at the **fitted model** (for example, its residuals: the gaps between what it predicts and what really happened), so you have to fit the model first and check it **before you read any results**.
 :::
 
 ::: {.qstep}
@@ -505,7 +517,7 @@ Here's the whole routine for each test in this chapter, in the order you'd do it
 - `condition`: first category (control or CRMHL)
 - `sought_help`: second category (no or yes)
 
-**Step 2. Check the assumptions, one at a time.**
+**Step 2. Look at the data before fitting anything.**
 
 *Check 1.* **Both variables are categories, and you have counts** (not percentages).
 
@@ -536,7 +548,7 @@ chisq.test(tab)$expected
 
 **If it fails:** For a 2 × 2 table use Fisher's exact test (`fisher.test(tab)`); for bigger tables, combine small categories.
 
-**Step 3. Run the test.**
+**Step 3. Run the test and read the results.**
 
 ```{r, eval=FALSE}
 chisq.test(tab, correct = FALSE)
@@ -563,7 +575,7 @@ chisq.test(tab, correct = FALSE)
 - `home_language`: one category with several answers
 - **expected shares**: the shares you compare with (for example, district figures)
 
-**Step 2. Check the assumptions, one at a time.**
+**Step 2. Look at the data before fitting anything.**
 
 *Check 1.* **One categorical variable with counts.**
 
@@ -593,7 +605,7 @@ How to check: Check the design.
 
 **If it fails:** Repeated answers per person break the test.
 
-**Step 3. Run the test.**
+**Step 3. Run the test and read the results.**
 
 ```{r, eval=FALSE}
 p_expected <- c(0.40, 0.08, 0.35, 0.07, 0.10)   # your expected shares, in the table's order; must add to 1

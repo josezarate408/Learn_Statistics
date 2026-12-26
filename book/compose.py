@@ -1,5 +1,5 @@
 """Compose new chapter sources (src/<id>-<slug>.Rmd) from old chapters (src_v1) and new pages (newpages/)."""
-import re, glob, sys, yaml, os
+import re, json, os, glob, sys, yaml, os
 from xref import renum, remap_v1, NEXT, QPREV
 from bridges import B as BRIDGES
 from patches import WRONG, PATCH
@@ -181,6 +181,10 @@ def compose(cid):
         pos = pages[-1] + tail.start() if tail else len(body)
         body = body[:pos].rstrip('\n') + '\n\n' + box + body[pos:]
     body = databox(cid, body)
+    _rm = json.load(open('roadmaps.json')).get(cid) if os.path.exists('roadmaps.json') else None
+    if _rm:
+        _m = re.search(r'(?m)^## ', body)
+        if _m: body = body[:_m.start()] + _rm + '\n' + body[_m.start():]
     body = re.sub(r'\*\*Checking it in R:\*\* ?', '**Does R calculate this for you? Yes.** In real work you skip all the steps above: one line of R does every one of them. We worked through them by hand once so you know what R is doing. Here is that line, and it gives the same answer. ', body)
     if cid in QPREV:
         body = re.sub(r'(::: \{\.qprev\}\n).*?(\n:::)', lambda m: m.group(1) + QPREV[cid] + m.group(2), body, count=1, flags=re.S)

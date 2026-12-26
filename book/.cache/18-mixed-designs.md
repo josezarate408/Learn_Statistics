@@ -43,6 +43,20 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 **Sample, not population.** These 600 students are a **sample**: the students we actually measured. The **population** is everyone we care about: all middle-school students like them. We can't survey them all, so every p-value and confidence interval in this chapter uses the sample to make an educated guess about the population.
 :::
 
+::: {.qroad}
+**The steps in this chapter.** Here's the order you'll work in for mixed-design ANOVA:
+
+1. **Name your variables:** `stigma` (numeric outcome, in long format); `condition` (between-subjects factor); `time` (within-subjects factor); `id` (student ID).
+2. **Look at the data before fitting anything:** long format, every student at every time, each student in one condition; roughly normal in each condition × time cell; equal spread across the between-subjects groups at each time.
+3. **Fit the model** in R. You need it first, because the next checks are run on the fitted model.
+4. **Check the fitted model:** sphericity for the within-subjects factor.
+5. **Read the results:** only once the checks pass (or you've switched to the fix they point to).
+6. **Decide what's next:** effect size, follow-up tests, and when to stop.
+7. **Write it up.**
+
+The pages explain each idea first. The last page, *Step by step*, walks through these steps in this order, with the R code for each.
+:::
+
 ::: {.qwords}
 **New words on this page**
 
@@ -326,7 +340,7 @@ Small numbers, because generalized η² counts all sources of spread, including 
 
 :::: {.qpage}
 ::: {.qstep}
-Here's the whole routine for this test, in the order you'd do it with your own data. The order matters: **the assumption checks come before the test**, because they decide which test you run. Each check names the variable it's about, the R code to check it, what "passing" looks like, and what to do if it fails.
+Here's the whole routine for this test, in the order you'd do it with your own data. Some checks look at the **raw data**, so you do them before anything else. Others look at the **fitted model** (for example, its residuals: the gaps between what it predicts and what really happened), so you have to fit the model first and check it **before you read any results**.
 :::
 
 ::: {.qstep}
@@ -341,7 +355,7 @@ Here's the whole routine for this test, in the order you'd do it with your own d
 - `time`: within-subjects factor (same students, three times)
 - `id`: student ID
 
-**Step 2. Check the assumptions, one at a time.**
+**Step 2. Look at the data before fitting anything.**
 
 *Check 1.* **Long format, every student at every time, each student in one condition.**
 
@@ -385,12 +399,23 @@ for (t in levels(l18$time)) print(car::leveneTest(stigma ~ condition, data = l18
 
 **If it fails:** Be cautious if the group sizes are also unequal; consider a mixed-effects model.
 
-*Check 4.* **Sphericity for the within-subjects factor.**
+**Step 3. Fit the model.** The remaining checks look at the fitted model, so it has to exist first. Don't read the results yet.
 
 
 
 ```{.r}
 mx <- afex::aov_ez(id = "id", dv = "stigma", data = l18, between = "condition", within = "time")
+```
+
+
+
+**Step 4. Check the fitted model.**
+
+*Check 4.* **Sphericity for the within-subjects factor.**
+
+
+
+```{.r}
 summary(mx)
 ```
 
@@ -400,24 +425,23 @@ summary(mx)
 
 **If it fails:** Use the Greenhouse–Geisser correction (afex's default).
 
-**Step 3. Run the test.**
+**Step 5. Read the results** (now that the checks are done).
 
 
 
 ```{.r}
-mx <- afex::aov_ez(id = "id", dv = "stigma", data = l18, between = "condition", within = "time")
 mx
 ```
 
 
 
-**Step 4. What to do next.**
+**Step 6. What to do next.**
 
 - Read the **condition × time interaction** first: it answers "did the groups change differently?"
 - If significant, compare the groups at each time: `pairs(emmeans::emmeans(mx, ~ condition | time))`, and plot the means.
 - Then read the main effects, only if there's no interaction.
 
-**Step 5. Write it up** (replace the x's with your numbers):
+**Step 7. Write it up** (replace the x's with your numbers):
 
 > There was a condition × time interaction, *F*(x.xx, xxx.xx) = xx.xx, *p* < .001, η²~G~ = .xx: stigma fell more in CRMHL schools than in control schools.
 :::
