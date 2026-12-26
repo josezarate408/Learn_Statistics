@@ -1,7 +1,7 @@
 ## Summary
 
-- A **partial correlation** removes a control variable from **both** X and Y, then correlates what's left: "among people alike on Z, do X and Y go together?"
-- Compute it from residuals, from the formula, or with `psych::partial.r()`. Test it with df = *n* − 2 − (number of controls).
-- Controlling changes a correlation only when the control relates to **both** variables. Family support's link with willingness mostly traveled through stigma; knowledge's link didn't.
-- A **semi-partial (part) correlation** removes the control from X only; its square is the rise in R² when X is added to a regression.
-- Partial correlations remove only what you measured; they don't prove cause.
+- A **partial correlation** (r~12.3~) is the Pearson correlation between two variables after a third has been removed from **both**. Removing one variable is **first-order**, two is **second-order** (r~12.34~), and a plain r is **zero-order**.
+- It works through regression: predict each variable from the one being removed, keep the **residuals**, and correlate them. In R: `psych::partial.r()`.
+- Partialling changes a correlation only when the removed variable is linked to **both** others. Knowledge's link with willingness dropped from .43 to .30 once start-of-year knowledge was removed.
+- A **part (semi-partial) correlation** removes the third variable from only one side. It's always smaller than or equal to the partial, and its square is the rise in R² when that predictor joins a regression.
+- If the removed variables might matter in their own right, use **multiple regression** instead. And partial correlations remove only what you measured; they never prove cause.

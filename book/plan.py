@@ -12,7 +12,7 @@ PLAN = {
         ('page', '06', 4, 'Bar charts for counting categories'), ('new', 'g-themes'), ('new', 'g-save'), ('page', '06', 7)] + S('06', 'Do it in R', 'Summary'),
  '05': [('new', '05-intro'), ('new', 'c5-01'), ('new', 'c5-02'), ('new', 'c5-03'), ('page', '05', 8, "Pearson's correlation in R"), ('new', 'c-sig'), ('new', 'c5-04'), ('new', 'c5-05'), ('new', 'c5-06'), ('new', 'c5-07'), ('new', 'c5-08'), ('new', 'c-boot'), ('new', 'c-compare'), ('new', 'c-effect'), ('new', 'c5-09'), ('new', '05-summary')],
  '06': [('new', '06-intro'), ('new', 'c6-01'), ('new', 'c6-02'), ('new', 'c6-03'), ('new', 'r-predictor'), ('new', 'c6-04'), ('new', 'c6-05'), ('new', 'c6-06'), ('new', 'c6-07'), ('new', 'c6-08'), ('new', 'r-dummy'), ('new', 'r-compare'), ('new', 'r-diag'), ('new', 'r-assume'), ('new', 'r-general'), ('new', 'r-report'), ('new', 'c6-09')] + S('14', 'Do it in R') + [('new', '06-summary')],
- '07': [('new', '07-intro'), ('new', 'pc1'), ('new', 'pc2'), ('new', 'pc3'), ('new', 'pc4'), ('new', 'pc5'), ('new', '07-summary')],
+ '07': [('new', '07-intro'), ('new', 'c7-01'), ('new', 'c7-02'), ('new', 'c7-03'), ('new', 'c7-04'), ('new', 'c7-05'), ('new', 'c7-06'), ('new', 'c7-07'), ('new', '07-summary')],
  '08': [('pre', '08')] + P('08', 1, 2, 3, 4, 5, 8) + S('08', 'Do it in R', 'Summary'),
  '09': [('new', '09-intro')] + P('09', 1, 2, 3, 4, 5) + [('new', 'tchif')] + P('10', 1, 2, 3, 4, 5, 6, 7, 8) + S('10', 'Do it in R', 'Reading the output') + [('new', '09-summary')],
  '10': [('new', '10a-intro'), ('new', 'a-what'), ('new', 'a-parametric'), ('new', 'a-normal-visual'), ('new', 'a-normal-numbers'), ('new', 'a-shapiro'), ('new', 'a-levene'), ('new', 'a-outliers'), ('new', 'a-fixes'), ('new', 'a-checklist'), ('new', '10a-summary')],

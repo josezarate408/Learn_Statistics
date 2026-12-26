@@ -1,26 +1,11 @@
 
-Students with more family support are a bit more willing to seek help. But students with more family support also hold **less stigma**. So is it family support itself, or just stigma in disguise? **Partial correlation** answers by removing a third variable's influence, so you see what's left.
+
+Students who **know more** about mental health at the end of the year are more willing to seek help (r = 0.43). It's tempting to credit the CRMHL lessons: learn more, feel readier to ask for help. But there's a catch. Students who knew more at the **start** of the year also know more at the end, and they were already more willing to seek help. How much of the link between knowledge and willingness is just "students who always knew more"?
+
+**Partial correlation** answers questions like this: what's the correlation between two variables **after removing** the influence of a third?
 
 ::: {.qnote}
-**The whole chapter in one breath:** a **partial correlation** is the correlation between X and Y after removing a third variable (Z) from **both**. A **semi-partial (part) correlation** removes Z from **only one** of them. Both tell you what a relationship looks like once the overlap with Z is taken out.
-:::
-
-::: {.qprev}
-Chapter 5 measured how two variables move together; Chapter 6 predicted one from several. Chapter 7 sits between them: the correlation between two variables, holding a third constant.
-:::
-
-::: {.qkey}
-| Word or symbol | In plain words |
-|---|---|
-| partial correlation (*r*~XY·Z~) | the correlation between X and Y after removing Z from both. |
-| semi-partial (part) correlation (*sr*) | the correlation between Y and X after removing Z from X only. |
-| control variable | the variable whose influence you remove (Z). |
-| residual | what's left of a variable after removing what another variable predicts. |
-| first-order partial | a partial correlation controlling for one variable; second-order controls for two, and so on. |
-:::
-
-::: {.qproblem}
-**Does family support go with willingness to seek help, beyond stigma?** By the end of the chapter we'll have the answer, and a second example where controlling changes nothing.
+**The whole chapter in one breath:** a **partial correlation** is the Pearson correlation between X and Y after a third variable (Z) has been removed from **both** of them, using regression. Written r~12.3~. A **part** (semi-partial) correlation removes Z from **only one** of them. Both are tools for asking "is there still a link once we account for something else?"
 :::
 
 ::: {.qstudy}
@@ -58,21 +43,296 @@ A school district wanted to know whether a **culturally relevant mental health l
 **The steps in this chapter.** Here's the order you'll work in for partial correlation:
 
 1. **Name your variables:** `family_support` (first variable); `help_intent` (second variable); `stigma_post` (control variable). *(Page 1)*
-2. **Look at the data before fitting anything:** all three variables are numeric; each pair has a straight-line relationship; no extreme outliers; same students for all three. *(Page 6)*
-3. **Run the test** in R, then **read the results**. *(Pages 2, 3)*
-4. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Page 4)*
-5. **Write it up.** *(Page 5)*
+2. **Look at the data before fitting anything:** all three variables are numeric; each pair has a straight-line relationship; no extreme outliers; same students for all three. *(Page 8)*
+3. **Run the test** in R, then **read the results**. *(Pages 1, 2, 3)*
+4. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Pages 4, 5)*
+5. **Write it up.** *(Page 6)*
 
 Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page answers this chapter's question with our real data, following these steps one by one, with the R code and output for each.
 :::
 
-::: {.qwords}
-**New words on this page**
+## Page 1: Idea · The problem: a third variable in the triangle
 
-- **Partial correlation:** The correlation between two variables after removing the overlap that each shares with a third.
+:::: {.qpage}
+::: {.qstep}
+Here are the three variables and their correlations (Figure 7.1):
+
+
+
+![Correlations among end-of-year knowledge, willingness to seek help and start-of-year knowledge.](figures/ch07-c7_tri-1.png)
+
+
+
+End-of-year knowledge and willingness correlate 0.43. But start-of-year knowledge correlates strongly with end-of-year knowledge (0.77) and moderately with willingness (0.33). So part of the 0.43 may come from a **pathway through** start-of-year knowledge: students who knew a lot already were more willing **and** knew a lot at the end. We want to remove that pathway, to "partial out" start-of-year knowledge.
 :::
 
-## Page 1: Idea · What partial correlation does
+::: {.qstep}
+**The names.** Number the variables: 1 = end-of-year knowledge, 2 = willingness, 3 = start-of-year knowledge.
+
+- **r~12.3~** is the **first-order partial correlation**: the correlation between 1 and 2 with variable 3 removed. "First-order" because one variable is removed.
+- Remove two variables (3 and 4) and it's a **second-order partial**, r~12.34~. Removing more than one is called **higher-order partialling**.
+- A plain Pearson correlation, with nothing removed, is a **zero-order** correlation.
+
+Partial correlation needs the same things as Pearson's r: all variables are **numbers**, and the relationships are **straight lines**.
+:::
+
+::: {.qstep}
+**The answer, in R.** `psych::partial.r()` takes the data, the two variables to correlate, and the one(s) to remove:
+
+
+
+```{.r}
+pr <- psych::partial.r(kd, c("mhl_post", "help_intent"), "mhl_pre")
+pr
+```
+
+
+
+```{.output}
+partial correlations 
+            mhl_post help_intent
+mhl_post         1.0         0.3
+help_intent      0.3         1.0
+```
+
+
+
+Removing start-of-year knowledge lowers the correlation from 0.43 to **0.30**. A clear drop, but a real link remains: among students who **started** the year with the same knowledge, those who learned more were still more willing to seek help.
+
+Is 0.30 statistically significant? Test it like any correlation, with one fewer degree of freedom for each variable removed (df = n − 3 here):
+
+
+
+```{.r}
+n <- nrow(kd)
+t_val <- p123 * sqrt((n - 3) / (1 - p123^2))   # the t-test value for a correlation
+round(c(t = t_val, df = n - 3), 2)
+```
+
+
+
+```{.output}
+     t     df 
+  7.26 532.00 
+```
+
+
+
+```{.r}
+2 * pt(-abs(t_val), df = n - 3)               # the p-value
+```
+
+
+
+```{.output}
+[1] 1.338503e-12
+```
+
+
+
+The t-test value is 7.26 with 532 degrees of freedom, and the p-value is far below .001 (R writes very small numbers like `1.2e-12`, meaning 0.0000000000012). The partial correlation is very unlikely to be zero in the population.
+:::
+
+::: {.qnote}
+**Analogy:** comparing runners' finish times is unfair if some had a head start. A partial correlation is like measuring everyone from the same starting line.
+:::
+::::
+
+<details class="check"><summary>What does r₁₃.₂ mean in words?</summary><div>The correlation between variables 1 and 3 after removing the influence of variable 2 from both.</div></details>
+
+## Page 2: Step 3 · How partialling works: regression residuals
+
+:::: {.qpage}
+::: {.qstep}
+How does R "remove" a variable? With the regression residuals from Chapter 6. Six steps:
+
+1. Fit a regression predicting **end-of-year knowledge** from start-of-year knowledge: `lm(mhl_post ~ mhl_pre)`.
+2. Use it to get each student's **predicted** end-of-year knowledge (Y′).
+3. Subtract: actual − predicted = the **residual**. It's the part of end-of-year knowledge that start-of-year knowledge **couldn't** predict, so it's completely **uncorrelated** with start-of-year knowledge.
+4. Fit a second regression, predicting **willingness** from start-of-year knowledge.
+5. Get willingness residuals the same way: the part of willingness unrelated to start-of-year knowledge.
+6. Correlate the two sets of residuals. That correlation **is** the partial correlation.
+
+
+
+```{.r}
+fit_k <- lm(mhl_post ~ mhl_pre, data = kd)       # step 1
+fit_w <- lm(help_intent ~ mhl_pre, data = kd)    # step 4
+coef(fit_k); coef(fit_w)
+```
+
+
+
+```{.output}
+(Intercept)     mhl_pre 
+  1.7765600   0.9598283 
+```
+
+
+
+```{.output}
+(Intercept)     mhl_pre 
+  3.3516260   0.1440886 
+```
+
+
+
+```{.r}
+res_k <- resid(fit_k)                            # steps 2–3: knowledge minus its prediction
+res_w <- resid(fit_w)                            # step 5
+cor(res_k, res_w)                                # step 6: the partial correlation
+```
+
+
+
+```{.output}
+[1] 0.3004146
+```
+
+
+:::
+
+::: {.qstep}
+Here are the first 10 students, with their residuals:
+
+
+
+|Student | Know (start)| Know (end)| Willing| Resid know| Resid willing|
+|:-------|------------:|----------:|-------:|----------:|-------------:|
+|ID001   |            8|          7|       4|      −2.46|         −0.50|
+|ID002   |           11|          9|       5|      −3.33|          0.06|
+|ID004   |           15|         13|       4|      −3.17|         −1.51|
+|ID005   |           11|         10|       5|      −2.33|          0.06|
+|ID007   |           15|         13|       4|      −3.17|         −1.51|
+|ID008   |           12|         11|       6|      −2.29|          0.92|
+|ID009   |           11|         12|       4|      −0.33|         −0.94|
+|ID011   |            7|          8|       5|      −0.50|          0.64|
+|ID012   |           10|         10|       5|      −1.37|          0.21|
+|ID013   |            7|          3|       1|      −5.50|         −3.36|
+
+
+
+Residuals can be negative (the student scored below what start-of-year knowledge predicted) or positive (above). The signs don't matter for correlating them.
+:::
+
+::: {.qstep}
+Now put all five columns in one correlation matrix:
+
+
+
+```{.r}
+round(cor(data.frame(start = kd$mhl_pre, know = kd$mhl_post, willing = kd$help_intent, res_k, res_w)), 3)
+```
+
+
+
+```{.output}
+        start  know willing res_k res_w
+start   1.000 0.773   0.326 0.000 0.000
+know    0.773 1.000   0.432 0.634 0.191
+willing 0.326 0.432   1.000 0.284 0.945
+res_k   0.000 0.634   0.284 1.000 0.300
+res_w   0.000 0.191   0.945 0.300 1.000
+```
+
+
+
+Three things to see:
+
+- The first three rows and columns repeat the original correlations.
+- Both residual columns correlate exactly **0** with `start`: start-of-year knowledge has been completely removed.
+- The residuals correlate **0.30** with each other: exactly the partial correlation.
+
+:::
+
+::: {.qnote}
+**Analogy:** it's like taking a group photo, digitally erasing one person from it, and then seeing whether the two people left are still standing close together.
+:::
+::::
+
+<details class="check"><summary>Why do the residuals from step 3 correlate zero with the variable that was removed?</summary><div>Because residuals are exactly the part the regression couldn't predict from that variable; everything linked to it went into the prediction.</div></details>
+
+## Page 3: Step 4 · When does partialling change a correlation?
+
+:::: {.qpage}
+::: {.qstep}
+Partialling out start-of-year knowledge cut the correlation from 0.43 to 0.30, because start-of-year knowledge was linked to **both** variables. The more strongly the removed variable correlates with the predictor and the criterion, the bigger the drop. For a first-order partial, the formula makes this visible:
+:::
+
+::: {.qformula}
+$$r_{12.3} = \frac{r_{12} - r_{13}\,r_{23}}{\sqrt{(1 - r_{13}^2)(1 - r_{23}^2)}}$$
+
+| Symbol | Means | Here |
+|---|---|---|
+| $r_{12}$ | correlation of 1 and 2 (end knowledge, willingness) | 0.432 |
+| $r_{13}$ | correlation of 1 and 3 (end knowledge, start knowledge) | 0.773 |
+| $r_{23}$ | correlation of 2 and 3 (willingness, start knowledge) | 0.326 |
+| $r_{12.3}$ | the partial correlation | 0.300 |
+
+**In plain English:** take the original correlation, subtract the part that travels through variable 3 (r~13~ × r~23~), then rescale.
+
+**Does R calculate this for you?** Yes: `psych::partial.r()`, or the residual method on the last page.
+:::
+
+::: {.qstep}
+By hand: (0.432 − 0.773 × 0.326) ÷ √((1 − 0.773²)(1 − 0.326²)) = 0.180 ÷ 0.600 = **0.30**, the same as R.
+
+**What if** start-of-year knowledge had been less tied to end-of-year knowledge? With r~13~ = .40 instead of 0.77, the partial would be 0.35: almost no drop. And with r~13~ = .90, it would fall to 0.34. The removed variable matters most when it overlaps heavily with the others.
+:::
+
+::: {.qstep}
+**It works in any direction.** We could ask the reverse question: is **start-of-year** knowledge linked to willingness once **end-of-year** knowledge is removed? r~23.1~ = −0.01. Almost nothing: what students knew at the start only matters for willingness through what they know at the end. Which variable to remove is a **logical** choice, based on your question, not a statistical one.
+:::
+::::
+
+<details class="check"><summary>A third variable correlates 0 with X and .60 with Y. Will partialling it out change the X–Y correlation much?</summary><div>Not much: it has to be linked to both X and Y to provide a pathway between them. (r₁₃ × r₂₃ = 0 here, so the top of the formula doesn't change.)</div></details>
+
+## Page 4: Step 3 · Higher-order partials: removing two variables
+
+:::: {.qpage}
+::: {.qstep}
+We can remove more than one variable with the same logic. Suppose we also want to remove **stigma** (variable 4), on the idea that stigma might be another pathway. Now there are six correlations to think about (Figure 7.2):
+
+
+
+![Correlations among four variables: end-of-year knowledge (1), willingness (2), start-of-year knowledge (3) and stigma (4).](figures/ch07-c7_four-1.png)
+
+
+
+The steps are the same, except each regression now uses **both** removed variables: predict end-of-year knowledge from start-of-year knowledge **and** stigma, predict willingness from both, and correlate the two sets of residuals. That's r~12.34~:
+
+
+
+```{.r}
+psych::partial.r(kd, c("mhl_post", "help_intent"), c("mhl_pre", "stigma_post"))
+```
+
+
+
+```{.output}
+partial correlations 
+            mhl_post help_intent
+mhl_post        1.00        0.28
+help_intent     0.28        1.00
+```
+
+
+:::
+
+::: {.qstep}
+The correlation barely moves: from 0.30 (removing start-of-year knowledge) to 0.28 (removing both). Stigma is strongly linked to willingness (−0.44), but hardly at all to knowledge (−0.08), so it isn't a pathway **between** them.
+
+In principle you can partial out any number of variables, but it's rare to see more than three. Once two or three are removed, the shared information is usually "used up," and removing more changes little, for the same reason that regression equations rarely have more than a few useful predictors.
+:::
+::::
+
+<details class="check"><summary>What is r₁₂.₃₄?</summary><div>A second-order partial correlation: variables 1 and 2, with variables 3 and 4 both removed.</div></details>
+
+::: {.qtip}
+**Tip:** Before controlling for a variable, sketch three circles (X, Y and Z) with arrows showing what you think causes what. If an arrow runs from X into Z, think twice about controlling for Z.
+:::
+
+## Page 5: Step 4 · Part (semi-partial) correlations
 
 ::: {.qwords}
 **New words on this page**
@@ -81,357 +341,158 @@ Each page title says which step it covers, and the pages in brackets above expla
 :::
 
 :::: {.qpage}
-
-
 ::: {.qstep}
-**Where we're going.** Sometimes two variables are linked only because a third variable is linked to both. **Partial correlation** asks: if we take that third variable out of the picture, is there still a link?
+So far we removed the third variable from **both** the predictor and the criterion. Sometimes it makes sense to remove it from **only one**. That's a **part correlation**, also called a **semi-partial correlation**.
 
-**Our question:** students with more family support are a bit more willing to seek help. Is that because of family support itself, or because supported students have less stigma, and less stigma means more willingness?
+**Example.** Does **start-of-year** knowledge have any link with willingness of its own, apart from what it shares with end-of-year knowledge? We should remove end-of-year knowledge from start-of-year knowledge, but **not** from willingness: willingness is the real outcome we care about, and taking knowledge out of it would leave a variable that doesn't exist in the real world.
 
-The three plain correlations:
+Number them: 1 = willingness, 2 = start-of-year knowledge, 3 = end-of-year knowledge. The part correlation is written r~1(2.3)~: the correlation of willingness with **residualized** start-of-year knowledge.
 
 
 
 ```{.r}
-round(cor(pd[, c("family_support", "stigma_post", "help_intent")]), 2)
+res_start <- resid(lm(mhl_pre ~ mhl_post, data = kd))   # start knowledge, minus end knowledge
+cor(kd$help_intent, res_start)                          # part correlation
 ```
 
 
 
 ```{.output}
-               family_support stigma_post help_intent
-family_support           1.00       -0.15        0.12
-stigma_post             -0.15        1.00       -0.44
-help_intent              0.12       -0.44        1.00
+[1] -0.01252025
 ```
-
-
-
-- Family support and willingness: 0.12 (a small positive link).
-- Family support and stigma: −0.15: more support, less stigma.
-- Stigma and willingness: −0.44: more stigma, less willingness.
-
-The problem is that some of family support's link with willingness might travel **through** stigma.
-
-:::
-
-::: {.qstep}
-Picture each variable's spread as a circle. Where two circles overlap, the variables share variance (that's *r*²).
-
-
-
-![Shared variance as overlapping circles. Area A is family support's link with willingness that doesn't run through stigma; area B is shared with stigma.](figures/ch07-n07_venn-1.png)
-
-
-
-- **A** is what family support shares with willingness **only**.
-- **B** is what all three share: the part that might just be stigma.
-
-The plain correlation counts A **and** B. Partial and part correlations remove B.
-
-- **The classic example:** ice cream sales and drownings rise and fall together. But both go up in **hot weather**. Compare only days with the **same temperature**, and the link between ice cream and drowning disappears. That's exactly what a partial correlation does: it "holds temperature constant," leveling the playing field.
-
-Think of it like two friends who both like a band. Do they like each other, or do they just keep turning up at the same concerts? Removing B is like asking how close they'd be if the band didn't exist.
-
-:::
-
-::: {.qstep}
-**Two ways to remove B:**
-
-- **Partial correlation:** remove stigma from **both** family support and willingness, then correlate what's left. **What this means:** "comparing students with the same stigma, does family support still go with willingness?"
-- **Semi-partial (part) correlation:** remove stigma from family support **only**. **What this means:** "how much of all the differences in willingness does family support explain uniquely?"
-
-:::
-::: {.qnext}
-A partial correlation removes a third variable's overlap from both variables. Next: computing it in R.
-:::
-::::
-
-<details class="check"><summary>In the circle picture, which area does a partial correlation keep?</summary><div>The overlap between X and Y that isn't shared with the control variable (area A), relative to what's left of each after removing the control.</div></details>
-
-## Page 2: Step 3 · Partial correlation in R
-
-:::: {.qpage}
-::: {.qstep}
-**The idea, step by step.** Remove stigma from each variable with a regression, keep the **residuals** (what stigma couldn't predict), then correlate the residuals:
 
 
 
 ```{.r}
-fs_left <- resid(lm(family_support ~ stigma_post, data = pd))   # family support without stigma
-hw_left <- resid(lm(help_intent ~ stigma_post, data = pd))      # willingness without stigma
-cor(fs_left, hw_left)
-```
-
-
-
-```{.output}
-[1] 0.05582697
-```
-
-
-
-**Reading the code:**
-
-- `lm(family_support ~ stigma_post, data = pd)` predicts family support from stigma.
-- `resid(...)` keeps each student's **residual**: the part of their family support that stigma couldn't predict. That's family support "with stigma taken out."
-- The second line does the same for willingness.
-- `cor(fs_left, hw_left)` correlates the two leftovers.
-
-Think of it like comparing two runners' times after adjusting for wind. You take out the part of each time that the wind explains, then compare what's left. After removing stigma from both, the correlation drops from 0.12 to **0.06**.
-
-:::
-
-::: {.qstep}
-**The shortcut.** The same number straight from the three correlations, or from the **psych** package. In `partial.r()`, `x =` lists the two variables to correlate and `y =` lists the variable(s) to control for. (Lines starting with `#` are comments: they show code you could run, but it isn't run here.)
-
-
-
-```{.r}
-psych::partial.r(pd, x = c("family_support", "help_intent"), y = "stigma_post")
+psych::partial.r(kd, c("help_intent", "mhl_pre"), "mhl_post")   # partial, for comparison
 ```
 
 
 
 ```{.output}
 partial correlations 
-               family_support help_intent
-family_support           1.00        0.06
-help_intent              0.06        1.00
+            help_intent mhl_pre
+help_intent        1.00   -0.01
+mhl_pre           -0.01    1.00
 ```
 
 
 
-```r
-# In your own R, the ppcor package also gives the p-value in one line:
-# ppcor::pcor.test(pd$family_support, pd$help_intent, pd$stigma_post)
-```
-:::
-
-::: {.qformula}
-$$r_{XY \cdot Z} = \frac{r_{XY} - r_{XZ}\, r_{YZ}}{\sqrt{(1 - r_{XZ}^2)(1 - r_{YZ}^2)}}$$
-
-| Symbol | Means | Here |
-|---|---|---|
-| $r_{XY}$ | correlation of family support (X) and willingness (Y) | 0.12 |
-| $r_{XZ}$ | correlation of family support and stigma (Z) | −0.15 |
-| $r_{YZ}$ | correlation of willingness and stigma | −0.44 |
-| $r_{XY \cdot Z}$ | the partial correlation ("XY, controlling Z") | 0.06 |
-
-**In plain English:** Start with the plain X–Y correlation, subtract the part that's really coming through Z, then rescale what's left. Read "XY·Z" as "X and Y, with Z taken out."
-
-**Does R calculate this for you?** Yes: `pcor.test()` from the **ppcor** package gives the partial correlation and its p-value. You can also get it by correlating the residuals from two regressions.
+Both are essentially **zero** (−0.01 and −0.01). Start-of-year knowledge has no unique link with willingness. That matches Chapter 6, where it wasn't significant once end-of-year knowledge was in the regression.
 :::
 
 ::: {.qstep}
-**Is it significant?** We test whether the partial correlation could be zero among all students. Test it like an ordinary correlation, but with one fewer degree of freedom for each control variable: df = n − 2 − (number of controls) = 532.
+**Two things to notice.**
 
+1. **The part correlation is always smaller than (or equal to) the partial**, in size. In the partial, the removed variable is gone from **both** sides. In the part correlation, the criterion still contains everything related to the removed variable, and that extra variation acts like noise and dilutes the correlation.
+2. **They're close here** because start-of-year knowledge had little of its own to offer in the first place. The more unique association there is, the bigger the gap between part and partial.
 
-
-```{.r}
-rp_fw <- cor(fs_left, hw_left); dfp <- nrow(pd) - 3
-t_p <- rp_fw * sqrt(dfp / (1 - rp_fw^2)); p_p <- 2 * pt(-abs(t_p), dfp)
-c(partial_r = rp_fw, t = t_p, df = dfp, p = p_p)
-```
-
-
-
-```{.output}
-   partial_r            t           df            p 
-  0.05582697   1.28966727 532.00000000   0.19772657 
-```
-
-
-
-In the code, it computes the t-test value from the partial correlation and its degrees of freedom (`dfp`), then `pt()` looks up the two-sided p-value from the t distribution. The last line prints all four numbers together. The plain correlation of 0.12 was significant (p-value = .007), but the partial correlation of 0.06 is **not** (p-value = 0.20).
-
-- **The answer to our problem:** once you compare students with the same stigma, family support no longer clearly goes with willingness. Much of its link was traveling through stigma.
-
+A useful way to think about it is **shared variance**. If 30% of the variation in X comes from some common factor Z, and 20% of the variation in Y also comes from Z, and X and Y share nothing else, their correlation is √(.30 × .20) = √.06 = .25, entirely due to Z. Partialling Z out of both would leave nothing.
 :::
-::: {.qnext}
-Here, controlling for a third variable changed the result. Next: what it means when controlling changes nothing.
+
+::: {.qnote}
+**Link to regression:** the **squared** part correlation is exactly how much R² goes up when that predictor is added to a regression that already contains the others.
 :::
 ::::
 
-<details class="check"><summary>A plain correlation is .30, but the partial correlation controlling for Z is .02. What does that suggest?</summary><div>That most of the relationship between X and Y is shared with Z: X and Y move together mainly because both are related to Z.</div></details>
+<details class="check"><summary>What's the difference between a partial and a part correlation?</summary><div>A partial removes the third variable from both X and Y; a part (semi-partial) removes it from only one of them.</div></details>
 
-## Page 3: Step 3 · Reading it: when controlling changes nothing
+## Page 6: Step 5 · An important caution, and writing it up
 
 ::: {.qwords}
 **New words on this page**
 
-- **Mediator:** A variable on the path between cause and outcome (X causes M, M causes Y).
-- **Collider:** A variable caused by both things you're studying; controlling for it creates a fake link.
+- **AIC and BIC:** Fit scores that reward good fit but penalize extra complexity; smaller is better.
 :::
 
 :::: {.qpage}
 ::: {.qstep}
-**A contrasting case.** Controlling for a third variable doesn't always change things. Now mental health **knowledge** and willingness: *r* = 0.43. Does that link also travel through stigma?
+**Partial correlation is more limited than multiple regression.** It's best when you care about **one** predictor and the criterion, and the variables you remove are just nuisances with no real interest of their own. If the removed variables might **also** affect the criterion, partialling them out throws away information about the role they play. Then you should run a multiple regression and see which variables predict best.
+
+For our question, a regression with all three variables tells the fuller story:
 
 
 
 ```{.r}
-k_left <- resid(lm(mhl_post ~ stigma_post, data = pd))
-cor(pd$mhl_post, pd$help_intent)   # plain
+summary(lm(help_intent ~ mhl_post + mhl_pre + stigma_post, data = kd))$coefficients
 ```
 
 
 
 ```{.output}
-[1] 0.4324532
+               Estimate Std. Error     t value
+(Intercept)  5.08870696 0.23712546  21.4599768
+mhl_post     0.13337077 0.01970840   6.7672032
+mhl_pre      0.01489024 0.02439631   0.6103477
+stigma_post -0.74053393 0.06368757 -11.6276047
+                Pr(>|t|)
+(Intercept) 4.989960e-74
+mhl_post    3.480879e-11
+mhl_pre     5.418926e-01
+stigma_post 5.342168e-28
 ```
 
 
 
-```{.r}
-cor(k_left, hw_left)               # partial, controlling for stigma
-```
-
-
-
-```{.output}
-[1] 0.4450099
-```
-
-
-
-The correlation barely moves (0.43 → 0.45).
-
-- **Why:** knowledge and stigma are almost unrelated (r = −0.08), so there's no shared area B to remove. Knowledge goes with willingness in its own right.
-
-:::
-
-::: {.qnote}
-The rule of thumb: controlling for Z only changes the correlation when Z is related to **both** X and Y. The stronger those two links, the bigger the change.
+End-of-year knowledge and stigma both predict willingness; start-of-year knowledge adds nothing once end-of-year knowledge is in. Removing variables one at a time by their p-values ("backward" selection; in R, `step()` does something similar using a fit score called AIC) would drop start-of-year knowledge and keep the other two.
 :::
 
 ::: {.qstep}
-**Controlling for more than one variable.** List them all as `y =` in `partial.r()` (a "second-order" partial controls for two variables):
+**Writing it up.** Give the plain correlation, what you removed, and the partial correlation:
 
+> End-of-year mental health knowledge was positively correlated with willingness to seek help, *r*(533) = .43, *p* < .001. Because start-of-year knowledge was correlated with both variables, its influence was removed using partial correlation. With start-of-year knowledge controlled, the correlation between end-of-year knowledge and willingness dropped to *r*(532) = .30, *p* < .001.
 
-
-```{.r}
-psych::partial.r(pd, x = c("family_support", "help_intent"), y = c("stigma_post", "mhl_post"))
-```
-
-
-
-```{.output}
-partial correlations 
-               family_support help_intent
-family_support           1.00        0.06
-help_intent              0.06        1.00
-```
-
-
-
-Be careful, though: each control costs one degree of freedom (a little less information for the test), and controlling for a variable that's actually caused by X (a mediator) or by both X and Y (a collider) can mislead you (Chapter 24).
-
-:::
-::: {.qnext}
-Next: a close cousin, the semi-partial correlation, which removes the third variable from only **one** of the two.
+(APA style drops the leading zero for correlations, since they can't go above 1.)
 :::
 ::::
 
-<details class="check"><summary>Z is strongly related to X but unrelated to Y. Will controlling for Z change the correlation between X and Y much?</summary><div>Not much in the partial correlation; it changes most when Z relates to both X and Y.</div></details>
+## Page 7: Practice problems
 
-::: {.qtip}
-**Tip:** Before controlling for a variable, sketch three circles (X, Y and Z) with arrows showing what you think causes what. If an arrow runs from X into Z, think twice about controlling for Z.
-:::
+**1. Fill in the blanks.** Tap each one to check.
 
-## Page 4: Step 4 · Semi-partial (part) correlations
+<details class="check"><summary>a. r₁₂.₃ is the symbol for a \_\_\_\_\_.</summary><div>first-order partial correlation</div></details>
 
-:::: {.qpage}
-::: {.qstep}
-**A close cousin.** The partial correlation removed stigma from **both** variables. A **semi-partial (part) correlation** removes stigma from family support **only**, then correlates that leftover with **all** of willingness:
+<details class="check"><summary>b. A zero-order partial is \_\_\_\_\_.</summary><div>a plain Pearson correlation (nothing removed)</div></details>
 
+<details class="check"><summary>c. r₁₂.₃₄ is a \_\_\_\_\_.</summary><div>second-order partial correlation</div></details>
 
+<details class="check"><summary>d. In our example, partialling out start-of-year knowledge \_\_\_\_\_ the knowledge–willingness correlation.</summary><div>reduced it (from .43 to .30)</div></details>
 
-```{.r}
-cor(fs_left, pd$help_intent)
-```
+<details class="check"><summary>e. Conceptually, regression partials out a variable from two others by \_\_\_\_\_.</summary><div>predicting each from it and keeping the residuals, then correlating the residuals</div></details>
 
+<details class="check"><summary>f. Once a variable has been partialled out, the residuals correlate \_\_\_\_\_ with it.</summary><div>zero</div></details>
 
+<details class="check"><summary>g. A part (semi-partial) correlation removes a third variable from \_\_\_\_\_.</summary><div>only one of the two variables</div></details>
 
-```{.output}
-[1] 0.05019518
-```
+<details class="check"><summary>h. If 30% of X's variation is due to Z and 40% of Y's is due to Z, and they share nothing else, X and Y will correlate \_\_\_\_\_.</summary><div>√(.30 × .40) = √.12 ≈ .35</div></details>
 
+<details class="check"><summary>i. A part correlation is always \_\_\_\_\_ than a partial correlation, because \_\_\_\_\_.</summary><div>smaller (or equal); the criterion still contains variation related to the removed variable, which acts like noise</div></details>
 
+<details class="check"><summary>j. Partial correlation is most useful for removing the influence of \_\_\_\_\_ variables.</summary><div>nuisance variables of no real interest in themselves</div></details>
 
-Think of it like asking what one ingredient adds to a soup that already has everything else in it. You judge the whole soup (all of willingness), but count only the flavor that ingredient brings on its own. *sr* = 0.05. Squared, it's the share of **all** the differences in willingness that family support explains **on its own**: 0.003, under 1%.
+**2. Compute it by hand.** A researcher finds that empathy and support for a school mental health program correlate +.25. Age correlates +.43 with empathy and +.52 with support for the program. (a) What do you expect to happen to the .25 if age is partialled out? (b) Use the formula to check.
 
-:::
+<details class="check"><summary>Answer</summary><div>(a) It should drop a lot, because age is linked to both variables and provides a pathway between them. (b) r₁₂.₃ = (.25 − .43 × .52) ÷ √((1 − .43²)(1 − .52²)) = (.25 − .2236) ÷ √(.8151 × .7296) = .0264 ÷ .7712 ≈ **.03**. Almost the entire correlation came through age.</div></details>
 
-::: {.qstep}
-**Partial vs semi-partial:**
+**3. Your turn in R.** Stigma at the end of the year correlates −0.44 with willingness. Students' stigma at the **start** of the year (`stigma_pre`) is related to both. What is the correlation between end-of-year stigma and willingness once start-of-year stigma is removed?
 
-| | Removes Z from | Answers |
-|---|---|---|
-| Partial | both X and Y | "Among students alike on Z, do X and Y go together?" |
-| Semi-partial | X only | "How much of **all** of Y does X explain uniquely?" |
-
-This matters because the semi-partial is always the same size or smaller than the partial, and it's the one used in regression (Chapter 6).
-
-:::
-
-::: {.qstep}
-**The link to regression.** Fit willingness from stigma, then add family support. The rise in R² equals the squared semi-partial correlation:
+<details class="check"><summary>Answer</summary><div>
 
 
 
-```{.r}
-r2_1 <- summary(lm(help_intent ~ stigma_post, data = pd))$r.squared
-r2_2 <- summary(lm(help_intent ~ stigma_post + family_support, data = pd))$r.squared
-c(R2_change = r2_2 - r2_1, sr_squared = cor(fs_left, pd$help_intent)^2)
-```
+`psych::partial.r(na.omit(survey[, c("stigma_post", "help_intent", "stigma_pre")]), c("stigma_post", "help_intent"), "stigma_pre")` gives **−0.40**, barely weaker than the original −0.44. End-of-year stigma is linked to willingness well beyond what students' earlier stigma explains.
 
-
-
-```{.output}
-  R2_change  sr_squared 
-0.002519556 0.002519556 
-```
-
-
-
-Both are 0.0025. Adding family support explains almost nothing beyond stigma. This helps because it shows that "unique contribution" in regression **is** a semi-partial correlation.
-
-:::
-::: {.qnext}
-Last page: reporting partial and semi-partial correlations.
-:::
-::::
-
-<details class="check"><summary>Which is used to describe a predictor's unique share of the outcome in regression: partial or semi-partial?</summary><div>The semi-partial (part) correlation: its square is the rise in R² when that predictor is added last.</div></details>
-
-## Page 5: Step 5 · Writing it up
-
-:::: {.qpage}
-::: {.qstep}
-Report the plain correlation, the partial correlation, what you controlled for, and the degrees of freedom:
-
-> Family support was weakly correlated with willingness to seek help, *r*(533) = .12, *p* = .007. After controlling for stigma, the relationship was no longer significant, partial *r*(532) = .06, *p* = .20.
-:::
-
-::: {.qstep}
-
-The sentence tells the reader the link existed, what you controlled for, and that it shrank. Be careful, though: a partial correlation still isn't proof of cause; it only removes the variables you measured and chose to control.
-
-:::
-::::
-
-<details class="check"><summary>What extra detail does a partial correlation report need, compared with an ordinary correlation?</summary><div>Which variables were controlled for, and degrees of freedom reduced by one for each control variable.</div></details>
+</div></details>
 
 ## Summary
 
-- A **partial correlation** removes a control variable from **both** X and Y, then correlates what's left: "among people alike on Z, do X and Y go together?"
-- Compute it from residuals, from the formula, or with `psych::partial.r()`. Test it with df = *n* − 2 − (number of controls).
-- Controlling changes a correlation only when the control relates to **both** variables. Family support's link with willingness mostly traveled through stigma; knowledge's link didn't.
-- A **semi-partial (part) correlation** removes the control from X only; its square is the rise in R² when X is added to a regression.
-- Partial correlations remove only what you measured; they don't prove cause.
+- A **partial correlation** (r~12.3~) is the Pearson correlation between two variables after a third has been removed from **both**. Removing one variable is **first-order**, two is **second-order** (r~12.34~), and a plain r is **zero-order**.
+- It works through regression: predict each variable from the one being removed, keep the **residuals**, and correlate them. In R: `psych::partial.r()`.
+- Partialling changes a correlation only when the removed variable is linked to **both** others. Knowledge's link with willingness dropped from .43 to .30 once start-of-year knowledge was removed.
+- A **part (semi-partial) correlation** removes the third variable from only one side. It's always smaller than or equal to the partial, and its square is the rise in R² when that predictor joins a regression.
+- If the removed variables might matter in their own right, use **multiple regression** instead. And partial correlations remove only what you measured; they never prove cause.
 
-## Page 6: Your project: a real question, start to finish
+## Page 8: Your project: a real question, start to finish
 
 :::: {.qpage}
 ::: {.qstep}

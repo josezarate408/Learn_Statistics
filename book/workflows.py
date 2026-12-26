@@ -373,7 +373,7 @@ def plain(s):
 PAGES = {
  '06': {'vars': 'Pages 2, 3, 10', 'before': 'Pages 4, 13', 'fit': 'Pages 2, 4', 'after': 'Pages 12, 13', 'read': 'Pages 5, 7, 8', 'next': 'Pages 6, 11, 14', 'write': 'Page 15'},
  '05': {'vars': 'Pages 1, 10', 'before': 'Pages 1, 6, 8, 11', 'read': 'Pages 3, 4, 5', 'next': 'Pages 7, 12, 13', 'write': 'Page 13'},
- '07': {'vars': 'Page 1', 'before': 'Page 6', 'read': 'Pages 2, 3', 'next': 'Page 4', 'write': 'Page 5'},
+ '07': {'vars': 'Page 1', 'before': 'Page 8', 'read': 'Pages 1, 2, 3', 'next': 'Pages 4, 5', 'write': 'Page 6'},
  '11': {'vars': 'Page 1', 'before': 'Page 9', 'run': 'Pages 3, 7', 'read': 'Pages 5, 6', 'write': 'Page 9'},
  '12': {'vars': 'Page 13', 'before': 'Pages 1, 8', 'run': 'Pages 3, 7, 11', 'read': 'Pages 3, 6, 7', 'write': 'Page 14'},
  '20': {'vars': 'Page 1', 'before': 'Page 7', 'run': 'Pages 2, 3', 'read': 'Pages 5, 6', 'write': 'Page 8'},
