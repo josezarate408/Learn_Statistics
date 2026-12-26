@@ -21,7 +21,7 @@ PLAN = {
  '13': [('new', 'c13-intro')] + [('new', f'c13-{i:02d}') for i in range(1, 9)] + [('new', 'av-contrast1'), ('new', 'av-contrast2'), ('new', 'c13-09'), ('new', 'c13-summary')],
  '14': [('new', 'anc-intro'), ('new', 'anc1'), ('new', 'anc2'), ('new', 'anc3'), ('new', 'anc4'), ('new', 'anc5'), ('new', 'anc-summary')],
  '15': [('new', '13-intro'), ('page', '15', 1, 'Theory of factorial ANOVA: two factors at once'), ('page', '15', 2), ('new', 'tw-graphs'), ('new', 'tw-regression'), ('new', 'tw-ss'), ('new', 'tw-procedure'), ('page', '15', 3, 'Fitting and interpreting a two-way ANOVA'), ('page', '15', 4, 'Unequal groups'), ('new', 'tw-simple'), ('new', 'tw-report'), ('new', '13-summary')],
- '16': [('new', '14-intro'), ('new', 'f1'), ('new', 'f2'), ('new', 'f3'), ('new', 'f4'), ('new', 'f5'), ('new', '14-summary')],
+ '16': [('new', 'c16-intro')] + [('new', f'c16-{i:02d}') for i in range(1, 8)] + [('new', 'c16-summary')],
  '17': [('new', '15-intro'), ('new', 'rm1'), ('new', 'rm-theory'), ('new', 'rm-sphericity'), ('new', 'rm-oneway'), ('new', 'rm-factorial'), ('new', '15-summary')],
  '18': [('new', 'mx-intro'), ('new', 'mx1'), ('new', 'mx2'), ('new', 'mx3'), ('new', 'mx4'), ('new', 'mx-summary')],
  '19': [('new', 'np-intro'), ('new', 'np1'), ('new', 'np2'), ('new', 'np3'), ('new', 'np4'), ('new', 'np5'), ('new', 'np-summary')],

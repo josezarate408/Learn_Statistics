@@ -1,27 +1,9 @@
 
-Does the program work the same for first-generation and continuing-generation students, **and** for boys and girls? Questions like this need **three** factors at once. This chapter extends two-way ANOVA to three-way (and larger) factorial designs, and explains the hardest idea in ANOVA: the **three-way interaction**.
+
+Chapter 17 crossed two independent variables. **Factorial ANOVA** is the general version, for any number of them. This chapter works through a **three-way ANOVA**: three independent variables at once. Designs with four or more are possible but are very hard to interpret, and they need a lot of participants to fill every cell.
 
 ::: {.qnote}
-**The whole chapter in one breath:** a three-way ANOVA tests three main effects, three two-way interactions and one three-way interaction. A three-way interaction means a **two-way interaction itself changes** across the levels of the third factor. Follow it up by looking at the two-way pattern within each level of the third factor.
-:::
-
-::: {.qprev}
-Chapter 16 crossed two factors. Chapter 17 adds a third, and shows how the same logic extends to any number.
-:::
-
-::: {.qkey}
-| Word | In plain words |
-|---|---|
-| factorial design | every level of every factor is combined with every level of the others. |
-| cell | one combination of factor levels (e.g. CRMHL, first-gen, girl). |
-| two-way interaction | one factor's effect depends on a second factor. |
-| three-way interaction | a two-way interaction that changes across the levels of a third factor. |
-| simple interaction | a two-way interaction within one level of the third factor. |
-| higher-order effect | an interaction involving more factors; interpret these first. |
-:::
-
-::: {.qproblem}
-**Does the program's effect depend on both family background and gender?** We'll fit a 2 × 2 × 2 ANOVA and read every effect.
+**The whole chapter in one breath:** a three-way ANOVA gives **seven** F tests: three **main effects** (A, B, C), three **first-order (two-way) interactions** (A × B, A × C, B × C), and one **second-order (three-way) interaction** (A × B × C). The sums of squares are found the same way as in two-way ANOVA, by comparing means with the grand mean and subtracting the parts already explained. Follow significant interactions with graphs and simple-effects tests, and report η² or ω².
 :::
 
 ::: {.qstudy}
@@ -70,78 +52,325 @@ A school district wanted to know whether a **culturally relevant mental health l
 Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page answers this chapter's question with our real data, following these steps one by one, with the R code and output for each.
 :::
 
-## Page 1: Idea · From two factors to three
+## Page 1: Idea · Factors, levels and cells
 
 :::: {.qpage}
+::: {.qstep}
+Some vocabulary first:
 
+- In ANOVA, the independent variables are called **factors**. With more than one factor, it's a **factorial ANOVA**.
+- Each factor has **levels**. If the levels differ in **amount** (24, 27 or 30 years old; 0 or 500 mg), "levels" is the right word. If they're **kinds** (teaching methods, drug types), they're often called **categories**.
+- When the categories are groups people already belong to (gender, profession, race), the factor is called a **grouping variable**. Effects of grouping variables are ambiguous, because people in these groups differ in many ways besides the one named.
+- Every combination of levels is a **cell**. When every level of every factor is paired with every level of every other factor, the design is **completely crossed**. Missing ("empty") cells make the results very hard to interpret.
+- Designs are named by their levels: a 2 × 2 × 2 design has three factors with two levels each, so **8 cells**. A 2 × 2 × 3 design has 12 cells.
+
+It's best to have **equal (or nearly equal) numbers** of cases in every cell; very unequal cell sizes make the results harder to interpret.
+:::
 
 ::: {.qstep}
-Our three factors: **condition** (control, CRMHL) × **family background** (continuing-gen, first-gen) × **gender** (boy, girl). That's 2 × 2 × 2 = **8 cells**:
+**Seven effects.** With three factors (A, B, C), a three-way ANOVA tests:
 
-In the code, `table()` counts students in every combination of the three factors, and `ftable()` ("flat table") prints that three-way count as a readable grid.
+| Kind of effect | Effects | What it asks |
+|---|---|---|
+| Main effects | A, B, C | Does each factor matter, averaging over the others? |
+| First-order (two-way) interactions | A × B, A × C, B × C | Does one factor's effect depend on another factor, averaging over the third? |
+| Second-order (three-way) interaction | A × B × C | Does a two-way interaction itself change across the levels of the third factor? |
+
+Interpret from the **top down**: if a higher-order interaction is significant, the lower effects it involves can't be read on their own.
+:::
+
+::: {.qnote}
+**Analogy:** a factorial design is like a pizza menu. Every crust (factor A) comes with every sauce (factor B) and every topping (factor C). Each specific pizza is a cell; "completely crossed" means every combination is on the menu.
+:::
+::::
+
+<details class="check"><summary>How many cells does a 2 × 3 × 4 design have?</summary><div>2 × 3 × 4 = 24.</div></details>
+
+## Page 2: Step 1 · A 2 × 2 × 2 study
+
+:::: {.qpage}
+::: {.qstep}
+::: {.qstudy}
+**Who is most willing to seek help?**
+
+We look at willingness to seek help (1 to 7) across three factors:
+
+- **A: condition** (control or CRMHL)
+- **B: background** (continuing-generation or first-generation student)
+- **C: gender** (boy or girl)
+
+That's a 2 × 2 × 2 design with 8 cells. We take a random sample of **5 students per cell** (40 in all) and use α = .05. Only condition was assigned by the researchers; background and gender are grouping variables.
 
 
 
 ```{.r}
-ftable(table(g3$condition, g3$fg, g3$gender))
+s3 <- survey[survey$gender != "nonbinary" & !is.na(survey$help_intent), ]
+s3$background <- ifelse(s3$first_gen, "first-gen", "continuing-gen")
+set.seed(425)
+x3 <- do.call(rbind, lapply(split(s3, list(s3$condition, s3$background, s3$gender)),
+              function(g) g[sample(nrow(g), 5), c("student_id", "condition", "background", "gender", "help_intent")]))   # 5 per cell
+ftable(tapply(x3$help_intent, list(x3$gender, x3$condition, x3$background), mean))    # the 8 cell means
 ```
 
 
 
 ```{.output}
-                        boy girl
-                                
-control continuing-gen   62   67
-        first-gen        60   76
-CRMHL   continuing-gen   49   53
-        first-gen        79   71
+              continuing-gen first-gen
+                                      
+boy  control             4.6       5.6
+     CRMHL               5.8       5.2
+girl control             4.4       3.8
+     CRMHL               6.0       5.6
 ```
 
 
-
-Every cell has around 50 to 80 students: enough for a stable analysis.
-
-- **A note on gender:** 22 students identify as nonbinary. That's too few to fill four cells of their own, so this example uses boys and girls only. In a real study you'd report that choice, and look for other ways to include everyone (for example, a larger sample).
-
+:::
 :::
 
 ::: {.qstep}
-**What a three-way ANOVA tests.** Seven effects:
+**Marginal (main-effect) means** average over the other two factors (20 students each):
 
-- **3 main effects:** condition; background; gender.
-- **3 two-way interactions:** condition × background; condition × gender; background × gender.
-- **1 three-way interaction:** condition × background × gender.
+- **Condition:** control 4.60, CRMHL 5.65
+- **Background:** continuing-gen 5.20, first-gen 5.05
+- **Gender:** boy 5.30, girl 4.95
+- **Grand mean** of all 40: 5.12
 
-Every effect from Chapter 16, plus new ones. A **three-way interaction** means that a two-way interaction itself changes across the third factor; for example, the program might help first-gen girls much more than it helps first-gen boys, while making no such difference for continuing-gen students. With four factors there'd be 15 effects, which is why designs beyond three factors get very hard to interpret.
-
-:::
-
-::: {.qnote}
-Think of it like a recipe where the oven temperature matters more for some cake sizes, but only with certain flours: once the three ingredients interact, you can't talk about any one of them alone.
-
-The rule of thumb: interpret from the **top down**. Start with the highest-order interaction; if it's significant, the effects below it can't be read on their own.
-:::
-::: {.qnext}
-Three factors mean seven effects to test. Next: fitting the three-way ANOVA in R.
-:::
-::::
-
-<details class="check"><summary>A 3 × 2 × 2 design has how many cells?</summary><div>12.</div></details>
-
-## Page 2: Steps 3 and 5 · Fitting a three-way ANOVA in R
-
-:::: {.qpage}
-::: {.qstep}
-The cells hold different numbers of students, so we use **Type III** sums of squares with **sum-to-zero contrasts** (Chapter 16 explains why).
-
-In the code, the `options()` line sets up the sum-to-zero coding. `condition * fg * gender` fits all three factors **and** every interaction between them (all seven effects). `car::Anova(fit3, type = 3)` prints the table; each row is one effect, with its F value and p-value.
+**Two-way tables** collapse over the third factor (10 students per cell). For example, condition × gender, averaging over background:
 
 
 
 ```{.r}
-options(contrasts = c("contr.sum", "contr.poly"))
-fit3 <- lm(help_intent ~ condition * fg * gender, data = g3)
-car::Anova(fit3, type = 3)
+round(tapply(x3$help_intent, list(x3$condition, x3$gender), mean), 2)
+```
+
+
+
+```{.output}
+        boy girl
+control 5.1  4.1
+CRMHL   5.5  5.8
+```
+
+
+
+The CRMHL−control gap is 0.40 points for boys but 1.70 points for girls. When the effect of one factor (condition) is different at different levels of another (gender), that hints at a condition × gender interaction.
+:::
+
+::: {.qnote}
+**Analogy:** marginal means are like a restaurant's average rating; two-way tables are ratings for each dish at each time of day; cell means are ratings for one dish, at one time, from one kind of customer.
+:::
+::::
+
+## Page 3: Step 3 · The sums of squares by hand
+
+:::: {.qpage}
+::: {.qstep}
+The analysis splits the total variation into parts, step by step.
+
+**1. Total sum of squares:** every score's squared distance from the grand mean.
+
+$$SS_{Total} = \sum(X - \bar{\bar{X}})^2 = 52.375$$
+
+**2. Main effects:** for each factor, n (the number of scores in each level, here 20) times the squared distances of its level means from the grand mean:
+
+- SS~A~ = 20 × [(4.60 − 5.125)² + (5.65 − 5.125)²] = **11.025**
+- SS~B~ = **0.225**
+- SS~C~ = **1.225**
+
+:::
+
+::: {.qstep}
+**3. First-order interactions.** First find the sum of squares for the **cells** of the two-way table (10 scores per cell), then subtract the main effects it contains:
+
+$$SS_{AB\ cells} = 10\sum(\bar{X}_{cell} - \bar{\bar{X}})^2 = 12.475, \quad SS_{A \times B} = SS_{AB\ cells} - SS_A - SS_B = 1.225$$
+
+The same way:
+
+- SS~AC\ cells~ = 16.475, so SS~A×C~ = 16.475 − 11.025 − 1.225 = **4.225**
+- SS~BC\ cells~ = 2.675, so SS~B×C~ = **1.225**
+
+**4. Second-order interaction.** The sum of squares for all 8 cells (5 scores each), minus **all** the main effects and first-order interactions:
+
+$$SS_{ABC\ cells} = 5\sum(\bar{X}_{cell} - \bar{\bar{X}})^2 = 21.175$$
+
+$$SS_{A \times B \times C} = SS_{ABC\ cells} - SS_A - SS_B - SS_C - SS_{AB} - SS_{AC} - SS_{BC} = 2.025$$
+
+**5. Within cells** (R calls it "Residuals"): what's left over, the variation among students in the same cell:
+
+$$SS_{Within} = SS_{Total} - SS_{ABC\ cells} = 52.375 - 21.175 = 31.200$$
+:::
+
+::: {.qnote}
+**Analogy:** peeling an onion. Each layer you remove (a main effect, then a two-way interaction) is subtracted before you measure the next layer, so nothing is counted twice.
+:::
+::::
+
+## Page 4: Steps 3–5 · The source table and what it means
+
+:::: {.qpage}
+::: {.qstep}
+Each effect here has df = 1 (2 levels − 1, or 1 × 1 for interactions), and the within-cells df = 40 − 8 = 32. Each mean square is SS ÷ df, and each F = mean square ÷ the within-cells mean square (0.975). In R:
+
+
+
+```{.r}
+fit3 <- aov(help_intent ~ condition * background * gender, data = x3)   # all 7 effects
+summary(fit3)
+```
+
+
+
+```{.output}
+                            Df Sum Sq Mean Sq F value
+condition                    1 11.025  11.025  11.308
+background                   1  0.225   0.225   0.231
+gender                       1  1.225   1.225   1.256
+condition:background         1  1.225   1.225   1.256
+condition:gender             1  4.225   4.225   4.333
+background:gender            1  1.225   1.225   1.256
+condition:background:gender  1  2.025   2.025   2.077
+Residuals                   32 31.200   0.975        
+                             Pr(>F)   
+condition                   0.00201 **
+background                  0.63422   
+gender                      0.27067   
+condition:background        0.27067   
+condition:gender            0.04546 * 
+background:gender           0.27067   
+condition:background:gender 0.15926   
+Residuals                             
+---
+Signif. codes:  
+0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+```
+
+
+
+The sums of squares match the hand calculations. With equal cell sizes, `aov()` gives the right answer; with unequal sizes, use Type III sums of squares (next page).
+
+- **Condition** is significant: CRMHL students are more willing to seek help (5.65 vs 4.60).
+- **Condition × gender** is significant: the program's effect depends on gender.
+- Nothing else is significant, including the three-way interaction.
+
+**Effect sizes:** η² = SS~effect~ ÷ SS~Total~. For condition, 11.025 ÷ 52.375 = .211; for condition × gender, .081. ω² corrects for small samples: (SS~effect~ − df × MS~Within~) ÷ (SS~Total~ + MS~Within~) = .188 and .061.
+:::
+
+::: {.qstep}
+**Following up the interaction.** An interaction plot shows the pattern; **simple effects** test condition within each gender:
+
+
+
+```{.r}
+cm <- aggregate(help_intent ~ condition + gender, data = x3, mean)
+ggplot(cm, aes(condition, help_intent, colour = gender, group = gender)) + geom_line(linewidth = 1.2) + geom_point(size = 3) +
+  scale_colour_manual(values = c(blue, orange)) + labs(x = NULL, y = "Mean willingness (1-7)", colour = NULL)
+```
+
+
+
+![Mean willingness by condition, separately for boys and girls (5 per cell × 2 backgrounds = 10 per point).](figures/ch16-c16_plot-1.png)
+
+
+
+
+
+```{.r}
+emmeans::emmeans(fit3, pairwise ~ condition | gender)$contrasts    # CRMHL vs control, within each gender
+```
+
+
+
+```{.output .msg}
+NOTE: Results may be misleading due to involvement in interactions
+```
+
+
+
+```{.output}
+gender = boy:
+ contrast        estimate    SE df t.ratio p.value
+ control - CRMHL     -0.4 0.442 32  -0.906  0.3718
+
+gender = girl:
+ contrast        estimate    SE df t.ratio p.value
+ control - CRMHL     -1.7 0.442 32  -3.850  0.0005
+
+Results are averaged over the levels of: background 
+```
+
+
+
+In this sample, the program goes with a big difference for girls and little for boys. But 5 students per cell is very small. The next page checks whether this holds up with everyone.
+:::
+
+::: {.qnote}
+**Analogy:** non-parallel lines on an interaction plot are like two roads that aren't parallel: the distance between them changes depending on where you stand.
+:::
+::::
+
+::: {.qtip}
+**Tip:** With three factors, interpret from the top down: start with the three-way interaction, and only read lower effects on their own if the higher ones aren't significant.
+:::
+
+## Page 5: Steps 2–5 · A 2 × 3 × 2 ANOVA with all the students
+
+:::: {.qpage}
+::: {.qstep}
+Now a bigger design with everyone (boys and girls with answers, 517 students): **condition** (2) × **grade** (6, 7, 8) × **gender** (2) = 12 cells.
+
+**Assumptions** are the same as for two-way ANOVA: numerical data; random, independent samples; normal populations; and equal variances in every cell. Our students aren't a random sample, and normality can't be checked well cell by cell, but with large cells ANOVA is **robust** to moderate violations.
+
+
+
+```{.r}
+sa <- survey[survey$gender != "nonbinary" & !is.na(survey$help_intent), ]
+sa$grade <- factor(sa$grade)                                  # grade as groups, not a number
+table(sa$condition, sa$grade, sa$gender)                      # cell sizes: unequal
+```
+
+
+
+```{.output}
+, ,  = boy
+
+         
+           6  7  8
+  control 36 48 38
+  CRMHL   28 55 45
+
+, ,  = girl
+
+         
+           6  7  8
+  control 48 42 53
+  CRMHL   40 26 58
+```
+
+
+
+```{.r}
+car::leveneTest(help_intent ~ condition * grade * gender, data = sa, center = mean)
+```
+
+
+
+```{.output}
+Levene's Test for Homogeneity of Variance (center = mean)
+       Df F value Pr(>F)
+group  11  0.4294  0.943
+      505               
+```
+
+
+
+The cell sizes are **unequal**, so we use **Type III sums of squares**, which test each effect after adjusting for all the others. In R, that needs `car::Anova()` and "sum-to-zero" contrasts:
+
+
+
+```{.r}
+fitA <- lm(help_intent ~ condition * grade * gender, data = sa,
+           contrasts = list(condition = "contr.sum", grade = "contr.sum", gender = "contr.sum"))
+car::Anova(fitA, type = 3)
 ```
 
 
@@ -150,16 +379,26 @@ car::Anova(fit3, type = 3)
 Anova Table (Type III tests)
 
 Response: help_intent
-                     Sum Sq  Df   F value    Pr(>F)    
-(Intercept)         11427.9   1 7231.3364 < 2.2e-16 ***
-condition              45.2   1   28.5820 1.358e-07 ***
-fg                      6.1   1    3.8309   0.05086 .  
-gender                  1.2   1    0.7645   0.38234    
-condition:fg            1.6   1    1.0118   0.31496    
-condition:gender        0.4   1    0.2280   0.63320    
-fg:gender               0.6   1    0.3983   0.52828    
-condition:fg:gender     5.0   1    3.1636   0.07589 .  
-Residuals             804.4 509                        
+                        Sum Sq  Df   F value    Pr(>F)
+(Intercept)            11085.5   1 6977.0345 < 2.2e-16
+condition                 47.9   1   30.1552 6.328e-08
+grade                      4.4   2    1.3706    0.2549
+gender                     1.3   1    0.7940    0.3733
+condition:grade            5.2   2    1.6250    0.1979
+condition:gender           0.1   1    0.0656    0.7980
+grade:gender               0.1   2    0.0186    0.9816
+condition:grade:gender     4.2   2    1.3119    0.2702
+Residuals                802.4 505                    
+                          
+(Intercept)            ***
+condition              ***
+grade                     
+gender                    
+condition:grade           
+condition:gender          
+grade:gender              
+condition:grade:gender    
+Residuals                 
 ---
 Signif. codes:  
 0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
@@ -167,211 +406,111 @@ Signif. codes:
 
 
 
-
+Only **condition** is significant, F(1, 505) = 30.16, p < .001. None of the interactions are, including condition × gender.
 :::
 
 ::: {.qstep}
-Reading the table **from the bottom up** (highest-order interaction first):
+**What happened to the condition × gender interaction?** In the small sample it was significant; with everyone, it disappears. With only 5 students per cell, chance patterns can easily look significant, and with seven F tests, the chance of at least one false alarm is high. That's the main weakness of factorial designs: **many cells means small cells**, unless you collect a lot of data. Post hoc tests make it worse, because each cell comparison is corrected for the many comparisons made.
 
-- **Three-way interaction:** F(1, 509) = 3.16, p-value = .076. **What this means:** not significant, though close. The data hint that the condition × background pattern might differ between boys and girls, but that could easily be luck.
-- **Two-way interactions:** all p-values above .30. **What this means:** no evidence that any pair of factors combine.
-- **Main effects:** condition is clearly significant (p-value < .001); background is borderline (p-value = .051); gender doesn't matter (p-value = .38).
-- **Overall:** the program raises willingness, and there's no solid evidence that its effect depends on background or gender.
 
+
+```{.r}
+gm <- aggregate(help_intent ~ condition + grade + gender, data = sa, mean)
+ggplot(gm, aes(grade, help_intent, colour = condition, group = condition)) + geom_line(linewidth = 1.1) + geom_point(size = 2.5) +
+  facet_wrap(~gender) + scale_colour_manual(values = c(orange, blue)) + labs(x = "Grade", y = "Mean willingness (1-7)", colour = NULL)
+```
+
+
+
+![Mean willingness by grade and condition, separately for boys and girls. The CRMHL lines are higher everywhere, and the patterns are similar: no interactions.](figures/ch16-c16_fullplot-1.png)
+
+
+
+For a three-way design, draw a two-way interaction plot **for each level of the third factor**, side by side, with the same y-axis. A three-way interaction would show up as the two panels looking different.
 :::
-::: {.qnext}
-Next: what a three-way interaction would look like, if we had one.
+
+::: {.qnote}
+**Analogy:** small cells are like a few coin flips: you can get 4 heads out of 5 by luck. Fill the cells with more students and luck evens out.
 :::
 ::::
 
-<details class="check"><summary>Why should you look at the three-way interaction before the main effects?</summary><div>If it's significant, the main effects and two-way interactions change depending on the other factors, so they can't be interpreted on their own.</div></details>
-
-## Page 3: Step 5 · What a three-way interaction looks like
+## Page 6: Step 7 · Grouping variables, and writing it up
 
 :::: {.qpage}
 ::: {.qstep}
-A three-way interaction means the **two-way interaction graph looks different** in each level of the third factor. Draw condition × background separately for boys and girls. `facet_wrap(~gender)` makes one panel per gender:
+**Why include a grouping variable like gender?** Often not because gender is the question, but because boys and girls may differ on the outcome. Leaving gender out would lump that difference into the **within-cells** ("error") variance, the bottom of every F ratio. Putting it in the design pulls that variation out, which can make the other F tests more sensitive.
 
-
-
-```{.r}
-ggplot(g3, aes(condition, help_intent, colour = fg, group = fg)) +
-  stat_summary(fun = mean, geom = "line", linewidth = 1.2) +
-  stat_summary(fun = mean, geom = "point", size = 2.5) +
-  facet_wrap(~gender) + scale_colour_manual(values = c(blue, orange)) +
-  labs(x = NULL, y = "Mean willingness", colour = NULL) + theme(legend.position = "bottom")
-```
-
-
-
-![Condition by family background, drawn separately for boys and girls.](figures/ch16-n15_plot-1.png)
-
-
+But be careful interpreting grouping variables. A gender difference could come from many things that go along with gender (how students are raised, what's expected of them, how they answer surveys). The design can show a difference, not explain it.
 :::
 
 ::: {.qstep}
+**Writing it up (APA 7):**
 
-- **Boys:** the program line is much steeper for continuing-gen students than for first-gen students.
-- **Girls:** the reverse: slightly steeper for first-gen students.
+> A 2 (condition) × 3 (grade) × 2 (gender) ANOVA with Type III sums of squares showed a main effect of condition, *F*(1, 505) = 30.16, *p* < .001: CRMHL students were more willing to seek help than control students. There were no significant main effects of grade or gender, and no significant two-way or three-way interactions (all *p*s > .19). The program's effect was similar across grades and genders.
 
-The condition × background interaction **flips** between boys and girls. That's the shape of a three-way interaction. Think of it like clouds that look like animals. With 8 cell means, the eye always finds some pattern; the test tells us whether it's more than chance. Be careful, though: the test said p-value = .076, so this pattern isn't reliable. With 8 cell means, some patterns appear by chance. Don't build a story on it without a new study to confirm it.
-
+Report the means, an effect size for significant effects, and an interaction plot when an interaction matters.
 :::
-::: {.qnext}
-A three-way interaction is an interaction that changes across a third factor. Next: how to unpack one.
+
+::: {.qnote}
+**Analogy:** adding gender to the design is like using noise-cancelling headphones: it removes background noise (boy–girl differences) so the signal you care about (the program) is easier to hear.
 :::
 ::::
 
-<details class="check"><summary>The A × B interaction plot looks the same for every level of C. Is there a three-way interaction?</summary><div>No. A three-way interaction means the A × B pattern changes across levels of C.</div></details>
+## Page 7: Practice problems
 
-::: {.qtip}
-**Tip:** With three factors, interpret from the top down: start with the three-way interaction, and only read lower effects on their own if the higher ones aren't significant.
-:::
+**1. Fill in the blanks.** Tap each one to check.
 
-## Page 4: Step 6 · Following up: simple interactions
+<details class="check"><summary>a. Two-way ANOVA is simply a special case of \_\_\_\_\_.</summary><div>factorial ANOVA</div></details>
 
-::: {.qwords}
-**New words on this page**
+<details class="check"><summary>b. An A × B interaction is called a \_\_\_\_\_ interaction.</summary><div>first-order (two-way)</div></details>
 
-- **Multiple comparisons:** Running many tests at once, which raises the chance that at least one is a false alarm.
-:::
+<details class="check"><summary>c. A third-order interaction would involve \_\_\_\_\_ independent variables.</summary><div>four</div></details>
 
-:::: {.qpage}
-::: {.qstep}
-If a three-way interaction **were** significant, you'd follow it up in two steps:
+<details class="check"><summary>d. If a 2 × 2 × 4 design has no cases in one of the cells, it is called \_\_\_\_\_.</summary><div>incompletely crossed (it has an empty cell)</div></details>
 
-1. **Simple interactions:** test the two-way interaction (condition × background) **within each gender**.
-2. **Simple effects:** within each of those, test the program effect in each background.
+<details class="check"><summary>e. In a three-way ANOVA, it's important to have \_\_\_\_\_ numbers of cases in each cell.</summary><div>equal (or nearly equal)</div></details>
 
-In the code, `joint_tests(fit3b, by = "gender")` re-tests the model's effects separately for boys and for girls (step 1). `pairs(emmeans(fit3b, ~ condition | fg * gender))` compares control with CRMHL within each background–gender combination (step 2); the `|` means "separately for each."
+<details class="check"><summary>f. A three-way ANOVA has how many variance sources (F tests)?</summary><div>Seven: three main effects, three two-way interactions and one three-way interaction (plus the within-cells, or residual, source).</div></details>
 
-Think of it like zooming in on a map in stages: first to the country (gender), then to the city (background) inside it.
+<details class="check"><summary>g. The first thing computed in a factorial ANOVA is \_\_\_\_\_.</summary><div>the total sum of squares</div></details>
 
+<details class="check"><summary>h. R uses the term "Residuals" to mean the \_\_\_\_\_ sums of squares.</summary><div>within-cells</div></details>
 
+<details class="check"><summary>i. Factorial ANOVA is \_\_\_\_\_ in the face of moderate violation of the assumptions.</summary><div>robust (especially with fairly large, equal cells)</div></details>
 
-```{.r}
-library(emmeans)
-fit3b <- lm(help_intent ~ condition * fg * gender, data = g3)
-joint_tests(fit3b, by = "gender")                      # step 1
-```
+<details class="check"><summary>j. Gender or race is sometimes included in an ANOVA design simply to \_\_\_\_\_.</summary><div>reduce the within-cells (error) variance, making the other tests more sensitive</div></details>
+
+**2. Stigma.** Run a 2 (condition) × 2 (background: `first_gen`) × 2 (gender, boys and girls only) ANOVA on end-of-year stigma (`stigma_post`) with all students, using Type III sums of squares. Which effects are significant? Draw the condition × background plot for each gender.
+
+<details class="check"><summary>Answer</summary><div>
 
 
 
-```{.output}
-gender = boy:
- model term   df1 df2 F.ratio p.value
- condition      1 509  11.418  0.0008
- fg             1 509   0.847  0.3578
- condition:fg   1 509   3.735  0.0538
+`car::Anova(lm(stigma_post ~ condition * fg * gender, data = ..., contrasts = list(...)), type = 3)`: significant effects: condition. CRMHL students report lower stigma; no interactions are significant, so the program's effect is similar for every background and gender. In the plot, the CRMHL points should be lower in every panel, with roughly parallel lines.
 
-gender = girl:
- model term   df1 df2 F.ratio p.value
- condition      1 509  17.628  <.0001
- fg             1 509   3.482  0.0626
- condition:fg   1 509   0.310  0.5777
-```
+</div></details>
+
+**3. Knowledge.** Repeat problem 2 with end-of-year knowledge (`mhl_post`). Is the three-way interaction significant? What would it mean if it were?
+
+<details class="check"><summary>Answer</summary><div>
 
 
 
-```{.r}
-pairs(emmeans(fit3b, ~ condition | fg * gender))       # step 2
-```
+The three-way interaction gives *F*(1, 538) = 3.30, *p* = .070, not significant. Condition (*p* < .001) and background (*p* = .005) are. If the three-way interaction were significant, it would mean the condition × background pattern differs for boys and girls: for example, the program helping first-gen students more than continuing-gen students among girls, but not among boys.
 
-
-
-```{.output}
-fg = continuing-gen, gender = boy:
- contrast        estimate    SE  df t.ratio p.value
- control - CRMHL   -0.857 0.240 509  -3.566  0.0004
-
-fg = first-gen, gender = boy:
- contrast        estimate    SE  df t.ratio p.value
- control - CRMHL   -0.233 0.215 509  -1.084  0.2789
-
-fg = continuing-gen, gender = girl:
- contrast        estimate    SE  df t.ratio p.value
- control - CRMHL   -0.565 0.231 509  -2.447  0.0147
-
-fg = first-gen, gender = girl:
- contrast        estimate    SE  df t.ratio p.value
- control - CRMHL   -0.739 0.207 509  -3.559  0.0004
-```
-
-
-:::
-
-::: {.qstep}
-
-- **Step 1, what this means:** within each gender, the condition × background test shows whether the program's effect depends on background for that gender.
-- **Step 2, what this means:** the program effect in each of the four background–gender groups. It's largest for continuing-gen boys and first-gen girls, smallest for first-gen boys.
-
-Be careful, though: these are 4 extra tests, so adjust for multiple comparisons (Chapter 14), and remember the overall three-way interaction wasn't significant: treat this as exploration, not proof.
-
-:::
-::: {.qnext}
-Last page: effect sizes, how many people a three-factor study needs, and the write-up.
-:::
-::::
-
-<details class="check"><summary>What is a "simple interaction"?</summary><div>A two-way interaction tested within one level of a third factor.</div></details>
-
-## Page 5: Steps 6–7 · Effect sizes, sample size and writing it up
-
-:::: {.qpage}
-::: {.qstep}
-**Effect sizes.** Partial η² for each effect:
-
-In the code, it takes the sums of squares from the ANOVA table (`ss3`), the residual SS (the last one), and computes each effect's SS ÷ (its SS + residual SS). `setNames()` labels each number with its effect.
-
-
-
-```{.r}
-ss3 <- an3[["Sum Sq"]]; res <- ss3[length(ss3)]
-round(setNames(ss3[2:8] / (ss3[2:8] + res), rownames(an3)[2:8]), 3)
-```
-
-
-
-```{.output}
-          condition                  fg 
-              0.053               0.007 
-             gender        condition:fg 
-              0.001               0.002 
-   condition:gender           fg:gender 
-              0.000               0.001 
-condition:fg:gender 
-              0.006 
-```
-
-
-
-Only condition explains a noticeable share (0.053); every interaction explains under 1%.
-
-:::
-
-::: {.qstep}
-**Sample size.** Each factor you add multiplies the number of cells, and interactions need far more data than main effects to detect. A rough rule: to detect an interaction as reliably as a main effect of the same size, you need several times as many people. Think of it like hearing a quiet conversation in a noisy room: an interaction is usually a "quieter" signal than a main effect, so you need more data (a quieter room) to hear it. This matters because a non-significant interaction in a small study is weak evidence that there's no interaction.
-
-:::
-
-::: {.qstep}
-**Reporting:**
-
-> A 2 (condition) × 2 (family background) × 2 (gender) between-subjects ANOVA on willingness to seek help showed a main effect of condition, *F*(1, 509) = 28.58, *p* < .001, partial η² = .05. No two-way interaction was significant (all *p*s > .30), and the three-way interaction did not reach significance, *F*(1, 509) = 3.16, *p* = .076.
-:::
-::::
-
-<details class="check"><summary>Why are designs with four or more factors rarely used?</summary><div>They have many interactions (15 effects with four factors) that are hard to interpret, and they need very large samples.</div></details>
+</div></details>
 
 ## Summary
 
-- A **factorial ANOVA** crosses three or more factors. A 2 × 2 × 2 design has 8 cells and 7 effects: 3 main effects, 3 two-way interactions and 1 three-way interaction.
-- With unequal cells, use **Type III** sums of squares with **sum-to-zero contrasts**.
-- Interpret **from the top down**: a significant higher-order interaction means lower effects can't be read alone.
-- A **three-way interaction** means a two-way interaction changes across the levels of the third factor. Follow it up with **simple interactions**, then **simple effects**, adjusting for the extra tests.
-- Interactions need much larger samples than main effects. Our data: a clear program effect, with no reliable dependence on background or gender.
+- **Factorial ANOVA** handles two or more independent variables (**factors**) at once. Every combination of levels is a **cell**; a **completely crossed** design has every combination, ideally with equal numbers per cell.
+- A three-way ANOVA tests **seven effects**: three main effects, three **first-order** (two-way) interactions and one **second-order** (three-way) interaction. Interpret from the top down.
+- Sums of squares: SS~Total~ first; main effects from the level means; each interaction from its **cell** means minus the effects it contains; SS~Within~ = SS~Total~ − SS~all\ cells~. Each F = (SS ÷ df) ÷ MS~Within~.
+- In R: `aov(y ~ A * B * C)` for equal cell sizes; with unequal cell sizes, use Type III: `car::Anova(lm(y ~ A * B * C, contrasts = list(...sum contrasts...)), type = 3)`.
+- Follow up interactions with interaction plots (one panel per level of the third factor) and **simple effects** (`emmeans(fit, pairwise ~ A | C)`). Report η² or ω².
+- **Grouping variables** (like gender) can reduce error variance, but their effects are hard to interpret because many things go along with group membership.
+- The main weakness: more factors means more, smaller cells, so results from small cells, especially interactions and post hoc tests, can be chance. Collect enough data to fill every cell.
 
-## Page 6: Your project: a real question, start to finish
+## Page 8: Your project: a real question, start to finish
 
 :::: {.qpage}
 ::: {.qstep}
