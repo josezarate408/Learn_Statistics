@@ -342,6 +342,9 @@ H₀: μ = 70; H_A: μ ≠ 70.
 <p><strong>Analogy:</strong> α is like the bar a high jumper has to clear before we believe they’re special. We set it at the most extreme 5% of what chance alone would produce.</p>
 </div>
 </div>
+<div class="qnote">
+<p><strong>With your own data:</strong> this z-test pretends we know σ. In a real data set you won’t, so you’d run <code>t.test(x, mu = 8.2)</code> instead, which uses the sample SD and the t distribution. With 100 students the answer is almost identical; the page “From theory to your own data” at the end of this chapter shows both.</p>
+</div>
 <details class="check">
 <summary>
 With α = .05 and a two-tailed test, a z-test gives z = 1.50. What do you decide?
@@ -417,6 +420,9 @@ For a one-tailed test at α = .05, what z-score must you pass?
 <p><strong>Analogy:</strong> a <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span> is like a fishing net. A 95% net is built so that 95 out of 100 casts catch the fish (the true population mean).</p>
 </div>
 </div>
+<div class="qnote">
+<p><strong>With your own data:</strong> use the t cut-off instead of 1.96, because the SD comes from the sample. <code>t.test(sl100)$conf.int</code> gives 7.67 to 8.14, a hair wider than the z version. With small samples, the difference is bigger.</p>
+</div>
 <details class="check">
 <summary>
 A sample has X̄ = 50 and standard error 2. What is the 95% confidence interval?
@@ -425,9 +431,6 @@ A sample has X̄ = 50 and standard error 2. What is the 95% confidence interval?
 50 ± 1.96 × 2 = 46.08 to 53.92.
 </div>
 </details>
-<div class="qtip">
-<p><strong>Tip:</strong> When you read “p &lt; .05,” immediately ask: how big is the effect, and how wide is the confidence interval? The p-value alone never tells the whole story.</p>
-</div>
 <h2 id="page-7-two-ways-to-be-wrong-type-i-and-type-ii-errors"><span class="secno">9.7</span> Two ways to be wrong: Type I and Type II errors<a class="hlink" href="#page-7-two-ways-to-be-wrong-type-i-and-type-ii-errors" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
@@ -468,6 +471,9 @@ A study fails to find an effect that really exists. Which error is that?
 A Type II error.
 </div>
 </details>
+<div class="qtip">
+<p><strong>Tip:</strong> When you read “p &lt; .05,” immediately ask: how big is the effect, and how wide is the confidence interval? The p-value alone never tells the whole story.</p>
+</div>
 <h2 id="page-8-statistical-power-and-what-controls-it"><span class="secno">9.8</span> Statistical power, and what controls it<a class="hlink" href="#page-8-statistical-power-and-what-controls-it" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
@@ -722,7 +728,7 @@ s76,-153,76,-153s77,-151,77,-151c0.7,0.7,35.7,202,105,604c67.3,400.7,102,602.7,1
 <p><strong>Problem solved:</strong> the gap is very unlikely to be luck (<em>p</em> &lt; .001), it’s medium-sized (Cohen’s <em>d</em> = 0.61), and the true difference is believably between 0.31 and 0.54 points. The CRMHL program lowered stigma.</p>
 </div>
 <div class="qnext">
-<p>Next: practice problems.</p>
+<p>Next: from theory to your own data: you only have a sample.</p>
 </div>
 </div>
 <details class="check">
@@ -733,7 +739,70 @@ A news story says p = 0.03 means “only a 3% chance the result is due to chance
 The p-value is the chance of data this extreme <b>if</b> nothing were going on, not the chance that nothing is going on.
 </div>
 </details>
-<h2 id="page-13-practice-problems"><span class="secno">9.13</span> Practice problems<a class="hlink" href="#page-13-practice-problems" aria-label="Link to this section">#</a></h2>
+<h2 id="page-13-from-theory-to-your-own-data-you-only-have-a-sample"><span class="secno">9.13</span> From theory to your own data: you only have a sample<a class="hlink" href="#page-13-from-theory-to-your-own-data-you-only-have-a-sample" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>This chapter explained inference with the population’s σ, because it makes the logic easier to see. <strong>In real research you only have a sample.</strong> You never know μ or σ; you estimate them. Here’s what changes when you move from the theory to your own data set:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>In the theory (population known)</th>
+<th>With your real data (sample only)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Population mean, μ</td>
+<td>Sample mean, X̄ (R: <code>mean(x)</code>)</td>
+</tr>
+<tr class="even">
+<td>Population SD, σ</td>
+<td>Sample SD, ŝ, dividing by n − 1 (R: <code>sd(x)</code>)</td>
+</tr>
+<tr class="odd">
+<td>Standard error σ/√n</td>
+<td>Estimated standard error ŝ/√n</td>
+</tr>
+<tr class="even">
+<td>z-test, cut-off ±1.96</td>
+<td><strong>t-test</strong>, cut-off from the t distribution with df = n − 1 (R: <code>t.test()</code>)</td>
+</tr>
+<tr class="odd">
+<td>CI = X̄ ± 1.96 × σ/√n</td>
+<td>CI = X̄ ± t × ŝ/√n (R: <code>t.test(x)$conf.int</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Does it matter?</strong> With large samples, hardly; with small ones, a lot. Here is the counselor’s test from this chapter done the real-data way, with the same 100 students:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(sl100, <span class="at">mu =</span> <span class="fl">8.2</span>)       <span class="co"># sample SD and the t distribution: what you&#39;d actually run</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+    One Sample t-test
+
+data:  sl100
+t = -2.4972, df = 99, p-value = 0.01417
+alternative hypothesis: true mean is not equal to 8.2
+95 percent confidence interval:
+ 7.668803 8.139197
+sample estimates:
+mean of x 
+    7.904 </code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li>The first line names the test. <strong>One Sample t-test</strong>: compares one group’s average with a fixed number.</li><li><code>data:</code> sl100: the data this test used.</li><li><code>t = -2.4972</code>: the <strong>t-test value</strong>. Think of it as signal ÷ noise: the difference (signal) divided by how much that difference would wobble from sample to sample by chance (noise, the <strong>standard error</strong>). Here the signal is 2.50 times the noise. Values beyond about ±2 are unusual if there were no real difference. The sign shows direction: positive means the average is above the comparison number.</li><li><code>df = 99</code>: the <strong>degrees of freedom</strong>, roughly the number of students minus the number of averages estimated. It tells R which t-curve to compare the t-test value with (more students = a narrower curve).</li><li><code>p-value</code> = 0.01417 (p = .014): the <strong>p-value</strong>: if there were truly nothing going on in the whole population, how often would luck alone give a result at least this big? Here, about 1 in 100 times. Below .05, so luck is a poor explanation: we treat the result as <strong>real</strong>.</li><li><code>alternative hypothesis:</code> true mean is not equal to 8.2. This is the possibility the test is looking for evidence of. The opposite (“equal to 0”, nothing going on) is the <strong>null hypothesis</strong>. A two-sided test counts a difference in either direction.</li><li><code>95 percent confidence interval: 7.668803 to 8.139197</code>: the range of plausible values for the true average in the population. Think of it as a net cast around the answer: wide = uncertain, narrow = precise. It does not include 8.20, so “no difference” is not a plausible value.</li><li><code>sample estimates</code>: <code>mean of x</code> = 7.90: the group’s average.</li></ul><p class="ro-so"><strong>In short:</strong> Because p is below .05, the result is unlikely to be just luck.</p></div>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">qt</span>(<span class="fl">0.975</span>, <span class="at">df =</span> <span class="dv">99</span>)            <span class="co"># t cut-off for n = 100: almost 1.96</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 1.984217</code></pre>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">qt</span>(<span class="fl">0.975</span>, <span class="at">df =</span> <span class="dv">9</span>)             <span class="co"># for n = 10: much bigger</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 2.262157</code></pre>
+<p>With 100 students, the t cut-off (1.984) is almost the same as 1.96, so the z-test answer and the t-test answer barely differ (t = −2.50, p = 0.014). With 10 students, the cut-off is 2.26: using 1.96 would give too many false alarms.</p>
+<p><strong>The rule for your own work:</strong> whenever you estimate the SD from your data (which is always), use the t-based tools: <code>t.test()</code>, <code>lm()</code>, <code>aov()</code>. They do this automatically. The rest of the book does exactly that; Chapter 11 explains the t distribution in detail.</p>
+</div>
+<div class="qnote">
+<p><strong>Analogy:</strong> learning to drive in a simulator (the population is known) before driving on real roads (only a sample). The rules are the same, but on real roads you allow a bit more room for the unexpected; the t distribution is that extra room.</p>
+</div>
+</div>
+<h2 id="page-14-practice-problems"><span class="secno">9.14</span> Practice problems<a class="hlink" href="#page-14-practice-problems" aria-label="Link to this section">#</a></h2>
 <p><strong>1. Fill in the blanks.</strong> Tap each one to check.</p>
 <details class="check">
 <summary>
@@ -875,7 +944,7 @@ precise
 </div>
 </details></li>
 </ol>
-<p><strong>2. Sleep by gender.</strong> Treat each group below as a random sample, and use its SD as σ (as on the z-test page).</p>
+<p><strong>2. Sleep by gender.</strong> Treat each group below as a random sample, and use its SD as σ (as on the z-test page). Then check each answer the real-data way with <code>t.test(x, mu = 8.2)</code>; with groups this large, the two agree.</p>
 <table>
 <thead>
 <tr class="header">
@@ -909,6 +978,14 @@ Answer
 </summary>
 <div>
 <table>
+<colgroup>
+<col style="width: 8%" />
+<col style="width: 15%" />
+<col style="width: 8%" />
+<col style="width: 14%" />
+<col style="width: 18%" />
+<col style="width: 35%" />
+</colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Group</th>
@@ -916,6 +993,7 @@ Answer
 <th style="text-align: left;">z</th>
 <th style="text-align: left;">Decision</th>
 <th style="text-align: left;">90% CI</th>
+<th style="text-align: left;">t-test p (real-data way)</th>
 </tr>
 </thead>
 <tbody>
@@ -925,6 +1003,7 @@ Answer
 <td style="text-align: left;">−3.60</td>
 <td style="text-align: left;">reject H₀</td>
 <td style="text-align: left;">7.83 to 8.06</td>
+<td style="text-align: left;">&lt; .001</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">boy</td>
@@ -932,19 +1011,20 @@ Answer
 <td style="text-align: left;">−4.46</td>
 <td style="text-align: left;">reject H₀</td>
 <td style="text-align: left;">7.78 to 8.00</td>
+<td style="text-align: left;">&lt; .001</td>
 </tr>
 </tbody>
 </table>
 <ol type="a">
-<li>For each group, H₀: μ = 8.2 and H_A: μ ≠ 8.2. In R, for girls: <code>x &lt;- survey$sleep_hrs[survey$gender == "girl"]; se &lt;- sd(x) / sqrt(length(x)); (mean(x) - 8.2) / se</code>. A group is significantly different from 8.2 when |z| &gt; 1.96; equivalently, 8.2 falls outside its 95% interval.</li>
+<li>For each group, H₀: μ = 8.2 and H_A: μ ≠ 8.2. In R, for girls: <code>x &lt;- survey$sleep_hrs[survey$gender == "girl"]; se &lt;- sd(x) / sqrt(length(x)); (mean(x) - 8.2) / se</code>. A group is significantly different from 8.2 when |z| &gt; 1.96; equivalently, 8.2 falls outside its 95% interval. The last column shows <code>t.test(x, mu = 8.2)</code>, the version you’d run on real data: it leads to the same decisions.</li>
 </ol>
 </div>
 </details>
 <div class="qwrong">
 <p><strong>What could go wrong?</strong> <strong>Misreading the p-value.</strong> It is not the chance that nothing is going on, and p &gt; .05 does not prove there’s no effect (you may just need more data). A p-value only says how surprising your data would be if nothing were going on.</p>
 </div>
-<h2 id="do-it-in-r"><span class="secno">9.14</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
-<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(stigma_post <span class="sc">~</span> condition, <span class="at">data =</span> survey)</span></code></pre></div>
+<h2 id="do-it-in-r"><span class="secno">9.15</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(stigma_post <span class="sc">~</span> condition, <span class="at">data =</span> survey)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Welch Two Sample t-test
 
@@ -957,9 +1037,9 @@ sample estimates:
 mean in group control   mean in group CRMHL 
              2.863879              2.441696 </code></pre>
 <div class="readout"><p class="ro-h">How to read this output</p><ul><li>The first line names the test. <strong>Welch Two Sample t-test</strong>: compares the averages of two separate groups. <span class="gl" tabindex="0" role="button" data-t="Welch&#x27;s t-test" data-d="A version of the t-test that doesn&#x27;t assume the two groups have equal spreads; R&#x27;s default.">Welch</span>'s version doesn't assume the two groups are equally spread out, which is why R uses it by default.</li><li><code>data:</code> stigma_post by condition: the outcome is <code>stigma_post</code> (stigma after the program (the average of stig1 to stig4)), compared across the groups of <code>condition</code> (which program the student's school got).</li><li><code>t = 7.2391</code>: the <strong>t-test value</strong>. Think of it as signal ÷ noise: the difference (signal) divided by how much that difference would wobble from sample to sample by chance (noise, the <strong>standard error</strong>). Here the signal is 7.24 times the noise. Values beyond about ±2 are unusual if there were no real difference. The sign only shows direction: positive means the first group has the higher average.</li><li><code>df = 561.99</code>: the <strong>degrees of freedom</strong>, roughly the number of students minus the number of averages estimated. It tells R which t-curve to compare the t-test value with (more students = a narrower curve). Welch's version adjusts it for unequal spreads, which is why it isn't a whole number.</li><li><code>p-value</code> = 1.492e-12 (p &lt; .001): the <strong>p-value</strong>: if there were truly nothing going on in the whole population, how often would luck alone give a result at least this big? Here, fewer than 1 in 1,000 times. Below .05, so luck is a poor explanation: we treat the result as <strong>real</strong>.</li><li><code>alternative hypothesis:</code> true difference in means between group control and group CRMHL is not equal to 0. This is the possibility the test is looking for evidence of. The opposite (“equal to 0”, nothing going on) is the <strong>null hypothesis</strong>. A two-sided test counts a difference in either direction.</li><li><code>95 percent confidence interval: 0.3076314 to 0.5367343</code>: the range of plausible values for the true difference between the two group averages in the population. Think of it as a net cast around the answer: wide = uncertain, narrow = precise. It does not include 0, so “no difference” is not a plausible value.</li><li><code>sample estimates</code>: <code>mean in group control</code> = 2.86: the average score of the control students; <code>mean in group CRMHL</code> = 2.44: the average score of the CRMHL students.</li></ul><p class="ro-so"><strong>In short:</strong> control students averaged 2.86 and CRMHL students averaged 2.44, a gap of 0.42 points. A gap this big would rarely happen by luck alone, so the groups really differ.</p></div>
-<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">power.t.test</span>(<span class="at">delta =</span> <span class="fl">0.5</span>, <span class="at">sd =</span> <span class="dv">1</span>, <span class="at">power =</span> <span class="fl">0.80</span>)<span class="sc">$</span>n</span></code></pre></div>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">power.t.test</span>(<span class="at">delta =</span> <span class="fl">0.5</span>, <span class="at">sd =</span> <span class="dv">1</span>, <span class="at">power =</span> <span class="fl">0.80</span>)<span class="sc">$</span>n</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 63.76576</code></pre>
-<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">p.adjust</span>(<span class="fu">c</span>(<span class="fl">0.001</span>, <span class="fl">0.012</span>, <span class="fl">0.021</span>, <span class="fl">0.04</span>, <span class="fl">0.30</span>), <span class="at">method =</span> <span class="st">&quot;holm&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">p.adjust</span>(<span class="fu">c</span>(<span class="fl">0.001</span>, <span class="fl">0.012</span>, <span class="fl">0.021</span>, <span class="fl">0.04</span>, <span class="fl">0.30</span>), <span class="at">method =</span> <span class="st">&quot;holm&quot;</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.005 0.048 0.063 0.080 0.300</code></pre>
 <div class="box code">
 <p>Here’s what each part does:</p>
@@ -969,10 +1049,10 @@ mean in group control   mean in group CRMHL
 <li><code>p.adjust(p, method = "holm")</code> corrects a set of p-values for running several tests. Compare each adjusted value with 0.05.</li>
 </ul>
 </div>
-<h2 id="reading-the-output-and-writing-it-in-apa-7"><span class="secno">9.15</span> Reading the output and writing it in APA 7<a class="hlink" href="#reading-the-output-and-writing-it-in-apa-7" aria-label="Link to this section">#</a></h2>
+<h2 id="reading-the-output-and-writing-it-in-apa-7"><span class="secno">9.16</span> Reading the output and writing it in APA 7<a class="hlink" href="#reading-the-output-and-writing-it-in-apa-7" aria-label="Link to this section">#</a></h2>
 <p>Most tests in R print the same layout. Learn to read it once here and you can read <code>t.test()</code>, <code>chisq.test()</code>, <code>cor.test()</code>, <code>wilcox.test()</code> and more.</p>
-<h3 id="the-anatomy-of-a-test-printout"><span class="secno">9.15.1</span> The anatomy of a test printout<a class="hlink" href="#the-anatomy-of-a-test-printout" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(stigma_post <span class="sc">~</span> condition, <span class="at">data =</span> d10)</span></code></pre></div>
+<h3 id="the-anatomy-of-a-test-printout"><span class="secno">9.16.1</span> The anatomy of a test printout<a class="hlink" href="#the-anatomy-of-a-test-printout" aria-label="Link to this section">#</a></h3>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(stigma_post <span class="sc">~</span> condition, <span class="at">data =</span> d10)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Welch Two Sample t-test
 
@@ -998,7 +1078,7 @@ mean in group control   mean in group CRMHL
 <p>A test printout is like a nutrition label: always the same layout, so once you know where calories and sugar live, you can read any package. Title = what it is, test line = the headline numbers, CI = the range, estimates = the ingredients.</p>
 <p><strong>Remember:</strong> name, data, test line, direction, CI, estimates, in that order.</p>
 </div>
-<h3 id="from-printout-to-apa-sentence"><span class="secno">9.15.2</span> From printout to APA sentence<a class="hlink" href="#from-printout-to-apa-sentence" aria-label="Link to this section">#</a></h3>
+<h3 id="from-printout-to-apa-sentence"><span class="secno">9.16.2</span> From printout to APA sentence<a class="hlink" href="#from-printout-to-apa-sentence" aria-label="Link to this section">#</a></h3>
 <p>A complete inferential result in APA 7 has these parts. The JARS-Quant standards ask for exact <em>p</em> values together with <span class="gl" tabindex="0" role="button" data-t="Effect size" data-d="How big a difference or relationship is, in a form you can compare across studies (like Cohen&#x27;s d).">effect sizes</span> and confidence intervals, not just “significant” (Appelbaum et al., 2018):</p>
 <table>
 <colgroup>
@@ -1050,13 +1130,13 @@ mean in group control   mean in group CRMHL
 <div class="box mistake">
 <p>Don’t write <em>p</em> = .000 (copied from software that rounds), <em>p</em> = 1.49e-12 (scientific notation) or “<em>p</em> &lt; .05” when you know the exact value. Write <em>p</em> &lt; .001 for anything below .001, and the exact value otherwise.</p>
 </div>
-<h3 id="when-results-arent-significant"><span class="secno">9.15.3</span> When results aren’t significant<a class="hlink" href="#when-results-arent-significant" aria-label="Link to this section">#</a></h3>
+<h3 id="when-results-arent-significant"><span class="secno">9.16.3</span> When results aren’t significant<a class="hlink" href="#when-results-arent-significant" aria-label="Link to this section">#</a></h3>
 <p>Report them the same way. A non-significant result with its CI tells readers how big the effect <strong>could</strong> be. For example, sleep in the two conditions:</p>
 <div class="box apa">
 <p>Sleep did not differ significantly between control and CRMHL schools, Welch’s <em>t</em>(591.56) = 0.53, <em>p</em> = .594, 95% CI for the difference [−0.14, 0.24] hours.</p>
 </div>
 <p>Never write “there was no difference”: write “did not differ significantly,” and let the CI show the range.</p>
-<h3 id="what-the-numbers-mean-in-plain-words"><span class="secno">9.15.4</span> What the numbers mean in plain words<a class="hlink" href="#what-the-numbers-mean-in-plain-words" aria-label="Link to this section">#</a></h3>
+<h3 id="what-the-numbers-mean-in-plain-words"><span class="secno">9.16.4</span> What the numbers mean in plain words<a class="hlink" href="#what-the-numbers-mean-in-plain-words" aria-label="Link to this section">#</a></h3>
 <div class="box meaning">
 <p>Here’s how to say each part of a test result in plain English:</p>
 <table>
@@ -1099,11 +1179,11 @@ mean in group control   mean in group CRMHL
 <p><a href="https://doi.org/10.1213/ANE.0000000000002798">Schober, Bossers and Schwarte (2018)</a> explain <em>p</em> values and confidence intervals in words rather than formulas. They also separate <strong>statistical</strong> significance (is there an effect?) from <strong>practical</strong> importance (is it big enough to matter?).</p>
 <p><strong>Use it to read:</strong> the <em>p</em>-value and 95% CI lines of any test printout.</p>
 </div>
-<h3 id="sources-for-this-section"><span class="secno">9.15.5</span> Sources for this section<a class="hlink" href="#sources-for-this-section" aria-label="Link to this section">#</a></h3>
+<h3 id="sources-for-this-section"><span class="secno">9.16.5</span> Sources for this section<a class="hlink" href="#sources-for-this-section" aria-label="Link to this section">#</a></h3>
 <p>American Psychological Association. (2020). <em>Publication manual of the American Psychological Association</em> (7th ed.). https://doi.org/10.1037/0000165-000</p>
 <p>Appelbaum, M., Cooper, H., Kline, R. B., Mayo-Wilson, E., Nezu, A. M., &amp; Rao, S. M. (2018). Journal article reporting standards for quantitative research in psychology: The APA Publications and Communications Board task force report. <em>American Psychologist, 73</em>(1), 3–25. https://doi.org/10.1037/amp0000191</p>
 <p>Schober, P., Bossers, S. M., &amp; Schwarte, L. A. (2018). Statistical significance versus clinical importance of observed effect sizes: What do P values and confidence intervals really represent? <em>Anesthesia &amp; Analgesia, 126</em>(3), 1068–1072. https://doi.org/10.1213/ANE.0000000000002798</p>
-<h2 id="summary"><span class="secno">9.16</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
+<h2 id="summary"><span class="secno">9.17</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
 <ul>
 <li>A <strong>sampling distribution</strong> shows the values a statistic takes across all possible random samples of a given size. For a tiny population you can list them all; for real ones, theory takes over.</li>
 <li>The <strong>Central Limit Theorem:</strong> the sampling distribution of the mean tends toward normal (even for skewed data), is centered on μ, and has a <strong>standard error</strong> of σ/√n.</li>
@@ -1112,6 +1192,7 @@ mean in group control   mean in group CRMHL
 <li>A <strong>Type I error</strong> is a false alarm (rejecting H₀ when it’s true); its chance is α. A <strong>Type II error</strong> is a miss (keeping H₀ when it’s false); its chance is β. <strong>Power</strong> (1 − β) is the chance of catching a real effect. It goes up with bigger effects, less spread in the scores, bigger samples, a less strict α, and a correctly chosen one-tailed test.</li>
 <li>Good estimators are <strong>unbiased</strong> (the mean; variance with n − 1) and <strong>precise</strong> (the mean beats the median).</li>
 <li>“Significant” means unlikely to be chance, not important. Always report an <strong>effect size</strong> and a confidence interval, and adjust when running <strong>many tests</strong>.</li>
+<li><strong>With real data you only have a sample:</strong> you never know σ, so you estimate it with the sample SD (ŝ, dividing by n − 1) and use the t distribution: <code>t.test()</code> for tests and confidence intervals. With large samples, t and z give almost the same answer; with small samples, only t is right.</li>
 </ul>
 <div class="qnext">
 <p><strong>Next chapter:</strong> Chapter 10 shows how to check the <span class="gl" tabindex="0" role="button" data-t="Assumption" data-d="A condition a test needs to be true (like roughly normal data) for its p-value to be trustworthy.">assumptions</span> that every test leans on.</p>
@@ -1119,7 +1200,7 @@ mean in group control   mean in group CRMHL
 </div>
 <h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>Point estimate</dt><dd>A single best guess for a parameter, like the sample mean.</dd></div><div><dt>Simulation (Monte Carlo)</dt><dd>Generating many fake data sets from a known truth to see how a method behaves.</dd></div><div><dt>Sampling distribution</dt><dd>The distribution of a statistic across many possible samples.</dd></div><div><dt>Unbiased</dt><dd>On average across samples, the estimate equals the true value.</dd></div><div><dt>Standard error (SE)</dt><dd>The SD of a sampling distribution; how much an estimate varies from sample to sample.</dd></div><div><dt>Central limit theorem</dt><dd>Sample means are approximately normal for large enough samples, whatever the data's shape.</dd></div><div><dt>Degrees of freedom</dt><dd>The number of values free to vary; n − 1 for estimating a variance.</dd></div><div><dt>Confidence interval</dt><dd>Estimate ± critical value × SE: a range of plausible values for a parameter.</dd></div><div><dt>Margin of error</dt><dd>Critical value × SE: the ± part of a confidence interval.</dd></div><div><dt>Coverage</dt><dd>How often a method's intervals contain the true value in the long run (95% for a 95% CI).</dd></div><div><dt>t distribution</dt><dd>A bell curve with heavier tails, used when the SD is estimated from the sample.</dd></div><div><dt>Wald / Wilson interval</dt><dd>The simple / the more accurate confidence interval for a proportion.</dd></div><div><dt>Bootstrap</dt><dd>Resampling your own data with replacement to estimate uncertainty.</dd></div></dl><h2 id="memory-check">Memory check<a class="hlink" href="#memory-check" aria-label="Link to this section">#</a></h2><p>Answer each question in your head (or out loud) <b>before</b> you tap it. Pulling an idea out of memory is what makes it stick; rereading feels productive but works far less well.</p><details class="recall"><summary>What's the difference between the SD and the SE?</summary><div>SD: how much individuals vary. SE: how much an estimate (like a mean) varies from sample to sample.</div></details><details class="recall"><summary>How many times larger must a sample be to halve the standard error? Why?</summary><div>Four times, because SE = s/√n and √4 = 2.</div></details><details class="recall"><summary>What does the central limit theorem say?</summary><div>Means of large enough samples are approximately normally distributed, whatever the shape of the original data.</div></details><details class="recall"><summary>Interpret '95% confident' correctly.</summary><div>If we repeated the study many times, about 95% of the intervals built this way would contain the true value.</div></details><details class="recall"><summary>Why use t instead of 1.96 for a small sample?</summary><div>The SD is estimated, which adds uncertainty; t's heavier tails widen the interval so it still covers 95% of the time.</div></details><details class="recall"><summary>Write the SE of a proportion.</summary><div>√(p̂(1 − p̂)/n).</div></details><details class="recall"><summary>Roughly how many people do you need for a ±3-point margin on a proportion?</summary><div>About 1,068 (1.96² × 0.25 / 0.03²).</div></details><h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "Your sample has s = 10 and n = 25. What is the estimated standard error of the mean?", "o": ["0.4", "2", "10"], "a": 1, "w": "SE = s / \u221an = 10 / \u221a25 = 10 / 5 = 2."}, {"q": "The central limit theorem says that, for large n:", "o": ["The data become normal", "The sample means are approximately normal", "The SD shrinks to 0"], "a": 1, "w": "The CLT is about the distribution of the sample mean, not the raw data."}, {"q": "A survey only reaches students whose parents answer email. Doubling the sample size will:", "o": ["Fix the bias", "Make the biased estimate more precise", "Make the estimate less precise"], "a": 1, "w": "More data reduces random error, not systematic bias. You get a sharper estimate of the wrong population."}, {"q": "Doubling n (with everything else equal) makes a CI:", "o": ["Half as wide", "About 71% as wide", "Twice as wide"], "a": 1, "w": "Width depends on 1/\u221an, and 1/\u221a2 \u2248 0.71."}, {"q": "A 95% CI for a group difference is [\u22121.2, 4.5]. At \u03b1 = 0.05, the difference is:", "o": ["Significant", "Not significant", "Impossible to tell"], "a": 1, "w": "The interval includes 0, so 0 is a plausible value for the difference."}, {"q": "Moving from a 95% to a 99% interval:", "o": ["Makes it narrower", "Makes it wider", "Doesn't change it"], "a": 1, "w": "More confidence requires a wider net."}, {"q": "Compared with the normal curve, the t-distribution has:", "o": ["Thinner tails", "Heavier tails", "A different center"], "a": 1, "w": "Extra uncertainty from estimating the SD fattens the tails."}, {"q": "As the sample size grows, t* for 95%:", "o": ["Grows", "Shrinks toward 1.96", "Stays at 2"], "a": 1, "w": "With more df, t approaches the normal."}, {"q": "Why does this site use t even for large samples?", "o": ["It is always more accurate when the SD comes from the sample", "z is never valid", "R cannot compute z"], "a": 0, "w": "With large n the difference is tiny, but t is the exact choice when s is estimated."}, {"q": "Why does a proportion's interval use 1.96 rather than t*?", "o": ["Proportions are always large", "Its SD is determined by p\u0302 itself, so there is no separate SD to estimate", "t cannot be used with 0/1 data"], "a": 1, "w": "The spread \u221a(p(1 \u2212 p)) depends only on p."}, {"q": "With 0 successes in 15 students, the Wald interval is:", "o": ["Reasonable", "Collapsed to the single point 0", "Too wide"], "a": 1, "w": "p\u0302 = 0 makes the estimated SE 0. Use Wilson."}, {"q": "To halve a survey's margin of error, you need:", "o": ["Twice the sample", "Four times the sample", "Half the sample"], "a": 1, "w": "The margin scales with 1/\u221an."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Roll a die 10,000 times", "ask": "Is a 6 really 1 in 6?", "task": "<p><code>sample()<\/code> draws from a set of values. With <code>replace = TRUE<\/code> a value can be drawn again.<\/p>", "starter": "\nset.seed(1)\nrolls <- sample(1:6, 10000, replace = ___)\nshare_six <- mean(rolls == 6)\nround(c(simulated = share_six, exact = 1/6), 4)\n", "solution": "\nset.seed(1)\nrolls <- sample(1:6, 10000, replace = TRUE)\nshare_six <- mean(rolls == 6)\nround(c(simulated = share_six, exact = 1/6), 4)\n", "check": "\nif (!exists(\"rolls\") || length(rolls) != 10000) \"Draw 10,000 rolls with replacement.\" else TRUE\n", "hint": "A die can land on 6 more than once, so values must be replaceable.", "win": "Close to 0.1667. More rolls, closer answer."}, {"title": "How much do sample means wobble?", "ask": "If we surveyed 30 random students, how far off could their average sleep be?", "task": "<p>Draw 30 students from the survey 1,000 times, store each mean, and draw the histogram.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nset.seed(4)\nmeans <- replicate(1000, mean(sample(survey$sleep_hrs, ___)))\nhist(means, breaks = 30, col = \"#7a5af0\", main = \"1,000 sample means (n = 30)\", xlab = \"Mean sleep\")\nround(c(center = mean(means), spread = sd(means)), 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nset.seed(4)\nmeans <- replicate(1000, mean(sample(survey$sleep_hrs, 30)))\nhist(means, breaks = 30, col = \"#7a5af0\", main = \"1,000 sample means (n = 30)\", xlab = \"Mean sleep\")\nround(c(center = mean(means), spread = sd(means)), 3)\n", "check": "\nif (!exists(\"means\") || length(means) != 1000 || sd(means) < 0.15 || sd(means) > 0.28) \"Each sample should have 30 students.\" else TRUE\n", "hint": "The sample size is 30.", "win": "The means cluster near 7.9 with a spread of about 0.2 hours. Try 300 instead of 30."}, {"title": "Averages of a skewed variable", "ask": "Let's watch the bell appear from counselor visits.", "task": "<p>Take 1,000 samples of n students, store each mean, and draw them. Try n = 2, then n = 50.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nset.seed(5)\nn <- ___\nmeans <- replicate(1000, mean(sample(survey$counselor_visits, n)))\nhist(means, breaks = 30, col = \"#5b6ee1\", main = paste(\"Means of\", n, \"students\"), xlab = \"Mean visits\")\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nset.seed(5)\nn <- 50\nmeans <- replicate(1000, mean(sample(survey$counselor_visits, n)))\nhist(means, breaks = 30, col = \"#5b6ee1\", main = paste(\"Means of\", n, \"students\"), xlab = \"Mean visits\")\n", "check": "\nif (!exists(\"means\") || length(means) != 1000 || !exists(\"n\") || n < 2) \"Pick a sample size n of 2 or more.\" else TRUE\n", "hint": "Any whole number works. Compare 2 with 50.", "win": "Small n: still skewed. n = 50: a bell. That is the central limit theorem in action."}, {"title": "The standard error formula vs. reality", "ask": "Does s / \u221an really predict the wobble?", "task": "<p>Compare the SD of 1,000 simulated means of 50 students with the formula <code>sd(x) / sqrt(n)<\/code>.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nx <- survey$counselor_visits\nset.seed(6)\nmeans <- replicate(1000, mean(sample(x, 50)))\nse_formula <- sd(x) / sqrt(___)\nround(c(simulated = sd(means), formula = se_formula), 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nx <- survey$counselor_visits\nset.seed(6)\nmeans <- replicate(1000, mean(sample(x, 50)))\nse_formula <- sd(x) / sqrt(50)\nround(c(simulated = sd(means), formula = se_formula), 3)\n", "check": "\nif (!exists(\"se_formula\") || abs(se_formula - sd(read.csv(\"school_survey.csv\")$counselor_visits) / sqrt(50)) > 1e-9) \"n is 50.\" else TRUE\n", "hint": "The square root of the sample size, 50.", "win": "Almost identical. (Slightly smaller in the simulation, because we sample from a finite group of 600.)"}, {"title": "Build a 95% CI by hand", "ask": "Let's compute the CRMHL stigma interval step by step.", "task": "<p>Mean, standard error, t multiplier, then mean \u00b1 margin. Fill in the degrees of freedom.<\/p>", "starter": "\nsurvey <- read.csv(\"school_survey.csv\")\nx <- survey$stigma_post[survey$condition == \"CRMHL\" & !is.na(survey$stigma_post)]\nn <- length(x)\nse <- sd(x) / sqrt(n)\nt_star <- qt(0.975, df = ___)\nci <- mean(x) + c(-1, 1) * t_star * se\nround(c(mean = mean(x), lower = ci[1], upper = ci[2]), 3)\n", "solution": "\nsurvey <- read.csv(\"school_survey.csv\")\nx <- survey$stigma_post[survey$condition == \"CRMHL\" & !is.na(survey$stigma_post)]\nn <- length(x)\nse <- sd(x) / sqrt(n)\nt_star <- qt(0.975, df = n - 1)\nci <- mean(x) + c(-1, 1) * t_star * se\nround(c(mean = mean(x), lower = ci[1], upper = ci[2]), 3)\n", "check": "\nif (!exists(\"t_star\") || abs(t_star - qt(0.975, 282)) > 1e-9) \"For one mean, df = n - 1.\" else TRUE\n", "hint": "Degrees of freedom for one mean: <code>n - 1<\/code>.", "win": "2.44, 95% CI [2.36, 2.52]. Students like these average somewhere in that range."}, {"title": "The Wald interval by hand", "ask": "Compute the 95% interval for the help-seeking rate.", "task": "<p>p\u0302 \u00b1 1.96 \u00d7 \u221a(p\u0302(1 \u2212 p\u0302)/n). Fill in the standard error formula.<\/p>", "starter": "\nx <- 179; n <- 564\np_hat <- x / n\nse <- sqrt(p_hat * (1 - p_hat) / ___)\nwald <- p_hat + c(-1, 1) * 1.96 * se\nround(wald, 3)\n", "solution": "\nx <- 179; n <- 564\np_hat <- x / n\nse <- sqrt(p_hat * (1 - p_hat) / n)\nwald <- p_hat + c(-1, 1) * 1.96 * se\nround(wald, 3)\n", "check": "\nif (!exists(\"se\") || abs(se - sqrt((179/564) * (1 - 179/564) / 564)) > 1e-12) \"Divide by n inside the square root.\" else TRUE\n", "hint": "Divide by the sample size.", "win": "[0.279, 0.356]: about 28% to 36%."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/08-probability.html"><span class="chev">‹</span><span><small>previous</small>8. Fundamentals of probability</span></a><a class="right-next" href="../chapters/10-assumptions.html"><span><small>next</small>10. Exploring assumptions</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-a-sampling-distribution-you-can-see-all-of">9.1 A sampling distribution you can see all of</a></li><li><a href="#page-2-the-central-limit-theorem">9.2 The Central Limit Theorem</a></li><li><a href="#page-3-hypothesis-testing-the-counselors-question">9.3 Hypothesis testing: the counselor’s question</a></li><li><a href="#page-4-the-α-level-areas-of-rejection-and-the-z-test">9.4 The α level, areas of rejection and the z-test</a></li><li><a href="#page-5-directional-hypotheses-one-tailed-tests">9.5 Directional hypotheses: one-tailed tests</a></li><li><a href="#page-6-confidence-intervals-estimating-the-population-mean">9.6 Confidence intervals: estimating the population mean</a></li><li><a href="#page-7-two-ways-to-be-wrong-type-i-and-type-ii-errors">9.7 Two ways to be wrong: Type I and Type II errors</a></li><li><a href="#page-8-statistical-power-and-what-controls-it">9.8 Statistical power, and what controls it</a></li><li><a href="#page-9-good-estimators-bias-and-precision">9.9 Good estimators: bias and precision</a></li><li><a href="#page-10-the-t-chi-square-and-f-distributions">9.10 The t, chi-square and F distributions</a></li><li><a href="#page-11-running-many-tests">9.11 Running many tests</a></li><li><a href="#page-12-how-big-and-what-a-p-value-is-not">9.12 How big? And what a p-value is NOT</a></li><li><a href="#page-13-practice-problems">9.13 Practice problems</a></li><li><a href="#do-it-in-r">9.14 Do it in R</a></li><li><a href="#reading-the-output-and-writing-it-in-apa-7">9.15 Reading the output and writing it in APA 7</a><ul><li><a href="#the-anatomy-of-a-test-printout">9.15.1 The anatomy of a test printout</a></li><li><a href="#from-printout-to-apa-sentence">9.15.2 From printout to APA sentence</a></li><li><a href="#when-results-arent-significant">9.15.3 When results aren’t significant</a></li><li><a href="#what-the-numbers-mean-in-plain-words">9.15.4 What the numbers mean in plain words</a></li><li><a href="#sources-for-this-section">9.15.5 Sources for this section</a></li></ul></li><li><a href="#summary">9.16 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-a-sampling-distribution-you-can-see-all-of">9.1 A sampling distribution you can see all of</a></li><li><a href="#page-2-the-central-limit-theorem">9.2 The Central Limit Theorem</a></li><li><a href="#page-3-hypothesis-testing-the-counselors-question">9.3 Hypothesis testing: the counselor’s question</a></li><li><a href="#page-4-the-α-level-areas-of-rejection-and-the-z-test">9.4 The α level, areas of rejection and the z-test</a></li><li><a href="#page-5-directional-hypotheses-one-tailed-tests">9.5 Directional hypotheses: one-tailed tests</a></li><li><a href="#page-6-confidence-intervals-estimating-the-population-mean">9.6 Confidence intervals: estimating the population mean</a></li><li><a href="#page-7-two-ways-to-be-wrong-type-i-and-type-ii-errors">9.7 Two ways to be wrong: Type I and Type II errors</a></li><li><a href="#page-8-statistical-power-and-what-controls-it">9.8 Statistical power, and what controls it</a></li><li><a href="#page-9-good-estimators-bias-and-precision">9.9 Good estimators: bias and precision</a></li><li><a href="#page-10-the-t-chi-square-and-f-distributions">9.10 The t, chi-square and F distributions</a></li><li><a href="#page-11-running-many-tests">9.11 Running many tests</a></li><li><a href="#page-12-how-big-and-what-a-p-value-is-not">9.12 How big? And what a p-value is NOT</a></li><li><a href="#page-13-from-theory-to-your-own-data-you-only-have-a-sample">9.13 From theory to your own data: you only have a sample</a></li><li><a href="#page-14-practice-problems">9.14 Practice problems</a></li><li><a href="#do-it-in-r">9.15 Do it in R</a></li><li><a href="#reading-the-output-and-writing-it-in-apa-7">9.16 Reading the output and writing it in APA 7</a><ul><li><a href="#the-anatomy-of-a-test-printout">9.16.1 The anatomy of a test printout</a></li><li><a href="#from-printout-to-apa-sentence">9.16.2 From printout to APA sentence</a></li><li><a href="#when-results-arent-significant">9.16.3 When results aren’t significant</a></li><li><a href="#what-the-numbers-mean-in-plain-words">9.16.4 What the numbers mean in plain words</a></li><li><a href="#sources-for-this-section">9.16.5 Sources for this section</a></li></ul></li><li><a href="#summary">9.17 Summary</a></li><li><a href="#key-terms">Key terms</a></li><li><a href="#memory-check">Memory check</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>

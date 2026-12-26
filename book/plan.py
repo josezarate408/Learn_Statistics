@@ -14,7 +14,7 @@ PLAN = {
  '06': [('new', '06-intro'), ('new', 'c6-01'), ('new', 'c6-02'), ('new', 'c6-03'), ('new', 'r-predictor'), ('new', 'c6-04'), ('new', 'c6-05'), ('new', 'c6-06'), ('new', 'c6-07'), ('new', 'c6-08'), ('new', 'r-dummy'), ('new', 'r-compare'), ('new', 'r-diag'), ('new', 'r-assume'), ('new', 'r-general'), ('new', 'r-report'), ('new', 'c6-09')] + S('14', 'Do it in R') + [('new', '06-summary')],
  '07': [('new', '07-intro'), ('new', 'c7-01'), ('new', 'c7-02'), ('new', 'c7-03'), ('new', 'c7-04'), ('new', 'c7-05'), ('new', 'c7-06'), ('new', 'c7-07'), ('new', '07-summary')],
  '08': [('new', '08-intro')] + [('new', f'c8-0{i}') for i in range(1, 9)] + P('08', 4, 8) + [('new', 'c8-09')] + S('08', 'Do it in R') + [('new', '08-summary')],
- '09': [('new', '09-intro')] + [('new', f'c9-{i:02d}') for i in range(1, 10)] + [('new', 'tchif')] + P('10', 7, 8) + [('new', 'c9-10')] + S('10', 'Do it in R', 'Reading the output') + [('new', '09-summary')],
+ '09': [('new', '09-intro')] + [('new', f'c9-{i:02d}') for i in range(1, 10)] + [('new', 'tchif')] + P('10', 7, 8) + [('new', 'c9-real'), ('new', 'c9-10')] + S('10', 'Do it in R', 'Reading the output') + [('new', '09-summary')],
  '10': [('new', '10a-intro'), ('new', 'a-what'), ('new', 'a-parametric'), ('new', 'a-normal-visual'), ('new', 'a-normal-numbers'), ('new', 'a-shapiro'), ('new', 'a-levene'), ('new', 'a-outliers'), ('new', 'a-fixes'), ('new', 'a-checklist'), ('new', '10a-summary')],
  '11': [('new', 'c11-intro')] + P('12', 1) + [('new', f'c11-0{i}') for i in range(1, 9)] + P('09', 7) + [('new', 'c11-09'), ('new', 'c11-summary')],
  '12': [('new', 'c12-intro')] + [('new', f'c12-{i:02d}') for i in range(1, 12)] + [('new', 'c12-summary')],

@@ -560,7 +560,7 @@ In R: `scale(c3$mhl_post)` for z-scores, and `scale(c3$mhl_post) * 10 + 50` for 
 
 </details>
 
-**4. Normal curve problems.** Sleep is close to normal with μ = 7.91 hours and σ = 1.19. Use `pnorm()` and `qnorm()`.
+**4. Normal curve problems.** Sleep is close to normal. Our sample has a mean of X̄ = 7.91 hours and an SD of ŝ = 1.19; with real data, these sample values are our best estimates of μ and σ, so plug them into `pnorm()` and `qnorm()`.
 
 <details class="check"><summary>a. What percentage of students sleep less than 9 hours?</summary><div>`pnorm(9, 7.91, 1.19)` = 0.820, about 82%.</div></details>
 

@@ -317,6 +317,10 @@ In the formula, μ~H₀~ is the population mean that H₀ claims (8.2), and σ~X
 :::
 ::::
 
+::: {.qnote}
+**With your own data:** this z-test pretends we know σ. In a real data set you won't, so you'd run `t.test(x, mu = 8.2)` instead, which uses the sample SD and the t distribution. With 100 students the answer is almost identical; the page "From theory to your own data" at the end of this chapter shows both.
+:::
+
 <details class="check"><summary>With α = .05 and a two-tailed test, a z-test gives z = 1.50. What do you decide?</summary><div>Fail to reject H₀: 1.50 doesn't reach ±1.96.</div></details>
 
 ## Page 5: Directional hypotheses: one-tailed tests
@@ -418,11 +422,11 @@ Because we used all 600 students as our "population," we can check: the real mea
 :::
 ::::
 
-<details class="check"><summary>A sample has X̄ = 50 and standard error 2. What is the 95% confidence interval?</summary><div>50 ± 1.96 × 2 = 46.08 to 53.92.</div></details>
-
-::: {.qtip}
-**Tip:** When you read "p < .05," immediately ask: how big is the effect, and how wide is the confidence interval? The p-value alone never tells the whole story.
+::: {.qnote}
+**With your own data:** use the t cut-off instead of 1.96, because the SD comes from the sample. `t.test(sl100)$conf.int` gives 7.67 to 8.14, a hair wider than the z version. With small samples, the difference is bigger.
 :::
+
+<details class="check"><summary>A sample has X̄ = 50 and standard error 2. What is the 95% confidence interval?</summary><div>50 ± 1.96 × 2 = 46.08 to 53.92.</div></details>
 
 ## Page 7: Two ways to be wrong: Type I and Type II errors
 
@@ -488,6 +492,10 @@ About **0.76**: if the true mean were 8.05, the counselor would miss the change 
 ::::
 
 <details class="check"><summary>A study fails to find an effect that really exists. Which error is that?</summary><div>A Type II error.</div></details>
+
+::: {.qtip}
+**Tip:** When you read "p < .05," immediately ask: how big is the effect, and how wide is the confidence interval? The p-value alone never tells the whole story.
+:::
 
 ## Page 8: Statistical power, and what controls it
 
@@ -764,13 +772,87 @@ A **confidence interval** answers both questions at once. If 0 is outside the in
 :::
 
 ::: {.qnext}
-Next: practice problems.
+Next: from theory to your own data: you only have a sample.
 :::
 ::::
 
 <details class="check"><summary>A news story says p = 0.03 means "only a 3% chance the result is due to chance." What's wrong?</summary><div>The p-value is the chance of data this extreme <b>if</b> nothing were going on, not the chance that nothing is going on.</div></details>
 
-## Page 13: Practice problems
+## Page 13: From theory to your own data: you only have a sample
+
+:::: {.qpage}
+::: {.qstep}
+This chapter explained inference with the population's σ, because it makes the logic easier to see. **In real research you only have a sample.** You never know μ or σ; you estimate them. Here's what changes when you move from the theory to your own data set:
+
+| In the theory (population known) | With your real data (sample only) |
+|---|---|
+| Population mean, μ | Sample mean, X̄ (R: `mean(x)`) |
+| Population SD, σ | Sample SD, ŝ, dividing by n − 1 (R: `sd(x)`) |
+| Standard error σ/√n | Estimated standard error ŝ/√n |
+| z-test, cut-off ±1.96 | **t-test**, cut-off from the t distribution with df = n − 1 (R: `t.test()`) |
+| CI = X̄ ± 1.96 × σ/√n | CI = X̄ ± t × ŝ/√n (R: `t.test(x)$conf.int`) |
+
+**Does it matter?** With large samples, hardly; with small ones, a lot. Here is the counselor's test from this chapter done the real-data way, with the same 100 students:
+
+
+
+```{.r}
+t.test(sl100, mu = 8.2)       # sample SD and the t distribution: what you'd actually run
+```
+
+
+
+```{.output}
+
+	One Sample t-test
+
+data:  sl100
+t = -2.4972, df = 99, p-value = 0.01417
+alternative hypothesis: true mean is not equal to 8.2
+95 percent confidence interval:
+ 7.668803 8.139197
+sample estimates:
+mean of x 
+    7.904 
+```
+
+
+
+```{.r}
+qt(0.975, df = 99)            # t cut-off for n = 100: almost 1.96
+```
+
+
+
+```{.output}
+[1] 1.984217
+```
+
+
+
+```{.r}
+qt(0.975, df = 9)             # for n = 10: much bigger
+```
+
+
+
+```{.output}
+[1] 2.262157
+```
+
+
+
+With 100 students, the t cut-off (1.984) is almost the same as 1.96, so the z-test answer and the t-test answer barely differ (t = −2.50, p = 0.014). With 10 students, the cut-off is 2.26: using 1.96 would give too many false alarms.
+
+**The rule for your own work:** whenever you estimate the SD from your data (which is always), use the t-based tools: `t.test()`, `lm()`, `aov()`. They do this automatically. The rest of the book does exactly that; Chapter 11 explains the t distribution in detail.
+:::
+
+::: {.qnote}
+**Analogy:** learning to drive in a simulator (the population is known) before driving on real roads (only a sample). The rules are the same, but on real roads you allow a bit more room for the unexpected; the t distribution is that extra room.
+:::
+::::
+
+## Page 14: Practice problems
 
 **1. Fill in the blanks.** Tap each one to check.
 
@@ -802,7 +884,7 @@ Next: practice problems.
 
 <details class="check"><summary>n. The median is an unbiased estimator of the population median, but not as \_\_\_\_\_ as the mean.</summary><div>precise</div></details>
 
-**2. Sleep by gender.** Treat each group below as a random sample, and use its SD as σ (as on the z-test page).
+**2. Sleep by gender.** Treat each group below as a random sample, and use its SD as σ (as on the z-test page). Then check each answer the real-data way with `t.test(x, mu = 8.2)`; with groups this large, the two agree.
 
 
 
@@ -819,14 +901,14 @@ Next: practice problems.
 
 
 
-|Group |Std. error |z     |Decision  |90% CI       |
-|:-----|:----------|:-----|:---------|:------------|
-|girl  |0.070      |−3.60 |reject H₀ |7.83 to 8.06 |
-|boy   |0.070      |−4.46 |reject H₀ |7.78 to 8.00 |
+|Group |Std. error |z     |Decision  |90% CI       |t-test p (real-data way) |
+|:-----|:----------|:-----|:---------|:------------|:------------------------|
+|girl  |0.070      |−3.60 |reject H₀ |7.83 to 8.06 |< .001                   |
+|boy   |0.070      |−4.46 |reject H₀ |7.78 to 8.00 |< .001                   |
 
 
 
-(a) For each group, H₀: μ = 8.2 and H_A: μ ≠ 8.2. In R, for girls: `x <- survey$sleep_hrs[survey$gender == "girl"]; se <- sd(x) / sqrt(length(x)); (mean(x) - 8.2) / se`. A group is significantly different from 8.2 when |z| > 1.96; equivalently, 8.2 falls outside its 95% interval.
+(a) For each group, H₀: μ = 8.2 and H_A: μ ≠ 8.2. In R, for girls: `x <- survey$sleep_hrs[survey$gender == "girl"]; se <- sd(x) / sqrt(length(x)); (mean(x) - 8.2) / se`. A group is significantly different from 8.2 when |z| > 1.96; equivalently, 8.2 falls outside its 95% interval. The last column shows `t.test(x, mu = 8.2)`, the version you'd run on real data: it leads to the same decisions.
 
 </div></details>
 
@@ -1020,6 +1102,7 @@ Schober, P., Bossers, S. M., & Schwarte, L. A. (2018). Statistical significance 
 - A **Type I error** is a false alarm (rejecting H₀ when it's true); its chance is α. A **Type II error** is a miss (keeping H₀ when it's false); its chance is β. **Power** (1 − β) is the chance of catching a real effect. It goes up with bigger effects, less spread in the scores, bigger samples, a less strict α, and a correctly chosen one-tailed test.
 - Good estimators are **unbiased** (the mean; variance with n − 1) and **precise** (the mean beats the median).
 - "Significant" means unlikely to be chance, not important. Always report an **effect size** and a confidence interval, and adjust when running **many tests**.
+- **With real data you only have a sample:** you never know σ, so you estimate it with the sample SD (ŝ, dividing by n − 1) and use the t distribution: `t.test()` for tests and confidence intervals. With large samples, t and z give almost the same answer; with small samples, only t is right.
 
 ::: {.qnext}
 **Next chapter:** Chapter 10 shows how to check the assumptions that every test leans on.

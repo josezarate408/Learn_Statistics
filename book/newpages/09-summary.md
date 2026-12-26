@@ -7,3 +7,4 @@
 - A **Type I error** is a false alarm (rejecting H₀ when it's true); its chance is α. A **Type II error** is a miss (keeping H₀ when it's false); its chance is β. **Power** (1 − β) is the chance of catching a real effect. It goes up with bigger effects, less spread in the scores, bigger samples, a less strict α, and a correctly chosen one-tailed test.
 - Good estimators are **unbiased** (the mean; variance with n − 1) and **precise** (the mean beats the median).
 - "Significant" means unlikely to be chance, not important. Always report an **effect size** and a confidence interval, and adjust when running **many tests**.
+- **With real data you only have a sample:** you never know σ, so you estimate it with the sample SD (ŝ, dividing by n − 1) and use the t distribution: `t.test()` for tests and confidence intervals. With large samples, t and z give almost the same answer; with small samples, only t is right.
