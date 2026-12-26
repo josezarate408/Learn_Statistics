@@ -132,6 +132,8 @@ $$ICC = \frac{\tau^2}{\tau^2 + \sigma^2}$$
 | $ICC$ | the share of all differences that lies between schools | 0.054 |
 
 **In plain English:** Of all the differences between students, what share comes from which school they attend? ICC = .05 means 5% of the differences are "school-level."
+
+**Does R calculate this for you?** Yes: `icc()` from the **performance** package, run on a `lmer()` model, gives it in one line. You can also take the two variances from `VarCorr(model)`.
 :::
 
 ::: {.qnote}
@@ -174,6 +176,8 @@ $$n_{\text{eff}} = \frac{n}{DEFF}$$
 | $n_{\text{eff}}$ | effective sample size: the independent-student equivalent | 233 |
 
 **In plain English:** How much does grouping inflate your uncertainty? Even a small ICC gets multiplied by the size of each group, so 30 students per school can turn a tiny echo into a big one.
+
+**Does R calculate this for you?** Not a built-in function, but it's one line of arithmetic once you have the ICC.
 :::
 
 ::: {.qstep}
@@ -292,6 +296,8 @@ $$y_{ij} = \gamma_{0} + \gamma_{1}\,\text{CRMHL}_j + u_j + e_{ij}$$
 | $e_{ij}$ | the student's own leftover difference | SD 0.675 |
 
 **In plain English:** Student i in school j: the overall starting point + the program's effect + a bump for their school + their own personal bump.
+
+**Does R calculate this for you?** Yes: `lmer(stigma_post ~ condition + (1 | school_id), data = survey)` from **lme4** estimates every piece, including the school-to-school spread.
 :::
 
 

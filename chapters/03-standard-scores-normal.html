@@ -30,9 +30,11 @@
 <p>We use <code>survey</code>, our school mental-health survey (the file <code>school_survey.csv</code>): <strong>600 students</strong> from <strong>20 middle schools</strong>, one row per student and one column per <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variable</span>. Half the schools taught the CRMHL program and half didn’t (control). This chapter uses these columns:</p>
 <ul>
 <li><code>condition</code>: which program the student’s school got. <em>Values:</em> “control” or “CRMHL”</li>
+<li><code>stigma_post</code>: stigma after the program (the average of stig1 to stig4). <em>Values:</em> 1 to 5 (higher = more stigma)</li>
 <li><code>sleep_hrs</code>: hours of sleep on a school night. <em>Values:</em> hours, e.g. 7.5</li>
 <li><code>counselor_visits</code>: visits to the school counselor this year. <em>Values:</em> 0, 1, 2, …</li>
 </ul>
+<p>A few answers are missing (shown as <code>NA</code> in R), mostly from students who left before the end of the year.</p>
 </div>
 <h2 id="page-1-what-is-a-distribution"><span class="secno">3.1</span> What is a distribution?<a class="hlink" href="#page-1-what-is-a-distribution" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
@@ -123,6 +125,7 @@ A sampling distribution: it shows how an average varies from <span class="gl" ta
 </tbody>
 </table></details>
 <p><strong>In plain English:</strong> Your score minus the average, divided by the typical spread. The answer is “how many standard deviations above (+) or below (−) average am I?”</p>
+<p><strong>Does R calculate this for you?</strong> Yes: <code>scale(survey$stigma_post)</code> turns a whole column into z-scores in one step. For one score, type it: <code>(4.0 - mean(x)) / sd(x)</code>.</p>
 </div>
 <div class="qstep">
 <p>The real <span class="gl" tabindex="0" role="button" data-t="Power" data-d="The chance a study finds an effect that is really there. More people = more power.">power</span> of z-scores is that they put completely different measurements on the same ruler. Think of them as a universal translator: whatever the original units, a z-score always says the same thing, “this many standard deviations above or below average.”</p>
@@ -240,6 +243,7 @@ Scores are normal with mean 100 and SD 15. About what share score between 70 and
 </tbody>
 </table></details>
 <p><strong>In plain English:</strong> Same recipe as before, just with Greek letters for the whole <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">population</span>: (score − population average) ÷ population spread.</p>
+<p><strong>Does R calculate this for you?</strong> Yes: <code>pnorm(z)</code> gives the share of the normal curve below any z-score, and <code>qnorm()</code> goes the other way, so you never need a z-table.</p>
 </div>
 <div class="qback">
 <p>Which finally answers our question. Our 9-hour sleeper has a z-score of about 0.9, and <code>pnorm(0.9)</code> is about 0.82, so they sleep more than roughly 82% of students. More than most, but far from unusual. And because the <span class="gl" tabindex="0" role="button" data-t="Q-Q plot" data-d="A graph comparing your data with a perfect bell curve: dots on the line = normal.">Q-Q plot</span> shows sleep is close to normal, we can trust that answer.</p>

@@ -116,6 +116,7 @@
 </tbody>
 </table></details>
 <p><strong>In plain English:</strong> Of all the differences between students, what share comes from which school they attend? ICC = .05 means 5% of the differences are “school-level.”</p>
+<p><strong>Does R calculate this for you?</strong> Yes: <code>icc()</code> from the <strong>performance</strong> package, run on a <code>lmer()</code> model, gives it in one line. You can also take the two <span class="gl" tabindex="0" role="button" data-t="Variance" data-d="The standard deviation squared: another way of measuring spread, used inside many formulas.">variances</span> from <code>VarCorr(model)</code>.</p>
 </div>
 <div class="qnote">
 <p><strong>5% sounds tiny</strong>, but with 30 students per school it matters a lot. See the next page.</p>
@@ -139,7 +140,7 @@ Students in the same school are no more alike than students in different schools
 <div class="qpage">
 <div class="qstep">
 <p>30 schoolmates partly <strong>echo</strong> each other. The <strong>design effect</strong> measures how much that costs: DEFF = 1 + (students per school − 1) × ICC (intraclass correlation) = 1 + 29 × 0.054 = <strong>2.58</strong></p>
-<p>Clustering makes the uncertainty about 2.6 times bigger (in <span class="gl" tabindex="0" role="button" data-t="Variance" data-d="The standard deviation squared: another way of measuring spread, used inside many formulas.">variance</span>) than it would be with independent students.</p>
+<p>Clustering makes the uncertainty about 2.6 times bigger (in variance) than it would be with independent students.</p>
 </div>
 <div class="qformula">
 <p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">D</span><span class="mord mathnormal" style="margin-right:0.13889em;">EFF</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mord mathnormal" style="margin-right:0.07153em;">CC</span></span></span></span></span></p>
@@ -181,6 +182,7 @@ Students in the same school are no more alike than students in different schools
 </tbody>
 </table></details>
 <p><strong>In plain English:</strong> How much does grouping inflate your uncertainty? Even a small ICC gets multiplied by the size of each group, so 30 students per school can turn a tiny echo into a big one.</p>
+<p><strong>Does R calculate this for you?</strong> Not a built-in function, but it’s one line of arithmetic once you have the ICC.</p>
 </div>
 <div class="qstep">
 <p>Divide your sample by it to get the <strong>effective sample size</strong>. 600 clustered students carry about as much information as <strong>233</strong> independent ones. This helps because it shows, in students, what ignoring schools would hide.</p>
@@ -317,6 +319,7 @@ A random <span class="gl" tabindex="0" role="button" data-t="Slope" data-d="How 
 </tbody>
 </table></details>
 <p><strong>In plain English:</strong> Student i in school j: the overall starting point + the program’s effect + a bump for their school + their own personal bump.</p>
+<p><strong>Does R calculate this for you?</strong> Yes: <code>lmer(stigma_post ~ condition + (1 | school_id), data = survey)</code> from <strong>lme4</strong> estimates every piece, including the school-to-school spread.</p>
 </div>
 <div class="qback">
 <p>A random intercept for school lets each school start at its own level.</p>

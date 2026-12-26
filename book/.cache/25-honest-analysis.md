@@ -66,6 +66,8 @@ $$P(\text{at least one false alarm}) = 1 - (1 - \alpha)^k$$
 | result | chance at least one "works" by luck | 1 − 0.95¹⁶ = 0.56 |
 
 **In plain English:** Each test has a 95% chance of no false alarm. Run k tests and those 95%s multiply together, shrinking fast. Whatever's left over is your chance of at least one false alarm.
+
+**Does R calculate this for you?** It's one line of arithmetic, `1 - (1 - 0.05)^k`. To protect against it, `p.adjust(pvals, method = "holm")` corrects a set of p-values for you.
 :::
 
 
@@ -210,6 +212,8 @@ $$NNT = \frac{1}{ARR}$$
 | $NNT$ | number needed to treat to prevent one case | 100 |
 
 **In plain English:** The control group's rate minus the treatment group's rate. If 20% of controls and 15% of treated students struggle, the program cut the risk by 5 percentage points.
+
+**Does R calculate this for you?** It's one line of arithmetic once you have the two percentages, e.g. from `prop.table(table(group, outcome), 1)`. `prop.test()` gives a confidence interval for the difference.
 :::
 
 ::: {.qstep}

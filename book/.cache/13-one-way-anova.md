@@ -146,6 +146,8 @@ $$SS_{\text{within}} = \sum (x - \bar{x}_g)^2$$
 | $x$ | one student's score | e.g., 8 |
 
 **In plain English:** How far is each group's average from the overall average? Square those distances, weight each by the group's size, add them up.
+
+**Does R calculate this for you?** Yes: `summary(aov(help_intent ~ group, data = survey))` prints every sum of squares (the `Sum Sq` column). You never add them up yourself.
 :::
 
 
@@ -195,6 +197,8 @@ $$df_{\text{within}} = N - k$$
 | $F$ | between-group spread ÷ within-group spread | 24 |
 
 **In plain English:** Spread between the group averages ÷ spread inside the groups. Around 1 = the groups differ no more than people within a group do. Way bigger than 1 = something's going on.
+
+**Does R calculate this for you?** Yes: the same `aov()` table prints `Mean Sq`, the `F value` and its p-value (`Pr(>F)`).
 :::
 
 ::: {.qstep}
@@ -274,7 +278,7 @@ where SS~between~ is how spread out the group averages are, SS~within~ is how sp
 :::
 
 ::: {.qstep}
-**Checking it in R:** the data go in long format, one row per student.
+**Does R calculate this for you? Yes.** In real work you skip all the steps above: one line of R does every one of them. We worked through them by hand once so you know what R is doing. Here is that line, and it gives the same answer. the data go in long format, one row per student.
 
 
 
@@ -610,6 +614,8 @@ $$\eta^2 = \frac{SS_{\text{between}}}{SS_{\text{total}}}$$
 | $SS_{\text{total}}$ | all the spread (between + within) | 894.9 |
 
 **In plain English:** Of all the differences between students, what share lines up with which group they're in? η² = .10 means 10%.
+
+**Does R calculate this for you?** Not printed by `aov()`, but `eta_squared()` from the **effectsize** package gives it in one line, or you divide two numbers from the `Sum Sq` column.
 :::
 
 ::: {.qstep}
@@ -1001,6 +1007,8 @@ $$\omega^2 = \frac{SS_{\text{between}} - df_{\text{between}} \times MS_{\text{wi
 | $SS_{\text{total}}$ | all the spread | 894.9 |
 
 **In plain English:** Eta squared, but with a small honesty tax: it subtracts the bit that groups would explain by luck alone, so it doesn't oversell the effect.
+
+**Does R calculate this for you?** Yes, with a package: `omega_squared()` from **effectsize**. Base R doesn't print it.
 :::
 
 ::: {.qstep}

@@ -156,6 +156,8 @@ $$y = \mu + \alpha_A + \beta_B + (\alpha\beta)_{AB} + e$$
 | $e$ | each student's own leftover difference | noise |
 
 **In plain English:** Your score = the overall average + a nudge for your level of factor A + a nudge for factor B + an extra nudge for your particular combination + whatever's left (error).
+
+**Does R calculate this for you?** R fits this model for you: `aov(y ~ A * B)` estimates every piece. This formula just describes what the model contains.
 :::
 
 ::: {.qnote}
@@ -318,6 +320,8 @@ $$SS_T = SS_A + SS_B + SS_{A \times B} + SS_R, \qquad F_A = \frac{SS_A / df_A}{S
 | $df_R$ | people − number of cells | 16 − 4 = 12 |
 
 **In plain English:** All the spread gets split into four piles: factor A's, factor B's, the interaction's, and the leftover. Each F compares one pile with the leftover pile.
+
+**Does R calculate this for you?** Yes: `summary(aov(y ~ A * B))` (or `car::Anova()` for unequal groups) prints each SS, df, F and p-value.
 :::
 ::: {.qnext}
 We know what each piece means. Next: the routine for running it in R.
@@ -464,6 +468,8 @@ $$\eta^2_p = \frac{SS_{\text{effect}}}{SS_{\text{effect}} + SS_{\text{error}}}$$
 | $SS_{\text{error}}$ | the residual (within-cell) sum of squares | `r f(ss[4], 1)` |
 
 **In plain English:** This effect's share of the spread, ignoring the spread that other effects already claimed.
+
+**Does R calculate this for you?** Yes, with a package: `eta_squared(model, partial = TRUE)` from **effectsize**.
 :::
 
 

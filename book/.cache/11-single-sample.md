@@ -194,6 +194,8 @@ $$df = n - 1$$
 | $s$ | the sample's standard deviation | 1.19 |
 | $n$ | sample size | 600 |
 | $s/\sqrt{n}$ | the standard error of the mean | 0.048 |
+
+**Does R calculate this for you?** Yes: `t.test(survey$sleep_hrs, mu = 9)` does the whole calculation and prints `t =`, `df =` and the p-value.
 :::
 
 ::: {.qread}
@@ -268,7 +270,7 @@ where $\bar{x}$ is your sample's average, μ~0~ is the benchmark, *s* is the sam
 :::
 
 ::: {.qstep}
-**Checking it in R:** `mu = 9` sets the benchmark.
+**Does R calculate this for you? Yes.** In real work you skip all the steps above: one line of R does every one of them. We worked through them by hand once so you know what R is doing. Here is that line, and it gives the same answer. `mu = 9` sets the benchmark.
 
 
 
@@ -386,6 +388,8 @@ $$\hat{p} \pm 1.96 \sqrt{\frac{\hat{p}(1 - \hat{p})}{n}}$$
 | $n$ | sample size | 564 |
 | square-root part | the standard error of a proportion | 0.020 |
 | $1.96$ | the 95% multiplier from the normal curve | |
+
+**Does R calculate this for you?** Yes: `prop.test(x, n)` or `binom.test(x, n)` prints a confidence interval for a percentage (theirs are slightly more accurate than this simple formula).
 :::
 
 ::: {.qread}
@@ -467,6 +471,8 @@ $$SE = \sqrt{\frac{p_0(1 - p_0)}{n}}$$
 | $n$ | sample size | 564 |
 | $SE$ | how much a sample share wobbles if the benchmark is true | 0.018 |
 | $z$ | how many SEs your share is from the benchmark | 3.70 |
+
+**Does R calculate this for you?** Yes: `prop.test(179, 564, p = 0.25, correct = FALSE)` runs this test. It reports χ², which is simply this z-test value squared, plus the p-value and a confidence interval.
 :::
 
 ::: {.qread}
@@ -542,7 +548,7 @@ where $\hat{p}$ ("p-hat") is the proportion in your sample with the characterist
 :::
 
 ::: {.qstep}
-**Checking it in R:** `prop.test()` does the same test (it reports χ², which is simply z²):
+**Does R calculate this for you? Yes.** In real work you skip all the steps above: one line of R does every one of them. We worked through them by hand once so you know what R is doing. Here is that line, and it gives the same answer. `prop.test()` does the same test (it reports χ², which is simply z²):
 
 
 

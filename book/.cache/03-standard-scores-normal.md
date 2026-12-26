@@ -33,8 +33,11 @@ Chapter 2 summarized data with a center (mean, median) and a spread (SD). Chapte
 We use `survey`, our school mental-health survey (the file `school_survey.csv`): **600 students** from **20 middle schools**, one row per student and one column per variable. Half the schools taught the CRMHL program and half didn't (control). This chapter uses these columns:
 
 - `condition`: which program the student's school got. *Values:* "control" or "CRMHL"
+- `stigma_post`: stigma after the program (the average of stig1 to stig4). *Values:* 1 to 5 (higher = more stigma)
 - `sleep_hrs`: hours of sleep on a school night. *Values:* hours, e.g. 7.5
 - `counselor_visits`: visits to the school counselor this year. *Values:* 0, 1, 2, …
+
+A few answers are missing (shown as `NA` in R), mostly from students who left before the end of the year.
 :::
 
 ::: {.qwords}
@@ -138,6 +141,8 @@ $$z = \frac{x - \bar{x}}{s}$$
 | $z$ | how many SDs above (+) or below (−) the mean | 0.92 |
 
 **In plain English:** Your score minus the average, divided by the typical spread. The answer is "how many standard deviations above (+) or below (−) average am I?"
+
+**Does R calculate this for you?** Yes: `scale(survey$stigma_post)` turns a whole column into z-scores in one step. For one score, type it: `(4.0 - mean(x)) / sd(x)`.
 :::
 
 ::: {.qstep}
@@ -256,6 +261,8 @@ $$P(X < x) = \texttt{pnorm(z)}$$
 | `pnorm(z)` | share below *x* | 0.054 |
 
 **In plain English:** Same recipe as before, just with Greek letters for the whole population: (score − population average) ÷ population spread.
+
+**Does R calculate this for you?** Yes: `pnorm(z)` gives the share of the normal curve below any z-score, and `qnorm()` goes the other way, so you never need a z-table.
 :::
 
 

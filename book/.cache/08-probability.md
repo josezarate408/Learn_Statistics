@@ -95,6 +95,8 @@ $$P(A \text{ and } B) = P(A)\,P(B)$$
 | last rule | only when A and B are **independent** | two coin flips |
 
 **In plain English:** The chance something doesn't happen is 1 minus the chance it does. 30% chance of rain? Then 70% chance of no rain.
+
+**Does R calculate this for you?** There's no special function: it's one line of arithmetic, `1 - p`. R's job in this chapter is mostly simulating chance, like `sample()` and `rbinom()`.
 :::
 
 ::: {.qstep}
@@ -163,6 +165,8 @@ $$P(A \mid B) = \frac{P(A \text{ and } B)}{P(B)}$$
 | $P(B)$ | share who are B | CRMHL students |
 
 **In plain English:** The bar | means "given that." Shrink your world down to just the B cases, then ask what share of them are also A.
+
+**Does R calculate this for you?** Not as one command, but `prop.table(table(a, b), margin = 2)` gives every conditional percentage in a table at once.
 :::
 
 ::: {.qstep}
@@ -226,6 +230,8 @@ $$\small P(D \mid +) = \frac{P(+ \mid D)\, P(D)}{P(+ \mid D)\,P(D) + P(+ \mid \t
 | $P(D \mid +)$ | chance a positive is real | 0.045 ÷ 0.14 = 0.32 |
 
 **In plain English:** Given a positive screen, what's the chance of really having depression? Take the true positives and divide by all positives (true ones plus false alarms). When the condition is rare, false alarms can outnumber true positives.
+
+**Does R calculate this for you?** There's no built-in Bayes'-theorem function in base R; you type the arithmetic. It's short, and the chapter shows the exact line.
 :::
 
 ::: {.qnote}

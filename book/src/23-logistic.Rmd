@@ -70,6 +70,7 @@ We use `survey`, our school mental-health survey (the file `school_survey.csv`):
 - `condition`: which program the student's school got. *Values:* "control" or "CRMHL"
 - `family_support`: how supported the student feels at home. *Values:* 1 to 5 (higher = more support)
 - `stigma_pre`: stigma about mental health, before the program. *Values:* 1 to 5 (higher = more stigma)
+- `stigma_post`: stigma after the program (the average of stig1 to stig4). *Values:* 1 to 5 (higher = more stigma)
 - `help_intent`: willingness to seek help if struggling. *Values:* 1 to 7 (higher = more willing)
 - `sought_help`: whether the student actually went for help. *Values:* 0 = no, 1 = yes
 
@@ -167,6 +168,8 @@ $$p = \frac{\text{odds}}{1 + \text{odds}}$$
 | $p$ | the chance (probability) of "yes" | 1 ÷ 4 = 0.25 |
 | $1 - p$ | the chance of "no" | 0.75 |
 | odds | yeses per no | 0.25 ÷ 0.75 = 0.33 |
+
+**Does R calculate this for you?** It's one line of arithmetic, `p / (1 - p)`. `glm(..., family = binomial)` works with odds for you.
 :::
 
 ::: {.qstep}
@@ -322,6 +325,8 @@ $$p = \frac{1}{1 + e^{-(b_0 + b_1 x_1 + \dots)}}$$
 | second formula | turns log odds back into a chance | Jay: `r pc(plogis(L(3)))` |
 
 **In plain English:** On the log-odds scale, logistic regression is just an ordinary straight line. The left side looks scary, but it's only "log of the odds of yes."
+
+**Does R calculate this for you?** Yes: `glm(sought_help ~ condition + stigma_post, family = binomial, data = survey)` estimates every *b* on the log-odds scale.
 :::
 
 **Where does that second formula come from?** It's just steps 3 and 4 squeezed together. Call the log odds $z$ (that's $b_0 + b_1 x_1 + \dots$). Then:
@@ -413,6 +418,8 @@ $$\text{percent change in odds} = (OR - 1) \times 100$$
 | $(OR - 1) \times 100$ | the same thing as a percent | `r f(100 * (orr["stigma_pre"] - 1), 0)`% |
 
 **In plain English:** To turn a coefficient into an odds ratio, raise e (about 2.718) to that power. In R, that's simply exp(b).
+
+**Does R calculate this for you?** Yes: `exp(coef(model))` turns every log-odds *b* into an odds ratio, and `exp(confint(model))` gives their confidence intervals.
 :::
 
 </details>

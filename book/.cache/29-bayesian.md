@@ -88,6 +88,8 @@ $$P(\theta \mid \text{data}) = \frac{P(\text{data} \mid \theta)\, P(\theta)}{P(\
 | $P(\theta \mid \text{data})$ | the posterior: belief after the data | 0.75 |
 
 **In plain English:** What you believe after the data = what you believed before × how well each possibility explains the data (then rescaled so everything adds to 1).
+
+**Does R calculate this for you?** For the simple case in this chapter it's arithmetic with `dbeta()`. For bigger models, packages like **brms** or **rstanarm** do the updating for you.
 :::
 
 ::: {.qstep}
@@ -153,6 +155,8 @@ $$\text{posterior: Beta}(a + y,\ b + n - y)$$
 | $y$ | yeses in the data | 69 |
 | $n - y$ | nos in the data | 212 |
 | posterior mean | $(a + y) / (a + b + n)$ | 0.247 |
+
+**Does R calculate this for you?** Yes: `dbeta()` draws the curve and `qbeta()` gives the credible interval. The update itself is just adding counts to *a* and *b*.
 :::
 
 ::: {.qread}
@@ -344,6 +348,8 @@ $$BF_{10} = \frac{P(\text{data} \mid H_1)}{P(\text{data} \mid H_0)} \approx e^{(
 | $BF_{10}$ | Bayes factor for $H_1$ (an effect) over $H_0$ (no effect) | above 1 favours an effect |
 | $P(\text{data} \mid H)$ | how well each hypothesis predicted the data | |
 | $BIC_0, BIC_1$ | a fit score for each model (lower is better); gives a quick approximation | from `BIC()` in R |
+
+**Does R calculate this for you?** Yes: the **BayesFactor** package (`ttestBF()`, `anovaBF()`) calculates Bayes factors directly. The BIC shortcut uses `BIC()` on two models.
 :::
 
 ::: {.qread}

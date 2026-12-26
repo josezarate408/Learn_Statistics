@@ -199,6 +199,8 @@ $$SS_T = SS_B + SS_W, \qquad SS_W = SS_M + SS_R, \qquad F = \frac{SS_M / (k - 1)
 | $n$ | number of people | 5 |
 
 **In plain English:** First set aside the differences between people (they're just who they are). From what's left, split off the change over time (the signal) from the inconsistent bits (the noise). F = signal ÷ noise.
+
+**Does R calculate this for you?** Yes: `aov_ez()` from the **afex** package (or `ezANOVA()`) splits the sums of squares and prints F, df and p, plus the sphericity check and correction.
 :::
 ::: {.qnext}
 That design brings one extra assumption. Next: sphericity, what it means and how to correct for it.

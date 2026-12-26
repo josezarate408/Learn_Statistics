@@ -197,6 +197,8 @@ $$\hat{p} = \frac{x}{n} \text{ estimates } p$$
 | $n$ | sample size | |
 
 **In plain English:** The average of the people you measured (x-bar) is your best guess at the average of everyone you care about (mu). Same idea, different scale: spoonful vs whole pot.
+
+**Does R calculate this for you?** R calculates x̄ for you with `mean()`. It can never calculate μ: that's the population value we're guessing at. This is an idea, not a calculation.
 :::
 
 ::: {.qstep}

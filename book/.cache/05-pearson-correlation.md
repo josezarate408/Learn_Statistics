@@ -201,6 +201,8 @@ $$\text{cov}(x, y) = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{n - 1}$$
 | $n - 1$ | number of students minus 1 | 534 |
 
 **In plain English:** For each person, multiply "how far from average on X" by "how far from average on Y," then average those products. Mostly positive products = the two rise together; mostly negative = one rises as the other falls.
+
+**Does R calculate this for you?** Yes: `cov(survey$stigma_post, survey$help_intent, use = "complete.obs")`.
 :::
 ::: {.qnext}
 The covariance shows whether two variables move together, but its size depends on their units. Next: standardizing fixes that and gives the correlation, r.
@@ -253,6 +255,8 @@ $$r = \frac{\text{cov}(x, y)}{s_x \, s_y}$$
 | $r$ | Pearson's correlation | −0.44 |
 
 **In plain English:** Take the covariance and divide out both standard deviations. That strips away the units and squashes the answer between −1 and +1: the togetherness score.
+
+**Does R calculate this for you?** Yes: `cor(x, y, use = "complete.obs")` does the covariance and both SDs in one go.
 :::
 ::: {.qnext}
 r runs from −1 to +1, whatever the units. Next: calculating r by hand, step by step, with six students, so the formula stops looking like magic.
@@ -308,7 +312,7 @@ where *x* and *y* are each person's two scores, $\bar{x}$ and $\bar{y}$ ("x-bar"
 :::
 
 ::: {.qstep}
-**Checking it in R:**
+**Does R calculate this for you? Yes.** In real work you skip all the steps above: one line of R does every one of them. We worked through them by hand once so you know what R is doing. Here is that line, and it gives the same answer. 
 
 
 
@@ -472,6 +476,8 @@ $$r = \frac{\sum z_x z_y}{n - 1}$$
 | $z_x, z_y$ | each student's two scores as z-scores | |
 | $z_x z_y$ | positive when both are above (or both below) average; negative when they split | |
 | $r$ | the correlation, from −1 to +1 | stigma & willingness: −0.44 |
+
+**Does R calculate this for you?** Yes: the same `cor()` result. This version of the formula just shows why r is "average agreement of z-scores."
 :::
 
 ::: {.qread}
@@ -580,6 +586,8 @@ $$t = \frac{r\sqrt{n - 2}}{\sqrt{1 - r^2}}, \quad df = n - 2$$
 | $n$ | number of students with both scores | 535 |
 
 **In plain English:** Bigger correlations and more people both make t bigger. A big t means "this correlation is way more than luck usually cooks up."
+
+**Does R calculate this for you?** Yes: `cor.test(x, y)` reports this t-test value, its df and p-value, plus the confidence interval for r.
 :::
 
 ::: {.qstep}

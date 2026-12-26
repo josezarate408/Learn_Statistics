@@ -178,6 +178,7 @@ s76,-153,76,-153s77,-151,77,-151c0.7,0.7,35.7,202,105,604c67.3,400.7,102,602.7,1
 </tr>
 </tbody>
 </table></details>
+<p><strong>Does R calculate this for you?</strong> Yes: <code>t.test(help_intent ~ condition, data = survey)</code> calculates all of it, including the standard error under the fraction.</p>
 </div>
 <div class="qread">
 <p><span class="rsays">Welch Two Sample t-test: t = −5.45, df = 532.87, p-value = 7.6e-08, 95% CI −0.81 to −0.38, means 4.47 (control) and 5.06 (CRMHL)</span></p>
@@ -345,6 +346,7 @@ s76,-153,76,-153s77,-151,77,-151c0.7,0.7,35.7,202,105,604c67.3,400.7,102,602.7,1
 </tbody>
 </table></details>
 <p><strong>Reading the Welch formula in words:</strong> the difference between the means, divided by the square root of (group 1’s variance ÷ its size + group 2’s variance ÷ its size).</p>
+<p><strong>Does R calculate this for you?</strong> Yes: <code>t.test(help_intent ~ condition, data = survey)</code> uses Welch’s version by default.</p>
 </div>
 <div class="qnext">
 <p>You’ve seen what’s inside the formula. Next: putting it to work by hand, step by step, with six students per group.</p>
@@ -423,7 +425,7 @@ s76,-153,76,-153s77,-151,77,-151c0.7,0.7,35.7,202,105,604c67.3,400.7,102,602.7,1
 <p><strong>What it means:</strong> the CRMHL students average 1.33 points higher, about 2.7 standard errors: more than luck usually produces, even with only six students per group.</p>
 </div>
 <div class="qstep">
-<p><strong>Checking it in R:</strong></p>
+<p><strong>Does R calculate this for you? Yes.</strong> In real work you skip all the steps above: one line of R does every one of them. We worked through them by hand once so you know what R is doing. Here is that line, and it gives the same answer.</p>
 <div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(<span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">6</span>, <span class="dv">4</span>, <span class="dv">6</span>, <span class="dv">5</span>, <span class="dv">6</span>), <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">3</span>, <span class="dv">5</span>))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Welch Two Sample t-test
@@ -498,6 +500,7 @@ The standard error (step 4), because each variance is divided by a bigger group 
 </tbody>
 </table></details>
 <p><strong>In plain English:</strong> The gap between two averages, measured in standard deviations. d = 0.5 means the groups sit half a standard deviation apart.</p>
+<p><strong>Does R calculate this for you?</strong> Not in base R, but <code>cohen.d()</code> from the <strong>effsize</strong> package gives d and its confidence interval in one line.</p>
 </div>
 <div class="qstep">
 <p>Be careful, though: the curves <strong>overlap</strong> a lot. Plenty of control students are more willing than plenty of CRMHL students. A difference in averages isn’t a difference in every person.</p>
@@ -588,6 +591,7 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 </tr>
 </tbody>
 </table></details>
+<p><strong>Does R calculate this for you?</strong> Yes: <code>t.test(after, before, paired = TRUE)</code> works out each student’s change and does the rest.</p>
 </div>
 <div class="qread">
 <p><span class="rsays"><span class="gl" tabindex="0" role="button" data-t="Paired t-test" data-d="Compares two means from the same people (like before and after).">Paired t-test</span>: t = 14.74, df = 563, p-value = 7.9e-42, 95% CI 1.25 to 1.64, mean difference = 1.45</span></p>
@@ -833,7 +837,7 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 <p><strong>What it means:</strong> stigma dropped by about 0.47 points on average, and nearly every student moved in the same direction, which is why such a small group still gives clear evidence.</p>
 </div>
 <div class="qstep">
-<p><strong>Checking it in R:</strong> <code>paired = TRUE</code> tells R the two columns belong to the same students.</p>
+<p><strong>Does R calculate this for you? Yes.</strong> In real work you skip all the steps above: one line of R does every one of them. We worked through them by hand once so you know what R is doing. Here is that line, and it gives the same answer. <code>paired = TRUE</code> tells R the two columns belong to the same students.</p>
 <div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>before <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">3.5</span>, <span class="fl">3.0</span>, <span class="fl">4.0</span>, <span class="fl">2.5</span>, <span class="fl">3.5</span>, <span class="fl">3.0</span>, <span class="fl">4.5</span>, <span class="fl">3.0</span>)</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>after  <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">3.0</span>, <span class="fl">2.5</span>, <span class="fl">3.5</span>, <span class="fl">2.5</span>, <span class="fl">2.75</span>, <span class="fl">2.5</span>, <span class="fl">3.5</span>, <span class="fl">3.0</span>)</span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(after, before, <span class="at">paired =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
@@ -927,6 +931,7 @@ h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span
 </tr>
 </tbody>
 </table></details>
+<p><strong>Does R calculate this for you?</strong> Yes: <code>prop.test(c(110, 69), c(283, 281), correct = FALSE)</code> runs this test (it reports <span class="gl" tabindex="0" role="button" data-t="Chi-square (χ²)" data-d="A test for counts in categories: how far the counts you saw are from the counts you&#x27;d expect by chance.">χ²</span> = z²), with the p-value and a confidence interval for the difference.</p>
 </div>
 <div class="qread">
 <p><span class="rsays">X-squared = 13.33, df = 1, p-value = 0.000, 95% CI 0.067 to 0.219, prop 1 = 0.389, prop 2 = 0.246</span></p>
@@ -958,7 +963,7 @@ h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span
 </table>
 <p><strong>In APA 7:</strong></p>
 <blockquote>
-<p>More students sought help in CRMHL schools (38.9%) than in control schools (24.6%), <span class="gl" tabindex="0" role="button" data-t="Chi-square (χ²)" data-d="A test for counts in categories: how far the counts you saw are from the counts you&#x27;d expect by chance.">χ²</span>(1, <em>N</em> = 564) = 13.33, <em>p</em> &lt; .001, difference = 14 percentage points, 95% CI [7, 22].</p>
+<p>More students sought help in CRMHL schools (38.9%) than in control schools (24.6%), χ²(1, <em>N</em> = 564) = 13.33, <em>p</em> &lt; .001, difference = 14 percentage points, 95% CI [7, 22].</p>
 </blockquote>
 </div>
 <div class="qback">
@@ -1014,7 +1019,7 @@ s76,-153,76,-153s77,-151,77,-151c0.7,0.7,35.7,202,105,604c67.3,400.7,102,602.7,1
 <p><strong>What it means:</strong> 45% vs 25% looks like a big gap, but with only 40 students per group the evidence is borderline (p-value just above .05). The same gap with a few hundred students per group would be clearly <span class="gl" tabindex="0" role="button" data-t="Statistically significant" data-d="The p-value is below the cut-off (usually .05), so luck alone is an unlikely explanation. It doesn&#x27;t mean big or important.">significant</span>.</p>
 </div>
 <div class="qstep">
-<p><strong>Checking it in R:</strong></p>
+<p><strong>Does R calculate this for you? Yes.</strong> In real work you skip all the steps above: one line of R does every one of them. We worked through them by hand once so you know what R is doing. Here is that line, and it gives the same answer.</p>
 <div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.test</span>(<span class="at">x =</span> <span class="fu">c</span>(<span class="dv">18</span>, <span class="dv">10</span>), <span class="at">n =</span> <span class="fu">c</span>(<span class="dv">40</span>, <span class="dv">40</span>), <span class="at">correct =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     2-sample test for equality of proportions without

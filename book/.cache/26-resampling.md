@@ -252,6 +252,8 @@ $$\small p = \frac{\#\{\,|\text{shuffled difference}| \ge |\text{observed differ
 | $\#\{\dots\}$ | "the number of" shuffles meeting the condition | 1979 |
 | $B$ | the number of shuffles | 5,000 |
 | $|\cdot|$ | ignore the sign (two-tailed) | |
+
+**Does R calculate this for you?** Not one built-in command, but a short `replicate()` + `sample()` loop does all the shuffling (shown in this chapter). Packages like **coin** do it for you.
 :::
 
 ::: {.qread}

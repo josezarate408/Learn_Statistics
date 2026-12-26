@@ -46,6 +46,12 @@ We use `survey`, our school mental-health survey (the file `school_survey.csv`):
 
 ## Page 1: The χ² idea: saw versus expected
 
+::: {.qwords}
+**New words on this page**
+
+- **Expected count:** How many people you'd expect in a cell if the two variables were unrelated.
+:::
+
 :::: {.qpage}
 ::: {.qstep}
 Picture a bag of candy. The company promises equal colors, so in 60 candies you **expect** 20 of each. You open it and **see** 25, 20 and 15.
@@ -79,6 +85,8 @@ $$\chi^2 = \sum \frac{(O - E)^2}{E}$$
 | $\sum$ | add this up over every category | red + green + blue |
 
 **In plain English:** For every cell: (what you saw − what you expected), squared, divided by what you expected. Add them up. Big total = reality is far from "nothing going on."
+
+**Does R calculate this for you?** Yes: `chisq.test()` calculates every expected count and adds up the pieces. `chisq.test(...)$expected` shows the E values.
 :::
 
 ::: {.qstep}
@@ -106,12 +114,6 @@ To test that gap with χ² (chi-square), we compare the counts we saw with the c
 <details class="check"><summary>You expect 50 and see 60 in one category. What does that category add to χ² (chi-square)?</summary><div>(60 − 50)² ÷ 50 = 100 ÷ 50 = 2.</div></details>
 
 ## Page 2: Does the sample match? (goodness of fit)
-
-::: {.qwords}
-**New words on this page**
-
-- **Expected count:** How many people you'd expect in a cell if the two variables were unrelated.
-:::
 
 :::: {.qpage}
 ::: {.qstep}
@@ -152,6 +154,8 @@ $$E = N \times \text{expected share}$$
 | $k$ | number of categories | 5 languages |
 | $N$ | total sample size | 600 |
 | $E$ | expected count in a category | English: 600 × 0.35 = 210 |
+
+**Does R calculate this for you?** Yes: `chisq.test()` prints `df =` for you.
 :::
 
 ::: {.qread}
@@ -242,6 +246,8 @@ $$df = (r - 1)(c - 1)$$
 | $r, c$ | number of rows and columns | 2 and 2, so *df* = 1 |
 
 **In plain English:** If the two variables had nothing to do with each other, this is how many people you'd expect in the cell: its row total times its column total, divided by everyone.
+
+**Does R calculate this for you?** Yes: `chisq.test(table(survey$condition, survey$sought_help))$expected` prints the whole table of expected counts.
 :::
 
 ::: {.qstep}
@@ -356,7 +362,7 @@ where *O* is the **observed** count in a cell (what you actually saw), *E* is th
 :::
 
 ::: {.qstep}
-**Checking it in R:** `correct = FALSE` turns off a small adjustment, so R matches the hand calculation.
+**Does R calculate this for you? Yes.** In real work you skip all the steps above: one line of R does every one of them. We worked through them by hand once so you know what R is doing. Here is that line, and it gives the same answer. `correct = FALSE` turns off a small adjustment, so R matches the hand calculation.
 
 ```{r s20_r}
 counts <- matrix(c(20, 80, 35, 65), nrow = 2, byrow = TRUE)
@@ -439,6 +445,8 @@ $$V = \sqrt{\frac{\chi^2}{N \times (m - 1)}}$$
 | $m$ | the smaller of (rows, columns) | 2 |
 
 **In plain English:** Chi-square, rescaled so it runs from 0 (no relationship) to 1 (perfect), no matter how many people you have.
+
+**Does R calculate this for you?** Not in base R, but `cramers_v()` from **effectsize** gives it in one line, or you type the formula using the χ² from `chisq.test()`.
 :::
 
 ::: {.qstep}

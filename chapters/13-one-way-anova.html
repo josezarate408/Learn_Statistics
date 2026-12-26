@@ -142,6 +142,7 @@ Each test adds a chance of a false alarm. ANOVA asks one question about all the 
 </tbody>
 </table></details>
 <p><strong>In plain English:</strong> How far is each group’s average from the overall average? Square those distances, weight each by the group’s size, add them up.</p>
+<p><strong>Does R calculate this for you?</strong> Yes: <code>summary(aov(help_intent ~ group, data = survey))</code> prints every <span class="gl" tabindex="0" role="button" data-t="Sum of squares (SS)" data-d="Total squared distance from a mean: ANOVA&#x27;s way of measuring how much spread there is to explain.">sum of squares</span> (the <code>Sum Sq</code> column). You never add them up yourself.</p>
 </div>
 <div class="qback">
 <p>Willingness varies <strong>between</strong> our four groups and <strong>within</strong> each group; ANOVA compares the two.</p>
@@ -161,7 +162,7 @@ Between: 8 − 7 = 1. Within: 9 − 8 = 1.
 <h2 id="page-3-the-f-ratio"><span class="secno">14.3</span> The F ratio<a class="hlink" href="#page-3-the-f-ratio" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p>Turn each <span class="gl" tabindex="0" role="button" data-t="Sum of squares (SS)" data-d="Total squared distance from a mean: ANOVA&#x27;s way of measuring how much spread there is to explain.">sum of squares</span> into an average (divide by its <span class="gl" tabindex="0" role="button" data-t="Degrees of freedom (df)" data-d="Roughly, how much independent information a test has, set by the sample size and number of groups.">degrees of freedom</span>) and compare them. That’s the <strong>F-test value</strong>:</p>
+<p>Turn each sum of squares into an average (divide by its <span class="gl" tabindex="0" role="button" data-t="Degrees of freedom (df)" data-d="Roughly, how much independent information a test has, set by the sample size and number of groups.">degrees of freedom</span>) and compare them. That’s the <strong>F-test value</strong>:</p>
 <p>F = <span class="gl" tabindex="0" role="button" data-t="Between-groups" data-d="About differences between separate groups: a design with different people in each group, or (in ANOVA) the spread between the group means.">between-group</span> <span class="gl" tabindex="0" role="button" data-t="Variance" data-d="The standard deviation squared: another way of measuring spread, used inside many formulas.">variance</span> ÷ <span class="gl" tabindex="0" role="button" data-t="Within-groups" data-d="About differences inside: a design measuring the same people more than once, or (in ANOVA) the spread of scores inside each group.">within-group</span> variance = (32 ÷ 2) ÷ (6 ÷ 9) = 16 ÷ 0.67 = <strong>24</strong></p>
 </div>
 <div class="qformula">
@@ -206,6 +207,7 @@ Between: 8 − 7 = 1. Within: 9 − 8 = 1.
 </tbody>
 </table></details>
 <p><strong>In plain English:</strong> Spread between the group averages ÷ spread inside the groups. Around 1 = the groups differ no more than people within a group do. Way bigger than 1 = something’s going on.</p>
+<p><strong>Does R calculate this for you?</strong> Yes: the same <code>aov()</code> table prints <code>Mean Sq</code>, the <code>F value</code> and its p-value (<code>Pr(&gt;F)</code>).</p>
 </div>
 <div class="qstep">
 <p>It’s signal ÷ noise again. If the method didn’t matter, the two would be about the same size and <strong>F ≈ 1</strong>. Here the groups are 24 times more spread out than the noise inside them.</p>
@@ -292,7 +294,7 @@ The group means differ about as much as you’d expect from the spread inside th
 <p><strong>What it means:</strong> the group averages are far more spread out than the scores inside each group, so at least one group really differs.</p>
 </div>
 <div class="qstep">
-<p><strong>Checking it in R:</strong> the data go in <span class="gl" tabindex="0" role="button" data-t="Long format" data-d="A data layout with one row per measurement (so a student measured 3 times gets 3 rows).">long format</span>, one row per student.</p>
+<p><strong>Does R calculate this for you? Yes.</strong> In real work you skip all the steps above: one line of R does every one of them. We worked through them by hand once so you know what R is doing. Here is that line, and it gives the same answer. the data go in <span class="gl" tabindex="0" role="button" data-t="Long format" data-d="A data layout with one row per measurement (so a student measured 3 times gets 3 rows).">long format</span>, one row per student.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>toy <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">group =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>, <span class="st">&quot;C&quot;</span>), <span class="at">each =</span> <span class="dv">4</span>), <span class="at">score =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">5</span>, <span class="dv">6</span>, <span class="dv">5</span>, <span class="dv">6</span>, <span class="dv">7</span>, <span class="dv">6</span>))</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">aov</span>(score <span class="sc">~</span> group, <span class="at">data =</span> toy))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>            Df Sum Sq Mean Sq F value  Pr(&gt;F)   
@@ -606,6 +608,7 @@ Not yet. A significant F only says at least one pair differs; you need contrasts
 </tbody>
 </table></details>
 <p><strong>In plain English:</strong> Of all the differences between students, what share lines up with which group they’re in? η² = .10 means 10%.</p>
+<p><strong>Does R calculate this for you?</strong> Not printed by <code>aov()</code>, but <code>eta_squared()</code> from the <strong>effectsize</strong> package gives it in one line, or you divide two numbers from the <code>Sum Sq</code> column.</p>
 </div>
 <div class="qstep">
 <p>About 6% of why students differ in willingness comes from which group they’re in; the rest is everything else about them. This helps because the p-value said the differences are real; η² (eta squared, an effect size) says how much they matter. Rough guide: .01 small, .06 medium, .14 large.</p>
@@ -1003,6 +1006,7 @@ No: the interval includes 0.
 </tbody>
 </table></details>
 <p><strong>In plain English:</strong> Eta squared, but with a small honesty tax: it subtracts the bit that groups would explain by luck alone, so it doesn’t oversell the effect.</p>
+<p><strong>Does R calculate this for you?</strong> Yes, with a <span class="gl" tabindex="0" role="button" data-t="Package" data-d="An add-on toolkit for R, installed once with install.packages() and loaded each session with library().">package</span>: <code>omega_squared()</code> from <strong>effectsize</strong>. Base R doesn’t print it.</p>
 </div>
 <div class="qstep">
 <p><strong>Reporting</strong> in APA style. <em>F</em>(3, df) is the F-test value with its two degrees of freedom (groups − 1, and students − groups):</p>

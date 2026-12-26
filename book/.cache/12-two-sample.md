@@ -185,6 +185,8 @@ $$t = \frac{\bar{x}_1 - \bar{x}_2}{\sqrt{\dfrac{s_1^2}{n_1} + \dfrac{s_2^2}{n_2}
 | $s_1, s_2$ | each group's SD | 1.29, 1.23 |
 | $n_1, n_2$ | each group's size | 272, 263 |
 | bottom part | the standard error of the gap (Welch: each group keeps its own SD) | 0.109 |
+
+**Does R calculate this for you?** Yes: `t.test(help_intent ~ condition, data = survey)` calculates all of it, including the standard error under the fraction.
 :::
 
 ::: {.qread}
@@ -329,6 +331,8 @@ $$t_{\text{Student}} = \frac{\bar{x}_1 - \bar{x}_2}{\sqrt{s_p^2\left(\dfrac{1}{n
 | $s_p^2$ | the pooled variance: both groups' variances averaged, weighted by size | |
 
 **Reading the Welch formula in words:** the difference between the means, divided by the square root of (group 1's variance ÷ its size + group 2's variance ÷ its size).
+
+**Does R calculate this for you?** Yes: `t.test(help_intent ~ condition, data = survey)` uses Welch's version by default.
 :::
 ::: {.qnext}
 You've seen what's inside the formula. Next: putting it to work by hand, step by step, with six students per group.
@@ -387,7 +391,7 @@ where $\bar{x}_1$ and $\bar{x}_2$ are the two group averages, $s_1^2$ and $s_2^2
 :::
 
 ::: {.qstep}
-**Checking it in R:**
+**Does R calculate this for you? Yes.** In real work you skip all the steps above: one line of R does every one of them. We worked through them by hand once so you know what R is doing. Here is that line, and it gives the same answer. 
 
 
 
@@ -451,6 +455,8 @@ $$d = \frac{\bar{x}_2 - \bar{x}_1}{s_{\text{pooled}}}$$
 | $s_{\text{pooled}}$ | the two groups' SDs averaged | 1.26 |
 
 **In plain English:** The gap between two averages, measured in standard deviations. d = 0.5 means the groups sit half a standard deviation apart.
+
+**Does R calculate this for you?** Not in base R, but `cohen.d()` from the **effsize** package gives d and its confidence interval in one line.
 :::
 
 ::: {.qstep}
@@ -519,6 +525,8 @@ $$d_i = \text{after}_i - \text{before}_i$$
 | $\bar{d}$ | "d-bar": the average change | 1.45 questions |
 | $s_d$ | the SD of the changes | 2.33 |
 | $n$ | number of students with both scores | 564 |
+
+**Does R calculate this for you?** Yes: `t.test(after, before, paired = TRUE)` works out each student's change and does the rest.
 :::
 
 ::: {.qread}
@@ -721,7 +729,7 @@ where $\bar{d}$ ("d-bar") is the average of the differences, *s*~d~ is the stand
 :::
 
 ::: {.qstep}
-**Checking it in R:** `paired = TRUE` tells R the two columns belong to the same students.
+**Does R calculate this for you? Yes.** In real work you skip all the steps above: one line of R does every one of them. We worked through them by hand once so you know what R is doing. Here is that line, and it gives the same answer. `paired = TRUE` tells R the two columns belong to the same students.
 
 
 
@@ -798,6 +806,8 @@ $$z = \frac{\hat{p}_1 - \hat{p}_2}{\sqrt{\bar{p}(1 - \bar{p})\left(\frac{1}{n_1}
 | $\hat{p}_1, \hat{p}_2$ | each group's share | 0.389 (CRMHL), 0.246 (control) |
 | $\bar{p}$ | "p-bar": the share for both groups combined | 179 ÷ 564 = 0.317 |
 | $n_1, n_2$ | group sizes | 283, 281 |
+
+**Does R calculate this for you?** Yes: `prop.test(c(110, 69), c(283, 281), correct = FALSE)` runs this test (it reports χ² = z²), with the p-value and a confidence interval for the difference.
 :::
 
 ::: {.qread}
@@ -867,7 +877,7 @@ where $\hat{p}_1$ and $\hat{p}_2$ are the two sample proportions, *n*~1~ and *n*
 :::
 
 ::: {.qstep}
-**Checking it in R:**
+**Does R calculate this for you? Yes.** In real work you skip all the steps above: one line of R does every one of them. We worked through them by hand once so you know what R is doing. Here is that line, and it gives the same answer. 
 
 
 

@@ -130,6 +130,8 @@ $$SE = \frac{s}{\sqrt{n}}$$
 | $\sqrt{n}$ | square root of *n*: why 4× the sample only halves the SE | √25 = 5 |
 
 **In plain English:** How much would your average wobble from sample to sample? Take the spread of the scores and divide by the square root of the sample size. Four times the people = half the wobble.
+
+**Does R calculate this for you?** Not as its own base-R function, but it's one line: `sd(x) / sqrt(length(x))`. Every test output also prints standard errors for you, for example the `Std. Error` column of `summary(lm(...))`.
 :::
 
 ::: {.qstep}
@@ -198,6 +200,8 @@ $$s = \sqrt{\frac{\sum (x - \bar{x})^2}{n - 1}}$$
 | $n - 1$ | one less than the sample size | corrects for using $\bar{x}$ instead of the true $\mu$ |
 
 **In plain English:** The standard deviation: square each distance from average, add them, divide by n − 1, then take the square root to get back to the original units.
+
+**Does R calculate this for you?** Yes: `sd(x)`.
 :::
 
 
@@ -251,6 +255,8 @@ $$\bar{x} \pm t^{*} \times \frac{s}{\sqrt{n}}$$
 | $t^{*}$ | "t-star": the multiplier for 95% (about 2) | `r f(qt(0.975, 599), 3)` |
 | $s/\sqrt{n}$ | the standard error | `r f(sd(survey$sleep_hrs) / sqrt(600), 3)` |
 | $\pm$ | go that far below and above | [`r f(t.test(survey$sleep_hrs)$conf.int[1])`, `r f(t.test(survey$sleep_hrs)$conf.int[2])`] |
+
+**Does R calculate this for you?** Yes: `t.test(survey$sleep_hrs)` prints the 95% confidence interval. `qt(0.975, df)` gives *t*\* if you ever want it.
 :::
 
 ::: {.qread}
@@ -493,6 +499,8 @@ $$SE = \sqrt{\frac{s_1^2}{n_1} + \frac{s_2^2}{n_2}}$$
 | $SE$ | standard error: how much the gap wobbles by luck | `r f(se, 3)` |
 
 **In plain English:** Signal ÷ noise. The gap between the two averages, divided by how big a gap luck usually makes. t = 5 means "five times bigger than luck's usual wobble."
+
+**Does R calculate this for you?** Yes: `t.test()` calculates the difference, the standard error and the t-test value, then prints `t =`, `df =` and the p-value.
 :::
 
 ::: {.qnote}
@@ -553,6 +561,8 @@ $$p = \frac{\text{number of shuffles with } |\text{gap}| \ge |\text{real gap}|}{
 | $|\text{gap}|$ | size of a gap, ignoring its sign (two-tailed) | real gap = `r f(gap)` |
 
 **In plain English:** Shuffle the group labels lots of times. The p-value is simply the share of shuffles that produced a gap at least as big as the real one.
+
+**Does R calculate this for you?** Not in one built-in command, but a short loop with `sample()` does all the shuffling for you (Chapter 26 shows it). Ordinary tests like `t.test()` give a p-value directly.
 :::
 
 ::: {.qnote}
@@ -579,7 +589,6 @@ Shuffling shows the idea. Next: the t-test does the same thing with math.
 
 - **Cohen's d:** The difference between two means in standard-deviation units: 0.2 small, 0.5 medium, 0.8 large.
 - **Welch's t-test:** A version of the t-test that doesn't assume the two groups have equal spreads; R's default.
-- **Logistic regression:** Regression for a yes/no outcome; it predicts the chance of 'yes'.
 - **Multilevel model:** A model for grouped data (students in schools) that knows schoolmates are a bit alike.
 :::
 
@@ -722,6 +731,8 @@ $$\text{reject } H_0 \text{ if } p < \alpha$$
 | $p$ | the p-value from your test | from R |
 
 **In plain English:** If the p-value is below your cut-off (usually .05), you stop believing "nothing is going on." That's the whole decision rule.
+
+**Does R calculate this for you?** R gives you the p-value. The decision is yours: you compare it with 0.05 (your α). R never decides for you.
 :::
 
 ::: {.qstep}
@@ -789,6 +800,8 @@ $$\text{power} = 1 - \beta$$
 | $\alpha$ | the chance of a false alarm (Type I error) | 0.05 |
 
 **In plain English:** β (beta) is the chance of missing a real effect. Power is the opposite: the chance you'll catch it. Power of .80 = an 80% chance of spotting a real effect.
+
+**Does R calculate this for you?** Yes: `power.t.test()` calculates power, or the sample size you need for a chosen power, for t-tests.
 :::
 
 ::: {.qstep}
@@ -844,6 +857,8 @@ $$P(\text{at least one false alarm}) = 1 - (1 - \alpha)^k$$
 | $(1-\alpha)^k$ | chance that **none** of the $k$ tests is a false alarm | 0.95²⁰ = 0.36 |
 
 **In plain English:** Each test has a 95% chance of no false alarm. Run k tests and those 95%s multiply together, shrinking fast. Whatever's left over is your chance of at least one false alarm.
+
+**Does R calculate this for you?** It's one line of arithmetic, `1 - (1 - 0.05)^k`. To protect against it, `p.adjust(pvals, method = "holm")` corrects a set of p-values for you.
 :::
 
 ::: {.qstep}
@@ -901,6 +916,8 @@ $$s_{\text{pooled}} = \sqrt{\frac{(n_1 - 1)s_1^2 + (n_2 - 1)s_2^2}{n_1 + n_2 - 2
 | $n_1, n_2$ | group sizes | `r n[1]`, `r n[2]` |
 
 **In plain English:** The gap between two averages, measured in standard deviations. d = 0.5 means the groups sit half a standard deviation apart.
+
+**Does R calculate this for you?** Not in base R, but `cohen.d()` from the **effsize** package does it in one line. The book also shows the two-line hand version.
 :::
 
 ::: {.qstep}

@@ -402,6 +402,8 @@ $$\text{variance explained} = \lambda^2$$
 | $\lambda$ | "lambda": the standardized loading | 0.76 |
 | $\lambda^2$ | share of the item's variance the factor explains | 0.57 |
 | $e$ | the item's own error | 0.43 of its variance |
+
+**Does R calculate this for you?** Yes: `fa()` from the **psych** package (or `factanal()` in base R) estimates every loading λ for you.
 :::
 
 ::: {.qread}
@@ -483,6 +485,8 @@ $$\text{total} = c + a \times b$$
 | $b$ | stigma → willingness (holding the program constant) | −0.91 |
 | $c$ | program → willingness by other routes (direct effect) | 0.22 |
 | $a \times b$ | the part of the program's effect that travels **through** stigma | 0.39 |
+
+**Does R calculate this for you?** Yes: the **lavaan** package estimates *a*, *b* and their product (with a standard error) when you define `indirect := a*b` in the model.
 :::
 
 ::: {.qread}

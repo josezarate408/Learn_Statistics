@@ -4,6 +4,7 @@ from xref import renum, remap_v1, NEXT, QPREV
 from bridges import B as BRIDGES
 from patches import WRONG, PATCH
 from plainformulas import PLAIN
+from rcalc import RCALC, Y as RCALC_LEAD
 from prosify import prosify
 from captions import CAP
 from databox import databox
@@ -157,10 +158,15 @@ def compose(cid):
         assert body.count(a) == 1, (cid, a[:50]); body = body.replace(a, b)
     def addplain(m):
         blk = m.group(0)
-        if re.search(r'(?i)in plain english', blk): return blk
+        if re.search(r'(?i)in plain english', blk) or 'Does R calculate' in blk: return blk
         for key, txt in PLAIN:
             if key in blk:
-                return blk[:-3] + '\n**In plain English:** ' + txt + '\n:::'
+                blk = blk[:-3] + '\n**In plain English:** ' + txt + '\n:::'
+                break
+        for key, txt in RCALC:
+            if key in blk:
+                blk = blk[:-3] + '\n' + RCALC_LEAD + txt + '\n:::'
+                break
         return blk
     body = re.sub(r'::: \{\.qformula\}\n.*?\n:::', addplain, body, flags=re.S)
     if cid in TIP:
@@ -175,6 +181,7 @@ def compose(cid):
         pos = pages[-1] + tail.start() if tail else len(body)
         body = body[:pos].rstrip('\n') + '\n\n' + box + body[pos:]
     body = databox(cid, body)
+    body = re.sub(r'\*\*Checking it in R:\*\* ?', '**Does R calculate this for you? Yes.** In real work you skip all the steps above: one line of R does every one of them. We worked through them by hand once so you know what R is doing. Here is that line, and it gives the same answer. ', body)
     if cid in QPREV:
         body = re.sub(r'(::: \{\.qprev\}\n).*?(\n:::)', lambda m: m.group(1) + QPREV[cid] + m.group(2), body, count=1, flags=re.S)
     txt = f'```{{r setup, include=FALSE}}\n{setup}\n```\n' + renum(strip_assume(body)).rstrip() + chapter_end(cid)

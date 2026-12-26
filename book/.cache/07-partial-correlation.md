@@ -191,6 +191,8 @@ $$r_{XY \cdot Z} = \frac{r_{XY} - r_{XZ}\, r_{YZ}}{\sqrt{(1 - r_{XZ}^2)(1 - r_{Y
 | $r_{XY \cdot Z}$ | the partial correlation ("XY, controlling Z") | 0.06 |
 
 **In plain English:** Start with the plain X–Y correlation, subtract the part that's really coming through Z, then rescale what's left. Read "XY·Z" as "X and Y, with Z taken out."
+
+**Does R calculate this for you?** Yes: `pcor.test()` from the **ppcor** package gives the partial correlation and its p-value. You can also get it by correlating the residuals from two regressions.
 :::
 
 ::: {.qstep}

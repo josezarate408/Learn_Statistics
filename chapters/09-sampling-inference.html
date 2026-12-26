@@ -159,6 +159,7 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 </tbody>
 </table></details>
 <p><strong>In plain English:</strong> How much would your average wobble from sample to sample? Take the spread of the scores and divide by the square root of the sample size. Four times the people = half the wobble.</p>
+<p><strong>Does R calculate this for you?</strong> Not as its own base-R function, but it’s one line: <code>sd(x) / sqrt(length(x))</code>. Every test output also prints standard errors for you, for example the <code>Std. Error</code> column of <code>summary(lm(...))</code>.</p>
 </div>
 <div class="qstep">
 <p>Bigger samples, smaller error:</p>
@@ -244,6 +245,7 @@ h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span
 </tbody>
 </table></details>
 <p><strong>In plain English:</strong> The <span class="gl" tabindex="0" role="button" data-t="Standard deviation (SD)" data-d="The typical distance of scores from the mean. Small = scores bunched together; big = spread out.">standard deviation</span>: square each distance from average, add them, divide by n − 1, then take the square root to get back to the original units.</p>
+<p><strong>Does R calculate this for you?</strong> Yes: <code>sd(x)</code>.</p>
 </div>
 <div class="qback">
 <p>Even though some variables are skewed, our average sleep behaves like a bell curve, so the usual formulas work.</p>
@@ -335,9 +337,10 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 </tr>
 </tbody>
 </table></details>
+<p><strong>Does R calculate this for you?</strong> Yes: <code>t.test(survey$sleep_hrs)</code> prints the 95% <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span>. <code>qt(0.975, df)</code> gives <em>t</em>* if you ever want it.</p>
 </div>
 <div class="qread">
-<p><span class="rsays">95 percent <span class="gl" tabindex="0" role="button" data-t="Confidence interval (CI)" data-d="A range of believable values for the true answer, usually 95%.">confidence interval</span>: 7.8188 8.0089</span></p>
+<p><span class="rsays">95 percent confidence interval: 7.8188 8.0089</span></p>
 <table>
 <colgroup>
 <col style="width: 50%" />
@@ -554,6 +557,7 @@ s76,-153,76,-153s77,-151,77,-151c0.7,0.7,35.7,202,105,604c67.3,400.7,102,602.7,1
 </tbody>
 </table></details>
 <p><strong>In plain English:</strong> Signal ÷ noise. The gap between the two averages, divided by how big a gap luck usually makes. t = 5 means “five times bigger than luck’s usual wobble.”</p>
+<p><strong>Does R calculate this for you?</strong> Yes: <code>t.test()</code> calculates the difference, the standard error and the t-test value, then prints <code>t =</code>, <code>df =</code> and the p-value.</p>
 </div>
 <div class="qnote">
 <p><strong>Reminder:</strong> test statistic = signal ÷ noise. Most tests in this book (<em>t</em>, <em>z</em> (the <span class="gl" tabindex="0" role="button" data-t="z-score" data-d="How many standard deviations a value is above (+) or below (−) the mean.">z-score</span>), <em>F</em> (the <span class="gl" tabindex="0" role="button" data-t="F" data-d="The number ANOVA produces: spread between groups ÷ spread within groups. Near 1 = no difference.">F-test</span> value), χ² (chi-square)) have this same shape.</p>
@@ -625,6 +629,7 @@ Study B: t (the t-test value) = 0.4 ÷ 0.05 = 8, versus 2 for study A. Same sign
 </tbody>
 </table></details>
 <p><strong>In plain English:</strong> Shuffle the group labels lots of times. The p-value is simply the share of shuffles that produced a gap at least as big as the real one.</p>
+<p><strong>Does R calculate this for you?</strong> Not in one built-in command, but a short loop with <code>sample()</code> does all the shuffling for you (Chapter 26 shows it). Ordinary tests like <code>t.test()</code> give a p-value directly.</p>
 </div>
 <div class="qnote">
 <p><strong>The p-value in one sentence:</strong> how often pure luck would match or beat your result, <strong>if nothing were going on</strong>.</p>
@@ -847,6 +852,7 @@ Only that the second group listed has the higher mean. Check which group R liste
 </tbody>
 </table></details>
 <p><strong>In plain English:</strong> If the p-value is below your cut-off (usually .05), you stop believing “nothing is going on.” That’s the whole decision rule.</p>
+<p><strong>Does R calculate this for you?</strong> R gives you the p-value. The decision is yours: you compare it with 0.05 (your <span class="gl" tabindex="0" role="button" data-t="Alpha (α)" data-d="The cut-off for the p-value, usually .05: the false-alarm rate you agree to accept.">α</span>). R never decides for you.</p>
 </div>
 <div class="qstep">
 <p><strong>One tail or two?</strong> A <strong>two-tailed</strong> test watches both doors: the program might lower <em>or</em> raise stigma. The rule of thumb: use two tails unless you chose one direction <strong>before</strong> seeing the data. Be careful, though: switching to one tail afterward doubles your false alarms.</p>
@@ -855,7 +861,7 @@ Only that the second group listed has the higher mean. Check which group R liste
 <p><strong>Remember:</strong> report the exact p (like <em>p</em> = .022), not just which side of 0.05 it fell. 0.049 and 0.051 are nearly the same evidence.</p>
 </div>
 <div class="qback">
-<p><em>p</em> (the p-value) is far below our pre-set <span class="gl" tabindex="0" role="button" data-t="Alpha (α)" data-d="The cut-off for the p-value, usually .05: the false-alarm rate you agree to accept.">α</span> of 0.05: statistically significant.</p>
+<p><em>p</em> (the p-value) is far below our pre-set α of 0.05: statistically significant.</p>
 </div>
 <div class="qnext">
 <p>Every line can be crossed by mistake. Next: the two ways to be wrong, and power.</p>
@@ -941,6 +947,7 @@ Significant, not significant, significant. But 0.051 is nearly the same evidence
 </tbody>
 </table></details>
 <p><strong>In plain English:</strong> <span class="gl" tabindex="0" role="button" data-t="Standardized coefficient (β)" data-d="A slope in standard-deviation units, so predictors with different units can be compared.">β</span> (beta) is the chance of missing a real effect. <span class="gl" tabindex="0" role="button" data-t="Power" data-d="The chance a study finds an effect that is really there. More people = more power.">Power</span> is the opposite: the chance you’ll catch it. Power of .80 = an 80% chance of spotting a real effect.</p>
+<p><strong>Does R calculate this for you?</strong> Yes: <code>power.t.test()</code> calculates power, or the sample size you need for a chosen power, for t-tests.</p>
 </div>
 <div class="qstep">
 <p><strong>The problem with small studies:</strong> they miss real effects, and when they <em>do</em> reach significance they tend to <strong>exaggerate</strong> the effect.</p>
@@ -1007,6 +1014,7 @@ If the effect is real, the study will detect it only 30% of the time: it misses 
 </tbody>
 </table></details>
 <p><strong>In plain English:</strong> Each test has a 95% chance of no false alarm. Run k tests and those 95%s multiply together, shrinking fast. Whatever’s left over is your chance of at least one false alarm.</p>
+<p><strong>Does R calculate this for you?</strong> It’s one line of arithmetic, <code>1 - (1 - 0.05)^k</code>. To protect against it, <code>p.adjust(pvals, method = "holm")</code> corrects a set of p-values for you.</p>
 </div>
 <div class="qstep">
 <p><strong>The fix:</strong> adjust the p-values with <code>p.adjust()</code>.</p>
@@ -1083,6 +1091,7 @@ s76,-153,76,-153s77,-151,77,-151c0.7,0.7,35.7,202,105,604c67.3,400.7,102,602.7,1
 </tbody>
 </table></details>
 <p><strong>In plain English:</strong> The gap between two averages, measured in standard deviations. d = 0.5 means the groups sit half a standard deviation apart.</p>
+<p><strong>Does R calculate this for you?</strong> Not in base R, but <code>cohen.d()</code> from the <strong>effsize</strong> package does it in one line. The book also shows the two-line hand version.</p>
 </div>
 <div class="qstep">
 <p>A p-value is <strong>not</strong>:</p>

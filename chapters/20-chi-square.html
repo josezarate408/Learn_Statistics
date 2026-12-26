@@ -88,6 +88,7 @@
 </tbody>
 </table></details>
 <p><strong>In plain English:</strong> For every cell: (what you saw − what you expected), squared, divided by what you expected. Add them up. Big total = reality is far from “nothing going on.”</p>
+<p><strong>Does R calculate this for you?</strong> Yes: <code>chisq.test()</code> calculates every <span class="gl" tabindex="0" role="button" data-t="Expected count" data-d="How many people you&#x27;d expect in a cell if the two variables were unrelated.">expected count</span> and adds up the pieces. <code>chisq.test(...)$expected</code> shows the E values.</p>
 </div>
 <div class="qstep">
 <p>Now read the result:</p>
@@ -167,6 +168,7 @@ You expect 50 and see 60 in one category. What does that category add to χ² (c
 </tr>
 </tbody>
 </table></details>
+<p><strong>Does R calculate this for you?</strong> Yes: <code>chisq.test()</code> prints <code>df =</code> for you.</p>
 </div>
 <div class="qread">
 <p><span class="rsays">Chi-squared test for given <span class="gl" tabindex="0" role="button" data-t="Probability" data-d="How likely something is, from 0 (never) to 1 (always).">probabilities</span>: X-squared = 9.78, df = 4, p-value = 0.044</span></p>
@@ -307,6 +309,7 @@ A goodness-of-fit test has 5 categories. What are its degrees of freedom?
 </tbody>
 </table></details>
 <p><strong>In plain English:</strong> If the two variables had nothing to do with each other, this is how many people you’d expect in the cell: its row total times its column total, divided by everyone.</p>
+<p><strong>Does R calculate this for you?</strong> Yes: <code>chisq.test(table(survey$condition, survey$sought_help))$expected</code> prints the whole table of expected counts.</p>
 </div>
 <div class="qstep">
 <p>CRMHL students sought help <strong>more</strong> than expected; control students <strong>less</strong>. Add up the four misses: χ²(1) = 13.33, p-value below .001. Condition and help-seeking <strong>are related</strong>: knowing a student’s school type tells you something about whether they sought help. The problem is that χ² (chi-square) says <em>that</em> they’re related, not <em>where</em> or <em>how strongly</em>. The next two pages answer those.</p>
@@ -378,7 +381,7 @@ The count each cell would have if the two variables were unrelated: every group 
 </div>
 </details>
 <div class="qtip">
-<p><strong>Tip:</strong> <code>chisq.test(table)$expected</code> shows the <span class="gl" tabindex="0" role="button" data-t="Expected count" data-d="How many people you&#x27;d expect in a cell if the two variables were unrelated.">expected count</span> for every cell. Check that most are 5 or more before trusting the test.</p>
+<p><strong>Tip:</strong> <code>chisq.test(table)$expected</code> shows the expected count for every cell. Check that most are 5 or more before trusting the test.</p>
 </div>
 <h2 id="page-4-the-chi-square-test-step-by-step"><span class="secno">13.4</span> The chi-square test, step by step<a class="hlink" href="#page-4-the-chi-square-test-step-by-step" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
@@ -441,7 +444,7 @@ The count each cell would have if the two variables were unrelated: every group 
 <p><strong>What it means:</strong> 35% of CRMHL students sought help vs 20% of control students. If condition and help-seeking were unrelated, a gap this big would happen only about 2 times in 100, so the two are related.</p>
 </div>
 <div class="qstep">
-<p><strong>Checking it in R:</strong> <code>correct = FALSE</code> turns off a small adjustment, so R matches the hand calculation.</p>
+<p><strong>Does R calculate this for you? Yes.</strong> In real work you skip all the steps above: one line of R does every one of them. We worked through them by hand once so you know what R is doing. Here is that line, and it gives the same answer. <code>correct = FALSE</code> turns off a small adjustment, so R matches the hand calculation.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>counts <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">20</span>, <span class="dv">80</span>, <span class="dv">35</span>, <span class="dv">65</span>), <span class="at">nrow =</span> <span class="dv">2</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(counts, <span class="at">correct =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
@@ -545,6 +548,7 @@ s76,-153,76,-153s77,-151,77,-151c0.7,0.7,35.7,202,105,604c67.3,400.7,102,602.7,1
 </tbody>
 </table></details>
 <p><strong>In plain English:</strong> Chi-square, rescaled so it runs from 0 (no relationship) to 1 (perfect), no matter how many people you have.</p>
+<p><strong>Does R calculate this for you?</strong> Not in base R, but <code>cramers_v()</code> from <strong>effectsize</strong> gives it in one line, or you type the formula using the χ² from <code>chisq.test()</code>.</p>
 </div>
 <div class="qstep">
 <ul>

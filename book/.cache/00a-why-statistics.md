@@ -244,9 +244,11 @@ Luck plus selective publishing distorts results. Last page: incentives, odds and
 ::: {.qwords}
 **New words on this page**
 
+- **Regression:** A model that draws the best line through the data to predict one variable from others.
 - **Outcome:** The variable you are trying to predict or explain (also called the dependent variable).
 - **Probability:** How likely something is, from 0 (never) to 1 (always).
 - **Odds:** Chance it happens ÷ chance it doesn't. A 75% chance is odds of 3 (3 to 1).
+- **Logistic regression:** Regression for a yes/no outcome; it predicts the chance of 'yes'.
 :::
 
 :::: {.qpage}
@@ -270,6 +272,8 @@ $$P = \frac{\text{odds}}{1 + \text{odds}}$$
 | odds | happens ÷ doesn't happen | 0.80 ÷ 0.20 = 4 ("4 to 1") |
 
 **In plain English:** Odds are just "chance it happens" divided by "chance it doesn't." A 75% chance is 0.75 ÷ 0.25 = 3, or "3 to 1."
+
+**Does R calculate this for you?** Not as a single command, but it's one line of arithmetic: `p / (1 - p)`. Logistic regression (Chapter 23) works in odds for you behind the scenes.
 :::
 
 ::: {.qstep}

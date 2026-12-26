@@ -47,12 +47,6 @@ A few answers are missing (shown as `NA` in R), mostly from students who left be
 **Sample, not population.** These 600 students are a **sample**: the students we actually measured. The **population** is everyone we care about: all middle-school students like them. We can't survey them all, so every p-value and confidence interval in this chapter uses the sample to make an educated guess about the population.
 :::
 
-::: {.qwords}
-**New words on this page**
-
-- **Regression:** A model that draws the best line through the data to predict one variable from others.
-:::
-
 ## Page 1: An introduction to regression: some important information about straight lines
 
 ::: {.qwords}
@@ -132,6 +126,8 @@ $$\text{least squares makes } \sum e_i^2 \text{ as small as possible}$$
 | $\sum e_i^2$ | all the squared misses added up | the line R picks makes this smallest |
 
 **In plain English:** A residual is just "what really happened minus what the line guessed." Positive = the line guessed too low; negative = too high.
+
+**Does R calculate this for you?** Yes: `residuals(model)` gives every student's miss, and `fitted(model)` gives every ŷ.
 :::
 
 ::: {.qnote}
@@ -178,6 +174,8 @@ $$\hat{y} = b_0 + b_1 x$$
 | $x$ | the predictor (stigma) | Jay: 3 |
 
 **In plain English:** Predicted score = starting point + (step size × your X). The little hat on y means "predicted," not "actual."
+
+**Does R calculate this for you?** Yes: `lm(help_intent ~ stigma_post, data = survey)` finds *b*~0~ and *b*~1~ for you (the `Estimate` column of `summary()`), and `predict()` plugs in new values of *x*.
 :::
 
 ::: {.qstep}
@@ -317,6 +315,8 @@ $$R^2_{\text{adj}} = 1 - (1 - R^2)\frac{n - 1}{n - k - 1}$$
 | $R^2_{\text{adj}}$ | R² with a small penalty for each extra predictor | 0.19 |
 
 **In plain English:** Compare two ways of guessing: everyone gets the average (lots of misses) vs everyone gets the line's prediction (fewer misses). R² is the share of misses the line wiped out.
+
+**Does R calculate this for you?** Yes: `summary(model)` prints it as `Multiple R-squared` (and `Adjusted R-squared`). You never add up the squared misses yourself.
 :::
 
 ::: {.qstep}
@@ -495,6 +495,8 @@ $$\hat{y} = b_0 + b_1 x_1 + b_2 x_2 + b_3 x_3$$
 | $b_0$ | prediction when every predictor is 0 (a reference point) | 6.22 |
 
 **In plain English:** Predicted score = starting point + (step size × your X). The little hat on y means "predicted," not "actual."
+
+**Does R calculate this for you?** Yes: `lm(help_intent ~ stigma_post, data = survey)` finds *b*~0~ and *b*~1~ for you (the `Estimate` column of `summary()`), and `predict()` plugs in new values of *x*.
 :::
 
 ::: {.qread}
