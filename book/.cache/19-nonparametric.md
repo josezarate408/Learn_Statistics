@@ -30,6 +30,8 @@ Chapter 20 combined between and within factors in ANOVA. Chapter 21 covers the r
 
 A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
+**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as "and then").
+
 **This chapter's question:** Do CRMHL students make more visits to the school counselor than control students?
 
 **The variables we'll use:**
@@ -62,7 +64,7 @@ A school district wanted to know whether a **culturally relevant mental health l
 2. **Look at the data before fitting anything:** pick the test that matches your design; similar shape in each group; independent observations. *(Page 1)*
 3. **Run the test** in R, then **read the results**. *(Pages 2 to 5)*
 4. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Pages 2 to 5)*
-5. **Write it up.** *(Page 6)*
+5. **Write it up.** *(Page 8)*
 
 Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page answers this chapter's question with our real data, following these steps one by one, with the R code and output for each.
 :::
@@ -119,32 +121,24 @@ Rank tests swap scores for their place in line. Next: the rank version of the in
 :::
 
 ::: {.qstep}
-**Inputting data and provisional analysis.** Long format (group column + score column). Look at the medians first; `tapply()` calculates a summary for each group. (Counselor visits are very skewed: most students have 0, a few have many, which is exactly when ranks help.)
+**Inputting data and provisional analysis.** Long format (group column + score column). Look at the medians first; `group_by()` and `summarise()` calculate a summary for each group. (Counselor visits are very skewed: most students have 0, a few have many, which is exactly when ranks help.)
 
 
 
 ```{.r}
-tapply(survey$counselor_visits, survey$condition, median)
+survey |>
+  group_by(condition) |>
+  summarise(median = median(counselor_visits), mean = mean(counselor_visits))
 ```
 
 
 
 ```{.output}
-control   CRMHL 
-      0       0 
-```
-
-
-
-```{.r}
-tapply(survey$counselor_visits, survey$condition, mean)
-```
-
-
-
-```{.output}
- control    CRMHL 
-1.280000 1.453333 
+# A tibble: 2 × 3
+  condition median  mean
+  <fct>      <dbl> <dbl>
+1 control        0  1.28
+2 CRMHL          0  1.45
 ```
 
 
@@ -323,16 +317,23 @@ p-value = 1.503e-06
 
 
 ```{.r}
-tapply(rank(survey$help_intent[!is.na(survey$help_intent)]), survey$grp[!is.na(survey$help_intent)], mean)   # mean ranks
+survey |>
+  filter(!is.na(help_intent)) |>
+  mutate(rank = rank(help_intent)) |>
+  group_by(grp) |>
+  summarise(mean_rank = mean(rank))          # mean ranks
 ```
 
 
 
 ```{.output}
-control, continuing-gen      control, first-gen 
-               218.6288                250.8393 
-  CRMHL, continuing-gen        CRMHL, first-gen 
-               294.2000                307.0411 
+# A tibble: 4 × 2
+  grp                     mean_rank
+  <fct>                       <dbl>
+1 control, continuing-gen      219.
+2 control, first-gen           251.
+3 CRMHL, continuing-gen        294.
+4 CRMHL, first-gen             307.
 ```
 
 
@@ -392,7 +393,7 @@ jt <- function(y, g) { lv <- sort(unique(g)); s <- 0
   for (i in 1:(length(lv) - 1)) for (j in (i + 1):length(lv)) {
     a <- y[g == lv[i]]; b <- y[g == lv[j]]; s <- s + sum(outer(a, b, "<")) + 0.5 * sum(outer(a, b, "==")) }
   s }
-dd <- na.omit(survey[, c("stigma_post", "grade")])
+dd <- survey |> select(stigma_post, grade) |> drop_na()
 obs <- jt(dd$stigma_post, dd$grade)
 set.seed(1); perm <- replicate(1000, jt(dd$stigma_post, sample(dd$grade)))
 mean(abs(perm - mean(perm)) >= abs(obs - mean(perm)))   # two-sided p-value
@@ -549,8 +550,8 @@ If the groups were mixed evenly, U would be near n~1~ × n~2~ ÷ 2 = 12.5. R cal
 
 ```{.r}
 set.seed(5)
-a <- sample(na.omit(survey$sleep_hrs[survey$condition == "CRMHL"]), 5)
-b <- sample(na.omit(survey$sleep_hrs[survey$condition == "control"]), 5)
+a <- survey |> filter(condition == "CRMHL") |> slice_sample(n = 5) |> pull(sleep_hrs)
+b <- survey |> filter(condition == "control") |> slice_sample(n = 5) |> pull(sleep_hrs)
 wilcox.test(a, b)
 ```
 
@@ -582,7 +583,7 @@ If knowledge didn't change, T+ and T− would be about equal. Here nearly all th
 
 
 ```{.r}
-k8 <- na.omit(survey[survey$condition == "CRMHL", c("mhl_pre", "mhl_post")])[1:8, ]
+k8 <- survey |> filter(condition == "CRMHL") |> select(mhl_pre, mhl_post) |> drop_na() |> slice(1:8)
 wilcox.test(k8$mhl_post, k8$mhl_pre, paired = TRUE, exact = FALSE)
 ```
 
@@ -713,7 +714,7 @@ psych::skew(survey$counselor_visits)
 
 
 ```{.r}
-hist(survey$counselor_visits, breaks = 20, main = "", xlab = "Counselor visits")
+ggplot(survey, aes(counselor_visits)) + geom_histogram(binwidth = 1) + labs(x = "Counselor visits", y = "Students")
 ```
 
 
@@ -731,20 +732,13 @@ hist(survey$counselor_visits, breaks = 20, main = "", xlab = "Counselor visits")
 
 
 ```{.r}
-par(mfrow = c(1, 2))
-hist(survey$counselor_visits[survey$condition == "control"], breaks = 20, main = "Control", xlab = "Visits")
-hist(survey$counselor_visits[survey$condition == "CRMHL"], breaks = 20, main = "CRMHL", xlab = "Visits")
+ggplot(survey, aes(counselor_visits)) + geom_histogram(binwidth = 1) +
+  facet_wrap(~condition) + labs(x = "Visits", y = "Students")
 ```
 
 
 
 ![](figures/ch19-p19_b-1.png)
-
-
-
-```{.r}
-par(mfrow = c(1, 1))
-```
 
 
 
@@ -774,14 +768,17 @@ alternative hypothesis: true location shift is not equal to 0
 
 
 ```{.r}
-tapply(survey$counselor_visits, survey$condition, median)
+survey |> group_by(condition) |> summarise(median_visits = median(counselor_visits))
 ```
 
 
 
 ```{.output}
-control   CRMHL 
-      0       0 
+# A tibble: 2 × 2
+  condition median_visits
+  <fct>             <dbl>
+1 control               0
+2 CRMHL                 0
 ```
 
 

@@ -1,5 +1,6 @@
 # Shared look for the illustrated pages
 library(ggplot2)
+suppressPackageStartupMessages(library(tidyverse))   # dplyr, tidyr, readr and the pipe-friendly tools
 knitr::opts_chunk$set(dev = "ragg_png", fig.width = 4.8, fig.height = 3.4)
 cream <- "#fffdf3"
 theme_set(theme_minimal(base_size = 17, base_family = "Comic Relief") +

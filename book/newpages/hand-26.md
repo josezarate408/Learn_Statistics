@@ -1,7 +1,7 @@
 ## Page: Worked examples by hand: a tiny bootstrap and a complete permutation test
 
 ```{r h26, include=FALSE}
-x5 <- survey$sleep_hrs[1:5]
+x5 <- survey |> slice(1:5) |> pull(sleep_hrs)
 set.seed(26); bs <- replicate(3, sample(x5, replace = TRUE))
 ga <- na.omit(survey$help_intent[survey$condition == "CRMHL"])[8:10]; gb <- na.omit(survey$help_intent[survey$condition == "control"])[8:10]
 allv <- c(ga, gb); obs <- mean(ga) - mean(gb)
@@ -19,7 +19,7 @@ cmb <- combn(6, 3); diffs <- apply(cmb, 2, function(i) mean(allv[i]) - mean(allv
 Each bootstrap mean is a little different. Repeat this thousands of times, and the spread of the bootstrap means estimates the **standard error**; the middle 95% of them gives a **95% confidence interval**, with no formula needed:
 
 ```{r h26b}
-x5 <- survey$sleep_hrs[1:5]
+x5 <- survey |> slice(1:5) |> pull(sleep_hrs)
 set.seed(1)
 boot_means <- replicate(5000, mean(sample(x5, replace = TRUE)))
 c(se = sd(boot_means), quantile(boot_means, c(.025, .975)))
@@ -34,8 +34,8 @@ c(se = sd(boot_means), quantile(boot_means, c(.025, .975)))
 If condition made no difference, the group labels are arbitrary: any 3 of the 6 scores could have been "CRMHL." There are only `choose(6, 3)` = **20** ways to split 6 scores into two groups of 3, so we can list every one and compute each difference:
 
 ```{r h26p}
-ga <- na.omit(survey$help_intent[survey$condition == "CRMHL"])[8:10]       # 3 CRMHL students (the 8th to 10th with answers)
-gb <- na.omit(survey$help_intent[survey$condition == "control"])[8:10]     # 3 control students (the 8th to 10th with answers)
+ga <- survey |> filter(condition == "CRMHL", !is.na(help_intent)) |> slice(8:10) |> pull(help_intent)    # 3 CRMHL students
+gb <- survey |> filter(condition == "control", !is.na(help_intent)) |> slice(8:10) |> pull(help_intent)  # 3 control students
 allv <- c(ga, gb); obs <- mean(ga) - mean(gb)
 splits <- combn(6, 3)                                            # all 20 ways to pick the "CRMHL" three
 diffs <- apply(splits, 2, function(i) mean(allv[i]) - mean(allv[-i]))

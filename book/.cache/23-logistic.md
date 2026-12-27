@@ -49,6 +49,8 @@ Think of logistic regression as Chapter 7's line, bent so it can predict a chanc
 
 A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
+**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as "and then").
+
 **This chapter's question:** Taking students' starting stigma and family support into account, are CRMHL students more likely to **actually** seek help?
 
 **The variables we'll use:**
@@ -1134,7 +1136,7 @@ The program shifted students upward, and stigma held them back, most strongly at
 
 
 ```{.r}
-sh <- survey[!is.na(survey$sought_help), ]
+sh <- survey |> filter(!is.na(sought_help))
 table(sh$condition, sh$sought_help)        # rows: condition; columns: 0 = no, 1 = yes
 ```
 
@@ -1260,7 +1262,7 @@ Now it's your turn to see the whole thing done for real. Below, we answer one qu
 
 
 ```{.r}
-d23 <- na.omit(survey[, c("sought_help", "condition", "stigma_pre", "family_support")])
+d23 <- survey |> select(sought_help, condition, stigma_pre, family_support) |> drop_na()
 nrow(d23)
 ```
 
@@ -1273,15 +1275,15 @@ nrow(d23)
 
 
 ```{.r}
-table(d23$sought_help)
+d23 |> count(sought_help)
 ```
 
 
 
 ```{.output}
-
-  0   1 
-385 179 
+  sought_help   n
+1           0 385
+2           1 179
 ```
 
 

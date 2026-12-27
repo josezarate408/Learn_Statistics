@@ -11,6 +11,8 @@ Chapter 10 showed the logic of testing a hypothesis about a population, but it c
 
 A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
+**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as "and then").
+
 **This chapter's questions:**
 
 1. On school nights, do our students sleep the 9 hours that sleep guidelines recommend for this age (9 to 12 hours)?
@@ -43,10 +45,10 @@ A school district wanted to know whether a **culturally relevant mental health l
 **The steps in this chapter.** You'll meet the one-sample t-test and one-proportion z-test. Every one of them is done in the same order:
 
 1. **Name your variables:** which is the outcome, and is it a number or a category? *(Page 1)*
-2. **Look at the data before testing:** check the variable types, the shape (normal, or a large sample), outliers, and that each student is counted once. *(Page 9)*
-3. **Run the test** in R. *(Pages 3, 7)*
-4. **Read the results:** the test value, p-value and confidence interval, then the effect size. *(Pages 5, 6)*
-5. **Write it up.** *(Page 9)*
+2. **Look at the data before testing:** check the variable types, the shape (normal, or a large sample), outliers, and that each student is counted once. *(Page 5)*
+3. **Run the test** in R. *(Pages 7, 8, 9)*
+4. **Read the results:** the test value, p-value and confidence interval, then the effect size. *(Pages 5, 6, 7)*
+5. **Write it up.** *(Page 12)*
 
 Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how a test works rather than a step you do. The last page answers these questions with our real data, following the steps one by one, with the R code and output for each test.
 :::
@@ -180,7 +182,7 @@ Take 5 students' sleep hours. To estimate the mean, all 5 values contribute free
 
 
 ```{.r}
-sl5 <- survey$sleep_hrs[c(1, 2, 3, 4, 5)]      # 5 students' sleep
+sl5 <- survey |> slice(1:5) |> pull(sleep_hrs)   # the first 5 students' sleep
 sl5
 ```
 
@@ -362,7 +364,10 @@ R does all of this in one line with `t.test()`. Here's a second school: 8 studen
 
 
 ```{.r}
-s10 <- head(survey$help_intent[survey$school_id == "S10" & !is.na(survey$help_intent)], 8)   # 8 students at school S10
+s10 <- survey |>
+  filter(school_id == "S10", !is.na(help_intent)) |>   # school S10, students who answered
+  slice(1:8) |>                                         # the first 8
+  pull(help_intent)
 s10
 ```
 
@@ -724,8 +729,7 @@ summary(survey$sleep_hrs)
 
 ```{.r}
 par(mfrow = c(1, 2))
-hist(survey$sleep_hrs, main = "", xlab = "Hours of sleep")
-qqnorm(survey$sleep_hrs, main = ""); qqline(survey$sleep_hrs)
+ggplot(survey, aes(sleep_hrs)) + geom_histogram(binwidth = 0.5) + labs(x = "Hours of sleep", y = "Students")
 ```
 
 
@@ -735,8 +739,13 @@ qqnorm(survey$sleep_hrs, main = ""); qqline(survey$sleep_hrs)
 
 
 ```{.r}
+qqnorm(survey$sleep_hrs, main = ""); qqline(survey$sleep_hrs)
 par(mfrow = c(1, 1))
 ```
+
+
+
+![](figures/ch11-p11_a-2.png)
 
 
 

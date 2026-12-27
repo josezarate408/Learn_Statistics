@@ -11,6 +11,8 @@ Chapter 13 compared two groups. What if there are **three or more**? The **one-w
 
 A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
+**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as "and then").
+
 **This chapter's question:** Does willingness to seek help differ across four groups of students: control or CRMHL, each split into continuing- and first-generation students?
 
 **The variables we'll use:**
@@ -40,11 +42,11 @@ A school district wanted to know whether a **culturally relevant mental health l
 ::: {.qroad}
 **The steps in this chapter.** Here's the order you'll work in for one-way ANOVA:
 
-1. **Name your variables:** `help_intent` (numeric outcome); `group` (four separate groups). *(Page 1)*
-2. **Look at the data before fitting anything:** the outcome is numeric and the groups are separate students; roughly normal within each group, or large groups; similar spread in every group; no extreme outliers; each student counted once (independence). *(Pages 6, 8)*
-3. **Run the test** in R, then **read the results**. *(Pages 7, 8)*
-4. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Pages 9 to 13)*
-5. **Write it up.** *(Page 14)*
+1. **Name your variables:** `help_intent` (numeric outcome); `group` (four separate groups). *(Page 3)*
+2. **Look at the data before fitting anything:** the outcome is numeric and the groups are separate students; roughly normal within each group, or large groups; similar spread in every group; no extreme outliers; each student counted once (independence). *(Pages 3, 6)*
+3. **Run the test** in R, then **read the results**. *(Pages 5, 6)*
+4. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Pages 7 to 10)*
+5. **Write it up.** *(Page 8)*
 
 Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page answers this chapter's question with our real data, following these steps one by one, with the R code and output for each.
 :::
@@ -175,28 +177,31 @@ Students rated how supported they feel by their family. We split them into four 
 
 
 ```{.r}
-survey$support <- cut(survey$family_support, quantile(survey$family_support, 0:4 / 4, na.rm = TRUE),
-                      include.lowest = TRUE, labels = c("Low", "Medium-low", "Medium-high", "High"))   # 4 equal-sized groups
-dd <- survey[!is.na(survey$help_intent) & !is.na(survey$support), ]       # students with both answers
+survey <- survey |>
+  mutate(support = cut(family_support, quantile(family_support, 0:4 / 4, na.rm = TRUE),
+                       include.lowest = TRUE, labels = c("Low", "Medium-low", "Medium-high", "High")))   # 4 equal-sized groups
+dd <- survey |> filter(!is.na(help_intent), !is.na(support))   # students with both answers
 set.seed(886)
-small <- do.call(rbind, lapply(split(dd, dd$support), function(g) g[sample(nrow(g), 5), c("student_id", "support", "help_intent")]))
-split(small$help_intent, small$support)       # the 5 scores in each group
+small <- dd |>
+  group_by(support) |>
+  slice_sample(n = 5) |>                       # 5 random students from each group
+  ungroup() |>
+  select(student_id, support, help_intent)
+small |>
+  group_by(support) |>
+  summarise(scores = paste(help_intent, collapse = ", "))   # the 5 scores in each group
 ```
 
 
 
 ```{.output}
-$Low
-[1] 2 3 4 5 4
-
-$`Medium-low`
-[1] 4 3 5 4 3
-
-$`Medium-high`
-[1] 3 5 4 4 5
-
-$High
-[1] 7 5 6 6 4
+# A tibble: 4 × 2
+  support     scores       
+  <fct>       <chr>        
+1 Low         2, 3, 4, 5, 4
+2 Medium-low  4, 3, 5, 4, 3
+3 Medium-high 3, 5, 4, 4, 5
+4 High        7, 5, 6, 6, 4
 ```
 
 
@@ -216,16 +221,21 @@ This isn't an experiment: family support wasn't assigned by a researcher. A sign
 
 
 ```{.r}
-round(rbind(mean = tapply(small$help_intent, small$support, mean),
-            variance = tapply(small$help_intent, small$support, var)), 2)
+small |>
+  group_by(support) |>
+  summarise(mean = mean(help_intent), variance = var(help_intent))
 ```
 
 
 
 ```{.output}
-         Low Medium-low Medium-high High
-mean     3.6        3.8         4.2  5.6
-variance 1.3        0.7         0.7  1.3
+# A tibble: 4 × 3
+  support      mean variance
+  <fct>       <dbl>    <dbl>
+1 Low           3.6      1.3
+2 Medium-low    3.8      0.7
+3 Medium-high   4.2      0.7
+4 High          5.6      1.3
 ```
 
 
@@ -392,22 +402,21 @@ Five students per group is good for learning the arithmetic, but now let's use *
 
 
 ```{.r}
-aggregate(help_intent ~ support, data = dd, function(x) round(c(n = length(x), mean = mean(x), sd = sd(x)), 2))
+dd |>
+  group_by(support) |>
+  summarise(n = n(), mean = mean(help_intent), sd = sd(help_intent))
 ```
 
 
 
 ```{.output}
-      support help_intent.n help_intent.mean
-1         Low        148.00             4.63
-2  Medium-low        122.00             4.70
-3 Medium-high        127.00             4.69
-4        High        138.00             5.03
-  help_intent.sd
-1           1.33
-2           1.26
-3           1.37
-4           1.18
+# A tibble: 4 × 4
+  support         n  mean    sd
+  <fct>       <int> <dbl> <dbl>
+1 Low           148  4.63  1.33
+2 Medium-low    122  4.70  1.26
+3 Medium-high   127  4.69  1.37
+4 High          138  5.03  1.18
 ```
 
 
@@ -582,8 +591,9 @@ So with all the students, the result is **statistically significant but small**:
 
 
 ```{.r}
-gm <- aggregate(help_intent ~ support, data = dd, function(x) c(m = mean(x), se = sd(x) / sqrt(length(x))))
-gm <- data.frame(support = gm$support, m = gm$help_intent[, "m"], se = gm$help_intent[, "se"])
+gm <- dd |>
+  group_by(support) |>
+  summarise(m = mean(help_intent), se = sd(help_intent) / sqrt(n()))
 ggplot(gm, aes(support, m, group = 1)) + geom_line(colour = blue, linewidth = 1.1) + geom_point(size = 3, colour = blue) +
   geom_errorbar(aes(ymin = m - 1.65 * se, ymax = m + 1.65 * se), width = 0.12) + labs(x = "Family support", y = "Mean willingness (1-7)")
 ```
@@ -862,53 +872,29 @@ Now it's your turn to see the whole thing done for real. Below, we answer one qu
 
 
 ```{.r}
-round(tapply(survey$help_intent, survey$group, mean, na.rm = TRUE), 2)
+survey |>
+  filter(!is.na(help_intent)) |>
+  group_by(group) |>
+  summarise(n = n(), mean = mean(help_intent), sd = sd(help_intent))
 ```
 
 
 
 ```{.output}
-control, continuing-gen      control, first-gen 
-                   4.33                    4.60 
-  CRMHL, continuing-gen        CRMHL, first-gen 
-                   5.00                    5.11 
+# A tibble: 4 × 4
+  group                       n  mean    sd
+  <fct>                   <int> <dbl> <dbl>
+1 control, continuing-gen   132  4.33  1.27
+2 control, first-gen        140  4.6   1.30
+3 CRMHL, continuing-gen     105  5     1.28
+4 CRMHL, first-gen          158  5.11  1.20
 ```
 
 
 
 ```{.r}
-round(tapply(survey$help_intent, survey$group, sd, na.rm = TRUE), 2)
-```
-
-
-
-```{.output}
-control, continuing-gen      control, first-gen 
-                   1.27                    1.30 
-  CRMHL, continuing-gen        CRMHL, first-gen 
-                   1.28                    1.20 
-```
-
-
-
-```{.r}
-table(survey$group[!is.na(survey$help_intent)])
-```
-
-
-
-```{.output}
-
-control, continuing-gen      control, first-gen 
-                    132                     140 
-  CRMHL, continuing-gen        CRMHL, first-gen 
-                    105                     158 
-```
-
-
-
-```{.r}
-boxplot(help_intent ~ group, data = survey, las = 2, xlab = "", ylab = "Willingness", cex.axis = 0.7)
+ggplot(survey |> filter(!is.na(help_intent)), aes(group, help_intent)) + geom_boxplot() +
+  labs(x = NULL, y = "Willingness") + theme(axis.text.x = element_text(angle = 30, hjust = 1, size = 9))
 ```
 
 

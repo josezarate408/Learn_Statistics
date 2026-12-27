@@ -25,6 +25,7 @@
 <div class="qstudy">
 <p><strong>The study</strong></p>
 <p>A school district wanted to know whether a <strong>culturally relevant mental health literacy program (CRMHL)</strong> helps middle-school students. Twenty middle schools were <strong>randomly assigned</strong> by coin flip: 10 schools taught the CRMHL program during the school year, and 10 <strong>control</strong> schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. <strong>600 students</strong> in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to <strong>whole schools</strong>, not to individual students.</p>
+<p><strong>Packages:</strong> the code in this chapter uses the <strong>tidyverse</strong> (load it with <code>library(tidyverse)</code>), which gives you <code>filter()</code>, <code>select()</code>, <code>mutate()</code>, <code>group_by()</code>, <code>summarise()</code>, <code>ggplot()</code> and the pipe <code>|&gt;</code> (read it as “and then”).</p>
 <p><strong>This chapter’s question:</strong> Before testing anything, what’s in the survey: what’s missing, what’s unusual, and which questions are worth asking?</p>
 <p><strong>The variables we’ll use:</strong></p>
 <ul>
@@ -270,17 +271,22 @@ control   CRMHL
 </div>
 <div class="qstep">
 <p><strong>Is the missingness random?</strong> Compare who is missing with who isn’t:</p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>survey<span class="sc">$</span>missing_end <span class="ot">&lt;-</span> <span class="fu">is.na</span>(survey<span class="sc">$</span>stigma_post)</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>condition, survey<span class="sc">$</span>missing_end)                           <span class="co"># missing by condition</span></span></code></pre></div>
-<pre class="output" aria-label="R output"><code>         
-          FALSE TRUE
-  control   281   19
-  CRMHL     283   17</code></pre>
-<div class="readout"><p class="ro-h">How to read this output</p><ul><li>This is a table of <strong>counts</strong>: each number is how many students fall in that row-and-column combination.</li><li>Rows are one variable’s groups, columns are the other’s. Compare counts across a row (or turn them into percentages) to see whether the groups differ.</li></ul></div>
-<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">aggregate</span>(<span class="fu">cbind</span>(stigma_pre, mhl_pre) <span class="sc">~</span> missing_end, <span class="at">data =</span> survey, mean)   <span class="co"># start-of-year scores</span></span></code></pre></div>
-<pre class="output" aria-label="R output"><code>  missing_end stigma_pre  mhl_pre
-1       FALSE   2.878989 9.833333
-2        TRUE   2.965278 9.555556</code></pre>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>survey <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">missing_end =</span> <span class="fu">is.na</span>(stigma_post))      <span class="co"># TRUE if they missed the end-of-year survey</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">count</span>(condition, missing_end)                             <span class="co"># missing by condition</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>  condition missing_end   n
+1   control       FALSE 281
+2   control        TRUE  19
+3     CRMHL       FALSE 283
+4     CRMHL        TRUE  17</code></pre>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(missing_end) <span class="sc">|&gt;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">stigma_pre =</span> <span class="fu">mean</span>(stigma_pre), <span class="at">mhl_pre =</span> <span class="fu">mean</span>(mhl_pre))   <span class="co"># start-of-year scores</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 2 × 3
+  missing_end stigma_pre mhl_pre
+  &lt;lgl&gt;            &lt;dbl&gt;   &lt;dbl&gt;
+1 FALSE             2.88    9.83
+2 TRUE              2.97    9.56</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li><code># A tibble: 2 × 3</code>: a table with 2 rows and 3 columns (a <strong>tibble</strong> is the tidyverse’s kind of data frame).</li><li>The row under the column names shows each column’s type: <code>&lt;chr&gt;</code> = text, <code>&lt;dbl&gt;</code> = numbers with decimals, <code>&lt;int&gt;</code> = whole numbers, <code>&lt;fct&gt;</code> = categories, <code>&lt;lgl&gt;</code> = TRUE/FALSE.</li></ul></div>
 <p>If missing students differed a lot at the start of the year (say, much higher stigma), dropping them would bias the results. Here the start-of-year means are similar for the two groups, which is reassuring. Chapter 29 covers what to do when missingness isn’t random.</p>
 </div>
 <div class="qnote">
@@ -291,7 +297,11 @@ control   CRMHL
 <div class="qpage">
 <div class="qstep">
 <p><strong>Numerical variables.</strong> For each one, get a summary and a picture. <code>psych::describe()</code> gives most of what you need at once:</p>
-<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(psych<span class="sc">::</span><span class="fu">describe</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;help_intent&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;mhl_post&quot;</span>, <span class="st">&quot;sleep_hrs&quot;</span>, <span class="st">&quot;counselor_visits&quot;</span>)])[, <span class="fu">c</span>(<span class="st">&quot;n&quot;</span>, <span class="st">&quot;mean&quot;</span>, <span class="st">&quot;sd&quot;</span>, <span class="st">&quot;median&quot;</span>, <span class="st">&quot;min&quot;</span>, <span class="st">&quot;max&quot;</span>, <span class="st">&quot;skew&quot;</span>)], <span class="dv">2</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(help_intent, stigma_post, mhl_post, sleep_hrs, counselor_visits) <span class="sc">|&gt;</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  psych<span class="sc">::</span><span class="fu">describe</span>() <span class="sc">|&gt;</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(n, mean, sd, median, min, max, skew) <span class="sc">|&gt;</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">round</span>(<span class="dv">2</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>                   n  mean   sd median min max  skew
 help_intent      535  4.76 1.29   5.00 1.0   7 -0.12
 stigma_post      564  2.65 0.72   2.75 1.0   5  0.04
@@ -308,10 +318,12 @@ counselor_visits 600  1.37 2.44   0.00 0.0  20  3.13</code></pre>
 </div>
 <div class="qstep">
 <p><strong>Always look, not just summarize.</strong> <span class="gl" tabindex="0" role="button" data-t="Histogram" data-d="A bar graph showing how many values fall in each range.">Histograms</span> of several variables side by side:</p>
-<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>long <span class="ot">&lt;-</span> tidyr<span class="sc">::</span><span class="fu">pivot_longer</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;help_intent&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;mhl_post&quot;</span>, <span class="st">&quot;sleep_hrs&quot;</span>, <span class="st">&quot;counselor_visits&quot;</span>)],</span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>                            dplyr<span class="sc">::</span><span class="fu">everything</span>(), <span class="at">names_to =</span> <span class="st">&quot;variable&quot;</span>, <span class="at">values_to =</span> <span class="st">&quot;value&quot;</span>)</span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">na.omit</span>(long), <span class="fu">aes</span>(value)) <span class="sc">+</span> <span class="fu">geom_histogram</span>(<span class="at">bins =</span> <span class="dv">20</span>, <span class="at">fill =</span> blue, <span class="at">colour =</span> <span class="st">&quot;white&quot;</span>) <span class="sc">+</span></span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>variable, <span class="at">scales =</span> <span class="st">&quot;free&quot;</span>, <span class="at">ncol =</span> <span class="dv">2</span>) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Students&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>long <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(help_intent, stigma_post, mhl_post, sleep_hrs, counselor_visits) <span class="sc">|&gt;</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="fu">everything</span>(), <span class="at">names_to =</span> <span class="st">&quot;variable&quot;</span>, <span class="at">values_to =</span> <span class="st">&quot;value&quot;</span>) <span class="sc">|&gt;</span>   <span class="co"># stack the 5 columns</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>()</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(long, <span class="fu">aes</span>(value)) <span class="sc">+</span> <span class="fu">geom_histogram</span>(<span class="at">bins =</span> <span class="dv">20</span>, <span class="at">fill =</span> blue, <span class="at">colour =</span> <span class="st">&quot;white&quot;</span>) <span class="sc">+</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>variable, <span class="at">scales =</span> <span class="st">&quot;free&quot;</span>, <span class="at">ncol =</span> <span class="dv">2</span>) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Students&quot;</span>)</span></code></pre></div>
 <figure>
 <img loading="lazy" src="../figures/ch04b-eda_hists-1.png" alt="Distributions of five variables. Sleep is bell-shaped; counselor visits pile up at 0 with a long right tail." />
 <figcaption><span class="caption-number">Figure 5.1: </span>Distributions of five variables. Sleep is bell-shaped; counselor visits pile up at 0 with a long right tail.</figcaption>
@@ -320,14 +332,18 @@ counselor_visits 600  1.37 2.44   0.00 0.0  20  3.13</code></pre>
 </div>
 <div class="qstep">
 <p><strong>Categorical variables.</strong> Counts and percentages:</p>
-<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>home_language)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>
-   English      Other    Spanish    Tagalog Vietnamese 
-       210         64        195         66         65 </code></pre>
-<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">prop.table</span>(<span class="fu">table</span>(survey<span class="sc">$</span>gender)), <span class="dv">1</span>)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>
-      boy      girl nonbinary 
-     46.0      50.3       3.7 </code></pre>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">count</span>(home_language)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>  home_language   n
+1       English 210
+2         Other  64
+3       Spanish 195
+4       Tagalog  66
+5    Vietnamese  65</code></pre>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">count</span>(gender) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">percent =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> n <span class="sc">/</span> <span class="fu">sum</span>(n), <span class="dv">1</span>))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>     gender   n percent
+1       boy 276    46.0
+2      girl 302    50.3
+3 nonbinary  22     3.7</code></pre>
 <p>Look for <strong>rare categories</strong>: only 22 students are nonbinary. That’s too few for reliable group comparisons, so many analyses in this book compare boys and girls only, while noting that nonbinary students are left out. Decisions like this should be written down.</p>
 </div>
 <div class="qnote">
@@ -377,7 +393,7 @@ counselor_visits 600  1.37 2.44   0.00 0.0  20  3.13</code></pre>
 <div class="qpage">
 <div class="qstep">
 <p><strong>Numerical with numerical: a correlation matrix and scatterplots.</strong> A <span class="gl" tabindex="0" role="button" data-t="Correlation" data-d="A number from −1 to +1 for how strongly two measurements move together in a straight line.">correlation</span> <span class="gl" tabindex="0" role="button" data-t="Matrix" data-d="A grid of numbers handled as one object, like a small spreadsheet.">matrix</span> shows every pair at once, a quick way to spot strong relationships (and redundant variables):</p>
-<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>num <span class="ot">&lt;-</span> survey[, <span class="fu">c</span>(<span class="st">&quot;family_support&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;mhl_post&quot;</span>, <span class="st">&quot;help_intent&quot;</span>, <span class="st">&quot;sleep_hrs&quot;</span>)]</span>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>num <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span> <span class="fu">select</span>(family_support, stigma_post, mhl_post, help_intent, sleep_hrs)</span>
 <span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cor</span>(num, <span class="at">use =</span> <span class="st">&quot;pairwise.complete.obs&quot;</span>), <span class="dv">2</span>)     <span class="co"># each pair uses the students who have both</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>               family_support stigma_post mhl_post
 family_support           1.00       -0.17    -0.01
@@ -392,7 +408,7 @@ mhl_post              0.43     -0.05
 help_intent           1.00     -0.04
 sleep_hrs            -0.04      1.00</code></pre>
 <p>The strongest links with willingness are stigma (r = −0.44) and knowledge (r = 0.43); sleep is unrelated to everything. But a correlation only measures <strong>straight-line</strong> relationships, so always look at the <span class="gl" tabindex="0" role="button" data-t="Scatterplot" data-d="A graph with one dot per person, placing two measurements against each other.">scatterplots</span> too:</p>
-<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>GGally<span class="sc">::</span><span class="fu">ggpairs</span>(<span class="fu">na.omit</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;mhl_post&quot;</span>, <span class="st">&quot;help_intent&quot;</span>)]),</span>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>GGally<span class="sc">::</span><span class="fu">ggpairs</span>(survey <span class="sc">|&gt;</span> <span class="fu">select</span>(stigma_post, mhl_post, help_intent) <span class="sc">|&gt;</span> <span class="fu">drop_na</span>(),</span>
 <span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>                <span class="at">lower =</span> <span class="fu">list</span>(<span class="at">continuous =</span> GGally<span class="sc">::</span><span class="fu">wrap</span>(<span class="st">&quot;points&quot;</span>, <span class="at">alpha =</span> <span class="fl">0.25</span>, <span class="at">position =</span> <span class="fu">position_jitter</span>(<span class="fl">0.05</span>, <span class="fl">0.15</span>))))</span></code></pre></div>
 <figure>
 <img loading="lazy" src="../figures/ch04b-eda_pairs-1.png" alt="A scatterplot matrix. Each panel plots two variables; the diagonal shows each variable’s distribution." />
@@ -402,25 +418,39 @@ sleep_hrs            -0.04      1.00</code></pre>
 </div>
 <div class="qstep">
 <p><strong>Categorical with numerical: summaries and boxplots by group.</strong></p>
-<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">aggregate</span>(help_intent <span class="sc">~</span> condition, <span class="at">data =</span> survey, <span class="cf">function</span>(x) <span class="fu">round</span>(<span class="fu">c</span>(<span class="at">n =</span> <span class="fu">length</span>(x), <span class="at">mean =</span> <span class="fu">mean</span>(x), <span class="at">sd =</span> <span class="fu">sd</span>(x), <span class="at">median =</span> <span class="fu">median</span>(x)), <span class="dv">2</span>))</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>  condition help_intent.n help_intent.mean help_intent.sd
-1   control        272.00             4.47           1.29
-2     CRMHL        263.00             5.06           1.23
-  help_intent.median
-1               4.00
-2               5.00</code></pre>
-<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">na.omit</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;condition&quot;</span>, <span class="st">&quot;help_intent&quot;</span>)]), <span class="fu">aes</span>(condition, help_intent)) <span class="sc">+</span></span>
-<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="at">fill =</span> <span class="fu">c</span>(orange, blue), <span class="at">alpha =</span> .<span class="dv">4</span>, <span class="at">outlier.shape =</span> <span class="cn">NA</span>) <span class="sc">+</span> <span class="fu">geom_jitter</span>(<span class="at">width =</span> .<span class="dv">15</span>, <span class="at">height =</span> .<span class="dv">15</span>, <span class="at">alpha =</span> .<span class="dv">25</span>) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Willingness (1-7)&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(help_intent)) <span class="sc">|&gt;</span></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(condition) <span class="sc">|&gt;</span></span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">n =</span> <span class="fu">n</span>(), <span class="at">mean =</span> <span class="fu">mean</span>(help_intent), <span class="at">sd =</span> <span class="fu">sd</span>(help_intent), <span class="at">median =</span> <span class="fu">median</span>(help_intent))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 2 × 5
+  condition     n  mean    sd median
+  &lt;fct&gt;     &lt;int&gt; &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt;
+1 control     272  4.47  1.29      4
+2 CRMHL       263  5.06  1.23      5</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li><code># A tibble: 2 × 5</code>: a table with 2 rows and 5 columns (a <strong>tibble</strong> is the tidyverse’s kind of data frame).</li><li>The row under the column names shows each column’s type: <code>&lt;chr&gt;</code> = text, <code>&lt;dbl&gt;</code> = numbers with decimals, <code>&lt;int&gt;</code> = whole numbers, <code>&lt;fct&gt;</code> = categories, <code>&lt;lgl&gt;</code> = TRUE/FALSE.</li></ul></div>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(help_intent)) <span class="sc">|&gt;</span></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(condition, help_intent)) <span class="sc">+</span></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="at">fill =</span> <span class="fu">c</span>(orange, blue), <span class="at">alpha =</span> .<span class="dv">4</span>, <span class="at">outlier.shape =</span> <span class="cn">NA</span>) <span class="sc">+</span> <span class="fu">geom_jitter</span>(<span class="at">width =</span> .<span class="dv">15</span>, <span class="at">height =</span> .<span class="dv">15</span>, <span class="at">alpha =</span> .<span class="dv">25</span>) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Willingness (1-7)&quot;</span>)</span></code></pre></div>
 <figure>
 <img loading="lazy" src="../figures/ch04b-eda_grp-1.png" alt="Willingness to seek help by condition." />
 <figcaption><span class="caption-number">Figure 5.3: </span>Willingness to seek help by condition.</figcaption>
 </figure>
 <p><strong>Categorical with categorical: a cross-table with row percentages.</strong></p>
-<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">prop.table</span>(<span class="fu">table</span>(survey<span class="sc">$</span>condition, survey<span class="sc">$</span>sought_help), <span class="at">margin =</span> <span class="dv">1</span>), <span class="dv">1</span>)   <span class="co"># % within each condition</span></span></code></pre></div>
-<pre class="output" aria-label="R output"><code>         
-             0    1
-  control 75.4 24.6
-  CRMHL   61.1 38.9</code></pre>
+<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(sought_help)) <span class="sc">|&gt;</span></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(condition, sought_help) <span class="sc">|&gt;</span></span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(condition) <span class="sc">|&gt;</span></span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">percent =</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> n <span class="sc">/</span> <span class="fu">sum</span>(n), <span class="dv">1</span>))        <span class="co"># % within each condition</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 4 × 4
+# Groups:   condition [2]
+  condition sought_help     n percent
+  &lt;fct&gt;           &lt;int&gt; &lt;int&gt;   &lt;dbl&gt;
+1 control             0   212    75.4
+2 control             1    69    24.6
+3 CRMHL               0   173    61.1
+4 CRMHL               1   110    38.9</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li><code># A tibble: 4 × 4</code>: a table with 4 rows and 4 columns (a <strong>tibble</strong> is the tidyverse’s kind of data frame).</li><li>The row under the column names shows each column’s type: <code>&lt;chr&gt;</code> = text, <code>&lt;dbl&gt;</code> = numbers with decimals, <code>&lt;int&gt;</code> = whole numbers, <code>&lt;fct&gt;</code> = categories, <code>&lt;lgl&gt;</code> = TRUE/FALSE.</li></ul></div>
 <p>Each of these is a <strong>question for later</strong>, not a conclusion yet: Does CRMHL raise willingness? (Chapter 13.) Is help-seeking related to condition? (Chapter 14.)</p>
 </div>
 <div class="qnote">
@@ -431,11 +461,13 @@ sleep_hrs            -0.04      1.00</code></pre>
 <div class="qpage">
 <div class="qstep">
 <p>Our students come in <strong>schools</strong>. Do schools differ? Plot each school’s mean, coloured by condition:</p>
-<div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>sm <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(stigma_post <span class="sc">~</span> school_id <span class="sc">+</span> condition, <span class="at">data =</span> survey, mean)</span>
-<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>sm<span class="sc">$</span>school_id <span class="ot">&lt;-</span> <span class="fu">reorder</span>(sm<span class="sc">$</span>school_id, sm<span class="sc">$</span>stigma_post)</span>
-<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(sm, <span class="fu">aes</span>(school_id, stigma_post, <span class="at">colour =</span> condition)) <span class="sc">+</span> <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
-<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(orange, blue)) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;School&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Mean stigma&quot;</span>, <span class="at">colour =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">angle =</span> <span class="dv">90</span>, <span class="at">size =</span> <span class="dv">7</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>sm <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(school_id, condition) <span class="sc">|&gt;</span></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">stigma_post =</span> <span class="fu">mean</span>(stigma_post, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">school_id =</span> <span class="fu">reorder</span>(school_id, stigma_post))       <span class="co"># sort schools by their mean</span></span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(sm, <span class="fu">aes</span>(school_id, stigma_post, <span class="at">colour =</span> condition)) <span class="sc">+</span> <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(orange, blue)) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;School&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Mean stigma&quot;</span>, <span class="at">colour =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">angle =</span> <span class="dv">90</span>, <span class="at">size =</span> <span class="dv">7</span>))</span></code></pre></div>
 <figure>
 <img loading="lazy" src="../figures/ch04b-eda_sch-1.png" alt="Mean end-of-year stigma for each of the 20 schools, sorted. CRMHL schools (blue) cluster at the low end, but the two groups overlap." />
 <figcaption><span class="caption-number">Figure 5.4: </span>Mean end-of-year stigma for each of the 20 schools, sorted. CRMHL schools (blue) cluster at the low end, but the two groups overlap.</figcaption>
@@ -448,16 +480,24 @@ sleep_hrs            -0.04      1.00</code></pre>
 </div>
 <div class="qstep">
 <p><strong>Look for patterns that change across groups.</strong> A relationship can differ by group, or even reverse (Simpson’s paradox, Chapter 0.1). Check the stigma–willingness relationship within each condition:</p>
-<div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">na.omit</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;condition&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;help_intent&quot;</span>)]), <span class="fu">aes</span>(stigma_post, help_intent)) <span class="sc">+</span></span>
-<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_jitter</span>(<span class="at">width =</span> .<span class="dv">03</span>, <span class="at">height =</span> .<span class="dv">15</span>, <span class="at">alpha =</span> .<span class="dv">25</span>) <span class="sc">+</span> <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">&quot;lm&quot;</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">colour =</span> red) <span class="sc">+</span></span>
-<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>condition) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Stigma&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Willingness&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>(stigma_post, help_intent) <span class="sc">|&gt;</span></span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(stigma_post, help_intent)) <span class="sc">+</span></span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_jitter</span>(<span class="at">width =</span> .<span class="dv">03</span>, <span class="at">height =</span> .<span class="dv">15</span>, <span class="at">alpha =</span> .<span class="dv">25</span>) <span class="sc">+</span> <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">&quot;lm&quot;</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">colour =</span> red) <span class="sc">+</span></span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>condition) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Stigma&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Willingness&quot;</span>)</span></code></pre></div>
 <figure>
 <img loading="lazy" src="../figures/ch04b-eda_split-1.png" alt="Stigma and willingness, separately for each condition. The downward slope is similar in both." />
 <figcaption><span class="caption-number">Figure 5.5: </span>Stigma and willingness, separately for each condition. The downward slope is similar in both.</figcaption>
 </figure>
-<div class="sourceCode" id="cb38"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sapply</span>(<span class="fu">split</span>(survey, survey<span class="sc">$</span>condition), <span class="cf">function</span>(d) <span class="fu">round</span>(<span class="fu">cor</span>(d<span class="sc">$</span>stigma_post, d<span class="sc">$</span>help_intent, <span class="at">use =</span> <span class="st">&quot;complete.obs&quot;</span>), <span class="dv">2</span>))</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>control   CRMHL 
-  -0.42   -0.38 </code></pre>
+<div class="sourceCode" id="cb38"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(condition) <span class="sc">|&gt;</span></span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">r =</span> <span class="fu">cor</span>(stigma_post, help_intent, <span class="at">use =</span> <span class="st">&quot;complete.obs&quot;</span>))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 2 × 2
+  condition      r
+  &lt;fct&gt;      &lt;dbl&gt;
+1 control   -0.422
+2 CRMHL     -0.375</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li><code># A tibble: 2 × 2</code>: a table with 2 rows and 2 columns (a <strong>tibble</strong> is the tidyverse’s kind of data frame).</li><li>The row under the column names shows each column’s type: <code>&lt;chr&gt;</code> = text, <code>&lt;dbl&gt;</code> = numbers with decimals, <code>&lt;int&gt;</code> = whole numbers, <code>&lt;fct&gt;</code> = categories, <code>&lt;lgl&gt;</code> = TRUE/FALSE.</li></ul></div>
 <p>The relationship is similar in both groups, so there’s no sign that it depends on condition. If the lines had looked very different, that would suggest an <span class="gl" tabindex="0" role="button" data-t="Interaction" data-d="When the effect of one factor depends on another, like a program that helps one group more than another.">interaction</span> to test (Chapter 17).</p>
 </div>
 <div class="qnote">
@@ -468,11 +508,13 @@ sleep_hrs            -0.04      1.00</code></pre>
 <div class="qpage">
 <div class="qstep">
 <p><strong>Unusual cases.</strong> An easy screen for numerical variables is the <span class="gl" tabindex="0" role="button" data-t="z-score" data-d="How many standard deviations a value is above (+) or below (−) the mean.">z-score</span>: values more than 3 SDs from the mean are rare in roughly normal data.</p>
-<div class="sourceCode" id="cb40"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">scale</span>(survey<span class="sc">$</span>sleep_hrs)                                   <span class="co"># sleep as z-scores</span></span>
-<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>survey[<span class="fu">abs</span>(z) <span class="sc">&gt;</span> <span class="dv">3</span>, <span class="fu">c</span>(<span class="st">&quot;student_id&quot;</span>, <span class="st">&quot;grade&quot;</span>, <span class="st">&quot;sleep_hrs&quot;</span>)]      <span class="co"># students more than 3 SDs from the mean</span></span></code></pre></div>
-<pre class="output" aria-label="R output"><code>    student_id grade sleep_hrs
-77       ID077     7      12.0
-519      ID519     6      11.8</code></pre>
+<div class="sourceCode" id="cb40"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">z =</span> (sleep_hrs <span class="sc">-</span> <span class="fu">mean</span>(sleep_hrs)) <span class="sc">/</span> <span class="fu">sd</span>(sleep_hrs)) <span class="sc">|&gt;</span>   <span class="co"># sleep as z-scores</span></span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">abs</span>(z) <span class="sc">&gt;</span> <span class="dv">3</span>) <span class="sc">|&gt;</span>                                          <span class="co"># more than 3 SDs from the mean</span></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(student_id, grade, sleep_hrs, z)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>  student_id grade sleep_hrs        z
+1      ID077     7      12.0 3.447454
+2      ID519     6      11.8 3.278716</code></pre>
 <p>2 students sleep unusually little or much. Possible values? Yes (4.5 and 12 hours happen). Errors? Check the raw file. If they’re real, keep them, and later check whether the results change without them (a <strong>sensitivity analysis</strong>).</p>
 <p>Some cases are only unusual <strong>in combination</strong>: a student with very high knowledge but very low willingness, say. These show up as stray points in scatterplots, or with <span class="gl" tabindex="0" role="button" data-t="Regression" data-d="A model that draws the best line through the data to predict one variable from others.">regression</span> diagnostics (Chapter 7).</p>
 </div>
@@ -570,7 +612,7 @@ sensitivity analysis
 Answer
 </summary>
 <div>
-<p><code>psych::describe(survey[, c("mhl_pre", "mhl_post")])</code>: start of year <em>n</em> = 600, <em>M</em> = 9.82, median = 10, <em>SD</em> = 2.91, range 1–20; end of year <em>n</em> = 564, <em>M</em> = 11.28, median = 11, <em>SD</em> = 3.67, range 0–20. Both are roughly symmetrical (skew 0.05 and −0.08), and all values are inside 0–20.</p>
+<p><code>survey |&gt; select(mhl_pre, mhl_post) |&gt; psych::describe()</code>: start of year <em>n</em> = 600, <em>M</em> = 9.82, median = 10, <em>SD</em> = 2.91, range 1–20; end of year <em>n</em> = 564, <em>M</em> = 11.28, median = 11, <em>SD</em> = 3.67, range 0–20. Both are roughly symmetrical (skew 0.05 and −0.08), and all values are inside 0–20.</p>
 </div>
 </details>
 <p><strong>3. Outlier fences.</strong> Find the upper Tukey fence for <code>sleep_hrs</code>, and count the students beyond either fence.</p>
@@ -588,7 +630,7 @@ Answer
 Answer
 </summary>
 <div>
-<p><code>round(tapply(survey$help_intent, list(survey$grade, survey$condition), mean, na.rm = TRUE), 2)</code>:</p>
+<p><code>survey |&gt; group_by(grade, condition) |&gt; summarise(mean = mean(help_intent, na.rm = TRUE))</code>:</p>
 <table>
 <thead>
 <tr class="header">

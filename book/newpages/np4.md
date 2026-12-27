@@ -13,7 +13,11 @@
 ```{r n19_kw}
 kw <- kruskal.test(help_intent ~ grp, data = survey)
 kw
-tapply(rank(survey$help_intent[!is.na(survey$help_intent)]), survey$grp[!is.na(survey$help_intent)], mean)   # mean ranks
+survey |>
+  filter(!is.na(help_intent)) |>
+  mutate(rank = rank(help_intent)) |>
+  group_by(grp) |>
+  summarise(mean_rank = mean(rank))          # mean ranks
 ```
 
 **Reading the code:** `kruskal.test(help_intent ~ grp, ...)` runs the test across the four groups. The long second line ranks everyone's willingness (`rank()`), leaving out missing answers, then averages the ranks within each group.
@@ -41,7 +45,7 @@ jt <- function(y, g) { lv <- sort(unique(g)); s <- 0
   for (i in 1:(length(lv) - 1)) for (j in (i + 1):length(lv)) {
     a <- y[g == lv[i]]; b <- y[g == lv[j]]; s <- s + sum(outer(a, b, "<")) + 0.5 * sum(outer(a, b, "==")) }
   s }
-dd <- na.omit(survey[, c("stigma_post", "grade")])
+dd <- survey |> select(stigma_post, grade) |> drop_na()
 obs <- jt(dd$stigma_post, dd$grade)
 set.seed(1); perm <- replicate(1000, jt(dd$stigma_post, sample(dd$grade)))
 mean(abs(perm - mean(perm)) >= abs(obs - mean(perm)))   # two-sided p-value

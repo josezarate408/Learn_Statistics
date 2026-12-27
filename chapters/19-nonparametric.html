@@ -27,6 +27,7 @@
 <div class="qstudy">
 <p><strong>The study</strong></p>
 <p>A school district wanted to know whether a <strong>culturally relevant mental health literacy program (CRMHL)</strong> helps middle-school students. Twenty middle schools were <strong>randomly assigned</strong> by coin flip: 10 schools taught the CRMHL program during the school year, and 10 <strong>control</strong> schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. <strong>600 students</strong> in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to <strong>whole schools</strong>, not to individual students.</p>
+<p><strong>Packages:</strong> the code in this chapter uses the <strong>tidyverse</strong> (load it with <code>library(tidyverse)</code>), which gives you <code>filter()</code>, <code>select()</code>, <code>mutate()</code>, <code>group_by()</code>, <code>summarise()</code>, <code>ggplot()</code> and the pipe <code>|&gt;</code> (read it as “and then”).</p>
 <p><strong>This chapter’s question:</strong> Do CRMHL students make more visits to the school counselor than control students?</p>
 <p><strong>The variables we’ll use:</strong></p>
 <ul>
@@ -93,7 +94,7 @@
 <li><strong>Look at the data before fitting anything:</strong> pick the test that matches your design; similar shape in each group; <span class="gl" tabindex="0" role="button" data-t="Independence" data-d="Each person&#x27;s score is not influenced by anyone else&#x27;s in the data.">independent</span> observations. <em>(Page 1)</em></li>
 <li><strong>Run the test</strong> in R, then <strong>read the results</strong>. <em>(Pages 2 to 5)</em></li>
 <li><strong>Decide what’s next:</strong> effect size, follow-up tests, and when to stop. <em>(Pages 2 to 5)</em></li>
-<li><strong>Write it up.</strong> <em>(Page 6)</em></li>
+<li><strong>Write it up.</strong> <em>(Page 8)</em></li>
 </ol>
 <p>Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged <em>Idea</em> explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page answers this chapter’s question with our real data, following these steps one by one, with the R code and output for each.</p>
 </div>
@@ -173,16 +174,19 @@ Because it just gets the highest (or lowest) rank, the same as it would if it we
 </ul>
 </div>
 <div class="qstep">
-<p><strong>Inputting data and provisional analysis.</strong> <span class="gl" tabindex="0" role="button" data-t="Long format" data-d="A data layout with one row per measurement (so a student measured 3 times gets 3 rows).">Long format</span> (group column + score column). Look at the medians first; <code>tapply()</code> calculates a summary for each group. (Counselor visits are very skewed: most students have 0, a few have many, which is exactly when ranks help.)</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tapply</span>(survey<span class="sc">$</span>counselor_visits, survey<span class="sc">$</span>condition, median)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>control   CRMHL 
-      0       0 </code></pre>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tapply</span>(survey<span class="sc">$</span>counselor_visits, survey<span class="sc">$</span>condition, mean)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code> control    CRMHL 
-1.280000 1.453333 </code></pre>
+<p><strong>Inputting data and provisional analysis.</strong> <span class="gl" tabindex="0" role="button" data-t="Long format" data-d="A data layout with one row per measurement (so a student measured 3 times gets 3 rows).">Long format</span> (group column + score column). Look at the medians first; <code>group_by()</code> and <code>summarise()</code> calculate a summary for each group. (Counselor visits are very skewed: most students have 0, a few have many, which is exactly when ranks help.)</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(condition) <span class="sc">|&gt;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">median =</span> <span class="fu">median</span>(counselor_visits), <span class="at">mean =</span> <span class="fu">mean</span>(counselor_visits))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 2 × 3
+  condition median  mean
+  &lt;fct&gt;      &lt;dbl&gt; &lt;dbl&gt;
+1 control        0  1.28
+2 CRMHL          0  1.45</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li><code># A tibble: 2 × 3</code>: a table with 2 rows and 3 columns (a <strong>tibble</strong> is the tidyverse’s kind of data frame).</li><li>The row under the column names shows each column’s type: <code>&lt;chr&gt;</code> = text, <code>&lt;dbl&gt;</code> = numbers with decimals, <code>&lt;int&gt;</code> = whole numbers, <code>&lt;fct&gt;</code> = categories, <code>&lt;lgl&gt;</code> = TRUE/FALSE.</li></ul></div>
 <p><strong>Running the analysis.</strong> <code>wilcox.test()</code> runs it; <code>exact = FALSE</code> uses a quick approximation for the <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span>, needed when many students share the same score:</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>wr <span class="ot">&lt;-</span> <span class="fu">wilcox.test</span>(counselor_visits <span class="sc">~</span> condition, <span class="at">data =</span> survey, <span class="at">exact =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>wr</span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>wr <span class="ot">&lt;-</span> <span class="fu">wilcox.test</span>(counselor_visits <span class="sc">~</span> condition, <span class="at">data =</span> survey, <span class="at">exact =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>wr</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Wilcoxon rank sum test with continuity correction
 
@@ -194,7 +198,7 @@ alternative hypothesis: true location shift is not equal to 0</code></pre>
 </div>
 <div class="qstep">
 <p><strong>Calculating an effect size:</strong> turn the p-value into a <span class="gl" tabindex="0" role="button" data-t="z-score" data-d="How many standard deviations a value is above (+) or below (−) the mean.">z-score</span>, then <em>r</em> = z ÷ √N (N = total number of students). <code>qnorm()</code> finds the z-score that matches a <span class="gl" tabindex="0" role="button" data-t="Probability" data-d="How likely something is, from 0 (never) to 1 (always).">probability</span>; dividing the p-value by 2 handles the two tails:</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">qnorm</span>(wr<span class="sc">$</span>p.value <span class="sc">/</span> <span class="dv">2</span>); <span class="fu">abs</span>(z) <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">nrow</span>(survey))</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">qnorm</span>(wr<span class="sc">$</span>p.value <span class="sc">/</span> <span class="dv">2</span>); <span class="fu">abs</span>(z) <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="fu">nrow</span>(survey))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.02170048</code></pre>
 <p><em>r</em> = 0.02, essentially zero.</p>
 <p><strong>Writing the results:</strong></p>
@@ -222,8 +226,8 @@ The median, since the test is based on ranks rather than means.
 </div>
 <div class="qstep">
 <p><strong>Running the analysis</strong>: knowledge before and after, for the same students. <code>paired = TRUE</code> tells R the two columns belong to the same students:</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>ws <span class="ot">&lt;-</span> <span class="fu">wilcox.test</span>(kb<span class="sc">$</span>mhl_post, kb<span class="sc">$</span>mhl_pre, <span class="at">paired =</span> <span class="cn">TRUE</span>, <span class="at">exact =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>ws</span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>ws <span class="ot">&lt;-</span> <span class="fu">wilcox.test</span>(kb<span class="sc">$</span>mhl_post, kb<span class="sc">$</span>mhl_pre, <span class="at">paired =</span> <span class="cn">TRUE</span>, <span class="at">exact =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>ws</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Wilcoxon signed rank test with continuity
     correction
@@ -232,13 +236,13 @@ data:  kb$mhl_post and kb$mhl_pre
 V = 93708, p-value &lt; 2.2e-16
 alternative hypothesis: true location shift is not equal to 0</code></pre>
 <div class="readout"><p class="ro-h">How to read this output</p><ul><li>The first line names the test. <strong>Wilcoxon test</strong>: a rank-based alternative to the t-test. It puts all scores in order from lowest to highest and checks whether one group tends to rank higher.</li><li><code>data:</code> the two <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variables</span>: <code>kb$mhl_post</code> and <code>kb$mhl_pre</code>.</li><li><code>V = 93708</code>: the <strong>rank-sum value</strong>: rank every score from lowest to highest, then add up the ranks in one group. The raw number is hard to interpret on its own; the p-value carries the meaning.</li><li><code>p-value</code> = &lt;2.2e-16 (p &lt; .001): the <strong>p-value</strong>: if there were truly nothing going on in the whole population, how often would luck alone give a result at least this big? Here, fewer than 1 in 1,000 times. Below .05, so luck is a poor explanation: we treat the result as <strong>real</strong>.</li><li><code>alternative hypothesis:</code> true location shift is not equal to 0. This is the possibility the test is looking for evidence of. The opposite (“equal to 0”, nothing going on) is the <strong>null hypothesis</strong>. A two-sided test counts a difference in either direction.</li></ul><p class="ro-so"><strong>In short:</strong> Because p is below .05, the result is unlikely to be just luck.</p></div>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">median</span>(kb<span class="sc">$</span>mhl_post <span class="sc">-</span> kb<span class="sc">$</span>mhl_pre)</span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">median</span>(kb<span class="sc">$</span>mhl_post <span class="sc">-</span> kb<span class="sc">$</span>mhl_pre)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 1</code></pre>
 <p>V = 93,708, p-value &lt; .001. Knowledge clearly rose; the typical student gained 1 question.</p>
 </div>
 <div class="qstep">
 <p><strong>Calculating an effect size:</strong> <em>r</em> = z ÷ √N, where N is the number of <strong>observations</strong> (2 per student):</p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>z2 <span class="ot">&lt;-</span> <span class="fu">qnorm</span>(ws<span class="sc">$</span>p.value <span class="sc">/</span> <span class="dv">2</span>); <span class="fu">abs</span>(z2) <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="dv">2</span> <span class="sc">*</span> <span class="fu">nrow</span>(kb))</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>z2 <span class="ot">&lt;-</span> <span class="fu">qnorm</span>(ws<span class="sc">$</span>p.value <span class="sc">/</span> <span class="dv">2</span>); <span class="fu">abs</span>(z2) <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="dv">2</span> <span class="sc">*</span> <span class="fu">nrow</span>(kb))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.3758935</code></pre>
 <p><em>r</em> = 0.38, a medium effect.</p>
 <p><strong>Writing the results:</strong></p>
@@ -265,8 +269,8 @@ It drops their zero differences before ranking.
 </div>
 <div class="qstep">
 <p><strong>Running the analysis:</strong></p>
-<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>kw <span class="ot">&lt;-</span> <span class="fu">kruskal.test</span>(help_intent <span class="sc">~</span> grp, <span class="at">data =</span> survey)</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>kw</span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>kw <span class="ot">&lt;-</span> <span class="fu">kruskal.test</span>(help_intent <span class="sc">~</span> grp, <span class="at">data =</span> survey)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>kw</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Kruskal-Wallis rank sum test
 
@@ -274,16 +278,24 @@ data:  help_intent by grp
 Kruskal-Wallis chi-squared = 29.824, df = 3,
 p-value = 1.503e-06</code></pre>
 <div class="readout"><p class="ro-h">How to read this output</p><ul><li>The first line names the test. <strong>Kruskal-Wallis test</strong>: the rank-based version of a one-way ANOVA; compares three or more groups without assuming normal data.</li><li><code>data:</code> help_intent by grp: the outcome is <code>help_intent</code> (willingness to seek help if struggling), compared across the groups of <code>grp</code> (the four groups (program × first-generation status)).</li><li><code>Kruskal-Wallis chi-squared = 29.824</code>: the <strong>Kruskal-Wallis test value</strong>: how far apart the groups’ average ranks are. 0 = all groups rank the same; bigger = bigger gaps.</li><li><code>df = 3</code>: the <strong>degrees of freedom</strong>, set by the number of groups or table cells, not by the number of students. It tells R which chi-square curve to compare the test value with.</li><li><code>p-value</code> = 1.503e-06 (p &lt; .001): the <strong>p-value</strong>: if there were truly nothing going on in the whole population, how often would luck alone give a result at least this big? Here, fewer than 1 in 1,000 times. Below .05, so luck is a poor explanation: we treat the result as <strong>real</strong>.</li></ul><p class="ro-so"><strong>In short:</strong> Because p is below .05, the result is unlikely to be just luck.</p></div>
-<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tapply</span>(<span class="fu">rank</span>(survey<span class="sc">$</span>help_intent[<span class="sc">!</span><span class="fu">is.na</span>(survey<span class="sc">$</span>help_intent)]), survey<span class="sc">$</span>grp[<span class="sc">!</span><span class="fu">is.na</span>(survey<span class="sc">$</span>help_intent)], mean)   <span class="co"># mean ranks</span></span></code></pre></div>
-<pre class="output" aria-label="R output"><code>control, continuing-gen      control, first-gen 
-               218.6288                250.8393 
-  CRMHL, continuing-gen        CRMHL, first-gen 
-               294.2000                307.0411 </code></pre>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(help_intent)) <span class="sc">|&gt;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">rank =</span> <span class="fu">rank</span>(help_intent)) <span class="sc">|&gt;</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(grp) <span class="sc">|&gt;</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">mean_rank =</span> <span class="fu">mean</span>(rank))          <span class="co"># mean ranks</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 4 × 2
+  grp                     mean_rank
+  &lt;fct&gt;                       &lt;dbl&gt;
+1 control, continuing-gen      219.
+2 control, first-gen           251.
+3 CRMHL, continuing-gen        294.
+4 CRMHL, first-gen             307.</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li><code># A tibble: 4 × 2</code>: a table with 4 rows and 2 columns (a <strong>tibble</strong> is the tidyverse’s kind of data frame).</li><li>The row under the column names shows each column’s type: <code>&lt;chr&gt;</code> = text, <code>&lt;dbl&gt;</code> = numbers with decimals, <code>&lt;int&gt;</code> = whole numbers, <code>&lt;fct&gt;</code> = categories, <code>&lt;lgl&gt;</code> = TRUE/FALSE.</li></ul></div>
 <p>In the code, <code>kruskal.test(help_intent ~ grp, ...)</code> runs the test across the four groups. The long second line ranks everyone’s willingness (<code>rank()</code>), leaving out missing answers, then averages the ranks within each group. H(3) = 29.82, p-value &lt; .001: the groups differ. The two CRMHL groups have the higher mean ranks.</p>
 </div>
 <div class="qstep">
 <p><strong>Post hoc tests</strong> (which pairs differ? Chapter 15): pairwise rank-sum tests with <span class="gl" tabindex="0" role="button" data-t="Holm correction" data-d="A step-by-step version of Bonferroni that keeps false alarms down but misses fewer real effects.">Holm</span>’s correction for running many tests:</p>
-<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pairwise.wilcox.test</span>(survey<span class="sc">$</span>help_intent, survey<span class="sc">$</span>grp, <span class="at">p.adjust.method =</span> <span class="st">&quot;holm&quot;</span>, <span class="at">exact =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pairwise.wilcox.test</span>(survey<span class="sc">$</span>help_intent, survey<span class="sc">$</span>grp, <span class="at">p.adjust.method =</span> <span class="st">&quot;holm&quot;</span>, <span class="at">exact =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Pairwise comparisons using Wilcoxon rank sum test with continuity correction 
 
@@ -309,14 +321,14 @@ P value adjustment method: holm </code></pre>
 <div class="qstep">
 <p><strong>Testing for trends: the Jonckheere–Terpstra test.</strong> When groups have a natural <strong>order</strong> (grade 6 → 7 → 8), this test asks whether scores tend to rise (or fall) <strong>across</strong> the order, which is more powerful than <span class="gl" tabindex="0" role="button" data-t="Kruskal–Wallis test" data-d="A rank-based replacement for one-way ANOVA.">Kruskal–Wallis</span> for that question. It counts, for every pair of groups, how often a student in the later group scores higher. Here we get its p-value by shuffling the grade labels (a <strong>permutation test</strong>, Chapter 27): if grade made no difference, shuffling the labels wouldn’t change anything, so we see how often shuffled data give a count as extreme as ours.</p>
 <p><strong>Reading the code (you don’t need to follow every line):</strong> <code>jt()</code> is a small home-made function that does the counting. <code>obs</code> is the count for the real data; <code>perm</code> repeats the count for 1,000 shuffles (<code>sample(dd$grade)</code> mixes up the grades); the last line is the share of shuffles at least as extreme as the real count: the p-value.</p>
-<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>jt <span class="ot">&lt;-</span> <span class="cf">function</span>(y, g) { lv <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">unique</span>(g)); s <span class="ot">&lt;-</span> <span class="dv">0</span></span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>(<span class="fu">length</span>(lv) <span class="sc">-</span> <span class="dv">1</span>)) <span class="cf">for</span> (j <span class="cf">in</span> (i <span class="sc">+</span> <span class="dv">1</span>)<span class="sc">:</span><span class="fu">length</span>(lv)) {</span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    a <span class="ot">&lt;-</span> y[g <span class="sc">==</span> lv[i]]; b <span class="ot">&lt;-</span> y[g <span class="sc">==</span> lv[j]]; s <span class="ot">&lt;-</span> s <span class="sc">+</span> <span class="fu">sum</span>(<span class="fu">outer</span>(a, b, <span class="st">&quot;&lt;&quot;</span>)) <span class="sc">+</span> <span class="fl">0.5</span> <span class="sc">*</span> <span class="fu">sum</span>(<span class="fu">outer</span>(a, b, <span class="st">&quot;==&quot;</span>)) }</span>
-<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  s }</span>
-<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>dd <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;grade&quot;</span>)])</span>
-<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>obs <span class="ot">&lt;-</span> <span class="fu">jt</span>(dd<span class="sc">$</span>stigma_post, dd<span class="sc">$</span>grade)</span>
-<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>); perm <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">1000</span>, <span class="fu">jt</span>(dd<span class="sc">$</span>stigma_post, <span class="fu">sample</span>(dd<span class="sc">$</span>grade)))</span>
-<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(<span class="fu">abs</span>(perm <span class="sc">-</span> <span class="fu">mean</span>(perm)) <span class="sc">&gt;=</span> <span class="fu">abs</span>(obs <span class="sc">-</span> <span class="fu">mean</span>(perm)))   <span class="co"># two-sided p-value</span></span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>jt <span class="ot">&lt;-</span> <span class="cf">function</span>(y, g) { lv <span class="ot">&lt;-</span> <span class="fu">sort</span>(<span class="fu">unique</span>(g)); s <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span>(<span class="fu">length</span>(lv) <span class="sc">-</span> <span class="dv">1</span>)) <span class="cf">for</span> (j <span class="cf">in</span> (i <span class="sc">+</span> <span class="dv">1</span>)<span class="sc">:</span><span class="fu">length</span>(lv)) {</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    a <span class="ot">&lt;-</span> y[g <span class="sc">==</span> lv[i]]; b <span class="ot">&lt;-</span> y[g <span class="sc">==</span> lv[j]]; s <span class="ot">&lt;-</span> s <span class="sc">+</span> <span class="fu">sum</span>(<span class="fu">outer</span>(a, b, <span class="st">&quot;&lt;&quot;</span>)) <span class="sc">+</span> <span class="fl">0.5</span> <span class="sc">*</span> <span class="fu">sum</span>(<span class="fu">outer</span>(a, b, <span class="st">&quot;==&quot;</span>)) }</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  s }</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>dd <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span> <span class="fu">select</span>(stigma_post, grade) <span class="sc">|&gt;</span> <span class="fu">drop_na</span>()</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>obs <span class="ot">&lt;-</span> <span class="fu">jt</span>(dd<span class="sc">$</span>stigma_post, dd<span class="sc">$</span>grade)</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>); perm <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">1000</span>, <span class="fu">jt</span>(dd<span class="sc">$</span>stigma_post, <span class="fu">sample</span>(dd<span class="sc">$</span>grade)))</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(<span class="fu">abs</span>(perm <span class="sc">-</span> <span class="fu">mean</span>(perm)) <span class="sc">&gt;=</span> <span class="fu">abs</span>(obs <span class="sc">-</span> <span class="fu">mean</span>(perm)))   <span class="co"># two-sided p-value</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0.349</code></pre>
 <p>P-value = 0.35: no trend in stigma across grades.</p>
 </div>
@@ -350,8 +362,8 @@ The Jonckheere–Terpstra test, which tests for an ordered trend.
 </div>
 <div class="qstep">
 <p><strong>Inputting data:</strong> <code>friedman.test()</code> takes a <strong>wide</strong> <span class="gl" tabindex="0" role="button" data-t="Matrix" data-d="A grid of numbers handled as one object, like a small spreadsheet.">matrix</span>: one row per person, one column per time.</p>
-<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>fr <span class="ot">&lt;-</span> <span class="fu">friedman.test</span>(m19)</span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>fr</span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>fr <span class="ot">&lt;-</span> <span class="fu">friedman.test</span>(m19)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>fr</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Friedman rank sum test
 
@@ -359,14 +371,14 @@ data:  m19
 Friedman chi-squared = 68.714, df = 2, p-value =
 1.199e-15</code></pre>
 <div class="readout"><p class="ro-h">How to read this output</p><ul><li>The first line names the test. <strong>Friedman test</strong>: the rank-based version of a repeated-measures ANOVA.</li><li><code>data:</code> m19: the data this test used.</li><li><code>Friedman chi-squared = 68.714</code>: the <strong>chi-square value</strong> (χ²): adds up how far each observed count is from the count expected if there were no relationship. 0 = a perfect match; bigger = a bigger mismatch.</li><li><code>df = 2</code>: the <strong>degrees of freedom</strong>, set by the number of groups or table cells, not by the number of students. It tells R which chi-square curve to compare the test value with.</li><li><code>p-value</code> = 1.199e-15 (p &lt; .001): the <strong>p-value</strong>: if there were truly nothing going on in the whole population, how often would luck alone give a result at least this big? Here, fewer than 1 in 1,000 times. Below .05, so luck is a poor explanation: we treat the result as <strong>real</strong>.</li></ul><p class="ro-so"><strong>In short:</strong> Because p is below .05, the result is unlikely to be just luck.</p></div>
-<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colMeans</span>(<span class="fu">t</span>(<span class="fu">apply</span>(m19, <span class="dv">1</span>, rank)))   <span class="co"># average within-student rank at each time</span></span></code></pre></div>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colMeans</span>(<span class="fu">t</span>(<span class="fu">apply</span>(m19, <span class="dv">1</span>, rank)))   <span class="co"># average within-student rank at each time</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>     stigma_pre     stigma_post stigma_followup 
        2.379699        1.736842        1.883459 </code></pre>
 <p>In the code, <code>friedman.test(m19)</code> runs the test on the matrix (one row per CRMHL student, columns = before, after, later). The second line ranks each student’s three scores (<code>apply(m19, 1, rank)</code> works row by row), then averages the ranks for each time. Χ²<sub>F</sub>(2) = 68.71, p-value &lt; .001: CRMHL students’ stigma changed over time. “Before” has the highest average rank.</p>
 </div>
 <div class="qstep">
 <p><strong>Post hoc tests:</strong> paired signed-rank tests between each pair of times, with a correction:</p>
-<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pairwise.wilcox.test</span>(<span class="fu">c</span>(m19), <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;Before&quot;</span>, <span class="st">&quot;After&quot;</span>, <span class="st">&quot;Later&quot;</span>), <span class="at">each =</span> <span class="fu">nrow</span>(m19)), <span class="at">paired =</span> <span class="cn">TRUE</span>, <span class="at">p.adjust.method =</span> <span class="st">&quot;holm&quot;</span>, <span class="at">exact =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pairwise.wilcox.test</span>(<span class="fu">c</span>(m19), <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;Before&quot;</span>, <span class="st">&quot;After&quot;</span>, <span class="st">&quot;Later&quot;</span>), <span class="at">each =</span> <span class="fu">nrow</span>(m19)), <span class="at">paired =</span> <span class="cn">TRUE</span>, <span class="at">p.adjust.method =</span> <span class="st">&quot;holm&quot;</span>, <span class="at">exact =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Pairwise comparisons using Wilcoxon signed rank test with continuity correction 
 
@@ -466,10 +478,10 @@ Within each person, across the conditions or times.
 <p><strong>Step 2:</strong> add up each group’s ranks: CRMHL R<sub>1</sub> = 23, control R<sub>2</sub> = 32. (They must total n(n + 1)/2 = 10 × 11 ÷ 2 = 55.)</p>
 <p><strong>Step 3:</strong> U = R<sub>1</sub> − n<sub>1</sub>(n<sub>1</sub> + 1)/2 = 23 − 5 × 6 ÷ 2 = <strong>8</strong>.</p>
 <p>If the groups were mixed evenly, U would be near n<sub>1</sub> × n<sub>2</sub> ÷ 2 = 12.5. R calls U “W”:</p>
-<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">5</span>)</span>
-<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">na.omit</span>(survey<span class="sc">$</span>sleep_hrs[survey<span class="sc">$</span>condition <span class="sc">==</span> <span class="st">&quot;CRMHL&quot;</span>]), <span class="dv">5</span>)</span>
-<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">na.omit</span>(survey<span class="sc">$</span>sleep_hrs[survey<span class="sc">$</span>condition <span class="sc">==</span> <span class="st">&quot;control&quot;</span>]), <span class="dv">5</span>)</span>
-<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a><span class="fu">wilcox.test</span>(a, b)</span></code></pre></div>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">5</span>)</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span> <span class="fu">filter</span>(condition <span class="sc">==</span> <span class="st">&quot;CRMHL&quot;</span>) <span class="sc">|&gt;</span> <span class="fu">slice_sample</span>(<span class="at">n =</span> <span class="dv">5</span>) <span class="sc">|&gt;</span> <span class="fu">pull</span>(sleep_hrs)</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span> <span class="fu">filter</span>(condition <span class="sc">==</span> <span class="st">&quot;control&quot;</span>) <span class="sc">|&gt;</span> <span class="fu">slice_sample</span>(<span class="at">n =</span> <span class="dv">5</span>) <span class="sc">|&gt;</span> <span class="fu">pull</span>(sleep_hrs)</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="fu">wilcox.test</span>(a, b)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Wilcoxon rank sum exact test
 
@@ -487,8 +499,8 @@ alternative hypothesis: true location shift is not equal to 0</code></pre>
 <li>Add the ranks of the positive changes (T+ = <strong>15</strong>) and the negative ones (T− = <strong>0</strong>).</li>
 </ol>
 <p>If knowledge didn’t change, T+ and T− would be about equal. Here nearly all the rank total is positive: knowledge went up. R reports V = T+:</p>
-<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>k8 <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(survey[survey<span class="sc">$</span>condition <span class="sc">==</span> <span class="st">&quot;CRMHL&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;mhl_pre&quot;</span>, <span class="st">&quot;mhl_post&quot;</span>)])[<span class="dv">1</span><span class="sc">:</span><span class="dv">8</span>, ]</span>
-<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="fu">wilcox.test</span>(k8<span class="sc">$</span>mhl_post, k8<span class="sc">$</span>mhl_pre, <span class="at">paired =</span> <span class="cn">TRUE</span>, <span class="at">exact =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>k8 <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span> <span class="fu">filter</span>(condition <span class="sc">==</span> <span class="st">&quot;CRMHL&quot;</span>) <span class="sc">|&gt;</span> <span class="fu">select</span>(mhl_pre, mhl_post) <span class="sc">|&gt;</span> <span class="fu">drop_na</span>() <span class="sc">|&gt;</span> <span class="fu">slice</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">8</span>)</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="fu">wilcox.test</span>(k8<span class="sc">$</span>mhl_post, k8<span class="sc">$</span>mhl_pre, <span class="at">paired =</span> <span class="cn">TRUE</span>, <span class="at">exact =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Wilcoxon signed rank test with continuity
     correction
@@ -605,29 +617,27 @@ Answer
 </section>
 <section id="step-2-look-at-the-data-before-testing" class="qstep">
 <h3 id="step-2-look-at-the-data-before-testing"><span class="secno">21.9.3</span> Step 2 · Look at the data before testing<a class="hlink" href="#step-2-look-at-the-data-before-testing" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>counselor_visits)</span></code></pre></div>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>counselor_visits)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
   0   1   2   3   4   5   6   7   8   9  10  11  12  13 
 326 105  58  35  30  10   9   7   5   2   5   1   2   2 
  15  17  20 
   1   1   1 </code></pre>
-<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>psych<span class="sc">::</span><span class="fu">skew</span>(survey<span class="sc">$</span>counselor_visits)</span></code></pre></div>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>psych<span class="sc">::</span><span class="fu">skew</span>(survey<span class="sc">$</span>counselor_visits)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 3.130206</code></pre>
-<div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(survey<span class="sc">$</span>counselor_visits, <span class="at">breaks =</span> <span class="dv">20</span>, <span class="at">main =</span> <span class="st">&quot;&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;Counselor visits&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(survey, <span class="fu">aes</span>(counselor_visits)) <span class="sc">+</span> <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="dv">1</span>) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Counselor visits&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Students&quot;</span>)</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch19-p19_a-1.png" /></p>
 <p><strong>What we see:</strong> 326 of 600 students made no visits, and a few made 10 or more. The skew is 3.13, which is <strong>strongly right-skewed</strong>. A t-test compares means, and a few heavy users would drag the means around, so a rank-based test is the better choice. This is the normality check pointing us to a different test.</p>
 <p><em>Check: matched the test to the design?</em> Two <strong>separate</strong> groups, so Mann–Whitney (not the paired signed-rank test). <strong>Passes.</strong></p>
 <p><em>Check: similar shapes in the two groups?</em></p>
-<div class="sourceCode" id="cb38"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
-<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(survey<span class="sc">$</span>counselor_visits[survey<span class="sc">$</span>condition <span class="sc">==</span> <span class="st">&quot;control&quot;</span>], <span class="at">breaks =</span> <span class="dv">20</span>, <span class="at">main =</span> <span class="st">&quot;Control&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;Visits&quot;</span>)</span>
-<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(survey<span class="sc">$</span>counselor_visits[survey<span class="sc">$</span>condition <span class="sc">==</span> <span class="st">&quot;CRMHL&quot;</span>], <span class="at">breaks =</span> <span class="dv">20</span>, <span class="at">main =</span> <span class="st">&quot;CRMHL&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;Visits&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(survey, <span class="fu">aes</span>(counselor_visits)) <span class="sc">+</span> <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>condition) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Visits&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Students&quot;</span>)</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch19-p19_b-1.png" /></p>
-<div class="sourceCode" id="cb39"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span></code></pre></div>
 <p><strong>Result:</strong> both groups have the same lopsided shape. <strong>Passes</strong>, so a significant result would mean one group’s typical value is higher.</p>
 </section>
 <section id="step-3-run-the-test-and-read-the-results" class="qstep">
 <h3 id="step-3-run-the-test-and-read-the-results"><span class="secno">21.9.4</span> Step 3 · Run the test and read the results<a class="hlink" href="#step-3-run-the-test-and-read-the-results" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb40"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">wilcox.test</span>(counselor_visits <span class="sc">~</span> condition, <span class="at">data =</span> survey, <span class="at">exact =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">wilcox.test</span>(counselor_visits <span class="sc">~</span> condition, <span class="at">data =</span> survey, <span class="at">exact =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>
     Wilcoxon rank sum test with continuity correction
 
@@ -635,14 +645,18 @@ data:  counselor_visits by condition
 W = 43970, p-value = 0.595
 alternative hypothesis: true location shift is not equal to 0</code></pre>
 <div class="readout"><p class="ro-h">How to read this output</p><ul><li>The first line names the test. <strong>Wilcoxon test</strong>: a rank-based alternative to the t-test. It puts all scores in order from lowest to highest and checks whether one group tends to rank higher.</li><li><code>data:</code> counselor_visits by condition: the outcome is <code>counselor_visits</code> (visits to the school counselor this year), compared across the groups of <code>condition</code> (which program the student's school got).</li><li><code>W = 43970</code>: the <strong>rank-sum value</strong>: rank every score from lowest to highest, then add up the ranks in one group. The raw number is hard to interpret on its own; the p-value carries the meaning.</li><li><code>p-value</code> = 0.595 (p = .595): the <strong>p-value</strong>: if there were truly nothing going on in the whole population, how often would luck alone give a result at least this big? Here, about 60 in 100 times. Above .05, so luck could easily explain it: <strong>no clear evidence</strong> of anything beyond no difference.</li><li><code>alternative hypothesis:</code> true location shift is not equal to 0. This is the possibility the test is looking for evidence of. The opposite (“equal to 0”, nothing going on) is the <strong>null hypothesis</strong>. A two-sided test counts a difference in either direction.</li></ul><p class="ro-so"><strong>In short:</strong> Because p is above .05, the result could easily be just luck.</p></div>
-<div class="sourceCode" id="cb42"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tapply</span>(survey<span class="sc">$</span>counselor_visits, survey<span class="sc">$</span>condition, median)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>control   CRMHL 
-      0       0 </code></pre>
+<div class="sourceCode" id="cb39"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">group_by</span>(condition) <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">median_visits =</span> <span class="fu">median</span>(counselor_visits))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 2 × 2
+  condition median_visits
+  &lt;fct&gt;             &lt;dbl&gt;
+1 control               0
+2 CRMHL                 0</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li><code># A tibble: 2 × 2</code>: a table with 2 rows and 2 columns (a <strong>tibble</strong> is the tidyverse’s kind of data frame).</li><li>The row under the column names shows each column’s type: <code>&lt;chr&gt;</code> = text, <code>&lt;dbl&gt;</code> = numbers with decimals, <code>&lt;int&gt;</code> = whole numbers, <code>&lt;fct&gt;</code> = categories, <code>&lt;lgl&gt;</code> = TRUE/FALSE.</li></ul></div>
 <p><strong>What it says:</strong> W = 43,970, p = .60. That’s well above .05, so we <strong>don’t reject H₀</strong>. The medians are 0 in both groups (half of each group never visited).</p>
 </section>
 <section id="step-4-how-big-and-what-next" class="qstep">
 <h3 id="step-4-how-big-and-what-next"><span class="secno">21.9.5</span> Step 4 · How big, and what next?<a class="hlink" href="#step-4-how-big-and-what-next" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb44"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>effectsize<span class="sc">::</span><span class="fu">rank_biserial</span>(counselor_visits <span class="sc">~</span> condition, <span class="at">data =</span> survey)</span></code></pre></div>
+<div class="sourceCode" id="cb41"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>effectsize<span class="sc">::</span><span class="fu">rank_biserial</span>(counselor_visits <span class="sc">~</span> condition, <span class="at">data =</span> survey)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>r (rank biserial) |        95% CI
 ---------------------------------
 -0.02             | [-0.11, 0.07]</code></pre>

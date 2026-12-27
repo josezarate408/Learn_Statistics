@@ -11,6 +11,8 @@ In every ANOVA so far, each student was in only **one** group. In a **repeated-m
 
 A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
+**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as "and then").
+
 **This chapter's question:** In CRMHL schools, did students' stigma change from before the program, to right after it, to six months later?
 
 **The variables we'll use:**
@@ -43,10 +45,10 @@ A school district wanted to know whether a **culturally relevant mental health l
 
 1. **Name your variables:** `stigma` (numeric outcome, in long format); `time` (within-subjects factor: before, after, 6 months); `id` (student ID). *(Page 1)*
 2. **Look at the data before fitting anything:** data in long format, with every student measured at every time; roughly normal at each time point, or many students; no extreme outliers. *(Page 4)*
-3. **Fit the model** in R. You need it first, because the next checks are run on the fitted model. *(Page 4)*
+3. **Fit the model** in R. You need it first, because the next checks are run on the fitted model. *(Pages 3, 4)*
 4. **Check the fitted model:** sphericity: the differences between every pair of times have similar spread. *(Page 3)*
-5. **Read the results:** only once the checks pass (or you've switched to the fix they point to). *(Page 4)*
-6. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Page 4)*
+5. **Read the results:** only once the checks pass (or you've switched to the fix they point to). *(Pages 3, 4)*
+6. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Pages 3, 6)*
 7. **Write it up.** *(Page 6)*
 
 Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page answers this chapter's question with our real data, following these steps one by one, with the R code and output for each.
@@ -73,36 +75,39 @@ Five CRMHL students rated their stigma (1 to 5) three times: at the **start** of
 
 ```{.r}
 fu <- read.csv("school_followup.csv")                          # the follow-up scores
-w  <- merge(survey, fu, by = "student_id")                       # add them to the survey
-w  <- w[complete.cases(w[, c("stigma_pre", "stigma_post", "stigma_followup")]), ]   # students with all 3 scores
-cr <- w[w$condition == "CRMHL", ]
+w  <- survey |>
+  inner_join(fu, by = "student_id") |>                          # add them to the survey
+  drop_na(stigma_pre, stigma_post, stigma_followup)              # students with all 3 scores
+cr <- w |> filter(condition == "CRMHL")
 set.seed(27)
-r5 <- cr[sample(nrow(cr), 5), c("student_id", "stigma_pre", "stigma_post", "stigma_followup")]
+r5 <- cr |>
+  slice_sample(n = 5) |>                                         # 5 random CRMHL students
+  select(student_id, stigma_pre, stigma_post, stigma_followup)
 r5
 ```
 
 
 
 ```{.output}
-    student_id stigma_pre stigma_post stigma_followup
-434      ID434       2.50        1.75            1.00
-266      ID266       3.00        2.00            1.75
-562      ID562       3.25        2.75            3.00
-449      ID449       3.25        2.25            2.25
-345      ID345       4.00        3.50            3.50
+  student_id stigma_pre stigma_post stigma_followup
+1      ID434       2.50        1.75            1.00
+2      ID266       3.00        2.00            1.75
+3      ID562       3.25        2.75            3.00
+4      ID449       3.25        2.25            2.25
+5      ID345       4.00        3.50            3.50
 ```
 
 
 
 ```{.r}
-colMeans(r5[, -1])       # the mean at each time
+r5 |> summarise(across(-student_id, mean))                       # the mean at each time
 ```
 
 
 
 ```{.output}
-     stigma_pre     stigma_post stigma_followup 
-           3.20            2.45            2.30 
+  stigma_pre stigma_post stigma_followup
+1        3.2        2.45             2.3
 ```
 
 
@@ -117,9 +122,11 @@ The means drop from 3.20 to 2.45 to 2.30.
 
 
 ```{.r}
-long5 <- data.frame(id = factor(rep(r5$student_id, 3)),
-                    time = factor(rep(c("start", "end", "follow-up"), each = 5), levels = c("start", "end", "follow-up")),
-                    stigma = c(r5$stigma_pre, r5$stigma_post, r5$stigma_followup))     # one row per score
+long5 <- r5 |>
+  select(student_id, stigma_pre, stigma_post, stigma_followup) |>
+  pivot_longer(c(stigma_pre, stigma_post, stigma_followup), names_to = "time", values_to = "stigma") |>   # one row per score
+  mutate(id = factor(student_id),
+         time = factor(time, levels = c("stigma_pre", "stigma_post", "stigma_followup"), labels = c("start", "end", "follow-up")))
 summary(aov(stigma ~ time, data = long5))
 ```
 
@@ -291,9 +298,11 @@ Let's test all 266 CRMHL students with all three scores:
 
 
 ```{.r}
-longC <- data.frame(id = factor(rep(cr$student_id, 3)),
-                    time = factor(rep(c("start", "end", "follow-up"), each = nrow(cr)), levels = c("start", "end", "follow-up")),
-                    stigma = c(cr$stigma_pre, cr$stigma_post, cr$stigma_followup))
+longC <- cr |>
+  select(student_id, stigma_pre, stigma_post, stigma_followup) |>
+  pivot_longer(c(stigma_pre, stigma_post, stigma_followup), names_to = "time", values_to = "stigma") |>   # one row per score
+  mutate(id = factor(student_id),
+         time = factor(time, levels = c("stigma_pre", "stigma_post", "stigma_followup"), labels = c("start", "end", "follow-up")))
 fitC <- afex::aov_ez(id = "id", dv = "stigma", data = longC, within = "time", anova_table = list(es = "ges"))
 summary(fitC)$sphericity.tests        # Mauchly's test
 ```
@@ -376,40 +385,43 @@ Six control and six CRMHL students, each measured at the start, end and follow-u
 
 ```{.r}
 set.seed(332)
-mx <- rbind(w[w$condition == "control", ][sample(sum(w$condition == "control"), 6), ],
-            cr[sample(nrow(cr), 6), ])[, c("student_id", "condition", "stigma_pre", "stigma_post", "stigma_followup")]
+mx <- bind_rows(
+  w |> filter(condition == "control") |> slice_sample(n = 6),   # 6 random control students
+  cr |> slice_sample(n = 6)                                     # 6 random CRMHL students
+) |>
+  select(student_id, condition, stigma_pre, stigma_post, stigma_followup)
 mx
 ```
 
 
 
 ```{.output}
-    student_id condition stigma_pre stigma_post
-168      ID168   control       2.75        2.50
-151      ID151   control       4.25        3.50
-52       ID052   control       4.00        3.75
-91       ID091   control       3.25        2.75
-536      ID536   control       4.00        3.75
-476      ID476   control       2.75        3.25
-277      ID277     CRMHL       3.50        2.50
-67       ID067     CRMHL       2.75        2.00
-320      ID320     CRMHL       3.50        2.25
-356      ID356     CRMHL       3.00        2.00
-286      ID286     CRMHL       2.00        1.75
-287      ID287     CRMHL       3.00        2.25
-    stigma_followup
-168            2.50
-151            3.25
-52             4.00
-91             2.75
-536            3.50
-476            3.25
-277            2.25
-67             1.75
-320            2.50
-356            2.00
-286            2.25
-287            2.25
+   student_id condition stigma_pre stigma_post
+1       ID168   control       2.75        2.50
+2       ID151   control       4.25        3.50
+3       ID052   control       4.00        3.75
+4       ID091   control       3.25        2.75
+5       ID536   control       4.00        3.75
+6       ID476   control       2.75        3.25
+7       ID277     CRMHL       3.50        2.50
+8       ID067     CRMHL       2.75        2.00
+9       ID320     CRMHL       3.50        2.25
+10      ID356     CRMHL       3.00        2.00
+11      ID286     CRMHL       2.00        1.75
+12      ID287     CRMHL       3.00        2.25
+   stigma_followup
+1             2.50
+2             3.25
+3             4.00
+4             2.75
+5             3.50
+6             3.25
+7             2.25
+8             1.75
+9             2.50
+10            2.00
+11            2.25
+12            2.25
 ```
 
 
@@ -457,9 +469,11 @@ In afex, add `between =`:
 
 
 ```{.r}
-longM <- data.frame(id = factor(rep(mx$student_id, 3)), condition = rep(mx$condition, 3),
-                    time = factor(rep(c("start", "end", "follow-up"), each = 12), levels = c("start", "end", "follow-up")),
-                    stigma = c(mx$stigma_pre, mx$stigma_post, mx$stigma_followup))
+longM <- mx |>
+  select(student_id, condition, stigma_pre, stigma_post, stigma_followup) |>
+  pivot_longer(c(stigma_pre, stigma_post, stigma_followup), names_to = "time", values_to = "stigma") |>   # one row per score
+  mutate(id = factor(student_id),
+         time = factor(time, levels = c("stigma_pre", "stigma_post", "stigma_followup"), labels = c("start", "end", "follow-up")))
 fitM <- afex::aov_ez(id = "id", dv = "stigma", data = longM, between = "condition", within = "time",
                      anova_table = list(es = "ges", correction = "none"))
 fitM
@@ -491,9 +505,11 @@ The F values match the hand calculations. All three effects are significant: CRM
 
 
 ```{.r}
-longW <- data.frame(id = factor(rep(w$student_id, 3)), condition = rep(w$condition, 3),
-                    time = factor(rep(c("start", "end", "follow-up"), each = nrow(w)), levels = c("start", "end", "follow-up")),
-                    stigma = c(w$stigma_pre, w$stigma_post, w$stigma_followup))
+longW <- w |>
+  select(student_id, condition, stigma_pre, stigma_post, stigma_followup) |>
+  pivot_longer(c(stigma_pre, stigma_post, stigma_followup), names_to = "time", values_to = "stigma") |>   # one row per score
+  mutate(id = factor(student_id),
+         time = factor(time, levels = c("stigma_pre", "stigma_post", "stigma_followup"), labels = c("start", "end", "follow-up")))
 fitW <- afex::aov_ez(id = "id", dv = "stigma", data = longW, between = "condition", within = "time", anova_table = list(es = "ges"))
 fitW
 ```
@@ -542,7 +558,7 @@ time = follow.up:
 
 
 ```{.r}
-mm <- aggregate(stigma ~ condition + time, data = longW, mean)
+mm <- longW |> group_by(condition, time) |> summarise(stigma = mean(stigma), .groups = "drop")
 ggplot(mm, aes(time, stigma, colour = condition, group = condition)) + geom_line(linewidth = 1.2) + geom_point(size = 3) +
   scale_colour_manual(values = c(orange, blue)) + labs(x = NULL, y = "Mean stigma (1-5)", colour = NULL)
 ```
@@ -665,11 +681,15 @@ Repeated-measures data must be in **long format**: one row per student per time.
 
 ```{.r}
 fu17 <- read.csv("school_followup.csv")
-w17 <- na.omit(merge(survey[, c("student_id", "condition", "stigma_pre", "stigma_post")], fu17, by = "student_id"))
-w17 <- w17[w17$condition == "CRMHL", ]
-p17 <- data.frame(id = factor(rep(w17$student_id, 3)),
-                  time = factor(rep(c("Before", "After", "Later"), each = nrow(w17)), levels = c("Before", "After", "Later")),
-                  stigma = c(w17$stigma_pre, w17$stigma_post, w17$stigma_followup))
+w17 <- survey |>
+  select(student_id, condition, stigma_pre, stigma_post) |>
+  inner_join(fu17, by = "student_id") |>         # add the follow-up scores
+  drop_na() |>
+  filter(condition == "CRMHL")
+p17 <- w17 |>
+  pivot_longer(c(stigma_pre, stigma_post, stigma_followup), names_to = "time", values_to = "stigma") |>   # one row per student per time
+  mutate(id = factor(student_id),
+         time = factor(time, levels = c("stigma_pre", "stigma_post", "stigma_followup"), labels = c("Before", "After", "Later")))
 nrow(w17)
 ```
 
@@ -682,14 +702,18 @@ nrow(w17)
 
 
 ```{.r}
-round(tapply(p17$stigma, p17$time, mean), 2)
+p17 |> group_by(time) |> summarise(mean = mean(stigma))
 ```
 
 
 
 ```{.output}
-Before  After  Later 
-  2.84   2.45   2.51 
+# A tibble: 3 × 2
+  time    mean
+  <fct>  <dbl>
+1 Before  2.84
+2 After   2.45
+3 Later   2.51
 ```
 
 
@@ -703,7 +727,7 @@ Before  After  Later
 
 
 ```{.r}
-boxplot(stigma ~ time, data = p17, ylab = "Stigma")
+ggplot(p17, aes(time, stigma)) + geom_boxplot() + labs(x = NULL, y = "Stigma")
 ```
 
 

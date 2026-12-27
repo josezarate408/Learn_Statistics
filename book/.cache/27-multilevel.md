@@ -42,6 +42,8 @@ Chapter 27 said to respect the design. Our design has students inside schools, s
 
 A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
+**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as "and then").
+
 **This chapter's question:** Do CRMHL students have lower stigma than control students once we account for students being grouped in 20 schools?
 
 **The variables we'll use:**
@@ -573,18 +575,24 @@ Next: practical issues: assumptions, sample size, and centring predictors so 0 m
 
 
 ```{.r}
-mld <- na.omit(survey[, c("stigma_post", "stigma_pre", "condition", "school_id")])
-mld$pre_gm <- mld$stigma_pre - mean(mld$stigma_pre)                 # grand-mean centred
-mld$pre_school <- ave(mld$stigma_pre, mld$school_id)                # each school's mean
-mld$pre_cwc <- mld$stigma_pre - mld$pre_school                      # group-mean centred
-round(colMeans(mld[, c("pre_gm", "pre_cwc")]), 3)
+mld <- survey |>
+  select(stigma_post, stigma_pre, condition, school_id) |>
+  drop_na() |>
+  mutate(pre_gm = stigma_pre - mean(stigma_pre)) |>        # grand-mean centred
+  group_by(school_id) |>
+  mutate(pre_school = mean(stigma_pre),                      # each school's mean
+         pre_cwc = stigma_pre - pre_school) |>               # group-mean centred
+  ungroup()
+mld |> summarise(mean_pre_gm = mean(pre_gm), mean_pre_cwc = mean(pre_cwc)) |> round(3)
 ```
 
 
 
 ```{.output}
- pre_gm pre_cwc 
-      0       0 
+# A tibble: 1 × 2
+  mean_pre_gm mean_pre_cwc
+        <dbl>        <dbl>
+1           0            0
 ```
 
 
@@ -1006,27 +1014,15 @@ performance::icc(m0_27)
 
 
 ```{.r}
-length(unique(survey$school_id))
+survey |> distinct(school_id, condition) |> count(condition)    # number of schools in each condition
 ```
 
 
 
 ```{.output}
-[1] 20
-```
-
-
-
-```{.r}
-table(tapply(as.character(survey$condition), survey$school_id, unique))
-```
-
-
-
-```{.output}
-
-  CRMHL control 
-     10      10 
+  condition  n
+1   control 10
+2     CRMHL 10
 ```
 
 

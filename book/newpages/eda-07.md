@@ -5,8 +5,10 @@
 Our students come in **schools**. Do schools differ? Plot each school's mean, coloured by condition:
 
 ```{r eda_sch, fig.height=3.4, fig.cap="Mean end-of-year stigma for each of the 20 schools, sorted. CRMHL schools (blue) cluster at the low end, but the two groups overlap."}
-sm <- aggregate(stigma_post ~ school_id + condition, data = survey, mean)
-sm$school_id <- reorder(sm$school_id, sm$stigma_post)
+sm <- survey |>
+  group_by(school_id, condition) |>
+  summarise(stigma_post = mean(stigma_post, na.rm = TRUE), .groups = "drop") |>
+  mutate(school_id = reorder(school_id, stigma_post))       # sort schools by their mean
 ggplot(sm, aes(school_id, stigma_post, colour = condition)) + geom_point(size = 3) +
   scale_colour_manual(values = c(orange, blue)) + labs(x = "School", y = "Mean stigma", colour = NULL) +
   theme(axis.text.x = element_text(angle = 90, size = 7))
@@ -22,13 +24,17 @@ Two things to notice:
 **Look for patterns that change across groups.** A relationship can differ by group, or even reverse (Simpson's paradox, Chapter 0.1). Check the stigma–willingness relationship within each condition:
 
 ```{r eda_split, fig.height=3, message=FALSE, fig.cap="Stigma and willingness, separately for each condition. The downward slope is similar in both."}
-ggplot(na.omit(survey[, c("condition", "stigma_post", "help_intent")]), aes(stigma_post, help_intent)) +
+survey |>
+  drop_na(stigma_post, help_intent) |>
+  ggplot(aes(stigma_post, help_intent)) +
   geom_jitter(width = .03, height = .15, alpha = .25) + geom_smooth(method = "lm", se = FALSE, colour = red) +
   facet_wrap(~condition) + labs(x = "Stigma", y = "Willingness")
 ```
 
 ```{r eda_split2}
-sapply(split(survey, survey$condition), function(d) round(cor(d$stigma_post, d$help_intent, use = "complete.obs"), 2))
+survey |>
+  group_by(condition) |>
+  summarise(r = cor(stigma_post, help_intent, use = "complete.obs"))
 ```
 
 The relationship is similar in both groups, so there's no sign that it depends on condition. If the lines had looked very different, that would suggest an interaction to test (Chapter 15).

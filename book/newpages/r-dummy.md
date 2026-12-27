@@ -25,8 +25,10 @@ With **more than two** groups, like home language (English, Spanish, Tagalog, Vi
 **Regression with dummy variables.** R makes the dummies for you when the predictor is a factor. Set the reference group with `relevel()`:
 
 ```{r n06_dummy}
-dl <- na.omit(survey[, c("help_intent", "home_language")])
-dl$home_language <- relevel(factor(dl$home_language), ref = "English")
+dl <- survey |>
+  select(help_intent, home_language) |>
+  drop_na() |>
+  mutate(home_language = relevel(factor(home_language), ref = "English"))
 round(coef(summary(lm(help_intent ~ home_language, data = dl))), 3)
 ```
 

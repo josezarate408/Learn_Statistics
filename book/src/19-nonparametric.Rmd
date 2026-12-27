@@ -32,6 +32,8 @@ Chapter 20 combined between and within factors in ANOVA. Chapter 21 covers the r
 
 A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
+**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as "and then").
+
 **This chapter's question:** Do CRMHL students make more visits to the school counselor than control students?
 
 **The variables we'll use:**
@@ -53,7 +55,7 @@ knitr::kable(survey[c(1:4, which(survey$condition == "CRMHL")[1:4]), c("student_
 2. **Look at the data before fitting anything:** pick the test that matches your design; similar shape in each group; independent observations. *(Page 1)*
 3. **Run the test** in R, then **read the results**. *(Pages 2 to 5)*
 4. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Pages 2 to 5)*
-5. **Write it up.** *(Page 6)*
+5. **Write it up.** *(Page 8)*
 
 Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page answers this chapter's question with our real data, following these steps one by one, with the R code and output for each.
 :::
@@ -115,11 +117,12 @@ Rank tests swap scores for their place in line. Next: the rank version of the in
 :::
 
 ::: {.qstep}
-**Inputting data and provisional analysis.** Long format (group column + score column). Look at the medians first; `tapply()` calculates a summary for each group. (Counselor visits are very skewed: most students have 0, a few have many, which is exactly when ranks help.)
+**Inputting data and provisional analysis.** Long format (group column + score column). Look at the medians first; `group_by()` and `summarise()` calculate a summary for each group. (Counselor visits are very skewed: most students have 0, a few have many, which is exactly when ranks help.)
 
 ```{r n19_med}
-tapply(survey$counselor_visits, survey$condition, median)
-tapply(survey$counselor_visits, survey$condition, mean)
+survey |>
+  group_by(condition) |>
+  summarise(median = median(counselor_visits), mean = mean(counselor_visits))
 ```
 
 **Running the analysis.** `wilcox.test()` runs it; `exact = FALSE` uses a quick approximation for the p-value, needed when many students share the same score:
@@ -216,7 +219,11 @@ Next: three or more separate groups, the rank version of one-way ANOVA.
 ```{r n19_kw}
 kw <- kruskal.test(help_intent ~ grp, data = survey)
 kw
-tapply(rank(survey$help_intent[!is.na(survey$help_intent)]), survey$grp[!is.na(survey$help_intent)], mean)   # mean ranks
+survey |>
+  filter(!is.na(help_intent)) |>
+  mutate(rank = rank(help_intent)) |>
+  group_by(grp) |>
+  summarise(mean_rank = mean(rank))          # mean ranks
 ```
 
 In the code, `kruskal.test(help_intent ~ grp, ...)` runs the test across the four groups. The long second line ranks everyone's willingness (`rank()`), leaving out missing answers, then averages the ranks within each group. H(`r kw$parameter`) = `r f(kw$statistic)`, p-value < .001: the groups differ. The two CRMHL groups have the higher mean ranks.
@@ -244,7 +251,7 @@ jt <- function(y, g) { lv <- sort(unique(g)); s <- 0
   for (i in 1:(length(lv) - 1)) for (j in (i + 1):length(lv)) {
     a <- y[g == lv[i]]; b <- y[g == lv[j]]; s <- s + sum(outer(a, b, "<")) + 0.5 * sum(outer(a, b, "==")) }
   s }
-dd <- na.omit(survey[, c("stigma_post", "grade")])
+dd <- survey |> select(stigma_post, grade) |> drop_na()
 obs <- jt(dd$stigma_post, dd$grade)
 set.seed(1); perm <- replicate(1000, jt(dd$stigma_post, sample(dd$grade)))
 mean(abs(perm - mean(perm)) >= abs(obs - mean(perm)))   # two-sided p-value
@@ -328,7 +335,7 @@ Stigma fell from before to after, rose slightly from after to later, and stayed 
 ```{r h19, include=FALSE}
 set.seed(5); a <- sample(na.omit(survey$sleep_hrs[survey$condition == "CRMHL"]), 5); b <- sample(na.omit(survey$sleep_hrs[survey$condition == "control"]), 5)
 rk <- rank(c(a, b)); Ra <- sum(rk[1:5]); Rb <- sum(rk[6:10]); U <- Ra - 5 * 6 / 2
-k8 <- na.omit(survey[survey$condition == "CRMHL", c("mhl_pre", "mhl_post")])[1:8, ]
+k8 <- survey |> filter(condition == "CRMHL") |> select(mhl_pre, mhl_post) |> drop_na() |> slice(1:8)
 dd <- k8$mhl_post - k8$mhl_pre; nz <- dd[dd != 0]; rr <- rank(abs(nz)); Tp <- sum(rr[nz > 0]); Tm <- sum(rr[nz < 0])
 ```
 
@@ -354,8 +361,8 @@ If the groups were mixed evenly, U would be near n~1~ × n~2~ ÷ 2 = 12.5. R cal
 
 ```{r h19u}
 set.seed(5)
-a <- sample(na.omit(survey$sleep_hrs[survey$condition == "CRMHL"]), 5)
-b <- sample(na.omit(survey$sleep_hrs[survey$condition == "control"]), 5)
+a <- survey |> filter(condition == "CRMHL") |> slice_sample(n = 5) |> pull(sleep_hrs)
+b <- survey |> filter(condition == "control") |> slice_sample(n = 5) |> pull(sleep_hrs)
 wilcox.test(a, b)
 ```
 
@@ -372,7 +379,7 @@ W = `r U`, p = `r f(wilcox.test(a, b)$p.value, 3)`: with only 5 per group, a gap
 If knowledge didn't change, T+ and T− would be about equal. Here nearly all the rank total is positive: knowledge went up. R reports V = T+:
 
 ```{r h19w, warning=FALSE}
-k8 <- na.omit(survey[survey$condition == "CRMHL", c("mhl_pre", "mhl_post")])[1:8, ]
+k8 <- survey |> filter(condition == "CRMHL") |> select(mhl_pre, mhl_post) |> drop_na() |> slice(1:8)
 wilcox.test(k8$mhl_post, k8$mhl_pre, paired = TRUE, exact = FALSE)
 ```
 :::
@@ -467,7 +474,7 @@ Now it's your turn to see the whole thing done for real. Below, we answer one qu
 ```{r p19_a, warning=FALSE, message=FALSE, fig.height=3}
 table(survey$counselor_visits)
 psych::skew(survey$counselor_visits)
-hist(survey$counselor_visits, breaks = 20, main = "", xlab = "Counselor visits")
+ggplot(survey, aes(counselor_visits)) + geom_histogram(binwidth = 1) + labs(x = "Counselor visits", y = "Students")
 ```
 
 **What we see:** 326 of 600 students made no visits, and a few made 10 or more. The skew is 3.13, which is **strongly right-skewed**. A t-test compares means, and a few heavy users would drag the means around, so a rank-based test is the better choice. This is the normality check pointing us to a different test.
@@ -477,10 +484,8 @@ hist(survey$counselor_visits, breaks = 20, main = "", xlab = "Counselor visits")
 *Check: similar shapes in the two groups?*
 
 ```{r p19_b, warning=FALSE, message=FALSE, fig.height=3}
-par(mfrow = c(1, 2))
-hist(survey$counselor_visits[survey$condition == "control"], breaks = 20, main = "Control", xlab = "Visits")
-hist(survey$counselor_visits[survey$condition == "CRMHL"], breaks = 20, main = "CRMHL", xlab = "Visits")
-par(mfrow = c(1, 1))
+ggplot(survey, aes(counselor_visits)) + geom_histogram(binwidth = 1) +
+  facet_wrap(~condition) + labs(x = "Visits", y = "Students")
 ```
 
 **Result:** both groups have the same lopsided shape. **Passes**, so a significant result would mean one group's typical value is higher.
@@ -491,7 +496,7 @@ par(mfrow = c(1, 1))
 
 ```{r p19_c, warning=FALSE, message=FALSE}
 wilcox.test(counselor_visits ~ condition, data = survey, exact = FALSE)
-tapply(survey$counselor_visits, survey$condition, median)
+survey |> group_by(condition) |> summarise(median_visits = median(counselor_visits))
 ```
 
 **What it says:** W = 43,970, p = .60. That's well above .05, so we **don't reject H₀**. The medians are 0 in both groups (half of each group never visited).

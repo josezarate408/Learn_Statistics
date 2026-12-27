@@ -30,10 +30,13 @@
 **Exploring the data:**
 
 ```{r n13_explore}
-aggregate(help_intent ~ group, data = survey, function(x) c(mean = mean(x), sd = sd(x), n = length(x)))
+survey |>
+  filter(!is.na(help_intent)) |>
+  group_by(group) |>
+  summarise(mean = mean(help_intent), sd = sd(help_intent), n = n())
 ```
 
-**Reading the code:** `aggregate(help_intent ~ group, ...)` splits willingness by group and applies the function at the end to each piece; that function returns the mean, SD and number of students (`length()`).
+**Reading the code:** take the survey, **and then** drop students who skipped the question, **and then** split them by group, **and then** summarise each group: its mean, SD and number of students (`n()`).
 
 - **What this means:** the two CRMHL groups have higher means, and all four SDs are similar (about 1.2 to 1.4), a good sign for the equal-spread assumption.
 :::

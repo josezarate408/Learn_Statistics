@@ -7,9 +7,11 @@
 **Comparing independent rs.** Is the stigma–willingness link the same in CRMHL and control schools? They're **different students**, so the two correlations are independent.
 
 ```{r n05_ind}
-r_by <- sapply(split(cd, cd$condition), function(x) cor(x$stigma_post, x$help_intent))
-n_by <- table(cd$condition)
-round(r_by, 2)
+by_cond <- cd |>
+  group_by(condition) |>
+  summarise(r = cor(stigma_post, help_intent), n = n())    # r and n in each condition
+by_cond
+r_by <- setNames(by_cond$r, by_cond$condition); n_by <- setNames(by_cond$n, by_cond$condition)
 psych::r.test(n = n_by[["control"]], r12 = r_by[["control"]], n2 = n_by[["CRMHL"]], r34 = r_by[["CRMHL"]])
 ```
 

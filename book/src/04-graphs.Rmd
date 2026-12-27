@@ -36,6 +36,8 @@ Chapter 3 placed single values inside a distribution. Chapter 4 draws whole dist
 
 A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
+**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as "and then").
+
 **This chapter's question:** How can pictures show the patterns in the survey at a glance?
 
 **The variables we'll use:**
@@ -454,11 +456,12 @@ When the x-axis is **time**, join the means with lines instead of bars, because 
 
 ```{r n04_m2, fig.height=2.9, warning=FALSE, fig.cap="Mean stigma before, right after and six months after the program, by condition."}
 fu <- read.csv("school_followup.csv")
-w <- merge(survey[, c("student_id", "condition", "stigma_pre", "stigma_post")], fu, by = "student_id")
-long <- data.frame(condition = rep(w$condition, 3),
-                   time = factor(rep(c("Before", "After", "6 months"), each = nrow(w)),
-                                 levels = c("Before", "After", "6 months")),
-                   stigma = c(w$stigma_pre, w$stigma_post, w$stigma_followup))
+long <- survey |>
+  select(student_id, condition, stigma_pre, stigma_post) |>
+  inner_join(fu, by = "student_id") |>                     # add the follow-up scores
+  pivot_longer(c(stigma_pre, stigma_post, stigma_followup), names_to = "time", values_to = "stigma") |>
+  mutate(time = factor(time, levels = c("stigma_pre", "stigma_post", "stigma_followup"),
+                       labels = c("Before", "After", "6 months")))
 ggplot(long, aes(x = time, y = stigma, colour = condition, group = condition)) +
   stat_summary(fun = mean, geom = "line", linewidth = 1.2) +
   stat_summary(fun.data = mean_cl_normal, geom = "pointrange") +
@@ -492,7 +495,9 @@ ggplot(survey, aes(y = home_language)) +
 What about two categorical variables at once, like condition and whether a student sought help? Counts can mislead if the groups are different sizes, so it's usually better to compare **percentages**. Coloring the bars by the second variable (`fill =`) and stretching every bar to 100% (`position = "fill"`) does exactly that:
 
 ```{r o06_p4b, fig.height=3, fig.cap="The share of students who sought help in each condition."}
-ggplot(subset(survey, !is.na(sought_help)), aes(x = condition, fill = factor(sought_help))) +
+survey |>
+  filter(!is.na(sought_help)) |>
+  ggplot(aes(x = condition, fill = factor(sought_help))) +
   geom_bar(position = "fill") +
   scale_fill_manual(values = c("#9aa5b1", "#2f86b8"), labels = c("didn't", "sought help"), name = NULL) +
   labs(x = NULL, y = "Share of students")

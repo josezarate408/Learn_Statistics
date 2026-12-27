@@ -28,12 +28,14 @@ car::leveneTest(help_intent ~ condition, data = survey)
 :::
 
 ::: {.qstep}
-**Hartley's F~max~: the variance ratio.** Divide the largest group variance by the smallest. (The **variance** is the SD squared.) In the code, `tapply(..., var, na.rm = TRUE)` computes each group's variance while skipping missing answers:
+**Hartley's F~max~: the variance ratio.** Divide the largest group variance by the smallest. (The **variance** is the SD squared.) In the code, `group_by(condition)` splits the students by condition, and `summarise(variance = var(help_intent, na.rm = TRUE))` computes each group's variance while skipping missing answers:
 
 ```{r n10_fmax}
-v <- tapply(survey$help_intent, survey$condition, var, na.rm = TRUE)
+v <- survey |>
+  group_by(condition) |>                                   # one row per condition
+  summarise(variance = var(help_intent, na.rm = TRUE))     # each group's variance
 v
-max(v) / min(v)
+max(v$variance) / min(v$variance)                          # largest ÷ smallest
 ```
 
 - **What this means:** the ratio is `r f(max(tapply(survey$help_intent, survey$condition, var, na.rm = TRUE)) / min(tapply(survey$help_intent, survey$condition, var, na.rm = TRUE)))`. A common rough guide: under **2** is usually fine. (Hartley's table gives exact cut-offs, which get stricter as groups get bigger.)

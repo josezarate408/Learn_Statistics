@@ -20,6 +20,8 @@ The statistician John Tukey made EDA famous in the 1970s. His point: if you jump
 
 A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
+**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as "and then").
+
 **This chapter's question:** Before testing anything, what's in the survey: what's missing, what's unusual, and which questions are worth asking?
 
 **The variables we'll use:**
@@ -139,9 +141,11 @@ Most variables are complete, but **`r miss["stigma_post"]`** students are missin
 **Is the missingness random?** Compare who is missing with who isn't:
 
 ```{r eda_misswho}
-survey$missing_end <- is.na(survey$stigma_post)
-table(survey$condition, survey$missing_end)                           # missing by condition
-aggregate(cbind(stigma_pre, mhl_pre) ~ missing_end, data = survey, mean)   # start-of-year scores
+survey <- survey |> mutate(missing_end = is.na(stigma_post))      # TRUE if they missed the end-of-year survey
+survey |> count(condition, missing_end)                             # missing by condition
+survey |>
+  group_by(missing_end) |>
+  summarise(stigma_pre = mean(stigma_pre), mhl_pre = mean(mhl_pre))   # start-of-year scores
 ```
 
 If missing students differed a lot at the start of the year (say, much higher stigma), dropping them would bias the results. Here the start-of-year means are `r ifelse(abs(diff(tapply(survey$stigma_pre, is.na(survey$stigma_post), mean))) < .2, "similar", "different")` for the two groups, which is reassuring. Chapter 29 covers what to do when missingness isn't random.
@@ -165,7 +169,11 @@ If missing students differed a lot at the start of the year (say, much higher st
 **Numerical variables.** For each one, get a summary and a picture. `psych::describe()` gives most of what you need at once:
 
 ```{r eda_desc}
-round(psych::describe(survey[, c("help_intent", "stigma_post", "mhl_post", "sleep_hrs", "counselor_visits")])[, c("n", "mean", "sd", "median", "min", "max", "skew")], 2)
+survey |>
+  select(help_intent, stigma_post, mhl_post, sleep_hrs, counselor_visits) |>
+  psych::describe() |>
+  select(n, mean, sd, median, min, max, skew) |>
+  round(2)
 ```
 
 Read it like a checklist:
@@ -180,9 +188,11 @@ Read it like a checklist:
 **Always look, not just summarize.** Histograms of several variables side by side:
 
 ```{r eda_hists, fig.height=4.6, fig.cap="Distributions of five variables. Sleep is bell-shaped; counselor visits pile up at 0 with a long right tail."}
-long <- tidyr::pivot_longer(survey[, c("help_intent", "stigma_post", "mhl_post", "sleep_hrs", "counselor_visits")],
-                            dplyr::everything(), names_to = "variable", values_to = "value")
-ggplot(na.omit(long), aes(value)) + geom_histogram(bins = 20, fill = blue, colour = "white") +
+long <- survey |>
+  select(help_intent, stigma_post, mhl_post, sleep_hrs, counselor_visits) |>
+  pivot_longer(everything(), names_to = "variable", values_to = "value") |>   # stack the 5 columns
+  drop_na()
+ggplot(long, aes(value)) + geom_histogram(bins = 20, fill = blue, colour = "white") +
   facet_wrap(~variable, scales = "free", ncol = 2) + labs(x = NULL, y = "Students")
 ```
 
@@ -193,8 +203,8 @@ What the pictures add: `help_intent` is a 1–7 rating, so it has only 7 bars, a
 **Categorical variables.** Counts and percentages:
 
 ```{r eda_cat}
-table(survey$home_language)
-round(100 * prop.table(table(survey$gender)), 1)
+survey |> count(home_language)
+survey |> count(gender) |> mutate(percent = round(100 * n / sum(n), 1))
 ```
 
 Look for **rare categories**: only `r sum(survey$gender == "nonbinary")` students are nonbinary. That's too few for reliable group comparisons, so many analyses in this book compare boys and girls only, while noting that nonbinary students are left out. Decisions like this should be written down.
@@ -271,14 +281,14 @@ boxplot.stats(v)$stats              # R's five numbers for the boxplot (whisker 
 **Numerical with numerical: a correlation matrix and scatterplots.** A correlation matrix shows every pair at once, a quick way to spot strong relationships (and redundant variables):
 
 ```{r eda_cor}
-num <- survey[, c("family_support", "stigma_post", "mhl_post", "help_intent", "sleep_hrs")]
+num <- survey |> select(family_support, stigma_post, mhl_post, help_intent, sleep_hrs)
 round(cor(num, use = "pairwise.complete.obs"), 2)     # each pair uses the students who have both
 ```
 
 The strongest links with willingness are stigma (r = `r f(cor(survey$stigma_post, survey$help_intent, use = "pair"))`) and knowledge (r = `r f(cor(survey$mhl_post, survey$help_intent, use = "pair"))`); sleep is unrelated to everything. But a correlation only measures **straight-line** relationships, so always look at the scatterplots too:
 
 ```{r eda_pairs, fig.height=4.8, message=FALSE, fig.cap="A scatterplot matrix. Each panel plots two variables; the diagonal shows each variable's distribution."}
-GGally::ggpairs(na.omit(survey[, c("stigma_post", "mhl_post", "help_intent")]),
+GGally::ggpairs(survey |> select(stigma_post, mhl_post, help_intent) |> drop_na(),
                 lower = list(continuous = GGally::wrap("points", alpha = 0.25, position = position_jitter(0.05, 0.15))))
 ```
 
@@ -289,15 +299,24 @@ Look for curves, clusters and stray points that a single r would hide.
 **Categorical with numerical: summaries and boxplots by group.**
 
 ```{r eda_grp, fig.height=3, fig.cap="Willingness to seek help by condition."}
-aggregate(help_intent ~ condition, data = survey, function(x) round(c(n = length(x), mean = mean(x), sd = sd(x), median = median(x)), 2))
-ggplot(na.omit(survey[, c("condition", "help_intent")]), aes(condition, help_intent)) +
+survey |>
+  filter(!is.na(help_intent)) |>
+  group_by(condition) |>
+  summarise(n = n(), mean = mean(help_intent), sd = sd(help_intent), median = median(help_intent))
+survey |>
+  filter(!is.na(help_intent)) |>
+  ggplot(aes(condition, help_intent)) +
   geom_boxplot(fill = c(orange, blue), alpha = .4, outlier.shape = NA) + geom_jitter(width = .15, height = .15, alpha = .25) + labs(x = NULL, y = "Willingness (1-7)")
 ```
 
 **Categorical with categorical: a cross-table with row percentages.**
 
 ```{r eda_xt}
-round(100 * prop.table(table(survey$condition, survey$sought_help), margin = 1), 1)   # % within each condition
+survey |>
+  filter(!is.na(sought_help)) |>
+  count(condition, sought_help) |>
+  group_by(condition) |>
+  mutate(percent = round(100 * n / sum(n), 1))        # % within each condition
 ```
 
 Each of these is a **question for later**, not a conclusion yet: Does CRMHL raise willingness? (Chapter 13.) Is help-seeking related to condition? (Chapter 14.)
@@ -321,8 +340,10 @@ Each of these is a **question for later**, not a conclusion yet: Does CRMHL rais
 Our students come in **schools**. Do schools differ? Plot each school's mean, coloured by condition:
 
 ```{r eda_sch, fig.height=3.4, fig.cap="Mean end-of-year stigma for each of the 20 schools, sorted. CRMHL schools (blue) cluster at the low end, but the two groups overlap."}
-sm <- aggregate(stigma_post ~ school_id + condition, data = survey, mean)
-sm$school_id <- reorder(sm$school_id, sm$stigma_post)
+sm <- survey |>
+  group_by(school_id, condition) |>
+  summarise(stigma_post = mean(stigma_post, na.rm = TRUE), .groups = "drop") |>
+  mutate(school_id = reorder(school_id, stigma_post))       # sort schools by their mean
 ggplot(sm, aes(school_id, stigma_post, colour = condition)) + geom_point(size = 3) +
   scale_colour_manual(values = c(orange, blue)) + labs(x = "School", y = "Mean stigma", colour = NULL) +
   theme(axis.text.x = element_text(angle = 90, size = 7))
@@ -338,13 +359,17 @@ Two things to notice:
 **Look for patterns that change across groups.** A relationship can differ by group, or even reverse (Simpson's paradox, Chapter 0.1). Check the stigma–willingness relationship within each condition:
 
 ```{r eda_split, fig.height=3, message=FALSE, fig.cap="Stigma and willingness, separately for each condition. The downward slope is similar in both."}
-ggplot(na.omit(survey[, c("condition", "stigma_post", "help_intent")]), aes(stigma_post, help_intent)) +
+survey |>
+  drop_na(stigma_post, help_intent) |>
+  ggplot(aes(stigma_post, help_intent)) +
   geom_jitter(width = .03, height = .15, alpha = .25) + geom_smooth(method = "lm", se = FALSE, colour = red) +
   facet_wrap(~condition) + labs(x = "Stigma", y = "Willingness")
 ```
 
 ```{r eda_split2}
-sapply(split(survey, survey$condition), function(d) round(cor(d$stigma_post, d$help_intent, use = "complete.obs"), 2))
+survey |>
+  group_by(condition) |>
+  summarise(r = cor(stigma_post, help_intent, use = "complete.obs"))
 ```
 
 The relationship is similar in both groups, so there's no sign that it depends on condition. If the lines had looked very different, that would suggest an interaction to test (Chapter 17).
@@ -362,8 +387,10 @@ The relationship is similar in both groups, so there's no sign that it depends o
 **Unusual cases.** An easy screen for numerical variables is the z-score: values more than 3 SDs from the mean are rare in roughly normal data.
 
 ```{r eda_z}
-z <- scale(survey$sleep_hrs)                                   # sleep as z-scores
-survey[abs(z) > 3, c("student_id", "grade", "sleep_hrs")]      # students more than 3 SDs from the mean
+survey |>
+  mutate(z = (sleep_hrs - mean(sleep_hrs)) / sd(sleep_hrs)) |>   # sleep as z-scores
+  filter(abs(z) > 3) |>                                          # more than 3 SDs from the mean
+  select(student_id, grade, sleep_hrs, z)
 ```
 
 `r sum(abs(scale(survey$sleep_hrs)) > 3)` students sleep unusually little or much. Possible values? Yes (4.5 and 12 hours happen). Errors? Check the raw file. If they're real, keep them, and later check whether the results change without them (a **sensitivity analysis**).
@@ -420,7 +447,7 @@ p3 <- function(x) sub("^(-?)0\\.", "\\1.", formatC(x, format = "f", digits = 3))
 d2 <- psych::describe(survey[, c("mhl_pre", "mhl_post")])
 ```
 
-`psych::describe(survey[, c("mhl_pre", "mhl_post")])`: start of year *n* = `r d2$n[1]`, *M* = `r f(d2$mean[1])`, median = `r d2$median[1]`, *SD* = `r f(d2$sd[1])`, range `r d2$min[1]`–`r d2$max[1]`; end of year *n* = `r d2$n[2]`, *M* = `r f(d2$mean[2])`, median = `r d2$median[2]`, *SD* = `r f(d2$sd[2])`, range `r d2$min[2]`–`r d2$max[2]`. Both are roughly symmetrical (skew `r f(d2$skew[1])` and `r f(d2$skew[2])`), and all values are inside 0–20.
+`survey |> select(mhl_pre, mhl_post) |> psych::describe()`: start of year *n* = `r d2$n[1]`, *M* = `r f(d2$mean[1])`, median = `r d2$median[1]`, *SD* = `r f(d2$sd[1])`, range `r d2$min[1]`–`r d2$max[1]`; end of year *n* = `r d2$n[2]`, *M* = `r f(d2$mean[2])`, median = `r d2$median[2]`, *SD* = `r f(d2$sd[2])`, range `r d2$min[2]`–`r d2$max[2]`. Both are roughly symmetrical (skew `r f(d2$skew[1])` and `r f(d2$skew[2])`), and all values are inside 0–20.
 
 </div></details>
 
@@ -444,7 +471,7 @@ Q1 = `r qs[1]`, Q3 = `r qs[2]`, IQR = `r f(iqs, 1)`. Fences: `r f(lo, 2)` and `r
 tb <- round(tapply(survey$help_intent, list(survey$grade, survey$condition), mean, na.rm = TRUE), 2)
 ```
 
-`round(tapply(survey$help_intent, list(survey$grade, survey$condition), mean, na.rm = TRUE), 2)`:
+`survey |> group_by(grade, condition) |> summarise(mean = mean(help_intent, na.rm = TRUE))`:
 
 | Grade | Control | CRMHL |
 |---|---|---|

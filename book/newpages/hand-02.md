@@ -34,8 +34,10 @@ The distances always add up to 0 (that's what makes the mean the balance point),
 **Check in R:**
 
 ```{r h02r}
-s7 <- survey$sleep_hrs[1:7]
-c(mean = mean(s7), median = median(s7), range = diff(range(s7)), sd = sd(s7))
+survey |>
+  slice(1:7) |>                       # the first 7 students
+  summarise(mean = mean(sleep_hrs), median = median(sleep_hrs),
+            range = max(sleep_hrs) - min(sleep_hrs), sd = sd(sleep_hrs))
 ```
 
 So these students sleep about `r f(m7, 1)` hours on average, and a typical student is about `r f(sd(s7), 1)` hours away from that average.

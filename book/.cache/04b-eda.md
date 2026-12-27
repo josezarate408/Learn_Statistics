@@ -13,6 +13,8 @@ The statistician John Tukey made EDA famous in the 1970s. His point: if you jump
 
 A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
+**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as "and then").
+
 **This chapter's question:** Before testing anything, what's in the survey: what's missing, what's unusual, and which questions are worth asking?
 
 **The variables we'll use:**
@@ -250,31 +252,36 @@ Most variables are complete, but **36** students are missing every end-of-year i
 
 
 ```{.r}
-survey$missing_end <- is.na(survey$stigma_post)
-table(survey$condition, survey$missing_end)                           # missing by condition
+survey <- survey |> mutate(missing_end = is.na(stigma_post))      # TRUE if they missed the end-of-year survey
+survey |> count(condition, missing_end)                             # missing by condition
 ```
 
 
 
 ```{.output}
-         
-          FALSE TRUE
-  control   281   19
-  CRMHL     283   17
+  condition missing_end   n
+1   control       FALSE 281
+2   control        TRUE  19
+3     CRMHL       FALSE 283
+4     CRMHL        TRUE  17
 ```
 
 
 
 ```{.r}
-aggregate(cbind(stigma_pre, mhl_pre) ~ missing_end, data = survey, mean)   # start-of-year scores
+survey |>
+  group_by(missing_end) |>
+  summarise(stigma_pre = mean(stigma_pre), mhl_pre = mean(mhl_pre))   # start-of-year scores
 ```
 
 
 
 ```{.output}
-  missing_end stigma_pre  mhl_pre
-1       FALSE   2.878989 9.833333
-2        TRUE   2.965278 9.555556
+# A tibble: 2 × 3
+  missing_end stigma_pre mhl_pre
+  <lgl>            <dbl>   <dbl>
+1 FALSE             2.88    9.83
+2 TRUE              2.97    9.56
 ```
 
 
@@ -302,7 +309,11 @@ If missing students differed a lot at the start of the year (say, much higher st
 
 
 ```{.r}
-round(psych::describe(survey[, c("help_intent", "stigma_post", "mhl_post", "sleep_hrs", "counselor_visits")])[, c("n", "mean", "sd", "median", "min", "max", "skew")], 2)
+survey |>
+  select(help_intent, stigma_post, mhl_post, sleep_hrs, counselor_visits) |>
+  psych::describe() |>
+  select(n, mean, sd, median, min, max, skew) |>
+  round(2)
 ```
 
 
@@ -332,9 +343,11 @@ Read it like a checklist:
 
 
 ```{.r}
-long <- tidyr::pivot_longer(survey[, c("help_intent", "stigma_post", "mhl_post", "sleep_hrs", "counselor_visits")],
-                            dplyr::everything(), names_to = "variable", values_to = "value")
-ggplot(na.omit(long), aes(value)) + geom_histogram(bins = 20, fill = blue, colour = "white") +
+long <- survey |>
+  select(help_intent, stigma_post, mhl_post, sleep_hrs, counselor_visits) |>
+  pivot_longer(everything(), names_to = "variable", values_to = "value") |>   # stack the 5 columns
+  drop_na()
+ggplot(long, aes(value)) + geom_histogram(bins = 20, fill = blue, colour = "white") +
   facet_wrap(~variable, scales = "free", ncol = 2) + labs(x = NULL, y = "Students")
 ```
 
@@ -353,29 +366,33 @@ What the pictures add: `help_intent` is a 1–7 rating, so it has only 7 bars, a
 
 
 ```{.r}
-table(survey$home_language)
+survey |> count(home_language)
 ```
 
 
 
 ```{.output}
-
-   English      Other    Spanish    Tagalog Vietnamese 
-       210         64        195         66         65 
+  home_language   n
+1       English 210
+2         Other  64
+3       Spanish 195
+4       Tagalog  66
+5    Vietnamese  65
 ```
 
 
 
 ```{.r}
-round(100 * prop.table(table(survey$gender)), 1)
+survey |> count(gender) |> mutate(percent = round(100 * n / sum(n), 1))
 ```
 
 
 
 ```{.output}
-
-      boy      girl nonbinary 
-     46.0      50.3       3.7 
+     gender   n percent
+1       boy 276    46.0
+2      girl 302    50.3
+3 nonbinary  22     3.7
 ```
 
 
@@ -475,7 +492,7 @@ boxplot.stats(v)$stats              # R's five numbers for the boxplot (whisker 
 
 
 ```{.r}
-num <- survey[, c("family_support", "stigma_post", "mhl_post", "help_intent", "sleep_hrs")]
+num <- survey |> select(family_support, stigma_post, mhl_post, help_intent, sleep_hrs)
 round(cor(num, use = "pairwise.complete.obs"), 2)     # each pair uses the students who have both
 ```
 
@@ -503,7 +520,7 @@ The strongest links with willingness are stigma (r = −0.44) and knowledge (r =
 
 
 ```{.r}
-GGally::ggpairs(na.omit(survey[, c("stigma_post", "mhl_post", "help_intent")]),
+GGally::ggpairs(survey |> select(stigma_post, mhl_post, help_intent) |> drop_na(),
                 lower = list(continuous = GGally::wrap("points", alpha = 0.25, position = position_jitter(0.05, 0.15))))
 ```
 
@@ -522,24 +539,28 @@ Look for curves, clusters and stray points that a single r would hide.
 
 
 ```{.r}
-aggregate(help_intent ~ condition, data = survey, function(x) round(c(n = length(x), mean = mean(x), sd = sd(x), median = median(x)), 2))
+survey |>
+  filter(!is.na(help_intent)) |>
+  group_by(condition) |>
+  summarise(n = n(), mean = mean(help_intent), sd = sd(help_intent), median = median(help_intent))
 ```
 
 
 
 ```{.output}
-  condition help_intent.n help_intent.mean help_intent.sd
-1   control        272.00             4.47           1.29
-2     CRMHL        263.00             5.06           1.23
-  help_intent.median
-1               4.00
-2               5.00
+# A tibble: 2 × 5
+  condition     n  mean    sd median
+  <fct>     <int> <dbl> <dbl>  <dbl>
+1 control     272  4.47  1.29      4
+2 CRMHL       263  5.06  1.23      5
 ```
 
 
 
 ```{.r}
-ggplot(na.omit(survey[, c("condition", "help_intent")]), aes(condition, help_intent)) +
+survey |>
+  filter(!is.na(help_intent)) |>
+  ggplot(aes(condition, help_intent)) +
   geom_boxplot(fill = c(orange, blue), alpha = .4, outlier.shape = NA) + geom_jitter(width = .15, height = .15, alpha = .25) + labs(x = NULL, y = "Willingness (1-7)")
 ```
 
@@ -554,16 +575,24 @@ ggplot(na.omit(survey[, c("condition", "help_intent")]), aes(condition, help_int
 
 
 ```{.r}
-round(100 * prop.table(table(survey$condition, survey$sought_help), margin = 1), 1)   # % within each condition
+survey |>
+  filter(!is.na(sought_help)) |>
+  count(condition, sought_help) |>
+  group_by(condition) |>
+  mutate(percent = round(100 * n / sum(n), 1))        # % within each condition
 ```
 
 
 
 ```{.output}
-         
-             0    1
-  control 75.4 24.6
-  CRMHL   61.1 38.9
+# A tibble: 4 × 4
+# Groups:   condition [2]
+  condition sought_help     n percent
+  <fct>           <int> <int>   <dbl>
+1 control             0   212    75.4
+2 control             1    69    24.6
+3 CRMHL               0   173    61.1
+4 CRMHL               1   110    38.9
 ```
 
 
@@ -591,8 +620,10 @@ Our students come in **schools**. Do schools differ? Plot each school's mean, co
 
 
 ```{.r}
-sm <- aggregate(stigma_post ~ school_id + condition, data = survey, mean)
-sm$school_id <- reorder(sm$school_id, sm$stigma_post)
+sm <- survey |>
+  group_by(school_id, condition) |>
+  summarise(stigma_post = mean(stigma_post, na.rm = TRUE), .groups = "drop") |>
+  mutate(school_id = reorder(school_id, stigma_post))       # sort schools by their mean
 ggplot(sm, aes(school_id, stigma_post, colour = condition)) + geom_point(size = 3) +
   scale_colour_manual(values = c(orange, blue)) + labs(x = "School", y = "Mean stigma", colour = NULL) +
   theme(axis.text.x = element_text(angle = 90, size = 7))
@@ -616,7 +647,9 @@ Two things to notice:
 
 
 ```{.r}
-ggplot(na.omit(survey[, c("condition", "stigma_post", "help_intent")]), aes(stigma_post, help_intent)) +
+survey |>
+  drop_na(stigma_post, help_intent) |>
+  ggplot(aes(stigma_post, help_intent)) +
   geom_jitter(width = .03, height = .15, alpha = .25) + geom_smooth(method = "lm", se = FALSE, colour = red) +
   facet_wrap(~condition) + labs(x = "Stigma", y = "Willingness")
 ```
@@ -630,14 +663,19 @@ ggplot(na.omit(survey[, c("condition", "stigma_post", "help_intent")]), aes(stig
 
 
 ```{.r}
-sapply(split(survey, survey$condition), function(d) round(cor(d$stigma_post, d$help_intent, use = "complete.obs"), 2))
+survey |>
+  group_by(condition) |>
+  summarise(r = cor(stigma_post, help_intent, use = "complete.obs"))
 ```
 
 
 
 ```{.output}
-control   CRMHL 
-  -0.42   -0.38 
+# A tibble: 2 × 2
+  condition      r
+  <fct>      <dbl>
+1 control   -0.422
+2 CRMHL     -0.375
 ```
 
 
@@ -659,16 +697,18 @@ The relationship is similar in both groups, so there's no sign that it depends o
 
 
 ```{.r}
-z <- scale(survey$sleep_hrs)                                   # sleep as z-scores
-survey[abs(z) > 3, c("student_id", "grade", "sleep_hrs")]      # students more than 3 SDs from the mean
+survey |>
+  mutate(z = (sleep_hrs - mean(sleep_hrs)) / sd(sleep_hrs)) |>   # sleep as z-scores
+  filter(abs(z) > 3) |>                                          # more than 3 SDs from the mean
+  select(student_id, grade, sleep_hrs, z)
 ```
 
 
 
 ```{.output}
-    student_id grade sleep_hrs
-77       ID077     7      12.0
-519      ID519     6      11.8
+  student_id grade sleep_hrs        z
+1      ID077     7      12.0 3.447454
+2      ID519     6      11.8 3.278716
 ```
 
 
@@ -723,7 +763,7 @@ Some cases are only unusual **in combination**: a student with very high knowled
 
 
 
-`psych::describe(survey[, c("mhl_pre", "mhl_post")])`: start of year *n* = 600, *M* = 9.82, median = 10, *SD* = 2.91, range 1–20; end of year *n* = 564, *M* = 11.28, median = 11, *SD* = 3.67, range 0–20. Both are roughly symmetrical (skew 0.05 and −0.08), and all values are inside 0–20.
+`survey |> select(mhl_pre, mhl_post) |> psych::describe()`: start of year *n* = 600, *M* = 9.82, median = 10, *SD* = 2.91, range 1–20; end of year *n* = 564, *M* = 11.28, median = 11, *SD* = 3.67, range 0–20. Both are roughly symmetrical (skew 0.05 and −0.08), and all values are inside 0–20.
 
 </div></details>
 
@@ -743,7 +783,7 @@ Q1 = 7.1, Q3 = 8.8, IQR = 1.7. Fences: 4.55 and 11.35 hours. 3 students fall out
 
 
 
-`round(tapply(survey$help_intent, list(survey$grade, survey$condition), mean, na.rm = TRUE), 2)`:
+`survey |> group_by(grade, condition) |> summarise(mean = mean(help_intent, na.rm = TRUE))`:
 
 | Grade | Control | CRMHL |
 |---|---|---|

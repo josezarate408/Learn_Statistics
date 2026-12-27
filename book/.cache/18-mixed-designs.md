@@ -28,6 +28,8 @@ Chapter 19 measured the same people repeatedly. Chapter 20 adds groups of differ
 
 A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
+**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as "and then").
+
 **This chapter's question:** Did stigma change differently over time in CRMHL schools than in control schools?
 
 **The variables we'll use:**
@@ -418,33 +420,43 @@ Now it's your turn to see the whole thing done for real. Below, we answer one qu
 
 ```{.r}
 fu18p <- read.csv("school_followup.csv")
-w18p <- na.omit(merge(survey[, c("student_id", "condition", "stigma_pre", "stigma_post")], fu18p, by = "student_id"))
-p18 <- data.frame(id = factor(rep(w18p$student_id, 3)), condition = rep(w18p$condition, 3),
-                  time = factor(rep(c("Before", "After", "Later"), each = nrow(w18p)), levels = c("Before", "After", "Later")),
-                  stigma = c(w18p$stigma_pre, w18p$stigma_post, w18p$stigma_followup))
-table(w18p$condition)
+w18p <- survey |>
+  select(student_id, condition, stigma_pre, stigma_post) |>
+  inner_join(fu18p, by = "student_id") |>
+  drop_na()
+p18 <- w18p |>
+  pivot_longer(c(stigma_pre, stigma_post, stigma_followup), names_to = "time", values_to = "stigma") |>
+  mutate(id = factor(student_id),
+         time = factor(time, levels = c("stigma_pre", "stigma_post", "stigma_followup"), labels = c("Before", "After", "Later")))
+w18p |> count(condition)
 ```
 
 
 
 ```{.output}
-
-control   CRMHL 
-    254     266 
+  condition   n
+1   control 254
+2     CRMHL 266
 ```
 
 
 
 ```{.r}
-round(tapply(p18$stigma, list(p18$condition, p18$time), mean), 2)
+p18 |> group_by(condition, time) |> summarise(mean = mean(stigma), .groups = "drop")
 ```
 
 
 
 ```{.output}
-        Before After Later
-control   2.94  2.88  2.83
-CRMHL     2.84  2.45  2.51
+# A tibble: 6 × 3
+  condition time    mean
+  <fct>     <fct>  <dbl>
+1 control   Before  2.94
+2 control   After   2.88
+3 control   Later   2.83
+4 CRMHL     Before  2.84
+5 CRMHL     After   2.45
+6 CRMHL     Later   2.51
 ```
 
 

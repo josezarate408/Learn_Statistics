@@ -10,7 +10,10 @@ Two numbers describe the shape (Chapter 2):
 **Reading the code:** `psych::describe()` summarizes each column; the square brackets keep only the five columns we need (`n` = number of students, then the mean, SD, skew and kurtosis).
 
 ```{r n10_desc}
-psych::describe(survey[, c("sleep_hrs", "counselor_visits")])[, c("n", "mean", "sd", "skew", "kurtosis")]
+survey |>
+  select(sleep_hrs, counselor_visits) |>        # keep two columns
+  psych::describe() |>                          # describe each one
+  select(n, mean, sd, skew, kurtosis)           # keep the numbers we need
 ```
 :::
 

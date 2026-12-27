@@ -22,6 +22,7 @@
 <div class="qstudy">
 <p><strong>The study</strong></p>
 <p>A school district wanted to know whether a <strong>culturally relevant mental health literacy program (CRMHL)</strong> helps middle-school students. Twenty middle schools were <strong>randomly assigned</strong> by coin flip: 10 schools taught the CRMHL program during the school year, and 10 <strong>control</strong> schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. <strong>600 students</strong> in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to <strong>whole schools</strong>, not to individual students.</p>
+<p><strong>Packages:</strong> the code in this chapter uses the <strong>tidyverse</strong> (load it with <code>library(tidyverse)</code>), which gives you <code>filter()</code>, <code>select()</code>, <code>mutate()</code>, <code>group_by()</code>, <code>summarise()</code>, <code>ggplot()</code> and the pipe <code>|&gt;</code> (read it as “and then”).</p>
 <p><strong>This chapter’s question:</strong> How was this study designed, and what kinds of <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variables</span> did it measure?</p>
 <p><strong>The variables we’ll use:</strong></p>
 <ul>
@@ -290,7 +291,9 @@ Ratio: the steps are even (each visit counts the same) and 0 means no visits at 
 <div class="say" data-who="rivera">
 <p>Exactly like that. For stigma, our stand-in is the four statements in question 6. Each student rated them from 1 to 5, and their <strong>average</strong> became <code>stigma_post</code>. Here’s the first student:</p>
 </div>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>survey[<span class="dv">1</span>, <span class="fu">c</span>(<span class="st">&quot;stig1&quot;</span>, <span class="st">&quot;stig2&quot;</span>, <span class="st">&quot;stig3&quot;</span>, <span class="st">&quot;stig4&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>)]</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="dv">1</span>) <span class="sc">|&gt;</span>                                            <span class="co"># the first student</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(stig1, stig2, stig3, stig4, stigma_post)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>  stig1 stig2 stig3 stig4 stigma_post
 1     3     2     3     3        2.75</code></pre>
 <div class="say" data-who="mateo">
@@ -404,9 +407,15 @@ A statistic: it comes from the sample. The <span class="gl" tabindex="0" role="b
 <div class="say" data-who="rivera">
 <p>You got it. An easy way to remember: the dependent variable <strong>depends</strong> on the independent one. Think of a light switch and a light bulb. The switch is independent: you flip it. The bulb is dependent: it responds.</p>
 </div>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tapply</span>(survey<span class="sc">$</span>help_intent, survey<span class="sc">$</span>condition, mean, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code> control    CRMHL 
-4.470588 5.064639 </code></pre>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(condition) <span class="sc">|&gt;</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">mean_willingness =</span> <span class="fu">mean</span>(help_intent, <span class="at">na.rm =</span> <span class="cn">TRUE</span>))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 2 × 2
+  condition mean_willingness
+  &lt;fct&gt;                &lt;dbl&gt;
+1 control               4.47
+2 CRMHL                 5.06</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li><code># A tibble: 2 × 2</code>: a table with 2 rows and 2 columns (a <strong>tibble</strong> is the tidyverse’s kind of data frame).</li><li>The row under the column names shows each column’s type: <code>&lt;chr&gt;</code> = text, <code>&lt;dbl&gt;</code> = numbers with decimals, <code>&lt;int&gt;</code> = whole numbers, <code>&lt;fct&gt;</code> = categories, <code>&lt;lgl&gt;</code> = TRUE/FALSE.</li></ul></div>
 <div class="say" data-who="mateo">
 <p>CRMHL students average 5.06 and control students 4.47. So CRMHL worked!</p>
 </div>
@@ -443,9 +452,15 @@ Sleep: it’s the possible cause. Test scores are the dependent variable.
 <div class="say" data-who="rivera">
 <p>Yes: the 20 schools were randomly split, 10 and 10. One way to see that it worked is to compare the groups <strong>before</strong> the program started. They should be similar:</p>
 </div>
-<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tapply</span>(survey<span class="sc">$</span>stigma_pre, survey<span class="sc">$</span>condition, mean)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code> control    CRMHL 
-2.945000 2.823333 </code></pre>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(condition) <span class="sc">|&gt;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">mean_stigma_before =</span> <span class="fu">mean</span>(stigma_pre))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 2 × 2
+  condition mean_stigma_before
+  &lt;fct&gt;                  &lt;dbl&gt;
+1 control                 2.94
+2 CRMHL                   2.82</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li><code># A tibble: 2 × 2</code>: a table with 2 rows and 2 columns (a <strong>tibble</strong> is the tidyverse’s kind of data frame).</li><li>The row under the column names shows each column’s type: <code>&lt;chr&gt;</code> = text, <code>&lt;dbl&gt;</code> = numbers with decimals, <code>&lt;int&gt;</code> = whole numbers, <code>&lt;fct&gt;</code> = categories, <code>&lt;lgl&gt;</code> = TRUE/FALSE.</li></ul></div>
 <div class="say" data-who="mateo">
 <p>2.94 and 2.82. Pretty close.</p>
 </div>
@@ -503,7 +518,7 @@ Bias: everyone’s answer leans the same way.
 </details>
 <h2 id="do-it-in-r"><span class="secno">1.10</span> Do it in R<a class="hlink" href="#do-it-in-r" aria-label="Link to this section">#</a></h2>
 <p>However you collect data, it usually ends up as a table: one <strong>row</strong> per student, one <strong>column</strong> per variable (a <strong>data frame</strong>). Check what type R thinks each column is:</p>
-<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;school_id&quot;</span>, <span class="st">&quot;condition&quot;</span>, <span class="st">&quot;grade&quot;</span>, <span class="st">&quot;sleep_hrs&quot;</span>, <span class="st">&quot;first_gen&quot;</span>, <span class="st">&quot;sought_help&quot;</span>)])</span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">select</span>(school_id, condition, grade, sleep_hrs, first_gen, sought_help) <span class="sc">|&gt;</span> <span class="fu">str</span>()</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>&#39;data.frame&#39;:   600 obs. of  6 variables:
  $ school_id  : chr  &quot;S01&quot; &quot;S01&quot; &quot;S01&quot; &quot;S01&quot; ...
  $ condition  : Factor w/ 2 levels &quot;control&quot;,&quot;CRMHL&quot;: 1 1 1 1 1 1 1 1 1 1 ...

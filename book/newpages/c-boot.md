@@ -19,8 +19,8 @@ The usual confidence interval for *r* assumes roughly normal data. The **bootstr
 ```{r n05_boot}
 set.seed(1)
 boot_r <- replicate(2000, {
-  i <- sample(nrow(cd), replace = TRUE)
-  cor(cd$stigma_post[i], cd$help_intent[i])
+  boot <- slice_sample(cd, prop = 1, replace = TRUE)   # resample the students, with replacement
+  cor(boot$stigma_post, boot$help_intent)
 })
 quantile(boot_r, c(0.025, 0.975))
 ```

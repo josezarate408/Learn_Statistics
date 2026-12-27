@@ -27,6 +27,8 @@ Chapter 15 compared group means. Chapter 16 compares them after accounting for a
 
 A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
+**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as "and then").
+
 **This chapter's question:** After the program, do CRMHL students have lower stigma than control students **who started with the same stigma**?
 
 **The variables we'll use:**
@@ -601,7 +603,7 @@ Now it's your turn to see the whole thing done for real. Below, we answer one qu
 
 
 ```{.r}
-ad14 <- na.omit(survey[, c("stigma_post", "stigma_pre", "condition")])
+ad14 <- survey |> select(stigma_post, stigma_pre, condition) |> drop_na()
 nrow(ad14)
 ```
 
@@ -614,20 +616,23 @@ nrow(ad14)
 
 
 ```{.r}
-round(tapply(ad14$stigma_post, ad14$condition, mean), 2)
+ad14 |> group_by(condition) |> summarise(mean_after = mean(stigma_post))
 ```
 
 
 
 ```{.output}
-control   CRMHL 
-   2.86    2.44 
+# A tibble: 2 × 2
+  condition mean_after
+  <fct>          <dbl>
+1 control         2.86
+2 CRMHL           2.44
 ```
 
 
 
 ```{.r}
-plot(ad14$stigma_pre, ad14$stigma_post, xlab = "Stigma before", ylab = "Stigma after")
+ggplot(ad14, aes(stigma_pre, stigma_post)) + geom_jitter(width = .05, height = .05, alpha = .4) + labs(x = "Stigma before", y = "Stigma after")
 ```
 
 

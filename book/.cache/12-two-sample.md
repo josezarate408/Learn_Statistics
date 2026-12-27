@@ -11,6 +11,8 @@ Most research questions compare **two** things: a program group with a control g
 
 A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
+**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as "and then").
+
 **This chapter's questions:**
 
 1. Are students in CRMHL schools more willing to seek help than students in control schools?
@@ -46,11 +48,11 @@ A school district wanted to know whether a **culturally relevant mental health l
 ::: {.qroad}
 **The steps in this chapter.** You'll meet the independent t-test, paired t-test and two-proportion z-test. Every one of them is done in the same order:
 
-1. **Name your variables:** which is the outcome, and is it a number or a category? *(Page 13)*
-2. **Look at the data before testing:** check the variable types, the shape (normal, or a large sample), outliers, and that each student is counted once. *(Pages 1, 8)*
-3. **Run the test** in R. *(Pages 3, 7, 11)*
-4. **Read the results:** the test value, p-value and confidence interval, then the effect size. *(Pages 3, 6, 7)*
-5. **Write it up.** *(Page 14)*
+1. **Name your variables:** which is the outcome, and is it a number or a category? *(Pages 2, 7)*
+2. **Look at the data before testing:** check the variable types, the shape (normal, or a large sample), outliers, and that each student is counted once. *(Pages 2, 5, 9)*
+3. **Run the test** in R. *(Pages 5, 9, 10)*
+4. **Read the results:** the test value, p-value and confidence interval, then the effect size. *(Pages 4, 5, 9)*
+5. **Write it up.** *(Pages 5, 9)*
 
 Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how a test works rather than a step you do. The last page answers these questions with our real data, following the steps one by one, with the R code and output for each test.
 :::
@@ -110,10 +112,15 @@ A researcher randomly picks **20 CRMHL students** and **20 control students** an
 
 
 ```{.r}
-crmhl   <- na.omit(survey$stigma_post[survey$condition == "CRMHL"])     # all CRMHL stigma scores
-control <- na.omit(survey$stigma_post[survey$condition == "control"])   # all control stigma scores
 set.seed(147)                                       # makes the random picks repeatable
-a <- sample(crmhl, 20); b <- sample(control, 20)    # 20 random students from each
+a <- survey |>
+  filter(condition == "CRMHL", !is.na(stigma_post)) |>  # CRMHL students with a score
+  slice_sample(n = 20) |>                               # 20 at random
+  pull(stigma_post)
+b <- survey |>
+  filter(condition == "control", !is.na(stigma_post)) |>
+  slice_sample(n = 20) |>
+  pull(stigma_post)
 a; b
 ```
 
@@ -381,8 +388,9 @@ A **bar chart with error bars** shows each group's mean, with a bracket for the 
 
 
 ```{.r}
-gs <- aggregate(stigma ~ group, data = g, function(x) c(m = mean(x), se = sd(x) / sqrt(length(x))))
-gs <- data.frame(group = gs$group, m = gs$stigma[, "m"], se = gs$stigma[, "se"])
+gs <- g |>
+  group_by(group) |>
+  summarise(m = mean(stigma), se = sd(stigma) / sqrt(n()))   # mean and standard error per group
 ggplot(gs, aes(group, m)) + geom_col(fill = c(blue, orange), width = 0.55) +
   geom_errorbar(aes(ymin = m - qt(0.95, 19) * se, ymax = m + qt(0.95, 19) * se), width = 0.15) +
   labs(x = NULL, y = "Mean stigma (1-5)")
@@ -451,26 +459,30 @@ At CRMHL school S15, a counselor compares 12 students' stigma scores at the **st
 
 
 ```{.r}
-pr <- na.omit(survey[survey$school_id == "S15", c("student_id", "stigma_pre", "stigma_post")])[1:12, ]
+pr <- survey |>
+  filter(school_id == "S15") |>
+  select(student_id, stigma_pre, stigma_post) |>
+  drop_na() |>                  # students with both scores
+  slice(1:12)                   # the first 12
 pr        # each row is one student: before and after
 ```
 
 
 
 ```{.output}
-    student_id stigma_pre stigma_post
-421      ID421       3.50        2.25
-422      ID422       2.00        1.50
-423      ID423       2.75        2.00
-424      ID424       3.75        3.00
-425      ID425       3.50        2.75
-426      ID426       2.25        2.50
-427      ID427       4.00        3.25
-428      ID428       1.00        1.00
-429      ID429       2.50        3.25
-430      ID430       2.25        1.00
-431      ID431       4.00        3.25
-432      ID432       2.25        2.50
+   student_id stigma_pre stigma_post
+1       ID421       3.50        2.25
+2       ID422       2.00        1.50
+3       ID423       2.75        2.00
+4       ID424       3.75        3.00
+5       ID425       3.50        2.75
+6       ID426       2.25        2.50
+7       ID427       4.00        3.25
+8       ID428       1.00        1.00
+9       ID429       2.50        3.25
+10      ID430       2.25        1.00
+11      ID431       4.00        3.25
+12      ID432       2.25        2.50
 ```
 
 
@@ -852,47 +864,26 @@ This chapter has three tests, so there are three short projects. Each one follow
 
 
 ```{.r}
-tapply(survey$help_intent, survey$condition, mean, na.rm = TRUE)
+survey |>
+  filter(!is.na(help_intent)) |>
+  group_by(condition) |>
+  summarise(n = n(), mean = mean(help_intent), sd = sd(help_intent))
 ```
 
 
 
 ```{.output}
- control    CRMHL 
-4.470588 5.064639 
+# A tibble: 2 × 4
+  condition     n  mean    sd
+  <fct>     <int> <dbl> <dbl>
+1 control     272  4.47  1.29
+2 CRMHL       263  5.06  1.23
 ```
 
 
 
 ```{.r}
-tapply(survey$help_intent, survey$condition, sd, na.rm = TRUE)
-```
-
-
-
-```{.output}
- control    CRMHL 
-1.291135 1.229257 
-```
-
-
-
-```{.r}
-table(survey$condition[!is.na(survey$help_intent)])
-```
-
-
-
-```{.output}
-
-control   CRMHL 
-    272     263 
-```
-
-
-
-```{.r}
-boxplot(help_intent ~ condition, data = survey, ylab = "Willingness")
+ggplot(survey |> filter(!is.na(help_intent)), aes(condition, help_intent)) + geom_boxplot() + labs(x = NULL, y = "Willingness")
 ```
 
 
@@ -980,7 +971,9 @@ d = 0.47 (R prints −0.47 because of the subtraction order), a **medium** effec
 
 
 ```{.r}
-both <- survey[!is.na(survey$mhl_post), ]
+both <- survey |>
+  filter(!is.na(mhl_post)) |>
+  mutate(change = mhl_post - mhl_pre)     # after minus before
 nrow(both)
 ```
 
@@ -993,8 +986,7 @@ nrow(both)
 
 
 ```{.r}
-change <- both$mhl_post - both$mhl_pre
-summary(change)
+summary(both$change)
 ```
 
 
@@ -1007,7 +999,7 @@ summary(change)
 
 
 ```{.r}
-hist(change, main = "", xlab = "Change in knowledge (after minus before)")
+ggplot(both, aes(change)) + geom_histogram(bins = 20) + labs(x = "Change in knowledge (after minus before)", y = "Students")
 ```
 
 

@@ -28,6 +28,7 @@
 <div class="qstudy">
 <p><strong>The study</strong></p>
 <p>A school district wanted to know whether a <strong>culturally relevant mental health literacy program (CRMHL)</strong> helps middle-school students. Twenty middle schools were <strong>randomly assigned</strong> by coin flip: 10 schools taught the CRMHL program during the school year, and 10 <strong>control</strong> schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. <strong>600 students</strong> in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to <strong>whole schools</strong>, not to individual students.</p>
+<p><strong>Packages:</strong> the code in this chapter uses the <strong>tidyverse</strong> (load it with <code>library(tidyverse)</code>), which gives you <code>filter()</code>, <code>select()</code>, <code>mutate()</code>, <code>group_by()</code>, <code>summarise()</code>, <code>ggplot()</code> and the pipe <code>|&gt;</code> (read it as “and then”).</p>
 <p><strong>This chapter’s question:</strong> Do students who feel more stigma about mental health say they’re less willing to seek help?</p>
 <p><strong>The variables we’ll use:</strong></p>
 <ul>
@@ -788,18 +789,22 @@ Restricted range: almost everyone has similar high scores, which shrinks the cor
 <div class="qstep">
 <p>Real studies usually have several possible predictors. Here’s ours: which student characteristics go with <strong>willingness to seek help</strong> (the <span class="gl" tabindex="0" role="button" data-t="Criterion variable" data-d="The variable you&#x27;re trying to predict (the outcome), usually called Y.">criterion</span>)? We’ll look at four predictors: <code>stigma_post</code>, <code>mhl_post</code> (mental health knowledge), <code>family_support</code> and <code>sleep_hrs</code>.</p>
 <p><strong>Start with each variable on its own</strong> (a <strong>univariate</strong> look). This builds a picture of the students and flags problems, like a tiny SD (restricted range) or a lopsided shape:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>cm <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;mhl_post&quot;</span>, <span class="st">&quot;family_support&quot;</span>, <span class="st">&quot;sleep_hrs&quot;</span>, <span class="st">&quot;help_intent&quot;</span>)])   <span class="co"># keep these 5 columns, and only students who answered all 5</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">sapply</span>(cm, <span class="cf">function</span>(v) <span class="fu">c</span>(<span class="at">mean =</span> <span class="fu">mean</span>(v), <span class="at">sd =</span> <span class="fu">sd</span>(v), <span class="at">min =</span> <span class="fu">min</span>(v), <span class="at">max =</span> <span class="fu">max</span>(v))), <span class="dv">2</span>)   <span class="co"># for each column: mean, SD, lowest and highest value</span></span></code></pre></div>
-<pre class="output" aria-label="R output"><code>     stigma_post mhl_post family_support sleep_hrs
-mean        2.65    11.18           3.56      7.89
-sd          0.71     3.64           0.71      1.19
-min         1.00     0.00           1.60      4.50
-max         5.00    20.00           5.00     12.00
-     help_intent
-mean        4.76
-sd          1.29
-min         1.00
-max         7.00</code></pre>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>cm <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(stigma_post, mhl_post, family_support, sleep_hrs, help_intent) <span class="sc">|&gt;</span>   <span class="co"># keep these 5 columns</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>()                                                                 <span class="co"># only students who answered all 5</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>cm <span class="sc">|&gt;</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="fu">everything</span>(), <span class="at">names_to =</span> <span class="st">&quot;variable&quot;</span>) <span class="sc">|&gt;</span>     <span class="co"># one row per student per variable</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(variable) <span class="sc">|&gt;</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">mean =</span> <span class="fu">mean</span>(value), <span class="at">sd =</span> <span class="fu">sd</span>(value), <span class="at">min =</span> <span class="fu">min</span>(value), <span class="at">max =</span> <span class="fu">max</span>(value))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 5 × 5
+  variable        mean    sd   min   max
+  &lt;chr&gt;          &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;
+1 family_support  3.56 0.710   1.6     5
+2 help_intent     4.76 1.29    1       7
+3 mhl_post       11.2  3.64    0      20
+4 sleep_hrs       7.89 1.19    4.5    12
+5 stigma_post     2.65 0.715   1       5</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li><code># A tibble: 5 × 5</code>: a table with 5 rows and 5 columns (a <strong>tibble</strong> is the tidyverse’s kind of data frame).</li><li>The row under the column names shows each column’s type: <code>&lt;chr&gt;</code> = text, <code>&lt;dbl&gt;</code> = numbers with decimals, <code>&lt;int&gt;</code> = whole numbers, <code>&lt;fct&gt;</code> = categories, <code>&lt;lgl&gt;</code> = TRUE/FALSE.</li></ul></div>
 <p>Each variable uses most of its possible range, and none has a tiny SD, so restricted range isn’t a worry.</p>
 </div>
 <div class="qstep">
@@ -912,8 +917,8 @@ The point-biserial correlation.
 </ul>
 <div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>boot_r <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">2000</span>, {</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  i <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">nrow</span>(cd), <span class="at">replace =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cor</span>(cd<span class="sc">$</span>stigma_post[i], cd<span class="sc">$</span>help_intent[i])</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  boot <span class="ot">&lt;-</span> <span class="fu">slice_sample</span>(cd, <span class="at">prop =</span> <span class="dv">1</span>, <span class="at">replace =</span> <span class="cn">TRUE</span>)   <span class="co"># resample the students, with replacement</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cor</span>(boot<span class="sc">$</span>stigma_post, boot<span class="sc">$</span>help_intent)</span>
 <span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>})</span>
 <span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(boot_r, <span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.975</span>))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>      2.5%      97.5% 
@@ -947,12 +952,18 @@ Because the data are well-behaved and the sample is large, so the formula’s <s
 <div class="qstep">
 <p><strong>Why compare correlations?</strong> Sometimes the question isn’t “is there a relationship?” but “is the relationship <strong>stronger</strong> in one place than another?” Two correlations always differ a little by chance, so we need a test.</p>
 <p><strong>Comparing independent rs.</strong> Is the stigma–willingness link the same in CRMHL and control schools? They’re <strong>different students</strong>, so the two correlations are independent.</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>r_by <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">split</span>(cd, cd<span class="sc">$</span>condition), <span class="cf">function</span>(x) <span class="fu">cor</span>(x<span class="sc">$</span>stigma_post, x<span class="sc">$</span>help_intent))</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>n_by <span class="ot">&lt;-</span> <span class="fu">table</span>(cd<span class="sc">$</span>condition)</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(r_by, <span class="dv">2</span>)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>  CRMHL control 
-  -0.38   -0.42 </code></pre>
-<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>psych<span class="sc">::</span><span class="fu">r.test</span>(<span class="at">n =</span> n_by[[<span class="st">&quot;control&quot;</span>]], <span class="at">r12 =</span> r_by[[<span class="st">&quot;control&quot;</span>]], <span class="at">n2 =</span> n_by[[<span class="st">&quot;CRMHL&quot;</span>]], <span class="at">r34 =</span> r_by[[<span class="st">&quot;CRMHL&quot;</span>]])</span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>by_cond <span class="ot">&lt;-</span> cd <span class="sc">|&gt;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(condition) <span class="sc">|&gt;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">r =</span> <span class="fu">cor</span>(stigma_post, help_intent), <span class="at">n =</span> <span class="fu">n</span>())    <span class="co"># r and n in each condition</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>by_cond</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 2 × 3
+  condition      r     n
+  &lt;chr&gt;      &lt;dbl&gt; &lt;int&gt;
+1 CRMHL     -0.375   263
+2 control   -0.422   272</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li><code># A tibble: 2 × 3</code>: a table with 2 rows and 3 columns (a <strong>tibble</strong> is the tidyverse’s kind of data frame).</li><li>The row under the column names shows each column’s type: <code>&lt;chr&gt;</code> = text, <code>&lt;dbl&gt;</code> = numbers with decimals, <code>&lt;int&gt;</code> = whole numbers, <code>&lt;fct&gt;</code> = categories, <code>&lt;lgl&gt;</code> = TRUE/FALSE.</li></ul></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>r_by <span class="ot">&lt;-</span> <span class="fu">setNames</span>(by_cond<span class="sc">$</span>r, by_cond<span class="sc">$</span>condition); n_by <span class="ot">&lt;-</span> <span class="fu">setNames</span>(by_cond<span class="sc">$</span>n, by_cond<span class="sc">$</span>condition)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>psych<span class="sc">::</span><span class="fu">r.test</span>(<span class="at">n =</span> n_by[[<span class="st">&quot;control&quot;</span>]], <span class="at">r12 =</span> r_by[[<span class="st">&quot;control&quot;</span>]], <span class="at">n2 =</span> n_by[[<span class="st">&quot;CRMHL&quot;</span>]], <span class="at">r34 =</span> r_by[[<span class="st">&quot;CRMHL&quot;</span>]])</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>Correlation tests 
 Call:psych::r.test(n = n_by[[&quot;control&quot;]], r12 = r_by[[&quot;control&quot;]], 
     r34 = r_by[[&quot;CRMHL&quot;]], n2 = n_by[[&quot;CRMHL&quot;]])
@@ -1205,7 +1216,7 @@ Reversed cause (students with easier schedules or less stress both sleep more an
 <section id="step-2-look-at-the-data-before-testing" class="qstep">
 <h3 id="step-2-look-at-the-data-before-testing"><span class="secno">6.16.3</span> Step 2 · Look at the data before testing<a class="hlink" href="#step-2-look-at-the-data-before-testing" aria-label="Link to this section">#</a></h3>
 <p>First, keep only the students who answered both questions:</p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>cd <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;help_intent&quot;</span>)])</span>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>cd <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span> <span class="fu">select</span>(stigma_post, help_intent) <span class="sc">|&gt;</span> <span class="fu">drop_na</span>()   <span class="co"># students with both scores</span></span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(cd)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 535</code></pre>
 <div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(cd)</span></code></pre></div>
@@ -1218,7 +1229,7 @@ Reversed cause (students with easier schedules or less stress both sleep more an
  Max.   :5.00   Max.   :7.000  </code></pre>
 <p><strong>What we see:</strong> 535 students have both scores (65 skipped at least one). The scores stay inside their scales, so there are no typos to fix.</p>
 <p><em>Check: is the pattern a straight line?</em></p>
-<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(cd<span class="sc">$</span>stigma_post, cd<span class="sc">$</span>help_intent, <span class="at">xlab =</span> <span class="st">&quot;Stigma&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Willingness&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(cd, <span class="fu">aes</span>(stigma_post, help_intent)) <span class="sc">+</span> <span class="fu">geom_jitter</span>(<span class="at">width =</span> .<span class="dv">05</span>, <span class="at">height =</span> .<span class="dv">2</span>, <span class="at">alpha =</span> .<span class="dv">4</span>) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Stigma&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Willingness&quot;</span>)</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch05-p05_b-1.png" /></p>
 <p><strong>Result:</strong> the cloud slopes downhill in a rough straight line, with no curve. <strong>Passes.</strong></p>
 <p><em>Check: any extreme outliers, and is each variable roughly normal?</em></p>

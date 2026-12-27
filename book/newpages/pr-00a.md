@@ -32,6 +32,6 @@ sch <- data.frame(school = sch$school_id, m = sch$help_intent[, "m"], n = sch$he
 
 <details class="check"><summary>Answer</summary><div>
 
-`tapply(survey$help_intent, survey$condition, mean, na.rm = TRUE)` gives control = `r f(mean(survey$help_intent[survey$condition == "control"], na.rm = TRUE))` and CRMHL = `r f(mean(survey$help_intent[survey$condition == "CRMHL"], na.rm = TRUE))`.
+`survey |> group_by(condition) |> summarise(mean = mean(help_intent, na.rm = TRUE))` gives control = `r f(mean(survey$help_intent[survey$condition == "control"], na.rm = TRUE))` and CRMHL = `r f(mean(survey$help_intent[survey$condition == "CRMHL"], na.rm = TRUE))`.
 
 </div></details>

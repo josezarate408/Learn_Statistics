@@ -27,6 +27,7 @@
 <div class="qstudy">
 <p><strong>The study</strong></p>
 <p>A school district wanted to know whether a <strong>culturally relevant mental health literacy program (CRMHL)</strong> helps middle-school students. Twenty middle schools were <strong>randomly assigned</strong> by coin flip: 10 schools taught the CRMHL program during the school year, and 10 <strong>control</strong> schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. <strong>600 students</strong> in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to <strong>whole schools</strong>, not to individual students.</p>
+<p><strong>Packages:</strong> the code in this chapter uses the <strong>tidyverse</strong> (load it with <code>library(tidyverse)</code>), which gives you <code>filter()</code>, <code>select()</code>, <code>mutate()</code>, <code>group_by()</code>, <code>summarise()</code>, <code>ggplot()</code> and the pipe <code>|&gt;</code> (read it as “and then”).</p>
 <p><strong>This chapter’s question:</strong> Did stigma change differently over time in CRMHL schools than in control schools?</p>
 <p><strong>The variables we’ll use:</strong></p>
 <ul>
@@ -416,18 +417,29 @@ Answer
 <section id="step-2-look-at-the-data-before-fitting-anything" class="qstep">
 <h3 id="step-2-look-at-the-data-before-fitting-anything"><span class="secno">20.7.3</span> Step 2 · Look at the data before fitting anything<a class="hlink" href="#step-2-look-at-the-data-before-fitting-anything" aria-label="Link to this section">#</a></h3>
 <div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>fu18p <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;school_followup.csv&quot;</span>)</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>w18p <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(<span class="fu">merge</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;student_id&quot;</span>, <span class="st">&quot;condition&quot;</span>, <span class="st">&quot;stigma_pre&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>)], fu18p, <span class="at">by =</span> <span class="st">&quot;student_id&quot;</span>))</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>p18 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(w18p<span class="sc">$</span>student_id, <span class="dv">3</span>)), <span class="at">condition =</span> <span class="fu">rep</span>(w18p<span class="sc">$</span>condition, <span class="dv">3</span>),</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>                  <span class="at">time =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;Before&quot;</span>, <span class="st">&quot;After&quot;</span>, <span class="st">&quot;Later&quot;</span>), <span class="at">each =</span> <span class="fu">nrow</span>(w18p)), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;Before&quot;</span>, <span class="st">&quot;After&quot;</span>, <span class="st">&quot;Later&quot;</span>)),</span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>                  <span class="at">stigma =</span> <span class="fu">c</span>(w18p<span class="sc">$</span>stigma_pre, w18p<span class="sc">$</span>stigma_post, w18p<span class="sc">$</span>stigma_followup))</span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(w18p<span class="sc">$</span>condition)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>
-control   CRMHL 
-    254     266 </code></pre>
-<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">tapply</span>(p18<span class="sc">$</span>stigma, <span class="fu">list</span>(p18<span class="sc">$</span>condition, p18<span class="sc">$</span>time), mean), <span class="dv">2</span>)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>        Before After Later
-control   2.94  2.88  2.83
-CRMHL     2.84  2.45  2.51</code></pre>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>w18p <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(student_id, condition, stigma_pre, stigma_post) <span class="sc">|&gt;</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(fu18p, <span class="at">by =</span> <span class="st">&quot;student_id&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>()</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>p18 <span class="ot">&lt;-</span> w18p <span class="sc">|&gt;</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="fu">c</span>(stigma_pre, stigma_post, stigma_followup), <span class="at">names_to =</span> <span class="st">&quot;time&quot;</span>, <span class="at">values_to =</span> <span class="st">&quot;stigma&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">id =</span> <span class="fu">factor</span>(student_id),</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>         <span class="at">time =</span> <span class="fu">factor</span>(time, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;stigma_pre&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;stigma_followup&quot;</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;Before&quot;</span>, <span class="st">&quot;After&quot;</span>, <span class="st">&quot;Later&quot;</span>)))</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>w18p <span class="sc">|&gt;</span> <span class="fu">count</span>(condition)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>  condition   n
+1   control 254
+2     CRMHL 266</code></pre>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>p18 <span class="sc">|&gt;</span> <span class="fu">group_by</span>(condition, time) <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">mean =</span> <span class="fu">mean</span>(stigma), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 6 × 3
+  condition time    mean
+  &lt;fct&gt;     &lt;fct&gt;  &lt;dbl&gt;
+1 control   Before  2.94
+2 control   After   2.88
+3 control   Later   2.83
+4 CRMHL     Before  2.84
+5 CRMHL     After   2.45
+6 CRMHL     Later   2.51</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li><code># A tibble: 6 × 3</code>: a table with 6 rows and 3 columns (a <strong>tibble</strong> is the tidyverse’s kind of data frame).</li><li>The row under the column names shows each column’s type: <code>&lt;chr&gt;</code> = text, <code>&lt;dbl&gt;</code> = numbers with decimals, <code>&lt;int&gt;</code> = whole numbers, <code>&lt;fct&gt;</code> = categories, <code>&lt;lgl&gt;</code> = TRUE/FALSE.</li></ul></div>
 <p><strong>What we see:</strong> 254 control and 266 CRMHL students have all three scores. The two groups start close (2.94 vs 2.84). Then control students barely change (2.88, 2.83), while CRMHL students drop (2.45, 2.51). That’s what an interaction looks like in a table.</p>
 <p><em>Check: equal spread between the groups at each time?</em></p>
 <div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (t <span class="cf">in</span> <span class="fu">levels</span>(p18<span class="sc">$</span>time)) <span class="fu">print</span>(car<span class="sc">::</span><span class="fu">leveneTest</span>(stigma <span class="sc">~</span> condition, <span class="at">data =</span> p18[p18<span class="sc">$</span>time <span class="sc">==</span> t, ]))</span></code></pre></div>

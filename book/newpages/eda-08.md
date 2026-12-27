@@ -5,8 +5,10 @@
 **Unusual cases.** An easy screen for numerical variables is the z-score: values more than 3 SDs from the mean are rare in roughly normal data.
 
 ```{r eda_z}
-z <- scale(survey$sleep_hrs)                                   # sleep as z-scores
-survey[abs(z) > 3, c("student_id", "grade", "sleep_hrs")]      # students more than 3 SDs from the mean
+survey |>
+  mutate(z = (sleep_hrs - mean(sleep_hrs)) / sd(sleep_hrs)) |>   # sleep as z-scores
+  filter(abs(z) > 3) |>                                          # more than 3 SDs from the mean
+  select(student_id, grade, sleep_hrs, z)
 ```
 
 `r sum(abs(scale(survey$sleep_hrs)) > 3)` students sleep unusually little or much. Possible values? Yes (4.5 and 12 hours happen). Errors? Check the raw file. If they're real, keep them, and later check whether the results change without them (a **sensitivity analysis**).

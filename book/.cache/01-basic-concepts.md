@@ -12,6 +12,8 @@ Part 0 got R ready and the data clean. Good numbers start with good design, so t
 
 A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
+**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as "and then").
+
 **This chapter's question:** How was this study designed, and what kinds of variables did it measure?
 
 **The variables we'll use:**
@@ -231,7 +233,9 @@ Exactly like that. For stigma, our stand-in is the four statements in question 6
 
 
 ```{.r}
-survey[1, c("stig1", "stig2", "stig3", "stig4", "stigma_post")]
+survey |>
+  slice(1) |>                                            # the first student
+  select(stig1, stig2, stig3, stig4, stigma_post)
 ```
 
 
@@ -394,14 +398,19 @@ You got it. An easy way to remember: the dependent variable **depends** on the i
 
 
 ```{.r}
-tapply(survey$help_intent, survey$condition, mean, na.rm = TRUE)
+survey |>
+  group_by(condition) |>
+  summarise(mean_willingness = mean(help_intent, na.rm = TRUE))
 ```
 
 
 
 ```{.output}
- control    CRMHL 
-4.470588 5.064639 
+# A tibble: 2 × 2
+  condition mean_willingness
+  <fct>                <dbl>
+1 control               4.47
+2 CRMHL                 5.06
 ```
 
 
@@ -455,14 +464,19 @@ Yes: the 20 schools were randomly split, 10 and 10. One way to see that it worke
 
 
 ```{.r}
-tapply(survey$stigma_pre, survey$condition, mean)
+survey |>
+  group_by(condition) |>
+  summarise(mean_stigma_before = mean(stigma_pre))
 ```
 
 
 
 ```{.output}
- control    CRMHL 
-2.945000 2.823333 
+# A tibble: 2 × 2
+  condition mean_stigma_before
+  <fct>                  <dbl>
+1 control                 2.94
+2 CRMHL                   2.82
 ```
 
 
@@ -530,7 +544,7 @@ However you collect data, it usually ends up as a table: one **row** per student
 
 
 ```{.r}
-str(survey[, c("school_id", "condition", "grade", "sleep_hrs", "first_gen", "sought_help")])
+survey |> select(school_id, condition, grade, sleep_hrs, first_gen, sought_help) |> str()
 ```
 
 

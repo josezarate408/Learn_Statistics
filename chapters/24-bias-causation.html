@@ -27,6 +27,7 @@
 <div class="qstudy">
 <p><strong>The study</strong></p>
 <p>A school district wanted to know whether a <strong>culturally relevant mental health literacy program (CRMHL)</strong> helps middle-school students. Twenty middle schools were <strong>randomly assigned</strong> by coin flip: 10 schools taught the CRMHL program during the school year, and 10 <strong>control</strong> schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. <strong>600 students</strong> in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to <strong>whole schools</strong>, not to individual students.</p>
+<p><strong>Packages:</strong> the code in this chapter uses the <strong>tidyverse</strong> (load it with <code>library(tidyverse)</code>), which gives you <code>filter()</code>, <code>select()</code>, <code>mutate()</code>, <code>group_by()</code>, <code>summarise()</code>, <code>ggplot()</code> and the pipe <code>|&gt;</code> (read it as “and then”).</p>
 <p><strong>This chapter’s question:</strong> Can we really say the program caused the changes we see? What else could explain them?</p>
 <p><strong>The variables we’ll use:</strong></p>
 <ul>
@@ -486,11 +487,18 @@ ANCOVA     -0.3771975 0.04859210</code></pre>
 </tbody>
 </table>
 <p>If the within-condition differences are about the same as the crude difference, condition isn’t confounding this comparison. If they shrink, vanish or flip, the crude difference was (partly) due to condition: first-gen students would be unevenly spread across conditions. Here the first-gen students are not spread evenly across conditions (54% of first-gen and 45% of continuing-gen students are in CRMHL), so condition may confound the comparison.</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> survey[<span class="sc">!</span><span class="fu">is.na</span>(survey<span class="sc">$</span>sought_help), ]</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">tapply</span>(d<span class="sc">$</span>sought_help, <span class="fu">list</span>(d<span class="sc">$</span>condition, d<span class="sc">$</span>first_gen), mean), <span class="dv">3</span>)   <span class="co"># rows: condition; columns: first_gen</span></span></code></pre></div>
-<pre class="output" aria-label="R output"><code>        FALSE  TRUE
-control 0.235 0.255
-CRMHL   0.393 0.386</code></pre>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(sought_help)) <span class="sc">|&gt;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(condition, first_gen) <span class="sc">|&gt;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">share_sought_help =</span> <span class="fu">mean</span>(sought_help), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 4 × 3
+  condition first_gen share_sought_help
+  &lt;fct&gt;     &lt;lgl&gt;                 &lt;dbl&gt;
+1 control   FALSE                 0.235
+2 control   TRUE                  0.255
+3 CRMHL     FALSE                 0.393
+4 CRMHL     TRUE                  0.386</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li><code># A tibble: 4 × 3</code>: a table with 4 rows and 3 columns (a <strong>tibble</strong> is the tidyverse’s kind of data frame).</li><li>The row under the column names shows each column’s type: <code>&lt;chr&gt;</code> = text, <code>&lt;dbl&gt;</code> = numbers with decimals, <code>&lt;int&gt;</code> = whole numbers, <code>&lt;fct&gt;</code> = categories, <code>&lt;lgl&gt;</code> = TRUE/FALSE.</li></ul></div>
 </div>
 <div class="qnote">
 <p><strong>Analogy:</strong> ice-cream sales and sunburns rise together, but only because of a confounder: sunny weather. Comparing on sunny days only (stratifying) makes the fake link disappear.</p>

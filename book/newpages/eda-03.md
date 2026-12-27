@@ -18,9 +18,11 @@ Most variables are complete, but **`r miss["stigma_post"]`** students are missin
 **Is the missingness random?** Compare who is missing with who isn't:
 
 ```{r eda_misswho}
-survey$missing_end <- is.na(survey$stigma_post)
-table(survey$condition, survey$missing_end)                           # missing by condition
-aggregate(cbind(stigma_pre, mhl_pre) ~ missing_end, data = survey, mean)   # start-of-year scores
+survey <- survey |> mutate(missing_end = is.na(stigma_post))      # TRUE if they missed the end-of-year survey
+survey |> count(condition, missing_end)                             # missing by condition
+survey |>
+  group_by(missing_end) |>
+  summarise(stigma_pre = mean(stigma_pre), mhl_pre = mean(mhl_pre))   # start-of-year scores
 ```
 
 If missing students differed a lot at the start of the year (say, much higher stigma), dropping them would bias the results. Here the start-of-year means are `r ifelse(abs(diff(tapply(survey$stigma_pre, is.na(survey$stigma_post), mean))) < .2, "similar", "different")` for the two groups, which is reassuring. Chapter 28 covers what to do when missingness isn't random.

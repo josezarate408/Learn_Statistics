@@ -28,8 +28,10 @@ A confounder is a third variable related to both the "cause" and the "outcome." 
 If the within-condition differences are about the same as the crude difference, condition isn't confounding this comparison. If they shrink, vanish or flip, the crude difference was (partly) due to condition: first-gen students would be unevenly spread across conditions. Here the first-gen students are `r ifelse(abs(prop.table(nn, 2)["CRMHL", "TRUE"] - prop.table(nn, 2)["CRMHL", "FALSE"]) < .05, "spread about evenly", "not spread evenly")` across conditions (`r round(100 * prop.table(nn, 2)["CRMHL", "TRUE"])`% of first-gen and `r round(100 * prop.table(nn, 2)["CRMHL", "FALSE"])`% of continuing-gen students are in CRMHL), so condition `r ifelse(abs(prop.table(nn, 2)["CRMHL", "TRUE"] - prop.table(nn, 2)["CRMHL", "FALSE"]) < .05, "can't do much confounding", "may confound the comparison")`.
 
 ```{r h24r}
-d <- survey[!is.na(survey$sought_help), ]
-round(tapply(d$sought_help, list(d$condition, d$first_gen), mean), 3)   # rows: condition; columns: first_gen
+survey |>
+  filter(!is.na(sought_help)) |>
+  group_by(condition, first_gen) |>
+  summarise(share_sought_help = mean(sought_help), .groups = "drop")
 ```
 :::
 

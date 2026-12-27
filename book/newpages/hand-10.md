@@ -37,8 +37,8 @@ Under about 2 (for groups of similar size) is generally fine; under 4 is often a
 ```{r h10r}
 cv <- survey$counselor_visits
 c(skew = psych::skew(cv), z_skew = psych::skew(cv) / sqrt(6 / length(cv)))
-v <- tapply(survey$help_intent, survey$condition, var, na.rm = TRUE)
-max(v) / min(v)          # variance ratio
+v <- survey |> group_by(condition) |> summarise(variance = var(help_intent, na.rm = TRUE))
+max(v$variance) / min(v$variance)          # variance ratio
 ```
 :::
 

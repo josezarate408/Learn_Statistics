@@ -474,7 +474,7 @@ ggplot(data.frame(r = resid(fit)), aes(sample = r)) +
 Compare the SDs (largest under twice the smallest) and run **Levene's test**:
 
 ```{r a13c, comment=""}
-tapply(survey$help_intent, survey$group, sd, na.rm = TRUE)
+survey |> group_by(group) |> summarise(sd = sd(help_intent, na.rm = TRUE))
 car::leveneTest(help_intent ~ group, data = survey)
 ```
 

@@ -11,6 +11,8 @@ Every test since Chapter 10 has been about **numerical** variables: means, corre
 
 A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
+**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as "and then").
+
 **This chapter's question:** Is a student's home language related to whether they sought help?
 
 **The variables we'll use:**
@@ -39,11 +41,11 @@ A school district wanted to know whether a **culturally relevant mental health l
 ::: {.qroad}
 **The steps in this chapter.** You'll meet the chi-square test of independence and chi-square goodness-of-fit test. Every one of them is done in the same order:
 
-1. **Name your variables:** which is the outcome, and is it a number or a category? *(Page 1)*
-2. **Look at the data before testing:** check the variable types, the shape (normal, or a large sample), outliers, and that each student is counted once. *(Page 7)*
-3. **Run the test** in R. *(Pages 2, 3)*
-4. **Read the results:** the test value, p-value and confidence interval, then the effect size. *(Pages 5, 6)*
-5. **Write it up.** *(Page 8)*
+1. **Name your variables:** which is the outcome, and is it a number or a category? *(Pages 4, 5)*
+2. **Look at the data before testing:** check the variable types, the shape (normal, or a large sample), outliers, and that each student is counted once. *(Page 3)*
+3. **Run the test** in R. *(Pages 4, 6)*
+4. **Read the results:** the test value, p-value and confidence interval, then the effect size. *(Pages 4, 6)*
+5. **Write it up.** *(Page 6)*
 
 Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how a test works rather than a step you do. The last page answers these questions with our real data, following the steps one by one, with the R code and output for each test.
 :::
@@ -317,8 +319,9 @@ We grouped willingness to seek help (1 to 7) into four bands: 1â€“3, 4, 5 and 6â
 
 
 ```{.r}
-ct <- survey[!is.na(survey$help_intent), ]
-ct$willing <- cut(ct$help_intent, c(0, 3, 4, 5, 7), labels = c("1-3", "4", "5", "6-7"))   # 4 bands
+ct <- survey |>
+  filter(!is.na(help_intent)) |>
+  mutate(willing = cut(help_intent, c(0, 3, 4, 5, 7), labels = c("1-3", "4", "5", "6-7")))   # 4 bands
 tab <- table(ct$condition, ct$willing)
 addmargins(tab)                      # with row and column totals
 ```

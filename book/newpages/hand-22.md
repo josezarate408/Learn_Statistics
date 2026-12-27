@@ -1,7 +1,7 @@
 ## Page: A worked example by hand: Cronbach's alpha
 
 ```{r h22, include=FALSE}
-it <- na.omit(survey[, c("stig1", "stig2", "stig3", "stig4")])
+it <- survey |> select(stig1, stig2, stig3, stig4) |> drop_na()
 vi <- sapply(it, var); vt <- var(rowSums(it)); k <- 4; al <- k / (k - 1) * (1 - sum(vi) / vt)
 ```
 
@@ -23,7 +23,7 @@ $$\alpha = \frac{4}{3}\left(1 - \frac{`r f(sum(vi), 3)`}{`r f(vt, 3)`}\right) = 
 **Why it works:** if the items measure the same thing, they rise and fall together, so the total varies much more than the items do separately (the covariances add up). Then Σs²~item~ ÷ s²~total~ is small and α is high. Values around .70 or higher are usually considered acceptable; above .90 may mean the items are redundant.
 
 ```{r h22r, message=FALSE}
-it <- na.omit(survey[, c("stig1", "stig2", "stig3", "stig4")])
+it <- survey |> select(stig1, stig2, stig3, stig4) |> drop_na()
 psych::alpha(it)$total$raw_alpha        # R's alpha
 ```
 :::

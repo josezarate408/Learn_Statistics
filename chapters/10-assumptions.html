@@ -27,6 +27,7 @@
 <div class="qstudy">
 <p><strong>The study</strong></p>
 <p>A school district wanted to know whether a <strong>culturally relevant mental health literacy program (CRMHL)</strong> helps middle-school students. Twenty middle schools were <strong>randomly assigned</strong> by coin flip: 10 schools taught the CRMHL program during the school year, and 10 <strong>control</strong> schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. <strong>600 students</strong> in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to <strong>whole schools</strong>, not to individual students.</p>
+<p><strong>Packages:</strong> the code in this chapter uses the <strong>tidyverse</strong> (load it with <code>library(tidyverse)</code>), which gives you <code>filter()</code>, <code>select()</code>, <code>mutate()</code>, <code>group_by()</code>, <code>summarise()</code>, <code>ggplot()</code> and the pipe <code>|&gt;</code> (read it as “and then”).</p>
 <p><strong>This chapter’s question:</strong> Before we trust a test, are our <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variables</span> shaped the way the tests expect?</p>
 <p><strong>The variables we’ll use:</strong></p>
 <ul>
@@ -224,7 +225,10 @@ A long right tail: more large values than a normal distribution would have (righ
 <li><strong>Kurtosis:</strong> heaviness of the tails. 0 = like a normal curve (psych reports “excess” kurtosis); positive = more extreme values than normal.</li>
 </ul>
 <p>In the code, <code>psych::describe()</code> summarizes each column; the square brackets keep only the five columns we need (<code>n</code> = number of students, then the mean, SD, skew and kurtosis).</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>psych<span class="sc">::</span><span class="fu">describe</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;sleep_hrs&quot;</span>, <span class="st">&quot;counselor_visits&quot;</span>)])[, <span class="fu">c</span>(<span class="st">&quot;n&quot;</span>, <span class="st">&quot;mean&quot;</span>, <span class="st">&quot;sd&quot;</span>, <span class="st">&quot;skew&quot;</span>, <span class="st">&quot;kurtosis&quot;</span>)]</span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(sleep_hrs, counselor_visits) <span class="sc">|&gt;</span>        <span class="co"># keep two columns</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  psych<span class="sc">::</span><span class="fu">describe</span>() <span class="sc">|&gt;</span>                          <span class="co"># describe each one</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(n, mean, sd, skew, kurtosis)           <span class="co"># keep the numbers we need</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>                   n mean   sd skew kurtosis
 sleep_hrs        600 7.91 1.19 0.18    -0.13
 counselor_visits 600 1.37 2.44 3.13    13.21</code></pre>
@@ -299,7 +303,7 @@ W = 0.60947, p-value &lt; 2.2e-16</code></pre>
 </ul>
 </div>
 <div class="qstep">
-<p><strong>For groups,</strong> test each one. <code>tapply()</code> runs a function (here <code>shapiro.test</code>) separately for each group: <code>tapply(survey$sleep_hrs, survey$condition, shapiro.test)</code>.</p>
+<p><strong>For groups,</strong> test each one. With the tidyverse, group the students and run the test inside <code>summarise()</code>: <code>survey |&gt; group_by(condition) |&gt; summarise(W = shapiro.test(sleep_hrs)$statistic, p = shapiro.test(sleep_hrs)$p.value)</code>.</p>
 <p><strong>Reporting the Shapiro–Wilk test</strong> (APA style):</p>
 <blockquote>
 <p>Counselor visits were not normally distributed, <em>W</em> = .61, <em>p</em> &lt; .001, with strong positive skew (skew = 3.13).</p>
@@ -356,12 +360,18 @@ Signif. codes:
 </blockquote>
 </div>
 <div class="qstep">
-<p><strong>Hartley’s F<sub>max</sub>: the variance ratio.</strong> Divide the largest group variance by the smallest. (The <strong>variance</strong> is the SD squared.) In the code, <code>tapply(..., var, na.rm = TRUE)</code> computes each group’s variance while skipping missing answers:</p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>v <span class="ot">&lt;-</span> <span class="fu">tapply</span>(survey<span class="sc">$</span>help_intent, survey<span class="sc">$</span>condition, var, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>v</span></code></pre></div>
-<pre class="output" aria-label="R output"><code> control    CRMHL 
-1.667028 1.511073 </code></pre>
-<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(v) <span class="sc">/</span> <span class="fu">min</span>(v)</span></code></pre></div>
+<p><strong>Hartley’s F<sub>max</sub>: the variance ratio.</strong> Divide the largest group variance by the smallest. (The <strong>variance</strong> is the SD squared.) In the code, <code>group_by(condition)</code> splits the students by condition, and <code>summarise(variance = var(help_intent, na.rm = TRUE))</code> computes each group’s variance while skipping missing answers:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>v <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(condition) <span class="sc">|&gt;</span>                                   <span class="co"># one row per condition</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">variance =</span> <span class="fu">var</span>(help_intent, <span class="at">na.rm =</span> <span class="cn">TRUE</span>))     <span class="co"># each group&#39;s variance</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>v</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 2 × 2
+  condition variance
+  &lt;fct&gt;        &lt;dbl&gt;
+1 control       1.67
+2 CRMHL         1.51</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li><code># A tibble: 2 × 2</code>: a table with 2 rows and 2 columns (a <strong>tibble</strong> is the tidyverse’s kind of data frame).</li><li>The row under the column names shows each column’s type: <code>&lt;chr&gt;</code> = text, <code>&lt;dbl&gt;</code> = numbers with decimals, <code>&lt;int&gt;</code> = whole numbers, <code>&lt;fct&gt;</code> = categories, <code>&lt;lgl&gt;</code> = TRUE/FALSE.</li></ul></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(v<span class="sc">$</span>variance) <span class="sc">/</span> <span class="fu">min</span>(v<span class="sc">$</span>variance)                          <span class="co"># largest ÷ smallest</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 1.103208</code></pre>
 <p>The ratio is 1.10. A common rough guide: under <strong>2</strong> is usually fine. (Hartley’s table gives exact cut-offs, which get stricter as groups get bigger.) This helps because it’s a <strong>size</strong>, so unlike <span class="gl" tabindex="0" role="button" data-t="Levene&#x27;s test" data-d="A test of whether groups have equal spreads. A small p-value says the spreads differ.">Levene’s test</span> it doesn’t depend on sample size.</p>
 </div>
@@ -700,8 +710,8 @@ h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span
 <span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">skew =</span> psych<span class="sc">::</span><span class="fu">skew</span>(cv), <span class="at">z_skew =</span> psych<span class="sc">::</span><span class="fu">skew</span>(cv) <span class="sc">/</span> <span class="fu">sqrt</span>(<span class="dv">6</span> <span class="sc">/</span> <span class="fu">length</span>(cv)))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>     skew    z_skew 
  3.130206 31.302064 </code></pre>
-<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>v <span class="ot">&lt;-</span> <span class="fu">tapply</span>(survey<span class="sc">$</span>help_intent, survey<span class="sc">$</span>condition, var, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(v) <span class="sc">/</span> <span class="fu">min</span>(v)          <span class="co"># variance ratio</span></span></code></pre></div>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>v <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span> <span class="fu">group_by</span>(condition) <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">variance =</span> <span class="fu">var</span>(help_intent, <span class="at">na.rm =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(v<span class="sc">$</span>variance) <span class="sc">/</span> <span class="fu">min</span>(v<span class="sc">$</span>variance)          <span class="co"># variance ratio</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 1.103208</code></pre>
 </div>
 <div class="qnote">

@@ -158,7 +158,9 @@ ggplot(survey, aes(y = home_language)) +
 What about two categorical variables at once, like condition and whether a student sought help? Counts can mislead if the groups are different sizes, so it's usually better to compare **percentages**. Coloring the bars by the second variable (`fill =`) and stretching every bar to 100% (`position = "fill"`) does exactly that:
 
 ```{r p4b, fig.height=3, fig.cap="The share of students who sought help in each condition."}
-ggplot(subset(survey, !is.na(sought_help)), aes(x = condition, fill = factor(sought_help))) +
+survey |>
+  filter(!is.na(sought_help)) |>
+  ggplot(aes(x = condition, fill = factor(sought_help))) +
   geom_bar(position = "fill") +
   scale_fill_manual(values = c("#9aa5b1", "#2f86b8"), labels = c("didn't", "sought help"), name = NULL) +
   labs(x = NULL, y = "Share of students")

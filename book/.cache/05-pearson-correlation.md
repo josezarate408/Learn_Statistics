@@ -17,6 +17,8 @@ Two numbers measured on the same students, and a question about whether they mov
 
 A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
+**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as "and then").
+
 **This chapter's question:** Do students who feel more stigma about mental health say they're less willing to seek help?
 
 **The variables we'll use:**
@@ -613,23 +615,26 @@ Real studies usually have several possible predictors. Here's ours: which studen
 
 
 ```{.r}
-cm <- na.omit(survey[, c("stigma_post", "mhl_post", "family_support", "sleep_hrs", "help_intent")])   # keep these 5 columns, and only students who answered all 5
-round(sapply(cm, function(v) c(mean = mean(v), sd = sd(v), min = min(v), max = max(v))), 2)   # for each column: mean, SD, lowest and highest value
+cm <- survey |>
+  select(stigma_post, mhl_post, family_support, sleep_hrs, help_intent) |>   # keep these 5 columns
+  drop_na()                                                                 # only students who answered all 5
+cm |>
+  pivot_longer(everything(), names_to = "variable") |>     # one row per student per variable
+  group_by(variable) |>
+  summarise(mean = mean(value), sd = sd(value), min = min(value), max = max(value))
 ```
 
 
 
 ```{.output}
-     stigma_post mhl_post family_support sleep_hrs
-mean        2.65    11.18           3.56      7.89
-sd          0.71     3.64           0.71      1.19
-min         1.00     0.00           1.60      4.50
-max         5.00    20.00           5.00     12.00
-     help_intent
-mean        4.76
-sd          1.29
-min         1.00
-max         7.00
+# A tibble: 5 × 5
+  variable        mean    sd   min   max
+  <chr>          <dbl> <dbl> <dbl> <dbl>
+1 family_support  3.56 0.710   1.6     5
+2 help_intent     4.76 1.29    1       7
+3 mhl_post       11.2  3.64    0      20
+4 sleep_hrs       7.89 1.19    4.5    12
+5 stigma_post     2.65 0.715   1       5
 ```
 
 
@@ -755,8 +760,8 @@ Think of it like pulling yourself up by your own bootstraps: you use only your o
 ```{.r}
 set.seed(1)
 boot_r <- replicate(2000, {
-  i <- sample(nrow(cd), replace = TRUE)
-  cor(cd$stigma_post[i], cd$help_intent[i])
+  boot <- slice_sample(cd, prop = 1, replace = TRUE)   # resample the students, with replacement
+  cor(boot$stigma_post, boot$help_intent)
 })
 quantile(boot_r, c(0.025, 0.975))
 ```
@@ -801,21 +806,26 @@ So far both variables were numbers. Next: what to do when one of them is a two-g
 
 
 ```{.r}
-r_by <- sapply(split(cd, cd$condition), function(x) cor(x$stigma_post, x$help_intent))
-n_by <- table(cd$condition)
-round(r_by, 2)
+by_cond <- cd |>
+  group_by(condition) |>
+  summarise(r = cor(stigma_post, help_intent), n = n())    # r and n in each condition
+by_cond
 ```
 
 
 
 ```{.output}
-  CRMHL control 
-  -0.38   -0.42 
+# A tibble: 2 × 3
+  condition      r     n
+  <chr>      <dbl> <int>
+1 CRMHL     -0.375   263
+2 control   -0.422   272
 ```
 
 
 
 ```{.r}
+r_by <- setNames(by_cond$r, by_cond$condition); n_by <- setNames(by_cond$n, by_cond$condition)
 psych::r.test(n = n_by[["control"]], r12 = r_by[["control"]], n2 = n_by[["CRMHL"]], r34 = r_by[["CRMHL"]])
 ```
 
@@ -997,7 +1007,7 @@ First, keep only the students who answered both questions:
 
 
 ```{.r}
-cd <- na.omit(survey[, c("stigma_post", "help_intent")])
+cd <- survey |> select(stigma_post, help_intent) |> drop_na()   # students with both scores
 nrow(cd)
 ```
 
@@ -1034,7 +1044,7 @@ summary(cd)
 
 
 ```{.r}
-plot(cd$stigma_post, cd$help_intent, xlab = "Stigma", ylab = "Willingness")
+ggplot(cd, aes(stigma_post, help_intent)) + geom_jitter(width = .05, height = .2, alpha = .4) + labs(x = "Stigma", y = "Willingness")
 ```
 
 

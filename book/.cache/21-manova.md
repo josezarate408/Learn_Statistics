@@ -30,6 +30,8 @@ Chapters 14–21 compared groups on one outcome at a time. Chapter 22 compares t
 
 A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
+**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as "and then").
+
 **This chapter's question:** Do CRMHL and control students differ on stigma, knowledge and willingness to seek help **considered together**?
 
 **The variables we'll use:**
@@ -64,7 +66,7 @@ A school district wanted to know whether a **culturally relevant mental health l
 2. **Look at the data before fitting anything:** outcomes are related, but not nearly identical; more students than outcomes in every group; multivariate normality and no multivariate outliers; equal covariance matrices across groups. *(Page 3)*
 3. **Run the test** in R, then **read the results**. *(Page 4)*
 4. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Page 5)*
-5. **Write it up.** *(Page 6)*
+5. **Write it up.** *(Page 8)*
 
 Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page answers this chapter's question with our real data, following these steps one by one, with the R code and output for each.
 :::
@@ -317,27 +319,24 @@ Next: running MANOVA in R.
 :::
 
 ::: {.qstep}
-**Exploring the data:** means of each outcome per group. `cbind()` binds the three outcomes together into one block, so `aggregate()` summarizes all three at once:
+**Exploring the data:** means of each outcome per group. `across()` applies the same summary (the mean) to all three outcomes at once:
 
 
 
 ```{.r}
-aggregate(cbind(stigma_post, mhl_post, help_intent) ~ grp, data = md, function(x) round(mean(x), 2))
+md |> group_by(grp) |> summarise(across(c(stigma_post, mhl_post, help_intent), mean))
 ```
 
 
 
 ```{.output}
-                      grp stigma_post mhl_post
-1 control, continuing-gen        2.91     9.53
-2      control, first-gen        2.79    10.64
-3   CRMHL, continuing-gen        2.45    11.97
-4        CRMHL, first-gen        2.44    12.49
-  help_intent
-1        4.33
-2        4.60
-3        5.00
-4        5.11
+# A tibble: 4 × 4
+  grp                     stigma_post mhl_post help_intent
+  <fct>                         <dbl>    <dbl>       <dbl>
+1 control, continuing-gen        2.91     9.53        4.33
+2 control, first-gen             2.79    10.6         4.6 
+3 CRMHL, continuing-gen          2.45    12.0         5   
+4 CRMHL, first-gen               2.44    12.5         5.11
 ```
 
 
@@ -512,15 +511,17 @@ MANOVA compares groups on **several outcomes at once**. With two outcomes, the "
 
 
 ```{.r}
-aggregate(cbind(stigma_post, mhl_post) ~ condition, data = x21, function(x) round(mean(x), 2))   # group means on both outcomes
+x21 |> group_by(condition) |> summarise(stigma_post = mean(stigma_post), mhl_post = mean(mhl_post))   # group means on both outcomes
 ```
 
 
 
 ```{.output}
+# A tibble: 2 × 3
   condition stigma_post mhl_post
-1   control        2.85     10.4
-2     CRMHL        2.45     14.2
+  <fct>           <dbl>    <dbl>
+1 control          2.85     10.4
+2 CRMHL            2.45     14.2
 ```
 
 
@@ -636,7 +637,7 @@ Now it's your turn to see the whole thing done for real. Below, we answer one qu
 
 
 ```{.r}
-md21 <- na.omit(survey[, c("condition", "stigma_post", "mhl_post", "help_intent")])
+md21 <- survey |> select(condition, stigma_post, mhl_post, help_intent) |> drop_na()
 nrow(md21)
 ```
 
@@ -649,21 +650,21 @@ nrow(md21)
 
 
 ```{.r}
-table(md21$condition)
+md21 |> count(condition)
 ```
 
 
 
 ```{.output}
-
-control   CRMHL 
-    272     263 
+  condition   n
+1   control 272
+2     CRMHL 263
 ```
 
 
 
 ```{.r}
-round(cor(md21[, -1]), 2)
+md21 |> select(-condition) |> cor() |> round(2)
 ```
 
 

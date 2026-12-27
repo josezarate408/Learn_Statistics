@@ -38,6 +38,8 @@ That's what **linear regression** does. It finds the straight-line equation that
 
 A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
+**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as "and then").
+
 **This chapter's question:** After taking stigma and family support into account, are students in CRMHL schools more willing to seek help than students in control schools?
 
 **The variables we'll use:**
@@ -257,7 +259,6 @@ Her prediction barely moves: **`r f(pm3)`**. Why? Start-of-year knowledge and en
 **New words on this page**
 
 - **Influential case:** One person whose data pull the model's results noticeably; Cook's distance measures how much.
-- **Package:** An add-on toolkit for R, installed once with install.packages() and loaded each session with library().
 :::
 
 :::: {.qpage}
@@ -609,8 +610,10 @@ Think of it like a row of light switches, one per group. Each switch is on (1) o
 **Regression with dummy variables.** R makes the dummies for you when the predictor is a factor. Set the reference group with `relevel()`:
 
 ```{r n06_dummy}
-dl <- na.omit(survey[, c("help_intent", "home_language")])
-dl$home_language <- relevel(factor(dl$home_language), ref = "English")
+dl <- survey |>
+  select(help_intent, home_language) |>
+  drop_na() |>
+  mutate(home_language = relevel(factor(home_language), ref = "English"))
 round(coef(summary(lm(help_intent ~ home_language, data = dl))), 3)
 ```
 
@@ -943,7 +946,7 @@ Now it's your turn to see the whole thing done for real. Below, we answer one qu
 ### Step 2 · Look at the data before fitting anything
 
 ```{r p06_a, warning=FALSE, message=FALSE}
-d6 <- na.omit(survey[, c("help_intent", "stigma_post", "family_support", "condition")])
+d6 <- survey |> select(help_intent, stigma_post, family_support, condition) |> drop_na()
 nrow(d6)
 str(d6)
 ```
@@ -954,8 +957,8 @@ str(d6)
 
 ```{r p06_b, warning=FALSE, message=FALSE, fig.height=3.2}
 par(mfrow = c(1, 2))
-plot(d6$stigma_post, d6$help_intent, xlab = "Stigma", ylab = "Willingness")
-plot(d6$family_support, d6$help_intent, xlab = "Family support", ylab = "Willingness")
+ggplot(d6, aes(stigma_post, help_intent)) + geom_jitter(width = .05, height = .2, alpha = .4) + labs(x = "Stigma", y = "Willingness")
+ggplot(d6, aes(family_support, help_intent)) + geom_jitter(width = .05, height = .2, alpha = .4) + labs(x = "Family support", y = "Willingness")
 par(mfrow = c(1, 1))
 ```
 

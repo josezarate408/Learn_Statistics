@@ -22,7 +22,7 @@ shapiro.test(survey$counselor_visits)
 :::
 
 ::: {.qstep}
-**For groups,** test each one. `tapply()` runs a function (here `shapiro.test`) separately for each group: `tapply(survey$sleep_hrs, survey$condition, shapiro.test)`.
+**For groups,** test each one. With the tidyverse, group the students and run the test inside `summarise()`: `survey |> group_by(condition) |> summarise(W = shapiro.test(sleep_hrs)$statistic, p = shapiro.test(sleep_hrs)$p.value)`.
 
 **Reporting the Shapiro–Wilk test** (APA style):
 

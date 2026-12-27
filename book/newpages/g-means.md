@@ -24,11 +24,12 @@ When the x-axis is **time**, join the means with lines instead of bars, because 
 
 ```{r n04_m2, fig.height=2.9, warning=FALSE, fig.cap="Mean stigma before, right after and six months after the program, by condition."}
 fu <- read.csv("school_followup.csv")
-w <- merge(survey[, c("student_id", "condition", "stigma_pre", "stigma_post")], fu, by = "student_id")
-long <- data.frame(condition = rep(w$condition, 3),
-                   time = factor(rep(c("Before", "After", "6 months"), each = nrow(w)),
-                                 levels = c("Before", "After", "6 months")),
-                   stigma = c(w$stigma_pre, w$stigma_post, w$stigma_followup))
+long <- survey |>
+  select(student_id, condition, stigma_pre, stigma_post) |>
+  inner_join(fu, by = "student_id") |>                     # add the follow-up scores
+  pivot_longer(c(stigma_pre, stigma_post, stigma_followup), names_to = "time", values_to = "stigma") |>
+  mutate(time = factor(time, levels = c("stigma_pre", "stigma_post", "stigma_followup"),
+                       labels = c("Before", "After", "6 months")))
 ggplot(long, aes(x = time, y = stigma, colour = condition, group = condition)) +
   stat_summary(fun = mean, geom = "line", linewidth = 1.2) +
   stat_summary(fun.data = mean_cl_normal, geom = "pointrange") +

@@ -19,7 +19,7 @@ MANOVA compares groups on **several outcomes at once**. With two outcomes, the "
 **Five control and five CRMHL students**, measured on stigma and knowledge at the end of the year.
 
 ```{r h21d}
-aggregate(cbind(stigma_post, mhl_post) ~ condition, data = x21, function(x) round(mean(x), 2))   # group means on both outcomes
+x21 |> group_by(condition) |> summarise(stigma_post = mean(stigma_post), mhl_post = mean(mhl_post))   # group means on both outcomes
 ```
 :::
 

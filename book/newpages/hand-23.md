@@ -13,7 +13,7 @@ g23 <- glm(sought_help ~ condition, data = sh, family = binomial); b <- coef(g23
 **Did CRMHL students seek help more often?**
 
 ```{r h23t}
-sh <- survey[!is.na(survey$sought_help), ]
+sh <- survey |> filter(!is.na(sought_help))
 table(sh$condition, sh$sought_help)        # rows: condition; columns: 0 = no, 1 = yes
 ```
 :::

@@ -28,6 +28,7 @@
 <div class="qstudy">
 <p><strong>The study</strong></p>
 <p>A school district wanted to know whether a <strong>culturally relevant mental health literacy program (CRMHL)</strong> helps middle-school students. Twenty middle schools were <strong>randomly assigned</strong> by coin flip: 10 schools taught the CRMHL program during the school year, and 10 <strong>control</strong> schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. <strong>600 students</strong> in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to <strong>whole schools</strong>, not to individual students.</p>
+<p><strong>Packages:</strong> the code in this chapter uses the <strong>tidyverse</strong> (load it with <code>library(tidyverse)</code>), which gives you <code>filter()</code>, <code>select()</code>, <code>mutate()</code>, <code>group_by()</code>, <code>summarise()</code>, <code>ggplot()</code> and the pipe <code>|&gt;</code> (read it as “and then”).</p>
 <p><strong>This chapter’s question:</strong> What does a typical student look like, and how much do students differ from one another?</p>
 <p><strong>The variables we’ll use:</strong></p>
 <ul>
@@ -425,7 +426,7 @@ Right (positive) skew: the long tail is on the high side.
 <div class="qpage">
 <div class="qstep">
 <p>By now you’ve met a lot of numbers, and calculating them one at a time would get tedious. Fortunately, the <code>describe()</code> function from the <strong>psych</strong> package does them all at once, for as many variables as you like:</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>psych<span class="sc">::</span><span class="fu">describe</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;sleep_hrs&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>)])[, <span class="fu">c</span>(<span class="st">&quot;n&quot;</span>, <span class="st">&quot;mean&quot;</span>, <span class="st">&quot;sd&quot;</span>, <span class="st">&quot;median&quot;</span>, <span class="st">&quot;min&quot;</span>, <span class="st">&quot;max&quot;</span>, <span class="st">&quot;skew&quot;</span>)]</span></code></pre></div>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">select</span>(sleep_hrs, stigma_post) <span class="sc">|&gt;</span> psych<span class="sc">::</span><span class="fu">describe</span>() <span class="sc">|&gt;</span> <span class="fu">select</span>(n, mean, sd, median, min, max, skew)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>              n mean   sd median min max skew
 sleep_hrs   600 7.91 1.19   7.90 4.5  12 0.18
 stigma_post 564 2.65 0.72   2.75 1.0   5 0.04</code></pre>
@@ -555,7 +556,7 @@ describe() shows n = 535 for one variable in a 600-student survey. What does tha
 </div>
 <h3 id="reading-describe-output"><span class="secno">2.8.2</span> Reading <code>describe()</code> output<a class="hlink" href="#reading-describe-output" aria-label="Link to this section">#</a></h3>
 <p>Here’s the output you’ll see most often for <span class="gl" tabindex="0" role="button" data-t="Descriptive statistics" data-d="Numbers and graphs that summarize the data you have, like an average.">descriptive statistics</span>:</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>psych<span class="sc">::</span><span class="fu">describe</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;sleep_hrs&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;help_intent&quot;</span>, <span class="st">&quot;family_support&quot;</span>)])</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">select</span>(sleep_hrs, stigma_post, help_intent, family_support) <span class="sc">|&gt;</span> psych<span class="sc">::</span><span class="fu">describe</span>()</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>               vars   n mean   sd median trimmed  mad min
 sleep_hrs         1 600 7.91 1.19   7.90    7.89 1.19 4.5
 stigma_post       2 564 2.65 0.72   2.75    2.65 0.74 1.0
@@ -920,10 +921,12 @@ c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
 M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.0839em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.335</span></span></span></span></span></p>
 <p>The distances always add up to 0 (that’s what makes the mean the balance point), which is why we square them first.</p>
 <p><strong>Check in R:</strong></p>
-<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>s7 <span class="ot">&lt;-</span> survey<span class="sc">$</span>sleep_hrs[<span class="dv">1</span><span class="sc">:</span><span class="dv">7</span>]</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">mean =</span> <span class="fu">mean</span>(s7), <span class="at">median =</span> <span class="fu">median</span>(s7), <span class="at">range =</span> <span class="fu">diff</span>(<span class="fu">range</span>(s7)), <span class="at">sd =</span> <span class="fu">sd</span>(s7))</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>    mean   median    range       sd 
-8.657143 8.900000 3.700000 1.335237 </code></pre>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">7</span>) <span class="sc">|&gt;</span>                       <span class="co"># the first 7 students</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">mean =</span> <span class="fu">mean</span>(sleep_hrs), <span class="at">median =</span> <span class="fu">median</span>(sleep_hrs),</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>            <span class="at">range =</span> <span class="fu">max</span>(sleep_hrs) <span class="sc">-</span> <span class="fu">min</span>(sleep_hrs), <span class="at">sd =</span> <span class="fu">sd</span>(sleep_hrs))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>      mean median range       sd
+1 8.657143    8.9   3.7 1.335237</code></pre>
 <p>So these students sleep about 8.7 hours on average, and a typical student is about 1.3 hours away from that average.</p>
 </div>
 <div class="qnote">
@@ -1016,7 +1019,7 @@ Answer
 Answer
 </summary>
 <div>
-<p><code>aggregate(help_intent ~ condition, data = survey, function(x) c(mean = mean(x), sd = sd(x)))</code>: control <em>M</em> = 5.06, <em>SD</em> = 1.23; CRMHL <em>M</em> = 4.47, <em>SD</em> = 1.29. The CRMHL group is slightly more spread out, but the SDs are similar.</p>
+<p><code>survey |&gt; group_by(condition) |&gt; summarise(mean = mean(help_intent, na.rm = TRUE), sd = sd(help_intent, na.rm = TRUE))</code>: control <em>M</em> = 5.06, <em>SD</em> = 1.23; CRMHL <em>M</em> = 4.47, <em>SD</em> = 1.29. The CRMHL group is slightly more spread out, but the SDs are similar.</p>
 </div>
 </details>
 <div class="qwrong">

@@ -1,6 +1,6 @@
 ```{r setup, include=FALSE}
 source("../book/src/_illus.R")
-both <- survey[!is.na(survey$mhl_post), ]
+both <- survey |> filter(!is.na(mhl_post))
 ts1 <- t.test(survey$sleep_hrs, mu = 9)
 tp <- t.test(both$mhl_post, both$mhl_pre, paired = TRUE)
 ti <- t.test(help_intent ~ condition, data = survey)
@@ -481,7 +481,7 @@ ggplot(na.omit(qd), aes(sample = y)) + stat_qq(alpha = 0.4) +
 Compare the SDs and run **Levene's test** for willingness:
 
 ```{r a12b, comment=""}
-tapply(survey$help_intent, survey$condition, sd, na.rm = TRUE)
+survey |> group_by(condition) |> summarise(sd = sd(help_intent, na.rm = TRUE))
 car::leveneTest(help_intent ~ condition, data = survey)
 ```
 
@@ -604,7 +604,7 @@ Next chapter: t-tests compare two groups. Chapter 13's ANOVA compares three or m
 
 ```{r}
 t.test(survey$sleep_hrs, mu = 9)
-both <- survey[!is.na(survey$mhl_post), ]
+both <- survey |> filter(!is.na(mhl_post))
 t.test(both$mhl_post, both$mhl_pre, paired = TRUE)
 t.test(help_intent ~ condition, data = survey)
 wilcox.test(counselor_visits ~ condition, data = survey)
@@ -659,7 +659,7 @@ t.test(help_intent ~ condition, data = d12)
 | `95 percent confidence interval: -0.81 -0.38` | CI for control − CRMHL | Flip the signs if you describe CRMHL − control: [0.38, 0.81] |
 | `mean in group control 4.47 … CRMHL 5.06` | Group means | *M* for each group |
 
-R doesn't print the SDs or Cohen's *d*. Get them yourself (the SDs with `tapply()`, *d* as shown earlier in this chapter).
+R doesn't print the SDs or Cohen's *d*. Get them yourself (the SDs with `group_by()` and `summarise()`, *d* as shown earlier in this chapter).
 
 ::: {.box .apa}
 Students in CRMHL schools reported greater willingness to seek help (*M* = `r f(m12[2])`, *SD* = `r f(s12[2])`) than students in control schools (*M* = `r f(m12[1])`, *SD* = `r f(s12[1])`), Welch's *t*(`r f(ti$parameter)`) = `r f(abs(ti$statistic))`, *p* `r pv(ti$p.value)`, *d* = `r f(dd12)`, 95% CI for the difference [`r f(-ti$conf.int[2])`, `r f(-ti$conf.int[1])`].

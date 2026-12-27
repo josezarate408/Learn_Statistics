@@ -27,6 +27,7 @@
 <div class="qstudy">
 <p><strong>The study</strong></p>
 <p>A school district wanted to know whether a <strong>culturally relevant mental health literacy program (CRMHL)</strong> helps middle-school students. Twenty middle schools were <strong>randomly assigned</strong> by coin flip: 10 schools taught the CRMHL program during the school year, and 10 <strong>control</strong> schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. <strong>600 students</strong> in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to <strong>whole schools</strong>, not to individual students.</p>
+<p><strong>Packages:</strong> the code in this chapter uses the <strong>tidyverse</strong> (load it with <code>library(tidyverse)</code>), which gives you <code>filter()</code>, <code>select()</code>, <code>mutate()</code>, <code>group_by()</code>, <code>summarise()</code>, <code>ggplot()</code> and the pipe <code>|&gt;</code> (read it as “and then”).</p>
 <p><strong>This chapter’s question:</strong> How do we pick out, sort and summarize just the parts of the survey we need?</p>
 <p><strong>The variables we’ll use:</strong></p>
 <ul>
@@ -177,7 +178,7 @@ It works on anyone’s computer as long as they open the project; a full path on
 </div>
 <div class="qstep">
 <p><strong>Look before you analyze</strong>, like checking groceries before cooking:</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(survey[, <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>], <span class="dv">3</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">select</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>) <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">3</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>  student_id school_id condition grade gender
 1      ID001       S01   control     6   girl
 2      ID002       S01   control     8   girl
@@ -222,7 +223,7 @@ dim() (or nrow() and ncol()).
 <li><code>survey[2, ]</code>: <strong>row</strong> 2, all columns. <code>[row, column]</code>; leave one blank to mean “all.”</li>
 <li><code>survey[survey$grade == 8, ]</code>: only the rows where grade is 8.</li>
 </ul>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>eighth <span class="ot">&lt;-</span> survey[survey<span class="sc">$</span>grade <span class="sc">==</span> <span class="dv">8</span>, ]</span>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>eighth <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span> <span class="fu">filter</span>(grade <span class="sc">==</span> <span class="dv">8</span>)</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(eighth)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 218</code></pre>
 </div>
@@ -289,7 +290,7 @@ So control is the <span class="gl" tabindex="0" role="button" data-t="Reference 
 <h2 id="page-6-dplyr-an-assembly-line"><span class="secno">0.3.6</span> dplyr: an assembly line<a class="hlink" href="#page-6-dplyr-an-assembly-line" aria-label="Link to this section">#</a></h2>
 <div class="qpage">
 <div class="qstep">
-<p><strong>dplyr</strong> gives you verbs for data, chained with the pipe <code>|&gt;</code> (“and then”), like stations on an assembly line:</p>
+<p><strong>dplyr</strong> (part of the tidyverse, loaded with <code>library(tidyverse)</code>) gives you verbs for data, chained with the pipe <code>|&gt;</code> (“and then”), like stations on an assembly line. Read <code>survey |&gt; filter(grade == 8)</code> as “take the survey, <strong>and then</strong> keep the 8th graders.” You may also see <code>%&gt;%</code> in other books and websites: it’s the older version of the same pipe.</p>
 <svg class="qfig" viewBox="0 0 360 90" role="img" aria-label="Data flowing through filter, select and arrange">
 <g font-family="Comic Neue, Comic Relief, sans-serif" font-size="13" text-anchor="middle"> <defs><marker id="a04" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#e07b00"/></marker></defs> <rect x="4" y="25" width="64" height="40" rx="10" fill="#eef0f2" stroke="#9aa5b1" stroke-width="2"/><text x="36" y="50" font-weight="700">survey</text> <rect x="98" y="25" width="70" height="40" rx="10" fill="#e9f3f9" stroke="#2f86b8" stroke-width="2"/><text x="133" y="50" font-weight="700" fill="#2f86b8">filter</text> <rect x="198" y="25" width="70" height="40" rx="10" fill="#e9f3f9" stroke="#2f86b8" stroke-width="2"/><text x="233" y="50" font-weight="700" fill="#2f86b8">select</text> <rect x="294" y="25" width="62" height="40" rx="10" fill="#e9f3f9" stroke="#2f86b8" stroke-width="2"/><text x="325" y="50" font-weight="700" fill="#2f86b8">arrange</text> <path d="M68 45 L94 45" stroke="#e07b00" stroke-width="2.5" marker-end="url(#a04)"/><path d="M168 45 L194 45" stroke="#e07b00" stroke-width="2.5" marker-end="url(#a04)"/><path d="M268 45 L290 45" stroke="#e07b00" stroke-width="2.5" marker-end="url(#a04)"/> <text x="81" y="20" fill="#e07b00">|&gt;</text><text x="181" y="20" fill="#e07b00">|&gt;</text><text x="279" y="20" fill="#e07b00">|&gt;</text> <text x="133" y="82" font-size="11" fill="#646464">keep rows</text><text x="233" y="82" font-size="11" fill="#646464">keep columns</text><text x="325" y="82" font-size="11" fill="#646464">sort</text> </g>
 </svg>
@@ -480,7 +481,7 @@ Answer
 Answer
 </summary>
 <div>
-<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
 <span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">filter</span>(grade <span class="sc">==</span> <span class="dv">8</span>) <span class="sc">|&gt;</span> <span class="fu">group_by</span>(condition) <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">mean_sleep =</span> <span class="fu">mean</span>(sleep_hrs, <span class="at">na.rm =</span> <span class="cn">TRUE</span>))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code># A tibble: 2 × 2
   condition mean_sleep

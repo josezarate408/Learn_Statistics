@@ -11,11 +11,12 @@
 :::
 
 ::: {.qstep}
-**Inputting data and provisional analysis.** Long format (group column + score column). Look at the medians first; `tapply()` calculates a summary for each group. (Counselor visits are very skewed: most students have 0, a few have many, which is exactly when ranks help.)
+**Inputting data and provisional analysis.** Long format (group column + score column). Look at the medians first; `group_by()` and `summarise()` calculate a summary for each group. (Counselor visits are very skewed: most students have 0, a few have many, which is exactly when ranks help.)
 
 ```{r n19_med}
-tapply(survey$counselor_visits, survey$condition, median)
-tapply(survey$counselor_visits, survey$condition, mean)
+survey |>
+  group_by(condition) |>
+  summarise(median = median(counselor_visits), mean = mean(counselor_visits))
 ```
 
 **Running the analysis.** `wilcox.test()` runs it; `exact = FALSE` uses a quick approximation for the p-value, needed when many students share the same score:

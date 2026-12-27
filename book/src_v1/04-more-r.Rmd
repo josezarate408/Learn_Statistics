@@ -1,6 +1,6 @@
 ```{r setup, include=FALSE}
 source("../book/src/_illus.R")
-suppressMessages({ library(dplyr); library(tidyr) })
+suppressMessages(library(tidyverse))
 survey <- read.csv("school_survey.csv")
 ```
 
@@ -108,7 +108,7 @@ dim(survey)
 **Look before you analyze**, like checking groceries before cooking:
 
 ```{r}
-head(survey[, 1:6], 3)
+survey |> select(1:6) |> head(3)
 summary(survey$sleep_hrs)
 ```
 
@@ -154,7 +154,7 @@ ggplot(d4, aes(c, -r)) + geom_tile(aes(fill = hl), colour = "grey40", width = 0.
 - `survey[survey$grade == 8, ]`: only the rows where grade is 8.
 
 ```{r}
-eighth <- survey[survey$grade == 8, ]
+eighth <- survey |> filter(grade == 8)
 nrow(eighth)
 ```
 :::
@@ -222,7 +222,7 @@ You can work with one table. Next: dplyr's assembly line for transforming it.
 
 :::: {.qpage}
 ::: {.qstep}
-**dplyr** gives you verbs for data, chained with the pipe `|>` ("and then"), like stations on an assembly line:
+**dplyr** (part of the tidyverse, loaded with `library(tidyverse)`) gives you verbs for data, chained with the pipe `|>` ("and then"), like stations on an assembly line. Read `survey |> filter(grade == 8)` as "take the survey, **and then** keep the 8th graders." You may also see `%>%` in other books and websites: it's the older version of the same pipe.
 
 <svg class="qfig" viewBox="0 0 360 90" role="img" aria-label="Data flowing through filter, select and arrange">
 <g font-family="Comic Neue, Comic Relief, sans-serif" font-size="13" text-anchor="middle">

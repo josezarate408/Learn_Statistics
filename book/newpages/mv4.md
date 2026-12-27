@@ -6,10 +6,10 @@
 :::
 
 ::: {.qstep}
-**Exploring the data:** means of each outcome per group. `cbind()` binds the three outcomes together into one block, so `aggregate()` summarizes all three at once:
+**Exploring the data:** means of each outcome per group. `across()` applies the same summary (the mean) to all three outcomes at once:
 
 ```{r n21_means}
-aggregate(cbind(stigma_post, mhl_post, help_intent) ~ grp, data = md, function(x) round(mean(x), 2))
+md |> group_by(grp) |> summarise(across(c(stigma_post, mhl_post, help_intent), mean))
 ```
 
 - **What this means:** CRMHL groups have lower stigma, more knowledge and more willingness than control groups.

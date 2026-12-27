@@ -27,6 +27,7 @@
 <div class="qstudy">
 <p><strong>The study</strong></p>
 <p>A school district wanted to know whether a <strong>culturally relevant mental health literacy program (CRMHL)</strong> helps middle-school students. Twenty middle schools were <strong>randomly assigned</strong> by coin flip: 10 schools taught the CRMHL program during the school year, and 10 <strong>control</strong> schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. <strong>600 students</strong> in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to <strong>whole schools</strong>, not to individual students.</p>
+<p><strong>Packages:</strong> the code in this chapter uses the <strong>tidyverse</strong> (load it with <code>library(tidyverse)</code>), which gives you <code>filter()</code>, <code>select()</code>, <code>mutate()</code>, <code>group_by()</code>, <code>summarise()</code>, <code>ggplot()</code> and the pipe <code>|&gt;</code> (read it as “and then”).</p>
 <p><strong>This chapter’s question:</strong> Does the program’s effect on willingness to seek help depend on whether a student is first-generation?</p>
 <p><strong>The variables we’ll use:</strong></p>
 <ul>
@@ -439,16 +440,18 @@ In a 3 × 2 design, how many degrees of freedom does the interaction have?
 </ol>
 </div>
 <div class="qstep">
-<p><strong>Exploring the data.</strong> <code>with(survey, ...)</code> lets us name columns without writing <code>survey$</code> each time. <code>tapply(help_intent, list(condition, fg), mean, na.rm = TRUE)</code> makes a table of mean willingness for each cell; <code>table(condition, fg)</code> counts students in each cell:</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(survey, <span class="fu">tapply</span>(help_intent, <span class="fu">list</span>(condition, fg), mean, <span class="at">na.rm =</span> <span class="cn">TRUE</span>))</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>        continuing-gen first-gen
-control       4.333333  4.600000
-CRMHL         5.000000  5.107595</code></pre>
-<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(survey, <span class="fu">table</span>(condition, fg))</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>         fg
-condition continuing-gen first-gen
-  control            152       148
-  CRMHL              120       180</code></pre>
+<p><strong>Exploring the data.</strong> <code>group_by(condition, fg)</code> makes one group for each cell, and <code>summarise()</code> gives each cell’s number of students (<code>n()</code>) and mean willingness:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(condition, fg) <span class="sc">|&gt;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">n =</span> <span class="fu">n</span>(), <span class="at">mean =</span> <span class="fu">mean</span>(help_intent, <span class="at">na.rm =</span> <span class="cn">TRUE</span>), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 4 × 4
+  condition fg                 n  mean
+  &lt;fct&gt;     &lt;fct&gt;          &lt;int&gt; &lt;dbl&gt;
+1 control   continuing-gen   152  4.33
+2 control   first-gen        148  4.6 
+3 CRMHL     continuing-gen   120  5   
+4 CRMHL     first-gen        180  5.11</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li><code># A tibble: 4 × 4</code>: a table with 4 rows and 4 columns (a <strong>tibble</strong> is the tidyverse’s kind of data frame).</li><li>The row under the column names shows each column’s type: <code>&lt;chr&gt;</code> = text, <code>&lt;dbl&gt;</code> = numbers with decimals, <code>&lt;int&gt;</code> = whole numbers, <code>&lt;fct&gt;</code> = categories, <code>&lt;lgl&gt;</code> = TRUE/FALSE.</li></ul></div>
 <p>CRMHL means are higher in both backgrounds, and the cells have unequal sizes, which matters for the next point.</p>
 </div>
 <div class="qstep">
@@ -647,9 +650,9 @@ With unequal cell sizes, aov() credits shared <span class="gl" tabindex="0" role
 <p>A <strong>simple effects analysis</strong> looks at one factor’s effect <strong>within each level</strong> of the other: “Did the program help <strong>continuing-gen</strong> students? Did it help <strong>first-gen</strong> students?” It’s the natural follow-up to an interaction, and still informative when there isn’t one.</p>
 <p>Think of it like a weather report. “It rained 2 inches across the state” is the main effect. “It rained 4 inches in the north and none in the south” is the simple effects: the same total, broken down by region.</p>
 <p>R’s <strong>emmeans</strong> package does this. Its name stands for <strong>estimated marginal means</strong>: the group means the model predicts, which you can then compare.</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(emmeans)</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>fit_lm <span class="ot">&lt;-</span> <span class="fu">lm</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg, <span class="at">data =</span> survey)</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">pairs</span>(<span class="fu">emmeans</span>(fit_lm, <span class="sc">~</span> condition <span class="sc">|</span> fg))</span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(emmeans)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>fit_lm <span class="ot">&lt;-</span> <span class="fu">lm</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg, <span class="at">data =</span> survey)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">pairs</span>(<span class="fu">emmeans</span>(fit_lm, <span class="sc">~</span> condition <span class="sc">|</span> fg))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>fg = continuing-gen:
  contrast        estimate    SE  df t.ratio p.value
  control - CRMHL   -0.667 0.165 531  -4.048  0.0001
@@ -662,7 +665,7 @@ fg = first-gen:
 </div>
 <div class="qstep">
 <p><strong>Post hoc analysis.</strong> Each combination of the two factors (like “CRMHL, first-gen”) is called a <strong>cell</strong>. With 2 × 2 = 4 cells, there are 6 pairs. To compare <strong>every</strong> cell with every other, ask <span class="gl" tabindex="0" role="button" data-t="Estimated marginal means" data-d="The group means a model predicts (after any adjustments), which you can then compare; R&#x27;s emmeans package computes them.">emmeans</span> for all pairs, with a correction for running many tests (Chapter 15):</p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pairs</span>(<span class="fu">emmeans</span>(fit_lm, <span class="sc">~</span> condition <span class="sc">*</span> fg), <span class="at">adjust =</span> <span class="st">&quot;holm&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pairs</span>(<span class="fu">emmeans</span>(fit_lm, <span class="sc">~</span> condition <span class="sc">*</span> fg), <span class="at">adjust =</span> <span class="st">&quot;holm&quot;</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code> contrast                                         
  (control continuing-gen) - (CRMHL continuing-gen)
  (control continuing-gen) - (control first-gen)   
@@ -706,7 +709,7 @@ A simple effects analysis: the effect of A within each level of B.
 <li>compare <strong>trimmed means</strong> with the WRS2 package (<code>t2way()</code>);</li>
 <li>or <strong>bootstrap</strong> the effects (Chapter 27).</li>
 </ul>
-<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">Anova</span>(fit_lm, <span class="at">type =</span> <span class="dv">2</span>, <span class="at">white.adjust =</span> <span class="st">&quot;hc3&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">Anova</span>(fit_lm, <span class="at">type =</span> <span class="dv">2</span>, <span class="at">white.adjust =</span> <span class="st">&quot;hc3&quot;</span>)</span></code></pre></div>
 <pre class="output msg"><code>Coefficient covariances computed by hccm()</code></pre>
 <pre class="output" aria-label="R output"><code>Analysis of Deviance Table (Type II tests)
 
@@ -753,15 +756,24 @@ The other effects’ sums of squares: it’s this effect’s SS divided by (this
 <div class="qstudy">
 <p><strong>Condition × background, 5 students per cell</strong></p>
 <p>Willingness to seek help (1 to 7) for 20 randomly chosen students: 5 in each combination of condition (A) and background (B).</p>
-<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>s15 <span class="ot">&lt;-</span> survey[<span class="sc">!</span><span class="fu">is.na</span>(survey<span class="sc">$</span>help_intent), ]</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>s15<span class="sc">$</span>background <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(s15<span class="sc">$</span>first_gen, <span class="st">&quot;first-gen&quot;</span>, <span class="st">&quot;continuing-gen&quot;</span>)</span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>x15 <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(<span class="fu">split</span>(s15, <span class="fu">list</span>(s15<span class="sc">$</span>condition, s15<span class="sc">$</span>background)),</span>
-<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>               <span class="cf">function</span>(g) g[<span class="fu">sample</span>(<span class="fu">nrow</span>(g), <span class="dv">5</span>), <span class="fu">c</span>(<span class="st">&quot;condition&quot;</span>, <span class="st">&quot;background&quot;</span>, <span class="st">&quot;help_intent&quot;</span>)]))</span>
-<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">tapply</span>(x15<span class="sc">$</span>help_intent, <span class="fu">list</span>(x15<span class="sc">$</span>condition, x15<span class="sc">$</span>background), mean), <span class="dv">2</span>)   <span class="co"># cell means</span></span></code></pre></div>
-<pre class="output" aria-label="R output"><code>        continuing-gen first-gen
-control            4.8       4.2
-CRMHL              5.4       6.2</code></pre>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>s15 <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(help_intent)) <span class="sc">|&gt;</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">background =</span> <span class="fu">if_else</span>(first_gen, <span class="st">&quot;first-gen&quot;</span>, <span class="st">&quot;continuing-gen&quot;</span>))</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>x15 <span class="ot">&lt;-</span> s15 <span class="sc">|&gt;</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(background, condition) <span class="sc">|&gt;</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_sample</span>(<span class="at">n =</span> <span class="dv">5</span>) <span class="sc">|&gt;</span>                    <span class="co"># 5 random students per cell</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(condition, background, help_intent)</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>x15 <span class="sc">|&gt;</span> <span class="fu">group_by</span>(condition, background) <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">mean =</span> <span class="fu">mean</span>(help_intent), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>)   <span class="co"># cell means</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 4 × 3
+  condition background      mean
+  &lt;fct&gt;     &lt;chr&gt;          &lt;dbl&gt;
+1 control   continuing-gen   4.8
+2 control   first-gen        4.2
+3 CRMHL     continuing-gen   5.4
+4 CRMHL     first-gen        6.2</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li><code># A tibble: 4 × 3</code>: a table with 4 rows and 3 columns (a <strong>tibble</strong> is the tidyverse’s kind of data frame).</li><li>The row under the column names shows each column’s type: <code>&lt;chr&gt;</code> = text, <code>&lt;dbl&gt;</code> = numbers with decimals, <code>&lt;int&gt;</code> = whole numbers, <code>&lt;fct&gt;</code> = categories, <code>&lt;lgl&gt;</code> = TRUE/FALSE.</li></ul></div>
 </div>
 <p>Grand mean = 5.150. Condition means: control 4.50, CRMHL 5.80. Background means: continuing-gen 5.10, first-gen 5.20.</p>
 </div>
@@ -813,7 +825,7 @@ CRMHL              5.4       6.2</code></pre>
 </tbody>
 </table>
 <p>The cut-off for df = 1 and 16 is <code>qf(0.95, 1, 16)</code> = 4.49.</p>
-<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">aov</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> background, <span class="at">data =</span> x15))    <span class="co"># matches the hand calculation</span></span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">aov</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> background, <span class="at">data =</span> x15))    <span class="co"># matches the hand calculation</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>                     Df Sum Sq Mean Sq F value Pr(&gt;F)  
 condition             1   8.45    8.45   7.682 0.0136 *
 background            1   0.05    0.05   0.045 0.8339  
@@ -932,18 +944,18 @@ Answer
 </section>
 <section id="step-2-look-at-the-data-before-fitting-anything" class="qstep">
 <h3 id="step-2-look-at-the-data-before-fitting-anything"><span class="secno">17.14.3</span> Step 2 · Look at the data before fitting anything<a class="hlink" href="#step-2-look-at-the-data-before-fitting-anything" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>condition, survey<span class="sc">$</span>fg)</span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>condition, survey<span class="sc">$</span>fg)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>         
           continuing-gen first-gen
   control            152       148
   CRMHL              120       180</code></pre>
 <div class="readout"><p class="ro-h">How to read this output</p><ul><li>This is a table of <strong>counts</strong>: each number is how many students fall in that row-and-column combination.</li><li>Rows are one variable’s groups, columns are the other’s. Compare counts across a row (or turn them into percentages) to see whether the groups differ.</li></ul></div>
-<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">interaction.plot</span>(survey<span class="sc">$</span>fg, survey<span class="sc">$</span>condition, survey<span class="sc">$</span>help_intent, <span class="at">fun =</span> <span class="cf">function</span>(x) <span class="fu">mean</span>(x, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>                 <span class="at">xlab =</span> <span class="st">&quot;&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Mean willingness&quot;</span>, <span class="at">trace.label =</span> <span class="st">&quot;&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">interaction.plot</span>(survey<span class="sc">$</span>fg, survey<span class="sc">$</span>condition, survey<span class="sc">$</span>help_intent, <span class="at">fun =</span> <span class="cf">function</span>(x) <span class="fu">mean</span>(x, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>                 <span class="at">xlab =</span> <span class="st">&quot;&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Mean willingness&quot;</span>, <span class="at">trace.label =</span> <span class="st">&quot;&quot;</span>)</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch15-p15_a-1.png" /></p>
 <p><strong>What we see:</strong> every combination has 120 to 180 students, plenty for each cell. In the interaction plot, the CRMHL line sits above the control line for both generation groups, and the lines are roughly parallel. That hints at a program effect but no interaction, though the test will decide.</p>
 <p><em>Check: similar spread in every combination?</em></p>
-<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">leveneTest</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg, <span class="at">data =</span> survey)</span></code></pre></div>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">leveneTest</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg, <span class="at">data =</span> survey)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>Levene&#39;s Test for Homogeneity of Variance (center = median)
        Df F value Pr(&gt;F)
 group   3  1.0708  0.361
@@ -954,19 +966,19 @@ group   3  1.0708  0.361
 </section>
 <section id="step-3-fit-the-model" class="qstep">
 <h3 id="step-3-fit-the-model"><span class="secno">17.14.4</span> Step 3 · Fit the model<a class="hlink" href="#step-3-fit-the-model" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>fit15 <span class="ot">&lt;-</span> <span class="fu">lm</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg, <span class="at">data =</span> survey)</span></code></pre></div>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>fit15 <span class="ot">&lt;-</span> <span class="fu">lm</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> fg, <span class="at">data =</span> survey)</span></code></pre></div>
 </section>
 <section id="step-4-check-the-fitted-model" class="qstep">
 <h3 id="step-4-check-the-fitted-model"><span class="secno">17.14.5</span> Step 4 · Check the fitted model<a class="hlink" href="#step-4-check-the-fitted-model" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">4</span>, <span class="fl">2.5</span>, <span class="dv">1</span>))</span>
-<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit15, <span class="at">which =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">4</span>, <span class="fl">2.5</span>, <span class="dv">1</span>))</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit15, <span class="at">which =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch15-p15_d-1.png" /></p>
-<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span></code></pre></div>
 <p><strong>Results:</strong> with only four groups, the residuals-vs-fitted plot shows four columns of similar height, and the Q-Q points follow the line closely. <strong>Passes.</strong></p>
 </section>
 <section id="step-5-read-the-results" class="qstep">
 <h3 id="step-5-read-the-results"><span class="secno">17.14.6</span> Step 5 · Read the results<a class="hlink" href="#step-5-read-the-results" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">Anova</span>(fit15, <span class="at">type =</span> <span class="dv">2</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">Anova</span>(fit15, <span class="at">type =</span> <span class="dv">2</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>Anova Table (Type II tests)
 
 Response: help_intent
@@ -979,7 +991,7 @@ Residuals    842.10 531
 Signif. codes:  
 0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
 <div class="readout"><p class="ro-h">How to read this output</p><ul><li>This is an <strong>ANOVA table</strong>: each row is one source of differences between students.</li><li>The outcome is <code>help_intent</code> (willingness to seek help if struggling).</li><li><code>Sum Sq</code>: <strong>sum of squares</strong>, the amount of variation (differences between students) each row accounts for.</li><li><code>Df</code>: <strong>degrees of freedom</strong>. For an effect: number of groups − 1. For <code>Residuals</code>: number of students minus the number of groups.</li><li><code>F value</code>: the <strong>F value</strong> = the effect’s Mean Sq ÷ the Residuals’ Mean Sq. Like signal ÷ noise: near 1 = the effect is no bigger than chance differences; bigger = a bigger effect.</li><li><code>Pr(&gt;F)</code>: the <strong>p-value</strong> for each row; below .05 = a real effect. The stars are a quick visual of how small it is.</li><li><code>condition</code> (which program the student's school got): F = 27.93, p &lt; .001 → a real effect.</li><li><code>fg</code> (first-generation status): F = 2.98, p = .085 → could be luck.</li><li><code>condition:fg</code> (the <strong>interaction</strong>: does the effect of <code>condition</code> depend on <code>fg</code>?): F = 0.52, p = .470 → could be luck.</li><li><code>Residuals</code> row: the leftover differences between students that the model can’t explain. It’s the yardstick (noise) the other rows are compared with.</li></ul><p class="ro-so"><strong>In short:</strong> Real effects: <code>condition</code>.</p></div>
-<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>emmeans<span class="sc">::</span><span class="fu">emmeans</span>(fit15, <span class="sc">~</span> condition <span class="sc">*</span> fg)</span></code></pre></div>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>emmeans<span class="sc">::</span><span class="fu">emmeans</span>(fit15, <span class="sc">~</span> condition <span class="sc">*</span> fg)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code> condition fg             emmean    SE  df lower.CL
  control   continuing-gen   4.33 0.110 531     4.12
  CRMHL     continuing-gen   5.00 0.123 531     4.76
@@ -1002,7 +1014,7 @@ Confidence level used: 0.95 </code></pre>
 </section>
 <section id="step-6-how-big-and-what-next" class="qstep">
 <h3 id="step-6-how-big-and-what-next"><span class="secno">17.14.7</span> Step 6 · How big, and what next?<a class="hlink" href="#step-6-how-big-and-what-next" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>effectsize<span class="sc">::</span><span class="fu">eta_squared</span>(car<span class="sc">::</span><span class="fu">Anova</span>(fit15, <span class="at">type =</span> <span class="dv">2</span>), <span class="at">partial =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>effectsize<span class="sc">::</span><span class="fu">eta_squared</span>(car<span class="sc">::</span><span class="fu">Anova</span>(fit15, <span class="at">type =</span> <span class="dv">2</span>), <span class="at">partial =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code># Effect Size for ANOVA (Type II)
 
 Parameter    | Eta2 (partial) |       95% CI

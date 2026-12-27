@@ -31,6 +31,7 @@ knit_hooks$set(
   error = function(x, options) paste0("\n\n```{.output .err}\n", sub("\n+$", "", x), "\n```\n\n"),
   plot = function(x, options) { cap <- if (is.null(options$fig.cap)) "" else options$fig.cap; paste0("\n\n![", cap, "](", x, ")\n\n") }
 )
+suppressPackageStartupMessages(library(tidyverse))
 opts_chunk$set(comment = "", fig.width = 6.4, fig.height = 4, dpi = 144, fig.align = "center", R.options = list(width = 58), dev = "png")
 '''
 

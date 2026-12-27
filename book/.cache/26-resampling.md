@@ -34,6 +34,8 @@ Chapter 26 warned about flexible analyses. Now a sturdy, assumption-light toolki
 
 A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
+**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as "and then").
+
 **This chapter's question:** How sure can we be about our results without relying on formulas?
 
 **The variables we'll use:**
@@ -462,7 +464,7 @@ Each bootstrap mean is a little different. Repeat this thousands of times, and t
 
 
 ```{.r}
-x5 <- survey$sleep_hrs[1:5]
+x5 <- survey |> slice(1:5) |> pull(sleep_hrs)
 set.seed(1)
 boot_means <- replicate(5000, mean(sample(x5, replace = TRUE)))
 c(se = sd(boot_means), quantile(boot_means, c(.025, .975)))
@@ -488,8 +490,8 @@ If condition made no difference, the group labels are arbitrary: any 3 of the 6 
 
 
 ```{.r}
-ga <- na.omit(survey$help_intent[survey$condition == "CRMHL"])[8:10]       # 3 CRMHL students (the 8th to 10th with answers)
-gb <- na.omit(survey$help_intent[survey$condition == "control"])[8:10]     # 3 control students (the 8th to 10th with answers)
+ga <- survey |> filter(condition == "CRMHL", !is.na(help_intent)) |> slice(8:10) |> pull(help_intent)    # 3 CRMHL students
+gb <- survey |> filter(condition == "control", !is.na(help_intent)) |> slice(8:10) |> pull(help_intent)  # 3 control students
 allv <- c(ga, gb); obs <- mean(ga) - mean(gb)
 splits <- combn(6, 3)                                            # all 20 ways to pick the "CRMHL" three
 diffs <- apply(splits, 2, function(i) mean(allv[i]) - mean(allv[-i]))

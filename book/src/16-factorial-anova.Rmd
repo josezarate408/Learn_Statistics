@@ -34,6 +34,8 @@ Chapter 17 crossed two independent variables. **Factorial ANOVA** is the general
 
 A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
+**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as "and then").
+
 **This chapter's question:** Does the program's effect on willingness depend on first-generation status and grade **together**?
 
 **The variables we'll use:**
@@ -53,13 +55,13 @@ knitr::kable(survey[c(1:4, which(survey$condition == "CRMHL")[1:4]), c("student_
 ::: {.qroad}
 **The steps in this chapter.** Here's the order you'll work in for factorial ANOVA (three or more factors):
 
-1. **Name your variables:** `help_intent` (numeric outcome); `condition` (factor 1); `fg` (factor 2); `gender` (factor 3). *(Page 1)*
+1. **Name your variables:** `help_intent` (numeric outcome); `condition` (factor 1); `fg` (factor 2); `gender` (factor 3). *(Pages 1, 2)*
 2. **Look at the data before fitting anything:** enough students in every combination of all the factors; similar spread in every cell; unequal cells: choose Type III sums of squares, with sum-to-zero contrasts. *(Page 5)*
-3. **Fit the model** in R. You need it first, because the next checks are run on the fitted model. *(Page 2)*
-4. **Check the fitted model:** roughly normal residuals. *(Page 6)*
-5. **Read the results:** only once the checks pass (or you've switched to the fix they point to). *(Pages 2, 3)*
+3. **Fit the model** in R. You need it first, because the next checks are run on the fitted model. *(Pages 4, 5)*
+4. **Check the fitted model:** roughly normal residuals. *(Page 5)*
+5. **Read the results:** only once the checks pass (or you've switched to the fix they point to). *(Pages 4, 5)*
 6. **Decide what's next:** effect size, follow-up tests, and when to stop. *(Page 4)*
-7. **Write it up.** *(Page 5)*
+7. **Write it up.** *(Page 6)*
 
 Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged *Idea* explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page answers this chapter's question with our real data, following these steps one by one, with the R code and output for each.
 :::
@@ -114,12 +116,18 @@ We look at willingness to seek help (1 to 7) across three factors:
 That's a 2 × 2 × 2 design with 8 cells. We take a random sample of **5 students per cell** (40 in all) and use α = .05. Only condition was assigned by the researchers; background and gender are grouping variables.
 
 ```{r c16_data}
-s3 <- survey[survey$gender != "nonbinary" & !is.na(survey$help_intent), ]
-s3$background <- ifelse(s3$first_gen, "first-gen", "continuing-gen")
+s3 <- survey |>
+  filter(gender != "nonbinary", !is.na(help_intent)) |>
+  mutate(background = if_else(first_gen, "first-gen", "continuing-gen"))
 set.seed(425)
-x3 <- do.call(rbind, lapply(split(s3, list(s3$condition, s3$background, s3$gender)),
-              function(g) g[sample(nrow(g), 5), c("student_id", "condition", "background", "gender", "help_intent")]))   # 5 per cell
-ftable(tapply(x3$help_intent, list(x3$gender, x3$condition, x3$background), mean))    # the 8 cell means
+x3 <- s3 |>
+  group_by(gender, background, condition) |>   # the 8 cells
+  slice_sample(n = 5) |>                       # 5 random students per cell
+  ungroup() |>
+  select(student_id, condition, background, gender, help_intent)
+x3 |>
+  group_by(gender, condition, background) |>
+  summarise(mean = mean(help_intent), .groups = "drop")    # the 8 cell means
 ```
 :::
 :::
@@ -135,7 +143,9 @@ ftable(tapply(x3$help_intent, list(x3$gender, x3$condition, x3$background), mean
 **Two-way tables** collapse over the third factor (10 students per cell). For example, condition × gender, averaging over background:
 
 ```{r c16_ac}
-round(tapply(x3$help_intent, list(x3$condition, x3$gender), mean), 2)
+x3 |>
+  group_by(condition, gender) |>
+  summarise(mean = mean(help_intent), .groups = "drop")
 ```
 
 The CRMHL−control gap is `r f(cAC["CRMHL", "boy"] - cAC["control", "boy"])` points for boys but `r f(cAC["CRMHL", "girl"] - cAC["control", "girl"])` points for girls. When the effect of one factor (condition) is different at different levels of another (gender), that hints at a condition × gender interaction.
@@ -214,7 +224,7 @@ The sums of squares match the hand calculations. With equal cell sizes, `aov()` 
 **Following up the interaction.** An interaction plot shows the pattern; **simple effects** test condition within each gender:
 
 ```{r c16_plot, fig.height=3, fig.cap="Mean willingness by condition, separately for boys and girls (5 per cell × 2 backgrounds = 10 per point)."}
-cm <- aggregate(help_intent ~ condition + gender, data = x3, mean)
+cm <- x3 |> group_by(condition, gender) |> summarise(help_intent = mean(help_intent), .groups = "drop")
 ggplot(cm, aes(condition, help_intent, colour = gender, group = gender)) + geom_line(linewidth = 1.2) + geom_point(size = 3) +
   scale_colour_manual(values = c(blue, orange)) + labs(x = NULL, y = "Mean willingness (1-7)", colour = NULL)
 ```
@@ -244,9 +254,10 @@ Now a bigger design with everyone (boys and girls with answers, `r nrow(sa)` stu
 **Assumptions** are the same as for two-way ANOVA: numerical data; random, independent samples; normal populations; and equal variances in every cell. Our students aren't a random sample, and normality can't be checked well cell by cell, but with large cells ANOVA is **robust** to moderate violations.
 
 ```{r c16_cells}
-sa <- survey[survey$gender != "nonbinary" & !is.na(survey$help_intent), ]
-sa$grade <- factor(sa$grade)                                  # grade as groups, not a number
-table(sa$condition, sa$grade, sa$gender)                      # cell sizes: unequal
+sa <- survey |>
+  filter(gender != "nonbinary", !is.na(help_intent)) |>
+  mutate(grade = factor(grade))                                # grade as groups, not a number
+sa |> count(condition, grade, gender)                          # cell sizes: unequal
 car::leveneTest(help_intent ~ condition * grade * gender, data = sa, center = mean)
 ```
 
@@ -265,7 +276,7 @@ Only **condition** is significant, F(1, `r aA["Residuals", "Df"]`) = `r f(aA["co
 **What happened to the condition × gender interaction?** In the small sample it was significant; with everyone, it disappears. With only 5 students per cell, chance patterns can easily look significant, and with seven F tests, the chance of at least one false alarm is high. That's the main weakness of factorial designs: **many cells means small cells**, unless you collect a lot of data. Post hoc tests make it worse, because each cell comparison is corrected for the many comparisons made.
 
 ```{r c16_fullplot, fig.height=3.2, fig.cap="Mean willingness by grade and condition, separately for boys and girls. The CRMHL lines are higher in almost every grade. The zigzags look big only because the y-axis is zoomed in; they are small and not significant."}
-gm <- aggregate(help_intent ~ condition + grade + gender, data = sa, mean)
+gm <- sa |> group_by(condition, grade, gender) |> summarise(help_intent = mean(help_intent), .groups = "drop")
 ggplot(gm, aes(grade, help_intent, colour = condition, group = condition)) + geom_line(linewidth = 1.1) + geom_point(size = 2.5) +
   facet_wrap(~gender) + scale_colour_manual(values = c(orange, blue)) + labs(x = "Grade", y = "Mean willingness (1-7)", colour = NULL) + theme(legend.position = "bottom")
 ```

@@ -296,7 +296,7 @@ That's a lot of numbers. Next: get them all in one line.
 By now you've met a lot of numbers, and calculating them one at a time would get tedious. Fortunately, the `describe()` function from the **psych** package does them all at once, for as many variables as you like:
 
 ```{r}
-psych::describe(survey[, c("sleep_hrs", "stigma_post")])[, c("n", "mean", "sd", "median", "min", "max", "skew")]
+survey |> select(sleep_hrs, stigma_post) |> psych::describe() |> select(n, mean, sd, median, min, max, skew)
 ```
 :::
 
@@ -418,7 +418,7 @@ ggplot(cg, aes(x, y)) + geom_point(colour = blue, size = 1.3, alpha = 0.7) + fac
 Look at the scatterplot, then compare Pearson with Spearman (which doesn't need a straight line):
 
 ```{r a5a, comment=""}
-d5 <- na.omit(survey[, c("stigma_post", "help_intent")])
+d5 <- survey |> select(stigma_post, help_intent) |> drop_na()
 cor(d5$stigma_post, d5$help_intent)                       # Pearson
 cor(d5$stigma_post, d5$help_intent, method = "spearman")  # Spearman
 ```
@@ -673,7 +673,7 @@ The leading-zero test: **can this statistic ever be bigger than 1?** Means, SDs,
 Here's the output you'll see most often for descriptive statistics:
 
 ```{r apa-describe}
-psych::describe(survey[, c("sleep_hrs", "stigma_post", "help_intent", "family_support")])
+survey |> select(sleep_hrs, stigma_post, help_intent, family_support) |> psych::describe()
 ```
 
 What each column means, and whether it usually goes in a paper:

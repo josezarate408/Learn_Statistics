@@ -20,11 +20,15 @@
 - **Group-mean centring:** subtract each **school's** mean. Separates the **within-school** effect (a student higher than their schoolmates) from the **between-school** effect (add the school means as a separate predictor).
 
 ```{r n27_center}
-mld <- na.omit(survey[, c("stigma_post", "stigma_pre", "condition", "school_id")])
-mld$pre_gm <- mld$stigma_pre - mean(mld$stigma_pre)                 # grand-mean centred
-mld$pre_school <- ave(mld$stigma_pre, mld$school_id)                # each school's mean
-mld$pre_cwc <- mld$stigma_pre - mld$pre_school                      # group-mean centred
-round(colMeans(mld[, c("pre_gm", "pre_cwc")]), 3)
+mld <- survey |>
+  select(stigma_post, stigma_pre, condition, school_id) |>
+  drop_na() |>
+  mutate(pre_gm = stigma_pre - mean(stigma_pre)) |>        # grand-mean centred
+  group_by(school_id) |>
+  mutate(pre_school = mean(stigma_pre),                      # each school's mean
+         pre_cwc = stigma_pre - pre_school) |>               # group-mean centred
+  ungroup()
+mld |> summarise(mean_pre_gm = mean(pre_gm), mean_pre_cwc = mean(pre_cwc)) |> round(3)
 ```
 
 **Reading the code:** `mld` keeps students with all four columns. `pre_gm` subtracts the overall mean; `ave()` computes each school's mean (`pre_school`); `pre_cwc` subtracts that school mean ("centred within cluster"). The last line checks that both centred versions average 0.

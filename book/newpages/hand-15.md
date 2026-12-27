@@ -19,12 +19,16 @@ SScells <- 5 * sum((cm - g15)^2); SSAB <- SScells - SSA - SSB; SSW <- SSt - SSce
 Willingness to seek help (1 to 7) for 20 randomly chosen students: 5 in each combination of condition (A) and background (B).
 
 ```{r h15d}
-s15 <- survey[!is.na(survey$help_intent), ]
-s15$background <- ifelse(s15$first_gen, "first-gen", "continuing-gen")
+s15 <- survey |>
+  filter(!is.na(help_intent)) |>
+  mutate(background = if_else(first_gen, "first-gen", "continuing-gen"))
 set.seed(1)
-x15 <- do.call(rbind, lapply(split(s15, list(s15$condition, s15$background)),
-               function(g) g[sample(nrow(g), 5), c("condition", "background", "help_intent")]))
-round(tapply(x15$help_intent, list(x15$condition, x15$background), mean), 2)   # cell means
+x15 <- s15 |>
+  group_by(background, condition) |>
+  slice_sample(n = 5) |>                    # 5 random students per cell
+  ungroup() |>
+  select(condition, background, help_intent)
+x15 |> group_by(condition, background) |> summarise(mean = mean(help_intent), .groups = "drop")   # cell means
 ```
 :::
 

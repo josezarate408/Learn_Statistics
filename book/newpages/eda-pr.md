@@ -28,7 +28,7 @@ p3 <- function(x) sub("^(-?)0\\.", "\\1.", formatC(x, format = "f", digits = 3))
 d2 <- psych::describe(survey[, c("mhl_pre", "mhl_post")])
 ```
 
-`psych::describe(survey[, c("mhl_pre", "mhl_post")])`: start of year *n* = `r d2$n[1]`, *M* = `r f(d2$mean[1])`, median = `r d2$median[1]`, *SD* = `r f(d2$sd[1])`, range `r d2$min[1]`–`r d2$max[1]`; end of year *n* = `r d2$n[2]`, *M* = `r f(d2$mean[2])`, median = `r d2$median[2]`, *SD* = `r f(d2$sd[2])`, range `r d2$min[2]`–`r d2$max[2]`. Both are roughly symmetrical (skew `r f(d2$skew[1])` and `r f(d2$skew[2])`), and all values are inside 0–20.
+`survey |> select(mhl_pre, mhl_post) |> psych::describe()`: start of year *n* = `r d2$n[1]`, *M* = `r f(d2$mean[1])`, median = `r d2$median[1]`, *SD* = `r f(d2$sd[1])`, range `r d2$min[1]`–`r d2$max[1]`; end of year *n* = `r d2$n[2]`, *M* = `r f(d2$mean[2])`, median = `r d2$median[2]`, *SD* = `r f(d2$sd[2])`, range `r d2$min[2]`–`r d2$max[2]`. Both are roughly symmetrical (skew `r f(d2$skew[1])` and `r f(d2$skew[2])`), and all values are inside 0–20.
 
 </div></details>
 
@@ -52,7 +52,7 @@ Q1 = `r qs[1]`, Q3 = `r qs[2]`, IQR = `r f(iqs, 1)`. Fences: `r f(lo, 2)` and `r
 tb <- round(tapply(survey$help_intent, list(survey$grade, survey$condition), mean, na.rm = TRUE), 2)
 ```
 
-`round(tapply(survey$help_intent, list(survey$grade, survey$condition), mean, na.rm = TRUE), 2)`:
+`survey |> group_by(grade, condition) |> summarise(mean = mean(help_intent, na.rm = TRUE))`:
 
 | Grade | Control | CRMHL |
 |---|---|---|

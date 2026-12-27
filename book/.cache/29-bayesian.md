@@ -36,6 +36,8 @@ Chapter 29 finished the frequentist toolkit. The final chapter shows another way
 
 A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
+**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as "and then").
+
 **This chapter's question:** Instead of a p-value, how strongly should the data change our belief that the program helps?
 
 **The variables we'll use:**
@@ -550,7 +552,7 @@ So the **posterior** is Beta(112, 175).
 
 
 ```{.r}
-d <- survey[survey$condition == "CRMHL" & !is.na(survey$sought_help), ]
+d <- survey |> filter(condition == "CRMHL", !is.na(sought_help))
 a1 <- 2 + sum(d$sought_help); b1 <- 2 + sum(d$sought_help == 0)   # posterior Beta(a1, b1)
 qbeta(c(.025, .975), a1, b1)        # 2.5th and 97.5th percentiles
 ```

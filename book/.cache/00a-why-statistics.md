@@ -406,7 +406,7 @@ Here's what each part does:
 
 <details class="check"><summary>Answer</summary><div>
 
-`tapply(survey$help_intent, survey$condition, mean, na.rm = TRUE)` gives control = 4.47 and CRMHL = 5.06.
+`survey |> group_by(condition) |> summarise(mean = mean(help_intent, na.rm = TRUE))` gives control = 4.47 and CRMHL = 5.06.
 
 </div></details>
 

@@ -25,6 +25,7 @@
 <div class="qstudy">
 <p><strong>The study</strong></p>
 <p>A school district wanted to know whether a <strong>culturally relevant mental health literacy program (CRMHL)</strong> helps middle-school students. Twenty middle schools were <strong>randomly assigned</strong> by coin flip: 10 schools taught the CRMHL program during the school year, and 10 <strong>control</strong> schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. <strong>600 students</strong> in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to <strong>whole schools</strong>, not to individual students.</p>
+<p><strong>Packages:</strong> the code in this chapter uses the <strong>tidyverse</strong> (load it with <code>library(tidyverse)</code>), which gives you <code>filter()</code>, <code>select()</code>, <code>mutate()</code>, <code>group_by()</code>, <code>summarise()</code>, <code>ggplot()</code> and the pipe <code>|&gt;</code> (read it as “and then”).</p>
 <p><strong>This chapter’s question:</strong> Students with more family support say they’re more willing to seek help. Is that because they feel less stigma?</p>
 <p><strong>The variables we’ll use:</strong></p>
 <ul>
@@ -603,7 +604,7 @@ Answer
 Answer
 </summary>
 <div>
-<p><code>psych::partial.r(na.omit(survey[, c("stigma_post", "help_intent", "stigma_pre")]), c("stigma_post", "help_intent"), "stigma_pre")</code> gives <strong>−0.40</strong>, barely weaker than the original −0.44. End-of-year stigma is linked to willingness well beyond what students’ earlier stigma explains.</p>
+<p><code>survey |&gt; select(stigma_post, help_intent, stigma_pre) |&gt; drop_na() |&gt; psych::partial.r(c("stigma_post", "help_intent"), "stigma_pre")</code> gives <strong>−0.40</strong>, barely weaker than the original −0.44. End-of-year stigma is linked to willingness well beyond what students’ earlier stigma explains.</p>
 </div>
 </details>
 <h2 id="summary"><span class="secno">8.8</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
@@ -638,7 +639,7 @@ Answer
 </section>
 <section id="step-2-look-at-the-data-before-testing" class="qstep">
 <h3 id="step-2-look-at-the-data-before-testing"><span class="secno">8.9.3</span> Step 2 · Look at the data before testing<a class="hlink" href="#step-2-look-at-the-data-before-testing" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>pd7 <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;family_support&quot;</span>, <span class="st">&quot;help_intent&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>)])</span>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>pd7 <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span> <span class="fu">select</span>(family_support, help_intent, stigma_post) <span class="sc">|&gt;</span> <span class="fu">drop_na</span>()</span>
 <span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(pd7)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 535</code></pre>
 <div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cor</span>(pd7), <span class="dv">2</span>)</span></code></pre></div>
@@ -649,7 +650,7 @@ stigma_post             -0.15       -0.44        1.00</code></pre>
 <div class="readout"><p class="ro-h">How to read this output</p><ul><li>This is a <strong>correlation matrix</strong>: each number is the correlation (r, from −1 to 1) between the row variable and the column variable.</li><li>The <code>1.00</code>s on the diagonal are each variable with itself; ignore them. The table is a mirror image, so you only need one half.</li><li>Rough guide: .1 small, .3 medium, .5 large. Negative = as one goes up, the other goes down.</li><li>The strongest link here: <code>help_intent</code> and <code>stigma_post</code>, r = -0.44.</li></ul></div>
 <p><strong>What we see:</strong> 535 students have all three. Family support and willingness are only weakly related (.12). But family support also goes with lower stigma (−.16), and stigma strongly goes with lower willingness (−.44). That’s a hint that stigma might explain part of the family-support link.</p>
 <p><em>Check: straight lines and no wild points, for all three pairs?</em></p>
-<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pairs</span>(pd7)</span></code></pre></div>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>GGally<span class="sc">::</span><span class="fu">ggpairs</span>(pd7)</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch07-p07_b-1.png" /></p>
 <p><strong>Result:</strong> no curves and no points far from the rest. <strong>Passes.</strong> Each student is one row, so <span class="gl" tabindex="0" role="button" data-t="Independence" data-d="Each person&#x27;s score is not influenced by anyone else&#x27;s in the data.">independence</span> <strong>passes</strong> too (schools: see Chapter 28).</p>
 </section>

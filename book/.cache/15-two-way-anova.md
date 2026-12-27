@@ -29,6 +29,8 @@ Chapters 15 and 16 compared groups defined by one variable. Chapter 17 crosses t
 
 A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
+**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as "and then").
+
 **This chapter's question:** Does the program's effect on willingness to seek help depend on whether a student is first-generation?
 
 **The variables we'll use:**
@@ -403,35 +405,26 @@ We know what each piece means. Next: the routine for running it in R.
 :::
 
 ::: {.qstep}
-**Exploring the data.** `with(survey, ...)` lets us name columns without writing `survey$` each time. `tapply(help_intent, list(condition, fg), mean, na.rm = TRUE)` makes a table of mean willingness for each cell; `table(condition, fg)` counts students in each cell:
+**Exploring the data.** `group_by(condition, fg)` makes one group for each cell, and `summarise()` gives each cell's number of students (`n()`) and mean willingness:
 
 
 
 ```{.r}
-with(survey, tapply(help_intent, list(condition, fg), mean, na.rm = TRUE))
+survey |>
+  group_by(condition, fg) |>
+  summarise(n = n(), mean = mean(help_intent, na.rm = TRUE), .groups = "drop")
 ```
 
 
 
 ```{.output}
-        continuing-gen first-gen
-control       4.333333  4.600000
-CRMHL         5.000000  5.107595
-```
-
-
-
-```{.r}
-with(survey, table(condition, fg))
-```
-
-
-
-```{.output}
-         fg
-condition continuing-gen first-gen
-  control            152       148
-  CRMHL              120       180
+# A tibble: 4 × 4
+  condition fg                 n  mean
+  <fct>     <fct>          <int> <dbl>
+1 control   continuing-gen   152  4.33
+2 control   first-gen        148  4.6 
+3 CRMHL     continuing-gen   120  5   
+4 CRMHL     first-gen        180  5.11
 ```
 
 
@@ -768,20 +761,28 @@ Willingness to seek help (1 to 7) for 20 randomly chosen students: 5 in each com
 
 
 ```{.r}
-s15 <- survey[!is.na(survey$help_intent), ]
-s15$background <- ifelse(s15$first_gen, "first-gen", "continuing-gen")
+s15 <- survey |>
+  filter(!is.na(help_intent)) |>
+  mutate(background = if_else(first_gen, "first-gen", "continuing-gen"))
 set.seed(1)
-x15 <- do.call(rbind, lapply(split(s15, list(s15$condition, s15$background)),
-               function(g) g[sample(nrow(g), 5), c("condition", "background", "help_intent")]))
-round(tapply(x15$help_intent, list(x15$condition, x15$background), mean), 2)   # cell means
+x15 <- s15 |>
+  group_by(background, condition) |>
+  slice_sample(n = 5) |>                    # 5 random students per cell
+  ungroup() |>
+  select(condition, background, help_intent)
+x15 |> group_by(condition, background) |> summarise(mean = mean(help_intent), .groups = "drop")   # cell means
 ```
 
 
 
 ```{.output}
-        continuing-gen first-gen
-control            4.8       4.2
-CRMHL              5.4       6.2
+# A tibble: 4 × 3
+  condition background      mean
+  <fct>     <chr>          <dbl>
+1 control   continuing-gen   4.8
+2 control   first-gen        4.2
+3 CRMHL     continuing-gen   5.4
+4 CRMHL     first-gen        6.2
 ```
 
 

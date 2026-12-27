@@ -32,6 +32,8 @@ Chapter 10 explained p-values and confidence intervals. Before using them in rea
 
 A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
+**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as "and then").
+
 **This chapter's question:** Before we trust a test, are our variables shaped the way the tests expect?
 
 **The variables we'll use:**
@@ -195,7 +197,10 @@ In the code, `psych::describe()` summarizes each column; the square brackets kee
 
 
 ```{.r}
-psych::describe(survey[, c("sleep_hrs", "counselor_visits")])[, c("n", "mean", "sd", "skew", "kurtosis")]
+survey |>
+  select(sleep_hrs, counselor_visits) |>        # keep two columns
+  psych::describe() |>                          # describe each one
+  select(n, mean, sd, skew, kurtosis)           # keep the numbers we need
 ```
 
 
@@ -335,7 +340,7 @@ W = 0.60947, p-value < 2.2e-16
 :::
 
 ::: {.qstep}
-**For groups,** test each one. `tapply()` runs a function (here `shapiro.test`) separately for each group: `tapply(survey$sleep_hrs, survey$condition, shapiro.test)`.
+**For groups,** test each one. With the tidyverse, group the students and run the test inside `summarise()`: `survey |> group_by(condition) |> summarise(W = shapiro.test(sleep_hrs)$statistic, p = shapiro.test(sleep_hrs)$p.value)`.
 
 **Reporting the Shapiro–Wilk test** (APA style):
 
@@ -412,26 +417,31 @@ In the code, `help_intent ~ condition` means "willingness, split by condition." 
 :::
 
 ::: {.qstep}
-**Hartley's F~max~: the variance ratio.** Divide the largest group variance by the smallest. (The **variance** is the SD squared.) In the code, `tapply(..., var, na.rm = TRUE)` computes each group's variance while skipping missing answers:
+**Hartley's F~max~: the variance ratio.** Divide the largest group variance by the smallest. (The **variance** is the SD squared.) In the code, `group_by(condition)` splits the students by condition, and `summarise(variance = var(help_intent, na.rm = TRUE))` computes each group's variance while skipping missing answers:
 
 
 
 ```{.r}
-v <- tapply(survey$help_intent, survey$condition, var, na.rm = TRUE)
+v <- survey |>
+  group_by(condition) |>                                   # one row per condition
+  summarise(variance = var(help_intent, na.rm = TRUE))     # each group's variance
 v
 ```
 
 
 
 ```{.output}
- control    CRMHL 
-1.667028 1.511073 
+# A tibble: 2 × 2
+  condition variance
+  <fct>        <dbl>
+1 control       1.67
+2 CRMHL         1.51
 ```
 
 
 
 ```{.r}
-max(v) / min(v)
+max(v$variance) / min(v$variance)                          # largest ÷ smallest
 ```
 
 
@@ -802,8 +812,8 @@ c(skew = psych::skew(cv), z_skew = psych::skew(cv) / sqrt(6 / length(cv)))
 
 
 ```{.r}
-v <- tapply(survey$help_intent, survey$condition, var, na.rm = TRUE)
-max(v) / min(v)          # variance ratio
+v <- survey |> group_by(condition) |> summarise(variance = var(help_intent, na.rm = TRUE))
+max(v$variance) / min(v$variance)          # variance ratio
 ```
 
 

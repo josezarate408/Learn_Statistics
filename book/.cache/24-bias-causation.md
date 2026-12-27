@@ -37,6 +37,8 @@ Chapters 6–24 found relationships. Now the big question: when does a relations
 
 A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
+**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as "and then").
+
 **This chapter's question:** Can we really say the program caused the changes we see? What else could explain them?
 
 **The variables we'll use:**
@@ -470,16 +472,22 @@ If the within-condition differences are about the same as the crude difference, 
 
 
 ```{.r}
-d <- survey[!is.na(survey$sought_help), ]
-round(tapply(d$sought_help, list(d$condition, d$first_gen), mean), 3)   # rows: condition; columns: first_gen
+survey |>
+  filter(!is.na(sought_help)) |>
+  group_by(condition, first_gen) |>
+  summarise(share_sought_help = mean(sought_help), .groups = "drop")
 ```
 
 
 
 ```{.output}
-        FALSE  TRUE
-control 0.235 0.255
-CRMHL   0.393 0.386
+# A tibble: 4 × 3
+  condition first_gen share_sought_help
+  <fct>     <lgl>                 <dbl>
+1 control   FALSE                 0.235
+2 control   TRUE                  0.255
+3 CRMHL     FALSE                 0.393
+4 CRMHL     TRUE                  0.386
 ```
 
 

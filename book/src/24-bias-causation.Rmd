@@ -44,6 +44,8 @@ Chapters 6–24 found relationships. Now the big question: when does a relations
 
 A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
+**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as "and then").
+
 **This chapter's question:** Can we really say the program caused the changes we see? What else could explain them?
 
 **The variables we'll use:**
@@ -475,8 +477,10 @@ A confounder is a third variable related to both the "cause" and the "outcome." 
 If the within-condition differences are about the same as the crude difference, condition isn't confounding this comparison. If they shrink, vanish or flip, the crude difference was (partly) due to condition: first-gen students would be unevenly spread across conditions. Here the first-gen students are `r ifelse(abs(prop.table(nn, 2)["CRMHL", "TRUE"] - prop.table(nn, 2)["CRMHL", "FALSE"]) < .05, "spread about evenly", "not spread evenly")` across conditions (`r round(100 * prop.table(nn, 2)["CRMHL", "TRUE"])`% of first-gen and `r round(100 * prop.table(nn, 2)["CRMHL", "FALSE"])`% of continuing-gen students are in CRMHL), so condition `r ifelse(abs(prop.table(nn, 2)["CRMHL", "TRUE"] - prop.table(nn, 2)["CRMHL", "FALSE"]) < .05, "can't do much confounding", "may confound the comparison")`.
 
 ```{r h24r}
-d <- survey[!is.na(survey$sought_help), ]
-round(tapply(d$sought_help, list(d$condition, d$first_gen), mean), 3)   # rows: condition; columns: first_gen
+survey |>
+  filter(!is.na(sought_help)) |>
+  group_by(condition, first_gen) |>
+  summarise(share_sought_help = mean(sought_help), .groups = "drop")
 ```
 :::
 

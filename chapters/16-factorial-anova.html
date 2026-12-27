@@ -24,6 +24,7 @@
 <div class="qstudy">
 <p><strong>The study</strong></p>
 <p>A school district wanted to know whether a <strong>culturally relevant mental health literacy program (CRMHL)</strong> helps middle-school students. Twenty middle schools were <strong>randomly assigned</strong> by coin flip: 10 schools taught the CRMHL program during the school year, and 10 <strong>control</strong> schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. <strong>600 students</strong> in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to <strong>whole schools</strong>, not to individual students.</p>
+<p><strong>Packages:</strong> the code in this chapter uses the <strong>tidyverse</strong> (load it with <code>library(tidyverse)</code>), which gives you <code>filter()</code>, <code>select()</code>, <code>mutate()</code>, <code>group_by()</code>, <code>summarise()</code>, <code>ggplot()</code> and the pipe <code>|&gt;</code> (read it as “and then”).</p>
 <p><strong>This chapter’s question:</strong> Does the program’s effect on willingness depend on first-generation status and grade <strong>together</strong>?</p>
 <p><strong>The variables we’ll use:</strong></p>
 <ul>
@@ -106,13 +107,13 @@
 <div class="qroad">
 <p><strong>The steps in this chapter.</strong> Here’s the order you’ll work in for <span class="gl" tabindex="0" role="button" data-t="Factorial design" data-d="A design that crosses two or more factors, so every combination of groups is measured.">factorial</span> ANOVA (three or more factors):</p>
 <ol type="1">
-<li><strong>Name your variables:</strong> <code>help_intent</code> (numeric <span class="gl" tabindex="0" role="button" data-t="Outcome" data-d="The variable you are trying to predict or explain (also called the dependent variable).">outcome</span>); <code>condition</code> (factor 1); <code>fg</code> (factor 2); <code>gender</code> (factor 3). <em>(Page 1)</em></li>
+<li><strong>Name your variables:</strong> <code>help_intent</code> (numeric <span class="gl" tabindex="0" role="button" data-t="Outcome" data-d="The variable you are trying to predict or explain (also called the dependent variable).">outcome</span>); <code>condition</code> (factor 1); <code>fg</code> (factor 2); <code>gender</code> (factor 3). <em>(Pages 1, 2)</em></li>
 <li><strong>Look at the data before fitting anything:</strong> enough students in every combination of all the factors; similar spread in every cell; unequal cells: choose <span class="gl" tabindex="0" role="button" data-t="Type III sums of squares" data-d="A way of splitting the spread that tests each effect after all the others; the usual choice when groups are unequal in size.">Type III</span> sums of squares, with <span class="gl" tabindex="0" role="button" data-t="Contrast coding" data-d="How R turns a category into numbers for a model; sum-to-zero coding is needed for Type III tests.">sum-to-zero</span> contrasts. <em>(Page 5)</em></li>
-<li><strong>Fit the model</strong> in R. You need it first, because the next checks are run on the fitted model. <em>(Page 2)</em></li>
-<li><strong>Check the fitted model:</strong> roughly normal <span class="gl" tabindex="0" role="button" data-t="Residual" data-d="A prediction error: a person&#x27;s actual score minus the score the model predicted.">residuals</span>. <em>(Page 6)</em></li>
-<li><strong>Read the results:</strong> only once the checks pass (or you’ve switched to the fix they point to). <em>(Pages 2, 3)</em></li>
+<li><strong>Fit the model</strong> in R. You need it first, because the next checks are run on the fitted model. <em>(Pages 4, 5)</em></li>
+<li><strong>Check the fitted model:</strong> roughly normal <span class="gl" tabindex="0" role="button" data-t="Residual" data-d="A prediction error: a person&#x27;s actual score minus the score the model predicted.">residuals</span>. <em>(Page 5)</em></li>
+<li><strong>Read the results:</strong> only once the checks pass (or you’ve switched to the fix they point to). <em>(Pages 4, 5)</em></li>
 <li><strong>Decide what’s next:</strong> <span class="gl" tabindex="0" role="button" data-t="Effect size" data-d="How big a difference or relationship is, in a form you can compare across studies (like Cohen&#x27;s d).">effect size</span>, follow-up tests, and when to stop. <em>(Page 4)</em></li>
-<li><strong>Write it up.</strong> <em>(Page 5)</em></li>
+<li><strong>Write it up.</strong> <em>(Page 6)</em></li>
 </ol>
 <p>Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged <em>Idea</em> explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page answers this chapter’s question with our real data, following these steps one by one, with the R code and output for each.</p>
 </div>
@@ -188,18 +189,30 @@ How many cells does a 2 × 3 × 4 design have?
 <li><strong>C: gender</strong> (boy or girl)</li>
 </ul>
 <p>That’s a 2 × 2 × 2 design with 8 cells. We take a random <span class="gl" tabindex="0" role="button" data-t="Sample" data-d="The smaller group you actually measured, used to learn about the population.">sample</span> of <strong>5 students per cell</strong> (40 in all) and use <span class="gl" tabindex="0" role="button" data-t="Alpha (α)" data-d="The cut-off for the p-value, usually .05: the false-alarm rate you agree to accept.">α</span> = .05. Only condition was assigned by the researchers; background and gender are grouping variables.</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>s3 <span class="ot">&lt;-</span> survey[survey<span class="sc">$</span>gender <span class="sc">!=</span> <span class="st">&quot;nonbinary&quot;</span> <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(survey<span class="sc">$</span>help_intent), ]</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>s3<span class="sc">$</span>background <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(s3<span class="sc">$</span>first_gen, <span class="st">&quot;first-gen&quot;</span>, <span class="st">&quot;continuing-gen&quot;</span>)</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">425</span>)</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>x3 <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(<span class="fu">split</span>(s3, <span class="fu">list</span>(s3<span class="sc">$</span>condition, s3<span class="sc">$</span>background, s3<span class="sc">$</span>gender)),</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>              <span class="cf">function</span>(g) g[<span class="fu">sample</span>(<span class="fu">nrow</span>(g), <span class="dv">5</span>), <span class="fu">c</span>(<span class="st">&quot;student_id&quot;</span>, <span class="st">&quot;condition&quot;</span>, <span class="st">&quot;background&quot;</span>, <span class="st">&quot;gender&quot;</span>, <span class="st">&quot;help_intent&quot;</span>)]))   <span class="co"># 5 per cell</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ftable</span>(<span class="fu">tapply</span>(x3<span class="sc">$</span>help_intent, <span class="fu">list</span>(x3<span class="sc">$</span>gender, x3<span class="sc">$</span>condition, x3<span class="sc">$</span>background), mean))    <span class="co"># the 8 cell means</span></span></code></pre></div>
-<pre class="output" aria-label="R output"><code>              continuing-gen first-gen
-                                      
-boy  control             4.6       5.6
-     CRMHL               5.8       5.2
-girl control             4.4       3.8
-     CRMHL               6.0       5.6</code></pre>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>s3 <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(gender <span class="sc">!=</span> <span class="st">&quot;nonbinary&quot;</span>, <span class="sc">!</span><span class="fu">is.na</span>(help_intent)) <span class="sc">|&gt;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">background =</span> <span class="fu">if_else</span>(first_gen, <span class="st">&quot;first-gen&quot;</span>, <span class="st">&quot;continuing-gen&quot;</span>))</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">425</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>x3 <span class="ot">&lt;-</span> s3 <span class="sc">|&gt;</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(gender, background, condition) <span class="sc">|&gt;</span>   <span class="co"># the 8 cells</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_sample</span>(<span class="at">n =</span> <span class="dv">5</span>) <span class="sc">|&gt;</span>                       <span class="co"># 5 random students per cell</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(student_id, condition, background, gender, help_intent)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>x3 <span class="sc">|&gt;</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(gender, condition, background) <span class="sc">|&gt;</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">mean =</span> <span class="fu">mean</span>(help_intent), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>)    <span class="co"># the 8 cell means</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 8 × 4
+  gender condition background      mean
+  &lt;chr&gt;  &lt;fct&gt;     &lt;chr&gt;          &lt;dbl&gt;
+1 boy    control   continuing-gen   4.6
+2 boy    control   first-gen        5.6
+3 boy    CRMHL     continuing-gen   5.8
+4 boy    CRMHL     first-gen        5.2
+5 girl   control   continuing-gen   4.4
+6 girl   control   first-gen        3.8
+7 girl   CRMHL     continuing-gen   6  
+8 girl   CRMHL     first-gen        5.6</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li><code># A tibble: 8 × 4</code>: a table with 8 rows and 4 columns (a <strong>tibble</strong> is the tidyverse’s kind of data frame).</li><li>The row under the column names shows each column’s type: <code>&lt;chr&gt;</code> = text, <code>&lt;dbl&gt;</code> = numbers with decimals, <code>&lt;int&gt;</code> = whole numbers, <code>&lt;fct&gt;</code> = categories, <code>&lt;lgl&gt;</code> = TRUE/FALSE.</li></ul></div>
 </div>
 </div>
 <div class="qstep">
@@ -211,10 +224,17 @@ girl control             4.4       3.8
 <li><strong>Grand mean</strong> of all 40: 5.12</li>
 </ul>
 <p><strong>Two-way tables</strong> collapse over the third factor (10 students per cell). For example, condition × gender, averaging over background:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">tapply</span>(x3<span class="sc">$</span>help_intent, <span class="fu">list</span>(x3<span class="sc">$</span>condition, x3<span class="sc">$</span>gender), mean), <span class="dv">2</span>)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>        boy girl
-control 5.1  4.1
-CRMHL   5.5  5.8</code></pre>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>x3 <span class="sc">|&gt;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(condition, gender) <span class="sc">|&gt;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">mean =</span> <span class="fu">mean</span>(help_intent), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 4 × 3
+  condition gender  mean
+  &lt;fct&gt;     &lt;chr&gt;  &lt;dbl&gt;
+1 control   boy      5.1
+2 control   girl     4.1
+3 CRMHL     boy      5.5
+4 CRMHL     girl     5.8</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li><code># A tibble: 4 × 3</code>: a table with 4 rows and 3 columns (a <strong>tibble</strong> is the tidyverse’s kind of data frame).</li><li>The row under the column names shows each column’s type: <code>&lt;chr&gt;</code> = text, <code>&lt;dbl&gt;</code> = numbers with decimals, <code>&lt;int&gt;</code> = whole numbers, <code>&lt;fct&gt;</code> = categories, <code>&lt;lgl&gt;</code> = TRUE/FALSE.</li></ul></div>
 <p>The CRMHL−control gap is 0.40 points for boys but 1.70 points for girls. When the effect of one factor (condition) is different at different levels of another (gender), that hints at a condition × gender interaction.</p>
 </div>
 <div class="qnote">
@@ -290,7 +310,7 @@ Signif. codes:
 </div>
 <div class="qstep">
 <p><strong>Following up the interaction.</strong> An interaction plot shows the pattern; <strong>simple effects</strong> test condition within each gender:</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>cm <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(help_intent <span class="sc">~</span> condition <span class="sc">+</span> gender, <span class="at">data =</span> x3, mean)</span>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>cm <span class="ot">&lt;-</span> x3 <span class="sc">|&gt;</span> <span class="fu">group_by</span>(condition, gender) <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">help_intent =</span> <span class="fu">mean</span>(help_intent), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>)</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(cm, <span class="fu">aes</span>(condition, help_intent, <span class="at">colour =</span> gender, <span class="at">group =</span> gender)) <span class="sc">+</span> <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span> <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(blue, orange)) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Mean willingness (1-7)&quot;</span>, <span class="at">colour =</span> <span class="cn">NULL</span>)</span></code></pre></div>
 <figure>
@@ -323,22 +343,23 @@ Results are averaged over the levels of: background </code></pre>
 <div class="qstep">
 <p>Now a bigger design with everyone (boys and girls with answers, 517 students): <strong>condition</strong> (2) × <strong>grade</strong> (6, 7, 8) × <strong>gender</strong> (2) = 12 cells.</p>
 <p><strong>Assumptions</strong> are the same as for two-way ANOVA: numerical data; random, independent samples; normal <span class="gl" tabindex="0" role="button" data-t="Population" data-d="The whole group you want to learn about, like all high-school students in the state.">populations</span>; and <span class="gl" tabindex="0" role="button" data-t="Homogeneity of variance" data-d="Groups have about the same spread. Also called equal variances or homoscedasticity.">equal variances</span> in every cell. Our students aren’t a random sample, and normality can’t be checked well cell by cell, but with large cells ANOVA is <strong>robust</strong> to moderate violations.</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>sa <span class="ot">&lt;-</span> survey[survey<span class="sc">$</span>gender <span class="sc">!=</span> <span class="st">&quot;nonbinary&quot;</span> <span class="sc">&amp;</span> <span class="sc">!</span><span class="fu">is.na</span>(survey<span class="sc">$</span>help_intent), ]</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>sa<span class="sc">$</span>grade <span class="ot">&lt;-</span> <span class="fu">factor</span>(sa<span class="sc">$</span>grade)                                  <span class="co"># grade as groups, not a number</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(sa<span class="sc">$</span>condition, sa<span class="sc">$</span>grade, sa<span class="sc">$</span>gender)                      <span class="co"># cell sizes: unequal</span></span></code></pre></div>
-<pre class="output" aria-label="R output"><code>, ,  = boy
-
-         
-           6  7  8
-  control 36 48 38
-  CRMHL   28 55 45
-
-, ,  = girl
-
-         
-           6  7  8
-  control 48 42 53
-  CRMHL   40 26 58</code></pre>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>sa <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(gender <span class="sc">!=</span> <span class="st">&quot;nonbinary&quot;</span>, <span class="sc">!</span><span class="fu">is.na</span>(help_intent)) <span class="sc">|&gt;</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">grade =</span> <span class="fu">factor</span>(grade))                                <span class="co"># grade as groups, not a number</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>sa <span class="sc">|&gt;</span> <span class="fu">count</span>(condition, grade, gender)                          <span class="co"># cell sizes: unequal</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>   condition grade gender  n
+1    control     6    boy 36
+2    control     6   girl 48
+3    control     7    boy 48
+4    control     7   girl 42
+5    control     8    boy 38
+6    control     8   girl 53
+7      CRMHL     6    boy 28
+8      CRMHL     6   girl 40
+9      CRMHL     7    boy 55
+10     CRMHL     7   girl 26
+11     CRMHL     8    boy 45
+12     CRMHL     8   girl 58</code></pre>
 <div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">leveneTest</span>(help_intent <span class="sc">~</span> condition <span class="sc">*</span> grade <span class="sc">*</span> gender, <span class="at">data =</span> sa, <span class="at">center =</span> mean)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>Levene&#39;s Test for Homogeneity of Variance (center = mean)
        Df F value Pr(&gt;F)
@@ -380,7 +401,7 @@ Signif. codes:
 </div>
 <div class="qstep">
 <p><strong>What happened to the condition × gender interaction?</strong> In the small sample it was significant; with everyone, it disappears. With only 5 students per cell, chance patterns can easily look significant, and with seven F tests, the chance of at least one false alarm is high. That’s the main weakness of factorial designs: <strong>many cells means small cells</strong>, unless you collect a lot of data. <span class="gl" tabindex="0" role="button" data-t="Post hoc test" data-d="Latin for &#x27;after this&#x27;: tests run after a significant ANOVA to find which groups differ, with a correction for doing many comparisons.">Post hoc</span> tests make it worse, because each cell comparison is corrected for the many comparisons made.</p>
-<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>gm <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(help_intent <span class="sc">~</span> condition <span class="sc">+</span> grade <span class="sc">+</span> gender, <span class="at">data =</span> sa, mean)</span>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>gm <span class="ot">&lt;-</span> sa <span class="sc">|&gt;</span> <span class="fu">group_by</span>(condition, grade, gender) <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">help_intent =</span> <span class="fu">mean</span>(help_intent), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>)</span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(gm, <span class="fu">aes</span>(grade, help_intent, <span class="at">colour =</span> condition, <span class="at">group =</span> condition)) <span class="sc">+</span> <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">1.1</span>) <span class="sc">+</span> <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>gender) <span class="sc">+</span> <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(orange, blue)) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Grade&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Mean willingness (1-7)&quot;</span>, <span class="at">colour =</span> <span class="cn">NULL</span>) <span class="sc">+</span> <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">&quot;bottom&quot;</span>)</span></code></pre></div>
 <figure>

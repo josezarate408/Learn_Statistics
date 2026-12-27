@@ -84,6 +84,8 @@ def studybox(cid, body):
     else: cols = COLS.get(cid, [])
     if not qs and not cols: return body
     out = ["::: {.qstudy}", "**The study**", "", STORY, ""]
+    if cid not in ("00a", "00b"):
+        out += ["**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as \"and then\").", ""]
     if qs:
         if len(qs) == 1: out += [f"**This chapter's question:** {qs[0]}", ""]
         else: out += ["**This chapter's questions:**", ""] + [f"{i}. {q}" for i, q in enumerate(qs, 1)] + [""]

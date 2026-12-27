@@ -48,6 +48,8 @@ A principal stops you in the hallway: **"In one minute, describe our students' s
 
 A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
+**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as "and then").
+
 **This chapter's question:** What does a typical student look like, and how much do students differ from one another?
 
 **The variables we'll use:**
@@ -383,7 +385,7 @@ That's a lot of numbers. Next: get them all in one line.
 By now you've met a lot of numbers, and calculating them one at a time would get tedious. Fortunately, the `describe()` function from the **psych** package does them all at once, for as many variables as you like:
 
 ```{r}
-psych::describe(survey[, c("sleep_hrs", "stigma_post")])[, c("n", "mean", "sd", "median", "min", "max", "skew")]
+survey |> select(sleep_hrs, stigma_post) |> psych::describe() |> select(n, mean, sd, median, min, max, skew)
 ```
 :::
 
@@ -465,7 +467,7 @@ The leading-zero test: **can this statistic ever be bigger than 1?** Means, SDs,
 Here's the output you'll see most often for descriptive statistics:
 
 ```{r o05_apa-describe}
-psych::describe(survey[, c("sleep_hrs", "stigma_post", "help_intent", "family_support")])
+survey |> select(sleep_hrs, stigma_post, help_intent, family_support) |> psych::describe()
 ```
 
 What each column means, and whether it usually goes in a paper:
@@ -638,8 +640,10 @@ The distances always add up to 0 (that's what makes the mean the balance point),
 **Check in R:**
 
 ```{r h02r}
-s7 <- survey$sleep_hrs[1:7]
-c(mean = mean(s7), median = median(s7), range = diff(range(s7)), sd = sd(s7))
+survey |>
+  slice(1:7) |>                       # the first 7 students
+  summarise(mean = mean(sleep_hrs), median = median(sleep_hrs),
+            range = max(sleep_hrs) - min(sleep_hrs), sd = sd(sleep_hrs))
 ```
 
 So these students sleep about `r f(m7, 1)` hours on average, and a typical student is about `r f(sd(s7), 1)` hours away from that average.
@@ -691,7 +695,7 @@ Mean = `r f(mean(cv))`, median = `r median(cv)`, SD = `r f(sd(cv))`, IQR = `r f(
 a <- aggregate(help_intent ~ condition, data = survey, function(x) c(mean = mean(x), sd = sd(x)))
 ```
 
-`aggregate(help_intent ~ condition, data = survey, function(x) c(mean = mean(x), sd = sd(x)))`: control *M* = `r f(a$help_intent[1, 1])`, *SD* = `r f(a$help_intent[1, 2])`; CRMHL *M* = `r f(a$help_intent[2, 1])`, *SD* = `r f(a$help_intent[2, 2])`. The `r ifelse(a$help_intent[1, 2] > a$help_intent[2, 2], "control", "CRMHL")` group is slightly more spread out, but the SDs are similar.
+`survey |> group_by(condition) |> summarise(mean = mean(help_intent, na.rm = TRUE), sd = sd(help_intent, na.rm = TRUE))`: control *M* = `r f(a$help_intent[1, 1])`, *SD* = `r f(a$help_intent[1, 2])`; CRMHL *M* = `r f(a$help_intent[2, 1])`, *SD* = `r f(a$help_intent[2, 2])`. The `r ifelse(a$help_intent[1, 2] > a$help_intent[2, 2], "control", "CRMHL")` group is slightly more spread out, but the SDs are similar.
 
 </div></details>
 

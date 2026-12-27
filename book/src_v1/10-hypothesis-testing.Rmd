@@ -301,7 +301,7 @@ ggplot(dd, aes(sample = stigma_post)) + stat_qq(alpha = 0.3) +
 Compare the SDs (rule of thumb: the larger under twice the smaller), then run **Levene's test**, which asks "are the spreads different?":
 
 ```{r a10c, comment=""}
-tapply(dd$stigma_post, dd$condition, sd)
+dd |> group_by(condition) |> summarise(sd = sd(stigma_post))
 car::leveneTest(stigma_post ~ condition, data = dd)
 ```
 

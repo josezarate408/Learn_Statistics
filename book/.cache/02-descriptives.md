@@ -42,6 +42,8 @@ A principal stops you in the hallway: **"In one minute, describe our students' s
 
 A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
+**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as "and then").
+
 **This chapter's question:** What does a typical student look like, and how much do students differ from one another?
 
 **The variables we'll use:**
@@ -382,7 +384,7 @@ By now you've met a lot of numbers, and calculating them one at a time would get
 
 
 ```{.r}
-psych::describe(survey[, c("sleep_hrs", "stigma_post")])[, c("n", "mean", "sd", "median", "min", "max", "skew")]
+survey |> select(sleep_hrs, stigma_post) |> psych::describe() |> select(n, mean, sd, median, min, max, skew)
 ```
 
 
@@ -516,7 +518,7 @@ Here's the output you'll see most often for descriptive statistics:
 
 
 ```{.r}
-psych::describe(survey[, c("sleep_hrs", "stigma_post", "help_intent", "family_support")])
+survey |> select(sleep_hrs, stigma_post, help_intent, family_support) |> psych::describe()
 ```
 
 
@@ -726,15 +728,17 @@ The distances always add up to 0 (that's what makes the mean the balance point),
 
 
 ```{.r}
-s7 <- survey$sleep_hrs[1:7]
-c(mean = mean(s7), median = median(s7), range = diff(range(s7)), sd = sd(s7))
+survey |>
+  slice(1:7) |>                       # the first 7 students
+  summarise(mean = mean(sleep_hrs), median = median(sleep_hrs),
+            range = max(sleep_hrs) - min(sleep_hrs), sd = sd(sleep_hrs))
 ```
 
 
 
 ```{.output}
-    mean   median    range       sd 
-8.657143 8.900000 3.700000 1.335237 
+      mean median range       sd
+1 8.657143    8.9   3.7 1.335237
 ```
 
 
@@ -783,7 +787,7 @@ Mean = 1.37, median = 0, SD = 2.44, IQR = 2.00. Many students made no visits and
 
 
 
-`aggregate(help_intent ~ condition, data = survey, function(x) c(mean = mean(x), sd = sd(x)))`: control *M* = 5.06, *SD* = 1.23; CRMHL *M* = 4.47, *SD* = 1.29. The CRMHL group is slightly more spread out, but the SDs are similar.
+`survey |> group_by(condition) |> summarise(mean = mean(help_intent, na.rm = TRUE), sd = sd(help_intent, na.rm = TRUE))`: control *M* = 5.06, *SD* = 1.23; CRMHL *M* = 4.47, *SD* = 1.29. The CRMHL group is slightly more spread out, but the SDs are similar.
 
 </div></details>
 

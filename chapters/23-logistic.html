@@ -36,6 +36,7 @@
 <div class="qstudy">
 <p><strong>The study</strong></p>
 <p>A school district wanted to know whether a <strong>culturally relevant mental health literacy program (CRMHL)</strong> helps middle-school students. Twenty middle schools were <strong>randomly assigned</strong> by coin flip: 10 schools taught the CRMHL program during the school year, and 10 <strong>control</strong> schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. <strong>600 students</strong> in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to <strong>whole schools</strong>, not to individual students.</p>
+<p><strong>Packages:</strong> the code in this chapter uses the <strong>tidyverse</strong> (load it with <code>library(tidyverse)</code>), which gives you <code>filter()</code>, <code>select()</code>, <code>mutate()</code>, <code>group_by()</code>, <code>summarise()</code>, <code>ggplot()</code> and the pipe <code>|&gt;</code> (read it as “and then”).</p>
 <p><strong>This chapter’s question:</strong> Taking students’ starting stigma and family support into account, are CRMHL students more likely to <strong>actually</strong> seek help?</p>
 <p><strong>The variables we’ll use:</strong></p>
 <ul>
@@ -1083,7 +1084,7 @@ A multinomial model has 4 outcome categories. How many sets of coefficients does
 <div class="qstep">
 <div class="qstudy">
 <p><strong>Did CRMHL students seek help more often?</strong></p>
-<div class="sourceCode" id="cb39"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>sh <span class="ot">&lt;-</span> survey[<span class="sc">!</span><span class="fu">is.na</span>(survey<span class="sc">$</span>sought_help), ]</span>
+<div class="sourceCode" id="cb39"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>sh <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(sought_help))</span>
 <span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(sh<span class="sc">$</span>condition, sh<span class="sc">$</span>sought_help)        <span class="co"># rows: condition; columns: 0 = no, 1 = yes</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>         
             0   1
@@ -1207,13 +1208,14 @@ Answer
 </section>
 <section id="step-2-look-at-the-data-before-fitting-anything" class="qstep">
 <h3 id="step-2-look-at-the-data-before-fitting-anything"><span class="secno">24.17.3</span> Step 2 · Look at the data before fitting anything<a class="hlink" href="#step-2-look-at-the-data-before-fitting-anything" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb43"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>d23 <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;sought_help&quot;</span>, <span class="st">&quot;condition&quot;</span>, <span class="st">&quot;stigma_pre&quot;</span>, <span class="st">&quot;family_support&quot;</span>)])</span>
+<div class="sourceCode" id="cb43"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>d23 <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span> <span class="fu">select</span>(sought_help, condition, stigma_pre, family_support) <span class="sc">|&gt;</span> <span class="fu">drop_na</span>()</span>
 <span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(d23)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 564</code></pre>
-<div class="sourceCode" id="cb45"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(d23<span class="sc">$</span>sought_help)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>
-  0   1 
-385 179 </code></pre>
+<div class="sourceCode" id="cb45"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>d23 <span class="sc">|&gt;</span> <span class="fu">count</span>(sought_help)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>  sought_help   n
+1           0 385
+2           1 179</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li>This is a table of <strong>counts</strong>: each number is how many students fall in that row-and-column combination.</li><li>Rows are one variable’s groups, columns are the other’s. Compare counts across a row (or turn them into percentages) to see whether the groups differ.</li></ul></div>
 <p><strong>What we see:</strong> 564 students; 179 sought help and 385 didn’t.</p>
 <p><em>Check: outcome coded 0/1?</em> Yes. <strong>Passes.</strong></p>
 <p><em>Check: enough events?</em> The rarer outcome (179 yeses) divided by 3 predictors is about 60 per predictor, far above the rule of thumb of 10. <strong>Passes.</strong></p>

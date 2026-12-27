@@ -609,7 +609,9 @@ Warning: NAs introduced by coercion
 ::: {.qstep}
 **Packages** are add-ons, like apps for your phone. **Install** once, **load** each session:
 
-`install.packages("dplyr")` (once) → `library(dplyr)` (every time you start R).
+`install.packages("tidyverse")` (once) → `library(tidyverse)` (every time you start R).
+
+The **tidyverse** is a bundle of beginner-friendly packages that work together: **dplyr** (filter, select, summarise), **tidyr** (reshape), **readr** (read files) and **ggplot2** (graphs). This book loads it at the start of every chapter, and most of its code is written in tidyverse style.
 :::
 
 ::: {.qnote}

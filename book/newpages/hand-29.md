@@ -1,7 +1,7 @@
 ## Page: A worked example by hand: updating a belief with data
 
 ```{r h29, include=FALSE}
-d <- survey[survey$condition == "CRMHL" & !is.na(survey$sought_help), ]; k <- sum(d$sought_help); n <- nrow(d)
+d <- survey |> filter(condition == "CRMHL", !is.na(sought_help)); k <- sum(d$sought_help); n <- nrow(d)
 a0 <- 2; b0 <- 2; a1 <- a0 + k; b1 <- b0 + n - k
 ```
 
@@ -23,7 +23,7 @@ So the **posterior** is Beta(`r a1`, `r b1`).
 **95% credible interval:** the middle 95% of the posterior:
 
 ```{r h29r}
-d <- survey[survey$condition == "CRMHL" & !is.na(survey$sought_help), ]
+d <- survey |> filter(condition == "CRMHL", !is.na(sought_help))
 a1 <- 2 + sum(d$sought_help); b1 <- 2 + sum(d$sought_help == 0)   # posterior Beta(a1, b1)
 qbeta(c(.025, .975), a1, b1)        # 2.5th and 97.5th percentiles
 ```

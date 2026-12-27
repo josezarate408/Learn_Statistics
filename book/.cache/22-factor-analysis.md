@@ -31,6 +31,8 @@ Chapter 22 analyzed several outcomes together. Chapter 23 asks how several **ite
 
 A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
+**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as "and then").
+
 **This chapter's question:** Do the 12 attitude questions really measure three separate things (stigma, openness and peer attitudes), as they were designed to?
 
 **The variables we'll use:**
@@ -530,7 +532,7 @@ $$\alpha = \frac{4}{3}\left(1 - \frac{3.242}{8.374}\right) = 1.333 \times 0.613 
 
 
 ```{.r}
-it <- na.omit(survey[, c("stig1", "stig2", "stig3", "stig4")])
+it <- survey |> select(stig1, stig2, stig3, stig4) |> drop_na()
 psych::alpha(it)$total$raw_alpha        # R's alpha
 ```
 

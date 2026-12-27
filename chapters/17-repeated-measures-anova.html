@@ -24,6 +24,7 @@
 <div class="qstudy">
 <p><strong>The study</strong></p>
 <p>A school district wanted to know whether a <strong>culturally relevant mental health literacy program (CRMHL)</strong> helps middle-school students. Twenty middle schools were <strong>randomly assigned</strong> by coin flip: 10 schools taught the CRMHL program during the school year, and 10 <strong>control</strong> schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. <strong>600 students</strong> in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to <strong>whole schools</strong>, not to individual students.</p>
+<p><strong>Packages:</strong> the code in this chapter uses the <strong>tidyverse</strong> (load it with <code>library(tidyverse)</code>), which gives you <code>filter()</code>, <code>select()</code>, <code>mutate()</code>, <code>group_by()</code>, <code>summarise()</code>, <code>ggplot()</code> and the pipe <code>|&gt;</code> (read it as “and then”).</p>
 <p><strong>This chapter’s question:</strong> In CRMHL schools, did students’ stigma change from before the program, to right after it, to six months later?</p>
 <p><strong>The variables we’ll use:</strong></p>
 <ul>
@@ -108,10 +109,10 @@
 <ol type="1">
 <li><strong>Name your variables:</strong> <code>stigma</code> (numeric <span class="gl" tabindex="0" role="button" data-t="Outcome" data-d="The variable you are trying to predict or explain (also called the dependent variable).">outcome</span>, in <span class="gl" tabindex="0" role="button" data-t="Long format" data-d="A data layout with one row per measurement (so a student measured 3 times gets 3 rows).">long format</span>); <code>time</code> (<span class="gl" tabindex="0" role="button" data-t="Within-groups" data-d="About differences inside: a design measuring the same people more than once, or (in ANOVA) the spread of scores inside each group.">within-subjects</span> factor: before, after, 6 months); <code>id</code> (student ID). <em>(Page 1)</em></li>
 <li><strong>Look at the data before fitting anything:</strong> data in long format, with every student measured at every time; roughly normal at each time point, or many students; no extreme <span class="gl" tabindex="0" role="button" data-t="Outlier" data-d="A value far away from most of the others.">outliers</span>. <em>(Page 4)</em></li>
-<li><strong>Fit the model</strong> in R. You need it first, because the next checks are run on the fitted model. <em>(Page 4)</em></li>
+<li><strong>Fit the model</strong> in R. You need it first, because the next checks are run on the fitted model. <em>(Pages 3, 4)</em></li>
 <li><strong>Check the fitted model:</strong> <span class="gl" tabindex="0" role="button" data-t="Sphericity" data-d="Repeated-measures ANOVA&#x27;s assumption that the differences between every pair of time points are equally spread.">sphericity</span>: the differences between every pair of times have similar spread. <em>(Page 3)</em></li>
-<li><strong>Read the results:</strong> only once the checks pass (or you’ve switched to the fix they point to). <em>(Page 4)</em></li>
-<li><strong>Decide what’s next:</strong> <span class="gl" tabindex="0" role="button" data-t="Effect size" data-d="How big a difference or relationship is, in a form you can compare across studies (like Cohen&#x27;s d).">effect size</span>, follow-up tests, and when to stop. <em>(Page 4)</em></li>
+<li><strong>Read the results:</strong> only once the checks pass (or you’ve switched to the fix they point to). <em>(Pages 3, 4)</em></li>
+<li><strong>Decide what’s next:</strong> <span class="gl" tabindex="0" role="button" data-t="Effect size" data-d="How big a difference or relationship is, in a form you can compare across studies (like Cohen&#x27;s d).">effect size</span>, follow-up tests, and when to stop. <em>(Pages 3, 6)</em></li>
 <li><strong>Write it up.</strong> <em>(Page 6)</em></li>
 </ol>
 <p>Each page title says which step it covers, and the pages in brackets above explain each step. Pages tagged <em>Idea</em> explain how the test works rather than a step you do. The pages follow learning order, so a step can appear before the one above it; in your own analysis, do the steps in the order above. The last page answers this chapter’s question with our real data, following these steps one by one, with the R code and output for each.</p>
@@ -124,30 +125,35 @@
 <p><strong>Does stigma keep dropping?</strong></p>
 <p>Five CRMHL students rated their stigma (1 to 5) three times: at the <strong>start</strong> of the year, at the <strong>end</strong>, and at a <strong>follow-up</strong> a few months later.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>fu <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;school_followup.csv&quot;</span>)                          <span class="co"># the follow-up scores</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>w  <span class="ot">&lt;-</span> <span class="fu">merge</span>(survey, fu, <span class="at">by =</span> <span class="st">&quot;student_id&quot;</span>)                       <span class="co"># add them to the survey</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>w  <span class="ot">&lt;-</span> w[<span class="fu">complete.cases</span>(w[, <span class="fu">c</span>(<span class="st">&quot;stigma_pre&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;stigma_followup&quot;</span>)]), ]   <span class="co"># students with all 3 scores</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>cr <span class="ot">&lt;-</span> w[w<span class="sc">$</span>condition <span class="sc">==</span> <span class="st">&quot;CRMHL&quot;</span>, ]</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">27</span>)</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>r5 <span class="ot">&lt;-</span> cr[<span class="fu">sample</span>(<span class="fu">nrow</span>(cr), <span class="dv">5</span>), <span class="fu">c</span>(<span class="st">&quot;student_id&quot;</span>, <span class="st">&quot;stigma_pre&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;stigma_followup&quot;</span>)]</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>r5</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>    student_id stigma_pre stigma_post stigma_followup
-434      ID434       2.50        1.75            1.00
-266      ID266       3.00        2.00            1.75
-562      ID562       3.25        2.75            3.00
-449      ID449       3.25        2.25            2.25
-345      ID345       4.00        3.50            3.50</code></pre>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colMeans</span>(r5[, <span class="sc">-</span><span class="dv">1</span>])       <span class="co"># the mean at each time</span></span></code></pre></div>
-<pre class="output" aria-label="R output"><code>     stigma_pre     stigma_post stigma_followup 
-           3.20            2.45            2.30 </code></pre>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>w  <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(fu, <span class="at">by =</span> <span class="st">&quot;student_id&quot;</span>) <span class="sc">|&gt;</span>                          <span class="co"># add them to the survey</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>(stigma_pre, stigma_post, stigma_followup)              <span class="co"># students with all 3 scores</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>cr <span class="ot">&lt;-</span> w <span class="sc">|&gt;</span> <span class="fu">filter</span>(condition <span class="sc">==</span> <span class="st">&quot;CRMHL&quot;</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">27</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>r5 <span class="ot">&lt;-</span> cr <span class="sc">|&gt;</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_sample</span>(<span class="at">n =</span> <span class="dv">5</span>) <span class="sc">|&gt;</span>                                         <span class="co"># 5 random CRMHL students</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(student_id, stigma_pre, stigma_post, stigma_followup)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>r5</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>  student_id stigma_pre stigma_post stigma_followup
+1      ID434       2.50        1.75            1.00
+2      ID266       3.00        2.00            1.75
+3      ID562       3.25        2.75            3.00
+4      ID449       3.25        2.25            2.25
+5      ID345       4.00        3.50            3.50</code></pre>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>r5 <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="sc">-</span>student_id, mean))                       <span class="co"># the mean at each time</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>  stigma_pre stigma_post stigma_followup
+1        3.2        2.45             2.3</code></pre>
 </div>
 <p>The means drop from 3.20 to 2.45 to 2.30.</p>
 </div>
 <div class="qstep">
 <p><strong>First, the wrong way.</strong> Pretend these 15 scores came from 15 <strong>different</strong> students, 5 per time, and run an ordinary one-way ANOVA:</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>long5 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(r5<span class="sc">$</span>student_id, <span class="dv">3</span>)),</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>                    <span class="at">time =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;start&quot;</span>, <span class="st">&quot;end&quot;</span>, <span class="st">&quot;follow-up&quot;</span>), <span class="at">each =</span> <span class="dv">5</span>), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;start&quot;</span>, <span class="st">&quot;end&quot;</span>, <span class="st">&quot;follow-up&quot;</span>)),</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>                    <span class="at">stigma =</span> <span class="fu">c</span>(r5<span class="sc">$</span>stigma_pre, r5<span class="sc">$</span>stigma_post, r5<span class="sc">$</span>stigma_followup))     <span class="co"># one row per score</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">aov</span>(stigma <span class="sc">~</span> time, <span class="at">data =</span> long5))</span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>long5 <span class="ot">&lt;-</span> r5 <span class="sc">|&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(student_id, stigma_pre, stigma_post, stigma_followup) <span class="sc">|&gt;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="fu">c</span>(stigma_pre, stigma_post, stigma_followup), <span class="at">names_to =</span> <span class="st">&quot;time&quot;</span>, <span class="at">values_to =</span> <span class="st">&quot;stigma&quot;</span>) <span class="sc">|&gt;</span>   <span class="co"># one row per score</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">id =</span> <span class="fu">factor</span>(student_id),</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">time =</span> <span class="fu">factor</span>(time, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;stigma_pre&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;stigma_followup&quot;</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;start&quot;</span>, <span class="st">&quot;end&quot;</span>, <span class="st">&quot;follow-up&quot;</span>)))</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">aov</span>(stigma <span class="sc">~</span> time, <span class="at">data =</span> long5))</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>            Df Sum Sq Mean Sq F value Pr(&gt;F)
 time         2  2.325  1.1625   1.986   0.18
 Residuals   12  7.025  0.5854               </code></pre>
@@ -249,11 +255,13 @@ P value adjustment: holm method for 3 tests </code></pre>
 </div>
 <div class="qstep">
 <p>Let’s test all 266 CRMHL students with all three scores:</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>longC <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(cr<span class="sc">$</span>student_id, <span class="dv">3</span>)),</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>                    <span class="at">time =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;start&quot;</span>, <span class="st">&quot;end&quot;</span>, <span class="st">&quot;follow-up&quot;</span>), <span class="at">each =</span> <span class="fu">nrow</span>(cr)), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;start&quot;</span>, <span class="st">&quot;end&quot;</span>, <span class="st">&quot;follow-up&quot;</span>)),</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>                    <span class="at">stigma =</span> <span class="fu">c</span>(cr<span class="sc">$</span>stigma_pre, cr<span class="sc">$</span>stigma_post, cr<span class="sc">$</span>stigma_followup))</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>fitC <span class="ot">&lt;-</span> afex<span class="sc">::</span><span class="fu">aov_ez</span>(<span class="at">id =</span> <span class="st">&quot;id&quot;</span>, <span class="at">dv =</span> <span class="st">&quot;stigma&quot;</span>, <span class="at">data =</span> longC, <span class="at">within =</span> <span class="st">&quot;time&quot;</span>, <span class="at">anova_table =</span> <span class="fu">list</span>(<span class="at">es =</span> <span class="st">&quot;ges&quot;</span>))</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fitC)<span class="sc">$</span>sphericity.tests        <span class="co"># Mauchly&#39;s test</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>longC <span class="ot">&lt;-</span> cr <span class="sc">|&gt;</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(student_id, stigma_pre, stigma_post, stigma_followup) <span class="sc">|&gt;</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="fu">c</span>(stigma_pre, stigma_post, stigma_followup), <span class="at">names_to =</span> <span class="st">&quot;time&quot;</span>, <span class="at">values_to =</span> <span class="st">&quot;stigma&quot;</span>) <span class="sc">|&gt;</span>   <span class="co"># one row per score</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">id =</span> <span class="fu">factor</span>(student_id),</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">time =</span> <span class="fu">factor</span>(time, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;stigma_pre&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;stigma_followup&quot;</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;start&quot;</span>, <span class="st">&quot;end&quot;</span>, <span class="st">&quot;follow-up&quot;</span>)))</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>fitC <span class="ot">&lt;-</span> afex<span class="sc">::</span><span class="fu">aov_ez</span>(<span class="at">id =</span> <span class="st">&quot;id&quot;</span>, <span class="at">dv =</span> <span class="st">&quot;stigma&quot;</span>, <span class="at">data =</span> longC, <span class="at">within =</span> <span class="st">&quot;time&quot;</span>, <span class="at">anova_table =</span> <span class="fu">list</span>(<span class="at">es =</span> <span class="st">&quot;ges&quot;</span>))</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fitC)<span class="sc">$</span>sphericity.tests        <span class="co"># Mauchly&#39;s test</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>     Test statistic    p-value
 time        0.48445 2.8353e-42</code></pre>
 <div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>fitC                                  <span class="co"># afex applies Greenhouse-Geisser automatically</span></span></code></pre></div>
@@ -291,35 +299,38 @@ Sphericity correction method: GG </code></pre>
 <p><strong>Does the drop last, and only in CRMHL?</strong></p>
 <p>Six control and six CRMHL students, each measured at the start, end and follow-up: a 2 (condition, between) × 3 (time, within) <span class="gl" tabindex="0" role="button" data-t="Mixed design" data-d="A design with at least one between-groups factor and one repeated-measures factor.">mixed design</span>.</p>
 <div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">332</span>)</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>mx <span class="ot">&lt;-</span> <span class="fu">rbind</span>(w[w<span class="sc">$</span>condition <span class="sc">==</span> <span class="st">&quot;control&quot;</span>, ][<span class="fu">sample</span>(<span class="fu">sum</span>(w<span class="sc">$</span>condition <span class="sc">==</span> <span class="st">&quot;control&quot;</span>), <span class="dv">6</span>), ],</span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>            cr[<span class="fu">sample</span>(<span class="fu">nrow</span>(cr), <span class="dv">6</span>), ])[, <span class="fu">c</span>(<span class="st">&quot;student_id&quot;</span>, <span class="st">&quot;condition&quot;</span>, <span class="st">&quot;stigma_pre&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;stigma_followup&quot;</span>)]</span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>mx</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>    student_id condition stigma_pre stigma_post
-168      ID168   control       2.75        2.50
-151      ID151   control       4.25        3.50
-52       ID052   control       4.00        3.75
-91       ID091   control       3.25        2.75
-536      ID536   control       4.00        3.75
-476      ID476   control       2.75        3.25
-277      ID277     CRMHL       3.50        2.50
-67       ID067     CRMHL       2.75        2.00
-320      ID320     CRMHL       3.50        2.25
-356      ID356     CRMHL       3.00        2.00
-286      ID286     CRMHL       2.00        1.75
-287      ID287     CRMHL       3.00        2.25
-    stigma_followup
-168            2.50
-151            3.25
-52             4.00
-91             2.75
-536            3.50
-476            3.25
-277            2.25
-67             1.75
-320            2.50
-356            2.00
-286            2.25
-287            2.25</code></pre>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>mx <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  w <span class="sc">|&gt;</span> <span class="fu">filter</span>(condition <span class="sc">==</span> <span class="st">&quot;control&quot;</span>) <span class="sc">|&gt;</span> <span class="fu">slice_sample</span>(<span class="at">n =</span> <span class="dv">6</span>),   <span class="co"># 6 random control students</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  cr <span class="sc">|&gt;</span> <span class="fu">slice_sample</span>(<span class="at">n =</span> <span class="dv">6</span>)                                     <span class="co"># 6 random CRMHL students</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(student_id, condition, stigma_pre, stigma_post, stigma_followup)</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>mx</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>   student_id condition stigma_pre stigma_post
+1       ID168   control       2.75        2.50
+2       ID151   control       4.25        3.50
+3       ID052   control       4.00        3.75
+4       ID091   control       3.25        2.75
+5       ID536   control       4.00        3.75
+6       ID476   control       2.75        3.25
+7       ID277     CRMHL       3.50        2.50
+8       ID067     CRMHL       2.75        2.00
+9       ID320     CRMHL       3.50        2.25
+10      ID356     CRMHL       3.00        2.00
+11      ID286     CRMHL       2.00        1.75
+12      ID287     CRMHL       3.00        2.25
+   stigma_followup
+1             2.50
+2             3.25
+3             4.00
+4             2.75
+5             3.50
+6             3.25
+7             2.25
+8             1.75
+9             2.50
+10            2.00
+11            2.25
+12            2.25</code></pre>
 </div>
 <p><span class="gl" tabindex="0" role="button" data-t="Cell" data-d="One combination of factor levels, like control girls.">Cell</span> means (6 students each) and the grand <span class="gl" tabindex="0" role="button" data-t="Mean" data-d="The average: add the values and divide by how many there are.">mean</span> of all 36 scores (2.868):</p>
 <table>
@@ -381,12 +392,14 @@ Sphericity correction method: GG </code></pre>
 <div class="qpage">
 <div class="qstep">
 <p>In afex, add <code>between =</code>:</p>
-<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>longM <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(mx<span class="sc">$</span>student_id, <span class="dv">3</span>)), <span class="at">condition =</span> <span class="fu">rep</span>(mx<span class="sc">$</span>condition, <span class="dv">3</span>),</span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>                    <span class="at">time =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;start&quot;</span>, <span class="st">&quot;end&quot;</span>, <span class="st">&quot;follow-up&quot;</span>), <span class="at">each =</span> <span class="dv">12</span>), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;start&quot;</span>, <span class="st">&quot;end&quot;</span>, <span class="st">&quot;follow-up&quot;</span>)),</span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>                    <span class="at">stigma =</span> <span class="fu">c</span>(mx<span class="sc">$</span>stigma_pre, mx<span class="sc">$</span>stigma_post, mx<span class="sc">$</span>stigma_followup))</span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>fitM <span class="ot">&lt;-</span> afex<span class="sc">::</span><span class="fu">aov_ez</span>(<span class="at">id =</span> <span class="st">&quot;id&quot;</span>, <span class="at">dv =</span> <span class="st">&quot;stigma&quot;</span>, <span class="at">data =</span> longM, <span class="at">between =</span> <span class="st">&quot;condition&quot;</span>, <span class="at">within =</span> <span class="st">&quot;time&quot;</span>,</span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>                     <span class="at">anova_table =</span> <span class="fu">list</span>(<span class="at">es =</span> <span class="st">&quot;ges&quot;</span>, <span class="at">correction =</span> <span class="st">&quot;none&quot;</span>))</span>
-<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>fitM</span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>longM <span class="ot">&lt;-</span> mx <span class="sc">|&gt;</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(student_id, condition, stigma_pre, stigma_post, stigma_followup) <span class="sc">|&gt;</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="fu">c</span>(stigma_pre, stigma_post, stigma_followup), <span class="at">names_to =</span> <span class="st">&quot;time&quot;</span>, <span class="at">values_to =</span> <span class="st">&quot;stigma&quot;</span>) <span class="sc">|&gt;</span>   <span class="co"># one row per score</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">id =</span> <span class="fu">factor</span>(student_id),</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">time =</span> <span class="fu">factor</span>(time, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;stigma_pre&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;stigma_followup&quot;</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;start&quot;</span>, <span class="st">&quot;end&quot;</span>, <span class="st">&quot;follow-up&quot;</span>)))</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>fitM <span class="ot">&lt;-</span> afex<span class="sc">::</span><span class="fu">aov_ez</span>(<span class="at">id =</span> <span class="st">&quot;id&quot;</span>, <span class="at">dv =</span> <span class="st">&quot;stigma&quot;</span>, <span class="at">data =</span> longM, <span class="at">between =</span> <span class="st">&quot;condition&quot;</span>, <span class="at">within =</span> <span class="st">&quot;time&quot;</span>,</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>                     <span class="at">anova_table =</span> <span class="fu">list</span>(<span class="at">es =</span> <span class="st">&quot;ges&quot;</span>, <span class="at">correction =</span> <span class="st">&quot;none&quot;</span>))</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>fitM</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>Anova Table (Type 3 tests)
 
 Response: stigma
@@ -402,11 +415,13 @@ Signif. codes:
 </div>
 <div class="qstep">
 <p><strong>With all students.</strong> Now the full sample (520 students with all three scores), with the Greenhouse-Geisser correction:</p>
-<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>longW <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(w<span class="sc">$</span>student_id, <span class="dv">3</span>)), <span class="at">condition =</span> <span class="fu">rep</span>(w<span class="sc">$</span>condition, <span class="dv">3</span>),</span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>                    <span class="at">time =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;start&quot;</span>, <span class="st">&quot;end&quot;</span>, <span class="st">&quot;follow-up&quot;</span>), <span class="at">each =</span> <span class="fu">nrow</span>(w)), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;start&quot;</span>, <span class="st">&quot;end&quot;</span>, <span class="st">&quot;follow-up&quot;</span>)),</span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>                    <span class="at">stigma =</span> <span class="fu">c</span>(w<span class="sc">$</span>stigma_pre, w<span class="sc">$</span>stigma_post, w<span class="sc">$</span>stigma_followup))</span>
-<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>fitW <span class="ot">&lt;-</span> afex<span class="sc">::</span><span class="fu">aov_ez</span>(<span class="at">id =</span> <span class="st">&quot;id&quot;</span>, <span class="at">dv =</span> <span class="st">&quot;stigma&quot;</span>, <span class="at">data =</span> longW, <span class="at">between =</span> <span class="st">&quot;condition&quot;</span>, <span class="at">within =</span> <span class="st">&quot;time&quot;</span>, <span class="at">anova_table =</span> <span class="fu">list</span>(<span class="at">es =</span> <span class="st">&quot;ges&quot;</span>))</span>
-<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>fitW</span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>longW <span class="ot">&lt;-</span> w <span class="sc">|&gt;</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(student_id, condition, stigma_pre, stigma_post, stigma_followup) <span class="sc">|&gt;</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="fu">c</span>(stigma_pre, stigma_post, stigma_followup), <span class="at">names_to =</span> <span class="st">&quot;time&quot;</span>, <span class="at">values_to =</span> <span class="st">&quot;stigma&quot;</span>) <span class="sc">|&gt;</span>   <span class="co"># one row per score</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">id =</span> <span class="fu">factor</span>(student_id),</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">time =</span> <span class="fu">factor</span>(time, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;stigma_pre&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;stigma_followup&quot;</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;start&quot;</span>, <span class="st">&quot;end&quot;</span>, <span class="st">&quot;follow-up&quot;</span>)))</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>fitW <span class="ot">&lt;-</span> afex<span class="sc">::</span><span class="fu">aov_ez</span>(<span class="at">id =</span> <span class="st">&quot;id&quot;</span>, <span class="at">dv =</span> <span class="st">&quot;stigma&quot;</span>, <span class="at">data =</span> longW, <span class="at">between =</span> <span class="st">&quot;condition&quot;</span>, <span class="at">within =</span> <span class="st">&quot;time&quot;</span>, <span class="at">anova_table =</span> <span class="fu">list</span>(<span class="at">es =</span> <span class="st">&quot;ges&quot;</span>))</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>fitW</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>Anova Table (Type 3 tests)
 
 Response: stigma
@@ -433,7 +448,7 @@ time = follow.up:
  contrast        estimate     SE  df t.ratio p.value
  control - CRMHL    0.320 0.0681 518   4.706  &lt;.0001</code></pre>
 <div class="readout"><p class="ro-h">How to read this output</p><ul><li>Each row compares two groups (the <code>contrast</code>). <code>control - CRMHL</code> means control’s average minus CRMHL’s average.</li><li><code>estimate</code>: the difference between the two averages. <code>SE</code>: its <strong>standard error</strong>, how much it would wobble by chance.</li><li><code>df</code>: degrees of freedom. <code>t.ratio</code>: the <strong>t-test value</strong> = estimate ÷ SE (signal ÷ noise).</li><li><code>p.value</code>: the <strong>p-value</strong>; below .05 = a real difference.</li><li><code>control - CRMHL</code> (when time = start): difference = 0.11, t = 1.67, p = .097 → could be luck.</li><li><code>control - CRMHL</code> (when time = end): difference = 0.42, t = 7.01, p &lt; .001 → a real difference.</li><li><code>control - CRMHL</code> (when time = follow.up): difference = 0.32, t = 4.71, p &lt; .001 → a real difference.</li></ul><p class="ro-so"><strong>In short:</strong> Real differences: control - CRMHL (when time = end); control - CRMHL (when time = follow.up).</p></div>
-<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>mm <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(stigma <span class="sc">~</span> condition <span class="sc">+</span> time, <span class="at">data =</span> longW, mean)</span>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>mm <span class="ot">&lt;-</span> longW <span class="sc">|&gt;</span> <span class="fu">group_by</span>(condition, time) <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">stigma =</span> <span class="fu">mean</span>(stigma), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>)</span>
 <span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(mm, <span class="fu">aes</span>(time, stigma, <span class="at">colour =</span> condition, <span class="at">group =</span> condition)) <span class="sc">+</span> <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span> <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
 <span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(orange, blue)) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Mean stigma (1-5)&quot;</span>, <span class="at">colour =</span> <span class="cn">NULL</span>)</span></code></pre></div>
 <figure>
@@ -608,20 +623,29 @@ Answer
 <h3 id="step-2-look-at-the-data-before-fitting-anything"><span class="secno">19.9.3</span> Step 2 · Look at the data before fitting anything<a class="hlink" href="#step-2-look-at-the-data-before-fitting-anything" aria-label="Link to this section">#</a></h3>
 <p>Repeated-measures data must be in <strong>long format</strong>: one row per student per time. We build it from the survey and the follow-up file:</p>
 <div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>fu17 <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;school_followup.csv&quot;</span>)</span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>w17 <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(<span class="fu">merge</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;student_id&quot;</span>, <span class="st">&quot;condition&quot;</span>, <span class="st">&quot;stigma_pre&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>)], fu17, <span class="at">by =</span> <span class="st">&quot;student_id&quot;</span>))</span>
-<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>w17 <span class="ot">&lt;-</span> w17[w17<span class="sc">$</span>condition <span class="sc">==</span> <span class="st">&quot;CRMHL&quot;</span>, ]</span>
-<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>p17 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(w17<span class="sc">$</span>student_id, <span class="dv">3</span>)),</span>
-<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>                  <span class="at">time =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;Before&quot;</span>, <span class="st">&quot;After&quot;</span>, <span class="st">&quot;Later&quot;</span>), <span class="at">each =</span> <span class="fu">nrow</span>(w17)), <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;Before&quot;</span>, <span class="st">&quot;After&quot;</span>, <span class="st">&quot;Later&quot;</span>)),</span>
-<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>                  <span class="at">stigma =</span> <span class="fu">c</span>(w17<span class="sc">$</span>stigma_pre, w17<span class="sc">$</span>stigma_post, w17<span class="sc">$</span>stigma_followup))</span>
-<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(w17)</span></code></pre></div>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>w17 <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(student_id, condition, stigma_pre, stigma_post) <span class="sc">|&gt;</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(fu17, <span class="at">by =</span> <span class="st">&quot;student_id&quot;</span>) <span class="sc">|&gt;</span>         <span class="co"># add the follow-up scores</span></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">drop_na</span>() <span class="sc">|&gt;</span></span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(condition <span class="sc">==</span> <span class="st">&quot;CRMHL&quot;</span>)</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>p17 <span class="ot">&lt;-</span> w17 <span class="sc">|&gt;</span></span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="fu">c</span>(stigma_pre, stigma_post, stigma_followup), <span class="at">names_to =</span> <span class="st">&quot;time&quot;</span>, <span class="at">values_to =</span> <span class="st">&quot;stigma&quot;</span>) <span class="sc">|&gt;</span>   <span class="co"># one row per student per time</span></span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">id =</span> <span class="fu">factor</span>(student_id),</span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>         <span class="at">time =</span> <span class="fu">factor</span>(time, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">&quot;stigma_pre&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;stigma_followup&quot;</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;Before&quot;</span>, <span class="st">&quot;After&quot;</span>, <span class="st">&quot;Later&quot;</span>)))</span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(w17)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 266</code></pre>
-<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">tapply</span>(p17<span class="sc">$</span>stigma, p17<span class="sc">$</span>time, mean), <span class="dv">2</span>)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>Before  After  Later 
-  2.84   2.45   2.51 </code></pre>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>p17 <span class="sc">|&gt;</span> <span class="fu">group_by</span>(time) <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">mean =</span> <span class="fu">mean</span>(stigma))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 3 × 2
+  time    mean
+  &lt;fct&gt;  &lt;dbl&gt;
+1 Before  2.84
+2 After   2.45
+3 Later   2.51</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li><code># A tibble: 3 × 2</code>: a table with 3 rows and 2 columns (a <strong>tibble</strong> is the tidyverse’s kind of data frame).</li><li>The row under the column names shows each column’s type: <code>&lt;chr&gt;</code> = text, <code>&lt;dbl&gt;</code> = numbers with decimals, <code>&lt;int&gt;</code> = whole numbers, <code>&lt;fct&gt;</code> = categories, <code>&lt;lgl&gt;</code> = TRUE/FALSE.</li></ul></div>
 <p><strong>What we see:</strong> 266 CRMHL students have all three scores. Average stigma goes from 2.84 before, to 2.45 right after, to 2.51 six months later.</p>
 <p><em>Check: every student measured at every time?</em> Yes, because we kept only students with all three. <strong>Passes.</strong></p>
 <p><em>Check: roughly normal at each time, no wild outliers?</em></p>
-<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">boxplot</span>(stigma <span class="sc">~</span> time, <span class="at">data =</span> p17, <span class="at">ylab =</span> <span class="st">&quot;Stigma&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(p17, <span class="fu">aes</span>(time, stigma)) <span class="sc">+</span> <span class="fu">geom_boxplot</span>() <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Stigma&quot;</span>)</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch17-p17_b-1.png" /></p>
 <p><strong>Result:</strong> the boxes are similar in shape and stay within the 1-to-5 scale. With 266 students, mild <span class="gl" tabindex="0" role="button" data-t="Skew" data-d="Lopsidedness: a long tail of values stretching out on one side.">skew</span> is fine. <strong>Passes.</strong></p>
 </section>

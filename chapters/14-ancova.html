@@ -27,6 +27,7 @@
 <div class="qstudy">
 <p><strong>The study</strong></p>
 <p>A school district wanted to know whether a <strong>culturally relevant mental health literacy program (CRMHL)</strong> helps middle-school students. Twenty middle schools were <strong>randomly assigned</strong> by coin flip: 10 schools taught the CRMHL program during the school year, and 10 <strong>control</strong> schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. <strong>600 students</strong> in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to <strong>whole schools</strong>, not to individual students.</p>
+<p><strong>Packages:</strong> the code in this chapter uses the <strong>tidyverse</strong> (load it with <code>library(tidyverse)</code>), which gives you <code>filter()</code>, <code>select()</code>, <code>mutate()</code>, <code>group_by()</code>, <code>summarise()</code>, <code>ggplot()</code> and the pipe <code>|&gt;</code> (read it as “and then”).</p>
 <p><strong>This chapter’s question:</strong> After the program, do CRMHL students have lower stigma than control students <strong>who started with the same stigma</strong>?</p>
 <p><strong>The variables we’ll use:</strong></p>
 <ul>
@@ -520,13 +521,17 @@ Answer
 </section>
 <section id="step-2-look-at-the-data-before-fitting-anything" class="qstep">
 <h3 id="step-2-look-at-the-data-before-fitting-anything"><span class="secno">16.9.3</span> Step 2 · Look at the data before fitting anything<a class="hlink" href="#step-2-look-at-the-data-before-fitting-anything" aria-label="Link to this section">#</a></h3>
-<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>ad14 <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;stigma_pre&quot;</span>, <span class="st">&quot;condition&quot;</span>)])</span>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>ad14 <span class="ot">&lt;-</span> survey <span class="sc">|&gt;</span> <span class="fu">select</span>(stigma_post, stigma_pre, condition) <span class="sc">|&gt;</span> <span class="fu">drop_na</span>()</span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(ad14)</span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 564</code></pre>
-<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">tapply</span>(ad14<span class="sc">$</span>stigma_post, ad14<span class="sc">$</span>condition, mean), <span class="dv">2</span>)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>control   CRMHL 
-   2.86    2.44 </code></pre>
-<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(ad14<span class="sc">$</span>stigma_pre, ad14<span class="sc">$</span>stigma_post, <span class="at">xlab =</span> <span class="st">&quot;Stigma before&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Stigma after&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>ad14 <span class="sc">|&gt;</span> <span class="fu">group_by</span>(condition) <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">mean_after =</span> <span class="fu">mean</span>(stigma_post))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code># A tibble: 2 × 2
+  condition mean_after
+  &lt;fct&gt;          &lt;dbl&gt;
+1 control         2.86
+2 CRMHL           2.44</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li><code># A tibble: 2 × 2</code>: a table with 2 rows and 2 columns (a <strong>tibble</strong> is the tidyverse’s kind of data frame).</li><li>The row under the column names shows each column’s type: <code>&lt;chr&gt;</code> = text, <code>&lt;dbl&gt;</code> = numbers with decimals, <code>&lt;int&gt;</code> = whole numbers, <code>&lt;fct&gt;</code> = categories, <code>&lt;lgl&gt;</code> = TRUE/FALSE.</li></ul></div>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(ad14, <span class="fu">aes</span>(stigma_pre, stigma_post)) <span class="sc">+</span> <span class="fu">geom_jitter</span>(<span class="at">width =</span> .<span class="dv">05</span>, <span class="at">height =</span> .<span class="dv">05</span>, <span class="at">alpha =</span> .<span class="dv">4</span>) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Stigma before&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Stigma after&quot;</span>)</span></code></pre></div>
 <p><img loading="lazy" src="../figures/ch14-p14_a-1.png" /></p>
 <p><strong>What we see:</strong> 564 students. Before any adjustment, control students average 2.86 afterwards and CRMHL students 2.44.</p>
 <p><em>Check: was the covariate measured before the program?</em> Yes, so the program couldn’t have changed it. <strong>Passes.</strong></p>

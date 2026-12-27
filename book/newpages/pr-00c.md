@@ -31,7 +31,7 @@ p3 <- function(x) sub("^(-?)0\\.", "\\1.", formatC(x, format = "f", digits = 3))
 <details class="check"><summary>Answer</summary><div>
 
 ```{r pr00c3, message=FALSE}
-library(dplyr)
+library(tidyverse)
 survey |> filter(grade == 8) |> group_by(condition) |> summarise(mean_sleep = mean(sleep_hrs, na.rm = TRUE))
 ```
 

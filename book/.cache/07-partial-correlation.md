@@ -13,6 +13,8 @@ Students who **know more** about mental health at the end of the year are more w
 
 A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
+**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as "and then").
+
 **This chapter's question:** Students with more family support say they're more willing to seek help. Is that because they feel less stigma?
 
 **The variables we'll use:**
@@ -493,7 +495,7 @@ End-of-year knowledge and stigma both predict willingness; start-of-year knowled
 
 
 
-`psych::partial.r(na.omit(survey[, c("stigma_post", "help_intent", "stigma_pre")]), c("stigma_post", "help_intent"), "stigma_pre")` gives **−0.40**, barely weaker than the original −0.44. End-of-year stigma is linked to willingness well beyond what students' earlier stigma explains.
+`survey |> select(stigma_post, help_intent, stigma_pre) |> drop_na() |> psych::partial.r(c("stigma_post", "help_intent"), "stigma_pre")` gives **−0.40**, barely weaker than the original −0.44. End-of-year stigma is linked to willingness well beyond what students' earlier stigma explains.
 
 </div></details>
 
@@ -539,7 +541,7 @@ Now it's your turn to see the whole thing done for real. Below, we answer one qu
 
 
 ```{.r}
-pd7 <- na.omit(survey[, c("family_support", "help_intent", "stigma_post")])
+pd7 <- survey |> select(family_support, help_intent, stigma_post) |> drop_na()
 nrow(pd7)
 ```
 
@@ -573,7 +575,7 @@ stigma_post             -0.15       -0.44        1.00
 
 
 ```{.r}
-pairs(pd7)
+GGally::ggpairs(pd7)
 ```
 
 

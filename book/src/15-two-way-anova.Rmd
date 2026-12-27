@@ -44,6 +44,8 @@ Chapters 15 and 16 compared groups defined by one variable. Chapter 17 crosses t
 
 A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
+**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as "and then").
+
 **This chapter's question:** Does the program's effect on willingness to seek help depend on whether a student is first-generation?
 
 **The variables we'll use:**
@@ -378,11 +380,12 @@ We know what each piece means. Next: the routine for running it in R.
 :::
 
 ::: {.qstep}
-**Exploring the data.** `with(survey, ...)` lets us name columns without writing `survey$` each time. `tapply(help_intent, list(condition, fg), mean, na.rm = TRUE)` makes a table of mean willingness for each cell; `table(condition, fg)` counts students in each cell:
+**Exploring the data.** `group_by(condition, fg)` makes one group for each cell, and `summarise()` gives each cell's number of students (`n()`) and mean willingness:
 
 ```{r n14_cells}
-with(survey, tapply(help_intent, list(condition, fg), mean, na.rm = TRUE))
-with(survey, table(condition, fg))
+survey |>
+  group_by(condition, fg) |>
+  summarise(n = n(), mean = mean(help_intent, na.rm = TRUE), .groups = "drop")
 ```
 
 CRMHL means are higher in both backgrounds, and the cells have unequal sizes, which matters for the next point.
@@ -646,12 +649,16 @@ SScells <- 5 * sum((cm - g15)^2); SSAB <- SScells - SSA - SSB; SSW <- SSt - SSce
 Willingness to seek help (1 to 7) for 20 randomly chosen students: 5 in each combination of condition (A) and background (B).
 
 ```{r h15d}
-s15 <- survey[!is.na(survey$help_intent), ]
-s15$background <- ifelse(s15$first_gen, "first-gen", "continuing-gen")
+s15 <- survey |>
+  filter(!is.na(help_intent)) |>
+  mutate(background = if_else(first_gen, "first-gen", "continuing-gen"))
 set.seed(1)
-x15 <- do.call(rbind, lapply(split(s15, list(s15$condition, s15$background)),
-               function(g) g[sample(nrow(g), 5), c("condition", "background", "help_intent")]))
-round(tapply(x15$help_intent, list(x15$condition, x15$background), mean), 2)   # cell means
+x15 <- s15 |>
+  group_by(background, condition) |>
+  slice_sample(n = 5) |>                    # 5 random students per cell
+  ungroup() |>
+  select(condition, background, help_intent)
+x15 |> group_by(condition, background) |> summarise(mean = mean(help_intent), .groups = "drop")   # cell means
 ```
 :::
 

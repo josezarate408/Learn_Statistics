@@ -16,11 +16,12 @@
 :::
 
 ::: {.qstep}
-**Exploring the data.** `with(survey, ...)` lets us name columns without writing `survey$` each time. `tapply(help_intent, list(condition, fg), mean, na.rm = TRUE)` makes a table of mean willingness for each cell; `table(condition, fg)` counts students in each cell:
+**Exploring the data.** `group_by(condition, fg)` makes one group for each cell, and `summarise()` gives each cell's number of students (`n()`) and mean willingness:
 
 ```{r n14_cells}
-with(survey, tapply(help_intent, list(condition, fg), mean, na.rm = TRUE))
-with(survey, table(condition, fg))
+survey |>
+  group_by(condition, fg) |>
+  summarise(n = n(), mean = mean(help_intent, na.rm = TRUE), .groups = "drop")
 ```
 
 - **What this means:** CRMHL means are higher in both backgrounds, and the cells have unequal sizes, which matters for the next point.

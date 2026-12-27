@@ -63,6 +63,8 @@ Chapter 28 modeled the structure. Now the data's flaws: missing answers and impe
 
 A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
+**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as "and then").
+
 **This chapter's question:** Some students skipped questions. What do we do about missing answers, and are our measures trustworthy?
 
 **The variables we'll use:**
@@ -764,7 +766,7 @@ p3 <- function(x) sub("^(-?)0\\.", "\\1.", formatC(x, format = "f", digits = 3))
 pm <- tapply(is.na(survey$mhl_post), survey$condition, mean); cs <- chisq.test(table(survey$condition, is.na(survey$mhl_post)))
 ```
 
-`tapply(is.na(survey$mhl_post), survey$condition, mean)`: control `r f(100 * pm[1], 1)`%, CRMHL `r f(100 * pm[2], 1)`%. A χ² test gives p = `r p3(cs$p.value)`: `r ifelse(cs$p.value < .05, "missingness differs by condition, so it's not completely random.", "no evidence that missingness depends on condition.")`
+`survey |> group_by(condition) |> summarise(share_missing = mean(is.na(mhl_post)))`: control `r f(100 * pm[1], 1)`%, CRMHL `r f(100 * pm[2], 1)`%. A χ² test gives p = `r p3(cs$p.value)`: `r ifelse(cs$p.value < .05, "missingness differs by condition, so it's not completely random.", "no evidence that missingness depends on condition.")`
 
 </div></details>
 
@@ -777,7 +779,7 @@ imp <- mice::mice(survey[, c("condition", "mhl_pre", "mhl_post", "stigma_post", 
 pl <- summary(mice::pool(with(imp, lm(mhl_post ~ condition))))
 ```
 
-`imp <- mice::mice(survey[, c("condition", "mhl_pre", "mhl_post", "stigma_post", "help_intent")], m = 5, seed = 4)`, then `summary(pool(with(imp, lm(mhl_post ~ condition))))`. CRMHL coefficient = `r f(pl$estimate[2])` (SE `r f(pl$std.error[2], 3)`), close to the complete-case estimate of `r f(coef(lm(mhl_post ~ condition, data = survey))[2])`.
+`imp <- survey |> select(condition, mhl_pre, mhl_post, stigma_post, help_intent) |> mice::mice(m = 5, seed = 4)`, then `summary(pool(with(imp, lm(mhl_post ~ condition))))`. CRMHL coefficient = `r f(pl$estimate[2])` (SE `r f(pl$std.error[2], 3)`), close to the complete-case estimate of `r f(coef(lm(mhl_post ~ condition, data = survey))[2])`.
 
 </div></details>
 

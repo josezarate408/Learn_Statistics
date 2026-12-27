@@ -18,6 +18,8 @@ Chapter 0.2 taught single commands. Now we build real projects with whole data f
 
 A school district wanted to know whether a **culturally relevant mental health literacy program (CRMHL)** helps middle-school students. Twenty middle schools were **randomly assigned** by coin flip: 10 schools taught the CRMHL program during the school year, and 10 **control** schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. **600 students** in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to **whole schools**, not to individual students.
 
+**Packages:** the code in this chapter uses the **tidyverse** (load it with `library(tidyverse)`), which gives you `filter()`, `select()`, `mutate()`, `group_by()`, `summarise()`, `ggplot()` and the pipe `|>` (read it as "and then").
+
 **This chapter's question:** How do we pick out, sort and summarize just the parts of the survey we need?
 
 **The variables we'll use:**
@@ -43,6 +45,12 @@ A school district wanted to know whether a **culturally relevant mental health l
 |ID064      |CRMHL     |     8|       8.2|           7|
 
 
+:::
+
+::: {.qwords}
+**New words on this page**
+
+- **Package:** An add-on toolkit for R, installed once with install.packages() and loaded each session with library().
 :::
 
 ## Page 1: Scripts: write it down
@@ -166,7 +174,7 @@ dim(survey)
 
 
 ```{.r}
-head(survey[, 1:6], 3)
+survey |> select(1:6) |> head(3)
 ```
 
 
@@ -235,7 +243,7 @@ A data frame is a spreadsheet: one **row** per student, one **column** per varia
 
 
 ```{.r}
-eighth <- survey[survey$grade == 8, ]
+eighth <- survey |> filter(grade == 8)
 nrow(eighth)
 ```
 
@@ -350,7 +358,7 @@ You can work with one table. Next: dplyr's assembly line for transforming it.
 
 :::: {.qpage}
 ::: {.qstep}
-**dplyr** gives you verbs for data, chained with the pipe `|>` ("and then"), like stations on an assembly line:
+**dplyr** (part of the tidyverse, loaded with `library(tidyverse)`) gives you verbs for data, chained with the pipe `|>` ("and then"), like stations on an assembly line. Read `survey |> filter(grade == 8)` as "take the survey, **and then** keep the 8th graders." You may also see `%>%` in other books and websites: it's the older version of the same pipe.
 
 <svg class="qfig" viewBox="0 0 360 90" role="img" aria-label="Data flowing through filter, select and arrange">
 <g font-family="Comic Neue, Comic Relief, sans-serif" font-size="13" text-anchor="middle">
@@ -581,7 +589,7 @@ set.seed(42); sample(1:10, 3)
 
 
 ```{.r}
-library(dplyr)
+library(tidyverse)
 survey |> filter(grade == 8) |> group_by(condition) |> summarise(mean_sleep = mean(sleep_hrs, na.rm = TRUE))
 ```
 
