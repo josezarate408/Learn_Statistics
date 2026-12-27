@@ -220,22 +220,31 @@ No. You found it by exploring, so it’s a hypothesis to check (on new data, or
 <ul>
 <li><strong>600 rows:</strong> one per student? Check that every ID is unique: <code>sum(duplicated(survey$student_id))</code> = 0. ✓</li>
 <li><strong>Types:</strong> numbers should be <code>num</code> or <code>int</code>; categories <code>chr</code> or <code>Factor</code>. <code>first_gen</code> is <code>logi</code> (TRUE/FALSE). A rating stored as text would be a problem to fix first.</li>
+</ul>
+<div class="qlook">
+<p><strong>What to look for: reading <code>str()</code></strong></p>
+<p><code>str()</code> prints one line per variable: its <strong>name</strong>, its <strong>type</strong> (after the colon) and its <strong>first few values</strong>.</p>
+<ul>
+<li><strong>The top line:</strong> “600 obs. of 20 variables” means 600 rows (students) and 20 columns. Is that the number of people you expected?</li>
+<li><strong>Types:</strong> <code>num</code>/<code>int</code> = numbers, <code>chr</code> = text, <code>logi</code> = TRUE/FALSE, <code>Factor</code> = categories. A <strong>number stored as <code>chr</code></strong> is the most common problem: usually a typo like “eight” or “7 hrs” somewhere in the column.</li>
+<li><strong>First values:</strong> do they look sensible? Ratings should be small whole numbers, IDs should look like IDs, and <code>NA</code> near the start means missing values to count in Step 2.</li>
+</ul>
+</div>
+<ul>
 <li><strong>Design:</strong> how many students per school and condition?</li>
 </ul>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>condition)</span></code></pre></div>
-<pre class="output" aria-label="R output"><code>
-control   CRMHL 
-    300     300 </code></pre>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>school_id, survey<span class="sc">$</span>condition)[<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, ]    <span class="co"># first 6 schools: each in one condition</span></span></code></pre></div>
-<pre class="output" aria-label="R output"><code>     
-      control CRMHL
-  S01      30     0
-  S02      30     0
-  S03       0    30
-  S04      30     0
-  S05      30     0
-  S06      30     0</code></pre>
-<div class="readout"><p class="ro-h">How to read this output</p><ul><li>This is a table of <strong>counts</strong>: each number is how many students fall in that row-and-column combination.</li><li>Rows are one variable’s groups, columns are the other’s. Compare counts across a row (or turn them into percentages) to see whether the groups differ.</li></ul></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">count</span>(condition)                          <span class="co"># students per condition</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>  condition   n
+1   control 300
+2     CRMHL 300</code></pre>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span> <span class="fu">count</span>(school_id, condition) <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">6</span>)    <span class="co"># first 6 schools: each is in one condition</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>  school_id condition  n
+1       S01   control 30
+2       S02   control 30
+3       S03     CRMHL 30
+4       S04   control 30
+5       S05   control 30
+6       S06   control 30</code></pre>
 <p>So 600 students in 20 schools, with every school entirely in <strong>one</strong> condition. That’s an important fact for later: students are <strong>nested</strong> in schools, and the program was given to whole schools (Chapter 28 handles this).</p>
 </div>
 <div class="qstep">
@@ -268,6 +277,15 @@ control   CRMHL
 <pre class="output" aria-label="R output"><code>[1] 535</code></pre>
 <p>Most variables are complete, but <strong>36</strong> students are missing every end-of-year item, and <strong>65</strong> are missing <code>help_intent</code>. Only 535 of 600 students have everything.</p>
 <p><strong>Notice, then ask.</strong> Are the same 36 students missing all the end-of-year measures? Here the answer is yes: 36 students skipped the whole end-of-year survey (they were probably absent that day), while 29 others answered the survey but skipped just the willingness question.</p>
+<div class="qlook">
+<p><strong>What to look for: missing values</strong></p>
+<ul>
+<li><strong>How many?</strong> A few percent missing is common; above about 10–20% in an important variable deserves a careful plan (Chapter 29).</li>
+<li><strong>Which variables?</strong> Missingness concentrated in one block (here, all the end-of-year items) usually has one cause, like absence on survey day.</li>
+<li><strong>Who?</strong> Compare the people with and without missing values on things you <strong>do</strong> know about them (condition, start-of-year scores). Similar groups suggest the gaps are close to random; different groups mean dropping them could bias your results.</li>
+<li><strong>Hidden missing values:</strong> codes like 999, −99 or blank text aren’t counted by <code>is.na()</code>. A maximum of 999 in <code>describe()</code> is a missing-value code, not a real score.</li>
+</ul>
+</div>
 </div>
 <div class="qstep">
 <p><strong>Is the missingness random?</strong> Compare who is missing with who isn’t:</p>
@@ -309,12 +327,18 @@ mhl_post         564 11.28 3.67  11.00 0.0  20 -0.08
 sleep_hrs        600  7.91 1.19   7.90 4.5  12  0.18
 counselor_visits 600  1.37 2.44   0.00 0.0  20  3.13</code></pre>
 <div class="readout"><p class="ro-h">How to read this output</p><ul><li>Each row is one variable; each column is one description of it:</li><li><code>n</code>: number of students with an answer. <code>mean</code>: the average. <code>sd</code>: the <strong>standard deviation</strong>, how far scores typically sit from the average.</li><li><code>median</code>: the middle score. <code>min</code> / <code>max</code>: lowest and highest.</li><li><code>skew</code>: lopsidedness (0 = balanced; positive = a long tail of high scores; negative = a long tail of low scores). <code>kurtosis</code>: how heavy the tails are (0 = like a <span class="gl" tabindex="0" role="button" data-t="Normal distribution" data-d="The symmetric bell-shaped pattern where most values sit near the middle and fewer sit far out.">normal curve</span>).</li></ul></div>
-<p>Read it like a checklist:</p>
+<div class="qlook">
+<p><strong>What to look for: reading a summary table</strong></p>
+<p>Read each column with a question in mind:</p>
 <ul>
-<li><strong>n:</strong> matches what you found missing? ✓</li>
-<li><strong>min and max:</strong> inside the possible range (codebook)? <code>help_intent</code> runs 1–7 ✓; sleep 4.5–12 hours: possible, though 12 hours is worth a look.</li>
-<li><strong>mean vs median, and skew:</strong> close together and skew near 0 means roughly symmetrical. Counselor visits has mean 1.37 but <span class="gl" tabindex="0" role="button" data-t="Median" data-d="The middle value once the data are lined up from smallest to largest.">median</span> 0 and skew 3.13: <strong>strongly right-skewed</strong>.</li>
+<li><strong>n:</strong> how many students have a value. <em>Look for:</em> fewer than expected? That’s missing data (Step 2).</li>
+<li><strong>mean and median:</strong> the average and the middle value. <em>Look for:</em> close together means roughly symmetrical. Mean much <strong>bigger</strong> than the <span class="gl" tabindex="0" role="button" data-t="Median" data-d="The middle value once the data are lined up from smallest to largest.">median</span> means a long tail to the right (a few very high values); much <strong>smaller</strong> means a tail to the left.</li>
+<li><strong>sd:</strong> the typical distance from the mean. <em>Look for:</em> compare it with the range of the scale (an SD of 1.2 on a 1–7 scale is moderate spread). An SD bigger than the mean, for a variable that can’t go below 0, signals strong skew.</li>
+<li><strong>min and max:</strong> the smallest and largest values. <em>Look for:</em> anything <strong>outside the possible range</strong> is an error (a 0 or 8 on a 1–7 scale, or 25 hours of sleep). Inside the range but extreme? Worth a look.</li>
+<li><strong>skew:</strong> lopsidedness, where 0 = symmetrical. <em>Look for:</em> roughly −1 to +1 is mild; beyond ±1 is clearly skewed; beyond ±2 is very skewed.</li>
 </ul>
+<p><strong>In our table:</strong> every n matches Step 2 ✓. All values are inside their possible ranges: <code>help_intent</code> runs 1–7 and sleep 4.5–12 hours (possible, though 12 hours is worth a look). Mean and median are close for everything except counselor visits: mean 1.37, median 0, SD (2.44) bigger than the mean, and skew 3.13. That’s <strong>strongly right-skewed</strong>.</p>
+</div>
 </div>
 <div class="qstep">
 <p><strong>Always look, not just summarize.</strong> <span class="gl" tabindex="0" role="button" data-t="Histogram" data-d="A bar graph showing how many values fall in each range.">Histograms</span> of several variables side by side:</p>
@@ -329,6 +353,23 @@ counselor_visits 600  1.37 2.44   0.00 0.0  20  3.13</code></pre>
 <figcaption><span class="caption-number">Figure 5.1: </span>Distributions of five variables. Sleep is bell-shaped; counselor visits pile up at 0 with a long right tail.</figcaption>
 </figure>
 <p>What the pictures add: <code>help_intent</code> is a 1–7 rating, so it has only 7 bars, a reminder it’s not truly <span class="gl" tabindex="0" role="button" data-t="Continuous" data-d="Can take any value in a range, like hours of sleep (7.25, 7.3, ...).">continuous</span>. Counselor visits is a count with 326 students (54%) at zero; a <span class="gl" tabindex="0" role="button" data-t="Mean" data-d="The average: add the values and divide by how many there are.">mean</span> is a poor summary, and tests that assume normality need care (Chapter 11, Chapter 21).</p>
+<div class="qlook">
+<p><strong>What to look for: reading a histogram</strong></p>
+<p>A histogram’s bars show how many students fall in each range of values. Describe it with <strong>shape, center, spread and oddities</strong>:</p>
+<ul>
+<li><strong>Shape:</strong> one hump in the middle (<strong>symmetrical</strong>, like sleep)? A long tail to the right (<strong>right-skewed</strong>, like counselor visits) or left (<strong>left-skewed</strong>)? Two humps (<strong>bimodal</strong>), which often means two different groups mixed together?</li>
+<li><strong>Center:</strong> where’s the middle of the pile? Does it match the mean and median in the summary?</li>
+<li><strong>Spread:</strong> are the bars bunched tightly or spread wide?</li>
+<li><strong>Oddities:</strong>
+<ul>
+<li><strong>a pile-up at the lowest or highest possible value</strong> (a <strong>floor</strong> or <strong>ceiling</strong> effect: the scale may be too easy or too hard to show differences)</li>
+<li><strong>gaps</strong> with no students at all</li>
+<li><strong>spikes</strong> at round numbers (people rounding: “8 hours”)</li>
+<li><strong>lone bars far from the rest</strong> (possible <span class="gl" tabindex="0" role="button" data-t="Outlier" data-d="A value far away from most of the others.">outliers</span> or typos)</li>
+</ul></li>
+</ul>
+<p><strong>Tip:</strong> the number of bars (<code>bins</code>) changes the picture. Try a couple of settings before deciding what the shape is.</p>
+</div>
 </div>
 <div class="qstep">
 <p><strong>Categorical variables.</strong> Counts and percentages:</p>
@@ -345,6 +386,14 @@ counselor_visits 600  1.37 2.44   0.00 0.0  20  3.13</code></pre>
 2      girl 302    50.3
 3 nonbinary  22     3.7</code></pre>
 <p>Look for <strong>rare categories</strong>: only 22 students are nonbinary. That’s too few for reliable group comparisons, so many analyses in this book compare boys and girls only, while noting that nonbinary students are left out. Decisions like this should be written down.</p>
+<div class="qlook">
+<p><strong>What to look for: counts of categories</strong></p>
+<ul>
+<li><strong>Unexpected categories:</strong> “girl”, “Girl” and “girl” counted separately mean a cleaning problem (Chapter 0.4).</li>
+<li><strong>Rare categories:</strong> groups with only a handful of people give unreliable averages. Decide (and report) whether to combine them, analyze them separately with caution, or leave them out.</li>
+<li><strong>Balance:</strong> very unequal group sizes matter for some tests (Chapters 15 and 17).</li>
+</ul>
+</div>
 </div>
 <div class="qnote">
 <p><strong>Analogy:</strong> meeting a new class one student at a time before seating them in groups. You learn who is quiet, who is unusual and who might need special attention.</p>
@@ -369,7 +418,7 @@ counselor_visits 600  1.37 2.44   0.00 0.0  20  3.13</code></pre>
 <p>(R’s <code>quantile()</code> finds Q1 and Q3 by interpolating between values; different software uses slightly different rules, so hand answers can differ a little.)</p>
 </div>
 <div class="qstep">
-<p><strong>Outlier fences (Tukey’s rule).</strong> The <span class="gl" tabindex="0" role="button" data-t="Interquartile range (IQR)" data-d="The width of the middle half of the data: the 75th percentile minus the 25th.">interquartile range</span> is IQR = Q3 − Q1 = 6 − 0 = 6. A value is a possible <span class="gl" tabindex="0" role="button" data-t="Outlier" data-d="A value far away from most of the others.">outlier</span> if it’s more than 1.5 IQRs beyond the box:</p>
+<p><strong>Outlier fences (Tukey’s rule).</strong> The <span class="gl" tabindex="0" role="button" data-t="Interquartile range (IQR)" data-d="The width of the middle half of the data: the 75th percentile minus the 25th.">interquartile range</span> is IQR = Q3 − Q1 = 6 − 0 = 6. A value is a possible outlier if it’s more than 1.5 IQRs beyond the box:</p>
 <ul>
 <li>Lower fence: Q1 − 1.5 × IQR = 0 − 1.5 × 6 = -9</li>
 <li>Upper fence: Q3 + 1.5 × IQR = 6 + 1.5 × 6 = <strong>15</strong></li>
@@ -384,6 +433,24 @@ counselor_visits 600  1.37 2.44   0.00 0.0  20  3.13</code></pre>
 <div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">boxplot.stats</span>(v)<span class="sc">$</span>stats              <span class="co"># R&#39;s five numbers for the boxplot (whisker ends, hinges, median)</span></span></code></pre></div>
 <pre class="output" aria-label="R output"><code>[1] 0 0 0 2 5</code></pre>
 <p><strong>Flagged doesn’t mean wrong.</strong> In a skewed count like this, many students beyond the fence are real: some students really do see a counselor 10 or 20 times. Check flagged values against the codebook and the raw data; fix them only if they’re errors, and never delete them just because they’re inconvenient.</p>
+</div>
+<div class="qstep">
+<p><strong>How a boxplot shows all of this.</strong> A boxplot draws the five-number summary and the fences in one picture. Here’s one for all students’ sleep:</p>
+<figure>
+<img loading="lazy" src="../figures/ch04b-eda_boxanat-1.png" alt="The parts of a boxplot, using all 600 students’ sleep." />
+<figcaption><span class="caption-number">Figure 5.2: </span>The parts of a boxplot, using all 600 students’ sleep.</figcaption>
+</figure>
+<div class="qlook">
+<p><strong>What to look for: reading a boxplot</strong></p>
+<ul>
+<li><strong>The line inside the box</strong> is the median: half the students are below it, half above.</li>
+<li><strong>The box</strong> holds the middle 50% of students (Q1 to Q3). A <strong>tall (or wide) box</strong> means students differ a lot; a narrow box means they’re similar.</li>
+<li><strong>The whiskers</strong> reach to the most extreme values that are <strong>not</strong> outliers (inside the fences).</li>
+<li><strong>Dots beyond the whiskers</strong> are flagged values: check them, but don’t delete them automatically.</li>
+<li><strong>Symmetry:</strong> a median in the middle of the box with equal whiskers suggests a symmetrical shape. A median close to one end, or one whisker much longer, means skew. For counselor visits, the box is squashed near 0 with a long upper whisker and many dots: strong right skew.</li>
+<li><strong>What a boxplot can’t show:</strong> two humps, gaps or how many students there are. Add the points (<code>geom_jitter()</code>) or a histogram when that matters.</li>
+</ul>
+</div>
 </div>
 <div class="qnote">
 <p><strong>Analogy:</strong> the fences are like the “unusual activity” alerts on a bank card. An alert means “take a look,” not “this is fraud.”</p>
@@ -412,9 +479,27 @@ sleep_hrs            -0.04      1.00</code></pre>
 <span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>                <span class="at">lower =</span> <span class="fu">list</span>(<span class="at">continuous =</span> GGally<span class="sc">::</span><span class="fu">wrap</span>(<span class="st">&quot;points&quot;</span>, <span class="at">alpha =</span> <span class="fl">0.25</span>, <span class="at">position =</span> <span class="fu">position_jitter</span>(<span class="fl">0.05</span>, <span class="fl">0.15</span>))))</span></code></pre></div>
 <figure>
 <img loading="lazy" src="../figures/ch04b-eda_pairs-1.png" alt="A scatterplot matrix. Each panel plots two variables; the diagonal shows each variable’s distribution." />
-<figcaption><span class="caption-number">Figure 5.2: </span>A scatterplot matrix. Each panel plots two variables; the diagonal shows each variable’s distribution.</figcaption>
+<figcaption><span class="caption-number">Figure 5.3: </span>A scatterplot matrix. Each panel plots two variables; the diagonal shows each variable’s distribution.</figcaption>
 </figure>
 <p>Look for curves, clusters and stray points that a single r would hide.</p>
+<div class="qlook">
+<p><strong>What to look for: correlations and scatterplots</strong></p>
+<p><strong>In the correlation matrix:</strong></p>
+<ul>
+<li><strong>Sign:</strong> positive = the two rise together; negative = one rises as the other falls.</li>
+<li><strong>Size:</strong> as a rough guide, about .1 is small, .3 medium and .5 or more large.</li>
+<li><strong>Very high correlations</strong> (above about .9) between two <span class="gl" tabindex="0" role="button" data-t="Predictor" data-d="A variable used to predict or explain the outcome (also called an independent variable).">predictors</span> mean they measure nearly the same thing; using both in one model causes problems (Chapter 7).</li>
+<li>The diagonal is always 1 (each variable with itself); the top and bottom halves are mirror images, so read just one.</li>
+</ul>
+<p><strong>In each scatterplot</strong>, describe four things:</p>
+<ol type="1">
+<li><strong>Direction:</strong> does the cloud <span class="gl" tabindex="0" role="button" data-t="Slope" data-d="How much the predicted outcome changes when the predictor goes up by 1.">slope</span> up or down?</li>
+<li><strong>Form:</strong> a straight line, a curve, or no pattern? (A curve means r understates the relationship.)</li>
+<li><strong>Strength:</strong> a tight band (strong) or a loose cloud (weak)?</li>
+<li><strong>Unusual points:</strong> stray points far from the cloud, or separate clusters that suggest subgroups.</li>
+</ol>
+<p>Rating scales like <code>help_intent</code> make points stack in rows; the small random “jitter” spreads them out so you can see how many students sit at each value.</p>
+</div>
 </div>
 <div class="qstep">
 <p><strong>Categorical with numerical: summaries and boxplots by group.</strong></p>
@@ -434,8 +519,19 @@ sleep_hrs            -0.04      1.00</code></pre>
 <span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="at">fill =</span> <span class="fu">c</span>(orange, blue), <span class="at">alpha =</span> .<span class="dv">4</span>, <span class="at">outlier.shape =</span> <span class="cn">NA</span>) <span class="sc">+</span> <span class="fu">geom_jitter</span>(<span class="at">width =</span> .<span class="dv">15</span>, <span class="at">height =</span> .<span class="dv">15</span>, <span class="at">alpha =</span> .<span class="dv">25</span>) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Willingness (1-7)&quot;</span>)</span></code></pre></div>
 <figure>
 <img loading="lazy" src="../figures/ch04b-eda_grp-1.png" alt="Willingness to seek help by condition." />
-<figcaption><span class="caption-number">Figure 5.3: </span>Willingness to seek help by condition.</figcaption>
+<figcaption><span class="caption-number">Figure 5.4: </span>Willingness to seek help by condition.</figcaption>
 </figure>
+<div class="qlook">
+<p><strong>What to look for: boxplots by group</strong></p>
+<p>Each box summarizes one group (see the boxplot guide on the page before):</p>
+<ul>
+<li><strong>Compare the middle lines (medians):</strong> which group is higher, and by how much compared with the height of the boxes?</li>
+<li><strong>Compare the boxes:</strong> a lot of overlap means the groups are similar for most students, even if the medians differ.</li>
+<li><strong>Compare the heights of the boxes (spread):</strong> very different spreads matter for tests that assume <span class="gl" tabindex="0" role="button" data-t="Homogeneity of variance" data-d="Groups have about the same spread. Also called equal variances or homoscedasticity.">equal variances</span>.</li>
+<li><strong>Look at the dots beyond the whiskers:</strong> possible outliers in each group.</li>
+</ul>
+<p>Here the CRMHL box sits a little higher, but the boxes overlap a lot: a modest difference, worth testing.</p>
+</div>
 <p><strong>Categorical with categorical: a cross-table with row percentages.</strong></p>
 <div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
 <span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(sought_help)) <span class="sc">|&gt;</span></span>
@@ -451,6 +547,14 @@ sleep_hrs            -0.04      1.00</code></pre>
 3 CRMHL               0   173    61.1
 4 CRMHL               1   110    38.9</code></pre>
 <div class="readout"><p class="ro-h">How to read this output</p><ul><li><code># A tibble: 4 × 4</code>: a table with 4 rows and 4 columns (a <strong>tibble</strong> is the tidyverse’s kind of data frame).</li><li>The row under the column names shows each column’s type: <code>&lt;chr&gt;</code> = text, <code>&lt;dbl&gt;</code> = numbers with decimals, <code>&lt;int&gt;</code> = whole numbers, <code>&lt;fct&gt;</code> = categories, <code>&lt;lgl&gt;</code> = TRUE/FALSE.</li></ul></div>
+<div class="qlook">
+<p><strong>What to look for: cross-tables</strong></p>
+<ul>
+<li><strong>Compare percentages, not counts.</strong> Groups of different sizes make raw counts misleading. Use percentages <strong>within</strong> each group (here, within each condition).</li>
+<li><strong>Read across the groups:</strong> 39% of CRMHL students sought help vs 25% of control students. A gap like that is a question to test.</li>
+<li><strong>Watch for tiny cells:</strong> a category with only a few people gives unstable percentages.</li>
+</ul>
+</div>
 <p>Each of these is a <strong>question for later</strong>, not a conclusion yet: Does CRMHL raise willingness? (Chapter 13.) Is help-seeking related to condition? (Chapter 14.)</p>
 </div>
 <div class="qnote">
@@ -470,13 +574,21 @@ sleep_hrs            -0.04      1.00</code></pre>
 <span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">angle =</span> <span class="dv">90</span>, <span class="at">size =</span> <span class="dv">7</span>))</span></code></pre></div>
 <figure>
 <img loading="lazy" src="../figures/ch04b-eda_sch-1.png" alt="Mean end-of-year stigma for each of the 20 schools, sorted. CRMHL schools (blue) cluster at the low end, but the two groups overlap." />
-<figcaption><span class="caption-number">Figure 5.4: </span>Mean end-of-year stigma for each of the 20 schools, sorted. CRMHL schools (blue) cluster at the low end, but the two groups overlap.</figcaption>
+<figcaption><span class="caption-number">Figure 5.5: </span>Mean end-of-year stigma for each of the 20 schools, sorted. CRMHL schools (blue) cluster at the low end, but the two groups overlap.</figcaption>
 </figure>
 <p>Two things to notice:</p>
 <ol type="1">
 <li>CRMHL schools tend to have lower stigma: a pattern worth testing.</li>
 <li>Schools differ <strong>within</strong> each condition too. Students in the same school are more alike than students from different schools, so the 600 students aren’t 600 independent pieces of information. Ignoring that would make tests too confident (Chapter 28).</li>
 </ol>
+<div class="qlook">
+<p><strong>What to look for: group means and clusters</strong></p>
+<ul>
+<li><strong>Do the groups separate?</strong> If all the blue points sat below all the orange ones, the conditions would differ strongly. Overlap means the difference is modest compared with differences between schools.</li>
+<li><strong>How spread out are the clusters?</strong> Big differences between schools within a condition mean school matters, which calls for <span class="gl" tabindex="0" role="button" data-t="Multilevel model" data-d="A model for grouped data (students in schools) that knows schoolmates are a bit alike.">multilevel</span> models.</li>
+<li><strong>Any single cluster far from the rest?</strong> One school with very different results deserves a closer look (a data problem, or something special about that school).</li>
+</ul>
+</div>
 </div>
 <div class="qstep">
 <p><strong>Look for patterns that change across groups.</strong> A relationship can differ by group, or even reverse (Simpson’s paradox, Chapter 0.1). Check the stigma–willingness relationship within each condition:</p>
@@ -487,7 +599,7 @@ sleep_hrs            -0.04      1.00</code></pre>
 <span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>condition) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Stigma&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Willingness&quot;</span>)</span></code></pre></div>
 <figure>
 <img loading="lazy" src="../figures/ch04b-eda_split-1.png" alt="Stigma and willingness, separately for each condition. The downward slope is similar in both." />
-<figcaption><span class="caption-number">Figure 5.5: </span>Stigma and willingness, separately for each condition. The downward slope is similar in both.</figcaption>
+<figcaption><span class="caption-number">Figure 5.6: </span>Stigma and willingness, separately for each condition. The downward slope is similar in both.</figcaption>
 </figure>
 <div class="sourceCode" id="cb38"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>survey <span class="sc">|&gt;</span></span>
 <span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(condition) <span class="sc">|&gt;</span></span>
@@ -499,6 +611,14 @@ sleep_hrs            -0.04      1.00</code></pre>
 2 CRMHL     -0.375</code></pre>
 <div class="readout"><p class="ro-h">How to read this output</p><ul><li><code># A tibble: 2 × 2</code>: a table with 2 rows and 2 columns (a <strong>tibble</strong> is the tidyverse’s kind of data frame).</li><li>The row under the column names shows each column’s type: <code>&lt;chr&gt;</code> = text, <code>&lt;dbl&gt;</code> = numbers with decimals, <code>&lt;int&gt;</code> = whole numbers, <code>&lt;fct&gt;</code> = categories, <code>&lt;lgl&gt;</code> = TRUE/FALSE.</li></ul></div>
 <p>The relationship is similar in both groups, so there’s no sign that it depends on condition. If the lines had looked very different, that would suggest an <span class="gl" tabindex="0" role="button" data-t="Interaction" data-d="When the effect of one factor depends on another, like a program that helps one group more than another.">interaction</span> to test (Chapter 17).</p>
+<div class="qlook">
+<p><strong>What to look for: panels side by side</strong></p>
+<ul>
+<li>Use the <strong>same axes</strong> in every panel so they can be compared fairly.</li>
+<li><strong>Compare the slopes:</strong> similar slopes mean the relationship is the same in each group; different slopes (or opposite directions) suggest an interaction.</li>
+<li><strong>Compare where the clouds sit:</strong> one group’s cloud higher or lower overall is a group difference.</li>
+</ul>
+</div>
 </div>
 <div class="qnote">
 <p><strong>Analogy:</strong> a store’s total sales can look flat while one branch is booming and another is struggling. Always look at the branches, not just the total.</p>
@@ -672,7 +792,7 @@ Answer
 <p><strong>Next chapter:</strong> Chapter 6 shows how to measure how two variables move together with <span class="gl" tabindex="0" role="button" data-t="Pearson&#x27;s r" data-d="The usual correlation, for two numeric variables with a straight-line relationship.">Pearson’s correlation</span>.</p>
 <p><a href="05-pearson-correlation.html">Go to Chapter 6 →</a></p>
 </div>
-<h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>t-test</dt><dd>A test that compares two means (or one mean with a fixed number).</dd></div><div><dt>ANOVA</dt><dd>Analysis of variance: a test of whether three or more group means differ, by comparing spread between groups with spread within groups.</dd></div><div><dt>Hypothesis</dt><dd>A specific, testable claim, like &#x27;the program lowers stigma&#x27;.</dd></div><div><dt>Nested</dt><dd>Each lower-level unit belongs to one higher-level unit, like students inside schools.</dd></div><div><dt>Continuous</dt><dd>Can take any value in a range, like hours of sleep (7.25, 7.3, ...).</dd></div><div><dt>Matrix</dt><dd>A grid of numbers handled as one object, like a small spreadsheet.</dd></div><div><dt>Interaction</dt><dd>When the effect of one factor depends on another, like a program that helps one group more than another.</dd></div></dl></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/04-graphs.html"><span class="chev">‹</span><span><small>previous</small>4. Graphs</span></a><a class="right-next" href="../chapters/05-pearson-correlation.html"><span><small>next</small>6. Pearson correlation</span><span class="chev">›</span></a></nav>
+<h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>t-test</dt><dd>A test that compares two means (or one mean with a fixed number).</dd></div><div><dt>ANOVA</dt><dd>Analysis of variance: a test of whether three or more group means differ, by comparing spread between groups with spread within groups.</dd></div><div><dt>Hypothesis</dt><dd>A specific, testable claim, like &#x27;the program lowers stigma&#x27;.</dd></div><div><dt>Nested</dt><dd>Each lower-level unit belongs to one higher-level unit, like students inside schools.</dd></div><div><dt>Continuous</dt><dd>Can take any value in a range, like hours of sleep (7.25, 7.3, ...).</dd></div><div><dt>Homogeneity of variance</dt><dd>Groups have about the same spread. Also called equal variances or homoscedasticity.</dd></div><div><dt>Matrix</dt><dd>A grid of numbers handled as one object, like a small spreadsheet.</dd></div><div><dt>Interaction</dt><dd>When the effect of one factor depends on another, like a program that helps one group more than another.</dd></div><div><dt>Multilevel model</dt><dd>A model for grouped data (students in schools) that knows schoolmates are a bit alike.</dd></div></dl></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/04-graphs.html"><span class="chev">‹</span><span><small>previous</small>4. Graphs</span></a><a class="right-next" href="../chapters/05-pearson-correlation.html"><span><small>next</small>6. Pearson correlation</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
 <aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-what-eda-is-and-what-it-isnt">5.1 What EDA is, and what it isn’t</a></li><li><a href="#page-2-step-1-know-the-structure-of-your-data">5.2 Step 1 · Know the structure of your data</a></li><li><a href="#page-3-step-2-find-the-missing-values">5.3 Step 2 · Find the missing values</a></li><li><a href="#page-4-step-3-look-at-each-variable-on-its-own">5.4 Step 3 · Look at each variable on its own</a></li><li><a href="#page-5-a-worked-example-by-hand-the-five-number-summary-and-outlier-fences">5.5 A worked example by hand: the five-number summary and outlier fences</a></li><li><a href="#page-6-step-4-look-at-pairs-of-variables">5.6 Step 4 · Look at pairs of variables</a></li><li><a href="#page-7-step-5-look-at-groups-and-clusters">5.7 Step 5 · Look at groups and clusters</a></li><li><a href="#page-8-step-6-check-unusual-cases-and-write-down-what-you-found">5.8 Step 6 · Check unusual cases, and write down what you found</a></li><li><a href="#page-9-practice-problems">5.9 Practice problems</a></li><li><a href="#summary">5.10 Summary</a></li><li><a href="#key-terms">Key terms</a></li></ul></aside>
 </div></div></div>

@@ -18,6 +18,16 @@ Two things to notice:
 
 1. CRMHL schools tend to have lower stigma: a pattern worth testing.
 2. Schools differ **within** each condition too. Students in the same school are more alike than students from different schools, so the `r nrow(survey)` students aren't `r nrow(survey)` independent pieces of information. Ignoring that would make tests too confident (Chapter 27).
+
+
+::: {.qlook}
+**What to look for: group means and clusters**
+
+- **Do the groups separate?** If all the blue points sat below all the orange ones, the conditions would differ strongly. Overlap means the difference is modest compared with differences between schools.
+- **How spread out are the clusters?** Big differences between schools within a condition mean school matters, which calls for multilevel models.
+- **Any single cluster far from the rest?** One school with very different results deserves a closer look (a data problem, or something special about that school).
+:::
+
 :::
 
 ::: {.qstep}
@@ -38,6 +48,16 @@ survey |>
 ```
 
 The relationship is similar in both groups, so there's no sign that it depends on condition. If the lines had looked very different, that would suggest an interaction to test (Chapter 15).
+
+
+::: {.qlook}
+**What to look for: panels side by side**
+
+- Use the **same axes** in every panel so they can be compared fairly.
+- **Compare the slopes:** similar slopes mean the relationship is the same in each group; different slopes (or opposite directions) suggest an interaction.
+- **Compare where the clouds sit:** one group's cloud higher or lower overall is a group difference.
+:::
+
 :::
 
 ::: {.qnote}

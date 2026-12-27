@@ -147,39 +147,52 @@ Check what you see against what you expect:
 
 - **600 rows:** one per student? Check that every ID is unique: `sum(duplicated(survey$student_id))` = 0. ✓
 - **Types:** numbers should be `num` or `int`; categories `chr` or `Factor`. `first_gen` is `logi` (TRUE/FALSE). A rating stored as text would be a problem to fix first.
+
+
+
+::: {.qlook}
+**What to look for: reading `str()`**
+
+`str()` prints one line per variable: its **name**, its **type** (after the colon) and its **first few values**.
+
+- **The top line:** "600 obs. of 20 variables" means 600 rows (students) and 20 columns. Is that the number of people you expected?
+- **Types:** `num`/`int` = numbers, `chr` = text, `logi` = TRUE/FALSE, `Factor` = categories. A **number stored as `chr`** is the most common problem: usually a typo like "eight" or "7 hrs" somewhere in the column.
+- **First values:** do they look sensible? Ratings should be small whole numbers, IDs should look like IDs, and `NA` near the start means missing values to count in Step 2.
+
+:::
+
 - **Design:** how many students per school and condition?
 
 
 
 ```{.r}
-table(survey$condition)
+survey |> count(condition)                          # students per condition
 ```
 
 
 
 ```{.output}
-
-control   CRMHL 
-    300     300 
+  condition   n
+1   control 300
+2     CRMHL 300
 ```
 
 
 
 ```{.r}
-table(survey$school_id, survey$condition)[1:6, ]    # first 6 schools: each in one condition
+survey |> count(school_id, condition) |> head(6)    # first 6 schools: each is in one condition
 ```
 
 
 
 ```{.output}
-     
-      control CRMHL
-  S01      30     0
-  S02      30     0
-  S03       0    30
-  S04      30     0
-  S05      30     0
-  S06      30     0
+  school_id condition  n
+1       S01   control 30
+2       S02   control 30
+3       S03     CRMHL 30
+4       S04   control 30
+5       S05   control 30
+6       S06   control 30
 ```
 
 
@@ -244,6 +257,18 @@ sum(complete.cases(survey))     # students with no missing values at all
 Most variables are complete, but **36** students are missing every end-of-year item, and **65** are missing `help_intent`. Only 535 of 600 students have everything.
 
 **Notice, then ask.** Are the same 36 students missing all the end-of-year measures? Here the answer is yes: 36 students skipped the whole end-of-year survey (they were probably absent that day), while 29 others answered the survey but skipped just the willingness question.
+
+
+::: {.qlook}
+**What to look for: missing values**
+
+- **How many?** A few percent missing is common; above about 10–20% in an important variable deserves a careful plan (Chapter 29).
+- **Which variables?** Missingness concentrated in one block (here, all the end-of-year items) usually has one cause, like absence on survey day.
+- **Who?** Compare the people with and without missing values on things you **do** know about them (condition, start-of-year scores). Similar groups suggest the gaps are close to random; different groups mean dropping them could bias your results.
+- **Hidden missing values:** codes like 999, −99 or blank text aren't counted by `is.na()`. A maximum of 999 in `describe()` is a missing-value code, not a real score.
+
+:::
+
 :::
 
 ::: {.qstep}
@@ -329,11 +354,20 @@ counselor_visits 600  1.37 2.44   0.00 0.0  20  3.13
 
 
 
-Read it like a checklist:
 
-- **n:** matches what you found missing? ✓
-- **min and max:** inside the possible range (codebook)? `help_intent` runs 1–7 ✓; sleep 4.5–12 hours: possible, though 12 hours is worth a look.
-- **mean vs median, and skew:** close together and skew near 0 means roughly symmetrical. Counselor visits has mean 1.37 but median 0 and skew 3.13: **strongly right-skewed**.
+::: {.qlook}
+**What to look for: reading a summary table**
+
+Read each column with a question in mind:
+
+- **n:** how many students have a value. *Look for:* fewer than expected? That's missing data (Step 2).
+- **mean and median:** the average and the middle value. *Look for:* close together means roughly symmetrical. Mean much **bigger** than the median means a long tail to the right (a few very high values); much **smaller** means a tail to the left.
+- **sd:** the typical distance from the mean. *Look for:* compare it with the range of the scale (an SD of 1.2 on a 1–7 scale is moderate spread). An SD bigger than the mean, for a variable that can't go below 0, signals strong skew.
+- **min and max:** the smallest and largest values. *Look for:* anything **outside the possible range** is an error (a 0 or 8 on a 1–7 scale, or 25 hours of sleep). Inside the range but extreme? Worth a look.
+- **skew:** lopsidedness, where 0 = symmetrical. *Look for:* roughly −1 to +1 is mild; beyond ±1 is clearly skewed; beyond ±2 is very skewed.
+
+**In our table:** every n matches Step 2 ✓. All values are inside their possible ranges: `help_intent` runs 1–7 and sleep 4.5–12 hours (possible, though 12 hours is worth a look). Mean and median are close for everything except counselor visits: mean 1.37, median 0, SD (2.44) bigger than the mean, and skew 3.13. That's **strongly right-skewed**.
+:::
 
 :::
 
@@ -358,6 +392,25 @@ ggplot(long, aes(value)) + geom_histogram(bins = 20, fill = blue, colour = "whit
 
 
 What the pictures add: `help_intent` is a 1–7 rating, so it has only 7 bars, a reminder it's not truly continuous. Counselor visits is a count with 326 students (54%) at zero; a mean is a poor summary, and tests that assume normality need care (Chapter 11, Chapter 21).
+
+
+::: {.qlook}
+**What to look for: reading a histogram**
+
+A histogram's bars show how many students fall in each range of values. Describe it with **shape, center, spread and oddities**:
+
+- **Shape:** one hump in the middle (**symmetrical**, like sleep)? A long tail to the right (**right-skewed**, like counselor visits) or left (**left-skewed**)? Two humps (**bimodal**), which often means two different groups mixed together?
+- **Center:** where's the middle of the pile? Does it match the mean and median in the summary?
+- **Spread:** are the bars bunched tightly or spread wide?
+- **Oddities:**
+  - **a pile-up at the lowest or highest possible value** (a **floor** or **ceiling** effect: the scale may be too easy or too hard to show differences)
+  - **gaps** with no students at all
+  - **spikes** at round numbers (people rounding: "8 hours")
+  - **lone bars far from the rest** (possible outliers or typos)
+
+**Tip:** the number of bars (`bins`) changes the picture. Try a couple of settings before deciding what the shape is.
+:::
+
 :::
 
 ::: {.qstep}
@@ -398,6 +451,17 @@ survey |> count(gender) |> mutate(percent = round(100 * n / sum(n), 1))
 
 
 Look for **rare categories**: only 22 students are nonbinary. That's too few for reliable group comparisons, so many analyses in this book compare boys and girls only, while noting that nonbinary students are left out. Decisions like this should be written down.
+
+
+::: {.qlook}
+**What to look for: counts of categories**
+
+- **Unexpected categories:** "girl", "Girl" and "girl " counted separately mean a cleaning problem (Chapter 0.4).
+- **Rare categories:** groups with only a handful of people give unreliable averages. Decide (and report) whether to combine them, analyze them separately with caution, or leave them out.
+- **Balance:** very unequal group sizes matter for some tests (Chapters 15 and 17).
+
+:::
+
 :::
 
 ::: {.qnote}
@@ -472,6 +536,28 @@ boxplot.stats(v)$stats              # R's five numbers for the boxplot (whisker 
 **Flagged doesn't mean wrong.** In a skewed count like this, many students beyond the fence are real: some students really do see a counselor 10 or 20 times. Check flagged values against the codebook and the raw data; fix them only if they're errors, and never delete them just because they're inconvenient.
 :::
 
+::: {.qstep}
+**How a boxplot shows all of this.** A boxplot draws the five-number summary and the fences in one picture. Here's one for all students' sleep:
+
+
+
+![The parts of a boxplot, using all 600 students' sleep.](figures/ch04b-eda_boxanat-1.png)
+
+
+
+::: {.qlook}
+**What to look for: reading a boxplot**
+
+- **The line inside the box** is the median: half the students are below it, half above.
+- **The box** holds the middle 50% of students (Q1 to Q3). A **tall (or wide) box** means students differ a lot; a narrow box means they're similar.
+- **The whiskers** reach to the most extreme values that are **not** outliers (inside the fences).
+- **Dots beyond the whiskers** are flagged values: check them, but don't delete them automatically.
+- **Symmetry:** a median in the middle of the box with equal whiskers suggests a symmetrical shape. A median close to one end, or one whisker much longer, means skew. For counselor visits, the box is squashed near 0 with a long upper whisker and many dots: strong right skew.
+- **What a boxplot can't show:** two humps, gaps or how many students there are. Add the points (`geom_jitter()`) or a histogram when that matters.
+
+:::
+:::
+
 ::: {.qnote}
 **Analogy:** the fences are like the "unusual activity" alerts on a bank card. An alert means "take a look," not "this is fraud."
 :::
@@ -482,6 +568,7 @@ boxplot.stats(v)$stats              # R's five numbers for the boxplot (whisker 
 ::: {.qwords}
 **New words on this page**
 
+- **Homogeneity of variance:** Groups have about the same spread. Also called equal variances or homoscedasticity.
 - **Matrix:** A grid of numbers handled as one object, like a small spreadsheet.
 :::
 
@@ -531,6 +618,28 @@ GGally::ggpairs(survey |> select(stigma_post, mhl_post, help_intent) |> drop_na(
 
 
 Look for curves, clusters and stray points that a single r would hide.
+
+
+::: {.qlook}
+**What to look for: correlations and scatterplots**
+
+**In the correlation matrix:**
+
+- **Sign:** positive = the two rise together; negative = one rises as the other falls.
+- **Size:** as a rough guide, about .1 is small, .3 medium and .5 or more large.
+- **Very high correlations** (above about .9) between two predictors mean they measure nearly the same thing; using both in one model causes problems (Chapter 7).
+- The diagonal is always 1 (each variable with itself); the top and bottom halves are mirror images, so read just one.
+
+**In each scatterplot**, describe four things:
+
+1. **Direction:** does the cloud slope up or down?
+2. **Form:** a straight line, a curve, or no pattern? (A curve means r understates the relationship.)
+3. **Strength:** a tight band (strong) or a loose cloud (weak)?
+4. **Unusual points:** stray points far from the cloud, or separate clusters that suggest subgroups.
+
+Rating scales like `help_intent` make points stack in rows; the small random "jitter" spreads them out so you can see how many students sit at each value.
+:::
+
 :::
 
 ::: {.qstep}
@@ -570,6 +679,20 @@ survey |>
 
 
 
+
+::: {.qlook}
+**What to look for: boxplots by group**
+
+Each box summarizes one group (see the boxplot guide on the page before):
+
+- **Compare the middle lines (medians):** which group is higher, and by how much compared with the height of the boxes?
+- **Compare the boxes:** a lot of overlap means the groups are similar for most students, even if the medians differ.
+- **Compare the heights of the boxes (spread):** very different spreads matter for tests that assume equal variances.
+- **Look at the dots beyond the whiskers:** possible outliers in each group.
+
+Here the CRMHL box sits a little higher, but the boxes overlap a lot: a modest difference, worth testing.
+:::
+
 **Categorical with categorical: a cross-table with row percentages.**
 
 
@@ -597,6 +720,17 @@ survey |>
 
 
 
+
+::: {.qlook}
+**What to look for: cross-tables**
+
+- **Compare percentages, not counts.** Groups of different sizes make raw counts misleading. Use percentages **within** each group (here, within each condition).
+- **Read across the groups:** 39% of CRMHL students sought help vs 25% of control students. A gap like that is a question to test.
+- **Watch for tiny cells:** a category with only a few people gives unstable percentages.
+
+:::
+
+
 Each of these is a **question for later**, not a conclusion yet: Does CRMHL raise willingness? (Chapter 13.) Is help-seeking related to condition? (Chapter 14.)
 :::
 
@@ -611,6 +745,7 @@ Each of these is a **question for later**, not a conclusion yet: Does CRMHL rais
 **New words on this page**
 
 - **Interaction:** When the effect of one factor depends on another, like a program that helps one group more than another.
+- **Multilevel model:** A model for grouped data (students in schools) that knows schoolmates are a bit alike.
 :::
 
 :::: {.qpage}
@@ -639,6 +774,17 @@ Two things to notice:
 
 1. CRMHL schools tend to have lower stigma: a pattern worth testing.
 2. Schools differ **within** each condition too. Students in the same school are more alike than students from different schools, so the 600 students aren't 600 independent pieces of information. Ignoring that would make tests too confident (Chapter 28).
+
+
+::: {.qlook}
+**What to look for: group means and clusters**
+
+- **Do the groups separate?** If all the blue points sat below all the orange ones, the conditions would differ strongly. Overlap means the difference is modest compared with differences between schools.
+- **How spread out are the clusters?** Big differences between schools within a condition mean school matters, which calls for multilevel models.
+- **Any single cluster far from the rest?** One school with very different results deserves a closer look (a data problem, or something special about that school).
+
+:::
+
 :::
 
 ::: {.qstep}
@@ -681,6 +827,17 @@ survey |>
 
 
 The relationship is similar in both groups, so there's no sign that it depends on condition. If the lines had looked very different, that would suggest an interaction to test (Chapter 17).
+
+
+::: {.qlook}
+**What to look for: panels side by side**
+
+- Use the **same axes** in every panel so they can be compared fairly.
+- **Compare the slopes:** similar slopes mean the relationship is the same in each group; different slopes (or opposite directions) suggest an interaction.
+- **Compare where the clouds sit:** one group's cloud higher or lower overall is a group difference.
+
+:::
+
 :::
 
 ::: {.qnote}
