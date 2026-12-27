@@ -6,7 +6,7 @@ Counselor visits are badly skewed: most students have none, a few have many. Wil
 :::
 
 ::: {.qprev}
-Chapter 19 combined between and within factors in ANOVA. Chapter 20 covers the rank-based versions of these comparisons, for data that ANOVA's assumptions don't fit.
+Chapter 20 combined between and within factors in ANOVA. Chapter 21 covers the rank-based versions of these comparisons, for data that ANOVA's assumptions don't fit.
 :::
 
 ::: {.qkey}
@@ -86,7 +86,7 @@ Use a non-parametric test when:
 :::
 
 ::: {.qstep}
-**The cost:** ranks throw away some information (how far apart the scores were), so when the data **are** roughly normal, non-parametric tests are slightly less powerful. With large samples and mild skew, t-tests and ANOVA are usually fine (Chapter 10).
+**The cost:** ranks throw away some information (how far apart the scores were), so when the data **are** roughly normal, non-parametric tests are slightly less powerful. With large samples and mild skew, t-tests and ANOVA are usually fine (Chapter 11).
 
 | Design | Parametric test | Non-parametric test |
 |---|---|---|
@@ -110,7 +110,7 @@ Rank tests swap scores for their place in line. Next: the rank version of the in
 
 :::: {.qpage}
 ::: {.qstep}
-**Theory.** This is the rank version of the independent t-test (Chapter 12). Put all students from both groups in one line, sorted by counselor visits, and rank them (ties share the average rank). Then add up the ranks in each group.
+**Theory.** This is the rank version of the independent t-test (Chapter 13). Put all students from both groups in one line, sorted by counselor visits, and rank them (ties share the average rank). Then add up the ranks in each group.
 
 **A tiny example:** control students score 1, 3, 4 and CRMHL students 2, 5, 6. In one line: 1 (control) gets rank 1, 2 (CRMHL) rank 2, 3 rank 3, 4 rank 4, 5 rank 5, 6 rank 6. Control's rank sum = 1 + 3 + 4 = 8; CRMHL's = 2 + 5 + 6 = 13. CRMHL's ranks are higher, but with so few students that could easily be luck. If the program made no difference, both groups' ranks would be mixed together and their rank sums would match their sizes. If one group's ranks are mostly high, its sum is too big to be luck.
 
@@ -209,7 +209,7 @@ Next: the rank version of the paired t-test, for the same people measured twice.
 
 :::: {.qpage}
 ::: {.qstep}
-**Theory.** This is the rank version of the paired t-test (Chapter 12). For each student, compute the **difference** (after − before). Drop zero differences, rank the rest by **size** (ignoring the sign), then add up the ranks of the positive differences and of the negative ones.
+**Theory.** This is the rank version of the paired t-test (Chapter 13). For each student, compute the **difference** (after − before). Drop zero differences, rank the rest by **size** (ignoring the sign), then add up the ranks of the positive differences and of the negative ones.
 
 **A tiny example:** differences of +3, −1, +2 and +4 rank by size (ignoring signs) as 1 → rank 1, 2 → rank 2, 3 → rank 3, 4 → rank 4. Positive ranks: 3 + 2 + 4 = 9; negative ranks: 1. The ups clearly outweigh the downs. If the program did nothing, ups and downs would be equally common and equally big, so the two sums would be similar. R reports *V*, the sum of the positive ranks.
 
@@ -295,7 +295,7 @@ Next: three or more separate groups, the rank version of one-way ANOVA.
 
 :::: {.qpage}
 ::: {.qstep}
-**Theory.** This is the rank version of one-way ANOVA (Chapter 14), for three or more separate groups. Rank everyone together, then compare each group's **average rank**. The statistic *H* grows as the groups' average ranks move apart; it follows a χ² distribution with (groups − 1) df. It's a one-way ANOVA on ranks. Here: willingness (a 1–7 rating) across the four condition × background groups.
+**Theory.** This is the rank version of one-way ANOVA (Chapter 15), for three or more separate groups. Rank everyone together, then compare each group's **average rank**. The statistic *H* grows as the groups' average ranks move apart; it follows a χ² distribution with (groups − 1) df. It's a one-way ANOVA on ranks. Here: willingness (a 1–7 rating) across the four condition × background groups.
 
 :::
 
@@ -342,7 +342,7 @@ In the code, `kruskal.test(help_intent ~ grp, ...)` runs the test across the fou
 :::
 
 ::: {.qstep}
-**Post hoc tests** (which pairs differ? Chapter 14): pairwise rank-sum tests with Holm's correction for running many tests:
+**Post hoc tests** (which pairs differ? Chapter 15): pairwise rank-sum tests with Holm's correction for running many tests:
 
 
 
@@ -376,12 +376,12 @@ P value adjustment method: holm
 
 
 
-The significant pairs are CRMHL vs control groups, matching the ANOVA in Chapter 14. (Dunn's test, in the FSA or rstatix packages, is another common choice.)
+The significant pairs are CRMHL vs control groups, matching the ANOVA in Chapter 15. (Dunn's test, in the FSA or rstatix packages, is another common choice.)
 
 :::
 
 ::: {.qstep}
-**Testing for trends: the Jonckheere–Terpstra test.** When groups have a natural **order** (grade 6 → 7 → 8), this test asks whether scores tend to rise (or fall) **across** the order, which is more powerful than Kruskal–Wallis for that question. It counts, for every pair of groups, how often a student in the later group scores higher. Here we get its p-value by shuffling the grade labels (a **permutation test**, Chapter 26): if grade made no difference, shuffling the labels wouldn't change anything, so we see how often shuffled data give a count as extreme as ours.
+**Testing for trends: the Jonckheere–Terpstra test.** When groups have a natural **order** (grade 6 → 7 → 8), this test asks whether scores tend to rise (or fall) **across** the order, which is more powerful than Kruskal–Wallis for that question. It counts, for every pair of groups, how often a student in the later group scores higher. Here we get its p-value by shuffling the grade labels (a **permutation test**, Chapter 27): if grade made no difference, shuffling the labels wouldn't change anything, so we see how often shuffled data give a count as extreme as ours.
 
 **Reading the code (you don't need to follow every line):** `jt()` is a small home-made function that does the counting. `obs` is the count for the real data; `perm` repeats the count for 1,000 shuffles (`sample(dd$grade)` mixes up the grades); the last line is the share of shuffles at least as extreme as the real count: the p-value.
 
@@ -434,7 +434,7 @@ Last page: three or more measurements of the same people, the rank version of re
 
 
 ::: {.qstep}
-**Theory.** This is the rank version of repeated-measures ANOVA (Chapter 18). Rank each student's scores **within that student** (1 = their lowest, 3 = their highest), then compare the **average rank** of each time. If nothing changed, each time would average a rank of about 2.
+**Theory.** This is the rank version of repeated-measures ANOVA (Chapter 19). Rank each student's scores **within that student** (1 = their lowest, 3 = their highest), then compare the **average rank** of each time. If nothing changed, each time would average a rank of about 2.
 
 **A tiny example:** a student scores 3.5 before, 2.0 after and 2.5 later. Their ranks are 3, 1 and 2: highest before, lowest after. It's a repeated-measures ANOVA on within-person ranks, so it needs no sphericity or normality.
 
@@ -506,7 +506,7 @@ P value adjustment method: holm
 
 
 
-Stigma fell from before to after, rose slightly from after to later, and stayed below its starting point: the same story as the repeated-measures ANOVA (Chapter 18).
+Stigma fell from before to after, rose slightly from after to later, and stayed below its starting point: the same story as the repeated-measures ANOVA (Chapter 19).
 
 :::
 
@@ -838,7 +838,7 @@ Our data passed most checks, but yours might not. Here's what to do for each one
 :::
 
 ::: {.qnext}
-**Next chapter:** Chapter 21 shows how to analyze several outcomes at once (MANOVA).
+**Next chapter:** Chapter 22 shows how to analyze several outcomes at once (MANOVA).
 
-[Go to Chapter 21 →](21-manova.html)
+[Go to Chapter 22 →](21-manova.html)
 :::

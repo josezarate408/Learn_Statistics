@@ -1,6 +1,6 @@
 
 
-Most research questions compare **two** things: a program group with a control group, or the same students before and after. This chapter takes Chapter 11's logic and applies it to the **difference** between two samples. Two sample means can come from **independent** samples (different, unconnected people) or **correlated** samples (pairs of scores that belong together). There's a test for each, plus a test for the difference between two **proportions**.
+Most research questions compare **two** things: a program group with a control group, or the same students before and after. This chapter takes Chapter 12's logic and applies it to the **difference** between two samples. Two sample means can come from **independent** samples (different, unconnected people) or **correlated** samples (pairs of scores that belong together). There's a test for each, plus a test for the difference between two **proportions**.
 
 ::: {.qnote}
 **The whole chapter in one breath:** we test H₀ that two populations have the same mean (or proportion). The test statistic is the **difference between the two samples** divided by its **standard error**. For independent samples, that's the **independent t-test**. For pairs, it's the **correlated (paired) t-test**, which is usually more powerful. Report how big the difference is with **Cohen's d** or **r²~pb~**, and give a confidence interval for the difference.
@@ -182,7 +182,7 @@ CRMHL students average 2.275, control students 2.850: a difference of **−0.575
 2. **Mean:** μ~X̄₁−X̄₂~ = μ~1~ − μ~2~. If H₀ (μ~1~ = μ~2~) is true, the mean is 0.
 3. **Standard deviation** (the **standard error of the difference**): σ~X̄₁−X̄₂~ = √(σ²~1~/n~1~ + σ²~2~/n~2~).
 
-As in Chapter 11, we don't know the population variances, so we estimate them. Gosset showed that if the assumptions hold, we can combine the two sample variances into one **pooled estimate**, s²~P~, a weighted average of the two:
+As in Chapter 12, we don't know the population variances, so we estimate them. Gosset showed that if the assumptions hold, we can combine the two sample variances into one **pooled estimate**, s²~P~, a weighted average of the two:
 
 $$s_P^2 = \frac{(n_1 - 1)\hat{s}_1^2 + (n_2 - 1)\hat{s}_2^2}{(n_1 - 1) + (n_2 - 1)}$$
 
@@ -250,7 +250,7 @@ The units (stigma points) cancel out, leaving a pure number. A d of about 0.2 is
 :::
 
 ::: {.qstep}
-**The point-biserial correlation squared**, r²~pb~ (from Chapter 5), is the share of the variation in scores that goes with group membership:
+**The point-biserial correlation squared**, r²~pb~ (from Chapter 6), is the share of the variation in scores that goes with group membership:
 
 $$r^2_{pb} = \frac{t^2}{t^2 + df} = \frac{−2.94^2}{−2.94^2 + 38} = .185$$
 
@@ -577,7 +577,7 @@ mean difference
 
 
 
-R works with each student's **difference score** (after − before). The "mean difference" is −0.458, the same as the difference between the means. In fact, the paired t-test is just a one-sample t-test (Chapter 11) on the difference scores, against 0. Its normality check is about those differences:
+R works with each student's **difference score** (after − before). The "mean difference" is −0.458, the same as the difference between the means. In fact, the paired t-test is just a one-sample t-test (Chapter 12) on the difference scores, against 0. Its normality check is about those differences:
 
 
 
@@ -1062,7 +1062,7 @@ Cohen's d |       95% CI
 
 
 
-d = 0.62, a **medium-to-large** change. One caution: this includes students from **both** conditions, so it shows that knowledge rose, not that the program caused it. Comparing the change in the two groups needs a mixed design (Chapter 19).
+d = 0.62, a **medium-to-large** change. One caution: this includes students from **both** conditions, so it shows that knowledge rose, not that the program caused it. Comparing the change in the two groups needs a mixed design (Chapter 20).
 
 **Step 5 · Answer the question in plain words.** Yes. On average, students knew about 1.5 more quiz answers after the program than before.
 
@@ -1161,10 +1161,10 @@ Our data passed most checks, but yours might not. Here's what to do for each one
 **Independent t-test**
 
 - *The outcome is numeric and the groups are separate people:* The same students twice? Use the paired t-test (next workflow).
-- *Roughly normal within each group, or large groups:* Small groups and strong skew? Use the Mann–Whitney test: `wilcox.test(help_intent ~ condition, data = survey)` (Chapter 20).
+- *Roughly normal within each group, or large groups:* Small groups and strong skew? Use the Mann–Whitney test: `wilcox.test(help_intent ~ condition, data = survey)` (Chapter 21).
 - *Similar spread in the two groups:* Nothing to change: keep Welch's test, the default. Only use `var.equal = TRUE` if you have a strong reason.
 - *No extreme outliers:* Check for typos; report with and without them, or use Mann–Whitney.
-- *Each student counted once (independence):* Students clustered in schools: check with a multilevel model (Chapter 27).
+- *Each student counted once (independence):* Students clustered in schools: check with a multilevel model (Chapter 28).
 
 **Paired t-test**
 
@@ -1174,7 +1174,7 @@ Our data passed most checks, but yours might not. Here's what to do for each one
 
 **Two-proportion z-test**
 
-- *The outcome is yes/no and the groups are separate students:* More than two groups or answers? Use chi-square (Chapter 13).
+- *The outcome is yes/no and the groups are separate students:* More than two groups or answers? Use chi-square (Chapter 14).
 - *Enough yeses and nos in each group:* Small counts? Use Fisher's exact test: `fisher.test(table(...))`.
 - *Each student counted once (independence):* Clustered data need a multilevel logistic model.
 
@@ -1186,7 +1186,7 @@ Our data passed most checks, but yours might not. Here's what to do for each one
 :::
 
 ::: {.qnext}
-**Next chapter:** Chapter 13 shows how to test categories and counts with chi-square, for more than two groups or any two categorical variables.
+**Next chapter:** Chapter 14 shows how to test categories and counts with chi-square, for more than two groups or any two categorical variables.
 
-[Go to Chapter 13 →](20-chi-square.html)
+[Go to Chapter 14 →](20-chi-square.html)
 :::

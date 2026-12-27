@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 5: Exploratory data analysis — Learning Statistics with R</title>
+<link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/book.css">
+<script>try{var t=localStorage.getItem('bk-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head><body data-rel="../" data-ch="5">
+<a class="skip" href="#main">Skip to main content</a>
+<div class="bd-container">
+<nav id="sidebar" class="bd-sidebar-primary" aria-label="Book contents">
+<a class="navbar-brand" href="../index.html"><svg viewBox="0 0 120 80" width="150" aria-hidden="true"><rect x="6" y="52" width="16" height="22" rx="2" fill="#459db9"/><rect x="28" y="34" width="16" height="40" rx="2" fill="#459db9"/><rect x="50" y="16" width="16" height="58" rx="2" fill="#ee9040"/><rect x="72" y="30" width="16" height="44" rx="2" fill="#459db9"/><rect x="94" y="48" width="16" height="26" rx="2" fill="#459db9"/><path d="M4 66 Q32 6 58 10 Q86 14 116 64" fill="none" stroke="#323232" stroke-width="3"/></svg><span>Learning Statistics with R</span></a>
+<button class="sb-search" id="sbsearch"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><span>Search this book...</span><kbd>Ctrl</kbd><kbd>K</kbd></button>
+<div class="bd-toc-item"><a class="sb-home" href="../index.html">Welcome: how to use this book</a><p class="sb-part">Part 0: Before you start</p><ul><li><a href="../chapters/00a-why-statistics.html"><span class="cn">Chapter 0.1</span> Why do we learn statistics?</a></li><li><a href="../chapters/00b-getting-started-r.html"><span class="cn">Chapter 0.2</span> Getting started with R</a></li><li><a href="../chapters/00c-more-r.html"><span class="cn">Chapter 0.3</span> More R: data frames, scripts and projects</a></li><li><a href="../chapters/00d-cleaning.html"><span class="cn">Chapter 0.4</span> Data cleaning and data quality</a></li></ul><p class="sb-part">Part I: Describing data</p><ul><li><a href="../chapters/01-basic-concepts.html"><span class="cn">Chapter 1</span> Basic statistical concepts</a></li><li><a href="../chapters/02-descriptives.html"><span class="cn">Chapter 2</span> Descriptive statistics</a></li><li><a href="../chapters/03-standard-scores-normal.html"><span class="cn">Chapter 3</span> Standard scores and normal distributions</a></li><li><a href="../chapters/04-graphs.html"><span class="cn">Chapter 4</span> Graphs</a></li><li class="on"><a href="../chapters/04b-eda.html"><span class="cn">Chapter 5</span> Exploratory data analysis</a></li></ul><p class="sb-part">Part II: Relationships between variables</p><ul><li><a href="../chapters/05-pearson-correlation.html"><span class="cn">Chapter 6</span> Pearson correlation</a></li><li><a href="../chapters/06-linear-regression.html"><span class="cn">Chapter 7</span> Linear regression</a></li><li><a href="../chapters/07-partial-correlation.html"><span class="cn">Chapter 8</span> Partial correlation</a></li></ul><p class="sb-part">Part III: Probability and inference</p><ul><li><a href="../chapters/08-probability.html"><span class="cn">Chapter 9</span> Fundamentals of probability</a></li><li><a href="../chapters/09-sampling-inference.html"><span class="cn">Chapter 10</span> Sampling distributions and statistical inference</a></li><li><a href="../chapters/10-assumptions.html"><span class="cn">Chapter 11</span> Exploring assumptions</a></li><li><a href="../chapters/11-single-sample.html"><span class="cn">Chapter 12</span> Single-sample statistical inference</a></li><li><a href="../chapters/12-two-sample.html"><span class="cn">Chapter 13</span> Two-sample statistical inference</a></li><li><a href="../chapters/20-chi-square.html"><span class="cn">Chapter 14</span> Chi-square tests</a></li></ul><p class="sb-part">Part IV: Comparing groups</p><ul><li><a href="../chapters/13-one-way-anova.html"><span class="cn">Chapter 15</span> One-way ANOVA</a></li><li><a href="../chapters/14-ancova.html"><span class="cn">Chapter 16</span> Analysis of covariance (ANCOVA)</a></li><li><a href="../chapters/15-two-way-anova.html"><span class="cn">Chapter 17</span> Two-way ANOVA</a></li><li><a href="../chapters/16-factorial-anova.html"><span class="cn">Chapter 18</span> Factorial ANOVA</a></li><li><a href="../chapters/17-repeated-measures-anova.html"><span class="cn">Chapter 19</span> Repeated-measures ANOVA</a></li><li><a href="../chapters/18-mixed-designs.html"><span class="cn">Chapter 20</span> Mixed designs</a></li><li><a href="../chapters/19-nonparametric.html"><span class="cn">Chapter 21</span> Non-parametric tests</a></li></ul><p class="sb-part">Part V: Many variables at once</p><ul><li><a href="../chapters/21-manova.html"><span class="cn">Chapter 22</span> Multivariate analysis of variance (MANOVA)</a></li><li><a href="../chapters/22-factor-analysis.html"><span class="cn">Chapter 23</span> Exploratory factor analysis and reliability</a></li></ul><p class="sb-part">Part VI: Beyond the basics</p><ul><li><a href="../chapters/23-logistic.html"><span class="cn">Chapter 24</span> Logistic regression</a></li><li><a href="../chapters/24-bias-causation.html"><span class="cn">Chapter 25</span> Bias, confounding and causation</a></li><li><a href="../chapters/25-honest-analysis.html"><span class="cn">Chapter 26</span> P-hacking and honest analysis</a></li><li><a href="../chapters/26-resampling.html"><span class="cn">Chapter 27</span> Resampling: bootstrap and permutation</a></li><li><a href="../chapters/27-multilevel.html"><span class="cn">Chapter 28</span> Multilevel linear models</a></li><li><a href="../chapters/28-missing-measurement.html"><span class="cn">Chapter 29</span> Missing data, measurement and SEM</a></li><li><a href="../chapters/29-bayesian.html"><span class="cn">Chapter 30</span> Bayesian statistics</a></li></ul></div></nav>
+<div class="bd-main">
+<header class="bd-header-article"><button class="hb" id="navbtn" aria-label="Toggle primary sidebar" aria-expanded="true" title="Toggle primary sidebar"><svg viewBox="0 0 448 512" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M0 96c0-17.7 14.3-32 32-32h384c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zm0 160c0-17.7 14.3-32 32-32h384c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zm448 160c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32h384c17.7 0 32 14.3 32 32z"/></svg></button>
+<div class="hb-right"><a class="hb" href="https://github.com/josezarate408/Learn_Statistics/blob/main/book/src/04b-eda.Rmd" aria-label="Source repository" title="Source repository"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><div class="dropdown"><button class="hb" id="dlbtn" aria-label="Download this page" aria-haspopup="true" aria-expanded="false" title="Download this page"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32v242.7l-73.4-73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l128-128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L288 274.7V32zM64 352c-35.3 0-64 28.7-64 64v32c0 35.3 28.7 64 64 64h384c35.3 0 64-28.7 64-64v-32c0-35.3-28.7-64-64-64H346.5l-45.3 45.3c-25 25-65.5 25-90.5 0L165.5 352H64zm368 56a24 24 0 1 1 0 48 24 24 0 1 1 0-48z"/></svg></button><ul class="dd-menu" hidden><li><a href="https://raw.githubusercontent.com/josezarate408/Learn_Statistics/main/book/src/04b-eda.Rmd" download><span class="ext">.Rmd</span> Download source file</a></li><li><button id="printbtn"><span class="ext">.pdf</span> Print to PDF</button></li></ul></div>
+<button class="hb" id="fullbtn" aria-label="Fullscreen mode" title="Fullscreen mode"><svg viewBox="0 0 448 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M32 32C14.3 32 0 46.3 0 64v96c0 17.7 14.3 32 32 32s32-14.3 32-32V96h64c17.7 0 32-14.3 32-32s-14.3-32-32-32H32zm32 320c0-17.7-14.3-32-32-32S0 334.3 0 352v96c0 17.7 14.3 32 32 32h96c17.7 0 32-14.3 32-32s-14.3-32-32-32H64v-64zM320 32c-17.7 0-32 14.3-32 32s14.3 32 32 32h64v64c0 17.7 14.3 32 32 32s32-14.3 32-32V64c0-17.7-14.3-32-32-32h-96zm128 320c0-17.7-14.3-32-32-32s-32 14.3-32 32v64h-64c-17.7 0-32 14.3-32 32s14.3 32 32 32h96c17.7 0 32-14.3 32-32v-96z"/></svg></button>
+<button class="hb" id="themebtn" aria-label="Color mode" title="Light/Dark"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M448 256c0-106-86-192-192-192v384c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256 114.6 0 256 0s256 114.6 256 256z"/></svg></button>
+<button class="hb" id="searchbtn" aria-label="Search" title="Search"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></button>
+<button class="hb" id="tocbtn" aria-label="On this page" aria-expanded="false" title="Contents"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg></button></div></header>
+<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1><span class="chlabel">Chapter 5</span>Exploratory data analysis<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><p class="lede">What&#x27;s really in my data before I test anything?</p><p>You’ve cleaned the data (Chapter 0.4), you can describe it (Chapter 2) and you can draw it (Chapter 4). Before running a single test, there’s one more job: <strong>exploratory data analysis (EDA)</strong>. EDA means getting to know a data set the way a detective gets to know a crime scene: look at everything, notice what’s odd, write down questions, and only <strong>then</strong> decide which tests to run.</p>
+<p>The statistician John Tukey made EDA famous in the 1970s. His point: if you jump straight to testing, you’ll answer the questions you came with, and miss what the data are actually telling you, including problems that could make your tests wrong.</p>
+<div class="qnote">
+<p><strong>The whole chapter in one breath:</strong> EDA is a loop: <strong>ask a question → look (a graph or a table) → notice something → ask the next question.</strong> Work through it in order: (1) know the structure of your data, (2) find the <span class="gl" tabindex="0" role="button" data-t="Missing data" data-d="Answers that weren&#x27;t given. Why they&#x27;re missing (at random or not) decides how to handle them.">missing values</span>, (3) look at each <span class="gl" tabindex="0" role="button" data-t="Variable" data-d="Anything that varies from person to person and that you measure, like stigma score or age.">variable</span> alone, (4) look at pairs of variables, (5) look at groups and clusters, (6) check unusual cases, and (7) write down what you found. EDA <strong>suggests</strong> <span class="gl" tabindex="0" role="button" data-t="Hypothesis" data-d="A specific, testable claim, like &#x27;the program lowers stigma&#x27;.">hypotheses</span>; it doesn’t test them.</p>
+</div>
+<div class="qstudy">
+<p><strong>The study</strong></p>
+<p>A school district wanted to know whether a <strong>culturally relevant mental health literacy program (CRMHL)</strong> helps middle-school students. Twenty middle schools were <strong>randomly assigned</strong> by coin flip: 10 schools taught the CRMHL program during the school year, and 10 <strong>control</strong> schools carried on as usual. Everything else was kept the same: the same survey, the same timing and the same instructions in every school. <strong>600 students</strong> in grades 6 to 8 (30 per school) answered a survey about stigma, mental health knowledge and willingness to seek help at the start and end of the year; school records added counselor visits, and students were surveyed once more six months later. Notice that the program was given to <strong>whole schools</strong>, not to individual students.</p>
+<p><strong>This chapter’s question:</strong> Before testing anything, what’s in the survey: what’s missing, what’s unusual, and which questions are worth asking?</p>
+<p><strong>The variables we’ll use:</strong></p>
+<ul>
+<li><code>school_id</code>: which school the student attends (20 schools, 30 students each). <em>Coded:</em> S01 to S20</li>
+<li><code>condition</code>: which program the student’s school got. <em>Coded:</em> “control” or “CRMHL”</li>
+<li><code>stigma_post</code>: stigma after the program (the average of stig1 to stig4). <em>Coded:</em> 1 to 5 (higher = more stigma)</li>
+<li><code>help_intent</code>: willingness to seek help if struggling. <em>Coded:</em> 1 to 7 (higher = more willing)</li>
+<li><code>counselor_visits</code>: visits to the school counselor this year. <em>Coded:</em> 0, 1, 2, …</li>
+</ul>
+<p><strong>The raw data</strong> (8 of the 600 students, 4 from control schools and 4 from CRMHL schools; <code>NA</code> means the student skipped that question):</p>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 13%" />
+<col style="width: 13%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 23%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">student_id</th>
+<th style="text-align: left;">school_id</th>
+<th style="text-align: left;">condition</th>
+<th style="text-align: right;">stigma_post</th>
+<th style="text-align: right;">help_intent</th>
+<th style="text-align: right;">counselor_visits</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">ID001</td>
+<td style="text-align: left;">S01</td>
+<td style="text-align: left;">control</td>
+<td style="text-align: right;">2.75</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID002</td>
+<td style="text-align: left;">S01</td>
+<td style="text-align: left;">control</td>
+<td style="text-align: right;">4.00</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ID003</td>
+<td style="text-align: left;">S01</td>
+<td style="text-align: left;">control</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID004</td>
+<td style="text-align: left;">S01</td>
+<td style="text-align: left;">control</td>
+<td style="text-align: right;">2.00</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ID061</td>
+<td style="text-align: left;">S03</td>
+<td style="text-align: left;">CRMHL</td>
+<td style="text-align: right;">2.25</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID062</td>
+<td style="text-align: left;">S03</td>
+<td style="text-align: left;">CRMHL</td>
+<td style="text-align: right;">1.50</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ID063</td>
+<td style="text-align: left;">S03</td>
+<td style="text-align: left;">CRMHL</td>
+<td style="text-align: right;">3.00</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ID064</td>
+<td style="text-align: left;">S03</td>
+<td style="text-align: left;">CRMHL</td>
+<td style="text-align: right;">2.25</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">2</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="page-1-what-eda-is-and-what-it-isnt"><span class="secno">5.1</span> What EDA is, and what it isn’t<a class="hlink" href="#page-1-what-eda-is-and-what-it-isnt" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>There are two kinds of data analysis:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Exploratory (EDA)</th>
+<th>Confirmatory</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Goal</td>
+<td>Find patterns, problems and questions</td>
+<td>Test a specific hypothesis</td>
+</tr>
+<tr class="even">
+<td>When</td>
+<td>Before you decide on the tests</td>
+<td>After you’ve decided (ideally in advance)</td>
+</tr>
+<tr class="odd">
+<td>Tools</td>
+<td>Graphs, summaries, tables</td>
+<td>t-tests, ANOVA, regression with p-values</td>
+</tr>
+<tr class="even">
+<td>Attitude</td>
+<td>“What’s going on here?”</td>
+<td>“Is this claim supported?”</td>
+</tr>
+</tbody>
+</table>
+<p>Both are needed. EDA tells you <strong>whether</strong> a test makes sense (are the variables shaped the way the test expects? are there impossible values? is anything missing in a worrying pattern?) and <strong>which</strong> questions are worth asking.</p>
+</div>
+<div class="qstep">
+<p><strong>One warning.</strong> A pattern you <strong>found</strong> while exploring can’t be <strong>tested</strong> on the same data as if you’d predicted it. If you look at 50 graphs, a few will show striking patterns just by chance (Chapter 26 shows how fast this adds up). Treat EDA findings as <strong>ideas to check</strong>: test them on new data, or on a part of the data you set aside, or report them honestly as exploratory.</p>
+<p><strong>The EDA loop</strong> you’ll follow in this chapter:</p>
+<ol type="1">
+<li><strong>Ask</strong> a question (“How much do students sleep?”)</li>
+<li><strong>Look</strong> with a graph or a table</li>
+<li><strong>Notice</strong> something (an odd value, a <span class="gl" tabindex="0" role="button" data-t="Skew" data-d="Lopsidedness: a long tail of values stretching out on one side.">skew</span>, a gap between groups)</li>
+<li><strong>Ask the next question</strong> (“Who are the students sleeping 4 hours?”) and repeat</li>
+</ol>
+</div>
+<div class="qnote">
+<p><strong>Analogy:</strong> EDA is a doctor’s first examination: look, listen, ask questions and order a few simple checks. The specific lab tests (confirmatory analysis) come after, aimed at what the examination suggested.</p>
+</div>
+</div>
+<details class="check">
+<summary>
+You notice in a graph that 8th graders seem more willing to seek help. Can you report a t-test on that difference as if you’d predicted it?
+</summary>
+<div>
+No. You found it by exploring, so it’s a hypothesis to check (on new data, or reported honestly as exploratory), not a confirmed result.
+</div>
+</details>
+<h2 id="page-2-step-1-know-the-structure-of-your-data"><span class="secno">5.2</span> Step 1 · Know the structure of your data<a class="hlink" href="#page-2-step-1-know-the-structure-of-your-data" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Start with the basics: how many cases, how many variables, and what type is each one?</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(survey)                 <span class="co"># rows (students) and columns (variables)</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 600  20</code></pre>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(survey)                 <span class="co"># each variable&#39;s type and first few values</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>&#39;data.frame&#39;:   600 obs. of  20 variables:
+ $ student_id      : chr  &quot;ID001&quot; &quot;ID002&quot; &quot;ID003&quot; &quot;ID004&quot; ...
+ $ school_id       : chr  &quot;S01&quot; &quot;S01&quot; &quot;S01&quot; &quot;S01&quot; ...
+ $ condition       : Factor w/ 2 levels &quot;control&quot;,&quot;CRMHL&quot;: 1 1 1 1 1 1 1 1 1 1 ...
+ $ grade           : int  6 8 8 7 6 6 8 7 8 6 ...
+ $ gender          : chr  &quot;girl&quot; &quot;girl&quot; &quot;boy&quot; &quot;girl&quot; ...
+ $ home_language   : chr  &quot;Spanish&quot; &quot;English&quot; &quot;English&quot; &quot;Tagalog&quot; ...
+ $ first_gen       : logi  TRUE FALSE FALSE TRUE FALSE FALSE ...
+ $ family_support  : num  4.3 2.4 4.3 2.9 4.5 4 4.2 4.5 2.4 3.8 ...
+ $ stigma_pre      : num  3 4.25 2.25 2.25 3.5 3.25 4 2 3.25 4 ...
+ $ mhl_pre         : int  8 11 7 15 11 3 15 12 11 9 ...
+ $ stig1           : int  3 4 NA 2 2 NA 2 3 3 NA ...
+ $ stig2           : int  2 5 NA 2 3 NA 2 2 3 NA ...
+ $ stig3           : int  3 4 NA 2 3 NA 3 1 4 NA ...
+ $ stig4           : int  3 3 NA 2 3 NA 2 4 4 NA ...
+ $ stigma_post     : num  2.75 4 NA 2 2.75 NA 2.25 2.5 3.5 NA ...
+ $ mhl_post        : int  7 9 NA 13 10 NA 13 11 12 NA ...
+ $ help_intent     : int  4 5 NA 4 5 NA 4 6 4 NA ...
+ $ sought_help     : int  0 1 NA 0 0 NA 0 1 0 NA ...
+ $ sleep_hrs       : num  6.4 8.5 10 8.9 9.2 10.1 7.5 6.6 9.2 6.2 ...
+ $ counselor_visits: int  0 0 7 0 5 6 0 0 0 1 ...</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li><code>str()</code> shows the structure of the data: <code>600 obs.</code> = 600 rows (one per student, an <strong>observation</strong>); <code>20 variables</code> = 20 columns.</li><li>Each <code>$</code> line is one column: its name, its <strong>type</strong>, then its first few values.</li><li>Types: <code>int</code> = whole numbers, <code>num</code> = numbers that can have decimals, <code>chr</code> = text, <code>Factor</code> = categories (with the number of groups, its <strong>levels</strong>), <code>logi</code> = TRUE/FALSE.</li><li><code>student_id</code> (each student's ID code) is stored as <code>chr</code>.</li><li><code>school_id</code> (which school the student attends) is stored as <code>chr</code>.</li><li><code>condition</code> (which program the student's school got) is stored as <code>Factor w/ 2 levels "control","CRMHL"</code>.</li><li><code>grade</code> (the student's grade) is stored as <code>int</code>.</li><li><code>gender</code> (the student's gender) is stored as <code>chr</code>.</li><li><code>home_language</code> (main language spoken at home) is stored as <code>chr</code>.</li><li><code>first_gen</code> (first-generation status) is stored as <code>logi</code>.</li><li><code>family_support</code> (how supported the student feels at home) is stored as <code>num</code>.</li><li><code>stigma_pre</code> (stigma about mental health, before the program) is stored as <code>num</code>.</li><li><code>mhl_pre</code> (mental health literacy: a knowledge quiz score, before the program) is stored as <code>int</code>.</li><li><code>stig1</code> (the four stigma questions, after the program) is stored as <code>int</code>.</li><li><code>stig2</code> (the four stigma questions, after the program) is stored as <code>int</code>.</li><li><code>stig3</code> (the four stigma questions, after the program) is stored as <code>int</code>.</li><li><code>stig4</code> (the four stigma questions, after the program) is stored as <code>int</code>.</li><li><code>stigma_post</code> (stigma after the program (the average of stig1 to stig4)) is stored as <code>num</code>.</li><li><code>mhl_post</code> (mental health literacy: a knowledge quiz score, after the program) is stored as <code>int</code>.</li><li><code>help_intent</code> (willingness to seek help if struggling) is stored as <code>int</code>.</li><li><code>sought_help</code> (whether the student actually went for help) is stored as <code>int</code>.</li><li><code>sleep_hrs</code> (hours of sleep on a school night) is stored as <code>num</code>.</li><li><code>counselor_visits</code> (visits to the school counselor this year) is stored as <code>int</code>.</li></ul></div>
+<p>Check what you see against what you expect:</p>
+<ul>
+<li><strong>600 rows:</strong> one per student? Check that every ID is unique: <code>sum(duplicated(survey$student_id))</code> = 0. ✓</li>
+<li><strong>Types:</strong> numbers should be <code>num</code> or <code>int</code>; categories <code>chr</code> or <code>Factor</code>. <code>first_gen</code> is <code>logi</code> (TRUE/FALSE). A rating stored as text would be a problem to fix first.</li>
+<li><strong>Design:</strong> how many students per school and condition?</li>
+</ul>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>condition)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+control   CRMHL 
+    300     300 </code></pre>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>school_id, survey<span class="sc">$</span>condition)[<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, ]    <span class="co"># first 6 schools: each in one condition</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>     
+      control CRMHL
+  S01      30     0
+  S02      30     0
+  S03       0    30
+  S04      30     0
+  S05      30     0
+  S06      30     0</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li>This is a table of <strong>counts</strong>: each number is how many students fall in that row-and-column combination.</li><li>Rows are one variable’s groups, columns are the other’s. Compare counts across a row (or turn them into percentages) to see whether the groups differ.</li></ul></div>
+<p>So 600 students in 20 schools, with every school entirely in <strong>one</strong> condition. That’s an important fact for later: students are <strong>nested</strong> in schools, and the program was given to whole schools (Chapter 28 handles this).</p>
+</div>
+<div class="qstep">
+<p><strong>Keep a codebook.</strong> For every variable, write down what it means, its possible values and its units. Ours: <code>help_intent</code> is a 1–7 rating (higher = more willing), stigma scores run 1–5 (higher = more stigma), knowledge (<code>mhl_</code>) is a 0–20 test score, sleep is in hours, and <code>counselor_visits</code> is a count. You’ll need this to recognize impossible values.</p>
+</div>
+<div class="qnote">
+<p><strong>Analogy:</strong> before cooking, read the ingredient labels. You want to know what’s in each jar, and whether anything is past its date, before it goes into the pot.</p>
+</div>
+</div>
+<h2 id="page-3-step-2-find-the-missing-values"><span class="secno">5.3</span> Step 2 · Find the missing values<a class="hlink" href="#page-3-step-2-find-the-missing-values" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Next, count what’s missing in every column:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(survey))          <span class="co"># number of missing values per variable</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>      student_id        school_id        condition 
+               0                0                0 
+           grade           gender    home_language 
+               0                0                0 
+       first_gen   family_support       stigma_pre 
+               0                0                0 
+         mhl_pre            stig1            stig2 
+               0               36               36 
+           stig3            stig4      stigma_post 
+              36               36               36 
+        mhl_post      help_intent      sought_help 
+              36               65               36 
+       sleep_hrs counselor_visits 
+               0                0 </code></pre>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">complete.cases</span>(survey))     <span class="co"># students with no missing values at all</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 535</code></pre>
+<p>Most variables are complete, but <strong>36</strong> students are missing every end-of-year item, and <strong>65</strong> are missing <code>help_intent</code>. Only 535 of 600 students have everything.</p>
+<p><strong>Notice, then ask.</strong> Are the same 36 students missing all the end-of-year measures? Here the answer is yes: 36 students skipped the whole end-of-year survey (they were probably absent that day), while 29 others answered the survey but skipped just the willingness question.</p>
+</div>
+<div class="qstep">
+<p><strong>Is the missingness random?</strong> Compare who is missing with who isn’t:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>survey<span class="sc">$</span>missing_end <span class="ot">&lt;-</span> <span class="fu">is.na</span>(survey<span class="sc">$</span>stigma_post)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>condition, survey<span class="sc">$</span>missing_end)                           <span class="co"># missing by condition</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>         
+          FALSE TRUE
+  control   281   19
+  CRMHL     283   17</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li>This is a table of <strong>counts</strong>: each number is how many students fall in that row-and-column combination.</li><li>Rows are one variable’s groups, columns are the other’s. Compare counts across a row (or turn them into percentages) to see whether the groups differ.</li></ul></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">aggregate</span>(<span class="fu">cbind</span>(stigma_pre, mhl_pre) <span class="sc">~</span> missing_end, <span class="at">data =</span> survey, mean)   <span class="co"># start-of-year scores</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>  missing_end stigma_pre  mhl_pre
+1       FALSE   2.878989 9.833333
+2        TRUE   2.965278 9.555556</code></pre>
+<p>If missing students differed a lot at the start of the year (say, much higher stigma), dropping them would bias the results. Here the start-of-year means are similar for the two groups, which is reassuring. Chapter 29 covers what to do when missingness isn’t random.</p>
+</div>
+<div class="qnote">
+<p><strong>Analogy:</strong> gaps in a photo album. A few missing photos scattered at random barely matter; if every photo from one summer is gone, the album tells a misleading story about that year.</p>
+</div>
+</div>
+<h2 id="page-4-step-3-look-at-each-variable-on-its-own"><span class="secno">5.4</span> Step 3 · Look at each variable on its own<a class="hlink" href="#page-4-step-3-look-at-each-variable-on-its-own" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p><strong>Numerical variables.</strong> For each one, get a summary and a picture. <code>psych::describe()</code> gives most of what you need at once:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(psych<span class="sc">::</span><span class="fu">describe</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;help_intent&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;mhl_post&quot;</span>, <span class="st">&quot;sleep_hrs&quot;</span>, <span class="st">&quot;counselor_visits&quot;</span>)])[, <span class="fu">c</span>(<span class="st">&quot;n&quot;</span>, <span class="st">&quot;mean&quot;</span>, <span class="st">&quot;sd&quot;</span>, <span class="st">&quot;median&quot;</span>, <span class="st">&quot;min&quot;</span>, <span class="st">&quot;max&quot;</span>, <span class="st">&quot;skew&quot;</span>)], <span class="dv">2</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>                   n  mean   sd median min max  skew
+help_intent      535  4.76 1.29   5.00 1.0   7 -0.12
+stigma_post      564  2.65 0.72   2.75 1.0   5  0.04
+mhl_post         564 11.28 3.67  11.00 0.0  20 -0.08
+sleep_hrs        600  7.91 1.19   7.90 4.5  12  0.18
+counselor_visits 600  1.37 2.44   0.00 0.0  20  3.13</code></pre>
+<div class="readout"><p class="ro-h">How to read this output</p><ul><li>Each row is one variable; each column is one description of it:</li><li><code>n</code>: number of students with an answer. <code>mean</code>: the average. <code>sd</code>: the <strong>standard deviation</strong>, how far scores typically sit from the average.</li><li><code>median</code>: the middle score. <code>min</code> / <code>max</code>: lowest and highest.</li><li><code>skew</code>: lopsidedness (0 = balanced; positive = a long tail of high scores; negative = a long tail of low scores). <code>kurtosis</code>: how heavy the tails are (0 = like a <span class="gl" tabindex="0" role="button" data-t="Normal distribution" data-d="The symmetric bell-shaped pattern where most values sit near the middle and fewer sit far out.">normal curve</span>).</li></ul></div>
+<p>Read it like a checklist:</p>
+<ul>
+<li><strong>n:</strong> matches what you found missing? ✓</li>
+<li><strong>min and max:</strong> inside the possible range (codebook)? <code>help_intent</code> runs 1–7 ✓; sleep 4.5–12 hours: possible, though 12 hours is worth a look.</li>
+<li><strong>mean vs median, and skew:</strong> close together and skew near 0 means roughly symmetrical. Counselor visits has mean 1.37 but <span class="gl" tabindex="0" role="button" data-t="Median" data-d="The middle value once the data are lined up from smallest to largest.">median</span> 0 and skew 3.13: <strong>strongly right-skewed</strong>.</li>
+</ul>
+</div>
+<div class="qstep">
+<p><strong>Always look, not just summarize.</strong> <span class="gl" tabindex="0" role="button" data-t="Histogram" data-d="A bar graph showing how many values fall in each range.">Histograms</span> of several variables side by side:</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>long <span class="ot">&lt;-</span> tidyr<span class="sc">::</span><span class="fu">pivot_longer</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;help_intent&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;mhl_post&quot;</span>, <span class="st">&quot;sleep_hrs&quot;</span>, <span class="st">&quot;counselor_visits&quot;</span>)],</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>                            dplyr<span class="sc">::</span><span class="fu">everything</span>(), <span class="at">names_to =</span> <span class="st">&quot;variable&quot;</span>, <span class="at">values_to =</span> <span class="st">&quot;value&quot;</span>)</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">na.omit</span>(long), <span class="fu">aes</span>(value)) <span class="sc">+</span> <span class="fu">geom_histogram</span>(<span class="at">bins =</span> <span class="dv">20</span>, <span class="at">fill =</span> blue, <span class="at">colour =</span> <span class="st">&quot;white&quot;</span>) <span class="sc">+</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>variable, <span class="at">scales =</span> <span class="st">&quot;free&quot;</span>, <span class="at">ncol =</span> <span class="dv">2</span>) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Students&quot;</span>)</span></code></pre></div>
+<figure>
+<img loading="lazy" src="../figures/ch04b-eda_hists-1.png" alt="Distributions of five variables. Sleep is bell-shaped; counselor visits pile up at 0 with a long right tail." />
+<figcaption><span class="caption-number">Figure 5.1: </span>Distributions of five variables. Sleep is bell-shaped; counselor visits pile up at 0 with a long right tail.</figcaption>
+</figure>
+<p>What the pictures add: <code>help_intent</code> is a 1–7 rating, so it has only 7 bars, a reminder it’s not truly <span class="gl" tabindex="0" role="button" data-t="Continuous" data-d="Can take any value in a range, like hours of sleep (7.25, 7.3, ...).">continuous</span>. Counselor visits is a count with 326 students (54%) at zero; a <span class="gl" tabindex="0" role="button" data-t="Mean" data-d="The average: add the values and divide by how many there are.">mean</span> is a poor summary, and tests that assume normality need care (Chapter 11, Chapter 21).</p>
+</div>
+<div class="qstep">
+<p><strong>Categorical variables.</strong> Counts and percentages:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(survey<span class="sc">$</span>home_language)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+   English      Other    Spanish    Tagalog Vietnamese 
+       210         64        195         66         65 </code></pre>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">prop.table</span>(<span class="fu">table</span>(survey<span class="sc">$</span>gender)), <span class="dv">1</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+      boy      girl nonbinary 
+     46.0      50.3       3.7 </code></pre>
+<p>Look for <strong>rare categories</strong>: only 22 students are nonbinary. That’s too few for reliable group comparisons, so many analyses in this book compare boys and girls only, while noting that nonbinary students are left out. Decisions like this should be written down.</p>
+</div>
+<div class="qnote">
+<p><strong>Analogy:</strong> meeting a new class one student at a time before seating them in groups. You learn who is quiet, who is unusual and who might need special attention.</p>
+</div>
+</div>
+<h2 id="page-5-a-worked-example-by-hand-the-five-number-summary-and-outlier-fences"><span class="secno">5.5</span> A worked example by hand: the five-number summary and outlier fences<a class="hlink" href="#page-5-a-worked-example-by-hand-the-five-number-summary-and-outlier-fences" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<div class="qstudy">
+<p><strong>Nine students’ counselor visits</strong></p>
+<p>The first eight students plus the student with the most visits: 0, 0, 7, 0, 5, 6, 0, 0, 20.</p>
+</div>
+<p><strong>Sort them:</strong> 0, 0, 0, 0, 0, 5, 6, 7, 20.</p>
+<p><strong>The five-number summary:</strong></p>
+<ul>
+<li><strong>Minimum:</strong> 0</li>
+<li><strong>Q1 (25th percentile):</strong> 0</li>
+<li><strong>Median:</strong> the middle (5th of 9) value: 0</li>
+<li><strong>Q3 (75th percentile):</strong> 6</li>
+<li><strong>Maximum:</strong> 20</li>
+</ul>
+<p>(R’s <code>quantile()</code> finds Q1 and Q3 by interpolating between values; different software uses slightly different rules, so hand answers can differ a little.)</p>
+</div>
+<div class="qstep">
+<p><strong>Outlier fences (Tukey’s rule).</strong> The <span class="gl" tabindex="0" role="button" data-t="Interquartile range (IQR)" data-d="The width of the middle half of the data: the 75th percentile minus the 25th.">interquartile range</span> is IQR = Q3 − Q1 = 6 − 0 = 6. A value is a possible <span class="gl" tabindex="0" role="button" data-t="Outlier" data-d="A value far away from most of the others.">outlier</span> if it’s more than 1.5 IQRs beyond the box:</p>
+<ul>
+<li>Lower fence: Q1 − 1.5 × IQR = 0 − 1.5 × 6 = -9</li>
+<li>Upper fence: Q3 + 1.5 × IQR = 6 + 1.5 × 6 = <strong>15</strong></li>
+</ul>
+<p>The value 20 is beyond the upper fence, so it’s flagged. <span class="gl" tabindex="0" role="button" data-t="Boxplot" data-d="A graph showing the median, the middle half of the data (the box) and any outliers.">Boxplots</span> draw these fences automatically: points beyond the whiskers are the flagged values.</p>
+<p><strong>For all 600 students:</strong> Q1 = 0, Q3 = 2, so the upper fence is 2 + 1.5 × 2 = 5, and <strong>36</strong> students are flagged.</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>v <span class="ot">&lt;-</span> survey<span class="sc">$</span>counselor_visits</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>q <span class="ot">&lt;-</span> <span class="fu">quantile</span>(v, <span class="fu">c</span>(.<span class="dv">25</span>, .<span class="dv">75</span>)); fence <span class="ot">&lt;-</span> q[<span class="dv">2</span>] <span class="sc">+</span> <span class="fl">1.5</span> <span class="sc">*</span> <span class="fu">diff</span>(q)</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">upper_fence =</span> <span class="fu">unname</span>(fence), <span class="at">flagged =</span> <span class="fu">sum</span>(v <span class="sc">&gt;</span> fence))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>upper_fence     flagged 
+          5          36 </code></pre>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">boxplot.stats</span>(v)<span class="sc">$</span>stats              <span class="co"># R&#39;s five numbers for the boxplot (whisker ends, hinges, median)</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>[1] 0 0 0 2 5</code></pre>
+<p><strong>Flagged doesn’t mean wrong.</strong> In a skewed count like this, many students beyond the fence are real: some students really do see a counselor 10 or 20 times. Check flagged values against the codebook and the raw data; fix them only if they’re errors, and never delete them just because they’re inconvenient.</p>
+</div>
+<div class="qnote">
+<p><strong>Analogy:</strong> the fences are like the “unusual activity” alerts on a bank card. An alert means “take a look,” not “this is fraud.”</p>
+</div>
+</div>
+<h2 id="page-6-step-4-look-at-pairs-of-variables"><span class="secno">5.6</span> Step 4 · Look at pairs of variables<a class="hlink" href="#page-6-step-4-look-at-pairs-of-variables" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p><strong>Numerical with numerical: a correlation matrix and scatterplots.</strong> A <span class="gl" tabindex="0" role="button" data-t="Correlation" data-d="A number from −1 to +1 for how strongly two measurements move together in a straight line.">correlation</span> <span class="gl" tabindex="0" role="button" data-t="Matrix" data-d="A grid of numbers handled as one object, like a small spreadsheet.">matrix</span> shows every pair at once, a quick way to spot strong relationships (and redundant variables):</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>num <span class="ot">&lt;-</span> survey[, <span class="fu">c</span>(<span class="st">&quot;family_support&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;mhl_post&quot;</span>, <span class="st">&quot;help_intent&quot;</span>, <span class="st">&quot;sleep_hrs&quot;</span>)]</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">cor</span>(num, <span class="at">use =</span> <span class="st">&quot;pairwise.complete.obs&quot;</span>), <span class="dv">2</span>)     <span class="co"># each pair uses the students who have both</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>               family_support stigma_post mhl_post
+family_support           1.00       -0.17    -0.01
+stigma_post             -0.17        1.00    -0.08
+mhl_post                -0.01       -0.08     1.00
+help_intent              0.12       -0.44     0.43
+sleep_hrs                0.06       -0.03    -0.05
+               help_intent sleep_hrs
+family_support        0.12      0.06
+stigma_post          -0.44     -0.03
+mhl_post              0.43     -0.05
+help_intent           1.00     -0.04
+sleep_hrs            -0.04      1.00</code></pre>
+<p>The strongest links with willingness are stigma (r = −0.44) and knowledge (r = 0.43); sleep is unrelated to everything. But a correlation only measures <strong>straight-line</strong> relationships, so always look at the <span class="gl" tabindex="0" role="button" data-t="Scatterplot" data-d="A graph with one dot per person, placing two measurements against each other.">scatterplots</span> too:</p>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>GGally<span class="sc">::</span><span class="fu">ggpairs</span>(<span class="fu">na.omit</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;mhl_post&quot;</span>, <span class="st">&quot;help_intent&quot;</span>)]),</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>                <span class="at">lower =</span> <span class="fu">list</span>(<span class="at">continuous =</span> GGally<span class="sc">::</span><span class="fu">wrap</span>(<span class="st">&quot;points&quot;</span>, <span class="at">alpha =</span> <span class="fl">0.25</span>, <span class="at">position =</span> <span class="fu">position_jitter</span>(<span class="fl">0.05</span>, <span class="fl">0.15</span>))))</span></code></pre></div>
+<figure>
+<img loading="lazy" src="../figures/ch04b-eda_pairs-1.png" alt="A scatterplot matrix. Each panel plots two variables; the diagonal shows each variable’s distribution." />
+<figcaption><span class="caption-number">Figure 5.2: </span>A scatterplot matrix. Each panel plots two variables; the diagonal shows each variable’s distribution.</figcaption>
+</figure>
+<p>Look for curves, clusters and stray points that a single r would hide.</p>
+</div>
+<div class="qstep">
+<p><strong>Categorical with numerical: summaries and boxplots by group.</strong></p>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">aggregate</span>(help_intent <span class="sc">~</span> condition, <span class="at">data =</span> survey, <span class="cf">function</span>(x) <span class="fu">round</span>(<span class="fu">c</span>(<span class="at">n =</span> <span class="fu">length</span>(x), <span class="at">mean =</span> <span class="fu">mean</span>(x), <span class="at">sd =</span> <span class="fu">sd</span>(x), <span class="at">median =</span> <span class="fu">median</span>(x)), <span class="dv">2</span>))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>  condition help_intent.n help_intent.mean help_intent.sd
+1   control        272.00             4.47           1.29
+2     CRMHL        263.00             5.06           1.23
+  help_intent.median
+1               4.00
+2               5.00</code></pre>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">na.omit</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;condition&quot;</span>, <span class="st">&quot;help_intent&quot;</span>)]), <span class="fu">aes</span>(condition, help_intent)) <span class="sc">+</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="at">fill =</span> <span class="fu">c</span>(orange, blue), <span class="at">alpha =</span> .<span class="dv">4</span>, <span class="at">outlier.shape =</span> <span class="cn">NA</span>) <span class="sc">+</span> <span class="fu">geom_jitter</span>(<span class="at">width =</span> .<span class="dv">15</span>, <span class="at">height =</span> .<span class="dv">15</span>, <span class="at">alpha =</span> .<span class="dv">25</span>) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Willingness (1-7)&quot;</span>)</span></code></pre></div>
+<figure>
+<img loading="lazy" src="../figures/ch04b-eda_grp-1.png" alt="Willingness to seek help by condition." />
+<figcaption><span class="caption-number">Figure 5.3: </span>Willingness to seek help by condition.</figcaption>
+</figure>
+<p><strong>Categorical with categorical: a cross-table with row percentages.</strong></p>
+<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">prop.table</span>(<span class="fu">table</span>(survey<span class="sc">$</span>condition, survey<span class="sc">$</span>sought_help), <span class="at">margin =</span> <span class="dv">1</span>), <span class="dv">1</span>)   <span class="co"># % within each condition</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>         
+             0    1
+  control 75.4 24.6
+  CRMHL   61.1 38.9</code></pre>
+<p>Each of these is a <strong>question for later</strong>, not a conclusion yet: Does CRMHL raise willingness? (Chapter 13.) Is help-seeking related to condition? (Chapter 14.)</p>
+</div>
+<div class="qnote">
+<p><strong>Analogy:</strong> after meeting students one at a time, you watch who sits with whom. Pairs reveal relationships no single student shows.</p>
+</div>
+</div>
+<h2 id="page-7-step-5-look-at-groups-and-clusters"><span class="secno">5.7</span> Step 5 · Look at groups and clusters<a class="hlink" href="#page-7-step-5-look-at-groups-and-clusters" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p>Our students come in <strong>schools</strong>. Do schools differ? Plot each school’s mean, coloured by condition:</p>
+<div class="sourceCode" id="cb36"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>sm <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(stigma_post <span class="sc">~</span> school_id <span class="sc">+</span> condition, <span class="at">data =</span> survey, mean)</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>sm<span class="sc">$</span>school_id <span class="ot">&lt;-</span> <span class="fu">reorder</span>(sm<span class="sc">$</span>school_id, sm<span class="sc">$</span>stigma_post)</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(sm, <span class="fu">aes</span>(school_id, stigma_post, <span class="at">colour =</span> condition)) <span class="sc">+</span> <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(orange, blue)) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;School&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Mean stigma&quot;</span>, <span class="at">colour =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">axis.text.x =</span> <span class="fu">element_text</span>(<span class="at">angle =</span> <span class="dv">90</span>, <span class="at">size =</span> <span class="dv">7</span>))</span></code></pre></div>
+<figure>
+<img loading="lazy" src="../figures/ch04b-eda_sch-1.png" alt="Mean end-of-year stigma for each of the 20 schools, sorted. CRMHL schools (blue) cluster at the low end, but the two groups overlap." />
+<figcaption><span class="caption-number">Figure 5.4: </span>Mean end-of-year stigma for each of the 20 schools, sorted. CRMHL schools (blue) cluster at the low end, but the two groups overlap.</figcaption>
+</figure>
+<p>Two things to notice:</p>
+<ol type="1">
+<li>CRMHL schools tend to have lower stigma: a pattern worth testing.</li>
+<li>Schools differ <strong>within</strong> each condition too. Students in the same school are more alike than students from different schools, so the 600 students aren’t 600 independent pieces of information. Ignoring that would make tests too confident (Chapter 28).</li>
+</ol>
+</div>
+<div class="qstep">
+<p><strong>Look for patterns that change across groups.</strong> A relationship can differ by group, or even reverse (Simpson’s paradox, Chapter 0.1). Check the stigma–willingness relationship within each condition:</p>
+<div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">na.omit</span>(survey[, <span class="fu">c</span>(<span class="st">&quot;condition&quot;</span>, <span class="st">&quot;stigma_post&quot;</span>, <span class="st">&quot;help_intent&quot;</span>)]), <span class="fu">aes</span>(stigma_post, help_intent)) <span class="sc">+</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_jitter</span>(<span class="at">width =</span> .<span class="dv">03</span>, <span class="at">height =</span> .<span class="dv">15</span>, <span class="at">alpha =</span> .<span class="dv">25</span>) <span class="sc">+</span> <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">&quot;lm&quot;</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">colour =</span> red) <span class="sc">+</span></span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>condition) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Stigma&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Willingness&quot;</span>)</span></code></pre></div>
+<figure>
+<img loading="lazy" src="../figures/ch04b-eda_split-1.png" alt="Stigma and willingness, separately for each condition. The downward slope is similar in both." />
+<figcaption><span class="caption-number">Figure 5.5: </span>Stigma and willingness, separately for each condition. The downward slope is similar in both.</figcaption>
+</figure>
+<div class="sourceCode" id="cb38"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sapply</span>(<span class="fu">split</span>(survey, survey<span class="sc">$</span>condition), <span class="cf">function</span>(d) <span class="fu">round</span>(<span class="fu">cor</span>(d<span class="sc">$</span>stigma_post, d<span class="sc">$</span>help_intent, <span class="at">use =</span> <span class="st">&quot;complete.obs&quot;</span>), <span class="dv">2</span>))</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>control   CRMHL 
+  -0.42   -0.38 </code></pre>
+<p>The relationship is similar in both groups, so there’s no sign that it depends on condition. If the lines had looked very different, that would suggest an <span class="gl" tabindex="0" role="button" data-t="Interaction" data-d="When the effect of one factor depends on another, like a program that helps one group more than another.">interaction</span> to test (Chapter 17).</p>
+</div>
+<div class="qnote">
+<p><strong>Analogy:</strong> a store’s total sales can look flat while one branch is booming and another is struggling. Always look at the branches, not just the total.</p>
+</div>
+</div>
+<h2 id="page-8-step-6-check-unusual-cases-and-write-down-what-you-found"><span class="secno">5.8</span> Step 6 · Check unusual cases, and write down what you found<a class="hlink" href="#page-8-step-6-check-unusual-cases-and-write-down-what-you-found" aria-label="Link to this section">#</a></h2>
+<div class="qpage">
+<div class="qstep">
+<p><strong>Unusual cases.</strong> An easy screen for numerical variables is the <span class="gl" tabindex="0" role="button" data-t="z-score" data-d="How many standard deviations a value is above (+) or below (−) the mean.">z-score</span>: values more than 3 SDs from the mean are rare in roughly normal data.</p>
+<div class="sourceCode" id="cb40"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">scale</span>(survey<span class="sc">$</span>sleep_hrs)                                   <span class="co"># sleep as z-scores</span></span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>survey[<span class="fu">abs</span>(z) <span class="sc">&gt;</span> <span class="dv">3</span>, <span class="fu">c</span>(<span class="st">&quot;student_id&quot;</span>, <span class="st">&quot;grade&quot;</span>, <span class="st">&quot;sleep_hrs&quot;</span>)]      <span class="co"># students more than 3 SDs from the mean</span></span></code></pre></div>
+<pre class="output" aria-label="R output"><code>    student_id grade sleep_hrs
+77       ID077     7      12.0
+519      ID519     6      11.8</code></pre>
+<p>2 students sleep unusually little or much. Possible values? Yes (4.5 and 12 hours happen). Errors? Check the raw file. If they’re real, keep them, and later check whether the results change without them (a <strong>sensitivity analysis</strong>).</p>
+<p>Some cases are only unusual <strong>in combination</strong>: a student with very high knowledge but very low willingness, say. These show up as stray points in scatterplots, or with <span class="gl" tabindex="0" role="button" data-t="Regression" data-d="A model that draws the best line through the data to predict one variable from others.">regression</span> diagnostics (Chapter 7).</p>
+</div>
+<div class="qstep">
+<p><strong>Write down what you found.</strong> EDA ends with notes, not a <span class="gl" tabindex="0" role="button" data-t="p-value" data-d="How often luck alone would give a result this big if nothing were going on. Small (below .05) = luck is a poor explanation.">p-value</span>. For our survey:</p>
+<ol type="1">
+<li>600 students in 20 schools; the program was given to whole schools (nesting matters).</li>
+<li>36 students missed the end-of-year survey; their start-of-year scores look similar to everyone else’s.</li>
+<li>Sleep is roughly normal; willingness is a 7-point rating; counselor visits are heavily skewed with many zeros.</li>
+<li>Only 22 nonbinary students: too few for separate comparisons.</li>
+<li>CRMHL students seem to have lower stigma and more willingness; stigma and willingness are linked (r ≈ −0.4) in both conditions.</li>
+</ol>
+<p><strong>Questions to test properly:</strong> Does CRMHL lower stigma and raise willingness (Chapters 13, 16, 28)? Is help-seeking related to condition (Chapter 14)? Does the program work through lowering stigma?</p>
+<p><strong>Decisions to report:</strong> which students were left out and why, how missing values were handled, and which patterns were found by exploring rather than predicted.</p>
+</div>
+<div class="qnote">
+<p><strong>Analogy:</strong> a scout’s report before a match: what the field is like, who’s injured, what to watch for. The match itself (the tests) comes next, and the report shapes the game plan.</p>
+</div>
+</div>
+<h2 id="page-9-practice-problems"><span class="secno">5.9</span> Practice problems<a class="hlink" href="#page-9-practice-problems" aria-label="Link to this section">#</a></h2>
+<p><strong>1. Fill in the blanks.</strong> Tap each one to check.</p>
+<details class="check">
+<summary>
+<ol type="a">
+<li>The statistician who made exploratory data analysis famous was _____.
+</summary>
+<div>
+John Tukey
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="2" type="a">
+<li>EDA _____ hypotheses; confirmatory analysis _____ them.
+</summary>
+<div>
+suggests (generates); tests
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="3" type="a">
+<li>The five-number summary is the minimum, _____, median, _____ and maximum.
+</summary>
+<div>
+Q1 (25th <span class="gl" tabindex="0" role="button" data-t="Percentile" data-d="The value below which a given percentage of scores fall: the 25th percentile has 25% of scores below it.">percentile</span>); Q3 (75th percentile)
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="4" type="a">
+<li>Tukey’s upper outlier fence is _____.
+</summary>
+<div>
+Q3 + 1.5 × IQR
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="5" type="a">
+<li>A correlation matrix only shows _____ relationships, so also look at _____.
+</summary>
+<div>
+straight-line (linear); scatterplots
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="6" type="a">
+<li>A flagged outlier should be deleted only if _____.
+</summary>
+<div>
+it’s an error (checked against the raw data and codebook), never just because it’s inconvenient
+</div>
+</details></li>
+</ol>
+<details class="check">
+<summary>
+<ol start="7" type="a">
+<li>Re-running an analysis with and without unusual cases is called a _____.
+</summary>
+<div>
+sensitivity analysis
+</div>
+</details></li>
+</ol>
+<p><strong>2. Explore knowledge.</strong> For <code>mhl_pre</code> and <code>mhl_post</code>: give the n, mean, median, SD, min and max, and describe their shapes. Are any values outside the possible 0–20 range?</p>
+<details class="check">
+<summary>
+Answer
+</summary>
+<div>
+<p><code>psych::describe(survey[, c("mhl_pre", "mhl_post")])</code>: start of year <em>n</em> = 600, <em>M</em> = 9.82, median = 10, <em>SD</em> = 2.91, range 1–20; end of year <em>n</em> = 564, <em>M</em> = 11.28, median = 11, <em>SD</em> = 3.67, range 0–20. Both are roughly symmetrical (skew 0.05 and −0.08), and all values are inside 0–20.</p>
+</div>
+</details>
+<p><strong>3. Outlier fences.</strong> Find the upper Tukey fence for <code>sleep_hrs</code>, and count the students beyond either fence.</p>
+<details class="check">
+<summary>
+Answer
+</summary>
+<div>
+<p>Q1 = 7.1, Q3 = 8.8, IQR = 1.7. Fences: 4.55 and 11.35 hours. 3 students fall outside (<code>sum(s &lt; lo | s &gt; hi)</code>): all are possible values, so they stay in.</p>
+</div>
+</details>
+<p><strong>4. Groups.</strong> Make a table of mean willingness by grade and condition. Does any pattern suggest a question to test later?</p>
+<details class="check">
+<summary>
+Answer
+</summary>
+<div>
+<p><code>round(tapply(survey$help_intent, list(survey$grade, survey$condition), mean, na.rm = TRUE), 2)</code>:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Grade</th>
+<th>Control</th>
+<th>CRMHL</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>6</td>
+<td>4.56</td>
+<td>5.21</td>
+</tr>
+<tr class="even">
+<td>7</td>
+<td>4.53</td>
+<td>4.81</td>
+</tr>
+<tr class="odd">
+<td>8</td>
+<td>4.33</td>
+<td>5.17</td>
+</tr>
+</tbody>
+</table>
+<p>CRMHL is higher in every grade, but the gap ranges from 0.28 to 0.84 points. A question to test (Chapter 17): does the program’s effect really differ by grade, or is that just chance? Because we found it by exploring, we’d report it as exploratory or test it on new data.</p>
+</div>
+</details>
+<h2 id="summary"><span class="secno">5.10</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>Exploratory data analysis (EDA)</strong> means getting to know your data before testing anything: looking for patterns, problems and questions. It <strong>suggests</strong> hypotheses; confirmatory analysis <strong>tests</strong> them. A pattern found by exploring must be checked on new data or reported as exploratory.</li>
+<li>Work in order: (1) <strong>structure</strong> (<code>dim()</code>, <code>str()</code>, unique IDs, design, codebook); (2) <strong>missing values</strong> (<code>colSums(is.na())</code>, who is missing, and whether they differ); (3) <strong>one variable at a time</strong> (<code>psych::describe()</code>, histograms, counts for categories, rare categories); (4) <strong>pairs</strong> (correlation matrix plus scatterplots, summaries and boxplots by group, cross-tables); (5) <strong>groups and clusters</strong> (schools, patterns within groups); (6) <strong>unusual cases</strong>; (7) <strong>notes</strong>.</li>
+<li>The <strong>five-number summary</strong> (min, Q1, median, Q3, max) and <strong>Tukey’s fences</strong> (Q1 − 1.5 × IQR, Q3 + 1.5 × IQR) flag possible outliers. Flagged doesn’t mean wrong: check against the raw data, fix only errors, and run a <strong>sensitivity analysis</strong>.</li>
+<li>Always <strong>look</strong> as well as summarize: a correlation or a mean can hide curves, clusters, skew and gaps.</li>
+<li>Write down what you found, which questions to test, and every decision about dropping cases or handling missing data.</li>
+</ul>
+<div class="qnext">
+<p><strong>Next chapter:</strong> Chapter 6 shows how to measure how two variables move together with <span class="gl" tabindex="0" role="button" data-t="Pearson&#x27;s r" data-d="The usual correlation, for two numeric variables with a straight-line relationship.">Pearson’s correlation</span>.</p>
+<p><a href="05-pearson-correlation.html">Go to Chapter 6 →</a></p>
+</div>
+<h2 id="key-terms">Key terms<a class="hlink" href="#key-terms" aria-label="Link to this section">#</a></h2><dl class="terms"><div><dt>t-test</dt><dd>A test that compares two means (or one mean with a fixed number).</dd></div><div><dt>ANOVA</dt><dd>Analysis of variance: a test of whether three or more group means differ, by comparing spread between groups with spread within groups.</dd></div><div><dt>Hypothesis</dt><dd>A specific, testable claim, like &#x27;the program lowers stigma&#x27;.</dd></div><div><dt>Nested</dt><dd>Each lower-level unit belongs to one higher-level unit, like students inside schools.</dd></div><div><dt>Continuous</dt><dd>Can take any value in a range, like hours of sleep (7.25, 7.3, ...).</dd></div><div><dt>Matrix</dt><dd>A grid of numbers handled as one object, like a small spreadsheet.</dd></div><div><dt>Interaction</dt><dd>When the effect of one factor depends on another, like a program that helps one group more than another.</dd></div></dl></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/04-graphs.html"><span class="chev">‹</span><span><small>previous</small>4. Graphs</span></a><a class="right-next" href="../chapters/05-pearson-correlation.html"><span><small>next</small>6. Pearson correlation</span><span class="chev">›</span></a></nav>
+<footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#page-1-what-eda-is-and-what-it-isnt">5.1 What EDA is, and what it isn’t</a></li><li><a href="#page-2-step-1-know-the-structure-of-your-data">5.2 Step 1 · Know the structure of your data</a></li><li><a href="#page-3-step-2-find-the-missing-values">5.3 Step 2 · Find the missing values</a></li><li><a href="#page-4-step-3-look-at-each-variable-on-its-own">5.4 Step 3 · Look at each variable on its own</a></li><li><a href="#page-5-a-worked-example-by-hand-the-five-number-summary-and-outlier-fences">5.5 A worked example by hand: the five-number summary and outlier fences</a></li><li><a href="#page-6-step-4-look-at-pairs-of-variables">5.6 Step 4 · Look at pairs of variables</a></li><li><a href="#page-7-step-5-look-at-groups-and-clusters">5.7 Step 5 · Look at groups and clusters</a></li><li><a href="#page-8-step-6-check-unusual-cases-and-write-down-what-you-found">5.8 Step 6 · Check unusual cases, and write down what you found</a></li><li><a href="#page-9-practice-problems">5.9 Practice problems</a></li><li><a href="#summary">5.10 Summary</a></li><li><a href="#key-terms">Key terms</a></li></ul></aside>
+</div></div></div>
+<div id="scrim" hidden></div>
+<div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
+<script src="../assets/cast.js" defer></script>
+<script src="../assets/book.js" defer></script>
+</body></html>

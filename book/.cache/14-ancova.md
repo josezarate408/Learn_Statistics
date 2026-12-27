@@ -6,7 +6,7 @@ CRMHL students ended with lower stigma than control students. But what if some o
 :::
 
 ::: {.qprev}
-Chapter 14 compared group means. Chapter 15 compares them after accounting for a covariate.
+Chapter 15 compared group means. Chapter 16 compares them after accounting for a covariate.
 :::
 
 ::: {.qkey}
@@ -102,7 +102,7 @@ Think of it like a race with a staggered start: to judge who ran fastest, you ac
 Students who started higher ended higher (both lines rise). The CRMHL line sits **below** the control line all the way along: at **any** starting level, CRMHL students ended lower. The vertical gap between the lines is the **adjusted** program effect.
 
 - **Reading the graph:** each dot is a student (stigma before across, stigma after up). Each line is the best-fit line for one condition.
-- **ANCOVA as a GLM** (general linear model, Chapter 12): it's just a regression, stigma after = b~0~ + b~1~ × stigma before + b~2~ × CRMHL.
+- **ANCOVA as a GLM** (general linear model, Chapter 13): it's just a regression, stigma after = b~0~ + b~1~ × stigma before + b~2~ × CRMHL.
 
 :::
 ::: {.qnext}
@@ -118,14 +118,13 @@ ANCOVA compares groups after accounting for a covariate. Next: the conditions it
 **New words on this page**
 
 - **Homogeneity of regression slopes:** ANCOVA's assumption that the covariate relates to the outcome the same way in every group.
-- **Interaction:** When the effect of one factor depends on another, like a program that helps one group more than another.
 - **Type III sums of squares:** A way of splitting the spread that tests each effect after all the others; the usual choice when groups are unequal in size.
 - **Contrast coding:** How R turns a category into numbers for a model; sum-to-zero coding is needed for Type III tests.
 :::
 
 :::: {.qpage}
 ::: {.qstep}
-ANCOVA needs the usual ANOVA assumptions (Chapter 10), plus two of its own. Both make sure that "adjusting for the covariate" is a fair thing to do.
+ANCOVA needs the usual ANOVA assumptions (Chapter 11), plus two of its own. Both make sure that "adjusting for the covariate" is a fair thing to do.
 
 **1. Independence of the covariate and the treatment effect.** The groups shouldn't differ on the covariate because of the treatment, and ideally not at all.
 
@@ -153,7 +152,7 @@ mean in group control   mean in group CRMHL
 
 
 
-In the code, an ordinary t-test (Chapter 12) comparing **starting** stigma between the conditions. Before the program, the groups were similar (p-value = .17), as expected from random assignment. ANCOVA is on safe ground. This matters because if groups differ on the covariate for reasons tied to the groups themselves (say, comparing anxious and non-anxious people while "controlling for" depression, which is part of anxiety), ANCOVA can't fix it: it removes part of the very difference you care about.
+In the code, an ordinary t-test (Chapter 13) comparing **starting** stigma between the conditions. Before the program, the groups were similar (p-value = .17), as expected from random assignment. ANCOVA is on safe ground. This matters because if groups differ on the covariate for reasons tied to the groups themselves (say, comparing anxious and non-anxious people while "controlling for" depression, which is part of anxiety), ANCOVA can't fix it: it removes part of the very difference you care about.
 
 - **The golden rule:** measure the covariate **before** the treatment.
 
@@ -317,7 +316,7 @@ Signif. codes:
 :::
 
 ::: {.qstep}
-**Planned contrasts** (comparisons you chose in advance, Chapter 14): set weights on the group factor before fitting, or ask emmeans for a specific comparison. Here the weights −1, −1, 1, 1 (divided by 2, so the answer is a difference of averages) compare the two CRMHL groups with the two control groups:
+**Planned contrasts** (comparisons you chose in advance, Chapter 15): set weights on the group factor before fitting, or ask emmeans for a specific comparison. Here the weights −1, −1, 1, 1 (divided by 2, so the answer is a difference of averages) compare the two CRMHL groups with the two control groups:
 
 
 
@@ -339,7 +338,7 @@ Averaging over background, CRMHL students' adjusted stigma is about 0.37 points 
 :::
 
 ::: {.qstep}
-**Post hoc tests** (every pair, with a correction for running many tests, Chapter 14) on all pairs of adjusted means. `pairs()` compares every pair, and `adjust = "holm"` applies Holm's correction:
+**Post hoc tests** (every pair, with a correction for running many tests, Chapter 15) on all pairs of adjusted means. `pairs()` compares every pair, and `adjust = "holm"` applies Holm's correction:
 
 
 
@@ -414,11 +413,11 @@ Last page: a robust check, the effect size, and the write-up.
 
 :::: {.qpage}
 ::: {.qstep}
-**Some final remarks.** ANCOVA is at its best in **randomized** studies like ours: randomization balances the covariate, and the covariate soaks up noise. In non-randomized comparisons, adjusting for a covariate can't make groups truly comparable (Chapter 24).
+**Some final remarks.** ANCOVA is at its best in **randomized** studies like ours: randomization balances the covariate, and the covariate soaks up noise. In non-randomized comparisons, adjusting for a covariate can't make groups truly comparable (Chapter 25).
 :::
 
 ::: {.qstep}
-**Robust ANCOVA.** (Robust = still trustworthy when assumptions are bent.) If the residuals are non-normal or their spread differs between groups, use robust (HC3) standard errors (a way of calculating the standard errors that doesn't assume equal spreads; `white.adjust = "hc3"` in the code switches it on), or bootstrap the adjusted difference (Chapter 26). (The WRS2 package also offers a trimmed-mean ANCOVA.)
+**Robust ANCOVA.** (Robust = still trustworthy when assumptions are bent.) If the residuals are non-normal or their spread differs between groups, use robust (HC3) standard errors (a way of calculating the standard errors that doesn't assume equal spreads; `white.adjust = "hc3"` in the code switches it on), or bootstrap the adjusted difference (Chapter 27). (The WRS2 package also offers a trimmed-mean ANCOVA.)
 
 
 
@@ -812,7 +811,7 @@ Our data passed most checks, but yours might not. Here's what to do for each one
 - *The covariate relates to the outcome in a straight line:* A curve? Add a squared term or transform the covariate.
 - *The covariate's slope is the same in every group:* The slopes differ, so one adjustment doesn't fit all groups. Report the interaction instead (the program's effect depends on the starting score).
 - *Residuals roughly normal, with similar spread across groups:* Use robust standard errors (as for regression), or a rank-based alternative.
-- *Each student counted once (independence):* Schools: multilevel model (Chapter 27).
+- *Each student counted once (independence):* Schools: multilevel model (Chapter 28).
 
 :::
 ::::
@@ -822,7 +821,7 @@ Our data passed most checks, but yours might not. Here's what to do for each one
 :::
 
 ::: {.qnext}
-**Next chapter:** Chapter 16 shows how to study two factors at once and how they combine (two-way ANOVA).
+**Next chapter:** Chapter 17 shows how to study two factors at once and how they combine (two-way ANOVA).
 
-[Go to Chapter 16 →](15-two-way-anova.html)
+[Go to Chapter 17 →](15-two-way-anova.html)
 :::

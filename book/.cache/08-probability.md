@@ -62,7 +62,7 @@ p(S) + p(¬S) = 1, so p(¬S) = 1 − .317 = **.683**
 - "The odds are **1 in 4**" means a probability of 1 ÷ 4 = .25.
 - "The odds are **5 to 2 against**" means 5 chances of losing and 2 of winning, out of 5 + 2 = 7. So p(not happening) = 5/7 ≈ .714 and p(happening) = 2/7 ≈ .286.
 
-For our students, 385 didn't seek help and 179 did, so the odds are about 2.2 to 1 **against** a random student having sought help. (Chapter 23's logistic regression works with odds a lot.)
+For our students, 385 didn't seek help and 179 did, so the odds are about 2.2 to 1 **against** a random student having sought help. (Chapter 24's logistic regression works with odds a lot.)
 :::
 
 ::: {.qnote}
@@ -96,7 +96,7 @@ Flip a fair coin: 2 equally likely outcomes, 1 of them heads, so p(heads) = 1/2 
 :::
 
 ::: {.qstep}
-**3. Subjective probability.** A number someone assigns based on **their own judgment** of all the information they have. A counselor who knows a student well might say "I'd put it at about 80% that she'll come to me if things get hard," mixing records, conversations and gut feeling. It's the vaguest kind, but most real decisions run on it. Bayesian statisticians (Chapter 29) combine subjective and empirical probabilities in a formal way.
+**3. Subjective probability.** A number someone assigns based on **their own judgment** of all the information they have. A counselor who knows a student well might say "I'd put it at about 80% that she'll come to me if things get hard," mixing records, conversations and gut feeling. It's the vaguest kind, but most real decisions run on it. Bayesian statisticians (Chapter 30) combine subjective and empirical probabilities in a formal way.
 :::
 
 ::: {.qnote}
@@ -402,7 +402,7 @@ Is seeking help independent of which program a student's school got?
 - p(S | CRMHL) = 110/283 = **.389**
 - p(S | control) = 69/281 = **.246**
 
-The conditional probabilities differ a lot, so they're **not** independent: knowing a student's school got CRMHL changes the chance they sought help. (Chapter 13 tests whether a difference like this could be luck.)
+The conditional probabilities differ a lot, so they're **not** independent: knowing a student's school got CRMHL changes the chance they sought help. (Chapter 14 tests whether a difference like this could be luck.)
 
 
 
@@ -532,7 +532,6 @@ The theory and the real draws match closely.
 ::: {.qwords}
 **New words on this page**
 
-- **Continuous:** Can take any value in a range, like hours of sleep (7.25, 7.3, ...).
 - **Real limits:** The edges a whole number covers on a smooth curve: 4 covers 3.5 to 4.5.
 :::
 
@@ -665,10 +664,10 @@ Tools you'll open later, one for each job:
 
 ::: {.qstep}
 
-- **t distribution:** like the normal but with heavier tails; used when the SD is estimated from the sample (Chapters 9 and 11).
-- **χ² (chi-square):** skewed right; for categorical data (Chapter 13).
-- **F distribution:** a ratio of two variances; for ANOVA and regression (Chapters 6 and 14).
-- **Beta:** uncertainty about a proportion (Chapter 29).
+- **t distribution:** like the normal but with heavier tails; used when the SD is estimated from the sample (Chapters 10 and 12).
+- **χ² (chi-square):** skewed right; for categorical data (Chapter 14).
+- **F distribution:** a ratio of two variances; for ANOVA and regression (Chapters 7 and 15).
+- **Beta:** uncertainty about a proportion (Chapter 30).
 - Also **uniform** (every value equally likely) and **exponential** (waiting times).
 
 :::
@@ -676,7 +675,7 @@ Tools you'll open later, one for each job:
 
 
 ::: {.qsolved}
-**Problem solved:** a random student has about a 32% chance of having sought help, but that rises to 39% if we know they're in a CRMHL school and falls to 25% for a control school. Whether that difference is more than luck is Chapter 9's job.
+**Problem solved:** a random student has about a 32% chance of having sought help, but that rises to 39% if we know they're in a CRMHL school and falls to 25% for a control school. Whether that difference is more than luck is Chapter 10's job.
 :::
 
 ::: {.qnext}
@@ -812,7 +811,7 @@ Here's what each part does:
 - A **probability distribution** lists every value with its probability. The **binomial** (`dbinom()`) counts successes in N trials; with many trials a **normal curve** approximates it, using areas.
 
 ::: {.qnext}
-**Next chapter:** Chapter 9 shows how to learn about a whole population from one sample.
+**Next chapter:** Chapter 10 shows how to learn about a whole population from one sample.
 
-[Go to Chapter 9 →](09-sampling-inference.html)
+[Go to Chapter 10 →](09-sampling-inference.html)
 :::

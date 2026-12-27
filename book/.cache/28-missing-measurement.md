@@ -6,7 +6,7 @@ Two problems sit underneath every analysis: some answers are **missing**, and ev
 :::
 
 ::: {.qprev}
-Chapter 27 modeled the structure. Now the data's flaws: missing answers and imperfect measures.
+Chapter 28 modeled the structure. Now the data's flaws: missing answers and imperfect measures.
 :::
 
 ::: {.qkey}
@@ -18,7 +18,7 @@ Chapter 27 modeled the structure. Now the data's flaws: missing answers and impe
 | SE (standard error) | how much an estimate would wobble from sample to sample: the 'noise' in signal ÷ noise. |
 | CI (confidence interval) | a range of believable values for the true effect, usually 95%. |
 | *r* (correlation) | how strongly two numbers move together, from −1 to +1. |
-| α (alpha) | the false-alarm rate you accept, usually 0.05 (or, in Chapter 22, a reliability index). |
+| α (alpha) | the false-alarm rate you accept, usually 0.05 (or, in Chapter 23, a reliability index). |
 | *b* (coefficient) | in regression, how much the prediction changes for 1 more unit of a predictor. |
 :::
 
@@ -232,7 +232,7 @@ Fill each hole with a **plausible** value (using the other variables), **several
 :::
 
 ::: {.qnote}
-**Assumptions to check:** missing at random (MAR); a good imputation model; enough imputations. How to check each one, and what to do if one fails: [Chapter 10, Exploring assumptions](10-assumptions.html).
+**Assumptions to check:** missing at random (MAR); a good imputation model; enough imputations. How to check each one, and what to do if one fails: [Chapter 11, Exploring assumptions](10-assumptions.html).
 :::
 
 
@@ -366,7 +366,7 @@ Stigma relates to willingness as theory predicts, and barely to sleep.
 :::
 
 ::: {.qnext}
-Next: factor analysis models the hidden thing a set of items measures (Chapter 22 covers it in depth).
+Next: factor analysis models the hidden thing a set of items measures (Chapter 23 covers it in depth).
 :::
 ::::
 
@@ -396,7 +396,7 @@ The orange numbers are **loadings**: how strongly each item reflects the factor.
 :::
 
 ::: {.qnote}
-**Assumptions to check:** the model fits the data; items treated as continuous; enough students and independence. How to check each one, and what to do if one fails: [Chapter 10, Exploring assumptions](10-assumptions.html).
+**Assumptions to check:** the model fits the data; items treated as continuous; enough students and independence. How to check each one, and what to do if one fails: [Chapter 11, Exploring assumptions](10-assumptions.html).
 :::
 
 
@@ -476,7 +476,7 @@ Next: put measurement and paths together in SEM.
 :::
 
 ::: {.qnote}
-**Assumptions to check:** the right order of causes; no hidden common cause of mediator and outcome; the model fits, and missing data are MAR. How to check each one, and what to do if one fails: [Chapter 10, Exploring assumptions](10-assumptions.html).
+**Assumptions to check:** the right order of causes; no hidden common cause of mediator and outcome; the model fits, and missing data are MAR. How to check each one, and what to do if one fails: [Chapter 11, Exploring assumptions](10-assumptions.html).
 :::
 
 
@@ -820,7 +820,7 @@ sd_observed  sd_imputed
 - **SEM** combines measurement and structural models, corrects for measurement error, and can estimate **indirect (mediated)** effects, which are causal only under strong assumptions.
 
 ::: {.qnext}
-**Next chapter:** Chapter 29 shows how to answer the same questions the Bayesian way.
+**Next chapter:** Chapter 30 shows how to answer the same questions the Bayesian way.
 
-[Go to Chapter 29 →](29-bayesian.html)
+[Go to Chapter 30 →](29-bayesian.html)
 :::

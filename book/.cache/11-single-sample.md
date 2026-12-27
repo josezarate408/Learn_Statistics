@@ -1,6 +1,6 @@
 
 
-Chapter 9 showed the logic of testing a hypothesis about a population, but it cheated a little: it treated the sample's standard deviation as if it were the population's. This chapter fixes that, using the **t distribution**, and then does the same kind of test for **proportions** (percentages of "yes" answers). It's called **single-sample inference** because each test uses one sample to learn about one population value. Chapter 12 compares two samples.
+Chapter 10 showed the logic of testing a hypothesis about a population, but it cheated a little: it treated the sample's standard deviation as if it were the population's. This chapter fixes that, using the **t distribution**, and then does the same kind of test for **proportions** (percentages of "yes" answers). It's called **single-sample inference** because each test uses one sample to learn about one population value. Chapter 13 compares two samples.
 
 ::: {.qnote}
 **The whole chapter in one breath:** when we estimate the population SD from a sample, our test statistic follows a **t distribution** instead of the normal curve. The t distribution has fatter tails, especially for small samples, so results have to be a bit more extreme to count. The **one-sample t-test** compares a sample mean with a fixed number. For proportions, the **binomial test** and the **large-sample z-test** compare a sample's share of "yes" answers with a fixed share.
@@ -86,7 +86,7 @@ Ask one question about your design, and it tells you which test to use:
 - ✔ We're comparing **averages**.
 - ✔ There are at most **two** groups or **two** time points.
 
-With three or more groups, use ANOVA (Ch 14); with a yes/no outcome, chi-square (Ch 13).
+With three or more groups, use ANOVA (Ch 15); with a yes/no outcome, chi-square (Ch 14).
 :::
 
 ::: {.qstep}
@@ -113,7 +113,7 @@ You can pick the test. Next: why all three are *t*-tests rather than z-tests. (S
 
 :::: {.qpage}
 ::: {.qstep}
-Every test in the rest of the book follows the same four steps from Chapter 9. The details change; the logic doesn't.
+Every test in the rest of the book follows the same four steps from Chapter 10. The details change; the logic doesn't.
 
 **Testing a hypothesis:**
 
@@ -321,7 +321,7 @@ Notice that with a **two-tailed** test, the cut-off would be ±2.16, and −1.88
 
 :::: {.qpage}
 ::: {.qstep}
-Having rejected the claim, the counselor wants an estimate of her school's actual average. The sample mean, 4.36, is the point estimate. For a 90% confidence interval, Chapter 9 used X̄ ± 1.65 × σ~X̄~. Now that the standard error is estimated, we swap in the t distribution's cut-off (for df = 13, two-tailed, 90%) instead of 1.65:
+Having rejected the claim, the counselor wants an estimate of her school's actual average. The sample mean, 4.36, is the point estimate. For a 90% confidence interval, Chapter 10 used X̄ ± 1.65 × σ~X̄~. Now that the standard error is estimated, we swap in the t distribution's cut-off (for df = 13, two-tailed, 90%) instead of 1.65:
 
 $$CI = \bar{X} \pm t \times s_{\bar{X}}$$
 
@@ -448,7 +448,7 @@ Suppose a national survey found that **25%** of middle-school students sought he
 - **H~A~:** p ≠ .25 (two-tailed, because a difference either way would interest us)
 - α = .05
 
-The **binomial test** (Chapter 8's binomial theorem) computes the exact probability of results like ours if p really were .25. It assumes the students' answers are independent of each other.
+The **binomial test** (Chapter 9's binomial theorem) computes the exact probability of results like ours if p really were .25. It assumes the students' answers are independent of each other.
 
 
 
@@ -629,7 +629,7 @@ We can put an interval around a percentage. Next: testing a percentage against a
 
 <details class="check"><summary>a. In the four steps of hypothesis testing, the third step uses the \_\_\_\_\_ of the statistic.</summary><div>sampling distribution</div></details>
 
-<details class="check"><summary>b. The problem glossed over in Chapter 9 was that we didn't know \_\_\_\_\_.</summary><div>σ, the population standard deviation</div></details>
+<details class="check"><summary>b. The problem glossed over in Chapter 10 was that we didn't know \_\_\_\_\_.</summary><div>σ, the population standard deviation</div></details>
 
 <details class="check"><summary>c. When σ~X̄~ is estimated from ŝ and n is small, (X̄ − μ) ÷ s~X̄~ is not \_\_\_\_\_ in shape.</summary><div>normal</div></details>
 
@@ -657,7 +657,7 @@ The sample mean is 8.49 (SD 1.21). `t.test(x, mu = 7.5)` gives t(15) = 3.26, p =
 
 <details class="check"><summary>Answer</summary><div>
 
-Counselor visits average 1.37 (SD 2.44) and are very right-skewed. With 600 students, the Central Limit Theorem makes the sampling distribution of the mean close to normal, so the t-test is still reasonable. `t.test(survey$counselor_visits, mu = 1)` gives t = 3.68, p = .000. (For a small, skewed sample, use a rank-based test instead: Chapter 20.)
+Counselor visits average 1.37 (SD 2.44) and are very right-skewed. With 600 students, the Central Limit Theorem makes the sampling distribution of the mean close to normal, so the t-test is still reasonable. `t.test(survey$counselor_visits, mu = 1)` gives t = 3.68, p = .000. (For a small, skewed sample, use a rank-based test instead: Chapter 21.)
 
 </div></details>
 
@@ -887,9 +887,9 @@ Our data passed most checks, but yours might not. Here's what to do for each one
 **One-sample t-test**
 
 - *The variable is numeric:* A yes/no variable needs the one-proportion test (next workflow).
-- *Roughly normal, or a large sample:* Small sample and strongly skewed? Use the Wilcoxon signed-rank test: `wilcox.test(survey$sleep_hrs, mu = 9)` (Chapter 20).
+- *Roughly normal, or a large sample:* Small sample and strongly skewed? Use the Wilcoxon signed-rank test: `wilcox.test(survey$sleep_hrs, mu = 9)` (Chapter 21).
 - *No extreme outliers:* Check for typos first (Chapter 0.4).
-- *Each student counted once (independence):* Clustered data need a multilevel model (Chapter 27).
+- *Each student counted once (independence):* Clustered data need a multilevel model (Chapter 28).
 
 **One-proportion z-test**
 
@@ -905,7 +905,7 @@ Our data passed most checks, but yours might not. Here's what to do for each one
 :::
 
 ::: {.qnext}
-**Next chapter:** Chapter 12 shows how to compare two groups or two time points.
+**Next chapter:** Chapter 13 shows how to compare two groups or two time points.
 
-[Go to Chapter 12 →](12-two-sample.html)
+[Go to Chapter 13 →](12-two-sample.html)
 :::

@@ -6,7 +6,7 @@ The real CRMHL question mixes two kinds of comparison: **between** groups (CRMHL
 :::
 
 ::: {.qprev}
-Chapter 18 measured the same people repeatedly. Chapter 19 adds groups of different people to that design.
+Chapter 19 measured the same people repeatedly. Chapter 20 adds groups of different people to that design.
 :::
 
 ::: {.qkey}
@@ -75,7 +75,7 @@ Each page title says which step it covers, and the pages in brackets above expla
 
 
 ::: {.qstep}
-**Where we're going.** A **mixed design** mixes the two kinds of factor you've met: **between-groups** factors (different people in each group, Chapters 14–17) and **repeated-measures** (within-person) factors (the same people measured several times, Chapter 18).
+**Where we're going.** A **mixed design** mixes the two kinds of factor you've met: **between-groups** factors (different people in each group, Chapters 15–18) and **repeated-measures** (within-person) factors (the same people measured several times, Chapter 19).
 
 Think of it like a weight-loss study: people are split into a diet group and a no-diet group (between), and everyone is weighed every month (within). The question is whether the two groups' weights **change differently** over time.
 
@@ -224,7 +224,7 @@ The key result is the interaction. Next: the same model as a regression, and how
 
 :::: {.qpage}
 ::: {.qstep}
-**Mixed designs as a GLM.** The same analysis is a **multilevel regression** (Chapter 27 covers these fully): each student gets their own starting level (a random intercept), and the factors and interactions are fixed effects.
+**Mixed designs as a GLM.** The same analysis is a **multilevel regression** (Chapter 28 covers these fully): each student gets their own starting level (a random intercept), and the factors and interactions are fixed effects.
 
 
 
@@ -266,7 +266,7 @@ In the code, `condition * fg * time` fits all three factors and their interactio
 :::
 
 ::: {.qstep}
-**Setting contrasts and following up the interaction.** Compare the conditions **at each time** (a simple effects analysis, Chapter 16). `condition | time` means "compare conditions, separately at each time":
+**Setting contrasts and following up the interaction.** Compare the conditions **at each time** (a simple effects analysis, Chapter 17). `condition | time` means "compare conditions, separately at each time":
 
 
 
@@ -333,7 +333,7 @@ Small numbers, because generalized η² counts all sources of spread, including 
 **Robust analysis for mixed designs.** If assumptions are badly broken:
 
 - the **multilevel model** (previous page) already avoids sphericity; add robust standard errors if residual spreads differ;
-- trimmed-mean methods (WRS2's `bwtrim()`; a trimmed mean drops a few of the most extreme scores before averaging) or the **bootstrap** (Chapter 26) avoid normality assumptions.
+- trimmed-mean methods (WRS2's `bwtrim()`; a trimmed mean drops a few of the most extreme scores before averaging) or the **bootstrap** (Chapter 27) avoid normality assumptions.
 
 :::
 ::::
@@ -550,7 +550,7 @@ condition:time 0.6385891 2.680544e-06
 
 
 
-**Result:** Mauchly's test gives p < .001, so sphericity **fails**, just as in Chapter 18. afex applies the Greenhouse–Geisser correction (ε = 0.64) automatically, so we report the corrected results.
+**Result:** Mauchly's test gives p < .001, so sphericity **fails**, just as in Chapter 19. afex applies the Greenhouse–Geisser correction (ε = 0.64) automatically, so we report the corrected results.
 :::
 
 ::: {.qstep}
@@ -645,7 +645,7 @@ Our data passed most checks, but yours might not. Here's what to do for each one
 :::
 
 ::: {.qnext}
-**Next chapter:** Chapter 20 shows how to use tests that rely on ranks when assumptions fail (non-parametric tests).
+**Next chapter:** Chapter 21 shows how to use tests that rely on ranks when assumptions fail (non-parametric tests).
 
-[Go to Chapter 20 →](19-nonparametric.html)
+[Go to Chapter 21 →](19-nonparametric.html)
 :::

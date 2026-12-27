@@ -228,7 +228,7 @@ Her sample mean is lower than 8.2. But samples bounce around. Is 7.90 a differen
 
 > **If H₀ were true** and the population mean really were 8.2, is a sample mean of 7.90, from 100 students, likely to occur through random sampling? If it's a value that could easily happen by chance, we have no reason to reject H₀. If it's a value that would rarely happen if H₀ were true, we conclude H₀ is probably wrong and reject it.
 
-To decide what's "likely," we need the sampling distribution of the mean **if H₀ were true**. The CLT gives it: a normal curve centered on μ = 8.2, with standard error σ/√n. We don't know σ, so for now we use the sample SD as a stand-in (Chapter 11 handles this properly with the t-test):
+To decide what's "likely," we need the sampling distribution of the mean **if H₀ were true**. The CLT gives it: a normal curve centered on μ = 8.2, with standard error σ/√n. We don't know σ, so for now we use the sample SD as a stand-in (Chapter 12 handles this properly with the t-test):
 
 σ~X̄~ = 1.19 ÷ √100 = **0.119** hours
 :::
@@ -412,7 +412,7 @@ Notice that 8.2 is **outside** the 95% interval, which matches our decision to r
 :::
 
 ::: {.qstep}
-**Two points about wording.** First, the population mean is fixed; it's the **interval** that changes from sample to sample. So we say the interval "includes" the population mean, rather than the mean "falling inside" it. Second, "95%" describes the **method**, not one interval. If we drew many samples and built an interval from each, about 95 out of 100 of those intervals would include the true mean. Any one interval either includes it or doesn't. Opinion polls use the same idea to estimate the percentage of voters who hold some view (Chapter 11 shows how).
+**Two points about wording.** First, the population mean is fixed; it's the **interval** that changes from sample to sample. So we say the interval "includes" the population mean, rather than the mean "falling inside" it. Second, "95%" describes the **method**, not one interval. If we drew many samples and built an interval from each, about 95 out of 100 of those intervals would include the true mean. Any one interval either includes it or doesn't. Opinion polls use the same idea to estimate the percentage of voters who hold some view (Chapter 12 shows how).
 
 Because we used all 600 students as our "population," we can check: the real mean sleep of all 600 is 7.91, inside both intervals.
 :::
@@ -624,7 +624,7 @@ Three distributions cover almost every test in this book.
 How they differ:
 
 - **t:** symmetric like the normal curve, but with **fatter tails** when samples are small, because the spread is estimated from the data. With large samples it's almost the normal curve. **Used for:** comparing one or two means, correlations and regression slopes.
-- **χ² (chi-square):** only positive values, skewed right. **Used for:** counts in categories (Chapter 13).
+- **χ² (chi-square):** only positive values, skewed right. **Used for:** counts in categories (Chapter 14).
 - **F:** only positive values, skewed right; it's a ratio of two variances. **Used for:** comparing several means (ANOVA) and comparing models.
 - **Reading the graphs:** the higher a curve at some value, the more often luck alone produces that value. In the top panel, the grey dashed line is the normal curve; the t curves look like it but with more room in the tails.
 - **Degrees of freedom (df)** set each curve's exact shape. They come from the sample size and the number of groups.
@@ -844,7 +844,7 @@ qt(0.975, df = 9)             # for n = 10: much bigger
 
 With 100 students, the t cut-off (1.984) is almost the same as 1.96, so the z-test answer and the t-test answer barely differ (t = −2.50, p = 0.014). With 10 students, the cut-off is 2.26: using 1.96 would give too many false alarms.
 
-**The rule for your own work:** whenever you estimate the SD from your data (which is always), use the t-based tools: `t.test()`, `lm()`, `aov()`. They do this automatically. The rest of the book does exactly that; Chapter 11 explains the t distribution in detail.
+**The rule for your own work:** whenever you estimate the SD from your data (which is always), use the t-based tools: `t.test()`, `lm()`, `aov()`. They do this automatically. The rest of the book does exactly that; Chapter 12 explains the t distribution in detail.
 :::
 
 ::: {.qnote}
@@ -1105,7 +1105,7 @@ Schober, P., Bossers, S. M., & Schwarte, L. A. (2018). Statistical significance 
 - **With real data you only have a sample:** you never know σ, so you estimate it with the sample SD (ŝ, dividing by n − 1) and use the t distribution: `t.test()` for tests and confidence intervals. With large samples, t and z give almost the same answer; with small samples, only t is right.
 
 ::: {.qnext}
-**Next chapter:** Chapter 10 shows how to check the assumptions that every test leans on.
+**Next chapter:** Chapter 11 shows how to check the assumptions that every test leans on.
 
-[Go to Chapter 10 →](10-assumptions.html)
+[Go to Chapter 11 →](10-assumptions.html)
 :::

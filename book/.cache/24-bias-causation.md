@@ -6,7 +6,7 @@ Every tool so far tells you whether two things are **related**. But the question
 :::
 
 ::: {.qprev}
-Chapters 5–23 found relationships. Now the big question: when does a relationship mean one thing causes another?
+Chapters 6–24 found relationships. Now the big question: when does a relationship mean one thing causes another?
 :::
 
 ::: {.qkey}
@@ -87,7 +87,7 @@ When X and Y go together, any of these could be true:
 1. **X causes Y.**
 2. **Y causes X** (reverse causation): struggling students visit the counselor more.
 3. **Something else causes both** (confounding): the big fire.
-4. **Chance**: Chapter 9's tests handle this one.
+4. **Chance**: Chapter 10's tests handle this one.
 5. **How the data were collected** created it (selection bias).
 :::
 
@@ -295,7 +295,7 @@ Adding stigma before: **−0.38** (SE (standard error) 0.049). Comparing student
 :::
 
 ::: {.qnote}
-**Assumptions to check:** the covariate was measured before the program; linear link between covariate and outcome; homogeneity of regression slopes; equal spread of residuals (homoscedasticity); independence; roughly normal residuals. How to check each one, and what to do if one fails: [Chapter 10, Exploring assumptions](10-assumptions.html).
+**Assumptions to check:** the covariate was measured before the program; linear link between covariate and outcome; homogeneity of regression slopes; equal spread of residuals (homoscedasticity); independence; roughly normal residuals. How to check each one, and what to do if one fails: [Chapter 11, Exploring assumptions](10-assumptions.html).
 :::
 
 
@@ -527,7 +527,7 @@ CRMHL   0.393 0.386
 - Watch for **selection, survivorship, non-response, measurement and social-desirability bias**, **data drift**, and **regression to the mean**.
 
 ::: {.qnext}
-**Next chapter:** Chapter 25 shows how to avoid fooling yourself during analysis.
+**Next chapter:** Chapter 26 shows how to avoid fooling yourself during analysis.
 
-[Go to Chapter 25 →](25-honest-analysis.html)
+[Go to Chapter 26 →](25-honest-analysis.html)
 :::

@@ -1,6 +1,6 @@
 
 
-Chapter 12 compared two groups. What if there are **three or more**? The **one-way analysis of variance (ANOVA)**, invented by Sir Ronald Fisher early in the 20th century, tests whether two or more group means differ, all in one test. "One-way" means there's one independent variable (one grouping variable), with any number of **levels** (groups).
+Chapter 13 compared two groups. What if there are **three or more**? The **one-way analysis of variance (ANOVA)**, invented by Sir Ronald Fisher early in the 20th century, tests whether two or more group means differ, all in one test. "One-way" means there's one independent variable (one grouping variable), with any number of **levels** (groups).
 
 ::: {.qnote}
 **The whole chapter in one breath:** ANOVA's test statistic, the **F ratio**, compares two estimates of the population variance. The **within-groups estimate** reflects only random variation inside groups. The **between-groups estimate** comes from how spread out the group means are; it also grows when the population means really differ. If F is much bigger than 1, we reject H₀ that all the population means are equal. Then **post hoc** tests (like **Tukey's HSD**) find which groups differ, and **η²** or **ω²** says how big the effect is.
@@ -840,7 +840,7 @@ Now it's your turn to see the whole thing done for real. Below, we answer one qu
 
 **Our question:** Does willingness to seek help differ across four groups of students: control or CRMHL, each split into continuing- and first-generation students?
 
-**Why one-way ANOVA?** The outcome is a **number**, and we're comparing **more than two separate groups**. Running a t-test for every pair would pile up false alarms (Chapter 9), so one ANOVA tests all four at once. Our hypotheses:
+**Why one-way ANOVA?** The outcome is a **number**, and we're comparing **more than two separate groups**. Running a t-test for every pair would pile up false alarms (Chapter 10), so one ANOVA tests all four at once. Our hypotheses:
 
 - **H₀:** all four groups have the same average willingness in the population.
 - **H₁:** at least one group differs.
@@ -1047,7 +1047,7 @@ CRMHL, first-gen-CRMHL, continuing-gen        0.9052147
 - CRMHL continuing-gen vs control first-gen is close but not significant (0.40, p = .07).
 - Within each condition, first-gen and continuing-gen students don't differ (p = .91 and p = .30).
 
-The pattern is about **condition**, not generation status. Chapter 16 tests that idea directly with a two-way ANOVA.
+The pattern is about **condition**, not generation status. Chapter 17 tests that idea directly with a two-way ANOVA.
 :::
 
 ::: {.qstep}
@@ -1065,11 +1065,11 @@ The pattern is about **condition**, not generation status. Chapter 16 tests that
 
 Our data passed most checks, but yours might not. Here's what to do for each one:
 
-- *The outcome is numeric and the groups are separate students:* The same students in every condition? Use repeated-measures ANOVA (Chapter 18).
-- *Roughly normal within each group, or large groups:* Small groups and strong skew? Use the Kruskal–Wallis test: `kruskal.test(help_intent ~ group, data = survey)` (Chapter 20).
+- *The outcome is numeric and the groups are separate students:* The same students in every condition? Use repeated-measures ANOVA (Chapter 19).
+- *Roughly normal within each group, or large groups:* Small groups and strong skew? Use the Kruskal–Wallis test: `kruskal.test(help_intent ~ group, data = survey)` (Chapter 21).
 - *Similar spread in every group:* Use Welch's ANOVA: `oneway.test(help_intent ~ group, data = survey)`, and the Games–Howell post hoc test.
 - *No extreme outliers:* Check for typos; report with and without them.
-- *Each student counted once (independence):* Clustered in schools: multilevel model (Chapter 27).
+- *Each student counted once (independence):* Clustered in schools: multilevel model (Chapter 28).
 
 :::
 ::::
@@ -1079,7 +1079,7 @@ Our data passed most checks, but yours might not. Here's what to do for each one
 :::
 
 ::: {.qnext}
-**Next chapter:** Chapter 15 shows how to compare groups after accounting for a covariate (ANCOVA).
+**Next chapter:** Chapter 16 shows how to compare groups after accounting for a covariate (ANCOVA).
 
-[Go to Chapter 15 →](14-ancova.html)
+[Go to Chapter 16 →](14-ancova.html)
 :::

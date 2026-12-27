@@ -298,7 +298,7 @@ Luck plus selective publishing distorts results. Last page: incentives, odds and
 :::
 
 ::: {.qstep}
-**Odds** are another way to talk about chance. A bag with 4 red marbles and 1 blue: the **odds** of red are 4 to 1 (red vs not-red); the **probability** is 4 out of 5 = 0.80 (red vs everything). You'll use odds in Chapter 23.
+**Odds** are another way to talk about chance. A bag with 4 red marbles and 1 blue: the **odds** of red are 4 to 1 (red vs not-red); the **probability** is 4 out of 5 = 0.80 (red vs everything). You'll use odds in Chapter 24.
 :::
 
 ::: {.qformula}
@@ -314,7 +314,7 @@ $$P = \frac{\text{odds}}{1 + \text{odds}}$$
 
 **In plain English:** Odds are just "chance it happens" divided by "chance it doesn't." A 75% chance is 0.75 ÷ 0.25 = 3, or "3 to 1."
 
-**Does R calculate this for you?** Not as a single command, but it's one line of arithmetic: `p / (1 - p)`. Logistic regression (Chapter 23) works in odds for you behind the scenes.
+**Does R calculate this for you?** Not as a single command, but it's one line of arithmetic: `p / (1 - p)`. Logistic regression (Chapter 24) works in odds for you behind the scenes.
 :::
 
 ::: {.qstep}
@@ -400,7 +400,7 @@ Here's what each part does:
 
 **3. School averages.** Each of our 20 schools has an average willingness score. The highest school average is 5.48 and the lowest is 4.15; the overall average is 4.76. A newspaper wants to praise the top school and criticize the bottom one. What would you tell them?
 
-<details class="check"><summary>Answer</summary><div>Each school average is based on only about 27 students, so some spread between schools is just chance (the small-schools mystery). Before praising or blaming, check whether the gap is bigger than chance would produce; Chapter 14 (ANOVA) and Chapter 27 (multilevel models) show how.</div></details>
+<details class="check"><summary>Answer</summary><div>Each school average is based on only about 27 students, so some spread between schools is just chance (the small-schools mystery). Before praising or blaming, check whether the gap is bigger than chance would produce; Chapter 15 (ANOVA) and Chapter 28 (multilevel models) show how.</div></details>
 
 **4. In R.** Write one line that gives the average willingness to seek help (`help_intent`) for each condition, ignoring missing values.
 

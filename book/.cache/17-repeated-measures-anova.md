@@ -563,7 +563,7 @@ The groups start out similar. Stigma drops a lot for CRMHL students from start t
 
 Report each F with its corrected df, p and η²~G~, the cell means, and the interaction plot.
 
-More on mixed designs, including other ways to model them, comes in Chapter 19.
+More on mixed designs, including other ways to model them, comes in Chapter 20.
 :::
 ::::
 
@@ -591,7 +591,7 @@ More on mixed designs, including other ways to model them, comes in Chapter 19.
 
 <details class="check"><summary>j. A design with both repeated-measures and random-assignment variables is called a \_\_\_\_\_ design, with both \_\_\_\_\_ and \_\_\_\_\_ components.</summary><div>mixed; within-subjects; between-subjects</div></details>
 
-**2. Knowledge before and after.** For all CRMHL students, compare knowledge (`mhl_pre`, `mhl_post`) with a repeated-measures ANOVA. Compare the F with the paired t-test from Chapter 12. (Hint: with two times, F = t².)
+**2. Knowledge before and after.** For all CRMHL students, compare knowledge (`mhl_pre`, `mhl_post`) with a repeated-measures ANOVA. Compare the F with the paired t-test from Chapter 13. (Hint: with two times, F = t².)
 
 <details class="check"><summary>Answer</summary><div>
 
@@ -847,7 +847,7 @@ P value adjustment: holm method for 3 tests
 Our data passed most checks, but yours might not. Here's what to do for each one:
 
 - *Data in long format, with every student measured at every time:* Students with missing times are dropped; a mixed-effects model (`lmer()`) can keep them.
-- *Roughly normal at each time point, or many students:* Use the Friedman test: `friedman.test()` (Chapter 20).
+- *Roughly normal at each time point, or many students:* Use the Friedman test: `friedman.test()` (Chapter 21).
 - *Sphericity: the differences between every pair of times have similar spread:* Apply the **Greenhouse–Geisser correction** (afex reports it as `GG`), which shrinks the df. It's safest to report it anyway.
 - *No extreme outliers:* Check for typos; report with and without them.
 
@@ -859,7 +859,7 @@ Our data passed most checks, but yours might not. Here's what to do for each one
 :::
 
 ::: {.qnext}
-**Next chapter:** Chapter 19 shows how to mix between-group and repeated-measures factors (mixed designs).
+**Next chapter:** Chapter 20 shows how to mix between-group and repeated-measures factors (mixed designs).
 
-[Go to Chapter 19 →](18-mixed-designs.html)
+[Go to Chapter 20 →](18-mixed-designs.html)
 :::

@@ -6,7 +6,7 @@ Everything so far has been **frequentist**: a p-value describes how surprising t
 :::
 
 ::: {.qprev}
-Chapter 28 finished the frequentist toolkit. The final chapter shows another way: Bayesian statistics.
+Chapter 29 finished the frequentist toolkit. The final chapter shows another way: Bayesian statistics.
 :::
 
 ::: {.qkey}
@@ -229,7 +229,7 @@ Warning: Removed 2 rows containing missing values
 :::
 
 ::: {.qnote}
-**Assumptions to check:** the likelihood fits the data; independence; a sensible prior, checked for sensitivity. How to check each one, and what to do if one fails: [Chapter 10, Exploring assumptions](10-assumptions.html).
+**Assumptions to check:** the likelihood fits the data; independence; a sensible prior, checked for sensitivity. How to check each one, and what to do if one fails: [Chapter 11, Exploring assumptions](10-assumptions.html).
 :::
 
 

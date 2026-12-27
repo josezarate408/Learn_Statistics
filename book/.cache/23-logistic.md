@@ -6,17 +6,17 @@ Some outcomes aren't scores; they're **yes or no**. Did the student go to the co
 :::
 
 ::: {.qprev}
-Chapter 22 combined questionnaire items into measures. Now the outcome is yes or no: did the student seek help?
+Chapter 23 combined questionnaire items into measures. Now the outcome is yes or no: did the student seek help?
 :::
 
 ::: {.qnote}
 **Quick refresher before we start.** This chapter combines three ideas from earlier in the book:
 
-1. **A regression line (Chapter 6).** A line has a starting point (the **intercept**) and a **slope**, the "step size": how much the outcome changes for each one-point step in the predictor.
-2. **Probability (Chapter 8).** A chance runs from 0 (never) to 1 (always), or 0% to 100%.
-3. **Yes/no outcomes (Chapter 13).** There we compared the share of "yes" answers between groups with chi-square. Logistic regression does the same job, but can also use number predictors and hold other things constant.
+1. **A regression line (Chapter 7).** A line has a starting point (the **intercept**) and a **slope**, the "step size": how much the outcome changes for each one-point step in the predictor.
+2. **Probability (Chapter 9).** A chance runs from 0 (never) to 1 (always), or 0% to 100%.
+3. **Yes/no outcomes (Chapter 14).** There we compared the share of "yes" answers between groups with chi-square. Logistic regression does the same job, but can also use number predictors and hold other things constant.
 
-Think of logistic regression as Chapter 6's line, bent so it can predict a chance that always stays between 0% and 100%.
+Think of logistic regression as Chapter 7's line, bent so it can predict a chance that always stays between 0% and 100%.
 :::
 
 ::: {.qkey}
@@ -254,7 +254,7 @@ Think of it like **converting money**: dollars to euros to yen, and back again. 
 **Why does R bother with log odds?** Look at the ranges.
 
 - <span class="k-chance">Chance</span> is stuck between 0% and 100%, and <span class="k-odds">odds</span> can't go below 0.
-- <span class="k-log">Log odds</span> can be **any number**, positive or negative. **Why it helps:** on that scale a **straight line** works, just like ordinary regression (Chapter 6). R fits the straight line there, then bends it back into the S-curve for chances.
+- <span class="k-log">Log odds</span> can be **any number**, positive or negative. **Why it helps:** on that scale a **straight line** works, just like ordinary regression (Chapter 7). R fits the straight line there, then bends it back into the S-curve for chances.
 
 :::
 
@@ -743,7 +743,7 @@ In the output, `Estimate` is each coefficient (on the log-odds scale), `Std. Err
 :::
 
 ::: {.qstep}
-**Methods of logistic regression.** As in linear regression (Chapter 6):
+**Methods of logistic regression.** As in linear regression (Chapter 7):
 
 - **Forced entry:** all predictors at once, chosen by theory. A good default.
 - **Hierarchical:** add predictors in blocks by theory (condition first, then stigma and family support), comparing models with likelihood-ratio tests.
@@ -767,7 +767,7 @@ Next: a worked example that builds the model in two steps, condition first and t
 ::: {.qstep}
 **Preparing the data:** the outcome must be coded 0/1 (or a factor whose **second** level is "yes"); predictors can be numbers or factors. Our outcome: `sought_help` (1 = yes).
 
-**Model 1: intervention only.** `summary(m1)$coefficients` shows the coefficients on the log-odds scale; `exp(coef(m1))` converts them to **odds ratios** (`exp()` undoes the log, Chapter 23 Page 3):
+**Model 1: intervention only.** `summary(m1)$coefficients` shows the coefficients on the log-odds scale; `exp(coef(m1))` converts them to **odds ratios** (`exp()` undoes the log, Chapter 24 Page 3):
 
 
 
@@ -847,7 +847,7 @@ Next: the assumptions and pitfalls of logistic regression.
 **Assumptions** of logistic regression:
 
 - **Linearity of the logit:** each number predictor relates to the **log odds** in a straight line. (The **logit** is another name for the log odds; Page 3 explains it. The model draws a straight line on that scale, so the predictor's effect must be steady there.)
-- **Independence of errors:** each case is independent (students in schools bend this; Chapter 27).
+- **Independence of errors:** each case is independent (students in schools bend this; Chapter 28).
 - **No multicollinearity:** predictors aren't near-copies.
 - **Not needed:** normal residuals or equal spread.
 
@@ -936,7 +936,7 @@ Next: checking individual students who don't fit, and the effect size.
 
 :::: {.qpage}
 ::: {.qstep}
-**Casewise diagnostics**, as in linear regression (Chapter 6): checks on individual students ("cases") who are badly predicted or who pull the model around. The code computes each measure for every student and summarizes it:
+**Casewise diagnostics**, as in linear regression (Chapter 7): checks on individual students ("cases") who are badly predicted or who pull the model around. The code computes each measure for every student and summarizes it:
 
 
 
@@ -1292,7 +1292,7 @@ table(d23$sought_help)
 
 *Check: enough events?* The rarer outcome (179 yeses) divided by 3 predictors is about 60 per predictor, far above the rule of thumb of 10. **Passes.**
 
-*Check: independent students?* One row per student; schools are a known clustering (Chapter 27 shows the fix). We continue.
+*Check: independent students?* One row per student; schools are a known clustering (Chapter 28 shows the fix). We continue.
 :::
 
 ::: {.qstep}
@@ -1708,7 +1708,7 @@ Sperandei, S. (2014). Understanding logistic regression analysis. *Biochemia Med
 - To make decisions, pick a **threshold**; weigh **recall** against **precision**; the **AUC** summarizes all thresholds.
 
 ::: {.qnext}
-**Next chapter:** Chapter 24 shows how to ask when a relationship really means cause and effect.
+**Next chapter:** Chapter 25 shows how to ask when a relationship really means cause and effect.
 
-[Go to Chapter 24 →](24-bias-causation.html)
+[Go to Chapter 25 →](24-bias-causation.html)
 :::

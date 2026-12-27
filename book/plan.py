@@ -7,6 +7,7 @@ PLAN = {
  '01': [('pre', '02')] + [('new', f'c1-0{i}') for i in range(1, 10)] + S('02', 'Do it in R', 'Summary'),
  '02': [('pre', '05')] + P('05', 1, 2, 3, 4, 5, 6) + S('05', 'Do it in R', 'Reading the output', 'Summary'),
  '03': [('new', '03-intro')] + [('new', f'c3-{i:02d}') for i in range(1, 11)] + [('new', '03-summary')],
+ '04b': [('new', 'eda-intro')] + [('new', f'eda-{i:02d}') for i in range(1, 9)] + [('new', 'eda-pr'), ('new', 'eda-summary')],
  '04': [('new', '04-intro'), ('new', 'g-anatomy'), ('new', 'g-geoms'), ('new', 'g-function'),
         ('new', 'g-scatter'), ('new', 'g-overplot'), ('new', 'g-hist'), ('page', '06', 3, 'Boxplots (box-whisker diagrams)'), ('new', 'g-density'), ('new', 'g-means'),
         ('page', '06', 4, 'Bar charts for counting categories'), ('new', 'g-themes'), ('new', 'g-save'), ('page', '06', 7)] + S('06', 'Do it in R', 'Summary'),

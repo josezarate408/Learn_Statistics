@@ -303,7 +303,7 @@ The cloud of dots slopes downhill from left to right: students with more stigma 
 :::
 
 ::: {.qstep}
-A line through the middle of the cloud makes the trend easier to see. `geom_smooth()` draws one, and `method = "lm"` asks for a **straight** best-fit line ("lm" stands for "linear model," and Chapter 6 explains how the line is chosen):
+A line through the middle of the cloud makes the trend easier to see. `geom_smooth()` draws one, and `method = "lm"` asks for a **straight** best-fit line ("lm" stands for "linear model," and Chapter 7 explains how the line is chosen):
 
 
 
@@ -572,7 +572,7 @@ We've seen each group's whole spread. Next: graphs of group **means**, with erro
 
 :::: {.qpage}
 ::: {.qstep}
-Often you want to show just the **average** of each group. A bar chart does that, with one bar per group, as tall as the group's mean. On top of each bar sits an **error bar**, which shows the group's 95% confidence interval (Chapter 9): the range of believable values for the true mean. Think of a weather forecast that says "around 70°F, give or take 3." The bar is the best guess; the error bar is the "give or take."
+Often you want to show just the **average** of each group. A bar chart does that, with one bar per group, as tall as the group's mean. On top of each bar sits an **error bar**, which shows the group's 95% confidence interval (Chapter 10): the range of believable values for the true mean. Think of a weather forecast that says "around 70°F, give or take 3." The bar is the best guess; the error bar is the "give or take."
 
 
 
@@ -622,7 +622,7 @@ ggplot(long, aes(x = time, y = stigma, colour = condition, group = condition)) +
 
 
 
-CRMHL students' stigma dropped after the program and stayed lower, while control students barely moved. Lines that aren't parallel, like these, tell you the groups changed differently, an idea we'll test properly in Chapter 18. (Most of the code reshapes the data into **long format**, with one row per student per time point, which is what ggplot needs for a line graph.)
+CRMHL students' stigma dropped after the program and stayed lower, while control students barely moved. Lines that aren't parallel, like these, tell you the groups changed differently, an idea we'll test properly in Chapter 19. (Most of the code reshapes the data into **long format**, with one row per student per time point, which is what ggplot needs for a line graph.)
 :::
 ::: {.qnext}
 Bars and lines show means. Next: bars for a different job, counting how many people fall in each category.
@@ -843,7 +843,7 @@ Last page. Next: putting it all together.
 - Save with `ggsave()` at 300 dpi or as PDF/SVG.
 
 ::: {.qnext}
-**Next chapter:** Chapter 5 shows how to measure how two variables move together with Pearson's correlation.
+**Next chapter:** Chapter 5 shows how to explore a new data set before testing anything: exploratory data analysis.
 
-[Go to Chapter 5 →](05-pearson-correlation.html)
+[Go to Chapter 5 →](04b-eda.html)
 :::

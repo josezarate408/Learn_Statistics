@@ -1,6 +1,6 @@
 
 
-Every test since Chapter 9 has been about **numerical** variables: means, correlations, variances. But many variables are **categorical**: home language, whether a student sought help, a willingness rating grouped into bands. For these, the data are **frequencies**: how many cases fall into each category. The **chi-square (χ²) statistic** tests hypotheses about frequencies.
+Every test since Chapter 10 has been about **numerical** variables: means, correlations, variances. But many variables are **categorical**: home language, whether a student sought help, a willingness rating grouped into bands. For these, the data are **frequencies**: how many cases fall into each category. The **chi-square (χ²) statistic** tests hypotheses about frequencies.
 
 ::: {.qnote}
 **The whole chapter in one breath:** χ² compares the frequencies you **observed** (f~O~) with the frequencies you'd **expect** (f~E~) if H₀ were true: χ² = Σ(f~O~ − f~E~)² ÷ f~E~. The **goodness-of-fit** test asks whether one variable's frequencies match a stated pattern; the **contingency table** test asks whether two categorical variables are related. **Cramér's V** measures the strength of a relationship.
@@ -58,7 +58,7 @@ Each page title says which step it covers, and the pages in brackets above expla
 
 :::: {.qpage}
 ::: {.qstep}
-Most tests in this book are **parametric**: they test hypotheses about population **parameters** (like μ or p), and they assume things about the populations, like normality and equal variances. **Non-parametric** tests test hypotheses about the **shapes** of distributions, or make fewer assumptions. You met one already: the Wilcoxon signed-rank test (Chapter 12). Chi-square is another.
+Most tests in this book are **parametric**: they test hypotheses about population **parameters** (like μ or p), and they assume things about the populations, like normality and equal variances. **Non-parametric** tests test hypotheses about the **shapes** of distributions, or make fewer assumptions. You met one already: the Wilcoxon signed-rank test (Chapter 13). Chi-square is another.
 
 The data for χ² are **counts in categories**. Its two main uses:
 
@@ -132,7 +132,7 @@ sum(h16 != "English")                       # how many speak another language at
 :::
 
 ::: {.qstep}
-**The z² way.** If H₀ is true, the number of "other language" students in samples of 16 has (from the binomial distribution, Chapter 8) mean np = 16 × .50 = 8 and variance npq = 16 × .50 × .50 = 4. So
+**The z² way.** If H₀ is true, the number of "other language" students in samples of 16 has (from the binomial distribution, Chapter 9) mean np = 16 × .50 = 8 and variance npq = 16 × .50 × .50 = 4. So
 
 $$\chi^2 = z^2 = \frac{(12 - 8)^2}{4} = 4.00$$
 
@@ -570,7 +570,7 @@ Now it's your turn to see the whole thing done for real. Below, we answer one qu
 
 **Our question:** Is a student's home language related to whether they sought help?
 
-**Why chi-square?** Both variables are **categories** (five languages; yes or no), and we have **counts**. A two-group comparison of percentages (Chapter 12) can't handle five groups, but the chi-square test of independence can. Our hypotheses:
+**Why chi-square?** Both variables are **categories** (five languages; yes or no), and we have **counts**. A two-group comparison of percentages (Chapter 13) can't handle five groups, but the chi-square test of independence can. Our hypotheses:
 
 - **H₀:** home language and help-seeking are unrelated in the population.
 - **H₁:** they're related.
@@ -758,7 +758,7 @@ Our data passed most checks, but yours might not. Here's what to do for each one
 :::
 
 ::: {.qnext}
-**Next chapter:** Chapter 14 shows how to go back to averages and compare three or more groups at once with one-way ANOVA.
+**Next chapter:** Chapter 15 shows how to go back to averages and compare three or more groups at once with one-way ANOVA.
 
-[Go to Chapter 14 →](13-one-way-anova.html)
+[Go to Chapter 15 →](13-one-way-anova.html)
 :::

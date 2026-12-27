@@ -151,7 +151,7 @@ The t-test value is 7.26 with 532 degrees of freedom, and the p-value is far bel
 
 :::: {.qpage}
 ::: {.qstep}
-How does R "remove" a variable? With the regression residuals from Chapter 6. Six steps:
+How does R "remove" a variable? With the regression residuals from Chapter 7. Six steps:
 
 1. Fit a regression predicting **end-of-year knowledge** from start-of-year knowledge: `lm(mhl_post ~ mhl_pre)`.
 2. Use it to get each student's **predicted** end-of-year knowledge (Y′).
@@ -393,7 +393,7 @@ mhl_pre           -0.01    1.00
 
 
 
-Both are essentially **zero** (−0.01 and −0.01). Start-of-year knowledge has no unique link with willingness. That matches Chapter 6, where it wasn't significant once end-of-year knowledge was in the regression.
+Both are essentially **zero** (−0.01 and −0.01). Start-of-year knowledge has no unique link with willingness. That matches Chapter 7, where it wasn't significant once end-of-year knowledge was in the regression.
 :::
 
 ::: {.qstep}
@@ -416,7 +416,7 @@ Both are essentially **zero** (−0.01 and −0.01). Start-of-year knowledge has
 
 :::: {.qpage}
 ::: {.qstep}
-**Partial correlation is more limited than multiple regression.** It works best when you care about **one** predictor and the outcome, and the variables you remove are just getting in the way. But what if the removed variables might **also** matter for the outcome? Partialling them out throws away what they could tell you. Then it's better to run a multiple regression (Chapter 6), which shows how much each variable matters.
+**Partial correlation is more limited than multiple regression.** It works best when you care about **one** predictor and the outcome, and the variables you remove are just getting in the way. But what if the removed variables might **also** matter for the outcome? Partialling them out throws away what they could tell you. Then it's better to run a multiple regression (Chapter 7), which shows how much each variable matters.
 
 For our question, a regression with all three variables tells the fuller story:
 
@@ -582,7 +582,7 @@ pairs(pd7)
 
 
 
-**Result:** no curves and no points far from the rest. **Passes.** Each student is one row, so independence **passes** too (schools: see Chapter 27).
+**Result:** no curves and no points far from the rest. **Passes.** Each student is one row, so independence **passes** too (schools: see Chapter 28).
 :::
 
 ::: {.qstep}
@@ -644,7 +644,7 @@ sample estimates:
 ::: {.qstep}
 ### Step 4 · What next?
 
-The link roughly halved and lost significance, so much of family support's connection with willingness seems to run **through** lower stigma. To see how much of willingness family support explains *on its own*, use a semi-partial correlation (Page 4). To control for several variables at once, or for a category, use multiple regression (Chapter 6).
+The link roughly halved and lost significance, so much of family support's connection with willingness seems to run **through** lower stigma. To see how much of willingness family support explains *on its own*, use a semi-partial correlation (Page 4). To control for several variables at once, or for a category, use multiple regression (Chapter 7).
 :::
 
 ::: {.qstep}
@@ -662,10 +662,10 @@ The link roughly halved and lost significance, so much of family support's conne
 
 Our data passed most checks, but yours might not. Here's what to do for each one:
 
-- *All three variables are numeric:* A category as the control variable? Use regression with it as a predictor (Chapter 6).
+- *All three variables are numeric:* A category as the control variable? Use regression with it as a predictor (Chapter 7).
 - *Each pair has a straight-line relationship:* A curve breaks the method; describe it or transform the variable.
 - *No extreme outliers:* Check for typos; report results with and without the outlier.
-- *Same students for all three:* A big drop in students is worth reporting (Chapter 28 covers missing data).
+- *Same students for all three:* A big drop in students is worth reporting (Chapter 29 covers missing data).
 
 :::
 ::::
@@ -675,7 +675,7 @@ Our data passed most checks, but yours might not. Here's what to do for each one
 :::
 
 ::: {.qnext}
-**Next chapter:** Chapter 8 shows how to learn the language of chance: probability.
+**Next chapter:** Chapter 9 shows how to learn the language of chance: probability.
 
-[Go to Chapter 8 →](08-probability.html)
+[Go to Chapter 9 →](08-probability.html)
 :::

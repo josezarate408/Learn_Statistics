@@ -6,7 +6,7 @@ A p-value only means something if the analysis was decided **before** looking at
 :::
 
 ::: {.qprev}
-Chapter 24 covered bias in the data. Now the bias in us, the analysts, and how to stay honest.
+Chapter 25 covered bias in the data. Now the bias in us, the analysts, and how to stay honest.
 :::
 
 ::: {.qkey}
@@ -121,7 +121,7 @@ An experiment: give every student a **random** "group" by coin flip, so groups t
 :::
 
 ::: {.qstep}
-The fix: **adjust** for the number of tests with `p.adjust()` (Holm or BH, Chapter 9). After adjusting, the smallest p-value here is 0.75: nothing survives.
+The fix: **adjust** for the number of tests with `p.adjust()` (Holm or BH, Chapter 10). After adjusting, the smallest p-value here is 0.75: nothing survives.
 :::
 
 
@@ -452,7 +452,7 @@ Any "significant" result here is a false alarm, by design. Report how many tests
 - **Statistical significance ≠ practical importance.** Write results with direction, size, uncertainty and test.
 
 ::: {.qnext}
-**Next chapter:** Chapter 26 shows how to replace formulas with computer power (resampling).
+**Next chapter:** Chapter 27 shows how to replace formulas with computer power (resampling).
 
-[Go to Chapter 26 →](26-resampling.html)
+[Go to Chapter 27 →](26-resampling.html)
 :::

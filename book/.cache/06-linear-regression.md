@@ -1,6 +1,6 @@
 
 
-In Chapter 5, stigma and willingness to seek help were correlated (r = −0.44). A school counselor wants to go one step further. **For a new student, can we predict how willing they'll be to seek help, using things we can measure?** If so, the school could reach out early to students who might otherwise struggle in silence.
+In Chapter 6, stigma and willingness to seek help were correlated (r = −0.44). A school counselor wants to go one step further. **For a new student, can we predict how willing they'll be to seek help, using things we can measure?** If so, the school could reach out early to students who might otherwise struggle in silence.
 
 That's what **linear regression** does. It finds the straight-line equation that best predicts one variable (the **criterion**, Y) from one or more others (the **predictors**, X). With one predictor it's **bivariate** (simple) regression; with two or more it's **multiple** regression. Everything here is done in R with our survey.
 
@@ -9,7 +9,7 @@ That's what **linear regression** does. It finds the straight-line equation that
 :::
 
 ::: {.qtip}
-**Remember:** You'll meet **p-values** in this chapter, before we've properly explained them. For now, read a p-value as *how easily luck alone could produce a result like this*. Small (below .05) means luck is a poor explanation. Chapter 9 shows exactly where the number comes from.
+**Remember:** You'll meet **p-values** in this chapter, before we've properly explained them. For now, read a p-value as *how easily luck alone could produce a result like this*. Small (below .05) means luck is a poor explanation. Chapter 10 shows exactly where the number comes from.
 :::
 
 ::: {.qstudy}
@@ -177,7 +177,7 @@ So the equation is **Y′ = 6.86 − 0.79(stigma)**. Reading it:
 
 Y′ = 6.86 − 0.79 × 4.0 = 6.86 − 3.17 = **3.69**
 
-That's below the scale's middle (4 on a 1–7 scale), so the counselor might check in with her. But stigma alone predicts only about 19% of the differences in willingness (r² from Chapter 5), so Maya could easily end up well above or below 3.69.
+That's below the scale's middle (4 on a 1–7 scale), so the counselor might check in with her. But stigma alone predicts only about 19% of the differences in willingness (r² from Chapter 6), so Maya could easily end up well above or below 3.69.
 
 In R: `predict(g1, data.frame(stigma_post = 4))`.
 :::
@@ -197,7 +197,7 @@ In R: `predict(g1, data.frame(stigma_post = 4))`.
 
 :::: {.qpage}
 ::: {.qstep}
-In Chapter 5, mental health **knowledge** also correlated with willingness (r = 0.43), and it barely correlated with stigma (r = −0.08). So each should add something of its own. Using both, the students now form a three-dimensional cloud, and the best-fitting shape is a **plane** (Figure 6.4).
+In Chapter 6, mental health **knowledge** also correlated with willingness (r = 0.43), and it barely correlated with stigma (r = −0.08). So each should add something of its own. Using both, the students now form a three-dimensional cloud, and the best-fitting shape is a **plane** (Figure 6.4).
 
 
 
@@ -270,7 +270,6 @@ Her prediction barely moves: **4.48**. Why? Start-of-year knowledge and end-of-y
 ::: {.qwords}
 **New words on this page**
 
-- **Standard error (SE):** How much an estimate would wobble from sample to sample: its typical error.
 - **Influential case:** One person whose data pull the model's results noticeably; Cook's distance measures how much.
 - **Package:** An add-on toolkit for R, installed once with install.packages() and loaded each session with library().
 :::
@@ -372,7 +371,6 @@ One predictor works. Real outcomes have many causes, so next we add more predict
 **New words on this page**
 
 - **Standardized coefficient (β):** A slope in standard-deviation units, so predictors with different units can be compared.
-- **β (beta):** Means two different things. In regression: a standardized coefficient (a slope in SD units). In hypothesis testing: the chance of a Type II error (missing a real effect).
 :::
 
 :::: {.qpage}
@@ -577,14 +575,13 @@ The B values for stigma and knowledge are almost the same as in the four-predict
 ::: {.qwords}
 **New words on this page**
 
-- **F:** The number ANOVA produces: spread between groups ÷ spread within groups. Near 1 = no difference.
 - **Adjusted R²:** R² with a penalty for each extra predictor: an estimate of how much the model would explain in the population.
 - **Standard error of estimate:** How far off a regression's predictions typically are, in the outcome's units.
 :::
 
 :::: {.qpage}
 ::: {.qstep}
-**Is the equation as a whole better than nothing?** The **F-test** asks whether the predictors together predict the criterion. It's an ANOVA table (Chapter 14 explains it fully):
+**Is the equation as a whole better than nothing?** The **F-test** asks whether the predictors together predict the criterion. It's an ANOVA table (Chapter 15 explains it fully):
 
 
 
@@ -706,7 +703,7 @@ Either way, the range runs from about 2.7 to 6.2 on a 1–7 scale: nearly half t
 
 :::: {.qpage}
 ::: {.qstep}
-Chapter 5 called r² "the share of Y that X predicts." Regression shows exactly what that means. Take 5 students' stigma (X) and willingness (Y), and fit a line to just them:
+Chapter 6 called r² "the share of Y that X predicts." Regression shows exactly what that means. Take 5 students' stigma (X) and willingness (Y), and fit a line to just them:
 
 
 
@@ -743,7 +740,7 @@ And r² is simply the predicted share:
 
 $$r^2 = \frac{s^2_{Y'}}{s^2_Y} = \frac{\text{predicted variance}}{\text{total variance}} = \frac{1.31}{2.56} = 0.51$$
 
-That's the hard way; the easy way is to square r: −0.71² = 0.51. Splitting variance into parts like this is the key idea behind the t-tests and ANOVAs in Chapters 12–19.
+That's the hard way; the easy way is to square r: −0.71² = 0.51. Splitting variance into parts like this is the key idea behind the t-tests and ANOVAs in Chapters 13–20.
 :::
 
 ::: {.qnote}
@@ -988,7 +985,7 @@ No single student is pulling the line. Next: checking the assumptions that the p
 ::: {.qstep}
 **When do these checks happen?** In your own analysis: right after you fit the model and **before** you read `summary()` (Step 4 in the box at the start of this chapter). We cover them here, after the results pages, only because you now know what residuals and slopes are.
 
-**Why check assumptions?** The p-values and confidence intervals from a regression are only trustworthy if certain conditions hold. Think of them as the safety checks before a flight: the plane might fly fine without them, but you want to know. (Chapter 10 covers assumptions in depth; here we check them for this model.)
+**Why check assumptions?** The p-values and confidence intervals from a regression are only trustworthy if certain conditions hold. Think of them as the safety checks before a flight: the plane might fly fine without them, but you want to know. (Chapter 11 covers assumptions in depth; here we check them for this model.)
 
 **Independence of errors: the Durbin–Watson test.** The "errors" are the residuals (each student's miss). Are neighbouring residuals related (as when data are collected in order)?
 
@@ -1008,7 +1005,7 @@ car::durbinWatsonTest(fit2)
 
 
 
-Here's how to read it: the statistic runs from 0 to 4; **2** means no correlation, and values below 1 or above 3 are a concern. Ours is 1.94. Be careful, though: it only checks order effects. Students clustered in schools still break independence (Chapter 27).
+Here's how to read it: the statistic runs from 0 to 4; **2** means no correlation, and values below 1 or above 3 are a concern. Ours is 1.94. Be careful, though: it only checks order effects. Students clustered in schools still break independence (Chapter 28).
 
 :::
 
@@ -1054,12 +1051,12 @@ par(mfrow = c(2, 2), mar = c(4, 4, 2.5, 1)); plot(fit2, id.n = 0); par(mfrow = c
 - **Scale-Location:** a flat line = equal spread.
 - **Residuals vs Leverage:** points beyond the dashed Cook's distance lines are influential.
 
-All four look healthy. (Chapter 10 explains each assumption in depth.)
+All four look healthy. (Chapter 11 explains each assumption in depth.)
 
 :::
 
 ::: {.qstep}
-**What if I violate an assumption? Robust regression: bootstrapping.** Resample the students thousands of times, refit the model each time, and take the middle 95% of each slope (Chapter 26):
+**What if I violate an assumption? Robust regression: bootstrapping.** Resample the students thousands of times, refit the model each time, and take the middle 95% of each slope (Chapter 27):
 
 
 
@@ -1110,7 +1107,7 @@ A model always fits its **own** data better than it fits new data, because it pa
 **Cross-validation** checks this honestly.
 
 - **Adjusted R²** estimates how much would be explained in the **population** (0.202 here vs R² = 0.206).
-- **Data splitting / k-fold cross-validation** (k is the number of pieces, often 5 or 10): fit the model on part of the data and test it on the rest, rotating (Chapter 26 shows 5-fold cross-validation for this very model).
+- **Data splitting / k-fold cross-validation** (k is the number of pieces, often 5 or 10): fit the model on part of the data and test it on the rest, rotating (Chapter 27 shows 5-fold cross-validation for this very model).
 
 The small gap here says the model isn't overfitted.
 
@@ -1294,7 +1291,7 @@ par(mfrow = c(1, 1))
 
 **Result:** stigma shows a clear downhill straight line. Family support shows only a weak, flat pattern. Neither shows a curve or wild points. **Passes.**
 
-*Check: is each student independent?* Each student is one row, but students are grouped in 20 schools. We note this and carry on; Chapter 27 checks it properly (and the program effect holds up there).
+*Check: is each student independent?* Each student is one row, but students are grouped in 20 schools. We note this and carry on; Chapter 28 checks it properly (and the program effect holds up there).
 :::
 
 ::: {.qstep}
@@ -1440,7 +1437,7 @@ conditionCRMHL  0.08926066  0.4991581
 ::: {.qstep}
 ### Step 6 · What next?
 
-The model explains a fair share (21%), and stigma is the strongest predictor. Family support adds nothing once stigma is known, so you could compare a model without it (Page 11). Because students are clustered in schools, the next careful step would be a multilevel model (Chapter 27). And if the outcome were yes/no, such as *actually* seeking help, you'd switch to logistic regression (Chapter 23).
+The model explains a fair share (21%), and stigma is the strongest predictor. Family support adds nothing once stigma is known, so you could compare a model without it (Page 11). Because students are clustered in schools, the next careful step would be a multilevel model (Chapter 28). And if the outcome were yes/no, such as *actually* seeking help, you'd switch to logistic regression (Chapter 24).
 :::
 
 ::: {.qstep}
@@ -1461,10 +1458,10 @@ Our data passed most checks, but yours might not. Here's what to do for each one
 - *Look at each variable (type, missing values, scatterplots):* Fix typos and coding first (Chapter 0.4). A clear curve means you'll need a curve term in the model.
 - *Linearity: each numeric predictor relates to the outcome in a straight line:* Add a curve term (for example `I(stigma_post^2)`) or transform the predictor.
 - *Equal spread of the residuals:* Use robust standard errors: `lmtest::coeftest(fit, vcov = sandwich::vcovHC(fit, type = "HC3"))`.
-- *Residuals roughly normal:* With a small sample and a strong bend, use bootstrapped confidence intervals (Chapter 26).
+- *Residuals roughly normal:* With a small sample and a strong bend, use bootstrapped confidence intervals (Chapter 27).
 - *No single student steering the line:* Check for typos, then report the model with and without that student.
 - *Predictors not too similar to each other:* Drop or combine predictors that measure nearly the same thing.
-- *Each student counted once (independence):* Students in 20 schools are clustered, so check with a multilevel model (Chapter 27).
+- *Each student counted once (independence):* Students in 20 schools are clustered, so check with a multilevel model (Chapter 28).
 
 :::
 ::::
@@ -1551,7 +1548,7 @@ Here's what each part does:
 - **Generalizing:** cross-validate, and have enough students (about 50 + 8k for the whole model, 104 + k for each predictor, where k is the number of predictors).
 
 ::: {.qnext}
-**Next chapter:** Chapter 7 shows how to find the link between two variables while holding a third steady (partial correlation).
+**Next chapter:** Chapter 8 shows how to find the link between two variables while holding a third steady (partial correlation).
 
-[Go to Chapter 7 →](07-partial-correlation.html)
+[Go to Chapter 8 →](07-partial-correlation.html)
 :::

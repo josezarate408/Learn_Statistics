@@ -591,7 +591,7 @@ Next: screen the clean data for outliers and missing values.
 :::
 
 ::: {.qstep}
-**Missing data:** count it per variable, and check **who** is missing. If students who skipped the post-test had higher stigma before, dropping them biases the results. Dropping incomplete rows adds up fast: 95% complete on each of 6 variables leaves only 74% complete on all six. Chapter 28 shows better options.
+**Missing data:** count it per variable, and check **who** is missing. If students who skipped the post-test had higher stigma before, dropping them biases the results. Dropping incomplete rows adds up fast: 95% complete on each of 6 variables leaves only 74% complete on all six. Chapter 29 shows better options.
 :::
 
 

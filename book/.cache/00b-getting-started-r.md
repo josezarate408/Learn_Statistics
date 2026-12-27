@@ -541,7 +541,7 @@ mean(hours, na.rm = TRUE)
 :::
 
 ::: {.qnote}
-**Always count your NAs** before analyzing. Quietly dropping them can change who's in your data (Chapter 28).
+**Always count your NAs** before analyzing. Quietly dropping them can change who's in your data (Chapter 29).
 :::
 
 

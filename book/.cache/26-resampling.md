@@ -6,7 +6,7 @@ Most tests in this book rely on formulas that assume things about the data. **Re
 :::
 
 ::: {.qprev}
-Chapter 25 warned about flexible analyses. Now a sturdy, assumption-light toolkit: resampling.
+Chapter 26 warned about flexible analyses. Now a sturdy, assumption-light toolkit: resampling.
 :::
 
 ::: {.qkey}
@@ -85,7 +85,7 @@ You can't repeat your study, so **pretend your sample is the population** and dr
 :::
 
 ::: {.qnote}
-**Assumptions to check:** independence (still needed!); the sample represents the population; exchangeability (permutation tests). How to check each one, and what to do if one fails: [Chapter 10, Exploring assumptions](10-assumptions.html).
+**Assumptions to check:** independence (still needed!); the sample represents the population; exchangeability (permutation tests). How to check each one, and what to do if one fails: [Chapter 11, Exploring assumptions](10-assumptions.html).
 :::
 
 
@@ -226,7 +226,7 @@ The bootstrap shows uncertainty. Next: shuffling labels tests 'no effect.'
 
 :::: {.qpage}
 ::: {.qstep}
-If the program did nothing, the condition labels would be meaningless. So **shuffle them**, recompute the difference, and repeat 5,000 times. The shuffled differences show what "no effect" looks like. (You saw this in Chapter 9.)
+If the program did nothing, the condition labels would be meaningless. So **shuffle them**, recompute the difference, and repeat 5,000 times. The shuffled differences show what "no effect" looks like. (You saw this in Chapter 10.)
 
 :::
 
@@ -279,7 +279,7 @@ $$\small p = \frac{\#\{\,|\text{shuffled difference}| \ge |\text{observed differ
 :::
 
 ::: {.qnote}
-**Shuffle at the level of the design.** Schools were randomized, so the fully honest test shuffles labels **across schools**. With only 20 schools, that test is even less certain (Chapter 27 explains why).
+**Shuffle at the level of the design.** Schools were randomized, so the fully honest test shuffles labels **across schools**. With only 20 schools, that test is even less certain (Chapter 28 explains why).
 :::
 
 
@@ -576,7 +576,7 @@ Observed difference (CRMHL − control) = 0.59. In 5,000 shuffles, the largest d
 - **Cross-validation** estimates how well a model predicts new data and exposes overfitting.
 
 ::: {.qnext}
-**Next chapter:** Chapter 27 shows how to handle students grouped in schools (multilevel models).
+**Next chapter:** Chapter 28 shows how to handle students grouped in schools (multilevel models).
 
-[Go to Chapter 27 →](27-multilevel.html)
+[Go to Chapter 28 →](27-multilevel.html)
 :::

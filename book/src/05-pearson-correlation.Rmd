@@ -23,7 +23,7 @@ Two numbers measured on the same students, and a question about whether they mov
 :::
 
 ::: {.qtip}
-**Remember:** You'll meet **p-values** in this chapter and the next, before we've properly explained them. For now, read a p-value as *how easily luck alone could produce a result like this*. Small (below .05) means luck is a poor explanation. Chapter 9 shows exactly where the number comes from.
+**Remember:** You'll meet **p-values** in this chapter and the next, before we've properly explained them. For now, read a p-value as *how easily luck alone could produce a result like this*. Small (below .05) means luck is a poor explanation. Chapter 10 shows exactly where the number comes from.
 :::
 
 ::: {.qstudy}
@@ -117,7 +117,7 @@ ggplot(pl, aes(x, y)) + geom_jitter(width = 0.05, height = 0.25, colour = blue, 
   labs(x = "Predictor (in z-scores)", y = "Willingness") + theme(strip.text = element_text(family = "Comic Relief", size = 12))
 ```
 
-The tighter the dots hug the line, the **stronger** the relationship. The line itself is the "best-fitting straight line," or **regression line**, which Chapter 6 builds.
+The tighter the dots hug the line, the **stronger** the relationship. The line itself is the "best-fitting straight line," or **regression line**, which Chapter 7 builds.
 :::
 
 ::: {.qnote}
@@ -260,7 +260,6 @@ Next: running the correlation in R, with its p-value and confidence interval.
 
 - **Assumption:** A condition a test needs to be true (like roughly normal data) for its p-value to be trustworthy.
 - **Independence:** Each person's score is not influenced by anyone else's in the data.
-- **t-test:** A test that compares two means (or one mean with a fixed number).
 :::
 
 :::: {.qpage}
@@ -291,7 +290,7 @@ Think of it like a dance-partner score: are two people moving in step? *r* (the 
 :::
 
 ::: {.qnote}
-**Assumptions to check:** linear; no extreme outliers; independence; roughly normal, only for the p-value. How to check each one, and what to do if one fails: [Chapter 10, Exploring assumptions](10-assumptions.html).
+**Assumptions to check:** linear; no extreme outliers; independence; roughly normal, only for the p-value. How to check each one, and what to do if one fails: [Chapter 11, Exploring assumptions](10-assumptions.html).
 :::
 
 
@@ -349,7 +348,7 @@ R says *r* = `r f(ct5$estimate)`. As stigma goes up, willingness tends to go **d
 
 Square it: `r f(ct5$estimate)` × `r f(ct5$estimate)` = `r f(ct5$estimate^2)`. About `r round(100 * ct5$estimate^2)`% of the differences in willingness go along with differences in stigma. This helps because a percentage is easier to picture: a real link, but most of what makes students willing lies elsewhere.
 
-[Step 3 · Translate to plain words]{.qthree-s} Students who hold more stigma tend to be less willing to seek help, and the p-value (`r pv(ct5$p.value)`) says the link is too strong to be luck. This is the sentence you'd tell a teacher. Be careful, though: a correlation doesn't show that stigma **causes** lower willingness (Chapter 24).
+[Step 3 · Translate to plain words]{.qthree-s} Students who hold more stigma tend to be less willing to seek help, and the p-value (`r pv(ct5$p.value)`) says the link is too strong to be luck. This is the sentence you'd tell a teacher. Be careful, though: a correlation doesn't show that stigma **causes** lower willingness (Chapter 25).
 
 :::
 <!--/THREE-->
@@ -378,7 +377,6 @@ We have r for our sample. Next: could a correlation this big be luck? The p-valu
 **New words on this page**
 
 - **Alternative hypothesis:** The claim that something is going on: there is a difference or relationship.
-- **Hypothesis:** A specific, testable claim, like 'the program lowers stigma'.
 :::
 
 :::: {.qpage}
@@ -387,7 +385,7 @@ We have r for our sample. Next: could a correlation this big be luck? The p-valu
 
 Think of it like flipping a coin 10 times and getting 7 heads. Is the coin unfair, or was that luck? Even if stigma and willingness had **no** relationship at all among all students, a sample would rarely show exactly r = 0; it would wobble a bit above or below by chance. The test asks: is our r bigger than that wobble?
 
-R turns *r* into a **t-test value** (a signal-to-noise ratio, Chapter 9): t = r × √(n − 2) ÷ √(1 − r²) = **`r f(cor.test(cd$stigma_post, cd$help_intent)$statistic)`**, with `r nrow(cd) - 2` degrees of freedom.
+R turns *r* into a **t-test value** (a signal-to-noise ratio, Chapter 10): t = r × √(n − 2) ÷ √(1 − r²) = **`r f(cor.test(cd$stigma_post, cd$help_intent)$statistic)`**, with `r nrow(cd) - 2` degrees of freedom.
 
 - **Reading the formula in words:** bigger correlations (r) and more students (n) both make t bigger. The **degrees of freedom** (n − 2) are roughly the amount of independent information: we lose 2 because the calculation uses the two means.
 
@@ -508,7 +506,7 @@ For our stigma finding:
 :::
 
 ::: {.qstep}
-A lot of research effort goes into **ruling out third variables**. One way is to hold the third variable constant: for example, look at the stigma–willingness correlation among students with the same level of family support. If it shrinks a lot, family support was part of the story. Chapter 7 does this with **partial correlation**. The strongest way is an experiment with random assignment, which is why our study randomly assigned schools to the program (Chapter 1).
+A lot of research effort goes into **ruling out third variables**. One way is to hold the third variable constant: for example, look at the stigma–willingness correlation among students with the same level of family support. If it shrinks a lot, family support was part of the story. Chapter 8 does this with **partial correlation**. The strongest way is an experiment with random assignment, which is why our study randomly assigned schools to the program (Chapter 1).
 :::
 
 ::: {.qnote}
@@ -572,12 +570,6 @@ In our data the stigma–willingness link holds up within each condition: r = `r
 
 ## Page 9: Idea · A whole correlational study: the correlation matrix
 
-::: {.qwords}
-**New words on this page**
-
-- **Matrix:** A grid of numbers handled as one object, like a small spreadsheet.
-:::
-
 :::: {.qpage}
 ::: {.qstep}
 Real studies usually have several possible predictors. Here's ours: which student characteristics go with **willingness to seek help** (the criterion)? We'll look at four predictors: `stigma_post`, `mhl_post` (mental health knowledge), `family_support` and `sleep_hrs`.
@@ -629,7 +621,6 @@ ggplot(lp, aes(x, y)) + geom_jitter(width = 0.05, height = 0.25, colour = blue, 
 ::: {.qwords}
 **New words on this page**
 
-- **ANOVA:** Analysis of variance: a test of whether three or more group means differ, by comparing spread between groups with spread within groups.
 - **Monotonic:** Always moving in one direction: as one variable goes up, the other keeps going up (or keeps going down), though not necessarily in a straight line.
 - **Point-biserial correlation:** Pearson's r between a number variable and a two-group variable coded 0 and 1.
 - **Eta (η):** The strength of the link between a group variable and a number variable. Squared (η²), it's the share of differences the groups explain.
@@ -641,7 +632,7 @@ Pearson's r needs two **number** variables with a roughly **straight-line** rela
 
 - **Spearman's rho (r~s~):** Pearson's r computed on **ranks** (1st, 2nd, 3rd...). It measures whether two variables rise or fall together at all (a **monotonic** relationship), even if not in a straight line, and it's less thrown by outliers. For stigma and willingness, rho = `r f(cor(cd$stigma_post, cd$help_intent, method = "spearman"))`, close to Pearson's `r f(rall)`. In R: `cor(x, y, method = "spearman")`.
 - **Point-biserial correlation (r~pb~):** Pearson's r between a number variable and a **two-group** variable coded 0 and 1. For condition (control = 0, CRMHL = 1) and willingness, r~pb~ = `r f(cor(as.numeric(cd$condition == "CRMHL"), cd$help_intent))`: CRMHL students tend to be a bit more willing. The sign just depends on which group you coded 1.
-- **The correlation ratio eta (η):** the strength of the link between a **category** variable with any number of groups and a number variable. Its square, **η²** (eta squared), is the share of the differences in the outcome that the groups explain. You'll meet it again as an **effect size** (a measure of how big an effect is) for ANOVA in Chapter 14. Grade (6, 7 or 8) explains only `r pc(local({a <- summary(aov(help_intent ~ factor(grade), survey))[[1]][, 2]; a[1] / sum(a)}), 1)` of the differences in willingness.
+- **The correlation ratio eta (η):** the strength of the link between a **category** variable with any number of groups and a number variable. Its square, **η²** (eta squared), is the share of the differences in the outcome that the groups explain. You'll meet it again as an **effect size** (a measure of how big an effect is) for ANOVA in Chapter 15. Grade (6, 7 or 8) explains only `r pc(local({a <- summary(aov(help_intent ~ factor(grade), survey))[[1]][, 2]; a[1] / sum(a)}), 1)` of the differences in willingness.
 
 :::
 
@@ -671,7 +662,7 @@ Pearson's r needs two **number** variables with a roughly **straight-line** rela
 
 :::: {.qpage}
 ::: {.qstep}
-The usual confidence interval for *r* assumes roughly normal data. The **bootstrap** (Chapter 26) doesn't: resample the students with replacement thousands of times, compute *r* each time, and keep the middle 95%.
+The usual confidence interval for *r* assumes roughly normal data. The **bootstrap** (Chapter 27) doesn't: resample the students with replacement thousands of times, compute *r* each time, and keep the middle 95%.
 
 **What "resample with replacement" means:** imagine each student's two scores on a slip of paper in a hat. Draw a slip, write it down, **put it back**, and repeat until you have as many slips as students. Some students get drawn twice, some not at all. That new pretend sample gives a slightly different r. Do it 2,000 times and you see how much r wobbles.
 
@@ -904,7 +895,7 @@ psych::skew(cd$help_intent)
 
 **Result:** the skew values (0.04 and −0.12) are close to 0, so both variables are roughly symmetric, and on bounded 1-to-5 and 1-to-7 scales nothing can be wildly extreme. With 535 students this easily **passes**.
 
-*Check: is each student counted once?* Yes: one row per student. **Passes.** (Students are grouped in 20 schools; Chapter 27 shows how to handle that.)
+*Check: is each student counted once?* Yes: one row per student. **Passes.** (Students are grouped in 20 schools; Chapter 28 shows how to handle that.)
 :::
 
 ::: {.qstep}
@@ -942,11 +933,11 @@ cor(cd$stigma_post, cd$help_intent)^2
 
 Our data passed most checks, but yours might not. Here's what to do for each one:
 
-- *Both variables are numeric:* A category (like `condition`) needs a different tool: a t-test (Chapter 12) or chi-square (Chapter 13).
+- *Both variables are numeric:* A category (like `condition`) needs a different tool: a t-test (Chapter 13) or chi-square (Chapter 14).
 - *The relationship is a straight line, not a curve:* A clear curve (like a U-shape) means r will miss it. Describe the curve, or use Spearman's rho if it only rises (or falls) steadily.
 - *No extreme outliers:* Check it's not a typo (Chapter 0.4). If it's real, report r with and without it, or use Spearman's rho, which uses ranks.
 - *Each variable is roughly normal:* With a small sample and strong skew, use Spearman's rho: `cor.test(x, y, method = "spearman")`.
-- *Each student counted once:* Repeated rows per person need a multilevel model (Chapter 27).
+- *Each student counted once:* Repeated rows per person need a multilevel model (Chapter 28).
 
 :::
 ::::
@@ -956,7 +947,7 @@ Our data passed most checks, but yours might not. Here's what to do for each one
 :::
 
 ::: {.qnext}
-**Next chapter:** Chapter 6 shows how to predict one variable from others with linear regression.
+**Next chapter:** Chapter 7 shows how to predict one variable from others with linear regression.
 
-[Go to Chapter 6 →](06-linear-regression.html)
+[Go to Chapter 7 →](06-linear-regression.html)
 :::

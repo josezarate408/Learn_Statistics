@@ -40,7 +40,8 @@ NEXT = {
  '01': "describe a set of scores with a few numbers",
  '02': "place a score inside its distribution with z-scores and the normal curve",
  '03': "draw graphs that show what numbers hide",
- '04': "measure how two variables move together with Pearson's correlation",
+ '04': "explore a new data set before testing anything: exploratory data analysis",
+ '04b': "measure how two variables move together with Pearson's correlation",
  '05': "predict one variable from others with linear regression",
  '06': "find the link between two variables while holding a third steady (partial correlation)",
  '07': "learn the language of chance: probability",
@@ -83,7 +84,9 @@ QPREV = {
 }
 
 # Chi-square moved from Chapter 20 to Chapter 13; Chapters 13-19 move up one. Sources keep the old numbers.
-NEWNUM = {13: 14, 14: 15, 15: 16, 16: 17, 17: 18, 18: 19, 19: 20, 20: 13}
+# Then Exploratory data analysis was added as Chapter 5, so every chapter from 5 on moves up one more.
+_OLD = {13: 14, 14: 15, 15: 16, 16: 17, 17: 18, 18: 19, 19: 20, 20: 13}
+NEWNUM = {k: (lambda d: d + 1 if d >= 5 else d)(_OLD.get(k, k)) for k in range(5, 30)}
 def _n(a): return NEWNUM.get(a, a)
 def _range(a, b, dash):
     s = sorted({_n(k) for k in range(a, b + 1)})
